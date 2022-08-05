@@ -14,6 +14,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.level.FoliageColor;
 import net.minecraft.world.level.GrassColor;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
@@ -88,8 +89,9 @@ public class ItemColors {
             Blocks.DARK_OAK_LEAVES,
             Blocks.LILY_PAD
         );
+        itemColors.register((stack, tintIndex) -> FoliageColor.getMangroveColor(), Blocks.MANGROVE_LEAVES);
         itemColors.register((stack, tintIndex) -> tintIndex == 0 ? PotionUtils.getColor(stack) : -1, Items.TIPPED_ARROW);
-        itemColors.register((stack, tintIndex) -> tintIndex == 0 ? -1 : MapItem.getColor(stack), Items.FILLED_MAP);
+        itemColors.register((itemStack, i) -> i == 0 ? -1 : MapItem.getColor(itemStack), Items.FILLED_MAP);
         return itemColors;
     }
 

@@ -68,7 +68,7 @@ public class LookControl implements Control {
         if (this.lookAtCooldown > 0) {
             this.lookAtCooldown--;
             this.getYRotD().ifPresent(rotationWanted -> this.mob.yHeadRot = this.rotateTowards(this.mob.yHeadRot, rotationWanted, this.yMaxRotSpeed));
-            this.getXRotD().ifPresent(rotationWanted -> this.mob.setXRot(this.rotateTowards(this.mob.getXRot(), rotationWanted, this.xMaxRotAngle)));
+            this.getXRotD().ifPresent(float_ -> this.mob.setXRot(this.rotateTowards(this.mob.getXRot(), float_, this.xMaxRotAngle)));
         } else {
             this.mob.yHeadRot = this.rotateTowards(this.mob.yHeadRot, this.mob.yBodyRot, 10.0F);
         }

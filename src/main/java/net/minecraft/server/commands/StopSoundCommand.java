@@ -10,7 +10,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.synchronization.SuggestionProviders;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -67,14 +67,14 @@ public class StopSoundCommand {
 
         if (category != null) {
             if (sound != null) {
-                source.sendSuccess(new TranslatableComponent("commands.stopsound.success.source.sound", sound, category.getName()), true);
+                source.sendSuccess(Component.translatable("commands.stopsound.success.source.sound", sound, category.getName()), true);
             } else {
-                source.sendSuccess(new TranslatableComponent("commands.stopsound.success.source.any", category.getName()), true);
+                source.sendSuccess(Component.translatable("commands.stopsound.success.source.any", category.getName()), true);
             }
         } else if (sound != null) {
-            source.sendSuccess(new TranslatableComponent("commands.stopsound.success.sourceless.sound", sound), true);
+            source.sendSuccess(Component.translatable("commands.stopsound.success.sourceless.sound", sound), true);
         } else {
-            source.sendSuccess(new TranslatableComponent("commands.stopsound.success.sourceless.any"), true);
+            source.sendSuccess(Component.translatable("commands.stopsound.success.sourceless.any"), true);
         }
 
         return targets.size();

@@ -4,7 +4,6 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Arrays;
@@ -15,12 +14,13 @@ import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -29,68 +29,35 @@ import net.minecraft.world.level.block.state.properties.Property;
 
 public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgument.Result> {
     private static final Collection<String> EXAMPLES = Arrays.asList("stone", "minecraft:stone", "stone[foo=bar]", "#stone", "#stone[foo=bar]{baz=nbt}");
-    static final DynamicCommandExceptionType ERROR_UNKNOWN_TAG = new DynamicCommandExceptionType(
-        tag -> new TranslatableComponent("arguments.block.tag.unknown", tag)
-    );
+    private final HolderLookup<Block> blocks;
 
-    public static BlockPredicateArgument blockPredicate() {
-        return new BlockPredicateArgument();
+    public BlockPredicateArgument(CommandBuildContext context) {
+        this.blocks = context.holderLookup(Registry.BLOCK_REGISTRY);
+    }
+
+    public static BlockPredicateArgument blockPredicate(CommandBuildContext context) {
+        return new BlockPredicateArgument(context);
     }
 
     public BlockPredicateArgument.Result parse(StringReader reader) throws CommandSyntaxException {
-        final BlockStateParser blockStateParser = new BlockStateParser(reader, true).parse(true);
-        if (blockStateParser.getState() != null) {
-            final BlockPredicateArgument.BlockPredicate blockPredicate = new BlockPredicateArgument.BlockPredicate(
-                blockStateParser.getState(), blockStateParser.getProperties().keySet(), blockStateParser.getNbt()
+        return parse(this.blocks, reader);
+    }
+
+    public static BlockPredicateArgument.Result parse(HolderLookup<Block> lookup, StringReader reader) throws CommandSyntaxException {
+        return BlockStateParser.parseForTesting(lookup, reader, true)
+            .map(
+                blockResult -> new BlockPredicateArgument.BlockPredicate(blockResult.blockState(), blockResult.properties().keySet(), blockResult.nbt()),
+                tagResult -> new BlockPredicateArgument.TagPredicate(tagResult.tag(), tagResult.vagueProperties(), tagResult.nbt())
             );
-            return new BlockPredicateArgument.Result() {
-                @Override
-                public Predicate<BlockInWorld> create(Registry<Block> blockRegistry) {
-                    return blockPredicate;
-                }
-
-                @Override
-                public boolean requiresNbt() {
-                    return blockPredicate.requiresNbt();
-                }
-            };
-        } else {
-            final TagKey<Block> tagKey = blockStateParser.getTag();
-            return new BlockPredicateArgument.Result() {
-                @Override
-                public Predicate<BlockInWorld> create(Registry<Block> blockRegistry) throws CommandSyntaxException {
-                    if (!blockRegistry.isKnownTagName(tagKey)) {
-                        throw BlockPredicateArgument.ERROR_UNKNOWN_TAG.create(tagKey);
-                    } else {
-                        return new BlockPredicateArgument.TagPredicate(tagKey, blockStateParser.getVagueProperties(), blockStateParser.getNbt());
-                    }
-                }
-
-                @Override
-                public boolean requiresNbt() {
-                    return blockStateParser.getNbt() != null;
-                }
-            };
-        }
     }
 
     public static Predicate<BlockInWorld> getBlockPredicate(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-        return context.getArgument(name, BlockPredicateArgument.Result.class)
-            .create(context.getSource().getServer().registryAccess().registryOrThrow(Registry.BLOCK_REGISTRY));
+        return context.getArgument(name, BlockPredicateArgument.Result.class);
     }
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        StringReader stringReader = new StringReader(builder.getInput());
-        stringReader.setCursor(builder.getStart());
-        BlockStateParser blockStateParser = new BlockStateParser(stringReader, true);
-
-        try {
-            blockStateParser.parse(true);
-        } catch (CommandSyntaxException var6) {
-        }
-
-        return blockStateParser.fillSuggestions(builder, Registry.BLOCK);
+        return BlockStateParser.fillSuggestions(this.blocks, builder, true, true);
     }
 
     @Override
@@ -98,7 +65,7 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
         return EXAMPLES;
     }
 
-    static class BlockPredicate implements Predicate<BlockInWorld> {
+    static class BlockPredicate implements BlockPredicateArgument.Result {
         private final BlockState state;
         private final Set<Property<?>> properties;
         @Nullable
@@ -130,24 +97,23 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
             return blockEntity != null && NbtUtils.compareNbt(this.nbt, blockEntity.saveWithFullMetadata(), true);
         }
 
+        @Override
         public boolean requiresNbt() {
             return this.nbt != null;
         }
     }
 
-    public interface Result {
-        Predicate<BlockInWorld> create(Registry<Block> blockRegistry) throws CommandSyntaxException;
-
+    public interface Result extends Predicate<BlockInWorld> {
         boolean requiresNbt();
     }
 
-    static class TagPredicate implements Predicate<BlockInWorld> {
-        private final TagKey<Block> tag;
+    static class TagPredicate implements BlockPredicateArgument.Result {
+        private final HolderSet<Block> tag;
         @Nullable
         private final CompoundTag nbt;
         private final Map<String, String> vagueProperties;
 
-        TagPredicate(TagKey<Block> tag, Map<String, String> vagueProperties, @Nullable CompoundTag nbt) {
+        TagPredicate(HolderSet<Block> tag, Map<String, String> vagueProperties, @Nullable CompoundTag nbt) {
             this.tag = tag;
             this.vagueProperties = vagueProperties;
             this.nbt = nbt;
@@ -181,6 +147,11 @@ public class BlockPredicateArgument implements ArgumentType<BlockPredicateArgume
 
             BlockEntity blockEntity = block.getEntity();
             return blockEntity != null && NbtUtils.compareNbt(this.nbt, blockEntity.saveWithFullMetadata(), true);
+        }
+
+        @Override
+        public boolean requiresNbt() {
+            return this.nbt != null;
         }
     }
 }

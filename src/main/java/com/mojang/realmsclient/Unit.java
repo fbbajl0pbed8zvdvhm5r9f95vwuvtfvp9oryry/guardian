@@ -43,7 +43,7 @@ public enum Unit {
     }
 
     public static String humanReadable(long bytes, Unit unit) {
-        return String.format("%." + (unit == GB ? "1" : "0") + "f %s", convertTo(bytes, unit), unit.name());
+        return String.format(Locale.ROOT, "%." + (unit == GB ? "1" : "0") + "f %s", convertTo(bytes, unit), unit.name());
     }
 }
 

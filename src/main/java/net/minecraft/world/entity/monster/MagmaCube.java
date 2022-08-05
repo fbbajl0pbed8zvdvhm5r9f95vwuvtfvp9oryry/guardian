@@ -1,14 +1,13 @@
 package net.minecraft.world.entity.monster;
 
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -19,7 +18,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.Vec3;
 
 public class MagmaCube extends Slime {
@@ -31,7 +29,9 @@ public class MagmaCube extends Slime {
         return Monster.createMonsterAttributes().add(Attributes.MOVEMENT_SPEED, 0.2F);
     }
 
-    public static boolean checkMagmaCubeSpawnRules(EntityType<MagmaCube> magmaCube, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+    public static boolean checkMagmaCubeSpawnRules(
+        EntityType<MagmaCube> magmaCube, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random
+    ) {
         return level.getDifficulty() != Difficulty.PEACEFUL;
     }
 
@@ -41,16 +41,13 @@ public class MagmaCube extends Slime {
     }
 
     @Override
-    protected void setSize(int size, boolean resetHealth) {
+    public void setSize(int size, boolean resetHealth) {
         super.setSize(size, resetHealth);
         this.getAttribute(Attributes.ARMOR).setBaseValue(size * 3);
     }
 
-    /**
-     * Gets how bright this entity is.
-     */
     @Override
-    public float getBrightness() {
+    public float getLightLevelDependentMagicValue() {
         return 1.0F;
     }
 
@@ -59,13 +56,8 @@ public class MagmaCube extends Slime {
         return ParticleTypes.FLAME;
     }
 
-    @Override
-    protected ResourceLocation getDefaultLootTable() {
-        return this.isTiny() ? BuiltInLootTables.EMPTY : this.getType().getDefaultLootTable();
-    }
-
     /**
-     * Returns true if the entity is on fire. Used by render to add the fire effect on rendering.
+     * Returns {@code true} if the entity is on fire. Used by render to add the fire effect on rendering.
      */
     @Override
     public boolean isOnFire() {

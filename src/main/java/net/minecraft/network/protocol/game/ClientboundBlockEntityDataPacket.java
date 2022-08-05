@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 public class ClientboundBlockEntityDataPacket implements Packet<ClientGamePacketListener> {
     private final BlockPos pos;
     /**
-     * Used only for vanilla tile entities
+     * Used only for vanilla block entities
      */
     private final BlockEntityType<?> type;
     @Nullable
@@ -35,7 +35,7 @@ public class ClientboundBlockEntityDataPacket implements Packet<ClientGamePacket
 
     public ClientboundBlockEntityDataPacket(FriendlyByteBuf buffer) {
         this.pos = buffer.readBlockPos();
-        this.type = Registry.BLOCK_ENTITY_TYPE.byId(buffer.readVarInt());
+        this.type = buffer.readById(Registry.BLOCK_ENTITY_TYPE);
         this.tag = buffer.readNbt();
     }
 
@@ -45,7 +45,7 @@ public class ClientboundBlockEntityDataPacket implements Packet<ClientGamePacket
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeBlockPos(this.pos);
-        buffer.writeVarInt(Registry.BLOCK_ENTITY_TYPE.getId(this.type));
+        buffer.writeId(Registry.BLOCK_ENTITY_TYPE, this.type);
         buffer.writeNbt(this.tag);
     }
 

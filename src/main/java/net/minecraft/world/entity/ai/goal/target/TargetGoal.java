@@ -102,7 +102,7 @@ public abstract class TargetGoal extends Goal {
     }
 
     /**
-     * checks if is is a suitable target
+     * Checks if this is a suitable target.
      */
     protected boolean canAttack(@Nullable LivingEntity potentialTarget, TargetingConditions targetPredicate) {
         if (potentialTarget == null) {

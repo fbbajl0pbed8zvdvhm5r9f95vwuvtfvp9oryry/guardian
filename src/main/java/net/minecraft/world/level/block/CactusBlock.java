@@ -1,10 +1,10 @@
 package net.minecraft.world.level.block;
 
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
@@ -34,7 +34,7 @@ public class CactusBlock extends Block {
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!state.canSurvive(level, pos)) {
             level.destroyBlock(pos, true);
         }
@@ -44,7 +44,7 @@ public class CactusBlock extends Block {
      * Performs a random tick on a block.
      */
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         BlockPos blockPos = pos.above();
         if (level.isEmptyBlock(blockPos)) {
             int i = 1;
@@ -59,7 +59,7 @@ public class CactusBlock extends Block {
                     level.setBlockAndUpdate(blockPos, this.defaultBlockState());
                     BlockState blockState = state.setValue(AGE, 0);
                     level.setBlock(pos, blockState, 4);
-                    blockState.neighborChanged(level, blockPos, this, pos, false);
+                    level.neighborChanged(blockState, blockPos, this, pos, false);
                 } else {
                     level.setBlock(pos, state.setValue(AGE, j + 1), 4);
                 }

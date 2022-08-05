@@ -26,8 +26,6 @@ import net.minecraft.commands.arguments.ScoreHolderArgument;
 import net.minecraft.commands.arguments.ScoreboardSlotArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
@@ -35,22 +33,22 @@ import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
 public class ScoreboardCommand {
     private static final SimpleCommandExceptionType ERROR_OBJECTIVE_ALREADY_EXISTS = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.scoreboard.objectives.add.duplicate")
+        Component.translatable("commands.scoreboard.objectives.add.duplicate")
     );
     private static final SimpleCommandExceptionType ERROR_DISPLAY_SLOT_ALREADY_EMPTY = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.scoreboard.objectives.display.alreadyEmpty")
+        Component.translatable("commands.scoreboard.objectives.display.alreadyEmpty")
     );
     private static final SimpleCommandExceptionType ERROR_DISPLAY_SLOT_ALREADY_SET = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.scoreboard.objectives.display.alreadySet")
+        Component.translatable("commands.scoreboard.objectives.display.alreadySet")
     );
     private static final SimpleCommandExceptionType ERROR_TRIGGER_ALREADY_ENABLED = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.scoreboard.players.enable.failed")
+        Component.translatable("commands.scoreboard.players.enable.failed")
     );
     private static final SimpleCommandExceptionType ERROR_NOT_TRIGGER = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.scoreboard.players.enable.invalid")
+        Component.translatable("commands.scoreboard.players.enable.invalid")
     );
     private static final Dynamic2CommandExceptionType ERROR_NO_VALUE = new Dynamic2CommandExceptionType(
-        (object, object2) -> new TranslatableComponent("commands.scoreboard.players.get.null", object, object2)
+        (object, object2) -> Component.translatable("commands.scoreboard.players.get.null", object, object2)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -71,7 +69,7 @@ public class ScoreboardCommand {
                                                         commandContext.getSource(),
                                                         StringArgumentType.getString(commandContext, "objective"),
                                                         ObjectiveCriteriaArgument.getCriteria(commandContext, "criteria"),
-                                                        new TextComponent(StringArgumentType.getString(commandContext, "objective"))
+                                                        Component.literal(StringArgumentType.getString(commandContext, "objective"))
                                                     )
                                                 )
                                                 .then(
@@ -363,7 +361,7 @@ public class ScoreboardCommand {
 
         Score score = scoreboard.getOrCreatePlayerScore(player, objective);
         source.sendSuccess(
-            new TranslatableComponent("commands.scoreboard.players.get.success", player, score.getScore(), objective.getFormattedDisplayName()), false
+            Component.translatable("commands.scoreboard.players.get.success", player, score.getScore(), objective.getFormattedDisplayName()), false
         );
         return score.getScore();
     }
@@ -392,14 +390,14 @@ public class ScoreboardCommand {
 
         if (targetEntities.size() == 1) {
             source.sendSuccess(
-                new TranslatableComponent(
+                Component.translatable(
                     "commands.scoreboard.players.operation.success.single", targetObjectives.getFormattedDisplayName(), targetEntities.iterator().next(), i
                 ),
                 true
             );
         } else {
             source.sendSuccess(
-                new TranslatableComponent(
+                Component.translatable(
                     "commands.scoreboard.players.operation.success.multiple", targetObjectives.getFormattedDisplayName(), targetEntities.size()
                 ),
                 true
@@ -431,12 +429,12 @@ public class ScoreboardCommand {
 
         if (targets.size() == 1) {
             source.sendSuccess(
-                new TranslatableComponent("commands.scoreboard.players.enable.success.single", objective.getFormattedDisplayName(), targets.iterator().next()),
+                Component.translatable("commands.scoreboard.players.enable.success.single", objective.getFormattedDisplayName(), targets.iterator().next()),
                 true
             );
         } else {
             source.sendSuccess(
-                new TranslatableComponent("commands.scoreboard.players.enable.success.multiple", objective.getFormattedDisplayName(), targets.size()), true
+                Component.translatable("commands.scoreboard.players.enable.success.multiple", objective.getFormattedDisplayName(), targets.size()), true
             );
         }
 
@@ -451,9 +449,9 @@ public class ScoreboardCommand {
         }
 
         if (targets.size() == 1) {
-            source.sendSuccess(new TranslatableComponent("commands.scoreboard.players.reset.all.single", targets.iterator().next()), true);
+            source.sendSuccess(Component.translatable("commands.scoreboard.players.reset.all.single", targets.iterator().next()), true);
         } else {
-            source.sendSuccess(new TranslatableComponent("commands.scoreboard.players.reset.all.multiple", targets.size()), true);
+            source.sendSuccess(Component.translatable("commands.scoreboard.players.reset.all.multiple", targets.size()), true);
         }
 
         return targets.size();
@@ -468,12 +466,12 @@ public class ScoreboardCommand {
 
         if (targets.size() == 1) {
             source.sendSuccess(
-                new TranslatableComponent("commands.scoreboard.players.reset.specific.single", objective.getFormattedDisplayName(), targets.iterator().next()),
+                Component.translatable("commands.scoreboard.players.reset.specific.single", objective.getFormattedDisplayName(), targets.iterator().next()),
                 true
             );
         } else {
             source.sendSuccess(
-                new TranslatableComponent("commands.scoreboard.players.reset.specific.multiple", objective.getFormattedDisplayName(), targets.size()), true
+                Component.translatable("commands.scoreboard.players.reset.specific.multiple", objective.getFormattedDisplayName(), targets.size()), true
             );
         }
 
@@ -490,15 +488,14 @@ public class ScoreboardCommand {
 
         if (targets.size() == 1) {
             source.sendSuccess(
-                new TranslatableComponent(
+                Component.translatable(
                     "commands.scoreboard.players.set.success.single", objective.getFormattedDisplayName(), targets.iterator().next(), newValue
                 ),
                 true
             );
         } else {
             source.sendSuccess(
-                new TranslatableComponent("commands.scoreboard.players.set.success.multiple", objective.getFormattedDisplayName(), targets.size(), newValue),
-                true
+                Component.translatable("commands.scoreboard.players.set.success.multiple", objective.getFormattedDisplayName(), targets.size(), newValue), true
             );
         }
 
@@ -517,15 +514,14 @@ public class ScoreboardCommand {
 
         if (targets.size() == 1) {
             source.sendSuccess(
-                new TranslatableComponent(
+                Component.translatable(
                     "commands.scoreboard.players.add.success.single", amount, objective.getFormattedDisplayName(), targets.iterator().next(), i
                 ),
                 true
             );
         } else {
             source.sendSuccess(
-                new TranslatableComponent("commands.scoreboard.players.add.success.multiple", amount, objective.getFormattedDisplayName(), targets.size()),
-                true
+                Component.translatable("commands.scoreboard.players.add.success.multiple", amount, objective.getFormattedDisplayName(), targets.size()), true
             );
         }
 
@@ -544,14 +540,14 @@ public class ScoreboardCommand {
 
         if (targets.size() == 1) {
             source.sendSuccess(
-                new TranslatableComponent(
+                Component.translatable(
                     "commands.scoreboard.players.remove.success.single", amount, objective.getFormattedDisplayName(), targets.iterator().next(), i
                 ),
                 true
             );
         } else {
             source.sendSuccess(
-                new TranslatableComponent("commands.scoreboard.players.remove.success.multiple", amount, objective.getFormattedDisplayName(), targets.size()),
+                Component.translatable("commands.scoreboard.players.remove.success.multiple", amount, objective.getFormattedDisplayName(), targets.size()),
                 true
             );
         }
@@ -562,10 +558,10 @@ public class ScoreboardCommand {
     private static int listTrackedPlayers(CommandSourceStack source) {
         Collection<String> collection = source.getServer().getScoreboard().getTrackedPlayers();
         if (collection.isEmpty()) {
-            source.sendSuccess(new TranslatableComponent("commands.scoreboard.players.list.empty"), false);
+            source.sendSuccess(Component.translatable("commands.scoreboard.players.list.empty"), false);
         } else {
             source.sendSuccess(
-                new TranslatableComponent("commands.scoreboard.players.list.success", collection.size(), ComponentUtils.formatList(collection)), false
+                Component.translatable("commands.scoreboard.players.list.success", collection.size(), ComponentUtils.formatList(collection)), false
             );
         }
 
@@ -575,13 +571,13 @@ public class ScoreboardCommand {
     private static int listTrackedPlayerScores(CommandSourceStack source, String player) {
         Map<Objective, Score> map = source.getServer().getScoreboard().getPlayerScores(player);
         if (map.isEmpty()) {
-            source.sendSuccess(new TranslatableComponent("commands.scoreboard.players.list.entity.empty", player), false);
+            source.sendSuccess(Component.translatable("commands.scoreboard.players.list.entity.empty", player), false);
         } else {
-            source.sendSuccess(new TranslatableComponent("commands.scoreboard.players.list.entity.success", player, map.size()), false);
+            source.sendSuccess(Component.translatable("commands.scoreboard.players.list.entity.success", player, map.size()), false);
 
             for (Entry<Objective, Score> entry : map.entrySet()) {
                 source.sendSuccess(
-                    new TranslatableComponent(
+                    Component.translatable(
                         "commands.scoreboard.players.list.entity.entry", entry.getKey().getFormattedDisplayName(), entry.getValue().getScore()
                     ),
                     false
@@ -599,7 +595,7 @@ public class ScoreboardCommand {
         }
 
         scoreboard.setDisplayObjective(slotId, null);
-        source.sendSuccess(new TranslatableComponent("commands.scoreboard.objectives.display.cleared", Scoreboard.getDisplaySlotNames()[slotId]), true);
+        source.sendSuccess(Component.translatable("commands.scoreboard.objectives.display.cleared", Scoreboard.getDisplaySlotNames()[slotId]), true);
         return 0;
     }
 
@@ -611,7 +607,7 @@ public class ScoreboardCommand {
 
         scoreboard.setDisplayObjective(slotId, objective);
         source.sendSuccess(
-            new TranslatableComponent("commands.scoreboard.objectives.display.set", Scoreboard.getDisplaySlotNames()[slotId], objective.getDisplayName()), true
+            Component.translatable("commands.scoreboard.objectives.display.set", Scoreboard.getDisplaySlotNames()[slotId], objective.getDisplayName()), true
         );
         return 0;
     }
@@ -620,7 +616,7 @@ public class ScoreboardCommand {
         if (!objective.getDisplayName().equals(displayName)) {
             objective.setDisplayName(displayName);
             source.sendSuccess(
-                new TranslatableComponent("commands.scoreboard.objectives.modify.displayname", objective.getName(), objective.getFormattedDisplayName()), true
+                Component.translatable("commands.scoreboard.objectives.modify.displayname", objective.getName(), objective.getFormattedDisplayName()), true
             );
         }
 
@@ -630,7 +626,7 @@ public class ScoreboardCommand {
     private static int setRenderType(CommandSourceStack source, Objective objective, ObjectiveCriteria.RenderType renderType) {
         if (objective.getRenderType() != renderType) {
             objective.setRenderType(renderType);
-            source.sendSuccess(new TranslatableComponent("commands.scoreboard.objectives.modify.rendertype", objective.getFormattedDisplayName()), true);
+            source.sendSuccess(Component.translatable("commands.scoreboard.objectives.modify.rendertype", objective.getFormattedDisplayName()), true);
         }
 
         return 0;
@@ -639,7 +635,7 @@ public class ScoreboardCommand {
     private static int removeObjective(CommandSourceStack source, Objective objective) {
         Scoreboard scoreboard = source.getServer().getScoreboard();
         scoreboard.removeObjective(objective);
-        source.sendSuccess(new TranslatableComponent("commands.scoreboard.objectives.remove.success", objective.getFormattedDisplayName()), true);
+        source.sendSuccess(Component.translatable("commands.scoreboard.objectives.remove.success", objective.getFormattedDisplayName()), true);
         return scoreboard.getObjectives().size();
     }
 
@@ -651,17 +647,17 @@ public class ScoreboardCommand {
 
         scoreboard.addObjective(name, criteria, displayName, criteria.getDefaultRenderType());
         Objective objective = scoreboard.getObjective(name);
-        source.sendSuccess(new TranslatableComponent("commands.scoreboard.objectives.add.success", objective.getFormattedDisplayName()), true);
+        source.sendSuccess(Component.translatable("commands.scoreboard.objectives.add.success", objective.getFormattedDisplayName()), true);
         return scoreboard.getObjectives().size();
     }
 
     private static int listObjectives(CommandSourceStack source) {
         Collection<Objective> collection = source.getServer().getScoreboard().getObjectives();
         if (collection.isEmpty()) {
-            source.sendSuccess(new TranslatableComponent("commands.scoreboard.objectives.list.empty"), false);
+            source.sendSuccess(Component.translatable("commands.scoreboard.objectives.list.empty"), false);
         } else {
             source.sendSuccess(
-                new TranslatableComponent(
+                Component.translatable(
                     "commands.scoreboard.objectives.list.success", collection.size(), ComponentUtils.formatList(collection, Objective::getFormattedDisplayName)
                 ),
                 false

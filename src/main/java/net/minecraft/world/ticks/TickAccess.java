@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 public interface TickAccess<T> {
     void schedule(ScheduledTick<T> tick);
 
-    boolean hasScheduledTick(BlockPos pos, T type);
+    boolean hasScheduledTick(BlockPos blockPos, T object);
 
     int count();
 }

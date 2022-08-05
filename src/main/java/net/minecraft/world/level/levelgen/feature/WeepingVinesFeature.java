@@ -1,10 +1,10 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -29,7 +29,7 @@ public class WeepingVinesFeature extends Feature<NoneFeatureConfiguration> {
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel worldGenLevel = context.level();
         BlockPos blockPos = context.origin();
-        Random random = context.random();
+        RandomSource randomSource = context.random();
         if (!worldGenLevel.isEmptyBlock(blockPos)) {
             return false;
         }
@@ -39,12 +39,12 @@ public class WeepingVinesFeature extends Feature<NoneFeatureConfiguration> {
             return false;
         }
 
-        this.placeRoofNetherWart(worldGenLevel, random, blockPos);
-        this.placeRoofWeepingVines(worldGenLevel, random, blockPos);
+        this.placeRoofNetherWart(worldGenLevel, randomSource, blockPos);
+        this.placeRoofWeepingVines(worldGenLevel, randomSource, blockPos);
         return true;
     }
 
-    private void placeRoofNetherWart(LevelAccessor level, Random random, BlockPos pos) {
+    private void placeRoofNetherWart(LevelAccessor level, RandomSource random, BlockPos pos) {
         level.setBlock(pos, Blocks.NETHER_WART_BLOCK.defaultBlockState(), 2);
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
@@ -74,7 +74,7 @@ public class WeepingVinesFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
-    private void placeRoofWeepingVines(LevelAccessor level, Random random, BlockPos pos) {
+    private void placeRoofWeepingVines(LevelAccessor level, RandomSource random, BlockPos pos) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (int i = 0; i < 100; i++) {
@@ -101,7 +101,7 @@ public class WeepingVinesFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
-    public static void placeWeepingVinesColumn(LevelAccessor level, Random random, BlockPos.MutableBlockPos pos, int height, int minAge, int maxAge) {
+    public static void placeWeepingVinesColumn(LevelAccessor level, RandomSource random, BlockPos.MutableBlockPos pos, int height, int minAge, int maxAge) {
         for (int i = 0; i <= height; i++) {
             if (level.isEmptyBlock(pos)) {
                 if (i == height || !level.isEmptyBlock(pos.below())) {

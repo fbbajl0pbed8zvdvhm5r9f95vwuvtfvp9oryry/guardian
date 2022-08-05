@@ -22,7 +22,7 @@ public class ClientboundBlockUpdatePacket implements Packet<ClientGamePacketList
 
     public ClientboundBlockUpdatePacket(FriendlyByteBuf buffer) {
         this.pos = buffer.readBlockPos();
-        this.blockState = Block.BLOCK_STATE_REGISTRY.byId(buffer.readVarInt());
+        this.blockState = buffer.readById(Block.BLOCK_STATE_REGISTRY);
     }
 
     /**
@@ -31,7 +31,7 @@ public class ClientboundBlockUpdatePacket implements Packet<ClientGamePacketList
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeBlockPos(this.pos);
-        buffer.writeVarInt(Block.getId(this.blockState));
+        buffer.writeId(Block.BLOCK_STATE_REGISTRY, this.blockState);
     }
 
     /**

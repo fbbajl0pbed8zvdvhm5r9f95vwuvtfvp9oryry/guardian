@@ -14,7 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.WorldStem;
 import net.minecraft.util.Mth;
@@ -42,7 +42,7 @@ public class OptimizeWorldScreen extends Screen {
     public static OptimizeWorldScreen create(
         Minecraft minecraft, BooleanConsumer callback, DataFixer dataFixer, LevelStorageSource.LevelStorageAccess levelStorage, boolean eraseCache
     ) {
-        try (WorldStem worldStem = minecraft.makeWorldStem(levelStorage, false)) {
+        try (WorldStem worldStem = minecraft.createWorldOpenFlows().loadWorldStem(levelStorage, false)) {
             WorldData worldData = worldStem.worldData();
             levelStorage.saveDataTag(worldStem.registryAccess(), worldData);
             return new OptimizeWorldScreen(callback, dataFixer, levelStorage, worldData.getLevelSettings(), eraseCache, worldData.worldGenSettings());
@@ -60,7 +60,7 @@ public class OptimizeWorldScreen extends Screen {
         boolean eraseCache,
         WorldGenSettings levels
     ) {
-        super(new TranslatableComponent("optimizeWorld.title", levelSettings.levelName()));
+        super(Component.translatable("optimizeWorld.title", levelSettings.levelName()));
         this.callback = callback;
         this.upgrader = new WorldUpgrader(levelStorage, dataFixer, levels, eraseCache);
     }
@@ -102,11 +102,9 @@ public class OptimizeWorldScreen extends Screen {
         drawCenteredString(poseStack, this.font, this.upgrader.getStatus(), this.width / 2, k - 9 - 2, 10526880);
         if (this.upgrader.getTotalChunks() > 0) {
             fill(poseStack, i - 1, k - 1, j + 1, l + 1, -16777216);
-            drawString(poseStack, this.font, new TranslatableComponent("optimizeWorld.info.converted", this.upgrader.getConverted()), i, 40, 10526880);
-            drawString(poseStack, this.font, new TranslatableComponent("optimizeWorld.info.skipped", this.upgrader.getSkipped()), i, 40 + 9 + 3, 10526880);
-            drawString(
-                poseStack, this.font, new TranslatableComponent("optimizeWorld.info.total", this.upgrader.getTotalChunks()), i, 40 + (9 + 3) * 2, 10526880
-            );
+            drawString(poseStack, this.font, Component.translatable("optimizeWorld.info.converted", this.upgrader.getConverted()), i, 40, 10526880);
+            drawString(poseStack, this.font, Component.translatable("optimizeWorld.info.skipped", this.upgrader.getSkipped()), i, 40 + 9 + 3, 10526880);
+            drawString(poseStack, this.font, Component.translatable("optimizeWorld.info.total", this.upgrader.getTotalChunks()), i, 40 + (9 + 3) * 2, 10526880);
             int m = 0;
 
             for (ResourceKey<Level> resourceKey : this.upgrader.levels()) {

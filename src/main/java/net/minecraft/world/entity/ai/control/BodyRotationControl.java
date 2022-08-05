@@ -16,7 +16,7 @@ public class BodyRotationControl implements Control {
     }
 
     /**
-     * Update the Head and Body rendenring angles
+     * Update the Head and Body rendering angles
      */
     public void clientTick() {
         if (this.isMoving()) {

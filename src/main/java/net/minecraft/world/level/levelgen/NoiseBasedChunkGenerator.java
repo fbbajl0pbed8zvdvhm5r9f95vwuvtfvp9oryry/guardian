@@ -1,5 +1,6 @@
 package net.minecraft.world.level.levelgen;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Sets;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -10,7 +11,6 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import java.util.function.Function;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
@@ -23,19 +23,16 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.Mth;
-import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.NoiseColumn;
-import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
-import net.minecraft.world.level.biome.Climate;
-import net.minecraft.world.level.biome.TerrainShaper;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.CarvingMask;
@@ -43,105 +40,67 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.ProtoChunk;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.carver.CarvingContext;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
+import org.apache.commons.lang3.mutable.MutableObject;
 
 public final class NoiseBasedChunkGenerator extends ChunkGenerator {
     public static final Codec<NoiseBasedChunkGenerator> CODEC = RecordCodecBuilder.create(
-        codec -> commonCodec(codec)
+        instance -> commonCodec(instance)
             .and(
-                codec.group(
+                instance.group(
                     RegistryOps.retrieveRegistry(Registry.NOISE_REGISTRY).forGetter(generator -> generator.noises),
                     BiomeSource.CODEC.fieldOf("biome_source").forGetter(generator -> generator.biomeSource),
-                    Codec.LONG.fieldOf("seed").stable().forGetter(generator -> generator.seed),
-                    NoiseGeneratorSettings.CODEC.fieldOf("settings").forGetter(generator -> generator.settings)
+                    NoiseGeneratorSettings.CODEC.fieldOf("settings").forGetter(noiseBasedChunkGenerator -> noiseBasedChunkGenerator.settings)
                 )
             )
-            .apply(codec, codec.stable(NoiseBasedChunkGenerator::new))
+            .apply(instance, instance.stable(NoiseBasedChunkGenerator::new))
     );
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
-    private static final BlockState[] EMPTY_COLUMN = new BlockState[0];
     protected final BlockState defaultBlock;
     private final Registry<NormalNoise.NoiseParameters> noises;
-    private final long seed;
     protected final Holder<NoiseGeneratorSettings> settings;
-    private final NoiseRouter router;
-    private final Climate.Sampler sampler;
-    private final SurfaceSystem surfaceSystem;
     private final Aquifer.FluidPicker globalFluidPicker;
 
     public NoiseBasedChunkGenerator(
-        Registry<StructureSet> structureSets,
-        Registry<NormalNoise.NoiseParameters> noises,
-        BiomeSource biomeSource,
-        long seed,
-        Holder<NoiseGeneratorSettings> settings
+        Registry<StructureSet> structureSets, Registry<NormalNoise.NoiseParameters> noises, BiomeSource biomeSource, Holder<NoiseGeneratorSettings> settings
     ) {
-        this(structureSets, noises, biomeSource, biomeSource, seed, settings);
-    }
-
-    private NoiseBasedChunkGenerator(
-        Registry<StructureSet> structureSets,
-        Registry<NormalNoise.NoiseParameters> noises,
-        BiomeSource biomeSource,
-        BiomeSource runtimeSource,
-        long seed,
-        Holder<NoiseGeneratorSettings> settings
-    ) {
-        super(structureSets, Optional.empty(), biomeSource, runtimeSource, seed);
+        super(structureSets, Optional.empty(), biomeSource);
         this.noises = noises;
-        this.seed = seed;
         this.settings = settings;
         NoiseGeneratorSettings noiseGeneratorSettings = this.settings.value();
         this.defaultBlock = noiseGeneratorSettings.defaultBlock();
-        NoiseSettings noiseSettings = noiseGeneratorSettings.noiseSettings();
-        this.router = noiseGeneratorSettings.createNoiseRouter(noises, seed);
-        this.sampler = new Climate.Sampler(
-            this.router.temperature(),
-            this.router.humidity(),
-            this.router.continents(),
-            this.router.erosion(),
-            this.router.depth(),
-            this.router.ridges(),
-            this.router.spawnTarget()
-        );
         Aquifer.FluidStatus fluidStatus = new Aquifer.FluidStatus(-54, Blocks.LAVA.defaultBlockState());
         int i = noiseGeneratorSettings.seaLevel();
         Aquifer.FluidStatus fluidStatus2 = new Aquifer.FluidStatus(i, noiseGeneratorSettings.defaultFluid());
-        Aquifer.FluidStatus fluidStatus3 = new Aquifer.FluidStatus(noiseSettings.minY() - 1, Blocks.AIR.defaultBlockState());
-        this.globalFluidPicker = (x, y, z) -> y < Math.min(-54, i) ? fluidStatus : fluidStatus2;
-        this.surfaceSystem = new SurfaceSystem(noises, this.defaultBlock, i, seed, noiseGeneratorSettings.getRandomSource());
+        Aquifer.FluidStatus fluidStatus3 = new Aquifer.FluidStatus(DimensionType.MIN_Y * 2, Blocks.AIR.defaultBlockState());
+        this.globalFluidPicker = (j, k, l) -> k < Math.min(-54, i) ? fluidStatus : fluidStatus2;
     }
 
     @Override
     public CompletableFuture<ChunkAccess> createBiomes(
-        Registry<Biome> biomeRegistry, Executor executor, Blender blender, StructureFeatureManager manager, ChunkAccess access
+        Registry<Biome> biomeRegistry, Executor executor, RandomState random, Blender blender, StructureManager structureManager, ChunkAccess chunk
     ) {
         return CompletableFuture.supplyAsync(Util.wrapThreadWithTaskName("init_biomes", () -> {
-            this.doCreateBiomes(blender, manager, access);
-            return access;
+            this.doCreateBiomes(blender, random, structureManager, chunk);
+            return chunk;
         }), Util.backgroundExecutor());
     }
 
-    private void doCreateBiomes(Blender blender, StructureFeatureManager manager, ChunkAccess access) {
-        NoiseChunk noiseChunk = access.getOrCreateNoiseChunk(
-            this.router, () -> new Beardifier(manager, access), this.settings.value(), this.globalFluidPicker, blender
+    private void doCreateBiomes(Blender blender, RandomState random, StructureManager structureManager, ChunkAccess chunk) {
+        NoiseChunk noiseChunk = chunk.getOrCreateNoiseChunk(chunkAccess -> this.createNoiseChunk(chunkAccess, structureManager, blender, random));
+        BiomeResolver biomeResolver = BelowZeroRetrogen.getBiomeResolver(blender.getBiomeResolver(this.biomeSource), chunk);
+        chunk.fillBiomesFromNoise(biomeResolver, noiseChunk.cachedClimateSampler(random.router(), this.settings.value().spawnTarget()));
+    }
+
+    private NoiseChunk createNoiseChunk(ChunkAccess chunk, StructureManager structureManager, Blender blender, RandomState random) {
+        return NoiseChunk.forChunk(
+            chunk, random, Beardifier.forStructuresInChunk(structureManager, chunk.getPos()), this.settings.value(), this.globalFluidPicker, blender
         );
-        BiomeResolver biomeResolver = BelowZeroRetrogen.getBiomeResolver(blender.getBiomeResolver(this.runtimeBiomeSource), access);
-        access.fillBiomesFromNoise(biomeResolver, noiseChunk.cachedClimateSampler(this.router));
-    }
-
-    @VisibleForDebug
-    public NoiseRouter router() {
-        return this.router;
-    }
-
-    @Override
-    public Climate.Sampler climateSampler() {
-        return this.sampler;
     }
 
     @Override
@@ -149,105 +108,108 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         return CODEC;
     }
 
-    @Override
-    public ChunkGenerator withSeed(long seed) {
-        return new NoiseBasedChunkGenerator(this.structureSets, this.noises, this.biomeSource.withSeed(seed), seed, this.settings);
+    public Holder<NoiseGeneratorSettings> generatorSettings() {
+        return this.settings;
     }
 
-    public boolean stable(long seed, ResourceKey<NoiseGeneratorSettings> settingsKey) {
-        return this.seed == seed && this.settings.is(settingsKey);
-    }
-
-    @Override
-    public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level) {
-        NoiseSettings noiseSettings = this.settings.value().noiseSettings();
-        int i = Math.max(noiseSettings.minY(), level.getMinBuildHeight());
-        int j = Math.min(noiseSettings.minY() + noiseSettings.height(), level.getMaxBuildHeight());
-        int k = Mth.intFloorDiv(i, noiseSettings.getCellHeight());
-        int l = Mth.intFloorDiv(j - i, noiseSettings.getCellHeight());
-        return l <= 0 ? level.getMinBuildHeight() : this.iterateNoiseColumn(x, z, null, type.isOpaque(), k, l).orElse(level.getMinBuildHeight());
+    public boolean stable(ResourceKey<NoiseGeneratorSettings> settings) {
+        return this.settings.is(settings);
     }
 
     @Override
-    public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level) {
-        NoiseSettings noiseSettings = this.settings.value().noiseSettings();
-        int i = Math.max(noiseSettings.minY(), level.getMinBuildHeight());
-        int j = Math.min(noiseSettings.minY() + noiseSettings.height(), level.getMaxBuildHeight());
-        int k = Mth.intFloorDiv(i, noiseSettings.getCellHeight());
-        int l = Mth.intFloorDiv(j - i, noiseSettings.getCellHeight());
-        if (l <= 0) {
-            return new NoiseColumn(i, EMPTY_COLUMN);
-        }
-
-        BlockState[] blockStates = new BlockState[l * noiseSettings.getCellHeight()];
-        this.iterateNoiseColumn(x, z, blockStates, null, k, l);
-        return new NoiseColumn(i, blockStates);
+    public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState random) {
+        return this.iterateNoiseColumn(level, random, x, z, null, type.isOpaque()).orElse(level.getMinBuildHeight());
     }
 
     @Override
-    public void addDebugScreenInfo(List<String> info, BlockPos pos) {
+    public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor height, RandomState random) {
+        MutableObject<NoiseColumn> mutableObject = new MutableObject<>();
+        this.iterateNoiseColumn(height, random, x, z, mutableObject, null);
+        return mutableObject.getValue();
+    }
+
+    @Override
+    public void addDebugScreenInfo(List<String> info, RandomState random, BlockPos pos) {
         DecimalFormat decimalFormat = new DecimalFormat("0.000");
+        NoiseRouter noiseRouter = random.router();
         DensityFunction.SinglePointContext singlePointContext = new DensityFunction.SinglePointContext(pos.getX(), pos.getY(), pos.getZ());
-        double d = this.router.ridges().compute(singlePointContext);
+        double d = noiseRouter.ridges().compute(singlePointContext);
         info.add(
             "NoiseRouter T: "
-                + decimalFormat.format(this.router.temperature().compute(singlePointContext))
-                + " H: "
-                + decimalFormat.format(this.router.humidity().compute(singlePointContext))
+                + decimalFormat.format(noiseRouter.temperature().compute(singlePointContext))
+                + " V: "
+                + decimalFormat.format(noiseRouter.vegetation().compute(singlePointContext))
                 + " C: "
-                + decimalFormat.format(this.router.continents().compute(singlePointContext))
+                + decimalFormat.format(noiseRouter.continents().compute(singlePointContext))
                 + " E: "
-                + decimalFormat.format(this.router.erosion().compute(singlePointContext))
+                + decimalFormat.format(noiseRouter.erosion().compute(singlePointContext))
                 + " D: "
-                + decimalFormat.format(this.router.depth().compute(singlePointContext))
+                + decimalFormat.format(noiseRouter.depth().compute(singlePointContext))
                 + " W: "
                 + decimalFormat.format(d)
                 + " PV: "
-                + decimalFormat.format(TerrainShaper.peaksAndValleys((float)d))
+                + decimalFormat.format(NoiseRouterData.peaksAndValleys((float)d))
                 + " AS: "
-                + decimalFormat.format(this.router.initialDensityWithoutJaggedness().compute(singlePointContext))
+                + decimalFormat.format(noiseRouter.initialDensityWithoutJaggedness().compute(singlePointContext))
                 + " N: "
-                + decimalFormat.format(this.router.finalDensity().compute(singlePointContext))
+                + decimalFormat.format(noiseRouter.finalDensity().compute(singlePointContext))
         );
     }
 
     private OptionalInt iterateNoiseColumn(
-        int x, int z, @Nullable BlockState[] column, @Nullable Predicate<BlockState> stoppingState, int minCellY, int cellCountY
+        LevelHeightAccessor level, RandomState random, int x, int z, @Nullable MutableObject<NoiseColumn> column, @Nullable Predicate<BlockState> stoppingState
     ) {
-        NoiseSettings noiseSettings = this.settings.value().noiseSettings();
-        int i = noiseSettings.getCellWidth();
-        int j = noiseSettings.getCellHeight();
-        int k = Math.floorDiv(x, i);
-        int l = Math.floorDiv(z, i);
-        int m = Math.floorMod(x, i);
-        int n = Math.floorMod(z, i);
-        int o = k * i;
-        int p = l * i;
-        double d = (double)m / i;
-        double e = (double)n / i;
-        NoiseChunk noiseChunk = NoiseChunk.forColumn(o, p, minCellY, cellCountY, this.router, this.settings.value(), this.globalFluidPicker);
+        NoiseSettings noiseSettings = this.settings.value().noiseSettings().clampToHeightAccessor(level);
+        int i = noiseSettings.getCellHeight();
+        int j = noiseSettings.minY();
+        int k = Mth.intFloorDiv(j, i);
+        int l = Mth.intFloorDiv(noiseSettings.height(), i);
+        if (l <= 0) {
+            return OptionalInt.empty();
+        }
+
+        BlockState[] blockStates;
+        if (column == null) {
+            blockStates = null;
+        } else {
+            blockStates = new BlockState[noiseSettings.height()];
+            column.setValue(new NoiseColumn(j, blockStates));
+        }
+
+        int m = noiseSettings.getCellWidth();
+        int n = Math.floorDiv(x, m);
+        int o = Math.floorDiv(z, m);
+        int p = Math.floorMod(x, m);
+        int q = Math.floorMod(z, m);
+        int r = n * m;
+        int s = o * m;
+        double d = (double)p / m;
+        double e = (double)q / m;
+        NoiseChunk noiseChunk = new NoiseChunk(
+            1, random, r, s, noiseSettings, DensityFunctions.BeardifierMarker.INSTANCE, this.settings.value(), this.globalFluidPicker, Blender.empty()
+        );
         noiseChunk.initializeForFirstCellX();
         noiseChunk.advanceCellX(0);
 
-        for (int q = cellCountY - 1; q >= 0; q--) {
-            noiseChunk.selectCellYZ(q, 0);
+        for (int t = l - 1; t >= 0; t--) {
+            noiseChunk.selectCellYZ(t, 0);
 
-            for (int r = j - 1; r >= 0; r--) {
-                int s = (minCellY + q) * j + r;
-                double f = (double)r / j;
-                noiseChunk.updateForY(s, f);
+            for (int u = i - 1; u >= 0; u--) {
+                int v = (k + t) * i + u;
+                double f = (double)u / i;
+                noiseChunk.updateForY(v, f);
                 noiseChunk.updateForX(x, d);
                 noiseChunk.updateForZ(z, e);
                 BlockState blockState = noiseChunk.getInterpolatedState();
                 BlockState blockState2 = blockState == null ? this.defaultBlock : blockState;
-                if (column != null) {
-                    int t = q * j + r;
-                    column[t] = blockState2;
+                if (blockStates != null) {
+                    int w = t * i + u;
+                    blockStates[w] = blockState2;
                 }
 
                 if (stoppingState != null && stoppingState.test(blockState2)) {
                     noiseChunk.stopInterpolation();
-                    return OptionalInt.of(s + 1);
+                    return OptionalInt.of(v + 1);
                 }
             }
         }
@@ -257,44 +219,58 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
     }
 
     @Override
-    public void buildSurface(WorldGenRegion level, StructureFeatureManager structureFeatureManager, ChunkAccess chunk) {
+    public void buildSurface(WorldGenRegion level, StructureManager structureManager, RandomState random, ChunkAccess chunk) {
         if (!SharedConstants.debugVoidTerrain(chunk.getPos())) {
             WorldGenerationContext worldGenerationContext = new WorldGenerationContext(this, level);
-            NoiseGeneratorSettings noiseGeneratorSettings = this.settings.value();
-            NoiseChunk noiseChunk = chunk.getOrCreateNoiseChunk(
-                this.router, () -> new Beardifier(structureFeatureManager, chunk), noiseGeneratorSettings, this.globalFluidPicker, Blender.of(level)
+            this.buildSurface(
+                chunk,
+                worldGenerationContext,
+                random,
+                structureManager,
+                level.getBiomeManager(),
+                level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY),
+                Blender.of(level)
             );
-            this.surfaceSystem
-                .buildSurface(
-                    level.getBiomeManager(),
-                    level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY),
-                    noiseGeneratorSettings.useLegacyRandomSource(),
-                    worldGenerationContext,
-                    chunk,
-                    noiseChunk,
-                    noiseGeneratorSettings.surfaceRule()
-                );
         }
+    }
+
+    @VisibleForTesting
+    public void buildSurface(
+        ChunkAccess chunk,
+        WorldGenerationContext context,
+        RandomState random,
+        StructureManager structureManager,
+        BiomeManager biomeManager,
+        Registry<Biome> biomes,
+        Blender blender
+    ) {
+        NoiseChunk noiseChunk = chunk.getOrCreateNoiseChunk(chunkAccess -> this.createNoiseChunk(chunkAccess, structureManager, blender, random));
+        NoiseGeneratorSettings noiseGeneratorSettings = this.settings.value();
+        random.surfaceSystem()
+            .buildSurface(
+                random, biomeManager, biomes, noiseGeneratorSettings.useLegacyRandomSource(), context, chunk, noiseChunk, noiseGeneratorSettings.surfaceRule()
+            );
     }
 
     @Override
     public void applyCarvers(
         WorldGenRegion level,
         long seed,
+        RandomState random,
         BiomeManager biomeManager,
-        StructureFeatureManager structureFeatureManager,
+        StructureManager structureManager,
         ChunkAccess chunk,
         GenerationStep.Carving step
     ) {
-        BiomeManager biomeManager2 = biomeManager.withDifferentSource((x, y, z) -> this.biomeSource.getNoiseBiome(x, y, z, this.climateSampler()));
-        WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.seedUniquifier()));
+        BiomeManager biomeManager2 = biomeManager.withDifferentSource((ix, jx, kx) -> this.biomeSource.getNoiseBiome(ix, jx, kx, random.sampler()));
+        WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.generateUniqueSeed()));
         int i = 8;
         ChunkPos chunkPos = chunk.getPos();
-        NoiseChunk noiseChunk = chunk.getOrCreateNoiseChunk(
-            this.router, () -> new Beardifier(structureFeatureManager, chunk), this.settings.value(), this.globalFluidPicker, Blender.of(level)
-        );
+        NoiseChunk noiseChunk = chunk.getOrCreateNoiseChunk(chunkAccessx -> this.createNoiseChunk(chunkAccessx, structureManager, Blender.of(level), random));
         Aquifer aquifer = noiseChunk.aquifer();
-        CarvingContext carvingContext = new CarvingContext(this, level.registryAccess(), chunk.getHeightAccessorForGeneration(), noiseChunk);
+        CarvingContext carvingContext = new CarvingContext(
+            this, level.registryAccess(), chunk.getHeightAccessorForGeneration(), noiseChunk, random, this.settings.value().surfaceRule()
+        );
         CarvingMask carvingMask = ((ProtoChunk)chunk).getOrCreateCarvingMask(step);
 
         for (int j = -8; j <= 8; j++) {
@@ -302,11 +278,11 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                 ChunkPos chunkPos2 = new ChunkPos(chunkPos.x + j, chunkPos.z + k);
                 ChunkAccess chunkAccess = level.getChunk(chunkPos2.x, chunkPos2.z);
                 BiomeGenerationSettings biomeGenerationSettings = chunkAccess.carverBiome(
-                        () -> this.biomeSource
-                            .getNoiseBiome(QuartPos.fromBlock(chunkPos2.getMinBlockX()), 0, QuartPos.fromBlock(chunkPos2.getMinBlockZ()), this.climateSampler())
+                    () -> this.getBiomeGenerationSettings(
+                        this.biomeSource
+                            .getNoiseBiome(QuartPos.fromBlock(chunkPos2.getMinBlockX()), 0, QuartPos.fromBlock(chunkPos2.getMinBlockZ()), random.sampler())
                     )
-                    .value()
-                    .getGenerationSettings();
+                );
                 Iterable<Holder<ConfiguredWorldCarver<?>>> iterable = biomeGenerationSettings.getCarvers(step);
                 int l = 0;
 
@@ -324,29 +300,29 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
     }
 
     @Override
-    public CompletableFuture<ChunkAccess> fillFromNoise(Executor executor, Blender blender, StructureFeatureManager structureFeatureManager, ChunkAccess chunk) {
-        NoiseSettings noiseSettings = this.settings.value().noiseSettings();
-        LevelHeightAccessor levelHeightAccessor = chunk.getHeightAccessorForGeneration();
-        int i = Math.max(noiseSettings.minY(), levelHeightAccessor.getMinBuildHeight());
-        int j = Math.min(noiseSettings.minY() + noiseSettings.height(), levelHeightAccessor.getMaxBuildHeight());
-        int k = Mth.intFloorDiv(i, noiseSettings.getCellHeight());
-        int l = Mth.intFloorDiv(j - i, noiseSettings.getCellHeight());
-        if (l <= 0) {
+    public CompletableFuture<ChunkAccess> fillFromNoise(
+        Executor executor, Blender blender, RandomState random, StructureManager structureManager, ChunkAccess chunk
+    ) {
+        NoiseSettings noiseSettings = this.settings.value().noiseSettings().clampToHeightAccessor(chunk.getHeightAccessorForGeneration());
+        int i = noiseSettings.minY();
+        int j = Mth.intFloorDiv(i, noiseSettings.getCellHeight());
+        int k = Mth.intFloorDiv(noiseSettings.height(), noiseSettings.getCellHeight());
+        if (k <= 0) {
             return CompletableFuture.completedFuture(chunk);
         }
 
-        int m = chunk.getSectionIndex(l * noiseSettings.getCellHeight() - 1 + i);
-        int n = chunk.getSectionIndex(i);
+        int l = chunk.getSectionIndex(k * noiseSettings.getCellHeight() - 1 + i);
+        int m = chunk.getSectionIndex(i);
         Set<LevelChunkSection> set = Sets.newHashSet();
 
-        for (int o = m; o >= n; o--) {
-            LevelChunkSection levelChunkSection = chunk.getSection(o);
+        for (int n = l; n >= m; n--) {
+            LevelChunkSection levelChunkSection = chunk.getSection(n);
             levelChunkSection.acquire();
             set.add(levelChunkSection);
         }
 
         return CompletableFuture.supplyAsync(
-                Util.wrapThreadWithTaskName("wgen_fill_noise", () -> this.doFill(blender, structureFeatureManager, chunk, k, l)), Util.backgroundExecutor()
+                Util.wrapThreadWithTaskName("wgen_fill_noise", () -> this.doFill(blender, structureManager, random, chunk, j, k)), Util.backgroundExecutor()
             )
             .whenCompleteAsync((chunkAccess, throwable) -> {
                 for (LevelChunkSection levelChunkSectionx : set) {
@@ -355,11 +331,8 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
             }, executor);
     }
 
-    private ChunkAccess doFill(Blender blender, StructureFeatureManager structureFeatherManager, ChunkAccess chunk, int minCellY, int cellCountY) {
-        NoiseGeneratorSettings noiseGeneratorSettings = this.settings.value();
-        NoiseChunk noiseChunk = chunk.getOrCreateNoiseChunk(
-            this.router, () -> new Beardifier(structureFeatherManager, chunk), noiseGeneratorSettings, this.globalFluidPicker, blender
-        );
+    private ChunkAccess doFill(Blender blender, StructureManager structureManager, RandomState random, ChunkAccess chunk, int minCellY, int cellCountY) {
+        NoiseChunk noiseChunk = chunk.getOrCreateNoiseChunk(chunkAccess -> this.createNoiseChunk(chunkAccess, structureManager, blender, random));
         Heightmap heightmap = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
         Heightmap heightmap2 = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
         ChunkPos chunkPos = chunk.getPos();
@@ -368,9 +341,8 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         Aquifer aquifer = noiseChunk.aquifer();
         noiseChunk.initializeForFirstCellX();
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        NoiseSettings noiseSettings = noiseGeneratorSettings.noiseSettings();
-        int k = noiseSettings.getCellWidth();
-        int l = noiseSettings.getCellHeight();
+        int k = noiseChunk.cellWidth();
+        int l = noiseChunk.cellHeight();
         int m = 16 / k;
         int n = 16 / k;
 
@@ -462,17 +434,10 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         if (!this.settings.value().disableMobGeneration()) {
             ChunkPos chunkPos = level.getCenter();
             Holder<Biome> holder = level.getBiome(chunkPos.getWorldPosition().atY(level.getMaxBuildHeight() - 1));
-            WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.seedUniquifier()));
+            WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.generateUniqueSeed()));
             worldgenRandom.setDecorationSeed(level.getSeed(), chunkPos.getMinBlockX(), chunkPos.getMinBlockZ());
             NaturalSpawner.spawnMobsForChunkGeneration(level, holder, chunkPos, worldgenRandom);
         }
-    }
-
-    @Deprecated
-    public Optional<BlockState> topMaterial(
-        CarvingContext context, Function<BlockPos, Holder<Biome>> biomeMapper, ChunkAccess access, NoiseChunk chunk, BlockPos pos, boolean hasFluid
-    ) {
-        return this.surfaceSystem.topMaterial(this.settings.value().surfaceRule(), context, biomeMapper, access, chunk, pos, hasFluid);
     }
 }
 

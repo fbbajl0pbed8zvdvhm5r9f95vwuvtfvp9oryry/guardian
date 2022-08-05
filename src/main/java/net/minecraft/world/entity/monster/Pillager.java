@@ -11,7 +11,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.Container;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.SimpleContainer;
@@ -173,23 +173,21 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     public SpawnGroupData finalizeSpawn(
         ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
     ) {
-        this.populateDefaultEquipmentSlots(difficulty);
-        this.populateDefaultEquipmentEnchantments(difficulty);
+        RandomSource randomSource = level.getRandom();
+        this.populateDefaultEquipmentSlots(randomSource, difficulty);
+        this.populateDefaultEquipmentEnchantments(randomSource, difficulty);
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 
-    /**
-     * Gives armor or weapon for entity based on given DifficultyInstance
-     */
     @Override
-    protected void populateDefaultEquipmentSlots(DifficultyInstance difficulty) {
+    protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
         this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
     }
 
     @Override
-    protected void enchantSpawnedWeapon(float chanceMultiplier) {
-        super.enchantSpawnedWeapon(chanceMultiplier);
-        if (this.random.nextInt(300) == 0) {
+    protected void enchantSpawnedWeapon(RandomSource random, float chanceMultiplier) {
+        super.enchantSpawnedWeapon(random, chanceMultiplier);
+        if (random.nextInt(300) == 0) {
             ItemStack itemStack = this.getMainHandItem();
             if (itemStack.is(Items.CROSSBOW)) {
                 Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(itemStack);
@@ -243,12 +241,12 @@ public class Pillager extends AbstractIllager implements CrossbowAttackMob, Inve
     }
 
     @Override
-    public Container getInventory() {
+    public SimpleContainer getInventory() {
         return this.inventory;
     }
 
     /**
-     * Tests if this entity should pickup a weapon or an armor. Entity drops current weapon or armor if the new one is better.
+     * Tests if this entity should pick up a weapon or an armor piece. Entity drops current weapon or armor if the new one is better.
      */
     @Override
     protected void pickUpItem(ItemEntity itemEntity) {

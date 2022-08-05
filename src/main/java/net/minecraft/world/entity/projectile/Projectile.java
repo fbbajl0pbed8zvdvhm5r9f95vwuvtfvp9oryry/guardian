@@ -92,7 +92,7 @@ public abstract class Projectile extends Entity {
     @Override
     public void tick() {
         if (!this.hasBeenShot) {
-            this.gameEvent(GameEvent.PROJECTILE_SHOOT, this.getOwner(), this.blockPosition());
+            this.gameEvent(GameEvent.PROJECTILE_SHOOT, this.getOwner());
             this.hasBeenShot = true;
         }
 
@@ -126,9 +126,9 @@ public abstract class Projectile extends Entity {
         Vec3 vec3 = new Vec3(x, y, z)
             .normalize()
             .add(
-                this.random.nextGaussian() * 0.0075F * inaccuracy,
-                this.random.nextGaussian() * 0.0075F * inaccuracy,
-                this.random.nextGaussian() * 0.0075F * inaccuracy
+                this.random.triangle(0.0, 0.0172275 * inaccuracy),
+                this.random.triangle(0.0, 0.0172275 * inaccuracy),
+                this.random.triangle(0.0, 0.0172275 * inaccuracy)
             )
             .scale(velocity);
         this.setDeltaMovement(vec3);
@@ -155,12 +155,12 @@ public abstract class Projectile extends Entity {
         HitResult.Type type = result.getType();
         if (type == HitResult.Type.ENTITY) {
             this.onHitEntity((EntityHitResult)result);
+            this.level.gameEvent(GameEvent.PROJECTILE_LAND, result.getLocation(), GameEvent.Context.of(this, null));
         } else if (type == HitResult.Type.BLOCK) {
-            this.onHitBlock((BlockHitResult)result);
-        }
-
-        if (type != HitResult.Type.MISS) {
-            this.gameEvent(GameEvent.PROJECTILE_LAND, this.getOwner());
+            BlockHitResult blockHitResult = (BlockHitResult)result;
+            this.onHitBlock(blockHitResult);
+            BlockPos blockPos = blockHitResult.getBlockPos();
+            this.level.gameEvent(GameEvent.PROJECTILE_LAND, blockPos, GameEvent.Context.of(this, this.level.getBlockState(blockPos)));
         }
     }
 

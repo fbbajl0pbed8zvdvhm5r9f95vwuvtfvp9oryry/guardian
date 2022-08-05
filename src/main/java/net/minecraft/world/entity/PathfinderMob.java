@@ -28,7 +28,7 @@ public abstract class PathfinderMob extends Mob {
     }
 
     /**
-     * if the entity got a PathEntity it returns true, else false
+     * Returns whether the entity got a {@link net.minecraft.world.level.pathfinder.Path}.
      */
     public boolean isPathFinding() {
         return !this.getNavigation().isDone();
@@ -61,7 +61,7 @@ public abstract class PathfinderMob extends Mob {
                 double e = (entity.getY() - this.getY()) / f;
                 double g = (entity.getZ() - this.getZ()) / f;
                 this.setDeltaMovement(this.getDeltaMovement().add(Math.copySign(d * d * 0.4, d), Math.copySign(e * e * 0.4, e), Math.copySign(g * g * 0.4, g)));
-            } else {
+            } else if (this.shouldStayCloseToLeashHolder()) {
                 this.goalSelector.enableControlFlag(Goal.Flag.MOVE);
                 float h = 2.0F;
                 Vec3 vec3 = new Vec3(entity.getX() - this.getX(), entity.getY() - this.getY(), entity.getZ() - this.getZ())
@@ -70,6 +70,10 @@ public abstract class PathfinderMob extends Mob {
                 this.getNavigation().moveTo(this.getX() + vec3.x, this.getY() + vec3.y, this.getZ() + vec3.z, this.followLeashSpeed());
             }
         }
+    }
+
+    protected boolean shouldStayCloseToLeashHolder() {
+        return true;
     }
 
     protected double followLeashSpeed() {

@@ -8,12 +8,12 @@ public interface WorldlyContainer extends Container {
     int[] getSlotsForFace(Direction side);
 
     /**
-     * Returns true if automation can insert the given item in the given slot from the given side.
+     * Returns {@code true} if automation can insert the given item in the given slot from the given side.
      */
     boolean canPlaceItemThroughFace(int index, ItemStack itemStack, @Nullable Direction direction);
 
     /**
-     * Returns true if automation can extract the given item in the given slot from the given side.
+     * Returns {@code true} if automation can extract the given item in the given slot from the given side.
      */
     boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction);
 }

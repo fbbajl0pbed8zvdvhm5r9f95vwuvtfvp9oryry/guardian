@@ -10,14 +10,14 @@ import org.apache.commons.lang3.ArrayUtils;
 public class IntArrayTag extends CollectionTag<IntTag> {
     private static final int SELF_SIZE_IN_BITS = 192;
     public static final TagType<IntArrayTag> TYPE = new TagType.VariableSize<IntArrayTag>() {
-        public IntArrayTag load(DataInput input, int depth, NbtAccounter accounter) throws IOException {
-            accounter.accountBits(192L);
-            int i = input.readInt();
-            accounter.accountBits(32L * i);
-            int[] is = new int[i];
+        public IntArrayTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
+            nbtAccounter.accountBits(192L);
+            int j = dataInput.readInt();
+            nbtAccounter.accountBits(32L * j);
+            int[] is = new int[j];
 
-            for (int j = 0; j < i; j++) {
-                is[j] = input.readInt();
+            for (int k = 0; k < j; k++) {
+                is[k] = dataInput.readInt();
             }
 
             return new IntArrayTag(is);

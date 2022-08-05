@@ -46,7 +46,7 @@ public class MilkBucketItem extends Item {
     }
 
     /**
-     * returns the action that specifies what animation to play when the items is being used
+     * Returns the action that specifies what animation to play when the item is being used.
      */
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {

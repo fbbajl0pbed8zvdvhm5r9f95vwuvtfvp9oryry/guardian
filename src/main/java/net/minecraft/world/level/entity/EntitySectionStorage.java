@@ -27,30 +27,31 @@ public class EntitySectionStorage<T extends EntityAccess> {
     private final Long2ObjectMap<EntitySection<T>> sections = new Long2ObjectOpenHashMap<>();
     private final LongSortedSet sectionIds = new LongAVLTreeSet();
 
-    public EntitySectionStorage(Class<T> entityClass, Long2ObjectFunction<Visibility> intialSectionVisibility) {
+    public EntitySectionStorage(Class<T> entityClass, Long2ObjectFunction<Visibility> initialSectionVisibility) {
         this.entityClass = entityClass;
-        this.intialSectionVisibility = intialSectionVisibility;
+        this.intialSectionVisibility = initialSectionVisibility;
     }
 
     public void forEachAccessibleNonEmptySection(AABB boundingBox, Consumer<EntitySection<T>> consumer) {
-        int i = SectionPos.posToSectionCoord(boundingBox.minX - 2.0);
-        int j = SectionPos.posToSectionCoord(boundingBox.minY - 2.0);
-        int k = SectionPos.posToSectionCoord(boundingBox.minZ - 2.0);
-        int l = SectionPos.posToSectionCoord(boundingBox.maxX + 2.0);
-        int m = SectionPos.posToSectionCoord(boundingBox.maxY + 2.0);
-        int n = SectionPos.posToSectionCoord(boundingBox.maxZ + 2.0);
+        int i = 2;
+        int j = SectionPos.posToSectionCoord(boundingBox.minX - 2.0);
+        int k = SectionPos.posToSectionCoord(boundingBox.minY - 4.0);
+        int l = SectionPos.posToSectionCoord(boundingBox.minZ - 2.0);
+        int m = SectionPos.posToSectionCoord(boundingBox.maxX + 2.0);
+        int n = SectionPos.posToSectionCoord(boundingBox.maxY + 0.0);
+        int o = SectionPos.posToSectionCoord(boundingBox.maxZ + 2.0);
 
-        for (int o = i; o <= l; o++) {
-            long p = SectionPos.asLong(o, 0, 0);
-            long q = SectionPos.asLong(o, -1, -1);
-            LongIterator longIterator = this.sectionIds.subSet(p, q + 1L).iterator();
+        for (int p = j; p <= m; p++) {
+            long q = SectionPos.asLong(p, 0, 0);
+            long r = SectionPos.asLong(p, -1, -1);
+            LongIterator longIterator = this.sectionIds.subSet(q, r + 1L).iterator();
 
             while (longIterator.hasNext()) {
-                long r = longIterator.nextLong();
-                int s = SectionPos.y(r);
-                int t = SectionPos.z(r);
-                if (s >= j && s <= m && t >= k && t <= n) {
-                    EntitySection<T> entitySection = this.sections.get(r);
+                long s = longIterator.nextLong();
+                int t = SectionPos.y(s);
+                int u = SectionPos.z(s);
+                if (t >= k && t <= n && u >= l && u <= o) {
+                    EntitySection<T> entitySection = this.sections.get(s);
                     if (entitySection != null && !entitySection.isEmpty() && entitySection.getStatus().isAccessible()) {
                         consumer.accept(entitySection);
                     }

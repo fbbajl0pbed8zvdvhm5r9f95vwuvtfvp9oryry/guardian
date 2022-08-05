@@ -15,6 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 public class HoneycombItem extends Item {
     public static final Supplier<BiMap<Block, Block>> WAXABLES = Suppliers.memoize(
@@ -44,14 +45,14 @@ public class HoneycombItem extends Item {
     }
 
     /**
-     * Called when this item is used when targetting a Block
+     * Called when this item is used when targeting a Block
      */
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
         BlockPos blockPos = context.getClickedPos();
         BlockState blockState = level.getBlockState(blockPos);
-        return getWaxed(blockState).map(state -> {
+        return getWaxed(blockState).map(blockStatex -> {
             Player player = context.getPlayer();
             ItemStack itemStack = context.getItemInHand();
             if (player instanceof ServerPlayer) {
@@ -59,7 +60,8 @@ public class HoneycombItem extends Item {
             }
 
             itemStack.shrink(1);
-            level.setBlock(blockPos, state, 11);
+            level.setBlock(blockPos, blockStatex, 11);
+            level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, blockStatex));
             level.levelEvent(player, 3003, blockPos, 0);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }).orElse(InteractionResult.PASS);

@@ -20,10 +20,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.util.StringUtil;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.LevelResource;
 import org.slf4j.Logger;
 
@@ -54,7 +54,7 @@ public class OldUsersConverter {
             server.getProfileRepository().findProfilesByNames(strings, Agent.MINECRAFT, callback);
         } else {
             for (String string : strings) {
-                UUID uUID = Player.createPlayerUUID(new GameProfile(null, string));
+                UUID uUID = UUIDUtil.getOrCreatePlayerUUID(new GameProfile(null, string));
                 GameProfile gameProfile = new GameProfile(uUID, string);
                 callback.onProfileLookupSucceeded(gameProfile);
             }
@@ -263,7 +263,7 @@ public class OldUsersConverter {
                 lookupPlayers(server, Lists.newArrayList(username), profileLookupCallback);
                 return !list.isEmpty() && list.get(0).getId() != null ? list.get(0).getId() : null;
             } else {
-                return Player.createPlayerUUID(new GameProfile(null, username));
+                return UUIDUtil.getOrCreatePlayerUUID(new GameProfile(null, username));
             }
         } else {
             try {

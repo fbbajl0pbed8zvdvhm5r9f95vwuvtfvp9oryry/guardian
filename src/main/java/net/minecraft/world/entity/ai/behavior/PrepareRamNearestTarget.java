@@ -160,7 +160,7 @@ public class PrepareRamNearestTarget<E extends PathfinderMob> extends Behavior<E
     private void chooseRamPosition(PathfinderMob pathfinder, LivingEntity entity) {
         this.reachedRamPositionTimestamp = Optional.empty();
         this.ramCandidate = this.calculateRammingStartPosition(pathfinder, entity)
-            .map(pos -> new PrepareRamNearestTarget.RamCandidate(pos, entity.blockPosition(), entity));
+            .map(blockPos -> new PrepareRamNearestTarget.RamCandidate(blockPos, entity.blockPosition(), entity));
     }
 
     public static class RamCandidate {

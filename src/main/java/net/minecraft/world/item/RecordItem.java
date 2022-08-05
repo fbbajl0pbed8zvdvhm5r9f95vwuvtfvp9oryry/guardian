@@ -8,7 +8,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionResult;
@@ -23,16 +22,18 @@ public class RecordItem extends Item {
     private static final Map<SoundEvent, RecordItem> BY_NAME = Maps.newHashMap();
     private final int analogOutput;
     private final SoundEvent sound;
+    private final int lengthInTicks;
 
-    protected RecordItem(int analogOutput, SoundEvent sound, Item.Properties properties) {
+    protected RecordItem(int analogOutput, SoundEvent sound, Item.Properties properties, int lengthInSeconds) {
         super(properties);
         this.analogOutput = analogOutput;
         this.sound = sound;
+        this.lengthInTicks = lengthInSeconds * 20;
         BY_NAME.put(this.sound, this);
     }
 
     /**
-     * Called when this item is used when targetting a Block
+     * Called when this item is used when targeting a Block
      */
     @Override
     public InteractionResult useOn(UseOnContext context) {
@@ -42,7 +43,7 @@ public class RecordItem extends Item {
         if (blockState.is(Blocks.JUKEBOX) && !blockState.getValue(JukeboxBlock.HAS_RECORD)) {
             ItemStack itemStack = context.getItemInHand();
             if (!level.isClientSide) {
-                ((JukeboxBlock)Blocks.JUKEBOX).setRecord(level, blockPos, blockState, itemStack);
+                ((JukeboxBlock)Blocks.JUKEBOX).setRecord(context.getPlayer(), level, blockPos, blockState, itemStack);
                 level.levelEvent(null, 1010, blockPos, Item.getId(this));
                 itemStack.shrink(1);
                 Player player = context.getPlayer();
@@ -62,7 +63,7 @@ public class RecordItem extends Item {
     }
 
     /**
-     * allows items to add custom lines of information to the mouseover description
+     * Allows items to add custom lines of information to the mouseover description.
      */
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
@@ -70,7 +71,7 @@ public class RecordItem extends Item {
     }
 
     public MutableComponent getDisplayName() {
-        return new TranslatableComponent(this.getDescriptionId() + ".desc");
+        return Component.translatable(this.getDescriptionId() + ".desc");
     }
 
     @Nullable
@@ -80,6 +81,10 @@ public class RecordItem extends Item {
 
     public SoundEvent getSound() {
         return this.sound;
+    }
+
+    public int getLengthInTicks() {
+        return this.lengthInTicks;
     }
 }
 

@@ -93,9 +93,9 @@ public class UpgradeData {
         );
     }
 
-    private static <T> void loadTicks(CompoundTag tag, String indenifier, Function<String, Optional<T>> valueFunction, List<SavedTick<T>> ticks) {
-        if (tag.contains(indenifier, 9)) {
-            for (Tag tag2 : tag.getList(indenifier, 10)) {
+    private static <T> void loadTicks(CompoundTag tag, String identifier, Function<String, Optional<T>> valueFunction, List<SavedTick<T>> ticks) {
+        if (tag.contains(identifier, 9)) {
+            for (Tag tag2 : tag.getList(identifier, 10)) {
                 SavedTick.loadTick((CompoundTag)tag2, valueFunction).ifPresent(ticks::add);
             }
         }

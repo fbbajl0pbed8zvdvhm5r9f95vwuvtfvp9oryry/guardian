@@ -9,7 +9,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ComponentArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -73,21 +72,21 @@ public class RaidCommand {
         if (raid != null) {
             int i = raid.getMaxBadOmenLevel();
             if (level > i) {
-                source.sendFailure(new TextComponent("Sorry, the max bad omen level you can set is " + i));
+                source.sendFailure(Component.literal("Sorry, the max bad omen level you can set is " + i));
             } else {
                 int j = raid.getBadOmenLevel();
                 raid.setBadOmenLevel(level);
-                source.sendSuccess(new TextComponent("Changed village's bad omen level from " + j + " to " + level), false);
+                source.sendSuccess(Component.literal("Changed village's bad omen level from " + j + " to " + level), false);
             }
         } else {
-            source.sendFailure(new TextComponent("No raid found here"));
+            source.sendFailure(Component.literal("No raid found here"));
         }
 
         return 1;
     }
 
     private static int spawnLeader(CommandSourceStack source) {
-        source.sendSuccess(new TextComponent("Spawned a raid captain"), false);
+        source.sendSuccess(Component.literal("Spawned a raid captain"), false);
         Raider raider = EntityType.PILLAGER.create(source.getLevel());
         raider.setPatrolLeader(true);
         raider.setItemSlot(EquipmentSlot.HEAD, Raid.getLeaderBannerInstance());
@@ -109,7 +108,7 @@ public class RaidCommand {
         ServerPlayer serverPlayer = source.getPlayerOrException();
         BlockPos blockPos = serverPlayer.blockPosition();
         if (serverPlayer.getLevel().isRaided(blockPos)) {
-            source.sendFailure(new TextComponent("Raid already started close by"));
+            source.sendFailure(Component.literal("Raid already started close by"));
             return -1;
         }
 
@@ -118,9 +117,9 @@ public class RaidCommand {
         if (raid != null) {
             raid.setBadOmenLevel(badOmenLevel);
             raids.setDirty();
-            source.sendSuccess(new TextComponent("Created a raid in your local village"), false);
+            source.sendSuccess(Component.literal("Created a raid in your local village"), false);
         } else {
-            source.sendFailure(new TextComponent("Failed to create a raid in your local village"));
+            source.sendFailure(Component.literal("Failed to create a raid in your local village"));
         }
 
         return 1;
@@ -132,10 +131,10 @@ public class RaidCommand {
         Raid raid = serverPlayer.getLevel().getRaidAt(blockPos);
         if (raid != null) {
             raid.stop();
-            source.sendSuccess(new TextComponent("Stopped raid"), false);
+            source.sendSuccess(Component.literal("Stopped raid"), false);
             return 1;
         } else {
-            source.sendFailure(new TextComponent("No raid here"));
+            source.sendFailure(Component.literal("No raid here"));
             return -1;
         }
     }
@@ -145,7 +144,7 @@ public class RaidCommand {
         if (raid != null) {
             StringBuilder stringBuilder = new StringBuilder();
             stringBuilder.append("Found a started raid! ");
-            source.sendSuccess(new TextComponent(stringBuilder.toString()), false);
+            source.sendSuccess(Component.literal(stringBuilder.toString()), false);
             stringBuilder = new StringBuilder();
             stringBuilder.append("Num groups spawned: ");
             stringBuilder.append(raid.getGroupsSpawned());
@@ -157,10 +156,10 @@ public class RaidCommand {
             stringBuilder.append(raid.getHealthOfLivingRaiders());
             stringBuilder.append(" / ");
             stringBuilder.append(raid.getTotalHealth());
-            source.sendSuccess(new TextComponent(stringBuilder.toString()), false);
+            source.sendSuccess(Component.literal(stringBuilder.toString()), false);
             return 1;
         } else {
-            source.sendFailure(new TextComponent("Found no started raids"));
+            source.sendFailure(Component.literal("Found no started raids"));
             return 0;
         }
     }

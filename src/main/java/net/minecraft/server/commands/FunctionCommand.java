@@ -8,7 +8,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.item.FunctionArgument;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.ServerFunctionManager;
 
 public class FunctionCommand {
@@ -38,9 +38,9 @@ public class FunctionCommand {
         }
 
         if (functions.size() == 1) {
-            source.sendSuccess(new TranslatableComponent("commands.function.success.single", i, functions.iterator().next().getId()), true);
+            source.sendSuccess(Component.translatable("commands.function.success.single", i, functions.iterator().next().getId()), true);
         } else {
-            source.sendSuccess(new TranslatableComponent("commands.function.success.multiple", i, functions.size()), true);
+            source.sendSuccess(Component.translatable("commands.function.success.multiple", i, functions.size()), true);
         }
 
         return i;

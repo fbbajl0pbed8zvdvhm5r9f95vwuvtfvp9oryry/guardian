@@ -1,9 +1,9 @@
 package net.minecraft.world.level.block;
 
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -56,8 +56,11 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
         return blockState == null ? null : this.defaultBlockState().setValue(FACING, blockState.getValue(FACING));
     }
 
+    /**
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
+     */
     @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (state.getValue(LIT)) {
             Direction direction = state.getValue(FACING).getOpposite();
             double d = 0.27;
@@ -75,7 +78,7 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
     }
 
     /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -84,7 +87,7 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState rotate(BlockState state, Rotation rotation) {
@@ -93,7 +96,7 @@ public class RedstoneWallTorchBlock extends RedstoneTorchBlock {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {

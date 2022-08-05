@@ -20,7 +20,7 @@ import net.minecraft.world.phys.AABB;
 
 public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
     /**
-     * Dispense the specified stack, play the dispense sound and spawn particles.
+     * Dispense the specified stack, play the dispense sound, and spawn particles.
      */
     @Override
     protected ItemStack execute(BlockSource source, ItemStack stack) {

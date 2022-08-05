@@ -134,7 +134,7 @@ public final class Ingredient implements Predicate<ItemStack> {
     }
 
     public static Ingredient fromNetwork(FriendlyByteBuf buffer) {
-        return fromValues(buffer.readList(FriendlyByteBuf::readItem).stream().map(Ingredient.ItemValue::new));
+        return fromValues(buffer.<ItemStack>readList(FriendlyByteBuf::readItem).stream().map(Ingredient.ItemValue::new));
     }
 
     public static Ingredient fromJson(@Nullable JsonElement json) {

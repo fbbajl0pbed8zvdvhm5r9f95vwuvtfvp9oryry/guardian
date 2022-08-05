@@ -6,24 +6,24 @@ import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.protocol.game.ClientboundBlockBreakAckPacket;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 public class ServerPlayerGameMode {
@@ -122,86 +122,67 @@ public class ServerPlayerGameMode {
         return f;
     }
 
-    public void handleBlockBreakAction(BlockPos pos, ServerboundPlayerActionPacket.Action action, Direction direction, int i) {
-        double d = this.player.getX() - (pos.getX() + 0.5);
-        double e = this.player.getY() - (pos.getY() + 0.5) + 1.5;
-        double f = this.player.getZ() - (pos.getZ() + 0.5);
-        double g = d * d + e * e + f * f;
-        if (g > 36.0) {
-            BlockState blockState;
-            if (this.player.level.getServer() != null
-                && this.player.chunkPosition().getChessboardDistance(new ChunkPos(pos)) < this.player.level.getServer().getPlayerList().getViewDistance()) {
-                blockState = this.level.getBlockState(pos);
-            } else {
-                blockState = Blocks.AIR.defaultBlockState();
-            }
+    private void debugLogging(BlockPos blockPos, boolean bl, int i, String string) {
+    }
 
-            this.player.connection.send(new ClientboundBlockBreakAckPacket(pos, blockState, action, false, "too far"));
-        } else if (pos.getY() >= i) {
-            this.player.connection.send(new ClientboundBlockBreakAckPacket(pos, this.level.getBlockState(pos), action, false, "too high"));
+    public void handleBlockBreakAction(BlockPos pos, ServerboundPlayerActionPacket.Action action, Direction face, int maxBuildHeight, int sequence) {
+        if (this.player.getEyePosition().distanceToSqr(Vec3.atCenterOf(pos)) > ServerGamePacketListenerImpl.MAX_INTERACTION_DISTANCE) {
+            this.debugLogging(pos, false, sequence, "too far");
+        } else if (pos.getY() >= maxBuildHeight) {
+            this.player.connection.send(new ClientboundBlockUpdatePacket(pos, this.level.getBlockState(pos)));
+            this.debugLogging(pos, false, sequence, "too high");
         } else {
             if (action == ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK) {
                 if (!this.level.mayInteract(this.player, pos)) {
-                    this.player.connection.send(new ClientboundBlockBreakAckPacket(pos, this.level.getBlockState(pos), action, false, "may not interact"));
+                    this.player.connection.send(new ClientboundBlockUpdatePacket(pos, this.level.getBlockState(pos)));
+                    this.debugLogging(pos, false, sequence, "may not interact");
                     return;
                 }
 
                 if (this.isCreative()) {
-                    this.destroyAndAck(pos, action, "creative destroy");
+                    this.destroyAndAck(pos, sequence, "creative destroy");
                     return;
                 }
 
                 if (this.player.blockActionRestricted(this.level, pos, this.gameModeForPlayer)) {
-                    this.player
-                        .connection
-                        .send(new ClientboundBlockBreakAckPacket(pos, this.level.getBlockState(pos), action, false, "block action restricted"));
+                    this.player.connection.send(new ClientboundBlockUpdatePacket(pos, this.level.getBlockState(pos)));
+                    this.debugLogging(pos, false, sequence, "block action restricted");
                     return;
                 }
 
                 this.destroyProgressStart = this.gameTicks;
-                float h = 1.0F;
-                BlockState blockState3 = this.level.getBlockState(pos);
-                if (!blockState3.isAir()) {
-                    blockState3.attack(this.level, pos, this.player);
-                    h = blockState3.getDestroyProgress(this.player, this.player.level, pos);
+                float f = 1.0F;
+                BlockState blockState = this.level.getBlockState(pos);
+                if (!blockState.isAir()) {
+                    blockState.attack(this.level, pos, this.player);
+                    f = blockState.getDestroyProgress(this.player, this.player.level, pos);
                 }
 
-                if (!blockState3.isAir() && h >= 1.0F) {
-                    this.destroyAndAck(pos, action, "insta mine");
+                if (!blockState.isAir() && f >= 1.0F) {
+                    this.destroyAndAck(pos, sequence, "insta mine");
                 } else {
                     if (this.isDestroyingBlock) {
-                        this.player
-                            .connection
-                            .send(
-                                new ClientboundBlockBreakAckPacket(
-                                    this.destroyPos,
-                                    this.level.getBlockState(this.destroyPos),
-                                    ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK,
-                                    false,
-                                    "abort destroying since another started (client insta mine, server disagreed)"
-                                )
-                            );
+                        this.player.connection.send(new ClientboundBlockUpdatePacket(this.destroyPos, this.level.getBlockState(this.destroyPos)));
+                        this.debugLogging(pos, false, sequence, "abort destroying since another started (client insta mine, server disagreed)");
                     }
 
                     this.isDestroyingBlock = true;
                     this.destroyPos = pos.immutable();
-                    int j = (int)(h * 10.0F);
-                    this.level.destroyBlockProgress(this.player.getId(), pos, j);
-                    this.player
-                        .connection
-                        .send(new ClientboundBlockBreakAckPacket(pos, this.level.getBlockState(pos), action, true, "actual start of destroying"));
-                    this.lastSentState = j;
+                    int i = (int)(f * 10.0F);
+                    this.level.destroyBlockProgress(this.player.getId(), pos, i);
+                    this.debugLogging(pos, true, sequence, "actual start of destroying");
+                    this.lastSentState = i;
                 }
             } else if (action == ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK) {
                 if (pos.equals(this.destroyPos)) {
-                    int k = this.gameTicks - this.destroyProgressStart;
-                    BlockState blockState4 = this.level.getBlockState(pos);
-                    if (!blockState4.isAir()) {
-                        float l = blockState4.getDestroyProgress(this.player, this.player.level, pos) * (k + 1);
-                        if (l >= 0.7F) {
+                    int j = this.gameTicks - this.destroyProgressStart;
+                    BlockState blockState2 = this.level.getBlockState(pos);
+                    if (!blockState2.isAir()) {
+                        float g = blockState2.getDestroyProgress(this.player, this.player.level, pos) * (j + 1);
+                        if (g >= 0.7F) {
                             this.isDestroyingBlock = false;
                             this.level.destroyBlockProgress(this.player.getId(), pos, -1);
-                            this.destroyAndAck(pos, action, "destroyed");
+                            this.destroyAndAck(pos, sequence, "destroyed");
                             return;
                         }
 
@@ -214,32 +195,27 @@ public class ServerPlayerGameMode {
                     }
                 }
 
-                this.player.connection.send(new ClientboundBlockBreakAckPacket(pos, this.level.getBlockState(pos), action, true, "stopped destroying"));
+                this.debugLogging(pos, true, sequence, "stopped destroying");
             } else if (action == ServerboundPlayerActionPacket.Action.ABORT_DESTROY_BLOCK) {
                 this.isDestroyingBlock = false;
                 if (!Objects.equals(this.destroyPos, pos)) {
                     LOGGER.warn("Mismatch in destroy block pos: {} {}", this.destroyPos, pos);
                     this.level.destroyBlockProgress(this.player.getId(), this.destroyPos, -1);
-                    this.player
-                        .connection
-                        .send(
-                            new ClientboundBlockBreakAckPacket(
-                                this.destroyPos, this.level.getBlockState(this.destroyPos), action, true, "aborted mismatched destroying"
-                            )
-                        );
+                    this.debugLogging(pos, true, sequence, "aborted mismatched destroying");
                 }
 
                 this.level.destroyBlockProgress(this.player.getId(), pos, -1);
-                this.player.connection.send(new ClientboundBlockBreakAckPacket(pos, this.level.getBlockState(pos), action, true, "aborted destroying"));
+                this.debugLogging(pos, true, sequence, "aborted destroying");
             }
         }
     }
 
-    public void destroyAndAck(BlockPos pos, ServerboundPlayerActionPacket.Action action, String reason) {
+    public void destroyAndAck(BlockPos pos, int i, String string) {
         if (this.destroyBlock(pos)) {
-            this.player.connection.send(new ClientboundBlockBreakAckPacket(pos, this.level.getBlockState(pos), action, true, reason));
+            this.debugLogging(pos, true, i, string);
         } else {
-            this.player.connection.send(new ClientboundBlockBreakAckPacket(pos, this.level.getBlockState(pos), action, false, reason));
+            this.player.connection.send(new ClientboundBlockUpdatePacket(pos, this.level.getBlockState(pos)));
+            this.debugLogging(pos, false, i, string);
         }
     }
 
@@ -305,7 +281,10 @@ public class ServerPlayerGameMode {
             return interactionResultHolder.getResult();
         }
 
-        player.setItemInHand(hand, itemStack);
+        if (stack != itemStack) {
+            player.setItemInHand(hand, itemStack);
+        }
+
         if (this.isCreative()) {
             itemStack.setCount(i);
             if (itemStack.isDamageableItem() && itemStack.getDamageValue() != j) {

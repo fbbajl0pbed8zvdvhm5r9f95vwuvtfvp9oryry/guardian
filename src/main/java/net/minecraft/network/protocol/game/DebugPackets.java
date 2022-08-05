@@ -27,6 +27,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.damagesource.EntityDamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.Brain;
@@ -39,6 +40,7 @@ import net.minecraft.world.entity.ai.memory.ExpirableValue;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.animal.Bee;
+import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
@@ -52,6 +54,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 public class DebugPackets {
@@ -113,7 +116,7 @@ public class DebugPackets {
     public static void sendBeeInfo(Bee bee) {
     }
 
-    public static void sendGameEventInfo(Level level, GameEvent gameEvent, BlockPos pos) {
+    public static void sendGameEventInfo(Level level, GameEvent gameEvent, Vec3 pos) {
     }
 
     public static void sendGameEventListenerInfo(Level level, GameEventListener gameEventListener) {
@@ -132,19 +135,22 @@ public class DebugPackets {
             buffer.writeUtf("");
         }
 
-        if (brain.hasMemoryValue(MemoryModuleType.PATH)) {
-            buffer.writeBoolean(true);
-            Path path = brain.getMemory(MemoryModuleType.PATH).get();
-            path.writeToStream(buffer);
-        } else {
-            buffer.writeBoolean(false);
-        }
-
+        buffer.writeOptional(
+            brain.hasMemoryValue(MemoryModuleType.PATH) ? brain.getMemory(MemoryModuleType.PATH) : Optional.empty(),
+            (friendlyByteBuf, path) -> path.writeToStream(friendlyByteBuf)
+        );
         if (livingEntity instanceof Villager villager) {
             boolean bl = villager.wantsToSpawnGolem(l);
             buffer.writeBoolean(bl);
         } else {
             buffer.writeBoolean(false);
+        }
+
+        if (livingEntity.getType() == EntityType.WARDEN) {
+            Warden warden = (Warden)livingEntity;
+            buffer.writeInt(warden.getClientAngerLevel());
+        } else {
+            buffer.writeInt(-1);
         }
 
         buffer.writeCollection(brain.getActiveActivities(), (friendlyByteBuf, activity) -> friendlyByteBuf.writeUtf(activity.getName()));
@@ -274,7 +280,7 @@ public class DebugPackets {
     private static void sendPacketToAllPlayers(ServerLevel level, FriendlyByteBuf buffer, ResourceLocation identifier) {
         Packet<?> packet = new ClientboundCustomPayloadPacket(identifier, buffer);
 
-        for (Player player : level.getLevel().players()) {
+        for (Player player : level.players()) {
             ((ServerPlayer)player).connection.send(packet);
         }
     }

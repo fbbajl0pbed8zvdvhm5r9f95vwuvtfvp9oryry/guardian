@@ -14,7 +14,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 public class AdvancementCommands {
@@ -262,7 +262,7 @@ public class AdvancementCommands {
             if (advancements.size() == 1) {
                 if (targets.size() == 1) {
                     throw new CommandRuntimeException(
-                        new TranslatableComponent(
+                        Component.translatable(
                             action.getKey() + ".one.to.one.failure",
                             advancements.iterator().next().getChatComponent(),
                             targets.iterator().next().getDisplayName()
@@ -270,21 +270,21 @@ public class AdvancementCommands {
                     );
                 } else {
                     throw new CommandRuntimeException(
-                        new TranslatableComponent(action.getKey() + ".one.to.many.failure", advancements.iterator().next().getChatComponent(), targets.size())
+                        Component.translatable(action.getKey() + ".one.to.many.failure", advancements.iterator().next().getChatComponent(), targets.size())
                     );
                 }
             } else if (targets.size() == 1) {
                 throw new CommandRuntimeException(
-                    new TranslatableComponent(action.getKey() + ".many.to.one.failure", advancements.size(), targets.iterator().next().getDisplayName())
+                    Component.translatable(action.getKey() + ".many.to.one.failure", advancements.size(), targets.iterator().next().getDisplayName())
                 );
             } else {
-                throw new CommandRuntimeException(new TranslatableComponent(action.getKey() + ".many.to.many.failure", advancements.size(), targets.size()));
+                throw new CommandRuntimeException(Component.translatable(action.getKey() + ".many.to.many.failure", advancements.size(), targets.size()));
             }
         } else {
             if (advancements.size() == 1) {
                 if (targets.size() == 1) {
                     source.sendSuccess(
-                        new TranslatableComponent(
+                        Component.translatable(
                             action.getKey() + ".one.to.one.success",
                             advancements.iterator().next().getChatComponent(),
                             targets.iterator().next().getDisplayName()
@@ -293,16 +293,16 @@ public class AdvancementCommands {
                     );
                 } else {
                     source.sendSuccess(
-                        new TranslatableComponent(action.getKey() + ".one.to.many.success", advancements.iterator().next().getChatComponent(), targets.size()),
+                        Component.translatable(action.getKey() + ".one.to.many.success", advancements.iterator().next().getChatComponent(), targets.size()),
                         true
                     );
                 }
             } else if (targets.size() == 1) {
                 source.sendSuccess(
-                    new TranslatableComponent(action.getKey() + ".many.to.one.success", advancements.size(), targets.iterator().next().getDisplayName()), true
+                    Component.translatable(action.getKey() + ".many.to.one.success", advancements.size(), targets.iterator().next().getDisplayName()), true
                 );
             } else {
-                source.sendSuccess(new TranslatableComponent(action.getKey() + ".many.to.many.success", advancements.size(), targets.size()), true);
+                source.sendSuccess(Component.translatable(action.getKey() + ".many.to.many.success", advancements.size(), targets.size()), true);
             }
 
             return i;
@@ -319,9 +319,7 @@ public class AdvancementCommands {
     ) {
         int i = 0;
         if (!advancement.getCriteria().containsKey(criterionName)) {
-            throw new CommandRuntimeException(
-                new TranslatableComponent("commands.advancement.criterionNotFound", advancement.getChatComponent(), criterionName)
-            );
+            throw new CommandRuntimeException(Component.translatable("commands.advancement.criterionNotFound", advancement.getChatComponent(), criterionName));
         }
 
         for (ServerPlayer serverPlayer : targets) {
@@ -333,7 +331,7 @@ public class AdvancementCommands {
         if (i == 0) {
             if (targets.size() == 1) {
                 throw new CommandRuntimeException(
-                    new TranslatableComponent(
+                    Component.translatable(
                         action.getKey() + ".criterion.to.one.failure",
                         criterionName,
                         advancement.getChatComponent(),
@@ -342,13 +340,13 @@ public class AdvancementCommands {
                 );
             } else {
                 throw new CommandRuntimeException(
-                    new TranslatableComponent(action.getKey() + ".criterion.to.many.failure", criterionName, advancement.getChatComponent(), targets.size())
+                    Component.translatable(action.getKey() + ".criterion.to.many.failure", criterionName, advancement.getChatComponent(), targets.size())
                 );
             }
         } else {
             if (targets.size() == 1) {
                 source.sendSuccess(
-                    new TranslatableComponent(
+                    Component.translatable(
                         action.getKey() + ".criterion.to.one.success",
                         criterionName,
                         advancement.getChatComponent(),
@@ -358,8 +356,7 @@ public class AdvancementCommands {
                 );
             } else {
                 source.sendSuccess(
-                    new TranslatableComponent(action.getKey() + ".criterion.to.many.success", criterionName, advancement.getChatComponent(), targets.size()),
-                    true
+                    Component.translatable(action.getKey() + ".criterion.to.many.success", criterionName, advancement.getChatComponent(), targets.size()), true
                 );
             }
 
@@ -398,11 +395,6 @@ public class AdvancementCommands {
 
     enum Action {
         GRANT("grant") {
-            /**
-             * Applies this action to the given advancement.
-             * 
-             * @return True if the player was affected.
-             */
             @Override
             protected boolean perform(ServerPlayer player, Advancement advancement) {
                 AdvancementProgress advancementProgress = player.getAdvancements().getOrStartProgress(advancement);
@@ -417,22 +409,12 @@ public class AdvancementCommands {
                 return true;
             }
 
-            /**
-             * Applies this action to the given criterion.
-             * 
-             * @return True if the player was affected.
-             */
             @Override
             protected boolean performCriterion(ServerPlayer player, Advancement advancement, String criterionName) {
                 return player.getAdvancements().award(advancement, criterionName);
             }
         },
         REVOKE("revoke") {
-            /**
-             * Applies this action to the given advancement.
-             * 
-             * @return True if the player was affected.
-             */
             @Override
             protected boolean perform(ServerPlayer player, Advancement advancement) {
                 AdvancementProgress advancementProgress = player.getAdvancements().getOrStartProgress(advancement);
@@ -447,11 +429,6 @@ public class AdvancementCommands {
                 return true;
             }
 
-            /**
-             * Applies this action to the given criterion.
-             * 
-             * @return True if the player was affected.
-             */
             @Override
             protected boolean performCriterion(ServerPlayer player, Advancement advancement, String criterionName) {
                 return player.getAdvancements().revoke(advancement, criterionName);
@@ -465,7 +442,7 @@ public class AdvancementCommands {
         }
 
         /**
-         * Applies this action to all of the given advancements.
+         * Applies this action to all the given advancements.
          * 
          * @return The number of players affected.
          */

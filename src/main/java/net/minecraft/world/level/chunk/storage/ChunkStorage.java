@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
@@ -23,11 +24,15 @@ public class ChunkStorage implements AutoCloseable {
     private final IOWorker worker;
     protected final DataFixer fixerUpper;
     @Nullable
-    private LegacyStructureDataHandler legacyStructureHandler;
+    private volatile LegacyStructureDataHandler legacyStructureHandler;
 
     public ChunkStorage(Path regionFolder, DataFixer fixerUpper, boolean sync) {
         this.fixerUpper = fixerUpper;
         this.worker = new IOWorker(regionFolder, sync, "chunk");
+    }
+
+    public boolean isOldChunkAround(ChunkPos chunkPos, int i) {
+        return this.worker.isOldChunkAround(chunkPos, i);
     }
 
     public CompoundTag upgradeChunkTag(
@@ -40,11 +45,8 @@ public class ChunkStorage implements AutoCloseable {
         if (i < 1493) {
             chunkData = NbtUtils.update(this.fixerUpper, DataFixTypes.CHUNK, chunkData, i, 1493);
             if (chunkData.getCompound("Level").getBoolean("hasLegacyStructureData")) {
-                if (this.legacyStructureHandler == null) {
-                    this.legacyStructureHandler = LegacyStructureDataHandler.getLegacyStructureHandler(levelKey, storage.get());
-                }
-
-                chunkData = this.legacyStructureHandler.updateFromLegacy(chunkData);
+                LegacyStructureDataHandler legacyStructureDataHandler = this.getLegacyStructureHandler(levelKey, storage);
+                chunkData = legacyStructureDataHandler.updateFromLegacy(chunkData);
             }
         }
 
@@ -56,6 +58,20 @@ public class ChunkStorage implements AutoCloseable {
 
         chunkData.remove("__context");
         return chunkData;
+    }
+
+    private LegacyStructureDataHandler getLegacyStructureHandler(ResourceKey<Level> resourceKey, Supplier<DimensionDataStorage> supplier) {
+        LegacyStructureDataHandler legacyStructureDataHandler = this.legacyStructureHandler;
+        if (legacyStructureDataHandler == null) {
+            synchronized (this) {
+                legacyStructureDataHandler = this.legacyStructureHandler;
+                if (legacyStructureDataHandler == null) {
+                    this.legacyStructureHandler = legacyStructureDataHandler = LegacyStructureDataHandler.getLegacyStructureHandler(resourceKey, supplier.get());
+                }
+            }
+        }
+
+        return legacyStructureDataHandler;
     }
 
     public static void injectDatafixingContext(
@@ -71,9 +87,8 @@ public class ChunkStorage implements AutoCloseable {
         return chunkData.contains("DataVersion", 99) ? chunkData.getInt("DataVersion") : -1;
     }
 
-    @Nullable
-    public CompoundTag read(ChunkPos chunkPos) throws IOException {
-        return this.worker.load(chunkPos);
+    public CompletableFuture<Optional<CompoundTag>> read(ChunkPos chunkPos) {
+        return this.worker.loadAsync(chunkPos);
     }
 
     public void write(ChunkPos chunkPos, CompoundTag chunkData) {

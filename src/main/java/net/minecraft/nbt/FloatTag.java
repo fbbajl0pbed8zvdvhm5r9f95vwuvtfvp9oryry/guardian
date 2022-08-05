@@ -9,9 +9,9 @@ public class FloatTag extends NumericTag {
     private static final int SELF_SIZE_IN_BITS = 96;
     public static final FloatTag ZERO = new FloatTag(0.0F);
     public static final TagType<FloatTag> TYPE = new TagType.StaticSize<FloatTag>() {
-        public FloatTag load(DataInput input, int depth, NbtAccounter accounter) throws IOException {
-            accounter.accountBits(96L);
-            return FloatTag.valueOf(input.readFloat());
+        public FloatTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
+            nbtAccounter.accountBits(96L);
+            return FloatTag.valueOf(dataInput.readFloat());
         }
 
         @Override

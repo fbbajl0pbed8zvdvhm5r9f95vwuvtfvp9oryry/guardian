@@ -1,14 +1,12 @@
 package net.minecraft.world.level.storage;
 
-import java.io.File;
+import java.nio.file.Path;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.WorldVersion;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -20,11 +18,11 @@ public class LevelSummary implements Comparable<LevelSummary> {
     private final String levelId;
     private final boolean requiresManualConversion;
     private final boolean locked;
-    private final File icon;
+    private final Path icon;
     @Nullable
     private Component info;
 
-    public LevelSummary(LevelSettings settings, LevelVersion levelVersion, String levelId, boolean requiresManualConversion, boolean locked, File icon) {
+    public LevelSummary(LevelSettings settings, LevelVersion levelVersion, String levelId, boolean requiresManualConversion, boolean locked, Path icon) {
         this.settings = settings;
         this.levelVersion = levelVersion;
         this.levelId = levelId;
@@ -34,20 +32,20 @@ public class LevelSummary implements Comparable<LevelSummary> {
     }
 
     /**
-     * return the file name
+     * Returns the file name.
      */
     public String getLevelId() {
         return this.levelId;
     }
 
     /**
-     * return the display name of the save
+     * Return the display name of the save.
      */
     public String getLevelName() {
         return StringUtils.isEmpty(this.settings.levelName()) ? this.levelId : this.settings.levelName();
     }
 
-    public File getIcon() {
+    public Path getIcon() {
         return this.icon;
     }
 
@@ -91,8 +89,8 @@ public class LevelSummary implements Comparable<LevelSummary> {
 
     public MutableComponent getWorldVersionName() {
         return StringUtil.isNullOrEmpty(this.levelVersion.minecraftVersionName())
-            ? new TranslatableComponent("selectWorld.versionUnknown")
-            : new TextComponent(this.levelVersion.minecraftVersionName());
+            ? Component.translatable("selectWorld.versionUnknown")
+            : Component.literal(this.levelVersion.minecraftVersionName());
     }
 
     public LevelVersion levelVersion() {
@@ -140,26 +138,26 @@ public class LevelSummary implements Comparable<LevelSummary> {
 
     private Component createInfo() {
         if (this.isLocked()) {
-            return new TranslatableComponent("selectWorld.locked").withStyle(ChatFormatting.RED);
+            return Component.translatable("selectWorld.locked").withStyle(ChatFormatting.RED);
         }
 
         if (this.requiresManualConversion()) {
-            return new TranslatableComponent("selectWorld.conversion").withStyle(ChatFormatting.RED);
+            return Component.translatable("selectWorld.conversion").withStyle(ChatFormatting.RED);
         }
 
         if (!this.isCompatible()) {
-            return new TranslatableComponent("selectWorld.incompatible_series").withStyle(ChatFormatting.RED);
+            return Component.translatable("selectWorld.incompatible_series").withStyle(ChatFormatting.RED);
         }
 
         MutableComponent mutableComponent = this.isHardcore()
-            ? new TextComponent("").append(new TranslatableComponent("gameMode.hardcore").withStyle(ChatFormatting.DARK_RED))
-            : new TranslatableComponent("gameMode." + this.getGameMode().getName());
+            ? Component.empty().append(Component.translatable("gameMode.hardcore").withStyle(ChatFormatting.DARK_RED))
+            : Component.translatable("gameMode." + this.getGameMode().getName());
         if (this.hasCheats()) {
-            mutableComponent.append(", ").append(new TranslatableComponent("selectWorld.cheats"));
+            mutableComponent.append(", ").append(Component.translatable("selectWorld.cheats"));
         }
 
         MutableComponent mutableComponent2 = this.getWorldVersionName();
-        MutableComponent mutableComponent3 = new TextComponent(", ").append(new TranslatableComponent("selectWorld.version")).append(" ");
+        MutableComponent mutableComponent3 = Component.literal(", ").append(Component.translatable("selectWorld.version")).append(" ");
         if (this.markVersionInList()) {
             mutableComponent3.append(mutableComponent2.withStyle(this.askToOpenWorld() ? ChatFormatting.RED : ChatFormatting.ITALIC));
         } else {

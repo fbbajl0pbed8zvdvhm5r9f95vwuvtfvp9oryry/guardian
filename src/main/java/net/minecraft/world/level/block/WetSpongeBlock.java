@@ -1,11 +1,11 @@
 package net.minecraft.world.level.block;
 
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,8 +28,8 @@ public class WetSpongeBlock extends Block {
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
-        Direction direction = Direction.getRandom(rand);
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        Direction direction = Direction.getRandom(random);
         if (direction != Direction.UP) {
             BlockPos blockPos = pos.relative(direction);
             BlockState blockState = level.getBlockState(blockPos);
@@ -39,19 +39,19 @@ public class WetSpongeBlock extends Block {
                 double f = pos.getZ();
                 if (direction == Direction.DOWN) {
                     e -= 0.05;
-                    d += rand.nextDouble();
-                    f += rand.nextDouble();
+                    d += random.nextDouble();
+                    f += random.nextDouble();
                 } else {
-                    e += rand.nextDouble() * 0.8;
+                    e += random.nextDouble() * 0.8;
                     if (direction.getAxis() == Direction.Axis.X) {
-                        f += rand.nextDouble();
+                        f += random.nextDouble();
                         if (direction == Direction.EAST) {
                             d += 1.1;
                         } else {
                             d += 0.05;
                         }
                     } else {
-                        d += rand.nextDouble();
+                        d += random.nextDouble();
                         if (direction == Direction.SOUTH) {
                             f += 1.1;
                         } else {

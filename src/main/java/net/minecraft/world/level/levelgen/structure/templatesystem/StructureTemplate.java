@@ -4,13 +4,13 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
-import java.util.Collections;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
@@ -23,6 +23,7 @@ import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -178,21 +179,25 @@ public class StructureTemplate {
         return this.filterBlocks(pos, settings, block, true);
     }
 
-    public List<StructureTemplate.StructureBlockInfo> filterBlocks(BlockPos pos, StructurePlaceSettings settings, Block block, boolean relativePosition) {
-        List<StructureTemplate.StructureBlockInfo> list = Lists.newArrayList();
+    public ObjectArrayList<StructureTemplate.StructureBlockInfo> filterBlocks(
+        BlockPos pos, StructurePlaceSettings settings, Block block, boolean relativePosition
+    ) {
+        ObjectArrayList<StructureTemplate.StructureBlockInfo> objectArrayList = new ObjectArrayList<>();
         BoundingBox boundingBox = settings.getBoundingBox();
         if (this.palettes.isEmpty()) {
-            return Collections.emptyList();
+            return objectArrayList;
         }
 
         for (StructureTemplate.StructureBlockInfo structureBlockInfo : settings.getRandomPalette(this.palettes, pos).blocks(block)) {
             BlockPos blockPos = relativePosition ? calculateRelativePosition(settings, structureBlockInfo.pos).offset(pos) : structureBlockInfo.pos;
             if (boundingBox == null || boundingBox.isInside(blockPos)) {
-                list.add(new StructureTemplate.StructureBlockInfo(blockPos, structureBlockInfo.state.rotate(settings.getRotation()), structureBlockInfo.nbt));
+                objectArrayList.add(
+                    new StructureTemplate.StructureBlockInfo(blockPos, structureBlockInfo.state.rotate(settings.getRotation()), structureBlockInfo.nbt)
+                );
             }
         }
 
-        return list;
+        return objectArrayList;
     }
 
     public BlockPos calculateConnectedPosition(StructurePlaceSettings decorator, BlockPos start, StructurePlaceSettings settings, BlockPos end) {
@@ -205,7 +210,9 @@ public class StructureTemplate {
         return transform(pos, decorator.getMirror(), decorator.getRotation(), decorator.getRotationPivot());
     }
 
-    public boolean placeInWorld(ServerLevelAccessor serverLevel, BlockPos pos, BlockPos blockPos, StructurePlaceSettings settings, Random random, int flags) {
+    public boolean placeInWorld(
+        ServerLevelAccessor serverLevel, BlockPos pos, BlockPos blockPos, StructurePlaceSettings settings, RandomSource random, int flags
+    ) {
         if (this.palettes.isEmpty()) {
             return false;
         }
@@ -780,7 +787,7 @@ public class StructureTemplate {
 
         @Override
         public String toString() {
-            return String.format("<StructureBlockInfo | %s | %s | %s>", this.pos, this.state, this.nbt);
+            return String.format(Locale.ROOT, "<StructureBlockInfo | %s | %s | %s>", this.pos, this.state, this.nbt);
         }
     }
 

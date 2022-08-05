@@ -7,6 +7,7 @@ import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.core.Registry;
@@ -36,11 +37,11 @@ public class FeatureCountTracker {
         }
     }
 
-    public static void featurePlaced(ServerLevel level, ConfiguredFeature<?, ?> configuredFeature, Optional<PlacedFeature> placedFeature) {
+    public static void featurePlaced(ServerLevel level, ConfiguredFeature<?, ?> feature, Optional<PlacedFeature> topFeature) {
         try {
             data.get(level)
                 .featureData()
-                .computeInt(new FeatureCountTracker.FeatureData(configuredFeature, placedFeature), (featureData, integer) -> integer == null ? 1 : integer + 1);
+                .computeInt(new FeatureCountTracker.FeatureData(feature, topFeature), (featureData, integer) -> integer == null ? 1 : integer + 1);
         } catch (Exception exception) {
             LOGGER.error("Failed to increment feature count", exception);
         }
@@ -55,20 +56,20 @@ public class FeatureCountTracker {
         LOGGER.debug("Logging feature counts:");
         data.asMap()
             .forEach(
-                (key, value) -> {
-                    String string = key.dimension().location().toString();
-                    boolean bl = key.getServer().isRunning();
-                    Registry<PlacedFeature> registry = key.registryAccess().registryOrThrow(Registry.PLACED_FEATURE_REGISTRY);
+                (serverLevel, levelData) -> {
+                    String string = serverLevel.dimension().location().toString();
+                    boolean bl = serverLevel.getServer().isRunning();
+                    Registry<PlacedFeature> registry = serverLevel.registryAccess().registryOrThrow(Registry.PLACED_FEATURE_REGISTRY);
                     String string2 = (bl ? "running" : "dead") + " " + string;
-                    Integer integer = value.chunksWithFeatures().getValue();
+                    Integer integer = levelData.chunksWithFeatures().getValue();
                     LOGGER.debug(string2 + " total_chunks: " + integer);
-                    value.featureData()
+                    levelData.featureData()
                         .forEach(
                             (featureData, integer2) -> LOGGER.debug(
                                 string2
                                     + " "
-                                    + String.format("%10d ", integer2)
-                                    + String.format("%10f ", (double)integer2.intValue() / integer.intValue())
+                                    + String.format(Locale.ROOT, "%10d ", integer2)
+                                    + String.format(Locale.ROOT, "%10f ", (double)integer2.intValue() / integer.intValue())
                                     + featureData.topFeature().flatMap(registry::getResourceKey).<ResourceLocation>map(ResourceKey::location)
                                     + " "
                                     + featureData.feature().feature()

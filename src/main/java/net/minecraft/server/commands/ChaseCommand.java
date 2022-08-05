@@ -9,7 +9,7 @@ import java.io.IOException;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.chase.ChaseClient;
 import net.minecraft.server.chase.ChaseServer;
@@ -74,13 +74,13 @@ public class ChaseCommand {
     private static int stop(CommandSourceStack source) {
         if (chaseClient != null) {
             chaseClient.stop();
-            source.sendSuccess(new TextComponent("You have now stopped chasing"), false);
+            source.sendSuccess(Component.literal("You have now stopped chasing"), false);
             chaseClient = null;
         }
 
         if (chaseServer != null) {
             chaseServer.stop();
-            source.sendSuccess(new TextComponent("You are no longer being chased"), false);
+            source.sendSuccess(Component.literal("You are no longer being chased"), false);
             chaseServer = null;
         }
 
@@ -89,10 +89,10 @@ public class ChaseCommand {
 
     private static boolean alreadyRunning(CommandSourceStack source) {
         if (chaseServer != null) {
-            source.sendFailure(new TextComponent("Chase server is already running. Stop it using /chase stop"));
+            source.sendFailure(Component.literal("Chase server is already running. Stop it using /chase stop"));
             return true;
         } else if (chaseClient != null) {
-            source.sendFailure(new TextComponent("You are already chasing someone. Stop it using /chase stop"));
+            source.sendFailure(Component.literal("You are already chasing someone. Stop it using /chase stop"));
             return true;
         } else {
             return false;
@@ -109,11 +109,11 @@ public class ChaseCommand {
         try {
             chaseServer.start();
             source.sendSuccess(
-                new TextComponent("Chase server is now running on port " + port + ". Clients can follow you using /chase follow <ip> <port>"), false
+                Component.literal("Chase server is now running on port " + port + ". Clients can follow you using /chase follow <ip> <port>"), false
             );
         } catch (IOException iOException) {
             iOException.printStackTrace();
-            source.sendFailure(new TextComponent("Failed to start chase server on port " + port));
+            source.sendFailure(Component.literal("Failed to start chase server on port " + port));
             chaseServer = null;
         }
 
@@ -128,7 +128,7 @@ public class ChaseCommand {
         chaseClient = new ChaseClient(host, port, source.getServer());
         chaseClient.start();
         source.sendSuccess(
-            new TextComponent(
+            Component.literal(
                 "You are now chasing "
                     + host
                     + ":"

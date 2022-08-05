@@ -1,11 +1,11 @@
 package net.minecraft.world.level.block;
 
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -50,14 +50,6 @@ public class BambooBlock extends Block implements BonemealableBlock {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(AGE, LEAVES, STAGE);
-    }
-
-    /**
-     * Get the OffsetType for this Block. Determines if the model is rendered slightly offset.
-     */
-    @Override
-    public BlockBehaviour.OffsetType getOffsetType() {
-        return BlockBehaviour.OffsetType.XZ;
     }
 
     @Override
@@ -115,7 +107,7 @@ public class BambooBlock extends Block implements BonemealableBlock {
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!state.canSurvive(level, pos)) {
             level.destroyBlock(pos, true);
         }
@@ -133,7 +125,7 @@ public class BambooBlock extends Block implements BonemealableBlock {
      * Performs a random tick on a block.
      */
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(STAGE) == 0) {
             if (random.nextInt(3) == 0 && level.isEmptyBlock(pos.above()) && level.getRawBrightness(pos.above(), 0) >= 9) {
                 int i = this.getHeightBelowUpToMax(level, pos) + 1;
@@ -178,16 +170,16 @@ public class BambooBlock extends Block implements BonemealableBlock {
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, Random rand, BlockPos pos, BlockState state) {
+    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel level, Random rand, BlockPos pos, BlockState state) {
+    public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
         int i = this.getHeightAboveUpToMax(level, pos);
         int j = this.getHeightBelowUpToMax(level, pos);
         int k = i + j + 1;
-        int l = 1 + rand.nextInt(2);
+        int l = 1 + random.nextInt(2);
 
         for (int m = 0; m < l; m++) {
             BlockPos blockPos = pos.above(i);
@@ -196,7 +188,7 @@ public class BambooBlock extends Block implements BonemealableBlock {
                 return;
             }
 
-            this.growBamboo(blockState, level, blockPos, rand, k);
+            this.growBamboo(blockState, level, blockPos, random, k);
             i++;
             k++;
         }
@@ -204,14 +196,14 @@ public class BambooBlock extends Block implements BonemealableBlock {
 
     /**
      * Get the hardness of this Block relative to the ability of the given player
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getDestroyProgress} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDestroyProgress} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
         return player.getMainHandItem().getItem() instanceof SwordItem ? 1.0F : super.getDestroyProgress(state, player, level, pos);
     }
 
-    protected void growBamboo(BlockState state, Level level, BlockPos pos, Random random, int maxTotalSize) {
+    protected void growBamboo(BlockState state, Level level, BlockPos pos, RandomSource random, int maxTotalSize) {
         BlockState blockState = level.getBlockState(pos.below());
         BlockPos blockPos = pos.below(2);
         BlockState blockState2 = level.getBlockState(blockPos);

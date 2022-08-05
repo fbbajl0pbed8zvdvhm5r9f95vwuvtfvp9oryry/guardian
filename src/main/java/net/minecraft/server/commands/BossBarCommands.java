@@ -18,7 +18,6 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.bossevents.CustomBossEvent;
 import net.minecraft.server.bossevents.CustomBossEvents;
@@ -28,34 +27,34 @@ import net.minecraft.world.entity.player.Player;
 
 public class BossBarCommands {
     private static final DynamicCommandExceptionType ERROR_ALREADY_EXISTS = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("commands.bossbar.create.failed", object)
+        object -> Component.translatable("commands.bossbar.create.failed", object)
     );
     private static final DynamicCommandExceptionType ERROR_DOESNT_EXIST = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("commands.bossbar.unknown", object)
+        object -> Component.translatable("commands.bossbar.unknown", object)
     );
     private static final SimpleCommandExceptionType ERROR_NO_PLAYER_CHANGE = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.bossbar.set.players.unchanged")
+        Component.translatable("commands.bossbar.set.players.unchanged")
     );
     private static final SimpleCommandExceptionType ERROR_NO_NAME_CHANGE = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.bossbar.set.name.unchanged")
+        Component.translatable("commands.bossbar.set.name.unchanged")
     );
     private static final SimpleCommandExceptionType ERROR_NO_COLOR_CHANGE = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.bossbar.set.color.unchanged")
+        Component.translatable("commands.bossbar.set.color.unchanged")
     );
     private static final SimpleCommandExceptionType ERROR_NO_STYLE_CHANGE = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.bossbar.set.style.unchanged")
+        Component.translatable("commands.bossbar.set.style.unchanged")
     );
     private static final SimpleCommandExceptionType ERROR_NO_VALUE_CHANGE = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.bossbar.set.value.unchanged")
+        Component.translatable("commands.bossbar.set.value.unchanged")
     );
     private static final SimpleCommandExceptionType ERROR_NO_MAX_CHANGE = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.bossbar.set.max.unchanged")
+        Component.translatable("commands.bossbar.set.max.unchanged")
     );
     private static final SimpleCommandExceptionType ERROR_ALREADY_HIDDEN = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.bossbar.set.visibility.unchanged.hidden")
+        Component.translatable("commands.bossbar.set.visibility.unchanged.hidden")
     );
     private static final SimpleCommandExceptionType ERROR_ALREADY_VISIBLE = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.bossbar.set.visibility.unchanged.visible")
+        Component.translatable("commands.bossbar.set.visibility.unchanged.visible")
     );
     public static final SuggestionProvider<CommandSourceStack> SUGGEST_BOSS_BAR = (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggestResource(
         commandContext.getSource().getServer().getCustomBossEvents().getIds(), suggestionsBuilder
@@ -284,31 +283,31 @@ public class BossBarCommands {
     }
 
     private static int getValue(CommandSourceStack source, CustomBossEvent bossbar) {
-        source.sendSuccess(new TranslatableComponent("commands.bossbar.get.value", bossbar.getDisplayName(), bossbar.getValue()), true);
+        source.sendSuccess(Component.translatable("commands.bossbar.get.value", bossbar.getDisplayName(), bossbar.getValue()), true);
         return bossbar.getValue();
     }
 
     private static int getMax(CommandSourceStack source, CustomBossEvent bossbar) {
-        source.sendSuccess(new TranslatableComponent("commands.bossbar.get.max", bossbar.getDisplayName(), bossbar.getMax()), true);
+        source.sendSuccess(Component.translatable("commands.bossbar.get.max", bossbar.getDisplayName(), bossbar.getMax()), true);
         return bossbar.getMax();
     }
 
     private static int getVisible(CommandSourceStack source, CustomBossEvent bossbar) {
         if (bossbar.isVisible()) {
-            source.sendSuccess(new TranslatableComponent("commands.bossbar.get.visible.visible", bossbar.getDisplayName()), true);
+            source.sendSuccess(Component.translatable("commands.bossbar.get.visible.visible", bossbar.getDisplayName()), true);
             return 1;
         } else {
-            source.sendSuccess(new TranslatableComponent("commands.bossbar.get.visible.hidden", bossbar.getDisplayName()), true);
+            source.sendSuccess(Component.translatable("commands.bossbar.get.visible.hidden", bossbar.getDisplayName()), true);
             return 0;
         }
     }
 
     private static int getPlayers(CommandSourceStack source, CustomBossEvent bossbar) {
         if (bossbar.getPlayers().isEmpty()) {
-            source.sendSuccess(new TranslatableComponent("commands.bossbar.get.players.none", bossbar.getDisplayName()), true);
+            source.sendSuccess(Component.translatable("commands.bossbar.get.players.none", bossbar.getDisplayName()), true);
         } else {
             source.sendSuccess(
-                new TranslatableComponent(
+                Component.translatable(
                     "commands.bossbar.get.players.some",
                     bossbar.getDisplayName(),
                     bossbar.getPlayers().size(),
@@ -331,9 +330,9 @@ public class BossBarCommands {
         } else {
             bossbar.setVisible(visible);
             if (visible) {
-                source.sendSuccess(new TranslatableComponent("commands.bossbar.set.visible.success.visible", bossbar.getDisplayName()), true);
+                source.sendSuccess(Component.translatable("commands.bossbar.set.visible.success.visible", bossbar.getDisplayName()), true);
             } else {
-                source.sendSuccess(new TranslatableComponent("commands.bossbar.set.visible.success.hidden", bossbar.getDisplayName()), true);
+                source.sendSuccess(Component.translatable("commands.bossbar.set.visible.success.hidden", bossbar.getDisplayName()), true);
             }
 
             return 0;
@@ -346,7 +345,7 @@ public class BossBarCommands {
         }
 
         bossbar.setValue(value);
-        source.sendSuccess(new TranslatableComponent("commands.bossbar.set.value.success", bossbar.getDisplayName(), value), true);
+        source.sendSuccess(Component.translatable("commands.bossbar.set.value.success", bossbar.getDisplayName(), value), true);
         return value;
     }
 
@@ -356,7 +355,7 @@ public class BossBarCommands {
         }
 
         bossbar.setMax(max);
-        source.sendSuccess(new TranslatableComponent("commands.bossbar.set.max.success", bossbar.getDisplayName(), max), true);
+        source.sendSuccess(Component.translatable("commands.bossbar.set.max.success", bossbar.getDisplayName(), max), true);
         return max;
     }
 
@@ -366,7 +365,7 @@ public class BossBarCommands {
         }
 
         bossbar.setColor(color);
-        source.sendSuccess(new TranslatableComponent("commands.bossbar.set.color.success", bossbar.getDisplayName()), true);
+        source.sendSuccess(Component.translatable("commands.bossbar.set.color.success", bossbar.getDisplayName()), true);
         return 0;
     }
 
@@ -376,7 +375,7 @@ public class BossBarCommands {
         }
 
         bossbar.setOverlay(style);
-        source.sendSuccess(new TranslatableComponent("commands.bossbar.set.style.success", bossbar.getDisplayName()), true);
+        source.sendSuccess(Component.translatable("commands.bossbar.set.style.success", bossbar.getDisplayName()), true);
         return 0;
     }
 
@@ -387,7 +386,7 @@ public class BossBarCommands {
         }
 
         bossbar.setName(component);
-        source.sendSuccess(new TranslatableComponent("commands.bossbar.set.name.success", bossbar.getDisplayName()), true);
+        source.sendSuccess(Component.translatable("commands.bossbar.set.name.success", bossbar.getDisplayName()), true);
         return 0;
     }
 
@@ -398,10 +397,10 @@ public class BossBarCommands {
         }
 
         if (bossbar.getPlayers().isEmpty()) {
-            source.sendSuccess(new TranslatableComponent("commands.bossbar.set.players.success.none", bossbar.getDisplayName()), true);
+            source.sendSuccess(Component.translatable("commands.bossbar.set.players.success.none", bossbar.getDisplayName()), true);
         } else {
             source.sendSuccess(
-                new TranslatableComponent(
+                Component.translatable(
                     "commands.bossbar.set.players.success.some",
                     bossbar.getDisplayName(),
                     players.size(),
@@ -417,10 +416,10 @@ public class BossBarCommands {
     private static int listBars(CommandSourceStack source) {
         Collection<CustomBossEvent> collection = source.getServer().getCustomBossEvents().getEvents();
         if (collection.isEmpty()) {
-            source.sendSuccess(new TranslatableComponent("commands.bossbar.list.bars.none"), false);
+            source.sendSuccess(Component.translatable("commands.bossbar.list.bars.none"), false);
         } else {
             source.sendSuccess(
-                new TranslatableComponent(
+                Component.translatable(
                     "commands.bossbar.list.bars.some", collection.size(), ComponentUtils.formatList(collection, CustomBossEvent::getDisplayName)
                 ),
                 false
@@ -437,7 +436,7 @@ public class BossBarCommands {
         }
 
         CustomBossEvent customBossEvent = customBossEvents.create(id, ComponentUtils.updateForEntity(source, displayName, null, 0));
-        source.sendSuccess(new TranslatableComponent("commands.bossbar.create.success", customBossEvent.getDisplayName()), true);
+        source.sendSuccess(Component.translatable("commands.bossbar.create.success", customBossEvent.getDisplayName()), true);
         return customBossEvents.getEvents().size();
     }
 
@@ -445,7 +444,7 @@ public class BossBarCommands {
         CustomBossEvents customBossEvents = source.getServer().getCustomBossEvents();
         bossbar.removeAllPlayers();
         customBossEvents.remove(bossbar);
-        source.sendSuccess(new TranslatableComponent("commands.bossbar.remove.success", bossbar.getDisplayName()), true);
+        source.sendSuccess(Component.translatable("commands.bossbar.remove.success", bossbar.getDisplayName()), true);
         return customBossEvents.getEvents().size();
     }
 

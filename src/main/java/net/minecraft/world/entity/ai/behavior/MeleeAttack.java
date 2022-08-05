@@ -29,9 +29,7 @@ public class MeleeAttack extends Behavior<Mob> {
 
     protected boolean checkExtraStartConditions(ServerLevel level, Mob owner) {
         LivingEntity livingEntity = this.getAttackTarget(owner);
-        return !this.isHoldingUsableProjectileWeapon(owner)
-            && BehaviorUtils.canSee(owner, livingEntity)
-            && BehaviorUtils.isWithinMeleeAttackRange(owner, livingEntity);
+        return !this.isHoldingUsableProjectileWeapon(owner) && BehaviorUtils.canSee(owner, livingEntity) && owner.isWithinMeleeAttackRange(livingEntity);
     }
 
     private boolean isHoldingUsableProjectileWeapon(Mob mob) {

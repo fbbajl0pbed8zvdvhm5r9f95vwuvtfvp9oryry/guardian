@@ -5,8 +5,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
@@ -41,7 +41,7 @@ public class ImageButton extends Button {
         int textureHeight,
         Button.OnPress onPress
     ) {
-        this(x, y, width, height, xTexStart, yTexStart, yDiffTex, resourceLocation, textureWidth, textureHeight, onPress, TextComponent.EMPTY);
+        this(x, y, width, height, xTexStart, yTexStart, yDiffTex, resourceLocation, textureWidth, textureHeight, onPress, CommonComponents.EMPTY);
     }
 
     public ImageButton(
@@ -95,7 +95,9 @@ public class ImageButton extends Button {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, this.resourceLocation);
         int i = this.yTexStart;
-        if (this.isHoveredOrFocused()) {
+        if (!this.isActive()) {
+            i += this.yDiffTex * 2;
+        } else if (this.isHoveredOrFocused()) {
             i += this.yDiffTex;
         }
 

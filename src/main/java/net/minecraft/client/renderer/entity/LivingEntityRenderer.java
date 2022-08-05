@@ -84,7 +84,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
             h *= -1.0F;
         }
 
-        if (entity.getPose() == Pose.SLEEPING) {
+        if (entity.hasPose(Pose.SLEEPING)) {
             Direction direction = entity.getBedOrientation();
             if (direction != null) {
                 float k = entity.getEyeHeight(Pose.STANDING) - 0.1F;
@@ -178,8 +178,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
             rotationYaw += (float)(Math.cos(entityLiving.tickCount * 3.25) * Math.PI * 0.4F);
         }
 
-        Pose pose = entityLiving.getPose();
-        if (pose != Pose.SLEEPING) {
+        if (!entityLiving.hasPose(Pose.SLEEPING)) {
             matrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - rotationYaw));
         }
 
@@ -194,7 +193,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         } else if (entityLiving.isAutoSpinAttack()) {
             matrixStack.mulPose(Vector3f.XP.rotationDegrees(-90.0F - entityLiving.getXRot()));
             matrixStack.mulPose(Vector3f.YP.rotationDegrees((entityLiving.tickCount + partialTicks) * -75.0F));
-        } else if (pose == Pose.SLEEPING) {
+        } else if (entityLiving.hasPose(Pose.SLEEPING)) {
             Direction direction = entityLiving.getBedOrientation();
             float g = direction != null ? sleepDirectionToRotation(direction) : rotationYaw;
             matrixStack.mulPose(Vector3f.YP.rotationDegrees(g));
@@ -216,8 +215,8 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
     /**
      * Defines what float the third param in setRotationAngles of ModelBase is
      */
-    protected float getBob(T livingBase, float partialTicks) {
-        return livingBase.tickCount + partialTicks;
+    protected float getBob(T livingBase, float partialTick) {
+        return livingBase.tickCount + partialTick;
     }
 
     protected float getFlipDegrees(T livingEntity) {

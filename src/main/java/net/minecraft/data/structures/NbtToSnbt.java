@@ -1,14 +1,18 @@
 package net.minecraft.data.structures;
 
+import com.google.common.hash.Hashing;
+import com.google.common.hash.HashingOutputStream;
 import com.mojang.logging.LogUtils;
-import java.io.BufferedWriter;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import javax.annotation.Nullable;
+import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
-import net.minecraft.data.HashCache;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import org.slf4j.Logger;
@@ -21,15 +25,14 @@ public class NbtToSnbt implements DataProvider {
         this.generator = generator;
     }
 
-    /**
-     * Performs this provider's action.
-     */
     @Override
-    public void run(HashCache cache) throws IOException {
+    public void run(CachedOutput output) throws IOException {
         Path path = this.generator.getOutputFolder();
 
         for (Path path2 : this.generator.getInputFolders()) {
-            Files.walk(path2).filter(pathx -> pathx.toString().endsWith(".nbt")).forEach(path3 -> convertStructure(path3, this.getName(path2, path3), path));
+            Files.walk(path2)
+                .filter(pathx -> pathx.toString().endsWith(".nbt"))
+                .forEach(path3 -> convertStructure(output, path3, this.getName(path2, path3), path));
         }
     }
 
@@ -50,24 +53,24 @@ public class NbtToSnbt implements DataProvider {
     }
 
     @Nullable
-    public static Path convertStructure(Path snbtPath, String name, Path nbtPath) {
-        try {
-            writeSnbt(nbtPath.resolve(name + ".snbt"), NbtUtils.structureToSnbt(NbtIo.readCompressed(Files.newInputStream(snbtPath))));
+    public static Path convertStructure(CachedOutput output, Path nbtPath, String name, Path directoryPath) {
+        try (InputStream inputStream = Files.newInputStream(nbtPath)) {
+            Path path = directoryPath.resolve(name + ".snbt");
+            writeSnbt(output, path, NbtUtils.structureToSnbt(NbtIo.readCompressed(inputStream)));
             LOGGER.info("Converted {} from NBT to SNBT", name);
-            return nbtPath.resolve(name + ".snbt");
+            return path;
         } catch (IOException iOException) {
-            LOGGER.error("Couldn't convert {} from NBT to SNBT at {}", name, snbtPath, iOException);
+            LOGGER.error("Couldn't convert {} from NBT to SNBT at {}", name, nbtPath, iOException);
             return null;
         }
     }
 
-    public static void writeSnbt(Path path, String contents) throws IOException {
-        Files.createDirectories(path.getParent());
-
-        try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
-            bufferedWriter.write(contents);
-            bufferedWriter.write(10);
-        }
+    public static void writeSnbt(CachedOutput output, Path path, String contents) throws IOException {
+        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+        HashingOutputStream hashingOutputStream = new HashingOutputStream(Hashing.sha1(), byteArrayOutputStream);
+        hashingOutputStream.write(contents.getBytes(StandardCharsets.UTF_8));
+        hashingOutputStream.write(10);
+        output.writeIfNeeded(path, byteArrayOutputStream.toByteArray(), hashingOutputStream.hash());
     }
 }
 

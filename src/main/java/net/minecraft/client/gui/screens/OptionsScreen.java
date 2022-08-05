@@ -6,7 +6,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Option;
+import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
@@ -14,7 +14,7 @@ import net.minecraft.client.gui.components.LockIconButton;
 import net.minecraft.client.gui.screens.controls.ControlsScreen;
 import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
 import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundChangeDifficultyPacket;
 import net.minecraft.network.protocol.game.ServerboundLockDifficultyPacket;
 import net.minecraft.server.packs.repository.Pack;
@@ -23,14 +23,13 @@ import net.minecraft.world.Difficulty;
 
 @Environment(EnvType.CLIENT)
 public class OptionsScreen extends Screen {
-    private static final Option[] OPTION_SCREEN_OPTIONS = new Option[]{Option.FOV};
     private final Screen lastScreen;
     private final Options options;
     private CycleButton<Difficulty> difficultyButton;
     private LockIconButton lockButton;
 
     public OptionsScreen(Screen lastScreen, Options options) {
-        super(new TranslatableComponent("options.title"));
+        super(Component.translatable("options.title"));
         this.lastScreen = lastScreen;
         this.options = options;
     }
@@ -39,10 +38,10 @@ public class OptionsScreen extends Screen {
     protected void init() {
         int i = 0;
 
-        for (Option option : OPTION_SCREEN_OPTIONS) {
+        for (OptionInstance<?> optionInstance : new OptionInstance[]{this.options.fov()}) {
             int j = this.width / 2 - 155 + i % 2 * 160;
             int k = this.height / 6 - 12 + 24 * (i >> 1);
-            this.addRenderableWidget(option.createButton(this.minecraft.options, j, k, 150));
+            this.addRenderableWidget(optionInstance.createButton(this.minecraft.options, j, k, 150));
             i++;
         }
 
@@ -58,8 +57,8 @@ public class OptionsScreen extends Screen {
                             .setScreen(
                                 new ConfirmScreen(
                                     this::lockCallback,
-                                    new TranslatableComponent("difficulty.lock.title"),
-                                    new TranslatableComponent("difficulty.lock.question", this.minecraft.level.getLevelData().getDifficulty().getDisplayName())
+                                    Component.translatable("difficulty.lock.title"),
+                                    Component.translatable("difficulty.lock.question", this.minecraft.level.getLevelData().getDifficulty().getDisplayName())
                                 )
                             )
                     )
@@ -77,7 +76,7 @@ public class OptionsScreen extends Screen {
                     this.height / 6 - 12 + 24 * (i >> 1),
                     150,
                     20,
-                    new TranslatableComponent("options.online"),
+                    Component.translatable("options.online"),
                     button -> this.minecraft.setScreen(new OnlineOptionsScreen(this, this.options))
                 )
             );
@@ -89,7 +88,7 @@ public class OptionsScreen extends Screen {
                 this.height / 6 + 48 - 6,
                 150,
                 20,
-                new TranslatableComponent("options.skinCustomisation"),
+                Component.translatable("options.skinCustomisation"),
                 button -> this.minecraft.setScreen(new SkinCustomizationScreen(this, this.options))
             )
         );
@@ -99,7 +98,7 @@ public class OptionsScreen extends Screen {
                 this.height / 6 + 48 - 6,
                 150,
                 20,
-                new TranslatableComponent("options.sounds"),
+                Component.translatable("options.sounds"),
                 button -> this.minecraft.setScreen(new SoundOptionsScreen(this, this.options))
             )
         );
@@ -109,7 +108,7 @@ public class OptionsScreen extends Screen {
                 this.height / 6 + 72 - 6,
                 150,
                 20,
-                new TranslatableComponent("options.video"),
+                Component.translatable("options.video"),
                 button -> this.minecraft.setScreen(new VideoSettingsScreen(this, this.options))
             )
         );
@@ -119,7 +118,7 @@ public class OptionsScreen extends Screen {
                 this.height / 6 + 72 - 6,
                 150,
                 20,
-                new TranslatableComponent("options.controls"),
+                Component.translatable("options.controls"),
                 button -> this.minecraft.setScreen(new ControlsScreen(this, this.options))
             )
         );
@@ -129,7 +128,7 @@ public class OptionsScreen extends Screen {
                 this.height / 6 + 96 - 6,
                 150,
                 20,
-                new TranslatableComponent("options.language"),
+                Component.translatable("options.language"),
                 button -> this.minecraft.setScreen(new LanguageSelectScreen(this, this.options, this.minecraft.getLanguageManager()))
             )
         );
@@ -139,7 +138,7 @@ public class OptionsScreen extends Screen {
                 this.height / 6 + 96 - 6,
                 150,
                 20,
-                new TranslatableComponent("options.chat.title"),
+                Component.translatable("options.chat.title"),
                 button -> this.minecraft.setScreen(new ChatOptionsScreen(this, this.options))
             )
         );
@@ -149,7 +148,7 @@ public class OptionsScreen extends Screen {
                 this.height / 6 + 120 - 6,
                 150,
                 20,
-                new TranslatableComponent("options.resourcepack"),
+                Component.translatable("options.resourcepack"),
                 button -> this.minecraft
                     .setScreen(
                         new PackSelectionScreen(
@@ -157,7 +156,7 @@ public class OptionsScreen extends Screen {
                             this.minecraft.getResourcePackRepository(),
                             this::updatePackList,
                             this.minecraft.getResourcePackDirectory(),
-                            new TranslatableComponent("resourcePack.title")
+                            Component.translatable("resourcePack.title")
                         )
                     )
             )
@@ -168,7 +167,7 @@ public class OptionsScreen extends Screen {
                 this.height / 6 + 120 - 6,
                 150,
                 20,
-                new TranslatableComponent("options.accessibility.title"),
+                Component.translatable("options.accessibility.title"),
                 button -> this.minecraft.setScreen(new AccessibilityOptionsScreen(this, this.options))
             )
         );
@@ -186,7 +185,7 @@ public class OptionsScreen extends Screen {
                 height / 6 - 12 + 24 * (amount >> 1),
                 150,
                 20,
-                new TranslatableComponent(translatableKey),
+                Component.translatable(translatableKey),
                 (cycleButton, difficulty) -> minecraft.getConnection().send(new ServerboundChangeDifficultyPacket(difficulty))
             );
     }

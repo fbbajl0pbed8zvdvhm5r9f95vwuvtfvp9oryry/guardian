@@ -3,7 +3,6 @@ package net.minecraft.server.packs.repository;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 
@@ -16,8 +15,8 @@ public enum PackCompatibility {
     private final Component confirmation;
 
     PackCompatibility(String type) {
-        this.description = new TranslatableComponent("pack.incompatible." + type).withStyle(ChatFormatting.GRAY);
-        this.confirmation = new TranslatableComponent("pack.incompatible.confirm." + type);
+        this.description = Component.translatable("pack.incompatible." + type).withStyle(ChatFormatting.GRAY);
+        this.confirmation = Component.translatable("pack.incompatible.confirm." + type);
     }
 
     public boolean isCompatible() {
@@ -33,8 +32,8 @@ public enum PackCompatibility {
         }
     }
 
-    public static PackCompatibility forMetadata(PackMetadataSection packMetadataSection, PackType type) {
-        return forFormat(packMetadataSection.getPackFormat(), type);
+    public static PackCompatibility forMetadata(PackMetadataSection metadata, PackType type) {
+        return forFormat(metadata.getPackFormat(), type);
     }
 
     public Component getDescription() {

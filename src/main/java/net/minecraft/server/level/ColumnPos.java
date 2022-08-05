@@ -1,27 +1,11 @@
 package net.minecraft.server.level;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
 
-public class ColumnPos {
+public record ColumnPos(int x, int z) {
     private static final long COORD_BITS = 32L;
     private static final long COORD_MASK = 4294967295L;
-    private static final int HASH_A = 1664525;
-    private static final int HASH_C = 1013904223;
-    private static final int HASH_Z_XOR = -559038737;
-    public final int x;
-    public final int z;
-
-    public ColumnPos(int x, int z) {
-        this.x = x;
-        this.z = z;
-    }
-
-    public ColumnPos(BlockPos pos) {
-        this.x = pos.getX();
-        this.z = pos.getZ();
-    }
 
     public ChunkPos toChunkPos() {
         return new ChunkPos(SectionPos.blockToSectionCoord(this.x), SectionPos.blockToSectionCoord(this.z));
@@ -35,6 +19,14 @@ public class ColumnPos {
         return x & 4294967295L | (z & 4294967295L) << 32;
     }
 
+    public static int getX(long l) {
+        return (int)(l & 4294967295L);
+    }
+
+    public static int getZ(long l) {
+        return (int)(l >>> 32 & 4294967295L);
+    }
+
     @Override
     public String toString() {
         return "[" + this.x + ", " + this.z + "]";
@@ -42,18 +34,7 @@ public class ColumnPos {
 
     @Override
     public int hashCode() {
-        int i = 1664525 * this.x + 1013904223;
-        int j = 1664525 * (this.z ^ -559038737) + 1013904223;
-        return i ^ j;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-        if (this == other) {
-            return true;
-        } else {
-            return !(other instanceof ColumnPos columnPos) ? false : this.x == columnPos.x && this.z == columnPos.z;
-        }
+        return ChunkPos.hash(this.x, this.z);
     }
 }
 

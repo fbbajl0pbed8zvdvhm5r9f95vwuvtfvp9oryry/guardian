@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -39,6 +40,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final boolean SHOW_PATH_FOR_ALL = false;
     private static final boolean SHOW_HEALTH_FOR_ALL = false;
     private static final boolean SHOW_WANTS_GOLEM_FOR_ALL = true;
+    private static final boolean SHOW_ANGER_LEVEL_FOR_ALL = false;
     private static final boolean SHOW_NAME_FOR_SELECTED = true;
     private static final boolean SHOW_PROFESSION_FOR_SELECTED = true;
     private static final boolean SHOW_BEHAVIORS_FOR_SELECTED = true;
@@ -49,6 +51,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     private static final boolean SHOW_PATH_FOR_SELECTED = true;
     private static final boolean SHOW_HEALTH_FOR_SELECTED = true;
     private static final boolean SHOW_WANTS_GOLEM_FOR_SELECTED = true;
+    private static final boolean SHOW_ANGER_LEVEL_FOR_SELECTED = true;
     private static final boolean SHOW_POI_INFO = true;
     private static final int MAX_RENDER_DIST_FOR_BRAIN_INFO = 30;
     private static final int MAX_RENDER_DIST_FOR_POI_INFO = 30;
@@ -207,7 +210,11 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         if (bl) {
             int j = brainDump.health < brainDump.maxHealth ? -23296 : -1;
             renderTextOverMob(
-                brainDump.pos, i, "health: " + String.format("%.1f", brainDump.health) + " / " + String.format("%.1f", brainDump.maxHealth), j, 0.02F
+                brainDump.pos,
+                i,
+                "health: " + String.format(Locale.ROOT, "%.1f", brainDump.health) + " / " + String.format(Locale.ROOT, "%.1f", brainDump.maxHealth),
+                j,
+                0.02F
             );
             i++;
         }
@@ -233,6 +240,11 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
         if (brainDump.wantsGolem) {
             renderTextOverMob(brainDump.pos, i, "Wants Golem", -23296, 0.02F);
+            i++;
+        }
+
+        if (bl && brainDump.angerLevel != -1) {
+            renderTextOverMob(brainDump.pos, i, "Anger Level: " + brainDump.angerLevel, -98404, 0.02F);
             i++;
         }
 
@@ -353,6 +365,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         public final String inventory;
         public final Path path;
         public final boolean wantsGolem;
+        public final int angerLevel;
         public final List<String> activities = Lists.newArrayList();
         public final List<String> behaviors = Lists.newArrayList();
         public final List<String> memories = Lists.newArrayList();
@@ -371,7 +384,8 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             Position pos,
             String inventory,
             @Nullable Path path,
-            boolean wantsGolem
+            boolean wantsGolem,
+            int angerLevel
         ) {
             this.uuid = uuid;
             this.id = id;
@@ -384,6 +398,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             this.inventory = inventory;
             this.path = path;
             this.wantsGolem = wantsGolem;
+            this.angerLevel = angerLevel;
         }
 
         boolean hasPoi(BlockPos pos) {

@@ -22,13 +22,13 @@ public abstract class StateHolder<O, S> {
     public static final String NAME_TAG = "Name";
     public static final String PROPERTIES_TAG = "Properties";
     private static final Function<Entry<Property<?>, Comparable<?>>, String> PROPERTY_ENTRY_TO_STRING_FUNCTION = new Function<Entry<Property<?>, Comparable<?>>, String>() {
-        public String apply(@Nullable Entry<Property<?>, Comparable<?>> propertyValueMap) {
-            if (propertyValueMap == null) {
+        public String apply(@Nullable Entry<Property<?>, Comparable<?>> propertyEntry) {
+            if (propertyEntry == null) {
                 return "<NULL>";
             }
 
-            Property<?> property = propertyValueMap.getKey();
-            return property.getName() + "=" + this.getName(property, propertyValueMap.getValue());
+            Property<?> property = propertyEntry.getKey();
+            return property.getName() + "=" + this.getName(property, propertyEntry.getValue());
         }
 
         private <T extends Comparable<T>> String getName(Property<T> property, Comparable<?> value) {

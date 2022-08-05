@@ -9,16 +9,17 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.mojang.logging.LogUtils;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.lang.reflect.Type;
-import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Random;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.functions.FunctionUserBuilder;
@@ -83,7 +84,7 @@ public class LootTable {
     }
 
     /**
-     * Generate random items to the given Consumer, ensuring they do not exeed their maximum stack size.
+     * Generate random items to the given Consumer, ensuring they do not exceed their maximum stack size.
      */
     public void getRandomItems(LootContext contextData, Consumer<ItemStack> stacksOut) {
         this.getRandomItemsRaw(contextData, createStackSplitter(stacksOut));
@@ -92,10 +93,10 @@ public class LootTable {
     /**
      * Generate random items to a List.
      */
-    public List<ItemStack> getRandomItems(LootContext context) {
-        List<ItemStack> list = Lists.newArrayList();
-        this.getRandomItems(context, list::add);
-        return list;
+    public ObjectArrayList<ItemStack> getRandomItems(LootContext context) {
+        ObjectArrayList<ItemStack> objectArrayList = new ObjectArrayList<>();
+        this.getRandomItems(context, objectArrayList::add);
+        return objectArrayList;
     }
 
     /**
@@ -122,29 +123,29 @@ public class LootTable {
      * Fill the given container with random items from this loot table.
      */
     public void fill(Container container, LootContext context) {
-        List<ItemStack> list = this.getRandomItems(context);
-        Random random = context.getRandom();
-        List<Integer> list2 = this.getAvailableSlots(container, random);
-        this.shuffleAndSplitItems(list, list2.size(), random);
+        ObjectArrayList<ItemStack> objectArrayList = this.getRandomItems(context);
+        RandomSource randomSource = context.getRandom();
+        List<Integer> list = this.getAvailableSlots(container, randomSource);
+        this.shuffleAndSplitItems(objectArrayList, list.size(), randomSource);
 
-        for (ItemStack itemStack : list) {
-            if (list2.isEmpty()) {
+        for (ItemStack itemStack : objectArrayList) {
+            if (list.isEmpty()) {
                 LOGGER.warn("Tried to over-fill a container");
                 return;
             }
 
             if (itemStack.isEmpty()) {
-                container.setItem(list2.remove(list2.size() - 1), ItemStack.EMPTY);
+                container.setItem(list.remove(list.size() - 1), ItemStack.EMPTY);
             } else {
-                container.setItem(list2.remove(list2.size() - 1), itemStack);
+                container.setItem(list.remove(list.size() - 1), itemStack);
             }
         }
     }
 
     /**
-     * shuffles items by changing their order and splitting stacks
+     * Shuffles items by changing their order and splitting stacks
      */
-    private void shuffleAndSplitItems(List<ItemStack> stacks, int emptySlotsCount, Random rand) {
+    private void shuffleAndSplitItems(ObjectArrayList<ItemStack> stacks, int emptySlotsCount, RandomSource random) {
         List<ItemStack> list = Lists.newArrayList();
         Iterator<ItemStack> iterator = stacks.iterator();
 
@@ -159,16 +160,16 @@ public class LootTable {
         }
 
         while (emptySlotsCount - stacks.size() - list.size() > 0 && !list.isEmpty()) {
-            ItemStack itemStack2 = list.remove(Mth.nextInt(rand, 0, list.size() - 1));
-            int i = Mth.nextInt(rand, 1, itemStack2.getCount() / 2);
+            ItemStack itemStack2 = list.remove(Mth.nextInt(random, 0, list.size() - 1));
+            int i = Mth.nextInt(random, 1, itemStack2.getCount() / 2);
             ItemStack itemStack3 = itemStack2.split(i);
-            if (itemStack2.getCount() > 1 && rand.nextBoolean()) {
+            if (itemStack2.getCount() > 1 && random.nextBoolean()) {
                 list.add(itemStack2);
             } else {
                 stacks.add(itemStack2);
             }
 
-            if (itemStack3.getCount() > 1 && rand.nextBoolean()) {
+            if (itemStack3.getCount() > 1 && random.nextBoolean()) {
                 list.add(itemStack3);
             } else {
                 stacks.add(itemStack3);
@@ -176,20 +177,20 @@ public class LootTable {
         }
 
         stacks.addAll(list);
-        Collections.shuffle(stacks, rand);
+        Util.shuffle(stacks, random);
     }
 
-    private List<Integer> getAvailableSlots(Container inventory, Random rand) {
-        List<Integer> list = Lists.newArrayList();
+    private List<Integer> getAvailableSlots(Container inventory, RandomSource random) {
+        ObjectArrayList<Integer> objectArrayList = new ObjectArrayList<>();
 
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             if (inventory.getItem(i).isEmpty()) {
-                list.add(i);
+                objectArrayList.add(i);
             }
         }
 
-        Collections.shuffle(list, rand);
-        return list;
+        Util.shuffle(objectArrayList, random);
+        return objectArrayList;
     }
 
     public static LootTable.Builder lootTable() {

@@ -1,5 +1,6 @@
 package net.minecraft.world.level.lighting;
 
+import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -49,7 +50,7 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
         int q = Integer.signum(n - k);
         Direction direction = Direction.fromNormal(o, p, q);
         if (direction == null) {
-            throw new IllegalStateException(String.format("Light was spread in illegal direction %d, %d, %d", o, p, q));
+            throw new IllegalStateException(String.format(Locale.ROOT, "Light was spread in illegal direction %d, %d, %d", o, p, q));
         }
 
         BlockState blockState2 = this.getStateAndOpacity(startPos, null);

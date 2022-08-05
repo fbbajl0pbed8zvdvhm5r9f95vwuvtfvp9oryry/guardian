@@ -8,35 +8,40 @@ import java.util.List;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.MessageArgument;
+import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.OutgoingPlayerChatMessage;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.scores.PlayerTeam;
 
 public class TeamMsgCommand {
     private static final Style SUGGEST_STYLE = Style.EMPTY
-        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TranslatableComponent("chat.type.team.hover")))
+        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("chat.type.team.hover")))
         .withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/teammsg "));
-    private static final SimpleCommandExceptionType ERROR_NOT_ON_TEAM = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.teammsg.failed.noteam")
-    );
+    private static final SimpleCommandExceptionType ERROR_NOT_ON_TEAM = new SimpleCommandExceptionType(Component.translatable("commands.teammsg.failed.noteam"));
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralCommandNode<CommandSourceStack> literalCommandNode = dispatcher.register(
-            Commands.literal("teammsg")
-                .then(
-                    Commands.argument("message", MessageArgument.message())
-                        .executes(commandContext -> sendMessage(commandContext.getSource(), MessageArgument.getMessage(commandContext, "message")))
-                )
+            Commands.literal("teammsg").then(Commands.argument("message", MessageArgument.message()).executes(commandContext -> {
+                MessageArgument.ChatMessage chatMessage = MessageArgument.getChatMessage(commandContext, "message");
+
+                try {
+                    return sendMessage(commandContext.getSource(), chatMessage);
+                } catch (Exception exception) {
+                    chatMessage.consume(commandContext.getSource());
+                    throw exception;
+                }
+            }))
         );
         dispatcher.register(Commands.literal("tm").redirect(literalCommandNode));
     }
 
-    private static int sendMessage(CommandSourceStack source, Component message) throws CommandSyntaxException {
+    private static int sendMessage(CommandSourceStack source, MessageArgument.ChatMessage chatMessage) throws CommandSyntaxException {
         Entity entity = source.getEntityOrException();
         PlayerTeam playerTeam = (PlayerTeam)entity.getTeam();
         if (playerTeam == null) {
@@ -44,16 +49,32 @@ public class TeamMsgCommand {
         }
 
         Component component = playerTeam.getFormattedDisplayName().withStyle(SUGGEST_STYLE);
-        List<ServerPlayer> list = source.getServer().getPlayerList().getPlayers();
+        ChatType.Bound bound = ChatType.bind(ChatType.TEAM_MSG_COMMAND_INCOMING, source).withTargetName(component);
+        ChatType.Bound bound2 = ChatType.bind(ChatType.TEAM_MSG_COMMAND_OUTGOING, source).withTargetName(component);
+        List<ServerPlayer> list = source.getServer()
+            .getPlayerList()
+            .getPlayers()
+            .stream()
+            .filter(serverPlayer -> serverPlayer == entity || serverPlayer.getTeam() == playerTeam)
+            .toList();
+        chatMessage.resolve(source, playerChatMessage -> {
+            OutgoingPlayerChatMessage outgoingPlayerChatMessage = OutgoingPlayerChatMessage.create(playerChatMessage);
+            boolean bl = playerChatMessage.isFullyFiltered();
+            boolean bl2 = false;
 
-        for (ServerPlayer serverPlayer : list) {
-            if (serverPlayer == entity) {
-                serverPlayer.sendMessage(new TranslatableComponent("chat.type.team.sent", component, source.getDisplayName(), message), entity.getUUID());
-            } else if (serverPlayer.getTeam() == playerTeam) {
-                serverPlayer.sendMessage(new TranslatableComponent("chat.type.team.text", component, source.getDisplayName(), message), entity.getUUID());
+            for (ServerPlayer serverPlayer : list) {
+                ChatType.Bound bound3 = serverPlayer == entity ? bound2 : bound;
+                boolean bl3 = source.shouldFilterMessageTo(serverPlayer);
+                serverPlayer.sendChatMessage(outgoingPlayerChatMessage, bl3, bound3);
+                bl2 |= bl && bl3 && serverPlayer != entity;
             }
-        }
 
+            if (bl2) {
+                source.sendSystemMessage(PlayerList.CHAT_FILTERED_FULL);
+            }
+
+            outgoingPlayerChatMessage.sendHeadersToRemainingPlayers(source.getServer().getPlayerList());
+        });
         return list.size();
     }
 }

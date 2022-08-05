@@ -18,8 +18,11 @@ import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public class MushroomCowMushroomLayer<T extends MushroomCow> extends RenderLayer<T, CowModel<T>> {
-    public MushroomCowMushroomLayer(RenderLayerParent<T, CowModel<T>> renderer) {
-        super(renderer);
+    private final BlockRenderDispatcher blockRenderer;
+
+    public MushroomCowMushroomLayer(RenderLayerParent<T, CowModel<T>> renderLayerParent, BlockRenderDispatcher blockRenderDispatcher) {
+        super(renderLayerParent);
+        this.blockRenderer = blockRenderDispatcher;
     }
 
     public void render(
@@ -38,16 +41,15 @@ public class MushroomCowMushroomLayer<T extends MushroomCow> extends RenderLayer
             Minecraft minecraft = Minecraft.getInstance();
             boolean bl = minecraft.shouldEntityAppearGlowing(livingEntity) && livingEntity.isInvisible();
             if (!livingEntity.isInvisible() || bl) {
-                BlockRenderDispatcher blockRenderDispatcher = minecraft.getBlockRenderer();
                 BlockState blockState = livingEntity.getMushroomType().getBlockState();
                 int i = LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0F);
-                BakedModel bakedModel = blockRenderDispatcher.getBlockModel(blockState);
+                BakedModel bakedModel = this.blockRenderer.getBlockModel(blockState);
                 matrixStack.pushPose();
                 matrixStack.translate(0.2F, -0.35F, 0.5);
                 matrixStack.mulPose(Vector3f.YP.rotationDegrees(-48.0F));
                 matrixStack.scale(-1.0F, -1.0F, 1.0F);
                 matrixStack.translate(-0.5, -0.5, -0.5);
-                this.renderMushroomBlock(matrixStack, buffer, packedLight, bl, blockRenderDispatcher, blockState, i, bakedModel);
+                this.renderMushroomBlock(matrixStack, buffer, packedLight, bl, blockState, i, bakedModel);
                 matrixStack.popPose();
                 matrixStack.pushPose();
                 matrixStack.translate(0.2F, -0.35F, 0.5);
@@ -56,7 +58,7 @@ public class MushroomCowMushroomLayer<T extends MushroomCow> extends RenderLayer
                 matrixStack.mulPose(Vector3f.YP.rotationDegrees(-48.0F));
                 matrixStack.scale(-1.0F, -1.0F, 1.0F);
                 matrixStack.translate(-0.5, -0.5, -0.5);
-                this.renderMushroomBlock(matrixStack, buffer, packedLight, bl, blockRenderDispatcher, blockState, i, bakedModel);
+                this.renderMushroomBlock(matrixStack, buffer, packedLight, bl, blockState, i, bakedModel);
                 matrixStack.popPose();
                 matrixStack.pushPose();
                 this.getParentModel().getHead().translateAndRotate(matrixStack);
@@ -64,29 +66,23 @@ public class MushroomCowMushroomLayer<T extends MushroomCow> extends RenderLayer
                 matrixStack.mulPose(Vector3f.YP.rotationDegrees(-78.0F));
                 matrixStack.scale(-1.0F, -1.0F, 1.0F);
                 matrixStack.translate(-0.5, -0.5, -0.5);
-                this.renderMushroomBlock(matrixStack, buffer, packedLight, bl, blockRenderDispatcher, blockState, i, bakedModel);
+                this.renderMushroomBlock(matrixStack, buffer, packedLight, bl, blockState, i, bakedModel);
                 matrixStack.popPose();
             }
         }
     }
 
     private void renderMushroomBlock(
-        PoseStack poseStack,
-        MultiBufferSource buffer,
-        int packedLight,
-        boolean bl,
-        BlockRenderDispatcher blockRenderDispatcher,
-        BlockState state,
-        int packedOverlay,
-        BakedModel bakedModel
+        PoseStack poseStack, MultiBufferSource buffer, int packedLight, boolean outlineOnly, BlockState state, int packedOverlay, BakedModel model
     ) {
-        if (bl) {
-            blockRenderDispatcher.getModelRenderer()
+        if (outlineOnly) {
+            this.blockRenderer
+                .getModelRenderer()
                 .renderModel(
                     poseStack.last(),
                     buffer.getBuffer(RenderType.outline(TextureAtlas.LOCATION_BLOCKS)),
                     state,
-                    bakedModel,
+                    model,
                     0.0F,
                     0.0F,
                     0.0F,
@@ -94,7 +90,7 @@ public class MushroomCowMushroomLayer<T extends MushroomCow> extends RenderLayer
                     packedOverlay
                 );
         } else {
-            blockRenderDispatcher.renderSingleBlock(state, poseStack, buffer, packedLight, packedOverlay);
+            this.blockRenderer.renderSingleBlock(state, poseStack, buffer, packedLight, packedOverlay);
         }
     }
 }

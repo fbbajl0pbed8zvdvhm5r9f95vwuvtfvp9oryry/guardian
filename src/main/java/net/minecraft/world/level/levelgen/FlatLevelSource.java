@@ -5,16 +5,14 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
-import net.minecraft.world.level.StructureFeatureManager;
-import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.biome.BiomeManager;
-import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,9 +31,7 @@ public class FlatLevelSource extends ChunkGenerator {
     private final FlatLevelGeneratorSettings settings;
 
     public FlatLevelSource(Registry<StructureSet> structureSets, FlatLevelGeneratorSettings settings) {
-        super(
-            structureSets, settings.structureOverrides(), new FixedBiomeSource(settings.getBiomeFromSettings()), new FixedBiomeSource(settings.getBiome()), 0L
-        );
+        super(structureSets, settings.structureOverrides(), new FixedBiomeSource(settings.getBiome()), Util.memoize(settings::adjustGenerationSettings));
         this.settings = settings;
     }
 
@@ -44,17 +40,12 @@ public class FlatLevelSource extends ChunkGenerator {
         return CODEC;
     }
 
-    @Override
-    public ChunkGenerator withSeed(long seed) {
-        return this;
-    }
-
     public FlatLevelGeneratorSettings settings() {
         return this.settings;
     }
 
     @Override
-    public void buildSurface(WorldGenRegion level, StructureFeatureManager structureFeatureManager, ChunkAccess chunk) {
+    public void buildSurface(WorldGenRegion level, StructureManager structureManager, RandomState random, ChunkAccess chunk) {
     }
 
     @Override
@@ -63,12 +54,9 @@ public class FlatLevelSource extends ChunkGenerator {
     }
 
     @Override
-    protected Holder<Biome> adjustBiome(Holder<Biome> biome) {
-        return this.settings.getBiome();
-    }
-
-    @Override
-    public CompletableFuture<ChunkAccess> fillFromNoise(Executor executor, Blender blender, StructureFeatureManager structureFeatureManager, ChunkAccess chunk) {
+    public CompletableFuture<ChunkAccess> fillFromNoise(
+        Executor executor, Blender blender, RandomState random, StructureManager structureManager, ChunkAccess chunk
+    ) {
         List<BlockState> list = this.settings.getLayers();
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         Heightmap heightmap = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.OCEAN_FLOOR_WG);
@@ -93,7 +81,7 @@ public class FlatLevelSource extends ChunkGenerator {
     }
 
     @Override
-    public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level) {
+    public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState random) {
         List<BlockState> list = this.settings.getLayers();
 
         for (int i = Math.min(list.size(), level.getMaxBuildHeight()) - 1; i >= 0; i--) {
@@ -107,33 +95,29 @@ public class FlatLevelSource extends ChunkGenerator {
     }
 
     @Override
-    public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level) {
+    public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor height, RandomState random) {
         return new NoiseColumn(
-            level.getMinBuildHeight(),
+            height.getMinBuildHeight(),
             this.settings
                 .getLayers()
                 .stream()
-                .limit(level.getHeight())
+                .limit(height.getHeight())
                 .map(state -> state == null ? Blocks.AIR.defaultBlockState() : state)
                 .toArray(BlockState[]::new)
         );
     }
 
     @Override
-    public void addDebugScreenInfo(List<String> info, BlockPos pos) {
-    }
-
-    @Override
-    public Climate.Sampler climateSampler() {
-        return Climate.empty();
+    public void addDebugScreenInfo(List<String> info, RandomState random, BlockPos pos) {
     }
 
     @Override
     public void applyCarvers(
         WorldGenRegion level,
         long seed,
+        RandomState random,
         BiomeManager biomeManager,
-        StructureFeatureManager structureFeatureManager,
+        StructureManager structureManager,
         ChunkAccess chunk,
         GenerationStep.Carving step
     ) {

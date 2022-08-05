@@ -39,7 +39,7 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
     public final boolean active;
     private final Player owner;
 
-    public InventoryMenu(Inventory playerInventory, boolean active, Player owner) {
+    public InventoryMenu(Inventory playerInventory, boolean active, final Player owner) {
         super(null, 0);
         this.active = active;
         this.owner = owner;
@@ -54,25 +54,23 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
         for (int k = 0; k < 4; k++) {
             final EquipmentSlot equipmentSlot = SLOT_IDS[k];
             this.addSlot(new Slot(playerInventory, 39 - k, 8, 8 + k * 18) {
-                /**
-                 * Returns the maximum stack size for a given slot (usually the same as getInventoryStackLimit(), but 1 in the case of armor slots)
-                 */
+                @Override
+                public void set(ItemStack stack) {
+                    ItemStack itemStack = this.getItem();
+                    super.set(stack);
+                    owner.onEquipItem(equipmentSlot, itemStack, stack);
+                }
+
                 @Override
                 public int getMaxStackSize() {
                     return 1;
                 }
 
-                /**
-                 * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
-                 */
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return equipmentSlot == Mob.getEquipmentSlotForItem(stack);
                 }
 
-                /**
-                 * Return whether this slot's stack can be taken from this slot.
-                 */
                 @Override
                 public boolean mayPickup(Player player) {
                     ItemStack itemStack = this.getItem();

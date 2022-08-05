@@ -8,6 +8,8 @@ import java.util.Set;
 
 public class IntegerProperty extends Property<Integer> {
     private final ImmutableSet<Integer> values;
+    private final int min;
+    private final int max;
 
     protected IntegerProperty(String name, int min, int max) {
         super(name, Integer.class);
@@ -19,6 +21,8 @@ public class IntegerProperty extends Property<Integer> {
             throw new IllegalArgumentException("Max value of " + name + " must be greater than min (" + min + ")");
         }
 
+        this.min = min;
+        this.max = max;
         Set<Integer> set = Sets.newHashSet();
 
         for (int i = min; i <= max; i++) {
@@ -58,7 +62,7 @@ public class IntegerProperty extends Property<Integer> {
     public Optional<Integer> getValue(String value) {
         try {
             Integer integer = Integer.valueOf(value);
-            return this.values.contains(integer) ? Optional.of(integer) : Optional.empty();
+            return integer >= this.min && integer <= this.max ? Optional.of(integer) : Optional.empty();
         } catch (NumberFormatException numberFormatException) {
             return Optional.empty();
         }

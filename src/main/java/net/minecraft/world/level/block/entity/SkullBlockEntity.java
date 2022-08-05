@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.Services;
 import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.level.Level;
@@ -34,9 +35,9 @@ public class SkullBlockEntity extends BlockEntity {
         super(BlockEntityType.SKULL, pos, blockState);
     }
 
-    public static void setup(GameProfileCache profileCache, MinecraftSessionService sessionService, Executor mainThreadExecutor) {
-        SkullBlockEntity.profileCache = profileCache;
-        SkullBlockEntity.sessionService = sessionService;
+    public static void setup(Services services, Executor mainThreadExecutor) {
+        profileCache = services.profileCache();
+        sessionService = services.sessionService();
         SkullBlockEntity.mainThreadExecutor = mainThreadExecutor;
     }
 

@@ -1,8 +1,9 @@
 package net.minecraft.util;
 
-import java.util.Random;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.function.IntPredicate;
+import java.util.stream.IntStream;
 import net.minecraft.Util;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.phys.AABB;
@@ -29,7 +30,7 @@ public class Mth {
             fs[ix] = (float)Math.sin(ix * Math.PI * 2.0 / 65536.0);
         }
     });
-    private static final Random RANDOM = new Random();
+    private static final RandomSource RANDOM = RandomSource.createThreadSafe();
     /**
      * Though it looks like an array, this is really more like a mapping. Key (index of this array) is the upper 5 bits of the result of multiplying a 32-bit unsigned integer by the B(2, 5) De Bruijn sequence 0x077CB531. Value (value stored in the array) is the unique index (from the right) of the leftmo
      */
@@ -70,7 +71,7 @@ public class Mth {
     }
 
     /**
-     * returns par0 cast as an int, and no greater than Integer.MAX_VALUE-1024
+     * Returns {@code value} cast as an int, and no greater than {@code Integer.MAX_VALUE - 1024}
      */
     public static int fastFloor(double value) {
         return (int)(value + 1024.0) - 1024;
@@ -238,21 +239,21 @@ public class Mth {
     }
 
     /**
-     * Buckets an integer with specifed bucket sizes.
+     * Buckets an integer with specified bucket sizes.
      */
     public static int intFloorDiv(int x, int y) {
         return Math.floorDiv(x, y);
     }
 
-    public static int nextInt(Random random, int minimum, int maximum) {
+    public static int nextInt(RandomSource random, int minimum, int maximum) {
         return minimum >= maximum ? minimum : random.nextInt(maximum - minimum + 1) + minimum;
     }
 
-    public static float nextFloat(Random random, float minimum, float maximum) {
+    public static float nextFloat(RandomSource random, float minimum, float maximum) {
         return minimum >= maximum ? minimum : random.nextFloat() * (maximum - minimum) + minimum;
     }
 
-    public static double nextDouble(Random random, double minimum, double maximum) {
+    public static double nextDouble(RandomSource random, double minimum, double maximum) {
         return minimum >= maximum ? minimum : random.nextDouble() * (maximum - minimum) + minimum;
     }
 
@@ -287,7 +288,7 @@ public class Mth {
     }
 
     /**
-     * Adjust the angle so that his value is in range [-180180[
+     * Adjust the angle so that its value is in the range [-180;180)
      */
     public static int wrapDegrees(int angle) {
         int i = angle % 360;
@@ -303,7 +304,7 @@ public class Mth {
     }
 
     /**
-     * the angle is reduced to an angle between -180 and +180 by mod, and a 360 check
+     * The angle is reduced to an angle between -180 and +180 by mod, and a 360 check.
      */
     public static float wrapDegrees(float value) {
         float f = value % 360.0F;
@@ -319,7 +320,7 @@ public class Mth {
     }
 
     /**
-     * the angle is reduced to an angle between -180 and +180 by mod, and a 360 check
+     * The angle is reduced to an angle between -180 and +180 by mod, and a 360 check.
      */
     public static double wrapDegrees(double value) {
         double d = value % 360.0;
@@ -380,14 +381,14 @@ public class Mth {
     }
 
     /**
-     * parses the string as integer or returns the second parameter if it fails
+     * Parses the string as an integer or returns the second parameter if it fails.
      */
     public static int getInt(String value, int defaultValue) {
         return NumberUtils.toInt(value, defaultValue);
     }
 
     /**
-     * parses the string as integer or returns the second parameter if it fails. this value is capped to par2
+     * Parses the string as an integer or returns the second parameter if it fails. This value is capped to {@code max}.
      */
     public static int getInt(String value, int defaultValue, int max) {
         return Math.max(max, getInt(value, defaultValue));
@@ -523,9 +524,9 @@ public class Mth {
         return l >> 16;
     }
 
-    public static UUID createInsecureUUID(Random rand) {
-        long l = rand.nextLong() & -61441L | 16384L;
-        long m = rand.nextLong() & 4611686018427387903L | Long.MIN_VALUE;
+    public static UUID createInsecureUUID(RandomSource random) {
+        long l = random.nextLong() & -61441L | 16384L;
+        long m = random.nextLong() & 4611686018427387903L | Long.MIN_VALUE;
         return new UUID(l, m);
     }
 
@@ -743,7 +744,7 @@ public class Mth {
         return values;
     }
 
-    public static int getRandomForDistributionIntegral(Random random, double[] ds) {
+    public static int getRandomForDistributionIntegral(RandomSource random, double[] ds) {
         double d = random.nextDouble();
 
         for (int i = 0; i < ds.length; i++) {
@@ -838,6 +839,10 @@ public class Mth {
         return lerp(f, lerp2(d, e, g, h, i, j), lerp2(d, e, k, l, m, n));
     }
 
+    public static float catmullrom(float f, float g, float h, float i, float j) {
+        return 0.5F * (2.0F * h + (i - g) * f + (2.0F * g - 5.0F * h + 4.0F * i - j) * f * f + (3.0F * h - g - 3.0F * i + j) * f * f * f);
+    }
+
     public static double smoothstep(double d) {
         return d * d * d * (d * (d * 6.0 - 15.0) + 10.0);
     }
@@ -915,6 +920,10 @@ public class Mth {
         return value * value;
     }
 
+    public static float cube(float f) {
+        return f * f * f;
+    }
+
     public static double clampedMap(double d, double e, double f, double g, double h) {
         return clampedLerp(g, h, inverseLerp(d, e, f));
     }
@@ -932,7 +941,7 @@ public class Mth {
     }
 
     public static double wobble(double d) {
-        return d + (2.0 * new Random(floor(d * 3000.0)).nextDouble() - 1.0) * 1.0E-7 / 2.0;
+        return d + (2.0 * RandomSource.create(floor(d * 3000.0)).nextDouble() - 1.0) * 1.0E-7 / 2.0;
     }
 
     /**
@@ -951,18 +960,18 @@ public class Mth {
         return -Math.floorDiv(-x, y);
     }
 
-    public static int randomBetweenInclusive(Random random, int minInclusive, int maxInclusive) {
+    public static int randomBetweenInclusive(RandomSource random, int minInclusive, int maxInclusive) {
         return random.nextInt(maxInclusive - minInclusive + 1) + minInclusive;
     }
 
-    public static float randomBetween(Random random, float minInclusive, float maxExclusive) {
+    public static float randomBetween(RandomSource random, float minInclusive, float maxExclusive) {
         return random.nextFloat() * (maxExclusive - minInclusive) + minInclusive;
     }
 
     /**
      * Generates a value from a normal distribution with the given mean and deviation.
      */
-    public static float normal(Random random, float mean, float deviation) {
+    public static float normal(RandomSource random, float mean, float deviation) {
         return mean + (float)random.nextGaussian() * deviation;
     }
 
@@ -987,6 +996,35 @@ public class Mth {
      */
     public static int quantize(double value, int factor) {
         return floor(value / factor) * factor;
+    }
+
+    public static IntStream outFromOrigin(int i, int j, int k) {
+        return outFromOrigin(i, j, k, 1);
+    }
+
+    public static IntStream outFromOrigin(int i, int j, int k, int l) {
+        if (j > k) {
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "upperbound %d expected to be > lowerBound %d", k, j));
+        } else if (l < 1) {
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "steps expected to be >= 1, was %d", l));
+        } else {
+            return i >= j && i <= k ? IntStream.iterate(i, lx -> {
+                int m = Math.abs(i - lx);
+                return i - m >= j || i + m <= k;
+            }, m -> {
+                boolean bl = m <= i;
+                int n = Math.abs(i - m);
+                boolean bl2 = i + n + l <= k;
+                if (!bl || !bl2) {
+                    int o = i - n - (bl ? l : 0);
+                    if (o >= j) {
+                        return o;
+                    }
+                }
+
+                return i + n + l;
+            }) : IntStream.empty();
+        }
     }
 
     static {

@@ -8,7 +8,6 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
@@ -83,7 +82,7 @@ public class BundleItem extends Item {
     }
 
     /**
-     * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see {@link net.minecraft.world.item.Item#useOn}.
+     * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see {@link net.minecraft.world.item.Item#useOn(net.minecraft.world.item.context.UseOnContext)}.
      */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
@@ -238,11 +237,11 @@ public class BundleItem extends Item {
     }
 
     /**
-     * allows items to add custom lines of information to the mouseover description
+     * Allows items to add custom lines of information to the mouseover description.
      */
     @Override
     public void appendHoverText(ItemStack stack, Level level, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
-        tooltipComponents.add(new TranslatableComponent("item.minecraft.bundle.fullness", getContentWeight(stack), 64).withStyle(ChatFormatting.GRAY));
+        tooltipComponents.add(Component.translatable("item.minecraft.bundle.fullness", getContentWeight(stack), 64).withStyle(ChatFormatting.GRAY));
     }
 
     @Override

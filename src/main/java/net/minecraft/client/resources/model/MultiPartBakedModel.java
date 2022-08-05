@@ -6,7 +6,6 @@ import java.util.BitSet;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -17,6 +16,7 @@ import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -43,7 +43,7 @@ public class MultiPartBakedModel implements BakedModel {
     }
 
     @Override
-    public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, Random rand) {
+    public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction direction, RandomSource random) {
         if (state == null) {
             return Collections.emptyList();
         }
@@ -63,11 +63,11 @@ public class MultiPartBakedModel implements BakedModel {
         }
 
         List<BakedQuad> list = Lists.newArrayList();
-        long l = rand.nextLong();
+        long l = random.nextLong();
 
         for (int j = 0; j < bitSet.length(); j++) {
             if (bitSet.get(j)) {
-                list.addAll(this.selectors.get(j).getRight().getQuads(state, side, new Random(l)));
+                list.addAll(this.selectors.get(j).getRight().getQuads(state, direction, RandomSource.create(l)));
             }
         }
 

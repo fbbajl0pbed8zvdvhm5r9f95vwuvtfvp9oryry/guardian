@@ -5,13 +5,14 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.blocks.BlockInput;
 import net.minecraft.commands.arguments.blocks.BlockStateArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -19,16 +20,16 @@ import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class SetBlockCommand {
-    private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(new TranslatableComponent("commands.setblock.failed"));
+    private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.setblock.failed"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("setblock")
                 .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
                 .then(
                     Commands.argument("pos", BlockPosArgument.blockPos())
                         .then(
-                            Commands.argument("block", BlockStateArgument.block())
+                            Commands.argument("block", BlockStateArgument.block(context))
                                 .executes(
                                     commandContext -> setBlock(
                                         commandContext.getSource(),
@@ -102,7 +103,7 @@ public class SetBlockCommand {
         }
 
         serverLevel.blockUpdated(pos, state.getState().getBlock());
-        source.sendSuccess(new TranslatableComponent("commands.setblock.success", pos.getX(), pos.getY(), pos.getZ()), true);
+        source.sendSuccess(Component.translatable("commands.setblock.success", pos.getX(), pos.getY(), pos.getZ()), true);
         return 1;
     }
 

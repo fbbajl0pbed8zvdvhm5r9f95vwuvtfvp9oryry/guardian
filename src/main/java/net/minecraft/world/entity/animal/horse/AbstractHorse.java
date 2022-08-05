@@ -20,6 +20,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerListener;
 import net.minecraft.world.DifficultyInstance;
@@ -31,6 +32,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -68,7 +70,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public abstract class AbstractHorse extends Animal implements ContainerListener, PlayerRideableJumping, Saddleable {
+public abstract class AbstractHorse extends Animal implements ContainerListener, HasCustomInventoryScreen, PlayerRideableJumping, Saddleable {
     public static final int EQUIPMENT_SLOT_OFFSET = 400;
     public static final int CHEST_SLOT_OFFSET = 499;
     public static final int INVENTORY_SLOT_OFFSET = 500;
@@ -242,7 +244,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     /**
-     * Returns true if this entity should push and be pushed by other entities when colliding.
+     * Returns {@code true} if this entity should push and be pushed by other entities when colliding.
      */
     @Override
     public boolean isPushable() {
@@ -326,7 +328,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     /**
-     * Called by InventoryBasic.onInventoryChanged() on a array that is never filled.
+     * Called by {@code InventoryBasic.onInventoryChanged()} on an array that is never filled.
      */
     @Override
     public void containerChanged(Container invBasic) {
@@ -438,7 +440,8 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         return 400;
     }
 
-    public void openInventory(Player player) {
+    @Override
+    public void openCustomInventoryScreen(Player player) {
         if (!this.level.isClientSide && (!this.isVehicle() || this.hasPassenger(player)) && this.isTamed()) {
             player.openHorseInventory(this, this.inventory);
         }
@@ -518,7 +521,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
 
         if (bl) {
             this.eating();
-            this.gameEvent(GameEvent.EAT, this.eyeBlockPosition());
+            this.gameEvent(GameEvent.EAT);
         }
 
         return bl;
@@ -734,8 +737,8 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     @Override
     public void travel(Vec3 travelVector) {
         if (this.isAlive()) {
-            if (this.isVehicle() && this.canBeControlledByRider() && this.isSaddled()) {
-                LivingEntity livingEntity = (LivingEntity)this.getControllingPassenger();
+            LivingEntity livingEntity = this.getControllingPassenger();
+            if (this.isVehicle() && livingEntity != null) {
                 this.setYRot(livingEntity.getYRot());
                 this.yRotO = this.getYRot();
                 this.setXRot(livingEntity.getXRot() * 0.5F);
@@ -845,7 +848,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     /**
-     * Returns true if the mob is currently able to mate with the specified mob.
+     * Returns {@code true} if the mob is currently able to mate with the specified mob.
      */
     @Override
     public boolean canMate(Animal otherAnimal) {
@@ -853,7 +856,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     /**
-     * Return true if the horse entity ready to mate. (no rider, not riding, tame, adult, not steril...)
+     * Returns {@code true} if the horse entity ready to mate. (no rider, not riding, tame, adult, not steril...)
      */
     protected boolean canParent() {
         return !this.isVehicle() && !this.isPassenger() && this.isTamed() && !this.isBaby() && this.getHealth() >= this.getMaxHealth() && this.isInLove();
@@ -866,22 +869,18 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     protected void setOffspringAttributes(AgeableMob parent, AbstractHorse child) {
-        double d = this.getAttributeBaseValue(Attributes.MAX_HEALTH) + parent.getAttributeBaseValue(Attributes.MAX_HEALTH) + this.generateRandomMaxHealth();
+        double d = this.getAttributeBaseValue(Attributes.MAX_HEALTH)
+            + parent.getAttributeBaseValue(Attributes.MAX_HEALTH)
+            + this.generateRandomMaxHealth(this.random);
         child.getAttribute(Attributes.MAX_HEALTH).setBaseValue(d / 3.0);
         double e = this.getAttributeBaseValue(Attributes.JUMP_STRENGTH)
             + parent.getAttributeBaseValue(Attributes.JUMP_STRENGTH)
-            + this.generateRandomJumpStrength();
+            + this.generateRandomJumpStrength(this.random);
         child.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(e / 3.0);
-        double f = this.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) + parent.getAttributeBaseValue(Attributes.MOVEMENT_SPEED) + this.generateRandomSpeed();
+        double f = this.getAttributeBaseValue(Attributes.MOVEMENT_SPEED)
+            + parent.getAttributeBaseValue(Attributes.MOVEMENT_SPEED)
+            + this.generateRandomSpeed(this.random);
         child.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(f / 3.0);
-    }
-
-    /**
-     * returns true if all the conditions for steering the entity are met. For pigs, this is true if it is being ridden by a player and the player is holding a carrot-on-a-stick
-     */
-    @Override
-    public boolean canBeControlledByRider() {
-        return this.getControllingPassenger() instanceof LivingEntity;
     }
 
     public float getEatAnim(float partialTick) {
@@ -931,7 +930,9 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     /**
-     * Spawns particles for the horse entity. par1 tells whether to spawn hearts. If it is false, it spawns smoke."
+     * Spawns particles for the horse entity.
+     * 
+     * @param tamed whether to spawn hearts or smoke.
      */
     protected void spawnTamingParticles(boolean tamed) {
         ParticleOptions particleOptions = tamed ? ParticleTypes.HEART : ParticleTypes.SMOKE;
@@ -977,29 +978,20 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         }
     }
 
-    /**
-     * Returns randomized max health
-     */
-    protected float generateRandomMaxHealth() {
-        return 15.0F + this.random.nextInt(8) + this.random.nextInt(9);
+    protected float generateRandomMaxHealth(RandomSource random) {
+        return 15.0F + random.nextInt(8) + random.nextInt(9);
+    }
+
+    protected double generateRandomJumpStrength(RandomSource random) {
+        return 0.4F + random.nextDouble() * 0.2 + random.nextDouble() * 0.2 + random.nextDouble() * 0.2;
+    }
+
+    protected double generateRandomSpeed(RandomSource random) {
+        return (0.45F + random.nextDouble() * 0.3 + random.nextDouble() * 0.3 + random.nextDouble() * 0.3) * 0.25;
     }
 
     /**
-     * Returns randomized jump strength
-     */
-    protected double generateRandomJumpStrength() {
-        return 0.4F + this.random.nextDouble() * 0.2 + this.random.nextDouble() * 0.2 + this.random.nextDouble() * 0.2;
-    }
-
-    /**
-     * Returns randomized movement speed
-     */
-    protected double generateRandomSpeed() {
-        return (0.45F + this.random.nextDouble() * 0.3 + this.random.nextDouble() * 0.3 + this.random.nextDouble() * 0.3) * 0.25;
-    }
-
-    /**
-     * Returns true if this entity should move as if it were on a ladder (either because it's actually on a ladder, or for AI reasons)
+     * Returns {@code true} if this entity should move as if it were on a ladder (either because it's actually on a ladder, or for AI reasons)
      */
     @Override
     public boolean onClimbable() {
@@ -1068,9 +1060,8 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
      * For vehicles, the first passenger is generally considered the controller and "drives" the vehicle. For example, Pigs, Horses, and Boats are generally "steered" by the controlling passenger.
      */
     @Nullable
-    @Override
-    public Entity getControllingPassenger() {
-        return this.getFirstPassenger();
+    public LivingEntity getControllingPassenger() {
+        return this.isSaddled() && this.getFirstPassenger() instanceof LivingEntity livingEntity ? livingEntity : null;
     }
 
     @Nullable
@@ -1123,7 +1114,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         return vec34 != null ? vec34 : this.position();
     }
 
-    protected void randomizeAttributes() {
+    protected void randomizeAttributes(RandomSource randomSource) {
     }
 
     @Nullable
@@ -1135,7 +1126,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
             spawnData = new AgeableMob.AgeableMobGroupData(0.2F);
         }
 
-        this.randomizeAttributes();
+        this.randomizeAttributes(level.getRandom());
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 

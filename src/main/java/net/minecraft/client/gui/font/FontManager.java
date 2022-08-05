@@ -11,14 +11,10 @@ import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -44,114 +40,95 @@ public class FontManager implements AutoCloseable {
     final TextureManager textureManager;
     private Map<ResourceLocation, ResourceLocation> renames = ImmutableMap.of();
     private final PreparableReloadListener reloadListener = new SimplePreparableReloadListener<Map<ResourceLocation, List<GlyphProvider>>>() {
-        /**
-         * Performs any reloading that can be done off-thread, such as file IO
-         */
-        protected Map<ResourceLocation, List<GlyphProvider>> prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
-            profiler.startTick();
+        protected Map<ResourceLocation, List<GlyphProvider>> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+            profilerFiller.startTick();
             Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
             Map<ResourceLocation, List<GlyphProvider>> map = Maps.newHashMap();
 
-            for (ResourceLocation resourceLocation : resourceManager.listResources("font", resourcex -> resourcex.endsWith(".json"))) {
+            for (Entry<ResourceLocation, List<Resource>> entry : resourceManager.listResourceStacks(
+                    "font", resourceLocationx -> resourceLocationx.getPath().endsWith(".json")
+                )
+                .entrySet()) {
+                ResourceLocation resourceLocation = entry.getKey();
                 String string = resourceLocation.getPath();
                 ResourceLocation resourceLocation2 = new ResourceLocation(
                     resourceLocation.getNamespace(), string.substring("font/".length(), string.length() - ".json".length())
                 );
-                List<GlyphProvider> list = map.computeIfAbsent(resourceLocation2, key -> Lists.newArrayList(new AllMissingGlyphProvider()));
-                profiler.push(resourceLocation2::toString);
+                List<GlyphProvider> list = map.computeIfAbsent(resourceLocation2, resourceLocationx -> Lists.newArrayList(new AllMissingGlyphProvider()));
+                profilerFiller.push(resourceLocation2::toString);
 
-                try {
-                    for (Resource resource : resourceManager.getResources(resourceLocation)) {
-                        profiler.push(resource::getSourceName);
+                for (Resource resource : entry.getValue()) {
+                    profilerFiller.push(resource.sourcePackId());
 
-                        try (
-                            InputStream inputStream = resource.getInputStream();
-                            Reader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8));
-                        ) {
-                            profiler.push("reading");
+                    try (Reader reader = resource.openAsReader()) {
+                        try {
+                            profilerFiller.push("reading");
                             JsonArray jsonArray = GsonHelper.getAsJsonArray(GsonHelper.fromJson(gson, reader, JsonObject.class), "providers");
-                            profiler.popPush("parsing");
+                            profilerFiller.popPush("parsing");
 
                             for (int i = jsonArray.size() - 1; i >= 0; i--) {
                                 JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonArray.get(i), "providers[" + i + "]");
+                                String string2 = GsonHelper.getAsString(jsonObject, "type");
+                                GlyphProviderBuilderType glyphProviderBuilderType = GlyphProviderBuilderType.byName(string2);
 
                                 try {
-                                    String string2 = GsonHelper.getAsString(jsonObject, "type");
-                                    GlyphProviderBuilderType glyphProviderBuilderType = GlyphProviderBuilderType.byName(string2);
-                                    profiler.push(string2);
+                                    profilerFiller.push(string2);
                                     GlyphProvider glyphProvider = glyphProviderBuilderType.create(jsonObject).create(resourceManager);
                                     if (glyphProvider != null) {
                                         list.add(glyphProvider);
                                     }
-
-                                    profiler.pop();
-                                } catch (RuntimeException runtimeException) {
-                                    FontManager.LOGGER
-                                        .warn(
-                                            "Unable to read definition '{}' in {} in resourcepack: '{}': {}",
-                                            resourceLocation2,
-                                            "fonts.json",
-                                            resource.getSourceName(),
-                                            runtimeException.getMessage()
-                                        );
+                                } finally {
+                                    profilerFiller.pop();
                                 }
                             }
-
-                            profiler.pop();
-                        } catch (RuntimeException runtimeException2) {
-                            FontManager.LOGGER
-                                .warn(
-                                    "Unable to load font '{}' in {} in resourcepack: '{}': {}",
-                                    resourceLocation2,
-                                    "fonts.json",
-                                    resource.getSourceName(),
-                                    runtimeException2.getMessage()
-                                );
+                        } finally {
+                            profilerFiller.pop();
                         }
-
-                        profiler.pop();
+                    } catch (Exception exception) {
+                        FontManager.LOGGER
+                            .warn("Unable to load font '{}' in {} in resourcepack: '{}'", resourceLocation2, "fonts.json", resource.sourcePackId(), exception);
                     }
-                } catch (IOException iOException) {
-                    FontManager.LOGGER.warn("Unable to load font '{}' in {}: {}", resourceLocation2, "fonts.json", iOException.getMessage());
+
+                    profilerFiller.pop();
                 }
 
-                profiler.push("caching");
+                profilerFiller.push("caching");
                 IntSet intSet = new IntOpenHashSet();
 
                 for (GlyphProvider glyphProvider2 : list) {
                     intSet.addAll(glyphProvider2.getSupportedGlyphs());
                 }
 
-                intSet.forEach(character -> {
-                    if (character != 32) {
+                intSet.forEach(ix -> {
+                    if (ix != 32) {
                         for (GlyphProvider glyphProviderx : Lists.reverse(list)) {
-                            if (glyphProviderx.getGlyph(character) != null) {
+                            if (glyphProviderx.getGlyph(ix) != null) {
                                 break;
                             }
                         }
                     }
                 });
-                profiler.pop();
-                profiler.pop();
+                profilerFiller.pop();
+                profilerFiller.pop();
             }
 
-            profiler.endTick();
+            profilerFiller.endTick();
             return map;
         }
 
-        protected void apply(Map<ResourceLocation, List<GlyphProvider>> object, ResourceManager resourceManager, ProfilerFiller profiler) {
-            profiler.startTick();
-            profiler.push("closing");
+        protected void apply(Map<ResourceLocation, List<GlyphProvider>> map, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+            profilerFiller.startTick();
+            profilerFiller.push("closing");
             FontManager.this.fontSets.values().forEach(FontSet::close);
             FontManager.this.fontSets.clear();
-            profiler.popPush("reloading");
-            object.forEach((location, glyphs) -> {
-                FontSet fontSet = new FontSet(FontManager.this.textureManager, location);
-                fontSet.reload(Lists.reverse((List<GlyphProvider>)glyphs));
-                FontManager.this.fontSets.put(location, fontSet);
+            profilerFiller.popPush("reloading");
+            map.forEach((resourceLocation, list) -> {
+                FontSet fontSet = new FontSet(FontManager.this.textureManager, resourceLocation);
+                fontSet.reload(Lists.reverse((List<GlyphProvider>)list));
+                FontManager.this.fontSets.put(resourceLocation, fontSet);
             });
-            profiler.pop();
-            profiler.endTick();
+            profilerFiller.pop();
+            profilerFiller.endTick();
         }
 
         @Override
@@ -170,7 +147,15 @@ public class FontManager implements AutoCloseable {
     }
 
     public Font createFont() {
-        return new Font(resourceLocation -> this.fontSets.getOrDefault(this.renames.getOrDefault(resourceLocation, resourceLocation), this.missingFontSet));
+        return new Font(
+            resourceLocation -> this.fontSets.getOrDefault(this.renames.getOrDefault(resourceLocation, resourceLocation), this.missingFontSet), false
+        );
+    }
+
+    public Font createFontFilterFishy() {
+        return new Font(
+            resourceLocation -> this.fontSets.getOrDefault(this.renames.getOrDefault(resourceLocation, resourceLocation), this.missingFontSet), true
+        );
     }
 
     public PreparableReloadListener getReloadListener() {

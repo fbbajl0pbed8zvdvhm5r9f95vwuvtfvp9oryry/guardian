@@ -5,7 +5,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.Tag;
+import net.minecraft.tags.TagBuilder;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -15,7 +15,7 @@ public class ItemTagsProvider extends TagsProvider<Item> {
     /**
      * A function that resolves block tag builders.
      */
-    private final Function<TagKey<Block>, Tag.Builder> blockTags;
+    private final Function<TagKey<Block>, TagBuilder> blockTags;
 
     public ItemTagsProvider(DataGenerator generator, BlockTagsProvider blockTagsProvider) {
         super(generator, Registry.ITEM);
@@ -29,7 +29,7 @@ public class ItemTagsProvider extends TagsProvider<Item> {
         this.copy(BlockTags.STONE_BRICKS, ItemTags.STONE_BRICKS);
         this.copy(BlockTags.WOODEN_BUTTONS, ItemTags.WOODEN_BUTTONS);
         this.copy(BlockTags.BUTTONS, ItemTags.BUTTONS);
-        this.copy(BlockTags.CARPETS, ItemTags.CARPETS);
+        this.copy(BlockTags.WOOL_CARPETS, ItemTags.WOOL_CARPETS);
         this.copy(BlockTags.WOODEN_DOORS, ItemTags.WOODEN_DOORS);
         this.copy(BlockTags.WOODEN_STAIRS, ItemTags.WOODEN_STAIRS);
         this.copy(BlockTags.WOODEN_SLABS, ItemTags.WOODEN_SLABS);
@@ -42,10 +42,13 @@ public class ItemTagsProvider extends TagsProvider<Item> {
         this.copy(BlockTags.BIRCH_LOGS, ItemTags.BIRCH_LOGS);
         this.copy(BlockTags.ACACIA_LOGS, ItemTags.ACACIA_LOGS);
         this.copy(BlockTags.SPRUCE_LOGS, ItemTags.SPRUCE_LOGS);
+        this.copy(BlockTags.MANGROVE_LOGS, ItemTags.MANGROVE_LOGS);
         this.copy(BlockTags.JUNGLE_LOGS, ItemTags.JUNGLE_LOGS);
         this.copy(BlockTags.CRIMSON_STEMS, ItemTags.CRIMSON_STEMS);
         this.copy(BlockTags.WARPED_STEMS, ItemTags.WARPED_STEMS);
+        this.copy(BlockTags.WART_BLOCKS, ItemTags.WART_BLOCKS);
         this.copy(BlockTags.LOGS_THAT_BURN, ItemTags.LOGS_THAT_BURN);
+        this.copy(BlockTags.OVERWORLD_NATURAL_LOGS, ItemTags.OVERWORLD_NATURAL_LOGS);
         this.copy(BlockTags.LOGS, ItemTags.LOGS);
         this.copy(BlockTags.SAND, ItemTags.SAND);
         this.copy(BlockTags.SLABS, ItemTags.SLABS);
@@ -63,7 +66,7 @@ public class ItemTagsProvider extends TagsProvider<Item> {
         this.copy(BlockTags.FLOWERS, ItemTags.FLOWERS);
         this.copy(BlockTags.SOUL_FIRE_BASE_BLOCKS, ItemTags.SOUL_FIRE_BASE_BLOCKS);
         this.copy(BlockTags.CANDLES, ItemTags.CANDLES);
-        this.copy(BlockTags.OCCLUDES_VIBRATION_SIGNALS, ItemTags.OCCLUDES_VIBRATION_SIGNALS);
+        this.copy(BlockTags.DAMPENS_VIBRATIONS, ItemTags.DAMPENS_VIBRATIONS);
         this.copy(BlockTags.GOLD_ORES, ItemTags.GOLD_ORES);
         this.copy(BlockTags.IRON_ORES, ItemTags.IRON_ORES);
         this.copy(BlockTags.DIAMOND_ORES, ItemTags.DIAMOND_ORES);
@@ -74,6 +77,7 @@ public class ItemTagsProvider extends TagsProvider<Item> {
         this.copy(BlockTags.COPPER_ORES, ItemTags.COPPER_ORES);
         this.copy(BlockTags.DIRT, ItemTags.DIRT);
         this.copy(BlockTags.TERRACOTTA, ItemTags.TERRACOTTA);
+        this.copy(BlockTags.COMPLETES_FIND_TREE_TUTORIAL, ItemTags.COMPLETES_FIND_TREE_TUTORIAL);
         this.tag(ItemTags.BANNERS)
             .add(
                 Items.WHITE_BANNER,
@@ -93,7 +97,19 @@ public class ItemTagsProvider extends TagsProvider<Item> {
                 Items.RED_BANNER,
                 Items.BLACK_BANNER
             );
-        this.tag(ItemTags.BOATS).add(Items.OAK_BOAT, Items.SPRUCE_BOAT, Items.BIRCH_BOAT, Items.JUNGLE_BOAT, Items.ACACIA_BOAT, Items.DARK_OAK_BOAT);
+        this.tag(ItemTags.BOATS)
+            .add(Items.OAK_BOAT, Items.SPRUCE_BOAT, Items.BIRCH_BOAT, Items.JUNGLE_BOAT, Items.ACACIA_BOAT, Items.DARK_OAK_BOAT, Items.MANGROVE_BOAT)
+            .addTag(ItemTags.CHEST_BOATS);
+        this.tag(ItemTags.CHEST_BOATS)
+            .add(
+                Items.OAK_CHEST_BOAT,
+                Items.SPRUCE_CHEST_BOAT,
+                Items.BIRCH_CHEST_BOAT,
+                Items.JUNGLE_CHEST_BOAT,
+                Items.ACACIA_CHEST_BOAT,
+                Items.DARK_OAK_CHEST_BOAT,
+                Items.MANGROVE_CHEST_BOAT
+            );
         this.tag(ItemTags.FISHES).add(Items.COD, Items.COOKED_COD, Items.SALMON, Items.COOKED_SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH);
         this.copy(BlockTags.STANDING_SIGNS, ItemTags.SIGNS);
         this.tag(ItemTags.CREEPER_DROP_MUSIC_DISCS)
@@ -111,7 +127,11 @@ public class ItemTagsProvider extends TagsProvider<Item> {
                 Items.MUSIC_DISC_11,
                 Items.MUSIC_DISC_WAIT
             );
-        this.tag(ItemTags.MUSIC_DISCS).addTag(ItemTags.CREEPER_DROP_MUSIC_DISCS).add(Items.MUSIC_DISC_PIGSTEP).add(Items.MUSIC_DISC_OTHERSIDE);
+        this.tag(ItemTags.MUSIC_DISCS)
+            .addTag(ItemTags.CREEPER_DROP_MUSIC_DISCS)
+            .add(Items.MUSIC_DISC_PIGSTEP)
+            .add(Items.MUSIC_DISC_OTHERSIDE)
+            .add(Items.MUSIC_DISC_5);
         this.tag(ItemTags.COALS).add(Items.COAL, Items.CHARCOAL);
         this.tag(ItemTags.ARROWS).add(Items.ARROW, Items.TIPPED_ARROW, Items.SPECTRAL_ARROW);
         this.tag(ItemTags.LECTERN_BOOKS).add(Items.WRITTEN_BOOK, Items.WRITABLE_BOOK);
@@ -184,23 +204,16 @@ public class ItemTagsProvider extends TagsProvider<Item> {
         this.tag(ItemTags.AXOLOTL_TEMPT_ITEMS).add(Items.TROPICAL_FISH_BUCKET);
         this.tag(ItemTags.CLUSTER_MAX_HARVESTABLES)
             .add(Items.DIAMOND_PICKAXE, Items.GOLDEN_PICKAXE, Items.IRON_PICKAXE, Items.NETHERITE_PICKAXE, Items.STONE_PICKAXE, Items.WOODEN_PICKAXE);
+        this.tag(ItemTags.COMPASSES).add(Items.COMPASS).add(Items.RECOVERY_COMPASS);
     }
 
     /**
      * Copies the entries from a block tag into an item tag.
      */
     protected void copy(TagKey<Block> blockTag, TagKey<Item> itemTag) {
-        Tag.Builder builder = this.getOrCreateRawBuilder(itemTag);
-        Tag.Builder builder2 = this.blockTags.apply(blockTag);
-        builder2.getEntries().forEach(builder::add);
-    }
-
-    /**
-     * Gets a name for this provider, to use in logging.
-     */
-    @Override
-    public String getName() {
-        return "Item Tags";
+        TagBuilder tagBuilder = this.getOrCreateRawBuilder(itemTag);
+        TagBuilder tagBuilder2 = this.blockTags.apply(blockTag);
+        tagBuilder2.build().forEach(tagBuilder::add);
     }
 }
 

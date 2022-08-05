@@ -21,7 +21,7 @@ public class EnchantedBookItem extends Item {
     }
 
     /**
-     * Returns true if this item has an enchantment glint. By default, this returns <code>stack.isItemEnchanted()</code>, but other items can override it (for instance, written books always return true).
+     * Returns {@code true} if this item has an enchantment glint. By default, this returns <code>stack.isItemEnchanted()</code>, but other items can override it (for instance, written books always return true).
      * 
      * Note that if you override this method, you generally want to also call the super version (on {@link Item}) to get the glint for enchanted items. Of course, that is unnecessary if the overwritten version always returns true.
      */
@@ -44,7 +44,7 @@ public class EnchantedBookItem extends Item {
     }
 
     /**
-     * allows items to add custom lines of information to the mouseover description
+     * Allows items to add custom lines of information to the mouseover description.
      */
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
@@ -53,7 +53,7 @@ public class EnchantedBookItem extends Item {
     }
 
     /**
-     * Adds an stored enchantment to an enchanted book ItemStack
+     * Adds a stored enchantment to an enchanted book {@link net.minecraft.world.item.ItemStack}.
      */
     public static void addEnchantment(ItemStack stack, EnchantmentInstance instance) {
         ListTag listTag = getEnchantments(stack);
@@ -90,7 +90,7 @@ public class EnchantedBookItem extends Item {
     }
 
     /**
-     * returns a list of items with the same ID, but different meta (eg: dye returns 16 items)
+     * Adds some {@code ItemStacks} to the given list for display in the creative tab.
      */
     @Override
     public void fillItemCategory(CreativeModeTab group, NonNullList<ItemStack> items) {

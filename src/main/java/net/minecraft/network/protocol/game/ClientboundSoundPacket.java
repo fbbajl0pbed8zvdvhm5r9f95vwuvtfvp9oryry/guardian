@@ -16,8 +16,9 @@ public class ClientboundSoundPacket implements Packet<ClientGamePacketListener> 
     private final int z;
     private final float volume;
     private final float pitch;
+    private final long seed;
 
-    public ClientboundSoundPacket(SoundEvent sound, SoundSource source, double x, double y, double z, float volume, float pitch) {
+    public ClientboundSoundPacket(SoundEvent sound, SoundSource source, double x, double y, double z, float volume, float pitch, long seed) {
         Validate.notNull(sound, "sound");
         this.sound = sound;
         this.source = source;
@@ -26,16 +27,18 @@ public class ClientboundSoundPacket implements Packet<ClientGamePacketListener> 
         this.z = (int)(z * 8.0);
         this.volume = volume;
         this.pitch = pitch;
+        this.seed = seed;
     }
 
     public ClientboundSoundPacket(FriendlyByteBuf buffer) {
-        this.sound = Registry.SOUND_EVENT.byId(buffer.readVarInt());
+        this.sound = buffer.readById(Registry.SOUND_EVENT);
         this.source = buffer.readEnum(SoundSource.class);
         this.x = buffer.readInt();
         this.y = buffer.readInt();
         this.z = buffer.readInt();
         this.volume = buffer.readFloat();
         this.pitch = buffer.readFloat();
+        this.seed = buffer.readLong();
     }
 
     /**
@@ -43,13 +46,14 @@ public class ClientboundSoundPacket implements Packet<ClientGamePacketListener> 
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeVarInt(Registry.SOUND_EVENT.getId(this.sound));
+        buffer.writeId(Registry.SOUND_EVENT, this.sound);
         buffer.writeEnum(this.source);
         buffer.writeInt(this.x);
         buffer.writeInt(this.y);
         buffer.writeInt(this.z);
         buffer.writeFloat(this.volume);
         buffer.writeFloat(this.pitch);
+        buffer.writeLong(this.seed);
     }
 
     public SoundEvent getSound() {
@@ -78,6 +82,10 @@ public class ClientboundSoundPacket implements Packet<ClientGamePacketListener> 
 
     public float getPitch() {
         return this.pitch;
+    }
+
+    public long getSeed() {
+        return this.seed;
     }
 
     /**

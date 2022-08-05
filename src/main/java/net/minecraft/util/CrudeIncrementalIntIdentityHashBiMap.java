@@ -124,8 +124,8 @@ public class CrudeIncrementalIntIdentityHashBiMap<K> implements IdMap<K> {
         }
     }
 
-    private int hash(@Nullable K obect) {
-        return (Mth.murmurHash3Mixer(System.identityHashCode(obect)) & 2147483647) % this.keys.length;
+    private int hash(@Nullable K object) {
+        return (Mth.murmurHash3Mixer(System.identityHashCode(object)) & 2147483647) % this.keys.length;
     }
 
     private int indexOf(@Nullable K object, int startIndex) {

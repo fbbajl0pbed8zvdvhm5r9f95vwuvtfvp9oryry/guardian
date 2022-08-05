@@ -49,7 +49,7 @@ public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> exten
     private <E extends Entity> void renderLeash(T entityLiving, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, E leashHolder) {
         matrixStack.pushPose();
         Vec3 vec3 = leashHolder.getRopeHoldPosition(partialTicks);
-        double d = Mth.lerp(partialTicks, entityLiving.yBodyRot, entityLiving.yBodyRotO) * (float) (Math.PI / 180.0) + (Math.PI / 2);
+        double d = Mth.lerp(partialTicks, entityLiving.yBodyRotO, entityLiving.yBodyRot) * (float) (Math.PI / 180.0) + (Math.PI / 2);
         Vec3 vec32 = entityLiving.getLeashOffset();
         double e = Math.cos(d) * vec32.z + Math.sin(d) * vec32.x;
         double f = Math.sin(d) * vec32.z - Math.cos(d) * vec32.x;

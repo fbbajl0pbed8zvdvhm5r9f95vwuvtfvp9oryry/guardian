@@ -2,7 +2,6 @@ package net.minecraft.world.level.levelgen.carver;
 
 import com.google.common.collect.ImmutableSet;
 import com.mojang.serialization.Codec;
-import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
 import javax.annotation.Nullable;
@@ -11,9 +10,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -34,52 +33,6 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
     protected static final BlockState CAVE_AIR = Blocks.CAVE_AIR.defaultBlockState();
     protected static final FluidState WATER = Fluids.WATER.defaultFluidState();
     protected static final FluidState LAVA = Fluids.LAVA.defaultFluidState();
-    protected Set<Block> replaceableBlocks = ImmutableSet.of(
-        Blocks.WATER,
-        Blocks.STONE,
-        Blocks.GRANITE,
-        Blocks.DIORITE,
-        Blocks.ANDESITE,
-        Blocks.DIRT,
-        Blocks.COARSE_DIRT,
-        Blocks.PODZOL,
-        Blocks.GRASS_BLOCK,
-        Blocks.TERRACOTTA,
-        Blocks.WHITE_TERRACOTTA,
-        Blocks.ORANGE_TERRACOTTA,
-        Blocks.MAGENTA_TERRACOTTA,
-        Blocks.LIGHT_BLUE_TERRACOTTA,
-        Blocks.YELLOW_TERRACOTTA,
-        Blocks.LIME_TERRACOTTA,
-        Blocks.PINK_TERRACOTTA,
-        Blocks.GRAY_TERRACOTTA,
-        Blocks.LIGHT_GRAY_TERRACOTTA,
-        Blocks.CYAN_TERRACOTTA,
-        Blocks.PURPLE_TERRACOTTA,
-        Blocks.BLUE_TERRACOTTA,
-        Blocks.BROWN_TERRACOTTA,
-        Blocks.GREEN_TERRACOTTA,
-        Blocks.RED_TERRACOTTA,
-        Blocks.BLACK_TERRACOTTA,
-        Blocks.SANDSTONE,
-        Blocks.RED_SANDSTONE,
-        Blocks.MYCELIUM,
-        Blocks.SNOW,
-        Blocks.PACKED_ICE,
-        Blocks.DEEPSLATE,
-        Blocks.CALCITE,
-        Blocks.SAND,
-        Blocks.RED_SAND,
-        Blocks.GRAVEL,
-        Blocks.TUFF,
-        Blocks.GRANITE,
-        Blocks.IRON_ORE,
-        Blocks.DEEPSLATE_IRON_ORE,
-        Blocks.RAW_IRON_BLOCK,
-        Blocks.COPPER_ORE,
-        Blocks.DEEPSLATE_COPPER_ORE,
-        Blocks.RAW_COPPER_BLOCK
-    );
     protected Set<Fluid> liquids = ImmutableSet.of(Fluids.WATER);
     private final Codec<ConfiguredWorldCarver<C>> configuredCodec;
 
@@ -104,7 +57,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
     }
 
     /**
-     * Carves blocks in an ellipsoid (more accurately a spheroid), defined by a center (x, y, z) position, with a horizontal and vertical radius (the semi-axies)
+     * Carves blocks in an ellipsoid (more accurately a spheroid), defined by a center (x, y, z) position, with a horizontal and vertical radius (the semi-axes)
      * 
      * @param skipChecker Used to skip certain blocks within the carved region.
      */
@@ -171,7 +124,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
     }
 
     /**
-     * Carves a single block, replacing it with the appropiate state if possible, and handles replacing exposed dirt with grass.
+     * Carves a single block, replacing it with the appropriate state if possible, and handles replacing exposed dirt with grass.
      * 
      * @param pos The position to carve at. The method does not mutate this position.
      * @param checkPos An additional mutable block position object to be used and modified by the method
@@ -193,7 +146,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
             reachedSurface.setTrue();
         }
 
-        if (!this.canReplaceBlock(blockState) && !isDebugEnabled(config)) {
+        if (!this.canReplaceBlock(config, blockState) && !isDebugEnabled(config)) {
             return false;
         }
 
@@ -261,16 +214,16 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
         C config,
         ChunkAccess chunk,
         Function<BlockPos, Holder<Biome>> biomeAccessor,
-        Random random,
+        RandomSource random,
         Aquifer aquifer,
         ChunkPos chunkPos,
         CarvingMask carvingMask
     );
 
-    public abstract boolean isStartChunk(C config, Random random);
+    public abstract boolean isStartChunk(C config, RandomSource random);
 
-    protected boolean canReplaceBlock(BlockState state) {
-        return this.replaceableBlocks.contains(state.getBlock());
+    protected boolean canReplaceBlock(C config, BlockState state) {
+        return state.is(config.replaceable);
     }
 
     protected static boolean canReach(ChunkPos chunkPos, double x, double z, int branchIndex, int branchCount, float width) {

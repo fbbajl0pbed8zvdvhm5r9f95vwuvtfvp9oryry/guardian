@@ -9,19 +9,23 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import com.mojang.datafixers.util.Either;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.BiFunction;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
@@ -31,25 +35,28 @@ import net.minecraft.world.level.block.state.properties.Property;
 
 public class BlockStateParser {
     public static final SimpleCommandExceptionType ERROR_NO_TAGS_ALLOWED = new SimpleCommandExceptionType(
-        new TranslatableComponent("argument.block.tag.disallowed")
+        Component.translatable("argument.block.tag.disallowed")
     );
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_BLOCK = new DynamicCommandExceptionType(
-        block -> new TranslatableComponent("argument.block.id.invalid", block)
+        block -> Component.translatable("argument.block.id.invalid", block)
     );
     public static final Dynamic2CommandExceptionType ERROR_UNKNOWN_PROPERTY = new Dynamic2CommandExceptionType(
-        (block, property) -> new TranslatableComponent("argument.block.property.unknown", block, property)
+        (block, property) -> Component.translatable("argument.block.property.unknown", block, property)
     );
     public static final Dynamic2CommandExceptionType ERROR_DUPLICATE_PROPERTY = new Dynamic2CommandExceptionType(
-        (property, block) -> new TranslatableComponent("argument.block.property.duplicate", block, property)
+        (property, block) -> Component.translatable("argument.block.property.duplicate", block, property)
     );
     public static final Dynamic3CommandExceptionType ERROR_INVALID_VALUE = new Dynamic3CommandExceptionType(
-        (block, value, property) -> new TranslatableComponent("argument.block.property.invalid", block, property, value)
+        (block, value, property) -> Component.translatable("argument.block.property.invalid", block, property, value)
     );
     public static final Dynamic2CommandExceptionType ERROR_EXPECTED_VALUE = new Dynamic2CommandExceptionType(
-        (property, block) -> new TranslatableComponent("argument.block.property.novalue", property, block)
+        (property, block) -> Component.translatable("argument.block.property.novalue", property, block)
     );
     public static final SimpleCommandExceptionType ERROR_EXPECTED_END_OF_PROPERTIES = new SimpleCommandExceptionType(
-        new TranslatableComponent("argument.block.property.unclosed")
+        Component.translatable("argument.block.property.unclosed")
+    );
+    public static final DynamicCommandExceptionType ERROR_UNKNOWN_TAG = new DynamicCommandExceptionType(
+        object -> Component.translatable("arguments.block.tag.unknown", object)
     );
     private static final char SYNTAX_START_PROPERTIES = '[';
     private static final char SYNTAX_START_NBT = '{';
@@ -57,47 +64,99 @@ public class BlockStateParser {
     private static final char SYNTAX_EQUALS = '=';
     private static final char SYNTAX_PROPERTY_SEPARATOR = ',';
     private static final char SYNTAX_TAG = '#';
-    private static final BiFunction<SuggestionsBuilder, Registry<Block>, CompletableFuture<Suggestions>> SUGGEST_NOTHING = (suggestionsBuilder, registry) -> suggestionsBuilder.buildFuture();
+    private static final Function<SuggestionsBuilder, CompletableFuture<Suggestions>> SUGGEST_NOTHING = SuggestionsBuilder::buildFuture;
+    private final HolderLookup<Block> blocks;
     private final StringReader reader;
     private final boolean forTesting;
+    private final boolean allowNbt;
     private final Map<Property<?>, Comparable<?>> properties = Maps.newHashMap();
     private final Map<String, String> vagueProperties = Maps.newHashMap();
     private ResourceLocation id = new ResourceLocation("");
+    @Nullable
     private StateDefinition<Block, BlockState> definition;
+    @Nullable
     private BlockState state;
     @Nullable
     private CompoundTag nbt;
     @Nullable
-    private TagKey<Block> tag;
-    private int tagCursor;
-    private BiFunction<SuggestionsBuilder, Registry<Block>, CompletableFuture<Suggestions>> suggestions = SUGGEST_NOTHING;
+    private HolderSet<Block> tag;
+    private Function<SuggestionsBuilder, CompletableFuture<Suggestions>> suggestions = SUGGEST_NOTHING;
 
-    public BlockStateParser(StringReader reader, boolean forTesting) {
+    private BlockStateParser(HolderLookup<Block> blocks, StringReader reader, boolean forTesting, boolean allowNbt) {
+        this.blocks = blocks;
         this.reader = reader;
         this.forTesting = forTesting;
+        this.allowNbt = allowNbt;
     }
 
-    public Map<Property<?>, Comparable<?>> getProperties() {
-        return this.properties;
+    public static BlockStateParser.BlockResult parseForBlock(Registry<Block> registry, String input, boolean allowNbt) throws CommandSyntaxException {
+        return parseForBlock(registry, new StringReader(input), allowNbt);
     }
 
-    @Nullable
-    public BlockState getState() {
-        return this.state;
+    public static BlockStateParser.BlockResult parseForBlock(Registry<Block> registry, StringReader reader, boolean allowNbt) throws CommandSyntaxException {
+        return parseForBlock(HolderLookup.forRegistry(registry), reader, allowNbt);
     }
 
-    @Nullable
-    public CompoundTag getNbt() {
-        return this.nbt;
+    public static BlockStateParser.BlockResult parseForBlock(HolderLookup<Block> lookup, StringReader reader, boolean allowNbt) throws CommandSyntaxException {
+        int i = reader.getCursor();
+
+        try {
+            BlockStateParser blockStateParser = new BlockStateParser(lookup, reader, false, allowNbt);
+            blockStateParser.parse();
+            return new BlockStateParser.BlockResult(blockStateParser.state, blockStateParser.properties, blockStateParser.nbt);
+        } catch (CommandSyntaxException commandSyntaxException) {
+            reader.setCursor(i);
+            throw commandSyntaxException;
+        }
     }
 
-    @Nullable
-    public TagKey<Block> getTag() {
-        return this.tag;
+    public static Either<BlockStateParser.BlockResult, BlockStateParser.TagResult> parseForTesting(Registry<Block> registry, String input, boolean allowNbt) throws CommandSyntaxException {
+        return parseForTesting(registry, new StringReader(input), allowNbt);
     }
 
-    public BlockStateParser parse(boolean parseBlockEntity) throws CommandSyntaxException {
-        this.suggestions = this::suggestBlockIdOrTag;
+    public static Either<BlockStateParser.BlockResult, BlockStateParser.TagResult> parseForTesting(
+        Registry<Block> registry, StringReader reader, boolean allowNbt
+    ) throws CommandSyntaxException {
+        return parseForTesting(HolderLookup.forRegistry(registry), new StringReader(reader), allowNbt);
+    }
+
+    public static Either<BlockStateParser.BlockResult, BlockStateParser.TagResult> parseForTesting(
+        HolderLookup<Block> lookup, StringReader reader, boolean allowNbt
+    ) throws CommandSyntaxException {
+        int i = reader.getCursor();
+
+        try {
+            BlockStateParser blockStateParser = new BlockStateParser(lookup, reader, true, allowNbt);
+            blockStateParser.parse();
+            return blockStateParser.tag != null
+                ? Either.right(new BlockStateParser.TagResult(blockStateParser.tag, blockStateParser.vagueProperties, blockStateParser.nbt))
+                : Either.left(new BlockStateParser.BlockResult(blockStateParser.state, blockStateParser.properties, blockStateParser.nbt));
+        } catch (CommandSyntaxException commandSyntaxException) {
+            reader.setCursor(i);
+            throw commandSyntaxException;
+        }
+    }
+
+    public static CompletableFuture<Suggestions> fillSuggestions(HolderLookup<Block> lookup, SuggestionsBuilder builder, boolean forTesting, boolean allowNbt) {
+        StringReader stringReader = new StringReader(builder.getInput());
+        stringReader.setCursor(builder.getStart());
+        BlockStateParser blockStateParser = new BlockStateParser(lookup, stringReader, forTesting, allowNbt);
+
+        try {
+            blockStateParser.parse();
+        } catch (CommandSyntaxException var7) {
+        }
+
+        return blockStateParser.suggestions.apply(builder.createOffset(stringReader.getCursor()));
+    }
+
+    private void parse() throws CommandSyntaxException {
+        if (this.forTesting) {
+            this.suggestions = this::suggestBlockIdOrTag;
+        } else {
+            this.suggestions = this::suggestItem;
+        }
+
         if (this.reader.canRead() && this.reader.peek() == '#') {
             this.readTag();
             this.suggestions = this::suggestOpenVaguePropertiesOrNbt;
@@ -114,31 +173,29 @@ public class BlockStateParser {
             }
         }
 
-        if (parseBlockEntity && this.reader.canRead() && this.reader.peek() == '{') {
+        if (this.allowNbt && this.reader.canRead() && this.reader.peek() == '{') {
             this.suggestions = SUGGEST_NOTHING;
             this.readNbt();
         }
-
-        return this;
     }
 
-    private CompletableFuture<Suggestions> suggestPropertyNameOrEnd(SuggestionsBuilder builder, Registry<Block> blockRegistry) {
+    private CompletableFuture<Suggestions> suggestPropertyNameOrEnd(SuggestionsBuilder builder) {
         if (builder.getRemaining().isEmpty()) {
             builder.suggest(String.valueOf(']'));
         }
 
-        return this.suggestPropertyName(builder, blockRegistry);
+        return this.suggestPropertyName(builder);
     }
 
-    private CompletableFuture<Suggestions> suggestVaguePropertyNameOrEnd(SuggestionsBuilder builder, Registry<Block> blockRegistry) {
+    private CompletableFuture<Suggestions> suggestVaguePropertyNameOrEnd(SuggestionsBuilder builder) {
         if (builder.getRemaining().isEmpty()) {
             builder.suggest(String.valueOf(']'));
         }
 
-        return this.suggestVaguePropertyName(builder, blockRegistry);
+        return this.suggestVaguePropertyName(builder);
     }
 
-    private CompletableFuture<Suggestions> suggestPropertyName(SuggestionsBuilder builder, Registry<Block> blockRegistry) {
+    private CompletableFuture<Suggestions> suggestPropertyName(SuggestionsBuilder builder) {
         String string = builder.getRemaining().toLowerCase(Locale.ROOT);
 
         for (Property<?> property : this.state.getProperties()) {
@@ -150,10 +207,10 @@ public class BlockStateParser {
         return builder.buildFuture();
     }
 
-    private CompletableFuture<Suggestions> suggestVaguePropertyName(SuggestionsBuilder builder, Registry<Block> blockRegistry) {
+    private CompletableFuture<Suggestions> suggestVaguePropertyName(SuggestionsBuilder builder) {
         String string = builder.getRemaining().toLowerCase(Locale.ROOT);
         if (this.tag != null) {
-            for (Holder<Block> holder : blockRegistry.getTagOrEmpty(this.tag)) {
+            for (Holder<Block> holder : this.tag) {
                 for (Property<?> property : holder.value().getStateDefinition().getProperties()) {
                     if (!this.vagueProperties.containsKey(property.getName()) && property.getName().startsWith(string)) {
                         builder.suggest(property.getName() + "=");
@@ -165,21 +222,21 @@ public class BlockStateParser {
         return builder.buildFuture();
     }
 
-    private CompletableFuture<Suggestions> suggestOpenNbt(SuggestionsBuilder builder, Registry<Block> blockRegistry) {
-        if (builder.getRemaining().isEmpty() && this.hasBlockEntity(blockRegistry)) {
+    private CompletableFuture<Suggestions> suggestOpenNbt(SuggestionsBuilder builder) {
+        if (builder.getRemaining().isEmpty() && this.hasBlockEntity()) {
             builder.suggest(String.valueOf('{'));
         }
 
         return builder.buildFuture();
     }
 
-    private boolean hasBlockEntity(Registry<Block> blockRegistry) {
+    private boolean hasBlockEntity() {
         if (this.state != null) {
             return this.state.hasBlockEntity();
         }
 
         if (this.tag != null) {
-            for (Holder<Block> holder : blockRegistry.getTagOrEmpty(this.tag)) {
+            for (Holder<Block> holder : this.tag) {
                 if (holder.value().defaultBlockState().hasBlockEntity()) {
                     return true;
                 }
@@ -189,7 +246,7 @@ public class BlockStateParser {
         return false;
     }
 
-    private CompletableFuture<Suggestions> suggestEquals(SuggestionsBuilder builder, Registry<Block> blockRegistry) {
+    private CompletableFuture<Suggestions> suggestEquals(SuggestionsBuilder builder) {
         if (builder.getRemaining().isEmpty()) {
             builder.suggest(String.valueOf('='));
         }
@@ -197,7 +254,7 @@ public class BlockStateParser {
         return builder.buildFuture();
     }
 
-    private CompletableFuture<Suggestions> suggestNextPropertyOrEnd(SuggestionsBuilder builder, Registry<Block> blockRegistry) {
+    private CompletableFuture<Suggestions> suggestNextPropertyOrEnd(SuggestionsBuilder builder) {
         if (builder.getRemaining().isEmpty()) {
             builder.suggest(String.valueOf(']'));
         }
@@ -211,8 +268,8 @@ public class BlockStateParser {
 
     private static <T extends Comparable<T>> SuggestionsBuilder addSuggestions(SuggestionsBuilder builder, Property<T> property) {
         for (T comparable : property.getPossibleValues()) {
-            if (comparable instanceof Integer) {
-                builder.suggest((Integer)comparable);
+            if (comparable instanceof Integer integer) {
+                builder.suggest(integer);
             } else {
                 builder.suggest(property.getName(comparable));
             }
@@ -221,19 +278,19 @@ public class BlockStateParser {
         return builder;
     }
 
-    private CompletableFuture<Suggestions> suggestVaguePropertyValue(SuggestionsBuilder builder, Registry<Block> blockRegistry, String property) {
+    private CompletableFuture<Suggestions> suggestVaguePropertyValue(SuggestionsBuilder builder, String propertyName) {
         boolean bl = false;
         if (this.tag != null) {
-            for (Holder<Block> holder : blockRegistry.getTagOrEmpty(this.tag)) {
+            for (Holder<Block> holder : this.tag) {
                 Block block = holder.value();
-                Property<?> property2 = block.getStateDefinition().getProperty(property);
-                if (property2 != null) {
-                    addSuggestions(builder, property2);
+                Property<?> property = block.getStateDefinition().getProperty(propertyName);
+                if (property != null) {
+                    addSuggestions(builder, property);
                 }
 
                 if (!bl) {
-                    for (Property<?> property3 : block.getStateDefinition().getProperties()) {
-                        if (!this.vagueProperties.containsKey(property3.getName())) {
+                    for (Property<?> property2 : block.getStateDefinition().getProperties()) {
+                        if (!this.vagueProperties.containsKey(property2.getName())) {
                             bl = true;
                             break;
                         }
@@ -250,12 +307,12 @@ public class BlockStateParser {
         return builder.buildFuture();
     }
 
-    private CompletableFuture<Suggestions> suggestOpenVaguePropertiesOrNbt(SuggestionsBuilder builder, Registry<Block> blockRegistry) {
+    private CompletableFuture<Suggestions> suggestOpenVaguePropertiesOrNbt(SuggestionsBuilder builder) {
         if (builder.getRemaining().isEmpty() && this.tag != null) {
             boolean bl = false;
             boolean bl2 = false;
 
-            for (Holder<Block> holder : blockRegistry.getTagOrEmpty(this.tag)) {
+            for (Holder<Block> holder : this.tag) {
                 Block block = holder.value();
                 bl |= !block.getStateDefinition().getProperties().isEmpty();
                 bl2 |= block.defaultBlockState().hasBlockEntity();
@@ -273,12 +330,12 @@ public class BlockStateParser {
             }
         }
 
-        return this.suggestTag(builder, blockRegistry);
+        return builder.buildFuture();
     }
 
-    private CompletableFuture<Suggestions> suggestOpenPropertiesOrNbt(SuggestionsBuilder builder, Registry<Block> blockRegistry) {
+    private CompletableFuture<Suggestions> suggestOpenPropertiesOrNbt(SuggestionsBuilder builder) {
         if (builder.getRemaining().isEmpty()) {
-            if (!this.state.getBlock().getStateDefinition().getProperties().isEmpty()) {
+            if (!this.definition.getProperties().isEmpty()) {
                 builder.suggest(String.valueOf('['));
             }
 
@@ -290,42 +347,47 @@ public class BlockStateParser {
         return builder.buildFuture();
     }
 
-    private CompletableFuture<Suggestions> suggestTag(SuggestionsBuilder builder, Registry<Block> blockRegistry) {
-        return SharedSuggestionProvider.suggestResource(blockRegistry.getTagNames().map(TagKey::location), builder.createOffset(this.tagCursor).add(builder));
+    private CompletableFuture<Suggestions> suggestTag(SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggestResource(this.blocks.listTags().map(TagKey::location), builder, String.valueOf('#'));
     }
 
-    private CompletableFuture<Suggestions> suggestBlockIdOrTag(SuggestionsBuilder builder, Registry<Block> blockRegistry) {
-        if (this.forTesting) {
-            SharedSuggestionProvider.suggestResource(blockRegistry.getTagNames().map(TagKey::location), builder, String.valueOf('#'));
-        }
+    private CompletableFuture<Suggestions> suggestItem(SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggestResource(this.blocks.listElements().map(ResourceKey::location), builder);
+    }
 
-        SharedSuggestionProvider.suggestResource(blockRegistry.keySet(), builder);
+    private CompletableFuture<Suggestions> suggestBlockIdOrTag(SuggestionsBuilder builder) {
+        this.suggestTag(builder);
+        this.suggestItem(builder);
         return builder.buildFuture();
     }
 
-    public void readBlock() throws CommandSyntaxException {
+    private void readBlock() throws CommandSyntaxException {
         int i = this.reader.getCursor();
         this.id = ResourceLocation.read(this.reader);
-        Block block = Registry.BLOCK.getOptional(this.id).orElseThrow(() -> {
+        Block block = this.blocks.get(ResourceKey.create(Registry.BLOCK_REGISTRY, this.id)).orElseThrow(() -> {
             this.reader.setCursor(i);
             return ERROR_UNKNOWN_BLOCK.createWithContext(this.reader, this.id.toString());
-        });
+        }).value();
         this.definition = block.getStateDefinition();
         this.state = block.defaultBlockState();
     }
 
-    public void readTag() throws CommandSyntaxException {
+    private void readTag() throws CommandSyntaxException {
         if (!this.forTesting) {
-            throw ERROR_NO_TAGS_ALLOWED.create();
+            throw ERROR_NO_TAGS_ALLOWED.createWithContext(this.reader);
         }
 
-        this.suggestions = this::suggestTag;
+        int i = this.reader.getCursor();
         this.reader.expect('#');
-        this.tagCursor = this.reader.getCursor();
-        this.tag = TagKey.create(Registry.BLOCK_REGISTRY, ResourceLocation.read(this.reader));
+        this.suggestions = this::suggestTag;
+        ResourceLocation resourceLocation = ResourceLocation.read(this.reader);
+        this.tag = (HolderSet<Block>)this.blocks.get(TagKey.create(Registry.BLOCK_REGISTRY, resourceLocation)).orElseThrow(() -> {
+            this.reader.setCursor(i);
+            return ERROR_UNKNOWN_TAG.createWithContext(this.reader, resourceLocation.toString());
+        });
     }
 
-    public void readProperties() throws CommandSyntaxException {
+    private void readProperties() throws CommandSyntaxException {
         this.reader.skip();
         this.suggestions = this::suggestPropertyNameOrEnd;
         this.reader.skipWhitespace();
@@ -353,7 +415,7 @@ public class BlockStateParser {
 
             this.reader.skip();
             this.reader.skipWhitespace();
-            this.suggestions = (suggestionsBuilder, registry) -> addSuggestions(suggestionsBuilder, property).buildFuture();
+            this.suggestions = suggestionsBuilder -> addSuggestions(suggestionsBuilder, property).buildFuture();
             int j = this.reader.getCursor();
             this.setValue(property, this.reader.readString(), j);
             this.suggestions = this::suggestNextPropertyOrEnd;
@@ -378,7 +440,7 @@ public class BlockStateParser {
         }
     }
 
-    public void readVagueProperties() throws CommandSyntaxException {
+    private void readVagueProperties() throws CommandSyntaxException {
         this.reader.skip();
         this.suggestions = this::suggestVaguePropertyNameOrEnd;
         int i = -1;
@@ -401,7 +463,7 @@ public class BlockStateParser {
 
             this.reader.skip();
             this.reader.skipWhitespace();
-            this.suggestions = (suggestionsBuilder, registry) -> this.suggestVaguePropertyValue(suggestionsBuilder, registry, string);
+            this.suggestions = suggestionsBuilder -> this.suggestVaguePropertyValue(suggestionsBuilder, string);
             i = this.reader.getCursor();
             String string2 = this.reader.readString();
             this.vagueProperties.put(string, string2);
@@ -431,7 +493,7 @@ public class BlockStateParser {
         }
     }
 
-    public void readNbt() throws CommandSyntaxException {
+    private void readNbt() throws CommandSyntaxException {
         this.nbt = new TagParser(this.reader).readStruct();
     }
 
@@ -447,7 +509,7 @@ public class BlockStateParser {
     }
 
     public static String serialize(BlockState state) {
-        StringBuilder stringBuilder = new StringBuilder(Registry.BLOCK.getKey(state.getBlock()).toString());
+        StringBuilder stringBuilder = new StringBuilder(state.getBlockHolder().unwrapKey().map(resourceKey -> resourceKey.location().toString()).orElse("air"));
         if (!state.getProperties().isEmpty()) {
             stringBuilder.append('[');
             boolean bl = false;
@@ -473,15 +535,10 @@ public class BlockStateParser {
         builder.append(property.getName((T)value));
     }
 
-    public CompletableFuture<Suggestions> fillSuggestions(SuggestionsBuilder builder, Registry<Block> blockRegistry) {
-        return this.suggestions.apply(builder.createOffset(this.reader.getCursor()), blockRegistry);
+    public record BlockResult(BlockState blockState, Map<Property<?>, Comparable<?>> properties, @Nullable CompoundTag nbt) {
     }
 
-    /**
-     * Gets all of the properties the user has specified.
-     */
-    public Map<String, String> getVagueProperties() {
-        return this.vagueProperties;
+    public record TagResult(HolderSet<Block> tag, Map<String, String> vagueProperties, @Nullable CompoundTag nbt) {
     }
 }
 

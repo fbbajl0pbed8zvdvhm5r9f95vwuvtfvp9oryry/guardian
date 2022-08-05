@@ -1,11 +1,11 @@
 package net.minecraft.world.entity.monster;
 
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -125,7 +125,7 @@ public class Endermite extends Monster {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently, so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -154,9 +154,11 @@ public class Endermite extends Monster {
         }
     }
 
-    public static boolean checkEndermiteSpawnRules(EntityType<Endermite> endermite, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
-        if (checkAnyLightMonsterSpawnRules(endermite, level, spawnType, pos, random)) {
-            Player player = level.getNearestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 5.0, true);
+    public static boolean checkEndermiteSpawnRules(
+        EntityType<Endermite> endermite, LevelAccessor serverLevel, MobSpawnType spawnType, BlockPos pos, RandomSource random
+    ) {
+        if (checkAnyLightMonsterSpawnRules(endermite, serverLevel, spawnType, pos, random)) {
+            Player player = serverLevel.getNearestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 5.0, true);
             return player == null;
         } else {
             return false;

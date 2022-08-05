@@ -1,6 +1,5 @@
 package net.minecraft.commands;
 
-import java.util.UUID;
 import net.minecraft.network.chat.Component;
 
 public interface CommandSource {
@@ -8,11 +7,8 @@ public interface CommandSource {
      * A {@code CommandSource} that ignores all messages.
      */
     CommandSource NULL = new CommandSource() {
-        /**
-         * Send a chat message to the CommandSender
-         */
         @Override
-        public void sendMessage(Component component, UUID senderUUID) {
+        public void sendSystemMessage(Component component) {
         }
 
         @Override
@@ -31,10 +27,7 @@ public interface CommandSource {
         }
     };
 
-    /**
-     * Send a chat message to the CommandSender
-     */
-    void sendMessage(Component component, UUID senderUUID);
+    void sendSystemMessage(Component component);
 
     boolean acceptsSuccess();
 

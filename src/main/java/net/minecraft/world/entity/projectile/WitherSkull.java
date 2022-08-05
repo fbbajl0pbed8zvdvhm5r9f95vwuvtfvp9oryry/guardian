@@ -41,7 +41,7 @@ public class WitherSkull extends AbstractHurtingProjectile {
     }
 
     /**
-     * Returns true if the entity is on fire. Used by render to add the fire effect on rendering.
+     * Returns {@code true} if the entity is on fire. Used by render to add the fire effect on rendering.
      */
     @Override
     public boolean isOnFire() {
@@ -111,7 +111,7 @@ public class WitherSkull extends AbstractHurtingProjectile {
     }
 
     /**
-     * Returns true if other Entities should be prevented from moving through this Entity.
+     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
      */
     @Override
     public boolean isPickable() {

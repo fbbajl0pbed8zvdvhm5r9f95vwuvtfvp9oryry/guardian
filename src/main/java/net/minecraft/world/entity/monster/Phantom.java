@@ -357,7 +357,7 @@ public class Phantom extends FlyingMob implements Enemy {
         }
 
         /**
-         * Update the Head and Body rendenring angles
+         * Update the Head and Body rendering angles
          */
         @Override
         public void clientTick() {

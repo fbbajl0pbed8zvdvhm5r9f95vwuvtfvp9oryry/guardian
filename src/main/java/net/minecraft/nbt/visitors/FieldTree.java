@@ -5,8 +5,8 @@ import java.util.Map;
 import net.minecraft.nbt.TagType;
 
 public record FieldTree(int depth, Map<String, TagType<?>> selectedFields, Map<String, FieldTree> fieldsToRecurse) {
-    private FieldTree(int deth) {
-        this(deth, new HashMap<>(), new HashMap<>());
+    private FieldTree(int depth) {
+        this(depth, new HashMap<>(), new HashMap<>());
     }
 
     public static FieldTree createRoot() {

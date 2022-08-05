@@ -11,6 +11,10 @@ public class MerchantOffers extends ArrayList<MerchantOffer> {
     public MerchantOffers() {
     }
 
+    private MerchantOffers(int i) {
+        super(i);
+    }
+
     public MerchantOffers(CompoundTag compoundTag) {
         ListTag listTag = compoundTag.getList("Recipes", 10);
 
@@ -37,57 +41,40 @@ public class MerchantOffers extends ArrayList<MerchantOffer> {
     }
 
     public void writeToStream(FriendlyByteBuf buffer) {
-        buffer.writeByte((byte)(this.size() & 0xFF));
-
-        for (int i = 0; i < this.size(); i++) {
-            MerchantOffer merchantOffer = this.get(i);
-            buffer.writeItem(merchantOffer.getBaseCostA());
-            buffer.writeItem(merchantOffer.getResult());
-            ItemStack itemStack = merchantOffer.getCostB();
-            buffer.writeBoolean(!itemStack.isEmpty());
-            if (!itemStack.isEmpty()) {
-                buffer.writeItem(itemStack);
-            }
-
-            buffer.writeBoolean(merchantOffer.isOutOfStock());
-            buffer.writeInt(merchantOffer.getUses());
-            buffer.writeInt(merchantOffer.getMaxUses());
-            buffer.writeInt(merchantOffer.getXp());
-            buffer.writeInt(merchantOffer.getSpecialPriceDiff());
-            buffer.writeFloat(merchantOffer.getPriceMultiplier());
-            buffer.writeInt(merchantOffer.getDemand());
-        }
+        buffer.writeCollection(this, (friendlyByteBuf, merchantOffer) -> {
+            friendlyByteBuf.writeItem(merchantOffer.getBaseCostA());
+            friendlyByteBuf.writeItem(merchantOffer.getResult());
+            friendlyByteBuf.writeItem(merchantOffer.getCostB());
+            friendlyByteBuf.writeBoolean(merchantOffer.isOutOfStock());
+            friendlyByteBuf.writeInt(merchantOffer.getUses());
+            friendlyByteBuf.writeInt(merchantOffer.getMaxUses());
+            friendlyByteBuf.writeInt(merchantOffer.getXp());
+            friendlyByteBuf.writeInt(merchantOffer.getSpecialPriceDiff());
+            friendlyByteBuf.writeFloat(merchantOffer.getPriceMultiplier());
+            friendlyByteBuf.writeInt(merchantOffer.getDemand());
+        });
     }
 
     public static MerchantOffers createFromStream(FriendlyByteBuf buffer) {
-        MerchantOffers merchantOffers = new MerchantOffers();
-        int i = buffer.readByte() & 255;
-
-        for (int j = 0; j < i; j++) {
-            ItemStack itemStack = buffer.readItem();
-            ItemStack itemStack2 = buffer.readItem();
-            ItemStack itemStack3 = ItemStack.EMPTY;
-            if (buffer.readBoolean()) {
-                itemStack3 = buffer.readItem();
-            }
-
-            boolean bl = buffer.readBoolean();
-            int k = buffer.readInt();
-            int l = buffer.readInt();
-            int m = buffer.readInt();
-            int n = buffer.readInt();
-            float f = buffer.readFloat();
-            int o = buffer.readInt();
-            MerchantOffer merchantOffer = new MerchantOffer(itemStack, itemStack3, itemStack2, k, l, m, f, o);
+        return buffer.readCollection(MerchantOffers::new, friendlyByteBuf -> {
+            ItemStack itemStack = friendlyByteBuf.readItem();
+            ItemStack itemStack2 = friendlyByteBuf.readItem();
+            ItemStack itemStack3 = friendlyByteBuf.readItem();
+            boolean bl = friendlyByteBuf.readBoolean();
+            int i = friendlyByteBuf.readInt();
+            int j = friendlyByteBuf.readInt();
+            int k = friendlyByteBuf.readInt();
+            int l = friendlyByteBuf.readInt();
+            float f = friendlyByteBuf.readFloat();
+            int m = friendlyByteBuf.readInt();
+            MerchantOffer merchantOffer = new MerchantOffer(itemStack, itemStack3, itemStack2, i, j, k, f, m);
             if (bl) {
                 merchantOffer.setToOutOfStock();
             }
 
-            merchantOffer.setSpecialPriceDiff(n);
-            merchantOffers.add(merchantOffer);
-        }
-
-        return merchantOffers;
+            merchantOffer.setSpecialPriceDiff(l);
+            return merchantOffer;
+        });
     }
 
     public CompoundTag createTag() {

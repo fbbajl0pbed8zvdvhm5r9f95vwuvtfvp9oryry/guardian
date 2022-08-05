@@ -1,7 +1,7 @@
 package net.minecraft.world.item.enchantment;
 
-import java.util.Random;
 import java.util.Map.Entry;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -56,11 +56,11 @@ public class ThornsEnchantment extends Enchantment {
      */
     @Override
     public void doPostHurt(LivingEntity user, Entity attacker, int level) {
-        Random random = user.getRandom();
+        RandomSource randomSource = user.getRandom();
         Entry<EquipmentSlot, ItemStack> entry = EnchantmentHelper.getRandomItemWith(Enchantments.THORNS, user);
-        if (shouldHit(level, random)) {
+        if (shouldHit(level, randomSource)) {
             if (attacker != null) {
-                attacker.hurt(DamageSource.thorns(user), getDamage(level, random));
+                attacker.hurt(DamageSource.thorns(user), getDamage(level, randomSource));
             }
 
             if (entry != null) {
@@ -69,12 +69,12 @@ public class ThornsEnchantment extends Enchantment {
         }
     }
 
-    public static boolean shouldHit(int level, Random rnd) {
-        return level <= 0 ? false : rnd.nextFloat() < 0.15F * level;
+    public static boolean shouldHit(int level, RandomSource random) {
+        return level <= 0 ? false : random.nextFloat() < 0.15F * level;
     }
 
-    public static int getDamage(int level, Random rnd) {
-        return level > 10 ? level - 10 : 1 + rnd.nextInt(4);
+    public static int getDamage(int level, RandomSource random) {
+        return level > 10 ? level - 10 : 1 + random.nextInt(4);
     }
 }
 

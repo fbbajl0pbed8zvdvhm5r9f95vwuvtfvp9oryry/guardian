@@ -2,8 +2,6 @@ package net.minecraft.data.advancements;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Sets;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -11,52 +9,43 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.advancements.Advancement;
+import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
-import net.minecraft.data.HashCache;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 
 public class AdvancementProvider implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private final DataGenerator generator;
+    private final DataGenerator.PathProvider pathProvider;
     private final List<Consumer<Consumer<Advancement>>> tabs = ImmutableList.of(
         new TheEndAdvancements(), new HusbandryAdvancements(), new AdventureAdvancements(), new NetherAdvancements(), new StoryAdvancements()
     );
 
     public AdvancementProvider(DataGenerator generator) {
-        this.generator = generator;
+        this.pathProvider = generator.createPathProvider(DataGenerator.Target.DATA_PACK, "advancements");
     }
 
-    /**
-     * Performs this provider's action.
-     */
     @Override
-    public void run(HashCache cache) {
-        Path path = this.generator.getOutputFolder();
+    public void run(CachedOutput output) {
         Set<ResourceLocation> set = Sets.newHashSet();
         Consumer<Advancement> consumer = advancement -> {
             if (!set.add(advancement.getId())) {
                 throw new IllegalStateException("Duplicate advancement " + advancement.getId());
             }
 
-            Path path2 = createPath(path, advancement);
+            Path path = this.pathProvider.json(advancement.getId());
 
             try {
-                DataProvider.save(GSON, cache, advancement.deconstruct().serializeToJson(), path2);
+                DataProvider.saveStable(output, advancement.deconstruct().serializeToJson(), path);
             } catch (IOException iOException) {
-                LOGGER.error("Couldn't save advancement {}", path2, iOException);
+                LOGGER.error("Couldn't save advancement {}", path, iOException);
             }
         };
 
         for (Consumer<Consumer<Advancement>> consumer2 : this.tabs) {
             consumer2.accept(consumer);
         }
-    }
-
-    private static Path createPath(Path path, Advancement advancement) {
-        return path.resolve("data/" + advancement.getId().getNamespace() + "/advancements/" + advancement.getId().getPath() + ".json");
     }
 
     /**

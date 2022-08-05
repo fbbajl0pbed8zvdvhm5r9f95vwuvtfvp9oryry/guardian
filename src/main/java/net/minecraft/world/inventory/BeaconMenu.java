@@ -1,5 +1,6 @@
 package net.minecraft.world.inventory;
 
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
@@ -19,17 +20,11 @@ public class BeaconMenu extends AbstractContainerMenu {
     private static final int USE_ROW_SLOT_START = 28;
     private static final int USE_ROW_SLOT_END = 37;
     private final Container beacon = new SimpleContainer(1) {
-        /**
-         * Returns true if automation is allowed to insert the given stack (ignoring stack size) into the given slot. For guis use Slot.isItemValid
-         */
         @Override
         public boolean canPlaceItem(int index, ItemStack stack) {
             return stack.is(ItemTags.BEACON_PAYMENT_ITEMS);
         }
 
-        /**
-         * Returns the maximum stack size for a inventory slot. Seems to always be 64, possibly will be extended.
-         */
         @Override
         public int getMaxStackSize() {
             return 1;
@@ -155,10 +150,10 @@ public class BeaconMenu extends AbstractContainerMenu {
         return MobEffect.byId(this.beaconData.get(2));
     }
 
-    public void updateEffects(int primaryEffectStrength, int secondaryEffectStrength) {
+    public void updateEffects(Optional<MobEffect> primaryEffect, Optional<MobEffect> secondaryEffect) {
         if (this.paymentSlot.hasItem()) {
-            this.beaconData.set(1, primaryEffectStrength);
-            this.beaconData.set(2, secondaryEffectStrength);
+            this.beaconData.set(1, primaryEffect.map(MobEffect::getId).orElse(-1));
+            this.beaconData.set(2, secondaryEffect.map(MobEffect::getId).orElse(-1));
             this.paymentSlot.remove(1);
             this.access.execute(Level::blockEntityChanged);
         }

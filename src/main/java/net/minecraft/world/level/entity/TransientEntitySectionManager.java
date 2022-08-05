@@ -42,7 +42,7 @@ public class TransientEntitySectionManager<T extends EntityAccess> {
         this.sectionStorage.getExistingSectionsInChunk(l).forEach(section -> {
             Visibility visibility = section.updateChunkStatus(Visibility.TRACKED);
             if (visibility.isTicking()) {
-                section.getEntities().filter(enttiy -> !enttiy.isAlwaysTicking()).forEach(this.callbacks::onTickingEnd);
+                section.getEntities().filter(entity -> !entity.isAlwaysTicking()).forEach(this.callbacks::onTickingEnd);
             }
         });
     }
@@ -107,6 +107,7 @@ public class TransientEntitySectionManager<T extends EntityAccess> {
                 entitySection.add(this.entity);
                 this.currentSection = entitySection;
                 this.currentSectionKey = l;
+                TransientEntitySectionManager.this.callbacks.onSectionChange(this.entity);
                 if (!this.entity.isAlwaysTicking()) {
                     boolean bl = visibility.isTicking();
                     boolean bl2 = entitySection.getStatus().isTicking();

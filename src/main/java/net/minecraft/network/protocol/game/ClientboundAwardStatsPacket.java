@@ -17,15 +17,14 @@ public class ClientboundAwardStatsPacket implements Packet<ClientGamePacketListe
     }
 
     public ClientboundAwardStatsPacket(FriendlyByteBuf buffer) {
-        this.stats = buffer.readMap(Object2IntOpenHashMap::new, friendlyByteBuf -> {
-            int i = friendlyByteBuf.readVarInt();
-            int j = friendlyByteBuf.readVarInt();
-            return readStatCap(Registry.STAT_TYPE.byId(i), j);
+        this.stats = buffer.readMap(Object2IntOpenHashMap::new, friendlyByteBuf2 -> {
+            StatType<?> statType = friendlyByteBuf2.readById(Registry.STAT_TYPE);
+            return readStatCap(buffer, statType);
         }, FriendlyByteBuf::readVarInt);
     }
 
-    private static <T> Stat<T> readStatCap(StatType<T> statType, int id) {
-        return statType.get(statType.getRegistry().byId(id));
+    private static <T> Stat<T> readStatCap(FriendlyByteBuf buffer, StatType<T> statType) {
+        return statType.get(buffer.readById(statType.getRegistry()));
     }
 
     /**
@@ -40,14 +39,12 @@ public class ClientboundAwardStatsPacket implements Packet<ClientGamePacketListe
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeMap(this.stats, (friendlyByteBuf, stat) -> {
-            friendlyByteBuf.writeVarInt(Registry.STAT_TYPE.getId(stat.getType()));
-            friendlyByteBuf.writeVarInt(this.getStatIdCap(stat));
-        }, FriendlyByteBuf::writeVarInt);
+        buffer.writeMap(this.stats, ClientboundAwardStatsPacket::writeStatCap, FriendlyByteBuf::writeVarInt);
     }
 
-    private <T> int getStatIdCap(Stat<T> stat) {
-        return stat.getType().getRegistry().getId(stat.getValue());
+    private static <T> void writeStatCap(FriendlyByteBuf buffer, Stat<T> stat) {
+        buffer.writeId(Registry.STAT_TYPE, stat.getType());
+        buffer.writeId(stat.getType().getRegistry(), stat.getValue());
     }
 
     public Map<Stat<?>, Integer> getStats() {

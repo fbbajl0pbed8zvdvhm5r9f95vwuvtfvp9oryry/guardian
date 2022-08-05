@@ -10,9 +10,12 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -134,7 +137,7 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
                 "Sprites",
                 stitcherException.getAllSprites()
                     .stream()
-                    .map(spriteInfo -> String.format("%s[%dx%d]", spriteInfo.name(), spriteInfo.width(), spriteInfo.height()))
+                    .map(spriteInfo -> String.format(Locale.ROOT, "%s[%dx%d]", spriteInfo.name(), spriteInfo.width(), spriteInfo.height()))
                     .collect(Collectors.joining(","))
             );
             crashReportCategory.setDetail("Max Texture Size", i);
@@ -153,29 +156,44 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
 
         for (ResourceLocation resourceLocation : spriteNames) {
             if (!MissingTextureAtlasSprite.getLocation().equals(resourceLocation)) {
-                list.add(CompletableFuture.runAsync(() -> {
-                    ResourceLocation resourceLocation2 = this.getResourceLocation(resourceLocation);
+                list.add(
+                    CompletableFuture.runAsync(
+                        () -> {
+                            ResourceLocation resourceLocation2 = this.getResourceLocation(resourceLocation);
+                            Optional<Resource> optional = resourceManager.getResource(resourceLocation2);
+                            if (optional.isEmpty()) {
+                                LOGGER.error("Using missing texture, file {} not found", resourceLocation2);
+                            } else {
+                                Resource resource = optional.get();
 
-                    TextureAtlasSprite.Info info;
-                    try (Resource resource = resourceManager.getResource(resourceLocation2)) {
-                        PngInfo pngInfo = new PngInfo(resource.toString(), resource.getInputStream());
-                        AnimationMetadataSection animationMetadataSection = resource.getMetadata(AnimationMetadataSection.SERIALIZER);
-                        if (animationMetadataSection == null) {
-                            animationMetadataSection = AnimationMetadataSection.EMPTY;
-                        }
+                                PngInfo pngInfo;
+                                try (InputStream inputStream = resource.open()) {
+                                    pngInfo = new PngInfo(resourceLocation2::toString, inputStream);
+                                } catch (IOException iOException) {
+                                    LOGGER.error("Using missing texture, unable to load {} : {}", resourceLocation2, iOException);
+                                    return;
+                                }
 
-                        Pair<Integer, Integer> pair = animationMetadataSection.getFrameSize(pngInfo.width, pngInfo.height);
-                        info = new TextureAtlasSprite.Info(resourceLocation, pair.getFirst(), pair.getSecond(), animationMetadataSection);
-                    } catch (RuntimeException runtimeException) {
-                        LOGGER.error("Unable to parse metadata from {} : {}", resourceLocation2, runtimeException);
-                        return;
-                    } catch (IOException iOException) {
-                        LOGGER.error("Using missing texture, unable to load {} : {}", resourceLocation2, iOException);
-                        return;
-                    }
+                                AnimationMetadataSection animationMetadataSection;
+                                try {
+                                    animationMetadataSection = resource.metadata()
+                                        .getSection(AnimationMetadataSection.SERIALIZER)
+                                        .orElse(AnimationMetadataSection.EMPTY);
+                                } catch (Exception exception) {
+                                    LOGGER.error("Unable to parse metadata from {} : {}", resourceLocation2, exception);
+                                    return;
+                                }
 
-                    queue.add(info);
-                }, Util.backgroundExecutor()));
+                                Pair<Integer, Integer> pair = animationMetadataSection.getFrameSize(pngInfo.width, pngInfo.height);
+                                TextureAtlasSprite.Info info = new TextureAtlasSprite.Info(
+                                    resourceLocation, pair.getFirst(), pair.getSecond(), animationMetadataSection
+                                );
+                                queue.add(info);
+                            }
+                        },
+                        Util.backgroundExecutor()
+                    )
+                );
             }
         }
 
@@ -207,8 +225,8 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
     private TextureAtlasSprite load(ResourceManager resourceManager, TextureAtlasSprite.Info spriteInfo, int storageX, int storageY, int mipLevel, int x, int y) {
         ResourceLocation resourceLocation = this.getResourceLocation(spriteInfo.name());
 
-        try (Resource resource = resourceManager.getResource(resourceLocation)) {
-            NativeImage nativeImage = NativeImage.read(resource.getInputStream());
+        try (InputStream inputStream = resourceManager.open(resourceLocation)) {
+            NativeImage nativeImage = NativeImage.read(inputStream);
             return new TextureAtlasSprite(this, spriteInfo, mipLevel, storageX, storageY, x, y, nativeImage);
         } catch (RuntimeException runtimeException) {
             LOGGER.error("Unable to parse metadata from {}", resourceLocation, runtimeException);
@@ -220,7 +238,7 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
     }
 
     private ResourceLocation getResourceLocation(ResourceLocation spriteName) {
-        return new ResourceLocation(spriteName.getNamespace(), String.format("textures/%s%s", spriteName.getPath(), ".png"));
+        return new ResourceLocation(spriteName.getNamespace(), String.format(Locale.ROOT, "textures/%s%s", spriteName.getPath(), ".png"));
     }
 
     public void cycleAnimationFrames() {

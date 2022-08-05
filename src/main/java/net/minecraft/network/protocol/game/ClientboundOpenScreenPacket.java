@@ -9,18 +9,18 @@ import net.minecraft.world.inventory.MenuType;
 
 public class ClientboundOpenScreenPacket implements Packet<ClientGamePacketListener> {
     private final int containerId;
-    private final int type;
+    private final MenuType<?> type;
     private final Component title;
 
     public ClientboundOpenScreenPacket(int containerId, MenuType<?> menuType, Component title) {
         this.containerId = containerId;
-        this.type = Registry.MENU.getId(menuType);
+        this.type = menuType;
         this.title = title;
     }
 
     public ClientboundOpenScreenPacket(FriendlyByteBuf buffer) {
         this.containerId = buffer.readVarInt();
-        this.type = buffer.readVarInt();
+        this.type = buffer.readById(Registry.MENU);
         this.title = buffer.readComponent();
     }
 
@@ -30,7 +30,7 @@ public class ClientboundOpenScreenPacket implements Packet<ClientGamePacketListe
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.containerId);
-        buffer.writeVarInt(this.type);
+        buffer.writeId(Registry.MENU, this.type);
         buffer.writeComponent(this.title);
     }
 
@@ -47,7 +47,7 @@ public class ClientboundOpenScreenPacket implements Packet<ClientGamePacketListe
 
     @Nullable
     public MenuType<?> getType() {
-        return Registry.MENU.byId(this.type);
+        return this.type;
     }
 
     public Component getTitle() {

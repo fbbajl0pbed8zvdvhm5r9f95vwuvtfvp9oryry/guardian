@@ -2,11 +2,11 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.BitSet;
-import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.BulkSectionAccess;
@@ -27,11 +27,11 @@ public class OreFeature extends Feature<OreConfiguration> {
      */
     @Override
     public boolean place(FeaturePlaceContext<OreConfiguration> context) {
-        Random random = context.random();
+        RandomSource randomSource = context.random();
         BlockPos blockPos = context.origin();
         WorldGenLevel worldGenLevel = context.level();
         OreConfiguration oreConfiguration = context.config();
-        float f = random.nextFloat() * (float) Math.PI;
+        float f = randomSource.nextFloat() * (float) Math.PI;
         float g = oreConfiguration.size / 8.0F;
         int i = Mth.ceil((oreConfiguration.size / 16.0F * 2.0F + 1.0F) / 2.0F);
         double d = blockPos.getX() + Math.sin(f) * g;
@@ -39,8 +39,8 @@ public class OreFeature extends Feature<OreConfiguration> {
         double h = blockPos.getZ() + Math.cos(f) * g;
         double j = blockPos.getZ() - Math.cos(f) * g;
         int k = 2;
-        double l = blockPos.getY() + random.nextInt(3) - 2;
-        double m = blockPos.getY() + random.nextInt(3) - 2;
+        double l = blockPos.getY() + randomSource.nextInt(3) - 2;
+        double m = blockPos.getY() + randomSource.nextInt(3) - 2;
         int n = blockPos.getX() - Mth.ceil(g) - i;
         int o = blockPos.getY() - 2 - i;
         int p = blockPos.getZ() - Mth.ceil(g) - i;
@@ -50,7 +50,7 @@ public class OreFeature extends Feature<OreConfiguration> {
         for (int s = n; s <= n + q; s++) {
             for (int t = p; t <= p + q; t++) {
                 if (o <= worldGenLevel.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, s, t)) {
-                    return this.doPlace(worldGenLevel, random, oreConfiguration, d, e, h, j, l, m, n, o, p, q, r);
+                    return this.doPlace(worldGenLevel, randomSource, oreConfiguration, d, e, h, j, l, m, n, o, p, q, r);
                 }
             }
         }
@@ -60,7 +60,7 @@ public class OreFeature extends Feature<OreConfiguration> {
 
     protected boolean doPlace(
         WorldGenLevel level,
-        Random random,
+        RandomSource random,
         OreConfiguration config,
         double minX,
         double maxX,
@@ -176,19 +176,19 @@ public class OreFeature extends Feature<OreConfiguration> {
     public static boolean canPlaceOre(
         BlockState state,
         Function<BlockPos, BlockState> adjacentStateAccessor,
-        Random random,
+        RandomSource random,
         OreConfiguration config,
         OreConfiguration.TargetBlockState targetState,
-        BlockPos.MutableBlockPos matablePos
+        BlockPos.MutableBlockPos mutablePos
     ) {
         if (!targetState.target.test(state, random)) {
             return false;
         } else {
-            return shouldSkipAirCheck(random, config.discardChanceOnAirExposure) ? true : !isAdjacentToAir(adjacentStateAccessor, matablePos);
+            return shouldSkipAirCheck(random, config.discardChanceOnAirExposure) ? true : !isAdjacentToAir(adjacentStateAccessor, mutablePos);
         }
     }
 
-    protected static boolean shouldSkipAirCheck(Random random, float chance) {
+    protected static boolean shouldSkipAirCheck(RandomSource random, float chance) {
         if (chance <= 0.0F) {
             return true;
         } else {

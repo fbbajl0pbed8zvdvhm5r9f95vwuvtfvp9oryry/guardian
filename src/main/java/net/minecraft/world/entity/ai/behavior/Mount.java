@@ -39,12 +39,12 @@ public class Mount<E extends LivingEntity> extends Behavior<E> {
         }
     }
 
-    private boolean isCloseEnoughToStartRiding(E livingEntity) {
-        return this.getRidableEntity(livingEntity).closerThan(livingEntity, 1.0);
+    private boolean isCloseEnoughToStartRiding(E entity) {
+        return this.getRidableEntity(entity).closerThan(entity, 1.0);
     }
 
-    private Entity getRidableEntity(E livingEntity) {
-        return livingEntity.getBrain().getMemory(MemoryModuleType.RIDE_TARGET).get();
+    private Entity getRidableEntity(E entity) {
+        return entity.getBrain().getMemory(MemoryModuleType.RIDE_TARGET).get();
     }
 }
 

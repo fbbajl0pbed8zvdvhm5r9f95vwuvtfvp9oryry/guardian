@@ -34,7 +34,7 @@ public abstract class AgeableMob extends PathfinderMob {
         AgeableMob.AgeableMobGroupData ageableMobGroupData = (AgeableMob.AgeableMobGroupData)spawnData;
         if (ageableMobGroupData.isShouldSpawnBaby()
             && ageableMobGroupData.getGroupSize() > 0
-            && this.random.nextFloat() <= ageableMobGroupData.getBabySpawnChance()) {
+            && level.getRandom().nextFloat() <= ageableMobGroupData.getBabySpawnChance()) {
             this.setAge(-24000);
         }
 
@@ -90,7 +90,7 @@ public abstract class AgeableMob extends PathfinderMob {
     }
 
     public void setAge(int age) {
-        int i = this.age;
+        int i = this.getAge();
         this.age = age;
         if (i < 0 && age >= 0 || i >= 0 && age < 0) {
             this.entityData.set(DATA_BABY_ID, age < 0);
@@ -165,6 +165,10 @@ public abstract class AgeableMob extends PathfinderMob {
     @Override
     public void setBaby(boolean baby) {
         this.setAge(baby ? -24000 : 0);
+    }
+
+    public static int getSpeedUpSecondsWhenFeeding(int ticksUntilAdult) {
+        return (int)(ticksUntilAdult / 20 * 0.1F);
     }
 
     public static class AgeableMobGroupData implements SpawnGroupData {

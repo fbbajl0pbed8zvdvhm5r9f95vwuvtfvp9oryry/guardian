@@ -8,7 +8,7 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class NoteParticle extends TextureSheetParticle {
-    NoteParticle(ClientLevel level, double x, double y, double z, double d) {
+    NoteParticle(ClientLevel level, double x, double y, double z, double color) {
         super(level, x, y, z, 0.0, 0.0, 0.0);
         this.friction = 0.66F;
         this.speedUpWhenYMotionIsBlocked = true;
@@ -16,9 +16,9 @@ public class NoteParticle extends TextureSheetParticle {
         this.yd *= 0.01F;
         this.zd *= 0.01F;
         this.yd += 0.2;
-        this.rCol = Math.max(0.0F, Mth.sin(((float)d + 0.0F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
-        this.gCol = Math.max(0.0F, Mth.sin(((float)d + 0.33333334F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
-        this.bCol = Math.max(0.0F, Mth.sin(((float)d + 0.6666667F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
+        this.rCol = Math.max(0.0F, Mth.sin(((float)color + 0.0F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
+        this.gCol = Math.max(0.0F, Mth.sin(((float)color + 0.33333334F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
+        this.bCol = Math.max(0.0F, Mth.sin(((float)color + 0.6666667F) * (float) (Math.PI * 2)) * 0.65F + 0.35F);
         this.quadSize *= 1.5F;
         this.lifetime = 6;
     }

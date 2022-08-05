@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -51,7 +52,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WoolCarpetBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 
 public class Llama extends AbstractChestedHorse implements RangedAttackMob {
@@ -79,9 +79,9 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         this.entityData.set(DATA_STRENGTH_ID, Math.max(1, Math.min(5, strength)));
     }
 
-    private void setRandomStrength() {
-        int i = this.random.nextFloat() < 0.04F ? 5 : 3;
-        this.setStrength(1 + this.random.nextInt(i));
+    private void setRandomStrength(RandomSource randomSource) {
+        int i = randomSource.nextFloat() < 0.04F ? 5 : 3;
+        this.setStrength(1 + randomSource.nextInt(i));
     }
 
     public int getStrength() {
@@ -174,11 +174,12 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     }
 
     /**
-     * returns true if all the conditions for steering the entity are met. For pigs, this is true if it is being ridden by a player and the player is holding a carrot-on-a-stick
+     * For vehicles, the first passenger is generally considered the controller and "drives" the vehicle. For example, Pigs, Horses, and Boats are generally "steered" by the controlling passenger.
      */
+    @Nullable
     @Override
-    public boolean canBeControlledByRider() {
-        return false;
+    public LivingEntity getControllingPassenger() {
+        return null;
     }
 
     /**
@@ -230,23 +231,20 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
             }
         }
 
-        if (bl) {
-            this.gameEvent(GameEvent.MOB_INTERACT, this.eyeBlockPosition());
-            if (!this.isSilent()) {
-                SoundEvent soundEvent = this.getEatingSound();
-                if (soundEvent != null) {
-                    this.level
-                        .playSound(
-                            null,
-                            this.getX(),
-                            this.getY(),
-                            this.getZ(),
-                            this.getEatingSound(),
-                            this.getSoundSource(),
-                            1.0F,
-                            1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F
-                        );
-                }
+        if (bl && !this.isSilent()) {
+            SoundEvent soundEvent = this.getEatingSound();
+            if (soundEvent != null) {
+                this.level
+                    .playSound(
+                        null,
+                        this.getX(),
+                        this.getY(),
+                        this.getZ(),
+                        this.getEatingSound(),
+                        this.getSoundSource(),
+                        1.0F,
+                        1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F
+                    );
             }
         }
 
@@ -266,12 +264,13 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     public SpawnGroupData finalizeSpawn(
         ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
     ) {
-        this.setRandomStrength();
+        RandomSource randomSource = level.getRandom();
+        this.setRandomStrength(randomSource);
         int i;
         if (spawnData instanceof Llama.LlamaGroupData) {
             i = ((Llama.LlamaGroupData)spawnData).variant;
         } else {
-            i = this.random.nextInt(4);
+            i = randomSource.nextInt(4);
             spawnData = new Llama.LlamaGroupData(i);
         }
 
@@ -340,7 +339,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
 
     @Override
     public boolean isArmor(ItemStack stack) {
-        return stack.is(ItemTags.CARPETS);
+        return stack.is(ItemTags.WOOL_CARPETS);
     }
 
     @Override
@@ -349,7 +348,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     }
 
     /**
-     * Called by InventoryBasic.onInventoryChanged() on a array that is never filled.
+     * Called by {@code InventoryBasic.onInventoryChanged()} on an array that is never filled.
      */
     @Override
     public void containerChanged(Container invBasic) {
@@ -391,7 +390,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     }
 
     /**
-     * Returns true if the mob is currently able to mate with the specified mob.
+     * Returns {@code true} if the mob is currently able to mate with the specified mob.
      */
     @Override
     public boolean canMate(Animal otherAnimal) {

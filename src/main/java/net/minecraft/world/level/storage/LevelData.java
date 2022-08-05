@@ -1,5 +1,6 @@
 package net.minecraft.world.level.storage;
 
+import java.util.Locale;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
@@ -31,12 +32,12 @@ public interface LevelData {
     long getDayTime();
 
     /**
-     * Returns true if it is thundering, false otherwise.
+     * Returns {@code true} if it is thundering, {@code false} otherwise.
      */
     boolean isThundering();
 
     /**
-     * Returns true if it is raining, false otherwise.
+     * Returns {@code true} if it is raining, {@code false} otherwise.
      */
     boolean isRaining();
 
@@ -46,7 +47,7 @@ public interface LevelData {
     void setRaining(boolean raining);
 
     /**
-     * Returns true if hardcore mode is enabled, otherwise false
+     * Returns {@code true} if hardcore mode is enabled, otherwise {@code false}.
      */
     boolean isHardcore();
 
@@ -63,7 +64,7 @@ public interface LevelData {
         crashReportCategory.setDetail(
             "Level spawn location", () -> CrashReportCategory.formatLocation(level, this.getXSpawn(), this.getYSpawn(), this.getZSpawn())
         );
-        crashReportCategory.setDetail("Level time", () -> String.format("%d game time, %d day time", this.getGameTime(), this.getDayTime()));
+        crashReportCategory.setDetail("Level time", () -> String.format(Locale.ROOT, "%d game time, %d day time", this.getGameTime(), this.getDayTime()));
     }
 }
 

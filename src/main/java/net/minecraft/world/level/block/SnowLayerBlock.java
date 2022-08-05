@@ -1,10 +1,11 @@
 package net.minecraft.world.level.block;
 
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
@@ -81,14 +82,19 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
+    public float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+        return state.getValue(LAYERS) == 8 ? 0.2F : 1.0F;
+    }
+
+    @Override
     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockState blockState = level.getBlockState(pos.below());
-        if (blockState.is(Blocks.ICE) || blockState.is(Blocks.PACKED_ICE) || blockState.is(Blocks.BARRIER)) {
+        if (blockState.is(BlockTags.SNOW_LAYER_CANNOT_SURVIVE_ON)) {
             return false;
         } else {
-            return !blockState.is(Blocks.HONEY_BLOCK) && !blockState.is(Blocks.SOUL_SAND)
-                ? Block.isFaceFull(blockState.getCollisionShape(level, pos.below()), Direction.UP) || blockState.is(this) && blockState.getValue(LAYERS) == 8
-                : true;
+            return blockState.is(BlockTags.SNOW_LAYER_CAN_SURVIVE_ON)
+                ? true
+                : Block.isFaceFull(blockState.getCollisionShape(level, pos.below()), Direction.UP) || blockState.is(this) && blockState.getValue(LAYERS) == 8;
         }
     }
 
@@ -108,7 +114,7 @@ public class SnowLayerBlock extends Block {
      * Performs a random tick on a block.
      */
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.getBrightness(LightLayer.BLOCK, pos) > 11) {
             dropResources(state, level, pos);
             level.removeBlock(pos, false);

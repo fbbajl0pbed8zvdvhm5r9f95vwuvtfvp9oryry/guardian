@@ -24,8 +24,8 @@ public class LegacySinglePoolElement extends SinglePoolElement {
     }
 
     @Override
-    protected StructurePlaceSettings getSettings(Rotation rotation, BoundingBox boundingBox, boolean keepJigsaws) {
-        StructurePlaceSettings structurePlaceSettings = super.getSettings(rotation, boundingBox, keepJigsaws);
+    protected StructurePlaceSettings getSettings(Rotation rotation, BoundingBox boundingBox, boolean bl) {
+        StructurePlaceSettings structurePlaceSettings = super.getSettings(rotation, boundingBox, bl);
         structurePlaceSettings.popProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
         structurePlaceSettings.addProcessor(BlockIgnoreProcessor.STRUCTURE_AND_AIR);
         return structurePlaceSettings;

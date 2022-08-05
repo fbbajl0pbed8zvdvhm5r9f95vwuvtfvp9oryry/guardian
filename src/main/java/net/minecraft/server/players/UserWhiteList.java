@@ -16,7 +16,7 @@ public class UserWhiteList extends StoredUserList<GameProfile, UserWhiteListEntr
     }
 
     /**
-     * Returns true if the profile is in the whitelist.
+     * Returns {@code true} if the profile is in the whitelist.
      */
     public boolean isWhiteListed(GameProfile profile) {
         return this.contains(profile);

@@ -77,9 +77,9 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
         this.playerItemStack = null;
     }
 
-    private void findItemsToDisplay(LivingEntity livingEntity, Villager villager) {
+    private void findItemsToDisplay(LivingEntity entity, Villager villager) {
         boolean bl = false;
-        ItemStack itemStack = livingEntity.getMainHandItem();
+        ItemStack itemStack = entity.getMainHandItem();
         if (this.playerItemStack == null || !ItemStack.isSame(this.playerItemStack, itemStack)) {
             this.playerItemStack = itemStack;
             bl = true;
@@ -107,8 +107,8 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
         }
     }
 
-    private boolean playerItemStackMatchesCostOfOffer(MerchantOffer merchantOffer) {
-        return ItemStack.isSame(this.playerItemStack, merchantOffer.getCostA()) || ItemStack.isSame(this.playerItemStack, merchantOffer.getCostB());
+    private boolean playerItemStackMatchesCostOfOffer(MerchantOffer offer) {
+        return ItemStack.isSame(this.playerItemStack, offer.getCostA()) || ItemStack.isSame(this.playerItemStack, offer.getCostB());
     }
 
     private static void clearHeldItem(Villager villager) {
@@ -116,8 +116,8 @@ public class ShowTradesToPlayer extends Behavior<Villager> {
         villager.setDropChance(EquipmentSlot.MAINHAND, 0.085F);
     }
 
-    private static void displayAsHeldItem(Villager villager, ItemStack itemStack) {
-        villager.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
+    private static void displayAsHeldItem(Villager villager, ItemStack item) {
+        villager.setItemSlot(EquipmentSlot.MAINHAND, item);
         villager.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
     }
 

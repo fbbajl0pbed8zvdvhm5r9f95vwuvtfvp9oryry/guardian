@@ -17,7 +17,7 @@ public abstract class BeeSoundInstance extends AbstractTickableSoundInstance {
     private boolean hasSwitched;
 
     public BeeSoundInstance(Bee bee, SoundEvent soundEvent, SoundSource source) {
-        super(soundEvent, source);
+        super(soundEvent, source, SoundInstance.createUnseededRandom());
         this.bee = bee;
         this.x = (float)bee.getX();
         this.y = (float)bee.getY();

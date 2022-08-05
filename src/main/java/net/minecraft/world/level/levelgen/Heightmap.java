@@ -1,17 +1,13 @@
 package net.minecraft.world.level.levelgen;
 
-import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.EnumSet;
-import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.BitStorage;
 import net.minecraft.util.Mth;
@@ -149,15 +145,10 @@ public class Heightmap {
             state -> (state.getMaterial().blocksMotion() || !state.getFluidState().isEmpty()) && !(state.getBlock() instanceof LeavesBlock)
         );
 
-        public static final Codec<Heightmap.Types> CODEC = StringRepresentable.fromEnum(Heightmap.Types::values, Heightmap.Types::getFromKey);
+        public static final Codec<Heightmap.Types> CODEC = StringRepresentable.fromEnum(Heightmap.Types::values);
         private final String serializationKey;
         private final Heightmap.Usage usage;
         private final Predicate<BlockState> isOpaque;
-        private static final Map<String, Heightmap.Types> REVERSE_LOOKUP = Util.make(Maps.newHashMap(), map -> {
-            for (Heightmap.Types types : values()) {
-                map.put(types.serializationKey, types);
-            }
-        });
 
         Types(String serializationKey, Heightmap.Usage usage, Predicate<BlockState> isOpaque) {
             this.serializationKey = serializationKey;
@@ -175,11 +166,6 @@ public class Heightmap {
 
         public boolean keepAfterWorldgen() {
             return this.usage != Heightmap.Usage.WORLDGEN;
-        }
-
-        @Nullable
-        public static Heightmap.Types getFromKey(String id) {
-            return REVERSE_LOOKUP.get(id);
         }
 
         public Predicate<BlockState> isOpaque() {

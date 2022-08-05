@@ -9,7 +9,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import java.util.List;
-import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -18,13 +17,13 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.item.ItemStack;
@@ -43,7 +42,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
     /**
      * A Random instance for use with the enchantment gui
      */
-    private final Random random = new Random();
+    private final RandomSource random = RandomSource.create();
     private BookModel bookModel;
     public int time;
     public float flip;
@@ -205,25 +204,25 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
             int m = j + 1;
             if (this.isHovering(60, 14 + 19 * j, 108, 17, mouseX, mouseY) && k > 0 && l >= 0 && enchantment != null) {
                 List<Component> list = Lists.newArrayList();
-                list.add(new TranslatableComponent("container.enchant.clue", enchantment.getFullname(l)).withStyle(ChatFormatting.WHITE));
+                list.add(Component.translatable("container.enchant.clue", enchantment.getFullname(l)).withStyle(ChatFormatting.WHITE));
                 if (!bl) {
-                    list.add(TextComponent.EMPTY);
+                    list.add(CommonComponents.EMPTY);
                     if (this.minecraft.player.experienceLevel < k) {
-                        list.add(new TranslatableComponent("container.enchant.level.requirement", this.menu.costs[j]).withStyle(ChatFormatting.RED));
+                        list.add(Component.translatable("container.enchant.level.requirement", this.menu.costs[j]).withStyle(ChatFormatting.RED));
                     } else {
                         MutableComponent mutableComponent;
                         if (m == 1) {
-                            mutableComponent = new TranslatableComponent("container.enchant.lapis.one");
+                            mutableComponent = Component.translatable("container.enchant.lapis.one");
                         } else {
-                            mutableComponent = new TranslatableComponent("container.enchant.lapis.many", m);
+                            mutableComponent = Component.translatable("container.enchant.lapis.many", m);
                         }
 
                         list.add(mutableComponent.withStyle(i >= m ? ChatFormatting.GRAY : ChatFormatting.RED));
                         MutableComponent mutableComponent3;
                         if (m == 1) {
-                            mutableComponent3 = new TranslatableComponent("container.enchant.level.one");
+                            mutableComponent3 = Component.translatable("container.enchant.level.one");
                         } else {
-                            mutableComponent3 = new TranslatableComponent("container.enchant.level.many", m);
+                            mutableComponent3 = Component.translatable("container.enchant.level.many", m);
                         }
 
                         list.add(mutableComponent3.withStyle(ChatFormatting.GRAY));

@@ -10,8 +10,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -39,7 +37,7 @@ public class FireworkRocketItem extends Item {
     }
 
     /**
-     * Called when this item is used when targetting a Block
+     * Called when this item is used when targeting a Block
      */
     @Override
     public InteractionResult useOn(UseOnContext context) {
@@ -87,7 +85,7 @@ public class FireworkRocketItem extends Item {
     }
 
     /**
-     * allows items to add custom lines of information to the mouseover description
+     * Allows items to add custom lines of information to the mouseover description.
      */
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
@@ -95,7 +93,7 @@ public class FireworkRocketItem extends Item {
         if (compoundTag != null) {
             if (compoundTag.contains("Flight", 99)) {
                 tooltip.add(
-                    new TranslatableComponent("item.minecraft.firework_rocket.flight")
+                    Component.translatable("item.minecraft.firework_rocket.flight")
                         .append(" ")
                         .append(String.valueOf(compoundTag.getByte("Flight")))
                         .withStyle(ChatFormatting.GRAY)
@@ -110,7 +108,7 @@ public class FireworkRocketItem extends Item {
                     FireworkStarItem.appendHoverText(compoundTag2, list);
                     if (!list.isEmpty()) {
                         for (int j = 1; j < list.size(); j++) {
-                            list.set(j, new TextComponent("  ").append(list.get(j)).withStyle(ChatFormatting.GRAY));
+                            list.set(j, Component.literal("  ").append(list.get(j)).withStyle(ChatFormatting.GRAY));
                         }
 
                         tooltip.addAll(list);

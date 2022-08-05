@@ -11,13 +11,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import org.slf4j.Logger;
 
-public class Pack implements AutoCloseable {
+public class Pack {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final String id;
     private final Supplier<PackResources> supplier;
@@ -36,7 +35,7 @@ public class Pack implements AutoCloseable {
         try (PackResources packResources = supplier.get()) {
             PackMetadataSection packMetadataSection = packResources.getMetadataSection(PackMetadataSection.SERIALIZER);
             if (packMetadataSection != null) {
-                return factory.create(id, new TextComponent(packResources.getName()), required, supplier, packMetadataSection, defaultPosition, packSource);
+                return factory.create(id, Component.literal(packResources.getName()), required, supplier, packMetadataSection, defaultPosition, packSource);
             }
 
             LOGGER.warn("Couldn't find pack meta for pack {}", id);
@@ -94,11 +93,11 @@ public class Pack implements AutoCloseable {
      * @param green used to indicate either a successful operation or datapack enabled status
      */
     public Component getChatLink(boolean green) {
-        return ComponentUtils.wrapInSquareBrackets(this.packSource.decorate(new TextComponent(this.id)))
+        return ComponentUtils.wrapInSquareBrackets(this.packSource.decorate(Component.literal(this.id)))
             .withStyle(
                 style -> style.withColor(green ? ChatFormatting.GREEN : ChatFormatting.RED)
                     .withInsertion(StringArgumentType.escapeIfRequired(this.id))
-                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent("").append(this.title).append("\n").append(this.description)))
+                    .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.empty().append(this.title).append("\n").append(this.description)))
             );
     }
 
@@ -131,21 +130,17 @@ public class Pack implements AutoCloseable {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (this == object) {
+    public boolean equals(Object other) {
+        if (this == other) {
             return true;
         } else {
-            return !(object instanceof Pack pack) ? false : this.id.equals(pack.id);
+            return !(other instanceof Pack pack) ? false : this.id.equals(pack.id);
         }
     }
 
     @Override
     public int hashCode() {
         return this.id.hashCode();
-    }
-
-    @Override
-    public void close() {
     }
 
     @FunctionalInterface

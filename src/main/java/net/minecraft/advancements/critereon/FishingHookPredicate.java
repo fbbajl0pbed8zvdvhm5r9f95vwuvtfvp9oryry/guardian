@@ -1,15 +1,16 @@
 package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonElement;
-import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.phys.Vec3;
 
-public class FishingHookPredicate {
+public class FishingHookPredicate implements EntitySubPredicate {
     public static final FishingHookPredicate ANY = new FishingHookPredicate(false);
     private static final String IN_OPEN_WATER_KEY = "in_open_water";
     private final boolean inOpenWater;
@@ -22,19 +23,15 @@ public class FishingHookPredicate {
         return new FishingHookPredicate(inOpenWater);
     }
 
-    public static FishingHookPredicate fromJson(@Nullable JsonElement json) {
-        if (json != null && !json.isJsonNull()) {
-            JsonObject jsonObject = GsonHelper.convertToJsonObject(json, "fishing_hook");
-            JsonElement jsonElement = jsonObject.get("in_open_water");
-            return jsonElement != null ? new FishingHookPredicate(GsonHelper.convertToBoolean(jsonElement, "in_open_water")) : ANY;
-        } else {
-            return ANY;
-        }
+    public static FishingHookPredicate fromJson(JsonObject json) {
+        JsonElement jsonElement = json.get("in_open_water");
+        return jsonElement != null ? new FishingHookPredicate(GsonHelper.convertToBoolean(jsonElement, "in_open_water")) : ANY;
     }
 
-    public JsonElement serializeToJson() {
+    @Override
+    public JsonObject serializeCustomData() {
         if (this == ANY) {
-            return JsonNull.INSTANCE;
+            return new JsonObject();
         }
 
         JsonObject jsonObject = new JsonObject();
@@ -42,7 +39,13 @@ public class FishingHookPredicate {
         return jsonObject;
     }
 
-    public boolean matches(Entity entity) {
+    @Override
+    public EntitySubPredicate.Type type() {
+        return EntitySubPredicate.Types.FISHING_HOOK;
+    }
+
+    @Override
+    public boolean matches(Entity entity, ServerLevel level, @Nullable Vec3 vec3) {
         if (this == ANY) {
             return true;
         } else {

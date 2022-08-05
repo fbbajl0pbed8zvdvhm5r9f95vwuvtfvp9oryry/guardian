@@ -20,19 +20,19 @@ import net.minecraft.advancements.critereon.EntityFlagsPredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.advancements.critereon.ItemDurabilityTrigger;
-import net.minecraft.advancements.critereon.ItemPickedUpByEntityTrigger;
+import net.minecraft.advancements.critereon.ItemInteractWithBlockTrigger;
 import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.ItemUsedOnBlockTrigger;
 import net.minecraft.advancements.critereon.KilledTrigger;
 import net.minecraft.advancements.critereon.LocationPredicate;
-import net.minecraft.advancements.critereon.LocationTrigger;
 import net.minecraft.advancements.critereon.LootTableTrigger;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.advancements.critereon.MobEffectsPredicate;
+import net.minecraft.advancements.critereon.PickedUpItemTrigger;
 import net.minecraft.advancements.critereon.PlayerInteractTrigger;
+import net.minecraft.advancements.critereon.PlayerTrigger;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.advancements.critereon.SummonedEntityTrigger;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
@@ -88,8 +88,8 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
         Advancement advancement = Advancement.Builder.advancement()
             .display(
                 Blocks.RED_NETHER_BRICKS,
-                new TranslatableComponent("advancements.nether.root.title"),
-                new TranslatableComponent("advancements.nether.root.description"),
+                Component.translatable("advancements.nether.root.title"),
+                Component.translatable("advancements.nether.root.description"),
                 new ResourceLocation("textures/gui/advancements/backgrounds/nether.png"),
                 FrameType.TASK,
                 false,
@@ -102,8 +102,8 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement)
             .display(
                 Items.FIRE_CHARGE,
-                new TranslatableComponent("advancements.nether.return_to_sender.title"),
-                new TranslatableComponent("advancements.nether.return_to_sender.description"),
+                Component.translatable("advancements.nether.return_to_sender.title"),
+                Component.translatable("advancements.nether.return_to_sender.description"),
                 null,
                 FrameType.CHALLENGE,
                 true,
@@ -123,22 +123,22 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement)
             .display(
                 Blocks.NETHER_BRICKS,
-                new TranslatableComponent("advancements.nether.find_fortress.title"),
-                new TranslatableComponent("advancements.nether.find_fortress.description"),
+                Component.translatable("advancements.nether.find_fortress.title"),
+                Component.translatable("advancements.nether.find_fortress.description"),
                 null,
                 FrameType.TASK,
                 true,
                 true,
                 false
             )
-            .addCriterion("fortress", LocationTrigger.TriggerInstance.located(LocationPredicate.inFeature(BuiltinStructures.FORTRESS)))
+            .addCriterion("fortress", PlayerTrigger.TriggerInstance.located(LocationPredicate.inStructure(BuiltinStructures.FORTRESS)))
             .save(consumer, "nether/find_fortress");
         Advancement.Builder.advancement()
             .parent(advancement)
             .display(
                 Items.MAP,
-                new TranslatableComponent("advancements.nether.fast_travel.title"),
-                new TranslatableComponent("advancements.nether.fast_travel.description"),
+                Component.translatable("advancements.nether.fast_travel.title"),
+                Component.translatable("advancements.nether.fast_travel.description"),
                 null,
                 FrameType.CHALLENGE,
                 true,
@@ -154,8 +154,8 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement2)
             .display(
                 Items.GHAST_TEAR,
-                new TranslatableComponent("advancements.nether.uneasy_alliance.title"),
-                new TranslatableComponent("advancements.nether.uneasy_alliance.description"),
+                Component.translatable("advancements.nether.uneasy_alliance.title"),
+                Component.translatable("advancements.nether.uneasy_alliance.description"),
                 null,
                 FrameType.CHALLENGE,
                 true,
@@ -174,8 +174,8 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement3)
             .display(
                 Blocks.WITHER_SKELETON_SKULL,
-                new TranslatableComponent("advancements.nether.get_wither_skull.title"),
-                new TranslatableComponent("advancements.nether.get_wither_skull.description"),
+                Component.translatable("advancements.nether.get_wither_skull.title"),
+                Component.translatable("advancements.nether.get_wither_skull.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -188,8 +188,8 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement4)
             .display(
                 Items.NETHER_STAR,
-                new TranslatableComponent("advancements.nether.summon_wither.title"),
-                new TranslatableComponent("advancements.nether.summon_wither.description"),
+                Component.translatable("advancements.nether.summon_wither.title"),
+                Component.translatable("advancements.nether.summon_wither.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -202,8 +202,8 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement3)
             .display(
                 Items.BLAZE_ROD,
-                new TranslatableComponent("advancements.nether.obtain_blaze_rod.title"),
-                new TranslatableComponent("advancements.nether.obtain_blaze_rod.description"),
+                Component.translatable("advancements.nether.obtain_blaze_rod.title"),
+                Component.translatable("advancements.nether.obtain_blaze_rod.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -216,8 +216,8 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement5)
             .display(
                 Blocks.BEACON,
-                new TranslatableComponent("advancements.nether.create_beacon.title"),
-                new TranslatableComponent("advancements.nether.create_beacon.description"),
+                Component.translatable("advancements.nether.create_beacon.title"),
+                Component.translatable("advancements.nether.create_beacon.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -230,8 +230,8 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement7)
             .display(
                 Blocks.BEACON,
-                new TranslatableComponent("advancements.nether.create_full_beacon.title"),
-                new TranslatableComponent("advancements.nether.create_full_beacon.description"),
+                Component.translatable("advancements.nether.create_full_beacon.title"),
+                Component.translatable("advancements.nether.create_full_beacon.description"),
                 null,
                 FrameType.GOAL,
                 true,
@@ -244,8 +244,8 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement6)
             .display(
                 Items.POTION,
-                new TranslatableComponent("advancements.nether.brew_potion.title"),
-                new TranslatableComponent("advancements.nether.brew_potion.description"),
+                Component.translatable("advancements.nether.brew_potion.title"),
+                Component.translatable("advancements.nether.brew_potion.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -258,8 +258,8 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement8)
             .display(
                 Items.MILK_BUCKET,
-                new TranslatableComponent("advancements.nether.all_potions.title"),
-                new TranslatableComponent("advancements.nether.all_potions.description"),
+                Component.translatable("advancements.nether.all_potions.title"),
+                Component.translatable("advancements.nether.all_potions.description"),
                 null,
                 FrameType.CHALLENGE,
                 true,
@@ -291,8 +291,8 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement9)
             .display(
                 Items.BUCKET,
-                new TranslatableComponent("advancements.nether.all_effects.title"),
-                new TranslatableComponent("advancements.nether.all_effects.description"),
+                Component.translatable("advancements.nether.all_effects.title"),
+                Component.translatable("advancements.nether.all_effects.description"),
                 null,
                 FrameType.CHALLENGE,
                 true,
@@ -330,6 +330,7 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
                         .and(MobEffects.BLINDNESS)
                         .and(MobEffects.BAD_OMEN)
                         .and(MobEffects.HERO_OF_THE_VILLAGE)
+                        .and(MobEffects.DARKNESS)
                 )
             )
             .save(consumer, "nether/all_effects");
@@ -337,8 +338,8 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement)
             .display(
                 Items.ANCIENT_DEBRIS,
-                new TranslatableComponent("advancements.nether.obtain_ancient_debris.title"),
-                new TranslatableComponent("advancements.nether.obtain_ancient_debris.description"),
+                Component.translatable("advancements.nether.obtain_ancient_debris.title"),
+                Component.translatable("advancements.nether.obtain_ancient_debris.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -351,8 +352,8 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement10)
             .display(
                 Items.NETHERITE_CHESTPLATE,
-                new TranslatableComponent("advancements.nether.netherite_armor.title"),
-                new TranslatableComponent("advancements.nether.netherite_armor.description"),
+                Component.translatable("advancements.nether.netherite_armor.title"),
+                Component.translatable("advancements.nether.netherite_armor.description"),
                 null,
                 FrameType.CHALLENGE,
                 true,
@@ -371,8 +372,8 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement10)
             .display(
                 Items.LODESTONE,
-                new TranslatableComponent("advancements.nether.use_lodestone.title"),
-                new TranslatableComponent("advancements.nether.use_lodestone.description"),
+                Component.translatable("advancements.nether.use_lodestone.title"),
+                Component.translatable("advancements.nether.use_lodestone.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -381,7 +382,7 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             )
             .addCriterion(
                 "use_lodestone",
-                ItemUsedOnBlockTrigger.TriggerInstance.itemUsedOnBlock(
+                ItemInteractWithBlockTrigger.TriggerInstance.itemUsedOnBlock(
                     LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(Blocks.LODESTONE).build()),
                     ItemPredicate.Builder.item().of(Items.COMPASS)
                 )
@@ -391,8 +392,8 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement)
             .display(
                 Items.CRYING_OBSIDIAN,
-                new TranslatableComponent("advancements.nether.obtain_crying_obsidian.title"),
-                new TranslatableComponent("advancements.nether.obtain_crying_obsidian.description"),
+                Component.translatable("advancements.nether.obtain_crying_obsidian.title"),
+                Component.translatable("advancements.nether.obtain_crying_obsidian.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -405,8 +406,8 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement11)
             .display(
                 Items.RESPAWN_ANCHOR,
-                new TranslatableComponent("advancements.nether.charge_respawn_anchor.title"),
-                new TranslatableComponent("advancements.nether.charge_respawn_anchor.description"),
+                Component.translatable("advancements.nether.charge_respawn_anchor.title"),
+                Component.translatable("advancements.nether.charge_respawn_anchor.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -415,7 +416,7 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             )
             .addCriterion(
                 "charge_respawn_anchor",
-                ItemUsedOnBlockTrigger.TriggerInstance.itemUsedOnBlock(
+                ItemInteractWithBlockTrigger.TriggerInstance.itemUsedOnBlock(
                     LocationPredicate.Builder.location()
                         .setBlock(
                             BlockPredicate.Builder.block()
@@ -431,8 +432,8 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement)
             .display(
                 Items.WARPED_FUNGUS_ON_A_STICK,
-                new TranslatableComponent("advancements.nether.ride_strider.title"),
-                new TranslatableComponent("advancements.nether.ride_strider.description"),
+                Component.translatable("advancements.nether.ride_strider.title"),
+                Component.translatable("advancements.nether.ride_strider.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -454,8 +455,8 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement12)
             .display(
                 Items.WARPED_FUNGUS_ON_A_STICK,
-                new TranslatableComponent("advancements.nether.ride_strider_in_overworld_lava.title"),
-                new TranslatableComponent("advancements.nether.ride_strider_in_overworld_lava.description"),
+                Component.translatable("advancements.nether.ride_strider_in_overworld_lava.title"),
+                Component.translatable("advancements.nether.ride_strider_in_overworld_lava.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -476,8 +477,8 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement12)
             .display(
                 Items.NETHERITE_BOOTS,
-                new TranslatableComponent("advancements.nether.explore_nether.title"),
-                new TranslatableComponent("advancements.nether.explore_nether.description"),
+                Component.translatable("advancements.nether.explore_nether.title"),
+                Component.translatable("advancements.nether.explore_nether.description"),
                 null,
                 FrameType.CHALLENGE,
                 true,
@@ -490,22 +491,22 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement)
             .display(
                 Items.POLISHED_BLACKSTONE_BRICKS,
-                new TranslatableComponent("advancements.nether.find_bastion.title"),
-                new TranslatableComponent("advancements.nether.find_bastion.description"),
+                Component.translatable("advancements.nether.find_bastion.title"),
+                Component.translatable("advancements.nether.find_bastion.description"),
                 null,
                 FrameType.TASK,
                 true,
                 true,
                 false
             )
-            .addCriterion("bastion", LocationTrigger.TriggerInstance.located(LocationPredicate.inFeature(BuiltinStructures.BASTION_REMNANT)))
+            .addCriterion("bastion", PlayerTrigger.TriggerInstance.located(LocationPredicate.inStructure(BuiltinStructures.BASTION_REMNANT)))
             .save(consumer, "nether/find_bastion");
         Advancement.Builder.advancement()
             .parent(advancement13)
             .display(
                 Blocks.CHEST,
-                new TranslatableComponent("advancements.nether.loot_bastion.title"),
-                new TranslatableComponent("advancements.nether.loot_bastion.description"),
+                Component.translatable("advancements.nether.loot_bastion.title"),
+                Component.translatable("advancements.nether.loot_bastion.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -525,8 +526,8 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             .requirements(RequirementsStrategy.OR)
             .display(
                 Items.GOLD_INGOT,
-                new TranslatableComponent("advancements.nether.distract_piglin.title"),
-                new TranslatableComponent("advancements.nether.distract_piglin.description"),
+                Component.translatable("advancements.nether.distract_piglin.title"),
+                Component.translatable("advancements.nether.distract_piglin.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -535,9 +536,9 @@ public class NetherAdvancements implements Consumer<Consumer<Advancement>> {
             )
             .addCriterion(
                 "distract_piglin",
-                ItemPickedUpByEntityTrigger.TriggerInstance.itemPickedUpByEntity(
+                PickedUpItemTrigger.TriggerInstance.thrownItemPickedUpByEntity(
                     DISTRACT_PIGLIN_PLAYER_ARMOR_PREDICATE,
-                    ItemPredicate.Builder.item().of(ItemTags.PIGLIN_LOVED),
+                    ItemPredicate.Builder.item().of(ItemTags.PIGLIN_LOVED).build(),
                     EntityPredicate.Composite.wrap(
                         EntityPredicate.Builder.entity().of(EntityType.PIGLIN).flags(EntityFlagsPredicate.Builder.flags().setIsBaby(false).build()).build()
                     )

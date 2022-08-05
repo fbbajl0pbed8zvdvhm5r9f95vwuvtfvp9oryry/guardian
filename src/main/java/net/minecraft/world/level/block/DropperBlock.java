@@ -36,7 +36,7 @@ public class DropperBlock extends DispenserBlock {
     protected void dispenseFrom(ServerLevel level, BlockPos pos) {
         BlockSourceImpl blockSourceImpl = new BlockSourceImpl(level, pos);
         DispenserBlockEntity dispenserBlockEntity = blockSourceImpl.getEntity();
-        int i = dispenserBlockEntity.getRandomSlot();
+        int i = dispenserBlockEntity.getRandomSlot(level.random);
         if (i < 0) {
             level.levelEvent(1001, pos, 0);
         } else {

@@ -1,8 +1,8 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import java.util.Optional;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
@@ -11,12 +11,12 @@ public class FeaturePlaceContext<FC extends FeatureConfiguration> {
     private final Optional<ConfiguredFeature<?, ?>> topFeature;
     private final WorldGenLevel level;
     private final ChunkGenerator chunkGenerator;
-    private final Random random;
+    private final RandomSource random;
     private final BlockPos origin;
     private final FC config;
 
     public FeaturePlaceContext(
-        Optional<ConfiguredFeature<?, ?>> topFeature, WorldGenLevel level, ChunkGenerator chunkGenerator, Random random, BlockPos origin, FC config
+        Optional<ConfiguredFeature<?, ?>> topFeature, WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin, FC config
     ) {
         this.topFeature = topFeature;
         this.level = level;
@@ -38,7 +38,7 @@ public class FeaturePlaceContext<FC extends FeatureConfiguration> {
         return this.chunkGenerator;
     }
 
-    public Random random() {
+    public RandomSource random() {
         return this.random;
     }
 

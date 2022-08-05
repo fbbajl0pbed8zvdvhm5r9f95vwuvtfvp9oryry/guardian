@@ -1,6 +1,5 @@
 package net.minecraft.world.item;
 
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Rotations;
@@ -8,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -25,7 +25,7 @@ public class ArmorStandItem extends Item {
     }
 
     /**
-     * Called when this item is used when targetting a Block
+     * Called when this item is used when targeting a Block
      */
     @Override
     public InteractionResult useOn(UseOnContext context) {
@@ -53,7 +53,7 @@ public class ArmorStandItem extends Item {
                 this.randomizePose(armorStand, level.random);
                 serverLevel.addFreshEntityWithPassengers(armorStand);
                 level.playSound(null, armorStand.getX(), armorStand.getY(), armorStand.getZ(), SoundEvents.ARMOR_STAND_PLACE, SoundSource.BLOCKS, 0.75F, 0.8F);
-                level.gameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, armorStand);
+                armorStand.gameEvent(GameEvent.ENTITY_PLACE, context.getPlayer());
             }
 
             itemStack.shrink(1);
@@ -63,7 +63,7 @@ public class ArmorStandItem extends Item {
         }
     }
 
-    private void randomizePose(ArmorStand armorStand, Random random) {
+    private void randomizePose(ArmorStand armorStand, RandomSource random) {
         Rotations rotations = armorStand.getHeadPose();
         float f = random.nextFloat() * 5.0F;
         float g = random.nextFloat() * 20.0F - 10.0F;

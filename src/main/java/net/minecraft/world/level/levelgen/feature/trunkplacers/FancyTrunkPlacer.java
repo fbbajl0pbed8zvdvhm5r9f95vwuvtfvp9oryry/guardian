@@ -5,15 +5,14 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Objects;
-import java.util.Random;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacer;
 
@@ -35,7 +34,12 @@ public class FancyTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
+        LevelSimulatedReader level,
+        BiConsumer<BlockPos, BlockState> blockSetter,
+        RandomSource random,
+        int freeTreeHeight,
+        BlockPos pos,
+        TreeConfiguration config
     ) {
         int i = 5;
         int j = freeTreeHeight + 2;
@@ -89,7 +93,7 @@ public class FancyTrunkPlacer extends TrunkPlacer {
     private boolean makeLimb(
         LevelSimulatedReader level,
         BiConsumer<BlockPos, BlockState> blockSetter,
-        Random random,
+        RandomSource random,
         BlockPos basePos,
         BlockPos offsetPos,
         boolean bl,
@@ -108,7 +112,7 @@ public class FancyTrunkPlacer extends TrunkPlacer {
         for (int j = 0; j <= i; j++) {
             BlockPos blockPos2 = basePos.offset(0.5F + j * f, 0.5F + j * g, 0.5F + j * h);
             if (bl) {
-                TrunkPlacer.placeLog(
+                this.placeLog(
                     level,
                     blockSetter,
                     random,
@@ -116,7 +120,7 @@ public class FancyTrunkPlacer extends TrunkPlacer {
                     config,
                     blockState -> blockState.setValue(RotatedPillarBlock.AXIS, this.getLogAxis(basePos, blockPos2))
                 );
-            } else if (!TreeFeature.isFree(level, blockPos2)) {
+            } else if (!this.isFree(level, blockPos2)) {
                 return false;
             }
         }
@@ -153,8 +157,8 @@ public class FancyTrunkPlacer extends TrunkPlacer {
 
     private void makeBranches(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> biConsumer,
-        Random random,
+        BiConsumer<BlockPos, BlockState> blockSetter,
+        RandomSource random,
         int i,
         BlockPos pos,
         List<FancyTrunkPlacer.FoliageCoords> foliageCoords,
@@ -164,7 +168,7 @@ public class FancyTrunkPlacer extends TrunkPlacer {
             int j = foliageCoords2.getBranchBase();
             BlockPos blockPos = new BlockPos(pos.getX(), j, pos.getZ());
             if (!blockPos.equals(foliageCoords2.attachment.pos()) && this.trimBranches(i, j - pos.getY())) {
-                this.makeLimb(level, biConsumer, random, blockPos, foliageCoords2.attachment.pos(), true, config);
+                this.makeLimb(level, blockSetter, random, blockPos, foliageCoords2.attachment.pos(), true, config);
             }
         }
     }

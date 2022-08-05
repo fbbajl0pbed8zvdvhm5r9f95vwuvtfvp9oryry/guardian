@@ -9,7 +9,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -21,16 +21,16 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 public class ResourceLocationArgument implements ArgumentType<ResourceLocation> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "012");
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_ADVANCEMENT = new DynamicCommandExceptionType(
-        advancement -> new TranslatableComponent("advancement.advancementNotFound", advancement)
+        advancement -> Component.translatable("advancement.advancementNotFound", advancement)
     );
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_RECIPE = new DynamicCommandExceptionType(
-        recipe -> new TranslatableComponent("recipe.notFound", recipe)
+        recipe -> Component.translatable("recipe.notFound", recipe)
     );
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_PREDICATE = new DynamicCommandExceptionType(
-        predicate -> new TranslatableComponent("predicate.unknown", predicate)
+        predicate -> Component.translatable("predicate.unknown", predicate)
     );
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_ITEM_MODIFIER = new DynamicCommandExceptionType(
-        attribute -> new TranslatableComponent("item_modifier.unknown", attribute)
+        attribute -> Component.translatable("item_modifier.unknown", attribute)
     );
 
     public static ResourceLocationArgument id() {

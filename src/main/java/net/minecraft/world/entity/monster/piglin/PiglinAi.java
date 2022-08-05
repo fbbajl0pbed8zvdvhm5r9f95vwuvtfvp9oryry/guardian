@@ -6,12 +6,12 @@ import com.mojang.datafixers.util.Pair;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.InteractionHand;
@@ -28,7 +28,7 @@ import net.minecraft.world.entity.ai.behavior.CrossbowAttack;
 import net.minecraft.world.entity.ai.behavior.DismountOrSkipMounting;
 import net.minecraft.world.entity.ai.behavior.DoNothing;
 import net.minecraft.world.entity.ai.behavior.EraseMemoryIf;
-import net.minecraft.world.entity.ai.behavior.GoToCelebrateLocation;
+import net.minecraft.world.entity.ai.behavior.GoToTargetLocation;
 import net.minecraft.world.entity.ai.behavior.GoToWantedItem;
 import net.minecraft.world.entity.ai.behavior.InteractWith;
 import net.minecraft.world.entity.ai.behavior.InteractWithDoor;
@@ -121,8 +121,8 @@ public class PiglinAi {
         return brain;
     }
 
-    protected static void initMemories(Piglin piglin) {
-        int i = TIME_BETWEEN_HUNTS.sample(piglin.level.random);
+    protected static void initMemories(Piglin piglin, RandomSource random) {
+        int i = TIME_BETWEEN_HUNTS.sample(random);
         piglin.getBrain().setMemoryWithExpiry(MemoryModuleType.HUNTED_RECENTLY, true, i);
     }
 
@@ -186,8 +186,8 @@ public class PiglinAi {
                 avoidRepellent(),
                 new SetEntityLookTarget(PiglinAi::isPlayerHoldingLovedItem, 14.0F),
                 new StartAttacking<Piglin>(AbstractPiglin::isAdult, PiglinAi::findNearestValidAttackTarget),
-                new RunIf<Piglin>(piglin -> !piglin.isDancing(), new GoToCelebrateLocation<>(2, 1.0F)),
-                new RunIf<Piglin>(Piglin::isDancing, new GoToCelebrateLocation<>(4, 0.6F)),
+                new RunIf<Piglin>(piglin -> !piglin.isDancing(), new GoToTargetLocation<>(MemoryModuleType.CELEBRATE_LOCATION, 2, 1.0F)),
+                new RunIf<Piglin>(Piglin::isDancing, new GoToTargetLocation<>(MemoryModuleType.CELEBRATE_LOCATION, 4, 0.6F)),
                 new RunOne(
                     ImmutableList.of(
                         Pair.of(new SetEntityLookTarget(EntityType.PIGLIN, 8.0F), 1),
@@ -285,7 +285,7 @@ public class PiglinAi {
         );
         Activity activity2 = brain.getActiveNonCoreActivity().orElse(null);
         if (activity != activity2) {
-            getSoundForCurrentActivity(piglin).ifPresent(piglin::playSound);
+            getSoundForCurrentActivity(piglin).ifPresent(piglin::playSoundEvent);
         }
 
         piglin.setAggressive(brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET));
@@ -433,7 +433,7 @@ public class PiglinAi {
     }
 
     private static boolean wantsToDance(LivingEntity piglin, LivingEntity target) {
-        return target.getType() != EntityType.HOGLIN ? false : new Random(piglin.level.getGameTime()).nextFloat() < 0.1F;
+        return target.getType() != EntityType.HOGLIN ? false : RandomSource.create(piglin.level.getGameTime()).nextFloat() < 0.1F;
     }
 
     protected static boolean wantsToPickup(Piglin piglin, ItemStack stack) {
@@ -614,7 +614,7 @@ public class PiglinAi {
 
     protected static boolean hasAnyoneNearbyHuntedRecently(Piglin piglin) {
         return piglin.getBrain().hasMemoryValue(MemoryModuleType.HUNTED_RECENTLY)
-            || getVisibleAdultPiglins(piglin).stream().anyMatch(adult -> adult.getBrain().hasMemoryValue(MemoryModuleType.HUNTED_RECENTLY));
+            || getVisibleAdultPiglins(piglin).stream().anyMatch(abstractPiglin -> abstractPiglin.getBrain().hasMemoryValue(MemoryModuleType.HUNTED_RECENTLY));
     }
 
     private static List<AbstractPiglin> getVisibleAdultPiglins(Piglin piglin) {

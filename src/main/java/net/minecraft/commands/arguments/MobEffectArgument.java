@@ -13,14 +13,14 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.Registry;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 
 public class MobEffectArgument implements ArgumentType<MobEffect> {
     private static final Collection<String> EXAMPLES = Arrays.asList("spooky", "effect");
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_EFFECT = new DynamicCommandExceptionType(
-        effect -> new TranslatableComponent("effect.effectNotFound", effect)
+        effect -> Component.translatable("effect.effectNotFound", effect)
     );
 
     public static MobEffectArgument effect() {

@@ -4,8 +4,9 @@ import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.GlyphProvider;
-import com.mojang.blaze3d.font.RawGlyph;
+import com.mojang.blaze3d.font.SheetGlyphInfo;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -13,12 +14,14 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import it.unimi.dsi.fastutil.ints.IntSets;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
 import org.slf4j.Logger;
@@ -41,7 +44,7 @@ public class BitmapProvider implements GlyphProvider {
 
     @Nullable
     @Override
-    public RawGlyph getGlyph(int character) {
+    public GlyphInfo getGlyph(int character) {
         return this.glyphs.get(character);
     }
 
@@ -99,8 +102,8 @@ public class BitmapProvider implements GlyphProvider {
         @Nullable
         @Override
         public GlyphProvider create(ResourceManager resourceManager) {
-            try (Resource resource = resourceManager.getResource(this.texture)) {
-                NativeImage nativeImage = NativeImage.read(NativeImage.Format.RGBA, resource.getInputStream());
+            try (InputStream inputStream = resourceManager.open(this.texture)) {
+                NativeImage nativeImage = NativeImage.read(NativeImage.Format.RGBA, inputStream);
                 int i = nativeImage.getWidth();
                 int j = nativeImage.getHeight();
                 int k = i / this.chars.get(0).length;
@@ -113,7 +116,7 @@ public class BitmapProvider implements GlyphProvider {
 
                     for (int o : this.chars.get(m)) {
                         int p = n++;
-                        if (o != 0 && o != 32) {
+                        if (o != 0) {
                             int q = this.getActualGlyphWidth(nativeImage, k, l, p, m);
                             BitmapProvider.Glyph glyph = int2ObjectMap.put(
                                 o, new BitmapProvider.Glyph(f, nativeImage, p * k, m * l, k, l, (int)(0.5 + q * f) + 1, this.ascent)
@@ -149,60 +152,45 @@ public class BitmapProvider implements GlyphProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    static final class Glyph implements RawGlyph {
-        private final float scale;
-        private final NativeImage image;
-        private final int offsetX;
-        private final int offsetY;
-        private final int width;
-        private final int height;
-        private final int advance;
-        private final int ascent;
-
-        Glyph(float sacle, NativeImage image, int offsetX, int offsetY, int width, int height, int advance, int ascent) {
-            this.scale = sacle;
-            this.image = image;
-            this.offsetX = offsetX;
-            this.offsetY = offsetY;
-            this.width = width;
-            this.height = height;
-            this.advance = advance;
-            this.ascent = ascent;
-        }
-
-        @Override
-        public float getOversample() {
-            return 1.0F / this.scale;
-        }
-
-        @Override
-        public int getPixelWidth() {
-            return this.width;
-        }
-
-        @Override
-        public int getPixelHeight() {
-            return this.height;
-        }
-
+    record Glyph(float scale, NativeImage image, int offsetX, int offsetY, int width, int height, int advance, int ascent) implements GlyphInfo {
         @Override
         public float getAdvance() {
             return this.advance;
         }
 
         @Override
-        public float getBearingY() {
-            return RawGlyph.super.getBearingY() + 7.0F - this.ascent;
-        }
+        public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> function) {
+            return function.apply(new SheetGlyphInfo() {
+                @Override
+                public float getOversample() {
+                    return 1.0F / Glyph.this.scale;
+                }
 
-        @Override
-        public void upload(int xOffset, int yOffset) {
-            this.image.upload(0, xOffset, yOffset, this.offsetX, this.offsetY, this.width, this.height, false, false);
-        }
+                @Override
+                public int getPixelWidth() {
+                    return Glyph.this.width;
+                }
 
-        @Override
-        public boolean isColored() {
-            return this.image.format().components() > 1;
+                @Override
+                public int getPixelHeight() {
+                    return Glyph.this.height;
+                }
+
+                @Override
+                public float getBearingY() {
+                    return SheetGlyphInfo.super.getBearingY() + 7.0F - Glyph.this.ascent;
+                }
+
+                @Override
+                public void upload(int xOffset, int yOffset) {
+                    Glyph.this.image.upload(0, xOffset, yOffset, Glyph.this.offsetX, Glyph.this.offsetY, Glyph.this.width, Glyph.this.height, false, false);
+                }
+
+                @Override
+                public boolean isColored() {
+                    return Glyph.this.image.format().components() > 1;
+                }
+            });
         }
     }
 }

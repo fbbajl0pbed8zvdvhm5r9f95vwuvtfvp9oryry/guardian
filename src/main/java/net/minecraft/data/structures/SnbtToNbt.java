@@ -1,21 +1,22 @@
 package net.minecraft.data.structures;
 
 import com.google.common.collect.Lists;
+import com.google.common.hash.HashCode;
+import com.google.common.hash.Hashing;
+import com.google.common.hash.HashingOutputStream;
 import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
+import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
-import net.minecraft.data.HashCache;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
@@ -48,11 +49,8 @@ public class SnbtToNbt implements DataProvider {
         return compoundTag;
     }
 
-    /**
-     * Performs this provider's action.
-     */
     @Override
-    public void run(HashCache cache) throws IOException {
+    public void run(CachedOutput output) throws IOException {
         Path path = this.generator.getOutputFolder();
         List<CompletableFuture<SnbtToNbt.TaskResult>> list = Lists.newArrayList();
 
@@ -68,7 +66,7 @@ public class SnbtToNbt implements DataProvider {
 
         for (CompletableFuture<SnbtToNbt.TaskResult> completableFuture : list) {
             try {
-                this.storeStructureIfChanged(cache, completableFuture.get(), path);
+                this.storeStructureIfChanged(output, completableFuture.get(), path);
             } catch (Exception exception) {
                 LOGGER.error("Failed to process structure", exception);
                 bl = true;
@@ -101,28 +99,29 @@ public class SnbtToNbt implements DataProvider {
             String string = IOUtils.toString(bufferedReader);
             CompoundTag compoundTag = this.applyFilters(fileName, NbtUtils.snbtToStructure(string));
             ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-            NbtIo.writeCompressed(compoundTag, byteArrayOutputStream);
+            HashingOutputStream hashingOutputStream = new HashingOutputStream(Hashing.sha1(), byteArrayOutputStream);
+            NbtIo.writeCompressed(compoundTag, hashingOutputStream);
             byte[] bs = byteArrayOutputStream.toByteArray();
-            String string2 = SHA1.hashBytes(bs).toString();
-            String string3;
+            HashCode hashCode = hashingOutputStream.hash();
+            String string2;
             if (DUMP_SNBT_TO != null) {
-                string3 = NbtUtils.structureToSnbt(compoundTag);
+                string2 = NbtUtils.structureToSnbt(compoundTag);
             } else {
-                string3 = null;
+                string2 = null;
             }
 
-            return new SnbtToNbt.TaskResult(fileName, bs, string3, string2);
+            return new SnbtToNbt.TaskResult(fileName, bs, string2, hashCode);
         } catch (Throwable throwable) {
             throw new SnbtToNbt.StructureConversionException(filePath, throwable);
         }
     }
 
-    private void storeStructureIfChanged(HashCache cache, SnbtToNbt.TaskResult taskResult, Path directoryPath) {
+    private void storeStructureIfChanged(CachedOutput output, SnbtToNbt.TaskResult taskResult, Path directoryPath) {
         if (taskResult.snbtPayload != null) {
             Path path = DUMP_SNBT_TO.resolve(taskResult.name + ".snbt");
 
             try {
-                NbtToSnbt.writeSnbt(path, taskResult.snbtPayload);
+                NbtToSnbt.writeSnbt(CachedOutput.NO_CACHE, path, taskResult.snbtPayload);
             } catch (IOException iOException) {
                 LOGGER.error("Couldn't write structure SNBT {} at {}", taskResult.name, path, iOException);
             }
@@ -131,15 +130,7 @@ public class SnbtToNbt implements DataProvider {
         Path path2 = directoryPath.resolve(taskResult.name + ".nbt");
 
         try {
-            if (!Objects.equals(cache.getHash(path2), taskResult.hash) || !Files.exists(path2)) {
-                Files.createDirectories(path2.getParent());
-
-                try (OutputStream outputStream = Files.newOutputStream(path2)) {
-                    outputStream.write(taskResult.payload);
-                }
-            }
-
-            cache.putNew(path2, taskResult.hash);
+            output.writeIfNeeded(path2, taskResult.payload, taskResult.hash);
         } catch (IOException iOException2) {
             LOGGER.error("Couldn't write structure {} at {}", taskResult.name, path2, iOException2);
         }
@@ -159,19 +150,7 @@ public class SnbtToNbt implements DataProvider {
         }
     }
 
-    static class TaskResult {
-        final String name;
-        final byte[] payload;
-        @Nullable
-        final String snbtPayload;
-        final String hash;
-
-        public TaskResult(String name, byte[] payload, @Nullable String snbtPayload, String hash) {
-            this.name = name;
-            this.payload = payload;
-            this.snbtPayload = snbtPayload;
-            this.hash = hash;
-        }
+    record TaskResult(String name, byte[] payload, @Nullable String snbtPayload, HashCode hash) {
     }
 }
 

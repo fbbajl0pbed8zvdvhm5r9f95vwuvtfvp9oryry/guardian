@@ -2,7 +2,7 @@ package net.minecraft.world.level.levelgen.synth;
 
 import com.google.common.annotations.VisibleForTesting;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.levelgen.RandomSource;
+import net.minecraft.util.RandomSource;
 
 /**
  * Generates a single octave of Perlin noise.
@@ -20,10 +20,10 @@ public final class ImprovedNoise {
     public final double yo;
     public final double zo;
 
-    public ImprovedNoise(RandomSource randomSource) {
-        this.xo = randomSource.nextDouble() * 256.0;
-        this.yo = randomSource.nextDouble() * 256.0;
-        this.zo = randomSource.nextDouble() * 256.0;
+    public ImprovedNoise(RandomSource random) {
+        this.xo = random.nextDouble() * 256.0;
+        this.yo = random.nextDouble() * 256.0;
+        this.zo = random.nextDouble() * 256.0;
         this.p = new byte[256];
 
         for (int i = 0; i < 256; i++) {
@@ -31,7 +31,7 @@ public final class ImprovedNoise {
         }
 
         for (int j = 0; j < 256; j++) {
-            int k = randomSource.nextInt(256 - j);
+            int k = random.nextInt(256 - j);
             byte b = this.p[j];
             this.p[j] = this.p[j + k];
             this.p[j + k] = b;

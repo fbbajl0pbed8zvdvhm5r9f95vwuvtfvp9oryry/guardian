@@ -2,6 +2,7 @@ package net.minecraft.world.level.pathfinder;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
@@ -30,13 +31,13 @@ public abstract class NodeEvaluator {
 
     /**
      * This method is called when all nodes have been processed and PathEntity is created.
-     * {@link net.minecraft.world.pathfinder.WalkNodeProcessor WalkNodeProcessor} uses this to change its field {@link net.minecraft.world.pathfinder.WalkNodeProcessor#avoidsWater avoidsWater}
      */
     public void done() {
         this.level = null;
         this.mob = null;
     }
 
+    @Nullable
     protected Node getNode(BlockPos pos) {
         return this.getNode(pos.getX(), pos.getY(), pos.getZ());
     }
@@ -44,18 +45,26 @@ public abstract class NodeEvaluator {
     /**
      * Returns a mapped point or creates and adds one
      */
+    @Nullable
     protected Node getNode(int x, int y, int z) {
         return this.nodes.computeIfAbsent(Node.createHash(x, y, z), l -> new Node(x, y, z));
     }
 
+    @Nullable
     public abstract Node getStart();
 
+    @Nullable
     public abstract Target getGoal(double x, double y, double z);
+
+    @Nullable
+    protected Target getTargetFromNode(@Nullable Node node) {
+        return node != null ? new Target(node) : null;
+    }
 
     public abstract int getNeighbors(Node[] nodes, Node node);
 
     /**
-     * Returns the significant (e.g LAVA if the entity were half in lava) node type at the location taking the surroundings and the entity size in account
+     * Returns the significant (e.g. {@code LAVA} if the entity were half in lava) node type at the location taking the surroundings and the entity size in account
      */
     public abstract BlockPathTypes getBlockPathType(
         BlockGetter blockaccess, int x, int y, int z, Mob entityliving, int xSize, int ySize, int zSize, boolean canBreakDoors, boolean canEnterDoors

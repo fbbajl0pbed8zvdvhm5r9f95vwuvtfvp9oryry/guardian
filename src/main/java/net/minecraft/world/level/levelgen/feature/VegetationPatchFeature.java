@@ -2,11 +2,11 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.HashSet;
-import java.util.Random;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,18 +28,18 @@ public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration
     public boolean place(FeaturePlaceContext<VegetationPatchConfiguration> context) {
         WorldGenLevel worldGenLevel = context.level();
         VegetationPatchConfiguration vegetationPatchConfiguration = context.config();
-        Random random = context.random();
+        RandomSource randomSource = context.random();
         BlockPos blockPos = context.origin();
         Predicate<BlockState> predicate = blockState -> blockState.is(vegetationPatchConfiguration.replaceable);
-        int i = vegetationPatchConfiguration.xzRadius.sample(random) + 1;
-        int j = vegetationPatchConfiguration.xzRadius.sample(random) + 1;
-        Set<BlockPos> set = this.placeGroundPatch(worldGenLevel, vegetationPatchConfiguration, random, blockPos, predicate, i, j);
-        this.distributeVegetation(context, worldGenLevel, vegetationPatchConfiguration, random, set, i, j);
+        int i = vegetationPatchConfiguration.xzRadius.sample(randomSource) + 1;
+        int j = vegetationPatchConfiguration.xzRadius.sample(randomSource) + 1;
+        Set<BlockPos> set = this.placeGroundPatch(worldGenLevel, vegetationPatchConfiguration, randomSource, blockPos, predicate, i, j);
+        this.distributeVegetation(context, worldGenLevel, vegetationPatchConfiguration, randomSource, set, i, j);
         return !set.isEmpty();
     }
 
     protected Set<BlockPos> placeGroundPatch(
-        WorldGenLevel level, VegetationPatchConfiguration config, Random random, BlockPos pos, Predicate<BlockState> state, int xRadius, int zRadius
+        WorldGenLevel level, VegetationPatchConfiguration config, RandomSource random, BlockPos pos, Predicate<BlockState> state, int xRadius, int zRadius
     ) {
         BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
         BlockPos.MutableBlockPos mutableBlockPos2 = mutableBlockPos.mutable();
@@ -88,7 +88,7 @@ public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration
         FeaturePlaceContext<VegetationPatchConfiguration> context,
         WorldGenLevel level,
         VegetationPatchConfiguration config,
-        Random random,
+        RandomSource random,
         Set<BlockPos> possiblePositions,
         int xRadius,
         int zRadius
@@ -100,15 +100,17 @@ public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration
         }
     }
 
-    protected boolean placeVegetation(WorldGenLevel level, VegetationPatchConfiguration config, ChunkGenerator chunkGenerator, Random random, BlockPos pos) {
+    protected boolean placeVegetation(
+        WorldGenLevel level, VegetationPatchConfiguration config, ChunkGenerator chunkGenerator, RandomSource random, BlockPos pos
+    ) {
         return config.vegetationFeature.value().place(level, chunkGenerator, random, pos.relative(config.surface.getDirection().getOpposite()));
     }
 
     protected boolean placeGround(
         WorldGenLevel level,
         VegetationPatchConfiguration config,
-        Predicate<BlockState> replaceableBlocks,
-        Random random,
+        Predicate<BlockState> replaceableblocks,
+        RandomSource random,
         BlockPos.MutableBlockPos mutablePos,
         int maxDistance
     ) {
@@ -116,7 +118,7 @@ public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration
             BlockState blockState = config.groundState.getState(random, mutablePos);
             BlockState blockState2 = level.getBlockState(mutablePos);
             if (!blockState.is(blockState2.getBlock())) {
-                if (!replaceableBlocks.test(blockState2)) {
+                if (!replaceableblocks.test(blockState2)) {
                     return i != 0;
                 }
 

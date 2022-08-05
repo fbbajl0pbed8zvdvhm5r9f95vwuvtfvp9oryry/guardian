@@ -5,7 +5,9 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.OverworldBiomeBuilder;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -26,22 +28,17 @@ public interface Aquifer {
     static Aquifer create(
         NoiseChunk chunk,
         ChunkPos chunkPos,
-        DensityFunction barrierNoise,
-        DensityFunction fluidLevelFloodedNoise,
-        DensityFunction fluidLevelSpreadNoise,
-        DensityFunction lavaNoise,
+        NoiseRouter noiseRouter,
         PositionalRandomFactory positionalRandomFactory,
         int minY,
         int height,
         Aquifer.FluidPicker globalFluidPicker
     ) {
-        return new Aquifer.NoiseBasedAquifer(
-            chunk, chunkPos, barrierNoise, fluidLevelFloodedNoise, fluidLevelSpreadNoise, lavaNoise, positionalRandomFactory, minY, height, globalFluidPicker
-        );
+        return new Aquifer.NoiseBasedAquifer(chunk, chunkPos, noiseRouter, positionalRandomFactory, minY, height, globalFluidPicker);
     }
 
     /**
-     * reates a disabled, or no-op aquifer. This will fill any open areas below sea level with the default fluid.
+     * Creates a disabled, or no-op aquifer. This will fill any open areas below sea level with the default fluid.
      */
     static Aquifer createDisabled(final Aquifer.FluidPicker defaultFluid) {
         return new Aquifer() {
@@ -112,6 +109,8 @@ public interface Aquifer {
         private final Aquifer.FluidStatus[] aquiferCache;
         private final long[] aquiferLocationCache;
         private final Aquifer.FluidPicker globalFluidPicker;
+        private final DensityFunction erosion;
+        private final DensityFunction depth;
         private boolean shouldScheduleFluidUpdate;
         private final int minGridX;
         private final int minGridY;
@@ -124,31 +123,30 @@ public interface Aquifer {
 
         NoiseBasedAquifer(
             NoiseChunk noiseChunk,
-            ChunkPos pos,
-            DensityFunction barrierNoise,
-            DensityFunction fluidLevelFloodedNoise,
-            DensityFunction fluidLevelSpreadNoise,
-            DensityFunction lavaNoise,
+            ChunkPos chunkPos,
+            NoiseRouter noiseRouter,
             PositionalRandomFactory positionalRandomFactory,
             int minY,
             int height,
             Aquifer.FluidPicker globalFluidPicker
         ) {
             this.noiseChunk = noiseChunk;
-            this.barrierNoise = barrierNoise;
-            this.fluidLevelFloodednessNoise = fluidLevelFloodedNoise;
-            this.fluidLevelSpreadNoise = fluidLevelSpreadNoise;
-            this.lavaNoise = lavaNoise;
+            this.barrierNoise = noiseRouter.barrierNoise();
+            this.fluidLevelFloodednessNoise = noiseRouter.fluidLevelFloodednessNoise();
+            this.fluidLevelSpreadNoise = noiseRouter.fluidLevelSpreadNoise();
+            this.lavaNoise = noiseRouter.lavaNoise();
+            this.erosion = noiseRouter.erosion();
+            this.depth = noiseRouter.depth();
             this.positionalRandomFactory = positionalRandomFactory;
-            this.minGridX = this.gridX(pos.getMinBlockX()) - 1;
+            this.minGridX = this.gridX(chunkPos.getMinBlockX()) - 1;
             this.globalFluidPicker = globalFluidPicker;
-            int i = this.gridX(pos.getMaxBlockX()) + 1;
+            int i = this.gridX(chunkPos.getMaxBlockX()) + 1;
             this.gridSizeX = i - this.minGridX + 1;
             this.minGridY = this.gridY(minY) - 1;
             int j = this.gridY(minY + height) + 1;
             int k = j - this.minGridY + 1;
-            this.minGridZ = this.gridZ(pos.getMinBlockZ()) - 1;
-            int l = this.gridZ(pos.getMaxBlockZ()) + 1;
+            this.minGridZ = this.gridZ(chunkPos.getMinBlockZ()) - 1;
+            int l = this.gridZ(chunkPos.getMaxBlockZ()) + 1;
             this.gridSizeZ = l - this.minGridZ + 1;
             int m = this.gridSizeX * k * this.gridSizeZ;
             this.aquiferCache = new Aquifer.FluidStatus[m];
@@ -370,7 +368,7 @@ public interface Aquifer {
         }
 
         /**
-         * Calculates the aquifer at a given location. Internally references a cache using the grid positions as an index. If the cache is not populated, computes a new aquifer at that grid location using {@link #computeFluid.
+         * Calculates the aquifer at a given location. Internally references a cache using the grid positions as an index. If the cache is not populated, computes a new aquifer at that grid location using {@link #computeFluid}.
          * 
          * @param packedPos The aquifer block position, packed into a {@code long}.
          */
@@ -426,44 +424,69 @@ public interface Aquifer {
                 i = Math.min(i, n);
             }
 
-            int p = i + 8 - y;
-            int q = 64;
-            double d = bl ? Mth.clampedMap(p, 0.0, 64.0, 1.0, 0.0) : 0.0;
-            double e = Mth.clamp(this.fluidLevelFloodednessNoise.compute(new DensityFunction.SinglePointContext(x, y, z)), -1.0, 1.0);
-            double f = Mth.map(d, 1.0, 0.0, -0.3, 0.8);
-            if (e > f) {
-                return fluidStatus;
+            int p = this.computeSurfaceLevel(x, y, z, fluidStatus, i, bl);
+            return new Aquifer.FluidStatus(p, this.computeFluidType(x, y, z, fluidStatus, p));
+        }
+
+        private int computeSurfaceLevel(int i, int j, int k, Aquifer.FluidStatus fluidStatus, int l, boolean bl) {
+            DensityFunction.SinglePointContext singlePointContext = new DensityFunction.SinglePointContext(i, j, k);
+            double d;
+            double e;
+            if (OverworldBiomeBuilder.isDeepDarkRegion(this.erosion.compute(singlePointContext), this.depth.compute(singlePointContext))) {
+                d = -1.0;
+                e = -1.0;
+            } else {
+                int m = l + 8 - j;
+                int n = 64;
+                double f = bl ? Mth.clampedMap(m, 0.0, 64.0, 1.0, 0.0) : 0.0;
+                double g = Mth.clamp(this.fluidLevelFloodednessNoise.compute(singlePointContext), -1.0, 1.0);
+                double h = Mth.map(f, 1.0, 0.0, -0.3, 0.8);
+                double o = Mth.map(f, 1.0, 0.0, -0.8, 0.4);
+                d = g - o;
+                e = g - h;
             }
 
-            double g = Mth.map(d, 1.0, 0.0, -0.8, 0.4);
-            if (e <= g) {
-                return new Aquifer.FluidStatus(DimensionType.WAY_BELOW_MIN_Y, fluidStatus.fluidType);
+            int r;
+            if (e > 0.0) {
+                r = fluidStatus.fluidLevel;
+            } else if (d > 0.0) {
+                r = this.computeRandomizedFluidSurfaceLevel(i, j, k, l);
+            } else {
+                r = DimensionType.WAY_BELOW_MIN_Y;
             }
 
-            int r = 16;
-            int s = 40;
-            int t = Math.floorDiv(x, 16);
-            int u = Math.floorDiv(y, 40);
-            int v = Math.floorDiv(z, 16);
-            int w = u * 40 + 20;
-            int ab = 10;
-            double h = this.fluidLevelSpreadNoise.compute(new DensityFunction.SinglePointContext(t, u, v)) * 10.0;
-            int bb = Mth.quantize(h, 3);
-            int cb = w + bb;
-            int db = Math.min(i, cb);
-            if (cb <= -10) {
-                int eb = 64;
-                int fb = 40;
-                int gb = Math.floorDiv(x, 64);
-                int hb = Math.floorDiv(y, 40);
-                int ib = Math.floorDiv(z, 64);
-                double jb = this.lavaNoise.compute(new DensityFunction.SinglePointContext(gb, hb, ib));
-                if (Math.abs(jb) > 0.3) {
-                    return new Aquifer.FluidStatus(db, Blocks.LAVA.defaultBlockState());
+            return r;
+        }
+
+        private int computeRandomizedFluidSurfaceLevel(int i, int j, int k, int l) {
+            int m = 16;
+            int n = 40;
+            int o = Math.floorDiv(i, 16);
+            int p = Math.floorDiv(j, 40);
+            int q = Math.floorDiv(k, 16);
+            int r = p * 40 + 20;
+            int s = 10;
+            double d = this.fluidLevelSpreadNoise.compute(new DensityFunction.SinglePointContext(o, p, q)) * 10.0;
+            int t = Mth.quantize(d, 3);
+            int u = r + t;
+            return Math.min(l, u);
+        }
+
+        private BlockState computeFluidType(int i, int j, int k, Aquifer.FluidStatus fluidStatus, int l) {
+            BlockState blockState = fluidStatus.fluidType;
+            if (l <= -10 && l != DimensionType.WAY_BELOW_MIN_Y && fluidStatus.fluidType != Blocks.LAVA.defaultBlockState()) {
+                int m = 64;
+                int n = 40;
+                int o = Math.floorDiv(i, 64);
+                int p = Math.floorDiv(j, 40);
+                int q = Math.floorDiv(k, 64);
+                double d = this.lavaNoise.compute(new DensityFunction.SinglePointContext(o, p, q));
+                if (Math.abs(d) > 0.3) {
+                    blockState = Blocks.LAVA.defaultBlockState();
                 }
             }
 
-            return new Aquifer.FluidStatus(db, fluidStatus.fluidType);
+            return blockState;
         }
     }
 }

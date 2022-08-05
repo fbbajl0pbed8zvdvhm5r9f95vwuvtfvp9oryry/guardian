@@ -3,7 +3,6 @@ package net.minecraft.world.level.block;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -12,6 +11,11 @@ import net.minecraft.core.particles.DustColorTransitionOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.valueproviders.ConstantInt;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -39,52 +43,49 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
     public static final int ACTIVE_TICKS = 40;
     public static final int COOLDOWN_TICKS = 1;
-    public static final Object2IntMap<GameEvent> VIBRATION_STRENGTH_FOR_EVENT = Object2IntMaps.unmodifiable(Util.make(new Object2IntOpenHashMap<>(), map -> {
+    public static final Object2IntMap<GameEvent> VIBRATION_FREQUENCY_FOR_EVENT = Object2IntMaps.unmodifiable(Util.make(new Object2IntOpenHashMap<>(), map -> {
         map.put(GameEvent.STEP, 1);
         map.put(GameEvent.FLAP, 2);
         map.put(GameEvent.SWIM, 3);
-        map.put(GameEvent.ELYTRA_FREE_FALL, 4);
+        map.put(GameEvent.ELYTRA_GLIDE, 4);
         map.put(GameEvent.HIT_GROUND, 5);
+        map.put(GameEvent.TELEPORT, 5);
         map.put(GameEvent.SPLASH, 6);
-        map.put(GameEvent.WOLF_SHAKING, 6);
-        map.put(GameEvent.MINECART_MOVING, 6);
-        map.put(GameEvent.RING_BELL, 6);
+        map.put(GameEvent.ENTITY_SHAKE, 6);
         map.put(GameEvent.BLOCK_CHANGE, 6);
+        map.put(GameEvent.NOTE_BLOCK_PLAY, 6);
         map.put(GameEvent.PROJECTILE_SHOOT, 7);
-        map.put(GameEvent.DRINKING_FINISH, 7);
+        map.put(GameEvent.DRINK, 7);
         map.put(GameEvent.PRIME_FUSE, 7);
         map.put(GameEvent.PROJECTILE_LAND, 8);
         map.put(GameEvent.EAT, 8);
-        map.put(GameEvent.MOB_INTERACT, 8);
-        map.put(GameEvent.ENTITY_DAMAGED, 8);
+        map.put(GameEvent.ENTITY_INTERACT, 8);
+        map.put(GameEvent.ENTITY_DAMAGE, 8);
         map.put(GameEvent.EQUIP, 9);
         map.put(GameEvent.SHEAR, 9);
-        map.put(GameEvent.RAVAGER_ROAR, 9);
+        map.put(GameEvent.ENTITY_ROAR, 9);
         map.put(GameEvent.BLOCK_CLOSE, 10);
-        map.put(GameEvent.BLOCK_UNSWITCH, 10);
-        map.put(GameEvent.BLOCK_UNPRESS, 10);
+        map.put(GameEvent.BLOCK_DEACTIVATE, 10);
         map.put(GameEvent.BLOCK_DETACH, 10);
         map.put(GameEvent.DISPENSE_FAIL, 10);
         map.put(GameEvent.BLOCK_OPEN, 11);
-        map.put(GameEvent.BLOCK_SWITCH, 11);
-        map.put(GameEvent.BLOCK_PRESS, 11);
+        map.put(GameEvent.BLOCK_ACTIVATE, 11);
         map.put(GameEvent.BLOCK_ATTACH, 11);
         map.put(GameEvent.ENTITY_PLACE, 12);
         map.put(GameEvent.BLOCK_PLACE, 12);
         map.put(GameEvent.FLUID_PLACE, 12);
-        map.put(GameEvent.ENTITY_KILLED, 13);
+        map.put(GameEvent.ENTITY_DIE, 13);
         map.put(GameEvent.BLOCK_DESTROY, 13);
         map.put(GameEvent.FLUID_PICKUP, 13);
-        map.put(GameEvent.FISHING_ROD_REEL_IN, 14);
+        map.put(GameEvent.ITEM_INTERACT_FINISH, 14);
         map.put(GameEvent.CONTAINER_CLOSE, 14);
         map.put(GameEvent.PISTON_CONTRACT, 14);
-        map.put(GameEvent.SHULKER_CLOSE, 14);
         map.put(GameEvent.PISTON_EXTEND, 15);
         map.put(GameEvent.CONTAINER_OPEN, 15);
-        map.put(GameEvent.FISHING_ROD_CAST, 15);
+        map.put(GameEvent.ITEM_INTERACT_START, 15);
         map.put(GameEvent.EXPLODE, 15);
         map.put(GameEvent.LIGHTNING_STRIKE, 15);
-        map.put(GameEvent.SHULKER_OPEN, 15);
+        map.put(GameEvent.INSTRUMENT_PLAY, 15);
     }));
     public static final EnumProperty<SculkSensorPhase> PHASE = BlockStateProperties.SCULK_SENSOR_PHASE;
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
@@ -116,7 +117,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (getPhase(state) != SculkSensorPhase.ACTIVE) {
             if (getPhase(state) == SculkSensorPhase.COOLDOWN) {
                 level.setBlock(pos, state.setValue(PHASE, SculkSensorPhase.INACTIVE), 3);
@@ -124,6 +125,19 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
         } else {
             deactivate(level, pos, state);
         }
+    }
+
+    @Override
+    public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+        if (!level.isClientSide() && canActivate(state) && entity.getType() != EntityType.WARDEN) {
+            if (level.getBlockEntity(pos) instanceof SculkSensorBlockEntity sculkSensorBlockEntity) {
+                sculkSensorBlockEntity.setLastVibrationFrequency(VIBRATION_FREQUENCY_FOR_EVENT.get(GameEvent.STEP));
+            }
+
+            activate(entity, level, pos, state, 15);
+        }
+
+        super.stepOn(level, pos, state, entity);
     }
 
     @Override
@@ -177,7 +191,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
 
     @Nullable
     @Override
-    public <T extends BlockEntity> GameEventListener getListener(Level level, T blockEntity) {
+    public <T extends BlockEntity> GameEventListener getListener(ServerLevel level, T blockEntity) {
         return blockEntity instanceof SculkSensorBlockEntity ? ((SculkSensorBlockEntity)blockEntity).getListener() : null;
     }
 
@@ -191,7 +205,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
 
     /**
      * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public RenderShape getRenderShape(BlockState state) {
@@ -205,7 +219,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
 
     /**
      * Can this block provide power. Only wire currently seems to have this change based on its state.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public boolean isSignalSource(BlockState state) {
@@ -213,7 +227,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
     }
 
     /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
@@ -230,7 +244,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
 
     public static void deactivate(Level level, BlockPos pos, BlockState state) {
         level.setBlock(pos, state.setValue(PHASE, SculkSensorPhase.COOLDOWN).setValue(POWER, 0), 3);
-        level.scheduleTick(new BlockPos(pos), state.getBlock(), 1);
+        level.scheduleTick(pos, state.getBlock(), 1);
         if (!state.getValue(WATERLOGGED)) {
             level.playSound(null, pos, SoundEvents.SCULK_CLICKING_STOP, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.2F + 0.8F);
         }
@@ -238,10 +252,11 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
         updateNeighbours(level, pos);
     }
 
-    public static void activate(Level level, BlockPos pos, BlockState state, int power) {
+    public static void activate(@Nullable Entity entity, Level level, BlockPos pos, BlockState state, int power) {
         level.setBlock(pos, state.setValue(PHASE, SculkSensorPhase.ACTIVE).setValue(POWER, power), 3);
-        level.scheduleTick(new BlockPos(pos), state.getBlock(), 40);
+        level.scheduleTick(pos, state.getBlock(), 40);
         updateNeighbours(level, pos);
+        level.gameEvent(entity, GameEvent.SCULK_SENSOR_TENDRILS_CLICKING, pos);
         if (!state.getValue(WATERLOGGED)) {
             level.playSound(
                 null,
@@ -260,7 +275,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (getPhase(state) == SculkSensorPhase.ACTIVE) {
             Direction direction = Direction.getRandom(random);
             if (direction != Direction.UP && direction != Direction.DOWN) {
@@ -279,7 +294,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
     }
 
     /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {
@@ -287,7 +302,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
     }
 
     /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
@@ -306,6 +321,17 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
     @Override
     public boolean useShapeForLightOcclusion(BlockState state) {
         return true;
+    }
+
+    /**
+     * Perform side-effects from block dropping, such as creating silverfish
+     */
+    @Override
+    public void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack stack, boolean dropExperience) {
+        super.spawnAfterBreak(state, level, pos, stack, dropExperience);
+        if (dropExperience) {
+            this.tryDropExperience(level, pos, stack, ConstantInt.of(5));
+        }
     }
 }
 

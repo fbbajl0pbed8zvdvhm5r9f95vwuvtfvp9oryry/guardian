@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 public class ShovelItem extends DiggerItem {
     /**
@@ -37,7 +38,7 @@ public class ShovelItem extends DiggerItem {
     }
 
     /**
-     * Called when this item is used when targetting a Block
+     * Called when this item is used when targeting a Block
      */
     @Override
     public InteractionResult useOn(UseOnContext context) {
@@ -66,6 +67,7 @@ public class ShovelItem extends DiggerItem {
         if (blockState3 != null) {
             if (!level.isClientSide) {
                 level.setBlock(blockPos, blockState3, 11);
+                level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, blockState3));
                 if (player != null) {
                     context.getItemInHand().hurtAndBreak(1, player, contextEntity -> contextEntity.broadcastBreakEvent(context.getHand()));
                 }

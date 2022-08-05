@@ -3,6 +3,7 @@ package net.minecraft.client.renderer.block.model.multipart;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Splitter;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -28,7 +29,7 @@ public class KeyValueCondition implements Condition {
     public Predicate<BlockState> getPredicate(StateDefinition<Block, BlockState> definition) {
         Property<?> property = definition.getProperty(this.key);
         if (property == null) {
-            throw new RuntimeException(String.format("Unknown property '%s' on '%s'", this.key, definition.getOwner()));
+            throw new RuntimeException(String.format(Locale.ROOT, "Unknown property '%s' on '%s'", this.key, definition.getOwner()));
         }
 
         String string = this.value;
@@ -39,7 +40,7 @@ public class KeyValueCondition implements Condition {
 
         List<String> list = PIPE_SPLITTER.splitToList(string);
         if (list.isEmpty()) {
-            throw new RuntimeException(String.format("Empty value '%s' for property '%s' on '%s'", this.value, this.key, definition.getOwner()));
+            throw new RuntimeException(String.format(Locale.ROOT, "Empty value '%s' for property '%s' on '%s'", this.value, this.key, definition.getOwner()));
         }
 
         Predicate<BlockState> predicate;
@@ -59,7 +60,7 @@ public class KeyValueCondition implements Condition {
         Optional<?> optional = property.getValue(value);
         if (!optional.isPresent()) {
             throw new RuntimeException(
-                String.format("Unknown value '%s' for property '%s' on '%s' in '%s'", value, this.key, definition.getOwner(), this.value)
+                String.format(Locale.ROOT, "Unknown value '%s' for property '%s' on '%s' in '%s'", value, this.key, definition.getOwner(), this.value)
             );
         } else {
             return state -> state.getValue(property).equals(optional.get());

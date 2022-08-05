@@ -6,7 +6,6 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 
 /**
  * Holds a map of {@linkplain net.minecraft.stats.Stat statistics} with type {@code T} for a corresponding {@link #registry}.
@@ -59,7 +58,7 @@ public class StatType<T> implements Iterable<Stat<T>> {
 
     public Component getDisplayName() {
         if (this.displayName == null) {
-            this.displayName = new TranslatableComponent(this.getTranslationKey());
+            this.displayName = Component.translatable(this.getTranslationKey());
         }
 
         return this.displayName;

@@ -25,8 +25,6 @@ import io.netty.channel.socket.nio.NioSocketChannel;
 import io.netty.handler.timeout.ReadTimeoutHandler;
 import io.netty.handler.timeout.TimeoutException;
 import io.netty.util.AttributeKey;
-import io.netty.util.concurrent.Future;
-import io.netty.util.concurrent.GenericFutureListener;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.util.Queue;
@@ -35,14 +33,11 @@ import javax.annotation.Nullable;
 import javax.crypto.Cipher;
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ClientboundDisconnectPacket;
 import net.minecraft.network.protocol.login.ClientboundLoginDisconnectPacket;
 import net.minecraft.server.RunningOnDifferentThreadException;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
-import net.minecraft.server.network.ServerLoginPacketListenerImpl;
 import net.minecraft.util.LazyLoadedValue;
 import net.minecraft.util.Mth;
 import org.apache.commons.lang3.Validate;
@@ -126,7 +121,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
 
     @Override
     public void channelInactive(ChannelHandlerContext context) {
-        this.disconnect(new TranslatableComponent("disconnect.endOfStream"));
+        this.disconnect(Component.translatable("disconnect.endOfStream"));
     }
 
     @Override
@@ -139,16 +134,16 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
             if (this.channel.isOpen()) {
                 if (exception instanceof TimeoutException) {
                     LOGGER.debug("Timeout", exception);
-                    this.disconnect(new TranslatableComponent("disconnect.timeout"));
+                    this.disconnect(Component.translatable("disconnect.timeout"));
                 } else {
-                    Component component = new TranslatableComponent("disconnect.genericReason", "Internal Exception: " + exception);
+                    Component component = Component.translatable("disconnect.genericReason", "Internal Exception: " + exception);
                     if (bl) {
                         LOGGER.debug("Failed to sent packet", exception);
                         ConnectionProtocol connectionProtocol = this.getCurrentProtocol();
                         Packet<?> packet = connectionProtocol == ConnectionProtocol.LOGIN
                             ? new ClientboundLoginDisconnectPacket(component)
                             : new ClientboundDisconnectPacket(component);
-                        this.send(packet, future -> this.disconnect(component));
+                        this.send(packet, PacketSendListener.thenRun(() -> this.disconnect(component)));
                         this.setReadOnly();
                     } else {
                         LOGGER.debug("Double fault", exception);
@@ -165,10 +160,10 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
                 genericsFtw(packet, this.packetListener);
             } catch (RunningOnDifferentThreadException var4) {
             } catch (RejectedExecutionException rejectedExecutionException) {
-                this.disconnect(new TranslatableComponent("multiplayer.disconnect.server_shutdown"));
+                this.disconnect(Component.translatable("multiplayer.disconnect.server_shutdown"));
             } catch (ClassCastException classCastException) {
                 LOGGER.error("Received {} that couldn't be processed", packet.getClass(), classCastException);
-                this.disconnect(new TranslatableComponent("multiplayer.disconnect.invalid_packet"));
+                this.disconnect(Component.translatable("multiplayer.disconnect.invalid_packet"));
             }
 
             this.receivedPackets++;
@@ -180,7 +175,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     }
 
     /**
-     * Sets the NetHandler for this NetworkManager, no checks are made if this handler is suitable for the particular connection state (protocol)
+     * Sets the {@link net.minecraft.network.PacketListener} for this {@code Connection}, no checks are made if this listener is suitable for the particular connection state (protocol)
      */
     public void setListener(PacketListener handler) {
         Validate.notNull(handler, "packetListener");
@@ -191,20 +186,20 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         this.send(packet, null);
     }
 
-    public void send(Packet<?> packet, @Nullable GenericFutureListener<? extends Future<? super Void>> listener) {
+    public void send(Packet<?> packet, @Nullable PacketSendListener sendListener) {
         if (this.isConnected()) {
             this.flushQueue();
-            this.sendPacket(packet, listener);
+            this.sendPacket(packet, sendListener);
         } else {
-            this.queue.add(new Connection.PacketHolder(packet, listener));
+            this.queue.add(new Connection.PacketHolder(packet, sendListener));
         }
     }
 
     /**
      * Will commit the packet to the channel. If the current thread 'owns' the channel it will write and flush the packet, otherwise it will add a task for the channel eventloop thread to do that.
      */
-    private void sendPacket(Packet<?> inPacket, @Nullable GenericFutureListener<? extends Future<? super Void>> futureListeners) {
-        ConnectionProtocol connectionProtocol = ConnectionProtocol.getProtocolForPacket(inPacket);
+    private void sendPacket(Packet<?> packet, @Nullable PacketSendListener sendListener) {
+        ConnectionProtocol connectionProtocol = ConnectionProtocol.getProtocolForPacket(packet);
         ConnectionProtocol connectionProtocol2 = this.getCurrentProtocol();
         this.sentPackets++;
         if (connectionProtocol2 != connectionProtocol) {
@@ -213,25 +208,30 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         }
 
         if (this.channel.eventLoop().inEventLoop()) {
-            this.doSendPacket(inPacket, futureListeners, connectionProtocol, connectionProtocol2);
+            this.doSendPacket(packet, sendListener, connectionProtocol, connectionProtocol2);
         } else {
-            this.channel.eventLoop().execute(() -> this.doSendPacket(inPacket, futureListeners, connectionProtocol, connectionProtocol2));
+            this.channel.eventLoop().execute(() -> this.doSendPacket(packet, sendListener, connectionProtocol, connectionProtocol2));
         }
     }
 
-    private void doSendPacket(
-        Packet<?> packet,
-        @Nullable GenericFutureListener<? extends Future<? super Void>> genericFutureListener,
-        ConnectionProtocol protocol,
-        ConnectionProtocol connectionProtocol
-    ) {
-        if (protocol != connectionProtocol) {
-            this.setProtocol(protocol);
+    private void doSendPacket(Packet<?> packet, @Nullable PacketSendListener sendListener, ConnectionProtocol newProtocol, ConnectionProtocol currentProtocol) {
+        if (newProtocol != currentProtocol) {
+            this.setProtocol(newProtocol);
         }
 
         ChannelFuture channelFuture = this.channel.writeAndFlush(packet);
-        if (genericFutureListener != null) {
-            channelFuture.addListener(genericFutureListener);
+        if (sendListener != null) {
+            channelFuture.addListener(future -> {
+                if (future.isSuccess()) {
+                    sendListener.onSuccess();
+                } else {
+                    Packet<?> packetx = sendListener.onFailure();
+                    if (packetx != null) {
+                        ChannelFuture channelFuturex = this.channel.writeAndFlush(packetx);
+                        channelFuturex.addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
+                    }
+                }
+            });
         }
 
         channelFuture.addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
@@ -260,12 +260,8 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
      */
     public void tick() {
         this.flushQueue();
-        if (this.packetListener instanceof ServerLoginPacketListenerImpl) {
-            ((ServerLoginPacketListenerImpl)this.packetListener).tick();
-        }
-
-        if (this.packetListener instanceof ServerGamePacketListenerImpl) {
-            ((ServerGamePacketListenerImpl)this.packetListener).tick();
+        if (this.packetListener instanceof TickablePacketListener tickablePacketListener) {
+            tickablePacketListener.tick();
         }
 
         if (!this.isConnected() && !this.disconnectionHandled) {
@@ -310,7 +306,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     }
 
     /**
-     * True if this NetworkManager uses a memory connection (single player game). False may imply both an active TCP connection or simply no active connection at all
+     * True if this {@code Connection} uses a memory connection (single player game). False may imply both an active TCP connection or simply no active connection at all
      */
     public boolean isMemoryConnection() {
         return this.channel instanceof LocalChannel || this.channel instanceof LocalServerChannel;
@@ -384,8 +380,8 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         final Connection connection = new Connection(PacketFlow.CLIENTBOUND);
         new Bootstrap().group(LOCAL_WORKER_GROUP.get()).handler(new ChannelInitializer<Channel>() {
             @Override
-            protected void initChannel(Channel channnel) {
-                channnel.pipeline().addLast("packet_handler", connection);
+            protected void initChannel(Channel channel) {
+                channel.pipeline().addLast("packet_handler", connection);
             }
         }).channel(LocalChannel.class).connect(address).syncUninterruptibly();
         return connection;
@@ -410,14 +406,14 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     }
 
     /**
-     * Returns true if this NetworkManager has an active channel, false otherwise
+     * Returns {@code true} if this {@code Connection} has an active channel, {@code false} otherwise.
      */
     public boolean isConnected() {
         return this.channel != null && this.channel.isOpen();
     }
 
     /**
-     * Returns true while this connection is still connecting, i.e. {@link #channelActive} has not fired yet.
+     * Returns {@code true} while this connection is still connecting, i.e. {@link #channelActive} has not fired yet.
      */
     public boolean isConnecting() {
         return this.channel == null;
@@ -447,7 +443,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
 
     /**
      * Enables or disables compression for this connection. If {@code threshold} is >= 0 then a {@link CompressionDecoder} and {@link CompressionEncoder}
-     * are installed in the pipeline or updated if they already exists. If {@code threshold} is < 0 then any such codec are removed.
+     * are installed in the pipeline or updated if they already exist. If {@code threshold} is < 0 then any such codec are removed.
      * 
      * Compression is enabled as part of the connection handshake when the server sends {@link net.minecraft.network.protocol.login.ClientboundLoginCompressionPacket}.
      */
@@ -476,7 +472,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     }
 
     /**
-     * Checks if the channle is no longer active and if so, processes the disconnection
+     * Checks if the channel is no longer active and if so, processes the disconnection
      * by notifying the current packet listener, which will handle things like removing the player from the world (serverside) or
      * showing the disconnection screen (clientside).
      */
@@ -489,7 +485,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
                 if (this.getDisconnectedReason() != null) {
                     this.getPacketListener().onDisconnect(this.getDisconnectedReason());
                 } else if (this.getPacketListener() != null) {
-                    this.getPacketListener().onDisconnect(new TranslatableComponent("multiplayer.disconnect.generic"));
+                    this.getPacketListener().onDisconnect(Component.translatable("multiplayer.disconnect.generic"));
                 }
             }
         }
@@ -506,9 +502,9 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     static class PacketHolder {
         final Packet<?> packet;
         @Nullable
-        final GenericFutureListener<? extends Future<? super Void>> listener;
+        final PacketSendListener listener;
 
-        public PacketHolder(Packet<?> packet, @Nullable GenericFutureListener<? extends Future<? super Void>> listener) {
+        public PacketHolder(Packet<?> packet, @Nullable PacketSendListener listener) {
             this.packet = packet;
             this.listener = listener;
         }

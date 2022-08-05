@@ -23,7 +23,7 @@ public class NearestVisibleLivingEntities {
         this.nearbyEntities = nearbyLivingEntities;
         Object2BooleanOpenHashMap<LivingEntity> object2BooleanOpenHashMap = new Object2BooleanOpenHashMap<>(nearbyLivingEntities.size());
         Predicate<LivingEntity> predicate = target -> Sensor.isEntityTargetable(livingEntity, target);
-        this.lineOfSightTest = target -> object2BooleanOpenHashMap.computeBooleanIfAbsent(target, predicate);
+        this.lineOfSightTest = target -> object2BooleanOpenHashMap.computeIfAbsent(target, predicate);
     }
 
     public static NearestVisibleLivingEntities empty() {

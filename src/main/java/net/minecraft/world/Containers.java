@@ -1,6 +1,5 @@
 package net.minecraft.world;
 
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.Entity;
@@ -10,8 +9,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public class Containers {
-    private static final Random RANDOM = new Random();
-
     public static void dropContents(Level level, BlockPos pos, Container inventory) {
         dropContents(level, pos.getX(), pos.getY(), pos.getZ(), inventory);
     }
@@ -34,14 +31,18 @@ public class Containers {
         double d = EntityType.ITEM.getWidth();
         double e = 1.0 - d;
         double f = d / 2.0;
-        double g = Math.floor(x) + RANDOM.nextDouble() * e + f;
-        double h = Math.floor(y) + RANDOM.nextDouble() * e;
-        double i = Math.floor(z) + RANDOM.nextDouble() * e + f;
+        double g = Math.floor(x) + level.random.nextDouble() * e + f;
+        double h = Math.floor(y) + level.random.nextDouble() * e;
+        double i = Math.floor(z) + level.random.nextDouble() * e + f;
 
         while (!stack.isEmpty()) {
-            ItemEntity itemEntity = new ItemEntity(level, g, h, i, stack.split(RANDOM.nextInt(21) + 10));
+            ItemEntity itemEntity = new ItemEntity(level, g, h, i, stack.split(level.random.nextInt(21) + 10));
             float j = 0.05F;
-            itemEntity.setDeltaMovement(RANDOM.nextGaussian() * 0.05F, RANDOM.nextGaussian() * 0.05F + 0.2F, RANDOM.nextGaussian() * 0.05F);
+            itemEntity.setDeltaMovement(
+                level.random.triangle(0.0, 0.11485000171139836),
+                level.random.triangle(0.2, 0.11485000171139836),
+                level.random.triangle(0.0, 0.11485000171139836)
+            );
             level.addFreshEntity(itemEntity);
         }
     }

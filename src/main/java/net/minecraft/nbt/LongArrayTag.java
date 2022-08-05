@@ -11,14 +11,14 @@ import org.apache.commons.lang3.ArrayUtils;
 public class LongArrayTag extends CollectionTag<LongTag> {
     private static final int SELF_SIZE_IN_BITS = 192;
     public static final TagType<LongArrayTag> TYPE = new TagType.VariableSize<LongArrayTag>() {
-        public LongArrayTag load(DataInput input, int depth, NbtAccounter accounter) throws IOException {
-            accounter.accountBits(192L);
-            int i = input.readInt();
-            accounter.accountBits(64L * i);
-            long[] ls = new long[i];
+        public LongArrayTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
+            nbtAccounter.accountBits(192L);
+            int j = dataInput.readInt();
+            nbtAccounter.accountBits(64L * j);
+            long[] ls = new long[j];
 
-            for (int j = 0; j < i; j++) {
-                ls[j] = input.readLong();
+            for (int k = 0; k < j; k++) {
+                ls[k] = dataInput.readLong();
             }
 
             return new LongArrayTag(ls);

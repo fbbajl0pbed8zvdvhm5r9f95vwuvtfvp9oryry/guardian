@@ -20,7 +20,6 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -50,7 +49,7 @@ public class PlayerTabOverlay extends GuiComponent {
     @Nullable
     private Component header;
     /**
-     * The last time the playerlist was opened (went from not being renderd, to being rendered)
+     * The last time the playerlist was opened (went from not being rendered, to being rendered)
      */
     private long visibilityId;
     /**
@@ -66,7 +65,7 @@ public class PlayerTabOverlay extends GuiComponent {
     public Component getNameForDisplay(PlayerInfo playerInfo) {
         return playerInfo.getTabListDisplayName() != null
             ? this.decorateName(playerInfo, playerInfo.getTabListDisplayName().copy())
-            : this.decorateName(playerInfo, PlayerTeam.formatNameForTeam(playerInfo.getTeam(), new TextComponent(playerInfo.getProfile().getName())));
+            : this.decorateName(playerInfo, PlayerTeam.formatNameForTeam(playerInfo.getTeam(), Component.literal(playerInfo.getProfile().getName())));
     }
 
     private Component decorateName(PlayerInfo playerInfo, MutableComponent name) {
@@ -172,16 +171,9 @@ public class PlayerTabOverlay extends GuiComponent {
                 if (bl) {
                     Player player = this.minecraft.level.getPlayerByUUID(gameProfile.getId());
                     boolean bl2 = player != null && LivingEntityRenderer.isEntityUpsideDown(player);
+                    boolean bl3 = player != null && player.isModelPartShown(PlayerModelPart.HAT);
                     RenderSystem.setShaderTexture(0, playerInfo2.getSkinLocation());
-                    int cb = 8 + (bl2 ? 8 : 0);
-                    int db = 8 * (bl2 ? -1 : 1);
-                    GuiComponent.blit(poseStack, ab, bb, 8, 8, 8.0F, cb, 8, db, 64, 64);
-                    if (player != null && player.isModelPartShown(PlayerModelPart.HAT)) {
-                        int eb = 8 + (bl2 ? 8 : 0);
-                        int fb = 8 * (bl2 ? -1 : 1);
-                        GuiComponent.blit(poseStack, ab, bb, 8, 8, 40.0F, eb, 8, fb, 64, 64);
-                    }
-
+                    PlayerFaceRenderer.draw(poseStack, ab, bb, 8, bl3, bl2);
                     ab += 9;
                 }
 
@@ -189,10 +181,10 @@ public class PlayerTabOverlay extends GuiComponent {
                     .font
                     .drawShadow(poseStack, this.getNameForDisplay(playerInfo2), ab, bb, playerInfo2.getGameMode() == GameType.SPECTATOR ? -1862270977 : -1);
                 if (objective != null && playerInfo2.getGameMode() != GameType.SPECTATOR) {
-                    int gb = ab + i + 1;
-                    int hb = gb + o;
-                    if (hb - gb > 5) {
-                        this.renderTablistScore(objective, bb, gameProfile.getName(), gb, hb, playerInfo2, poseStack);
+                    int cb = ab + i + 1;
+                    int db = cb + o;
+                    if (db - cb > 5) {
+                        this.renderTablistScore(objective, bb, gameProfile.getName(), cb, db, playerInfo2, poseStack);
                     }
                 }
 
@@ -205,8 +197,8 @@ public class PlayerTabOverlay extends GuiComponent {
             fill(poseStack, width / 2 - u / 2 - 1, t - 1, width / 2 + u / 2 + 1, t + list3.size() * 9, Integer.MIN_VALUE);
 
             for (FormattedCharSequence formattedCharSequence4 : list3) {
-                int ib = this.minecraft.font.width(formattedCharSequence4);
-                this.minecraft.font.drawShadow(poseStack, formattedCharSequence4, width / 2 - ib / 2, t, -1);
+                int eb = this.minecraft.font.width(formattedCharSequence4);
+                this.minecraft.font.drawShadow(poseStack, formattedCharSequence4, width / 2 - eb / 2, t, -1);
                 t += 9;
             }
         }

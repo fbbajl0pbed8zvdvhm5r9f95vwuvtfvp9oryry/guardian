@@ -19,7 +19,7 @@ public class Potion {
     private final ImmutableList<MobEffectInstance> effects;
 
     /**
-     * Attempts to find a Potion using a name. The name will be parsed as a namespaced identifier which will be used to lookup the potion in the potion registry.
+     * Attempts to find a {@code Potion} using a name. The name will be parsed as a namespaced identifier which will be used to look up the potion in the potion registry.
      * @return The potion that was found in the registry.
      * 
      * @param name The name of the potion to search for. This name will be parsed as a namespaced identifier.
@@ -57,7 +57,7 @@ public class Potion {
 
     /**
      * Checks if the potion contains any instant effects such as instant health or instant damage.
-     * @return Whether or not the potion contained an instant effect.
+     * @return Whether the potion contained an instant effect.
      */
     public boolean hasInstantEffects() {
         if (!this.effects.isEmpty()) {

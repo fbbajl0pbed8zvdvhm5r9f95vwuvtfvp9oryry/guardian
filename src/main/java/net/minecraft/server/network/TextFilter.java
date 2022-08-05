@@ -15,13 +15,13 @@ public interface TextFilter {
         }
 
         @Override
-        public CompletableFuture<TextFilter.FilteredText> processStreamMessage(String string) {
-            return CompletableFuture.completedFuture(TextFilter.FilteredText.passThrough(string));
+        public CompletableFuture<FilteredText> processStreamMessage(String text) {
+            return CompletableFuture.completedFuture(FilteredText.passThrough(text));
         }
 
         @Override
-        public CompletableFuture<List<TextFilter.FilteredText>> processMessageBundle(List<String> list) {
-            return CompletableFuture.completedFuture(list.stream().map(TextFilter.FilteredText::passThrough).collect(ImmutableList.toImmutableList()));
+        public CompletableFuture<List<FilteredText>> processMessageBundle(List<String> texts) {
+            return CompletableFuture.completedFuture(texts.stream().map(FilteredText::passThrough).collect(ImmutableList.toImmutableList()));
         }
     };
 
@@ -29,35 +29,8 @@ public interface TextFilter {
 
     void leave();
 
-    CompletableFuture<TextFilter.FilteredText> processStreamMessage(String string);
+    CompletableFuture<FilteredText> processStreamMessage(String text);
 
-    CompletableFuture<List<TextFilter.FilteredText>> processMessageBundle(List<String> list);
-
-    class FilteredText {
-        public static final TextFilter.FilteredText EMPTY = new TextFilter.FilteredText("", "");
-        private final String raw;
-        private final String filtered;
-
-        public FilteredText(String raw, String filtered) {
-            this.raw = raw;
-            this.filtered = filtered;
-        }
-
-        public String getRaw() {
-            return this.raw;
-        }
-
-        public String getFiltered() {
-            return this.filtered;
-        }
-
-        public static TextFilter.FilteredText passThrough(String string) {
-            return new TextFilter.FilteredText(string, string);
-        }
-
-        public static TextFilter.FilteredText fullyFiltered(String string) {
-            return new TextFilter.FilteredText(string, "");
-        }
-    }
+    CompletableFuture<List<FilteredText>> processMessageBundle(List<String> texts);
 }
 

@@ -71,8 +71,8 @@ public class LevelChunkTicks<T> implements SerializableTickContainer<T>, TickCon
     }
 
     @Override
-    public boolean hasScheduledTick(BlockPos pos, T type) {
-        return this.ticksPerPosition.contains(ScheduledTick.probe(type, pos));
+    public boolean hasScheduledTick(BlockPos blockPos, T object) {
+        return this.ticksPerPosition.contains(ScheduledTick.probe(object, blockPos));
     }
 
     public void removeIf(Predicate<ScheduledTick<T>> predicate) {

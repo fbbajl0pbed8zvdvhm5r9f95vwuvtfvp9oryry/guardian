@@ -4,14 +4,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 
 @Environment(EnvType.CLIENT)
 public class EntityBoundSoundInstance extends AbstractTickableSoundInstance {
     private final Entity entity;
 
-    public EntityBoundSoundInstance(SoundEvent soundEvent, SoundSource source, float volume, float pitch, Entity entity) {
-        super(soundEvent, source);
+    public EntityBoundSoundInstance(SoundEvent soundEvent, SoundSource source, float volume, float pitch, Entity entity, long seed) {
+        super(soundEvent, source, RandomSource.create(seed));
         this.volume = volume;
         this.pitch = pitch;
         this.entity = entity;

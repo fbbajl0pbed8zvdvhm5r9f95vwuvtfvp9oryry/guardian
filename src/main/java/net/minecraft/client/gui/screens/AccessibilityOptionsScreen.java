@@ -3,34 +3,38 @@ package net.minecraft.client.gui.screens;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
-import net.minecraft.client.Option;
+import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 public class AccessibilityOptionsScreen extends SimpleOptionsSubScreen {
-    private static final Option[] OPTIONS = new Option[]{
-        Option.NARRATOR,
-        Option.SHOW_SUBTITLES,
-        Option.TEXT_BACKGROUND_OPACITY,
-        Option.TEXT_BACKGROUND,
-        Option.CHAT_OPACITY,
-        Option.CHAT_LINE_SPACING,
-        Option.CHAT_DELAY,
-        Option.AUTO_JUMP,
-        Option.TOGGLE_CROUCH,
-        Option.TOGGLE_SPRINT,
-        Option.SCREEN_EFFECTS_SCALE,
-        Option.FOV_EFFECTS_SCALE,
-        Option.DARK_MOJANG_STUDIOS_BACKGROUND_COLOR,
-        Option.HIDE_LIGHTNING_FLASH
-    };
     private static final String GUIDE_LINK = "https://aka.ms/MinecraftJavaAccessibility";
 
+    private static OptionInstance<?>[] options(Options options) {
+        return new OptionInstance[]{
+            options.narrator(),
+            options.showSubtitles(),
+            options.textBackgroundOpacity(),
+            options.backgroundForChatOnly(),
+            options.chatOpacity(),
+            options.chatLineSpacing(),
+            options.chatDelay(),
+            options.autoJump(),
+            options.toggleCrouch(),
+            options.toggleSprint(),
+            options.screenEffectScale(),
+            options.fovEffectScale(),
+            options.darkMojangStudiosBackground(),
+            options.hideLightningFlash(),
+            options.darknessEffectScale()
+        };
+    }
+
     public AccessibilityOptionsScreen(Screen lastScreen, Options options) {
-        super(lastScreen, options, new TranslatableComponent("options.accessibility.title"), OPTIONS);
+        super(lastScreen, options, Component.translatable("options.accessibility.title"), options(options));
     }
 
     @Override
@@ -41,9 +45,9 @@ public class AccessibilityOptionsScreen extends SimpleOptionsSubScreen {
                 this.height - 27,
                 150,
                 20,
-                new TranslatableComponent("options.accessibility.link"),
-                openGuideButton -> this.minecraft.setScreen(new ConfirmLinkScreen(bl -> {
-                    if (bl) {
+                Component.translatable("options.accessibility.link"),
+                openGuideButton -> this.minecraft.setScreen(new ConfirmLinkScreen(confirmButtonPressed -> {
+                    if (confirmButtonPressed) {
                         Util.getPlatform().openUri("https://aka.ms/MinecraftJavaAccessibility");
                     }
 

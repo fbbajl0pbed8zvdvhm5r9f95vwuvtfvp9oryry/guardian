@@ -22,7 +22,7 @@ public class SoulSpeedEnchantment extends Enchantment {
 
     /**
      * Checks if the enchantment should be considered a treasure enchantment. These enchantments can not be obtained using the enchantment table. The mending enchantment is an example of a treasure enchantment.
-     * @return Whether or not the enchantment is a treasure enchantment.
+     * @return Whether the enchantment is a treasure enchantment.
      */
     @Override
     public boolean isTreasureOnly() {

@@ -3,7 +3,6 @@ package net.minecraft.world.entity.monster;
 import java.time.LocalDate;
 import java.time.temporal.ChronoField;
 import java.util.List;
-import java.util.Random;
 import java.util.UUID;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -19,6 +18,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -168,16 +168,13 @@ public class Zombie extends Monster {
         return this.getEntityData().get(DATA_BABY_ID);
     }
 
-    /**
-     * Get the experience points the entity currently has.
-     */
     @Override
-    protected int getExperienceReward(Player player) {
+    public int getExperienceReward() {
         if (this.isBaby()) {
             this.xpReward = (int)(this.xpReward * 2.5);
         }
 
-        return super.getExperienceReward(player);
+        return super.getExperienceReward();
     }
 
     /**
@@ -385,14 +382,11 @@ public class Zombie extends Monster {
         return MobType.UNDEAD;
     }
 
-    /**
-     * Gives armor or weapon for entity based on given DifficultyInstance
-     */
     @Override
-    protected void populateDefaultEquipmentSlots(DifficultyInstance difficulty) {
-        super.populateDefaultEquipmentSlots(difficulty);
-        if (this.random.nextFloat() < (this.level.getDifficulty() == Difficulty.HARD ? 0.05F : 0.01F)) {
-            int i = this.random.nextInt(3);
+    protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
+        super.populateDefaultEquipmentSlots(random, difficulty);
+        if (random.nextFloat() < (this.level.getDifficulty() == Difficulty.HARD ? 0.05F : 0.01F)) {
+            int i = random.nextInt(3);
             if (i == 0) {
                 this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
             } else {
@@ -424,15 +418,20 @@ public class Zombie extends Monster {
         }
     }
 
+    /**
+     * Called when this entity kills another entity.
+     * 
+     * @param entity The entity killed
+     */
     @Override
-    public void killed(ServerLevel level, LivingEntity killedEntity) {
-        super.killed(level, killedEntity);
-        if ((level.getDifficulty() == Difficulty.NORMAL || level.getDifficulty() == Difficulty.HARD) && killedEntity instanceof Villager) {
+    public boolean wasKilled(ServerLevel level, LivingEntity entity) {
+        boolean bl = super.wasKilled(level, entity);
+        if ((level.getDifficulty() == Difficulty.NORMAL || level.getDifficulty() == Difficulty.HARD) && entity instanceof Villager) {
             if (level.getDifficulty() != Difficulty.HARD && this.random.nextBoolean()) {
-                return;
+                return bl;
             }
 
-            Villager villager = (Villager)killedEntity;
+            Villager villager = (Villager)entity;
             ZombieVillager zombieVillager = villager.convertTo(EntityType.ZOMBIE_VILLAGER, false);
             zombieVillager.finalizeSpawn(
                 level, level.getCurrentDifficultyAt(zombieVillager.blockPosition()), MobSpawnType.CONVERSION, new Zombie.ZombieGroupData(false, true), null
@@ -444,7 +443,11 @@ public class Zombie extends Monster {
             if (!this.isSilent()) {
                 level.levelEvent(null, 1026, this.blockPosition(), 0);
             }
+
+            bl = false;
         }
+
+        return bl;
     }
 
     @Override
@@ -467,18 +470,19 @@ public class Zombie extends Monster {
     public SpawnGroupData finalizeSpawn(
         ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
     ) {
+        RandomSource randomSource = level.getRandom();
         spawnData = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
         float f = difficulty.getSpecialMultiplier();
-        this.setCanPickUpLoot(this.random.nextFloat() < 0.55F * f);
+        this.setCanPickUpLoot(randomSource.nextFloat() < 0.55F * f);
         if (spawnData == null) {
-            spawnData = new Zombie.ZombieGroupData(getSpawnAsBabyOdds(level.getRandom()), true);
+            spawnData = new Zombie.ZombieGroupData(getSpawnAsBabyOdds(randomSource), true);
         }
 
         if (spawnData instanceof Zombie.ZombieGroupData zombieGroupData) {
             if (zombieGroupData.isBaby) {
                 this.setBaby(true);
                 if (zombieGroupData.canSpawnJockey) {
-                    if (level.getRandom().nextFloat() < 0.05) {
+                    if (randomSource.nextFloat() < 0.05) {
                         List<Chicken> list = level.getEntitiesOfClass(
                             Chicken.class, this.getBoundingBox().inflate(5.0, 3.0, 5.0), EntitySelector.ENTITY_NOT_BEING_RIDDEN
                         );
@@ -487,7 +491,7 @@ public class Zombie extends Monster {
                             chicken.setChickenJockey(true);
                             this.startRiding(chicken);
                         }
-                    } else if (level.getRandom().nextFloat() < 0.05) {
+                    } else if (randomSource.nextFloat() < 0.05) {
                         Chicken chicken2 = EntityType.CHICKEN.create(this.level);
                         chicken2.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
                         chicken2.finalizeSpawn(level, difficulty, MobSpawnType.JOCKEY, null, null);
@@ -498,17 +502,17 @@ public class Zombie extends Monster {
                 }
             }
 
-            this.setCanBreakDoors(this.supportsBreakDoorGoal() && this.random.nextFloat() < f * 0.1F);
-            this.populateDefaultEquipmentSlots(difficulty);
-            this.populateDefaultEquipmentEnchantments(difficulty);
+            this.setCanBreakDoors(this.supportsBreakDoorGoal() && randomSource.nextFloat() < f * 0.1F);
+            this.populateDefaultEquipmentSlots(randomSource, difficulty);
+            this.populateDefaultEquipmentEnchantments(randomSource, difficulty);
         }
 
         if (this.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
             LocalDate localDate = LocalDate.now();
             int i = localDate.get(ChronoField.DAY_OF_MONTH);
             int j = localDate.get(ChronoField.MONTH_OF_YEAR);
-            if (j == 10 && i == 31 && this.random.nextFloat() < 0.25F) {
-                this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(this.random.nextFloat() < 0.1F ? Blocks.JACK_O_LANTERN : Blocks.CARVED_PUMPKIN));
+            if (j == 10 && i == 31 && randomSource.nextFloat() < 0.25F) {
+                this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(randomSource.nextFloat() < 0.1F ? Blocks.JACK_O_LANTERN : Blocks.CARVED_PUMPKIN));
                 this.armorDropChances[EquipmentSlot.HEAD.getIndex()] = 0.0F;
             }
         }
@@ -517,7 +521,7 @@ public class Zombie extends Monster {
         return spawnData;
     }
 
-    public static boolean getSpawnAsBabyOdds(Random random) {
+    public static boolean getSpawnAsBabyOdds(RandomSource random) {
         return random.nextFloat() < 0.05F;
     }
 

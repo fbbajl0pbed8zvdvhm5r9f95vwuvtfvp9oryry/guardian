@@ -1,10 +1,12 @@
 package net.minecraft.client.player;
 
 import com.google.common.collect.Lists;
+import com.mojang.brigadier.ParseResults;
+import com.mojang.logging.LogUtils;
+import java.time.Instant;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
-import java.util.UUID;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -30,10 +32,18 @@ import net.minecraft.client.resources.sounds.RidingMinecartSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.UnderwaterAmbientSoundHandler;
 import net.minecraft.client.resources.sounds.UnderwaterAmbientSoundInstances;
+import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.ArgumentSignatures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.ChatMessageContent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.LastSeenMessages;
+import net.minecraft.network.chat.MessageSignature;
+import net.minecraft.network.chat.MessageSigner;
+import net.minecraft.network.chat.PreviewableCommand;
+import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundChatPacket;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
@@ -52,6 +62,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.StatsCounter;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.Signer;
+import net.minecraft.util.StringUtil;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -70,6 +82,7 @@ import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BaseCommandBlock;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
 import net.minecraft.world.level.block.entity.JigsawBlockEntity;
@@ -81,22 +94,25 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class LocalPlayer extends AbstractClientPlayer {
+    public static final Logger LOGGER = LogUtils.getLogger();
     private static final int POSITION_REMINDER_INTERVAL = 20;
     private static final int WATER_VISION_MAX_TIME = 600;
     private static final int WATER_VISION_QUICK_TIME = 100;
     private static final float WATER_VISION_QUICK_PERCENT = 0.6F;
     private static final double SUFFOCATING_COLLISION_CHECK_SCALE = 0.35;
     private static final double MINOR_COLLISION_ANGLE_THRESHOLD_RADIAN = 0.13962634F;
+    private static final float DEFAULT_SNEAKING_MOVEMENT_FACTOR = 0.3F;
     public final ClientPacketListener connection;
     private final StatsCounter stats;
     private final ClientRecipeBook recipeBook;
     private final List<AmbientSoundHandler> ambientSoundHandlers = Lists.newArrayList();
     private int permissionLevel = 0;
     /**
-     * The last X position which was transmitted to the server, used to determine when the X position changes and needs to be re-trasmitted
+     * The last X position which was transmitted to the server, used to determine when the X position changes and needs to be re-transmitted
      */
     private double xLast;
     /**
@@ -160,7 +176,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         boolean wasShiftKeyDown,
         boolean wasSprinting
     ) {
-        super(clientLevel, connection.getLocalGameProfile());
+        super(clientLevel, connection.getLocalGameProfile(), minecraft.getProfileKeyPairManager().profilePublicKey().orElse(null));
         this.minecraft = minecraft;
         this.connection = connection;
         this.stats = stats;
@@ -258,7 +274,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     /**
-     * called every tick when the player is on foot. Performs all the things that normally happen during movement.
+     * Called every tick when the player is on foot. Performs all the things that normally happen during movement.
      */
     private void sendPosition() {
         boolean bl = this.isSprinting();
@@ -316,7 +332,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             }
 
             this.lastOnGround = this.onGround;
-            this.autoJumpEnabled = this.minecraft.options.autoJump;
+            this.autoJumpEnabled = this.minecraft.options.autoJump().get();
         }
     }
 
@@ -329,11 +345,90 @@ public class LocalPlayer extends AbstractClientPlayer {
         return !itemStack.isEmpty();
     }
 
-    /**
-     * Sends a chat message from the player.
-     */
-    public void chat(String message) {
-        this.connection.send(new ServerboundChatPacket(message));
+    public void chatSigned(String plain, @Nullable Component decorated) {
+        this.sendChat(plain, decorated);
+    }
+
+    public boolean commandHasSignableArguments(String command) {
+        ParseResults<SharedSuggestionProvider> parseResults = this.connection.getCommands().parse(command, this.connection.getSuggestionsProvider());
+        return ArgumentSignatures.hasSignableArguments(PreviewableCommand.of(parseResults));
+    }
+
+    public boolean commandUnsigned(String command) {
+        if (!this.commandHasSignableArguments(command)) {
+            LastSeenMessages.Update update = this.connection.generateMessageAcknowledgements();
+            this.connection.send(new ServerboundChatCommandPacket(command, Instant.now(), 0L, ArgumentSignatures.EMPTY, false, update));
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public void commandSigned(String plain, @Nullable Component decorated) {
+        this.sendCommand(plain, decorated);
+    }
+
+    private void sendChat(String plain, @Nullable Component decorated) {
+        ChatMessageContent chatMessageContent = this.buildSignedContent(plain, decorated);
+        MessageSigner messageSigner = this.createMessageSigner();
+        LastSeenMessages.Update update = this.connection.generateMessageAcknowledgements();
+        MessageSignature messageSignature = this.signMessage(messageSigner, chatMessageContent, update.lastSeen());
+        this.connection
+            .send(
+                new ServerboundChatPacket(
+                    chatMessageContent.plain(), messageSigner.timeStamp(), messageSigner.salt(), messageSignature, chatMessageContent.isDecorated(), update
+                )
+            );
+    }
+
+    private MessageSignature signMessage(MessageSigner signer, ChatMessageContent messageContent, LastSeenMessages lastSeenMessages) {
+        try {
+            Signer signer2 = this.minecraft.getProfileKeyPairManager().signer();
+            if (signer2 != null) {
+                return this.connection.signedMessageEncoder().pack(signer2, signer, messageContent, lastSeenMessages).signature();
+            }
+        } catch (Exception exception) {
+            LOGGER.error("Failed to sign chat message: '{}'", messageContent.plain(), exception);
+        }
+
+        return MessageSignature.EMPTY;
+    }
+
+    private void sendCommand(String plain, @Nullable Component decorated) {
+        ParseResults<SharedSuggestionProvider> parseResults = this.connection.getCommands().parse(plain, this.connection.getSuggestionsProvider());
+        MessageSigner messageSigner = this.createMessageSigner();
+        LastSeenMessages.Update update = this.connection.generateMessageAcknowledgements();
+        ArgumentSignatures argumentSignatures = this.signCommandArguments(messageSigner, parseResults, decorated, update.lastSeen());
+        this.connection
+            .send(new ServerboundChatCommandPacket(plain, messageSigner.timeStamp(), messageSigner.salt(), argumentSignatures, decorated != null, update));
+    }
+
+    private ArgumentSignatures signCommandArguments(
+        MessageSigner signer, ParseResults<SharedSuggestionProvider> parseResults, @Nullable Component component, LastSeenMessages lastSeenMessages
+    ) {
+        Signer signer2 = this.minecraft.getProfileKeyPairManager().signer();
+        if (signer2 == null) {
+            return ArgumentSignatures.EMPTY;
+        }
+
+        try {
+            return ArgumentSignatures.signCommand(PreviewableCommand.of(parseResults), (string, string2) -> {
+                ChatMessageContent chatMessageContent = this.buildSignedContent(string2, component);
+                return this.connection.signedMessageEncoder().pack(signer2, signer, chatMessageContent, lastSeenMessages).signature();
+            });
+        } catch (Exception exception) {
+            LOGGER.error("Failed to sign command arguments", exception);
+            return ArgumentSignatures.EMPTY;
+        }
+    }
+
+    private ChatMessageContent buildSignedContent(String plain, @Nullable Component decorated) {
+        String string = StringUtil.trimChatMessage(plain);
+        return decorated != null ? new ChatMessageContent(string, decorated) : new ChatMessageContent(string);
+    }
+
+    private MessageSigner createMessageSigner() {
+        return MessageSigner.create(this.getUUID());
     }
 
     @Override
@@ -358,7 +453,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     /**
-     * set current crafting inventory back to the 2x2 square
+     * Sets the current crafting inventory back to the 2x2 square.
      */
     @Override
     public void closeContainer() {
@@ -404,7 +499,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     /**
-     * returns true if this is an EntityPlayerSP, or the logged in player.
+     * Returns whether this is a {@link net.minecraft.client.player.LocalPlayer}.
      */
     @Override
     public boolean isLocalPlayer() {
@@ -478,11 +573,7 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     @Override
     public void displayClientMessage(Component chatComponent, boolean actionBar) {
-        if (actionBar) {
-            this.minecraft.gui.setOverlayMessage(chatComponent, false);
-        } else {
-            this.minecraft.gui.getChat().addMessage(chatComponent);
-        }
+        this.minecraft.getChatListener().handleSystemMessage(chatComponent, actionBar);
     }
 
     private void moveTowardsClosestSpace(double x, double z) {
@@ -538,11 +629,8 @@ public class LocalPlayer extends AbstractClientPlayer {
         this.experienceLevel = level;
     }
 
-    /**
-     * Send a chat message to the CommandSender
-     */
     @Override
-    public void sendMessage(Component component, UUID senderUUID) {
+    public void sendSystemMessage(Component component) {
         this.minecraft.gui.getChat().addMessage(component);
     }
 
@@ -638,8 +726,8 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public void openTextEdit(SignBlockEntity signTile) {
-        this.minecraft.setScreen(new SignEditScreen(signTile, this.minecraft.isTextFilteringEnabled()));
+    public void openTextEdit(SignBlockEntity signBlockEntity) {
+        this.minecraft.setScreen(new SignEditScreen(signBlockEntity, this.minecraft.isTextFilteringEnabled()));
     }
 
     @Override
@@ -750,7 +838,8 @@ public class LocalPlayer extends AbstractClientPlayer {
             && !this.isSwimming()
             && this.canEnterPose(Pose.CROUCHING)
             && (this.isShiftKeyDown() || !this.isSleeping() && !this.canEnterPose(Pose.STANDING));
-        this.input.tick(this.isMovingSlowly());
+        float f = Mth.clamp(0.3F + EnchantmentHelper.getSneakingSpeedBonus(this), 0.0F, 1.0F);
+        this.input.tick(this.isMovingSlowly(), f);
         this.minecraft.getTutorial().onInput(this.input);
         if (this.isUsingItem() && !this.isPassenger()) {
             this.input.leftImpulse *= 0.2F;
@@ -905,7 +994,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     /**
-     * handles entity death timer, experience orb and particle creation
+     * Handles entity death timer, experience orb, and particle creation.
      */
     @Override
     protected void tickDeath() {
@@ -982,13 +1071,13 @@ public class LocalPlayer extends AbstractClientPlayer {
      */
     @Nullable
     @Override
-    public MobEffectInstance removeEffectNoUpdate(@Nullable MobEffect potioneffectin) {
-        if (potioneffectin == MobEffects.CONFUSION) {
+    public MobEffectInstance removeEffectNoUpdate(@Nullable MobEffect mobEffect) {
+        if (mobEffect == MobEffects.CONFUSION) {
             this.oPortalTime = 0.0F;
             this.portalTime = 0.0F;
         }
 
-        return super.removeEffectNoUpdate(potioneffectin);
+        return super.removeEffectNoUpdate(mobEffect);
     }
 
     @Override
@@ -1056,7 +1145,9 @@ public class LocalPlayer extends AbstractClientPlayer {
                         Vec3 vec312 = vec36.add(vec39);
                         Vec3 vec313 = vec37.add(vec39);
                         Iterable<VoxelShape> iterable = this.level.getCollisions(this, aABB);
-                        Iterator<AABB> iterator = StreamSupport.stream(iterable.spliterator(), false).flatMap(shape -> shape.toAabbs().stream()).iterator();
+                        Iterator<AABB> iterator = StreamSupport.stream(iterable.spliterator(), false)
+                            .flatMap(voxelShapex -> voxelShapex.toAabbs().stream())
+                            .iterator();
                         float s = Float.MIN_VALUE;
 
                         while (iterator.hasNext()) {
@@ -1196,6 +1287,11 @@ public class LocalPlayer extends AbstractClientPlayer {
     @Override
     public void updateTutorialInventoryAction(ItemStack carried, ItemStack clicked, ClickAction action) {
         this.minecraft.getTutorial().onInventoryAction(carried, clicked, action);
+    }
+
+    @Override
+    public float getVisualRotationYInDegrees() {
+        return this.getYRot();
     }
 }
 

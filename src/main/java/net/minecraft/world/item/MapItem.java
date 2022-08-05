@@ -9,12 +9,13 @@ import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
@@ -233,10 +234,8 @@ public class MapItem extends ComplexItem {
 
                 for (int n = 0; n < 128; n++) {
                     for (int o = 0; o < 128; o++) {
-                        Biome.BiomeCategory biomeCategory = Biome.getBiomeCategory(serverLevel.getBiome(mutableBlockPos.set((l + o) * i, 0, (m + n) * i)));
-                        bls[n * 128 + o] = biomeCategory == Biome.BiomeCategory.OCEAN
-                            || biomeCategory == Biome.BiomeCategory.RIVER
-                            || biomeCategory == Biome.BiomeCategory.SWAMP;
+                        Holder<Biome> holder = serverLevel.getBiome(mutableBlockPos.set((l + o) * i, 0, (m + n) * i));
+                        bls[n * 128 + o] = holder.is(BiomeTags.WATER_ON_MAP_OUTLINES);
                     }
                 }
 
@@ -297,7 +296,7 @@ public class MapItem extends ComplexItem {
     }
 
     /**
-     * Called each tick as long the item is on a player inventory. Uses by maps to check if is on a player hand and update it's contents.
+     * Called each tick as long the item is in a player's inventory. Used by maps to check if it's in a player's hand and update its contents.
      */
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int itemSlot, boolean isSelected) {
@@ -359,23 +358,23 @@ public class MapItem extends ComplexItem {
     }
 
     /**
-     * allows items to add custom lines of information to the mouseover description
+     * Allows items to add custom lines of information to the mouseover description.
      */
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         Integer integer = getMapId(stack);
         MapItemSavedData mapItemSavedData = level == null ? null : getSavedData(integer, level);
         if (mapItemSavedData != null && mapItemSavedData.locked) {
-            tooltip.add(new TranslatableComponent("filled_map.locked", integer).withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("filled_map.locked", integer).withStyle(ChatFormatting.GRAY));
         }
 
         if (flag.isAdvanced()) {
             if (mapItemSavedData != null) {
-                tooltip.add(new TranslatableComponent("filled_map.id", integer).withStyle(ChatFormatting.GRAY));
-                tooltip.add(new TranslatableComponent("filled_map.scale", 1 << mapItemSavedData.scale).withStyle(ChatFormatting.GRAY));
-                tooltip.add(new TranslatableComponent("filled_map.level", mapItemSavedData.scale, 4).withStyle(ChatFormatting.GRAY));
+                tooltip.add(Component.translatable("filled_map.id", integer).withStyle(ChatFormatting.GRAY));
+                tooltip.add(Component.translatable("filled_map.scale", 1 << mapItemSavedData.scale).withStyle(ChatFormatting.GRAY));
+                tooltip.add(Component.translatable("filled_map.level", mapItemSavedData.scale, 4).withStyle(ChatFormatting.GRAY));
             } else {
-                tooltip.add(new TranslatableComponent("filled_map.unknown").withStyle(ChatFormatting.GRAY));
+                tooltip.add(Component.translatable("filled_map.unknown").withStyle(ChatFormatting.GRAY));
             }
         }
     }
@@ -391,7 +390,7 @@ public class MapItem extends ComplexItem {
     }
 
     /**
-     * Called when this item is used when targetting a Block
+     * Called when this item is used when targeting a Block
      */
     @Override
     public InteractionResult useOn(UseOnContext context) {

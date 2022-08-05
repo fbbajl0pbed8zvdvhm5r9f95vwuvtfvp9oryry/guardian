@@ -13,7 +13,7 @@ public class RegionBitmap {
     private final BitSet used = new BitSet();
 
     /**
-     * Marks a range of 4KiB sectors relative to the region file as used.
+     * Marks a range of 4 KiB sectors relative to the region file as used.
      * 
      * @param sectorOffset The first sector in the range.
      * @param sectorCount The amount of sectors in the range.
@@ -23,7 +23,7 @@ public class RegionBitmap {
     }
 
     /**
-     * Marks a range of 4KiB sectors relative to the region file as not used.
+     * Marks a range of 4 KiB sectors relative to the region file as not used.
      * 
      * @param sectorOffset The first sector in the range.
      * @param sectorCount The amount of sectors in the range.

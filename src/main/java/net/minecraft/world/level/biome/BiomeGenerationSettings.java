@@ -85,8 +85,8 @@ public class BiomeGenerationSettings {
         private final Map<GenerationStep.Carving, List<Holder<ConfiguredWorldCarver<?>>>> carvers = Maps.newLinkedHashMap();
         private final List<List<Holder<PlacedFeature>>> features = Lists.newArrayList();
 
-        public BiomeGenerationSettings.Builder addFeature(GenerationStep.Decoration setp, Holder<PlacedFeature> feature) {
-            return this.addFeature(setp.ordinal(), feature);
+        public BiomeGenerationSettings.Builder addFeature(GenerationStep.Decoration step, Holder<PlacedFeature> feature) {
+            return this.addFeature(step.ordinal(), feature);
         }
 
         public BiomeGenerationSettings.Builder addFeature(int step, Holder<PlacedFeature> feature) {

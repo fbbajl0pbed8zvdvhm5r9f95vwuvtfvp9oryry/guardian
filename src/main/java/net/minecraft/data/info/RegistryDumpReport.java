@@ -1,35 +1,29 @@
 package net.minecraft.data.info;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.nio.file.Path;
 import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.Registry;
+import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
-import net.minecraft.data.HashCache;
 import net.minecraft.resources.ResourceLocation;
 
 public class RegistryDumpReport implements DataProvider {
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private final DataGenerator generator;
 
     public RegistryDumpReport(DataGenerator generator) {
         this.generator = generator;
     }
 
-    /**
-     * Performs this provider's action.
-     */
     @Override
-    public void run(HashCache cache) throws IOException {
+    public void run(CachedOutput output) throws IOException {
         JsonObject jsonObject = new JsonObject();
         Registry.REGISTRY.holders().forEach(reference -> jsonObject.add(reference.key().location().toString(), dumpRegistry((Registry<?>)reference.value())));
-        Path path = this.generator.getOutputFolder().resolve("reports/registries.json");
-        DataProvider.save(GSON, cache, jsonObject, path);
+        Path path = this.generator.getOutputFolder(DataGenerator.Target.REPORTS).resolve("registries.json");
+        DataProvider.saveStable(output, jsonObject, path);
     }
 
     private static <T> JsonElement dumpRegistry(Registry<T> registry) {

@@ -16,7 +16,7 @@ import net.minecraft.core.Vec3i;
 import org.slf4j.Logger;
 
 /**
- * A simple three dimensional mutable integer bounding box.
+ * A simple three-dimensional mutable integer bounding box.
  * Note that this box is both mutable, and has an implementation of {@code hashCode()} and {@code equals()}.
  * This can be used as {@code HashMap} keys for example, if the user can ensure the instances themselves are not modified.
  */
@@ -251,21 +251,21 @@ public class BoundingBox {
     }
 
     /**
-     * @return The length of this bounding box along the x axis.
+     * @return The length of this bounding box along the x-axis.
      */
     public int getXSpan() {
         return this.maxX - this.minX + 1;
     }
 
     /**
-     * @return The length of this bounding box along the y axis.
+     * @return The length of this bounding box along the y-axis.
      */
     public int getYSpan() {
         return this.maxY - this.minY + 1;
     }
 
     /**
-     * @return The length of this bounding box along the z axis.
+     * @return The length of this bounding box along the z-axis.
      */
     public int getZSpan() {
         return this.maxZ - this.minZ + 1;

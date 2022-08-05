@@ -5,13 +5,13 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
-import java.nio.charset.StandardCharsets;
+import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Dynamic;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.UUID;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
@@ -19,16 +19,18 @@ import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.ChatSender;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -74,6 +76,7 @@ import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Strider;
+import net.minecraft.world.entity.monster.warden.WardenSpawnTracker;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
@@ -82,7 +85,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.PlayerEnderChestContainer;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
@@ -110,9 +112,10 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.Team;
+import org.slf4j.Logger;
 
 public abstract class Player extends LivingEntity {
-    public static final String UUID_PREFIX_OFFLINE_PLAYER = "OfflinePlayer:";
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final int MAX_NAME_LENGTH = 16;
     public static final int MAX_HEALTH = 20;
     public static final int SLEEP_DURATION = 100;
@@ -145,6 +148,7 @@ public abstract class Player extends LivingEntity {
     public final InventoryMenu inventoryMenu;
     public AbstractContainerMenu containerMenu;
     protected FoodData foodData = new FoodData();
+    protected WardenSpawnTracker wardenSpawnTracker = new WardenSpawnTracker(0, 0, 0);
     protected int jumpTriggerTime;
     public float oBob;
     public float bob;
@@ -168,16 +172,20 @@ public abstract class Player extends LivingEntity {
      * The player's unique game profile
      */
     private final GameProfile gameProfile;
+    @Nullable
+    private final ProfilePublicKey profilePublicKey;
     private boolean reducedDebugInfo;
     private ItemStack lastItemInMainHand = ItemStack.EMPTY;
     private final ItemCooldowns cooldowns = this.createItemCooldowns();
+    private Optional<GlobalPos> lastDeathLocation = Optional.empty();
     @Nullable
     public FishingHook fishing;
 
-    public Player(Level level, BlockPos pos, float yRot, GameProfile gameProfile) {
+    public Player(Level level, BlockPos pos, float yRot, GameProfile gameProfile, @Nullable ProfilePublicKey profilePublicKey) {
         super(EntityType.PLAYER, level);
-        this.setUUID(createPlayerUUID(gameProfile));
+        this.setUUID(UUIDUtil.getOrCreatePlayerUUID(gameProfile));
         this.gameProfile = gameProfile;
+        this.profilePublicKey = profilePublicKey;
         this.inventoryMenu = new InventoryMenu(this.inventory, !level.isClientSide, this);
         this.containerMenu = this.inventoryMenu;
         this.moveTo(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, yRot, 0.0F);
@@ -261,6 +269,7 @@ public abstract class Player extends LivingEntity {
         this.moveCloak();
         if (!this.level.isClientSide) {
             this.foodData.tick(this);
+            this.wardenSpawnTracker.tick();
             this.awardStat(Stats.PLAY_TIME);
             this.awardStat(Stats.TOTAL_WORLD_TIME);
             if (this.isAlive()) {
@@ -476,7 +485,7 @@ public abstract class Player extends LivingEntity {
     }
 
     /**
-     * set current crafting inventory back to the 2x2 square
+     * Sets the current crafting inventory back to the 2x2 square.
      */
     protected void closeContainer() {
         this.containerMenu = this.inventoryMenu;
@@ -658,6 +667,7 @@ public abstract class Player extends LivingEntity {
         this.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
         this.clearFire();
         this.setSharedFlagOnFire(false);
+        this.setLastDeathLocation(Optional.of(GlobalPos.of(this.level.dimension(), this.blockPosition())));
     }
 
     @Override
@@ -788,7 +798,7 @@ public abstract class Player extends LivingEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setUUID(createPlayerUUID(this.gameProfile));
+        this.setUUID(UUIDUtil.getOrCreatePlayerUUID(this.gameProfile));
         ListTag listTag = compound.getList("Inventory", 10);
         this.inventory.load(listTag);
         this.inventory.selected = compound.getInt("SelectedItemSlot");
@@ -803,6 +813,13 @@ public abstract class Player extends LivingEntity {
 
         this.setScore(compound.getInt("Score"));
         this.foodData.readAdditionalSaveData(compound);
+        if (compound.contains("warden_spawn_tracker", 10)) {
+            WardenSpawnTracker.CODEC
+                .parse(new Dynamic<>(NbtOps.INSTANCE, compound.get("warden_spawn_tracker")))
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(wardenSpawnTracker -> this.wardenSpawnTracker = wardenSpawnTracker);
+        }
+
         this.abilities.loadSaveData(compound);
         this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(this.abilities.getWalkingSpeed());
         if (compound.contains("EnderItems", 9)) {
@@ -815,6 +832,10 @@ public abstract class Player extends LivingEntity {
 
         if (compound.contains("ShoulderEntityRight", 10)) {
             this.setShoulderEntityRight(compound.getCompound("ShoulderEntityRight"));
+        }
+
+        if (compound.contains("LastDeathLocation", 10)) {
+            this.setLastDeathLocation(GlobalPos.CODEC.parse(NbtOps.INSTANCE, compound.get("LastDeathLocation")).resultOrPartial(LOGGER::error));
         }
     }
 
@@ -831,6 +852,10 @@ public abstract class Player extends LivingEntity {
         compound.putInt("XpSeed", this.enchantmentSeed);
         compound.putInt("Score", this.getScore());
         this.foodData.addAdditionalSaveData(compound);
+        WardenSpawnTracker.CODEC
+            .encodeStart(NbtOps.INSTANCE, this.wardenSpawnTracker)
+            .resultOrPartial(LOGGER::error)
+            .ifPresent(tag -> compound.put("warden_spawn_tracker", tag));
         this.abilities.addSaveData(compound);
         compound.put("EnderItems", this.enderChestInventory.createTag());
         if (!this.getShoulderEntityLeft().isEmpty()) {
@@ -840,6 +865,10 @@ public abstract class Player extends LivingEntity {
         if (!this.getShoulderEntityRight().isEmpty()) {
             compound.put("ShoulderEntityRight", this.getShoulderEntityRight());
         }
+
+        this.getLastDeathLocation()
+            .flatMap(globalPos -> GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, globalPos).resultOrPartial(LOGGER::error))
+            .ifPresent(tag -> compound.put("LastDeathLocation", tag));
     }
 
     /**
@@ -902,7 +931,7 @@ public abstract class Player extends LivingEntity {
     @Override
     protected void blockUsingShield(LivingEntity entity) {
         super.blockUsingShield(entity);
-        if (entity.getMainHandItem().getItem() instanceof AxeItem) {
+        if (entity.canDisableShield()) {
             this.disableShield(true);
         }
     }
@@ -1085,7 +1114,11 @@ public abstract class Player extends LivingEntity {
 
     @Override
     protected Vec3 maybeBackOffFromEdge(Vec3 vec, MoverType mover) {
-        if (!this.abilities.flying && (mover == MoverType.SELF || mover == MoverType.PLAYER) && this.isStayingOnGroundSurface() && this.isAboveGround()) {
+        if (!this.abilities.flying
+            && vec.y <= 0.0
+            && (mover == MoverType.SELF || mover == MoverType.PLAYER)
+            && this.isStayingOnGroundSurface()
+            && this.isAboveGround()) {
             double d = vec.x;
             double e = vec.z;
             double f = 0.05;
@@ -1365,7 +1398,7 @@ public abstract class Player extends LivingEntity {
     }
 
     /**
-     * returns true if this is an EntityPlayerSP, or the logged in player.
+     * Returns whether this is a {@link net.minecraft.client.player.LocalPlayer}.
      */
     public boolean isLocalPlayer() {
         return false;
@@ -1376,6 +1409,11 @@ public abstract class Player extends LivingEntity {
      */
     public GameProfile getGameProfile() {
         return this.gameProfile;
+    }
+
+    @Nullable
+    public ProfilePublicKey getProfilePublicKey() {
+        return this.profilePublicKey;
     }
 
     public Inventory getInventory() {
@@ -1389,19 +1427,23 @@ public abstract class Player extends LivingEntity {
     public void updateTutorialInventoryAction(ItemStack carried, ItemStack clicked, ClickAction action) {
     }
 
+    public boolean hasContainerOpen() {
+        return this.containerMenu != this.inventoryMenu;
+    }
+
     public Either<Player.BedSleepingProblem, Unit> startSleepInBed(BlockPos bedPos) {
         this.startSleeping(bedPos);
         this.sleepCounter = 0;
         return Either.right(Unit.INSTANCE);
     }
 
-    public void stopSleepInBed(boolean wakeImmediatly, boolean updateLevelForSleepingPlayers) {
+    public void stopSleepInBed(boolean wakeImmediately, boolean updateLevelForSleepingPlayers) {
         super.stopSleeping();
         if (this.level instanceof ServerLevel && updateLevelForSleepingPlayers) {
             ((ServerLevel)this.level).updateSleepingPlayerList();
         }
 
-        this.sleepCounter = wakeImmediatly ? 0 : 100;
+        this.sleepCounter = wakeImmediately ? 0 : 100;
     }
 
     @Override
@@ -1437,7 +1479,7 @@ public abstract class Player extends LivingEntity {
     }
 
     /**
-     * Returns whether or not the player is asleep and the screen has fully faded.
+     * Returns whether the player is asleep and the screen has fully faded.
      */
     public boolean isSleepingLongEnough() {
         return this.isSleeping() && this.sleepCounter >= 100;
@@ -1546,7 +1588,7 @@ public abstract class Player extends LivingEntity {
     }
 
     /**
-     * the movespeed used for the new AI system
+     * Gets the movespeed used for the new AI system.
      */
     @Override
     public float getSpeed() {
@@ -1554,7 +1596,7 @@ public abstract class Player extends LivingEntity {
     }
 
     /**
-     * Adds a value to a movement statistic field - like run, walk, swin or climb.
+     * Adds a value to a movement statistic field - like run, walk, swim or climb.
      */
     public void checkMovementStatistics(double distanceX, double distanceY, double distanceZ) {
         if (!this.isPassenger()) {
@@ -1642,6 +1684,11 @@ public abstract class Player extends LivingEntity {
         return super.causeFallDamage(fallDistance, multiplier, source);
     }
 
+    @Override
+    public ChatSender asChatSender() {
+        return new ChatSender(this.getGameProfile().getId(), this.getProfilePublicKey());
+    }
+
     public boolean tryToStartFallFlying() {
         if (!this.onGround && !this.isFallFlying() && !this.isInWater() && !this.hasEffect(MobEffects.LEVITATION)) {
             ItemStack itemStack = this.getItemBySlot(EquipmentSlot.CHEST);
@@ -1678,9 +1725,15 @@ public abstract class Player extends LivingEntity {
         return new LivingEntity.Fallsounds(SoundEvents.PLAYER_SMALL_FALL, SoundEvents.PLAYER_BIG_FALL);
     }
 
+    /**
+     * Called when this entity kills another entity.
+     * 
+     * @param entity The entity killed
+     */
     @Override
-    public void killed(ServerLevel level, LivingEntity killedEntity) {
-        this.awardStat(Stats.ENTITY_KILLED.get(killedEntity.getType()));
+    public boolean wasKilled(ServerLevel level, LivingEntity entity) {
+        this.awardStat(Stats.ENTITY_KILLED.get(entity.getType()));
+        return true;
     }
 
     @Override
@@ -1758,7 +1811,7 @@ public abstract class Player extends LivingEntity {
     }
 
     /**
-     * increases exhaustion level by supplied amount
+     * Increases exhaustion level by the supplied amount.
      */
     public void causeFoodExhaustion(float exhaustion) {
         if (!this.abilities.invulnerable) {
@@ -1766,6 +1819,10 @@ public abstract class Player extends LivingEntity {
                 this.foodData.addExhaustion(exhaustion);
             }
         }
+    }
+
+    public WardenSpawnTracker getWardenSpawnTracker() {
+        return this.wardenSpawnTracker;
     }
 
     /**
@@ -1793,7 +1850,7 @@ public abstract class Player extends LivingEntity {
     /**
      * Returns whether this player can modify the block at a certain location with the given stack.
      * <p>
-     * The position being queried is {@code pos.offset(facing.getOpposite()))}.
+     * The position being queried is {@code pos.offset(facing.getOpposite())}.
      * 
      * @return Whether this player may modify the queried location in the current world
      * @see ItemStack#canPlaceOn(Block)
@@ -1810,11 +1867,8 @@ public abstract class Player extends LivingEntity {
         return stack.hasAdventureModePlaceTagForBlock(this.level.registryAccess().registryOrThrow(Registry.BLOCK_REGISTRY), blockInWorld);
     }
 
-    /**
-     * Get the experience points the entity currently has.
-     */
     @Override
-    protected int getExperienceReward(Player player) {
+    public int getExperienceReward() {
         if (!this.level.getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) && !this.isSpectator()) {
             int i = this.experienceLevel * 7;
             return i > 100 ? 100 : i;
@@ -1849,7 +1903,7 @@ public abstract class Player extends LivingEntity {
 
     @Override
     public Component getName() {
-        return new TextComponent(this.gameProfile.getName());
+        return Component.literal(this.gameProfile.getName());
     }
 
     /**
@@ -1871,22 +1925,23 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
+    protected boolean doesEmitEquipEvent(EquipmentSlot slot) {
+        return slot.getType() == EquipmentSlot.Type.ARMOR;
+    }
+
+    @Override
     public void setItemSlot(EquipmentSlot slot, ItemStack stack) {
         this.verifyEquippedItem(stack);
         if (slot == EquipmentSlot.MAINHAND) {
-            this.equipEventAndSound(stack);
-            this.inventory.items.set(this.inventory.selected, stack);
+            this.onEquipItem(slot, this.inventory.items.set(this.inventory.selected, stack), stack);
         } else if (slot == EquipmentSlot.OFFHAND) {
-            this.equipEventAndSound(stack);
-            this.inventory.offhand.set(0, stack);
+            this.onEquipItem(slot, this.inventory.offhand.set(0, stack), stack);
         } else if (slot.getType() == EquipmentSlot.Type.ARMOR) {
-            this.equipEventAndSound(stack);
-            this.inventory.armor.set(slot.getIndex(), stack);
+            this.onEquipItem(slot, this.inventory.armor.set(slot.getIndex(), stack), stack);
         }
     }
 
     public boolean addItem(ItemStack stack) {
-        this.equipEventAndSound(stack);
         return this.inventory.add(stack);
     }
 
@@ -1939,7 +1994,7 @@ public abstract class Player extends LivingEntity {
     }
 
     /**
-     * Returns true if the player is in spectator mode.
+     * Returns {@code true} if the player is in spectator mode.
      */
     @Override
     public abstract boolean isSpectator();
@@ -2012,22 +2067,6 @@ public abstract class Player extends LivingEntity {
     @Override
     public float getAbsorptionAmount() {
         return this.getEntityData().get(DATA_PLAYER_ABSORPTION_ID);
-    }
-
-    /**
-     * Gets a players UUID given their GameProfie
-     */
-    public static UUID createPlayerUUID(GameProfile profile) {
-        UUID uUID = profile.getId();
-        if (uUID == null) {
-            uUID = createPlayerUUID(profile.getName());
-        }
-
-        return uUID;
-    }
-
-    public static UUID createPlayerUUID(String username) {
-        return UUID.nameUUIDFromBytes(("OfflinePlayer:" + username).getBytes(StandardCharsets.UTF_8));
     }
 
     public boolean isModelPartShown(PlayerModelPart part) {
@@ -2219,13 +2258,21 @@ public abstract class Player extends LivingEntity {
         return false;
     }
 
+    public Optional<GlobalPos> getLastDeathLocation() {
+        return this.lastDeathLocation;
+    }
+
+    public void setLastDeathLocation(Optional<GlobalPos> lastDeathLocation) {
+        this.lastDeathLocation = lastDeathLocation;
+    }
+
     public enum BedSleepingProblem {
         NOT_POSSIBLE_HERE,
-        NOT_POSSIBLE_NOW(new TranslatableComponent("block.minecraft.bed.no_sleep")),
-        TOO_FAR_AWAY(new TranslatableComponent("block.minecraft.bed.too_far_away")),
-        OBSTRUCTED(new TranslatableComponent("block.minecraft.bed.obstructed")),
+        NOT_POSSIBLE_NOW(Component.translatable("block.minecraft.bed.no_sleep")),
+        TOO_FAR_AWAY(Component.translatable("block.minecraft.bed.too_far_away")),
+        OBSTRUCTED(Component.translatable("block.minecraft.bed.obstructed")),
         OTHER_PROBLEM,
-        NOT_SAFE(new TranslatableComponent("block.minecraft.bed.not_safe"));
+        NOT_SAFE(Component.translatable("block.minecraft.bed.not_safe"));
 
         @Nullable
         private final Component message;

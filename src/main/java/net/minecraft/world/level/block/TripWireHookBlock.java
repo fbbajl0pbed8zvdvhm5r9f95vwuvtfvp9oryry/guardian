@@ -1,13 +1,14 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.base.MoreObjects;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -155,10 +156,10 @@ public class TripWireHookBlock extends Block {
             Direction direction2 = direction.getOpposite();
             level.setBlock(blockPos2, blockState2.setValue(FACING, direction2), 3);
             this.notifyNeighbors(level, blockPos2, direction2);
-            this.playSound(level, blockPos2, bl3, bl4, bl, bl2);
+            this.emitState(level, blockPos2, bl3, bl4, bl, bl2);
         }
 
-        this.playSound(level, pos, bl3, bl4, bl, bl2);
+        this.emitState(level, pos, bl3, bl4, bl, bl2);
         if (!attaching) {
             level.setBlock(pos, blockState2.setValue(FACING, direction), 3);
             if (shouldNotifyNeighbours) {
@@ -180,23 +181,23 @@ public class TripWireHookBlock extends Block {
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         this.calculateState(level, pos, state, false, true, -1, null);
     }
 
-    private void playSound(Level level, BlockPos pos, boolean attaching, boolean activated, boolean detaching, boolean deactivating) {
-        if (activated && !deactivating) {
-            level.playSound(null, pos, SoundEvents.TRIPWIRE_CLICK_ON, SoundSource.BLOCKS, 0.4F, 0.6F);
-            level.gameEvent(GameEvent.BLOCK_PRESS, pos);
-        } else if (!activated && deactivating) {
-            level.playSound(null, pos, SoundEvents.TRIPWIRE_CLICK_OFF, SoundSource.BLOCKS, 0.4F, 0.5F);
-            level.gameEvent(GameEvent.BLOCK_UNPRESS, pos);
-        } else if (attaching && !detaching) {
-            level.playSound(null, pos, SoundEvents.TRIPWIRE_ATTACH, SoundSource.BLOCKS, 0.4F, 0.7F);
-            level.gameEvent(GameEvent.BLOCK_ATTACH, pos);
-        } else if (!attaching && detaching) {
-            level.playSound(null, pos, SoundEvents.TRIPWIRE_DETACH, SoundSource.BLOCKS, 0.4F, 1.2F / (level.random.nextFloat() * 0.2F + 0.9F));
-            level.gameEvent(GameEvent.BLOCK_DETACH, pos);
+    private void emitState(Level level, BlockPos blockPos, boolean bl, boolean bl2, boolean bl3, boolean bl4) {
+        if (bl2 && !bl4) {
+            level.playSound(null, blockPos, SoundEvents.TRIPWIRE_CLICK_ON, SoundSource.BLOCKS, 0.4F, 0.6F);
+            level.gameEvent((Entity)null, GameEvent.BLOCK_ACTIVATE, blockPos);
+        } else if (!bl2 && bl4) {
+            level.playSound(null, blockPos, SoundEvents.TRIPWIRE_CLICK_OFF, SoundSource.BLOCKS, 0.4F, 0.5F);
+            level.gameEvent((Entity)null, GameEvent.BLOCK_DEACTIVATE, blockPos);
+        } else if (bl && !bl3) {
+            level.playSound(null, blockPos, SoundEvents.TRIPWIRE_ATTACH, SoundSource.BLOCKS, 0.4F, 0.7F);
+            level.gameEvent((Entity)null, GameEvent.BLOCK_ATTACH, blockPos);
+        } else if (!bl && bl3) {
+            level.playSound(null, blockPos, SoundEvents.TRIPWIRE_DETACH, SoundSource.BLOCKS, 0.4F, 1.2F / (level.random.nextFloat() * 0.2F + 0.9F));
+            level.gameEvent((Entity)null, GameEvent.BLOCK_DETACH, blockPos);
         }
     }
 
@@ -224,7 +225,7 @@ public class TripWireHookBlock extends Block {
     }
 
     /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -232,7 +233,7 @@ public class TripWireHookBlock extends Block {
     }
 
     /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -245,7 +246,7 @@ public class TripWireHookBlock extends Block {
 
     /**
      * Can this block provide power. Only wire currently seems to have this change based on its state.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public boolean isSignalSource(BlockState state) {
@@ -254,7 +255,7 @@ public class TripWireHookBlock extends Block {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState rotate(BlockState state, Rotation rotation) {
@@ -263,7 +264,7 @@ public class TripWireHookBlock extends Block {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {

@@ -62,11 +62,11 @@ public class Vec3i implements Comparable<Vec3i> {
         return (this.getY() + this.getZ() * 31) * 31 + this.getX();
     }
 
-    public int compareTo(Vec3i vec3i) {
-        if (this.getY() == vec3i.getY()) {
-            return this.getZ() == vec3i.getZ() ? this.getX() - vec3i.getX() : this.getZ() - vec3i.getZ();
+    public int compareTo(Vec3i other) {
+        if (this.getY() == other.getY()) {
+            return this.getZ() == other.getZ() ? this.getX() - other.getX() : this.getZ() - other.getZ();
         } else {
-            return this.getY() - vec3i.getY();
+            return this.getY() - other.getY();
         }
     }
 
@@ -109,8 +109,8 @@ public class Vec3i implements Comparable<Vec3i> {
         return this.offset(vector.getX(), vector.getY(), vector.getZ());
     }
 
-    public Vec3i subtract(Vec3i vec) {
-        return this.offset(-vec.getX(), -vec.getY(), -vec.getZ());
+    public Vec3i subtract(Vec3i vector) {
+        return this.offset(-vector.getX(), -vector.getY(), -vector.getZ());
     }
 
     public Vec3i multiply(int scalar) {
@@ -196,14 +196,14 @@ public class Vec3i implements Comparable<Vec3i> {
             );
     }
 
-    public Vec3i relative(Direction.Axis axis, int distance) {
-        if (distance == 0) {
+    public Vec3i relative(Direction.Axis axis, int amount) {
+        if (amount == 0) {
             return this;
         }
 
-        int i = axis == Direction.Axis.X ? distance : 0;
-        int j = axis == Direction.Axis.Y ? distance : 0;
-        int k = axis == Direction.Axis.Z ? distance : 0;
+        int i = axis == Direction.Axis.X ? amount : 0;
+        int j = axis == Direction.Axis.Y ? amount : 0;
+        int k = axis == Direction.Axis.Z ? amount : 0;
         return new Vec3i(this.getX() + i, this.getY() + j, this.getZ() + k);
     }
 

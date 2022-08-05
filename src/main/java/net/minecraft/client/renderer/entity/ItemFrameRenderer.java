@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Vector3f;
+import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -33,12 +34,13 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
     private static final ModelResourceLocation GLOW_MAP_FRAME_LOCATION = new ModelResourceLocation("glow_item_frame", "map=true");
     public static final int GLOW_FRAME_BRIGHTNESS = 5;
     public static final int BRIGHT_MAP_LIGHT_ADJUSTMENT = 30;
-    private final Minecraft minecraft = Minecraft.getInstance();
     private final ItemRenderer itemRenderer;
+    private final BlockRenderDispatcher blockRenderer;
 
     public ItemFrameRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.itemRenderer = context.getItemRenderer();
+        this.blockRenderer = context.getBlockRenderDispatcher();
     }
 
     protected int getBlockLightLevel(T entity, BlockPos pos) {
@@ -58,12 +60,12 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
         boolean bl = entity.isInvisible();
         ItemStack itemStack = entity.getItem();
         if (!bl) {
-            BlockRenderDispatcher blockRenderDispatcher = this.minecraft.getBlockRenderer();
-            ModelManager modelManager = blockRenderDispatcher.getBlockModelShaper().getModelManager();
+            ModelManager modelManager = this.blockRenderer.getBlockModelShaper().getModelManager();
             ModelResourceLocation modelResourceLocation = this.getFrameModelResourceLoc(entity, itemStack);
             matrixStack.pushPose();
             matrixStack.translate(-0.5, -0.5, -0.5);
-            blockRenderDispatcher.getModelRenderer()
+            this.blockRenderer
+                .getModelRenderer()
                 .renderModel(
                     matrixStack.last(),
                     buffer.getBuffer(Sheets.solidBlockSheet()),
@@ -79,26 +81,25 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
         }
 
         if (!itemStack.isEmpty()) {
-            boolean bl2 = itemStack.is(Items.FILLED_MAP);
+            OptionalInt optionalInt = entity.getFramedMapId();
             if (bl) {
                 matrixStack.translate(0.0, 0.0, 0.5);
             } else {
                 matrixStack.translate(0.0, 0.0, 0.4375);
             }
 
-            int i = bl2 ? entity.getRotation() % 4 * 2 : entity.getRotation();
+            int i = optionalInt.isPresent() ? entity.getRotation() % 4 * 2 : entity.getRotation();
             matrixStack.mulPose(Vector3f.ZP.rotationDegrees(i * 360.0F / 8.0F));
-            if (bl2) {
+            if (optionalInt.isPresent()) {
                 matrixStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
                 float f = 0.0078125F;
                 matrixStack.scale(0.0078125F, 0.0078125F, 0.0078125F);
                 matrixStack.translate(-64.0, -64.0, 0.0);
-                Integer integer = MapItem.getMapId(itemStack);
-                MapItemSavedData mapItemSavedData = MapItem.getSavedData(integer, entity.level);
+                MapItemSavedData mapItemSavedData = MapItem.getSavedData(optionalInt.getAsInt(), entity.level);
                 matrixStack.translate(0.0, 0.0, -1.0);
                 if (mapItemSavedData != null) {
                     int j = this.getLightVal(entity, 15728850, packedLight);
-                    this.minecraft.gameRenderer.getMapRenderer().render(matrixStack, buffer, integer, mapItemSavedData, true, j);
+                    Minecraft.getInstance().gameRenderer.getMapRenderer().render(matrixStack, buffer, optionalInt.getAsInt(), mapItemSavedData, true, j);
                 }
             } else {
                 int k = this.getLightVal(entity, 15728880, packedLight);

@@ -2,6 +2,7 @@ package net.minecraft.client.player;
 
 import com.google.common.hash.Hashing;
 import com.mojang.authlib.GameProfile;
+import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,11 +14,13 @@ import net.minecraft.client.renderer.texture.HttpTexture;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.DefaultPlayerSkin;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.ProfilePublicKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -25,16 +28,6 @@ import net.minecraft.world.level.GameType;
 @Environment(EnvType.CLIENT)
 public abstract class AbstractClientPlayer extends Player {
     private static final String SKIN_URL_TEMPLATE = "http://skins.minecraft.net/MinecraftSkins/%s.png";
-    public static final int SKIN_HEAD_U = 8;
-    public static final int SKIN_HEAD_V = 8;
-    public static final int SKIN_HEAD_WIDTH = 8;
-    public static final int SKIN_HEAD_HEIGHT = 8;
-    public static final int SKIN_HAT_U = 40;
-    public static final int SKIN_HAT_V = 8;
-    public static final int SKIN_HAT_WIDTH = 8;
-    public static final int SKIN_HAT_HEIGHT = 8;
-    public static final int SKIN_TEX_WIDTH = 64;
-    public static final int SKIN_TEX_HEIGHT = 64;
     @Nullable
     private PlayerInfo playerInfo;
     public float elytraRotX;
@@ -42,13 +35,13 @@ public abstract class AbstractClientPlayer extends Player {
     public float elytraRotZ;
     public final ClientLevel clientLevel;
 
-    public AbstractClientPlayer(ClientLevel clientLevel, GameProfile gameProfile) {
-        super(clientLevel, clientLevel.getSharedSpawnPos(), clientLevel.getSharedSpawnAngle(), gameProfile);
+    public AbstractClientPlayer(ClientLevel clientLevel, GameProfile gameProfile, @Nullable ProfilePublicKey profilePublicKey) {
+        super(clientLevel, clientLevel.getSharedSpawnPos(), clientLevel.getSharedSpawnAngle(), gameProfile, profilePublicKey);
         this.clientLevel = clientLevel;
     }
 
     /**
-     * Returns true if the player is in spectator mode.
+     * Returns {@code true} if the player is in spectator mode.
      */
     @Override
     public boolean isSpectator() {
@@ -79,7 +72,7 @@ public abstract class AbstractClientPlayer extends Player {
     }
 
     /**
-     * Returns true if the player has an associated skin.
+     * Returns {@code true} if the player has an associated skin.
      */
     public boolean isSkinLoaded() {
         PlayerInfo playerInfo = this.getPlayerInfo();
@@ -119,8 +112,8 @@ public abstract class AbstractClientPlayer extends Player {
         if (abstractTexture == MissingTextureAtlasSprite.getTexture()) {
             abstractTexture = new HttpTexture(
                 null,
-                String.format("http://skins.minecraft.net/MinecraftSkins/%s.png", StringUtil.stripColor(name)),
-                DefaultPlayerSkin.getDefaultSkin(createPlayerUUID(name)),
+                String.format(Locale.ROOT, "http://skins.minecraft.net/MinecraftSkins/%s.png", StringUtil.stripColor(name)),
+                DefaultPlayerSkin.getDefaultSkin(UUIDUtil.createOfflinePlayerUUID(name)),
                 true,
                 null
             );
@@ -129,7 +122,7 @@ public abstract class AbstractClientPlayer extends Player {
     }
 
     /**
-     * Returns true if the username has an associated skin.
+     * Returns {@code true} if the username has an associated skin.
      */
     public static ResourceLocation getSkinLocation(String username) {
         return new ResourceLocation("skins/" + Hashing.sha1().hashUnencodedChars(StringUtil.stripColor(username)));
@@ -168,7 +161,7 @@ public abstract class AbstractClientPlayer extends Player {
             }
         }
 
-        return Mth.lerp(Minecraft.getInstance().options.fovEffectScale, 1.0F, f);
+        return Mth.lerp(Minecraft.getInstance().options.fovEffectScale().get().floatValue(), 1.0F, f);
     }
 }
 

@@ -13,6 +13,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -22,7 +23,7 @@ import net.minecraft.commands.arguments.SlotArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -38,29 +39,29 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 public class ItemCommands {
     static final Dynamic3CommandExceptionType ERROR_TARGET_NOT_A_CONTAINER = new Dynamic3CommandExceptionType(
-        (object, object2, object3) -> new TranslatableComponent("commands.item.target.not_a_container", object, object2, object3)
+        (object, object2, object3) -> Component.translatable("commands.item.target.not_a_container", object, object2, object3)
     );
     private static final Dynamic3CommandExceptionType ERROR_SOURCE_NOT_A_CONTAINER = new Dynamic3CommandExceptionType(
-        (object, object2, object3) -> new TranslatableComponent("commands.item.source.not_a_container", object, object2, object3)
+        (object, object2, object3) -> Component.translatable("commands.item.source.not_a_container", object, object2, object3)
     );
     static final DynamicCommandExceptionType ERROR_TARGET_INAPPLICABLE_SLOT = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("commands.item.target.no_such_slot", object)
+        object -> Component.translatable("commands.item.target.no_such_slot", object)
     );
     private static final DynamicCommandExceptionType ERROR_SOURCE_INAPPLICABLE_SLOT = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("commands.item.source.no_such_slot", object)
+        object -> Component.translatable("commands.item.source.no_such_slot", object)
     );
     private static final DynamicCommandExceptionType ERROR_TARGET_NO_CHANGES = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("commands.item.target.no_changes", object)
+        object -> Component.translatable("commands.item.target.no_changes", object)
     );
     private static final Dynamic2CommandExceptionType ERROR_TARGET_NO_CHANGES_KNOWN_ITEM = new Dynamic2CommandExceptionType(
-        (object, object2) -> new TranslatableComponent("commands.item.target.no_changed.known_item", object, object2)
+        (object, object2) -> Component.translatable("commands.item.target.no_changed.known_item", object, object2)
     );
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_MODIFIER = (commandContext, suggestionsBuilder) -> {
         ItemModifierManager itemModifierManager = commandContext.getSource().getServer().getItemModifierManager();
         return SharedSuggestionProvider.suggestResource(itemModifierManager.getKeys(), suggestionsBuilder);
     };
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("item")
                 .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
@@ -75,7 +76,7 @@ public class ItemCommands {
                                                 .then(
                                                     Commands.literal("with")
                                                         .then(
-                                                            Commands.argument("item", ItemArgument.item())
+                                                            Commands.argument("item", ItemArgument.item(context))
                                                                 .executes(
                                                                     commandContext -> setBlockItem(
                                                                         commandContext.getSource(),
@@ -183,7 +184,7 @@ public class ItemCommands {
                                                 .then(
                                                     Commands.literal("with")
                                                         .then(
-                                                            Commands.argument("item", ItemArgument.item())
+                                                            Commands.argument("item", ItemArgument.item(context))
                                                                 .executes(
                                                                     commandContext -> setEntityItem(
                                                                         commandContext.getSource(),
@@ -331,14 +332,12 @@ public class ItemCommands {
         );
     }
 
-    private static int modifyBlockItem(CommandSourceStack source, BlockPos pos, int slot, LootItemFunction modfier) throws CommandSyntaxException {
+    private static int modifyBlockItem(CommandSourceStack source, BlockPos pos, int slot, LootItemFunction modifier) throws CommandSyntaxException {
         Container container = getContainer(source, pos, ERROR_TARGET_NOT_A_CONTAINER);
         if (slot >= 0 && slot < container.getContainerSize()) {
-            ItemStack itemStack = applyModifier(source, modfier, container.getItem(slot));
+            ItemStack itemStack = applyModifier(source, modifier, container.getItem(slot));
             container.setItem(slot, itemStack);
-            source.sendSuccess(
-                new TranslatableComponent("commands.item.block.set.success", pos.getX(), pos.getY(), pos.getZ(), itemStack.getDisplayName()), true
-            );
+            source.sendSuccess(Component.translatable("commands.item.block.set.success", pos.getX(), pos.getY(), pos.getZ(), itemStack.getDisplayName()), true);
             return 1;
         } else {
             throw ERROR_TARGET_INAPPLICABLE_SLOT.create(slot);
@@ -368,10 +367,10 @@ public class ItemCommands {
         if (map.size() == 1) {
             Entry<Entity, ItemStack> entry = map.entrySet().iterator().next();
             source.sendSuccess(
-                new TranslatableComponent("commands.item.entity.set.success.single", entry.getKey().getDisplayName(), entry.getValue().getDisplayName()), true
+                Component.translatable("commands.item.entity.set.success.single", entry.getKey().getDisplayName(), entry.getValue().getDisplayName()), true
             );
         } else {
-            source.sendSuccess(new TranslatableComponent("commands.item.entity.set.success.multiple", map.size()), true);
+            source.sendSuccess(Component.translatable("commands.item.entity.set.success.multiple", map.size()), true);
         }
 
         return map.size();
@@ -381,7 +380,7 @@ public class ItemCommands {
         Container container = getContainer(source, pos, ERROR_TARGET_NOT_A_CONTAINER);
         if (slot >= 0 && slot < container.getContainerSize()) {
             container.setItem(slot, item);
-            source.sendSuccess(new TranslatableComponent("commands.item.block.set.success", pos.getX(), pos.getY(), pos.getZ(), item.getDisplayName()), true);
+            source.sendSuccess(Component.translatable("commands.item.block.set.success", pos.getX(), pos.getY(), pos.getZ(), item.getDisplayName()), true);
             return 1;
         } else {
             throw ERROR_TARGET_INAPPLICABLE_SLOT.create(slot);
@@ -416,10 +415,10 @@ public class ItemCommands {
 
         if (list.size() == 1) {
             source.sendSuccess(
-                new TranslatableComponent("commands.item.entity.set.success.single", list.iterator().next().getDisplayName(), item.getDisplayName()), true
+                Component.translatable("commands.item.entity.set.success.single", list.iterator().next().getDisplayName(), item.getDisplayName()), true
             );
         } else {
-            source.sendSuccess(new TranslatableComponent("commands.item.entity.set.success.multiple", list.size(), item.getDisplayName()), true);
+            source.sendSuccess(Component.translatable("commands.item.entity.set.success.multiple", list.size(), item.getDisplayName()), true);
         }
 
         return list.size();
@@ -451,8 +450,8 @@ public class ItemCommands {
         return setBlockItem(source, pos, slot, applyModifier(source, modifier, getEntityItem(sourceEntity, sourceSlot)));
     }
 
-    private static int entityToEntities(CommandSourceStack soruce, Entity sourceEntity, int sourceSlot, Collection<? extends Entity> targets, int slot) throws CommandSyntaxException {
-        return setEntityItem(soruce, targets, slot, getEntityItem(sourceEntity, sourceSlot));
+    private static int entityToEntities(CommandSourceStack source, Entity sourceEntity, int sourceSlot, Collection<? extends Entity> targets, int slot) throws CommandSyntaxException {
+        return setEntityItem(source, targets, slot, getEntityItem(sourceEntity, sourceSlot));
     }
 
     private static int entityToEntities(

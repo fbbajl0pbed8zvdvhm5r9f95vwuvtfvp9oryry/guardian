@@ -6,7 +6,6 @@ import it.unimi.dsi.fastutil.objects.Object2IntMaps;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Random;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -16,9 +15,11 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.random.WeightedRandomList;
 import net.minecraft.world.entity.Entity;
@@ -37,9 +38,9 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
-import net.minecraft.world.level.levelgen.feature.NetherFortressFeature;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.structures.NetherFortressStructure;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.Vec3;
@@ -131,7 +132,7 @@ public final class NaturalSpawner {
         NaturalSpawner.SpawnPredicate filter,
         NaturalSpawner.AfterSpawnCallback callback
     ) {
-        StructureFeatureManager structureFeatureManager = level.structureFeatureManager();
+        StructureManager structureManager = level.structureManager();
         ChunkGenerator chunkGenerator = level.getChunkSource().getGenerator();
         int i = pos.getY();
         BlockState blockState = chunk.getBlockState(pos);
@@ -160,7 +161,7 @@ public final class NaturalSpawner {
                         if (isRightDistanceToPlayerAndSpawnPoint(level, chunk, mutableBlockPos, f)) {
                             if (spawnerData == null) {
                                 Optional<MobSpawnSettings.SpawnerData> optional = getRandomSpawnMobAt(
-                                    level, structureFeatureManager, chunkGenerator, category, level.random, mutableBlockPos
+                                    level, structureManager, chunkGenerator, category, level.random, mutableBlockPos
                                 );
                                 if (optional.isEmpty()) {
                                     break;
@@ -170,7 +171,7 @@ public final class NaturalSpawner {
                                 o = spawnerData.minCount + level.random.nextInt(1 + spawnerData.maxCount - spawnerData.minCount);
                             }
 
-                            if (isValidSpawnPostitionForType(level, category, structureFeatureManager, chunkGenerator, spawnerData, mutableBlockPos, f)
+                            if (isValidSpawnPostitionForType(level, category, structureManager, chunkGenerator, spawnerData, mutableBlockPos, f)
                                 && filter.test(spawnerData.type, mutableBlockPos, chunk)) {
                                 Mob mob = getMobForSpawn(level, spawnerData.type);
                                 if (mob == null) {
@@ -215,7 +216,7 @@ public final class NaturalSpawner {
     private static boolean isValidSpawnPostitionForType(
         ServerLevel level,
         MobCategory category,
-        StructureFeatureManager structureManager,
+        StructureManager structureManager,
         ChunkGenerator generator,
         MobSpawnSettings.SpawnerData data,
         BlockPos.MutableBlockPos pos,
@@ -266,44 +267,32 @@ public final class NaturalSpawner {
     }
 
     private static Optional<MobSpawnSettings.SpawnerData> getRandomSpawnMobAt(
-        ServerLevel level, StructureFeatureManager structureManager, ChunkGenerator generator, MobCategory category, Random random, BlockPos pos
+        ServerLevel level, StructureManager structureManager, ChunkGenerator generator, MobCategory category, RandomSource random, BlockPos pos
     ) {
         Holder<Biome> holder = level.getBiome(pos);
-        return category == MobCategory.WATER_AMBIENT && Biome.getBiomeCategory(holder) == Biome.BiomeCategory.RIVER && random.nextFloat() < 0.98F
+        return category == MobCategory.WATER_AMBIENT && holder.is(BiomeTags.REDUCED_WATER_AMBIENT_SPAWNS) && random.nextFloat() < 0.98F
             ? Optional.empty()
             : mobsAt(level, structureManager, generator, category, pos, holder).getRandom(random);
     }
 
     private static boolean canSpawnMobAt(
-        ServerLevel level,
-        StructureFeatureManager structureManager,
-        ChunkGenerator generator,
-        MobCategory category,
-        MobSpawnSettings.SpawnerData data,
-        BlockPos pos
+        ServerLevel level, StructureManager structureManager, ChunkGenerator generator, MobCategory category, MobSpawnSettings.SpawnerData data, BlockPos pos
     ) {
         return mobsAt(level, structureManager, generator, category, pos, null).unwrap().contains(data);
     }
 
     private static WeightedRandomList<MobSpawnSettings.SpawnerData> mobsAt(
-        ServerLevel level,
-        StructureFeatureManager structureManager,
-        ChunkGenerator generator,
-        MobCategory category,
-        BlockPos pos,
-        @Nullable Holder<Biome> biome
+        ServerLevel level, StructureManager structureManager, ChunkGenerator generator, MobCategory category, BlockPos pos, @Nullable Holder<Biome> biome
     ) {
         return isInNetherFortressBounds(pos, level, category, structureManager)
-            ? NetherFortressFeature.FORTRESS_ENEMIES
+            ? NetherFortressStructure.FORTRESS_ENEMIES
             : generator.getMobsAt(biome != null ? biome : level.getBiome(pos), structureManager, category, pos);
     }
 
-    public static boolean isInNetherFortressBounds(BlockPos pos, ServerLevel level, MobCategory category, StructureFeatureManager manager) {
+    public static boolean isInNetherFortressBounds(BlockPos pos, ServerLevel level, MobCategory category, StructureManager structureManager) {
         if (category == MobCategory.MONSTER && level.getBlockState(pos.below()).is(Blocks.NETHER_BRICKS)) {
-            ConfiguredStructureFeature<?, ?> configuredStructureFeature = manager.registryAccess()
-                .registryOrThrow(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY)
-                .get(BuiltinStructures.FORTRESS);
-            return configuredStructureFeature == null ? false : manager.getStructureAt(pos, configuredStructureFeature).isValid();
+            Structure structure = structureManager.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY).get(BuiltinStructures.FORTRESS);
+            return structure == null ? false : structureManager.getStructureAt(pos, structure).isValid();
         } else {
             return false;
         }
@@ -358,7 +347,7 @@ public final class NaturalSpawner {
         }
     }
 
-    public static void spawnMobsForChunkGeneration(ServerLevelAccessor level, Holder<Biome> biome, ChunkPos chunkPos, Random random) {
+    public static void spawnMobsForChunkGeneration(ServerLevelAccessor levelAccessor, Holder<Biome> biome, ChunkPos chunkPos, RandomSource random) {
         MobSpawnSettings mobSpawnSettings = biome.value().getMobSettings();
         WeightedRandomList<MobSpawnSettings.SpawnerData> weightedRandomList = mobSpawnSettings.getMobs(MobCategory.CREATURE);
         if (!weightedRandomList.isEmpty()) {
@@ -380,33 +369,43 @@ public final class NaturalSpawner {
                         boolean bl = false;
 
                         for (int q = 0; !bl && q < 4; q++) {
-                            BlockPos blockPos = getTopNonCollidingPos(level, spawnerData.type, l, m);
+                            BlockPos blockPos = getTopNonCollidingPos(levelAccessor, spawnerData.type, l, m);
                             if (spawnerData.type.canSummon()
-                                && isSpawnPositionOk(SpawnPlacements.getPlacementType(spawnerData.type), level, blockPos, spawnerData.type)) {
+                                && isSpawnPositionOk(SpawnPlacements.getPlacementType(spawnerData.type), levelAccessor, blockPos, spawnerData.type)) {
                                 float f = spawnerData.type.getWidth();
                                 double d = Mth.clamp(l, (double)i + f, i + 16.0 - f);
                                 double e = Mth.clamp(m, (double)j + f, j + 16.0 - f);
-                                if (!level.noCollision(spawnerData.type.getAABB(d, blockPos.getY(), e))
+                                if (!levelAccessor.noCollision(spawnerData.type.getAABB(d, blockPos.getY(), e))
                                     || !SpawnPlacements.checkSpawnRules(
-                                        spawnerData.type, level, MobSpawnType.CHUNK_GENERATION, new BlockPos(d, blockPos.getY(), e), level.getRandom()
+                                        spawnerData.type,
+                                        levelAccessor,
+                                        MobSpawnType.CHUNK_GENERATION,
+                                        new BlockPos(d, blockPos.getY(), e),
+                                        levelAccessor.getRandom()
                                     )) {
                                     continue;
                                 }
 
                                 Entity entity;
                                 try {
-                                    entity = spawnerData.type.create(level.getLevel());
+                                    entity = spawnerData.type.create(levelAccessor.getLevel());
                                 } catch (Exception exception) {
                                     LOGGER.warn("Failed to create mob", exception);
                                     continue;
                                 }
 
                                 entity.moveTo(d, blockPos.getY(), e, random.nextFloat() * 360.0F, 0.0F);
-                                if (entity instanceof Mob mob && mob.checkSpawnRules(level, MobSpawnType.CHUNK_GENERATION) && mob.checkSpawnObstruction(level)) {
+                                if (entity instanceof Mob mob
+                                    && mob.checkSpawnRules(levelAccessor, MobSpawnType.CHUNK_GENERATION)
+                                    && mob.checkSpawnObstruction(levelAccessor)) {
                                     spawnGroupData = mob.finalizeSpawn(
-                                        level, level.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.CHUNK_GENERATION, spawnGroupData, null
+                                        levelAccessor,
+                                        levelAccessor.getCurrentDifficultyAt(mob.blockPosition()),
+                                        MobSpawnType.CHUNK_GENERATION,
+                                        spawnGroupData,
+                                        null
                                     );
-                                    level.addFreshEntityWithPassengers(mob);
+                                    levelAccessor.addFreshEntityWithPassengers(mob);
                                     bl = true;
                                 }
                             }

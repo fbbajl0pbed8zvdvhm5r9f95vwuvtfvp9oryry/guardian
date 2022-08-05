@@ -22,7 +22,7 @@ public class GlazedTerracottaBlock extends HorizontalDirectionalBlock {
     }
 
     /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getPistonPushReaction} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getPistonPushReaction} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public PushReaction getPistonPushReaction(BlockState state) {

@@ -7,10 +7,12 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
+import java.util.function.Function;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import org.lwjgl.stb.STBTTFontinfo;
 import org.lwjgl.stb.STBTruetype;
 import org.lwjgl.system.MemoryStack;
@@ -46,42 +48,36 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
     }
 
     @Nullable
-    public TrueTypeGlyphProvider.Glyph getGlyph(int character) {
+    @Override
+    public GlyphInfo getGlyph(int character) {
         if (this.skip.contains(character)) {
             return null;
         }
 
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
+            int i = STBTruetype.stbtt_FindGlyphIndex(this.font, character);
+            if (i == 0) {
+                return null;
+            }
+
             IntBuffer intBuffer = memoryStack.mallocInt(1);
             IntBuffer intBuffer2 = memoryStack.mallocInt(1);
             IntBuffer intBuffer3 = memoryStack.mallocInt(1);
             IntBuffer intBuffer4 = memoryStack.mallocInt(1);
-            int i = STBTruetype.stbtt_FindGlyphIndex(this.font, character);
-            if (i == 0) {
-                return null;
-            } else {
-                STBTruetype.stbtt_GetGlyphBitmapBoxSubpixel(
-                    this.font, i, this.pointScale, this.pointScale, this.shiftX, this.shiftY, intBuffer, intBuffer2, intBuffer3, intBuffer4
-                );
-                int j = intBuffer3.get(0) - intBuffer.get(0);
-                int k = intBuffer4.get(0) - intBuffer2.get(0);
-                if (j > 0 && k > 0) {
-                    IntBuffer intBuffer5 = memoryStack.mallocInt(1);
-                    IntBuffer intBuffer6 = memoryStack.mallocInt(1);
-                    STBTruetype.stbtt_GetGlyphHMetrics(this.font, i, intBuffer5, intBuffer6);
-                    return new TrueTypeGlyphProvider.Glyph(
-                        intBuffer.get(0),
-                        intBuffer3.get(0),
-                        -intBuffer2.get(0),
-                        -intBuffer4.get(0),
-                        intBuffer5.get(0) * this.pointScale,
-                        intBuffer6.get(0) * this.pointScale,
-                        i
-                    );
-                } else {
-                    return null;
-                }
-            }
+            IntBuffer intBuffer5 = memoryStack.mallocInt(1);
+            IntBuffer intBuffer6 = memoryStack.mallocInt(1);
+            STBTruetype.stbtt_GetGlyphHMetrics(this.font, i, intBuffer5, intBuffer6);
+            STBTruetype.stbtt_GetGlyphBitmapBoxSubpixel(
+                this.font, i, this.pointScale, this.pointScale, this.shiftX, this.shiftY, intBuffer, intBuffer2, intBuffer3, intBuffer4
+            );
+            float f = intBuffer5.get(0) * this.pointScale;
+            int j = intBuffer3.get(0) - intBuffer.get(0);
+            int k = intBuffer4.get(0) - intBuffer2.get(0);
+            return j > 0 && k > 0
+                ? new TrueTypeGlyphProvider.Glyph(
+                    intBuffer.get(0), intBuffer3.get(0), -intBuffer2.get(0), -intBuffer4.get(0), f, intBuffer6.get(0) * this.pointScale, i
+                )
+                : () -> f / this.oversample;
         }
     }
 
@@ -99,13 +95,13 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
     }
 
     @Environment(EnvType.CLIENT)
-    class Glyph implements RawGlyph {
-        private final int width;
-        private final int height;
-        private final float bearingX;
-        private final float bearingY;
+    class Glyph implements GlyphInfo {
+        final int width;
+        final int height;
+        final float bearingX;
+        final float bearingY;
         private final float advance;
-        private final int index;
+        final int index;
 
         Glyph(int minWidth, int maxWidth, int minHeight, int maxHeight, float advance, float bearingX, int index) {
             this.width = maxWidth - minWidth;
@@ -117,56 +113,63 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
         }
 
         @Override
-        public int getPixelWidth() {
-            return this.width;
-        }
-
-        @Override
-        public int getPixelHeight() {
-            return this.height;
-        }
-
-        @Override
-        public float getOversample() {
-            return TrueTypeGlyphProvider.this.oversample;
-        }
-
-        @Override
         public float getAdvance() {
             return this.advance;
         }
 
         @Override
-        public float getBearingX() {
-            return this.bearingX;
-        }
+        public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> function) {
+            return function.apply(
+                new SheetGlyphInfo() {
+                    @Override
+                    public int getPixelWidth() {
+                        return Glyph.this.width;
+                    }
 
-        @Override
-        public float getBearingY() {
-            return this.bearingY;
-        }
+                    @Override
+                    public int getPixelHeight() {
+                        return Glyph.this.height;
+                    }
 
-        @Override
-        public void upload(int xOffset, int yOffset) {
-            NativeImage nativeImage = new NativeImage(NativeImage.Format.LUMINANCE, this.width, this.height, false);
-            nativeImage.copyFromFont(
-                TrueTypeGlyphProvider.this.font,
-                this.index,
-                this.width,
-                this.height,
-                TrueTypeGlyphProvider.this.pointScale,
-                TrueTypeGlyphProvider.this.pointScale,
-                TrueTypeGlyphProvider.this.shiftX,
-                TrueTypeGlyphProvider.this.shiftY,
-                0,
-                0
+                    @Override
+                    public float getOversample() {
+                        return TrueTypeGlyphProvider.this.oversample;
+                    }
+
+                    @Override
+                    public float getBearingX() {
+                        return Glyph.this.bearingX;
+                    }
+
+                    @Override
+                    public float getBearingY() {
+                        return Glyph.this.bearingY;
+                    }
+
+                    @Override
+                    public void upload(int xOffset, int yOffset) {
+                        NativeImage nativeImage = new NativeImage(NativeImage.Format.LUMINANCE, Glyph.this.width, Glyph.this.height, false);
+                        nativeImage.copyFromFont(
+                            TrueTypeGlyphProvider.this.font,
+                            Glyph.this.index,
+                            Glyph.this.width,
+                            Glyph.this.height,
+                            TrueTypeGlyphProvider.this.pointScale,
+                            TrueTypeGlyphProvider.this.pointScale,
+                            TrueTypeGlyphProvider.this.shiftX,
+                            TrueTypeGlyphProvider.this.shiftY,
+                            0,
+                            0
+                        );
+                        nativeImage.upload(0, xOffset, yOffset, 0, 0, Glyph.this.width, Glyph.this.height, false, true);
+                    }
+
+                    @Override
+                    public boolean isColored() {
+                        return false;
+                    }
+                }
             );
-            nativeImage.upload(0, xOffset, yOffset, 0, 0, this.width, this.height, false, true);
-        }
-
-        @Override
-        public boolean isColored() {
-            return false;
         }
     }
 }

@@ -32,12 +32,12 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
 import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.obfuscate.DontObfuscate;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.NativeModuleLister;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
-import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -46,7 +46,15 @@ public class Main {
 
     @DontObfuscate
     public static void main(String[] args) {
+        run(args, true);
+    }
+
+    public static void run(String[] args, boolean enableDataFixerOptimizations) {
         SharedConstants.tryDetectVersion();
+        if (enableDataFixerOptimizations) {
+            SharedConstants.enableDataFixerOptimizations();
+        }
+
         OptionParser optionParser = new OptionParser();
         optionParser.allowsUnrecognizedOptions();
         optionParser.accepts("demo");
@@ -91,7 +99,7 @@ public class Main {
         if (string != null) {
             try {
                 proxy = new Proxy(Type.SOCKS, new InetSocketAddress(string, parseArgument(optionSet, optionSpec8)));
-            } catch (Exception var77) {
+            } catch (Exception var78) {
             }
         }
 
@@ -122,7 +130,9 @@ public class Main {
         File file = parseArgument(optionSet, optionSpec4);
         File file2 = optionSet.has(optionSpec5) ? parseArgument(optionSet, optionSpec5) : new File(file, "assets/");
         File file3 = optionSet.has(optionSpec6) ? parseArgument(optionSet, optionSpec6) : new File(file, "resourcepacks/");
-        String string6 = optionSet.has(optionSpec12) ? optionSpec12.value(optionSet) : Player.createPlayerUUID(optionSpec11.value(optionSet)).toString();
+        String string6 = optionSet.has(optionSpec12)
+            ? optionSpec12.value(optionSet)
+            : UUIDUtil.createOfflinePlayerUUID(optionSpec11.value(optionSet)).toString();
         String string7 = optionSet.has(optionSpec23) ? optionSpec23.value(optionSet) : null;
         String string8 = optionSet.valueOf(optionSpec13);
         String string9 = optionSet.valueOf(optionSpec14);
@@ -261,7 +271,7 @@ public class Main {
     }
 
     /**
-     * Returns true if the given string is neither null nor empty.
+     * Returns {@code true} if the given string is neither null nor empty.
      */
     private static boolean stringHasValue(@Nullable String str) {
         return str != null && !str.isEmpty();

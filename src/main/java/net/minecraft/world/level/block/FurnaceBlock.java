@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -8,6 +7,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -52,21 +52,21 @@ public class FurnaceBlock extends AbstractFurnaceBlock {
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (state.getValue(LIT)) {
             double d = pos.getX() + 0.5;
             double e = pos.getY();
             double f = pos.getZ() + 0.5;
-            if (rand.nextDouble() < 0.1) {
+            if (random.nextDouble() < 0.1) {
                 level.playLocalSound(d, e, f, SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
             }
 
             Direction direction = state.getValue(FACING);
             Direction.Axis axis = direction.getAxis();
             double g = 0.52;
-            double h = rand.nextDouble() * 0.6 - 0.3;
+            double h = random.nextDouble() * 0.6 - 0.3;
             double i = axis == Direction.Axis.X ? direction.getStepX() * 0.52 : h;
-            double j = rand.nextDouble() * 6.0 / 16.0;
+            double j = random.nextDouble() * 6.0 / 16.0;
             double k = axis == Direction.Axis.Z ? direction.getStepZ() * 0.52 : h;
             level.addParticle(ParticleTypes.SMOKE, d + i, e + j, f + k, 0.0, 0.0, 0.0);
             level.addParticle(ParticleTypes.FLAME, d + i, e + j, f + k, 0.0, 0.0, 0.0);

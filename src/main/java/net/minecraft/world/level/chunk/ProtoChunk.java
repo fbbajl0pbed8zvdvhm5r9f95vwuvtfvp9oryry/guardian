@@ -26,8 +26,8 @@ import net.minecraft.world.level.levelgen.BelowZeroRetrogen;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.blending.BlendingData;
-import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.Fluid;
@@ -216,17 +216,17 @@ public class ProtoChunk extends ChunkAccess {
     }
 
     @Override
-    public void setStartForFeature(ConfiguredStructureFeature<?, ?> structure, StructureStart start) {
+    public void setStartForStructure(Structure structure, StructureStart structureStart) {
         BelowZeroRetrogen belowZeroRetrogen = this.getBelowZeroRetrogen();
-        if (belowZeroRetrogen != null && start.isValid()) {
-            BoundingBox boundingBox = start.getBoundingBox();
+        if (belowZeroRetrogen != null && structureStart.isValid()) {
+            BoundingBox boundingBox = structureStart.getBoundingBox();
             LevelHeightAccessor levelHeightAccessor = this.getHeightAccessorForGeneration();
             if (boundingBox.minY() < levelHeightAccessor.getMinBuildHeight() || boundingBox.maxY() >= levelHeightAccessor.getMaxBuildHeight()) {
                 return;
             }
         }
 
-        super.setStartForFeature(structure, start);
+        super.setStartForStructure(structure, structureStart);
     }
 
     public List<CompoundTag> getEntities() {
@@ -249,7 +249,7 @@ public class ProtoChunk extends ChunkAccess {
 
     /**
      * Gets the biome at the given quart positions.
-     * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
+     * Note that the coordinates passed into this method are 1/4 the scale of block coordinates.
      */
     @Override
     public Holder<Biome> getNoiseBiome(int x, int y, int z) {

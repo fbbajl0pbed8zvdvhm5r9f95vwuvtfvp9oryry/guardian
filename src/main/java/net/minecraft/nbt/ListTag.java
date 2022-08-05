@@ -6,29 +6,30 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 public class ListTag extends CollectionTag<Tag> {
     private static final int SELF_SIZE_IN_BITS = 296;
     public static final TagType<ListTag> TYPE = new TagType.VariableSize<ListTag>() {
-        public ListTag load(DataInput input, int depth, NbtAccounter accounter) throws IOException {
-            accounter.accountBits(296L);
-            if (depth > 512) {
+        public ListTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
+            nbtAccounter.accountBits(296L);
+            if (i > 512) {
                 throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
             }
 
-            byte b = input.readByte();
-            int i = input.readInt();
-            if (b == 0 && i > 0) {
+            byte b = dataInput.readByte();
+            int j = dataInput.readInt();
+            if (b == 0 && j > 0) {
                 throw new RuntimeException("Missing type on ListTag");
             }
 
-            accounter.accountBits(32L * i);
+            nbtAccounter.accountBits(32L * j);
             TagType<?> tagType = TagTypes.getType(b);
-            List<Tag> list = Lists.newArrayListWithCapacity(i);
+            List<Tag> list = Lists.newArrayListWithCapacity(j);
 
-            for (int j = 0; j < i; j++) {
-                list.add(tagType.load(input, depth + 1, accounter));
+            for (int k = 0; k < j; k++) {
+                list.add(tagType.load(dataInput, i + 1, nbtAccounter));
             }
 
             return new ListTag(list, b);
@@ -272,7 +273,7 @@ public class ListTag extends CollectionTag<Tag> {
     public Tag set(int i, Tag tag) {
         Tag tag2 = this.get(i);
         if (!this.setTag(i, tag)) {
-            throw new UnsupportedOperationException(String.format("Trying to add tag of type %d to list of %d", tag.getId(), this.type));
+            throw new UnsupportedOperationException(String.format(Locale.ROOT, "Trying to add tag of type %d to list of %d", tag.getId(), this.type));
         } else {
             return tag2;
         }
@@ -281,7 +282,7 @@ public class ListTag extends CollectionTag<Tag> {
     @Override
     public void add(int i, Tag tag) {
         if (!this.addTag(i, tag)) {
-            throw new UnsupportedOperationException(String.format("Trying to add tag of type %d to list of %d", tag.getId(), this.type));
+            throw new UnsupportedOperationException(String.format(Locale.ROOT, "Trying to add tag of type %d to list of %d", tag.getId(), this.type));
         }
     }
 

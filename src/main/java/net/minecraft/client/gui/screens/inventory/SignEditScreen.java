@@ -26,8 +26,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
@@ -54,7 +52,7 @@ public class SignEditScreen extends Screen {
     private final String[] messages;
 
     public SignEditScreen(SignBlockEntity sign, boolean isTextFilteringEnabled) {
-        super(new TranslatableComponent("sign.edit"));
+        super(Component.translatable("sign.edit"));
         this.messages = IntStream.range(0, 4).mapToObj(i -> sign.getMessage(i, isTextFilteringEnabled)).map(Component::getString).toArray(String[]::new);
         this.sign = sign;
     }
@@ -68,7 +66,7 @@ public class SignEditScreen extends Screen {
             () -> this.messages[this.line],
             string -> {
                 this.messages[this.line] = string;
-                this.sign.setMessage(this.line, new TextComponent(string));
+                this.sign.setMessage(this.line, Component.literal(string));
             },
             TextFieldHelper.createClipboardGetter(this.minecraft),
             TextFieldHelper.createClipboardSetter(this.minecraft),
@@ -214,8 +212,7 @@ public class SignEditScreen extends Screen {
                     bufferBuilder.vertex(matrix4f, y, l + 9, 0.0F).color(0, 0, 255, 255).endVertex();
                     bufferBuilder.vertex(matrix4f, y, l, 0.0F).color(0, 0, 255, 255).endVertex();
                     bufferBuilder.vertex(matrix4f, x, l, 0.0F).color(0, 0, 255, 255).endVertex();
-                    bufferBuilder.end();
-                    BufferUploader.end(bufferBuilder);
+                    BufferUploader.drawWithShader(bufferBuilder.end());
                     RenderSystem.disableColorLogicOp();
                     RenderSystem.enableTexture();
                 }

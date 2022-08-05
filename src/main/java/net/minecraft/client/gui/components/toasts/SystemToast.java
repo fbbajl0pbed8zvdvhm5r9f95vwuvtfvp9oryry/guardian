@@ -10,14 +10,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
 public class SystemToast implements Toast {
-    private static final long DISPLAY_TIME = 5000L;
     private static final int MAX_LINE_SIZE = 200;
+    private static final int LINE_SPACING = 12;
+    private static final int MARGIN = 10;
     private final SystemToast.SystemToastIds id;
     private Component title;
     private List<FormattedCharSequence> messageLines;
@@ -57,6 +56,11 @@ public class SystemToast implements Toast {
         return this.width;
     }
 
+    @Override
+    public int height() {
+        return 20 + this.messageLines.size() * 12;
+    }
+
     /**
      * @param timeSinceLastVisible time in milliseconds
      */
@@ -70,20 +74,19 @@ public class SystemToast implements Toast {
         RenderSystem.setShaderTexture(0, TEXTURE);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         int i = this.width();
-        int j = 12;
         if (i == 160 && this.messageLines.size() <= 1) {
             toastComponent.blit(poseStack, 0, 0, 0, 64, i, this.height());
         } else {
-            int k = this.height() + Math.max(0, this.messageLines.size() - 1) * 12;
-            int l = 28;
-            int m = Math.min(4, k - 28);
+            int j = this.height();
+            int k = 28;
+            int l = Math.min(4, j - 28);
             this.renderBackgroundRow(poseStack, toastComponent, i, 0, 0, 28);
 
-            for (int n = 28; n < k - m; n += 10) {
-                this.renderBackgroundRow(poseStack, toastComponent, i, 16, n, Math.min(16, k - n - m));
+            for (int m = 28; m < j - l; m += 10) {
+                this.renderBackgroundRow(poseStack, toastComponent, i, 16, m, Math.min(16, j - m - l));
             }
 
-            this.renderBackgroundRow(poseStack, toastComponent, i, 32 - m, k - m, m);
+            this.renderBackgroundRow(poseStack, toastComponent, i, 32 - l, j - l, l);
         }
 
         if (this.messageLines == null) {
@@ -91,12 +94,12 @@ public class SystemToast implements Toast {
         } else {
             toastComponent.getMinecraft().font.draw(poseStack, this.title, 18.0F, 7.0F, -256);
 
-            for (int o = 0; o < this.messageLines.size(); o++) {
-                toastComponent.getMinecraft().font.draw(poseStack, this.messageLines.get(o), 18.0F, 18 + o * 12, -1);
+            for (int n = 0; n < this.messageLines.size(); n++) {
+                toastComponent.getMinecraft().font.draw(poseStack, this.messageLines.get(n), 18.0F, 18 + n * 12, -1);
             }
         }
 
-        return timeSinceLastVisible - this.lastChanged < 5000L ? Toast.Visibility.SHOW : Toast.Visibility.HIDE;
+        return timeSinceLastVisible - this.lastChanged < this.id.displayTime ? Toast.Visibility.SHOW : Toast.Visibility.HIDE;
     }
 
     private void renderBackgroundRow(PoseStack poseStack, ToastComponent toastComponent, int i, int j, int k, int l) {
@@ -138,8 +141,8 @@ public class SystemToast implements Toast {
         add(
             minecraft.getToasts(),
             SystemToast.SystemToastIds.WORLD_ACCESS_FAILURE,
-            new TranslatableComponent("selectWorld.access_failure"),
-            new TextComponent(message)
+            Component.translatable("selectWorld.access_failure"),
+            Component.literal(message)
         );
     }
 
@@ -147,13 +150,13 @@ public class SystemToast implements Toast {
         add(
             minecraft.getToasts(),
             SystemToast.SystemToastIds.WORLD_ACCESS_FAILURE,
-            new TranslatableComponent("selectWorld.delete_failure"),
-            new TextComponent(message)
+            Component.translatable("selectWorld.delete_failure"),
+            Component.literal(message)
         );
     }
 
     public static void onPackCopyFailure(Minecraft minecraft, String message) {
-        add(minecraft.getToasts(), SystemToast.SystemToastIds.PACK_COPY_FAILURE, new TranslatableComponent("pack.copyFailure"), new TextComponent(message));
+        add(minecraft.getToasts(), SystemToast.SystemToastIds.PACK_COPY_FAILURE, Component.translatable("pack.copyFailure"), Component.literal(message));
     }
 
     @Environment(EnvType.CLIENT)
@@ -165,7 +168,19 @@ public class SystemToast implements Toast {
         PACK_LOAD_FAILURE,
         WORLD_ACCESS_FAILURE,
         PACK_COPY_FAILURE,
-        PERIODIC_NOTIFICATION;
+        PERIODIC_NOTIFICATION,
+        CHAT_PREVIEW_WARNING(10000L),
+        UNSECURE_SERVER_WARNING(10000L);
+
+        final long displayTime;
+
+        SystemToastIds(long l) {
+            this.displayTime = l;
+        }
+
+        SystemToastIds() {
+            this(5000L);
+        }
     }
 }
 

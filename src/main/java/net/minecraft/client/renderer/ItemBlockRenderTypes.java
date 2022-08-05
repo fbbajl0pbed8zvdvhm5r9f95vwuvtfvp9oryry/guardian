@@ -37,6 +37,8 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.DARK_OAK_LEAVES, renderType2);
         renderTypeByBlock.put(Blocks.AZALEA_LEAVES, renderType2);
         renderTypeByBlock.put(Blocks.FLOWERING_AZALEA_LEAVES, renderType2);
+        renderTypeByBlock.put(Blocks.MANGROVE_ROOTS, renderType2);
+        renderTypeByBlock.put(Blocks.MANGROVE_LEAVES, renderType2);
         RenderType renderType3 = RenderType.cutout();
         renderTypeByBlock.put(Blocks.OAK_SAPLING, renderType3);
         renderTypeByBlock.put(Blocks.SPRUCE_SAPLING, renderType3);
@@ -110,6 +112,7 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.DARK_OAK_TRAPDOOR, renderType3);
         renderTypeByBlock.put(Blocks.CRIMSON_TRAPDOOR, renderType3);
         renderTypeByBlock.put(Blocks.WARPED_TRAPDOOR, renderType3);
+        renderTypeByBlock.put(Blocks.MANGROVE_TRAPDOOR, renderType3);
         renderTypeByBlock.put(Blocks.ATTACHED_PUMPKIN_STEM, renderType3);
         renderTypeByBlock.put(Blocks.ATTACHED_MELON_STEM, renderType3);
         renderTypeByBlock.put(Blocks.PUMPKIN_STEM, renderType3);
@@ -128,6 +131,7 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.POTTED_JUNGLE_SAPLING, renderType3);
         renderTypeByBlock.put(Blocks.POTTED_ACACIA_SAPLING, renderType3);
         renderTypeByBlock.put(Blocks.POTTED_DARK_OAK_SAPLING, renderType3);
+        renderTypeByBlock.put(Blocks.POTTED_MANGROVE_PROPAGULE, renderType3);
         renderTypeByBlock.put(Blocks.POTTED_FERN, renderType3);
         renderTypeByBlock.put(Blocks.POTTED_DANDELION, renderType3);
         renderTypeByBlock.put(Blocks.POTTED_POPPY, renderType3);
@@ -164,6 +168,7 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.JUNGLE_DOOR, renderType3);
         renderTypeByBlock.put(Blocks.ACACIA_DOOR, renderType3);
         renderTypeByBlock.put(Blocks.DARK_OAK_DOOR, renderType3);
+        renderTypeByBlock.put(Blocks.MANGROVE_DOOR, renderType3);
         renderTypeByBlock.put(Blocks.END_ROD, renderType3);
         renderTypeByBlock.put(Blocks.CHORUS_PLANT, renderType3);
         renderTypeByBlock.put(Blocks.CHORUS_FLOWER, renderType3);
@@ -245,6 +250,10 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.SMALL_DRIPLEAF, renderType3);
         renderTypeByBlock.put(Blocks.HANGING_ROOTS, renderType3);
         renderTypeByBlock.put(Blocks.SCULK_SENSOR, renderType3);
+        renderTypeByBlock.put(Blocks.SCULK_VEIN, renderType3);
+        renderTypeByBlock.put(Blocks.SCULK_SHRIEKER, renderType3);
+        renderTypeByBlock.put(Blocks.MANGROVE_PROPAGULE, renderType3);
+        renderTypeByBlock.put(Blocks.MANGROVE_LOG, renderType3);
         RenderType renderType4 = RenderType.translucent();
         renderTypeByBlock.put(Blocks.ICE, renderType4);
         renderTypeByBlock.put(Blocks.NETHER_PORTAL, renderType4);
@@ -285,6 +294,7 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.FROSTED_ICE, renderType4);
         renderTypeByBlock.put(Blocks.BUBBLE_COLUMN, renderType4);
         renderTypeByBlock.put(Blocks.TINTED_GLASS, renderType4);
+        renderTypeByBlock.put(Blocks.FROGSPAWN, renderType4);
     });
     private static final Map<Fluid, RenderType> TYPE_BY_FLUID = Util.make(Maps.newHashMap(), renderTypeByFluid -> {
         RenderType renderType = RenderType.translucent();

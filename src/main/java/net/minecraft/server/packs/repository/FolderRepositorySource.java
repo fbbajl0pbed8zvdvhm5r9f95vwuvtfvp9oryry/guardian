@@ -17,8 +17,8 @@ public class FolderRepositorySource implements RepositorySource {
     private final File folder;
     private final PackSource packSource;
 
-    public FolderRepositorySource(File file, PackSource packSource) {
-        this.folder = file;
+    public FolderRepositorySource(File folder, PackSource packSource) {
+        this.folder = folder;
         this.packSource = packSource;
     }
 

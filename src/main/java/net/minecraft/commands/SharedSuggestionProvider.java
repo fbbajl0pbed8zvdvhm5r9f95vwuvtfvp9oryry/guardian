@@ -26,6 +26,10 @@ import net.minecraft.world.level.Level;
 public interface SharedSuggestionProvider {
     Collection<String> getOnlinePlayerNames();
 
+    default Collection<String> getCustomTabSugggestions() {
+        return this.getOnlinePlayerNames();
+    }
+
     default Collection<String> getSelectedEntities() {
         return Collections.emptyList();
     }
@@ -137,13 +141,13 @@ public interface SharedSuggestionProvider {
     }
 
     static CompletableFuture<Suggestions> suggestCoordinates(
-        String remaining, Collection<SharedSuggestionProvider.TextCoordinates> coordinates, SuggestionsBuilder builder, Predicate<String> vaidator
+        String remaining, Collection<SharedSuggestionProvider.TextCoordinates> coordinates, SuggestionsBuilder builder, Predicate<String> validator
     ) {
         List<String> list = Lists.newArrayList();
         if (Strings.isNullOrEmpty(remaining)) {
             for (SharedSuggestionProvider.TextCoordinates textCoordinates : coordinates) {
                 String string = textCoordinates.x + " " + textCoordinates.y + " " + textCoordinates.z;
-                if (vaidator.test(string)) {
+                if (validator.test(string)) {
                     list.add(textCoordinates.x);
                     list.add(textCoordinates.x + " " + textCoordinates.y);
                     list.add(string);
@@ -154,7 +158,7 @@ public interface SharedSuggestionProvider {
             if (strings.length == 1) {
                 for (SharedSuggestionProvider.TextCoordinates textCoordinates2 : coordinates) {
                     String string2 = strings[0] + " " + textCoordinates2.y + " " + textCoordinates2.z;
-                    if (vaidator.test(string2)) {
+                    if (validator.test(string2)) {
                         list.add(strings[0] + " " + textCoordinates2.y);
                         list.add(string2);
                     }
@@ -162,7 +166,7 @@ public interface SharedSuggestionProvider {
             } else if (strings.length == 2) {
                 for (SharedSuggestionProvider.TextCoordinates textCoordinates3 : coordinates) {
                     String string3 = strings[0] + " " + strings[1] + " " + textCoordinates3.z;
-                    if (vaidator.test(string3)) {
+                    if (validator.test(string3)) {
                         list.add(string3);
                     }
                 }

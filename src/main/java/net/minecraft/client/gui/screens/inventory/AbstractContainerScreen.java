@@ -348,13 +348,13 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                 k = -999;
             }
 
-            if (this.minecraft.options.touchscreen && bl2 && this.menu.getCarried().isEmpty()) {
-                this.minecraft.setScreen(null);
+            if (this.minecraft.options.touchscreen().get() && bl2 && this.menu.getCarried().isEmpty()) {
+                this.onClose();
                 return true;
             }
 
             if (k != -1) {
-                if (this.minecraft.options.touchscreen) {
+                if (this.minecraft.options.touchscreen().get()) {
                     if (slot != null && slot.hasItem()) {
                         this.clickedSlot = slot;
                         this.draggingItem = ItemStack.EMPTY;
@@ -429,7 +429,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         Slot slot = this.findSlot(mouseX, mouseY);
         ItemStack itemStack = this.menu.getCarried();
-        if (this.clickedSlot != null && this.minecraft.options.touchscreen) {
+        if (this.clickedSlot != null && this.minecraft.options.touchscreen().get()) {
             if (button == 0 || button == 1) {
                 if (this.draggingItem.isEmpty()) {
                     if (slot != this.clickedSlot && !this.clickedSlot.getItem().isEmpty()) {
@@ -512,7 +512,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                 return true;
             }
 
-            if (this.clickedSlot != null && this.minecraft.options.touchscreen) {
+            if (this.clickedSlot != null && this.minecraft.options.touchscreen().get()) {
                 if (button == 0 || button == 1) {
                     if (this.draggingItem.isEmpty() && slot != this.clickedSlot) {
                         this.draggingItem = this.clickedSlot.getItem();
@@ -540,8 +540,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                         this.snapbackTime = Util.getMillis();
                     }
 
-                    this.draggingItem = ItemStack.EMPTY;
-                    this.clickedSlot = null;
+                    this.clearDraggingState();
                 }
             } else if (this.isQuickCrafting && !this.quickCraftSlots.isEmpty()) {
                 this.slotClicked(null, -999, AbstractContainerMenu.getQuickcraftMask(0, this.quickCraftingType), ClickType.QUICK_CRAFT);
@@ -575,6 +574,11 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
 
         this.isQuickCrafting = false;
         return true;
+    }
+
+    public void clearDraggingState() {
+        this.draggingItem = ItemStack.EMPTY;
+        this.clickedSlot = null;
     }
 
     private boolean isHovering(Slot slot, double mouseX, double mouseY) {

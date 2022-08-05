@@ -4,7 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 
 public class SetPlayerIdleTimeoutCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -20,7 +20,7 @@ public class SetPlayerIdleTimeoutCommand {
 
     private static int setIdleTimeout(CommandSourceStack source, int idleTimeout) {
         source.getServer().setPlayerIdleTimeout(idleTimeout);
-        source.sendSuccess(new TranslatableComponent("commands.setidletimeout.success", idleTimeout), true);
+        source.sendSuccess(Component.translatable("commands.setidletimeout.success", idleTimeout), true);
         return idleTimeout;
     }
 }

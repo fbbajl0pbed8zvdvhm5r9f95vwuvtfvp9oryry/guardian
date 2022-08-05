@@ -3,7 +3,6 @@ package net.minecraft.world.entity.monster.piglin;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
 import java.util.List;
-import java.util.Random;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -14,8 +13,8 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.VisibleForDebug;
-import net.minecraft.world.Container;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -150,7 +149,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
 
     @VisibleForDebug
     @Override
-    public Container getInventory() {
+    public SimpleContainer getInventory() {
         return this.inventory;
     }
 
@@ -188,7 +187,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH, 16.0).add(Attributes.MOVEMENT_SPEED, 0.35F).add(Attributes.ATTACK_DAMAGE, 5.0);
     }
 
-    public static boolean checkPiglinSpawnRules(EntityType<Piglin> piglin, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+    public static boolean checkPiglinSpawnRules(EntityType<Piglin> piglin, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         return !level.getBlockState(pos.below()).is(Blocks.NETHER_WART_BLOCK);
     }
 
@@ -197,17 +196,18 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     public SpawnGroupData finalizeSpawn(
         ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
     ) {
+        RandomSource randomSource = level.getRandom();
         if (reason != MobSpawnType.STRUCTURE) {
-            if (level.getRandom().nextFloat() < 0.2F) {
+            if (randomSource.nextFloat() < 0.2F) {
                 this.setBaby(true);
             } else if (this.isAdult()) {
                 this.setItemSlot(EquipmentSlot.MAINHAND, this.createSpawnWeapon());
             }
         }
 
-        PiglinAi.initMemories(this);
-        this.populateDefaultEquipmentSlots(difficulty);
-        this.populateDefaultEquipmentEnchantments(difficulty);
+        PiglinAi.initMemories(this, level.getRandom());
+        this.populateDefaultEquipmentSlots(randomSource, difficulty);
+        this.populateDefaultEquipmentEnchantments(randomSource, difficulty);
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 
@@ -221,21 +221,18 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         return !this.isPersistenceRequired();
     }
 
-    /**
-     * Gives armor or weapon for entity based on given DifficultyInstance
-     */
     @Override
-    protected void populateDefaultEquipmentSlots(DifficultyInstance difficulty) {
+    protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
         if (this.isAdult()) {
-            this.maybeWearArmor(EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_HELMET));
-            this.maybeWearArmor(EquipmentSlot.CHEST, new ItemStack(Items.GOLDEN_CHESTPLATE));
-            this.maybeWearArmor(EquipmentSlot.LEGS, new ItemStack(Items.GOLDEN_LEGGINGS));
-            this.maybeWearArmor(EquipmentSlot.FEET, new ItemStack(Items.GOLDEN_BOOTS));
+            this.maybeWearArmor(EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_HELMET), random);
+            this.maybeWearArmor(EquipmentSlot.CHEST, new ItemStack(Items.GOLDEN_CHESTPLATE), random);
+            this.maybeWearArmor(EquipmentSlot.LEGS, new ItemStack(Items.GOLDEN_LEGGINGS), random);
+            this.maybeWearArmor(EquipmentSlot.FEET, new ItemStack(Items.GOLDEN_BOOTS), random);
         }
     }
 
-    private void maybeWearArmor(EquipmentSlot slot, ItemStack stack) {
-        if (this.level.random.nextFloat() < 0.1F) {
+    private void maybeWearArmor(EquipmentSlot slot, ItemStack stack, RandomSource random) {
+        if (random.nextFloat() < 0.1F) {
             this.setItemSlot(slot, stack);
         }
     }
@@ -324,11 +321,8 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         super.customServerAiStep();
     }
 
-    /**
-     * Get the experience points the entity currently has.
-     */
     @Override
-    protected int getExperienceReward(Player player) {
+    public int getExperienceReward() {
         return this.xpReward;
     }
 
@@ -459,7 +453,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     /**
-     * Tests if this entity should pickup a weapon or an armor. Entity drops current weapon or armor if the new one is better.
+     * Tests if this entity should pick up a weapon or an armor piece. Entity drops current weapon or armor if the new one is better.
      */
     @Override
     protected void pickUpItem(ItemEntity itemEntity) {
@@ -501,13 +495,13 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         this.playSound(SoundEvents.PIGLIN_STEP, 0.15F, 1.0F);
     }
 
-    protected void playSound(SoundEvent sound) {
-        this.playSound(sound, this.getSoundVolume(), this.getVoicePitch());
+    protected void playSoundEvent(SoundEvent soundEvent) {
+        this.playSound(soundEvent, this.getSoundVolume(), this.getVoicePitch());
     }
 
     @Override
     protected void playConvertedSound() {
-        this.playSound(SoundEvents.PIGLIN_CONVERTED_TO_ZOMBIFIED);
+        this.playSoundEvent(SoundEvents.PIGLIN_CONVERTED_TO_ZOMBIFIED);
     }
 }
 

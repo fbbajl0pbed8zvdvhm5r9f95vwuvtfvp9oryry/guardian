@@ -12,7 +12,7 @@ public class NameTagItem extends Item {
     }
 
     /**
-     * Returns true if the item can be used on the given entity, e.g. shears on sheep.
+     * Try interacting with given entity. Return {@code InteractionResult.PASS} if nothing should happen.
      */
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {

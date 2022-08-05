@@ -77,7 +77,7 @@ public abstract class DiscreteVoxelShape {
     }
 
     /**
-     * gives the index of the last filled part in the column
+     * Gives the index of the last filled part in the column.
      */
     public int lastFull(Direction.Axis axis, int y, int z) {
         if (y >= 0 && z >= 0) {

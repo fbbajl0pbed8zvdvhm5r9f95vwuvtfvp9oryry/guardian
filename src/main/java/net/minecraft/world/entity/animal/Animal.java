@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.Random;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -11,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -27,11 +27,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 
 public abstract class Animal extends AgeableMob {
-    static final int PARENT_AGE_AFTER_BREEDING = 6000;
+    protected static final int PARENT_AGE_AFTER_BREEDING = 6000;
     private int inLove;
     @Nullable
     private UUID loveCause;
@@ -87,7 +86,7 @@ public abstract class Animal extends AgeableMob {
 
     @Override
     public float getWalkTargetValue(BlockPos pos, LevelReader level) {
-        return level.getBlockState(pos.below()).is(Blocks.GRASS_BLOCK) ? 10.0F : level.getBrightness(pos) - 0.5F;
+        return level.getBlockState(pos.below()).is(Blocks.GRASS_BLOCK) ? 10.0F : level.getPathfindingCostFromLightLevels(pos);
     }
 
     @Override
@@ -117,12 +116,9 @@ public abstract class Animal extends AgeableMob {
         this.loveCause = compound.hasUUID("LoveCause") ? compound.getUUID("LoveCause") : null;
     }
 
-    /**
-     * Static predicate for determining whether or not an animal can spawn at the provided location.
-     * 
-     * @param animal The animal entity to be spawned
-     */
-    public static boolean checkAnimalSpawnRules(EntityType<? extends Animal> animal, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+    public static boolean checkAnimalSpawnRules(
+        EntityType<? extends Animal> animal, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random
+    ) {
         return level.getBlockState(pos.below()).is(BlockTags.ANIMALS_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 
@@ -143,11 +139,8 @@ public abstract class Animal extends AgeableMob {
         return false;
     }
 
-    /**
-     * Get the experience points the entity currently has.
-     */
     @Override
-    protected int getExperienceReward(Player player) {
+    public int getExperienceReward() {
         return 1 + this.level.random.nextInt(3);
     }
 
@@ -166,14 +159,12 @@ public abstract class Animal extends AgeableMob {
             if (!this.level.isClientSide && i == 0 && this.canFallInLove()) {
                 this.usePlayerItem(player, hand, itemStack);
                 this.setInLove(player);
-                this.gameEvent(GameEvent.MOB_INTERACT, this.eyeBlockPosition());
                 return InteractionResult.SUCCESS;
             }
 
             if (this.isBaby()) {
                 this.usePlayerItem(player, hand, itemStack);
-                this.ageUp((int)(-i / 20 * 0.1F), true);
-                this.gameEvent(GameEvent.MOB_INTERACT, this.eyeBlockPosition());
+                this.ageUp(getSpeedUpSecondsWhenFeeding(-i), true);
                 return InteractionResult.sidedSuccess(this.level.isClientSide);
             }
 
@@ -234,7 +225,7 @@ public abstract class Animal extends AgeableMob {
     }
 
     /**
-     * Returns true if the mob is currently able to mate with the specified mob.
+     * Returns {@code true} if the mob is currently able to mate with the specified mob.
      */
     public boolean canMate(Animal otherAnimal) {
         if (otherAnimal == this) {

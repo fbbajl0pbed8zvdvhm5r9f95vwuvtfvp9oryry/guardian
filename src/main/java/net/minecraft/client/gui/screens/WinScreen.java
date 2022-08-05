@@ -16,23 +16,19 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
+import java.io.Reader;
 import java.util.List;
-import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.GsonHelper;
-import org.apache.commons.io.IOUtils;
+import net.minecraft.util.RandomSource;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -41,7 +37,7 @@ public class WinScreen extends Screen {
     private static final ResourceLocation LOGO_LOCATION = new ResourceLocation("textures/gui/title/minecraft.png");
     private static final ResourceLocation EDITION_LOCATION = new ResourceLocation("textures/gui/title/edition.png");
     private static final ResourceLocation VIGNETTE_LOCATION = new ResourceLocation("textures/misc/vignette.png");
-    private static final Component SECTION_HEADING = new TextComponent("============").withStyle(ChatFormatting.WHITE);
+    private static final Component SECTION_HEADING = Component.literal("============").withStyle(ChatFormatting.WHITE);
     private static final String NAME_PREFIX = "           ";
     private static final String OBFUSCATE_TOKEN = "" + ChatFormatting.WHITE + ChatFormatting.OBFUSCATED + ChatFormatting.GREEN + ChatFormatting.AQUA;
     private static final int LOGO_WIDTH = 274;
@@ -59,7 +55,7 @@ public class WinScreen extends Screen {
     private final float unmodifiedScrollSpeed;
 
     public WinScreen(boolean poem, Runnable onFinished) {
-        super(NarratorChatListener.NO_TITLE);
+        super(GameNarrator.NO_TITLE);
         this.poem = poem;
         this.onFinished = onFinished;
         if (!poem) {
@@ -138,22 +134,16 @@ public class WinScreen extends Screen {
     }
 
     private void wrapCreditsIO(String creditsLocation, WinScreen.CreditsReader reader) {
-        Resource resource = null;
-
-        try {
-            resource = this.minecraft.getResourceManager().getResource(new ResourceLocation(creditsLocation));
-            InputStreamReader inputStreamReader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
-            reader.read(inputStreamReader);
+        try (Reader reader2 = this.minecraft.getResourceManager().openAsReader(new ResourceLocation(creditsLocation))) {
+            reader.read(reader2);
         } catch (Exception exception) {
             LOGGER.error("Couldn't load credits", exception);
-        } finally {
-            IOUtils.closeQuietly(resource);
         }
     }
 
-    private void addPoemFile(InputStreamReader reader) throws IOException {
+    private void addPoemFile(Reader reader) throws IOException {
         BufferedReader bufferedReader = new BufferedReader(reader);
-        Random random = new Random(8124371L);
+        RandomSource randomSource = RandomSource.create(8124371L);
 
         String string;
         while ((string = bufferedReader.readLine()) != null) {
@@ -163,7 +153,7 @@ public class WinScreen extends Screen {
             while ((i = string.indexOf(OBFUSCATE_TOKEN)) != -1) {
                 String string2 = string.substring(0, i);
                 String string3 = string.substring(i + OBFUSCATE_TOKEN.length());
-                string = string2 + ChatFormatting.WHITE + ChatFormatting.OBFUSCATED + "XXXXXXXX".substring(0, random.nextInt(4) + 3) + string3;
+                string = string2 + ChatFormatting.WHITE + ChatFormatting.OBFUSCATED + "XXXXXXXX".substring(0, randomSource.nextInt(4) + 3) + string3;
             }
 
             this.addPoemLines(string);
@@ -175,12 +165,12 @@ public class WinScreen extends Screen {
         }
     }
 
-    private void addCreditsFile(InputStreamReader reader) {
+    private void addCreditsFile(Reader reader) {
         for (JsonElement jsonElement : GsonHelper.parseArray(reader)) {
             JsonObject jsonObject = jsonElement.getAsJsonObject();
             String string = jsonObject.get("section").getAsString();
             this.addCreditsLine(SECTION_HEADING, true);
-            this.addCreditsLine(new TextComponent(string).withStyle(ChatFormatting.YELLOW), true);
+            this.addCreditsLine(Component.literal(string).withStyle(ChatFormatting.YELLOW), true);
             this.addCreditsLine(SECTION_HEADING, true);
             this.addEmptyLine();
             this.addEmptyLine();
@@ -189,11 +179,11 @@ public class WinScreen extends Screen {
                 JsonObject jsonObject2 = jsonElement2.getAsJsonObject();
                 String string2 = jsonObject2.get("title").getAsString();
                 JsonArray jsonArray3 = jsonObject2.getAsJsonArray("names");
-                this.addCreditsLine(new TextComponent(string2).withStyle(ChatFormatting.GRAY), false);
+                this.addCreditsLine(Component.literal(string2).withStyle(ChatFormatting.GRAY), false);
 
                 for (JsonElement jsonElement3 : jsonArray3) {
                     String string3 = jsonElement3.getAsString();
-                    this.addCreditsLine(new TextComponent("           ").append(string3).withStyle(ChatFormatting.WHITE), false);
+                    this.addCreditsLine(Component.literal("           ").append(string3).withStyle(ChatFormatting.WHITE), false);
                 }
 
                 this.addEmptyLine();
@@ -207,7 +197,7 @@ public class WinScreen extends Screen {
     }
 
     private void addPoemLines(String text) {
-        this.lines.addAll(this.minecraft.font.split(new TextComponent(text), 274));
+        this.lines.addAll(this.minecraft.font.split(Component.literal(text), 274));
     }
 
     private void addCreditsLine(Component creditsLine, boolean centered) {
@@ -312,7 +302,7 @@ public class WinScreen extends Screen {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     interface CreditsReader {
-        void read(InputStreamReader reader) throws IOException;
+        void read(Reader reader) throws IOException;
     }
 }
 

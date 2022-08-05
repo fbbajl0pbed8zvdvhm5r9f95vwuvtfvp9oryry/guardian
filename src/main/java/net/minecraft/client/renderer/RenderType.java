@@ -183,6 +183,19 @@ public abstract class RenderType extends RenderStateShard {
             return create("entity_translucent", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, true, compositeState);
         }
     );
+    private static final BiFunction<ResourceLocation, Boolean, RenderType> ENTITY_TRANSLUCENT_EMISSIVE = Util.memoize(
+        (id, effectsOutline) -> {
+            RenderType.CompositeState compositeState = RenderType.CompositeState.builder()
+                .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
+                .setTextureState(new RenderStateShard.TextureStateShard(id, false, false))
+                .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                .setCullState(NO_CULL)
+                .setWriteMaskState(COLOR_WRITE)
+                .setOverlayState(OVERLAY)
+                .createCompositeState(effectsOutline);
+            return create("entity_translucent_emissive", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256, true, true, compositeState);
+        }
+    );
     private static final Function<ResourceLocation, RenderType> ENTITY_SMOOTH_CUTOUT = Util.memoize(
         id -> {
             RenderType.CompositeState compositeState = RenderType.CompositeState.builder()
@@ -195,12 +208,12 @@ public abstract class RenderType extends RenderStateShard {
         }
     );
     private static final BiFunction<ResourceLocation, Boolean, RenderType> BEACON_BEAM = Util.memoize(
-        (id, affectsOutline) -> {
+        (id, effectsOutline) -> {
             RenderType.CompositeState compositeState = RenderType.CompositeState.builder()
                 .setShaderState(RENDERTYPE_BEACON_BEAM_SHADER)
                 .setTextureState(new RenderStateShard.TextureStateShard(id, false, false))
-                .setTransparencyState(affectsOutline ? TRANSLUCENT_TRANSPARENCY : NO_TRANSPARENCY)
-                .setWriteMaskState(affectsOutline ? COLOR_WRITE : COLOR_DEPTH_WRITE)
+                .setTransparencyState(effectsOutline ? TRANSLUCENT_TRANSPARENCY : NO_TRANSPARENCY)
+                .setWriteMaskState(effectsOutline ? COLOR_WRITE : COLOR_DEPTH_WRITE)
                 .createCompositeState(false);
             return create("beacon_beam", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 256, false, true, compositeState);
         }
@@ -514,7 +527,7 @@ public abstract class RenderType extends RenderStateShard {
         )
     );
     private static final Function<ResourceLocation, RenderType> TEXT_INTENSITY_SEE_THROUGH = Util.memoize(
-        id -> create(
+        resourceLocation -> create(
             "text_intensity_see_through",
             DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
             VertexFormat.Mode.QUADS,
@@ -523,7 +536,7 @@ public abstract class RenderType extends RenderStateShard {
             true,
             RenderType.CompositeState.builder()
                 .setShaderState(RENDERTYPE_TEXT_INTENSITY_SEE_THROUGH_SHADER)
-                .setTextureState(new RenderStateShard.TextureStateShard(id, false, false))
+                .setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false, false))
                 .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
                 .setLightmapState(LIGHTMAP)
                 .setDepthTestState(NO_DEPTH_TEST)
@@ -610,6 +623,7 @@ public abstract class RenderType extends RenderStateShard {
             .setCullState(NO_CULL)
             .createCompositeState(false)
     );
+    private static final ImmutableList<RenderType> CHUNK_BUFFER_LAYERS = ImmutableList.of(solid(), cutoutMipped(), cutout(), translucent(), tripwire());
     private final VertexFormat format;
     private final VertexFormat.Mode mode;
     private final int bufferSize;
@@ -703,6 +717,14 @@ public abstract class RenderType extends RenderStateShard {
 
     public static RenderType entityTranslucent(ResourceLocation location) {
         return entityTranslucent(location, true);
+    }
+
+    public static RenderType entityTranslucentEmissive(ResourceLocation location, boolean bl) {
+        return ENTITY_TRANSLUCENT_EMISSIVE.apply(location, bl);
+    }
+
+    public static RenderType entityTranslucentEmissive(ResourceLocation location) {
+        return entityTranslucentEmissive(location, true);
     }
 
     public static RenderType entitySmoothCutout(ResourceLocation location) {
@@ -896,9 +918,9 @@ public abstract class RenderType extends RenderStateShard {
                 buffer.setQuadSortOrigin(cameraX, cameraY, cameraZ);
             }
 
-            buffer.end();
+            BufferBuilder.RenderedBuffer renderedBuffer = buffer.end();
             this.setupRenderState();
-            BufferUploader.end(buffer);
+            BufferUploader.drawWithShader(renderedBuffer);
             this.clearRenderState();
         }
     }
@@ -909,7 +931,7 @@ public abstract class RenderType extends RenderStateShard {
     }
 
     public static List<RenderType> chunkBufferLayers() {
-        return ImmutableList.of(solid(), cutoutMipped(), cutout(), translucent(), tripwire());
+        return CHUNK_BUFFER_LAYERS;
     }
 
     public int bufferSize() {
@@ -934,6 +956,10 @@ public abstract class RenderType extends RenderStateShard {
 
     public boolean affectsCrumbling() {
         return this.affectsCrumbling;
+    }
+
+    public boolean canConsolidateConsecutiveGeometry() {
+        return !this.mode.connectedPrimitives;
     }
 
     public Optional<RenderType> asOptional() {

@@ -17,6 +17,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
@@ -83,7 +84,7 @@ public class JfrProfiler implements JvmProfiler {
     }
 
     @Override
-    public boolean start(Environment enviroment) {
+    public boolean start(Environment environment) {
         URL uRL = JfrProfiler.class.getResource("/flightrecorder-config.jfc");
         if (uRL == null) {
             LOGGER.warn("Could not find default flight recorder config at {}", "/flightrecorder-config.jfc");
@@ -91,7 +92,7 @@ public class JfrProfiler implements JvmProfiler {
         }
 
         try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(uRL.openStream()))) {
-            return this.start(bufferedReader, enviroment);
+            return this.start(bufferedReader, environment);
         } catch (IOException iOException) {
             LOGGER.warn("Failed to start flight recorder using configuration at {}", uRL, iOException);
             return false;
@@ -120,7 +121,7 @@ public class JfrProfiler implements JvmProfiler {
         return FlightRecorder.isAvailable();
     }
 
-    private boolean start(Reader reader, Environment enviroment) {
+    private boolean start(Reader reader, Environment environment) {
         if (this.isRunning()) {
             LOGGER.warn("Profiling already in progress");
             return false;
@@ -133,9 +134,9 @@ public class JfrProfiler implements JvmProfiler {
                 CUSTOM_EVENTS.forEach(recording::enable);
                 recording.setDumpOnExit(true);
                 recording.setToDisk(true);
-                recording.setName("%s-%s-%s".formatted(enviroment.getDescription(), SharedConstants.getCurrentVersion().getName(), string));
+                recording.setName(String.format(Locale.ROOT, "%s-%s-%s", environment.getDescription(), SharedConstants.getCurrentVersion().getName(), string));
             });
-            Path path = Paths.get("debug/%s-%s.jfr".formatted(enviroment.getDescription(), string));
+            Path path = Paths.get(String.format(Locale.ROOT, "debug/%s-%s.jfr", environment.getDescription(), string));
             if (!Files.exists(path.getParent())) {
                 Files.createDirectories(path.getParent());
             }

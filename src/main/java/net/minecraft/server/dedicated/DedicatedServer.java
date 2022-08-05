@@ -1,10 +1,7 @@
 package net.minecraft.server.dedicated;
 
-import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.GameProfileRepository;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
@@ -19,8 +16,8 @@ import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.function.BooleanSupplier;
-import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.DefaultUncaughtExceptionHandlerWithName;
@@ -30,10 +27,10 @@ import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.ConsoleInput;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerInterface;
+import net.minecraft.server.Services;
 import net.minecraft.server.WorldStem;
 import net.minecraft.server.gui.MinecraftServerGui;
 import net.minecraft.server.level.ServerLevel;
@@ -63,7 +60,6 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     static final Logger LOGGER = LogUtils.getLogger();
     private static final int CONVERSION_RETRY_DELAY_MS = 5000;
     private static final int CONVERSION_RETRIES = 2;
-    private static final Pattern SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
     private final List<ConsoleInput> consoleInput = Collections.synchronizedList(Lists.newArrayList());
     @Nullable
     private QueryThreadGs4 queryThreadGs4;
@@ -75,8 +71,6 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     private MinecraftServerGui gui;
     @Nullable
     private final TextFilterClient textFilterClient;
-    @Nullable
-    private final Component resourcePackPrompt;
 
     public DedicatedServer(
         Thread serverThread,
@@ -85,27 +79,13 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         WorldStem worldStem,
         DedicatedServerSettings settings,
         DataFixer fixerUpper,
-        MinecraftSessionService sessionService,
-        GameProfileRepository profileRepository,
-        GameProfileCache profileCache,
+        Services services,
         ChunkProgressListenerFactory progressListenerFactory
     ) {
-        super(
-            serverThread,
-            storageSource,
-            packRepository,
-            worldStem,
-            Proxy.NO_PROXY,
-            fixerUpper,
-            sessionService,
-            profileRepository,
-            profileCache,
-            progressListenerFactory
-        );
+        super(serverThread, storageSource, packRepository, worldStem, Proxy.NO_PROXY, fixerUpper, services, progressListenerFactory);
         this.settings = settings;
         this.rconConsoleSource = new RconConsoleSource(this);
         this.textFilterClient = TextFilterClient.createFromConfig(settings.getProperties().textFilteringConfig);
-        this.resourcePackPrompt = parseResourcePackPrompt(settings);
     }
 
     /**
@@ -148,7 +128,6 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
         this.setPvpAllowed(dedicatedServerProperties.pvp);
         this.setFlightAllowed(dedicatedServerProperties.allowFlight);
-        this.setResourcePack(dedicatedServerProperties.resourcePack, this.getPackHash());
         this.setMotd(dedicatedServerProperties.motd);
         super.setPlayerIdleTimeout(dedicatedServerProperties.playerIdleTimeout.get());
         this.setEnforceWhitelist(dedicatedServerProperties.enforceWhitelist);
@@ -194,7 +173,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
         this.setPlayerList(new DedicatedPlayerList(this, this.registryAccess(), this.playerDataStorage));
         long l = Util.getNanos();
-        SkullBlockEntity.setup(this.getProfileCache(), this.getSessionService(), this);
+        SkullBlockEntity.setup(this.services, this);
         GameProfileCache.setUsesAuthentication(this.usesAuthentication());
         LOGGER.info("Preparing level \"{}\"", this.getLevelIdName());
         this.loadLevel();
@@ -247,34 +226,6 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         return this.settings.getProperties().spawnNpcs && super.areNpcsEnabled();
     }
 
-    public String getPackHash() {
-        DedicatedServerProperties dedicatedServerProperties = this.settings.getProperties();
-        String string;
-        if (!dedicatedServerProperties.resourcePackSha1.isEmpty()) {
-            string = dedicatedServerProperties.resourcePackSha1;
-            if (!Strings.isNullOrEmpty(dedicatedServerProperties.resourcePackHash)) {
-                LOGGER.warn("resource-pack-hash is deprecated and found along side resource-pack-sha1. resource-pack-hash will be ignored.");
-            }
-        } else if (!Strings.isNullOrEmpty(dedicatedServerProperties.resourcePackHash)) {
-            LOGGER.warn("resource-pack-hash is deprecated. Please use resource-pack-sha1 instead.");
-            string = dedicatedServerProperties.resourcePackHash;
-        } else {
-            string = "";
-        }
-
-        if (!string.isEmpty() && !SHA1.matcher(string).matches()) {
-            LOGGER.warn("Invalid sha1 for ressource-pack-sha1");
-        }
-
-        if (!dedicatedServerProperties.resourcePack.isEmpty() && string.isEmpty()) {
-            LOGGER.warn(
-                "You specified a resource pack without providing a sha1 hash. Pack will be updated on the client only if you change the name of the pack."
-            );
-        }
-
-        return string;
-    }
-
     @Override
     public DedicatedServerProperties getProperties() {
         return this.settings.getProperties();
@@ -305,18 +256,22 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         DedicatedServerProperties dedicatedServerProperties = this.getProperties();
 
         try (Writer writer = Files.newBufferedWriter(path)) {
-            writer.write(String.format("sync-chunk-writes=%s%n", dedicatedServerProperties.syncChunkWrites));
-            writer.write(String.format("gamemode=%s%n", dedicatedServerProperties.gamemode));
-            writer.write(String.format("spawn-monsters=%s%n", dedicatedServerProperties.spawnMonsters));
-            writer.write(String.format("entity-broadcast-range-percentage=%d%n", dedicatedServerProperties.entityBroadcastRangePercentage));
-            writer.write(String.format("max-world-size=%d%n", dedicatedServerProperties.maxWorldSize));
-            writer.write(String.format("spawn-npcs=%s%n", dedicatedServerProperties.spawnNpcs));
-            writer.write(String.format("view-distance=%d%n", dedicatedServerProperties.viewDistance));
-            writer.write(String.format("simulation-distance=%d%n", dedicatedServerProperties.simulationDistance));
-            writer.write(String.format("spawn-animals=%s%n", dedicatedServerProperties.spawnAnimals));
-            writer.write(String.format("generate-structures=%s%n", dedicatedServerProperties.getWorldGenSettings(this.registryAccess()).generateFeatures()));
-            writer.write(String.format("use-native=%s%n", dedicatedServerProperties.useNativeTransport));
-            writer.write(String.format("rate-limit=%d%n", dedicatedServerProperties.rateLimitPacketsPerSecond));
+            writer.write(String.format(Locale.ROOT, "sync-chunk-writes=%s%n", dedicatedServerProperties.syncChunkWrites));
+            writer.write(String.format(Locale.ROOT, "gamemode=%s%n", dedicatedServerProperties.gamemode));
+            writer.write(String.format(Locale.ROOT, "spawn-monsters=%s%n", dedicatedServerProperties.spawnMonsters));
+            writer.write(String.format(Locale.ROOT, "entity-broadcast-range-percentage=%d%n", dedicatedServerProperties.entityBroadcastRangePercentage));
+            writer.write(String.format(Locale.ROOT, "max-world-size=%d%n", dedicatedServerProperties.maxWorldSize));
+            writer.write(String.format(Locale.ROOT, "spawn-npcs=%s%n", dedicatedServerProperties.spawnNpcs));
+            writer.write(String.format(Locale.ROOT, "view-distance=%d%n", dedicatedServerProperties.viewDistance));
+            writer.write(String.format(Locale.ROOT, "simulation-distance=%d%n", dedicatedServerProperties.simulationDistance));
+            writer.write(String.format(Locale.ROOT, "spawn-animals=%s%n", dedicatedServerProperties.spawnAnimals));
+            writer.write(
+                String.format(
+                    Locale.ROOT, "generate-structures=%s%n", dedicatedServerProperties.getWorldGenSettings(this.registryAccess()).generateStructures()
+                )
+            );
+            writer.write(String.format(Locale.ROOT, "use-native=%s%n", dedicatedServerProperties.useNativeTransport));
+            writer.write(String.format(Locale.ROOT, "rate-limit=%d%n", dedicatedServerProperties.rateLimitPacketsPerSecond));
         }
     }
 
@@ -360,7 +315,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     public void handleConsoleInputs() {
         while (!this.consoleInput.isEmpty()) {
             ConsoleInput consoleInput = this.consoleInput.remove(0);
-            this.getCommands().performCommand(consoleInput.source, consoleInput.msg);
+            this.getCommands().performPrefixedCommand(consoleInput.source, consoleInput.msg);
         }
     }
 
@@ -382,12 +337,17 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         return this.getProperties().useNativeTransport;
     }
 
+    @Override
+    public boolean previewsChat() {
+        return this.getProperties().previewsChat;
+    }
+
     public DedicatedPlayerList getPlayerList() {
         return (DedicatedPlayerList)super.getPlayerList();
     }
 
     /**
-     * Returns true if this integrated server is open to LAN
+     * Returns {@code true} if this integrated server is open to LAN
      */
     @Override
     public boolean isPublished() {
@@ -512,11 +472,16 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     }
 
     /**
-     * The compression treshold. If the packet is larger than the specified amount of bytes, it will be compressed
+     * The compression threshold. If the packet is larger than the specified amount of bytes, it will be compressed
      */
     @Override
     public int getCompressionThreshold() {
         return this.getProperties().networkCompressionThreshold;
+    }
+
+    @Override
+    public boolean enforceSecureProfile() {
+        return this.getProperties().enforceSecureProfile && this.getProperties().onlineMode;
     }
 
     protected boolean convertOldUsers() {
@@ -589,6 +554,11 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         return this.getProperties().maxTickTime;
     }
 
+    @Override
+    public int getMaxChainedNeighborUpdates() {
+        return this.getProperties().maxChainedNeighborUpdates;
+    }
+
     /**
      * Used by RCon's Query in the form of "MajorServerMod 1.2.3: MyPlugin 1.3" AnotherPlugin 2.1" AndSoForth 1.0".
      */
@@ -603,12 +573,12 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     @Override
     public String runCommand(String command) {
         this.rconConsoleSource.prepareForCommand();
-        this.executeBlocking(() -> this.getCommands().performCommand(this.rconConsoleSource.createCommandSourceStack(), command));
+        this.executeBlocking(() -> this.getCommands().performPrefixedCommand(this.rconConsoleSource.createCommandSourceStack(), command));
         return this.rconConsoleSource.getCommandResponse();
     }
 
-    public void storeUsingWhiteList(boolean value) {
-        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.whiteList.update(this.registryAccess(), value));
+    public void storeUsingWhiteList(boolean bl) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.whiteList.update(this.registryAccess(), bl));
     }
 
     /**
@@ -646,35 +616,15 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         return this.textFilterClient != null ? this.textFilterClient.createContext(player.getGameProfile()) : TextFilter.DUMMY;
     }
 
-    @Override
-    public boolean isResourcePackRequired() {
-        return this.settings.getProperties().requireResourcePack;
-    }
-
     @Nullable
     @Override
     public GameType getForcedGameType() {
         return this.settings.getProperties().forceGameMode ? this.worldData.getGameType() : null;
     }
 
-    @Nullable
-    private static Component parseResourcePackPrompt(DedicatedServerSettings settings) {
-        String string = settings.getProperties().resourcePackPrompt;
-        if (!Strings.isNullOrEmpty(string)) {
-            try {
-                return Component.Serializer.fromJson(string);
-            } catch (Exception exception) {
-                LOGGER.warn("Failed to parse resource pack prompt '{}'", string, exception);
-            }
-        }
-
-        return null;
-    }
-
-    @Nullable
     @Override
-    public Component getResourcePackPrompt() {
-        return this.resourcePackPrompt;
+    public Optional<MinecraftServer.ServerResourcePackInfo> getServerResourcePack() {
+        return this.settings.getProperties().serverResourcePackInfo;
     }
 }
 

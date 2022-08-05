@@ -4,12 +4,14 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.resources.RegistryFixedCodec;
 import net.minecraft.util.VisibleForDebug;
 
 public class PoiRecord {
     private final BlockPos pos;
-    private final PoiType poiType;
+    private final Holder<PoiType> poiType;
     private int freeTickets;
     private final Runnable setDirty;
 
@@ -17,7 +19,7 @@ public class PoiRecord {
         return RecordCodecBuilder.create(
             codec -> codec.group(
                     BlockPos.CODEC.fieldOf("pos").forGetter(getter -> getter.pos),
-                    Registry.POINT_OF_INTEREST_TYPE.byNameCodec().fieldOf("type").forGetter(getter -> getter.poiType),
+                    RegistryFixedCodec.create(Registry.POINT_OF_INTEREST_TYPE_REGISTRY).fieldOf("type").forGetter(poiRecord -> poiRecord.poiType),
                     Codec.INT.fieldOf("free_tickets").orElse(0).forGetter(getter -> getter.freeTickets),
                     RecordCodecBuilder.point(executable)
                 )
@@ -25,15 +27,15 @@ public class PoiRecord {
         );
     }
 
-    private PoiRecord(BlockPos pos, PoiType poiType, int freeTickets, Runnable setDirty) {
+    private PoiRecord(BlockPos pos, Holder<PoiType> poiType, int freeTickets, Runnable setDirty) {
         this.pos = pos.immutable();
         this.poiType = poiType;
         this.freeTickets = freeTickets;
         this.setDirty = setDirty;
     }
 
-    public PoiRecord(BlockPos pos, PoiType poiType, Runnable setDirty) {
-        this(pos, poiType, poiType.getMaxTickets(), setDirty);
+    public PoiRecord(BlockPos pod, Holder<PoiType> poiType, Runnable setDirty) {
+        this(pod, poiType, poiType.value().maxTickets(), setDirty);
     }
 
     @Deprecated
@@ -53,7 +55,7 @@ public class PoiRecord {
     }
 
     protected boolean releaseTicket() {
-        if (this.freeTickets >= this.poiType.getMaxTickets()) {
+        if (this.freeTickets >= this.poiType.value().maxTickets()) {
             return false;
         }
 
@@ -67,14 +69,14 @@ public class PoiRecord {
     }
 
     public boolean isOccupied() {
-        return this.freeTickets != this.poiType.getMaxTickets();
+        return this.freeTickets != this.poiType.value().maxTickets();
     }
 
     public BlockPos getPos() {
         return this.pos;
     }
 
-    public PoiType getPoiType() {
+    public Holder<PoiType> getPoiType() {
         return this.poiType;
     }
 

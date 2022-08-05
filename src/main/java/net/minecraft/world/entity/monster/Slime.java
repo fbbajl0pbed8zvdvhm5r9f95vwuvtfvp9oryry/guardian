@@ -1,7 +1,7 @@
 package net.minecraft.world.entity.monster;
 
+import com.google.common.annotations.VisibleForTesting;
 import java.util.EnumSet;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
@@ -11,10 +11,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -38,9 +39,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.Vec3;
 
 public class Slime extends Mob implements Enemy {
@@ -64,7 +63,9 @@ public class Slime extends Mob implements Enemy {
         this.goalSelector.addGoal(3, new Slime.SlimeRandomDirectionGoal(this));
         this.goalSelector.addGoal(5, new Slime.SlimeKeepOnJumpingGoal(this));
         this.targetSelector
-            .addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, entity -> Math.abs(entity.getY() - this.getY()) <= 4.0));
+            .addGoal(
+                1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, livingEntity -> Math.abs(livingEntity.getY() - this.getY()) <= 4.0)
+            );
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
     }
 
@@ -74,7 +75,8 @@ public class Slime extends Mob implements Enemy {
         this.entityData.define(ID_SIZE, 1);
     }
 
-    protected void setSize(int size, boolean resetHealth) {
+    @VisibleForTesting
+    public void setSize(int size, boolean resetHealth) {
         int i = Mth.clamp(size, 1, 127);
         this.entityData.set(ID_SIZE, i);
         this.reapplyPosition();
@@ -287,14 +289,9 @@ public class Slime extends Mob implements Enemy {
         return this.isTiny() ? SoundEvents.SLIME_SQUISH_SMALL : SoundEvents.SLIME_SQUISH;
     }
 
-    @Override
-    protected ResourceLocation getDefaultLootTable() {
-        return this.getSize() == 1 ? this.getType().getDefaultLootTable() : BuiltInLootTables.EMPTY;
-    }
-
-    public static boolean checkSlimeSpawnRules(EntityType<Slime> slime, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+    public static boolean checkSlimeSpawnRules(EntityType<Slime> slime, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         if (level.getDifficulty() != Difficulty.PEACEFUL) {
-            if (level.getBiome(pos).is(Biomes.SWAMP)
+            if (level.getBiome(pos).is(BiomeTags.ALLOWS_SURFACE_SLIME_SPAWNS)
                 && pos.getY() > 50
                 && pos.getY() < 70
                 && random.nextFloat() < 0.5F
@@ -326,7 +323,7 @@ public class Slime extends Mob implements Enemy {
     }
 
     /**
-     * The speed it takes to move the entityliving's rotationPitch through the faceEntity method. This is only currently use in wolves.
+     * The speed it takes to move the entity's rotationPitch through the faceEntity method. This is only currently use in wolves.
      */
     @Override
     public int getMaxHeadXRot() {
@@ -334,7 +331,7 @@ public class Slime extends Mob implements Enemy {
     }
 
     /**
-     * Returns true if the slime makes a sound when it jumps (based upon the slime's size)
+     * Returns {@code true} if the slime makes a sound when it jumps (based upon the slime's size)
      */
     protected boolean doPlayJumpSound() {
         return this.getSize() > 0;
@@ -355,8 +352,9 @@ public class Slime extends Mob implements Enemy {
     public SpawnGroupData finalizeSpawn(
         ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
     ) {
-        int i = this.random.nextInt(3);
-        if (i < 2 && this.random.nextFloat() < 0.5F * difficulty.getSpecialMultiplier()) {
+        RandomSource randomSource = level.getRandom();
+        int i = randomSource.nextInt(3);
+        if (i < 2 && randomSource.nextFloat() < 0.5F * difficulty.getSpecialMultiplier()) {
             i++;
         }
 

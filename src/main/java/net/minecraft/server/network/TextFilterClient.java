@@ -2,6 +2,7 @@ package net.minecraft.server.network;
 
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableList;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.internal.Streams;
 import com.google.gson.stream.JsonReader;
@@ -28,6 +29,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
+import net.minecraft.network.chat.FilterMask;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.thread.ProcessorMailbox;
 import org.slf4j.Logger;
@@ -40,41 +42,46 @@ public class TextFilterClient implements AutoCloseable {
         thread.setName("Chat-Filter-Worker-" + WORKER_COUNT.getAndIncrement());
         return thread;
     };
+    private static final String DEFAULT_ENDPOINT = "v1/chat";
     private final URL chatEndpoint;
+    private final TextFilterClient.MessageEncoder chatEncoder;
     final URL joinEndpoint;
+    final TextFilterClient.JoinOrLeaveEncoder joinEncoder;
     final URL leaveEndpoint;
+    final TextFilterClient.JoinOrLeaveEncoder leaveEncoder;
     private final String authKey;
-    private final int ruleId;
-    private final String serverId;
-    private final String roomId;
     final TextFilterClient.IgnoreStrategy chatIgnoreStrategy;
     final ExecutorService workerPool;
 
     private TextFilterClient(
         URL chatEndpoint,
+        TextFilterClient.MessageEncoder chatEncoder,
         URL joinEndpoint,
+        TextFilterClient.JoinOrLeaveEncoder joinEncoder,
         URL leaveEndpoint,
+        TextFilterClient.JoinOrLeaveEncoder leaveEncoder,
         String authKey,
-        int ruleId,
-        String serverId,
-        String roomId,
         TextFilterClient.IgnoreStrategy chatIgnoreStrategy,
-        int i
+        int workerThreadCount
     ) {
         this.authKey = authKey;
-        this.ruleId = ruleId;
-        this.serverId = serverId;
-        this.roomId = roomId;
         this.chatIgnoreStrategy = chatIgnoreStrategy;
         this.chatEndpoint = chatEndpoint;
+        this.chatEncoder = chatEncoder;
         this.joinEndpoint = joinEndpoint;
+        this.joinEncoder = joinEncoder;
         this.leaveEndpoint = leaveEndpoint;
-        this.workerPool = Executors.newFixedThreadPool(i, THREAD_FACTORY);
+        this.leaveEncoder = leaveEncoder;
+        this.workerPool = Executors.newFixedThreadPool(workerThreadCount, THREAD_FACTORY);
     }
 
     private static URL getEndpoint(URI uRI, @Nullable JsonObject jsonObject, String string, String string2) throws MalformedURLException {
-        String string3 = jsonObject != null ? GsonHelper.getAsString(jsonObject, string, string2) : string2;
+        String string3 = getEndpointFromConfig(jsonObject, string, string2);
         return uRI.resolve("/" + string3).toURL();
+    }
+
+    private static String getEndpointFromConfig(@Nullable JsonObject jsonObject, String string, String string2) {
+        return jsonObject != null ? GsonHelper.getAsString(jsonObject, string, string2) : string2;
     }
 
     @Nullable
@@ -97,68 +104,112 @@ public class TextFilterClient implements AutoCloseable {
             int j = GsonHelper.getAsInt(jsonObject, "hashesToDrop", -1);
             int k = GsonHelper.getAsInt(jsonObject, "maxConcurrentRequests", 7);
             JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "endpoints", null);
-            URL uRL = getEndpoint(uRI, jsonObject2, "chat", "v1/chat");
+            String string5 = getEndpointFromConfig(jsonObject2, "chat", "v1/chat");
+            boolean bl = string5.equals("v1/chat");
+            URL uRL = uRI.resolve("/" + string5).toURL();
             URL uRL2 = getEndpoint(uRI, jsonObject2, "join", "v1/join");
             URL uRL3 = getEndpoint(uRI, jsonObject2, "leave", "v1/leave");
+            TextFilterClient.JoinOrLeaveEncoder joinOrLeaveEncoder = gameProfile -> {
+                JsonObject jsonObjectx = new JsonObject();
+                jsonObjectx.addProperty("server", string3);
+                jsonObjectx.addProperty("room", string4);
+                jsonObjectx.addProperty("user_id", gameProfile.getId().toString());
+                jsonObjectx.addProperty("user_display_name", gameProfile.getName());
+                return jsonObjectx;
+            };
+            TextFilterClient.MessageEncoder messageEncoder;
+            if (bl) {
+                messageEncoder = (gameProfile, string3x) -> {
+                    JsonObject jsonObjectx = new JsonObject();
+                    jsonObjectx.addProperty("rule", i);
+                    jsonObjectx.addProperty("server", string3);
+                    jsonObjectx.addProperty("room", string4);
+                    jsonObjectx.addProperty("player", gameProfile.getId().toString());
+                    jsonObjectx.addProperty("player_display_name", gameProfile.getName());
+                    jsonObjectx.addProperty("text", string3x);
+                    jsonObjectx.addProperty("language", "*");
+                    return jsonObjectx;
+                };
+            } else {
+                String string6 = String.valueOf(i);
+                messageEncoder = (gameProfile, string4x) -> {
+                    JsonObject jsonObjectx = new JsonObject();
+                    jsonObjectx.addProperty("rule_id", string6);
+                    jsonObjectx.addProperty("category", string3);
+                    jsonObjectx.addProperty("subcategory", string4);
+                    jsonObjectx.addProperty("user_id", gameProfile.getId().toString());
+                    jsonObjectx.addProperty("user_display_name", gameProfile.getName());
+                    jsonObjectx.addProperty("text", string4x);
+                    jsonObjectx.addProperty("language", "*");
+                    return jsonObjectx;
+                };
+            }
+
             TextFilterClient.IgnoreStrategy ignoreStrategy = TextFilterClient.IgnoreStrategy.select(j);
-            return new TextFilterClient(
-                uRL, uRL2, uRL3, Base64.getEncoder().encodeToString(string2.getBytes(StandardCharsets.US_ASCII)), i, string3, string4, ignoreStrategy, k
-            );
+            String string7 = Base64.getEncoder().encodeToString(string2.getBytes(StandardCharsets.US_ASCII));
+            return new TextFilterClient(uRL, messageEncoder, uRL2, joinOrLeaveEncoder, uRL3, joinOrLeaveEncoder, string7, ignoreStrategy, k);
         } catch (Exception exception) {
             LOGGER.warn("Failed to parse chat filter config {}", string, exception);
             return null;
         }
     }
 
-    void processJoinOrLeave(GameProfile gameProfile, URL uRL, Executor executor) {
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("server", this.serverId);
-        jsonObject.addProperty("room", this.roomId);
-        jsonObject.addProperty("user_id", gameProfile.getId().toString());
-        jsonObject.addProperty("user_display_name", gameProfile.getName());
+    void processJoinOrLeave(GameProfile profile, URL url, TextFilterClient.JoinOrLeaveEncoder encoder, Executor executor) {
         executor.execute(() -> {
+            JsonObject jsonObject = encoder.encode(profile);
+
             try {
-                this.processRequest(jsonObject, uRL);
+                this.processRequest(jsonObject, url);
             } catch (Exception exception) {
-                LOGGER.warn("Failed to send join/leave packet to {} for player {}", uRL, gameProfile, exception);
+                LOGGER.warn("Failed to send join/leave packet to {} for player {}", url, profile, exception);
             }
         });
     }
 
-    CompletableFuture<TextFilter.FilteredText> requestMessageProcessing(
-        GameProfile gameProfile, String string, TextFilterClient.IgnoreStrategy ignoreStrategy, Executor executor
+    CompletableFuture<FilteredText> requestMessageProcessing(
+        GameProfile profile, String text, TextFilterClient.IgnoreStrategy ignoreStrategy, Executor executor
     ) {
-        if (string.isEmpty()) {
-            return CompletableFuture.completedFuture(TextFilter.FilteredText.EMPTY);
-        }
+        return text.isEmpty() ? CompletableFuture.completedFuture(FilteredText.EMPTY) : CompletableFuture.supplyAsync(() -> {
+            JsonObject jsonObject = this.chatEncoder.encode(profile, text);
 
-        JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("rule", this.ruleId);
-        jsonObject.addProperty("server", this.serverId);
-        jsonObject.addProperty("room", this.roomId);
-        jsonObject.addProperty("player", gameProfile.getId().toString());
-        jsonObject.addProperty("player_display_name", gameProfile.getName());
-        jsonObject.addProperty("text", string);
-        return CompletableFuture.supplyAsync(() -> {
             try {
                 JsonObject jsonObject2 = this.processRequestResponse(jsonObject, this.chatEndpoint);
                 boolean bl = GsonHelper.getAsBoolean(jsonObject2, "response", false);
                 if (bl) {
-                    return TextFilter.FilteredText.passThrough(string);
+                    return FilteredText.passThrough(text);
                 }
 
                 String string2 = GsonHelper.getAsString(jsonObject2, "hashed", null);
                 if (string2 == null) {
-                    return TextFilter.FilteredText.fullyFiltered(string);
+                    return FilteredText.fullyFiltered(text);
                 }
 
-                int i = GsonHelper.getAsJsonArray(jsonObject2, "hashes").size();
-                return ignoreStrategy.shouldIgnore(string2, i) ? TextFilter.FilteredText.fullyFiltered(string) : new TextFilter.FilteredText(string, string2);
+                JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject2, "hashes");
+                FilterMask filterMask = this.parseMask(text, jsonArray, ignoreStrategy);
+                return new FilteredText(text, filterMask);
             } catch (Exception exception) {
-                LOGGER.warn("Failed to validate message '{}'", string, exception);
-                return TextFilter.FilteredText.fullyFiltered(string);
+                LOGGER.warn("Failed to validate message '{}'", text, exception);
+                return FilteredText.fullyFiltered(text);
             }
         }, executor);
+    }
+
+    private FilterMask parseMask(String text, JsonArray hashes, TextFilterClient.IgnoreStrategy ignoreStrategy) {
+        if (hashes.isEmpty()) {
+            return FilterMask.PASS_THROUGH;
+        }
+
+        if (ignoreStrategy.shouldIgnore(text, hashes.size())) {
+            return FilterMask.FULLY_FILTERED;
+        }
+
+        FilterMask filterMask = new FilterMask(text.length());
+
+        for (int i = 0; i < hashes.size(); i++) {
+            filterMask.setFiltered(hashes.get(i).getAsInt());
+        }
+
+        return filterMask;
     }
 
     @Override
@@ -182,7 +233,7 @@ public class TextFilterClient implements AutoCloseable {
             }
 
             try {
-                return Streams.parse(new JsonReader(new InputStreamReader(inputStream))).getAsJsonObject();
+                return Streams.parse(new JsonReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))).getAsJsonObject();
             } finally {
                 this.drainStream(inputStream);
             }
@@ -232,8 +283,8 @@ public class TextFilterClient implements AutoCloseable {
         }
     }
 
-    public TextFilter createContext(GameProfile gameProfile) {
-        return new TextFilterClient.PlayerContext(gameProfile);
+    public TextFilter createContext(GameProfile profile) {
+        return new TextFilterClient.PlayerContext(profile);
     }
 
     @FunctionalInterface
@@ -246,17 +297,24 @@ public class TextFilterClient implements AutoCloseable {
         }
 
         static TextFilterClient.IgnoreStrategy select(int i) {
-            switch (i) {
-                case -1:
-                    return NEVER_IGNORE;
-                case 0:
-                    return IGNORE_FULLY_FILTERED;
-                default:
-                    return ignoreOverThreshold(i);
-            }
+            return switch (i) {
+                case -1 -> NEVER_IGNORE;
+                case 0 -> IGNORE_FULLY_FILTERED;
+                default -> ignoreOverThreshold(i);
+            };
         }
 
         boolean shouldIgnore(String string, int i);
+    }
+
+    @FunctionalInterface
+    interface JoinOrLeaveEncoder {
+        JsonObject encode(GameProfile gameProfile);
+    }
+
+    @FunctionalInterface
+    interface MessageEncoder {
+        JsonObject encode(GameProfile gameProfile, String string);
     }
 
     class PlayerContext implements TextFilter {
@@ -271,29 +329,29 @@ public class TextFilterClient implements AutoCloseable {
 
         @Override
         public void join() {
-            TextFilterClient.this.processJoinOrLeave(this.profile, TextFilterClient.this.joinEndpoint, this.streamExecutor);
+            TextFilterClient.this.processJoinOrLeave(this.profile, TextFilterClient.this.joinEndpoint, TextFilterClient.this.joinEncoder, this.streamExecutor);
         }
 
         @Override
         public void leave() {
-            TextFilterClient.this.processJoinOrLeave(this.profile, TextFilterClient.this.leaveEndpoint, this.streamExecutor);
+            TextFilterClient.this.processJoinOrLeave(this.profile, TextFilterClient.this.leaveEndpoint, TextFilterClient.this.leaveEncoder, this.streamExecutor);
         }
 
         @Override
-        public CompletableFuture<List<TextFilter.FilteredText>> processMessageBundle(List<String> list) {
-            List<CompletableFuture<TextFilter.FilteredText>> list2 = list.stream()
+        public CompletableFuture<List<FilteredText>> processMessageBundle(List<String> texts) {
+            List<CompletableFuture<FilteredText>> list = texts.stream()
                 .map(
                     string -> TextFilterClient.this.requestMessageProcessing(
                         this.profile, string, TextFilterClient.this.chatIgnoreStrategy, this.streamExecutor
                     )
                 )
                 .collect(ImmutableList.toImmutableList());
-            return Util.sequenceFailFast(list2).exceptionally(throwable -> ImmutableList.of());
+            return Util.sequenceFailFast(list).exceptionally(throwable -> ImmutableList.of());
         }
 
         @Override
-        public CompletableFuture<TextFilter.FilteredText> processStreamMessage(String string) {
-            return TextFilterClient.this.requestMessageProcessing(this.profile, string, TextFilterClient.this.chatIgnoreStrategy, this.streamExecutor);
+        public CompletableFuture<FilteredText> processStreamMessage(String text) {
+            return TextFilterClient.this.requestMessageProcessing(this.profile, text, TextFilterClient.this.chatIgnoreStrategy, this.streamExecutor);
         }
     }
 

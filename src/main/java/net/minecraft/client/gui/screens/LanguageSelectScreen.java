@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Option;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
@@ -13,13 +12,11 @@ import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
 public class LanguageSelectScreen extends OptionsSubScreen {
-    private static final Component WARNING_LABEL = new TextComponent("(")
-        .append(new TranslatableComponent("options.languageWarning"))
+    private static final Component WARNING_LABEL = Component.literal("(")
+        .append(Component.translatable("options.languageWarning"))
         .append(")")
         .withStyle(ChatFormatting.GRAY);
     /**
@@ -32,7 +29,7 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     final LanguageManager languageManager;
 
     public LanguageSelectScreen(Screen lastScreen, Options options, LanguageManager languageManager) {
-        super(lastScreen, options, new TranslatableComponent("options.language"));
+        super(lastScreen, options, Component.translatable("options.language"));
         this.languageManager = languageManager;
     }
 
@@ -40,7 +37,7 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     protected void init() {
         this.packSelectionList = new LanguageSelectScreen.LanguageSelectionList(this.minecraft);
         this.addWidget(this.packSelectionList);
-        this.addRenderableWidget(Option.FORCE_UNICODE_FONT.createButton(this.options, this.width / 2 - 155, this.height - 38, 150));
+        this.addRenderableWidget(this.options.forceUnicodeFont().createButton(this.options, this.width / 2 - 155, this.height - 38, 150));
         this.addRenderableWidget(new Button(this.width / 2 - 155 + 160, this.height - 38, 150, 20, CommonComponents.GUI_DONE, button -> {
             LanguageSelectScreen.LanguageSelectionList.Entry entry = this.packSelectionList.getSelected();
             if (entry != null && !entry.language.getCode().equals(this.languageManager.getSelected().getCode())) {
@@ -136,7 +133,7 @@ public class LanguageSelectScreen extends OptionsSubScreen {
 
             @Override
             public Component getNarration() {
-                return new TranslatableComponent("narrator.select", this.language);
+                return Component.translatable("narrator.select", this.language);
             }
         }
     }

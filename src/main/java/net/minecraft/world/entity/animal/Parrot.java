@@ -5,7 +5,6 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -22,6 +21,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -103,6 +103,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         map.put(EntityType.STRAY, SoundEvents.PARROT_IMITATE_STRAY);
         map.put(EntityType.VEX, SoundEvents.PARROT_IMITATE_VEX);
         map.put(EntityType.VINDICATOR, SoundEvents.PARROT_IMITATE_VINDICATOR);
+        map.put(EntityType.WARDEN, SoundEvents.PARROT_IMITATE_WARDEN);
         map.put(EntityType.WITCH, SoundEvents.PARROT_IMITATE_WITCH);
         map.put(EntityType.WITHER, SoundEvents.PARROT_IMITATE_WITHER);
         map.put(EntityType.WITHER_SKELETON, SoundEvents.PARROT_IMITATE_WITHER_SKELETON);
@@ -133,7 +134,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     public SpawnGroupData finalizeSpawn(
         ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
     ) {
-        this.setVariant(this.random.nextInt(5));
+        this.setVariant(level.getRandom().nextInt(5));
         if (spawnData == null) {
             spawnData = new AgeableMob.AgeableMobGroupData(false);
         }
@@ -308,7 +309,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         return false;
     }
 
-    public static boolean checkParrotSpawnRules(EntityType<Parrot> parrot, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+    public static boolean checkParrotSpawnRules(EntityType<Parrot> parrot, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         return level.getBlockState(pos.below()).is(BlockTags.PARROTS_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 
@@ -322,7 +323,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     }
 
     /**
-     * Returns true if the mob is currently able to mate with the specified mob.
+     * Returns {@code true} if the mob is currently able to mate with the specified mob.
      */
     @Override
     public boolean canMate(Animal otherAnimal) {
@@ -346,7 +347,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         return getAmbient(this.level, this.level.random);
     }
 
-    public static SoundEvent getAmbient(Level level, Random random) {
+    public static SoundEvent getAmbient(Level level, RandomSource random) {
         if (level.getDifficulty() != Difficulty.PEACEFUL && random.nextInt(1000) == 0) {
             List<EntityType<?>> list = Lists.newArrayList(MOB_SOUND_MAP.keySet());
             return getImitatedSound(list.get(random.nextInt(list.size())));
@@ -393,8 +394,8 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         return getPitch(this.random);
     }
 
-    public static float getPitch(Random random) {
-        return (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F;
+    public static float getPitch(RandomSource randomSource) {
+        return (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F;
     }
 
     @Override
@@ -403,7 +404,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     }
 
     /**
-     * Returns true if this entity should push and be pushed by other entities when colliding.
+     * Returns {@code true} if this entity should push and be pushed by other entities when colliding.
      */
     @Override
     public boolean isPushable() {

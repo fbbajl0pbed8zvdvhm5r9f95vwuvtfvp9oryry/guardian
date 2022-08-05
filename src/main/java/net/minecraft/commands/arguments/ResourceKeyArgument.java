@@ -12,25 +12,34 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.synchronization.ArgumentSerializer;
+import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "012");
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_ATTRIBUTE = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("attribute.unknown", object)
+        object -> Component.translatable("attribute.unknown", object)
     );
     private static final DynamicCommandExceptionType ERROR_INVALID_FEATURE = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("commands.placefeature.invalid", object)
+        object -> Component.translatable("commands.place.feature.invalid", object)
+    );
+    private static final DynamicCommandExceptionType ERROR_INVALID_STRUCTURE = new DynamicCommandExceptionType(
+        object -> Component.translatable("commands.place.structure.invalid", object)
+    );
+    private static final DynamicCommandExceptionType ERROR_INVALID_TEMPLATE_POOL = new DynamicCommandExceptionType(
+        object -> Component.translatable("commands.place.jigsaw.invalid", object)
     );
     final ResourceKey<? extends Registry<T>> registryKey;
 
@@ -54,6 +63,13 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
         return context.getSource().getServer().registryAccess().registryOrThrow(registryKey);
     }
 
+    private static <T> Holder<T> getRegistryKeyType(
+        CommandContext<CommandSourceStack> context, String name, ResourceKey<Registry<T>> registryKey, DynamicCommandExceptionType dynamicCommandExceptionType
+    ) throws CommandSyntaxException {
+        ResourceKey<T> resourceKey = getRegistryType(context, name, registryKey, dynamicCommandExceptionType);
+        return getRegistry(context, registryKey).getHolder(resourceKey).orElseThrow(() -> dynamicCommandExceptionType.create(resourceKey.location()));
+    }
+
     public static Attribute getAttribute(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
         ResourceKey<Attribute> resourceKey = getRegistryType(context, name, Registry.ATTRIBUTE_REGISTRY, ERROR_UNKNOWN_ATTRIBUTE);
         return getRegistry(context, Registry.ATTRIBUTE_REGISTRY)
@@ -62,10 +78,15 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
     }
 
     public static Holder<ConfiguredFeature<?, ?>> getConfiguredFeature(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-        ResourceKey<ConfiguredFeature<?, ?>> resourceKey = getRegistryType(context, name, Registry.CONFIGURED_FEATURE_REGISTRY, ERROR_INVALID_FEATURE);
-        return getRegistry(context, Registry.CONFIGURED_FEATURE_REGISTRY)
-            .getHolder(resourceKey)
-            .orElseThrow(() -> ERROR_INVALID_FEATURE.create(resourceKey.location()));
+        return getRegistryKeyType(context, name, Registry.CONFIGURED_FEATURE_REGISTRY, ERROR_INVALID_FEATURE);
+    }
+
+    public static Holder<Structure> getStructure(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
+        return getRegistryKeyType(context, name, Registry.STRUCTURE_REGISTRY, ERROR_INVALID_STRUCTURE);
+    }
+
+    public static Holder<StructureTemplatePool> getStructureTemplatePool(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
+        return getRegistryKeyType(context, name, Registry.TEMPLATE_POOL_REGISTRY, ERROR_INVALID_TEMPLATE_POOL);
     }
 
     public ResourceKey<T> parse(StringReader stringReader) throws CommandSyntaxException {
@@ -74,12 +95,10 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder suggestionsBuilder) {
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
         return context.getSource() instanceof SharedSuggestionProvider sharedSuggestionProvider
-            ? sharedSuggestionProvider.suggestRegistryElements(
-                this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ELEMENTS, suggestionsBuilder, context
-            )
-            : suggestionsBuilder.buildFuture();
+            ? sharedSuggestionProvider.suggestRegistryElements(this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ELEMENTS, builder, context)
+            : builder.buildFuture();
     }
 
     @Override
@@ -87,18 +106,39 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
         return EXAMPLES;
     }
 
-    public static class Serializer implements ArgumentSerializer<ResourceKeyArgument<?>> {
-        public void serializeToNetwork(ResourceKeyArgument<?> resourceKeyArgument, FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeResourceLocation(resourceKeyArgument.registryKey.location());
+    public static class Info<T> implements ArgumentTypeInfo<ResourceKeyArgument<T>, ResourceKeyArgument.Info<T>.Template> {
+        public void serializeToNetwork(ResourceKeyArgument.Info.Template template, FriendlyByteBuf buffer) {
+            buffer.writeResourceLocation(template.registryKey.location());
         }
 
-        public ResourceKeyArgument<?> deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
-            ResourceLocation resourceLocation = friendlyByteBuf.readResourceLocation();
-            return new ResourceKeyArgument(ResourceKey.createRegistryKey(resourceLocation));
+        public ResourceKeyArgument.Info<T>.Template deserializeFromNetwork(FriendlyByteBuf buffer) {
+            ResourceLocation resourceLocation = buffer.readResourceLocation();
+            return new ResourceKeyArgument.Info.Template(ResourceKey.createRegistryKey(resourceLocation));
         }
 
-        public void serializeToJson(ResourceKeyArgument<?> resourceKeyArgument, JsonObject jsonObject) {
-            jsonObject.addProperty("registry", resourceKeyArgument.registryKey.location().toString());
+        public void serializeToJson(ResourceKeyArgument.Info.Template template, JsonObject json) {
+            json.addProperty("registry", template.registryKey.location().toString());
+        }
+
+        public ResourceKeyArgument.Info<T>.Template unpack(ResourceKeyArgument<T> argument) {
+            return new ResourceKeyArgument.Info.Template(argument.registryKey);
+        }
+
+        public final class Template implements ArgumentTypeInfo.Template<ResourceKeyArgument<T>> {
+            final ResourceKey<? extends Registry<T>> registryKey;
+
+            Template(ResourceKey<? extends Registry<T>> registryKey) {
+                this.registryKey = registryKey;
+            }
+
+            public ResourceKeyArgument<T> instantiate(CommandBuildContext context) {
+                return new ResourceKeyArgument<>(this.registryKey);
+            }
+
+            @Override
+            public ArgumentTypeInfo<ResourceKeyArgument<T>, ?> type() {
+                return Info.this;
+            }
         }
     }
 }

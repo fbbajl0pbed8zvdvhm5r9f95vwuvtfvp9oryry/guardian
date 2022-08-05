@@ -29,10 +29,10 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
     }
 
     public void render(PoseStack poseStack) {
-        if (!this.isListening && this.minecraft.options.showSubtitles) {
+        if (!this.isListening && this.minecraft.options.showSubtitles().get()) {
             this.minecraft.getSoundManager().addListener(this);
             this.isListening = true;
-        } else if (this.isListening && !this.minecraft.options.showSubtitles) {
+        } else if (this.isListening && !this.minecraft.options.showSubtitles().get()) {
             this.minecraft.getSoundManager().removeListener(this);
             this.isListening = false;
         }
@@ -80,7 +80,7 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
                 poseStack.pushPose();
                 poseStack.translate(
                     this.minecraft.getWindow().getGuiScaledWidth() - l * 1.0F - 2.0F,
-                    this.minecraft.getWindow().getGuiScaledHeight() - 30 - i * (m + 1) * 1.0F,
+                    this.minecraft.getWindow().getGuiScaledHeight() - 35 - i * (m + 1) * 1.0F,
                     0.0
                 );
                 poseStack.scale(1.0F, 1.0F, 1.0F);

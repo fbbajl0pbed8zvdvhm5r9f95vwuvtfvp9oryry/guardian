@@ -18,12 +18,12 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.blocks.BlockInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.data.CachedOutput;
 import net.minecraft.data.structures.NbtToSnbt;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
@@ -31,7 +31,6 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -277,22 +276,22 @@ public class TestCommand {
         }
 
         if (!optional.isPresent()) {
-            source.sendFailure(new TextComponent("Can't find a structure block that contains the targeted pos " + blockPos));
+            source.sendFailure(Component.literal("Can't find a structure block that contains the targeted pos " + blockPos));
             return 0;
         } else {
             StructureBlockEntity structureBlockEntity = (StructureBlockEntity)serverLevel.getBlockEntity(optional.get());
             BlockPos blockPos2 = blockPos.subtract(optional.get());
             String string2 = blockPos2.getX() + ", " + blockPos2.getY() + ", " + blockPos2.getZ();
             String string3 = structureBlockEntity.getStructurePath();
-            Component component = new TextComponent(string2)
+            Component component = Component.literal(string2)
                 .setStyle(
                     Style.EMPTY
                         .withBold(true)
                         .withColor(ChatFormatting.GREEN)
-                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent("Click to copy to clipboard")))
+                        .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("Click to copy to clipboard")))
                         .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, "final BlockPos " + string + " = new BlockPos(" + string2 + ");"))
                 );
-            source.sendSuccess(new TextComponent("Position relative to " + string3 + ": ").append(component), false);
+            source.sendSuccess(Component.literal("Position relative to " + string3 + ": ").append(component), false);
             DebugPackets.sendGameTestAddMarker(serverLevel, new BlockPos(blockPos), string2, -2147418368, 10000);
             return 1;
         }
@@ -442,7 +441,7 @@ public class TestCommand {
     }
 
     private static void say(CommandSourceStack source, String message) {
-        source.sendSuccess(new TextComponent(message), false);
+        source.sendSuccess(Component.literal(message), false);
     }
 
     private static int exportNearestTestStructure(CommandSourceStack source) {
@@ -462,8 +461,8 @@ public class TestCommand {
     private static int exportTestStructure(CommandSourceStack source, String structurePath) {
         Path path = Paths.get(StructureUtils.testStructuresDir);
         ResourceLocation resourceLocation = new ResourceLocation("minecraft", structurePath);
-        Path path2 = source.getLevel().getStructureManager().createPathToStructure(resourceLocation, ".nbt");
-        Path path3 = NbtToSnbt.convertStructure(path2, structurePath, path);
+        Path path2 = source.getLevel().getStructureManager().getPathToGeneratedStructure(resourceLocation, ".nbt");
+        Path path3 = NbtToSnbt.convertStructure(CachedOutput.NO_CACHE, path2, structurePath, path);
         if (path3 == null) {
             say(source, "Failed to export " + path2);
             return 1;
@@ -484,7 +483,7 @@ public class TestCommand {
     private static int importTestStructure(CommandSourceStack source, String structurePath) {
         Path path = Paths.get(StructureUtils.testStructuresDir, structurePath + ".snbt");
         ResourceLocation resourceLocation = new ResourceLocation("minecraft", structurePath);
-        Path path2 = source.getLevel().getStructureManager().createPathToStructure(resourceLocation, ".nbt");
+        Path path2 = source.getLevel().getStructureManager().getPathToGeneratedStructure(resourceLocation, ".nbt");
 
         try {
             BufferedReader bufferedReader = Files.newBufferedReader(path);
@@ -505,7 +504,7 @@ public class TestCommand {
     }
 
     private static void say(ServerLevel serverLevel, String message, ChatFormatting formatting) {
-        serverLevel.getPlayers(player -> true).forEach(player -> player.sendMessage(new TextComponent(formatting + message), Util.NIL_UUID));
+        serverLevel.getPlayers(player -> true).forEach(player -> player.sendSystemMessage(Component.literal(formatting + message)));
     }
 
     static class TestSummaryDisplayer implements GameTestListener {

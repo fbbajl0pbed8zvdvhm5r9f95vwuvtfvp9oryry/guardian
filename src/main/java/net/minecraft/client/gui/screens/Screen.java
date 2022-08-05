@@ -30,10 +30,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
+import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Widget;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
@@ -50,7 +50,6 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
@@ -62,7 +61,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Set<String> ALLOWED_PROTOCOLS = Sets.newHashSet("http", "https");
     private static final int EXTRA_SPACE_AFTER_FIRST_TOOLTIP_LINE = 2;
-    private static final Component USAGE_NARRATION = new TranslatableComponent("narrator.screen.usage");
+    private static final Component USAGE_NARRATION = Component.translatable("narrator.screen.usage");
     protected final Component title;
     private final List<GuiEventListener> children = Lists.newArrayList();
     private final List<NarratableEntry> narratables = Lists.newArrayList();
@@ -249,8 +248,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
             RenderSystem.disableTexture();
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
-            bufferBuilder.end();
-            BufferUploader.end(bufferBuilder);
+            BufferUploader.drawWithShader(bufferBuilder.end());
             RenderSystem.disableBlend();
             RenderSystem.enableTexture();
             MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
@@ -314,7 +312,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
             }
         } else if (clickEvent != null) {
             if (clickEvent.getAction() == ClickEvent.Action.OPEN_URL) {
-                if (!this.minecraft.options.chatLinks) {
+                if (!this.minecraft.options.chatLinks().get()) {
                     return false;
                 }
 
@@ -329,7 +327,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
                         throw new URISyntaxException(clickEvent.getValue(), "Unsupported protocol: " + string.toLowerCase(Locale.ROOT));
                     }
 
-                    if (this.minecraft.options.chatLinksPrompt) {
+                    if (this.minecraft.options.chatLinksPrompt().get()) {
                         this.clickedLink = uRI;
                         this.minecraft.setScreen(new ConfirmLinkScreen(this::confirmLink, clickEvent.getValue(), false));
                     } else {
@@ -342,9 +340,16 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
                 URI uRI2 = new File(clickEvent.getValue()).toURI();
                 this.openLink(uRI2);
             } else if (clickEvent.getAction() == ClickEvent.Action.SUGGEST_COMMAND) {
-                this.insertText(clickEvent.getValue(), true);
+                this.insertText(SharedConstants.filterText(clickEvent.getValue()), true);
             } else if (clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
-                this.sendMessage(clickEvent.getValue(), false);
+                String string2 = SharedConstants.filterText(clickEvent.getValue());
+                if (string2.startsWith("/")) {
+                    if (!this.minecraft.player.commandUnsigned(string2.substring(1))) {
+                        LOGGER.error("Not allowed to run command with signed argument from click event: '{}'", string2);
+                    }
+                } else {
+                    LOGGER.error("Failed to run command without '/' prefix from click event: '{}'", string2);
+                }
             } else if (clickEvent.getAction() == ClickEvent.Action.COPY_TO_CLIPBOARD) {
                 this.minecraft.keyboardHandler.setClipboard(clickEvent.getValue());
             } else {
@@ -357,29 +362,21 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         return false;
     }
 
-    public void sendMessage(String text) {
-        this.sendMessage(text, true);
-    }
-
-    public void sendMessage(String text, boolean addToChat) {
-        if (addToChat) {
-            this.minecraft.gui.getChat().addRecentChat(text);
-        }
-
-        this.minecraft.player.chat(text);
-    }
-
     public final void init(Minecraft minecraft, int width, int height) {
         this.minecraft = minecraft;
         this.itemRenderer = minecraft.getItemRenderer();
         this.font = minecraft.font;
         this.width = width;
         this.height = height;
+        this.rebuildWidgets();
+        this.triggerImmediateNarration(false);
+        this.suppressNarration(NARRATE_SUPPRESS_AFTER_INIT_TIME);
+    }
+
+    protected void rebuildWidgets() {
         this.clearWidgets();
         this.setFocused(null);
         this.init();
-        this.triggerImmediateNarration(false);
-        this.suppressNarration(NARRATE_SUPPRESS_AFTER_INIT_TIME);
     }
 
     @Override
@@ -533,7 +530,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     }
 
     private boolean shouldRunNarration() {
-        return NarratorChatListener.INSTANCE.isActive();
+        return this.minecraft.getNarrator().isActive();
     }
 
     public void handleDelayedNarration() {
@@ -546,7 +543,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         }
     }
 
-    protected void triggerImmediateNarration(boolean bl) {
+    public void triggerImmediateNarration(boolean bl) {
         if (this.shouldRunNarration()) {
             this.runNarration(bl);
         }
@@ -556,7 +553,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         this.narrationState.update(this::updateNarrationState);
         String string = this.narrationState.collectNarrationText(!bl);
         if (!string.isEmpty()) {
-            NarratorChatListener.INSTANCE.sayNow(string);
+            this.minecraft.getNarrator().sayNow(string);
         }
     }
 
@@ -576,10 +573,10 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
 
             if (immutableList.size() > 1) {
                 narrationElementOutput.add(
-                    NarratedElementType.POSITION, new TranslatableComponent("narrator.position.screen", narratableSearchResult.index + 1, immutableList.size())
+                    NarratedElementType.POSITION, Component.translatable("narrator.position.screen", narratableSearchResult.index + 1, immutableList.size())
                 );
                 if (narratableSearchResult.priority == NarratableEntry.NarrationPriority.FOCUSED) {
-                    narrationElementOutput.add(NarratedElementType.USAGE, new TranslatableComponent("narration.component_list.usage"));
+                    narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.component_list.usage"));
                 }
             }
 

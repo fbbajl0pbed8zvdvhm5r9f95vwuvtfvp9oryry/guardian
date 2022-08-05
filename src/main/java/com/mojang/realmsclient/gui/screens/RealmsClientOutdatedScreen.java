@@ -7,28 +7,24 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.RealmsScreen;
 
 @Environment(EnvType.CLIENT)
 public class RealmsClientOutdatedScreen extends RealmsScreen {
-    private static final Component OUTDATED_TITLE = new TranslatableComponent("mco.client.outdated.title");
-    private static final Component[] OUTDATED_MESSAGES = new Component[]{
-        new TranslatableComponent("mco.client.outdated.msg.line1"), new TranslatableComponent("mco.client.outdated.msg.line2")
+    private static final Component INCOMPATIBLE_TITLE = Component.translatable("mco.client.incompatible.title");
+    private static final Component[] INCOMPATIBLE_MESSAGES_SNAPSHOT = new Component[]{
+        Component.translatable("mco.client.incompatible.msg.line1"),
+        Component.translatable("mco.client.incompatible.msg.line2"),
+        Component.translatable("mco.client.incompatible.msg.line3")
     };
-    private static final Component INCOMPATIBLE_TITLE = new TranslatableComponent("mco.client.incompatible.title");
     private static final Component[] INCOMPATIBLE_MESSAGES = new Component[]{
-        new TranslatableComponent("mco.client.incompatible.msg.line1"),
-        new TranslatableComponent("mco.client.incompatible.msg.line2"),
-        new TranslatableComponent("mco.client.incompatible.msg.line3")
+        Component.translatable("mco.client.incompatible.msg.line1"), Component.translatable("mco.client.incompatible.msg.line2")
     };
     private final Screen lastScreen;
-    private final boolean outdated;
 
-    public RealmsClientOutdatedScreen(Screen lastScreen, boolean outdated) {
-        super(outdated ? OUTDATED_TITLE : INCOMPATIBLE_TITLE);
+    public RealmsClientOutdatedScreen(Screen lastScreen) {
+        super(INCOMPATIBLE_TITLE);
         this.lastScreen = lastScreen;
-        this.outdated = outdated;
     }
 
     @Override
@@ -42,13 +38,17 @@ public class RealmsClientOutdatedScreen extends RealmsScreen {
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(poseStack);
         drawCenteredString(poseStack, this.font, this.title, this.width / 2, row(3), 16711680);
-        Component[] components = this.outdated ? INCOMPATIBLE_MESSAGES : OUTDATED_MESSAGES;
+        Component[] components = this.getMessages();
 
         for (int i = 0; i < components.length; i++) {
             drawCenteredString(poseStack, this.font, components[i], this.width / 2, row(5) + i * 12, 16777215);
         }
 
         super.render(poseStack, mouseX, mouseY, partialTick);
+    }
+
+    private Component[] getMessages() {
+        return this.minecraft.getGame().getVersion().isStable() ? INCOMPATIBLE_MESSAGES : INCOMPATIBLE_MESSAGES_SNAPSHOT;
     }
 
     @Override

@@ -56,7 +56,7 @@ public class RangedAttribute extends Attribute {
      */
     @Override
     public double sanitizeValue(double value) {
-        return Mth.clamp(value, this.minValue, this.maxValue);
+        return Double.isNaN(value) ? this.minValue : Mth.clamp(value, this.minValue, this.maxValue);
     }
 }
 

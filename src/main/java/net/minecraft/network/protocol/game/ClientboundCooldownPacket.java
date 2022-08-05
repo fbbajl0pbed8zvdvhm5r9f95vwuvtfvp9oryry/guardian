@@ -1,5 +1,6 @@
 package net.minecraft.network.protocol.game;
 
+import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.item.Item;
@@ -14,7 +15,7 @@ public class ClientboundCooldownPacket implements Packet<ClientGamePacketListene
     }
 
     public ClientboundCooldownPacket(FriendlyByteBuf buffer) {
-        this.item = Item.byId(buffer.readVarInt());
+        this.item = buffer.readById(Registry.ITEM);
         this.duration = buffer.readVarInt();
     }
 
@@ -23,7 +24,7 @@ public class ClientboundCooldownPacket implements Packet<ClientGamePacketListene
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeVarInt(Item.getId(this.item));
+        buffer.writeId(Registry.ITEM, this.item);
         buffer.writeVarInt(this.duration);
     }
 

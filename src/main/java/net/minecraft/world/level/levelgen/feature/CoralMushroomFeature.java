@@ -1,9 +1,9 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -14,7 +14,7 @@ public class CoralMushroomFeature extends CoralFeature {
     }
 
     @Override
-    protected boolean placeFeature(LevelAccessor level, Random random, BlockPos pos, BlockState state) {
+    protected boolean placeFeature(LevelAccessor level, RandomSource random, BlockPos pos, BlockState state) {
         int i = random.nextInt(3) + 3;
         int j = random.nextInt(3) + 3;
         int k = random.nextInt(3) + 3;

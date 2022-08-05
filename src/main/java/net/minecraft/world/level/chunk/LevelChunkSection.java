@@ -24,9 +24,9 @@ public class LevelChunkSection {
     private short tickingBlockCount;
     private short tickingFluidCount;
     private final PalettedContainer<BlockState> states;
-    private final PalettedContainer<Holder<Biome>> biomes;
+    private PalettedContainerRO<Holder<Biome>> biomes;
 
-    public LevelChunkSection(int sectionY, PalettedContainer<BlockState> states, PalettedContainer<Holder<Biome>> biomes) {
+    public LevelChunkSection(int sectionY, PalettedContainer<BlockState> states, PalettedContainerRO<Holder<Biome>> biomes) {
         this.bottomBlockY = getBottomBlockY(sectionY);
         this.states = states;
         this.biomes = biomes;
@@ -167,14 +167,16 @@ public class LevelChunkSection {
         return this.states;
     }
 
-    public PalettedContainer<Holder<Biome>> getBiomes() {
+    public PalettedContainerRO<Holder<Biome>> getBiomes() {
         return this.biomes;
     }
 
     public void read(FriendlyByteBuf buffer) {
         this.nonEmptyBlockCount = buffer.readShort();
         this.states.read(buffer);
-        this.biomes.read(buffer);
+        PalettedContainer<Holder<Biome>> palettedContainer = this.biomes.recreate();
+        palettedContainer.read(buffer);
+        this.biomes = palettedContainer;
     }
 
     public void write(FriendlyByteBuf buffer) {
@@ -199,23 +201,19 @@ public class LevelChunkSection {
     }
 
     public void fillBiomesFromNoise(BiomeResolver resolver, Climate.Sampler sampler, int x, int z) {
-        PalettedContainer<Holder<Biome>> palettedContainer = this.getBiomes();
-        palettedContainer.acquire();
+        PalettedContainer<Holder<Biome>> palettedContainer = this.biomes.recreate();
+        int i = QuartPos.fromBlock(this.bottomBlockY());
+        int j = 4;
 
-        try {
-            int i = QuartPos.fromBlock(this.bottomBlockY());
-            int j = 4;
-
-            for (int k = 0; k < 4; k++) {
-                for (int l = 0; l < 4; l++) {
-                    for (int m = 0; m < 4; m++) {
-                        palettedContainer.getAndSetUnchecked(k, l, m, resolver.getNoiseBiome(x + k, i + l, z + m, sampler));
-                    }
+        for (int k = 0; k < 4; k++) {
+            for (int l = 0; l < 4; l++) {
+                for (int m = 0; m < 4; m++) {
+                    palettedContainer.getAndSetUnchecked(k, l, m, resolver.getNoiseBiome(x + k, i + l, z + m, sampler));
                 }
             }
-        } finally {
-            palettedContainer.release();
         }
+
+        this.biomes = palettedContainer;
     }
 }
 

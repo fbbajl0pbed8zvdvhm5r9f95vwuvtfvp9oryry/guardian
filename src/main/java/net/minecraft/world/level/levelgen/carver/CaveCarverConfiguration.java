@@ -2,7 +2,9 @@ package net.minecraft.world.level.levelgen.carver;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.util.valueproviders.FloatProvider;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 
@@ -30,11 +32,12 @@ public class CaveCarverConfiguration extends CarverConfiguration {
         FloatProvider yScale,
         VerticalAnchor lavaLevel,
         CarverDebugSettings debugSettings,
+        HolderSet<Block> replaceable,
         FloatProvider horizontalRadiusMultiplier,
         FloatProvider verticalRadiusMultiplier,
         FloatProvider floorLevel
     ) {
-        super(probability, y, yScale, lavaLevel, debugSettings);
+        super(probability, y, yScale, lavaLevel, debugSettings, replaceable);
         this.horizontalRadiusMultiplier = horizontalRadiusMultiplier;
         this.verticalRadiusMultiplier = verticalRadiusMultiplier;
         this.floorLevel = floorLevel;
@@ -45,12 +48,12 @@ public class CaveCarverConfiguration extends CarverConfiguration {
         HeightProvider y,
         FloatProvider yScale,
         VerticalAnchor lavaLevel,
-        boolean aquifersEnabled,
+        HolderSet<Block> replaceable,
         FloatProvider horizontalRadiusMultiplier,
         FloatProvider verticalRadiusMultiplier,
         FloatProvider floorLevel
     ) {
-        this(probability, y, yScale, lavaLevel, CarverDebugSettings.DEFAULT, horizontalRadiusMultiplier, verticalRadiusMultiplier, floorLevel);
+        this(probability, y, yScale, lavaLevel, CarverDebugSettings.DEFAULT, replaceable, horizontalRadiusMultiplier, verticalRadiusMultiplier, floorLevel);
     }
 
     public CaveCarverConfiguration(
@@ -62,6 +65,7 @@ public class CaveCarverConfiguration extends CarverConfiguration {
             config.yScale,
             config.lavaLevel,
             config.debugSettings,
+            config.replaceable,
             horizontalRadiusMultiplier,
             verticalRadiusMultiplier,
             floorLevel

@@ -3,13 +3,13 @@ package net.minecraft.client.renderer.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
-import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LightningBolt;
 
 @Environment(EnvType.CLIENT)
@@ -23,20 +23,20 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt> {
         float[] gs = new float[8];
         float f = 0.0F;
         float g = 0.0F;
-        Random random = new Random(entity.seed);
+        RandomSource randomSource = RandomSource.create(entity.seed);
 
         for (int i = 7; i >= 0; i--) {
             fs[i] = f;
             gs[i] = g;
-            f += random.nextInt(11) - 5;
-            g += random.nextInt(11) - 5;
+            f += randomSource.nextInt(11) - 5;
+            g += randomSource.nextInt(11) - 5;
         }
 
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.lightning());
         Matrix4f matrix4f = matrixStack.last().pose();
 
         for (int j = 0; j < 4; j++) {
-            Random random2 = new Random(entity.seed);
+            RandomSource randomSource2 = RandomSource.create(entity.seed);
 
             for (int k = 0; k < 3; k++) {
                 int l = 7;
@@ -56,11 +56,11 @@ public class LightningBoltRenderer extends EntityRenderer<LightningBolt> {
                     float p = h;
                     float q = n;
                     if (k == 0) {
-                        h += random2.nextInt(11) - 5;
-                        n += random2.nextInt(11) - 5;
+                        h += randomSource2.nextInt(11) - 5;
+                        n += randomSource2.nextInt(11) - 5;
                     } else {
-                        h += random2.nextInt(31) - 15;
-                        n += random2.nextInt(31) - 15;
+                        h += randomSource2.nextInt(31) - 15;
+                        n += randomSource2.nextInt(31) - 15;
                     }
 
                     float r = 0.5F;

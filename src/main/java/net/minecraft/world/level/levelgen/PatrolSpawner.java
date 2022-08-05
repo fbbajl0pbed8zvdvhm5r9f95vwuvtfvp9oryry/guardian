@@ -1,9 +1,10 @@
 package net.minecraft.world.level.levelgen;
 
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.monster.PatrollingMonster;
@@ -27,19 +28,19 @@ public class PatrolSpawner implements CustomSpawner {
             return 0;
         }
 
-        Random random = level.random;
+        RandomSource randomSource = level.random;
         this.nextTick--;
         if (this.nextTick > 0) {
             return 0;
         }
 
-        this.nextTick = this.nextTick + 12000 + random.nextInt(1200);
+        this.nextTick = this.nextTick + 12000 + randomSource.nextInt(1200);
         long l = level.getDayTime() / 24000L;
         if (l < 5L || !level.isDay()) {
             return 0;
         }
 
-        if (random.nextInt(5) != 0) {
+        if (randomSource.nextInt(5) != 0) {
             return 0;
         }
 
@@ -48,7 +49,7 @@ public class PatrolSpawner implements CustomSpawner {
             return 0;
         }
 
-        Player player = level.players().get(random.nextInt(i));
+        Player player = level.players().get(randomSource.nextInt(i));
         if (player.isSpectator()) {
             return 0;
         }
@@ -57,8 +58,8 @@ public class PatrolSpawner implements CustomSpawner {
             return 0;
         }
 
-        int j = (24 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
-        int k = (24 + random.nextInt(24)) * (random.nextBoolean() ? -1 : 1);
+        int j = (24 + randomSource.nextInt(24)) * (randomSource.nextBoolean() ? -1 : 1);
+        int k = (24 + randomSource.nextInt(24)) * (randomSource.nextBoolean() ? -1 : 1);
         BlockPos.MutableBlockPos mutableBlockPos = player.blockPosition().mutable().move(j, 0, k);
         int m = 10;
         if (!level.hasChunksAt(mutableBlockPos.getX() - 10, mutableBlockPos.getZ() - 10, mutableBlockPos.getX() + 10, mutableBlockPos.getZ() + 10)) {
@@ -66,8 +67,7 @@ public class PatrolSpawner implements CustomSpawner {
         }
 
         Holder<Biome> holder = level.getBiome(mutableBlockPos);
-        Biome.BiomeCategory biomeCategory = Biome.getBiomeCategory(holder);
-        if (biomeCategory == Biome.BiomeCategory.MUSHROOM) {
+        if (holder.is(BiomeTags.WITHOUT_PATROL_SPAWNS)) {
             return 0;
         }
 
@@ -78,21 +78,21 @@ public class PatrolSpawner implements CustomSpawner {
             n++;
             mutableBlockPos.setY(level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mutableBlockPos).getY());
             if (p == 0) {
-                if (!this.spawnPatrolMember(level, mutableBlockPos, random, true)) {
+                if (!this.spawnPatrolMember(level, mutableBlockPos, randomSource, true)) {
                     break;
                 }
             } else {
-                this.spawnPatrolMember(level, mutableBlockPos, random, false);
+                this.spawnPatrolMember(level, mutableBlockPos, randomSource, false);
             }
 
-            mutableBlockPos.setX(mutableBlockPos.getX() + random.nextInt(5) - random.nextInt(5));
-            mutableBlockPos.setZ(mutableBlockPos.getZ() + random.nextInt(5) - random.nextInt(5));
+            mutableBlockPos.setX(mutableBlockPos.getX() + randomSource.nextInt(5) - randomSource.nextInt(5));
+            mutableBlockPos.setZ(mutableBlockPos.getZ() + randomSource.nextInt(5) - randomSource.nextInt(5));
         }
 
         return n;
     }
 
-    private boolean spawnPatrolMember(ServerLevel level, BlockPos pos, Random random, boolean leader) {
+    private boolean spawnPatrolMember(ServerLevel level, BlockPos pos, RandomSource random, boolean leader) {
         BlockState blockState = level.getBlockState(pos);
         if (!NaturalSpawner.isValidEmptySpawnBlock(level, pos, blockState, blockState.getFluidState(), EntityType.PILLAGER)) {
             return false;

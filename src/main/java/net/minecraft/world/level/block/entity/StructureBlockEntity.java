@@ -3,7 +3,6 @@ package net.minecraft.world.level.block.entity;
 import java.util.Iterator;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Random;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.ResourceLocationException;
@@ -15,6 +14,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -26,9 +26,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.StructureMode;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockRotProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 public class StructureBlockEntity extends BlockEntity {
     private static final int SCAN_CORNER_BLOCKS_RANGE = 5;
@@ -334,11 +334,11 @@ public class StructureBlockEntity extends BlockEntity {
         if (this.mode == StructureMode.SAVE && !this.level.isClientSide && this.structureName != null) {
             BlockPos blockPos = this.getBlockPos().offset(this.structurePos);
             ServerLevel serverLevel = (ServerLevel)this.level;
-            StructureManager structureManager = serverLevel.getStructureManager();
+            StructureTemplateManager structureTemplateManager = serverLevel.getStructureManager();
 
             StructureTemplate structureTemplate;
             try {
-                structureTemplate = structureManager.getOrCreate(this.structureName);
+                structureTemplate = structureTemplateManager.getOrCreate(this.structureName);
             } catch (ResourceLocationException resourceLocationException) {
                 return false;
             }
@@ -347,7 +347,7 @@ public class StructureBlockEntity extends BlockEntity {
             structureTemplate.setAuthor(this.author);
             if (writeToDisk) {
                 try {
-                    return structureManager.save(this.structureName);
+                    return structureTemplateManager.save(this.structureName);
                 } catch (ResourceLocationException resourceLocationException2) {
                     return false;
                 }
@@ -363,17 +363,17 @@ public class StructureBlockEntity extends BlockEntity {
         return this.loadStructure(level, true);
     }
 
-    private static Random createRandom(long seed) {
-        return seed == 0L ? new Random(Util.getMillis()) : new Random(seed);
+    public static RandomSource createRandom(long seed) {
+        return seed == 0L ? RandomSource.create(Util.getMillis()) : RandomSource.create(seed);
     }
 
     public boolean loadStructure(ServerLevel level, boolean bl) {
         if (this.mode == StructureMode.LOAD && this.structureName != null) {
-            StructureManager structureManager = level.getStructureManager();
+            StructureTemplateManager structureTemplateManager = level.getStructureManager();
 
             Optional<StructureTemplate> optional;
             try {
-                optional = structureManager.get(this.structureName);
+                optional = structureTemplateManager.get(this.structureName);
             } catch (ResourceLocationException resourceLocationException) {
                 return false;
             }
@@ -384,13 +384,13 @@ public class StructureBlockEntity extends BlockEntity {
         }
     }
 
-    public boolean loadStructure(ServerLevel level, boolean bl, StructureTemplate structureTemplate) {
+    public boolean loadStructure(ServerLevel level, boolean bl, StructureTemplate template) {
         BlockPos blockPos = this.getBlockPos();
-        if (!StringUtil.isNullOrEmpty(structureTemplate.getAuthor())) {
-            this.author = structureTemplate.getAuthor();
+        if (!StringUtil.isNullOrEmpty(template.getAuthor())) {
+            this.author = template.getAuthor();
         }
 
-        Vec3i vec3i = structureTemplate.getSize();
+        Vec3i vec3i = template.getSize();
         boolean bl2 = this.structureSize.equals(vec3i);
         if (!bl2) {
             this.structureSize = vec3i;
@@ -414,25 +414,25 @@ public class StructureBlockEntity extends BlockEntity {
         }
 
         BlockPos blockPos2 = blockPos.offset(this.structurePos);
-        structureTemplate.placeInWorld(level, blockPos2, blockPos2, structurePlaceSettings, createRandom(this.seed), 2);
+        template.placeInWorld(level, blockPos2, blockPos2, structurePlaceSettings, createRandom(this.seed), 2);
         return true;
     }
 
     public void unloadStructure() {
         if (this.structureName != null) {
             ServerLevel serverLevel = (ServerLevel)this.level;
-            StructureManager structureManager = serverLevel.getStructureManager();
-            structureManager.remove(this.structureName);
+            StructureTemplateManager structureTemplateManager = serverLevel.getStructureManager();
+            structureTemplateManager.remove(this.structureName);
         }
     }
 
     public boolean isStructureLoadable() {
         if (this.mode == StructureMode.LOAD && !this.level.isClientSide && this.structureName != null) {
             ServerLevel serverLevel = (ServerLevel)this.level;
-            StructureManager structureManager = serverLevel.getStructureManager();
+            StructureTemplateManager structureTemplateManager = serverLevel.getStructureManager();
 
             try {
-                return structureManager.get(this.structureName).isPresent();
+                return structureTemplateManager.get(this.structureName).isPresent();
             } catch (ResourceLocationException resourceLocationException) {
                 return false;
             }

@@ -9,9 +9,9 @@ public class DoubleTag extends NumericTag {
     private static final int SELF_SIZE_IN_BITS = 128;
     public static final DoubleTag ZERO = new DoubleTag(0.0);
     public static final TagType<DoubleTag> TYPE = new TagType.StaticSize<DoubleTag>() {
-        public DoubleTag load(DataInput input, int depth, NbtAccounter accounter) throws IOException {
-            accounter.accountBits(128L);
-            return DoubleTag.valueOf(input.readDouble());
+        public DoubleTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
+            nbtAccounter.accountBits(128L);
+            return DoubleTag.valueOf(dataInput.readDouble());
         }
 
         @Override

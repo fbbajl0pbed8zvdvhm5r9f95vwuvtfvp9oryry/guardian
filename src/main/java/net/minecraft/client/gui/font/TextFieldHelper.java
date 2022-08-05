@@ -83,31 +83,22 @@ public class TextFieldHelper {
             return true;
         }
 
+        TextFieldHelper.CursorStep cursorStep = Screen.hasControlDown() ? TextFieldHelper.CursorStep.WORD : TextFieldHelper.CursorStep.CHARACTER;
         if (key == 259) {
-            this.removeCharsFromCursor(-1);
+            this.removeFromCursor(-1, cursorStep);
             return true;
         }
 
         if (key == 261) {
-            this.removeCharsFromCursor(1);
+            this.removeFromCursor(1, cursorStep);
         } else {
             if (key == 263) {
-                if (Screen.hasControlDown()) {
-                    this.moveByWords(-1, Screen.hasShiftDown());
-                } else {
-                    this.moveByChars(-1, Screen.hasShiftDown());
-                }
-
+                this.moveBy(-1, Screen.hasShiftDown(), cursorStep);
                 return true;
             }
 
             if (key == 262) {
-                if (Screen.hasControlDown()) {
-                    this.moveByWords(1, Screen.hasShiftDown());
-                } else {
-                    this.moveByChars(1, Screen.hasShiftDown());
-                }
-
+                this.moveBy(1, Screen.hasShiftDown(), cursorStep);
                 return true;
             }
 
@@ -152,6 +143,16 @@ public class TextFieldHelper {
         }
     }
 
+    public void moveBy(int i, boolean bl, TextFieldHelper.CursorStep cursorStep) {
+        switch (cursorStep) {
+            case CHARACTER:
+                this.moveByChars(i, bl);
+                break;
+            case WORD:
+                this.moveByWords(i, bl);
+        }
+    }
+
     public void moveByChars(int direction) {
         this.moveByChars(direction, false);
     }
@@ -168,6 +169,21 @@ public class TextFieldHelper {
     public void moveByWords(int direction, boolean keepSelection) {
         this.cursorPos = StringSplitter.getWordPosition(this.getMessageFn.get(), direction, this.cursorPos, true);
         this.resetSelectionIfNeeded(keepSelection);
+    }
+
+    public void removeFromCursor(int i, TextFieldHelper.CursorStep cursorStep) {
+        switch (cursorStep) {
+            case CHARACTER:
+                this.removeCharsFromCursor(i);
+                break;
+            case WORD:
+                this.removeWordsFromCursor(i);
+        }
+    }
+
+    public void removeWordsFromCursor(int i) {
+        int j = StringSplitter.getWordPosition(this.getMessageFn.get(), i, this.cursorPos, true);
+        this.removeCharsFromCursor(j - this.cursorPos);
     }
 
     public void removeCharsFromCursor(int bidiDirection) {
@@ -232,7 +248,7 @@ public class TextFieldHelper {
         this.setCursorToStart(false);
     }
 
-    private void setCursorToStart(boolean keepSelection) {
+    public void setCursorToStart(boolean keepSelection) {
         this.cursorPos = 0;
         this.resetSelectionIfNeeded(keepSelection);
     }
@@ -241,7 +257,7 @@ public class TextFieldHelper {
         this.setCursorToEnd(false);
     }
 
-    private void setCursorToEnd(boolean keepSelection) {
+    public void setCursorToEnd(boolean keepSelection) {
         this.cursorPos = this.getMessageFn.get().length();
         this.resetSelectionIfNeeded(keepSelection);
     }
@@ -275,6 +291,12 @@ public class TextFieldHelper {
 
     public boolean isSelecting() {
         return this.cursorPos != this.selectionPos;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum CursorStep {
+        CHARACTER,
+        WORD;
     }
 }
 

@@ -38,7 +38,7 @@ public interface TagType<T extends Tag> {
                 return new IOException("Invalid tag id: " + id);
             }
 
-            public EndTag load(DataInput input, int depth, NbtAccounter accounter) throws IOException {
+            public EndTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
                 throw this.createException();
             }
 

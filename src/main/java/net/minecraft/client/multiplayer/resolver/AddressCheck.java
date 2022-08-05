@@ -13,7 +13,7 @@ import net.fabricmc.api.Environment;
 public interface AddressCheck {
     boolean isAllowed(ResolvedServerAddress resolvedServerAddress);
 
-    boolean isAllowed(ServerAddress serverAdress);
+    boolean isAllowed(ServerAddress serverAddress);
 
     static AddressCheck createFromService() {
         final ImmutableList<Predicate<String>> immutableList = Streams.stream(ServiceLoader.load(BlockListSupplier.class))
@@ -29,8 +29,8 @@ public interface AddressCheck {
             }
 
             @Override
-            public boolean isAllowed(ServerAddress serverAdress) {
-                String string = serverAdress.getHost();
+            public boolean isAllowed(ServerAddress serverAddress) {
+                String string = serverAddress.getHost();
                 return immutableList.stream().noneMatch(filter -> filter.test(string));
             }
         };

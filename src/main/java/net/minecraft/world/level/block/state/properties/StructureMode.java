@@ -1,7 +1,6 @@
 package net.minecraft.world.level.block.state.properties;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.StringRepresentable;
 
 public enum StructureMode implements StringRepresentable {
@@ -15,7 +14,7 @@ public enum StructureMode implements StringRepresentable {
 
     StructureMode(String name) {
         this.name = name;
-        this.displayName = new TranslatableComponent("structure_block.mode_info." + name);
+        this.displayName = Component.translatable("structure_block.mode_info." + name);
     }
 
     @Override

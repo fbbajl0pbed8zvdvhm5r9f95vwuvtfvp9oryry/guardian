@@ -15,7 +15,7 @@ import com.mojang.serialization.DataResult;
 import java.lang.reflect.Type;
 import javax.annotation.Nullable;
 import net.minecraft.ResourceLocationException;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.GsonHelper;
 import org.apache.commons.lang3.StringUtils;
 
@@ -33,7 +33,7 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
     public static final Codec<ResourceLocation> CODEC = Codec.STRING
         .<ResourceLocation>comapFlatMap(ResourceLocation::read, ResourceLocation::toString)
         .stable();
-    private static final SimpleCommandExceptionType ERROR_INVALID = new SimpleCommandExceptionType(new TranslatableComponent("argument.id.invalid"));
+    private static final SimpleCommandExceptionType ERROR_INVALID = new SimpleCommandExceptionType(Component.translatable("argument.id.invalid"));
     public static final char NAMESPACE_SEPARATOR = ':';
     public static final String DEFAULT_NAMESPACE = "minecraft";
     public static final String REALMS_NAMESPACE = "realms";
@@ -89,6 +89,15 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
     public static ResourceLocation tryParse(String location) {
         try {
             return new ResourceLocation(location);
+        } catch (ResourceLocationException resourceLocationException) {
+            return null;
+        }
+    }
+
+    @Nullable
+    public static ResourceLocation tryBuild(String string, String string2) {
+        try {
+            return new ResourceLocation(string, string2);
         } catch (ResourceLocationException resourceLocationException) {
             return null;
         }
@@ -155,6 +164,18 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
 
     public String toDebugFileName() {
         return this.toString().replace('/', '_').replace(':', '_');
+    }
+
+    public String toLanguageKey() {
+        return this.namespace + "." + this.path;
+    }
+
+    public String toShortLanguageKey() {
+        return this.namespace.equals("minecraft") ? this.path : this.toLanguageKey();
+    }
+
+    public String toLanguageKey(String string) {
+        return string + "." + this.toLanguageKey();
     }
 
     public static ResourceLocation read(StringReader reader) throws CommandSyntaxException {

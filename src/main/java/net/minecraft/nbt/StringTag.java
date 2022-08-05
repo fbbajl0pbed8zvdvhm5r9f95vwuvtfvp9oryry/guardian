@@ -3,15 +3,17 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
+import java.io.UTFDataFormatException;
 import java.util.Objects;
+import net.minecraft.Util;
 
 public class StringTag implements Tag {
     private static final int SELF_SIZE_IN_BITS = 288;
     public static final TagType<StringTag> TYPE = new TagType.VariableSize<StringTag>() {
-        public StringTag load(DataInput input, int depth, NbtAccounter accounter) throws IOException {
-            accounter.accountBits(288L);
-            String string = input.readUTF();
-            accounter.accountBits(16 * string.length());
+        public StringTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
+            nbtAccounter.accountBits(288L);
+            String string = dataInput.readUTF();
+            nbtAccounter.accountBits(16 * string.length());
             return StringTag.valueOf(string);
         }
 
@@ -62,7 +64,12 @@ public class StringTag implements Tag {
 
     @Override
     public void write(DataOutput output) throws IOException {
-        output.writeUTF(this.data);
+        try {
+            output.writeUTF(this.data);
+        } catch (UTFDataFormatException uTFDataFormatException) {
+            Util.logAndPauseIfInIde("Failed to write NBT String", uTFDataFormatException);
+            output.writeUTF("");
+        }
     }
 
     @Override

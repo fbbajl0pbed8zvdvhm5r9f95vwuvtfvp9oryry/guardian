@@ -1,12 +1,12 @@
 package net.minecraft.world.entity.monster;
 
 import java.util.EnumSet;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.EntityDamageSource;
 import net.minecraft.world.entity.Entity;
@@ -134,8 +134,10 @@ public class Silverfish extends Monster {
         return InfestedBlock.isCompatibleHostBlock(level.getBlockState(pos.below())) ? 10.0F : super.getWalkTargetValue(pos, level);
     }
 
-    public static boolean checkSilverfishSpawnRules(EntityType<Silverfish> type, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
-        if (checkAnyLightMonsterSpawnRules(type, level, spawnType, pos, random)) {
+    public static boolean checkSilverfishSpawnRules(
+        EntityType<Silverfish> silverfish, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random
+    ) {
+        if (checkAnyLightMonsterSpawnRules(silverfish, level, spawnType, pos, random)) {
             Player player = level.getNearestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 5.0, true);
             return player == null;
         } else {
@@ -171,9 +173,9 @@ public class Silverfish extends Monster {
                 return false;
             }
 
-            Random random = this.mob.getRandom();
-            if (this.mob.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && random.nextInt(reducedTickDelay(10)) == 0) {
-                this.selectedDirection = Direction.getRandom(random);
+            RandomSource randomSource = this.mob.getRandom();
+            if (this.mob.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && randomSource.nextInt(reducedTickDelay(10)) == 0) {
+                this.selectedDirection = Direction.getRandom(randomSource);
                 BlockPos blockPos = new BlockPos(this.mob.getX(), this.mob.getY() + 0.5, this.mob.getZ()).relative(this.selectedDirection);
                 BlockState blockState = this.mob.level.getBlockState(blockPos);
                 if (InfestedBlock.isCompatibleHostBlock(blockState)) {
@@ -244,7 +246,7 @@ public class Silverfish extends Monster {
             this.lookForFriends--;
             if (this.lookForFriends <= 0) {
                 Level level = this.silverfish.level;
-                Random random = this.silverfish.getRandom();
+                RandomSource randomSource = this.silverfish.getRandom();
                 BlockPos blockPos = this.silverfish.blockPosition();
 
                 for (int i = 0; i <= 5 && i >= -5; i = (i <= 0 ? 1 : 0) - i) {
@@ -260,7 +262,7 @@ public class Silverfish extends Monster {
                                     level.setBlock(blockPos2, ((InfestedBlock)block).hostStateByInfested(level.getBlockState(blockPos2)), 3);
                                 }
 
-                                if (random.nextBoolean()) {
+                                if (randomSource.nextBoolean()) {
                                     return;
                                 }
                             }

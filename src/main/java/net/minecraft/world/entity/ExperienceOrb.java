@@ -324,7 +324,7 @@ public class ExperienceOrb extends Entity {
     }
 
     /**
-     * Returns true if it's possible to attack this entity with an item.
+     * Returns {@code true} if it's possible to attack this entity with an item.
      */
     @Override
     public boolean isAttackable() {

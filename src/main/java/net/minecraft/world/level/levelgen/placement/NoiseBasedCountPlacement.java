@@ -2,8 +2,8 @@ package net.minecraft.world.level.levelgen.placement;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 
 public class NoiseBasedCountPlacement extends RepeatingPlacement {
@@ -30,7 +30,7 @@ public class NoiseBasedCountPlacement extends RepeatingPlacement {
     }
 
     @Override
-    protected int count(Random random, BlockPos pos) {
+    protected int count(RandomSource random, BlockPos pos) {
         double d = Biome.BIOME_INFO_NOISE.getValue(pos.getX() / this.noiseFactor, pos.getZ() / this.noiseFactor, false);
         return (int)Math.ceil((d + this.noiseOffset) * this.noiseToCountRatio);
     }

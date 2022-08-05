@@ -14,7 +14,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexMultiConsumer;
 import java.util.List;
-import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -47,7 +46,9 @@ import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -92,16 +93,16 @@ public class ItemRenderer implements ResourceManagerReloadListener {
     }
 
     private void renderModelLists(BakedModel model, ItemStack stack, int combinedLight, int combinedOverlay, PoseStack matrixStack, VertexConsumer buffer) {
-        Random random = new Random();
+        RandomSource randomSource = RandomSource.create();
         long l = 42L;
 
         for (Direction direction : Direction.values()) {
-            random.setSeed(42L);
-            this.renderQuadList(matrixStack, buffer, model.getQuads(null, direction, random), stack, combinedLight, combinedOverlay);
+            randomSource.setSeed(42L);
+            this.renderQuadList(matrixStack, buffer, model.getQuads(null, direction, randomSource), stack, combinedLight, combinedOverlay);
         }
 
-        random.setSeed(42L);
-        this.renderQuadList(matrixStack, buffer, model.getQuads(null, null, random), stack, combinedLight, combinedOverlay);
+        randomSource.setSeed(42L);
+        this.renderQuadList(matrixStack, buffer, model.getQuads(null, null, randomSource), stack, combinedLight, combinedOverlay);
     }
 
     public void render(
@@ -140,7 +141,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
 
                 RenderType renderType = ItemBlockRenderTypes.getRenderType(itemStack, bl2);
                 VertexConsumer vertexConsumer;
-                if (itemStack.is(Items.COMPASS) && itemStack.hasFoil()) {
+                if (itemStack.is(ItemTags.COMPASSES) && itemStack.hasFoil()) {
                     poseStack.pushPose();
                     PoseStack.Pose pose = poseStack.last();
                     if (transformType == ItemTransforms.TransformType.GUI) {
@@ -348,22 +349,31 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         }
     }
 
-    public void renderGuiItemDecorations(Font fr, ItemStack stack, int xPosition, int yPosition) {
-        this.renderGuiItemDecorations(fr, stack, xPosition, yPosition, null);
+    public void renderGuiItemDecorations(Font font, ItemStack stack, int xPosition, int yPosition) {
+        this.renderGuiItemDecorations(font, stack, xPosition, yPosition, null);
     }
 
     /**
      * Renders the stack size and/or damage bar for the given ItemStack.
      */
-    public void renderGuiItemDecorations(Font fr, ItemStack stack, int xPosition, int yPosition, @Nullable String text) {
+    public void renderGuiItemDecorations(Font font, ItemStack stack, int xPosition, int yPosition, @Nullable String text) {
         if (!stack.isEmpty()) {
             PoseStack poseStack = new PoseStack();
             if (stack.getCount() != 1 || text != null) {
                 String string = text == null ? String.valueOf(stack.getCount()) : text;
                 poseStack.translate(0.0, 0.0, this.blitOffset + 200.0F);
                 MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-                fr.drawInBatch(
-                    string, xPosition + 19 - 2 - fr.width(string), yPosition + 6 + 3, 16777215, true, poseStack.last().pose(), bufferSource, false, 0, 15728880
+                font.drawInBatch(
+                    string,
+                    xPosition + 19 - 2 - font.width(string),
+                    yPosition + 6 + 3,
+                    16777215,
+                    true,
+                    poseStack.last().pose(),
+                    bufferSource,
+                    false,
+                    0,
+                    15728880
                 );
                 bufferSource.endBatch();
             }
@@ -409,8 +419,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         renderer.vertex(x + 0, y + height, 0.0).color(red, green, blue, alpha).endVertex();
         renderer.vertex(x + width, y + height, 0.0).color(red, green, blue, alpha).endVertex();
         renderer.vertex(x + width, y + 0, 0.0).color(red, green, blue, alpha).endVertex();
-        renderer.end();
-        BufferUploader.end(renderer);
+        BufferUploader.drawWithShader(renderer.end());
     }
 
     @Override

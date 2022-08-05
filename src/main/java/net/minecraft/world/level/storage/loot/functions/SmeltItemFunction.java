@@ -18,8 +18,8 @@ import org.slf4j.Logger;
 public class SmeltItemFunction extends LootItemConditionalFunction {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    SmeltItemFunction(LootItemCondition[] conditions) {
-        super(conditions);
+    SmeltItemFunction(LootItemCondition[] predicates) {
+        super(predicates);
     }
 
     @Override

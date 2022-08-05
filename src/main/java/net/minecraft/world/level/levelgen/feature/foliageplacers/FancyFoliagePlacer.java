@@ -2,10 +2,10 @@ package net.minecraft.world.level.levelgen.feature.foliageplacers;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Random;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.state.BlockState;
@@ -27,7 +27,7 @@ public class FancyFoliagePlacer extends BlobFoliagePlacer {
     protected void createFoliage(
         LevelSimulatedReader level,
         BiConsumer<BlockPos, BlockState> blockSetter,
-        Random random,
+        RandomSource random,
         TreeConfiguration config,
         int maxFreeTreeHeight,
         FoliagePlacer.FoliageAttachment attachment,
@@ -42,7 +42,7 @@ public class FancyFoliagePlacer extends BlobFoliagePlacer {
     }
 
     @Override
-    protected boolean shouldSkipLocation(Random random, int localX, int localY, int localZ, int range, boolean large) {
+    protected boolean shouldSkipLocation(RandomSource random, int localX, int localY, int localZ, int range, boolean large) {
         return Mth.square(localX + 0.5F) + Mth.square(localZ + 0.5F) > range * range;
     }
 }

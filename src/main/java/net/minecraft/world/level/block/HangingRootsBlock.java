@@ -74,10 +74,5 @@ public class HangingRootsBlock extends Block implements SimpleWaterloggedBlock {
 
         return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
     }
-
-    @Override
-    public BlockBehaviour.OffsetType getOffsetType() {
-        return BlockBehaviour.OffsetType.XZ;
-    }
 }
 

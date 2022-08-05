@@ -4,7 +4,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.enchantment.EnchantmentCategory;
@@ -93,9 +92,6 @@ public abstract class CreativeModeTab {
             return new ItemStack(Blocks.BOOKSHELF);
         }
 
-        /**
-         * Fills {@code items} with all items that are in this group.
-         */
         @Override
         public void fillItemList(NonNullList<ItemStack> items) {
             throw new RuntimeException("Implement exception client-side.");
@@ -125,7 +121,7 @@ public abstract class CreativeModeTab {
     public CreativeModeTab(int id, String langId) {
         this.id = id;
         this.langId = langId;
-        this.displayName = new TranslatableComponent("itemGroup." + langId);
+        this.displayName = Component.translatable("itemGroup." + langId);
         this.iconItemStack = ItemStack.EMPTY;
         TABS[id] = this;
     }
@@ -188,14 +184,14 @@ public abstract class CreativeModeTab {
     }
 
     /**
-     * returns index % 6
+     * Returns {@code index % 6}
      */
     public int getColumn() {
         return this.id % 6;
     }
 
     /**
-     * returns tabIndex < 6
+     * Returns {@code tabIndex < 6}
      */
     public boolean isTopRow() {
         return this.id < 6;

@@ -6,7 +6,7 @@ import java.util.Collection;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 
 public class KillCommand {
@@ -28,9 +28,9 @@ public class KillCommand {
         }
 
         if (targets.size() == 1) {
-            source.sendSuccess(new TranslatableComponent("commands.kill.success.single", targets.iterator().next().getDisplayName()), true);
+            source.sendSuccess(Component.translatable("commands.kill.success.single", targets.iterator().next().getDisplayName()), true);
         } else {
-            source.sendSuccess(new TranslatableComponent("commands.kill.success.multiple", targets.size()), true);
+            source.sendSuccess(Component.translatable("commands.kill.success.multiple", targets.size()), true);
         }
 
         return targets.size();

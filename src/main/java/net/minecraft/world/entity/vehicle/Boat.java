@@ -107,7 +107,7 @@ public class Boat extends Entity {
 
     @Override
     protected Entity.MovementEmission getMovementEmission() {
-        return Entity.MovementEmission.NONE;
+        return Entity.MovementEmission.EVENTS;
     }
 
     @Override
@@ -136,7 +136,7 @@ public class Boat extends Entity {
     }
 
     /**
-     * Returns true if this entity should push and be pushed by other entities when colliding.
+     * Returns {@code true} if this entity should push and be pushed by other entities when colliding.
      */
     @Override
     public boolean isPushable() {
@@ -170,11 +170,11 @@ public class Boat extends Entity {
             this.setHurtTime(10);
             this.setDamage(this.getDamage() + amount * 10.0F);
             this.markHurt();
-            this.gameEvent(GameEvent.ENTITY_DAMAGED, source.getEntity());
+            this.gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity());
             boolean bl = source.getEntity() instanceof Player && ((Player)source.getEntity()).getAbilities().instabuild;
             if (bl || this.getDamage() > 40.0F) {
                 if (!bl && this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
-                    this.spawnAtLocation(this.getDropItem());
+                    this.destroy(source);
                 }
 
                 this.discard();
@@ -184,6 +184,10 @@ public class Boat extends Entity {
         } else {
             return true;
         }
+    }
+
+    protected void destroy(DamageSource damageSource) {
+        this.spawnAtLocation(this.getDropItem());
     }
 
     @Override
@@ -203,13 +207,12 @@ public class Boat extends Entity {
                 .playLocalSound(
                     this.getX(), this.getY(), this.getZ(), this.getSwimSplashSound(), this.getSoundSource(), 1.0F, 0.8F + 0.4F * this.random.nextFloat(), false
                 );
+            this.gameEvent(GameEvent.SPLASH, this.getControllingPassenger());
         }
-
-        this.gameEvent(GameEvent.SPLASH, this.getControllingPassenger());
     }
 
     /**
-     * Applies a velocity to the entities, to push them away from eachother.
+     * Applies a velocity to the entities, to push them away from each other.
      */
     @Override
     public void push(Entity entity) {
@@ -237,6 +240,8 @@ public class Boat extends Entity {
                 return Items.ACACIA_BOAT;
             case DARK_OAK:
                 return Items.DARK_OAK_BOAT;
+            case MANGROVE:
+                return Items.MANGROVE_BOAT;
         }
     }
 
@@ -251,7 +256,7 @@ public class Boat extends Entity {
     }
 
     /**
-     * Returns true if other Entities should be prevented from moving through this Entity.
+     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
      */
     @Override
     public boolean isPickable() {
@@ -345,7 +350,6 @@ public class Boat extends Entity {
                                 1.0F,
                                 0.8F + 0.4F * this.random.nextFloat()
                             );
-                        this.level.gameEvent(this.getControllingPassenger(), GameEvent.SPLASH, new BlockPos(this.getX() + d, this.getY(), this.getZ() + e));
                     }
                 }
 
@@ -364,7 +368,7 @@ public class Boat extends Entity {
                 Entity entity = list.get(j);
                 if (!entity.hasPassenger(this)) {
                     if (bl
-                        && this.getPassengers().size() < 2
+                        && this.getPassengers().size() < this.getMaxPassengers()
                         && !entity.isPassenger()
                         && entity.getBbWidth() < this.getBbWidth()
                         && entity instanceof LivingEntity
@@ -434,7 +438,7 @@ public class Boat extends Entity {
     private void tickLerp() {
         if (this.isControlledByLocalInstance()) {
             this.lerpSteps = 0;
-            this.setPacketCoordinates(this.getX(), this.getY(), this.getZ());
+            this.syncPacketPositionCodec(this.getX(), this.getY(), this.getZ());
         }
 
         if (this.lerpSteps > 0) {
@@ -694,10 +698,14 @@ public class Boat extends Entity {
         }
     }
 
+    protected float getSinglePassengerXOffset() {
+        return 0.0F;
+    }
+
     @Override
     public void positionRider(Entity passenger) {
         if (this.hasPassenger(passenger)) {
-            float f = 0.0F;
+            float f = this.getSinglePassengerXOffset();
             float g = (float)((this.isRemoved() ? 0.01F : this.getPassengersRidingOffset()) + passenger.getMyRidingOffset());
             if (this.getPassengers().size() > 1) {
                 int i = this.getPassengers().indexOf(passenger);
@@ -717,7 +725,7 @@ public class Boat extends Entity {
             passenger.setYRot(passenger.getYRot() + this.deltaRotation);
             passenger.setYHeadRot(passenger.getYHeadRot() + this.deltaRotation);
             this.clampRotation(passenger);
-            if (passenger instanceof Animal && this.getPassengers().size() > 1) {
+            if (passenger instanceof Animal && this.getPassengers().size() == this.getMaxPassengers()) {
                 int j = passenger.getId() % 2 == 0 ? 90 : 270;
                 passenger.setYBodyRot(((Animal)passenger).yBodyRot + j);
                 passenger.setYHeadRot(passenger.getYHeadRot() + j);
@@ -910,7 +918,11 @@ public class Boat extends Entity {
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {
-        return this.getPassengers().size() < 2 && !this.isEyeInFluid(FluidTags.WATER);
+        return this.getPassengers().size() < this.getMaxPassengers() && !this.isEyeInFluid(FluidTags.WATER);
+    }
+
+    protected int getMaxPassengers() {
+        return 2;
     }
 
     /**
@@ -958,7 +970,8 @@ public class Boat extends Entity {
         BIRCH(Blocks.BIRCH_PLANKS, "birch"),
         JUNGLE(Blocks.JUNGLE_PLANKS, "jungle"),
         ACACIA(Blocks.ACACIA_PLANKS, "acacia"),
-        DARK_OAK(Blocks.DARK_OAK_PLANKS, "dark_oak");
+        DARK_OAK(Blocks.DARK_OAK_PLANKS, "dark_oak"),
+        MANGROVE(Blocks.MANGROVE_PLANKS, "mangrove");
 
         private final String name;
         private final Block planks;
@@ -982,7 +995,7 @@ public class Boat extends Entity {
         }
 
         /**
-         * Get a boat type by it's enum ordinal
+         * Get a boat type by its enum ordinal
          */
         public static Boat.Type byId(int id) {
             Boat.Type[] types = values();

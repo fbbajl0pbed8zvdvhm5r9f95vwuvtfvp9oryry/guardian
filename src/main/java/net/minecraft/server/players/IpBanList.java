@@ -20,8 +20,8 @@ public class IpBanList extends StoredUserList<String, IpBanListEntry> {
         return this.contains(string);
     }
 
-    public boolean isBanned(String ip) {
-        return this.contains(ip);
+    public boolean isBanned(String address) {
+        return this.contains(address);
     }
 
     @Nullable

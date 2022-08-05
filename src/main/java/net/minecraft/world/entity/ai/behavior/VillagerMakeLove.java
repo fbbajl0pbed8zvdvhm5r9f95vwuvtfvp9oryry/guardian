@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.Holder;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.AgeableMob;
@@ -12,6 +13,7 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.pathfinder.Path;
 
@@ -91,11 +93,12 @@ public class VillagerMakeLove extends Behavior<Villager> {
     }
 
     private Optional<BlockPos> takeVacantBed(ServerLevel level, Villager villager) {
-        return level.getPoiManager().take(PoiType.HOME.getPredicate(), pos -> this.canReach(villager, pos), villager.blockPosition(), 48);
+        return level.getPoiManager()
+            .take(holder -> holder.is(PoiTypes.HOME), (holder, blockPos) -> this.canReach(villager, blockPos, holder), villager.blockPosition(), 48);
     }
 
-    private boolean canReach(Villager villager, BlockPos pos) {
-        Path path = villager.getNavigation().createPath(pos, PoiType.HOME.getValidRange());
+    private boolean canReach(Villager villager, BlockPos pos, Holder<PoiType> poiType) {
+        Path path = villager.getNavigation().createPath(pos, poiType.value().validRange());
         return path != null && path.canReach();
     }
 

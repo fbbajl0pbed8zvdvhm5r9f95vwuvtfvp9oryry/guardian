@@ -12,7 +12,7 @@ public enum BorderStatus {
     }
 
     /**
-     * Retrieve the color that the border should be while in this state
+     * Retrieves the color that the border should be, while in this state.
      */
     public int getColor() {
         return this.color;

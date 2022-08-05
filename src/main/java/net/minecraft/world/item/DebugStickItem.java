@@ -6,9 +6,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -27,7 +25,7 @@ public class DebugStickItem extends Item {
     }
 
     /**
-     * Returns true if this item has an enchantment glint. By default, this returns <code>stack.isItemEnchanted()</code>, but other items can override it (for instance, written books always return true).
+     * Returns {@code true} if this item has an enchantment glint. By default, this returns <code>stack.isItemEnchanted()</code>, but other items can override it (for instance, written books always return true).
      * 
      * Note that if you override this method, you generally want to also call the super version (on {@link Item}) to get the glint for enchanted items. Of course, that is unnecessary if the overwritten version always returns true.
      */
@@ -46,7 +44,7 @@ public class DebugStickItem extends Item {
     }
 
     /**
-     * Called when this item is used when targetting a Block
+     * Called when this item is used when targeting a Block
      */
     @Override
     public InteractionResult useOn(UseOnContext context) {
@@ -74,7 +72,7 @@ public class DebugStickItem extends Item {
         Collection<Property<?>> collection = stateDefinition.getProperties();
         String string = Registry.BLOCK.getKey(block).toString();
         if (collection.isEmpty()) {
-            message(player, new TranslatableComponent(this.getDescriptionId() + ".empty", string));
+            message(player, Component.translatable(this.getDescriptionId() + ".empty", string));
             return false;
         }
 
@@ -88,12 +86,12 @@ public class DebugStickItem extends Item {
 
             BlockState blockState = cycleState(stateClicked, property, player.isSecondaryUseActive());
             accessor.setBlock(pos, blockState, 18);
-            message(player, new TranslatableComponent(this.getDescriptionId() + ".update", property.getName(), getNameHelper(blockState, property)));
+            message(player, Component.translatable(this.getDescriptionId() + ".update", property.getName(), getNameHelper(blockState, property)));
         } else {
             property = getRelative(collection, property, player.isSecondaryUseActive());
             String string3 = property.getName();
             compoundTag.putString(string, string3);
-            message(player, new TranslatableComponent(this.getDescriptionId() + ".select", string3, getNameHelper(stateClicked, property)));
+            message(player, Component.translatable(this.getDescriptionId() + ".select", string3, getNameHelper(stateClicked, property)));
         }
 
         return true;
@@ -108,7 +106,7 @@ public class DebugStickItem extends Item {
     }
 
     private static void message(Player player, Component messageComponent) {
-        ((ServerPlayer)player).sendMessage(messageComponent, ChatType.GAME_INFO, Util.NIL_UUID);
+        ((ServerPlayer)player).sendSystemMessage(messageComponent, true);
     }
 
     private static <T extends Comparable<T>> String getNameHelper(BlockState state, Property<T> property) {

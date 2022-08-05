@@ -1,31 +1,21 @@
 package net.minecraft.world.level.block.entity;
 
-import com.google.common.collect.Lists;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Vec3i;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.level.StructureFeatureManager;
 import net.minecraft.world.level.block.JigsawBlock;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
-import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
-import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 public class JigsawBlockEntity extends BlockEntity {
     public static final String TARGET = "target";
@@ -35,7 +25,7 @@ public class JigsawBlockEntity extends BlockEntity {
     public static final String FINAL_STATE = "final_state";
     private ResourceLocation name = new ResourceLocation("empty");
     private ResourceLocation target = new ResourceLocation("empty");
-    private ResourceLocation pool = new ResourceLocation("empty");
+    private ResourceKey<StructureTemplatePool> pool = ResourceKey.create(Registry.TEMPLATE_POOL_REGISTRY, new ResourceLocation("empty"));
     private JigsawBlockEntity.JointType joint = JigsawBlockEntity.JointType.ROLLABLE;
     private String finalState = "minecraft:air";
 
@@ -51,7 +41,7 @@ public class JigsawBlockEntity extends BlockEntity {
         return this.target;
     }
 
-    public ResourceLocation getPool() {
+    public ResourceKey<StructureTemplatePool> getPool() {
         return this.pool;
     }
 
@@ -71,7 +61,7 @@ public class JigsawBlockEntity extends BlockEntity {
         this.target = target;
     }
 
-    public void setPool(ResourceLocation pool) {
+    public void setPool(ResourceKey<StructureTemplatePool> pool) {
         this.pool = pool;
     }
 
@@ -88,7 +78,7 @@ public class JigsawBlockEntity extends BlockEntity {
         super.saveAdditional(tag);
         tag.putString("name", this.name.toString());
         tag.putString("target", this.target.toString());
-        tag.putString("pool", this.pool.toString());
+        tag.putString("pool", this.pool.location().toString());
         tag.putString("final_state", this.finalState);
         tag.putString("joint", this.joint.getSerializedName());
     }
@@ -98,7 +88,7 @@ public class JigsawBlockEntity extends BlockEntity {
         super.load(tag);
         this.name = new ResourceLocation(tag.getString("name"));
         this.target = new ResourceLocation(tag.getString("target"));
-        this.pool = new ResourceLocation(tag.getString("pool"));
+        this.pool = ResourceKey.create(Registry.TEMPLATE_POOL_REGISTRY, new ResourceLocation(tag.getString("pool")));
         this.finalState = tag.getString("final_state");
         this.joint = JigsawBlockEntity.JointType.byName(tag.getString("joint"))
             .orElseGet(
@@ -118,25 +108,10 @@ public class JigsawBlockEntity extends BlockEntity {
     }
 
     public void generate(ServerLevel level, int levels, boolean keepJigsaws) {
-        ChunkGenerator chunkGenerator = level.getChunkSource().getGenerator();
-        StructureManager structureManager = level.getStructureManager();
-        StructureFeatureManager structureFeatureManager = level.structureFeatureManager();
-        Random random = level.getRandom();
-        BlockPos blockPos = this.getBlockPos();
-        List<PoolElementStructurePiece> list = Lists.newArrayList();
-        StructureTemplate structureTemplate = new StructureTemplate();
-        structureTemplate.fillFromWorld(level, blockPos, new Vec3i(1, 1, 1), false, null);
-        StructurePoolElement structurePoolElement = new SinglePoolElement(structureTemplate);
-        PoolElementStructurePiece poolElementStructurePiece = new PoolElementStructurePiece(
-            structureManager, structurePoolElement, blockPos, 1, Rotation.NONE, new BoundingBox(blockPos)
-        );
-        JigsawPlacement.addPieces(
-            level.registryAccess(), poolElementStructurePiece, levels, PoolElementStructurePiece::new, chunkGenerator, structureManager, list, random, level
-        );
-
-        for (PoolElementStructurePiece poolElementStructurePiece2 : list) {
-            poolElementStructurePiece2.place(level, structureFeatureManager, chunkGenerator, random, BoundingBox.infinite(), blockPos, keepJigsaws);
-        }
+        BlockPos blockPos = this.getBlockPos().relative(this.getBlockState().getValue(JigsawBlock.ORIENTATION).front());
+        Registry<StructureTemplatePool> registry = level.registryAccess().registryOrThrow(Registry.TEMPLATE_POOL_REGISTRY);
+        Holder<StructureTemplatePool> holder = registry.getHolderOrThrow(this.pool);
+        JigsawPlacement.generateJigsaw(level, holder, this.target, levels, blockPos, keepJigsaws);
     }
 
     public enum JointType implements StringRepresentable {
@@ -159,7 +134,7 @@ public class JigsawBlockEntity extends BlockEntity {
         }
 
         public Component getTranslatedName() {
-            return new TranslatableComponent("jigsaw_block.joint." + this.name);
+            return Component.translatable("jigsaw_block.joint." + this.name);
         }
     }
 }

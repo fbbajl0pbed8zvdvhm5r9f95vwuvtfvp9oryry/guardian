@@ -71,76 +71,76 @@ public abstract class Settings<T extends Settings<T>> {
     }
 
     @Nullable
-    protected <V> V getLegacy(String key, Function<String, V> serializer) {
+    protected <V> V getLegacy(String key, Function<String, V> function) {
         String string = this.getStringRaw(key);
         if (string == null) {
             return null;
         }
 
         this.properties.remove(key);
-        return serializer.apply(string);
+        return function.apply(string);
     }
 
-    protected <V> V get(String key, Function<String, V> deserializer, Function<V, String> serializer, V defaultValue) {
+    protected <V> V get(String key, Function<String, V> function, Function<V, String> toString, V value) {
         String string = this.getStringRaw(key);
-        V object = MoreObjects.firstNonNull(string != null ? deserializer.apply(string) : null, defaultValue);
-        this.properties.put(key, serializer.apply(object));
+        V object = MoreObjects.firstNonNull(string != null ? function.apply(string) : null, value);
+        this.properties.put(key, toString.apply(object));
         return object;
     }
 
-    protected <V> Settings<T>.MutableValue<V> getMutable(String key, Function<String, V> deserializer, Function<V, String> serializer, V defaultValue) {
+    protected <V> Settings<T>.MutableValue<V> getMutable(String key, Function<String, V> function, Function<V, String> toString, V value) {
         String string = this.getStringRaw(key);
-        V object = MoreObjects.firstNonNull(string != null ? deserializer.apply(string) : null, defaultValue);
-        this.properties.put(key, serializer.apply(object));
-        return new Settings.MutableValue<>(key, object, serializer);
+        V object = MoreObjects.firstNonNull(string != null ? function.apply(string) : null, value);
+        this.properties.put(key, toString.apply(object));
+        return new Settings.MutableValue<>(key, object, toString);
     }
 
-    protected <V> V get(String key, Function<String, V> deserializer, UnaryOperator<V> unaryOperator, Function<V, String> serializer, V defaultValue) {
+    protected <V> V get(String key, Function<String, V> function, UnaryOperator<V> unaryOperator, Function<V, String> toString, V value) {
         return this.get(key, string -> {
-            V object = deserializer.apply(string);
+            V object = function.apply(string);
             return object != null ? unaryOperator.apply(object) : null;
-        }, serializer, defaultValue);
+        }, toString, value);
     }
 
-    protected <V> V get(String key, Function<String, V> deserializer, V defaultValue) {
-        return this.get(key, deserializer, Objects::toString, defaultValue);
+    protected <V> V get(String key, Function<String, V> function, V value) {
+        return this.get(key, function, Objects::toString, value);
     }
 
-    protected <V> Settings<T>.MutableValue<V> getMutable(String key, Function<String, V> deserializer, V defaultValue) {
-        return this.getMutable(key, deserializer, Objects::toString, defaultValue);
+    protected <V> Settings<T>.MutableValue<V> getMutable(String key, Function<String, V> function, V value) {
+        return this.getMutable(key, function, Objects::toString, value);
     }
 
-    protected String get(String key, String defaultValue) {
-        return this.get(key, Function.identity(), Function.identity(), defaultValue);
+    protected String get(String key, String value) {
+        return this.get(key, Function.identity(), Function.identity(), value);
     }
 
     @Nullable
-    protected String getLegacyString(String key) {
-        return this.getLegacy(key, Function.identity());
+    protected String getLegacyString(String string) {
+        return this.getLegacy(string, Function.identity());
     }
 
-    protected int get(String key, int defaultValue) {
-        return this.get(key, wrapNumberDeserializer(Integer::parseInt), Integer.valueOf(defaultValue));
+    protected int get(String key, int value) {
+        return this.get(key, wrapNumberDeserializer(Integer::parseInt), Integer.valueOf(value));
     }
 
-    protected Settings<T>.MutableValue<Integer> getMutable(String key, int defaultValue) {
-        return this.getMutable(key, wrapNumberDeserializer(Integer::parseInt), defaultValue);
+    protected Settings<T>.MutableValue<Integer> getMutable(String key, int value) {
+        return this.getMutable(key, wrapNumberDeserializer(Integer::parseInt), value);
     }
 
-    protected int get(String key, UnaryOperator<Integer> unaryOperator, int defaultValue) {
-        return this.get(key, wrapNumberDeserializer(Integer::parseInt), unaryOperator, Objects::toString, defaultValue);
+    protected int get(String key, UnaryOperator<Integer> unaryOperator, int value) {
+        return this.get(key, wrapNumberDeserializer(Integer::parseInt), unaryOperator, Objects::toString, value);
     }
 
     protected long get(String key, long value) {
         return this.get(key, wrapNumberDeserializer(Long::parseLong), value);
     }
 
-    protected boolean get(String key, boolean defaultValue) {
-        return this.get(key, Boolean::valueOf, defaultValue);
+    protected boolean get(String key, boolean value) {
+        return this.get(key, Boolean::valueOf, value);
     }
 
-    protected Settings<T>.MutableValue<Boolean> getMutable(String key, boolean defaultValue) {
-        return this.getMutable(key, Boolean::valueOf, defaultValue);
+    protected Settings<T>.MutableValue<Boolean> getMutable(String key, boolean value) {
+        return this.getMutable(key, Boolean::valueOf, value);
     }
 
     @Nullable
@@ -172,9 +172,9 @@ public abstract class Settings<T extends Settings<T>> {
             return this.value;
         }
 
-        public T update(RegistryAccess registryAccess, V value) {
+        public T update(RegistryAccess registryAccess, V object) {
             Properties properties = Settings.this.cloneProperties();
-            properties.put(this.key, this.serializer.apply(value));
+            properties.put(this.key, this.serializer.apply(object));
             return Settings.this.reload(registryAccess, properties);
         }
     }

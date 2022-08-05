@@ -19,9 +19,9 @@ public class HumanoidMobRenderer<T extends Mob, M extends HumanoidModel<T>> exte
 
     public HumanoidMobRenderer(EntityRendererProvider.Context context, M model, float shadowRadius, float scaleX, float scaleY, float scaleZ) {
         super(context, model, shadowRadius);
-        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), scaleX, scaleY, scaleZ));
+        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), scaleX, scaleY, scaleZ, context.getItemInHandRenderer()));
         this.addLayer(new ElytraLayer<>(this, context.getModelSet()));
-        this.addLayer(new ItemInHandLayer<>(this));
+        this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
     }
 
     /**

@@ -311,7 +311,7 @@ public class Scoreboard {
     }
 
     /**
-     * Returns 'list' for 0, 'sidebar' for 1, 'belowName for 2, otherwise null.
+     * Returns 'list' for 0, 'sidebar' for 1, 'belowName' for 2, otherwise null.
      */
     public static String getDisplaySlotName(int id) {
         switch (id) {

@@ -1,11 +1,11 @@
 package net.minecraft.world.level.levelgen.carver;
 
 import com.mojang.serialization.Codec;
-import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.CarvingMask;
@@ -20,7 +20,7 @@ public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
         super(codec);
     }
 
-    public boolean isStartChunk(CanyonCarverConfiguration config, Random random) {
+    public boolean isStartChunk(CanyonCarverConfiguration config, RandomSource random) {
         return random.nextFloat() <= config.probability;
     }
 
@@ -38,7 +38,7 @@ public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
         CanyonCarverConfiguration config,
         ChunkAccess chunk,
         Function<BlockPos, Holder<Biome>> biomeAccessor,
-        Random random,
+        RandomSource random,
         Aquifer aquifer,
         ChunkPos chunkPos,
         CarvingMask carvingMask
@@ -75,16 +75,16 @@ public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
         double horizontalVerticalRatio,
         CarvingMask carvingMask
     ) {
-        Random random = new Random(seed);
-        float[] fs = this.initWidthFactors(context, config, random);
+        RandomSource randomSource = RandomSource.create(seed);
+        float[] fs = this.initWidthFactors(context, config, randomSource);
         float f = 0.0F;
         float g = 0.0F;
 
         for (int i = branchIndex; i < branchCount; i++) {
             double d = 1.5 + Mth.sin(i * (float) Math.PI / branchCount) * thickness;
             double e = d * horizontalVerticalRatio;
-            d *= config.shape.horizontalRadiusFactor.sample(random);
-            e = this.updateVerticalRadius(config, random, e, branchCount, i);
+            d *= config.shape.horizontalRadiusFactor.sample(randomSource);
+            e = this.updateVerticalRadius(config, randomSource, e, branchCount, i);
             float h = Mth.cos(pitch);
             float j = Mth.sin(pitch);
             x += Mth.cos(yaw) * h;
@@ -95,9 +95,9 @@ public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
             yaw += f * 0.05F;
             g *= 0.8F;
             f *= 0.5F;
-            g += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 2.0F;
-            f += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 4.0F;
-            if (random.nextInt(4) != 0) {
+            g += (randomSource.nextFloat() - randomSource.nextFloat()) * randomSource.nextFloat() * 2.0F;
+            f += (randomSource.nextFloat() - randomSource.nextFloat()) * randomSource.nextFloat() * 4.0F;
+            if (randomSource.nextInt(4) != 0) {
                 if (!canReach(chunk.getPos(), x, z, i, branchCount, thickness)) {
                     return;
                 }
@@ -124,7 +124,7 @@ public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
      * Generates a random array full of width factors which are used to create the uneven walls of a ravine.
      * @return An array of length {@code context.getGenDepth()}, populated with values between 1.0 and 2.0 inclusive.
      */
-    private float[] initWidthFactors(CarvingContext context, CanyonCarverConfiguration config, Random random) {
+    private float[] initWidthFactors(CarvingContext context, CanyonCarverConfiguration config, RandomSource random) {
         int i = context.getGenDepth();
         float[] fs = new float[i];
         float f = 1.0F;
@@ -140,7 +140,7 @@ public class CanyonWorldCarver extends WorldCarver<CanyonCarverConfiguration> {
         return fs;
     }
 
-    private double updateVerticalRadius(CanyonCarverConfiguration config, Random random, double d, float f, float g) {
+    private double updateVerticalRadius(CanyonCarverConfiguration config, RandomSource random, double d, float f, float g) {
         float h = 1.0F - Mth.abs(0.5F - g / f) * 2.0F;
         float i = config.shape.verticalRadiusDefaultFactor + config.shape.verticalRadiusCenterFactor * h;
         return i * d * Mth.randomBetween(random, 0.75F, 1.0F);

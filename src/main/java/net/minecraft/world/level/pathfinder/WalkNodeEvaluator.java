@@ -43,7 +43,6 @@ public class WalkNodeEvaluator extends NodeEvaluator {
 
     /**
      * This method is called when all nodes have been processed and PathEntity is created.
-     * {@link net.minecraft.world.pathfinder.WalkNodeProcessor WalkNodeProcessor} uses this to change its field {@link net.minecraft.world.pathfinder.WalkNodeProcessor#avoidsWater avoidsWater}
      */
     @Override
     public void done() {
@@ -53,6 +52,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         super.done();
     }
 
+    @Nullable
     @Override
     public Node getStart() {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
@@ -101,17 +101,22 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 || this.hasPositiveMalus(mutableBlockPos.set(aABB.minX, i, aABB.maxZ))
                 || this.hasPositiveMalus(mutableBlockPos.set(aABB.maxX, i, aABB.minZ))
                 || this.hasPositiveMalus(mutableBlockPos.set(aABB.maxX, i, aABB.maxZ))) {
-                Node node = this.getNode(mutableBlockPos);
-                node.type = this.getBlockPathType(this.mob, node.asBlockPos());
-                node.costMalus = this.mob.getPathfindingMalus(node.type);
-                return node;
+                return this.getStartNode(mutableBlockPos);
             }
         }
 
-        Node node2 = this.getNode(blockPos2.getX(), i, blockPos2.getZ());
-        node2.type = this.getBlockPathType(this.mob, node2.asBlockPos());
-        node2.costMalus = this.mob.getPathfindingMalus(node2.type);
-        return node2;
+        return this.getStartNode(new BlockPos(blockPos2.getX(), i, blockPos2.getZ()));
+    }
+
+    @Nullable
+    protected Node getStartNode(BlockPos blockPos) {
+        Node node = this.getNode(blockPos);
+        if (node != null) {
+            node.type = this.getBlockPathType(this.mob, node.asBlockPos());
+            node.costMalus = this.mob.getPathfindingMalus(node.type);
+        }
+
+        return node;
     }
 
     private boolean hasPositiveMalus(BlockPos pos) {
@@ -119,9 +124,10 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         return this.mob.getPathfindingMalus(blockPathTypes) >= 0.0F;
     }
 
+    @Nullable
     @Override
     public Target getGoal(double x, double y, double z) {
-        return new Target(this.getNode(Mth.floor(x), Mth.floor(y), Mth.floor(z)));
+        return this.getTargetFromNode(this.getNode(Mth.floor(x), Mth.floor(y), Mth.floor(z)));
     }
 
     @Override
@@ -197,9 +203,17 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         }
     }
 
+    private static boolean doesBlockHavePartialCollision(BlockPathTypes blockPathTypes) {
+        return blockPathTypes == BlockPathTypes.FENCE || blockPathTypes == BlockPathTypes.DOOR_WOOD_CLOSED || blockPathTypes == BlockPathTypes.DOOR_IRON_CLOSED;
+    }
+
     private boolean canReachWithoutCollision(Node node) {
-        Vec3 vec3 = new Vec3(node.x - this.mob.getX(), node.y - this.mob.getY(), node.z - this.mob.getZ());
         AABB aABB = this.mob.getBoundingBox();
+        Vec3 vec3 = new Vec3(
+            node.x - this.mob.getX() + aABB.getXsize() / 2.0,
+            node.y - this.mob.getY() + aABB.getYsize() / 2.0,
+            node.z - this.mob.getZ() + aABB.getZsize() / 2.0
+        );
         int i = Mth.ceil(vec3.length() / aABB.getSize());
         vec3 = vec3.scale(1.0F / i);
 
@@ -240,12 +254,10 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         float f = this.mob.getPathfindingMalus(blockPathTypes2);
         double g = this.mob.getBbWidth() / 2.0;
         if (f >= 0.0F) {
-            node = this.getNode(x, y, z);
-            node.type = blockPathTypes2;
-            node.costMalus = Math.max(node.costMalus, f);
+            node = this.getNodeAndUpdateCostToMax(x, y, z, blockPathTypes2, f);
         }
 
-        if (blockPathTypes == BlockPathTypes.FENCE && node != null && node.costMalus >= 0.0F && !this.canReachWithoutCollision(node)) {
+        if (doesBlockHavePartialCollision(blockPathTypes) && node != null && node.costMalus >= 0.0F && !this.canReachWithoutCollision(node)) {
             node = null;
         }
 
@@ -285,9 +297,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                         return node;
                     }
 
-                    node = this.getNode(x, y, z);
-                    node.type = blockPathTypes2;
-                    node.costMalus = Math.max(node.costMalus, this.mob.getPathfindingMalus(blockPathTypes2));
+                    node = this.getNodeAndUpdateCostToMax(x, y, z, blockPathTypes2, this.mob.getPathfindingMalus(blockPathTypes2));
                 }
             }
 
@@ -297,42 +307,33 @@ public class WalkNodeEvaluator extends NodeEvaluator {
 
                 while (blockPathTypes2 == BlockPathTypes.OPEN) {
                     if (--y < this.mob.level.getMinBuildHeight()) {
-                        Node node2 = this.getNode(x, l, z);
-                        node2.type = BlockPathTypes.BLOCKED;
-                        node2.costMalus = -1.0F;
-                        return node2;
+                        return this.getBlockedNode(x, l, z);
                     }
 
                     if (k++ >= this.mob.getMaxFallDistance()) {
-                        Node node3 = this.getNode(x, y, z);
-                        node3.type = BlockPathTypes.BLOCKED;
-                        node3.costMalus = -1.0F;
-                        return node3;
+                        return this.getBlockedNode(x, y, z);
                     }
 
                     blockPathTypes2 = this.getCachedBlockType(this.mob, x, y, z);
                     f = this.mob.getPathfindingMalus(blockPathTypes2);
                     if (blockPathTypes2 != BlockPathTypes.OPEN && f >= 0.0F) {
-                        node = this.getNode(x, y, z);
-                        node.type = blockPathTypes2;
-                        node.costMalus = Math.max(node.costMalus, f);
+                        node = this.getNodeAndUpdateCostToMax(x, y, z, blockPathTypes2, f);
                         break;
                     }
 
                     if (f < 0.0F) {
-                        Node node4 = this.getNode(x, y, z);
-                        node4.type = BlockPathTypes.BLOCKED;
-                        node4.costMalus = -1.0F;
-                        return node4;
+                        return this.getBlockedNode(x, y, z);
                     }
                 }
             }
 
-            if (blockPathTypes2 == BlockPathTypes.FENCE) {
+            if (doesBlockHavePartialCollision(blockPathTypes2)) {
                 node = this.getNode(x, y, z);
-                node.closed = true;
-                node.type = blockPathTypes2;
-                node.costMalus = blockPathTypes2.getMalus();
+                if (node != null) {
+                    node.closed = true;
+                    node.type = blockPathTypes2;
+                    node.costMalus = blockPathTypes2.getMalus();
+                }
             }
 
             return node;
@@ -341,12 +342,34 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         }
     }
 
+    @Nullable
+    private Node getNodeAndUpdateCostToMax(int i, int j, int k, BlockPathTypes blockPathTypes, float f) {
+        Node node = this.getNode(i, j, k);
+        if (node != null) {
+            node.type = blockPathTypes;
+            node.costMalus = Math.max(node.costMalus, f);
+        }
+
+        return node;
+    }
+
+    @Nullable
+    private Node getBlockedNode(int i, int j, int k) {
+        Node node = this.getNode(i, j, k);
+        if (node != null) {
+            node.type = BlockPathTypes.BLOCKED;
+            node.costMalus = -1.0F;
+        }
+
+        return node;
+    }
+
     private boolean hasCollisions(AABB aABB) {
         return this.collisionCache.computeIfAbsent(aABB, object -> !this.level.noCollision(this.mob, aABB));
     }
 
     /**
-     * Returns the significant (e.g LAVA if the entity were half in lava) node type at the location taking the surroundings and the entity size in account
+     * Returns the significant (e.g. {@code LAVA} if the entity were half in lava) node type at the location taking the surroundings and the entity size in account
      */
     @Override
     public BlockPathTypes getBlockPathType(

@@ -1,16 +1,14 @@
 package net.minecraft.world.level.levelgen;
 
 import java.util.Arrays;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
@@ -45,41 +43,30 @@ public class SurfaceSystem {
     private final NormalNoise icebergPillarNoise;
     private final NormalNoise icebergPillarRoofNoise;
     private final NormalNoise icebergSurfaceNoise;
-    private final Registry<NormalNoise.NoiseParameters> noises;
-    private final Map<ResourceKey<NormalNoise.NoiseParameters>, NormalNoise> noiseIntances = new ConcurrentHashMap<>();
-    private final Map<ResourceLocation, PositionalRandomFactory> positionalRandoms = new ConcurrentHashMap<>();
-    private final PositionalRandomFactory randomFactory;
+    private final PositionalRandomFactory noiseRandom;
     private final NormalNoise surfaceNoise;
     private final NormalNoise surfaceSecondaryNoise;
 
-    public SurfaceSystem(Registry<NormalNoise.NoiseParameters> noises, BlockState defaultBlock, int seaLevel, long l, WorldgenRandom.Algorithm algorithm) {
-        this.noises = noises;
+    public SurfaceSystem(RandomState randomState, BlockState defaultBlock, int seaLevel, PositionalRandomFactory noiseRandom) {
         this.defaultBlock = defaultBlock;
         this.seaLevel = seaLevel;
-        this.randomFactory = algorithm.newInstance(l).forkPositional();
-        this.clayBandsOffsetNoise = Noises.instantiate(noises, this.randomFactory, Noises.CLAY_BANDS_OFFSET);
-        this.clayBands = generateBands(this.randomFactory.fromHashOf(new ResourceLocation("clay_bands")));
-        this.surfaceNoise = Noises.instantiate(noises, this.randomFactory, Noises.SURFACE);
-        this.surfaceSecondaryNoise = Noises.instantiate(noises, this.randomFactory, Noises.SURFACE_SECONDARY);
-        this.badlandsPillarNoise = Noises.instantiate(noises, this.randomFactory, Noises.BADLANDS_PILLAR);
-        this.badlandsPillarRoofNoise = Noises.instantiate(noises, this.randomFactory, Noises.BADLANDS_PILLAR_ROOF);
-        this.badlandsSurfaceNoise = Noises.instantiate(noises, this.randomFactory, Noises.BADLANDS_SURFACE);
-        this.icebergPillarNoise = Noises.instantiate(noises, this.randomFactory, Noises.ICEBERG_PILLAR);
-        this.icebergPillarRoofNoise = Noises.instantiate(noises, this.randomFactory, Noises.ICEBERG_PILLAR_ROOF);
-        this.icebergSurfaceNoise = Noises.instantiate(noises, this.randomFactory, Noises.ICEBERG_SURFACE);
-    }
-
-    protected NormalNoise getOrCreateNoise(ResourceKey<NormalNoise.NoiseParameters> paramaters) {
-        return this.noiseIntances.computeIfAbsent(paramaters, resourceKey2 -> Noises.instantiate(this.noises, this.randomFactory, paramaters));
-    }
-
-    protected PositionalRandomFactory getOrCreateRandomFactory(ResourceLocation location) {
-        return this.positionalRandoms.computeIfAbsent(location, resourceLocation2 -> this.randomFactory.fromHashOf(location).forkPositional());
+        this.noiseRandom = noiseRandom;
+        this.clayBandsOffsetNoise = randomState.getOrCreateNoise(Noises.CLAY_BANDS_OFFSET);
+        this.clayBands = generateBands(noiseRandom.fromHashOf(new ResourceLocation("clay_bands")));
+        this.surfaceNoise = randomState.getOrCreateNoise(Noises.SURFACE);
+        this.surfaceSecondaryNoise = randomState.getOrCreateNoise(Noises.SURFACE_SECONDARY);
+        this.badlandsPillarNoise = randomState.getOrCreateNoise(Noises.BADLANDS_PILLAR);
+        this.badlandsPillarRoofNoise = randomState.getOrCreateNoise(Noises.BADLANDS_PILLAR_ROOF);
+        this.badlandsSurfaceNoise = randomState.getOrCreateNoise(Noises.BADLANDS_SURFACE);
+        this.icebergPillarNoise = randomState.getOrCreateNoise(Noises.ICEBERG_PILLAR);
+        this.icebergPillarRoofNoise = randomState.getOrCreateNoise(Noises.ICEBERG_PILLAR_ROOF);
+        this.icebergSurfaceNoise = randomState.getOrCreateNoise(Noises.ICEBERG_SURFACE);
     }
 
     public void buildSurface(
+        RandomState randomState,
         BiomeManager biomeManager,
-        Registry<Biome> registry,
+        Registry<Biome> biomes,
         boolean bl,
         WorldGenerationContext context,
         final ChunkAccess chunk,
@@ -112,7 +99,7 @@ public class SurfaceSystem {
                 return "ChunkBlockColumn " + chunkPos;
             }
         };
-        SurfaceRules.Context context2 = new SurfaceRules.Context(this, chunk, noiseChunk, biomeManager::getBiome, registry, context);
+        SurfaceRules.Context context2 = new SurfaceRules.Context(this, randomState, chunk, noiseChunk, biomeManager::getBiome, biomes, context);
         SurfaceRules.SurfaceRule surfaceRule = ruleSource.apply(context2);
         BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
 
@@ -177,7 +164,7 @@ public class SurfaceSystem {
 
     protected int getSurfaceDepth(int i, int j) {
         double d = this.surfaceNoise.getValue(i, 0.0, j);
-        return (int)(d * 2.75 + 3.0 + this.randomFactory.at(i, 0, j).nextDouble() * 0.25);
+        return (int)(d * 2.75 + 3.0 + this.noiseRandom.at(i, 0, j).nextDouble() * 0.25);
     }
 
     protected double getSurfaceSecondary(int i, int j) {
@@ -199,7 +186,7 @@ public class SurfaceSystem {
         boolean bl
     ) {
         SurfaceRules.Context context2 = new SurfaceRules.Context(
-            this, chunk, noiseChunk, biomeGetter, context.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), context
+            this, context.randomState(), chunk, noiseChunk, biomeGetter, context.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), context
         );
         SurfaceRules.SurfaceRule surfaceRule = rule.apply(context2);
         int i = pos.getX();
@@ -261,7 +248,7 @@ public class SurfaceSystem {
             }
 
             double p = m;
-            RandomSource randomSource = this.randomFactory.at(j, 0, k);
+            RandomSource randomSource = this.noiseRandom.at(j, 0, k);
             int q = 2 + randomSource.nextInt(4);
             int r = this.seaLevel + 18 + randomSource.nextInt(10);
             int s = 0;
@@ -284,30 +271,30 @@ public class SurfaceSystem {
         }
     }
 
-    private static BlockState[] generateBands(RandomSource random) {
+    private static BlockState[] generateBands(RandomSource randomSource) {
         BlockState[] blockStates = new BlockState[192];
         Arrays.fill(blockStates, TERRACOTTA);
 
         for (int i = 0; i < blockStates.length; i++) {
-            i += random.nextInt(5) + 1;
+            i += randomSource.nextInt(5) + 1;
             if (i < blockStates.length) {
                 blockStates[i] = ORANGE_TERRACOTTA;
             }
         }
 
-        makeBands(random, blockStates, 1, YELLOW_TERRACOTTA);
-        makeBands(random, blockStates, 2, BROWN_TERRACOTTA);
-        makeBands(random, blockStates, 1, RED_TERRACOTTA);
-        int j = random.nextIntBetweenInclusive(9, 15);
+        makeBands(randomSource, blockStates, 1, YELLOW_TERRACOTTA);
+        makeBands(randomSource, blockStates, 2, BROWN_TERRACOTTA);
+        makeBands(randomSource, blockStates, 1, RED_TERRACOTTA);
+        int j = randomSource.nextIntBetweenInclusive(9, 15);
         int k = 0;
 
-        for (int l = 0; k < j && l < blockStates.length; l += random.nextInt(16) + 4) {
+        for (int l = 0; k < j && l < blockStates.length; l += randomSource.nextInt(16) + 4) {
             blockStates[l] = WHITE_TERRACOTTA;
-            if (l - 1 > 0 && random.nextBoolean()) {
+            if (l - 1 > 0 && randomSource.nextBoolean()) {
                 blockStates[l - 1] = LIGHT_GRAY_TERRACOTTA;
             }
 
-            if (l + 1 < blockStates.length && random.nextBoolean()) {
+            if (l + 1 < blockStates.length && randomSource.nextBoolean()) {
                 blockStates[l + 1] = LIGHT_GRAY_TERRACOTTA;
             }
 
@@ -317,12 +304,12 @@ public class SurfaceSystem {
         return blockStates;
     }
 
-    private static void makeBands(RandomSource random, BlockState[] blockStates, int i, BlockState blockState) {
-        int j = random.nextIntBetweenInclusive(6, 15);
+    private static void makeBands(RandomSource randomSource, BlockState[] blockStates, int i, BlockState blockState) {
+        int j = randomSource.nextIntBetweenInclusive(6, 15);
 
         for (int k = 0; k < j; k++) {
-            int l = i + random.nextInt(3);
-            int m = random.nextInt(blockStates.length);
+            int l = i + randomSource.nextInt(3);
+            int m = randomSource.nextInt(blockStates.length);
 
             for (int n = 0; m + n < blockStates.length && n < l; n++) {
                 blockStates[m + n] = blockState;

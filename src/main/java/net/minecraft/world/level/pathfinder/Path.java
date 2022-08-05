@@ -41,14 +41,14 @@ public class Path {
     }
 
     /**
-     * Returns true if this path has reached the end
+     * Returns {@code true} if this path has reached the end
      */
     public boolean isDone() {
         return this.nextNodeIndex >= this.nodes.size();
     }
 
     /**
-     * returns the last PathPoint of the Array
+     * Returns the last {@link net.minecraft.world.level.pathfinder.Node} of the Array.
      */
     @Nullable
     public Node getEndNode() {
@@ -56,7 +56,7 @@ public class Path {
     }
 
     /**
-     * return the PathPoint located at the specified PathIndex, usually the current one
+     * Returns the {@link net.minecraft.world.level.pathfinder.Node} located at the specified index, usually the current one.
      */
     public Node getNode(int index) {
         return this.nodes.get(index);
@@ -85,7 +85,7 @@ public class Path {
     }
 
     /**
-     * Gets the vector of the PathPoint associated with the given index.
+     * Gets the vector of the {@link net.minecraft.world.level.pathfinder.Node} associated with the given index.
      */
     public Vec3 getEntityPosAtNode(Entity entity, int index) {
         Node node = this.nodes.get(index);
@@ -120,7 +120,7 @@ public class Path {
     }
 
     /**
-     * Returns true if the EntityPath are the same. Non instance related equals.
+     * Returns {@code true} if the EntityPath are the same. Non instance related equals.
      */
     public boolean sameAs(@Nullable Path pathentity) {
         if (pathentity == null) {

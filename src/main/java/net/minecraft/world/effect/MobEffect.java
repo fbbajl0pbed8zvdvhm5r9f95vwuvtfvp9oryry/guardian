@@ -2,13 +2,14 @@ package net.minecraft.world.effect;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.Map.Entry;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,6 +28,7 @@ public class MobEffect {
     private final int color;
     @Nullable
     private String descriptionId;
+    private Supplier<MobEffectInstance.FactorData> factorDataFactory = () -> null;
 
     /**
      * Gets a Potion from the potion registry using a numeric Id.
@@ -43,9 +45,17 @@ public class MobEffect {
         return Registry.MOB_EFFECT.getId(potion);
     }
 
+    public static int getIdFromNullable(@Nullable MobEffect mobEffect) {
+        return Registry.MOB_EFFECT.getId(mobEffect);
+    }
+
     protected MobEffect(MobEffectCategory category, int color) {
         this.category = category;
         this.color = color;
+    }
+
+    public Optional<MobEffectInstance.FactorData> createFactorData() {
+        return Optional.ofNullable(this.factorDataFactory.get());
     }
 
     public void applyEffectTick(LivingEntity livingEntity, int amplifier) {
@@ -93,7 +103,7 @@ public class MobEffect {
     }
 
     /**
-     * checks if Potion effect is ready to be applied this tick.
+     * Checks whether the effect is ready to be applied this tick.
      */
     public boolean isDurationEffectTick(int duration, int amplifier) {
         if (this == MobEffects.REGENERATION) {
@@ -111,7 +121,7 @@ public class MobEffect {
     }
 
     /**
-     * Returns true if the potion has an instant effect instead of a continuous one (eg Harming)
+     * Returns {@code true} if the potion has an instant effect instead of a continuous one (e.g. Harming)
      */
     public boolean isInstantenous() {
         return false;
@@ -126,14 +136,14 @@ public class MobEffect {
     }
 
     /**
-     * returns the name of the potion
+     * Returns the name of the effect.
      */
     public String getDescriptionId() {
         return this.getOrCreateDescriptionId();
     }
 
     public Component getDisplayName() {
-        return new TranslatableComponent(this.getDescriptionId());
+        return Component.translatable(this.getDescriptionId());
     }
 
     public MobEffectCategory getCategory() {
@@ -153,6 +163,11 @@ public class MobEffect {
     public MobEffect addAttributeModifier(Attribute attribute, String uuid, double amount, AttributeModifier.Operation operation) {
         AttributeModifier attributeModifier = new AttributeModifier(UUID.fromString(uuid), this::getDescriptionId, amount, operation);
         this.attributeModifiers.put(attribute, attributeModifier);
+        return this;
+    }
+
+    public MobEffect setFactorDataFactory(Supplier<MobEffectInstance.FactorData> supplier) {
+        this.factorDataFactory = supplier;
         return this;
     }
 

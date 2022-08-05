@@ -2,12 +2,12 @@ package net.minecraft.core;
 
 import com.mojang.serialization.Lifecycle;
 import java.util.Optional;
-import java.util.Random;
 import java.util.function.Function;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 
 public class DefaultedRegistry<T> extends MappedRegistry<T> {
     /**
@@ -15,7 +15,7 @@ public class DefaultedRegistry<T> extends MappedRegistry<T> {
      */
     private final ResourceLocation defaultKey;
     /**
-     * The default value for this registry, retrurned in the place of a null value.
+     * The default value for this registry, returned in the place of a null value.
      */
     private Holder<T> defaultValue;
 
@@ -78,7 +78,7 @@ public class DefaultedRegistry<T> extends MappedRegistry<T> {
     }
 
     @Override
-    public Optional<Holder<T>> getRandom(Random random) {
+    public Optional<Holder<T>> getRandom(RandomSource random) {
         return super.getRandom(random).or(() -> Optional.of(this.defaultValue));
     }
 

@@ -20,7 +20,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.ItemStack;
@@ -58,7 +57,7 @@ public class Advancement {
         }
 
         if (display == null) {
-            this.chatComponent = new TextComponent(id.toString());
+            this.chatComponent = Component.literal(id.toString());
         } else {
             Component component = display.getTitle();
             ChatFormatting chatFormatting = display.getFrame().getChatColor();
@@ -282,7 +281,7 @@ public class Advancement {
         }
 
         /**
-         * Tries to resolve the parent of this advancement, if possible. Returns true on success.
+         * Tries to resolve the parent of this advancement, if possible. Returns {@code true} on success.
          */
         public boolean canBuild(Function<ResourceLocation, Advancement> parentLookup) {
             if (this.parentId == null) {
@@ -359,20 +358,8 @@ public class Advancement {
                 this.requirements = this.requirementsStrategy.createRequirements(this.criteria.keySet());
             }
 
-            if (this.parentId == null) {
-                buffer.writeBoolean(false);
-            } else {
-                buffer.writeBoolean(true);
-                buffer.writeResourceLocation(this.parentId);
-            }
-
-            if (this.display == null) {
-                buffer.writeBoolean(false);
-            } else {
-                buffer.writeBoolean(true);
-                this.display.serializeToNetwork(buffer);
-            }
-
+            buffer.writeNullable(this.parentId, FriendlyByteBuf::writeResourceLocation);
+            buffer.writeNullable(this.display, (friendlyByteBuf, displayInfo) -> displayInfo.serializeToNetwork(friendlyByteBuf));
             Criterion.serializeToNetwork(this.criteria, buffer);
             buffer.writeVarInt(this.requirements.length);
 
@@ -465,8 +452,8 @@ public class Advancement {
         }
 
         public static Advancement.Builder fromNetwork(FriendlyByteBuf buffer) {
-            ResourceLocation resourceLocation = buffer.readBoolean() ? buffer.readResourceLocation() : null;
-            DisplayInfo displayInfo = buffer.readBoolean() ? DisplayInfo.fromNetwork(buffer) : null;
+            ResourceLocation resourceLocation = buffer.readNullable(FriendlyByteBuf::readResourceLocation);
+            DisplayInfo displayInfo = buffer.readNullable(DisplayInfo::fromNetwork);
             Map<String, Criterion> map = Criterion.criteriaFromNetwork(buffer);
             String[][] strings = new String[buffer.readVarInt()][];
 

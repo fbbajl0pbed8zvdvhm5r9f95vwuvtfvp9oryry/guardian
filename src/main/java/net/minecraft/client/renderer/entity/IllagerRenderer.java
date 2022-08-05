@@ -11,7 +11,7 @@ import net.minecraft.world.entity.monster.AbstractIllager;
 public abstract class IllagerRenderer<T extends AbstractIllager> extends MobRenderer<T, IllagerModel<T>> {
     protected IllagerRenderer(EntityRendererProvider.Context context, IllagerModel<T> model, float shadowRadius) {
         super(context, model, shadowRadius);
-        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet()));
+        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), context.getItemInHandRenderer()));
     }
 
     protected void scale(T livingEntity, PoseStack matrixStack, float partialTickTime) {

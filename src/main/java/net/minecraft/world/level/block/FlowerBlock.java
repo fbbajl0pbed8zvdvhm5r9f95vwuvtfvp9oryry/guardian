@@ -32,14 +32,6 @@ public class FlowerBlock extends BushBlock {
     }
 
     /**
-     * Get the OffsetType for this Block. Determines if the model is rendered slightly offset.
-     */
-    @Override
-    public BlockBehaviour.OffsetType getOffsetType() {
-        return BlockBehaviour.OffsetType.XZ;
-    }
-
-    /**
      * @return the effect that is applied when making suspicious stew with this flower.
      */
     public MobEffect getSuspiciousStewEffect() {

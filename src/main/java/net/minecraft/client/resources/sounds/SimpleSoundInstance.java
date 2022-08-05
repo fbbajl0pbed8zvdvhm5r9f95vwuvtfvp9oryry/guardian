@@ -6,11 +6,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class SimpleSoundInstance extends AbstractSoundInstance {
-    public SimpleSoundInstance(SoundEvent soundEvent, SoundSource source, float volume, float pitch, BlockPos pos) {
-        this(soundEvent, source, volume, pitch, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+    public SimpleSoundInstance(SoundEvent soundEvent, SoundSource source, float volume, float pitch, RandomSource random, BlockPos entity) {
+        this(soundEvent, source, volume, pitch, random, entity.getX() + 0.5, entity.getY() + 0.5, entity.getZ() + 0.5);
     }
 
     public static SimpleSoundInstance forUI(SoundEvent sound, float pitch) {
@@ -18,31 +19,72 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
     }
 
     public static SimpleSoundInstance forUI(SoundEvent sound, float pitch, float volume) {
-        return new SimpleSoundInstance(sound.getLocation(), SoundSource.MASTER, volume, pitch, false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true);
+        return new SimpleSoundInstance(
+            sound.getLocation(),
+            SoundSource.MASTER,
+            volume,
+            pitch,
+            SoundInstance.createUnseededRandom(),
+            false,
+            0,
+            SoundInstance.Attenuation.NONE,
+            0.0,
+            0.0,
+            0.0,
+            true
+        );
     }
 
     public static SimpleSoundInstance forMusic(SoundEvent sound) {
-        return new SimpleSoundInstance(sound.getLocation(), SoundSource.MUSIC, 1.0F, 1.0F, false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true);
+        return new SimpleSoundInstance(
+            sound.getLocation(),
+            SoundSource.MUSIC,
+            1.0F,
+            1.0F,
+            SoundInstance.createUnseededRandom(),
+            false,
+            0,
+            SoundInstance.Attenuation.NONE,
+            0.0,
+            0.0,
+            0.0,
+            true
+        );
     }
 
     public static SimpleSoundInstance forRecord(SoundEvent sound, double x, double y, double z) {
-        return new SimpleSoundInstance(sound, SoundSource.RECORDS, 4.0F, 1.0F, false, 0, SoundInstance.Attenuation.LINEAR, x, y, z);
+        return new SimpleSoundInstance(
+            sound, SoundSource.RECORDS, 4.0F, 1.0F, SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.LINEAR, x, y, z
+        );
     }
 
     public static SimpleSoundInstance forLocalAmbience(SoundEvent sound, float volume, float pitch) {
-        return new SimpleSoundInstance(sound.getLocation(), SoundSource.AMBIENT, pitch, volume, false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true);
+        return new SimpleSoundInstance(
+            sound.getLocation(),
+            SoundSource.AMBIENT,
+            pitch,
+            volume,
+            SoundInstance.createUnseededRandom(),
+            false,
+            0,
+            SoundInstance.Attenuation.NONE,
+            0.0,
+            0.0,
+            0.0,
+            true
+        );
     }
 
     public static SimpleSoundInstance forAmbientAddition(SoundEvent sound) {
         return forLocalAmbience(sound, 1.0F, 1.0F);
     }
 
-    public static SimpleSoundInstance forAmbientMood(SoundEvent sound, double x, double y, double z) {
-        return new SimpleSoundInstance(sound, SoundSource.AMBIENT, 1.0F, 1.0F, false, 0, SoundInstance.Attenuation.LINEAR, x, y, z);
+    public static SimpleSoundInstance forAmbientMood(SoundEvent soundEvent, RandomSource random, double x, double y, double z) {
+        return new SimpleSoundInstance(soundEvent, SoundSource.AMBIENT, 1.0F, 1.0F, random, false, 0, SoundInstance.Attenuation.LINEAR, x, y, z);
     }
 
-    public SimpleSoundInstance(SoundEvent soundEvent, SoundSource source, float volume, float pitch, double x, double y, double z) {
-        this(soundEvent, source, volume, pitch, false, 0, SoundInstance.Attenuation.LINEAR, x, y, z);
+    public SimpleSoundInstance(SoundEvent soundEvent, SoundSource source, float volume, float pitch, RandomSource random, double x, double y, double z) {
+        this(soundEvent, source, volume, pitch, random, false, 0, SoundInstance.Attenuation.LINEAR, x, y, z);
     }
 
     private SimpleSoundInstance(
@@ -50,6 +92,7 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
         SoundSource source,
         float volume,
         float pitch,
+        RandomSource random,
         boolean looping,
         int delay,
         SoundInstance.Attenuation attenuation,
@@ -57,7 +100,7 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
         double y,
         double z
     ) {
-        this(soundEvent.getLocation(), source, volume, pitch, looping, delay, attenuation, x, y, z, false);
+        this(soundEvent.getLocation(), source, volume, pitch, random, looping, delay, attenuation, x, y, z, false);
     }
 
     public SimpleSoundInstance(
@@ -65,6 +108,7 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
         SoundSource source,
         float volume,
         float pitch,
+        RandomSource random,
         boolean looping,
         int delay,
         SoundInstance.Attenuation attenuation,
@@ -73,7 +117,7 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
         double z,
         boolean relative
     ) {
-        super(location, source);
+        super(location, source, random);
         this.volume = volume;
         this.pitch = pitch;
         this.x = x;

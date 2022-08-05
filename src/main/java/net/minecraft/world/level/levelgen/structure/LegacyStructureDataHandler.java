@@ -231,7 +231,7 @@ public class LegacyStructureDataHandler {
             List<String> list2 = ImmutableList.of("EndCity");
             return new LegacyStructureDataHandler(storage, list2, list2);
         } else {
-            throw new RuntimeException(String.format("Unknown dimension type : %s", level));
+            throw new RuntimeException(String.format(Locale.ROOT, "Unknown dimension type : %s", level));
         }
     }
 }

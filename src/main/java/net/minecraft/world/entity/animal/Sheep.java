@@ -3,7 +3,6 @@ package net.minecraft.world.entity.animal;
 import com.google.common.collect.Maps;
 import java.util.Arrays;
 import java.util.Map;
-import java.util.Random;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
@@ -18,6 +17,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -320,14 +320,14 @@ public class Sheep extends Animal implements Shearable {
     }
 
     /**
-     * returns true if a sheeps wool has been sheared
+     * Returns {@code true} if a sheep's wool has been sheared.
      */
     public boolean isSheared() {
         return (this.entityData.get(DATA_WOOL_ID) & 16) != 0;
     }
 
     /**
-     * make a sheep sheared if set to true
+     * Makes a sheep sheared if set to {@code true}.
      */
     public void setSheared(boolean sheared) {
         byte b = this.entityData.get(DATA_WOOL_ID);
@@ -338,10 +338,7 @@ public class Sheep extends Animal implements Shearable {
         }
     }
 
-    /**
-     * Chooses a "vanilla" sheep color based on the provided random.
-     */
-    public static DyeColor getRandomSheepColor(Random random) {
+    public static DyeColor getRandomSheepColor(RandomSource random) {
         int i = random.nextInt(100);
         if (i < 5) {
             return DyeColor.BLACK;
@@ -368,6 +365,7 @@ public class Sheep extends Animal implements Shearable {
      */
     @Override
     public void ate() {
+        super.ate();
         this.setSheared(false);
         if (this.isBaby()) {
             this.ageUp(60);
@@ -403,9 +401,11 @@ public class Sheep extends Animal implements Shearable {
 
     private static CraftingContainer makeContainer(DyeColor fatherColor, DyeColor motherColor) {
         CraftingContainer craftingContainer = new CraftingContainer(new AbstractContainerMenu(null, -1) {
-            /**
-             * Determines whether supplied player can use this container
-             */
+            @Override
+            public ItemStack quickMoveStack(Player player, int index) {
+                return ItemStack.EMPTY;
+            }
+
             @Override
             public boolean stillValid(Player player) {
                 return false;

@@ -34,16 +34,13 @@ public class SmallFireball extends Fireball {
         super.onHitEntity(result);
         if (!this.level.isClientSide) {
             Entity entity = result.getEntity();
-            if (!entity.fireImmune()) {
-                Entity entity2 = this.getOwner();
-                int i = entity.getRemainingFireTicks();
-                entity.setSecondsOnFire(5);
-                boolean bl = entity.hurt(DamageSource.fireball(this, entity2), 5.0F);
-                if (!bl) {
-                    entity.setRemainingFireTicks(i);
-                } else if (entity2 instanceof LivingEntity) {
-                    this.doEnchantDamageEffects((LivingEntity)entity2, entity);
-                }
+            Entity entity2 = this.getOwner();
+            int i = entity.getRemainingFireTicks();
+            entity.setSecondsOnFire(5);
+            if (!entity.hurt(DamageSource.fireball(this, entity2), 5.0F)) {
+                entity.setRemainingFireTicks(i);
+            } else if (entity2 instanceof LivingEntity) {
+                this.doEnchantDamageEffects((LivingEntity)entity2, entity);
             }
         }
     }
@@ -74,7 +71,7 @@ public class SmallFireball extends Fireball {
     }
 
     /**
-     * Returns true if other Entities should be prevented from moving through this Entity.
+     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
      */
     @Override
     public boolean isPickable() {

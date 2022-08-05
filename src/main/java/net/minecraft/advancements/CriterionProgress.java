@@ -7,11 +7,12 @@ import com.google.gson.JsonSyntaxException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Locale;
 import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 
 public class CriterionProgress {
-    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z");
+    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT);
     @Nullable
     private Date obtained;
 
@@ -38,10 +39,7 @@ public class CriterionProgress {
     }
 
     public void serializeToNetwork(FriendlyByteBuf buffer) {
-        buffer.writeBoolean(this.obtained != null);
-        if (this.obtained != null) {
-            buffer.writeDate(this.obtained);
-        }
+        buffer.writeNullable(this.obtained, FriendlyByteBuf::writeDate);
     }
 
     public JsonElement serializeToJson() {
@@ -50,10 +48,7 @@ public class CriterionProgress {
 
     public static CriterionProgress fromNetwork(FriendlyByteBuf buffer) {
         CriterionProgress criterionProgress = new CriterionProgress();
-        if (buffer.readBoolean()) {
-            criterionProgress.obtained = buffer.readDate();
-        }
-
+        criterionProgress.obtained = buffer.readNullable(FriendlyByteBuf::readDate);
         return criterionProgress;
     }
 

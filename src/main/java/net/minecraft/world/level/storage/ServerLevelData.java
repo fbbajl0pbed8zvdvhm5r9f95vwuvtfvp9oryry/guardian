@@ -1,5 +1,6 @@
 package net.minecraft.world.level.storage;
 
+import java.util.Locale;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
@@ -47,6 +48,7 @@ public interface ServerLevelData extends WritableLevelData {
         crashReportCategory.setDetail(
             "Level game mode",
             () -> String.format(
+                Locale.ROOT,
                 "Game mode: %s (ID %d). Hardcore: %b. Cheats: %b",
                 this.getGameType().getName(),
                 this.getGameType().getId(),
@@ -57,7 +59,12 @@ public interface ServerLevelData extends WritableLevelData {
         crashReportCategory.setDetail(
             "Level weather",
             () -> String.format(
-                "Rain time: %d (now: %b), thunder time: %d (now: %b)", this.getRainTime(), this.isRaining(), this.getThunderTime(), this.isThundering()
+                Locale.ROOT,
+                "Rain time: %d (now: %b), thunder time: %d (now: %b)",
+                this.getRainTime(),
+                this.isRaining(),
+                this.getThunderTime(),
+                this.isThundering()
             )
         );
     }
@@ -89,7 +96,7 @@ public interface ServerLevelData extends WritableLevelData {
     WorldBorder.Settings getWorldBorder();
 
     /**
-     * Returns true if the World is initialized.
+     * Returns {@code true} if the World is initialized.
      */
     boolean isInitialized();
 
@@ -99,7 +106,7 @@ public interface ServerLevelData extends WritableLevelData {
     void setInitialized(boolean initialized);
 
     /**
-     * Returns true if commands are allowed on this World.
+     * Returns {@code true} if commands are allowed on this World.
      */
     boolean getAllowCommands();
 

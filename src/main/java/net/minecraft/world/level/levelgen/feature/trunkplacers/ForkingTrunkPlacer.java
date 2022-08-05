@@ -5,10 +5,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.OptionalInt;
-import java.util.Random;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
@@ -30,7 +30,12 @@ public class ForkingTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
+        LevelSimulatedReader level,
+        BiConsumer<BlockPos, BlockState> blockSetter,
+        RandomSource random,
+        int freeTreeHeight,
+        BlockPos pos,
+        TreeConfiguration config
     ) {
         setDirtAt(level, blockSetter, random, pos.below(), config);
         List<FoliagePlacer.FoliageAttachment> list = Lists.newArrayList();
@@ -50,7 +55,7 @@ public class ForkingTrunkPlacer extends TrunkPlacer {
                 j--;
             }
 
-            if (placeLog(level, blockSetter, random, mutableBlockPos.set(k, n, l), config)) {
+            if (this.placeLog(level, blockSetter, random, mutableBlockPos.set(k, n, l), config)) {
                 optionalInt = OptionalInt.of(n + 1);
             }
         }
@@ -72,7 +77,7 @@ public class ForkingTrunkPlacer extends TrunkPlacer {
                     int r = pos.getY() + q;
                     k += direction2.getStepX();
                     l += direction2.getStepZ();
-                    if (placeLog(level, blockSetter, random, mutableBlockPos.set(k, r, l), config)) {
+                    if (this.placeLog(level, blockSetter, random, mutableBlockPos.set(k, r, l), config)) {
                         optionalInt = OptionalInt.of(r + 1);
                     }
                 }

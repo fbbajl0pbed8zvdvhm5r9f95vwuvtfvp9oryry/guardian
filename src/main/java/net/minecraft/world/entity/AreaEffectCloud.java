@@ -131,14 +131,14 @@ public class AreaEffectCloud extends Entity {
     }
 
     /**
-     * Sets if the cloud is waiting. While waiting, the radius is ignored and the cloud shows less particles in its area.
+     * Sets if the cloud is waiting. While waiting, the radius is ignored and the cloud shows fewer particles in its area.
      */
     protected void setWaiting(boolean waiting) {
         this.getEntityData().set(DATA_WAITING, waiting);
     }
 
     /**
-     * Returns true if the cloud is waiting. While waiting, the radius is ignored and the cloud shows less particles in its area.
+     * Returns {@code true} if the cloud is waiting. While waiting, the radius is ignored and the cloud shows fewer particles in its area.
      */
     public boolean isWaiting() {
         return this.getEntityData().get(DATA_WAITING);

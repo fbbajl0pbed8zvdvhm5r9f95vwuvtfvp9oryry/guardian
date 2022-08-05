@@ -1,19 +1,20 @@
 package net.minecraft.client.gui.components;
 
 import com.google.common.collect.ImmutableList;
+import java.util.Collection;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
@@ -28,7 +29,7 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
     private final Function<T, Component> valueStringifier;
     private final Function<CycleButton<T>, MutableComponent> narrationProvider;
     private final CycleButton.OnValueChange<T> onValueChange;
-    private final CycleButton.TooltipSupplier<T> tooltipSupplier;
+    private final OptionInstance.TooltipSupplier<T> tooltipSupplier;
     private final boolean displayOnlyValue;
 
     CycleButton(
@@ -44,7 +45,7 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
         Function<T, Component> valueStringifier,
         Function<CycleButton<T>, MutableComponent> narrationProvider,
         CycleButton.OnValueChange<T> onValueChange,
-        CycleButton.TooltipSupplier<T> tooltipSupplier,
+        OptionInstance.TooltipSupplier<T> tooltipSupplier,
         boolean displayOnlyValue
     ) {
         super(x, y, width, height, message);
@@ -132,9 +133,9 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
             T object = this.getCycledValue(1);
             Component component = this.createLabelForValue(object);
             if (this.isFocused()) {
-                narrationElementOutput.add(NarratedElementType.USAGE, new TranslatableComponent("narration.cycle_button.usage.focused", component));
+                narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.cycle_button.usage.focused", component));
             } else {
-                narrationElementOutput.add(NarratedElementType.USAGE, new TranslatableComponent("narration.cycle_button.usage.hovered", component));
+                narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.cycle_button.usage.hovered", component));
             }
         }
     }
@@ -170,7 +171,7 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
         @Nullable
         private T initialValue;
         private final Function<T, Component> valueStringifier;
-        private CycleButton.TooltipSupplier<T> tooltipSupplier = value -> ImmutableList.of();
+        private OptionInstance.TooltipSupplier<T> tooltipSupplier = value -> ImmutableList.of();
         private Function<CycleButton<T>, MutableComponent> narrationProvider = CycleButton::createDefaultNarrationMessage;
         private CycleButton.ValueListSupplier<T> values = CycleButton.ValueListSupplier.create(ImmutableList.of());
         private boolean displayOnlyValue;
@@ -179,9 +180,8 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
             this.valueStringifier = valueStringifier;
         }
 
-        public CycleButton.Builder<T> withValues(List<T> values) {
-            this.values = CycleButton.ValueListSupplier.create(values);
-            return this;
+        public CycleButton.Builder<T> withValues(Collection<T> values) {
+            return this.withValues(CycleButton.ValueListSupplier.create(values));
         }
 
         @SafeVarargs
@@ -190,16 +190,19 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
         }
 
         public CycleButton.Builder<T> withValues(List<T> defaultList, List<T> selectedList) {
-            this.values = CycleButton.ValueListSupplier.create(CycleButton.DEFAULT_ALT_LIST_SELECTOR, defaultList, selectedList);
-            return this;
+            return this.withValues(CycleButton.ValueListSupplier.create(CycleButton.DEFAULT_ALT_LIST_SELECTOR, defaultList, selectedList));
         }
 
         public CycleButton.Builder<T> withValues(BooleanSupplier altListSelector, List<T> defaultList, List<T> selectedList) {
-            this.values = CycleButton.ValueListSupplier.create(altListSelector, defaultList, selectedList);
+            return this.withValues(CycleButton.ValueListSupplier.create(altListSelector, defaultList, selectedList));
+        }
+
+        public CycleButton.Builder<T> withValues(CycleButton.ValueListSupplier<T> values) {
+            this.values = values;
             return this;
         }
 
-        public CycleButton.Builder<T> withTooltip(CycleButton.TooltipSupplier<T> tooltipSupplier) {
+        public CycleButton.Builder<T> withTooltip(OptionInstance.TooltipSupplier<T> tooltipSupplier) {
             this.tooltipSupplier = tooltipSupplier;
             return this;
         }
@@ -258,21 +261,16 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
 
     @Environment(EnvType.CLIENT)
     public interface OnValueChange<T> {
-        void onValueChange(CycleButton cycleButton, T value);
-    }
-
-    @FunctionalInterface
-    @Environment(EnvType.CLIENT)
-    public interface TooltipSupplier<T> extends Function<T, List<FormattedCharSequence>> {
+        void onValueChange(CycleButton<T> cycleButton, T value);
     }
 
     @Environment(EnvType.CLIENT)
-    interface ValueListSupplier<T> {
+    public interface ValueListSupplier<T> {
         List<T> getSelectedList();
 
         List<T> getDefaultList();
 
-        static <T> CycleButton.ValueListSupplier<T> create(List<T> values) {
+        static <T> CycleButton.ValueListSupplier<T> create(Collection<T> values) {
             final List<T> list = ImmutableList.copyOf(values);
             return new CycleButton.ValueListSupplier<T>() {
                 @Override

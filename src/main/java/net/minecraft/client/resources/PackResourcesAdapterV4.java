@@ -308,8 +308,8 @@ public class PackResourcesAdapterV4 implements PackResources {
     }
 
     @Override
-    public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, int maxDepth, Predicate<String> filter) {
-        return this.pack.getResources(type, namespace, path, maxDepth, filter);
+    public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, Predicate<ResourceLocation> filter) {
+        return this.pack.getResources(type, namespace, path, filter);
     }
 
     @Override

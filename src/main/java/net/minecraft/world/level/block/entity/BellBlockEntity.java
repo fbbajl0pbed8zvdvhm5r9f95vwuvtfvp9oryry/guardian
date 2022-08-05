@@ -140,7 +140,7 @@ public class BellBlockEntity extends BlockEntity {
 
     private static void showBellParticles(Level level, BlockPos pos, List<LivingEntity> raiders) {
         MutableInt mutableInt = new MutableInt(16700985);
-        int i = (int)raiders.stream().filter(raider -> pos.closerToCenterThan(raider.position(), 48.0)).count();
+        int i = (int)raiders.stream().filter(livingEntity -> pos.closerToCenterThan(livingEntity.position(), 48.0)).count();
         raiders.stream().filter(raider -> isRaiderWithinRange(pos, raider)).forEach(raider -> {
             float f = 1.0F;
             double d = Math.sqrt((raider.getX() - pos.getX()) * (raider.getX() - pos.getX()) + (raider.getZ() - pos.getZ()) * (raider.getZ() - pos.getZ()));

@@ -28,7 +28,7 @@ public class SimpleAnimatedParticle extends TextureSheetParticle {
     }
 
     /**
-     * sets a color for the particle to drift toward (20% closer each tick, never actually getting very close)
+     * Sets a color for the particle to drift toward (20% closer each tick, never actually getting very close)
      */
     public void setFadeColor(int rgb) {
         this.fadeR = ((rgb & 0xFF0000) >> 16) / 255.0F;

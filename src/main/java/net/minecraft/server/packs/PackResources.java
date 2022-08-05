@@ -18,7 +18,7 @@ public interface PackResources extends AutoCloseable {
 
     InputStream getResource(PackType type, ResourceLocation location) throws IOException;
 
-    Collection<ResourceLocation> getResources(PackType type, String namespace, String path, int maxDepth, Predicate<String> filter);
+    Collection<ResourceLocation> getResources(PackType type, String namespace, String path, Predicate<ResourceLocation> filter);
 
     boolean hasResource(PackType type, ResourceLocation location);
 

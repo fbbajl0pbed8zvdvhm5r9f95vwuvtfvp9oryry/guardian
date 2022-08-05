@@ -9,12 +9,11 @@ import java.time.Duration;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.chat.NarratorChatListener;
+import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.realms.RepeatedNarrator;
 import org.slf4j.Logger;
@@ -24,7 +23,7 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen implements Erro
     private static final RepeatedNarrator REPEATED_NARRATOR = new RepeatedNarrator(Duration.ofSeconds(5L));
     private static final Logger LOGGER = LogUtils.getLogger();
     private final Screen lastScreen;
-    private volatile Component title = TextComponent.EMPTY;
+    private volatile Component title = CommonComponents.EMPTY;
     @Nullable
     private volatile Component errorMessage;
     private volatile boolean aborted;
@@ -56,7 +55,7 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen implements Erro
     };
 
     public RealmsLongRunningMcoTaskScreen(Screen lastScreen, LongRunningTask task) {
-        super(NarratorChatListener.NO_TITLE);
+        super(GameNarrator.NO_TITLE);
         this.lastScreen = lastScreen;
         this.task = task;
         task.setScreen(this);
@@ -68,7 +67,7 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen implements Erro
     @Override
     public void tick() {
         super.tick();
-        REPEATED_NARRATOR.narrate(this.title);
+        REPEATED_NARRATOR.narrate(this.minecraft.getNarrator(), this.title);
         this.animTicks++;
         this.task.tick();
     }
@@ -114,7 +113,7 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen implements Erro
     @Override
     public void error(Component error) {
         this.errorMessage = error;
-        NarratorChatListener.INSTANCE.sayNow(error);
+        this.minecraft.getNarrator().sayNow(error);
         this.minecraft
             .execute(
                 () -> {

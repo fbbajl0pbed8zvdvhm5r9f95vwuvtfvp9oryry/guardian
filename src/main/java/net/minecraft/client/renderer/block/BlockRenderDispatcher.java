@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.block;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
@@ -18,6 +17,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.RenderShape;
@@ -30,7 +30,7 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
     private final ModelBlockRenderer modelRenderer;
     private final BlockEntityWithoutLevelRenderer blockEntityRenderer;
     private final LiquidBlockRenderer liquidBlockRenderer;
-    private final Random random = new Random();
+    private final RandomSource random = RandomSource.create();
     private final BlockColors blockColors;
 
     public BlockRenderDispatcher(BlockModelShaper blockModelShaper, BlockEntityWithoutLevelRenderer blockEntityRenderer, BlockColors blockColors) {
@@ -53,17 +53,17 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
         }
     }
 
-    public boolean renderBatched(
-        BlockState state, BlockPos pos, BlockAndTintGetter level, PoseStack poseStack, VertexConsumer consumer, boolean checkSides, Random random
+    public void renderBatched(
+        BlockState state, BlockPos pos, BlockAndTintGetter level, PoseStack poseStack, VertexConsumer consumer, boolean checkSides, RandomSource random
     ) {
         try {
             RenderShape renderShape = state.getRenderShape();
-            return renderShape != RenderShape.MODEL
-                ? false
-                : this.modelRenderer
+            if (renderShape == RenderShape.MODEL) {
+                this.modelRenderer
                     .tesselateBlock(
                         level, this.getBlockModel(state), state, pos, poseStack, consumer, checkSides, random, state.getSeed(pos), OverlayTexture.NO_OVERLAY
                     );
+            }
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Tesselating block in world");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being tesselated");
@@ -72,9 +72,9 @@ public class BlockRenderDispatcher implements ResourceManagerReloadListener {
         }
     }
 
-    public boolean renderLiquid(BlockPos pos, BlockAndTintGetter level, VertexConsumer consumer, BlockState blockState, FluidState fluidState) {
+    public void renderLiquid(BlockPos pos, BlockAndTintGetter level, VertexConsumer consumer, BlockState blockState, FluidState fluidState) {
         try {
-            return this.liquidBlockRenderer.tesselate(level, pos, consumer, blockState, fluidState);
+            this.liquidBlockRenderer.tesselate(level, pos, consumer, blockState, fluidState);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Tesselating liquid in world");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being tesselated");

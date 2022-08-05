@@ -11,15 +11,13 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.entity.Entity;
 
 public class TagCommand {
-    private static final SimpleCommandExceptionType ERROR_ADD_FAILED = new SimpleCommandExceptionType(new TranslatableComponent("commands.tag.add.failed"));
-    private static final SimpleCommandExceptionType ERROR_REMOVE_FAILED = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.tag.remove.failed")
-    );
+    private static final SimpleCommandExceptionType ERROR_ADD_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.tag.add.failed"));
+    private static final SimpleCommandExceptionType ERROR_REMOVE_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.tag.remove.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
@@ -93,9 +91,9 @@ public class TagCommand {
         }
 
         if (entities.size() == 1) {
-            source.sendSuccess(new TranslatableComponent("commands.tag.add.success.single", tagName, entities.iterator().next().getDisplayName()), true);
+            source.sendSuccess(Component.translatable("commands.tag.add.success.single", tagName, entities.iterator().next().getDisplayName()), true);
         } else {
-            source.sendSuccess(new TranslatableComponent("commands.tag.add.success.multiple", tagName, entities.size()), true);
+            source.sendSuccess(Component.translatable("commands.tag.add.success.multiple", tagName, entities.size()), true);
         }
 
         return i;
@@ -115,9 +113,9 @@ public class TagCommand {
         }
 
         if (entities.size() == 1) {
-            source.sendSuccess(new TranslatableComponent("commands.tag.remove.success.single", tagName, entities.iterator().next().getDisplayName()), true);
+            source.sendSuccess(Component.translatable("commands.tag.remove.success.single", tagName, entities.iterator().next().getDisplayName()), true);
         } else {
-            source.sendSuccess(new TranslatableComponent("commands.tag.remove.success.multiple", tagName, entities.size()), true);
+            source.sendSuccess(Component.translatable("commands.tag.remove.success.multiple", tagName, entities.size()), true);
         }
 
         return i;
@@ -133,18 +131,16 @@ public class TagCommand {
         if (entities.size() == 1) {
             Entity entity2 = entities.iterator().next();
             if (set.isEmpty()) {
-                source.sendSuccess(new TranslatableComponent("commands.tag.list.single.empty", entity2.getDisplayName()), false);
+                source.sendSuccess(Component.translatable("commands.tag.list.single.empty", entity2.getDisplayName()), false);
             } else {
                 source.sendSuccess(
-                    new TranslatableComponent("commands.tag.list.single.success", entity2.getDisplayName(), set.size(), ComponentUtils.formatList(set)), false
+                    Component.translatable("commands.tag.list.single.success", entity2.getDisplayName(), set.size(), ComponentUtils.formatList(set)), false
                 );
             }
         } else if (set.isEmpty()) {
-            source.sendSuccess(new TranslatableComponent("commands.tag.list.multiple.empty", entities.size()), false);
+            source.sendSuccess(Component.translatable("commands.tag.list.multiple.empty", entities.size()), false);
         } else {
-            source.sendSuccess(
-                new TranslatableComponent("commands.tag.list.multiple.success", entities.size(), set.size(), ComponentUtils.formatList(set)), false
-            );
+            source.sendSuccess(Component.translatable("commands.tag.list.multiple.success", entities.size(), set.size(), ComponentUtils.formatList(set)), false);
         }
 
         return set.size();

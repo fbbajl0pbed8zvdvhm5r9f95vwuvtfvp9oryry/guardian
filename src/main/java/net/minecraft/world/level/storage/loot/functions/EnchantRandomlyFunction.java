@@ -13,13 +13,13 @@ import com.google.gson.JsonSyntaxException;
 import com.mojang.logging.LogUtils;
 import java.util.Collection;
 import java.util.List;
-import java.util.Random;
 import java.util.Set;
 import java.util.stream.Collectors;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -51,7 +51,7 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
      */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
-        Random random = context.getRandom();
+        RandomSource randomSource = context.getRandom();
         Enchantment enchantment;
         if (this.enchantments.isEmpty()) {
             boolean bl = stack.is(Items.BOOK);
@@ -65,15 +65,15 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
                 return stack;
             }
 
-            enchantment = list.get(random.nextInt(list.size()));
+            enchantment = list.get(randomSource.nextInt(list.size()));
         } else {
-            enchantment = this.enchantments.get(random.nextInt(this.enchantments.size()));
+            enchantment = this.enchantments.get(randomSource.nextInt(this.enchantments.size()));
         }
 
-        return enchantItem(stack, enchantment, random);
+        return enchantItem(stack, enchantment, randomSource);
     }
 
-    private static ItemStack enchantItem(ItemStack stack, Enchantment enchantment, Random random) {
+    private static ItemStack enchantItem(ItemStack stack, Enchantment enchantment, RandomSource random) {
         int i = Mth.nextInt(random, enchantment.getMinLevel(), enchantment.getMaxLevel());
         if (stack.is(Items.BOOK)) {
             stack = new ItemStack(Items.ENCHANTED_BOOK);

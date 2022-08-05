@@ -3,7 +3,6 @@ package net.minecraft.world.entity.projectile;
 import com.mojang.logging.LogUtils;
 import java.util.Collections;
 import java.util.List;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -21,6 +20,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -46,7 +46,7 @@ import org.slf4j.Logger;
 
 public class FishingHook extends Projectile {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final Random syncronizedRandom = new Random();
+    private final RandomSource syncronizedRandom = RandomSource.create();
     private boolean biting;
     private int outOfWaterTime;
     private static final int MAX_OUT_OF_WATER_TIME = 10;
@@ -91,9 +91,7 @@ public class FishingHook extends Projectile {
         Vec3 vec3 = new Vec3(-i, Mth.clamp(-(k / j), -5.0F, 5.0F), -h);
         double m = vec3.length();
         vec3 = vec3.multiply(
-            0.6 / m + 0.5 + this.random.nextGaussian() * 0.0045,
-            0.6 / m + 0.5 + this.random.nextGaussian() * 0.0045,
-            0.6 / m + 0.5 + this.random.nextGaussian() * 0.0045
+            0.6 / m + this.random.triangle(0.5, 0.0103365), 0.6 / m + this.random.triangle(0.5, 0.0103365), 0.6 / m + this.random.triangle(0.5, 0.0103365)
         );
         this.setDeltaMovement(vec3);
         this.setYRot((float)(Mth.atan2(vec3.x, vec3.z) * 180.0F / (float)Math.PI));
@@ -312,7 +310,7 @@ public class FishingHook extends Projectile {
         } else if (this.timeUntilHooked > 0) {
             this.timeUntilHooked -= i;
             if (this.timeUntilHooked > 0) {
-                this.fishAngle = this.fishAngle + (float)(this.random.nextGaussian() * 4.0);
+                this.fishAngle = this.fishAngle + (float)this.random.triangle(0.0, 9.188);
                 float f = this.fishAngle * (float) (Math.PI / 180.0);
                 float g = Mth.sin(f);
                 float h = Mth.cos(f);
@@ -492,7 +490,7 @@ public class FishingHook extends Projectile {
     }
 
     /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
+     * Handles an entity event received from a {@link net.minecraft.network.protocol.game.ClientboundEntityEventPacket}.
      */
     @Override
     public void handleEntityEvent(byte id) {

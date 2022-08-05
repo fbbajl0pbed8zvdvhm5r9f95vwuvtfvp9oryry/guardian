@@ -1,11 +1,11 @@
 package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.mojang.serialization.Codec;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -40,27 +40,27 @@ public class BlockAgeProcessor extends StructureProcessor {
         StructureTemplate.StructureBlockInfo relativeBlockInfo,
         StructurePlaceSettings settings
     ) {
-        Random random = settings.getRandom(relativeBlockInfo.pos);
+        RandomSource randomSource = settings.getRandom(relativeBlockInfo.pos);
         BlockState blockState = relativeBlockInfo.state;
         BlockPos blockPos2 = relativeBlockInfo.pos;
         BlockState blockState2 = null;
         if (blockState.is(Blocks.STONE_BRICKS) || blockState.is(Blocks.STONE) || blockState.is(Blocks.CHISELED_STONE_BRICKS)) {
-            blockState2 = this.maybeReplaceFullStoneBlock(random);
+            blockState2 = this.maybeReplaceFullStoneBlock(randomSource);
         } else if (blockState.is(BlockTags.STAIRS)) {
-            blockState2 = this.maybeReplaceStairs(random, relativeBlockInfo.state);
+            blockState2 = this.maybeReplaceStairs(randomSource, relativeBlockInfo.state);
         } else if (blockState.is(BlockTags.SLABS)) {
-            blockState2 = this.maybeReplaceSlab(random);
+            blockState2 = this.maybeReplaceSlab(randomSource);
         } else if (blockState.is(BlockTags.WALLS)) {
-            blockState2 = this.maybeReplaceWall(random);
+            blockState2 = this.maybeReplaceWall(randomSource);
         } else if (blockState.is(Blocks.OBSIDIAN)) {
-            blockState2 = this.maybeReplaceObsidian(random);
+            blockState2 = this.maybeReplaceObsidian(randomSource);
         }
 
         return blockState2 != null ? new StructureTemplate.StructureBlockInfo(blockPos2, blockState2, relativeBlockInfo.nbt) : relativeBlockInfo;
     }
 
     @Nullable
-    private BlockState maybeReplaceFullStoneBlock(Random random) {
+    private BlockState maybeReplaceFullStoneBlock(RandomSource random) {
         if (random.nextFloat() >= 0.5F) {
             return null;
         }
@@ -73,7 +73,7 @@ public class BlockAgeProcessor extends StructureProcessor {
     }
 
     @Nullable
-    private BlockState maybeReplaceStairs(Random random, BlockState state) {
+    private BlockState maybeReplaceStairs(RandomSource random, BlockState state) {
         Direction direction = state.getValue(StairBlock.FACING);
         Half half = state.getValue(StairBlock.HALF);
         if (random.nextFloat() >= 0.5F) {
@@ -88,31 +88,31 @@ public class BlockAgeProcessor extends StructureProcessor {
     }
 
     @Nullable
-    private BlockState maybeReplaceSlab(Random random) {
+    private BlockState maybeReplaceSlab(RandomSource random) {
         return random.nextFloat() < this.mossiness ? Blocks.MOSSY_STONE_BRICK_SLAB.defaultBlockState() : null;
     }
 
     @Nullable
-    private BlockState maybeReplaceWall(Random random) {
+    private BlockState maybeReplaceWall(RandomSource random) {
         return random.nextFloat() < this.mossiness ? Blocks.MOSSY_STONE_BRICK_WALL.defaultBlockState() : null;
     }
 
     @Nullable
-    private BlockState maybeReplaceObsidian(Random random) {
+    private BlockState maybeReplaceObsidian(RandomSource random) {
         return random.nextFloat() < 0.15F ? Blocks.CRYING_OBSIDIAN.defaultBlockState() : null;
     }
 
-    private static BlockState getRandomFacingStairs(Random random, Block block) {
-        return block.defaultBlockState()
+    private static BlockState getRandomFacingStairs(RandomSource random, Block stairsBlock) {
+        return stairsBlock.defaultBlockState()
             .setValue(StairBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random))
             .setValue(StairBlock.HALF, Half.values()[random.nextInt(Half.values().length)]);
     }
 
-    private BlockState getRandomBlock(Random random, BlockState[] normalStates, BlockState[] mossyStates) {
+    private BlockState getRandomBlock(RandomSource random, BlockState[] normalStates, BlockState[] mossyStates) {
         return random.nextFloat() < this.mossiness ? getRandomBlock(random, mossyStates) : getRandomBlock(random, normalStates);
     }
 
-    private static BlockState getRandomBlock(Random random, BlockState[] states) {
+    private static BlockState getRandomBlock(RandomSource random, BlockState[] states) {
         return states[random.nextInt(states.length)];
     }
 

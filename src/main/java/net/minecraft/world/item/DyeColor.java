@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.material.MaterialColor;
+import org.jetbrains.annotations.Contract;
 
 public enum DyeColor implements StringRepresentable {
     WHITE(0, "white", 16383998, MaterialColor.SNOW, 15790320, 16777215),
@@ -84,7 +85,9 @@ public enum DyeColor implements StringRepresentable {
         return BY_ID[colorId];
     }
 
-    public static DyeColor byName(String translationKey, DyeColor fallback) {
+    @Nullable
+    @Contract("_,!null->!null;_,null->_")
+    public static DyeColor byName(String translationKey, @Nullable DyeColor fallback) {
         for (DyeColor dyeColor : values()) {
             if (dyeColor.name.equals(translationKey)) {
                 return dyeColor;

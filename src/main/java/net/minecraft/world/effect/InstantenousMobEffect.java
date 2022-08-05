@@ -6,7 +6,7 @@ public class InstantenousMobEffect extends MobEffect {
     }
 
     /**
-     * Returns true if the potion has an instant effect instead of a continuous one (eg Harming)
+     * Returns {@code true} if the potion has an instant effect instead of a continuous one (e.g. Harming)
      */
     @Override
     public boolean isInstantenous() {
@@ -14,7 +14,7 @@ public class InstantenousMobEffect extends MobEffect {
     }
 
     /**
-     * checks if Potion effect is ready to be applied this tick.
+     * Checks whether the effect is ready to be applied this tick.
      */
     @Override
     public boolean isDurationEffectTick(int duration, int amplifier) {

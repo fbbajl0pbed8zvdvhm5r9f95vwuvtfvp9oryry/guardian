@@ -3,17 +3,18 @@ package net.minecraft.core.dispenser;
 import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Optional;
-import java.util.Random;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockSource;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -80,9 +81,6 @@ public interface DispenseItemBehavior {
 
     static void bootStrap() {
         DispenserBlock.registerBehavior(Items.ARROW, new AbstractProjectileDispenseBehavior() {
-            /**
-             * Return the projectile entity spawned by this dispense behavior.
-             */
             @Override
             protected Projectile getProjectile(Level level, Position position, ItemStack stack) {
                 Arrow arrow = new Arrow(level, position.x(), position.y(), position.z());
@@ -91,9 +89,6 @@ public interface DispenseItemBehavior {
             }
         });
         DispenserBlock.registerBehavior(Items.TIPPED_ARROW, new AbstractProjectileDispenseBehavior() {
-            /**
-             * Return the projectile entity spawned by this dispense behavior.
-             */
             @Override
             protected Projectile getProjectile(Level level, Position position, ItemStack stack) {
                 Arrow arrow = new Arrow(level, position.x(), position.y(), position.z());
@@ -103,9 +98,6 @@ public interface DispenseItemBehavior {
             }
         });
         DispenserBlock.registerBehavior(Items.SPECTRAL_ARROW, new AbstractProjectileDispenseBehavior() {
-            /**
-             * Return the projectile entity spawned by this dispense behavior.
-             */
             @Override
             protected Projectile getProjectile(Level level, Position position, ItemStack stack) {
                 AbstractArrow abstractArrow = new SpectralArrow(level, position.x(), position.y(), position.z());
@@ -119,7 +111,7 @@ public interface DispenseItemBehavior {
              */
             @Override
             protected Projectile getProjectile(Level level, Position position, ItemStack stack) {
-                return Util.make(new ThrownEgg(level, position.x(), position.y(), position.z()), thrownEgg -> thrownEgg.setItem(stack));
+                return Util.make(new ThrownEgg(level, position.x(), position.y(), position.z()), entity -> entity.setItem(stack));
             }
         });
         DispenserBlock.registerBehavior(Items.SNOWBALL, new AbstractProjectileDispenseBehavior() {
@@ -128,41 +120,38 @@ public interface DispenseItemBehavior {
              */
             @Override
             protected Projectile getProjectile(Level level, Position position, ItemStack stack) {
-                return Util.make(new Snowball(level, position.x(), position.y(), position.z()), snowball -> snowball.setItem(stack));
+                return Util.make(new Snowball(level, position.x(), position.y(), position.z()), entity -> entity.setItem(stack));
             }
         });
-        DispenserBlock.registerBehavior(
-            Items.EXPERIENCE_BOTTLE,
-            new AbstractProjectileDispenseBehavior() {
-                /**
-                 * Return the projectile entity spawned by this dispense behavior.
-                 */
-                @Override
-                protected Projectile getProjectile(Level level, Position position, ItemStack stack) {
-                    return Util.make(
-                        new ThrownExperienceBottle(level, position.x(), position.y(), position.z()),
-                        thrownExperienceBottle -> thrownExperienceBottle.setItem(stack)
-                    );
-                }
-
-                @Override
-                protected float getUncertainty() {
-                    return super.getUncertainty() * 0.5F;
-                }
-
-                @Override
-                protected float getPower() {
-                    return super.getPower() * 1.25F;
-                }
+        DispenserBlock.registerBehavior(Items.EXPERIENCE_BOTTLE, new AbstractProjectileDispenseBehavior() {
+            /**
+             * Return the projectile entity spawned by this dispense behavior.
+             */
+            @Override
+            protected Projectile getProjectile(Level level, Position position, ItemStack stack) {
+                return Util.make(new ThrownExperienceBottle(level, position.x(), position.y(), position.z()), entity -> entity.setItem(stack));
             }
-        );
+
+            @Override
+            protected float getUncertainty() {
+                return super.getUncertainty() * 0.5F;
+            }
+
+            @Override
+            protected float getPower() {
+                return super.getPower() * 1.25F;
+            }
+        });
         DispenserBlock.registerBehavior(Items.SPLASH_POTION, new DispenseItemBehavior() {
             @Override
             public ItemStack dispense(BlockSource source, ItemStack stack) {
                 return (new AbstractProjectileDispenseBehavior() {
+                    /**
+                     * Return the projectile entity spawned by this dispense behavior.
+                     */
                     @Override
                     protected Projectile getProjectile(Level level, Position position, ItemStack stackx) {
-                        return Util.make(new ThrownPotion(level, position.x(), position.y(), position.z()), thrownPotion -> thrownPotion.setItem(stack));
+                        return Util.make(new ThrownPotion(level, position.x(), position.y(), position.z()), entity -> entity.setItem(stack));
                     }
 
                     @Override
@@ -181,9 +170,12 @@ public interface DispenseItemBehavior {
             @Override
             public ItemStack dispense(BlockSource source, ItemStack stack) {
                 return (new AbstractProjectileDispenseBehavior() {
+                    /**
+                     * Return the projectile entity spawned by this dispense behavior.
+                     */
                     @Override
                     protected Projectile getProjectile(Level level, Position position, ItemStack stackx) {
-                        return Util.make(new ThrownPotion(level, position.x(), position.y(), position.z()), thrownPotion -> thrownPotion.setItem(stack));
+                        return Util.make(new ThrownPotion(level, position.x(), position.y(), position.z()), entity -> entity.setItem(stack));
                     }
 
                     @Override
@@ -199,9 +191,6 @@ public interface DispenseItemBehavior {
             }
         });
         DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior() {
-            /**
-             * Dispense the specified stack, play the dispense sound and spawn particles.
-             */
             @Override
             public ItemStack execute(BlockSource source, ItemStack stack) {
                 Direction direction = source.getBlockState().getValue(DispenserBlock.FACING);
@@ -217,7 +206,7 @@ public interface DispenseItemBehavior {
                 }
 
                 stack.shrink(1);
-                source.getLevel().gameEvent(GameEvent.ENTITY_PLACE, source.getPos());
+                source.getLevel().gameEvent(null, GameEvent.ENTITY_PLACE, source.getPos());
                 return stack;
             }
         };
@@ -227,9 +216,6 @@ public interface DispenseItemBehavior {
         }
 
         DispenserBlock.registerBehavior(Items.ARMOR_STAND, new DefaultDispenseItemBehavior() {
-            /**
-             * Dispense the specified stack, play the dispense sound and spawn particles.
-             */
             @Override
             public ItemStack execute(BlockSource source, ItemStack stack) {
                 Direction direction = source.getBlockState().getValue(DispenserBlock.FACING);
@@ -247,7 +233,7 @@ public interface DispenseItemBehavior {
             Items.SADDLE,
             new OptionalDispenseItemBehavior() {
                 /**
-                 * Dispense the specified stack, play the dispense sound and spawn particles.
+                 * Dispense the specified stack, play the dispense sound, and spawn particles.
                  */
                 @Override
                 public ItemStack execute(BlockSource source, ItemStack stack) {
@@ -271,14 +257,14 @@ public interface DispenseItemBehavior {
         );
         DefaultDispenseItemBehavior defaultDispenseItemBehavior2 = new OptionalDispenseItemBehavior() {
             /**
-             * Dispense the specified stack, play the dispense sound and spawn particles.
+             * Dispense the specified stack, play the dispense sound, and spawn particles.
              */
             @Override
             protected ItemStack execute(BlockSource source, ItemStack stack) {
                 BlockPos blockPos = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
 
                 for (AbstractHorse abstractHorse : source.getLevel()
-                    .getEntitiesOfClass(AbstractHorse.class, new AABB(blockPos), abstractHorsex -> abstractHorsex.isAlive() && abstractHorsex.canWearArmor())) {
+                    .getEntitiesOfClass(AbstractHorse.class, new AABB(blockPos), entity -> entity.isAlive() && entity.canWearArmor())) {
                     if (abstractHorse.isArmor(stack) && !abstractHorse.isWearingArmor() && abstractHorse.isTamed()) {
                         abstractHorse.getSlot(401).set(stack.split(1));
                         this.setSuccess(true);
@@ -313,7 +299,7 @@ public interface DispenseItemBehavior {
             Items.CHEST,
             new OptionalDispenseItemBehavior() {
                 /**
-                 * Dispense the specified stack, play the dispense sound and spawn particles.
+                 * Dispense the specified stack, play the dispense sound, and spawn particles.
                  */
                 @Override
                 public ItemStack execute(BlockSource source, ItemStack stack) {
@@ -333,9 +319,6 @@ public interface DispenseItemBehavior {
             }
         );
         DispenserBlock.registerBehavior(Items.FIREWORK_ROCKET, new DefaultDispenseItemBehavior() {
-            /**
-             * Dispense the specified stack, play the dispense sound and spawn particles.
-             */
             @Override
             public ItemStack execute(BlockSource source, ItemStack stack) {
                 Direction direction = source.getBlockState().getValue(DispenserBlock.FACING);
@@ -347,9 +330,6 @@ public interface DispenseItemBehavior {
                 return stack;
             }
 
-            /**
-             * Play the dispense sound from the specified block.
-             */
             @Override
             protected void playSound(BlockSource source) {
                 source.getLevel().levelEvent(1004, source.getPos(), 0);
@@ -357,7 +337,7 @@ public interface DispenseItemBehavior {
         });
         DispenserBlock.registerBehavior(Items.FIRE_CHARGE, new DefaultDispenseItemBehavior() {
             /**
-             * Dispense the specified stack, play the dispense sound and spawn particles.
+             * Dispense the specified stack, play the dispense sound, and spawn particles.
              */
             @Override
             public ItemStack execute(BlockSource source, ItemStack stack) {
@@ -367,12 +347,12 @@ public interface DispenseItemBehavior {
                 double e = position.y() + direction.getStepY() * 0.3F;
                 double f = position.z() + direction.getStepZ() * 0.3F;
                 Level level = source.getLevel();
-                Random random = level.random;
-                double g = random.nextGaussian() * 0.05 + direction.getStepX();
-                double h = random.nextGaussian() * 0.05 + direction.getStepY();
-                double i = random.nextGaussian() * 0.05 + direction.getStepZ();
+                RandomSource randomSource = level.random;
+                double g = randomSource.triangle(direction.getStepX(), 0.11485000000000001);
+                double h = randomSource.triangle(direction.getStepY(), 0.11485000000000001);
+                double i = randomSource.triangle(direction.getStepZ(), 0.11485000000000001);
                 SmallFireball smallFireball = new SmallFireball(level, d, e, f, g, h, i);
-                level.addFreshEntity(Util.make(smallFireball, fireball -> fireball.setItem(stack)));
+                level.addFreshEntity(Util.make(smallFireball, entity -> entity.setItem(stack)));
                 stack.shrink(1);
                 return stack;
             }
@@ -391,12 +371,17 @@ public interface DispenseItemBehavior {
         DispenserBlock.registerBehavior(Items.JUNGLE_BOAT, new BoatDispenseItemBehavior(Boat.Type.JUNGLE));
         DispenserBlock.registerBehavior(Items.DARK_OAK_BOAT, new BoatDispenseItemBehavior(Boat.Type.DARK_OAK));
         DispenserBlock.registerBehavior(Items.ACACIA_BOAT, new BoatDispenseItemBehavior(Boat.Type.ACACIA));
+        DispenserBlock.registerBehavior(Items.MANGROVE_BOAT, new BoatDispenseItemBehavior(Boat.Type.MANGROVE));
+        DispenserBlock.registerBehavior(Items.OAK_CHEST_BOAT, new BoatDispenseItemBehavior(Boat.Type.OAK, true));
+        DispenserBlock.registerBehavior(Items.SPRUCE_CHEST_BOAT, new BoatDispenseItemBehavior(Boat.Type.SPRUCE, true));
+        DispenserBlock.registerBehavior(Items.BIRCH_CHEST_BOAT, new BoatDispenseItemBehavior(Boat.Type.BIRCH, true));
+        DispenserBlock.registerBehavior(Items.JUNGLE_CHEST_BOAT, new BoatDispenseItemBehavior(Boat.Type.JUNGLE, true));
+        DispenserBlock.registerBehavior(Items.DARK_OAK_CHEST_BOAT, new BoatDispenseItemBehavior(Boat.Type.DARK_OAK, true));
+        DispenserBlock.registerBehavior(Items.ACACIA_CHEST_BOAT, new BoatDispenseItemBehavior(Boat.Type.ACACIA, true));
+        DispenserBlock.registerBehavior(Items.MANGROVE_CHEST_BOAT, new BoatDispenseItemBehavior(Boat.Type.MANGROVE, true));
         DispenseItemBehavior dispenseItemBehavior = new DefaultDispenseItemBehavior() {
             private final DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
 
-            /**
-             * Dispense the specified stack, play the dispense sound and spawn particles.
-             */
             @Override
             public ItemStack execute(BlockSource source, ItemStack stack) {
                 DispensibleContainerItem dispensibleContainerItem = (DispensibleContainerItem)stack.getItem();
@@ -418,12 +403,10 @@ public interface DispenseItemBehavior {
         DispenserBlock.registerBehavior(Items.PUFFERFISH_BUCKET, dispenseItemBehavior);
         DispenserBlock.registerBehavior(Items.TROPICAL_FISH_BUCKET, dispenseItemBehavior);
         DispenserBlock.registerBehavior(Items.AXOLOTL_BUCKET, dispenseItemBehavior);
+        DispenserBlock.registerBehavior(Items.TADPOLE_BUCKET, dispenseItemBehavior);
         DispenserBlock.registerBehavior(Items.BUCKET, new DefaultDispenseItemBehavior() {
             private final DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
 
-            /**
-             * Dispense the specified stack, play the dispense sound and spawn particles.
-             */
             @Override
             public ItemStack execute(BlockSource source, ItemStack stack) {
                 LevelAccessor levelAccessor = source.getLevel();
@@ -454,9 +437,6 @@ public interface DispenseItemBehavior {
             }
         });
         DispenserBlock.registerBehavior(Items.FLINT_AND_STEEL, new OptionalDispenseItemBehavior() {
-            /**
-             * Dispense the specified stack, play the dispense sound and spawn particles.
-             */
             @Override
             protected ItemStack execute(BlockSource source, ItemStack stack) {
                 Level level = source.getLevel();
@@ -466,10 +446,10 @@ public interface DispenseItemBehavior {
                 BlockState blockState = level.getBlockState(blockPos);
                 if (BaseFireBlock.canBePlacedAt(level, blockPos, direction)) {
                     level.setBlockAndUpdate(blockPos, BaseFireBlock.getState(level, blockPos));
-                    level.gameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
+                    level.gameEvent((Entity)null, GameEvent.BLOCK_PLACE, blockPos);
                 } else if (CampfireBlock.canLight(blockState) || CandleBlock.canLight(blockState) || CandleCakeBlock.canLight(blockState)) {
                     level.setBlockAndUpdate(blockPos, blockState.setValue(BlockStateProperties.LIT, true));
-                    level.gameEvent(null, GameEvent.BLOCK_CHANGE, blockPos);
+                    level.gameEvent((Entity)null, GameEvent.BLOCK_CHANGE, blockPos);
                 } else if (blockState.getBlock() instanceof TntBlock) {
                     TntBlock.explode(level, blockPos);
                     level.removeBlock(blockPos, false);
@@ -485,9 +465,6 @@ public interface DispenseItemBehavior {
             }
         });
         DispenserBlock.registerBehavior(Items.BONE_MEAL, new OptionalDispenseItemBehavior() {
-            /**
-             * Dispense the specified stack, play the dispense sound and spawn particles.
-             */
             @Override
             protected ItemStack execute(BlockSource source, ItemStack stack) {
                 this.setSuccess(true);
@@ -503,9 +480,6 @@ public interface DispenseItemBehavior {
             }
         });
         DispenserBlock.registerBehavior(Blocks.TNT, new DefaultDispenseItemBehavior() {
-            /**
-             * Dispense the specified stack, play the dispense sound and spawn particles.
-             */
             @Override
             protected ItemStack execute(BlockSource source, ItemStack stack) {
                 Level level = source.getLevel();
@@ -513,15 +487,12 @@ public interface DispenseItemBehavior {
                 PrimedTnt primedTnt = new PrimedTnt(level, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, null);
                 level.addFreshEntity(primedTnt);
                 level.playSound(null, primedTnt.getX(), primedTnt.getY(), primedTnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
-                level.gameEvent(null, GameEvent.ENTITY_PLACE, blockPos);
+                level.gameEvent((Entity)null, GameEvent.ENTITY_PLACE, blockPos);
                 stack.shrink(1);
                 return stack;
             }
         });
         DispenseItemBehavior dispenseItemBehavior2 = new OptionalDispenseItemBehavior() {
-            /**
-             * Dispense the specified stack, play the dispense sound and spawn particles.
-             */
             @Override
             protected ItemStack execute(BlockSource source, ItemStack stack) {
                 this.setSuccess(ArmorItem.dispenseArmor(source, stack));
@@ -536,9 +507,6 @@ public interface DispenseItemBehavior {
         DispenserBlock.registerBehavior(
             Items.WITHER_SKELETON_SKULL,
             new OptionalDispenseItemBehavior() {
-                /**
-                 * Dispense the specified stack, play the dispense sound and spawn particles.
-                 */
                 @Override
                 protected ItemStack execute(BlockSource source, ItemStack stack) {
                     Level level = source.getLevel();
@@ -552,7 +520,7 @@ public interface DispenseItemBehavior {
                                 .setValue(SkullBlock.ROTATION, direction.getAxis() == Direction.Axis.Y ? 0 : direction.getOpposite().get2DDataValue() * 4),
                             3
                         );
-                        level.gameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
+                        level.gameEvent((Entity)null, GameEvent.BLOCK_PLACE, blockPos);
                         BlockEntity blockEntity = level.getBlockEntity(blockPos);
                         if (blockEntity instanceof SkullBlockEntity) {
                             WitherSkullBlock.checkSpawn(level, blockPos, (SkullBlockEntity)blockEntity);
@@ -569,9 +537,6 @@ public interface DispenseItemBehavior {
             }
         );
         DispenserBlock.registerBehavior(Blocks.CARVED_PUMPKIN, new OptionalDispenseItemBehavior() {
-            /**
-             * Dispense the specified stack, play the dispense sound and spawn particles.
-             */
             @Override
             protected ItemStack execute(BlockSource source, ItemStack stack) {
                 Level level = source.getLevel();
@@ -580,7 +545,7 @@ public interface DispenseItemBehavior {
                 if (level.isEmptyBlock(blockPos) && carvedPumpkinBlock.canSpawnGolem(level, blockPos)) {
                     if (!level.isClientSide) {
                         level.setBlock(blockPos, carvedPumpkinBlock.defaultBlockState(), 3);
-                        level.gameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
+                        level.gameEvent((Entity)null, GameEvent.BLOCK_PLACE, blockPos);
                     }
 
                     stack.shrink(1);
@@ -618,7 +583,7 @@ public interface DispenseItemBehavior {
                 }
 
                 /**
-                 * Dispense the specified stack, play the dispense sound and spawn particles.
+                 * Dispense the specified stack, play the dispense sound, and spawn particles.
                  */
                 @Override
                 public ItemStack execute(BlockSource source, ItemStack stack) {
@@ -642,9 +607,6 @@ public interface DispenseItemBehavior {
             }
         );
         DispenserBlock.registerBehavior(Items.GLOWSTONE, new OptionalDispenseItemBehavior() {
-            /**
-             * Dispense the specified stack, play the dispense sound and spawn particles.
-             */
             @Override
             public ItemStack execute(BlockSource source, ItemStack stack) {
                 Direction direction = source.getBlockState().getValue(DispenserBlock.FACING);
@@ -685,6 +647,47 @@ public interface DispenseItemBehavior {
                 }
             }
         });
+        DispenserBlock.registerBehavior(
+            Items.POTION,
+            new DefaultDispenseItemBehavior() {
+                private final DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
+
+                @Override
+                public ItemStack execute(BlockSource source, ItemStack stack) {
+                    if (PotionUtils.getPotion(stack) != Potions.WATER) {
+                        return this.defaultDispenseItemBehavior.dispense(source, stack);
+                    }
+
+                    ServerLevel serverLevel = source.getLevel();
+                    BlockPos blockPos = source.getPos();
+                    BlockPos blockPos2 = source.getPos().relative(source.getBlockState().getValue(DispenserBlock.FACING));
+                    if (!serverLevel.getBlockState(blockPos2).is(BlockTags.CONVERTABLE_TO_MUD)) {
+                        return this.defaultDispenseItemBehavior.dispense(source, stack);
+                    }
+
+                    if (!serverLevel.isClientSide) {
+                        for (int i = 0; i < 5; i++) {
+                            serverLevel.sendParticles(
+                                ParticleTypes.SPLASH,
+                                blockPos.getX() + serverLevel.random.nextDouble(),
+                                blockPos.getY() + 1,
+                                blockPos.getZ() + serverLevel.random.nextDouble(),
+                                1,
+                                0.0,
+                                0.0,
+                                0.0,
+                                1.0
+                            );
+                        }
+                    }
+
+                    serverLevel.playSound(null, blockPos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    serverLevel.gameEvent(null, GameEvent.FLUID_PLACE, blockPos);
+                    serverLevel.setBlockAndUpdate(blockPos2, Blocks.MUD.defaultBlockState());
+                    return new ItemStack(Items.GLASS_BOTTLE);
+                }
+            }
+        );
     }
 
     static void setEntityPokingOutOfBlock(BlockSource source, Entity entity, Direction direction) {

@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.monster;
 
 import java.util.EnumSet;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -11,6 +10,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityDimensions;
@@ -48,7 +48,9 @@ public class Ghast extends FlyingMob implements Enemy {
         this.goalSelector.addGoal(7, new Ghast.GhastLookGoal(this));
         this.goalSelector.addGoal(7, new Ghast.GhastShootFireballGoal(this));
         this.targetSelector
-            .addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, entity -> Math.abs(entity.getY() - this.getY()) <= 4.0));
+            .addGoal(
+                1, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, livingEntity -> Math.abs(livingEntity.getY() - this.getY()) <= 4.0)
+            );
     }
 
     public boolean isCharging() {
@@ -68,18 +70,28 @@ public class Ghast extends FlyingMob implements Enemy {
         return true;
     }
 
+    private static boolean isReflectedFireball(DamageSource damageSource) {
+        return damageSource.getDirectEntity() instanceof LargeFireball && damageSource.getEntity() instanceof Player;
+    }
+
+    /**
+     * Returns whether this Entity is invulnerable to the given DamageSource.
+     */
+    @Override
+    public boolean isInvulnerableTo(DamageSource source) {
+        return !isReflectedFireball(source) && super.isInvulnerableTo(source);
+    }
+
     /**
      * Called when the entity is attacked.
      */
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (this.isInvulnerableTo(source)) {
-            return false;
-        } else if (source.getDirectEntity() instanceof LargeFireball && source.getEntity() instanceof Player) {
+        if (isReflectedFireball(source)) {
             super.hurt(source, 1000.0F);
             return true;
         } else {
-            return super.hurt(source, amount);
+            return this.isInvulnerableTo(source) ? false : super.hurt(source, amount);
         }
     }
 
@@ -121,7 +133,7 @@ public class Ghast extends FlyingMob implements Enemy {
         return 5.0F;
     }
 
-    public static boolean checkGhastSpawnRules(EntityType<Ghast> ghast, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+    public static boolean checkGhastSpawnRules(EntityType<Ghast> ghast, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         return level.getDifficulty() != Difficulty.PEACEFUL && random.nextInt(20) == 0 && checkMobSpawnRules(ghast, level, spawnType, pos, random);
     }
 
@@ -352,10 +364,10 @@ public class Ghast extends FlyingMob implements Enemy {
          */
         @Override
         public void start() {
-            Random random = this.ghast.getRandom();
-            double d = this.ghast.getX() + (random.nextFloat() * 2.0F - 1.0F) * 16.0F;
-            double e = this.ghast.getY() + (random.nextFloat() * 2.0F - 1.0F) * 16.0F;
-            double f = this.ghast.getZ() + (random.nextFloat() * 2.0F - 1.0F) * 16.0F;
+            RandomSource randomSource = this.ghast.getRandom();
+            double d = this.ghast.getX() + (randomSource.nextFloat() * 2.0F - 1.0F) * 16.0F;
+            double e = this.ghast.getY() + (randomSource.nextFloat() * 2.0F - 1.0F) * 16.0F;
+            double f = this.ghast.getZ() + (randomSource.nextFloat() * 2.0F - 1.0F) * 16.0F;
             this.ghast.getMoveControl().setWantedPosition(d, e, f, 1.0);
         }
     }

@@ -26,7 +26,7 @@ public class ThrownEgg extends ThrowableItemProjectile {
     }
 
     /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
+     * Handles an entity event received from a {@link net.minecraft.network.protocol.game.ClientboundEntityEventPacket}.
      */
     @Override
     public void handleEntityEvent(byte id) {

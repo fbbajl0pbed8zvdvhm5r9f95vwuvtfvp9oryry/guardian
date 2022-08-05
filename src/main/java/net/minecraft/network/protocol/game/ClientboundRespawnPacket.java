@@ -1,7 +1,8 @@
 package net.minecraft.network.protocol.game;
 
+import java.util.Optional;
 import javax.annotation.Nullable;
-import net.minecraft.core.Holder;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
@@ -11,7 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
 
 public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener> {
-    private final Holder<DimensionType> dimensionType;
+    private final ResourceKey<DimensionType> dimensionType;
     private final ResourceKey<Level> dimension;
     /**
      * First 8 bytes of the SHA-256 hash of the world's seed
@@ -23,16 +24,18 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
     private final boolean isDebug;
     private final boolean isFlat;
     private final boolean keepAllPlayerData;
+    private final Optional<GlobalPos> lastDeathLocation;
 
     public ClientboundRespawnPacket(
-        Holder<DimensionType> dimensionType,
+        ResourceKey<DimensionType> dimensionType,
         ResourceKey<Level> dimension,
         long seed,
         GameType playerGameType,
         @Nullable GameType previousPlayerGameType,
         boolean isDebug,
         boolean isFlat,
-        boolean keepAllPlayerData
+        boolean keepAllPlayerData,
+        Optional<GlobalPos> lastDeathLocation
     ) {
         this.dimensionType = dimensionType;
         this.dimension = dimension;
@@ -42,17 +45,19 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
         this.isDebug = isDebug;
         this.isFlat = isFlat;
         this.keepAllPlayerData = keepAllPlayerData;
+        this.lastDeathLocation = lastDeathLocation;
     }
 
     public ClientboundRespawnPacket(FriendlyByteBuf buffer) {
-        this.dimensionType = buffer.readWithCodec(DimensionType.CODEC);
-        this.dimension = ResourceKey.create(Registry.DIMENSION_REGISTRY, buffer.readResourceLocation());
+        this.dimensionType = buffer.readResourceKey(Registry.DIMENSION_TYPE_REGISTRY);
+        this.dimension = buffer.readResourceKey(Registry.DIMENSION_REGISTRY);
         this.seed = buffer.readLong();
         this.playerGameType = GameType.byId(buffer.readUnsignedByte());
         this.previousPlayerGameType = GameType.byNullableId(buffer.readByte());
         this.isDebug = buffer.readBoolean();
         this.isFlat = buffer.readBoolean();
         this.keepAllPlayerData = buffer.readBoolean();
+        this.lastDeathLocation = buffer.readOptional(FriendlyByteBuf::readGlobalPos);
     }
 
     /**
@@ -60,14 +65,15 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeWithCodec(DimensionType.CODEC, this.dimensionType);
-        buffer.writeResourceLocation(this.dimension.location());
+        buffer.writeResourceKey(this.dimensionType);
+        buffer.writeResourceKey(this.dimension);
         buffer.writeLong(this.seed);
         buffer.writeByte(this.playerGameType.getId());
         buffer.writeByte(GameType.getNullableId(this.previousPlayerGameType));
         buffer.writeBoolean(this.isDebug);
         buffer.writeBoolean(this.isFlat);
         buffer.writeBoolean(this.keepAllPlayerData);
+        buffer.writeOptional(this.lastDeathLocation, FriendlyByteBuf::writeGlobalPos);
     }
 
     /**
@@ -77,7 +83,7 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
         handler.handleRespawn(this);
     }
 
-    public Holder<DimensionType> getDimensionType() {
+    public ResourceKey<DimensionType> getDimensionType() {
         return this.dimensionType;
     }
 
@@ -85,9 +91,6 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
         return this.dimension;
     }
 
-    /**
-     * get value
-     */
     public long getSeed() {
         return this.seed;
     }
@@ -111,6 +114,10 @@ public class ClientboundRespawnPacket implements Packet<ClientGamePacketListener
 
     public boolean shouldKeepAllPlayerData() {
         return this.keepAllPlayerData;
+    }
+
+    public Optional<GlobalPos> getLastDeathLocation() {
+        return this.lastDeathLocation;
     }
 }
 

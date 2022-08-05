@@ -3,13 +3,10 @@ package net.minecraft.network.protocol.game;
 import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
 public abstract class ClientboundMoveEntityPacket implements Packet<ClientGamePacketListener> {
-    private static final double TRUNCATION_STEPS = 4096.0;
     protected final int entityId;
     protected final short xa;
     protected final short ya;
@@ -19,25 +16,6 @@ public abstract class ClientboundMoveEntityPacket implements Packet<ClientGamePa
     protected final boolean onGround;
     protected final boolean hasRot;
     protected final boolean hasPos;
-
-    public static long entityToPacket(double entityPosition) {
-        return Mth.lfloor(entityPosition * 4096.0);
-    }
-
-    public static double packetToEntity(long packetPosition) {
-        return packetPosition / 4096.0;
-    }
-
-    public Vec3 updateEntityPosition(Vec3 entityPosition) {
-        double d = this.xa == 0 ? entityPosition.x : packetToEntity(entityToPacket(entityPosition.x) + this.xa);
-        double e = this.ya == 0 ? entityPosition.y : packetToEntity(entityToPacket(entityPosition.y) + this.ya);
-        double f = this.za == 0 ? entityPosition.z : packetToEntity(entityToPacket(entityPosition.z) + this.za);
-        return new Vec3(d, e, f);
-    }
-
-    public static Vec3 packetToEntity(long x, long y, long z) {
-        return new Vec3(x, y, z).scale(2.4414062E-4F);
-    }
 
     protected ClientboundMoveEntityPacket(int entityId, short xa, short ya, short za, byte yRot, byte xRot, boolean onGround, boolean hasRot, boolean hasPos) {
         this.entityId = entityId;

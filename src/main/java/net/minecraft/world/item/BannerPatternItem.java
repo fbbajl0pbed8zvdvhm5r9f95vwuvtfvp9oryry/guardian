@@ -5,24 +5,24 @@ import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BannerPattern;
 
 public class BannerPatternItem extends Item {
-    private final BannerPattern bannerPattern;
+    private final TagKey<BannerPattern> bannerPattern;
 
-    public BannerPatternItem(BannerPattern bannerPattern, Item.Properties properties) {
+    public BannerPatternItem(TagKey<BannerPattern> bannerPattern, Item.Properties properties) {
         super(properties);
         this.bannerPattern = bannerPattern;
     }
 
-    public BannerPattern getBannerPattern() {
+    public TagKey<BannerPattern> getBannerPattern() {
         return this.bannerPattern;
     }
 
     /**
-     * allows items to add custom lines of information to the mouseover description
+     * Allows items to add custom lines of information to the mouseover description.
      */
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
@@ -30,7 +30,7 @@ public class BannerPatternItem extends Item {
     }
 
     public MutableComponent getDisplayName() {
-        return new TranslatableComponent(this.getDescriptionId() + ".desc");
+        return Component.translatable(this.getDescriptionId() + ".desc");
     }
 }
 

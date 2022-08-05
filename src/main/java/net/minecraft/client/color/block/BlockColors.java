@@ -56,7 +56,8 @@ public class BlockColors {
             Blocks.JUNGLE_LEAVES,
             Blocks.ACACIA_LEAVES,
             Blocks.DARK_OAK_LEAVES,
-            Blocks.VINE
+            Blocks.VINE,
+            Blocks.MANGROVE_LEAVES
         );
         blockColors.register(
             (state, level, pos, tintIndex) -> level != null && pos != null ? BiomeColors.getAverageWaterColor(level, pos) : -1,

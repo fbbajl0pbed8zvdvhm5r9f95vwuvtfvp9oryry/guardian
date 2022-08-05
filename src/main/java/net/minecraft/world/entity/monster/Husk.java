@@ -1,9 +1,9 @@
 package net.minecraft.world.entity.monster;
 
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -20,8 +20,8 @@ public class Husk extends Zombie {
         super(entityType, level);
     }
 
-    public static boolean checkHuskSpawnRules(EntityType<Husk> husk, ServerLevelAccessor serverLevel, MobSpawnType spawnType, BlockPos pos, Random random) {
-        return checkMonsterSpawnRules(husk, serverLevel, spawnType, pos, random) && (spawnType == MobSpawnType.SPAWNER || serverLevel.canSeeSky(pos));
+    public static boolean checkHuskSpawnRules(EntityType<Husk> husk, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        return checkMonsterSpawnRules(husk, level, spawnType, pos, random) && (spawnType == MobSpawnType.SPAWNER || level.canSeeSky(pos));
     }
 
     @Override

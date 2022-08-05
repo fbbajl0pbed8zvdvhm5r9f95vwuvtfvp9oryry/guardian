@@ -2,7 +2,7 @@ package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,33 +13,41 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 public class StopAttackingIfTargetInvalid<E extends Mob> extends Behavior<E> {
     private static final int TIMEOUT_TO_GET_WITHIN_ATTACK_RANGE = 200;
     private final Predicate<LivingEntity> stopAttackingWhen;
-    private final Consumer<E> onTargetErased;
+    private final BiConsumer<E, LivingEntity> onTargetErased;
+    private final boolean canGrowTiredOfTryingToReachTarget;
 
-    public StopAttackingIfTargetInvalid(Predicate<LivingEntity> stopAttackingWhen, Consumer<E> onTargetErased) {
+    public StopAttackingIfTargetInvalid(
+        Predicate<LivingEntity> stopAttackingWhen, BiConsumer<E, LivingEntity> onTargetErased, boolean canGrowTiredOfTryingToReachTarget
+    ) {
         super(
             ImmutableMap.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_PRESENT, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryStatus.REGISTERED)
         );
         this.stopAttackingWhen = stopAttackingWhen;
         this.onTargetErased = onTargetErased;
+        this.canGrowTiredOfTryingToReachTarget = canGrowTiredOfTryingToReachTarget;
+    }
+
+    public StopAttackingIfTargetInvalid(Predicate<LivingEntity> stopAttackingWhen, BiConsumer<E, LivingEntity> onTargetErased) {
+        this(stopAttackingWhen, onTargetErased, true);
     }
 
     public StopAttackingIfTargetInvalid(Predicate<LivingEntity> stopAttackingWhen) {
-        this(stopAttackingWhen, target -> {});
+        this(stopAttackingWhen, (mob, livingEntity) -> {});
     }
 
-    public StopAttackingIfTargetInvalid(Consumer<E> onTargetErased) {
+    public StopAttackingIfTargetInvalid(BiConsumer<E, LivingEntity> onTargetErased) {
         this(target -> false, onTargetErased);
     }
 
     public StopAttackingIfTargetInvalid() {
-        this(target -> false, erasedTarget -> {});
+        this(target -> false, (mob, livingEntity) -> {});
     }
 
     protected void start(ServerLevel level, E entity, long gameTime) {
         LivingEntity livingEntity = this.getAttackTarget(entity);
         if (!entity.canAttack(livingEntity)) {
             this.clearAttackTarget(entity);
-        } else if (isTiredOfTryingToReachTarget(entity)) {
+        } else if (this.canGrowTiredOfTryingToReachTarget && isTiredOfTryingToReachTarget(entity)) {
             this.clearAttackTarget(entity);
         } else if (this.isCurrentTargetDeadOrRemoved(entity)) {
             this.clearAttackTarget(entity);
@@ -69,7 +77,7 @@ public class StopAttackingIfTargetInvalid<E extends Mob> extends Behavior<E> {
     }
 
     protected void clearAttackTarget(E memoryHolder) {
-        this.onTargetErased.accept(memoryHolder);
+        this.onTargetErased.accept(memoryHolder, this.getAttackTarget(memoryHolder));
         memoryHolder.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
     }
 }

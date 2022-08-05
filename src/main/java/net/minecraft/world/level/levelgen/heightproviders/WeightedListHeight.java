@@ -2,7 +2,7 @@ package net.minecraft.world.level.levelgen.heightproviders;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Random;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.SimpleWeightedRandomList;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
 
@@ -22,7 +22,7 @@ public class WeightedListHeight extends HeightProvider {
     }
 
     @Override
-    public int sample(Random random, WorldGenerationContext context) {
+    public int sample(RandomSource random, WorldGenerationContext context) {
         return this.distribution.getRandomValue(random).orElseThrow(IllegalStateException::new).sample(random, context);
     }
 

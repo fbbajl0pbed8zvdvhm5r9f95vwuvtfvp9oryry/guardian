@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.texture;
 
 import java.util.Collection;
+import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -11,7 +12,11 @@ public class StitcherException extends RuntimeException {
     public StitcherException(TextureAtlasSprite.Info spriteInfo, Collection<TextureAtlasSprite.Info> allSprites) {
         super(
             String.format(
-                "Unable to fit: %s - size: %dx%d - Maybe try a lower resolution resourcepack?", spriteInfo.name(), spriteInfo.width(), spriteInfo.height()
+                Locale.ROOT,
+                "Unable to fit: %s - size: %dx%d - Maybe try a lower resolution resourcepack?",
+                spriteInfo.name(),
+                spriteInfo.width(),
+                spriteInfo.height()
             )
         );
         this.allSprites = allSprites;

@@ -1,10 +1,10 @@
 package net.minecraft.world.level.block.grower;
 
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -14,25 +14,25 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 
 public abstract class AbstractMegaTreeGrower extends AbstractTreeGrower {
     @Override
-    public boolean growTree(ServerLevel level, ChunkGenerator chunkGenerator, BlockPos pos, BlockState state, Random rand) {
+    public boolean growTree(ServerLevel level, ChunkGenerator generator, BlockPos pos, BlockState state, RandomSource random) {
         for (int i = 0; i >= -1; i--) {
             for (int j = 0; j >= -1; j--) {
                 if (isTwoByTwoSapling(state, level, pos, i, j)) {
-                    return this.placeMega(level, chunkGenerator, pos, state, rand, i, j);
+                    return this.placeMega(level, generator, pos, state, random, i, j);
                 }
             }
         }
 
-        return super.growTree(level, chunkGenerator, pos, state, rand);
+        return super.growTree(level, generator, pos, state, random);
     }
 
     /**
      * @return a {@link net.minecraft.world.level.levelgen.feature.ConfiguredFeature} of the huge variant of this tree
      */
     @Nullable
-    protected abstract Holder<? extends ConfiguredFeature<?, ?>> getConfiguredMegaFeature(Random random);
+    protected abstract Holder<? extends ConfiguredFeature<?, ?>> getConfiguredMegaFeature(RandomSource random);
 
-    public boolean placeMega(ServerLevel level, ChunkGenerator chunkGenerator, BlockPos pos, BlockState state, Random random, int branchX, int branchY) {
+    public boolean placeMega(ServerLevel level, ChunkGenerator generator, BlockPos pos, BlockState state, RandomSource random, int branchX, int branchY) {
         Holder<? extends ConfiguredFeature<?, ?>> holder = this.getConfiguredMegaFeature(random);
         if (holder == null) {
             return false;
@@ -44,7 +44,7 @@ public abstract class AbstractMegaTreeGrower extends AbstractTreeGrower {
         level.setBlock(pos.offset(branchX + 1, 0, branchY), blockState, 4);
         level.setBlock(pos.offset(branchX, 0, branchY + 1), blockState, 4);
         level.setBlock(pos.offset(branchX + 1, 0, branchY + 1), blockState, 4);
-        if (configuredFeature.place(level, chunkGenerator, random, pos.offset(branchX, 0, branchY))) {
+        if (configuredFeature.place(level, generator, random, pos.offset(branchX, 0, branchY))) {
             return true;
         }
 

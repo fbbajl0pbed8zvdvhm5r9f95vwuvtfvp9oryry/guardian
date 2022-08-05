@@ -7,7 +7,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -32,6 +31,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
@@ -244,20 +244,17 @@ public class Fox extends Animal {
         return stack.getItem().isEdible() && this.getTarget() == null && this.onGround && !this.isSleeping();
     }
 
-    /**
-     * Gives armor or weapon for entity based on given DifficultyInstance
-     */
     @Override
-    protected void populateDefaultEquipmentSlots(DifficultyInstance difficulty) {
-        if (this.random.nextFloat() < 0.2F) {
-            float f = this.random.nextFloat();
+    protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
+        if (random.nextFloat() < 0.2F) {
+            float f = random.nextFloat();
             ItemStack itemStack;
             if (f < 0.05F) {
                 itemStack = new ItemStack(Items.EMERALD);
             } else if (f < 0.2F) {
                 itemStack = new ItemStack(Items.EGG);
             } else if (f < 0.4F) {
-                itemStack = this.random.nextBoolean() ? new ItemStack(Items.RABBIT_FOOT) : new ItemStack(Items.RABBIT_HIDE);
+                itemStack = random.nextBoolean() ? new ItemStack(Items.RABBIT_FOOT) : new ItemStack(Items.RABBIT_HIDE);
             } else if (f < 0.6F) {
                 itemStack = new ItemStack(Items.WHEAT);
             } else if (f < 0.8F) {
@@ -313,7 +310,7 @@ public class Fox extends Animal {
         return fox;
     }
 
-    public static boolean checkFoxSpawnRules(EntityType<Fox> fox, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+    public static boolean checkFoxSpawnRules(EntityType<Fox> fox, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         return level.getBlockState(pos.below()).is(BlockTags.FOXES_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 
@@ -325,9 +322,9 @@ public class Fox extends Animal {
         Holder<Biome> holder = level.getBiome(this.blockPosition());
         Fox.Type type = Fox.Type.byBiome(holder);
         boolean bl = false;
-        if (spawnData instanceof Fox.FoxGroupData) {
-            type = ((Fox.FoxGroupData)spawnData).type;
-            if (((Fox.FoxGroupData)spawnData).getGroupSize() >= 2) {
+        if (spawnData instanceof Fox.FoxGroupData foxGroupData) {
+            type = foxGroupData.type;
+            if (foxGroupData.getGroupSize() >= 2) {
                 bl = true;
             }
         } else {
@@ -343,7 +340,7 @@ public class Fox extends Animal {
             this.setTargetGoals();
         }
 
-        this.populateDefaultEquipmentSlots(difficulty);
+        this.populateDefaultEquipmentSlots(level.getRandom(), difficulty);
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 
@@ -515,7 +512,7 @@ public class Fox extends Animal {
     }
 
     /**
-     * Tests if this entity should pickup a weapon or an armor. Entity drops current weapon or armor if the new one is better.
+     * Tests if this entity should pick up a weapon or an armor piece. Entity drops current weapon or armor if the new one is better.
      */
     @Override
     protected void pickUpItem(ItemEntity itemEntity) {
@@ -529,7 +526,7 @@ public class Fox extends Animal {
             this.spitOutItem(this.getItemBySlot(EquipmentSlot.MAINHAND));
             this.onItemPickup(itemEntity);
             this.setItemSlot(EquipmentSlot.MAINHAND, itemStack.split(1));
-            this.handDropChances[EquipmentSlot.MAINHAND.getIndex()] = 2.0F;
+            this.setGuaranteedDrop(EquipmentSlot.MAINHAND);
             this.take(itemEntity, itemStack.getCount());
             itemEntity.discard();
             this.ticksSinceEaten = 0;
@@ -959,7 +956,7 @@ public class Fox extends Animal {
         }
 
         /**
-         * Return true to set given position as destination
+         * Return {@code true} to set given position as destination
          */
         @Override
         protected boolean isValidTarget(LevelReader level, BlockPos pos) {
@@ -1492,20 +1489,22 @@ public class Fox extends Animal {
          */
         @Override
         public boolean canUse() {
-            if (Fox.this.isSleeping() || this.mob.getTarget() != null) {
-                return false;
-            } else if (Fox.this.level.isThundering()) {
-                return true;
-            } else if (this.interval > 0) {
-                this.interval--;
-                return false;
+            if (!Fox.this.isSleeping() && this.mob.getTarget() == null) {
+                if (Fox.this.level.isThundering() && Fox.this.level.canSeeSky(this.mob.blockPosition())) {
+                    return this.setWantedPos();
+                } else if (this.interval > 0) {
+                    this.interval--;
+                    return false;
+                } else {
+                    this.interval = 100;
+                    BlockPos blockPos = this.mob.blockPosition();
+                    return Fox.this.level.isDay()
+                        && Fox.this.level.canSeeSky(blockPos)
+                        && !((ServerLevel)Fox.this.level).isVillage(blockPos)
+                        && this.setWantedPos();
+                }
             } else {
-                this.interval = 100;
-                BlockPos blockPos = this.mob.blockPosition();
-                return Fox.this.level.isDay()
-                    && Fox.this.level.canSeeSky(blockPos)
-                    && !((ServerLevel)Fox.this.level).isVillage(blockPos)
-                    && this.setWantedPos();
+                return false;
             }
         }
 

@@ -9,7 +9,9 @@ import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import joptsimple.OptionSpec;
 import net.minecraft.SharedConstants;
+import net.minecraft.WorldVersion;
 import net.minecraft.data.advancements.AdvancementProvider;
+import net.minecraft.data.info.BiomeParametersDumpReport;
 import net.minecraft.data.info.BlockListReport;
 import net.minecraft.data.info.CommandsReport;
 import net.minecraft.data.info.RegistryDumpReport;
@@ -20,13 +22,20 @@ import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.structures.NbtToSnbt;
 import net.minecraft.data.structures.SnbtToNbt;
 import net.minecraft.data.structures.StructureUpdater;
+import net.minecraft.data.tags.BannerPatternTagsProvider;
 import net.minecraft.data.tags.BiomeTagsProvider;
 import net.minecraft.data.tags.BlockTagsProvider;
-import net.minecraft.data.tags.ConfiguredStructureTagsProvider;
+import net.minecraft.data.tags.CatVariantTagsProvider;
 import net.minecraft.data.tags.EntityTypeTagsProvider;
+import net.minecraft.data.tags.FlatLevelGeneratorPresetTagsProvider;
 import net.minecraft.data.tags.FluidTagsProvider;
 import net.minecraft.data.tags.GameEventTagsProvider;
+import net.minecraft.data.tags.InstrumentTagsProvider;
 import net.minecraft.data.tags.ItemTagsProvider;
+import net.minecraft.data.tags.PaintingVariantTagsProvider;
+import net.minecraft.data.tags.PoiTypeTagsProvider;
+import net.minecraft.data.tags.StructureTagsProvider;
+import net.minecraft.data.tags.WorldPresetTagsProvider;
 import net.minecraft.obfuscate.DontObfuscate;
 
 public class Main {
@@ -53,7 +62,15 @@ public class Main {
             boolean bl5 = bl || optionSet.has(optionSpec5);
             boolean bl6 = bl || optionSet.has(optionSpec6);
             DataGenerator dataGenerator = createStandardGenerator(
-                path, optionSet.valuesOf(optionSpec9).stream().map(string -> Paths.get(string)).collect(Collectors.toList()), bl2, bl3, bl4, bl5, bl6
+                path,
+                optionSet.valuesOf(optionSpec9).stream().map(string -> Paths.get(string)).collect(Collectors.toList()),
+                bl2,
+                bl3,
+                bl4,
+                bl5,
+                bl6,
+                SharedConstants.getCurrentVersion(),
+                true
             );
             dataGenerator.run();
         } else {
@@ -61,46 +78,44 @@ public class Main {
         }
     }
 
-    /**
-     * Creates a data generator based on the given options
-     */
     public static DataGenerator createStandardGenerator(
-        Path output, Collection<Path> inputs, boolean client, boolean server, boolean dev, boolean reports, boolean validate
+        Path outputFolder,
+        Collection<Path> inputFolders,
+        boolean client,
+        boolean server,
+        boolean dev,
+        boolean reports,
+        boolean validate,
+        WorldVersion version,
+        boolean alwaysGenerate
     ) {
-        DataGenerator dataGenerator = new DataGenerator(output, inputs);
-        if (client || server) {
-            dataGenerator.addProvider(new SnbtToNbt(dataGenerator).addFilter(new StructureUpdater()));
-        }
-
-        if (client) {
-            dataGenerator.addProvider(new ModelProvider(dataGenerator));
-        }
-
-        if (server) {
-            dataGenerator.addProvider(new FluidTagsProvider(dataGenerator));
-            BlockTagsProvider blockTagsProvider = new BlockTagsProvider(dataGenerator);
-            dataGenerator.addProvider(blockTagsProvider);
-            dataGenerator.addProvider(new ItemTagsProvider(dataGenerator, blockTagsProvider));
-            dataGenerator.addProvider(new EntityTypeTagsProvider(dataGenerator));
-            dataGenerator.addProvider(new RecipeProvider(dataGenerator));
-            dataGenerator.addProvider(new AdvancementProvider(dataGenerator));
-            dataGenerator.addProvider(new LootTableProvider(dataGenerator));
-            dataGenerator.addProvider(new GameEventTagsProvider(dataGenerator));
-            dataGenerator.addProvider(new BiomeTagsProvider(dataGenerator));
-            dataGenerator.addProvider(new ConfiguredStructureTagsProvider(dataGenerator));
-        }
-
-        if (dev) {
-            dataGenerator.addProvider(new NbtToSnbt(dataGenerator));
-        }
-
-        if (reports) {
-            dataGenerator.addProvider(new BlockListReport(dataGenerator));
-            dataGenerator.addProvider(new RegistryDumpReport(dataGenerator));
-            dataGenerator.addProvider(new CommandsReport(dataGenerator));
-            dataGenerator.addProvider(new WorldgenRegistryDumpReport(dataGenerator));
-        }
-
+        DataGenerator dataGenerator = new DataGenerator(outputFolder, inputFolders, version, alwaysGenerate);
+        dataGenerator.addProvider(client || server, new SnbtToNbt(dataGenerator).addFilter(new StructureUpdater()));
+        dataGenerator.addProvider(client, new ModelProvider(dataGenerator));
+        dataGenerator.addProvider(server, new AdvancementProvider(dataGenerator));
+        dataGenerator.addProvider(server, new LootTableProvider(dataGenerator));
+        dataGenerator.addProvider(server, new RecipeProvider(dataGenerator));
+        BlockTagsProvider blockTagsProvider = new BlockTagsProvider(dataGenerator);
+        dataGenerator.addProvider(server, blockTagsProvider);
+        dataGenerator.addProvider(server, new ItemTagsProvider(dataGenerator, blockTagsProvider));
+        dataGenerator.addProvider(server, new BannerPatternTagsProvider(dataGenerator));
+        dataGenerator.addProvider(server, new BiomeTagsProvider(dataGenerator));
+        dataGenerator.addProvider(server, new CatVariantTagsProvider(dataGenerator));
+        dataGenerator.addProvider(server, new EntityTypeTagsProvider(dataGenerator));
+        dataGenerator.addProvider(server, new FlatLevelGeneratorPresetTagsProvider(dataGenerator));
+        dataGenerator.addProvider(server, new FluidTagsProvider(dataGenerator));
+        dataGenerator.addProvider(server, new GameEventTagsProvider(dataGenerator));
+        dataGenerator.addProvider(server, new InstrumentTagsProvider(dataGenerator));
+        dataGenerator.addProvider(server, new PaintingVariantTagsProvider(dataGenerator));
+        dataGenerator.addProvider(server, new PoiTypeTagsProvider(dataGenerator));
+        dataGenerator.addProvider(server, new StructureTagsProvider(dataGenerator));
+        dataGenerator.addProvider(server, new WorldPresetTagsProvider(dataGenerator));
+        dataGenerator.addProvider(dev, new NbtToSnbt(dataGenerator));
+        dataGenerator.addProvider(reports, new BiomeParametersDumpReport(dataGenerator));
+        dataGenerator.addProvider(reports, new BlockListReport(dataGenerator));
+        dataGenerator.addProvider(reports, new CommandsReport(dataGenerator));
+        dataGenerator.addProvider(reports, new RegistryDumpReport(dataGenerator));
+        dataGenerator.addProvider(reports, new WorldgenRegistryDumpReport(dataGenerator));
         return dataGenerator;
     }
 }

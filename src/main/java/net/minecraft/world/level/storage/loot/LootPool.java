@@ -10,12 +10,12 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import java.lang.reflect.Type;
 import java.util.List;
-import java.util.Random;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntry;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
@@ -50,7 +50,7 @@ public class LootPool {
     }
 
     private void addRandomItem(Consumer<ItemStack> consumer, LootContext context) {
-        Random random = context.getRandom();
+        RandomSource randomSource = context.getRandom();
         List<LootPoolEntry> list = Lists.newArrayList();
         MutableInt mutableInt = new MutableInt();
 
@@ -69,7 +69,7 @@ public class LootPool {
             if (i == 1) {
                 list.get(0).createItemStack(consumer, context);
             } else {
-                int j = random.nextInt(mutableInt.intValue());
+                int j = randomSource.nextInt(mutableInt.intValue());
 
                 for (LootPoolEntry lootPoolEntry : list) {
                     j -= lootPoolEntry.getWeight(context.getLuck());
@@ -85,7 +85,7 @@ public class LootPool {
     /**
      * Generate the random items from this LootPool to the given {@code stackConsumer}.
      * This first checks this pool's conditions, generating nothing if they do not match.
-     * Then the random items are generated based on the {@link LootPoolEntry LootPoolEntries} in this pool according to the rolls and bonusRools, applying any loot functions.
+     * Then the random items are generated based on the {@link LootPoolEntry LootPoolEntries} in this pool according to the rolls and bonusRolls, applying any loot functions.
      */
     public void addRandomItems(Consumer<ItemStack> stackConsumer, LootContext lootContext) {
         if (this.compositeCondition.test(lootContext)) {

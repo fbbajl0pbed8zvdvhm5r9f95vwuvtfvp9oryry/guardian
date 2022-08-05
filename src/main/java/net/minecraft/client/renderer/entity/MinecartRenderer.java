@@ -5,11 +5,11 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.MinecartModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -22,11 +22,13 @@ import net.minecraft.world.phys.Vec3;
 public class MinecartRenderer<T extends AbstractMinecart> extends EntityRenderer<T> {
     private static final ResourceLocation MINECART_LOCATION = new ResourceLocation("textures/entity/minecart.png");
     protected final EntityModel<T> model;
+    private final BlockRenderDispatcher blockRenderer;
 
     public MinecartRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer) {
         super(context);
         this.shadowRadius = 0.7F;
         this.model = new MinecartModel<>(context.bakeLayer(layer));
+        this.blockRenderer = context.getBlockRenderDispatcher();
     }
 
     public void render(T entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
@@ -104,7 +106,7 @@ public class MinecartRenderer<T extends AbstractMinecart> extends EntityRenderer
     }
 
     protected void renderMinecartContents(T entity, float partialTicks, BlockState state, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
-        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(state, matrixStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
+        this.blockRenderer.renderSingleBlock(state, matrixStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
     }
 }
 

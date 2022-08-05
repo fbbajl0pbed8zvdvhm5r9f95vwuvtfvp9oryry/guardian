@@ -42,6 +42,7 @@ public final class VillagerType {
         map.put(Biomes.FROZEN_PEAKS, SNOW);
         map.put(Biomes.JAGGED_PEAKS, SNOW);
         map.put(Biomes.SWAMP, SWAMP);
+        map.put(Biomes.MANGROVE_SWAMP, SWAMP);
         map.put(Biomes.OLD_GROWTH_SPRUCE_TAIGA, TAIGA);
         map.put(Biomes.OLD_GROWTH_PINE_TAIGA, TAIGA);
         map.put(Biomes.WINDSWEPT_GRAVELLY_HILLS, TAIGA);

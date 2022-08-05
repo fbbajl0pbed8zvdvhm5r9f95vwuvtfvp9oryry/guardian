@@ -9,24 +9,24 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
+import java.util.Collection;
 import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.TimeArgument;
 import net.minecraft.commands.arguments.item.FunctionArgument;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.level.timers.FunctionCallback;
 import net.minecraft.world.level.timers.FunctionTagCallback;
 import net.minecraft.world.level.timers.TimerQueue;
 
 public class ScheduleCommand {
-    private static final SimpleCommandExceptionType ERROR_SAME_TICK = new SimpleCommandExceptionType(new TranslatableComponent("commands.schedule.same_tick"));
+    private static final SimpleCommandExceptionType ERROR_SAME_TICK = new SimpleCommandExceptionType(Component.translatable("commands.schedule.same_tick"));
     private static final DynamicCommandExceptionType ERROR_CANT_REMOVE = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("commands.schedule.cleared.failure", object)
+        object -> Component.translatable("commands.schedule.cleared.failure", object)
     );
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_SCHEDULE = (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
         commandContext.getSource().getServer().getWorldData().overworldData().getScheduledEvents().getEventsIds(), suggestionsBuilder
@@ -88,7 +88,7 @@ public class ScheduleCommand {
     }
 
     private static int schedule(
-        CommandSourceStack source, Pair<ResourceLocation, Either<CommandFunction, Tag<CommandFunction>>> function, int time, boolean append
+        CommandSourceStack source, Pair<ResourceLocation, Either<CommandFunction, Collection<CommandFunction>>> function, int time, boolean append
     ) throws CommandSyntaxException {
         if (time == 0) {
             throw ERROR_SAME_TICK.create();
@@ -104,15 +104,15 @@ public class ScheduleCommand {
             }
 
             timerQueue.schedule(string, l, new FunctionCallback(resourceLocation));
-            source.sendSuccess(new TranslatableComponent("commands.schedule.created.function", resourceLocation, time, l), true);
-        }).ifRight(tag -> {
+            source.sendSuccess(Component.translatable("commands.schedule.created.function", resourceLocation, time, l), true);
+        }).ifRight(collection -> {
             String string = "#" + resourceLocation;
             if (append) {
                 timerQueue.remove(string);
             }
 
             timerQueue.schedule(string, l, new FunctionTagCallback(resourceLocation));
-            source.sendSuccess(new TranslatableComponent("commands.schedule.created.tag", resourceLocation, time, l), true);
+            source.sendSuccess(Component.translatable("commands.schedule.created.tag", resourceLocation, time, l), true);
         });
         return Math.floorMod(l, Integer.MAX_VALUE);
     }
@@ -123,7 +123,7 @@ public class ScheduleCommand {
             throw ERROR_CANT_REMOVE.create(function);
         }
 
-        source.sendSuccess(new TranslatableComponent("commands.schedule.cleared.success", i, function), true);
+        source.sendSuccess(Component.translatable("commands.schedule.cleared.success", i, function), true);
         return i;
     }
 }

@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.blending.BlendingData;
-import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -128,7 +128,7 @@ public class ImposterProtoChunk extends ProtoChunk {
 
     /**
      * Gets the biome at the given quart positions.
-     * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
+     * Note that the coordinates passed into this method are 1/4 the scale of block coordinates.
      */
     @Override
     public Holder<Biome> getNoiseBiome(int x, int y, int z) {
@@ -142,43 +142,44 @@ public class ImposterProtoChunk extends ProtoChunk {
 
     @Nullable
     @Override
-    public StructureStart getStartForFeature(ConfiguredStructureFeature<?, ?> structure) {
-        return this.wrapped.getStartForFeature(structure);
+    public StructureStart getStartForStructure(Structure structure) {
+        return this.wrapped.getStartForStructure(structure);
     }
 
     @Override
-    public void setStartForFeature(ConfiguredStructureFeature<?, ?> structure, StructureStart start) {
+    public void setStartForStructure(Structure structure, StructureStart structureStart) {
     }
 
     @Override
-    public Map<ConfiguredStructureFeature<?, ?>, StructureStart> getAllStarts() {
+    public Map<Structure, StructureStart> getAllStarts() {
         return this.wrapped.getAllStarts();
     }
 
     @Override
-    public void setAllStarts(Map<ConfiguredStructureFeature<?, ?>, StructureStart> structureStarts) {
+    public void setAllStarts(Map<Structure, StructureStart> structureStarts) {
     }
 
     @Override
-    public LongSet getReferencesForFeature(ConfiguredStructureFeature<?, ?> structure) {
-        return this.wrapped.getReferencesForFeature(structure);
+    public LongSet getReferencesForStructure(Structure structure) {
+        return this.wrapped.getReferencesForStructure(structure);
     }
 
     @Override
-    public void addReferenceForFeature(ConfiguredStructureFeature<?, ?> structure, long reference) {
+    public void addReferenceForStructure(Structure structure, long reference) {
     }
 
     @Override
-    public Map<ConfiguredStructureFeature<?, ?>, LongSet> getAllReferences() {
+    public Map<Structure, LongSet> getAllReferences() {
         return this.wrapped.getAllReferences();
     }
 
     @Override
-    public void setAllReferences(Map<ConfiguredStructureFeature<?, ?>, LongSet> structureReferences) {
+    public void setAllReferences(Map<Structure, LongSet> structureReferencesMap) {
     }
 
     @Override
     public void setUnsaved(boolean unsaved) {
+        this.wrapped.setUnsaved(unsaved);
     }
 
     @Override

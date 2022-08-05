@@ -46,7 +46,7 @@ public class Donkey extends AbstractChestedHorse {
     }
 
     /**
-     * Returns true if the mob is currently able to mate with the specified mob.
+     * Returns {@code true} if the mob is currently able to mate with the specified mob.
      */
     @Override
     public boolean canMate(Animal otherAnimal) {

@@ -1,8 +1,7 @@
 package net.minecraft.world.level.gameevent;
 
-import javax.annotation.Nullable;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.Entity;
+import java.util.function.BiConsumer;
+import net.minecraft.world.phys.Vec3;
 
 public interface GameEventDispatcher {
     GameEventDispatcher NOOP = new GameEventDispatcher() {
@@ -20,7 +19,8 @@ public interface GameEventDispatcher {
         }
 
         @Override
-        public void post(GameEvent event, @Nullable Entity entity, BlockPos pos) {
+        public boolean walkListeners(GameEvent event, Vec3 vec3, GameEvent.Context context, BiConsumer<GameEventListener, Vec3> biConsumer) {
+            return false;
         }
     };
 
@@ -30,6 +30,6 @@ public interface GameEventDispatcher {
 
     void unregister(GameEventListener listener);
 
-    void post(GameEvent event, @Nullable Entity entity, BlockPos pos);
+    boolean walkListeners(GameEvent event, Vec3 vec3, GameEvent.Context context, BiConsumer<GameEventListener, Vec3> biConsumer);
 }
 

@@ -110,7 +110,7 @@ public class MobSpawnSettings {
                 .apply(codec, MobSpawnSettings.MobSpawnCost::new)
         );
         /**
-         * Determines the total amount of entities that can spawn in a location based on their current cost (e.g. a cost of 0.1 and a max total of 1 means at most ten entities can spawn in the given locatoin).
+         * Determines the total amount of entities that can spawn in a location based on their current cost (e.g. a cost of 0.1 and a max total of 1 means at most ten entities can spawn in the given location).
          */
         private final double energyBudget;
         /**

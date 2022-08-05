@@ -1,40 +1,76 @@
 package net.minecraft.world.level.levelgen.structure;
 
+import com.mojang.logging.LogUtils;
 import java.util.List;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.structures.OceanMonumentStructure;
+import org.slf4j.Logger;
 
 public final class StructureStart {
     public static final String INVALID_START_ID = "INVALID";
     public static final StructureStart INVALID_START = new StructureStart(null, new ChunkPos(0, 0), 0, new PiecesContainer(List.of()));
-    private final ConfiguredStructureFeature<?, ?> feature;
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private final Structure structure;
     private final PiecesContainer pieceContainer;
     private final ChunkPos chunkPos;
     private int references;
     @Nullable
     private volatile BoundingBox cachedBoundingBox;
 
-    public StructureStart(ConfiguredStructureFeature<?, ?> feature, ChunkPos chunkPos, int references, PiecesContainer pieceContainer) {
-        this.feature = feature;
+    public StructureStart(Structure structure, ChunkPos chunkPos, int references, PiecesContainer pieceContainer) {
+        this.structure = structure;
         this.chunkPos = chunkPos;
         this.references = references;
         this.pieceContainer = pieceContainer;
     }
 
+    @Nullable
+    public static StructureStart loadStaticStart(StructurePieceSerializationContext context, CompoundTag tag, long l) {
+        String string = tag.getString("id");
+        if ("INVALID".equals(string)) {
+            return INVALID_START;
+        }
+
+        Registry<Structure> registry = context.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY);
+        Structure structure = registry.get(new ResourceLocation(string));
+        if (structure == null) {
+            LOGGER.error("Unknown stucture id: {}", string);
+            return null;
+        }
+
+        ChunkPos chunkPos = new ChunkPos(tag.getInt("ChunkX"), tag.getInt("ChunkZ"));
+        int i = tag.getInt("references");
+        ListTag listTag = tag.getList("Children", 10);
+
+        try {
+            PiecesContainer piecesContainer = PiecesContainer.load(listTag, context);
+            if (structure instanceof OceanMonumentStructure) {
+                piecesContainer = OceanMonumentStructure.regeneratePiecesAfterLoad(chunkPos, l, piecesContainer);
+            }
+
+            return new StructureStart(structure, chunkPos, i, piecesContainer);
+        } catch (Exception exception) {
+            LOGGER.error("Failed Start with id {}", string, exception);
+            return null;
+        }
+    }
+
     public BoundingBox getBoundingBox() {
         BoundingBox boundingBox = this.cachedBoundingBox;
         if (boundingBox == null) {
-            boundingBox = this.feature.adjustBoundingBox(this.pieceContainer.calculateBoundingBox());
+            boundingBox = this.structure.adjustBoundingBox(this.pieceContainer.calculateBoundingBox());
             this.cachedBoundingBox = boundingBox;
         }
 
@@ -42,7 +78,7 @@ public final class StructureStart {
     }
 
     public void placeInChunk(
-        WorldGenLevel level, StructureFeatureManager structureManager, ChunkGenerator chunkGenerator, Random random, BoundingBox box, ChunkPos chunkPos
+        WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator, RandomSource random, BoundingBox box, ChunkPos chunkPos
     ) {
         List<StructurePiece> list = this.pieceContainer.pieces();
         if (!list.isEmpty()) {
@@ -52,20 +88,18 @@ public final class StructureStart {
 
             for (StructurePiece structurePiece : list) {
                 if (structurePiece.getBoundingBox().intersects(box)) {
-                    structurePiece.postProcess(level, structureManager, chunkGenerator, random, box, chunkPos, blockPos2);
+                    structurePiece.postProcess(level, structureManager, generator, random, box, chunkPos, blockPos2);
                 }
             }
 
-            this.feature.feature.getPostPlacementProcessor().afterPlace(level, structureManager, chunkGenerator, random, box, chunkPos, this.pieceContainer);
+            this.structure.afterPlace(level, structureManager, generator, random, box, chunkPos, this.pieceContainer);
         }
     }
 
     public CompoundTag createTag(StructurePieceSerializationContext context, ChunkPos chunkPos) {
         CompoundTag compoundTag = new CompoundTag();
         if (this.isValid()) {
-            compoundTag.putString(
-                "id", context.registryAccess().registryOrThrow(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY).getKey(this.feature).toString()
-            );
+            compoundTag.putString("id", context.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY).getKey(this.structure).toString());
             compoundTag.putInt("ChunkX", chunkPos.x);
             compoundTag.putInt("ChunkZ", chunkPos.z);
             compoundTag.putInt("references", this.references);
@@ -101,8 +135,8 @@ public final class StructureStart {
         return 1;
     }
 
-    public ConfiguredStructureFeature<?, ?> getFeature() {
-        return this.feature;
+    public Structure getStructure() {
+        return this.structure;
     }
 
     public List<StructurePiece> getPieces() {

@@ -42,7 +42,7 @@ public class BlockItem extends Item {
     }
 
     /**
-     * Called when this item is used when targetting a Block
+     * Called when this item is used when targeting a Block
      */
     @Override
     public InteractionResult useOn(UseOnContext context) {
@@ -92,7 +92,7 @@ public class BlockItem extends Item {
         level.playSound(
             player, blockPos, this.getPlaceSound(blockState2), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F
         );
-        level.gameEvent(player, GameEvent.BLOCK_PLACE, blockPos);
+        level.gameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Context.of(player, blockState2));
         if (player == null || !player.getAbilities().instabuild) {
             itemStack.shrink(1);
         }
@@ -198,17 +198,17 @@ public class BlockItem extends Item {
     }
 
     /**
-     * returns a list of items with the same ID, but different meta (eg: dye returns 16 items)
+     * Adds some {@code ItemStacks} to the given list for display in the creative tab.
      */
     @Override
     public void fillItemCategory(CreativeModeTab group, NonNullList<ItemStack> items) {
-        if (this.allowdedIn(group)) {
+        if (this.allowedIn(group)) {
             this.getBlock().fillItemCategory(group, items);
         }
     }
 
     /**
-     * allows items to add custom lines of information to the mouseover description
+     * Allows items to add custom lines of information to the mouseover description.
      */
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {

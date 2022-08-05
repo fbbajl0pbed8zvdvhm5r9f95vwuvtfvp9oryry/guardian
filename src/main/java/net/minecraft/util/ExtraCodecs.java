@@ -6,6 +6,7 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Decoder;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.MapCodec;
@@ -13,25 +14,61 @@ import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
 import com.mojang.serialization.Codec.ResultFunction;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.time.Instant;
+import java.time.format.DateTimeFormatter;
+import java.util.Base64;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalLong;
+import java.util.UUID;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import java.util.function.ToIntFunction;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.lang3.mutable.MutableObject;
 
 public class ExtraCodecs {
+    public static final Codec<UUID> UUID = UUIDUtil.CODEC;
     public static final Codec<Integer> NON_NEGATIVE_INT = intRangeWithMessage(0, Integer.MAX_VALUE, integer -> "Value must be non-negative: " + integer);
     public static final Codec<Integer> POSITIVE_INT = intRangeWithMessage(1, Integer.MAX_VALUE, integer -> "Value must be positive: " + integer);
     public static final Codec<Float> POSITIVE_FLOAT = floatRangeMinExclusiveWithMessage(0.0F, Float.MAX_VALUE, float_ -> "Value must be positive: " + float_);
+    public static final Codec<Pattern> PATTERN = Codec.STRING.comapFlatMap(string -> {
+        try {
+            return DataResult.success(Pattern.compile(string));
+        } catch (PatternSyntaxException patternSyntaxException) {
+            return DataResult.error("Invalid regex pattern '" + string + "': " + patternSyntaxException.getMessage());
+        }
+    }, Pattern::pattern);
+    public static final Codec<Instant> INSTANT_ISO8601 = instantCodec(DateTimeFormatter.ISO_INSTANT);
+    public static final Codec<byte[]> BASE64_STRING = Codec.STRING.comapFlatMap(string -> {
+        try {
+            return DataResult.success(Base64.getDecoder().decode(string));
+        } catch (IllegalArgumentException illegalArgumentException) {
+            return DataResult.error("Malformed base64 string");
+        }
+    }, bs -> Base64.getEncoder().encodeToString(bs));
+    public static final Codec<ExtraCodecs.TagOrElementLocation> TAG_OR_ELEMENT_ID = Codec.STRING
+        .comapFlatMap(
+            string -> string.startsWith("#")
+                ? ResourceLocation.read(string.substring(1)).map(resourceLocation -> new ExtraCodecs.TagOrElementLocation(resourceLocation, true))
+                : ResourceLocation.read(string).map(resourceLocation -> new ExtraCodecs.TagOrElementLocation(resourceLocation, false)),
+            ExtraCodecs.TagOrElementLocation::decoratedId
+        );
+    public static final Function<Optional<Long>, OptionalLong> toOptionalLong = optional -> optional.map(OptionalLong::of).orElseGet(OptionalLong::empty);
+    public static final Function<OptionalLong, Optional<Long>> fromOptionalLong = optionalLong -> optionalLong.isPresent()
+        ? Optional.of(optionalLong.getAsLong())
+        : Optional.empty();
 
     public static <F, S> Codec<Either<F, S>> xor(Codec<F> first, Codec<S> second) {
         return new ExtraCodecs.XorCodec<>(first, second);
@@ -236,6 +273,33 @@ public class ExtraCodecs {
         };
     }
 
+    public static <A> Codec<A> catchDecoderException(final Codec<A> codec) {
+        return Codec.of(codec, new Decoder<A>() {
+            @Override
+            public <T> DataResult<Pair<A, T>> decode(DynamicOps<T> dynamicOps, T object) {
+                try {
+                    return codec.decode(dynamicOps, object);
+                } catch (Exception exception) {
+                    return DataResult.error("Cauch exception decoding " + object + ": " + exception.getMessage());
+                }
+            }
+        });
+    }
+
+    public static Codec<Instant> instantCodec(DateTimeFormatter dateTimeFormatter) {
+        return Codec.STRING.comapFlatMap(string -> {
+            try {
+                return DataResult.success(Instant.from(dateTimeFormatter.parse(string)));
+            } catch (Exception exception) {
+                return DataResult.error(exception.getMessage());
+            }
+        }, dateTimeFormatter::format);
+    }
+
+    public static MapCodec<OptionalLong> asOptionalLong(MapCodec<Optional<Long>> mapCodec) {
+        return mapCodec.xmap(toOptionalLong, fromOptionalLong);
+    }
+
     static final class EitherCodec<F, S> implements Codec<Either<F, S>> {
         private final Codec<F> first;
         private final Codec<S> second;
@@ -296,6 +360,17 @@ public class ExtraCodecs {
         @Override
         public <T> DataResult<T> encode(A object, DynamicOps<T> dynamicOps, T object2) {
             return this.delegate.get().encode(object, dynamicOps, object2);
+        }
+    }
+
+    public record TagOrElementLocation(ResourceLocation id, boolean tag) {
+        @Override
+        public String toString() {
+            return this.decoratedId();
+        }
+
+        private String decoratedId() {
+            return this.tag ? "#" + this.id : this.id.toString();
         }
     }
 

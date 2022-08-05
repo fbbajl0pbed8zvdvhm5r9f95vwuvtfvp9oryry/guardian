@@ -4,13 +4,13 @@ import com.google.common.collect.ImmutableMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Map;
-import java.util.Random;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.GameRules;
@@ -46,15 +46,15 @@ public class FireBlock extends BaseFireBlock {
     private static final VoxelShape NORTH_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 1.0);
     private static final VoxelShape SOUTH_AABB = Block.box(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
     private final Map<BlockState, VoxelShape> shapesCache;
-    private static final int FLAME_INSTANT = 60;
-    private static final int FLAME_EASY = 30;
-    private static final int FLAME_MEDIUM = 15;
-    private static final int FLAME_HARD = 5;
+    private static final int IGNITE_INSTANT = 60;
+    private static final int IGNITE_EASY = 30;
+    private static final int IGNITE_MEDIUM = 15;
+    private static final int IGNITE_HARD = 5;
     private static final int BURN_INSTANT = 100;
     private static final int BURN_EASY = 60;
     private static final int BURN_MEDIUM = 20;
     private static final int BURN_HARD = 5;
-    private final Object2IntMap<Block> flameOdds = new Object2IntOpenHashMap<>();
+    private final Object2IntMap<Block> igniteOdds = new Object2IntOpenHashMap<>();
     private final Object2IntMap<Block> burnOdds = new Object2IntOpenHashMap<>();
 
     public FireBlock(BlockBehaviour.Properties properties) {
@@ -149,7 +149,7 @@ public class FireBlock extends BaseFireBlock {
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         level.scheduleTick(pos, this, getFireTickDelay(level.random));
         if (level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
             if (!state.canSurvive(level, pos)) {
@@ -159,10 +159,10 @@ public class FireBlock extends BaseFireBlock {
             BlockState blockState = level.getBlockState(pos.below());
             boolean bl = blockState.is(level.dimensionType().infiniburn());
             int i = state.getValue(AGE);
-            if (!bl && level.isRaining() && this.isNearRain(level, pos) && rand.nextFloat() < 0.2F + i * 0.03F) {
+            if (!bl && level.isRaining() && this.isNearRain(level, pos) && random.nextFloat() < 0.2F + i * 0.03F) {
                 level.removeBlock(pos, false);
             } else {
-                int j = Math.min(15, i + rand.nextInt(3) / 2);
+                int j = Math.min(15, i + random.nextInt(3) / 2);
                 if (i != j) {
                     state = state.setValue(AGE, j);
                     level.setBlock(pos, state, 4);
@@ -178,7 +178,7 @@ public class FireBlock extends BaseFireBlock {
                         return;
                     }
 
-                    if (i == 15 && rand.nextInt(4) == 0 && !this.canBurn(level.getBlockState(pos.below()))) {
+                    if (i == 15 && random.nextInt(4) == 0 && !this.canBurn(level.getBlockState(pos.below()))) {
                         level.removeBlock(pos, false);
                         return;
                     }
@@ -186,12 +186,12 @@ public class FireBlock extends BaseFireBlock {
 
                 boolean bl2 = level.isHumidAt(pos);
                 int k = bl2 ? -50 : 0;
-                this.checkBurnOut(level, pos.east(), 300 + k, rand, i);
-                this.checkBurnOut(level, pos.west(), 300 + k, rand, i);
-                this.checkBurnOut(level, pos.below(), 250 + k, rand, i);
-                this.checkBurnOut(level, pos.above(), 250 + k, rand, i);
-                this.checkBurnOut(level, pos.north(), 300 + k, rand, i);
-                this.checkBurnOut(level, pos.south(), 300 + k, rand, i);
+                this.checkBurnOut(level, pos.east(), 300 + k, random, i);
+                this.checkBurnOut(level, pos.west(), 300 + k, random, i);
+                this.checkBurnOut(level, pos.below(), 250 + k, random, i);
+                this.checkBurnOut(level, pos.above(), 250 + k, random, i);
+                this.checkBurnOut(level, pos.north(), 300 + k, random, i);
+                this.checkBurnOut(level, pos.south(), 300 + k, random, i);
                 BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
                 for (int l = -1; l <= 1; l++) {
@@ -204,15 +204,15 @@ public class FireBlock extends BaseFireBlock {
                                 }
 
                                 mutableBlockPos.setWithOffset(pos, l, n, m);
-                                int p = this.getFireOdds(level, mutableBlockPos);
+                                int p = this.getIgniteOdds(level, mutableBlockPos);
                                 if (p > 0) {
                                     int q = (p + 40 + level.getDifficulty().getId() * 7) / (i + 30);
                                     if (bl2) {
                                         q /= 2;
                                     }
 
-                                    if (q > 0 && rand.nextInt(o) <= q && (!level.isRaining() || !this.isNearRain(level, mutableBlockPos))) {
-                                        int r = Math.min(15, i + rand.nextInt(5) / 4);
+                                    if (q > 0 && random.nextInt(o) <= q && (!level.isRaining() || !this.isNearRain(level, mutableBlockPos))) {
+                                        int r = Math.min(15, i + random.nextInt(5) / 4);
                                         level.setBlock(mutableBlockPos, this.getStateWithAge(level, mutableBlockPos, r), 3);
                                     }
                                 }
@@ -232,20 +232,20 @@ public class FireBlock extends BaseFireBlock {
             || level.isRainingAt(pos.south());
     }
 
-    private int getBurnOdd(BlockState state) {
+    private int getBurnOdds(BlockState state) {
         return state.hasProperty(BlockStateProperties.WATERLOGGED) && state.getValue(BlockStateProperties.WATERLOGGED)
             ? 0
             : this.burnOdds.getInt(state.getBlock());
     }
 
-    private int getFlameOdds(BlockState state) {
+    private int getIgniteOdds(BlockState state) {
         return state.hasProperty(BlockStateProperties.WATERLOGGED) && state.getValue(BlockStateProperties.WATERLOGGED)
             ? 0
-            : this.flameOdds.getInt(state.getBlock());
+            : this.igniteOdds.getInt(state.getBlock());
     }
 
-    private void checkBurnOut(Level level, BlockPos pos, int chance, Random random, int age) {
-        int i = this.getBurnOdd(level.getBlockState(pos));
+    private void checkBurnOut(Level level, BlockPos pos, int chance, RandomSource random, int age) {
+        int i = this.getBurnOdds(level.getBlockState(pos));
         if (random.nextInt(chance) < i) {
             BlockState blockState = level.getBlockState(pos);
             if (random.nextInt(age + 10) < 5 && !level.isRainingAt(pos)) {
@@ -277,7 +277,7 @@ public class FireBlock extends BaseFireBlock {
         return false;
     }
 
-    private int getFireOdds(LevelReader level, BlockPos pos) {
+    private int getIgniteOdds(LevelReader level, BlockPos pos) {
         if (!level.isEmptyBlock(pos)) {
             return 0;
         }
@@ -286,7 +286,7 @@ public class FireBlock extends BaseFireBlock {
 
         for (Direction direction : Direction.values()) {
             BlockState blockState = level.getBlockState(pos.relative(direction));
-            i = Math.max(this.getFlameOdds(blockState), i);
+            i = Math.max(this.getIgniteOdds(blockState), i);
         }
 
         return i;
@@ -294,7 +294,7 @@ public class FireBlock extends BaseFireBlock {
 
     @Override
     protected boolean canBurn(BlockState state) {
-        return this.getFlameOdds(state) > 0;
+        return this.getIgniteOdds(state) > 0;
     }
 
     @Override
@@ -306,7 +306,7 @@ public class FireBlock extends BaseFireBlock {
     /**
      * Gets the delay before this block ticks again (without counting random ticks)
      */
-    private static int getFireTickDelay(Random random) {
+    private static int getFireTickDelay(RandomSource random) {
         return 30 + random.nextInt(10);
     }
 
@@ -316,7 +316,7 @@ public class FireBlock extends BaseFireBlock {
     }
 
     private void setFlammable(Block block, int encouragement, int flammability) {
-        this.flameOdds.put(block, encouragement);
+        this.igniteOdds.put(block, encouragement);
         this.burnOdds.put(block, flammability);
     }
 
@@ -328,60 +328,71 @@ public class FireBlock extends BaseFireBlock {
         fireBlock.setFlammable(Blocks.JUNGLE_PLANKS, 5, 20);
         fireBlock.setFlammable(Blocks.ACACIA_PLANKS, 5, 20);
         fireBlock.setFlammable(Blocks.DARK_OAK_PLANKS, 5, 20);
+        fireBlock.setFlammable(Blocks.MANGROVE_PLANKS, 5, 20);
         fireBlock.setFlammable(Blocks.OAK_SLAB, 5, 20);
         fireBlock.setFlammable(Blocks.SPRUCE_SLAB, 5, 20);
         fireBlock.setFlammable(Blocks.BIRCH_SLAB, 5, 20);
         fireBlock.setFlammable(Blocks.JUNGLE_SLAB, 5, 20);
         fireBlock.setFlammable(Blocks.ACACIA_SLAB, 5, 20);
         fireBlock.setFlammable(Blocks.DARK_OAK_SLAB, 5, 20);
+        fireBlock.setFlammable(Blocks.MANGROVE_SLAB, 5, 20);
         fireBlock.setFlammable(Blocks.OAK_FENCE_GATE, 5, 20);
         fireBlock.setFlammable(Blocks.SPRUCE_FENCE_GATE, 5, 20);
         fireBlock.setFlammable(Blocks.BIRCH_FENCE_GATE, 5, 20);
         fireBlock.setFlammable(Blocks.JUNGLE_FENCE_GATE, 5, 20);
-        fireBlock.setFlammable(Blocks.DARK_OAK_FENCE_GATE, 5, 20);
         fireBlock.setFlammable(Blocks.ACACIA_FENCE_GATE, 5, 20);
+        fireBlock.setFlammable(Blocks.DARK_OAK_FENCE_GATE, 5, 20);
+        fireBlock.setFlammable(Blocks.MANGROVE_FENCE_GATE, 5, 20);
         fireBlock.setFlammable(Blocks.OAK_FENCE, 5, 20);
         fireBlock.setFlammable(Blocks.SPRUCE_FENCE, 5, 20);
         fireBlock.setFlammable(Blocks.BIRCH_FENCE, 5, 20);
         fireBlock.setFlammable(Blocks.JUNGLE_FENCE, 5, 20);
-        fireBlock.setFlammable(Blocks.DARK_OAK_FENCE, 5, 20);
         fireBlock.setFlammable(Blocks.ACACIA_FENCE, 5, 20);
+        fireBlock.setFlammable(Blocks.DARK_OAK_FENCE, 5, 20);
+        fireBlock.setFlammable(Blocks.MANGROVE_FENCE, 5, 20);
         fireBlock.setFlammable(Blocks.OAK_STAIRS, 5, 20);
         fireBlock.setFlammable(Blocks.BIRCH_STAIRS, 5, 20);
         fireBlock.setFlammable(Blocks.SPRUCE_STAIRS, 5, 20);
         fireBlock.setFlammable(Blocks.JUNGLE_STAIRS, 5, 20);
         fireBlock.setFlammable(Blocks.ACACIA_STAIRS, 5, 20);
         fireBlock.setFlammable(Blocks.DARK_OAK_STAIRS, 5, 20);
+        fireBlock.setFlammable(Blocks.MANGROVE_STAIRS, 5, 20);
         fireBlock.setFlammable(Blocks.OAK_LOG, 5, 5);
         fireBlock.setFlammable(Blocks.SPRUCE_LOG, 5, 5);
         fireBlock.setFlammable(Blocks.BIRCH_LOG, 5, 5);
         fireBlock.setFlammable(Blocks.JUNGLE_LOG, 5, 5);
         fireBlock.setFlammable(Blocks.ACACIA_LOG, 5, 5);
         fireBlock.setFlammable(Blocks.DARK_OAK_LOG, 5, 5);
+        fireBlock.setFlammable(Blocks.MANGROVE_LOG, 5, 5);
         fireBlock.setFlammable(Blocks.STRIPPED_OAK_LOG, 5, 5);
         fireBlock.setFlammable(Blocks.STRIPPED_SPRUCE_LOG, 5, 5);
         fireBlock.setFlammable(Blocks.STRIPPED_BIRCH_LOG, 5, 5);
         fireBlock.setFlammable(Blocks.STRIPPED_JUNGLE_LOG, 5, 5);
         fireBlock.setFlammable(Blocks.STRIPPED_ACACIA_LOG, 5, 5);
         fireBlock.setFlammable(Blocks.STRIPPED_DARK_OAK_LOG, 5, 5);
+        fireBlock.setFlammable(Blocks.STRIPPED_MANGROVE_LOG, 5, 5);
         fireBlock.setFlammable(Blocks.STRIPPED_OAK_WOOD, 5, 5);
         fireBlock.setFlammable(Blocks.STRIPPED_SPRUCE_WOOD, 5, 5);
         fireBlock.setFlammable(Blocks.STRIPPED_BIRCH_WOOD, 5, 5);
         fireBlock.setFlammable(Blocks.STRIPPED_JUNGLE_WOOD, 5, 5);
         fireBlock.setFlammable(Blocks.STRIPPED_ACACIA_WOOD, 5, 5);
         fireBlock.setFlammable(Blocks.STRIPPED_DARK_OAK_WOOD, 5, 5);
+        fireBlock.setFlammable(Blocks.STRIPPED_MANGROVE_WOOD, 5, 5);
         fireBlock.setFlammable(Blocks.OAK_WOOD, 5, 5);
         fireBlock.setFlammable(Blocks.SPRUCE_WOOD, 5, 5);
         fireBlock.setFlammable(Blocks.BIRCH_WOOD, 5, 5);
         fireBlock.setFlammable(Blocks.JUNGLE_WOOD, 5, 5);
         fireBlock.setFlammable(Blocks.ACACIA_WOOD, 5, 5);
         fireBlock.setFlammable(Blocks.DARK_OAK_WOOD, 5, 5);
+        fireBlock.setFlammable(Blocks.MANGROVE_WOOD, 5, 5);
+        fireBlock.setFlammable(Blocks.MANGROVE_ROOTS, 5, 20);
         fireBlock.setFlammable(Blocks.OAK_LEAVES, 30, 60);
         fireBlock.setFlammable(Blocks.SPRUCE_LEAVES, 30, 60);
         fireBlock.setFlammable(Blocks.BIRCH_LEAVES, 30, 60);
         fireBlock.setFlammable(Blocks.JUNGLE_LEAVES, 30, 60);
         fireBlock.setFlammable(Blocks.ACACIA_LEAVES, 30, 60);
         fireBlock.setFlammable(Blocks.DARK_OAK_LEAVES, 30, 60);
+        fireBlock.setFlammable(Blocks.MANGROVE_LEAVES, 30, 60);
         fireBlock.setFlammable(Blocks.BOOKSHELF, 30, 20);
         fireBlock.setFlammable(Blocks.TNT, 15, 100);
         fireBlock.setFlammable(Blocks.GRASS, 60, 100);

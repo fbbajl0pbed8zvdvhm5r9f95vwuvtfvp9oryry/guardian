@@ -5,11 +5,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder.Instance;
 import com.mojang.serialization.codecs.RecordCodecBuilder.Mu;
 import java.util.List;
-import java.util.Random;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -44,10 +45,15 @@ public abstract class TrunkPlacer {
     protected abstract TrunkPlacerType<?> type();
 
     public abstract List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
+        LevelSimulatedReader level,
+        BiConsumer<BlockPos, BlockState> blockSetter,
+        RandomSource random,
+        int freeTreeHeight,
+        BlockPos pos,
+        TreeConfiguration config
     );
 
-    public int getTreeHeight(Random random) {
+    public int getTreeHeight(RandomSource random) {
         return this.baseHeight + random.nextInt(this.heightRandA + 1) + random.nextInt(this.heightRandB + 1);
     }
 
@@ -56,28 +62,28 @@ public abstract class TrunkPlacer {
     }
 
     protected static void setDirtAt(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, BlockPos pos, TreeConfiguration config
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, RandomSource random, BlockPos pos, TreeConfiguration config
     ) {
         if (config.forceDirt || !isDirt(level, pos)) {
             blockSetter.accept(pos, config.dirtProvider.getState(random, pos));
         }
     }
 
-    protected static boolean placeLog(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, BlockPos pos, TreeConfiguration config
+    protected boolean placeLog(
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, RandomSource random, BlockPos pos, TreeConfiguration config
     ) {
-        return placeLog(level, blockSetter, random, pos, config, Function.identity());
+        return this.placeLog(level, blockSetter, random, pos, config, Function.identity());
     }
 
-    protected static boolean placeLog(
+    protected boolean placeLog(
         LevelSimulatedReader level,
         BiConsumer<BlockPos, BlockState> blockSetter,
-        Random random,
+        RandomSource random,
         BlockPos pos,
         TreeConfiguration config,
         Function<BlockState, BlockState> propertySetter
     ) {
-        if (TreeFeature.validTreePos(level, pos)) {
+        if (this.validTreePos(level, pos)) {
             blockSetter.accept(pos, propertySetter.apply(config.trunkProvider.getState(random, pos)));
             return true;
         } else {
@@ -85,12 +91,20 @@ public abstract class TrunkPlacer {
         }
     }
 
-    protected static void placeLogIfFree(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, BlockPos.MutableBlockPos pos, TreeConfiguration config
+    protected void placeLogIfFree(
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, RandomSource random, BlockPos.MutableBlockPos pos, TreeConfiguration config
     ) {
-        if (TreeFeature.isFree(level, pos)) {
-            placeLog(level, blockSetter, random, pos, config);
+        if (this.isFree(level, pos)) {
+            this.placeLog(level, blockSetter, random, pos, config);
         }
+    }
+
+    protected boolean validTreePos(LevelSimulatedReader level, BlockPos pos) {
+        return TreeFeature.validTreePos(level, pos);
+    }
+
+    public boolean isFree(LevelSimulatedReader level, BlockPos pos) {
+        return this.validTreePos(level, pos) || level.isStateAtPosition(pos, blockState -> blockState.is(BlockTags.LOGS));
     }
 }
 

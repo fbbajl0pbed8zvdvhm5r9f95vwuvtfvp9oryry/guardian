@@ -1,7 +1,6 @@
 package net.minecraft.server;
 
-import com.mojang.authlib.GameProfileRepository;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
+import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.util.Pair;
@@ -13,6 +12,7 @@ import java.io.File;
 import java.net.Proxy;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import joptsimple.OptionParser;
@@ -38,7 +38,6 @@ import net.minecraft.server.packs.repository.FolderRepositorySource;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.repository.ServerPacksSource;
-import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.profiling.jfr.Environment;
@@ -48,6 +47,7 @@ import net.minecraft.world.level.DataPackConfig;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
@@ -109,10 +109,7 @@ public class Main {
             }
 
             File file = new File(optionSet.valueOf(optionSpec10));
-            YggdrasilAuthenticationService yggdrasilAuthenticationService = new YggdrasilAuthenticationService(Proxy.NO_PROXY);
-            MinecraftSessionService minecraftSessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
-            GameProfileRepository gameProfileRepository = yggdrasilAuthenticationService.createProfileRepository();
-            GameProfileCache gameProfileCache = new GameProfileCache(gameProfileRepository, new File(file, MinecraftServer.USERID_CACHE_FILE.getName()));
+            Services services = Services.create(new YggdrasilAuthenticationService(Proxy.NO_PROXY), file);
             String string = Optional.ofNullable(optionSet.valueOf(optionSpec11)).orElse(dedicatedServerSettings.getProperties().levelName);
             LevelStorageSource levelStorageSource = LevelStorageSource.createDefault(file.toPath());
             LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.createAccess(string);
@@ -142,49 +139,49 @@ public class Main {
 
             WorldStem worldStem;
             try {
-                WorldStem.InitConfig initConfig = new WorldStem.InitConfig(
-                    packRepository, Commands.CommandSelection.DEDICATED, dedicatedServerSettings.getProperties().functionPermissionLevel, bl
+                DataPackConfig dataPackConfig = Objects.requireNonNullElse(levelStorageAccess.getDataPacks(), DataPackConfig.DEFAULT);
+                WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(packRepository, dataPackConfig, bl);
+                WorldLoader.InitConfig initConfig = new WorldLoader.InitConfig(
+                    packConfig, Commands.CommandSelection.DEDICATED, dedicatedServerSettings.getProperties().functionPermissionLevel
                 );
-                worldStem = WorldStem.load(
-                        initConfig,
-                        () -> {
-                            DataPackConfig dataPackConfig = levelStorageAccess.getDataPacks();
-                            return dataPackConfig == null ? DataPackConfig.DEFAULT : dataPackConfig;
-                        },
-                        (resourceManager, dataPackConfig) -> {
-                            RegistryAccess.Writable writable = RegistryAccess.builtinCopy();
-                            DynamicOps<Tag> dynamicOps = RegistryOps.createAndLoad(NbtOps.INSTANCE, writable, resourceManager);
-                            WorldData worldDatax = levelStorageAccess.getDataTag(dynamicOps, dataPackConfig, writable.allElementsLifecycle());
-                            if (worldDatax != null) {
-                                return Pair.of(worldDatax, writable.freeze());
-                            }
+                worldStem = Util.<WorldStem>blockUntilDone(
+                        executor -> WorldStem.load(
+                            initConfig,
+                            (resourceManager, dataPackConfigx) -> {
+                                RegistryAccess.Writable writable = RegistryAccess.builtinCopy();
+                                DynamicOps<Tag> dynamicOps = RegistryOps.createAndLoad(NbtOps.INSTANCE, writable, resourceManager);
+                                WorldData worldDatax = levelStorageAccess.getDataTag(dynamicOps, dataPackConfigx, writable.allElementsLifecycle());
+                                if (worldDatax != null) {
+                                    return Pair.of(worldDatax, writable.freeze());
+                                }
 
-                            LevelSettings levelSettings;
-                            WorldGenSettings worldGenSettings;
-                            if (optionSet.has(optionSpec3)) {
-                                levelSettings = MinecraftServer.DEMO_SETTINGS;
-                                worldGenSettings = WorldGenSettings.demoSettings(writable);
-                            } else {
-                                DedicatedServerProperties dedicatedServerProperties = dedicatedServerSettings.getProperties();
-                                levelSettings = new LevelSettings(
-                                    dedicatedServerProperties.levelName,
-                                    dedicatedServerProperties.gamemode,
-                                    dedicatedServerProperties.hardcore,
-                                    dedicatedServerProperties.difficulty,
-                                    false,
-                                    new GameRules(),
-                                    dataPackConfig
-                                );
-                                worldGenSettings = optionSet.has(optionSpec4)
-                                    ? dedicatedServerProperties.getWorldGenSettings(writable).withBonusChest()
-                                    : dedicatedServerProperties.getWorldGenSettings(writable);
-                            }
+                                LevelSettings levelSettings;
+                                WorldGenSettings worldGenSettings;
+                                if (optionSet.has(optionSpec3)) {
+                                    levelSettings = MinecraftServer.DEMO_SETTINGS;
+                                    worldGenSettings = WorldPresets.demoSettings(writable);
+                                } else {
+                                    DedicatedServerProperties dedicatedServerProperties = dedicatedServerSettings.getProperties();
+                                    levelSettings = new LevelSettings(
+                                        dedicatedServerProperties.levelName,
+                                        dedicatedServerProperties.gamemode,
+                                        dedicatedServerProperties.hardcore,
+                                        dedicatedServerProperties.difficulty,
+                                        false,
+                                        new GameRules(),
+                                        dataPackConfigx
+                                    );
+                                    worldGenSettings = optionSet.has(optionSpec4)
+                                        ? dedicatedServerProperties.getWorldGenSettings(writable).withBonusChest()
+                                        : dedicatedServerProperties.getWorldGenSettings(writable);
+                                }
 
-                            PrimaryLevelData primaryLevelData = new PrimaryLevelData(levelSettings, worldGenSettings, Lifecycle.stable());
-                            return Pair.of(primaryLevelData, writable.freeze());
-                        },
-                        Util.backgroundExecutor(),
-                        Runnable::run
+                                PrimaryLevelData primaryLevelData = new PrimaryLevelData(levelSettings, worldGenSettings, Lifecycle.stable());
+                                return Pair.of(primaryLevelData, writable.freeze());
+                            },
+                            Util.backgroundExecutor(),
+                            executor
+                        )
                     )
                     .get();
             } catch (Exception exception) {
@@ -192,11 +189,9 @@ public class Main {
                     "Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode",
                     exception
                 );
-                packRepository.close();
                 return;
             }
 
-            worldStem.updateGlobals();
             RegistryAccess.Frozen frozen = worldStem.registryAccess();
             dedicatedServerSettings.getProperties().getWorldGenSettings(frozen);
             WorldData worldData = worldStem.worldData();
@@ -214,12 +209,10 @@ public class Main {
                         worldStem,
                         dedicatedServerSettings,
                         DataFixers.getDataFixer(),
-                        minecraftSessionService,
-                        gameProfileRepository,
-                        gameProfileCache,
+                        services,
                         LoggerChunkProgressListener::new
                     );
-                    dedicatedServerx.setSingleplayerName(optionSet.valueOf(optionSpec9));
+                    dedicatedServerx.setSingleplayerProfile(optionSet.has(optionSpec9) ? new GameProfile(null, optionSet.valueOf(optionSpec9)) : null);
                     dedicatedServerx.setPort(optionSet.valueOf(optionSpec12));
                     dedicatedServerx.setDemo(optionSet.has(optionSpec3));
                     dedicatedServerx.setId(optionSet.valueOf(optionSpec13));

@@ -1,5 +1,6 @@
 package net.minecraft.world.level.pathfinder;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -28,7 +29,6 @@ public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
 
     /**
      * This method is called when all nodes have been processed and PathEntity is created.
-     * {@link net.minecraft.world.pathfinder.WalkNodeProcessor WalkNodeProcessor} uses this to change its field {@link net.minecraft.world.pathfinder.WalkNodeProcessor#avoidsWater avoidsWater}
      */
     @Override
     public void done() {
@@ -37,16 +37,18 @@ public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
         super.done();
     }
 
+    @Nullable
     @Override
     public Node getStart() {
-        return this.getNode(
-            Mth.floor(this.mob.getBoundingBox().minX), Mth.floor(this.mob.getBoundingBox().minY + 0.5), Mth.floor(this.mob.getBoundingBox().minZ)
+        return this.getStartNode(
+            new BlockPos(Mth.floor(this.mob.getBoundingBox().minX), Mth.floor(this.mob.getBoundingBox().minY + 0.5), Mth.floor(this.mob.getBoundingBox().minZ))
         );
     }
 
+    @Nullable
     @Override
     public Target getGoal(double x, double y, double z) {
-        return new Target(this.getNode(Mth.floor(x), Mth.floor(y + 0.5), Mth.floor(z)));
+        return this.getTargetFromNode(this.getNode(Mth.floor(x), Mth.floor(y + 0.5), Mth.floor(z)));
     }
 
     @Override
@@ -64,11 +66,11 @@ public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
         double d = this.getFloorLevel(new BlockPos(node.x, node.y, node.z));
         Node node2 = this.findAcceptedNode(node.x, node.y + 1, node.z, Math.max(0, j - 1), d, Direction.UP, blockPathTypes2);
         Node node3 = this.findAcceptedNode(node.x, node.y - 1, node.z, j, d, Direction.DOWN, blockPathTypes2);
-        if (this.isNeighborValid(node2, node)) {
+        if (this.isVerticalNeighborValid(node2, node)) {
             nodes[i++] = node2;
         }
 
-        if (this.isNeighborValid(node3, node) && blockPathTypes2 != BlockPathTypes.TRAPDOOR) {
+        if (this.isVerticalNeighborValid(node3, node) && blockPathTypes2 != BlockPathTypes.TRAPDOOR) {
             nodes[i++] = node3;
         }
 
@@ -80,6 +82,10 @@ public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
         }
 
         return i;
+    }
+
+    private boolean isVerticalNeighborValid(@Nullable Node node, Node node2) {
+        return this.isNeighborValid(node, node2) && node.type == BlockPathTypes.WATER;
     }
 
     @Override

@@ -82,8 +82,7 @@ public class PostPass implements AutoCloseable {
         bufferBuilder.vertex(f, 0.0, 500.0).endVertex();
         bufferBuilder.vertex(f, g, 500.0).endVertex();
         bufferBuilder.vertex(0.0, g, 500.0).endVertex();
-        bufferBuilder.end();
-        BufferUploader._endInternal(bufferBuilder);
+        BufferUploader.draw(bufferBuilder.end());
         RenderSystem.depthFunc(515);
         this.effect.clear();
         this.outTarget.unbindWrite();

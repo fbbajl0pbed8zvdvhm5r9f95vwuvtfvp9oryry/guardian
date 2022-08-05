@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.Random;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -17,6 +16,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
@@ -39,8 +39,8 @@ import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
+import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -55,9 +55,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.TurtleEggBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.AmphibiousNodeEvaluator;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
-import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.phys.Vec3;
 
 public class Turtle extends Animal {
@@ -69,7 +67,7 @@ public class Turtle extends Animal {
     private static final EntityDataAccessor<Boolean> TRAVELLING = SynchedEntityData.defineId(Turtle.class, EntityDataSerializers.BOOLEAN);
     public static final Ingredient FOOD_ITEMS = Ingredient.of(Blocks.SEAGRASS.asItem());
     int layEggCounter;
-    public static final Predicate<LivingEntity> BABY_ON_LAND_SELECTOR = entity -> entity.isBaby() && !entity.isInWater();
+    public static final Predicate<LivingEntity> BABY_ON_LAND_SELECTOR = livingEntity -> livingEntity.isBaby() && !livingEntity.isInWater();
 
     public Turtle(EntityType<? extends Turtle> entityType, Level level) {
         super(entityType, level);
@@ -180,7 +178,7 @@ public class Turtle extends Animal {
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 
-    public static boolean checkTurtleSpawnRules(EntityType<Turtle> turtle, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+    public static boolean checkTurtleSpawnRules(EntityType<Turtle> turtle, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         return pos.getY() < level.getSeaLevel() + 4 && TurtleEggBlock.onSand(level, pos) && isBrightEnoughToSpawn(level, pos);
     }
 
@@ -297,7 +295,7 @@ public class Turtle extends Animal {
         if (!this.isGoingHome() && level.getFluidState(pos).is(FluidTags.WATER)) {
             return 10.0F;
         } else {
-            return TurtleEggBlock.onSand(level, pos) ? 10.0F : level.getBrightness(pos) - 0.5F;
+            return TurtleEggBlock.onSand(level, pos) ? 10.0F : level.getPathfindingCostFromLightLevels(pos);
         }
     }
 
@@ -381,9 +379,10 @@ public class Turtle extends Animal {
             this.turtle.setHasEgg(true);
             this.animal.resetLove();
             this.partner.resetLove();
-            Random random = this.animal.getRandom();
+            RandomSource randomSource = this.animal.getRandom();
             if (this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
-                this.level.addFreshEntity(new ExperienceOrb(this.level, this.animal.getX(), this.animal.getY(), this.animal.getZ(), random.nextInt(7) + 1));
+                this.level
+                    .addFreshEntity(new ExperienceOrb(this.level, this.animal.getX(), this.animal.getY(), this.animal.getZ(), randomSource.nextInt(7) + 1));
             }
         }
     }
@@ -512,7 +511,7 @@ public class Turtle extends Animal {
         }
 
         /**
-         * Return true to set given position as destination
+         * Return {@code true} to set given position as destination
          */
         @Override
         protected boolean isValidTarget(LevelReader level, BlockPos pos) {
@@ -572,7 +571,7 @@ public class Turtle extends Animal {
         }
 
         /**
-         * Return true to set given position as destination
+         * Return {@code true} to set given position as destination
          */
         @Override
         protected boolean isValidTarget(LevelReader level, BlockPos pos) {
@@ -650,23 +649,9 @@ public class Turtle extends Animal {
         }
     }
 
-    static class TurtlePathNavigation extends WaterBoundPathNavigation {
+    static class TurtlePathNavigation extends AmphibiousPathNavigation {
         TurtlePathNavigation(Turtle turtle, Level level) {
             super(turtle, level);
-        }
-
-        /**
-         * If on ground or swimming and can swim
-         */
-        @Override
-        protected boolean canUpdatePath() {
-            return true;
-        }
-
-        @Override
-        protected PathFinder createPathFinder(int maxVisitedNodes) {
-            this.nodeEvaluator = new AmphibiousNodeEvaluator(true);
-            return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
         }
 
         @Override
@@ -719,10 +704,10 @@ public class Turtle extends Animal {
         public void start() {
             int i = 512;
             int j = 4;
-            Random random = this.turtle.random;
-            int k = random.nextInt(1025) - 512;
-            int l = random.nextInt(9) - 4;
-            int m = random.nextInt(1025) - 512;
+            RandomSource randomSource = this.turtle.random;
+            int k = randomSource.nextInt(1025) - 512;
+            int l = randomSource.nextInt(9) - 4;
+            int m = randomSource.nextInt(1025) - 512;
             if (l + this.turtle.getY() > this.turtle.level.getSeaLevel() - 1) {
                 l = 0;
             }

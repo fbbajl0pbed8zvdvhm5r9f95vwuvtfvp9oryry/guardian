@@ -6,17 +6,18 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Collections;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.Random;
 import java.util.function.Function;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.data.worldgen.ProcessorLists;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
@@ -25,11 +26,11 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnoreProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.JigsawReplacementProcessor;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 public class SinglePoolElement extends StructurePoolElement {
     private static final Codec<Either<ResourceLocation, StructureTemplate>> TEMPLATE_CODEC = Codec.of(
@@ -64,22 +65,24 @@ public class SinglePoolElement extends StructurePoolElement {
         this.processors = processors;
     }
 
-    public SinglePoolElement(StructureTemplate template) {
-        this(Either.right(template), ProcessorLists.EMPTY, StructureTemplatePool.Projection.RIGID);
+    public SinglePoolElement(StructureTemplate structureTemplate) {
+        this(Either.right(structureTemplate), ProcessorLists.EMPTY, StructureTemplatePool.Projection.RIGID);
     }
 
     @Override
-    public Vec3i getSize(StructureManager structureManager, Rotation rotation) {
-        StructureTemplate structureTemplate = this.getTemplate(structureManager);
+    public Vec3i getSize(StructureTemplateManager structureTemplateManager, Rotation rotation) {
+        StructureTemplate structureTemplate = this.getTemplate(structureTemplateManager);
         return structureTemplate.getSize(rotation);
     }
 
-    private StructureTemplate getTemplate(StructureManager structureManager) {
-        return this.template.map(structureManager::getOrCreate, Function.identity());
+    private StructureTemplate getTemplate(StructureTemplateManager structureTemplateManager) {
+        return this.template.map(structureTemplateManager::getOrCreate, Function.identity());
     }
 
-    public List<StructureTemplate.StructureBlockInfo> getDataMarkers(StructureManager structureManager, BlockPos pos, Rotation rotation, boolean bl) {
-        StructureTemplate structureTemplate = this.getTemplate(structureManager);
+    public List<StructureTemplate.StructureBlockInfo> getDataMarkers(
+        StructureTemplateManager structureTemplateManager, BlockPos pos, Rotation rotation, boolean bl
+    ) {
+        StructureTemplate structureTemplate = this.getTemplate(structureTemplateManager);
         List<StructureTemplate.StructureBlockInfo> list = structureTemplate.filterBlocks(
             pos, new StructurePlaceSettings().setRotation(rotation), Blocks.STRUCTURE_BLOCK, bl
         );
@@ -98,50 +101,52 @@ public class SinglePoolElement extends StructurePoolElement {
     }
 
     @Override
-    public List<StructureTemplate.StructureBlockInfo> getShuffledJigsawBlocks(StructureManager structureManager, BlockPos pos, Rotation rotation, Random random) {
-        StructureTemplate structureTemplate = this.getTemplate(structureManager);
-        List<StructureTemplate.StructureBlockInfo> list = structureTemplate.filterBlocks(
-            pos, new StructurePlaceSettings().setRotation(rotation), Blocks.JIGSAW, true
+    public List<StructureTemplate.StructureBlockInfo> getShuffledJigsawBlocks(
+        StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation, RandomSource randomSource
+    ) {
+        StructureTemplate structureTemplate = this.getTemplate(structureTemplateManager);
+        ObjectArrayList<StructureTemplate.StructureBlockInfo> objectArrayList = structureTemplate.filterBlocks(
+            blockPos, new StructurePlaceSettings().setRotation(rotation), Blocks.JIGSAW, true
         );
-        Collections.shuffle(list, random);
-        return list;
+        Util.shuffle(objectArrayList, randomSource);
+        return objectArrayList;
     }
 
     @Override
-    public BoundingBox getBoundingBox(StructureManager structureManager, BlockPos pos, Rotation rotation) {
-        StructureTemplate structureTemplate = this.getTemplate(structureManager);
-        return structureTemplate.getBoundingBox(new StructurePlaceSettings().setRotation(rotation), pos);
+    public BoundingBox getBoundingBox(StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation) {
+        StructureTemplate structureTemplate = this.getTemplate(structureTemplateManager);
+        return structureTemplate.getBoundingBox(new StructurePlaceSettings().setRotation(rotation), blockPos);
     }
 
     @Override
     public boolean place(
-        StructureManager structureManager,
+        StructureTemplateManager structureTemplateManager,
         WorldGenLevel level,
-        StructureFeatureManager structureFeatureManager,
+        StructureManager structureManager,
         ChunkGenerator generator,
-        BlockPos pos,
         BlockPos blockPos,
+        BlockPos blockPos2,
         Rotation rotation,
         BoundingBox box,
-        Random random,
-        boolean keepJigsaws
+        RandomSource random,
+        boolean bl
     ) {
-        StructureTemplate structureTemplate = this.getTemplate(structureManager);
-        StructurePlaceSettings structurePlaceSettings = this.getSettings(rotation, box, keepJigsaws);
-        if (!structureTemplate.placeInWorld(level, pos, blockPos, structurePlaceSettings, random, 18)) {
+        StructureTemplate structureTemplate = this.getTemplate(structureTemplateManager);
+        StructurePlaceSettings structurePlaceSettings = this.getSettings(rotation, box, bl);
+        if (!structureTemplate.placeInWorld(level, blockPos, blockPos2, structurePlaceSettings, random, 18)) {
             return false;
         }
 
         for (StructureTemplate.StructureBlockInfo structureBlockInfo : StructureTemplate.processBlockInfos(
-            level, pos, blockPos, structurePlaceSettings, this.getDataMarkers(structureManager, pos, rotation, false)
+            level, blockPos, blockPos2, structurePlaceSettings, this.getDataMarkers(structureTemplateManager, blockPos, rotation, false)
         )) {
-            this.handleDataMarker(level, structureBlockInfo, pos, rotation, random, box);
+            this.handleDataMarker(level, structureBlockInfo, blockPos, rotation, random, box);
         }
 
         return true;
     }
 
-    protected StructurePlaceSettings getSettings(Rotation rotation, BoundingBox boundingBox, boolean keepJigsaws) {
+    protected StructurePlaceSettings getSettings(Rotation rotation, BoundingBox boundingBox, boolean bl) {
         StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings();
         structurePlaceSettings.setBoundingBox(boundingBox);
         structurePlaceSettings.setRotation(rotation);
@@ -149,7 +154,7 @@ public class SinglePoolElement extends StructurePoolElement {
         structurePlaceSettings.setIgnoreEntities(false);
         structurePlaceSettings.addProcessor(BlockIgnoreProcessor.STRUCTURE_BLOCK);
         structurePlaceSettings.setFinalizeEntities(true);
-        if (!keepJigsaws) {
+        if (!bl) {
             structurePlaceSettings.addProcessor(JigsawReplacementProcessor.INSTANCE);
         }
 

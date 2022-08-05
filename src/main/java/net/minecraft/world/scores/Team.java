@@ -8,7 +8,6 @@ import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 
 public abstract class Team {
     /**
@@ -41,7 +40,7 @@ public abstract class Team {
     public abstract Team.Visibility getNameTagVisibility();
 
     /**
-     * Gets the color for this team. The team color is used mainly for team kill objectives and team-specific setDisplay usage" it does _not_ affect all situations (for instance, the prefix is used for the glowing effect).
+     * Gets the color for this team. The team color is used mainly for team kill objectives and team-specific setDisplay usage. It does _not_ affect all situations (for instance, the prefix is used for the glowing effect).
      */
     public abstract ChatFormatting getColor();
 
@@ -82,7 +81,7 @@ public abstract class Team {
         }
 
         public Component getDisplayName() {
-            return new TranslatableComponent("team.collision." + this.name);
+            return Component.translatable("team.collision." + this.name);
         }
     }
 
@@ -112,7 +111,7 @@ public abstract class Team {
         }
 
         public Component getDisplayName() {
-            return new TranslatableComponent("team.visibility." + this.name);
+            return Component.translatable("team.visibility." + this.name);
         }
     }
 }

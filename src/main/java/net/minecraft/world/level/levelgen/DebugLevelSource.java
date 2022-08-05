@@ -17,12 +17,11 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
-import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.Biomes;
-import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.FixedBiomeSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -53,7 +52,7 @@ public class DebugLevelSource extends ChunkGenerator {
     private final Registry<Biome> biomes;
 
     public DebugLevelSource(Registry<StructureSet> structureSets, Registry<Biome> biomes) {
-        super(structureSets, Optional.empty(), new FixedBiomeSource(biomes.getOrCreateHolder(Biomes.PLAINS)));
+        super(structureSets, Optional.empty(), new FixedBiomeSource(biomes.getOrCreateHolderOrThrow(Biomes.PLAINS)));
         this.biomes = biomes;
     }
 
@@ -67,16 +66,11 @@ public class DebugLevelSource extends ChunkGenerator {
     }
 
     @Override
-    public ChunkGenerator withSeed(long seed) {
-        return this;
+    public void buildSurface(WorldGenRegion level, StructureManager structureManager, RandomState random, ChunkAccess chunk) {
     }
 
     @Override
-    public void buildSurface(WorldGenRegion level, StructureFeatureManager structureFeatureManager, ChunkAccess chunk) {
-    }
-
-    @Override
-    public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureFeatureManager structureFeatureManager) {
+    public void applyBiomeDecoration(WorldGenLevel level, ChunkAccess chunk, StructureManager structureManager) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         ChunkPos chunkPos = chunk.getPos();
         int i = chunkPos.x;
@@ -94,22 +88,24 @@ public class DebugLevelSource extends ChunkGenerator {
     }
 
     @Override
-    public CompletableFuture<ChunkAccess> fillFromNoise(Executor executor, Blender blender, StructureFeatureManager structureFeatureManager, ChunkAccess chunk) {
+    public CompletableFuture<ChunkAccess> fillFromNoise(
+        Executor executor, Blender blender, RandomState random, StructureManager structureManager, ChunkAccess chunk
+    ) {
         return CompletableFuture.completedFuture(chunk);
     }
 
     @Override
-    public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level) {
+    public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState random) {
         return 0;
     }
 
     @Override
-    public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor level) {
+    public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor height, RandomState random) {
         return new NoiseColumn(0, new BlockState[0]);
     }
 
     @Override
-    public void addDebugScreenInfo(List<String> info, BlockPos pos) {
+    public void addDebugScreenInfo(List<String> info, RandomState random, BlockPos pos) {
     }
 
     public static BlockState getBlockStateFor(int chunkX, int chunkZ) {
@@ -129,16 +125,12 @@ public class DebugLevelSource extends ChunkGenerator {
     }
 
     @Override
-    public Climate.Sampler climateSampler() {
-        return Climate.empty();
-    }
-
-    @Override
     public void applyCarvers(
         WorldGenRegion level,
         long seed,
+        RandomState random,
         BiomeManager biomeManager,
-        StructureFeatureManager structureFeatureManager,
+        StructureManager structureManager,
         ChunkAccess chunk,
         GenerationStep.Carving step
     ) {

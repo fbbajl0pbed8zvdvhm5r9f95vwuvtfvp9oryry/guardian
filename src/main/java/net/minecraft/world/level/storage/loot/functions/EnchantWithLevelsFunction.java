@@ -3,9 +3,9 @@ package net.minecraft.world.level.storage.loot.functions;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
-import java.util.Random;
 import java.util.Set;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -46,8 +46,8 @@ public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
      */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
-        Random random = context.getRandom();
-        return EnchantmentHelper.enchantItem(random, stack, this.levels.getInt(context), this.treasure);
+        RandomSource randomSource = context.getRandom();
+        return EnchantmentHelper.enchantItem(randomSource, stack, this.levels.getInt(context), this.treasure);
     }
 
     public static EnchantWithLevelsFunction.Builder enchantWithLevels(NumberProvider levels) {

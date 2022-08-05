@@ -1,6 +1,7 @@
 package net.minecraft.world.level.storage;
 
 import com.mojang.serialization.Lifecycle;
+import java.util.Locale;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
@@ -32,7 +33,7 @@ public interface WorldData {
         category.setDetail("Level was modded", () -> Boolean.toString(this.wasModded()));
         category.setDetail("Level storage version", () -> {
             int i = this.getVersion();
-            return String.format("0x%05X - %s", i, this.getStorageVersionName(i));
+            return String.format(Locale.ROOT, "0x%05X - %s", i, this.getStorageVersionName(i));
         });
     }
 
@@ -59,7 +60,7 @@ public interface WorldData {
     CompoundTag createTag(RegistryAccess registries, @Nullable CompoundTag hostPlayerNBT);
 
     /**
-     * Returns true if hardcore mode is enabled, otherwise false
+     * Returns {@code true} if hardcore mode is enabled, otherwise {@code false}.
      */
     boolean isHardcore();
 
@@ -78,7 +79,7 @@ public interface WorldData {
     void setGameType(GameType type);
 
     /**
-     * Returns true if commands are allowed on this World.
+     * Returns {@code true} if commands are allowed on this World.
      */
     boolean getAllowCommands();
 

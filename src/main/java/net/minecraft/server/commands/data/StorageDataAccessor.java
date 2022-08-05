@@ -14,7 +14,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.CommandStorage;
 
@@ -23,17 +22,11 @@ public class StorageDataAccessor implements DataAccessor {
         getGlobalTags(commandContext).keys(), suggestionsBuilder
     );
     public static final Function<String, DataCommands.DataProvider> PROVIDER = string -> new DataCommands.DataProvider() {
-        /**
-         * Creates an accessor based on the command context. This should only refer to arguments registered in {@link createArgument}.
-         */
         @Override
         public DataAccessor access(CommandContext<CommandSourceStack> context) {
             return new StorageDataAccessor(StorageDataAccessor.getGlobalTags(context), ResourceLocationArgument.getId(context, string));
         }
 
-        /**
-         * Creates an argument used for accessing data related to this type of thing, including a literal to distinguish from other types.
-         */
         @Override
         public ArgumentBuilder<CommandSourceStack, ?> wrap(
             ArgumentBuilder<CommandSourceStack, ?> builder, Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> action
@@ -68,7 +61,7 @@ public class StorageDataAccessor implements DataAccessor {
 
     @Override
     public Component getModifiedSuccess() {
-        return new TranslatableComponent("commands.data.storage.modified", this.id);
+        return Component.translatable("commands.data.storage.modified", this.id);
     }
 
     /**
@@ -76,7 +69,7 @@ public class StorageDataAccessor implements DataAccessor {
      */
     @Override
     public Component getPrintSuccess(Tag nbt) {
-        return new TranslatableComponent("commands.data.storage.query", this.id, NbtUtils.toPrettyComponent(nbt));
+        return Component.translatable("commands.data.storage.query", this.id, NbtUtils.toPrettyComponent(nbt));
     }
 
     /**
@@ -84,7 +77,7 @@ public class StorageDataAccessor implements DataAccessor {
      */
     @Override
     public Component getPrintSuccess(NbtPathArgument.NbtPath path, double scale, int value) {
-        return new TranslatableComponent("commands.data.storage.get", path, this.id, String.format(Locale.ROOT, "%.2f", scale), value);
+        return Component.translatable("commands.data.storage.get", path, this.id, String.format(Locale.ROOT, "%.2f", scale), value);
     }
 }
 

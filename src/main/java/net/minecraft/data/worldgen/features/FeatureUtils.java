@@ -1,12 +1,13 @@
 package net.minecraft.data.worldgen.features;
 
 import java.util.List;
-import java.util.Random;
 import net.minecraft.Util;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
@@ -17,7 +18,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConf
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 public class FeatureUtils {
-    public static Holder<? extends ConfiguredFeature<?, ?>> bootstrap() {
+    public static Holder<? extends ConfiguredFeature<?, ?>> bootstrap(Registry<ConfiguredFeature<?, ?>> registry) {
         List<Holder<? extends ConfiguredFeature<?, ?>>> list = List.of(
             AquaticFeatures.KELP,
             CaveFeatures.MOSS_PATCH_BONEMEAL,
@@ -29,13 +30,13 @@ public class FeatureUtils {
             TreeFeatures.AZALEA_TREE,
             VegetationFeatures.TREES_OLD_GROWTH_PINE_TAIGA
         );
-        return Util.getRandom(list, new Random());
+        return Util.getRandom(list, RandomSource.create());
     }
 
     private static BlockPredicate simplePatchPredicate(List<Block> blocks) {
         BlockPredicate blockPredicate;
         if (!blocks.isEmpty()) {
-            blockPredicate = BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(blocks, new BlockPos(0, -1, 0)));
+            blockPredicate = BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.DOWN.getNormal(), blocks));
         } else {
             blockPredicate = BlockPredicate.ONLY_IN_AIR_PREDICATE;
         }

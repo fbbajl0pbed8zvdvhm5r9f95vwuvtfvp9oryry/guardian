@@ -2,7 +2,6 @@ package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
 import java.util.Map;
-import java.util.Random;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -10,6 +9,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
@@ -127,8 +127,7 @@ public class VineBlock extends Block {
     }
 
     public static boolean isAcceptableNeighbour(BlockGetter blockReader, BlockPos neighborPos, Direction attachedFace) {
-        BlockState blockState = blockReader.getBlockState(neighborPos);
-        return Block.isFaceFull(blockState.getCollisionShape(blockReader, neighborPos), attachedFace.getOpposite());
+        return MultifaceBlock.canAttachTo(blockReader, attachedFace, neighborPos, blockReader.getBlockState(neighborPos));
     }
 
     private BlockState getUpdatedState(BlockState state, BlockGetter level, BlockPos pos) {
@@ -177,7 +176,7 @@ public class VineBlock extends Block {
      * Performs a random tick on a block.
      */
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (random.nextInt(4) == 0) {
             Direction direction = Direction.getRandom(random);
             BlockPos blockPos = pos.above();
@@ -253,17 +252,17 @@ public class VineBlock extends Block {
         }
     }
 
-    private BlockState copyRandomFaces(BlockState otherState, BlockState state, Random random) {
+    private BlockState copyRandomFaces(BlockState blockState, BlockState blockState2, RandomSource randomSource) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            if (random.nextBoolean()) {
+            if (randomSource.nextBoolean()) {
                 BooleanProperty booleanProperty = getPropertyForFace(direction);
-                if (otherState.getValue(booleanProperty)) {
-                    state = state.setValue(booleanProperty, true);
+                if (blockState.getValue(booleanProperty)) {
+                    blockState2 = blockState2.setValue(booleanProperty, true);
                 }
             }
         }
 
-        return state;
+        return blockState2;
     }
 
     private boolean hasHorizontalConnection(BlockState state) {
@@ -317,7 +316,7 @@ public class VineBlock extends Block {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState rotate(BlockState state, Rotation rotate) {
@@ -344,7 +343,7 @@ public class VineBlock extends Block {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {

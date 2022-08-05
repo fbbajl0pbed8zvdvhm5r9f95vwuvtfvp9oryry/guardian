@@ -3,6 +3,7 @@ package net.minecraft.server.packs;
 import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -18,8 +19,10 @@ import java.util.zip.ZipFile;
 import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.io.IOUtils;
+import org.slf4j.Logger;
 
 public class FilePackResources extends AbstractPackResources {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final Splitter SPLITTER = Splitter.on('/').omitEmptyStrings().limit(3);
     @Nullable
     private ZipFile zipFile;
@@ -102,7 +105,7 @@ public class FilePackResources extends AbstractPackResources {
     }
 
     @Override
-    public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, int maxDepth, Predicate<String> filter) {
+    public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, Predicate<ResourceLocation> filter) {
         ZipFile zipFile;
         try {
             zipFile = this.getOrCreateZipFile();
@@ -121,9 +124,11 @@ public class FilePackResources extends AbstractPackResources {
                 String string3 = zipEntry.getName();
                 if (!string3.endsWith(".mcmeta") && string3.startsWith(string2)) {
                     String string4 = string3.substring(string.length());
-                    String[] strings = string4.split("/");
-                    if (strings.length >= maxDepth + 1 && filter.test(strings[strings.length - 1])) {
-                        list.add(new ResourceLocation(namespace, string4));
+                    ResourceLocation resourceLocation = ResourceLocation.tryBuild(namespace, string4);
+                    if (resourceLocation == null) {
+                        LOGGER.warn("Invalid path in datapack: {}:{}, ignoring", namespace, string4);
+                    } else if (filter.test(resourceLocation)) {
+                        list.add(resourceLocation);
                     }
                 }
             }

@@ -1,21 +1,21 @@
 package net.minecraft.client.gui.screens.inventory;
 
-import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public class EnchantmentNames {
     private static final ResourceLocation ALT_FONT = new ResourceLocation("minecraft", "alt");
     private static final Style ROOT_STYLE = Style.EMPTY.withFont(ALT_FONT);
     private static final EnchantmentNames INSTANCE = new EnchantmentNames();
-    private final Random random = new Random();
+    private final RandomSource random = RandomSource.create();
     private final String[] words = new String[]{
         "the",
         "elder",
@@ -100,7 +100,7 @@ public class EnchantmentNames {
             stringBuilder.append(Util.getRandom(this.words, this.random));
         }
 
-        return fontRenderer.getSplitter().headByWidth(new TextComponent(stringBuilder.toString()).withStyle(ROOT_STYLE), maxWidth, Style.EMPTY);
+        return fontRenderer.getSplitter().headByWidth(Component.literal(stringBuilder.toString()).withStyle(ROOT_STYLE), maxWidth, Style.EMPTY);
     }
 
     /**

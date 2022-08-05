@@ -19,6 +19,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 public class HoeItem extends DiggerItem {
     protected static final Map<Block, Pair<Predicate<UseOnContext>, Consumer<UseOnContext>>> TILLABLES = Maps.newHashMap(
@@ -41,7 +42,7 @@ public class HoeItem extends DiggerItem {
     }
 
     /**
-     * Called when this item is used when targetting a Block
+     * Called when this item is used when targeting a Block
      */
     @Override
     public InteractionResult useOn(UseOnContext context) {
@@ -71,13 +72,17 @@ public class HoeItem extends DiggerItem {
     }
 
     public static Consumer<UseOnContext> changeIntoState(BlockState state) {
-        return context -> context.getLevel().setBlock(context.getClickedPos(), state, 11);
+        return useOnContext -> {
+            useOnContext.getLevel().setBlock(useOnContext.getClickedPos(), state, 11);
+            useOnContext.getLevel().gameEvent(GameEvent.BLOCK_CHANGE, useOnContext.getClickedPos(), GameEvent.Context.of(useOnContext.getPlayer(), state));
+        };
     }
 
     public static Consumer<UseOnContext> changeIntoStateAndDropItem(BlockState state, ItemLike itemToDrop) {
-        return context -> {
-            context.getLevel().setBlock(context.getClickedPos(), state, 11);
-            Block.popResourceFromFace(context.getLevel(), context.getClickedPos(), context.getClickedFace(), new ItemStack(itemToDrop));
+        return useOnContext -> {
+            useOnContext.getLevel().setBlock(useOnContext.getClickedPos(), state, 11);
+            useOnContext.getLevel().gameEvent(GameEvent.BLOCK_CHANGE, useOnContext.getClickedPos(), GameEvent.Context.of(useOnContext.getPlayer(), state));
+            Block.popResourceFromFace(useOnContext.getLevel(), useOnContext.getClickedPos(), useOnContext.getClickedFace(), new ItemStack(itemToDrop));
         };
     }
 

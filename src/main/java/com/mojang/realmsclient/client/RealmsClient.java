@@ -27,6 +27,7 @@ import com.mojang.realmsclient.exception.RetryCallException;
 import com.mojang.realmsclient.util.WorldGenerationInfo;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Locale;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -85,6 +86,10 @@ public class RealmsClient {
 
     public static RealmsClient create() {
         Minecraft minecraft = Minecraft.getInstance();
+        return create(minecraft);
+    }
+
+    public static RealmsClient create(Minecraft minecraft) {
         String string = minecraft.getUser().getName();
         String string2 = minecraft.getUser().getSessionId();
         if (!initialized) {
@@ -238,7 +243,7 @@ public class RealmsClient {
 
     public WorldTemplatePaginatedList fetchWorldTemplates(int page, int pageSize, RealmsServer.WorldType worldType) throws RealmsServiceException {
         String string = this.url(
-            "worlds" + "/templates/$WORLD_TYPE".replace("$WORLD_TYPE", worldType.toString()), String.format("page=%d&pageSize=%d", page, pageSize)
+            "worlds" + "/templates/$WORLD_TYPE".replace("$WORLD_TYPE", worldType.toString()), String.format(Locale.ROOT, "page=%d&pageSize=%d", page, pageSize)
         );
         String string2 = this.execute(Request.get(string));
         return WorldTemplatePaginatedList.parse(string2);

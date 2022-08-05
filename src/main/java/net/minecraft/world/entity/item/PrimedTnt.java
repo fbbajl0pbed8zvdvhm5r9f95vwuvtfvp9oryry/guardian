@@ -51,7 +51,7 @@ public class PrimedTnt extends Entity {
     }
 
     /**
-     * Returns true if other Entities should be prevented from moving through this Entity.
+     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
      */
     @Override
     public boolean isPickable() {

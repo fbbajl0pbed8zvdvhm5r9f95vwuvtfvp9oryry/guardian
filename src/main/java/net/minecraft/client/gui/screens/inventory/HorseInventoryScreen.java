@@ -24,7 +24,7 @@ public class HorseInventoryScreen extends AbstractContainerScreen<HorseInventory
      */
     private float xMouse;
     /**
-     * The mouse y-position recorded during the last renderered frame.
+     * The mouse y-position recorded during the last rendered frame.
      */
     private float yMouse;
 

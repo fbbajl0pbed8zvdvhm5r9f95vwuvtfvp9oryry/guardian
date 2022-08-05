@@ -147,7 +147,7 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     }
 
     /**
-     * Returns true if other Entities should be prevented from moving through this Entity.
+     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
      */
     @Override
     public boolean isPickable() {
@@ -186,11 +186,8 @@ public abstract class AbstractHurtingProjectile extends Projectile {
         }
     }
 
-    /**
-     * Gets how bright this entity is.
-     */
     @Override
-    public float getBrightness() {
+    public float getLightLevelDependentMagicValue() {
         return 1.0F;
     }
 
@@ -208,7 +205,8 @@ public abstract class AbstractHurtingProjectile extends Projectile {
             this.getYRot(),
             this.getType(),
             i,
-            new Vec3(this.xPower, this.yPower, this.zPower)
+            new Vec3(this.xPower, this.yPower, this.zPower),
+            0.0
         );
     }
 

@@ -2,7 +2,6 @@ package net.minecraft.world.level.block.entity;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import java.util.Random;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -13,6 +12,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -192,7 +192,7 @@ public class ConduitBlockEntity extends BlockEntity {
             blockEntity.destroyTargetUUID = null;
         } else if (blockEntity.destroyTarget == null) {
             List<LivingEntity> list = level.getEntitiesOfClass(
-                LivingEntity.class, getDestroyRangeAABB(pos), entity -> entity instanceof Enemy && entity.isInWaterOrRain()
+                LivingEntity.class, getDestroyRangeAABB(pos), livingEntityx -> livingEntityx instanceof Enemy && livingEntityx.isInWaterOrRain()
             );
             if (!list.isEmpty()) {
                 blockEntity.destroyTarget = list.get(level.random.nextInt(list.size()));
@@ -240,31 +240,33 @@ public class ConduitBlockEntity extends BlockEntity {
 
     @Nullable
     private static LivingEntity findDestroyTarget(Level level, BlockPos pos, UUID targetId) {
-        List<LivingEntity> list = level.getEntitiesOfClass(LivingEntity.class, getDestroyRangeAABB(pos), entity -> entity.getUUID().equals(targetId));
+        List<LivingEntity> list = level.getEntitiesOfClass(
+            LivingEntity.class, getDestroyRangeAABB(pos), livingEntity -> livingEntity.getUUID().equals(targetId)
+        );
         return list.size() == 1 ? list.get(0) : null;
     }
 
     private static void animationTick(Level level, BlockPos pos, List<BlockPos> positions, @Nullable Entity entity, int tickCount) {
-        Random random = level.random;
+        RandomSource randomSource = level.random;
         double d = Mth.sin((tickCount + 35) * 0.1F) / 2.0F + 0.5F;
         d = (d * d + d) * 0.3F;
         Vec3 vec3 = new Vec3(pos.getX() + 0.5, pos.getY() + 1.5 + d, pos.getZ() + 0.5);
 
         for (BlockPos blockPos : positions) {
-            if (random.nextInt(50) == 0) {
+            if (randomSource.nextInt(50) == 0) {
                 BlockPos blockPos2 = blockPos.subtract(pos);
-                float f = -0.5F + random.nextFloat() + blockPos2.getX();
-                float g = -2.0F + random.nextFloat() + blockPos2.getY();
-                float h = -0.5F + random.nextFloat() + blockPos2.getZ();
+                float f = -0.5F + randomSource.nextFloat() + blockPos2.getX();
+                float g = -2.0F + randomSource.nextFloat() + blockPos2.getY();
+                float h = -0.5F + randomSource.nextFloat() + blockPos2.getZ();
                 level.addParticle(ParticleTypes.NAUTILUS, vec3.x, vec3.y, vec3.z, f, g, h);
             }
         }
 
         if (entity != null) {
             Vec3 vec32 = new Vec3(entity.getX(), entity.getEyeY(), entity.getZ());
-            float i = (-0.5F + random.nextFloat()) * (3.0F + entity.getBbWidth());
-            float j = -1.0F + random.nextFloat() * entity.getBbHeight();
-            float k = (-0.5F + random.nextFloat()) * (3.0F + entity.getBbWidth());
+            float i = (-0.5F + randomSource.nextFloat()) * (3.0F + entity.getBbWidth());
+            float j = -1.0F + randomSource.nextFloat() * entity.getBbHeight();
+            float k = (-0.5F + randomSource.nextFloat()) * (3.0F + entity.getBbWidth());
             Vec3 vec33 = new Vec3(i, j, k);
             level.addParticle(ParticleTypes.NAUTILUS, vec32.x, vec32.y, vec32.z, vec33.x, vec33.y, vec33.z);
         }

@@ -14,22 +14,25 @@ public class ClientboundSoundEntityPacket implements Packet<ClientGamePacketList
     private final int id;
     private final float volume;
     private final float pitch;
+    private final long seed;
 
-    public ClientboundSoundEntityPacket(SoundEvent sound, SoundSource source, Entity entity, float volume, float pitch) {
+    public ClientboundSoundEntityPacket(SoundEvent sound, SoundSource source, Entity entity, float volume, float pitch, long seed) {
         Validate.notNull(sound, "sound");
         this.sound = sound;
         this.source = source;
         this.id = entity.getId();
         this.volume = volume;
         this.pitch = pitch;
+        this.seed = seed;
     }
 
     public ClientboundSoundEntityPacket(FriendlyByteBuf buffer) {
-        this.sound = Registry.SOUND_EVENT.byId(buffer.readVarInt());
+        this.sound = buffer.readById(Registry.SOUND_EVENT);
         this.source = buffer.readEnum(SoundSource.class);
         this.id = buffer.readVarInt();
         this.volume = buffer.readFloat();
         this.pitch = buffer.readFloat();
+        this.seed = buffer.readLong();
     }
 
     /**
@@ -37,11 +40,12 @@ public class ClientboundSoundEntityPacket implements Packet<ClientGamePacketList
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeVarInt(Registry.SOUND_EVENT.getId(this.sound));
+        buffer.writeId(Registry.SOUND_EVENT, this.sound);
         buffer.writeEnum(this.source);
         buffer.writeVarInt(this.id);
         buffer.writeFloat(this.volume);
         buffer.writeFloat(this.pitch);
+        buffer.writeLong(this.seed);
     }
 
     public SoundEvent getSound() {
@@ -62,6 +66,10 @@ public class ClientboundSoundEntityPacket implements Packet<ClientGamePacketList
 
     public float getPitch() {
         return this.pitch;
+    }
+
+    public long getSeed() {
+        return this.seed;
     }
 
     /**

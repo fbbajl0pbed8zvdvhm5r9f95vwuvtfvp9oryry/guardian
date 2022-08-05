@@ -3,6 +3,8 @@ package net.minecraft.data.loot;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
@@ -16,6 +18,7 @@ import net.minecraft.advancements.critereon.LocationPredicate;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
@@ -38,8 +41,9 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.MangrovePropaguleBlock;
+import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
-import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.PotatoBlock;
 import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
@@ -127,13 +131,14 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         .collect(ImmutableSet.toImmutableSet());
     private static final float[] NORMAL_LEAVES_SAPLING_CHANCES = new float[]{0.05F, 0.0625F, 0.083333336F, 0.1F};
     private static final float[] JUNGLE_LEAVES_SAPLING_CHANGES = new float[]{0.025F, 0.027777778F, 0.03125F, 0.041666668F, 0.1F};
+    private static final float[] NORMAL_LEAVES_STICK_CHANCES = new float[]{0.02F, 0.022222223F, 0.025F, 0.033333335F, 0.1F};
     private final Map<ResourceLocation, LootTable.Builder> map = Maps.newHashMap();
 
-    private static <T> T applyExplosionDecay(ItemLike item, FunctionUserBuilder<T> function) {
+    private static <T extends FunctionUserBuilder<T>> T applyExplosionDecay(ItemLike item, FunctionUserBuilder<T> function) {
         return !EXPLOSION_RESISTANT.contains(item.asItem()) ? function.apply(ApplyExplosionDecay.explosionDecay()) : function.unwrap();
     }
 
-    private static <T> T applyExplosionCondition(ItemLike item, ConditionUserBuilder<T> condition) {
+    private static <T extends ConditionUserBuilder<T>> T applyExplosionCondition(ItemLike item, ConditionUserBuilder<T> condition) {
         return !EXPLOSION_RESISTANT.contains(item.asItem()) ? condition.when(ExplosionCondition.survivesExplosion()) : condition.unwrap();
     }
 
@@ -444,59 +449,11 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
                         .add(
                             LootItem.lootTableItem(seedsItem)
                                 .apply(
-                                    SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.06666667F))
+                                    StemBlock.AGE.getPossibleValues(),
+                                    integer -> SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, (integer + 1) / 15.0F))
                                         .when(
                                             LootItemBlockStatePropertyCondition.hasBlockStateProperties(stemBlock)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, 0))
-                                        )
-                                )
-                                .apply(
-                                    SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.13333334F))
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(stemBlock)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, 1))
-                                        )
-                                )
-                                .apply(
-                                    SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.2F))
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(stemBlock)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, 2))
-                                        )
-                                )
-                                .apply(
-                                    SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.26666668F))
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(stemBlock)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, 3))
-                                        )
-                                )
-                                .apply(
-                                    SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.33333334F))
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(stemBlock)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, 4))
-                                        )
-                                )
-                                .apply(
-                                    SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.4F))
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(stemBlock)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, 5))
-                                        )
-                                )
-                                .apply(
-                                    SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.46666667F))
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(stemBlock)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, 6))
-                                        )
-                                )
-                                .apply(
-                                    SetItemCountFunction.setCount(BinomialDistributionGenerator.binomial(3, 0.53333336F))
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(stemBlock)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, 7))
+                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(StemBlock.AGE, integer.intValue()))
                                         )
                                 )
                         )
@@ -520,55 +477,23 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         return LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).when(HAS_SHEARS).add(LootItem.lootTableItem(item)));
     }
 
-    private static LootTable.Builder createGlowLichenDrops(Block glowLichenBlock) {
+    private static LootTable.Builder createMultifaceBlockDrops(Block block, LootItemCondition.Builder condition) {
         return LootTable.lootTable()
             .withPool(
                 LootPool.lootPool()
                     .add(
                         (LootPoolEntryContainer.Builder<?>)applyExplosionDecay(
-                            glowLichenBlock,
-                            LootItem.lootTableItem(glowLichenBlock)
-                                .when(HAS_SHEARS)
+                            block,
+                            LootItem.lootTableItem(block)
+                                .when(condition)
                                 .apply(
-                                    SetItemCountFunction.setCount(ConstantValue.exactly(1.0F), true)
+                                    Direction.values(),
+                                    direction -> SetItemCountFunction.setCount(ConstantValue.exactly(1.0F), true)
                                         .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(glowLichenBlock)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(PipeBlock.EAST, true))
-                                        )
-                                )
-                                .apply(
-                                    SetItemCountFunction.setCount(ConstantValue.exactly(1.0F), true)
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(glowLichenBlock)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(PipeBlock.WEST, true))
-                                        )
-                                )
-                                .apply(
-                                    SetItemCountFunction.setCount(ConstantValue.exactly(1.0F), true)
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(glowLichenBlock)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(PipeBlock.NORTH, true))
-                                        )
-                                )
-                                .apply(
-                                    SetItemCountFunction.setCount(ConstantValue.exactly(1.0F), true)
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(glowLichenBlock)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(PipeBlock.SOUTH, true))
-                                        )
-                                )
-                                .apply(
-                                    SetItemCountFunction.setCount(ConstantValue.exactly(1.0F), true)
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(glowLichenBlock)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(PipeBlock.UP, true))
-                                        )
-                                )
-                                .apply(
-                                    SetItemCountFunction.setCount(ConstantValue.exactly(1.0F), true)
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(glowLichenBlock)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(PipeBlock.DOWN, true))
+                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
+                                                .setProperties(
+                                                    StatePropertiesPredicate.Builder.properties().hasProperty(MultifaceBlock.getFaceProperty(direction), true)
+                                                )
                                         )
                                 )
                                 .apply(SetItemCountFunction.setCount(ConstantValue.exactly(-1.0F), true))
@@ -594,7 +519,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
                         ((LootPoolSingletonContainer.Builder)applyExplosionDecay(
                                 leavesBlock, LootItem.lootTableItem(Items.STICK).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F)))
                             ))
-                            .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, 0.02F, 0.022222223F, 0.025F, 0.033333335F, 0.1F))
+                            .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, NORMAL_LEAVES_STICK_CHANCES))
                     )
             );
     }
@@ -615,6 +540,16 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
                             )
                     )
             );
+    }
+
+    private static LootTable.Builder createMangroveLeavesDrops(Block mangroveLeavesBlock) {
+        return createSilkTouchOrShearsDispatchTable(
+            mangroveLeavesBlock,
+            ((LootPoolSingletonContainer.Builder)applyExplosionDecay(
+                    Blocks.MANGROVE_LEAVES, LootItem.lootTableItem(Items.STICK).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F)))
+                ))
+                .when(BonusLevelTableCondition.bonusLevelFlatChance(Enchantments.BLOCK_FORTUNE, NORMAL_LEAVES_STICK_CHANCES))
+        );
     }
 
     /**
@@ -711,24 +646,13 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
                             candleBlock,
                             LootItem.lootTableItem(candleBlock)
                                 .apply(
-                                    SetItemCountFunction.setCount(ConstantValue.exactly(2.0F))
+                                    List.of(2, 3, 4),
+                                    integer -> SetItemCountFunction.setCount(ConstantValue.exactly(integer.intValue()))
                                         .when(
                                             LootItemBlockStatePropertyCondition.hasBlockStateProperties(candleBlock)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CandleBlock.CANDLES, 2))
-                                        )
-                                )
-                                .apply(
-                                    SetItemCountFunction.setCount(ConstantValue.exactly(3.0F))
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(candleBlock)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CandleBlock.CANDLES, 3))
-                                        )
-                                )
-                                .apply(
-                                    SetItemCountFunction.setCount(ConstantValue.exactly(4.0F))
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(candleBlock)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CandleBlock.CANDLES, 4))
+                                                .setProperties(
+                                                    StatePropertiesPredicate.Builder.properties().hasProperty(CandleBlock.CANDLES, integer.intValue())
+                                                )
                                         )
                                 )
                         )
@@ -760,6 +684,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropSelf(Blocks.JUNGLE_PLANKS);
         this.dropSelf(Blocks.ACACIA_PLANKS);
         this.dropSelf(Blocks.DARK_OAK_PLANKS);
+        this.dropSelf(Blocks.MANGROVE_PLANKS);
         this.dropSelf(Blocks.OAK_SAPLING);
         this.dropSelf(Blocks.SPRUCE_SAPLING);
         this.dropSelf(Blocks.BIRCH_SAPLING);
@@ -782,12 +707,14 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropSelf(Blocks.STRIPPED_OAK_LOG);
         this.dropSelf(Blocks.STRIPPED_WARPED_STEM);
         this.dropSelf(Blocks.STRIPPED_CRIMSON_STEM);
+        this.dropSelf(Blocks.STRIPPED_MANGROVE_LOG);
         this.dropSelf(Blocks.OAK_WOOD);
         this.dropSelf(Blocks.SPRUCE_WOOD);
         this.dropSelf(Blocks.BIRCH_WOOD);
         this.dropSelf(Blocks.JUNGLE_WOOD);
         this.dropSelf(Blocks.ACACIA_WOOD);
         this.dropSelf(Blocks.DARK_OAK_WOOD);
+        this.dropSelf(Blocks.MANGROVE_WOOD);
         this.dropSelf(Blocks.STRIPPED_OAK_WOOD);
         this.dropSelf(Blocks.STRIPPED_SPRUCE_WOOD);
         this.dropSelf(Blocks.STRIPPED_BIRCH_WOOD);
@@ -796,6 +723,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropSelf(Blocks.STRIPPED_DARK_OAK_WOOD);
         this.dropSelf(Blocks.STRIPPED_CRIMSON_HYPHAE);
         this.dropSelf(Blocks.STRIPPED_WARPED_HYPHAE);
+        this.dropSelf(Blocks.STRIPPED_MANGROVE_WOOD);
         this.dropSelf(Blocks.SPONGE);
         this.dropSelf(Blocks.WET_SPONGE);
         this.dropSelf(Blocks.LAPIS_BLOCK);
@@ -846,6 +774,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropSelf(Blocks.CRYING_OBSIDIAN);
         this.dropSelf(Blocks.TORCH);
         this.dropSelf(Blocks.OAK_STAIRS);
+        this.dropSelf(Blocks.MANGROVE_STAIRS);
         this.dropSelf(Blocks.REDSTONE_WIRE);
         this.dropSelf(Blocks.DIAMOND_BLOCK);
         this.dropSelf(Blocks.CRAFTING_TABLE);
@@ -855,6 +784,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropSelf(Blocks.ACACIA_SIGN);
         this.dropSelf(Blocks.JUNGLE_SIGN);
         this.dropSelf(Blocks.DARK_OAK_SIGN);
+        this.dropSelf(Blocks.MANGROVE_SIGN);
         this.dropSelf(Blocks.LADDER);
         this.dropSelf(Blocks.RAIL);
         this.dropSelf(Blocks.COBBLESTONE_STAIRS);
@@ -866,12 +796,14 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropSelf(Blocks.JUNGLE_PRESSURE_PLATE);
         this.dropSelf(Blocks.ACACIA_PRESSURE_PLATE);
         this.dropSelf(Blocks.DARK_OAK_PRESSURE_PLATE);
+        this.dropSelf(Blocks.MANGROVE_PRESSURE_PLATE);
         this.dropSelf(Blocks.REDSTONE_TORCH);
         this.dropSelf(Blocks.STONE_BUTTON);
         this.dropSelf(Blocks.CACTUS);
         this.dropSelf(Blocks.SUGAR_CANE);
         this.dropSelf(Blocks.JUKEBOX);
         this.dropSelf(Blocks.OAK_FENCE);
+        this.dropSelf(Blocks.MANGROVE_FENCE);
         this.dropSelf(Blocks.PUMPKIN);
         this.dropSelf(Blocks.NETHERRACK);
         this.dropSelf(Blocks.SOUL_SAND);
@@ -889,12 +821,14 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropSelf(Blocks.JUNGLE_TRAPDOOR);
         this.dropSelf(Blocks.ACACIA_TRAPDOOR);
         this.dropSelf(Blocks.DARK_OAK_TRAPDOOR);
+        this.dropSelf(Blocks.MANGROVE_TRAPDOOR);
         this.dropSelf(Blocks.STONE_BRICKS);
         this.dropSelf(Blocks.MOSSY_STONE_BRICKS);
         this.dropSelf(Blocks.CRACKED_STONE_BRICKS);
         this.dropSelf(Blocks.CHISELED_STONE_BRICKS);
         this.dropSelf(Blocks.IRON_BARS);
         this.dropSelf(Blocks.OAK_FENCE_GATE);
+        this.dropSelf(Blocks.MANGROVE_FENCE_GATE);
         this.dropSelf(Blocks.BRICK_STAIRS);
         this.dropSelf(Blocks.STONE_BRICK_STAIRS);
         this.dropSelf(Blocks.LILY_PAD);
@@ -919,6 +853,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropSelf(Blocks.JUNGLE_BUTTON);
         this.dropSelf(Blocks.ACACIA_BUTTON);
         this.dropSelf(Blocks.DARK_OAK_BUTTON);
+        this.dropSelf(Blocks.MANGROVE_BUTTON);
         this.dropSelf(Blocks.SKELETON_SKULL);
         this.dropSelf(Blocks.WITHER_SKELETON_SKULL);
         this.dropSelf(Blocks.ZOMBIE_HEAD);
@@ -1095,6 +1030,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropSelf(Blocks.SANDSTONE_WALL);
         this.dropSelf(Blocks.END_STONE_BRICK_WALL);
         this.dropSelf(Blocks.DIORITE_WALL);
+        this.dropSelf(Blocks.MUD_BRICK_WALL);
         this.dropSelf(Blocks.LOOM);
         this.dropSelf(Blocks.SCAFFOLDING);
         this.dropSelf(Blocks.HONEY_BLOCK);
@@ -1146,11 +1082,18 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropSelf(Blocks.CHAIN);
         this.dropSelf(Blocks.WARPED_ROOTS);
         this.dropSelf(Blocks.CRIMSON_ROOTS);
+        this.dropSelf(Blocks.MUD_BRICKS);
+        this.dropSelf(Blocks.MUDDY_MANGROVE_ROOTS);
+        this.dropSelf(Blocks.MUD_BRICK_STAIRS);
         this.dropSelf(Blocks.AMETHYST_BLOCK);
         this.dropSelf(Blocks.CALCITE);
         this.dropSelf(Blocks.TUFF);
         this.dropSelf(Blocks.TINTED_GLASS);
-        this.dropSelf(Blocks.SCULK_SENSOR);
+        this.dropWhenSilkTouch(Blocks.SCULK_SENSOR);
+        this.dropWhenSilkTouch(Blocks.SCULK);
+        this.dropWhenSilkTouch(Blocks.SCULK_CATALYST);
+        this.add(Blocks.SCULK_VEIN, blockx -> createMultifaceBlockDrops(blockx, HAS_SILK_TOUCH));
+        this.dropWhenSilkTouch(Blocks.SCULK_SHRIEKER);
         this.dropSelf(Blocks.COPPER_BLOCK);
         this.dropSelf(Blocks.EXPOSED_COPPER);
         this.dropSelf(Blocks.WEATHERED_COPPER);
@@ -1203,6 +1146,13 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropSelf(Blocks.RAW_IRON_BLOCK);
         this.dropSelf(Blocks.RAW_COPPER_BLOCK);
         this.dropSelf(Blocks.RAW_GOLD_BLOCK);
+        this.dropSelf(Blocks.OCHRE_FROGLIGHT);
+        this.dropSelf(Blocks.VERDANT_FROGLIGHT);
+        this.dropSelf(Blocks.PEARLESCENT_FROGLIGHT);
+        this.dropSelf(Blocks.MANGROVE_ROOTS);
+        this.dropSelf(Blocks.MANGROVE_LOG);
+        this.dropSelf(Blocks.MUD);
+        this.dropSelf(Blocks.PACKED_MUD);
         this.dropOther(Blocks.FARMLAND, Blocks.DIRT);
         this.dropOther(Blocks.TRIPWIRE, Items.STRING);
         this.dropOther(Blocks.DIRT_PATH, Blocks.DIRT);
@@ -1235,6 +1185,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropPottedContents(Blocks.POTTED_JUNGLE_SAPLING);
         this.dropPottedContents(Blocks.POTTED_ACACIA_SAPLING);
         this.dropPottedContents(Blocks.POTTED_DARK_OAK_SAPLING);
+        this.dropPottedContents(Blocks.POTTED_MANGROVE_PROPAGULE);
         this.dropPottedContents(Blocks.POTTED_FERN);
         this.dropPottedContents(Blocks.POTTED_DANDELION);
         this.dropPottedContents(Blocks.POTTED_POPPY);
@@ -1260,6 +1211,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.dropPottedContents(Blocks.POTTED_WARPED_ROOTS);
         this.dropPottedContents(Blocks.POTTED_AZALEA);
         this.dropPottedContents(Blocks.POTTED_FLOWERING_AZALEA);
+        this.add(Blocks.MANGROVE_SLAB, BlockLoot::createSlabItemTable);
         this.add(Blocks.ACACIA_SLAB, BlockLoot::createSlabItemTable);
         this.add(Blocks.BIRCH_SLAB, BlockLoot::createSlabItemTable);
         this.add(Blocks.BRICK_SLAB, BlockLoot::createSlabItemTable);
@@ -1312,6 +1264,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.add(Blocks.POLISHED_DEEPSLATE_SLAB, BlockLoot::createSlabItemTable);
         this.add(Blocks.DEEPSLATE_TILE_SLAB, BlockLoot::createSlabItemTable);
         this.add(Blocks.DEEPSLATE_BRICK_SLAB, BlockLoot::createSlabItemTable);
+        this.add(Blocks.MUD_BRICK_SLAB, BlockLoot::createSlabItemTable);
         this.add(Blocks.ACACIA_DOOR, BlockLoot::createDoorTable);
         this.add(Blocks.BIRCH_DOOR, BlockLoot::createDoorTable);
         this.add(Blocks.DARK_OAK_DOOR, BlockLoot::createDoorTable);
@@ -1321,6 +1274,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.add(Blocks.SPRUCE_DOOR, BlockLoot::createDoorTable);
         this.add(Blocks.WARPED_DOOR, BlockLoot::createDoorTable);
         this.add(Blocks.CRIMSON_DOOR, BlockLoot::createDoorTable);
+        this.add(Blocks.MANGROVE_DOOR, BlockLoot::createDoorTable);
         this.add(Blocks.BLACK_BED, blockx -> createSinglePropConditionTable(blockx, BedBlock.PART, BedPart.HEAD));
         this.add(Blocks.BLUE_BED, blockx -> createSinglePropConditionTable(blockx, BedBlock.PART, BedPart.HEAD));
         this.add(Blocks.BROWN_BED, blockx -> createSinglePropConditionTable(blockx, BedBlock.PART, BedPart.HEAD));
@@ -1391,24 +1345,13 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
                                 Blocks.SEA_PICKLE,
                                 LootItem.lootTableItem(blockx)
                                     .apply(
-                                        SetItemCountFunction.setCount(ConstantValue.exactly(2.0F))
+                                        List.of(2, 3, 4),
+                                        integer -> SetItemCountFunction.setCount(ConstantValue.exactly(integer.intValue()))
                                             .when(
                                                 LootItemBlockStatePropertyCondition.hasBlockStateProperties(blockx)
-                                                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SeaPickleBlock.PICKLES, 2))
-                                            )
-                                    )
-                                    .apply(
-                                        SetItemCountFunction.setCount(ConstantValue.exactly(3.0F))
-                                            .when(
-                                                LootItemBlockStatePropertyCondition.hasBlockStateProperties(blockx)
-                                                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SeaPickleBlock.PICKLES, 3))
-                                            )
-                                    )
-                                    .apply(
-                                        SetItemCountFunction.setCount(ConstantValue.exactly(4.0F))
-                                            .when(
-                                                LootItemBlockStatePropertyCondition.hasBlockStateProperties(blockx)
-                                                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SeaPickleBlock.PICKLES, 4))
+                                                    .setProperties(
+                                                        StatePropertiesPredicate.Builder.properties().hasProperty(SeaPickleBlock.PICKLES, integer.intValue())
+                                                    )
                                             )
                                     )
                             )
@@ -1534,6 +1477,15 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.add(Blocks.WHEAT, createCropDrops(Blocks.WHEAT, Items.WHEAT, Items.WHEAT_SEEDS, builder2));
         LootItemCondition.Builder builder3 = LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.CARROTS)
             .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(CarrotBlock.AGE, 7));
+        LootItemCondition.Builder builder4 = LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.MANGROVE_PROPAGULE)
+            .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(MangrovePropaguleBlock.AGE, 4));
+        this.add(
+            Blocks.MANGROVE_PROPAGULE,
+            applyExplosionDecay(
+                Blocks.MANGROVE_PROPAGULE,
+                LootTable.lootTable().withPool(LootPool.lootPool().when(builder4).add(LootItem.lootTableItem(Items.MANGROVE_PROPAGULE)))
+            )
+        );
         this.add(
             Blocks.CARROTS,
             applyExplosionDecay(
@@ -1550,7 +1502,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
                     )
             )
         );
-        LootItemCondition.Builder builder4 = LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.POTATOES)
+        LootItemCondition.Builder builder5 = LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.POTATOES)
             .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(PotatoBlock.AGE, 7));
         this.add(
             Blocks.POTATOES,
@@ -1560,7 +1512,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
                     .withPool(LootPool.lootPool().add(LootItem.lootTableItem(Items.POTATO)))
                     .withPool(
                         LootPool.lootPool()
-                            .when(builder4)
+                            .when(builder5)
                             .add(
                                 LootItem.lootTableItem(Items.POTATO)
                                     .apply(ApplyBonusCount.addBonusBinomialDistributionCount(Enchantments.BLOCK_FORTUNE, 0.5714286F, 3))
@@ -1568,7 +1520,7 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
                     )
                     .withPool(
                         LootPool.lootPool()
-                            .when(builder4)
+                            .when(builder5)
                             .add(LootItem.lootTableItem(Items.POISONOUS_POTATO).when(LootItemRandomChanceCondition.randomChance(0.02F)))
                     )
             )
@@ -1647,9 +1599,10 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.add(Blocks.NETHER_SPROUTS, BlockLoot::createShearsOnlyDrop);
         this.add(Blocks.SEAGRASS, BlockLoot::createShearsOnlyDrop);
         this.add(Blocks.VINE, BlockLoot::createShearsOnlyDrop);
-        this.add(Blocks.GLOW_LICHEN, BlockLoot::createGlowLichenDrops);
+        this.add(Blocks.GLOW_LICHEN, blockx -> createMultifaceBlockDrops(blockx, HAS_SHEARS));
         this.add(Blocks.HANGING_ROOTS, BlockLoot::createShearsOnlyDrop);
         this.add(Blocks.SMALL_DRIPLEAF, BlockLoot::createShearsOnlyDrop);
+        this.add(Blocks.MANGROVE_LEAVES, BlockLoot::createMangroveLeavesDrops);
         this.add(Blocks.TALL_SEAGRASS, createDoublePlantShearsDrop(Blocks.SEAGRASS));
         this.add(Blocks.LARGE_FERN, blockx -> createDoublePlantWithSeedDrops(blockx, Blocks.FERN));
         this.add(Blocks.TALL_GRASS, blockx -> createDoublePlantWithSeedDrops(blockx, Blocks.GRASS));
@@ -1749,93 +1702,29 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
                         .add(
                             AlternativesEntry.alternatives(
                                 AlternativesEntry.alternatives(
-                                        LootItem.lootTableItem(Items.SNOWBALL)
+                                        SnowLayerBlock.LAYERS.getPossibleValues(),
+                                        integer -> LootItem.lootTableItem(Items.SNOWBALL)
                                             .when(
                                                 LootItemBlockStatePropertyCondition.hasBlockStateProperties(blockx)
-                                                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, 1))
-                                            ),
-                                        LootItem.lootTableItem(Items.SNOWBALL)
-                                            .when(
-                                                LootItemBlockStatePropertyCondition.hasBlockStateProperties(blockx)
-                                                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, 2))
+                                                    .setProperties(
+                                                        StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, integer.intValue())
+                                                    )
                                             )
-                                            .apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F))),
-                                        LootItem.lootTableItem(Items.SNOWBALL)
-                                            .when(
-                                                LootItemBlockStatePropertyCondition.hasBlockStateProperties(blockx)
-                                                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, 3))
-                                            )
-                                            .apply(SetItemCountFunction.setCount(ConstantValue.exactly(3.0F))),
-                                        LootItem.lootTableItem(Items.SNOWBALL)
-                                            .when(
-                                                LootItemBlockStatePropertyCondition.hasBlockStateProperties(blockx)
-                                                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, 4))
-                                            )
-                                            .apply(SetItemCountFunction.setCount(ConstantValue.exactly(4.0F))),
-                                        LootItem.lootTableItem(Items.SNOWBALL)
-                                            .when(
-                                                LootItemBlockStatePropertyCondition.hasBlockStateProperties(blockx)
-                                                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, 5))
-                                            )
-                                            .apply(SetItemCountFunction.setCount(ConstantValue.exactly(5.0F))),
-                                        LootItem.lootTableItem(Items.SNOWBALL)
-                                            .when(
-                                                LootItemBlockStatePropertyCondition.hasBlockStateProperties(blockx)
-                                                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, 6))
-                                            )
-                                            .apply(SetItemCountFunction.setCount(ConstantValue.exactly(6.0F))),
-                                        LootItem.lootTableItem(Items.SNOWBALL)
-                                            .when(
-                                                LootItemBlockStatePropertyCondition.hasBlockStateProperties(blockx)
-                                                    .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, 7))
-                                            )
-                                            .apply(SetItemCountFunction.setCount(ConstantValue.exactly(7.0F))),
-                                        LootItem.lootTableItem(Items.SNOWBALL).apply(SetItemCountFunction.setCount(ConstantValue.exactly(8.0F)))
+                                            .apply(SetItemCountFunction.setCount(ConstantValue.exactly(integer.intValue())))
                                     )
                                     .when(HAS_NO_SILK_TOUCH),
                                 AlternativesEntry.alternatives(
-                                    LootItem.lootTableItem(Blocks.SNOW)
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(blockx)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, 1))
-                                        ),
-                                    LootItem.lootTableItem(Blocks.SNOW)
-                                        .apply(SetItemCountFunction.setCount(ConstantValue.exactly(2.0F)))
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(blockx)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, 2))
-                                        ),
-                                    LootItem.lootTableItem(Blocks.SNOW)
-                                        .apply(SetItemCountFunction.setCount(ConstantValue.exactly(3.0F)))
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(blockx)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, 3))
-                                        ),
-                                    LootItem.lootTableItem(Blocks.SNOW)
-                                        .apply(SetItemCountFunction.setCount(ConstantValue.exactly(4.0F)))
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(blockx)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, 4))
-                                        ),
-                                    LootItem.lootTableItem(Blocks.SNOW)
-                                        .apply(SetItemCountFunction.setCount(ConstantValue.exactly(5.0F)))
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(blockx)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, 5))
-                                        ),
-                                    LootItem.lootTableItem(Blocks.SNOW)
-                                        .apply(SetItemCountFunction.setCount(ConstantValue.exactly(6.0F)))
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(blockx)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, 6))
-                                        ),
-                                    LootItem.lootTableItem(Blocks.SNOW)
-                                        .apply(SetItemCountFunction.setCount(ConstantValue.exactly(7.0F)))
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(blockx)
-                                                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, 7))
-                                        ),
-                                    LootItem.lootTableItem(Blocks.SNOW_BLOCK)
+                                    SnowLayerBlock.LAYERS.getPossibleValues(),
+                                    integer -> integer == 8
+                                        ? LootItem.lootTableItem(Blocks.SNOW_BLOCK)
+                                        : LootItem.lootTableItem(Blocks.SNOW)
+                                            .apply(SetItemCountFunction.setCount(ConstantValue.exactly(integer.intValue())))
+                                            .when(
+                                                LootItemBlockStatePropertyCondition.hasBlockStateProperties(blockx)
+                                                    .setProperties(
+                                                        StatePropertiesPredicate.Builder.properties().hasProperty(SnowLayerBlock.LAYERS, integer.intValue())
+                                                    )
+                                            )
                                 )
                             )
                         )
@@ -1995,17 +1884,21 @@ public class BlockLoot implements Consumer<BiConsumer<ResourceLocation, LootTabl
         this.add(Blocks.NETHER_PORTAL, noDrop());
         this.add(Blocks.BUDDING_AMETHYST, noDrop());
         this.add(Blocks.POWDER_SNOW, noDrop());
+        this.add(Blocks.FROGSPAWN, noDrop());
+        this.add(Blocks.REINFORCED_DEEPSLATE, noDrop());
         Set<ResourceLocation> set = Sets.newHashSet();
 
         for (Block block : Registry.BLOCK) {
             ResourceLocation resourceLocation = block.getLootTable();
             if (resourceLocation != BuiltInLootTables.EMPTY && set.add(resourceLocation)) {
-                LootTable.Builder builder5 = this.map.remove(resourceLocation);
-                if (builder5 == null) {
-                    throw new IllegalStateException(String.format("Missing loottable '%s' for '%s'", resourceLocation, Registry.BLOCK.getKey(block)));
+                LootTable.Builder builder6 = this.map.remove(resourceLocation);
+                if (builder6 == null) {
+                    throw new IllegalStateException(
+                        String.format(Locale.ROOT, "Missing loottable '%s' for '%s'", resourceLocation, Registry.BLOCK.getKey(block))
+                    );
                 }
 
-                biConsumer.accept(resourceLocation, builder5);
+                biConsumer.accept(resourceLocation, builder6);
             }
         }
 

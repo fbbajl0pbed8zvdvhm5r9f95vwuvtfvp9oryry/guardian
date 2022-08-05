@@ -4,7 +4,6 @@ import com.google.common.collect.Maps;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -16,11 +15,12 @@ import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.PoiTypeTags;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
-import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
@@ -89,7 +89,10 @@ public class Raids extends SavedData {
         }
 
         BlockPos blockPos = serverPlayer.blockPosition();
-        List<PoiRecord> list = this.level.getPoiManager().getInRange(PoiType.ALL, blockPos, 64, PoiManager.Occupancy.IS_OCCUPIED).collect(Collectors.toList());
+        List<PoiRecord> list = this.level
+            .getPoiManager()
+            .getInRange(holder -> holder.is(PoiTypeTags.VILLAGE), blockPos, 64, PoiManager.Occupancy.IS_OCCUPIED)
+            .toList();
         int i = 0;
         Vec3 vec3 = Vec3.ZERO;
 
@@ -140,15 +143,15 @@ public class Raids extends SavedData {
         return raid != null ? raid : new Raid(this.getUniqueId(), serverLevel, pos);
     }
 
-    public static Raids load(ServerLevel serverLevel, CompoundTag compoundTag) {
-        Raids raids = new Raids(serverLevel);
-        raids.nextAvailableID = compoundTag.getInt("NextAvailableID");
-        raids.tick = compoundTag.getInt("Tick");
-        ListTag listTag = compoundTag.getList("Raids", 10);
+    public static Raids load(ServerLevel level, CompoundTag tag) {
+        Raids raids = new Raids(level);
+        raids.nextAvailableID = tag.getInt("NextAvailableID");
+        raids.tick = tag.getInt("Tick");
+        ListTag listTag = tag.getList("Raids", 10);
 
         for (int i = 0; i < listTag.size(); i++) {
-            CompoundTag compoundTag2 = listTag.getCompound(i);
-            Raid raid = new Raid(serverLevel, compoundTag2);
+            CompoundTag compoundTag = listTag.getCompound(i);
+            Raid raid = new Raid(level, compoundTag);
             raids.raidMap.put(raid.getId(), raid);
         }
 
@@ -176,8 +179,8 @@ public class Raids extends SavedData {
         return compound;
     }
 
-    public static String getFileId(Holder<DimensionType> holder) {
-        return holder.is(DimensionType.END_LOCATION) ? "raids_end" : "raids";
+    public static String getFileId(Holder<DimensionType> dimensionTypeHolder) {
+        return dimensionTypeHolder.is(BuiltinDimensionTypes.END) ? "raids_end" : "raids";
     }
 
     private int getUniqueId() {

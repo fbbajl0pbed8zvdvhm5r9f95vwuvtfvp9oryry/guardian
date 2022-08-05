@@ -37,7 +37,7 @@ public class EnderDragonPart extends Entity {
     }
 
     /**
-     * Returns true if other Entities should be prevented from moving through this Entity.
+     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
      */
     @Override
     public boolean isPickable() {
@@ -53,7 +53,7 @@ public class EnderDragonPart extends Entity {
     }
 
     /**
-     * Returns true if Entity argument is equal to this Entity
+     * Returns {@code true} if Entity argument is equal to this Entity
      */
     @Override
     public boolean is(Entity entity) {

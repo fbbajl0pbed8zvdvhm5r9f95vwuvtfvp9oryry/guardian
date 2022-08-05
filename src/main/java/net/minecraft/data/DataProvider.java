@@ -1,40 +1,46 @@
 package net.minecraft.data;
 
-import com.google.common.hash.HashFunction;
 import com.google.common.hash.Hashing;
-import com.google.gson.Gson;
+import com.google.common.hash.HashingOutputStream;
 import com.google.gson.JsonElement;
-import java.io.BufferedWriter;
+import com.google.gson.stream.JsonWriter;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.nio.file.Files;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.util.Objects;
+import java.util.Comparator;
+import java.util.function.ToIntFunction;
+import net.minecraft.Util;
+import net.minecraft.util.GsonHelper;
 
 public interface DataProvider {
-    HashFunction SHA1 = Hashing.sha1();
+    ToIntFunction<String> FIXED_ORDER_FIELDS = Util.make(new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> {
+        object2IntOpenHashMap.put("type", 0);
+        object2IntOpenHashMap.put("parent", 1);
+        object2IntOpenHashMap.defaultReturnValue(2);
+    });
+    Comparator<String> KEY_COMPARATOR = Comparator.comparingInt(FIXED_ORDER_FIELDS).thenComparing(string -> (String)string);
 
-    /**
-     * Performs this provider's action.
-     */
-    void run(HashCache cache) throws IOException;
+    void run(CachedOutput output) throws IOException;
 
     /**
      * Gets a name for this provider, to use in logging.
      */
     String getName();
 
-    static void save(Gson gson, HashCache cache, JsonElement jsonElement, Path path) throws IOException {
-        String string = gson.toJson(jsonElement);
-        String string2 = SHA1.hashUnencodedChars(string).toString();
-        if (!Objects.equals(cache.getHash(path), string2) || !Files.exists(path)) {
-            Files.createDirectories(path.getParent());
-
-            try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
-                bufferedWriter.write(string);
-            }
-        }
-
-        cache.putNew(path, string2);
+    static void saveStable(CachedOutput output, JsonElement json, Path path) throws IOException {
+        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+        HashingOutputStream hashingOutputStream = new HashingOutputStream(Hashing.sha1(), byteArrayOutputStream);
+        Writer writer = new OutputStreamWriter(hashingOutputStream, StandardCharsets.UTF_8);
+        JsonWriter jsonWriter = new JsonWriter(writer);
+        jsonWriter.setSerializeNulls(false);
+        jsonWriter.setIndent("  ");
+        GsonHelper.writeValue(jsonWriter, json, KEY_COMPARATOR);
+        jsonWriter.close();
+        output.writeIfNeeded(path, byteArrayOutputStream.toByteArray(), hashingOutputStream.hash());
     }
 }
 

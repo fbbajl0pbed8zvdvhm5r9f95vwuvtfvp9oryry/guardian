@@ -2,7 +2,7 @@ package net.minecraft.world;
 
 public interface ContainerListener {
     /**
-     * Called by InventoryBasic.onInventoryChanged() on a array that is never filled.
+     * Called by {@code InventoryBasic.onInventoryChanged()} on an array that is never filled.
      */
     void containerChanged(Container container);
 }

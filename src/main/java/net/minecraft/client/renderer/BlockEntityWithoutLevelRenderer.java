@@ -23,6 +23,7 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -151,7 +152,7 @@ public class BlockEntityWithoutLevelRenderer implements ResourceManagerReloadLis
                     .wrap(ItemRenderer.getFoilBufferDirect(buffer, this.shieldModel.renderType(material.atlasLocation()), true, stack.hasFoil()));
                 this.shieldModel.handle().render(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
                 if (bl) {
-                    List<Pair<BannerPattern, DyeColor>> list = BannerBlockEntity.createPatterns(
+                    List<Pair<Holder<BannerPattern>, DyeColor>> list = BannerBlockEntity.createPatterns(
                         ShieldItem.getColor(stack), BannerBlockEntity.getItemPatterns(stack)
                     );
                     BannerRenderer.renderPatterns(

@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.animal;
 
 import java.util.Locale;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -12,7 +11,9 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -24,7 +25,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 
 public class TropicalFish extends AbstractSchoolingFish {
@@ -141,9 +141,9 @@ public class TropicalFish extends AbstractSchoolingFish {
     }
 
     @Override
-    public void saveToBucketTag(ItemStack bucketStack) {
-        super.saveToBucketTag(bucketStack);
-        CompoundTag compoundTag = bucketStack.getOrCreateTag();
+    public void saveToBucketTag(ItemStack stack) {
+        super.saveToBucketTag(stack);
+        CompoundTag compoundTag = stack.getOrCreateTag();
         compoundTag.putInt("BucketVariantTag", this.getVariant());
     }
 
@@ -221,6 +221,7 @@ public class TropicalFish extends AbstractSchoolingFish {
             return spawnData;
         }
 
+        RandomSource randomSource = level.getRandom();
         int i;
         int j;
         int k;
@@ -230,8 +231,8 @@ public class TropicalFish extends AbstractSchoolingFish {
             j = tropicalFishGroupData.pattern;
             k = tropicalFishGroupData.baseColor;
             l = tropicalFishGroupData.patternColor;
-        } else if (this.random.nextFloat() < 0.9) {
-            int m = Util.getRandom(COMMON_VARIANTS, this.random);
+        } else if (randomSource.nextFloat() < 0.9) {
+            int m = Util.getRandom(COMMON_VARIANTS, randomSource);
             i = m & 0xFF;
             j = (m & 0xFF00) >> 8;
             k = (m & 0xFF0000) >> 16;
@@ -239,10 +240,10 @@ public class TropicalFish extends AbstractSchoolingFish {
             spawnData = new TropicalFish.TropicalFishGroupData(this, i, j, k, l);
         } else {
             this.isSchool = false;
-            i = this.random.nextInt(2);
-            j = this.random.nextInt(6);
-            k = this.random.nextInt(15);
-            l = this.random.nextInt(15);
+            i = randomSource.nextInt(2);
+            j = randomSource.nextInt(6);
+            k = randomSource.nextInt(15);
+            l = randomSource.nextInt(15);
         }
 
         this.setVariant(i | j << 8 | k << 16 | l << 24);
@@ -250,11 +251,14 @@ public class TropicalFish extends AbstractSchoolingFish {
     }
 
     public static boolean checkTropicalFishSpawnRules(
-        EntityType<TropicalFish> entityType, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random
+        EntityType<TropicalFish> tropicalFish, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random
     ) {
         return level.getFluidState(pos.below()).is(FluidTags.WATER)
             && level.getBlockState(pos.above()).is(Blocks.WATER)
-            && (level.getBiome(pos).is(Biomes.LUSH_CAVES) || WaterAnimal.checkSurfaceWaterAnimalSpawnRules(entityType, level, spawnType, pos, random));
+            && (
+                level.getBiome(pos).is(BiomeTags.ALLOWS_TROPICAL_FISH_SPAWNS_AT_ANY_HEIGHT)
+                    || WaterAnimal.checkSurfaceWaterAnimalSpawnRules(tropicalFish, level, spawnType, pos, random)
+            );
     }
 
     enum Pattern {

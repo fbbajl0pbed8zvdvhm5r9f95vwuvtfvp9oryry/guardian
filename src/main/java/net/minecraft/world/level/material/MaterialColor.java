@@ -4,7 +4,7 @@ import com.google.common.base.Preconditions;
 
 public class MaterialColor {
     /**
-     * Holds all the 16 colors used on maps, very similar of a pallete system.
+     * Holds all the 16 colors used on maps, very similar of a palette system.
      */
     private static final MaterialColor[] MATERIAL_COLORS = new MaterialColor[64];
     public static final MaterialColor NONE = new MaterialColor(0, 0);

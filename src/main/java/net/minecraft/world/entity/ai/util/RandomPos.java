@@ -1,13 +1,13 @@
 package net.minecraft.world.entity.ai.util;
 
 import com.google.common.annotations.VisibleForTesting;
-import java.util.Random;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.phys.Vec3;
 
@@ -17,7 +17,7 @@ public class RandomPos {
     /**
      * Gets a random position within a certain distance.
      */
-    public static BlockPos generateRandomDirection(Random random, int horizontalDistance, int verticalDistance) {
+    public static BlockPos generateRandomDirection(RandomSource random, int horizontalDistance, int verticalDistance) {
         int i = random.nextInt(2 * horizontalDistance + 1) - horizontalDistance;
         int j = random.nextInt(2 * verticalDistance + 1) - verticalDistance;
         int k = random.nextInt(2 * horizontalDistance + 1) - horizontalDistance;
@@ -25,7 +25,7 @@ public class RandomPos {
     }
 
     /**
-     * @return a random (x, y, z) coordinate by picking a point (x, z), adding a random angle, up to a difference of maxAngleDelta. The y position is randomly chosen from the range [y - yRange, y + yRange]. Will be null if the chosen coordinate is outside of a distance of maxHorizontalDistance from the origin.
+     * @return a random (x, y, z) coordinate by picking a point (x, z), adding a random angle, up to a difference of {@code maxAngleDelta}. The y position is randomly chosen from the range {@code [y - yRange, y + yRange]}. Will be {@code null} if the chosen coordinate is outside a distance of {@code maxHorizontalDistance} from the origin.
      * 
      * @param maxHorizontalDifference The maximum value in x and z, in absolute value, that could be returned.
      * @param yRange The range plus or minus the y position to be chosen
@@ -36,7 +36,7 @@ public class RandomPos {
      */
     @Nullable
     public static BlockPos generateRandomDirectionWithinRadians(
-        Random random, int maxHorizontalDifference, int yRange, int y, double x, double z, double maxAngleDelta
+        RandomSource random, int maxHorizontalDifference, int yRange, int y, double x, double z, double maxAngleDelta
     ) {
         double d = Mth.atan2(z, x) - (float) (Math.PI / 2);
         double e = d + (2.0F * random.nextFloat() - 1.0F) * maxAngleDelta;
@@ -134,7 +134,7 @@ public class RandomPos {
     /**
      * @return a random position within range, only if the mob is currently restricted
      */
-    public static BlockPos generateRandomPosTowardDirection(PathfinderMob mob, int range, Random random, BlockPos pos) {
+    public static BlockPos generateRandomPosTowardDirection(PathfinderMob mob, int range, RandomSource random, BlockPos pos) {
         int i = pos.getX();
         int j = pos.getZ();
         if (mob.hasRestriction() && range > 1) {

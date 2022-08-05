@@ -137,7 +137,7 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
     }
 
     /**
-     * Notifies the merchant of a possible merchantrecipe being fulfilled or not. Usually, this is just a sound byte being played depending if the suggested itemstack is not null.
+     * Notifies the merchant of a possible merchant recipe being fulfilled or not. Usually, this is just a sound byte being played depending on whether the suggested {@link net.minecraft.world.item.ItemStack} is not empty.
      */
     @Override
     public void notifyTradeUpdated(ItemStack stack) {
@@ -218,6 +218,7 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
         return false;
     }
 
+    @Override
     public SimpleContainer getInventory() {
         return this.inventory;
     }
@@ -231,7 +232,7 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
     protected abstract void updateTrades();
 
     /**
-     * add limites numbers of trades to the given MerchantOffers
+     * Adds limited numbers of trades to the given {@link net.minecraft.world.item.trading.MerchantOffers}.
      */
     protected void addOffersFromItemListings(MerchantOffers givenMerchantOffers, VillagerTrades.ItemListing[] newTrades, int maxNumbers) {
         Set<Integer> set = Sets.newHashSet();

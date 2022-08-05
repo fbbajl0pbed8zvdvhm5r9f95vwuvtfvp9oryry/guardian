@@ -1,11 +1,11 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.Random;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -30,12 +30,12 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
             return false;
         }
 
-        Random random = context.random();
+        RandomSource randomSource = context.random();
         BlockPos blockPos2 = context.origin();
         RootSystemConfiguration rootSystemConfiguration = context.config();
         BlockPos.MutableBlockPos mutableBlockPos = blockPos2.mutable();
-        if (placeDirtAndTree(worldGenLevel, context.chunkGenerator(), rootSystemConfiguration, random, mutableBlockPos, blockPos2)) {
-            placeRoots(worldGenLevel, rootSystemConfiguration, random, blockPos2, mutableBlockPos);
+        if (placeDirtAndTree(worldGenLevel, context.chunkGenerator(), rootSystemConfiguration, randomSource, mutableBlockPos, blockPos2)) {
+            placeRoots(worldGenLevel, rootSystemConfiguration, randomSource, blockPos2, mutableBlockPos);
         }
 
         return true;
@@ -65,7 +65,12 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
     }
 
     private static boolean placeDirtAndTree(
-        WorldGenLevel level, ChunkGenerator generator, RootSystemConfiguration config, Random random, BlockPos.MutableBlockPos mutablePos, BlockPos basePos
+        WorldGenLevel level,
+        ChunkGenerator chunkGenerator,
+        RootSystemConfiguration config,
+        RandomSource random,
+        BlockPos.MutableBlockPos mutablePos,
+        BlockPos basePos
     ) {
         for (int i = 0; i < config.rootColumnMaxHeight; i++) {
             mutablePos.move(Direction.UP);
@@ -75,7 +80,7 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
                     return false;
                 }
 
-                if (config.treeFeature.value().place(level, generator, random, mutablePos)) {
+                if (config.treeFeature.value().place(level, chunkGenerator, random, mutablePos)) {
                     placeDirt(basePos, basePos.getY() + i, level, config, random);
                     return true;
                 }
@@ -85,17 +90,17 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
         return false;
     }
 
-    private static void placeDirt(BlockPos pos, int maxY, WorldGenLevel level, RootSystemConfiguration config, Random random) {
-        int i = pos.getX();
-        int j = pos.getZ();
+    private static void placeDirt(BlockPos pos, int i, WorldGenLevel level, RootSystemConfiguration config, RandomSource random) {
+        int j = pos.getX();
+        int k = pos.getZ();
         BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
 
-        for (int k = pos.getY(); k < maxY; k++) {
-            placeRootedDirt(level, config, random, i, j, mutableBlockPos.set(i, k, j));
+        for (int l = pos.getY(); l < i; l++) {
+            placeRootedDirt(level, config, random, j, k, mutableBlockPos.set(j, l, k));
         }
     }
 
-    private static void placeRootedDirt(WorldGenLevel level, RootSystemConfiguration config, Random random, int x, int z, BlockPos.MutableBlockPos pos) {
+    private static void placeRootedDirt(WorldGenLevel level, RootSystemConfiguration config, RandomSource random, int x, int z, BlockPos.MutableBlockPos pos) {
         int i = config.rootRadius;
         Predicate<BlockState> predicate = blockState -> blockState.is(config.rootReplaceable);
 
@@ -110,7 +115,9 @@ public class RootSystemFeature extends Feature<RootSystemConfiguration> {
         }
     }
 
-    private static void placeRoots(WorldGenLevel level, RootSystemConfiguration config, Random random, BlockPos basePos, BlockPos.MutableBlockPos mutablePos) {
+    private static void placeRoots(
+        WorldGenLevel level, RootSystemConfiguration config, RandomSource random, BlockPos basePos, BlockPos.MutableBlockPos mutablePos
+    ) {
         int i = config.hangingRootRadius;
         int j = config.hangingRootsVerticalSpan;
 

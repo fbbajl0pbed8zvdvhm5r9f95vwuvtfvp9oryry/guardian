@@ -7,18 +7,19 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.doubles.Double2DoubleFunction;
 import java.util.Arrays;
-import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.CubicSpline;
+import net.minecraft.util.KeyDispatchDataCodec;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.world.level.biome.TerrainShaper;
-import net.minecraft.world.level.biome.TheEndBiomeSource;
+import net.minecraft.util.ToFloatFunction;
+import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.synth.BlendedNoise;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
@@ -26,13 +27,15 @@ import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 import org.slf4j.Logger;
 
 public final class DensityFunctions {
-    private static final Codec<DensityFunction> CODEC = Registry.DENSITY_FUNCTION_TYPES.byNameCodec().dispatch(DensityFunction::codec, Function.identity());
+    private static final Codec<DensityFunction> CODEC = Registry.DENSITY_FUNCTION_TYPES
+        .byNameCodec()
+        .dispatch(densityFunction -> densityFunction.codec().codec(), Function.identity());
     protected static final double MAX_REASONABLE_NOISE_VALUE = 1000000.0;
     static final Codec<Double> NOISE_VALUE_CODEC = Codec.doubleRange(-1000000.0, 1000000.0);
     public static final Codec<DensityFunction> DIRECT_CODEC = Codec.either(NOISE_VALUE_CODEC, CODEC)
         .xmap(
-            function -> function.map(DensityFunctions::constant, Function.identity()),
-            func -> func instanceof DensityFunctions.Constant constant ? Either.left(constant.value()) : Either.right(func)
+            either -> either.map(DensityFunctions::constant, Function.identity()),
+            densityFunction -> densityFunction instanceof DensityFunctions.Constant constant ? Either.left(constant.value()) : Either.right(densityFunction)
         );
 
     public static Codec<? extends DensityFunction> bootstrap(Registry<Codec<? extends DensityFunction>> registry) {
@@ -60,46 +63,45 @@ public final class DensityFunctions {
             register(registry, type2.getSerializedName(), type2.codec);
         }
 
-        register(registry, "slide", DensityFunctions.Slide.CODEC);
-
         for (DensityFunctions.TwoArgumentSimpleFunction.Type type3 : DensityFunctions.TwoArgumentSimpleFunction.Type.values()) {
             register(registry, type3.getSerializedName(), type3.codec);
         }
 
         register(registry, "spline", DensityFunctions.Spline.CODEC);
-        register(registry, "terrain_shaper_spline", DensityFunctions.TerrainShaperSpline.CODEC);
         register(registry, "constant", DensityFunctions.Constant.CODEC);
         return register(registry, "y_clamped_gradient", DensityFunctions.YClampedGradient.CODEC);
     }
 
     private static Codec<? extends DensityFunction> register(
-        Registry<Codec<? extends DensityFunction>> registry, String name, Codec<? extends DensityFunction> codec
+        Registry<Codec<? extends DensityFunction>> registry, String name, KeyDispatchDataCodec<? extends DensityFunction> codec
     ) {
-        return Registry.register(registry, name, codec);
+        return Registry.register(registry, name, codec.codec());
     }
 
-    static <A, O> Codec<O> singleArgumentCodec(Codec<A> codec, Function<A, O> fromFunction, Function<O, A> toFunction) {
-        return codec.fieldOf("argument").xmap(fromFunction, toFunction).codec();
+    static <A, O> KeyDispatchDataCodec<O> singleArgumentCodec(Codec<A> codec, Function<A, O> fromFunction, Function<O, A> toFunction) {
+        return KeyDispatchDataCodec.of(codec.fieldOf("argument").xmap(fromFunction, toFunction));
     }
 
-    static <O> Codec<O> singleFunctionArgumentCodec(Function<DensityFunction, O> fromFunction, Function<O, DensityFunction> tpFunction) {
-        return singleArgumentCodec(DensityFunction.HOLDER_HELPER_CODEC, fromFunction, tpFunction);
+    static <O> KeyDispatchDataCodec<O> singleFunctionArgumentCodec(Function<DensityFunction, O> function, Function<O, DensityFunction> function2) {
+        return singleArgumentCodec(DensityFunction.HOLDER_HELPER_CODEC, function, function2);
     }
 
-    static <O> Codec<O> doubleFunctionArgumentCodec(
+    static <O> KeyDispatchDataCodec<O> doubleFunctionArgumentCodec(
         BiFunction<DensityFunction, DensityFunction, O> fromFunction, Function<O, DensityFunction> primary, Function<O, DensityFunction> secondary
     ) {
-        return RecordCodecBuilder.create(
-            codec -> codec.group(
-                    DensityFunction.HOLDER_HELPER_CODEC.fieldOf("argument1").forGetter(primary),
-                    DensityFunction.HOLDER_HELPER_CODEC.fieldOf("argument2").forGetter(secondary)
-                )
-                .apply(codec, fromFunction)
+        return KeyDispatchDataCodec.of(
+            RecordCodecBuilder.mapCodec(
+                instance -> instance.group(
+                        DensityFunction.HOLDER_HELPER_CODEC.fieldOf("argument1").forGetter(primary),
+                        DensityFunction.HOLDER_HELPER_CODEC.fieldOf("argument2").forGetter(secondary)
+                    )
+                    .apply(instance, fromFunction)
+            )
         );
     }
 
-    static <O> Codec<O> makeCodec(MapCodec<O> mapCodec) {
-        return mapCodec.codec();
+    static <O> KeyDispatchDataCodec<O> makeCodec(MapCodec<O> mapCodec) {
+        return KeyDispatchDataCodec.of(mapCodec);
     }
 
     private DensityFunctions() {
@@ -126,7 +128,7 @@ public final class DensityFunctions {
     }
 
     public static DensityFunction mappedNoise(Holder<NormalNoise.NoiseParameters> noiseData, @Deprecated double xzScale, double yScale, double d, double e) {
-        return mapFromUnitTo(new DensityFunctions.Noise(noiseData, null, xzScale, yScale), d, e);
+        return mapFromUnitTo(new DensityFunctions.Noise(new DensityFunction.NoiseHolder(noiseData), xzScale, yScale), d, e);
     }
 
     public static DensityFunction mappedNoise(Holder<NormalNoise.NoiseParameters> noiseData, double yScale, double d, double e) {
@@ -138,7 +140,7 @@ public final class DensityFunctions {
     }
 
     public static DensityFunction shiftedNoise2d(DensityFunction shiftX, DensityFunction shiftZ, double xzScale, Holder<NormalNoise.NoiseParameters> noiseData) {
-        return new DensityFunctions.ShiftedNoise(shiftX, zero(), shiftZ, xzScale, 0.0, noiseData, null);
+        return new DensityFunctions.ShiftedNoise(shiftX, zero(), shiftZ, xzScale, 0.0, new DensityFunction.NoiseHolder(noiseData));
     }
 
     public static DensityFunction noise(Holder<NormalNoise.NoiseParameters> noiseData) {
@@ -146,7 +148,7 @@ public final class DensityFunctions {
     }
 
     public static DensityFunction noise(Holder<NormalNoise.NoiseParameters> noiseData, double xzScale, double yScale) {
-        return new DensityFunctions.Noise(noiseData, null, xzScale, yScale);
+        return new DensityFunctions.Noise(new DensityFunction.NoiseHolder(noiseData), xzScale, yScale);
     }
 
     public static DensityFunction noise(Holder<NormalNoise.NoiseParameters> noiseData, double yScale) {
@@ -160,15 +162,15 @@ public final class DensityFunctions {
     }
 
     public static DensityFunction shiftA(Holder<NormalNoise.NoiseParameters> noiseData) {
-        return new DensityFunctions.ShiftA(noiseData, null);
+        return new DensityFunctions.ShiftA(new DensityFunction.NoiseHolder(noiseData));
     }
 
     public static DensityFunction shiftB(Holder<NormalNoise.NoiseParameters> noiseData) {
-        return new DensityFunctions.ShiftB(noiseData, null);
+        return new DensityFunctions.ShiftB(new DensityFunction.NoiseHolder(noiseData));
     }
 
     public static DensityFunction shift(Holder<NormalNoise.NoiseParameters> noiseData) {
-        return new DensityFunctions.Shift(noiseData, null);
+        return new DensityFunctions.Shift(new DensityFunction.NoiseHolder(noiseData));
     }
 
     public static DensityFunction blendDensity(DensityFunction input) {
@@ -182,11 +184,7 @@ public final class DensityFunctions {
     public static DensityFunction weirdScaledSampler(
         DensityFunction input, Holder<NormalNoise.NoiseParameters> noiseData, DensityFunctions.WeirdScaledSampler.RarityValueMapper rarityValueMapper
     ) {
-        return new DensityFunctions.WeirdScaledSampler(input, noiseData, null, rarityValueMapper);
-    }
-
-    public static DensityFunction slide(NoiseSettings settings, DensityFunction input) {
-        return new DensityFunctions.Slide(settings, input);
+        return new DensityFunctions.WeirdScaledSampler(input, new DensityFunction.NoiseHolder(noiseData), rarityValueMapper);
     }
 
     public static DensityFunction add(DensityFunction argument1, DensityFunction argument2) {
@@ -205,15 +203,8 @@ public final class DensityFunctions {
         return DensityFunctions.TwoArgumentSimpleFunction.create(DensityFunctions.TwoArgumentSimpleFunction.Type.MAX, argument1, argument2);
     }
 
-    public static DensityFunction terrainShaperSpline(
-        DensityFunction continentalness,
-        DensityFunction erosion,
-        DensityFunction weirdness,
-        DensityFunctions.TerrainShaperSpline.SplineType spline,
-        double minValue,
-        double maxValue
-    ) {
-        return new DensityFunctions.TerrainShaperSpline(continentalness, erosion, weirdness, null, spline, minValue, maxValue);
+    public static DensityFunction spline(CubicSpline<DensityFunctions.Spline.Point, DensityFunctions.Spline.Coordinate> cubicSpline) {
+        return new DensityFunctions.Spline(cubicSpline);
     }
 
     public static DensityFunction zero() {
@@ -247,9 +238,17 @@ public final class DensityFunctions {
     }
 
     public static DensityFunction lerp(DensityFunction minFunction, DensityFunction maxFunction, DensityFunction deltaFunction) {
-        DensityFunction densityFunction = cacheOnce(minFunction);
-        DensityFunction densityFunction2 = add(mul(densityFunction, constant(-1.0)), constant(1.0));
-        return add(mul(maxFunction, densityFunction2), mul(deltaFunction, densityFunction));
+        if (maxFunction instanceof DensityFunctions.Constant constant) {
+            return lerp(minFunction, constant.value, deltaFunction);
+        } else {
+            DensityFunction densityFunction = cacheOnce(minFunction);
+            DensityFunction densityFunction2 = add(mul(densityFunction, constant(-1.0)), constant(1.0));
+            return add(mul(maxFunction, densityFunction2), mul(deltaFunction, densityFunction));
+        }
+    }
+
+    public static DensityFunction lerp(DensityFunction densityFunction, double d, DensityFunction densityFunction2) {
+        return add(mul(densityFunction, add(densityFunction2, constant(-d))), constant(d));
     }
 
     record Ap2(DensityFunctions.TwoArgumentSimpleFunction.Type type, DensityFunction argument1, DensityFunction argument2, double minValue, double maxValue)
@@ -333,10 +332,10 @@ public final class DensityFunctions {
     }
 
     public interface BeardifierOrMarker extends DensityFunction.SimpleFunction {
-        Codec<DensityFunction> CODEC = Codec.unit(DensityFunctions.BeardifierMarker.INSTANCE);
+        KeyDispatchDataCodec<DensityFunction> CODEC = KeyDispatchDataCodec.of(MapCodec.unit(DensityFunctions.BeardifierMarker.INSTANCE));
 
         @Override
-        default Codec<? extends DensityFunction> codec() {
+        default KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return CODEC;
         }
     }
@@ -344,7 +343,7 @@ public final class DensityFunctions {
     protected enum BlendAlpha implements DensityFunction.SimpleFunction {
         INSTANCE;
 
-        public static final Codec<DensityFunction> CODEC = Codec.unit(INSTANCE);
+        public static final KeyDispatchDataCodec<DensityFunction> CODEC = KeyDispatchDataCodec.of(MapCodec.unit(INSTANCE));
 
         @Override
         public double compute(DensityFunction.FunctionContext context) {
@@ -367,13 +366,13 @@ public final class DensityFunctions {
         }
 
         @Override
-        public Codec<? extends DensityFunction> codec() {
+        public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return CODEC;
         }
     }
 
     record BlendDensity(DensityFunction input) implements DensityFunctions.TransformerWithContext {
-        static final Codec<DensityFunctions.BlendDensity> CODEC = DensityFunctions.singleFunctionArgumentCodec(
+        static final KeyDispatchDataCodec<DensityFunctions.BlendDensity> CODEC = DensityFunctions.singleFunctionArgumentCodec(
             DensityFunctions.BlendDensity::new, DensityFunctions.BlendDensity::input
         );
 
@@ -398,7 +397,7 @@ public final class DensityFunctions {
         }
 
         @Override
-        public Codec<? extends DensityFunction> codec() {
+        public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return CODEC;
         }
     }
@@ -406,7 +405,7 @@ public final class DensityFunctions {
     protected enum BlendOffset implements DensityFunction.SimpleFunction {
         INSTANCE;
 
-        public static final Codec<DensityFunction> CODEC = Codec.unit(INSTANCE);
+        public static final KeyDispatchDataCodec<DensityFunction> CODEC = KeyDispatchDataCodec.of(MapCodec.unit(INSTANCE));
 
         @Override
         public double compute(DensityFunction.FunctionContext context) {
@@ -429,7 +428,7 @@ public final class DensityFunctions {
         }
 
         @Override
-        public Codec<? extends DensityFunction> codec() {
+        public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return CODEC;
         }
     }
@@ -443,7 +442,7 @@ public final class DensityFunctions {
                 )
                 .apply(params, DensityFunctions.Clamp::new)
         );
-        public static final Codec<DensityFunctions.Clamp> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
+        public static final KeyDispatchDataCodec<DensityFunctions.Clamp> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
 
         @Override
         public double transform(double value) {
@@ -456,13 +455,13 @@ public final class DensityFunctions {
         }
 
         @Override
-        public Codec<? extends DensityFunction> codec() {
+        public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return CODEC;
         }
     }
 
     record Constant(double value) implements DensityFunction.SimpleFunction {
-        static final Codec<DensityFunctions.Constant> CODEC = DensityFunctions.singleArgumentCodec(
+        static final KeyDispatchDataCodec<DensityFunctions.Constant> CODEC = DensityFunctions.singleArgumentCodec(
             DensityFunctions.NOISE_VALUE_CODEC, DensityFunctions.Constant::new, DensityFunctions.Constant::value
         );
         static final DensityFunctions.Constant ZERO = new DensityFunctions.Constant(0.0);
@@ -488,14 +487,17 @@ public final class DensityFunctions {
         }
 
         @Override
-        public Codec<? extends DensityFunction> codec() {
+        public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return CODEC;
         }
     }
 
     protected static final class EndIslandDensityFunction implements DensityFunction.SimpleFunction {
-        public static final Codec<DensityFunctions.EndIslandDensityFunction> CODEC = Codec.unit(new DensityFunctions.EndIslandDensityFunction(0L));
-        final SimplexNoise islandNoise;
+        public static final KeyDispatchDataCodec<DensityFunctions.EndIslandDensityFunction> CODEC = KeyDispatchDataCodec.of(
+            MapCodec.unit(new DensityFunctions.EndIslandDensityFunction(0L))
+        );
+        private static final float ISLAND_THRESHOLD = -0.9F;
+        private final SimplexNoise islandNoise;
 
         public EndIslandDensityFunction(long seed) {
             RandomSource randomSource = new LegacyRandomSource(seed);
@@ -503,9 +505,35 @@ public final class DensityFunctions {
             this.islandNoise = new SimplexNoise(randomSource);
         }
 
+        private static float getHeightValue(SimplexNoise simplexNoise, int i, int j) {
+            int k = i / 2;
+            int l = j / 2;
+            int m = i % 2;
+            int n = j % 2;
+            float f = 100.0F - Mth.sqrt(i * i + j * j) * 8.0F;
+            f = Mth.clamp(f, -100.0F, 80.0F);
+
+            for (int o = -12; o <= 12; o++) {
+                for (int p = -12; p <= 12; p++) {
+                    long q = k + o;
+                    long r = l + p;
+                    if (q * q + r * r > 4096L && simplexNoise.getValue(q, r) < -0.9F) {
+                        float g = (Mth.abs((float)q) * 3439.0F + Mth.abs((float)r) * 147.0F) % 13.0F + 9.0F;
+                        float h = m - o * 2;
+                        float s = n - p * 2;
+                        float t = 100.0F - Mth.sqrt(h * h + s * s) * g;
+                        t = Mth.clamp(t, -100.0F, 80.0F);
+                        f = Math.max(f, t);
+                    }
+                }
+            }
+
+            return f;
+        }
+
         @Override
         public double compute(DensityFunction.FunctionContext context) {
-            return (TheEndBiomeSource.getHeightValue(this.islandNoise, context.blockX() / 8, context.blockZ() / 8) - 8.0) / 128.0;
+            return (getHeightValue(this.islandNoise, context.blockX() / 8, context.blockZ() / 8) - 8.0) / 128.0;
         }
 
         @Override
@@ -519,12 +547,13 @@ public final class DensityFunctions {
         }
 
         @Override
-        public Codec<? extends DensityFunction> codec() {
+        public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return CODEC;
         }
     }
 
-    protected record HolderHolder(Holder<DensityFunction> function) implements DensityFunction {
+    @VisibleForDebug
+    public record HolderHolder(Holder<DensityFunction> function) implements DensityFunction {
         @Override
         public double compute(DensityFunction.FunctionContext context) {
             return this.function.value().compute(context);
@@ -551,7 +580,7 @@ public final class DensityFunctions {
         }
 
         @Override
-        public Codec<? extends DensityFunction> codec() {
+        public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             throw new UnsupportedOperationException("Calling .codec() on HolderHolder");
         }
     }
@@ -591,7 +620,7 @@ public final class DensityFunctions {
         }
 
         @Override
-        public Codec<? extends DensityFunction> codec() {
+        public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return this.type.codec;
         }
 
@@ -604,7 +633,7 @@ public final class DensityFunctions {
             SQUEEZE("squeeze");
 
             private final String name;
-            final Codec<DensityFunctions.Mapped> codec = DensityFunctions.singleFunctionArgumentCodec(
+            final KeyDispatchDataCodec<DensityFunctions.Mapped> codec = DensityFunctions.singleFunctionArgumentCodec(
                 input -> DensityFunctions.Mapped.create(this, input), DensityFunctions.Mapped::input
             );
 
@@ -631,11 +660,6 @@ public final class DensityFunctions {
         }
 
         @Override
-        public DensityFunction mapAll(DensityFunction.Visitor visitor) {
-            return visitor.apply(new DensityFunctions.Marker(this.type, this.wrapped.mapAll(visitor)));
-        }
-
-        @Override
         public double minValue() {
             return this.wrapped.minValue();
         }
@@ -653,7 +677,7 @@ public final class DensityFunctions {
             CacheAllInCell("cache_all_in_cell");
 
             private final String name;
-            final Codec<DensityFunctions.MarkerOrMarked> codec = DensityFunctions.singleFunctionArgumentCodec(
+            final KeyDispatchDataCodec<DensityFunctions.MarkerOrMarked> codec = DensityFunctions.singleFunctionArgumentCodec(
                 function -> new DensityFunctions.Marker(this, function), DensityFunctions.MarkerOrMarked::wrapped
             );
 
@@ -674,14 +698,19 @@ public final class DensityFunctions {
         DensityFunction wrapped();
 
         @Override
-        default Codec<? extends DensityFunction> codec() {
+        default KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return this.type().codec;
+        }
+
+        @Override
+        default DensityFunction mapAll(DensityFunction.Visitor visitor) {
+            return visitor.apply(new DensityFunctions.Marker(this.type(), this.wrapped().mapAll(visitor)));
         }
     }
 
     record MulOrAdd(DensityFunctions.MulOrAdd.Type specificType, DensityFunction input, double minValue, double maxValue, double argument)
-        implements DensityFunctions.TwoArgumentSimpleFunction,
-        DensityFunctions.PureTransformer {
+        implements DensityFunctions.PureTransformer,
+        DensityFunctions.TwoArgumentSimpleFunction {
         @Override
         public DensityFunctions.TwoArgumentSimpleFunction.Type type() {
             return this.specificType == DensityFunctions.MulOrAdd.Type.MUL
@@ -734,27 +763,30 @@ public final class DensityFunctions {
         }
     }
 
-    protected record Noise(Holder<NormalNoise.NoiseParameters> noiseData, @Nullable NormalNoise noise, @Deprecated double xzScale, double yScale)
-        implements DensityFunction.SimpleFunction {
+    protected record Noise(DensityFunction.NoiseHolder noise, @Deprecated double xzScale, double yScale) implements DensityFunction {
         public static final MapCodec<DensityFunctions.Noise> DATA_CODEC = RecordCodecBuilder.mapCodec(
             codec -> codec.group(
-                    NormalNoise.NoiseParameters.CODEC.fieldOf("noise").forGetter(DensityFunctions.Noise::noiseData),
+                    DensityFunction.NoiseHolder.CODEC.fieldOf("noise").forGetter(DensityFunctions.Noise::noise),
                     Codec.DOUBLE.fieldOf("xz_scale").forGetter(DensityFunctions.Noise::xzScale),
                     Codec.DOUBLE.fieldOf("y_scale").forGetter(DensityFunctions.Noise::yScale)
                 )
-                .apply(codec, DensityFunctions.Noise::createUnseeded)
+                .apply(codec, DensityFunctions.Noise::new)
         );
-        public static final Codec<DensityFunctions.Noise> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
-
-        public static DensityFunctions.Noise createUnseeded(Holder<NormalNoise.NoiseParameters> noiseData, @Deprecated double xzScale, double yScale) {
-            return new DensityFunctions.Noise(noiseData, null, xzScale, yScale);
-        }
+        public static final KeyDispatchDataCodec<DensityFunctions.Noise> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
 
         @Override
         public double compute(DensityFunction.FunctionContext context) {
-            return this.noise == null
-                ? 0.0
-                : this.noise.getValue(context.blockX() * this.xzScale, context.blockY() * this.yScale, context.blockZ() * this.xzScale);
+            return this.noise.getValue(context.blockX() * this.xzScale, context.blockY() * this.yScale, context.blockZ() * this.xzScale);
+        }
+
+        @Override
+        public void fillArray(double[] array, DensityFunction.ContextProvider contextProvider) {
+            contextProvider.fillAllDirectly(array, this);
+        }
+
+        @Override
+        public DensityFunction mapAll(DensityFunction.Visitor visitor) {
+            return visitor.apply(new DensityFunctions.Noise(visitor.visitNoise(this.noise), this.xzScale, this.yScale));
         }
 
         @Override
@@ -764,11 +796,11 @@ public final class DensityFunctions {
 
         @Override
         public double maxValue() {
-            return this.noise == null ? 2.0 : this.noise.maxValue();
+            return this.noise.maxValue();
         }
 
         @Override
-        public Codec<? extends DensityFunction> codec() {
+        public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return CODEC;
         }
     }
@@ -805,7 +837,7 @@ public final class DensityFunctions {
                 )
                 .apply(codec, DensityFunctions.RangeChoice::new)
         );
-        public static final Codec<DensityFunctions.RangeChoice> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
+        public static final KeyDispatchDataCodec<DensityFunctions.RangeChoice> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
 
         @Override
         public double compute(DensityFunction.FunctionContext context) {
@@ -847,14 +879,14 @@ public final class DensityFunctions {
         }
 
         @Override
-        public Codec<? extends DensityFunction> codec() {
+        public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return CODEC;
         }
     }
 
-    record Shift(Holder<NormalNoise.NoiseParameters> noiseData, @Nullable NormalNoise offsetNoise) implements DensityFunctions.ShiftNoise {
-        static final Codec<DensityFunctions.Shift> CODEC = DensityFunctions.singleArgumentCodec(
-            NormalNoise.NoiseParameters.CODEC, params -> new DensityFunctions.Shift(params, null), DensityFunctions.Shift::noiseData
+    protected record Shift(DensityFunction.NoiseHolder offsetNoise) implements DensityFunctions.ShiftNoise {
+        static final KeyDispatchDataCodec<DensityFunctions.Shift> CODEC = DensityFunctions.singleArgumentCodec(
+            DensityFunction.NoiseHolder.CODEC, DensityFunctions.Shift::new, DensityFunctions.Shift::offsetNoise
         );
 
         @Override
@@ -863,19 +895,19 @@ public final class DensityFunctions {
         }
 
         @Override
-        public DensityFunctions.ShiftNoise withNewNoise(NormalNoise offsetNoise) {
-            return new DensityFunctions.Shift(this.noiseData, offsetNoise);
+        public DensityFunction mapAll(DensityFunction.Visitor visitor) {
+            return visitor.apply(new DensityFunctions.Shift(visitor.visitNoise(this.offsetNoise)));
         }
 
         @Override
-        public Codec<? extends DensityFunction> codec() {
+        public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return CODEC;
         }
     }
 
-    protected record ShiftA(Holder<NormalNoise.NoiseParameters> noiseData, @Nullable NormalNoise offsetNoise) implements DensityFunctions.ShiftNoise {
-        static final Codec<DensityFunctions.ShiftA> CODEC = DensityFunctions.singleArgumentCodec(
-            NormalNoise.NoiseParameters.CODEC, params -> new DensityFunctions.ShiftA(params, null), DensityFunctions.ShiftA::noiseData
+    protected record ShiftA(DensityFunction.NoiseHolder offsetNoise) implements DensityFunctions.ShiftNoise {
+        static final KeyDispatchDataCodec<DensityFunctions.ShiftA> CODEC = DensityFunctions.singleArgumentCodec(
+            DensityFunction.NoiseHolder.CODEC, DensityFunctions.ShiftA::new, DensityFunctions.ShiftA::offsetNoise
         );
 
         @Override
@@ -884,19 +916,19 @@ public final class DensityFunctions {
         }
 
         @Override
-        public DensityFunctions.ShiftNoise withNewNoise(NormalNoise offsetNoise) {
-            return new DensityFunctions.ShiftA(this.noiseData, offsetNoise);
+        public DensityFunction mapAll(DensityFunction.Visitor visitor) {
+            return visitor.apply(new DensityFunctions.ShiftA(visitor.visitNoise(this.offsetNoise)));
         }
 
         @Override
-        public Codec<? extends DensityFunction> codec() {
+        public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return CODEC;
         }
     }
 
-    protected record ShiftB(Holder<NormalNoise.NoiseParameters> noiseData, @Nullable NormalNoise offsetNoise) implements DensityFunctions.ShiftNoise {
-        static final Codec<DensityFunctions.ShiftB> CODEC = DensityFunctions.singleArgumentCodec(
-            NormalNoise.NoiseParameters.CODEC, params -> new DensityFunctions.ShiftB(params, null), DensityFunctions.ShiftB::noiseData
+    protected record ShiftB(DensityFunction.NoiseHolder offsetNoise) implements DensityFunctions.ShiftNoise {
+        static final KeyDispatchDataCodec<DensityFunctions.ShiftB> CODEC = DensityFunctions.singleArgumentCodec(
+            DensityFunction.NoiseHolder.CODEC, DensityFunctions.ShiftB::new, DensityFunctions.ShiftB::offsetNoise
         );
 
         @Override
@@ -905,21 +937,18 @@ public final class DensityFunctions {
         }
 
         @Override
-        public DensityFunctions.ShiftNoise withNewNoise(NormalNoise offsetNoise) {
-            return new DensityFunctions.ShiftB(this.noiseData, offsetNoise);
+        public DensityFunction mapAll(DensityFunction.Visitor visitor) {
+            return visitor.apply(new DensityFunctions.ShiftB(visitor.visitNoise(this.offsetNoise)));
         }
 
         @Override
-        public Codec<? extends DensityFunction> codec() {
+        public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return CODEC;
         }
     }
 
-    interface ShiftNoise extends DensityFunction.SimpleFunction {
-        Holder<NormalNoise.NoiseParameters> noiseData();
-
-        @Nullable
-        NormalNoise offsetNoise();
+    interface ShiftNoise extends DensityFunction {
+        DensityFunction.NoiseHolder offsetNoise();
 
         @Override
         default double minValue() {
@@ -928,26 +957,21 @@ public final class DensityFunctions {
 
         @Override
         default double maxValue() {
-            NormalNoise normalNoise = this.offsetNoise();
-            return (normalNoise == null ? 2.0 : normalNoise.maxValue()) * 4.0;
+            return this.offsetNoise().maxValue() * 4.0;
         }
 
         default double compute(double x, double y, double z) {
-            NormalNoise normalNoise = this.offsetNoise();
-            return normalNoise == null ? 0.0 : normalNoise.getValue(x * 0.25, y * 0.25, z * 0.25) * 4.0;
+            return this.offsetNoise().getValue(x * 0.25, y * 0.25, z * 0.25) * 4.0;
         }
 
-        DensityFunctions.ShiftNoise withNewNoise(NormalNoise offsetNoise);
+        @Override
+        default void fillArray(double[] array, DensityFunction.ContextProvider contextProvider) {
+            contextProvider.fillAllDirectly(array, this);
+        }
     }
 
     protected record ShiftedNoise(
-        DensityFunction shiftX,
-        DensityFunction shiftY,
-        DensityFunction shiftZ,
-        double xzScale,
-        double yScale,
-        Holder<NormalNoise.NoiseParameters> noiseData,
-        @Nullable NormalNoise noise
+        DensityFunction shiftX, DensityFunction shiftY, DensityFunction shiftZ, double xzScale, double yScale, DensityFunction.NoiseHolder noise
     ) implements DensityFunction {
         private static final MapCodec<DensityFunctions.ShiftedNoise> DATA_CODEC = RecordCodecBuilder.mapCodec(
             codec -> codec.group(
@@ -956,29 +980,14 @@ public final class DensityFunctions {
                     DensityFunction.HOLDER_HELPER_CODEC.fieldOf("shift_z").forGetter(DensityFunctions.ShiftedNoise::shiftZ),
                     Codec.DOUBLE.fieldOf("xz_scale").forGetter(DensityFunctions.ShiftedNoise::xzScale),
                     Codec.DOUBLE.fieldOf("y_scale").forGetter(DensityFunctions.ShiftedNoise::yScale),
-                    NormalNoise.NoiseParameters.CODEC.fieldOf("noise").forGetter(DensityFunctions.ShiftedNoise::noiseData)
+                    DensityFunction.NoiseHolder.CODEC.fieldOf("noise").forGetter(DensityFunctions.ShiftedNoise::noise)
                 )
-                .apply(codec, DensityFunctions.ShiftedNoise::createUnseeded)
+                .apply(codec, DensityFunctions.ShiftedNoise::new)
         );
-        public static final Codec<DensityFunctions.ShiftedNoise> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
-
-        public static DensityFunctions.ShiftedNoise createUnseeded(
-            DensityFunction shiftX,
-            DensityFunction shiftY,
-            DensityFunction shiftZ,
-            double xzScale,
-            double yScale,
-            Holder<NormalNoise.NoiseParameters> noiseData
-        ) {
-            return new DensityFunctions.ShiftedNoise(shiftX, shiftY, shiftZ, xzScale, yScale, noiseData, null);
-        }
+        public static final KeyDispatchDataCodec<DensityFunctions.ShiftedNoise> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
 
         @Override
         public double compute(DensityFunction.FunctionContext context) {
-            if (this.noise == null) {
-                return 0.0;
-            }
-
             double d = context.blockX() * this.xzScale + this.shiftX.compute(context);
             double e = context.blockY() * this.yScale + this.shiftY.compute(context);
             double f = context.blockZ() * this.xzScale + this.shiftZ.compute(context);
@@ -999,8 +1008,7 @@ public final class DensityFunctions {
                     this.shiftZ.mapAll(visitor),
                     this.xzScale,
                     this.yScale,
-                    this.noiseData,
-                    this.noise
+                    visitor.visitNoise(this.noise)
                 )
             );
         }
@@ -1012,64 +1020,36 @@ public final class DensityFunctions {
 
         @Override
         public double maxValue() {
-            return this.noise == null ? 2.0 : this.noise.maxValue();
+            return this.noise.maxValue();
         }
 
         @Override
-        public Codec<? extends DensityFunction> codec() {
+        public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return CODEC;
         }
     }
 
-    protected record Slide(@Nullable NoiseSettings settings, DensityFunction input) implements DensityFunctions.TransformerWithContext {
-        public static final Codec<DensityFunctions.Slide> CODEC = DensityFunctions.singleFunctionArgumentCodec(
-            input -> new DensityFunctions.Slide(null, input), DensityFunctions.Slide::input
+    public record Spline(CubicSpline<DensityFunctions.Spline.Point, DensityFunctions.Spline.Coordinate> spline) implements DensityFunction {
+        private static final Codec<CubicSpline<DensityFunctions.Spline.Point, DensityFunctions.Spline.Coordinate>> SPLINE_CODEC = CubicSpline.codec(
+            DensityFunctions.Spline.Coordinate.CODEC
         );
+        private static final MapCodec<DensityFunctions.Spline> DATA_CODEC = SPLINE_CODEC.fieldOf("spline")
+            .xmap(DensityFunctions.Spline::new, DensityFunctions.Spline::spline);
+        public static final KeyDispatchDataCodec<DensityFunctions.Spline> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
 
         @Override
-        public double transform(DensityFunction.FunctionContext context, double value) {
-            return this.settings == null ? value : NoiseRouterData.applySlide(this.settings, value, context.blockY());
-        }
-
-        @Override
-        public DensityFunction mapAll(DensityFunction.Visitor visitor) {
-            return visitor.apply(new DensityFunctions.Slide(this.settings, this.input.mapAll(visitor)));
+        public double compute(DensityFunction.FunctionContext context) {
+            return this.spline.apply(new DensityFunctions.Spline.Point(context));
         }
 
         @Override
         public double minValue() {
-            return this.settings == null
-                ? this.input.minValue()
-                : Math.min(this.input.minValue(), Math.min(this.settings.bottomSlideSettings().target(), this.settings.topSlideSettings().target()));
+            return this.spline.minValue();
         }
 
         @Override
         public double maxValue() {
-            return this.settings == null
-                ? this.input.maxValue()
-                : Math.max(this.input.maxValue(), Math.max(this.settings.bottomSlideSettings().target(), this.settings.topSlideSettings().target()));
-        }
-
-        @Override
-        public Codec<? extends DensityFunction> codec() {
-            return CODEC;
-        }
-    }
-
-    public record Spline(CubicSpline<TerrainShaper.PointCustom> spline, double minValue, double maxValue) implements DensityFunction {
-        private static final MapCodec<DensityFunctions.Spline> DATA_CODEC = RecordCodecBuilder.mapCodec(
-            codec -> codec.group(
-                    TerrainShaper.SPLINE_CUSTOM_CODEC.fieldOf("spline").forGetter(DensityFunctions.Spline::spline),
-                    DensityFunctions.NOISE_VALUE_CODEC.fieldOf("min_value").forGetter(DensityFunctions.Spline::minValue),
-                    DensityFunctions.NOISE_VALUE_CODEC.fieldOf("max_value").forGetter(DensityFunctions.Spline::maxValue)
-                )
-                .apply(codec, DensityFunctions.Spline::new)
-        );
-        public static final Codec<DensityFunctions.Spline> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
-
-        @Override
-        public double compute(DensityFunction.FunctionContext context) {
-            return Mth.clamp(this.spline.apply(TerrainShaper.makePoint(context)), this.minValue, this.maxValue);
+            return this.spline.maxValue();
         }
 
         @Override
@@ -1079,130 +1059,63 @@ public final class DensityFunctions {
 
         @Override
         public DensityFunction mapAll(DensityFunction.Visitor visitor) {
-            return visitor.apply(
-                new DensityFunctions.Spline(
-                    this.spline.mapAll(shaper -> shaper instanceof TerrainShaper.CoordinateCustom coordinateCustom ? coordinateCustom.mapAll(visitor) : shaper),
-                    this.minValue,
-                    this.maxValue
-                )
-            );
+            return visitor.apply(new DensityFunctions.Spline(this.spline.mapAll(coordinate -> coordinate.mapAll(visitor))));
         }
 
         @Override
-        public Codec<? extends DensityFunction> codec() {
+        public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return CODEC;
         }
-    }
 
-    @Deprecated
-    public record TerrainShaperSpline(
-        DensityFunction continentalness,
-        DensityFunction erosion,
-        DensityFunction weirdness,
-        @Nullable TerrainShaper shaper,
-        DensityFunctions.TerrainShaperSpline.SplineType spline,
-        double minValue,
-        double maxValue
-    ) implements DensityFunction {
-        private static final MapCodec<DensityFunctions.TerrainShaperSpline> DATA_CODEC = RecordCodecBuilder.mapCodec(
-            codec -> codec.group(
-                    DensityFunction.HOLDER_HELPER_CODEC.fieldOf("continentalness").forGetter(DensityFunctions.TerrainShaperSpline::continentalness),
-                    DensityFunction.HOLDER_HELPER_CODEC.fieldOf("erosion").forGetter(DensityFunctions.TerrainShaperSpline::erosion),
-                    DensityFunction.HOLDER_HELPER_CODEC.fieldOf("weirdness").forGetter(DensityFunctions.TerrainShaperSpline::weirdness),
-                    DensityFunctions.TerrainShaperSpline.SplineType.CODEC.fieldOf("spline").forGetter(DensityFunctions.TerrainShaperSpline::spline),
-                    DensityFunctions.NOISE_VALUE_CODEC.fieldOf("min_value").forGetter(DensityFunctions.TerrainShaperSpline::minValue),
-                    DensityFunctions.NOISE_VALUE_CODEC.fieldOf("max_value").forGetter(DensityFunctions.TerrainShaperSpline::maxValue)
-                )
-                .apply(codec, DensityFunctions.TerrainShaperSpline::createUnseeded)
-        );
-        public static final Codec<DensityFunctions.TerrainShaperSpline> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
+        public record Coordinate(Holder<DensityFunction> function) implements ToFloatFunction<DensityFunctions.Spline.Point> {
+            public static final Codec<DensityFunctions.Spline.Coordinate> CODEC = DensityFunction.CODEC
+                .xmap(DensityFunctions.Spline.Coordinate::new, DensityFunctions.Spline.Coordinate::function);
 
-        public static DensityFunctions.TerrainShaperSpline createUnseeded(
-            DensityFunction continentalness,
-            DensityFunction erosion,
-            DensityFunction weirdness,
-            DensityFunctions.TerrainShaperSpline.SplineType spline,
-            double minValue,
-            double maxValue
-        ) {
-            return new DensityFunctions.TerrainShaperSpline(continentalness, erosion, weirdness, null, spline, minValue, maxValue);
-        }
+            @Override
+            public String toString() {
+                Optional<ResourceKey<DensityFunction>> optional = this.function.unwrapKey();
+                if (optional.isPresent()) {
+                    ResourceKey<DensityFunction> resourceKey = optional.get();
+                    if (resourceKey == NoiseRouterData.CONTINENTS) {
+                        return "continents";
+                    }
 
-        @Override
-        public double compute(DensityFunction.FunctionContext context) {
-            return this.shaper == null
-                ? 0.0
-                : Mth.clamp(
-                    this.spline
-                        .spline
-                        .apply(
-                            this.shaper,
-                            TerrainShaper.makePoint(
-                                (float)this.continentalness.compute(context), (float)this.erosion.compute(context), (float)this.weirdness.compute(context)
-                            )
-                        ),
-                    this.minValue,
-                    this.maxValue
-                );
-        }
+                    if (resourceKey == NoiseRouterData.EROSION) {
+                        return "erosion";
+                    }
 
-        @Override
-        public void fillArray(double[] array, DensityFunction.ContextProvider contextProvider) {
-            for (int i = 0; i < array.length; i++) {
-                array[i] = this.compute(contextProvider.forIndex(i));
+                    if (resourceKey == NoiseRouterData.RIDGES) {
+                        return "weirdness";
+                    }
+
+                    if (resourceKey == NoiseRouterData.RIDGES_FOLDED) {
+                        return "ridges";
+                    }
+                }
+
+                return "Coordinate[" + this.function + "]";
             }
-        }
 
-        @Override
-        public DensityFunction mapAll(DensityFunction.Visitor visitor) {
-            return visitor.apply(
-                new DensityFunctions.TerrainShaperSpline(
-                    this.continentalness.mapAll(visitor),
-                    this.erosion.mapAll(visitor),
-                    this.weirdness.mapAll(visitor),
-                    this.shaper,
-                    this.spline,
-                    this.minValue,
-                    this.maxValue
-                )
-            );
-        }
-
-        @Override
-        public Codec<? extends DensityFunction> codec() {
-            return CODEC;
-        }
-
-        interface Spline {
-            float apply(TerrainShaper shaper, TerrainShaper.Point point);
-        }
-
-        public enum SplineType implements StringRepresentable {
-            OFFSET("offset", TerrainShaper::offset),
-            FACTOR("factor", TerrainShaper::factor),
-            JAGGEDNESS("jaggedness", TerrainShaper::jaggedness);
-
-            private static final Map<String, DensityFunctions.TerrainShaperSpline.SplineType> BY_NAME = Arrays.stream(values())
-                .collect(
-                    Collectors.toMap(
-                        DensityFunctions.TerrainShaperSpline.SplineType::getSerializedName, name -> (DensityFunctions.TerrainShaperSpline.SplineType)name
-                    )
-                );
-            public static final Codec<DensityFunctions.TerrainShaperSpline.SplineType> CODEC = StringRepresentable.fromEnum(
-                DensityFunctions.TerrainShaperSpline.SplineType::values, BY_NAME::get
-            );
-            private final String name;
-            final DensityFunctions.TerrainShaperSpline.Spline spline;
-
-            SplineType(String name, DensityFunctions.TerrainShaperSpline.Spline spline) {
-                this.name = name;
-                this.spline = spline;
+            public float apply(DensityFunctions.Spline.Point point) {
+                return (float)this.function.value().compute(point.context());
             }
 
             @Override
-            public String getSerializedName() {
-                return this.name;
+            public float minValue() {
+                return (float)this.function.value().minValue();
             }
+
+            @Override
+            public float maxValue() {
+                return (float)this.function.value().maxValue();
+            }
+
+            public DensityFunctions.Spline.Coordinate mapAll(DensityFunction.Visitor visitor) {
+                return new DensityFunctions.Spline.Coordinate(new Holder.Direct<>(this.function.value().mapAll(visitor)));
+            }
+        }
+
+        public record Point(DensityFunction.FunctionContext context) {
         }
     }
 
@@ -1288,7 +1201,7 @@ public final class DensityFunctions {
         DensityFunction argument2();
 
         @Override
-        default Codec<? extends DensityFunction> codec() {
+        default KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return this.type().codec;
         }
 
@@ -1298,7 +1211,7 @@ public final class DensityFunctions {
             MIN("min"),
             MAX("max");
 
-            final Codec<DensityFunctions.TwoArgumentSimpleFunction> codec = DensityFunctions.doubleFunctionArgumentCodec(
+            final KeyDispatchDataCodec<DensityFunctions.TwoArgumentSimpleFunction> codec = DensityFunctions.doubleFunctionArgumentCodec(
                 (from, to) -> DensityFunctions.TwoArgumentSimpleFunction.create(this, from, to),
                 DensityFunctions.TwoArgumentSimpleFunction::argument1,
                 DensityFunctions.TwoArgumentSimpleFunction::argument2
@@ -1317,43 +1230,29 @@ public final class DensityFunctions {
     }
 
     protected record WeirdScaledSampler(
-        DensityFunction input,
-        Holder<NormalNoise.NoiseParameters> noiseData,
-        @Nullable NormalNoise noise,
-        DensityFunctions.WeirdScaledSampler.RarityValueMapper rarityValueMapper
+        DensityFunction input, DensityFunction.NoiseHolder noise, DensityFunctions.WeirdScaledSampler.RarityValueMapper rarityValueMapper
     ) implements DensityFunctions.TransformerWithContext {
         private static final MapCodec<DensityFunctions.WeirdScaledSampler> DATA_CODEC = RecordCodecBuilder.mapCodec(
-            codc -> codc.group(
+            codec -> codec.group(
                     DensityFunction.HOLDER_HELPER_CODEC.fieldOf("input").forGetter(DensityFunctions.WeirdScaledSampler::input),
-                    NormalNoise.NoiseParameters.CODEC.fieldOf("noise").forGetter(DensityFunctions.WeirdScaledSampler::noiseData),
+                    DensityFunction.NoiseHolder.CODEC.fieldOf("noise").forGetter(DensityFunctions.WeirdScaledSampler::noise),
                     DensityFunctions.WeirdScaledSampler.RarityValueMapper.CODEC
                         .fieldOf("rarity_value_mapper")
                         .forGetter(DensityFunctions.WeirdScaledSampler::rarityValueMapper)
                 )
-                .apply(codc, DensityFunctions.WeirdScaledSampler::createUnseeded)
+                .apply(codec, DensityFunctions.WeirdScaledSampler::new)
         );
-        public static final Codec<DensityFunctions.WeirdScaledSampler> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
-
-        public static DensityFunctions.WeirdScaledSampler createUnseeded(
-            DensityFunction input, Holder<NormalNoise.NoiseParameters> noiseData, DensityFunctions.WeirdScaledSampler.RarityValueMapper rarityValueMapper
-        ) {
-            return new DensityFunctions.WeirdScaledSampler(input, noiseData, null, rarityValueMapper);
-        }
+        public static final KeyDispatchDataCodec<DensityFunctions.WeirdScaledSampler> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
 
         @Override
         public double transform(DensityFunction.FunctionContext context, double value) {
-            if (this.noise == null) {
-                return 0.0;
-            }
-
             double d = this.rarityValueMapper.mapper.get(value);
             return d * Math.abs(this.noise.getValue(context.blockX() / d, context.blockY() / d, context.blockZ() / d));
         }
 
         @Override
         public DensityFunction mapAll(DensityFunction.Visitor visitor) {
-            this.input.mapAll(visitor);
-            return visitor.apply(new DensityFunctions.WeirdScaledSampler(this.input.mapAll(visitor), this.noiseData, this.noise, this.rarityValueMapper));
+            return visitor.apply(new DensityFunctions.WeirdScaledSampler(this.input.mapAll(visitor), visitor.visitNoise(this.noise), this.rarityValueMapper));
         }
 
         @Override
@@ -1363,11 +1262,11 @@ public final class DensityFunctions {
 
         @Override
         public double maxValue() {
-            return this.rarityValueMapper.maxRarity * (this.noise == null ? 2.0 : this.noise.maxValue());
+            return this.rarityValueMapper.maxRarity * this.noise.maxValue();
         }
 
         @Override
-        public Codec<? extends DensityFunction> codec() {
+        public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return CODEC;
         }
 
@@ -1375,15 +1274,8 @@ public final class DensityFunctions {
             TYPE1("type_1", NoiseRouterData.QuantizedSpaghettiRarity::getSpaghettiRarity3D, 2.0),
             TYPE2("type_2", NoiseRouterData.QuantizedSpaghettiRarity::getSphaghettiRarity2D, 3.0);
 
-            private static final Map<String, DensityFunctions.WeirdScaledSampler.RarityValueMapper> BY_NAME = Arrays.stream(values())
-                .collect(
-                    Collectors.toMap(
-                        DensityFunctions.WeirdScaledSampler.RarityValueMapper::getSerializedName,
-                        name -> (DensityFunctions.WeirdScaledSampler.RarityValueMapper)name
-                    )
-                );
             public static final Codec<DensityFunctions.WeirdScaledSampler.RarityValueMapper> CODEC = StringRepresentable.fromEnum(
-                DensityFunctions.WeirdScaledSampler.RarityValueMapper::values, BY_NAME::get
+                DensityFunctions.WeirdScaledSampler.RarityValueMapper::values
             );
             private final String name;
             final Double2DoubleFunction mapper;
@@ -1412,7 +1304,7 @@ public final class DensityFunctions {
                 )
                 .apply(codec, DensityFunctions.YClampedGradient::new)
         );
-        public static final Codec<DensityFunctions.YClampedGradient> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
+        public static final KeyDispatchDataCodec<DensityFunctions.YClampedGradient> CODEC = DensityFunctions.makeCodec(DATA_CODEC);
 
         @Override
         public double compute(DensityFunction.FunctionContext context) {
@@ -1430,7 +1322,7 @@ public final class DensityFunctions {
         }
 
         @Override
-        public Codec<? extends DensityFunction> codec() {
+        public KeyDispatchDataCodec<? extends DensityFunction> codec() {
             return CODEC;
         }
     }

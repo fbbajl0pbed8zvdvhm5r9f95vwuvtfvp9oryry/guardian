@@ -26,9 +26,6 @@ public class LecternMenu extends AbstractContainerMenu {
         this.lectern = lectern;
         this.lecternData = lecternData;
         this.addSlot(new Slot(lectern, 0, 0, 0) {
-            /**
-             * Called when the stack in a Slot changes
-             */
             @Override
             public void setChanged() {
                 super.setChanged();
@@ -73,6 +70,14 @@ public class LecternMenu extends AbstractContainerMenu {
             default:
                 return false;
         }
+    }
+
+    /**
+     * Handle when the stack in slot {@code index} is shift-clicked. Normally this moves the stack between the player inventory and the other inventory(s).
+     */
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        return ItemStack.EMPTY;
     }
 
     @Override

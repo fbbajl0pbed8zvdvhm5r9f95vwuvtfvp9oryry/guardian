@@ -1,0 +1,45 @@
+package net.minecraft.world.level.levelgen.structure.structures;
+
+import com.google.common.collect.Lists;
+import com.mojang.serialization.Codec;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
+
+public class EndCityStructure extends Structure {
+    public static final Codec<EndCityStructure> CODEC = simpleCodec(EndCityStructure::new);
+
+    public EndCityStructure(Structure.StructureSettings structureSettings) {
+        super(structureSettings);
+    }
+
+    @Override
+    public Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext context) {
+        Rotation rotation = Rotation.getRandom(context.random());
+        BlockPos blockPos = this.getLowestYIn5by5BoxOffset7Blocks(context, rotation);
+        return blockPos.getY() < 60
+            ? Optional.empty()
+            : Optional.of(
+                new Structure.GenerationStub(blockPos, structurePiecesBuilder -> this.generatePieces(structurePiecesBuilder, blockPos, rotation, context))
+            );
+    }
+
+    private void generatePieces(
+        StructurePiecesBuilder structurePiecesBuilder, BlockPos blockPos, Rotation rotation, Structure.GenerationContext generationContext
+    ) {
+        List<StructurePiece> list = Lists.newArrayList();
+        EndCityPieces.startHouseTower(generationContext.structureTemplateManager(), blockPos, rotation, list, generationContext.random());
+        list.forEach(structurePiecesBuilder::addPiece);
+    }
+
+    @Override
+    public StructureType<?> type() {
+        return StructureType.END_CITY;
+    }
+}
+

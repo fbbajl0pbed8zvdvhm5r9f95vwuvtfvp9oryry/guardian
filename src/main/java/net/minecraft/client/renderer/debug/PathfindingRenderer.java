@@ -63,7 +63,6 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
     public static void renderPath(Path path, float maxDistanceToWaypoint, boolean renderOpenAndClosedSet, boolean renderText, double x, double y, double z) {
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        RenderSystem.setShaderColor(0.0F, 1.0F, 0.0F, 0.75F);
         RenderSystem.disableTexture();
         RenderSystem.lineWidth(6.0F);
         doRenderPath(path, maxDistanceToWaypoint, renderOpenAndClosedSet, renderText, x, y, z);
@@ -161,7 +160,7 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
             for (int j = 0; j < path.getNodeCount(); j++) {
                 Node node4 = path.getNode(j);
                 if (distanceToCamera(node4.asBlockPos(), x, y, z) <= 80.0F) {
-                    DebugRenderer.renderFloatingText(String.format("%s", node4.type), node4.x + 0.5, node4.y + 0.75, node4.z + 0.5, -1, 0.02F, true, 0.0F, true);
+                    DebugRenderer.renderFloatingText(String.valueOf(node4.type), node4.x + 0.5, node4.y + 0.75, node4.z + 0.5, -1, 0.02F, true, 0.0F, true);
                     DebugRenderer.renderFloatingText(
                         String.format(Locale.ROOT, "%.2f", node4.costMalus), node4.x + 0.5, node4.y + 0.25, node4.z + 0.5, -1, 0.02F, true, 0.0F, true
                     );

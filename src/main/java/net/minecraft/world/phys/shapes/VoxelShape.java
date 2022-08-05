@@ -177,7 +177,7 @@ public abstract class VoxelShape {
     }
 
     /**
-     * Projects" this shape onto the given side. For each box in the shape, if it does not touch the given side, it is eliminated. Otherwise, the box is extended in the given axis to cover the entire range [0, 1].
+     * Projects this shape onto the given side. For each box in the shape, if it does not touch the given side, it is eliminated. Otherwise, the box is extended in the given axis to cover the entire range [0, 1].
      */
     public VoxelShape getFaceShape(Direction side) {
         if (!this.isEmpty() && this != Shapes.block()) {

@@ -42,7 +42,9 @@ public class FurnaceResultSlot extends Slot {
     }
 
     /**
-     * the itemStack passed in is the output - ie, iron ingots, and pickaxes, not ore and wood. Typically increases an internal count then calls onCrafting(item).
+     * Typically increases an internal count, then calls {@code onCrafting(item)}.
+     * 
+     * @param stack the output - ie, iron ingots, and pickaxes, not ore and wood.
      */
     @Override
     protected void onQuickCraft(ItemStack stack, int amount) {
@@ -51,7 +53,7 @@ public class FurnaceResultSlot extends Slot {
     }
 
     /**
-     * the itemStack passed in is the output - ie, iron ingots, and pickaxes, not ore and wood.
+     * @param stack the output - ie, iron ingots, and pickaxes, not ore and wood.
      */
     @Override
     protected void checkTakeAchievements(ItemStack stack) {

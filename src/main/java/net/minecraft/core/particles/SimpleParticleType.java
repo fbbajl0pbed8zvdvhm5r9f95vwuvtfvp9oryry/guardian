@@ -7,11 +7,11 @@ import net.minecraft.network.FriendlyByteBuf;
 
 public class SimpleParticleType extends ParticleType<SimpleParticleType> implements ParticleOptions {
     private static final ParticleOptions.Deserializer<SimpleParticleType> DESERIALIZER = new ParticleOptions.Deserializer<SimpleParticleType>() {
-        public SimpleParticleType fromCommand(ParticleType<SimpleParticleType> particleType, StringReader reader) {
+        public SimpleParticleType fromCommand(ParticleType<SimpleParticleType> particleType, StringReader stringReader) {
             return (SimpleParticleType)particleType;
         }
 
-        public SimpleParticleType fromNetwork(ParticleType<SimpleParticleType> particleType, FriendlyByteBuf buffer) {
+        public SimpleParticleType fromNetwork(ParticleType<SimpleParticleType> particleType, FriendlyByteBuf friendlyByteBuf) {
             return (SimpleParticleType)particleType;
         }
     };

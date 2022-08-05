@@ -106,7 +106,7 @@ public class MerchantContainer implements Container {
     }
 
     /**
-     * For tile entities, ensures the chunk containing the tile entity is saved to disk later - the game won't think it hasn't changed and skip it.
+     * For block entities, ensures the chunk containing the block entity is saved to disk later - the game won't think it hasn't changed and skip it.
      */
     @Override
     public void setChanged() {

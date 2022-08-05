@@ -33,7 +33,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -41,8 +40,7 @@ import net.minecraft.advancements.Criterion;
 import net.minecraft.advancements.CriterionProgress;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.advancements.CriterionTriggerInstance;
-import net.minecraft.network.chat.ChatType;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSelectAdvancementsTabPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -219,14 +217,13 @@ public class PlayerAdvancements {
                     && advancement.getDisplay().shouldAnnounceChat()
                     && this.player.level.getGameRules().getBoolean(GameRules.RULE_ANNOUNCE_ADVANCEMENTS)) {
                     this.playerList
-                        .broadcastMessage(
-                            new TranslatableComponent(
+                        .broadcastSystemMessage(
+                            Component.translatable(
                                 "chat.type.advancement." + advancement.getDisplay().getFrame().getName(),
                                 this.player.getDisplayName(),
                                 advancement.getChatComponent()
                             ),
-                            ChatType.SYSTEM,
-                            Util.NIL_UUID
+                            false
                         );
                 }
             }

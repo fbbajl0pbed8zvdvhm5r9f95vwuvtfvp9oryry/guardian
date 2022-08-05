@@ -25,7 +25,7 @@ public class SpyglassItem extends Item {
     }
 
     /**
-     * returns the action that specifies what animation to play when the items is being used
+     * Returns the action that specifies what animation to play when the item is being used.
      */
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
@@ -33,7 +33,7 @@ public class SpyglassItem extends Item {
     }
 
     /**
-     * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see {@link net.minecraft.world.item.Item#useOn}.
+     * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see {@link net.minecraft.world.item.Item#useOn(net.minecraft.world.item.context.UseOnContext)}.
      */
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {

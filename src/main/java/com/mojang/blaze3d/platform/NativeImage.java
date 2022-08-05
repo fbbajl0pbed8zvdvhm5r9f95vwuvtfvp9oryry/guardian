@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Base64;
 import java.util.EnumSet;
+import java.util.Locale;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -185,11 +186,11 @@ public final class NativeImage implements AutoCloseable {
 
     public int getPixelRGBA(int x, int y) {
         if (this.format != NativeImage.Format.RGBA) {
-            throw new IllegalArgumentException(String.format("getPixelRGBA only works on RGBA images; have %s", this.format));
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "getPixelRGBA only works on RGBA images; have %s", this.format));
         }
 
         if (this.isOutsideBounds(x, y)) {
-            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
         }
 
         this.checkAllocated();
@@ -199,11 +200,11 @@ public final class NativeImage implements AutoCloseable {
 
     public void setPixelRGBA(int x, int y, int abgrColor) {
         if (this.format != NativeImage.Format.RGBA) {
-            throw new IllegalArgumentException(String.format("getPixelRGBA only works on RGBA images; have %s", this.format));
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "getPixelRGBA only works on RGBA images; have %s", this.format));
         }
 
         if (this.isOutsideBounds(x, y)) {
-            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
         }
 
         this.checkAllocated();
@@ -214,11 +215,11 @@ public final class NativeImage implements AutoCloseable {
     public void setPixelLuminance(int x, int y, byte luminance) {
         RenderSystem.assertOnRenderThread();
         if (!this.format.hasLuminance()) {
-            throw new IllegalArgumentException(String.format("setPixelLuminance only works on image with luminance; have %s", this.format));
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "setPixelLuminance only works on image with luminance; have %s", this.format));
         }
 
         if (this.isOutsideBounds(x, y)) {
-            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
         }
 
         this.checkAllocated();
@@ -229,11 +230,11 @@ public final class NativeImage implements AutoCloseable {
     public byte getRedOrLuminance(int x, int y) {
         RenderSystem.assertOnRenderThread();
         if (!this.format.hasLuminanceOrRed()) {
-            throw new IllegalArgumentException(String.format("no red or luminance in %s", this.format));
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "no red or luminance in %s", this.format));
         }
 
         if (this.isOutsideBounds(x, y)) {
-            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
         }
 
         int i = (x + y * this.width) * this.format.components() + this.format.luminanceOrRedOffset() / 8;
@@ -243,11 +244,11 @@ public final class NativeImage implements AutoCloseable {
     public byte getGreenOrLuminance(int x, int y) {
         RenderSystem.assertOnRenderThread();
         if (!this.format.hasLuminanceOrGreen()) {
-            throw new IllegalArgumentException(String.format("no green or luminance in %s", this.format));
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "no green or luminance in %s", this.format));
         }
 
         if (this.isOutsideBounds(x, y)) {
-            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
         }
 
         int i = (x + y * this.width) * this.format.components() + this.format.luminanceOrGreenOffset() / 8;
@@ -257,11 +258,11 @@ public final class NativeImage implements AutoCloseable {
     public byte getBlueOrLuminance(int x, int y) {
         RenderSystem.assertOnRenderThread();
         if (!this.format.hasLuminanceOrBlue()) {
-            throw new IllegalArgumentException(String.format("no blue or luminance in %s", this.format));
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "no blue or luminance in %s", this.format));
         }
 
         if (this.isOutsideBounds(x, y)) {
-            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
         }
 
         int i = (x + y * this.width) * this.format.components() + this.format.luminanceOrBlueOffset() / 8;
@@ -270,11 +271,11 @@ public final class NativeImage implements AutoCloseable {
 
     public byte getLuminanceOrAlpha(int x, int y) {
         if (!this.format.hasLuminanceOrAlpha()) {
-            throw new IllegalArgumentException(String.format("no luminance or alpha in %s", this.format));
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "no luminance or alpha in %s", this.format));
         }
 
         if (this.isOutsideBounds(x, y)) {
-            throw new IllegalArgumentException(String.format("(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "(%s, %s) outside of image bounds (%s, %s)", x, y, this.width, this.height));
         }
 
         int i = (x + y * this.width) * this.format.components() + this.format.luminanceOrAlphaOffset() / 8;
@@ -459,7 +460,7 @@ public final class NativeImage implements AutoCloseable {
     public void copyFromFont(STBTTFontinfo info, int glyphIndex, int width, int height, float scaleX, float scaleY, float shiftX, float shiftY, int x, int y) {
         if (x < 0 || x + width > this.getWidth() || y < 0 || y + height > this.getHeight()) {
             throw new IllegalArgumentException(
-                String.format("Out of bounds: start: (%s, %s) (size: %sx%s); size: %sx%s", x, y, width, height, this.getWidth(), this.getHeight())
+                String.format(Locale.ROOT, "Out of bounds: start: (%s, %s) (size: %sx%s); size: %sx%s", x, y, width, height, this.getWidth(), this.getHeight())
             );
         }
 

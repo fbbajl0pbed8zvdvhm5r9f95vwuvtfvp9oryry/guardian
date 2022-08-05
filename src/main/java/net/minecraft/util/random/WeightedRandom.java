@@ -2,8 +2,8 @@ package net.minecraft.util.random;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Random;
 import net.minecraft.Util;
+import net.minecraft.util.RandomSource;
 
 public class WeightedRandom {
     private WeightedRandom() {
@@ -23,7 +23,7 @@ public class WeightedRandom {
         }
     }
 
-    public static <T extends WeightedEntry> Optional<T> getRandomItem(Random random, List<T> entries, int totalWeight) {
+    public static <T extends WeightedEntry> Optional<T> getRandomItem(RandomSource random, List<T> entries, int totalWeight) {
         if (totalWeight < 0) {
             throw (IllegalArgumentException)Util.pauseInIde(new IllegalArgumentException("Negative total weight in getRandomItem"));
         }
@@ -47,7 +47,7 @@ public class WeightedRandom {
         return Optional.empty();
     }
 
-    public static <T extends WeightedEntry> Optional<T> getRandomItem(Random random, List<T> entries) {
+    public static <T extends WeightedEntry> Optional<T> getRandomItem(RandomSource random, List<T> entries) {
         return getRandomItem(random, entries, getTotalWeight(entries));
     }
 }

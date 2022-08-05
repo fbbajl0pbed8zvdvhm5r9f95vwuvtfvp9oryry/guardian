@@ -96,7 +96,7 @@ public class GlDebug {
      * @param severity The GLenum severity represented as an ordinal integer.
      * @param messageLength The {@link org.lwjgl.opengl.GLDebugMessageCallback} length argument.
      * @param message The {@link org.lwjgl.opengl.GLDebugMessageCallback} message argument
-     * @param userParam An user supplied pointer that will be passed on each invocation of callback.
+     * @param userParam A user supplied pointer that will be passed on each invocation of callback.
      */
     private static void printDebugLog(int source, int type, int id, int severity, int messageLength, long message, long userParam) {
         String string = GLDebugMessageCallback.getMessage(messageLength, message);

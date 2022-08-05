@@ -5,7 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerListener;
@@ -16,11 +15,8 @@ import net.minecraft.world.item.ItemStack;
 public class LecternScreen extends BookViewScreen implements MenuAccess<LecternMenu> {
     private final LecternMenu menu;
     private final ContainerListener listener = new ContainerListener() {
-        /**
-         * Sends the contents of an inventory slot to the client-side Container. This doesn't have to match the actual contents of that slot.
-         */
         @Override
-        public void slotChanged(AbstractContainerMenu containerToSend, int slotInd, ItemStack stack) {
+        public void slotChanged(AbstractContainerMenu containerToSend, int dataSlotIndex, ItemStack stack) {
             LecternScreen.this.bookChanged();
         }
 
@@ -63,7 +59,7 @@ public class LecternScreen extends BookViewScreen implements MenuAccess<LecternM
         if (this.minecraft.player.mayBuild()) {
             this.addRenderableWidget(new Button(this.width / 2 - 100, 196, 98, 20, CommonComponents.GUI_DONE, button -> this.onClose()));
             this.addRenderableWidget(
-                new Button(this.width / 2 + 2, 196, 98, 20, new TranslatableComponent("lectern.take_book"), button -> this.sendButtonClick(3))
+                new Button(this.width / 2 + 2, 196, 98, 20, Component.translatable("lectern.take_book"), button -> this.sendButtonClick(3))
             );
         } else {
             super.createMenuControls();
@@ -87,7 +83,7 @@ public class LecternScreen extends BookViewScreen implements MenuAccess<LecternM
     }
 
     /**
-     * I'm not sure why this exists. The function it calls is public and does all of the work
+     * I'm not sure why this exists. The function it calls is public and does all the work.
      */
     @Override
     protected boolean forcePage(int pageNum) {

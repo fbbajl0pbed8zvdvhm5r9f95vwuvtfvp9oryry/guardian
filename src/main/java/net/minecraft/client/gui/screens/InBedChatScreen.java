@@ -1,14 +1,17 @@
 package net.minecraft.client.gui.screens;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 
 @Environment(EnvType.CLIENT)
 public class InBedChatScreen extends ChatScreen {
+    private Button leaveBedButton;
+
     public InBedChatScreen() {
         super("");
     }
@@ -16,9 +19,15 @@ public class InBedChatScreen extends ChatScreen {
     @Override
     protected void init() {
         super.init();
-        this.addRenderableWidget(
-            new Button(this.width / 2 - 100, this.height - 40, 200, 20, new TranslatableComponent("multiplayer.stopSleeping"), button -> this.sendWakeUp())
+        this.leaveBedButton = this.addRenderableWidget(
+            new Button(this.width / 2 - 100, this.height - 40, 200, 20, Component.translatable("multiplayer.stopSleeping"), button -> this.sendWakeUp())
         );
+    }
+
+    @Override
+    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.leaveBedButton.visible = this.getDisplayedPreviewText() == null;
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
     @Override
@@ -31,13 +40,12 @@ public class InBedChatScreen extends ChatScreen {
         if (keyCode == 256) {
             this.sendWakeUp();
         } else if (keyCode == 257 || keyCode == 335) {
-            String string = this.input.getValue().trim();
-            if (!string.isEmpty()) {
-                this.sendMessage(string);
+            if (this.handleChatInput(this.input.getValue(), true)) {
+                this.minecraft.setScreen(null);
+                this.input.setValue("");
+                this.minecraft.gui.getChat().resetChatScroll();
             }
 
-            this.input.setValue("");
-            this.minecraft.gui.getChat().resetChatScroll();
             return true;
         }
 

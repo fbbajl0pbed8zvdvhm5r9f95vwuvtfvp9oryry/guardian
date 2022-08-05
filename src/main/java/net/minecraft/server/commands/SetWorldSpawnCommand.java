@@ -6,7 +6,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.AngleArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 
 public class SetWorldSpawnCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -33,7 +33,7 @@ public class SetWorldSpawnCommand {
 
     private static int setSpawn(CommandSourceStack source, BlockPos pos, float angle) {
         source.getLevel().setDefaultSpawnPos(pos, angle);
-        source.sendSuccess(new TranslatableComponent("commands.setworldspawn.success", pos.getX(), pos.getY(), pos.getZ(), angle), true);
+        source.sendSuccess(Component.translatable("commands.setworldspawn.success", pos.getX(), pos.getY(), pos.getZ(), angle), true);
         return 1;
     }
 }

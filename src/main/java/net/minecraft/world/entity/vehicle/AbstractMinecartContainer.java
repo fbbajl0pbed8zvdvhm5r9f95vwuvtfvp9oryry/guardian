@@ -1,36 +1,23 @@
 package net.minecraft.world.entity.vehicle;
 
 import javax.annotation.Nullable;
-import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Container;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.SlotAccess;
-import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.storage.loot.LootContext;
-import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
-public abstract class AbstractMinecartContainer extends AbstractMinecart implements Container, MenuProvider {
+public abstract class AbstractMinecartContainer extends AbstractMinecart implements ContainerEntity {
     private NonNullList<ItemStack> itemStacks = NonNullList.withSize(36, ItemStack.EMPTY);
     @Nullable
     private ResourceLocation lootTable;
@@ -47,26 +34,7 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
     @Override
     public void destroy(DamageSource source) {
         super.destroy(source);
-        if (this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
-            Containers.dropContents(this.level, this, this);
-            if (!this.level.isClientSide) {
-                Entity entity = source.getDirectEntity();
-                if (entity != null && entity.getType() == EntityType.PLAYER) {
-                    PiglinAi.angerNearbyPiglins((Player)entity, true);
-                }
-            }
-        }
-    }
-
-    @Override
-    public boolean isEmpty() {
-        for (ItemStack itemStack : this.itemStacks) {
-            if (!itemStack.isEmpty()) {
-                return false;
-            }
-        }
-
-        return true;
+        this.chestVehicleDestroyed(source, this.level, this);
     }
 
     /**
@@ -74,8 +42,7 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
      */
     @Override
     public ItemStack getItem(int index) {
-        this.unpackLootTable(null);
-        return this.itemStacks.get(index);
+        return this.getChestVehicleItem(index);
     }
 
     /**
@@ -83,8 +50,7 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
      */
     @Override
     public ItemStack removeItem(int index, int count) {
-        this.unpackLootTable(null);
-        return ContainerHelper.removeItem(this.itemStacks, index, count);
+        return this.removeChestVehicleItem(index, count);
     }
 
     /**
@@ -92,14 +58,7 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
      */
     @Override
     public ItemStack removeItemNoUpdate(int index) {
-        this.unpackLootTable(null);
-        ItemStack itemStack = this.itemStacks.get(index);
-        if (itemStack.isEmpty()) {
-            return ItemStack.EMPTY;
-        }
-
-        this.itemStacks.set(index, ItemStack.EMPTY);
-        return itemStack;
+        return this.removeChestVehicleItemNoUpdate(index);
     }
 
     /**
@@ -107,31 +66,16 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
      */
     @Override
     public void setItem(int index, ItemStack stack) {
-        this.unpackLootTable(null);
-        this.itemStacks.set(index, stack);
-        if (!stack.isEmpty() && stack.getCount() > this.getMaxStackSize()) {
-            stack.setCount(this.getMaxStackSize());
-        }
+        this.setChestVehicleItem(index, stack);
     }
 
     @Override
-    public SlotAccess getSlot(final int slot) {
-        return slot >= 0 && slot < this.getContainerSize() ? new SlotAccess() {
-            @Override
-            public ItemStack get() {
-                return AbstractMinecartContainer.this.getItem(slot);
-            }
-
-            @Override
-            public boolean set(ItemStack carried) {
-                AbstractMinecartContainer.this.setItem(slot, carried);
-                return true;
-            }
-        } : super.getSlot(slot);
+    public SlotAccess getSlot(int slot) {
+        return this.getChestVehicleSlot(slot);
     }
 
     /**
-     * For tile entities, ensures the chunk containing the tile entity is saved to disk later - the game won't think it hasn't changed and skip it.
+     * For block entities, ensures the chunk containing the block entity is saved to disk later - the game won't think it hasn't changed and skip it.
      */
     @Override
     public void setChanged() {
@@ -142,7 +86,7 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
      */
     @Override
     public boolean stillValid(Player player) {
-        return this.isRemoved() ? false : !(player.distanceToSqr(this) > 64.0);
+        return this.isChestVehicleStillValid(player);
     }
 
     @Override
@@ -157,14 +101,7 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
     @Override
     protected void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        if (this.lootTable != null) {
-            compound.putString("LootTable", this.lootTable.toString());
-            if (this.lootTableSeed != 0L) {
-                compound.putLong("LootTableSeed", this.lootTableSeed);
-            }
-        } else {
-            ContainerHelper.saveAllItems(compound, this.itemStacks);
-        }
+        this.addChestVehicleSaveData(compound);
     }
 
     /**
@@ -173,25 +110,12 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.itemStacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        if (compound.contains("LootTable", 8)) {
-            this.lootTable = new ResourceLocation(compound.getString("LootTable"));
-            this.lootTableSeed = compound.getLong("LootTableSeed");
-        } else {
-            ContainerHelper.loadAllItems(compound, this.itemStacks);
-        }
+        this.readChestVehicleSaveData(compound);
     }
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
-        player.openMenu(this);
-        if (!player.level.isClientSide) {
-            this.gameEvent(GameEvent.CONTAINER_OPEN, player);
-            PiglinAi.angerNearbyPiglins(player, true);
-            return InteractionResult.CONSUME;
-        } else {
-            return InteractionResult.SUCCESS;
-        }
+        return this.interactWithChestVehicle(this::gameEvent, player);
     }
 
     @Override
@@ -209,32 +133,9 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
         this.setDeltaMovement(this.getDeltaMovement().multiply(f, 0.0, f));
     }
 
-    /**
-     * Adds loot to the minecart's contents.
-     */
-    public void unpackLootTable(@Nullable Player player) {
-        if (this.lootTable != null && this.level.getServer() != null) {
-            LootTable lootTable = this.level.getServer().getLootTables().get(this.lootTable);
-            if (player instanceof ServerPlayer) {
-                CriteriaTriggers.GENERATE_LOOT.trigger((ServerPlayer)player, this.lootTable);
-            }
-
-            this.lootTable = null;
-            LootContext.Builder builder = new LootContext.Builder((ServerLevel)this.level)
-                .withParameter(LootContextParams.ORIGIN, this.position())
-                .withOptionalRandomSeed(this.lootTableSeed);
-            if (player != null) {
-                builder.withLuck(player.getLuck()).withParameter(LootContextParams.THIS_ENTITY, player);
-            }
-
-            lootTable.fill(this, builder.create(LootContextParamSets.CHEST));
-        }
-    }
-
     @Override
     public void clearContent() {
-        this.unpackLootTable(null);
-        this.itemStacks.clear();
+        this.clearChestVehicleContent();
     }
 
     public void setLootTable(ResourceLocation lootTable, long lootTableSeed) {
@@ -249,10 +150,41 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
             return null;
         }
 
-        this.unpackLootTable(playerInventory.player);
+        this.unpackChestVehicleLootTable(playerInventory.player);
         return this.createMenu(containerId, playerInventory);
     }
 
     protected abstract AbstractContainerMenu createMenu(int containerId, Inventory playerInventory);
+
+    @Nullable
+    @Override
+    public ResourceLocation getLootTable() {
+        return this.lootTable;
+    }
+
+    @Override
+    public void setLootTable(@Nullable ResourceLocation lootTable) {
+        this.lootTable = lootTable;
+    }
+
+    @Override
+    public long getLootTableSeed() {
+        return this.lootTableSeed;
+    }
+
+    @Override
+    public void setLootTableSeed(long lootTableSeed) {
+        this.lootTableSeed = lootTableSeed;
+    }
+
+    @Override
+    public NonNullList<ItemStack> getItemStacks() {
+        return this.itemStacks;
+    }
+
+    @Override
+    public void clearItemStacks() {
+        this.itemStacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
+    }
 }
 

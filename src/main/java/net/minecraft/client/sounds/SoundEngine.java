@@ -118,12 +118,13 @@ public class SoundEngine {
     }
 
     /**
-     * Tries to add the paulscode library and the relevant codecs. If it fails, the master volume  will be set to zero.
+     * Tries to add the paulscode library and the relevant codecs. If it fails, the master volume will be set to zero.
      */
     private synchronized void loadLibrary() {
         if (!this.loaded) {
             try {
-                this.library.init("".equals(this.options.soundDevice) ? null : this.options.soundDevice);
+                String string = this.options.soundDevice().get();
+                this.library.init("".equals(string) ? null : string, this.options.directionalAudio().get());
                 this.listener.reset();
                 this.listener.setGain(this.options.getSoundSourceVolume(SoundSource.MASTER));
                 this.soundBuffers.preload(this.preloadQueue).thenRun(this.preloadQueue::clear);
@@ -215,7 +216,7 @@ public class SoundEngine {
         if (bl) {
             this.lastDeviceCheckTime = l;
             if (this.devicePoolState.compareAndSet(SoundEngine.DeviceCheckState.NO_CHANGE, SoundEngine.DeviceCheckState.ONGOING)) {
-                String string = this.options.soundDevice;
+                String string = this.options.soundDevice().get();
                 Util.ioPool().execute(() -> {
                     if ("".equals(string)) {
                         if (this.library.hasDefaultDeviceChanged()) {
@@ -365,7 +366,7 @@ public class SoundEngine {
                         float f = sound.getVolume();
                         float g = Math.max(f, 1.0F) * sound2.getAttenuationDistance();
                         SoundSource soundSource = sound.getSource();
-                        float h = this.calculateVolume(sound);
+                        float h = this.calculateVolume(f, soundSource);
                         float i = this.calculatePitch(sound);
                         SoundInstance.Attenuation attenuation = sound.getAttenuation();
                         boolean bl = sound.isRelative();
@@ -453,7 +454,11 @@ public class SoundEngine {
     }
 
     private float calculateVolume(SoundInstance sound) {
-        return Mth.clamp(sound.getVolume() * this.getVolume(sound.getSource()), 0.0F, 1.0F);
+        return this.calculateVolume(sound.getVolume(), sound.getSource());
+    }
+
+    private float calculateVolume(float f, SoundSource soundSource) {
+        return Mth.clamp(f * this.getVolume(soundSource), 0.0F, 1.0F);
     }
 
     /**

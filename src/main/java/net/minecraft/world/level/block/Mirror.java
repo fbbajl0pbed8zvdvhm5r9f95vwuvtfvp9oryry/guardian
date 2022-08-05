@@ -1,20 +1,24 @@
 package net.minecraft.world.level.block;
 
 import com.mojang.math.OctahedralGroup;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.util.StringRepresentable;
 
-public enum Mirror {
-    NONE(new TranslatableComponent("mirror.none"), OctahedralGroup.IDENTITY),
-    LEFT_RIGHT(new TranslatableComponent("mirror.left_right"), OctahedralGroup.INVERT_Z),
-    FRONT_BACK(new TranslatableComponent("mirror.front_back"), OctahedralGroup.INVERT_X);
+public enum Mirror implements StringRepresentable {
+    NONE("none", OctahedralGroup.IDENTITY),
+    LEFT_RIGHT("left_right", OctahedralGroup.INVERT_Z),
+    FRONT_BACK("front_back", OctahedralGroup.INVERT_X);
 
+    public static final Codec<Mirror> CODEC = StringRepresentable.fromEnum(Mirror::values);
+    private final String id;
     private final Component symbol;
     private final OctahedralGroup rotation;
 
-    Mirror(Component symbol, OctahedralGroup rotation) {
-        this.symbol = symbol;
+    Mirror(String id, OctahedralGroup rotation) {
+        this.id = id;
+        this.symbol = Component.translatable("mirror." + id);
         this.rotation = rotation;
     }
 
@@ -59,6 +63,11 @@ public enum Mirror {
 
     public Component symbol() {
         return this.symbol;
+    }
+
+    @Override
+    public String getSerializedName() {
+        return this.id;
     }
 }
 

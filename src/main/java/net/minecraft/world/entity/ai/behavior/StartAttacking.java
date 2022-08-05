@@ -15,8 +15,13 @@ public class StartAttacking<E extends Mob> extends Behavior<E> {
     private final Function<E, Optional<? extends LivingEntity>> targetFinderFunction;
 
     public StartAttacking(Predicate<E> canAttackPredicate, Function<E, Optional<? extends LivingEntity>> targetFinderFunction) {
+        this(canAttackPredicate, targetFinderFunction, 60);
+    }
+
+    public StartAttacking(Predicate<E> canAttackPredicate, Function<E, Optional<? extends LivingEntity>> targetFinderFunction, int i) {
         super(
-            ImmutableMap.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryStatus.REGISTERED)
+            ImmutableMap.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryStatus.REGISTERED),
+            i
         );
         this.canAttackPredicate = canAttackPredicate;
         this.targetFinderFunction = targetFinderFunction;
@@ -36,12 +41,12 @@ public class StartAttacking<E extends Mob> extends Behavior<E> {
     }
 
     protected void start(ServerLevel level, E entity, long gameTime) {
-        this.targetFinderFunction.apply(entity).ifPresent(target -> this.setAttackTarget(entity, target));
+        this.targetFinderFunction.apply(entity).ifPresent(livingEntity -> setAttackTarget(entity, livingEntity));
     }
 
-    private void setAttackTarget(E attackTarget, LivingEntity owner) {
-        attackTarget.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, owner);
-        attackTarget.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
+    public static <E extends Mob> void setAttackTarget(E mob, LivingEntity attackTarget) {
+        mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, attackTarget);
+        mob.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
     }
 }
 

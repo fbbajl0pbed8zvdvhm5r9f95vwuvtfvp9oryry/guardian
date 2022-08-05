@@ -54,7 +54,7 @@ public enum EquipmentSlot {
     }
 
     /**
-     * Returns the slot type based on the slot group and the index inside of that group.
+     * Returns the slot type based on the slot group and the index inside that group.
      */
     public static EquipmentSlot byTypeAndIndex(EquipmentSlot.Type slotType, int slotIndex) {
         for (EquipmentSlot equipmentSlot : values()) {

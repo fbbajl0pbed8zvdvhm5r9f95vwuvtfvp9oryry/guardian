@@ -16,8 +16,8 @@ public interface ItemSteerable {
             return false;
         }
 
-        Entity entity = vehicle.getFirstPassenger();
-        if (vehicle.isVehicle() && vehicle.canBeControlledByRider() && entity instanceof Player) {
+        Entity entity = vehicle.getControllingPassenger();
+        if (vehicle.isVehicle() && entity instanceof Player) {
             vehicle.setYRot(entity.getYRot());
             vehicle.yRotO = vehicle.getYRot();
             vehicle.setXRot(entity.getXRot() * 0.5F);

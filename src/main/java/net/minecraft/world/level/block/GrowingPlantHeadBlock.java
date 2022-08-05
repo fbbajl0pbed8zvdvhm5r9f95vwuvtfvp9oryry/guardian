@@ -1,9 +1,9 @@
 package net.minecraft.world.level.block;
 
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -45,7 +45,7 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
      * Performs a random tick on a block.
      */
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(AGE) < 25 && random.nextDouble() < this.growPerTickProbability) {
             BlockPos blockPos = pos.relative(this.growthDirection);
             if (this.canGrowInto(level.getBlockState(blockPos))) {
@@ -54,16 +54,16 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
         }
     }
 
-    protected BlockState getGrowIntoState(BlockState state, Random random) {
+    protected BlockState getGrowIntoState(BlockState state, RandomSource random) {
         return state.cycle(AGE);
     }
 
-    public BlockState getMaxAgeState(BlockState blockState) {
-        return blockState.setValue(AGE, 25);
+    public BlockState getMaxAgeState(BlockState state) {
+        return state.setValue(AGE, 25);
     }
 
-    public boolean isMaxAge(BlockState blockState) {
-        return blockState.getValue(AGE) == 25;
+    public boolean isMaxAge(BlockState state) {
+        return state.getValue(AGE) == 25;
     }
 
     protected BlockState updateBodyAfterConvertedFromHead(BlockState head, BlockState body) {
@@ -106,15 +106,15 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, Random rand, BlockPos pos, BlockState state) {
+    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel level, Random rand, BlockPos pos, BlockState state) {
+    public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
         BlockPos blockPos = pos.relative(this.growthDirection);
         int i = Math.min(state.getValue(AGE) + 1, 25);
-        int j = this.getBlocksToGrowWhenBonemealed(rand);
+        int j = this.getBlocksToGrowWhenBonemealed(random);
 
         for (int k = 0; k < j && this.canGrowInto(level.getBlockState(blockPos)); k++) {
             level.setBlockAndUpdate(blockPos, state.setValue(AGE, i));
@@ -123,10 +123,7 @@ public abstract class GrowingPlantHeadBlock extends GrowingPlantBlock implements
         }
     }
 
-    /**
-     * Used to determine how much to grow the plant when using bonemeal.
-     */
-    protected abstract int getBlocksToGrowWhenBonemealed(Random random);
+    protected abstract int getBlocksToGrowWhenBonemealed(RandomSource random);
 
     protected abstract boolean canGrowInto(BlockState state);
 

@@ -2,7 +2,9 @@ package net.minecraft.world.item;
 
 import com.mojang.logging.LogUtils;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
@@ -12,7 +14,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.ai.village.poi.PoiType;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -34,8 +36,32 @@ public class CompassItem extends Item implements Vanishable {
         return compoundTag != null && (compoundTag.contains("LodestoneDimension") || compoundTag.contains("LodestonePos"));
     }
 
+    private static Optional<ResourceKey<Level>> getLodestoneDimension(CompoundTag compoundTag) {
+        return Level.RESOURCE_KEY_CODEC.parse(NbtOps.INSTANCE, compoundTag.get("LodestoneDimension")).result();
+    }
+
+    @Nullable
+    public static GlobalPos getLodestonePosition(CompoundTag compoundTag) {
+        boolean bl = compoundTag.contains("LodestonePos");
+        boolean bl2 = compoundTag.contains("LodestoneDimension");
+        if (bl && bl2) {
+            Optional<ResourceKey<Level>> optional = getLodestoneDimension(compoundTag);
+            if (optional.isPresent()) {
+                BlockPos blockPos = NbtUtils.readBlockPos(compoundTag.getCompound("LodestonePos"));
+                return GlobalPos.of(optional.get(), blockPos);
+            }
+        }
+
+        return null;
+    }
+
+    @Nullable
+    public static GlobalPos getSpawnPosition(Level level) {
+        return level.dimensionType().natural() ? GlobalPos.of(level.dimension(), level.getSharedSpawnPos()) : null;
+    }
+
     /**
-     * Returns true if this item has an enchantment glint. By default, this returns <code>stack.isItemEnchanted()</code>, but other items can override it (for instance, written books always return true).
+     * Returns {@code true} if this item has an enchantment glint. By default, this returns <code>stack.isItemEnchanted()</code>, but other items can override it (for instance, written books always return true).
      * 
      * Note that if you override this method, you generally want to also call the super version (on {@link Item}) to get the glint for enchanted items. Of course, that is unnecessary if the overwritten version always returns true.
      */
@@ -44,12 +70,8 @@ public class CompassItem extends Item implements Vanishable {
         return isLodestoneCompass(stack) || super.isFoil(stack);
     }
 
-    public static Optional<ResourceKey<Level>> getLodestoneDimension(CompoundTag compoundTag) {
-        return Level.RESOURCE_KEY_CODEC.parse(NbtOps.INSTANCE, compoundTag.get("LodestoneDimension")).result();
-    }
-
     /**
-     * Called each tick as long the item is on a player inventory. Uses by maps to check if is on a player hand and update it's contents.
+     * Called each tick as long the item is in a player's inventory. Used by maps to check if it's in a player's hand and update its contents.
      */
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int itemSlot, boolean isSelected) {
@@ -63,7 +85,7 @@ public class CompassItem extends Item implements Vanishable {
                 Optional<ResourceKey<Level>> optional = getLodestoneDimension(compoundTag);
                 if (optional.isPresent() && optional.get() == level.dimension() && compoundTag.contains("LodestonePos")) {
                     BlockPos blockPos = NbtUtils.readBlockPos(compoundTag.getCompound("LodestonePos"));
-                    if (!level.isInWorldBounds(blockPos) || !((ServerLevel)level).getPoiManager().existsAtPosition(PoiType.LODESTONE, blockPos)) {
+                    if (!level.isInWorldBounds(blockPos) || !((ServerLevel)level).getPoiManager().existsAtPosition(PoiTypes.LODESTONE, blockPos)) {
                         compoundTag.remove("LodestonePos");
                     }
                 }
@@ -72,7 +94,7 @@ public class CompassItem extends Item implements Vanishable {
     }
 
     /**
-     * Called when this item is used when targetting a Block
+     * Called when this item is used when targeting a Block
      */
     @Override
     public InteractionResult useOn(UseOnContext context) {

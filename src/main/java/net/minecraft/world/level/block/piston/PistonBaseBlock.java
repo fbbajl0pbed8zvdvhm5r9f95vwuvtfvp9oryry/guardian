@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -162,8 +163,8 @@ public class PistonBaseBlock extends DirectionalBlock {
     }
 
     /**
-     * Called on server when {@link net.minecraft.world.level.Level#blockEvent} is called. If server returns true, then also called on the client. On the Server, this may perform additional changes to the world, like pistons replacing the block with an extended base. On the client, the update may involve replacing tile entities or effects such as sounds or particles
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#onBlockEventReceived} whenever possible. Implementing/overriding is fine.
+     * Called on server when {@link net.minecraft.world.level.Level#blockEvent} is called. If server returns true, then also called on the client. On the Server, this may perform additional changes to the world, like pistons replacing the block with an extended base. On the client, the update may involve replacing block entities or effects such as sounds or particles
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#triggerEvent} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
@@ -187,7 +188,7 @@ public class PistonBaseBlock extends DirectionalBlock {
 
             level.setBlock(pos, state.setValue(EXTENDED, true), 67);
             level.playSound(null, pos, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.5F, level.random.nextFloat() * 0.25F + 0.6F);
-            level.gameEvent(GameEvent.PISTON_EXTEND, pos);
+            level.gameEvent((Entity)null, GameEvent.PISTON_EXTEND, pos);
         } else if (id == 1 || id == 2) {
             BlockEntity blockEntity = level.getBlockEntity(pos.relative(direction));
             if (blockEntity instanceof PistonMovingBlockEntity) {
@@ -235,7 +236,7 @@ public class PistonBaseBlock extends DirectionalBlock {
             }
 
             level.playSound(null, pos, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.5F, level.random.nextFloat() * 0.15F + 0.6F);
-            level.gameEvent(GameEvent.PISTON_CONTRACT, pos);
+            level.gameEvent((Entity)null, GameEvent.PISTON_CONTRACT, pos);
         }
 
         return true;
@@ -253,7 +254,10 @@ public class PistonBaseBlock extends DirectionalBlock {
             return true;
         }
 
-        if (blockState.is(Blocks.OBSIDIAN) || blockState.is(Blocks.CRYING_OBSIDIAN) || blockState.is(Blocks.RESPAWN_ANCHOR)) {
+        if (blockState.is(Blocks.OBSIDIAN)
+            || blockState.is(Blocks.CRYING_OBSIDIAN)
+            || blockState.is(Blocks.RESPAWN_ANCHOR)
+            || blockState.is(Blocks.REINFORCED_DEEPSLATE)) {
             return false;
         }
 
@@ -318,6 +322,7 @@ public class PistonBaseBlock extends DirectionalBlock {
             BlockEntity blockEntity = blockState2.hasBlockEntity() ? level.getBlockEntity(blockPos3) : null;
             dropResources(blockState2, level, blockPos3, blockEntity);
             level.setBlock(blockPos3, Blocks.AIR.defaultBlockState(), 18);
+            level.gameEvent(GameEvent.BLOCK_DESTROY, blockPos3, GameEvent.Context.of(blockState2));
             if (!blockState2.is(BlockTags.FIRE)) {
                 level.addDestroyBlockEffect(blockPos3, blockState2);
             }
@@ -387,7 +392,7 @@ public class PistonBaseBlock extends DirectionalBlock {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState rotate(BlockState state, Rotation rot) {
@@ -396,7 +401,7 @@ public class PistonBaseBlock extends DirectionalBlock {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {

@@ -4,7 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 
 public class WeatherCommand {
     private static final int DEFAULT_TIME = 6000;
@@ -48,19 +48,19 @@ public class WeatherCommand {
 
     private static int setClear(CommandSourceStack source, int time) {
         source.getLevel().setWeatherParameters(time, 0, false, false);
-        source.sendSuccess(new TranslatableComponent("commands.weather.set.clear"), true);
+        source.sendSuccess(Component.translatable("commands.weather.set.clear"), true);
         return time;
     }
 
     private static int setRain(CommandSourceStack source, int time) {
         source.getLevel().setWeatherParameters(0, time, true, false);
-        source.sendSuccess(new TranslatableComponent("commands.weather.set.rain"), true);
+        source.sendSuccess(Component.translatable("commands.weather.set.rain"), true);
         return time;
     }
 
     private static int setThunder(CommandSourceStack source, int time) {
         source.getLevel().setWeatherParameters(0, time, true, true);
-        source.sendSuccess(new TranslatableComponent("commands.weather.set.thunder"), true);
+        source.sendSuccess(Component.translatable("commands.weather.set.thunder"), true);
         return time;
     }
 }

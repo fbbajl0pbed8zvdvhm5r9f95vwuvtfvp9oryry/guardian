@@ -130,7 +130,7 @@ public class LeashFenceKnotEntity extends HangingEntity {
     }
 
     /**
-     * checks to make sure painting can be placed there
+     * Checks to make sure the {@code LeashFenceKnotEntity} can be placed there.
      */
     @Override
     public boolean survives() {
@@ -162,7 +162,7 @@ public class LeashFenceKnotEntity extends HangingEntity {
 
     @Override
     public Packet<?> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this, this.getType(), 0, this.getPos());
+        return new ClientboundAddEntityPacket(this, 0, this.getPos());
     }
 
     @Override

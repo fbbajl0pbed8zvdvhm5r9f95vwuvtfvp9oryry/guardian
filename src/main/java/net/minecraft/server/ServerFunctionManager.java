@@ -13,13 +13,11 @@ import javax.annotation.Nullable;
 import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.Tag;
 import net.minecraft.world.level.GameRules;
 
 public class ServerFunctionManager {
-    private static final Component NO_RECURSIVE_TRACES = new TranslatableComponent("commands.debug.function.noRecursion");
+    private static final Component NO_RECURSIVE_TRACES = Component.translatable("commands.debug.function.noRecursion");
     private static final ResourceLocation TICK_FUNCTION_TAG = new ResourceLocation("tick");
     private static final ResourceLocation LOAD_FUNCTION_TAG = new ResourceLocation("load");
     final MinecraftServer server;
@@ -29,10 +27,10 @@ public class ServerFunctionManager {
     private boolean postReload;
     private ServerFunctionLibrary library;
 
-    public ServerFunctionManager(MinecraftServer minecraftServer, ServerFunctionLibrary serverFunctionLibrary) {
-        this.server = minecraftServer;
-        this.library = serverFunctionLibrary;
-        this.postReload(serverFunctionLibrary);
+    public ServerFunctionManager(MinecraftServer server, ServerFunctionLibrary library) {
+        this.server = server;
+        this.library = library;
+        this.postReload(library);
     }
 
     public int getCommandLimit() {
@@ -47,7 +45,7 @@ public class ServerFunctionManager {
         this.executeTagFunctions(this.ticking, TICK_FUNCTION_TAG);
         if (this.postReload) {
             this.postReload = false;
-            Collection<CommandFunction> collection = this.library.getTag(LOAD_FUNCTION_TAG).getValues();
+            Collection<CommandFunction> collection = this.library.getTag(LOAD_FUNCTION_TAG);
             this.executeTagFunctions(collection, LOAD_FUNCTION_TAG);
         }
     }
@@ -66,19 +64,19 @@ public class ServerFunctionManager {
         return this.execute(functionObject, source, null);
     }
 
-    public int execute(CommandFunction commandFunction, CommandSourceStack commandSourceStack, @Nullable ServerFunctionManager.TraceCallbacks traceCallbacks) {
+    public int execute(CommandFunction functionObject, CommandSourceStack source, @Nullable ServerFunctionManager.TraceCallbacks tracer) {
         if (this.context != null) {
-            if (traceCallbacks != null) {
+            if (tracer != null) {
                 this.context.reportError(NO_RECURSIVE_TRACES.getString());
                 return 0;
             } else {
-                this.context.delayFunctionCall(commandFunction, commandSourceStack);
+                this.context.delayFunctionCall(functionObject, source);
                 return 0;
             }
         } else {
             try {
-                this.context = new ServerFunctionManager.ExecutionContext(traceCallbacks);
-                return this.context.runTopCommand(commandFunction, commandSourceStack);
+                this.context = new ServerFunctionManager.ExecutionContext(tracer);
+                return this.context.runTopCommand(functionObject, source);
             } finally {
                 this.context = null;
             }
@@ -91,7 +89,7 @@ public class ServerFunctionManager {
     }
 
     private void postReload(ServerFunctionLibrary reloader) {
-        this.ticking = ImmutableList.copyOf(reloader.getTag(TICK_FUNCTION_TAG).getValues());
+        this.ticking = ImmutableList.copyOf(reloader.getTag(TICK_FUNCTION_TAG));
         this.postReload = true;
     }
 
@@ -103,7 +101,7 @@ public class ServerFunctionManager {
         return this.library.getFunction(functionIdentifier);
     }
 
-    public Tag<CommandFunction> getTag(ResourceLocation functionTagIdentifier) {
+    public Collection<CommandFunction> getTag(ResourceLocation functionTagIdentifier) {
         return this.library.getTag(functionTagIdentifier);
     }
 
@@ -122,25 +120,24 @@ public class ServerFunctionManager {
         private final Deque<ServerFunctionManager.QueuedCommand> commandQueue = Queues.newArrayDeque();
         private final List<ServerFunctionManager.QueuedCommand> nestedCalls = Lists.newArrayList();
 
-        ExecutionContext(@Nullable ServerFunctionManager.TraceCallbacks traceCallbacks) {
-            this.tracer = traceCallbacks;
+        ExecutionContext(@Nullable ServerFunctionManager.TraceCallbacks tracer) {
+            this.tracer = tracer;
         }
 
-        void delayFunctionCall(CommandFunction commandFunction, CommandSourceStack commandSourceStack) {
+        void delayFunctionCall(CommandFunction function, CommandSourceStack sender) {
             int i = ServerFunctionManager.this.getCommandLimit();
             if (this.commandQueue.size() + this.nestedCalls.size() < i) {
-                this.nestedCalls
-                    .add(new ServerFunctionManager.QueuedCommand(commandSourceStack, this.depth, new CommandFunction.FunctionEntry(commandFunction)));
+                this.nestedCalls.add(new ServerFunctionManager.QueuedCommand(sender, this.depth, new CommandFunction.FunctionEntry(function)));
             }
         }
 
-        int runTopCommand(CommandFunction commandFunction, CommandSourceStack commandSourceStack) {
+        int runTopCommand(CommandFunction function, CommandSourceStack source) {
             int i = ServerFunctionManager.this.getCommandLimit();
             int j = 0;
-            CommandFunction.Entry[] entrys = commandFunction.getEntries();
+            CommandFunction.Entry[] entrys = function.getEntries();
 
             for (int k = entrys.length - 1; k >= 0; k--) {
-                this.commandQueue.push(new ServerFunctionManager.QueuedCommand(commandSourceStack, 0, entrys[k]));
+                this.commandQueue.push(new ServerFunctionManager.QueuedCommand(source, 0, entrys[k]));
             }
 
             while (!this.commandQueue.isEmpty()) {
@@ -165,9 +162,9 @@ public class ServerFunctionManager {
             return j;
         }
 
-        public void reportError(String string) {
+        public void reportError(String error) {
             if (this.tracer != null) {
-                this.tracer.onError(this.depth, string);
+                this.tracer.onError(this.depth, error);
             }
         }
     }
@@ -177,9 +174,9 @@ public class ServerFunctionManager {
         final int depth;
         private final CommandFunction.Entry entry;
 
-        public QueuedCommand(CommandSourceStack commandSourceStack, int i, CommandFunction.Entry entry) {
-            this.sender = commandSourceStack;
-            this.depth = i;
+        public QueuedCommand(CommandSourceStack sender, int depth, CommandFunction.Entry entry) {
+            this.sender = sender;
+            this.depth = depth;
             this.entry = entry;
         }
 

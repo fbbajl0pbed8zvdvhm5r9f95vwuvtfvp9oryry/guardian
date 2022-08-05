@@ -7,7 +7,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.entity.player.Player;
@@ -26,16 +25,14 @@ public class ListPlayersCommand {
     }
 
     private static int listPlayersWithUuids(CommandSourceStack source) {
-        return format(
-            source, serverPlayer -> new TranslatableComponent("commands.list.nameAndId", serverPlayer.getName(), serverPlayer.getGameProfile().getId())
-        );
+        return format(source, serverPlayer -> Component.translatable("commands.list.nameAndId", serverPlayer.getName(), serverPlayer.getGameProfile().getId()));
     }
 
     private static int format(CommandSourceStack source, Function<ServerPlayer, Component> nameExtractor) {
         PlayerList playerList = source.getServer().getPlayerList();
         List<ServerPlayer> list = playerList.getPlayers();
         Component component = ComponentUtils.formatList(list, nameExtractor);
-        source.sendSuccess(new TranslatableComponent("commands.list.players", list.size(), playerList.getMaxPlayers(), component), false);
+        source.sendSuccess(Component.translatable("commands.list.players", list.size(), playerList.getMaxPlayers(), component), false);
         return list.size();
     }
 }

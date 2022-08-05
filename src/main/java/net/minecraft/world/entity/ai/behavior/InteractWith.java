@@ -56,9 +56,9 @@ public class InteractWith<E extends LivingEntity, T extends LivingEntity> extend
     }
 
     public static <T extends LivingEntity> InteractWith<LivingEntity, T> of(
-        EntityType<? extends T> type, int interactionRange, Predicate<T> targerFilter, MemoryModuleType<T> memory, float speedModifier, int maxDist
+        EntityType<? extends T> type, int interactionRange, Predicate<T> targetFilter, MemoryModuleType<T> memory, float speedModifier, int maxDist
     ) {
-        return new InteractWith<>(type, interactionRange, livingEntity -> true, targerFilter, memory, speedModifier, maxDist);
+        return new InteractWith<>(type, interactionRange, livingEntity -> true, targetFilter, memory, speedModifier, maxDist);
     }
 
     @Override
@@ -66,13 +66,13 @@ public class InteractWith<E extends LivingEntity, T extends LivingEntity> extend
         return this.selfFilter.test(owner) && this.seesAtLeastOneValidTarget(owner);
     }
 
-    private boolean seesAtLeastOneValidTarget(E livingEntity) {
-        NearestVisibleLivingEntities nearestVisibleLivingEntities = livingEntity.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get();
+    private boolean seesAtLeastOneValidTarget(E entity) {
+        NearestVisibleLivingEntities nearestVisibleLivingEntities = entity.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get();
         return nearestVisibleLivingEntities.contains(this::isTargetValid);
     }
 
-    private boolean isTargetValid(LivingEntity livingEntity) {
-        return this.type.equals(livingEntity.getType()) && this.targetFilter.test((T)livingEntity);
+    private boolean isTargetValid(LivingEntity target) {
+        return this.type.equals(target.getType()) && this.targetFilter.test((T)target);
     }
 
     @Override
@@ -89,10 +89,8 @@ public class InteractWith<E extends LivingEntity, T extends LivingEntity> extend
         }
     }
 
-    private boolean canInteract(E livingEntity, LivingEntity livingEntity2) {
-        return this.type.equals(livingEntity2.getType())
-            && livingEntity2.distanceToSqr(livingEntity) <= this.interactionRangeSqr
-            && this.targetFilter.test((T)livingEntity2);
+    private boolean canInteract(E entity, LivingEntity target) {
+        return this.type.equals(target.getType()) && target.distanceToSqr(entity) <= this.interactionRangeSqr && this.targetFilter.test((T)target);
     }
 }
 

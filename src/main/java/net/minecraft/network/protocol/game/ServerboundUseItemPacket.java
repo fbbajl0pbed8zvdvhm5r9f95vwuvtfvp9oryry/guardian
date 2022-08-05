@@ -6,13 +6,16 @@ import net.minecraft.world.InteractionHand;
 
 public class ServerboundUseItemPacket implements Packet<ServerGamePacketListener> {
     private final InteractionHand hand;
+    private final int sequence;
 
-    public ServerboundUseItemPacket(InteractionHand hand) {
+    public ServerboundUseItemPacket(InteractionHand hand, int sequence) {
         this.hand = hand;
+        this.sequence = sequence;
     }
 
     public ServerboundUseItemPacket(FriendlyByteBuf buffer) {
         this.hand = buffer.readEnum(InteractionHand.class);
+        this.sequence = buffer.readVarInt();
     }
 
     /**
@@ -21,6 +24,7 @@ public class ServerboundUseItemPacket implements Packet<ServerGamePacketListener
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeEnum(this.hand);
+        buffer.writeVarInt(this.sequence);
     }
 
     /**
@@ -32,6 +36,10 @@ public class ServerboundUseItemPacket implements Packet<ServerGamePacketListener
 
     public InteractionHand getHand() {
         return this.hand;
+    }
+
+    public int getSequence() {
+        return this.sequence;
     }
 }
 

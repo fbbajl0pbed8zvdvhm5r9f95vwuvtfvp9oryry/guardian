@@ -202,15 +202,15 @@ public class LevelTicks<T> implements LevelTickAccess<T> {
     }
 
     @Override
-    public boolean hasScheduledTick(BlockPos pos, T type) {
-        LevelChunkTicks<T> levelChunkTicks = this.allContainers.get(ChunkPos.asLong(pos));
-        return levelChunkTicks != null && levelChunkTicks.hasScheduledTick(pos, type);
+    public boolean hasScheduledTick(BlockPos blockPos, T object) {
+        LevelChunkTicks<T> levelChunkTicks = this.allContainers.get(ChunkPos.asLong(blockPos));
+        return levelChunkTicks != null && levelChunkTicks.hasScheduledTick(blockPos, object);
     }
 
     @Override
-    public boolean willTickThisTick(BlockPos pos, T type) {
+    public boolean willTickThisTick(BlockPos blockPos, T object) {
         this.calculateTickSetIfNeeded();
-        return this.toRunThisTickSet.contains(ScheduledTick.probe(type, pos));
+        return this.toRunThisTickSet.contains(ScheduledTick.probe(object, blockPos));
     }
 
     private void calculateTickSetIfNeeded() {

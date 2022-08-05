@@ -1,13 +1,22 @@
 package net.minecraft.world.phys;
 
 import com.mojang.math.Vector3f;
+import com.mojang.serialization.Codec;
 import java.util.EnumSet;
+import java.util.List;
+import net.minecraft.Util;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
 
 public class Vec3 implements Position {
+    public static final Codec<Vec3> CODEC = Codec.DOUBLE
+        .listOf()
+        .comapFlatMap(
+            list -> Util.fixedSize((List<Double>)list, 3).map(listx -> new Vec3((Double)listx.get(0), (Double)listx.get(1), (Double)listx.get(2))),
+            vec3 -> List.of(vec3.x(), vec3.y(), vec3.z())
+        );
     public static final Vec3 ZERO = new Vec3(0.0, 0.0, 0.0);
     public final double x;
     public final double y;
@@ -236,14 +245,14 @@ public class Vec3 implements Position {
     }
 
     /**
-     * returns a Vec3d from given pitch and yaw degrees as Vec2f
+     * Returns a {@link net.minecraft.world.phys.Vec3} from the given pitch and yaw degrees as {@link net.minecraft.world.phys.Vec2}.
      */
     public static Vec3 directionFromRotation(Vec2 vec) {
         return directionFromRotation(vec.x, vec.y);
     }
 
     /**
-     * returns a Vec3d from given pitch and yaw degrees
+     * Returns a {@link net.minecraft.world.phys.Vec3} from the given pitch and yaw degrees.
      */
     public static Vec3 directionFromRotation(float pitch, float yaw) {
         float f = Mth.cos(-yaw * (float) (Math.PI / 180.0) - (float) Math.PI);
@@ -269,6 +278,11 @@ public class Vec3 implements Position {
         double e = axis == Direction.Axis.Y ? length : this.y;
         double f = axis == Direction.Axis.Z ? length : this.z;
         return new Vec3(d, e, f);
+    }
+
+    public Vec3 relative(Direction direction, double d) {
+        Vec3i vec3i = direction.getNormal();
+        return new Vec3(this.x + d * vec3i.getX(), this.y + d * vec3i.getY(), this.z + d * vec3i.getZ());
     }
 
     @Override

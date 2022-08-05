@@ -3,8 +3,6 @@ package net.minecraft.world.item;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Multimap;
-import com.google.common.collect.Streams;
-import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -15,9 +13,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.Random;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -31,18 +29,18 @@ import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -133,6 +131,10 @@ public final class ItemStack {
         optionalTag.ifPresent(this::setTag);
     }
 
+    public ItemStack(Holder<Item> holder, int i) {
+        this(holder.value(), i);
+    }
+
     public ItemStack(ItemLike item, int count) {
         this.item = item == null ? null : item.asItem();
         this.count = count;
@@ -198,12 +200,24 @@ public final class ItemStack {
         return this.emptyCacheFlag ? Items.AIR : this.item;
     }
 
+    public Holder<Item> getItemHolder() {
+        return this.getItem().builtInRegistryHolder();
+    }
+
     public boolean is(TagKey<Item> tag) {
         return this.getItem().builtInRegistryHolder().is(tag);
     }
 
     public boolean is(Item item) {
         return this.getItem() == item;
+    }
+
+    public boolean is(Predicate<Holder<Item>> predicate) {
+        return predicate.test(this.getItem().builtInRegistryHolder());
+    }
+
+    public boolean is(Holder<Item> holder) {
+        return this.getItem().builtInRegistryHolder() == holder;
     }
 
     public Stream<TagKey<Item>> getTags() {
@@ -234,7 +248,7 @@ public final class ItemStack {
     }
 
     /**
-     * Called whenr the item stack is equipped and right clicked. Replaces the item stack with the return value.
+     * Called when the {@code ItemStack} is equipped and right-clicked. Replaces the {@code ItemStack} with the return value.
      */
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
         return this.getItem().use(level, player, usedHand);
@@ -269,14 +283,14 @@ public final class ItemStack {
     }
 
     /**
-     * Returns true if the ItemStack can hold 2 or more units of the item.
+     * Returns {@code true} if the {@code ItemStack} can hold 2 or more units of the item.
      */
     public boolean isStackable() {
         return this.getMaxStackSize() > 1 && (!this.isDamageableItem() || !this.isDamaged());
     }
 
     /**
-     * true if this itemStack is damageable
+     * Returns {@code true} if this {@code ItemStack} is damageable.
      */
     public boolean isDamageableItem() {
         if (!this.emptyCacheFlag && this.getItem().getMaxDamage() > 0) {
@@ -288,7 +302,7 @@ public final class ItemStack {
     }
 
     /**
-     * returns true when a damageable item is damaged
+     * Returns {@code true} when a damageable item is damaged.
      */
     public boolean isDamaged() {
         return this.isDamageableItem() && this.getDamageValue() > 0;
@@ -310,9 +324,9 @@ public final class ItemStack {
     }
 
     /**
-     * Attempts to damage the ItemStack with par1 amount of damage, If the ItemStack has the Unbreaking enchantment there is a chance for each point of damage to be negated. Returns true if it takes more damage than getMaxDamage(). Returns false otherwise or if the ItemStack can't be damaged or if all points of damage are negated.
+     * Attempts to damage the {@code ItemStack} with {@code amount} damage, If the {@code ItemStack} has the Unbreaking enchantment there is a chance for each point of damage to be negated. Returns {@code true} if it takes more damage than {@code getMaxDamage()}. Returns {@code false} otherwise or if the {@code ItemStack} can't be damaged or if all points of damage are negated.
      */
-    public boolean hurt(int amount, Random random, @Nullable ServerPlayer user) {
+    public boolean hurt(int amount, RandomSource random, @Nullable ServerPlayer user) {
         if (!this.isDamageableItem()) {
             return false;
         }
@@ -438,7 +452,7 @@ public final class ItemStack {
     }
 
     /**
-     * compares ItemStack argument1 with ItemStack argument2 returns true if both ItemStacks are equal
+     * Compares both {@code ItemStacks}, returns {@code true} if both {@code ItemStacks} are equal.
      */
     public static boolean matches(ItemStack stack, ItemStack other) {
         if (stack.isEmpty() && other.isEmpty()) {
@@ -449,7 +463,7 @@ public final class ItemStack {
     }
 
     /**
-     * compares ItemStack argument to the instance ItemStack returns true if both ItemStacks are equal
+     * Compares the {@code ItemStack} argument to this {@code ItemStack}, returns {@code true} if both {@code ItemStacks} are equal.
      */
     private boolean matches(ItemStack other) {
         if (this.count != other.count) {
@@ -481,7 +495,7 @@ public final class ItemStack {
     }
 
     /**
-     * compares ItemStack argument to the instance ItemStack returns true if the Items contained in both ItemStacks are equal
+     * Compares the {@code ItemStack} argument to this {@code ItemStack}, returns {@code true} if the {@code Items} contained in both {@code ItemStacks} are equal.
      */
     public boolean sameItem(ItemStack other) {
         return !other.isEmpty() && this.is(other.getItem());
@@ -505,7 +519,7 @@ public final class ItemStack {
     }
 
     /**
-     * Called each tick as long the ItemStack in on player inventory. Used to progress the pickup animation and update maps.
+     * Called each tick as long the {@code ItemStack} in in player's inventory. Used to progress the pickup animation and update maps.
      */
     public void inventoryTick(Level level, Entity entity, int inventorySlot, boolean isCurrentItem) {
         if (this.popTime > 0) {
@@ -542,7 +556,7 @@ public final class ItemStack {
     }
 
     /**
-     * Returns true if the ItemStack has an NBTTagCompound. Currently used to store enchantments.
+     * Returns {@code true} if the ItemStack has an NBTTagCompound. Currently used to store enchantments.
      */
     public boolean hasTag() {
         return !this.emptyCacheFlag && this.tag != null && !this.tag.isEmpty();
@@ -653,7 +667,7 @@ public final class ItemStack {
     }
 
     /**
-     * Returns true if the itemstack has a display name
+     * Returns {@code true} if the itemstack has a display name
      */
     public boolean hasCustomHoverName() {
         CompoundTag compoundTag = this.getTagElement("display");
@@ -665,7 +679,7 @@ public final class ItemStack {
      */
     public List<Component> getTooltipLines(@Nullable Player player, TooltipFlag isAdvanced) {
         List<Component> list = Lists.newArrayList();
-        MutableComponent mutableComponent = new TextComponent("").append(this.getHoverName()).withStyle(this.getRarity().color);
+        MutableComponent mutableComponent = Component.empty().append(this.getHoverName()).withStyle(this.getRarity().color);
         if (this.hasCustomHoverName()) {
             mutableComponent.withStyle(ChatFormatting.ITALIC);
         }
@@ -674,7 +688,7 @@ public final class ItemStack {
         if (!isAdvanced.isAdvanced() && !this.hasCustomHoverName() && this.is(Items.FILLED_MAP)) {
             Integer integer = MapItem.getMapId(this);
             if (integer != null) {
-                list.add(new TextComponent("#" + integer).withStyle(ChatFormatting.GRAY));
+                list.add(Component.literal("#" + integer).withStyle(ChatFormatting.GRAY));
             }
         }
 
@@ -692,9 +706,12 @@ public final class ItemStack {
                 CompoundTag compoundTag = this.tag.getCompound("display");
                 if (shouldShowInTooltip(i, ItemStack.TooltipPart.DYE) && compoundTag.contains("color", 99)) {
                     if (isAdvanced.isAdvanced()) {
-                        list.add(new TranslatableComponent("item.color", String.format("#%06X", compoundTag.getInt("color"))).withStyle(ChatFormatting.GRAY));
+                        list.add(
+                            Component.translatable("item.color", String.format(Locale.ROOT, "#%06X", compoundTag.getInt("color")))
+                                .withStyle(ChatFormatting.GRAY)
+                        );
                     } else {
-                        list.add(new TranslatableComponent("item.dyed").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+                        list.add(Component.translatable("item.dyed").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
                     }
                 }
 
@@ -721,8 +738,8 @@ public final class ItemStack {
             for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
                 Multimap<Attribute, AttributeModifier> multimap = this.getAttributeModifiers(equipmentSlot);
                 if (!multimap.isEmpty()) {
-                    list.add(TextComponent.EMPTY);
-                    list.add(new TranslatableComponent("item.modifiers." + equipmentSlot.getName()).withStyle(ChatFormatting.GRAY));
+                    list.add(CommonComponents.EMPTY);
+                    list.add(Component.translatable("item.modifiers." + equipmentSlot.getName()).withStyle(ChatFormatting.GRAY));
 
                     for (Entry<Attribute, AttributeModifier> entry : multimap.entries()) {
                         AttributeModifier attributeModifier = entry.getValue();
@@ -751,32 +768,32 @@ public final class ItemStack {
 
                         if (bl) {
                             list.add(
-                                new TextComponent(" ")
+                                Component.literal(" ")
                                     .append(
-                                        new TranslatableComponent(
+                                        Component.translatable(
                                             "attribute.modifier.equals." + attributeModifier.getOperation().toValue(),
                                             ATTRIBUTE_MODIFIER_FORMAT.format(e),
-                                            new TranslatableComponent(entry.getKey().getDescriptionId())
+                                            Component.translatable(entry.getKey().getDescriptionId())
                                         )
                                     )
                                     .withStyle(ChatFormatting.DARK_GREEN)
                             );
                         } else if (d > 0.0) {
                             list.add(
-                                new TranslatableComponent(
+                                Component.translatable(
                                         "attribute.modifier.plus." + attributeModifier.getOperation().toValue(),
                                         ATTRIBUTE_MODIFIER_FORMAT.format(e),
-                                        new TranslatableComponent(entry.getKey().getDescriptionId())
+                                        Component.translatable(entry.getKey().getDescriptionId())
                                     )
                                     .withStyle(ChatFormatting.BLUE)
                             );
                         } else if (d < 0.0) {
                             e *= -1.0;
                             list.add(
-                                new TranslatableComponent(
+                                Component.translatable(
                                         "attribute.modifier.take." + attributeModifier.getOperation().toValue(),
                                         ATTRIBUTE_MODIFIER_FORMAT.format(e),
-                                        new TranslatableComponent(entry.getKey().getDescriptionId())
+                                        Component.translatable(entry.getKey().getDescriptionId())
                                     )
                                     .withStyle(ChatFormatting.RED)
                             );
@@ -788,14 +805,14 @@ public final class ItemStack {
 
         if (this.hasTag()) {
             if (shouldShowInTooltip(i, ItemStack.TooltipPart.UNBREAKABLE) && this.tag.getBoolean("Unbreakable")) {
-                list.add(new TranslatableComponent("item.unbreakable").withStyle(ChatFormatting.BLUE));
+                list.add(Component.translatable("item.unbreakable").withStyle(ChatFormatting.BLUE));
             }
 
             if (shouldShowInTooltip(i, ItemStack.TooltipPart.CAN_DESTROY) && this.tag.contains("CanDestroy", 9)) {
                 ListTag listTag2 = this.tag.getList("CanDestroy", 8);
                 if (!listTag2.isEmpty()) {
-                    list.add(TextComponent.EMPTY);
-                    list.add(new TranslatableComponent("item.canBreak").withStyle(ChatFormatting.GRAY));
+                    list.add(CommonComponents.EMPTY);
+                    list.add(Component.translatable("item.canBreak").withStyle(ChatFormatting.GRAY));
 
                     for (int k = 0; k < listTag2.size(); k++) {
                         list.addAll(expandBlockState(listTag2.getString(k)));
@@ -806,8 +823,8 @@ public final class ItemStack {
             if (shouldShowInTooltip(i, ItemStack.TooltipPart.CAN_PLACE) && this.tag.contains("CanPlaceOn", 9)) {
                 ListTag listTag3 = this.tag.getList("CanPlaceOn", 8);
                 if (!listTag3.isEmpty()) {
-                    list.add(TextComponent.EMPTY);
-                    list.add(new TranslatableComponent("item.canPlace").withStyle(ChatFormatting.GRAY));
+                    list.add(CommonComponents.EMPTY);
+                    list.add(Component.translatable("item.canPlace").withStyle(ChatFormatting.GRAY));
 
                     for (int l = 0; l < listTag3.size(); l++) {
                         list.addAll(expandBlockState(listTag3.getString(l)));
@@ -818,12 +835,12 @@ public final class ItemStack {
 
         if (isAdvanced.isAdvanced()) {
             if (this.isDamaged()) {
-                list.add(new TranslatableComponent("item.durability", this.getMaxDamage() - this.getDamageValue(), this.getMaxDamage()));
+                list.add(Component.translatable("item.durability", this.getMaxDamage() - this.getDamageValue(), this.getMaxDamage()));
             }
 
-            list.add(new TextComponent(Registry.ITEM.getKey(this.getItem()).toString()).withStyle(ChatFormatting.DARK_GRAY));
+            list.add(Component.literal(Registry.ITEM.getKey(this.getItem()).toString()).withStyle(ChatFormatting.DARK_GRAY));
             if (this.hasTag()) {
-                list.add(new TranslatableComponent("item.nbt_tags", this.tag.getAllKeys().size()).withStyle(ChatFormatting.DARK_GRAY));
+                list.add(Component.translatable("item.nbt_tags", this.tag.getAllKeys().size()).withStyle(ChatFormatting.DARK_GRAY));
             }
         }
 
@@ -854,28 +871,17 @@ public final class ItemStack {
 
     private static Collection<Component> expandBlockState(String stateString) {
         try {
-            BlockStateParser blockStateParser = new BlockStateParser(new StringReader(stateString), true).parse(true);
-            BlockState blockState = blockStateParser.getState();
-            TagKey<Block> tagKey = blockStateParser.getTag();
-            boolean bl = blockState != null;
-            boolean bl2 = tagKey != null;
-            if (bl) {
-                return Lists.newArrayList(blockState.getBlock().getName().withStyle(ChatFormatting.DARK_GRAY));
-            }
-
-            if (bl2) {
-                List<Component> list = Streams.stream(Registry.BLOCK.getTagOrEmpty(tagKey))
-                    .map(holder -> holder.value().getName())
-                    .map(mutableComponent -> mutableComponent.withStyle(ChatFormatting.DARK_GRAY))
-                    .collect(Collectors.toList());
-                if (!list.isEmpty()) {
-                    return list;
-                }
-            }
-        } catch (CommandSyntaxException var7) {
+            return BlockStateParser.parseForTesting(Registry.BLOCK, stateString, true)
+                .map(
+                    blockResult -> Lists.newArrayList(blockResult.blockState().getBlock().getName().withStyle(ChatFormatting.DARK_GRAY)),
+                    tagResult -> tagResult.tag()
+                        .stream()
+                        .map(holder -> holder.value().getName().withStyle(ChatFormatting.DARK_GRAY))
+                        .collect(Collectors.toList())
+                );
+        } catch (CommandSyntaxException var2) {
+            return Lists.newArrayList(Component.literal("missingno").withStyle(ChatFormatting.DARK_GRAY));
         }
-
-        return Lists.newArrayList(new TextComponent("missingno").withStyle(ChatFormatting.DARK_GRAY));
     }
 
     public boolean hasFoil() {
@@ -937,7 +943,7 @@ public final class ItemStack {
     }
 
     /**
-     * For example it'll return a ItemFrameEntity if it is in an itemframe
+     * For example, it'll return an {@code ItemFrameEntity} if it is in an itemframe.
      */
     @Nullable
     public Entity getEntityRepresentation() {
@@ -1009,7 +1015,7 @@ public final class ItemStack {
      * Get a ChatComponent for this Item's display name that shows this Item on hover
      */
     public Component getDisplayName() {
-        MutableComponent mutableComponent = new TextComponent("").append(this.getHoverName());
+        MutableComponent mutableComponent = Component.empty().append(this.getHoverName());
         if (this.hasCustomHoverName()) {
             mutableComponent.withStyle(ChatFormatting.ITALIC);
         }

@@ -38,6 +38,10 @@ public class PathFinder {
         this.openSet.clear();
         this.nodeEvaluator.prepare(region, mob);
         Node node = this.nodeEvaluator.getStart();
+        if (node == null) {
+            return null;
+        }
+
         Map<Target, BlockPos> map = targetPositions.stream()
             .collect(Collectors.toMap(pos -> this.nodeEvaluator.getGoal(pos.getX(), pos.getY(), pos.getZ()), Function.identity()));
         Path path = this.findPath(region.getProfiler(), node, map, maxRange, accuracy, searchDepthMultiplier);
@@ -80,7 +84,7 @@ public class PathFinder {
 
                 for (int l = 0; l < k; l++) {
                     Node node3 = this.neighbors[l];
-                    float f = node2.distanceTo(node3);
+                    float f = this.distance(node2, node3);
                     node3.walkedDistance = node2.walkedDistance + f;
                     float g = node2.g + f + node3.costMalus;
                     if (node3.walkedDistance < maxRange && (!node3.inOpenSet() || g < node3.g)) {
@@ -107,6 +111,10 @@ public class PathFinder {
                 .min(Comparator.comparingDouble(Path::getDistToTarget).thenComparingInt(Path::getNodeCount));
         profiler.pop();
         return !optional.isPresent() ? null : optional.get();
+    }
+
+    protected float distance(Node first, Node second) {
+        return first.distanceTo(second);
     }
 
     private float getBestH(Node node, Set<Target> targets) {

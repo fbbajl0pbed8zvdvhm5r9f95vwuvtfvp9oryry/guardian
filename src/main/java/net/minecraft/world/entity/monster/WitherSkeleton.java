@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -67,19 +68,13 @@ public class WitherSkeleton extends AbstractSkeleton {
         }
     }
 
-    /**
-     * Gives armor or weapon for entity based on given DifficultyInstance
-     */
     @Override
-    protected void populateDefaultEquipmentSlots(DifficultyInstance difficulty) {
+    protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
         this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_SWORD));
     }
 
-    /**
-     * Enchants Entity's current equipments based on given DifficultyInstance
-     */
     @Override
-    protected void populateDefaultEquipmentEnchantments(DifficultyInstance difficulty) {
+    protected void populateDefaultEquipmentEnchantments(RandomSource random, DifficultyInstance difficulty) {
     }
 
     @Nullable

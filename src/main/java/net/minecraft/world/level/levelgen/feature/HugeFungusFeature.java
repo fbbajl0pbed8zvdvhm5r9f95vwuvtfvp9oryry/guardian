@@ -1,10 +1,10 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -30,7 +30,7 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
     public boolean place(FeaturePlaceContext<HugeFungusConfiguration> context) {
         WorldGenLevel worldGenLevel = context.level();
         BlockPos blockPos = context.origin();
-        Random random = context.random();
+        RandomSource randomSource = context.random();
         ChunkGenerator chunkGenerator = context.chunkGenerator();
         HugeFungusConfiguration hugeFungusConfiguration = context.config();
         Block block = hugeFungusConfiguration.validBaseState.getBlock();
@@ -44,8 +44,8 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
             return false;
         }
 
-        int i = Mth.nextInt(random, 4, 13);
-        if (random.nextInt(12) == 0) {
+        int i = Mth.nextInt(randomSource, 4, 13);
+        if (randomSource.nextInt(12) == 0) {
             i *= 2;
         }
 
@@ -56,10 +56,10 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
             }
         }
 
-        boolean bl = !hugeFungusConfiguration.planted && random.nextFloat() < 0.06F;
+        boolean bl = !hugeFungusConfiguration.planted && randomSource.nextFloat() < 0.06F;
         worldGenLevel.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 4);
-        this.placeStem(worldGenLevel, random, hugeFungusConfiguration, blockPos2, i, bl);
-        this.placeHat(worldGenLevel, random, hugeFungusConfiguration, blockPos2, i, bl);
+        this.placeStem(worldGenLevel, randomSource, hugeFungusConfiguration, blockPos2, i, bl);
+        this.placeHat(worldGenLevel, randomSource, hugeFungusConfiguration, blockPos2, i, bl);
         return true;
     }
 
@@ -70,7 +70,7 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
         });
     }
 
-    private void placeStem(LevelAccessor level, Random random, HugeFungusConfiguration config, BlockPos pos, int height, boolean doubleWide) {
+    private void placeStem(LevelAccessor level, RandomSource random, HugeFungusConfiguration config, BlockPos pos, int height, boolean doubleWide) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         BlockState blockState = config.stemState;
         int i = doubleWide ? 1 : 0;
@@ -101,7 +101,7 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
         }
     }
 
-    private void placeHat(LevelAccessor level, Random random, HugeFungusConfiguration config, BlockPos pos, int height, boolean doubleWide) {
+    private void placeHat(LevelAccessor level, RandomSource random, HugeFungusConfiguration config, BlockPos pos, int height, boolean doubleWide) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         boolean bl = config.hatState.is(Blocks.NETHER_WART_BLOCK);
         int i = Math.min(random.nextInt(1 + height / 3) + 5, height);
@@ -149,7 +149,7 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
 
     private void placeHatBlock(
         LevelAccessor level,
-        Random random,
+        RandomSource random,
         HugeFungusConfiguration config,
         BlockPos.MutableBlockPos pos,
         float decorationChance,
@@ -166,7 +166,7 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
         }
     }
 
-    private void placeHatDropBlock(LevelAccessor level, Random random, BlockPos pos, BlockState state, boolean weepingVines) {
+    private void placeHatDropBlock(LevelAccessor level, RandomSource random, BlockPos pos, BlockState state, boolean weepingVines) {
         if (level.getBlockState(pos.below()).is(state.getBlock())) {
             this.setBlock(level, pos, state);
         } else if (random.nextFloat() < 0.15) {
@@ -177,7 +177,7 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
         }
     }
 
-    private static void tryPlaceWeepingVines(BlockPos pos, LevelAccessor level, Random random) {
+    private static void tryPlaceWeepingVines(BlockPos pos, LevelAccessor level, RandomSource random) {
         BlockPos.MutableBlockPos mutableBlockPos = pos.mutable().move(Direction.DOWN);
         if (level.isEmptyBlock(mutableBlockPos)) {
             int i = Mth.nextInt(random, 1, 5);

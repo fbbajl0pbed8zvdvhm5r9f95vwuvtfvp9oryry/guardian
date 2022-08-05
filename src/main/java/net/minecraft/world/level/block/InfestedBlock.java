@@ -10,9 +10,7 @@ import net.minecraft.world.entity.monster.Silverfish;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -48,20 +46,10 @@ public class InfestedBlock extends Block {
      * Perform side-effects from block dropping, such as creating silverfish
      */
     @Override
-    public void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack stack) {
-        super.spawnAfterBreak(state, level, pos, stack);
+    public void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack stack, boolean dropExperience) {
+        super.spawnAfterBreak(state, level, pos, stack, dropExperience);
         if (level.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS) && EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, stack) == 0) {
             this.spawnInfestation(level, pos);
-        }
-    }
-
-    /**
-     * Called when this Block is destroyed by an Explosion
-     */
-    @Override
-    public void wasExploded(Level level, BlockPos pos, Explosion explosion) {
-        if (level instanceof ServerLevel) {
-            this.spawnInfestation((ServerLevel)level, pos);
         }
     }
 

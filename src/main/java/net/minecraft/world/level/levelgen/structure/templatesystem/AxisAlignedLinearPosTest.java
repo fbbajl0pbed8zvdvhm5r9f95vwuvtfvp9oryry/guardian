@@ -2,10 +2,10 @@ package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
 public class AxisAlignedLinearPosTest extends PosRuleTest {
     public static final Codec<AxisAlignedLinearPosTest> CODEC = RecordCodecBuilder.create(
@@ -37,7 +37,7 @@ public class AxisAlignedLinearPosTest extends PosRuleTest {
     }
 
     @Override
-    public boolean test(BlockPos blockPos, BlockPos blockPos2, BlockPos blockPos3, Random random) {
+    public boolean test(BlockPos blockPos, BlockPos blockPos2, BlockPos blockPos3, RandomSource random) {
         Direction direction = Direction.get(Direction.AxisDirection.POSITIVE, this.axis);
         float f = Math.abs((blockPos2.getX() - blockPos3.getX()) * direction.getStepX());
         float g = Math.abs((blockPos2.getY() - blockPos3.getY()) * direction.getStepY());

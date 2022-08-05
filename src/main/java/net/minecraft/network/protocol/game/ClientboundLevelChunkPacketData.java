@@ -130,15 +130,14 @@ public class ClientboundLevelChunkPacketData {
         private BlockEntityInfo(FriendlyByteBuf buffer) {
             this.packedXZ = buffer.readByte();
             this.y = buffer.readShort();
-            int i = buffer.readVarInt();
-            this.type = Registry.BLOCK_ENTITY_TYPE.byId(i);
+            this.type = buffer.readById(Registry.BLOCK_ENTITY_TYPE);
             this.tag = buffer.readNbt();
         }
 
         void write(FriendlyByteBuf buffer) {
             buffer.writeByte(this.packedXZ);
             buffer.writeShort(this.y);
-            buffer.writeVarInt(Registry.BLOCK_ENTITY_TYPE.getId(this.type));
+            buffer.writeId(Registry.BLOCK_ENTITY_TYPE, this.type);
             buffer.writeNbt(this.tag);
         }
 

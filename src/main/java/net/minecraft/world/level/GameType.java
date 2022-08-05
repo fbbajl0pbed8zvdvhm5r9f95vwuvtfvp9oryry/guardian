@@ -2,7 +2,6 @@ package net.minecraft.world.level;
 
 import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.entity.player.Abilities;
 
 public enum GameType {
@@ -21,8 +20,8 @@ public enum GameType {
     GameType(int id, String name) {
         this.id = id;
         this.name = name;
-        this.shortName = new TranslatableComponent("selectWorld.gameMode." + name);
-        this.longName = new TranslatableComponent("gameMode." + name);
+        this.shortName = Component.translatable("selectWorld.gameMode." + name);
+        this.longName = Component.translatable("gameMode." + name);
     }
 
     /**
@@ -71,28 +70,28 @@ public enum GameType {
     }
 
     /**
-     * Returns true if this is the ADVENTURE game type
+     * Returns {@code true} if this is the ADVENTURE game type
      */
     public boolean isBlockPlacingRestricted() {
         return this == ADVENTURE || this == SPECTATOR;
     }
 
     /**
-     * Returns true if this is the CREATIVE game type
+     * Returns {@code true} if this is the CREATIVE game type
      */
     public boolean isCreative() {
         return this == CREATIVE;
     }
 
     /**
-     * Returns true if this is the SURVIVAL or ADVENTURE game type
+     * Returns {@code true} if this is the SURVIVAL or ADVENTURE game type
      */
     public boolean isSurvival() {
         return this == SURVIVAL || this == ADVENTURE;
     }
 
     /**
-     * Gets the game type by it's ID. Will be survival if none was found.
+     * Gets the game type by its ID. Will be survival if none was found.
      */
     public static GameType byId(int id) {
         return byId(id, DEFAULT_MODE);

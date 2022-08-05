@@ -266,7 +266,7 @@ public class ShulkerBullet extends Projectile {
     }
 
     /**
-     * Returns true if the entity is on fire. Used by render to add the fire effect on rendering.
+     * Returns {@code true} if the entity is on fire. Used by render to add the fire effect on rendering.
      */
     @Override
     public boolean isOnFire() {
@@ -281,11 +281,8 @@ public class ShulkerBullet extends Projectile {
         return distance < 16384.0;
     }
 
-    /**
-     * Gets how bright this entity is.
-     */
     @Override
-    public float getBrightness() {
+    public float getLightLevelDependentMagicValue() {
         return 1.0F;
     }
 
@@ -324,7 +321,7 @@ public class ShulkerBullet extends Projectile {
     }
 
     /**
-     * Returns true if other Entities should be prevented from moving through this Entity.
+     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
      */
     @Override
     public boolean isPickable() {

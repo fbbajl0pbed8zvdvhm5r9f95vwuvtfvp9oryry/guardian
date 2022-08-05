@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.monster;
 
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -9,6 +8,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -118,7 +118,7 @@ public class Spider extends Monster {
     }
 
     /**
-     * Returns true if this entity should move as if it were on a ladder (either because it's actually on a ladder, or for AI reasons)
+     * Returns {@code true} if this entity should move as if it were on a ladder (either because it's actually on a ladder, or for AI reasons)
      */
     @Override
     public boolean onClimbable() {
@@ -143,7 +143,7 @@ public class Spider extends Monster {
     }
 
     /**
-     * Returns true if the WatchableObject (Byte) is 0x01 otherwise returns false. The WatchableObject is updated using setBesideClimableBlock.
+     * Returns {@code true} if the WatchableObject (Byte) is 0x01 otherwise returns {@code false}. The WatchableObject is updated using setBesideClimbableBlock.
      */
     public boolean isClimbing() {
         return (this.entityData.get(DATA_FLAGS_ID) & 1) != 0;
@@ -169,7 +169,8 @@ public class Spider extends Monster {
         ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
     ) {
         spawnData = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
-        if (level.getRandom().nextInt(100) == 0) {
+        RandomSource randomSource = level.getRandom();
+        if (randomSource.nextInt(100) == 0) {
             Skeleton skeleton = EntityType.SKELETON.create(this.level);
             skeleton.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
             skeleton.finalizeSpawn(level, difficulty, reason, null, null);
@@ -178,8 +179,8 @@ public class Spider extends Monster {
 
         if (spawnData == null) {
             spawnData = new Spider.SpiderEffectsGroupData();
-            if (level.getDifficulty() == Difficulty.HARD && level.getRandom().nextFloat() < 0.1F * difficulty.getSpecialMultiplier()) {
-                ((Spider.SpiderEffectsGroupData)spawnData).setRandomEffect(level.getRandom());
+            if (level.getDifficulty() == Difficulty.HARD && randomSource.nextFloat() < 0.1F * difficulty.getSpecialMultiplier()) {
+                ((Spider.SpiderEffectsGroupData)spawnData).setRandomEffect(randomSource);
             }
         }
 
@@ -216,7 +217,7 @@ public class Spider extends Monster {
          */
         @Override
         public boolean canContinueToUse() {
-            float f = this.mob.getBrightness();
+            float f = this.mob.getLightLevelDependentMagicValue();
             if (f >= 0.5F && this.mob.getRandom().nextInt(100) == 0) {
                 this.mob.setTarget(null);
                 return false;
@@ -235,8 +236,8 @@ public class Spider extends Monster {
         @Nullable
         public MobEffect effect;
 
-        public void setRandomEffect(Random rand) {
-            int i = rand.nextInt(5);
+        public void setRandomEffect(RandomSource random) {
+            int i = random.nextInt(5);
             if (i <= 1) {
                 this.effect = MobEffects.MOVEMENT_SPEED;
             } else if (i <= 2) {
@@ -259,7 +260,7 @@ public class Spider extends Monster {
          */
         @Override
         public boolean canUse() {
-            float f = this.mob.getBrightness();
+            float f = this.mob.getLightLevelDependentMagicValue();
             return f >= 0.5F ? false : super.canUse();
         }
     }

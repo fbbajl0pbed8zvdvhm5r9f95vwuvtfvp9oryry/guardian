@@ -55,8 +55,8 @@ public class ServerMetricsSamplersProvider implements MetricsSamplerProvider {
     }
 
     @Override
-    public Set<MetricSampler> samplers(Supplier<ProfileCollector> supplier) {
-        this.samplers.addAll(this.samplerFactory.newSamplersFoundInProfiler(supplier));
+    public Set<MetricSampler> samplers(Supplier<ProfileCollector> profiles) {
+        this.samplers.addAll(this.samplerFactory.newSamplersFoundInProfiler(profiles));
         return this.samplers;
     }
 

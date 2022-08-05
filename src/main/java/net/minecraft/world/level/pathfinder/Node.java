@@ -72,6 +72,12 @@ public class Node {
         return Mth.sqrt(f * f + g * g + h * h);
     }
 
+    public float distanceToXZ(Node node) {
+        float f = node.x - this.x;
+        float g = node.z - this.z;
+        return Mth.sqrt(f * f + g * g);
+    }
+
     public float distanceTo(BlockPos pos) {
         float f = pos.getX() - this.x;
         float g = pos.getY() - this.y;
@@ -129,7 +135,7 @@ public class Node {
     }
 
     /**
-     * Returns true if this point has already been assigned to a path
+     * Returns {@code true} if this point has already been assigned to a path
      */
     public boolean inOpenSet() {
         return this.heapIdx >= 0;

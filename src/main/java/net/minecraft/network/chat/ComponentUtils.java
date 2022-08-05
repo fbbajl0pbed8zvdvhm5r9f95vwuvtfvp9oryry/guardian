@@ -12,12 +12,14 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.entity.Entity;
 
 public class ComponentUtils {
     public static final String DEFAULT_SEPARATOR_TEXT = ", ";
-    public static final Component DEFAULT_SEPARATOR = new TextComponent(", ").withStyle(ChatFormatting.GRAY);
-    public static final Component DEFAULT_NO_STYLE_SEPARATOR = new TextComponent(", ");
+    public static final Component DEFAULT_SEPARATOR = Component.literal(", ").withStyle(ChatFormatting.GRAY);
+    public static final Component DEFAULT_NO_STYLE_SEPARATOR = Component.literal(", ");
 
     /**
      * Merge the component's styles with the given Style.
@@ -50,9 +52,7 @@ public class ComponentUtils {
             return component.copy();
         }
 
-        MutableComponent mutableComponent = component instanceof ContextAwareComponent
-            ? ((ContextAwareComponent)component).resolve(commandSourceStack, entity, recursionDepth + 1)
-            : component.plainCopy();
+        MutableComponent mutableComponent = component.getContents().resolve(commandSourceStack, entity, recursionDepth + 1);
 
         for (Component component2 : component.getSiblings()) {
             mutableComponent.append(updateForEntity(commandSourceStack, component2, entity, recursionDepth + 1));
@@ -76,19 +76,19 @@ public class ComponentUtils {
 
     public static Component getDisplayName(GameProfile profile) {
         if (profile.getName() != null) {
-            return new TextComponent(profile.getName());
+            return Component.literal(profile.getName());
         } else {
-            return profile.getId() != null ? new TextComponent(profile.getId().toString()) : new TextComponent("(unknown)");
+            return profile.getId() != null ? Component.literal(profile.getId().toString()) : Component.literal("(unknown)");
         }
     }
 
     public static Component formatList(Collection<String> elements) {
-        return formatAndSortList(elements, string -> new TextComponent(string).withStyle(ChatFormatting.GREEN));
+        return formatAndSortList(elements, string -> Component.literal(string).withStyle(ChatFormatting.GREEN));
     }
 
     public static <T extends Comparable<T>> Component formatAndSortList(Collection<T> elements, Function<T, Component> componentExtractor) {
         if (elements.isEmpty()) {
-            return TextComponent.EMPTY;
+            return CommonComponents.EMPTY;
         }
 
         if (elements.size() == 1) {
@@ -116,14 +116,14 @@ public class ComponentUtils {
 
     public static <T> MutableComponent formatList(Collection<? extends T> elements, Component separator, Function<T, Component> componentExtractor) {
         if (elements.isEmpty()) {
-            return new TextComponent("");
+            return Component.empty();
         }
 
         if (elements.size() == 1) {
             return componentExtractor.apply((T)elements.iterator().next()).copy();
         }
 
-        MutableComponent mutableComponent = new TextComponent("");
+        MutableComponent mutableComponent = Component.empty();
         boolean bl = true;
 
         for (T object : elements) {
@@ -142,11 +142,20 @@ public class ComponentUtils {
      * Wraps the text with square brackets.
      */
     public static MutableComponent wrapInSquareBrackets(Component toWrap) {
-        return new TranslatableComponent("chat.square_brackets", toWrap);
+        return Component.translatable("chat.square_brackets", toWrap);
     }
 
     public static Component fromMessage(Message message) {
-        return message instanceof Component ? (Component)message : new TextComponent(message.getString());
+        return message instanceof Component component ? component : Component.literal(message.getString());
+    }
+
+    public static boolean isTranslationResolvable(@Nullable Component component) {
+        if (component != null && component.getContents() instanceof TranslatableContents translatableContents) {
+            String string = translatableContents.getKey();
+            return Language.getInstance().has(string);
+        } else {
+            return true;
+        }
     }
 }
 

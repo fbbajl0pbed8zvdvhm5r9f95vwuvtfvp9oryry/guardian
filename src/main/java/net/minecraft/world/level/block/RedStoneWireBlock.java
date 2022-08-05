@@ -5,7 +5,6 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.math.Vector3f;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
@@ -13,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -231,18 +231,16 @@ public class RedStoneWireBlock extends Block {
             if (redstoneSide != RedstoneSide.NONE && !level.getBlockState(mutableBlockPos.setWithOffset(pos, direction)).is(this)) {
                 mutableBlockPos.move(Direction.DOWN);
                 BlockState blockState = level.getBlockState(mutableBlockPos);
-                if (!blockState.is(Blocks.OBSERVER)) {
+                if (blockState.is(this)) {
                     BlockPos blockPos = mutableBlockPos.relative(direction.getOpposite());
-                    BlockState blockState2 = blockState.updateShape(direction.getOpposite(), level.getBlockState(blockPos), level, mutableBlockPos, blockPos);
-                    updateOrDestroy(blockState, blockState2, level, mutableBlockPos, flags, recursionLeft);
+                    level.neighborShapeChanged(direction.getOpposite(), level.getBlockState(blockPos), mutableBlockPos, blockPos, flags, recursionLeft);
                 }
 
                 mutableBlockPos.setWithOffset(pos, direction).move(Direction.UP);
-                BlockState blockState3 = level.getBlockState(mutableBlockPos);
-                if (!blockState3.is(Blocks.OBSERVER)) {
+                BlockState blockState2 = level.getBlockState(mutableBlockPos);
+                if (blockState2.is(this)) {
                     BlockPos blockPos2 = mutableBlockPos.relative(direction.getOpposite());
-                    BlockState blockState4 = blockState3.updateShape(direction.getOpposite(), level.getBlockState(blockPos2), level, mutableBlockPos, blockPos2);
-                    updateOrDestroy(blockState3, blockState4, level, mutableBlockPos, flags, recursionLeft);
+                    level.neighborShapeChanged(direction.getOpposite(), level.getBlockState(blockPos2), mutableBlockPos, blockPos2, flags, recursionLeft);
                 }
             }
         }
@@ -398,7 +396,7 @@ public class RedStoneWireBlock extends Block {
     }
 
     /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -406,7 +404,7 @@ public class RedStoneWireBlock extends Block {
     }
 
     /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -442,7 +440,7 @@ public class RedStoneWireBlock extends Block {
 
     /**
      * Can this block provide power. Only wire currently seems to have this change based on its state.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public boolean isSignalSource(BlockState state) {
@@ -454,14 +452,16 @@ public class RedStoneWireBlock extends Block {
         return Mth.color((float)vec3.x(), (float)vec3.y(), (float)vec3.z());
     }
 
-    private void spawnParticlesAlongLine(Level level, Random random, BlockPos pos, Vec3 particleVec, Direction xDir, Direction zDir, float min, float max) {
+    private void spawnParticlesAlongLine(
+        Level level, RandomSource random, BlockPos pos, Vec3 particleVec, Direction xDirection, Direction zDirection, float min, float max
+    ) {
         float f = max - min;
         if (!(random.nextFloat() >= 0.2F * f)) {
             float g = 0.4375F;
             float h = min + f * random.nextFloat();
-            double d = 0.5 + 0.4375F * xDir.getStepX() + h * zDir.getStepX();
-            double e = 0.5 + 0.4375F * xDir.getStepY() + h * zDir.getStepY();
-            double i = 0.5 + 0.4375F * xDir.getStepZ() + h * zDir.getStepZ();
+            double d = 0.5 + 0.4375F * xDirection.getStepX() + h * zDirection.getStepX();
+            double e = 0.5 + 0.4375F * xDirection.getStepY() + h * zDirection.getStepY();
+            double i = 0.5 + 0.4375F * xDirection.getStepZ() + h * zDirection.getStepZ();
             level.addParticle(new DustParticleOptions(new Vector3f(particleVec), 1.0F), pos.getX() + d, pos.getY() + e, pos.getZ() + i, 0.0, 0.0, 0.0);
         }
     }
@@ -470,7 +470,7 @@ public class RedStoneWireBlock extends Block {
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         int i = state.getValue(POWER);
         if (i != 0) {
             for (Direction direction : Direction.Plane.HORIZONTAL) {
@@ -491,7 +491,7 @@ public class RedStoneWireBlock extends Block {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState rotate(BlockState state, Rotation rotation) {
@@ -518,7 +518,7 @@ public class RedStoneWireBlock extends Block {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {

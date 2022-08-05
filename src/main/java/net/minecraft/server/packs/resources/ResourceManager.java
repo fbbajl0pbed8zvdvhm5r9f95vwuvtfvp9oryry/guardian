@@ -1,11 +1,8 @@
 package net.minecraft.server.packs.resources;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -15,11 +12,11 @@ import net.minecraft.server.packs.PackResources;
 public interface ResourceManager extends ResourceProvider {
     Set<String> getNamespaces();
 
-    boolean hasResource(ResourceLocation path);
+    List<Resource> getResourceStack(ResourceLocation location);
 
-    List<Resource> getResources(ResourceLocation resourceLocation) throws IOException;
+    Map<ResourceLocation, Resource> listResources(String path, Predicate<ResourceLocation> filter);
 
-    Collection<ResourceLocation> listResources(String path, Predicate<String> filter);
+    Map<ResourceLocation, List<Resource>> listResourceStacks(String path, Predicate<ResourceLocation> filter);
 
     Stream<PackResources> listPacks();
 
@@ -28,27 +25,27 @@ public interface ResourceManager extends ResourceProvider {
 
         @Override
         public Set<String> getNamespaces() {
-            return ImmutableSet.of();
+            return Set.of();
         }
 
         @Override
-        public Resource getResource(ResourceLocation resourceLocation) throws IOException {
-            throw new FileNotFoundException(resourceLocation.toString());
+        public Optional<Resource> getResource(ResourceLocation location) {
+            return Optional.empty();
         }
 
         @Override
-        public boolean hasResource(ResourceLocation path) {
-            return false;
+        public List<Resource> getResourceStack(ResourceLocation location) {
+            return List.of();
         }
 
         @Override
-        public List<Resource> getResources(ResourceLocation resourceLocation) {
-            return ImmutableList.of();
+        public Map<ResourceLocation, Resource> listResources(String path, Predicate<ResourceLocation> filter) {
+            return Map.of();
         }
 
         @Override
-        public Collection<ResourceLocation> listResources(String path, Predicate<String> filter) {
-            return ImmutableSet.of();
+        public Map<ResourceLocation, List<Resource>> listResourceStacks(String path, Predicate<ResourceLocation> filter) {
+            return Map.of();
         }
 
         @Override

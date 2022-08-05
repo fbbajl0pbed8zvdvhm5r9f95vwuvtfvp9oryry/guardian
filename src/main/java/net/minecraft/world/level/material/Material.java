@@ -103,6 +103,8 @@ public final class Material {
     public static final Material CAKE = new Material.Builder(MaterialColor.NONE).destroyOnPush().build();
     public static final Material AMETHYST = new Material.Builder(MaterialColor.COLOR_PURPLE).build();
     public static final Material POWDER_SNOW = new Material.Builder(MaterialColor.SNOW).nonSolid().noCollider().build();
+    public static final Material FROGSPAWN = new Material.Builder(MaterialColor.WATER).noCollider().notSolidBlocking().nonSolid().destroyOnPush().build();
+    public static final Material FROGLIGHT = new Material.Builder(MaterialColor.NONE).build();
     /**
      * The color index used to draw the blocks of this material on maps.
      */
@@ -146,7 +148,7 @@ public final class Material {
     }
 
     /**
-     * Returns true if the block is a considered solid. This is true by default.
+     * Returns {@code true} if the block is a considered solid. This is {@code true} by default.
      */
     public boolean isSolid() {
         return this.solid;
@@ -167,7 +169,7 @@ public final class Material {
     }
 
     /**
-     * Returns whether the material can be replaced by other blocks when placed - eg snow, vines and tall grass.
+     * Returns whether the material can be replaced by other blocks when placed - e.g. snow, vines and tall grass.
      */
     public boolean isReplaceable() {
         return this.replaceable;
@@ -185,7 +187,7 @@ public final class Material {
     }
 
     /**
-     * Retrieves the color index of the block. This is is the same color used by vanilla maps to represent this block.
+     * Retrieves the color index of the block. This is the same color used by vanilla maps to represent this block.
      */
     public MaterialColor getColor() {
         return this.color;

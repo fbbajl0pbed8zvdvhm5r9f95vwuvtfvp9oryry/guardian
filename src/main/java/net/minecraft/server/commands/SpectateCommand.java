@@ -8,15 +8,15 @@ import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.GameType;
 
 public class SpectateCommand {
-    private static final SimpleCommandExceptionType ERROR_SELF = new SimpleCommandExceptionType(new TranslatableComponent("commands.spectate.self"));
+    private static final SimpleCommandExceptionType ERROR_SELF = new SimpleCommandExceptionType(Component.translatable("commands.spectate.self"));
     private static final DynamicCommandExceptionType ERROR_NOT_SPECTATOR = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("commands.spectate.not_spectator", object)
+        object -> Component.translatable("commands.spectate.not_spectator", object)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -58,9 +58,9 @@ public class SpectateCommand {
 
         player.setCamera(target);
         if (target != null) {
-            source.sendSuccess(new TranslatableComponent("commands.spectate.success.started", target.getDisplayName()), false);
+            source.sendSuccess(Component.translatable("commands.spectate.success.started", target.getDisplayName()), false);
         } else {
-            source.sendSuccess(new TranslatableComponent("commands.spectate.success.stopped"), false);
+            source.sendSuccess(Component.translatable("commands.spectate.success.stopped"), false);
         }
 
         return 1;

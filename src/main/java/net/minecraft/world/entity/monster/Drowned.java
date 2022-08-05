@@ -1,15 +1,16 @@
 package net.minecraft.world.entity.monster;
 
 import java.util.EnumSet;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -46,7 +47,6 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.Path;
@@ -88,16 +88,16 @@ public class Drowned extends Zombie implements RangedAttackMob {
         ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
     ) {
         spawnData = super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
-        if (this.getItemBySlot(EquipmentSlot.OFFHAND).isEmpty() && this.random.nextFloat() < 0.03F) {
+        if (this.getItemBySlot(EquipmentSlot.OFFHAND).isEmpty() && level.getRandom().nextFloat() < 0.03F) {
             this.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.NAUTILUS_SHELL));
-            this.handDropChances[EquipmentSlot.OFFHAND.getIndex()] = 2.0F;
+            this.setGuaranteedDrop(EquipmentSlot.OFFHAND);
         }
 
         return spawnData;
     }
 
     public static boolean checkDrownedSpawnRules(
-        EntityType<Drowned> drowned, ServerLevelAccessor serverLevel, MobSpawnType spawnType, BlockPos pos, Random random
+        EntityType<Drowned> drowned, ServerLevelAccessor serverLevel, MobSpawnType mobSpawnType, BlockPos pos, RandomSource random
     ) {
         if (!serverLevel.getFluidState(pos.below()).is(FluidTags.WATER)) {
             return false;
@@ -106,10 +106,10 @@ public class Drowned extends Zombie implements RangedAttackMob {
         Holder<Biome> holder = serverLevel.getBiome(pos);
         boolean bl = serverLevel.getDifficulty() != Difficulty.PEACEFUL
             && isDarkEnoughToSpawn(serverLevel, pos, random)
-            && (spawnType == MobSpawnType.SPAWNER || serverLevel.getFluidState(pos).is(FluidTags.WATER));
-        return !holder.is(Biomes.RIVER) && !holder.is(Biomes.FROZEN_RIVER)
-            ? random.nextInt(40) == 0 && isDeepEnoughToSpawn(serverLevel, pos) && bl
-            : random.nextInt(15) == 0 && bl;
+            && (mobSpawnType == MobSpawnType.SPAWNER || serverLevel.getFluidState(pos).is(FluidTags.WATER));
+        return holder.is(BiomeTags.MORE_FREQUENT_DROWNED_SPAWNS)
+            ? random.nextInt(15) == 0 && bl
+            : random.nextInt(40) == 0 && isDeepEnoughToSpawn(serverLevel, pos) && bl;
     }
 
     private static boolean isDeepEnoughToSpawn(LevelAccessor level, BlockPos pos) {
@@ -151,13 +151,10 @@ public class Drowned extends Zombie implements RangedAttackMob {
         return ItemStack.EMPTY;
     }
 
-    /**
-     * Gives armor or weapon for entity based on given DifficultyInstance
-     */
     @Override
-    protected void populateDefaultEquipmentSlots(DifficultyInstance difficulty) {
-        if (this.random.nextFloat() > 0.9) {
-            int i = this.random.nextInt(16);
+    protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
+        if (random.nextFloat() > 0.9) {
+            int i = random.nextInt(16);
             if (i < 10) {
                 this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.TRIDENT));
             } else {
@@ -313,7 +310,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
         }
 
         /**
-         * Return true to set given position as destination
+         * Return {@code true} to set given position as destination
          */
         @Override
         protected boolean isValidTarget(LevelReader level, BlockPos pos) {
@@ -399,11 +396,11 @@ public class Drowned extends Zombie implements RangedAttackMob {
 
         @Nullable
         private Vec3 getWaterPos() {
-            Random random = this.mob.getRandom();
+            RandomSource randomSource = this.mob.getRandom();
             BlockPos blockPos = this.mob.blockPosition();
 
             for (int i = 0; i < 10; i++) {
-                BlockPos blockPos2 = blockPos.offset(random.nextInt(20) - 10, 2 - random.nextInt(8), random.nextInt(20) - 10);
+                BlockPos blockPos2 = blockPos.offset(randomSource.nextInt(20) - 10, 2 - randomSource.nextInt(8), randomSource.nextInt(20) - 10);
                 if (this.level.getBlockState(blockPos2).is(Blocks.WATER)) {
                     return Vec3.atBottomCenterOf(blockPos2);
                 }

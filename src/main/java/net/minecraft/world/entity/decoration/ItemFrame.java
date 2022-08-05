@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.decoration;
 
 import com.mojang.logging.LogUtils;
+import java.util.OptionalInt;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,6 +13,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -122,7 +124,7 @@ public class ItemFrame extends HangingEntity {
     }
 
     /**
-     * checks to make sure painting can be placed there
+     * Checks to make sure the {@code HangingEntity} can be placed there.
      */
     @Override
     public boolean survives() {
@@ -272,19 +274,34 @@ public class ItemFrame extends HangingEntity {
      * Removes the dot representing this frame's position from the map when the item frame is broken.
      */
     private void removeFramedMap(ItemStack stack) {
-        if (stack.is(Items.FILLED_MAP)) {
-            MapItemSavedData mapItemSavedData = MapItem.getSavedData(stack, this.level);
+        this.getFramedMapId().ifPresent(i -> {
+            MapItemSavedData mapItemSavedData = MapItem.getSavedData(i, this.level);
             if (mapItemSavedData != null) {
                 mapItemSavedData.removedFromFrame(this.pos, this.getId());
                 mapItemSavedData.setDirty(true);
             }
-        }
-
+        });
         stack.setEntityRepresentation(null);
     }
 
     public ItemStack getItem() {
         return this.getEntityData().get(DATA_ITEM);
+    }
+
+    public OptionalInt getFramedMapId() {
+        ItemStack itemStack = this.getItem();
+        if (itemStack.is(Items.FILLED_MAP)) {
+            Integer integer = MapItem.getMapId(itemStack);
+            if (integer != null) {
+                return OptionalInt.of(integer);
+            }
+        }
+
+        return OptionalInt.empty();
+    }
+
+    public boolean hasFramedMap() {
+        return this.getFramedMapId().isPresent();
     }
 
     public void setItem(ItemStack stack) {
@@ -295,9 +312,9 @@ public class ItemFrame extends HangingEntity {
         if (!stack.isEmpty()) {
             stack = stack.copy();
             stack.setCount(1);
-            stack.setEntityRepresentation(this);
         }
 
+        this.onItemChanged(stack);
         this.getEntityData().set(DATA_ITEM, stack);
         if (!stack.isEmpty()) {
             this.playSound(this.getAddItemSound(), 1.0F, 1.0F);
@@ -331,11 +348,16 @@ public class ItemFrame extends HangingEntity {
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         if (key.equals(DATA_ITEM)) {
-            ItemStack itemStack = this.getItem();
-            if (!itemStack.isEmpty() && itemStack.getFrame() != this) {
-                itemStack.setEntityRepresentation(this);
-            }
+            this.onItemChanged(this.getItem());
         }
+    }
+
+    private void onItemChanged(ItemStack item) {
+        if (!item.isEmpty() && item.getFrame() != this) {
+            item.setEntityRepresentation(this);
+        }
+
+        this.recalculateBoundingBox();
     }
 
     /**
@@ -445,7 +467,7 @@ public class ItemFrame extends HangingEntity {
 
     @Override
     public Packet<?> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this, this.getType(), this.direction.get3DDataValue(), this.getPos());
+        return new ClientboundAddEntityPacket(this, this.direction.get3DDataValue(), this.getPos());
     }
 
     @Override
@@ -462,6 +484,13 @@ public class ItemFrame extends HangingEntity {
 
     protected ItemStack getFrameItemStack() {
         return new ItemStack(Items.ITEM_FRAME);
+    }
+
+    @Override
+    public float getVisualRotationYInDegrees() {
+        Direction direction = this.getDirection();
+        int i = direction.getAxis().isVertical() ? 90 * direction.getAxisDirection().getStep() : 0;
+        return Mth.wrapDegrees(180 + direction.get2DDataValue() * 90 + this.getRotation() * 45 + i);
     }
 }
 

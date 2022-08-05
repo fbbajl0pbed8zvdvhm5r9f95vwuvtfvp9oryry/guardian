@@ -10,12 +10,12 @@ import org.apache.commons.lang3.ArrayUtils;
 public class ByteArrayTag extends CollectionTag<ByteTag> {
     private static final int SELF_SIZE_IN_BITS = 192;
     public static final TagType<ByteArrayTag> TYPE = new TagType.VariableSize<ByteArrayTag>() {
-        public ByteArrayTag load(DataInput input, int depth, NbtAccounter accounter) throws IOException {
-            accounter.accountBits(192L);
-            int i = input.readInt();
-            accounter.accountBits(8L * i);
-            byte[] bs = new byte[i];
-            input.readFully(bs);
+        public ByteArrayTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
+            nbtAccounter.accountBits(192L);
+            int j = dataInput.readInt();
+            nbtAccounter.accountBits(8L * j);
+            byte[] bs = new byte[j];
+            dataInput.readFully(bs);
             return new ByteArrayTag(bs);
         }
 

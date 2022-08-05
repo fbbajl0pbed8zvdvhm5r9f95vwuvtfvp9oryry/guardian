@@ -19,7 +19,7 @@ public class DefaultPlayerSkin {
     private static final String ALEX_MODEL = "slim";
 
     /**
-     * Returns the default skind for versions prior to 1.8, which is always the Steve texture.
+     * Returns the default skin for versions prior to 1.8, which is always the Steve texture.
      */
     public static ResourceLocation getDefaultSkin() {
         return STEVE_SKIN_LOCATION;

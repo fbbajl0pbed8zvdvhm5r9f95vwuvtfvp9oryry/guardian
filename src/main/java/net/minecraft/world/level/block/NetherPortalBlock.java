@@ -1,12 +1,12 @@
 package net.minecraft.world.level.block;
 
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -50,7 +50,7 @@ public class NetherPortalBlock extends Block {
      * Performs a random tick on a block.
      */
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.dimensionType().natural()
             && level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
             && random.nextInt(2000) < level.getDifficulty().getId()) {
@@ -93,8 +93,8 @@ public class NetherPortalBlock extends Block {
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
-        if (rand.nextInt(100) == 0) {
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (random.nextInt(100) == 0) {
             level.playLocalSound(
                 pos.getX() + 0.5,
                 pos.getY() + 0.5,
@@ -102,25 +102,25 @@ public class NetherPortalBlock extends Block {
                 SoundEvents.PORTAL_AMBIENT,
                 SoundSource.BLOCKS,
                 0.5F,
-                rand.nextFloat() * 0.4F + 0.8F,
+                random.nextFloat() * 0.4F + 0.8F,
                 false
             );
         }
 
         for (int i = 0; i < 4; i++) {
-            double d = pos.getX() + rand.nextDouble();
-            double e = pos.getY() + rand.nextDouble();
-            double f = pos.getZ() + rand.nextDouble();
-            double g = (rand.nextFloat() - 0.5) * 0.5;
-            double h = (rand.nextFloat() - 0.5) * 0.5;
-            double j = (rand.nextFloat() - 0.5) * 0.5;
-            int k = rand.nextInt(2) * 2 - 1;
+            double d = pos.getX() + random.nextDouble();
+            double e = pos.getY() + random.nextDouble();
+            double f = pos.getZ() + random.nextDouble();
+            double g = (random.nextFloat() - 0.5) * 0.5;
+            double h = (random.nextFloat() - 0.5) * 0.5;
+            double j = (random.nextFloat() - 0.5) * 0.5;
+            int k = random.nextInt(2) * 2 - 1;
             if (!level.getBlockState(pos.west()).is(this) && !level.getBlockState(pos.east()).is(this)) {
                 d = pos.getX() + 0.5 + 0.25 * k;
-                g = rand.nextFloat() * 2.0F * k;
+                g = random.nextFloat() * 2.0F * k;
             } else {
                 f = pos.getZ() + 0.5 + 0.25 * k;
-                j = rand.nextFloat() * 2.0F * k;
+                j = random.nextFloat() * 2.0F * k;
             }
 
             level.addParticle(ParticleTypes.PORTAL, d, e, f, g, h, j);
@@ -134,7 +134,7 @@ public class NetherPortalBlock extends Block {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState rotate(BlockState state, Rotation rot) {

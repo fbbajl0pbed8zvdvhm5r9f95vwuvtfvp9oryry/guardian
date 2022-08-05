@@ -2,9 +2,9 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
@@ -25,7 +25,7 @@ public class WeightedPlacedFeature {
         this.chance = chance;
     }
 
-    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, Random random, BlockPos pos) {
+    public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos pos) {
         return this.feature.value().place(level, chunkGenerator, random, pos);
     }
 }

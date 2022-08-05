@@ -34,9 +34,9 @@ public record PiecesContainer(List<StructurePiece> pieces) {
         return this.pieces.isEmpty();
     }
 
-    public boolean isInsidePiece(BlockPos pos) {
+    public boolean isInsidePiece(BlockPos blockPos) {
         for (StructurePiece structurePiece : this.pieces) {
-            if (structurePiece.getBoundingBox().isInside(pos)) {
+            if (structurePiece.getBoundingBox().isInside(blockPos)) {
                 return true;
             }
         }

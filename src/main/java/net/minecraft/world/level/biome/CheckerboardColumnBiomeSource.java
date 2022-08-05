@@ -30,11 +30,6 @@ public class CheckerboardColumnBiomeSource extends BiomeSource {
     }
 
     @Override
-    public BiomeSource withSeed(long seed) {
-        return this;
-    }
-
-    @Override
     public Holder<Biome> getNoiseBiome(int x, int y, int z, Climate.Sampler sampler) {
         return this.allowedBiomes.get(Math.floorMod((x >> this.bitShift) + (z >> this.bitShift), this.allowedBiomes.size()));
     }

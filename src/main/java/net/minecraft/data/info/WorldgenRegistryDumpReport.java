@@ -1,7 +1,5 @@
 package net.minecraft.data.info;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DynamicOps;
@@ -13,82 +11,51 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
-import net.minecraft.data.HashCache;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.dimension.LevelStem;
-import net.minecraft.world.level.levelgen.WorldGenSettings;
 import org.slf4j.Logger;
 
 public class WorldgenRegistryDumpReport implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private final DataGenerator generator;
 
     public WorldgenRegistryDumpReport(DataGenerator generator) {
         this.generator = generator;
     }
 
-    /**
-     * Performs this provider's action.
-     */
     @Override
-    public void run(HashCache cache) {
-        Path path = this.generator.getOutputFolder();
+    public void run(CachedOutput output) {
         RegistryAccess registryAccess = RegistryAccess.BUILTIN.get();
-        int i = 0;
-        Registry<LevelStem> registry = DimensionType.defaultDimensions(registryAccess, 0L, false);
-        ChunkGenerator chunkGenerator = WorldGenSettings.makeDefaultOverworld(registryAccess, 0L, false);
-        Registry<LevelStem> registry2 = WorldGenSettings.withOverworld(
-            registryAccess.ownedRegistryOrThrow(Registry.DIMENSION_TYPE_REGISTRY), registry, chunkGenerator
-        );
         DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, registryAccess);
         RegistryAccess.knownRegistries()
-            .forEach(registryData -> dumpRegistryCap(cache, path, registryAccess, dynamicOps, (RegistryAccess.RegistryData<?>)registryData));
-        dumpRegistry(path, cache, dynamicOps, Registry.LEVEL_STEM_REGISTRY, registry2, LevelStem.CODEC);
+            .forEach(registryData -> this.dumpRegistryCap(output, registryAccess, dynamicOps, (RegistryAccess.RegistryData<?>)registryData));
     }
 
-    private static <T> void dumpRegistryCap(
-        HashCache hashCache, Path path, RegistryAccess registryAccess, DynamicOps<JsonElement> dynamicOps, RegistryAccess.RegistryData<T> registryData
+    private <T> void dumpRegistryCap(
+        CachedOutput cachedOutput, RegistryAccess registryAccess, DynamicOps<JsonElement> dynamicOps, RegistryAccess.RegistryData<T> registryData
     ) {
-        dumpRegistry(path, hashCache, dynamicOps, registryData.key(), registryAccess.ownedRegistryOrThrow(registryData.key()), registryData.codec());
-    }
+        ResourceKey<? extends Registry<T>> resourceKey = registryData.key();
+        Registry<T> registry = registryAccess.ownedRegistryOrThrow(resourceKey);
+        DataGenerator.PathProvider pathProvider = this.generator.createPathProvider(DataGenerator.Target.REPORTS, resourceKey.location().getPath());
 
-    private static <E, T extends Registry<E>> void dumpRegistry(
-        Path path, HashCache hashCache, DynamicOps<JsonElement> dynamicOps, ResourceKey<? extends T> resourceKey, T registry, Encoder<E> encoder
-    ) {
-        for (Entry<ResourceKey<E>, E> entry : registry.entrySet()) {
-            Path path2 = createPath(path, resourceKey.location(), entry.getKey().location());
-            dumpValue(path2, hashCache, dynamicOps, encoder, entry.getValue());
+        for (Entry<ResourceKey<T>, T> entry : registry.entrySet()) {
+            dumpValue(pathProvider.json(entry.getKey().location()), cachedOutput, dynamicOps, registryData.codec(), entry.getValue());
         }
     }
 
-    private static <E> void dumpValue(Path path, HashCache hashCache, DynamicOps<JsonElement> dynamicOps, Encoder<E> encoder, E object) {
+    private static <E> void dumpValue(Path path, CachedOutput cachedOutput, DynamicOps<JsonElement> dynamicOps, Encoder<E> encoder, E object) {
         try {
             Optional<JsonElement> optional = encoder.encodeStart(dynamicOps, object)
                 .resultOrPartial(string -> LOGGER.error("Couldn't serialize element {}: {}", path, string));
             if (optional.isPresent()) {
-                DataProvider.save(GSON, hashCache, optional.get(), path);
+                DataProvider.saveStable(cachedOutput, optional.get(), path);
             }
         } catch (IOException iOException) {
             LOGGER.error("Couldn't save element {}", path, iOException);
         }
-    }
-
-    private static Path createPath(Path path, ResourceLocation resourceLocation, ResourceLocation resourceLocation2) {
-        return resolveTopPath(path)
-            .resolve(resourceLocation2.getNamespace())
-            .resolve(resourceLocation.getPath())
-            .resolve(resourceLocation2.getPath() + ".json");
-    }
-
-    private static Path resolveTopPath(Path path) {
-        return path.resolve("reports").resolve("worldgen");
     }
 
     /**

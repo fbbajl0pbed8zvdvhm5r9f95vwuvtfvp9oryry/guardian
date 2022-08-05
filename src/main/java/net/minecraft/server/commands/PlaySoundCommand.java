@@ -13,7 +13,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.commands.synchronization.SuggestionProviders;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundCustomSoundPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,7 +21,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
 
 public class PlaySoundCommand {
-    private static final SimpleCommandExceptionType ERROR_TOO_FAR = new SimpleCommandExceptionType(new TranslatableComponent("commands.playsound.failed"));
+    private static final SimpleCommandExceptionType ERROR_TOO_FAR = new SimpleCommandExceptionType(Component.translatable("commands.playsound.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         RequiredArgumentBuilder<CommandSourceStack, ResourceLocation> requiredArgumentBuilder = Commands.argument("sound", ResourceLocationArgument.id())
@@ -125,6 +125,7 @@ public class PlaySoundCommand {
     ) throws CommandSyntaxException {
         double d = Math.pow(volume > 1.0F ? volume * 16.0F : 16.0, 2.0);
         int i = 0;
+        long l = source.getLevel().getRandom().nextLong();
 
         for (ServerPlayer serverPlayer : targets) {
             double e = pos.x - serverPlayer.getX();
@@ -143,7 +144,7 @@ public class PlaySoundCommand {
                 j = minVolume;
             }
 
-            serverPlayer.connection.send(new ClientboundCustomSoundPacket(sound, category, vec3, j, pitch));
+            serverPlayer.connection.send(new ClientboundCustomSoundPacket(sound, category, vec3, j, pitch, l));
             i++;
         }
 
@@ -152,9 +153,9 @@ public class PlaySoundCommand {
         }
 
         if (targets.size() == 1) {
-            source.sendSuccess(new TranslatableComponent("commands.playsound.success.single", sound, targets.iterator().next().getDisplayName()), true);
+            source.sendSuccess(Component.translatable("commands.playsound.success.single", sound, targets.iterator().next().getDisplayName()), true);
         } else {
-            source.sendSuccess(new TranslatableComponent("commands.playsound.success.multiple", sound, targets.size()), true);
+            source.sendSuccess(Component.translatable("commands.playsound.success.multiple", sound, targets.size()), true);
         }
 
         return i;

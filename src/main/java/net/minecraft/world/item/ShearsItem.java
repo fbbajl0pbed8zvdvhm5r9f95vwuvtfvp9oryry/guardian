@@ -22,7 +22,7 @@ public class ShearsItem extends Item {
     }
 
     /**
-     * Called when a Block is destroyed using this Item. Return true to trigger the "Use Item" statistic.
+     * Called when a {@link net.minecraft.world.level.block.Block} is destroyed using this Item. Return {@code true} to trigger the "Use Item" statistic.
      */
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entityLiving) {
@@ -63,7 +63,7 @@ public class ShearsItem extends Item {
     }
 
     /**
-     * Called when this item is used when targetting a Block
+     * Called when this item is used when targeting a Block
      */
     @Override
     public InteractionResult useOn(UseOnContext context) {

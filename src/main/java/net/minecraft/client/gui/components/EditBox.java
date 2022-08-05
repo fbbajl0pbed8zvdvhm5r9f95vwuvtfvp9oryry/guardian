@@ -27,7 +27,6 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
@@ -110,7 +109,7 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     @Override
     protected MutableComponent createNarrationMessage() {
         Component component = this.getMessage();
-        return new TranslatableComponent("gui.narrate.editBox", component, this.value);
+        return Component.translatable("gui.narrate.editBox", component, this.value);
     }
 
     /**
@@ -138,7 +137,7 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     }
 
     /**
-     * returns the text between the cursor and selectionEnd
+     * Returns the text between the cursor and selectionEnd.
      */
     public String getHighlighted() {
         int i = Math.min(this.cursorPos, this.highlightPos);
@@ -558,14 +557,14 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     }
 
     /**
-     * returns the maximum number of character that can be contained in this textbox
+     * Returns the maximum number of character that can be contained in this textbox.
      */
     private int getMaxLength() {
         return this.maxLength;
     }
 
     /**
-     * returns the current position of the cursor
+     * Returns the current position of the cursor.
      */
     public int getCursorPosition() {
         return this.cursorPos;
@@ -579,7 +578,7 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     }
 
     /**
-     * Sets whether or not the background and outline of this text box should be drawn.
+     * Sets whether the background and outline of this text box should be drawn.
      */
     public void setBordered(boolean enableBackgroundDrawing) {
         this.bordered = enableBackgroundDrawing;
@@ -628,7 +627,7 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     }
 
     /**
-     * returns the width of the textbox depending on if background drawing is enabled
+     * Returns the width of the textbox depending on if background drawing is enabled.
      */
     public int getInnerWidth() {
         return this.isBordered() ? this.width - 8 : this.width;
@@ -670,14 +669,14 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     }
 
     /**
-     * returns true if this textbox is visible
+     * Returns {@code true} if this textbox is visible.
      */
     public boolean isVisible() {
         return this.visible;
     }
 
     /**
-     * Sets whether or not this textbox is visible
+     * Sets whether this textbox is visible.
      */
     public void setVisible(boolean isVisible) {
         this.visible = isVisible;
@@ -697,7 +696,7 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
 
     @Override
     public void updateNarration(NarrationElementOutput narrationElementOutput) {
-        narrationElementOutput.add(NarratedElementType.TITLE, new TranslatableComponent("narration.edit_box", this.getValue()));
+        narrationElementOutput.add(NarratedElementType.TITLE, Component.translatable("narration.edit_box", this.getValue()));
     }
 }
 

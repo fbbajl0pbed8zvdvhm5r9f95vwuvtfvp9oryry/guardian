@@ -3,21 +3,20 @@ package net.minecraft.client.gui.screens.controls;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Option;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.MouseSettingsScreen;
 import net.minecraft.client.gui.screens.OptionsSubScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 public class ControlsScreen extends OptionsSubScreen {
     private static final int ROW_SPACING = 24;
 
     public ControlsScreen(Screen lastScreen, Options options) {
-        super(lastScreen, options, new TranslatableComponent("controls.title"));
+        super(lastScreen, options, Component.translatable("controls.title"));
     }
 
     @Override
@@ -32,20 +31,18 @@ public class ControlsScreen extends OptionsSubScreen {
                 k,
                 150,
                 20,
-                new TranslatableComponent("options.mouse_settings"),
+                Component.translatable("options.mouse_settings"),
                 button -> this.minecraft.setScreen(new MouseSettingsScreen(this, this.options))
             )
         );
         this.addRenderableWidget(
-            new Button(
-                j, k, 150, 20, new TranslatableComponent("controls.keybinds"), button -> this.minecraft.setScreen(new KeyBindsScreen(this, this.options))
-            )
+            new Button(j, k, 150, 20, Component.translatable("controls.keybinds"), button -> this.minecraft.setScreen(new KeyBindsScreen(this, this.options)))
         );
         k += 24;
-        this.addRenderableWidget(Option.TOGGLE_CROUCH.createButton(this.options, i, k, 150));
-        this.addRenderableWidget(Option.TOGGLE_SPRINT.createButton(this.options, j, k, 150));
+        this.addRenderableWidget(this.options.toggleCrouch().createButton(this.options, i, k, 150));
+        this.addRenderableWidget(this.options.toggleSprint().createButton(this.options, j, k, 150));
         k += 24;
-        this.addRenderableWidget(Option.AUTO_JUMP.createButton(this.options, i, k, 150));
+        this.addRenderableWidget(this.options.autoJump().createButton(this.options, i, k, 150));
         k += 24;
         this.addRenderableWidget(new Button(this.width / 2 - 100, k, 200, 20, CommonComponents.GUI_DONE, button -> this.minecraft.setScreen(this.lastScreen)));
     }

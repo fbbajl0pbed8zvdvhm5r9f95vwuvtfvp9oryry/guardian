@@ -12,12 +12,12 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
 import java.util.Map.Entry;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -61,8 +61,8 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         if (stack.is(Items.SUSPICIOUS_STEW) && !this.effectDurationMap.isEmpty()) {
-            Random random = context.getRandom();
-            int i = random.nextInt(this.effectDurationMap.size());
+            RandomSource randomSource = context.getRandom();
+            int i = randomSource.nextInt(this.effectDurationMap.size());
             Entry<MobEffect, NumberProvider> entry = Iterables.get(this.effectDurationMap.entrySet(), i);
             MobEffect mobEffect = entry.getKey();
             int j = entry.getValue().getInt(context);
@@ -82,7 +82,7 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<SetStewEffectFunction.Builder> {
-        private final Map<MobEffect, NumberProvider> effectDurationMap = Maps.newHashMap();
+        private final Map<MobEffect, NumberProvider> effectDurationMap = Maps.newLinkedHashMap();
 
         protected SetStewEffectFunction.Builder getThis() {
             return this;
@@ -125,7 +125,7 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
         }
 
         public SetStewEffectFunction deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
-            Map<MobEffect, NumberProvider> map = Maps.newHashMap();
+            Map<MobEffect, NumberProvider> map = Maps.newLinkedHashMap();
             if (object.has("effects")) {
                 for (JsonElement jsonElement : GsonHelper.getAsJsonArray(object, "effects")) {
                     String string = GsonHelper.getAsString(jsonElement.getAsJsonObject(), "type");

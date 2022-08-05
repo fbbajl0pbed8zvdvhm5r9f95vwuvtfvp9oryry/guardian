@@ -13,6 +13,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.entity.BannerPattern;
@@ -62,9 +64,13 @@ public class Sheets {
         .map(color -> new Material(SHULKER_SHEET, new ResourceLocation("entity/shulker/shulker_" + color)))
         .collect(ImmutableList.toImmutableList());
     public static final Map<WoodType, Material> SIGN_MATERIALS = WoodType.values().collect(Collectors.toMap(Function.identity(), Sheets::createSignMaterial));
-    public static final Map<BannerPattern, Material> BANNER_MATERIALS = Arrays.stream(BannerPattern.values())
+    public static final Map<ResourceKey<BannerPattern>, Material> BANNER_MATERIALS = Registry.BANNER_PATTERN
+        .registryKeySet()
+        .stream()
         .collect(Collectors.toMap(Function.identity(), Sheets::createBannerMaterial));
-    public static final Map<BannerPattern, Material> SHIELD_MATERIALS = Arrays.stream(BannerPattern.values())
+    public static final Map<ResourceKey<BannerPattern>, Material> SHIELD_MATERIALS = Registry.BANNER_PATTERN
+        .registryKeySet()
+        .stream()
         .collect(Collectors.toMap(Function.identity(), Sheets::createShieldMaterial));
     public static final Material[] BED_TEXTURES = Arrays.stream(DyeColor.values())
         .sorted(Comparator.comparingInt(DyeColor::getId))
@@ -152,19 +158,19 @@ public class Sheets {
         return SIGN_MATERIALS.get(woodType);
     }
 
-    private static Material createBannerMaterial(BannerPattern bannerPattern) {
-        return new Material(BANNER_SHEET, bannerPattern.location(true));
+    private static Material createBannerMaterial(ResourceKey<BannerPattern> bannerPattern) {
+        return new Material(BANNER_SHEET, BannerPattern.location(bannerPattern, true));
     }
 
-    public static Material getBannerMaterial(BannerPattern bannerPattern) {
+    public static Material getBannerMaterial(ResourceKey<BannerPattern> bannerPattern) {
         return BANNER_MATERIALS.get(bannerPattern);
     }
 
-    private static Material createShieldMaterial(BannerPattern bannerPattern) {
-        return new Material(SHIELD_SHEET, bannerPattern.location(false));
+    private static Material createShieldMaterial(ResourceKey<BannerPattern> bannerPattern) {
+        return new Material(SHIELD_SHEET, BannerPattern.location(bannerPattern, false));
     }
 
-    public static Material getShieldMaterial(BannerPattern bannerPattern) {
+    public static Material getShieldMaterial(ResourceKey<BannerPattern> bannerPattern) {
         return SHIELD_MATERIALS.get(bannerPattern);
     }
 

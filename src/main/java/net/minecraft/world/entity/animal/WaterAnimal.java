@@ -1,8 +1,8 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -44,11 +44,8 @@ public abstract class WaterAnimal extends PathfinderMob {
         return 120;
     }
 
-    /**
-     * Get the experience points the entity currently has.
-     */
     @Override
-    protected int getExperienceReward(Player player) {
+    public int getExperienceReward() {
         return 1 + this.level.random.nextInt(3);
     }
 
@@ -85,7 +82,7 @@ public abstract class WaterAnimal extends PathfinderMob {
     }
 
     public static boolean checkSurfaceWaterAnimalSpawnRules(
-        EntityType<? extends WaterAnimal> entityType, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random rand
+        EntityType<? extends WaterAnimal> waterAnimal, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random
     ) {
         int i = level.getSeaLevel();
         int j = i - 13;

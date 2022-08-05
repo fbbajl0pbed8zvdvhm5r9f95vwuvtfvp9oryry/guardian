@@ -14,9 +14,9 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.ConfiguredStructureTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.StructureTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -205,7 +205,7 @@ public class Dolphin extends WaterAnimal {
     }
 
     /**
-     * The speed it takes to move the entityliving's rotationPitch through the faceEntity method. This is only currently use in wolves.
+     * The speed it takes to move the entity's rotationPitch through the faceEntity method. This is only currently use in wolves.
      */
     @Override
     public int getMaxHeadXRot() {
@@ -229,7 +229,7 @@ public class Dolphin extends WaterAnimal {
     }
 
     /**
-     * Tests if this entity should pickup a weapon or an armor. Entity drops current weapon or armor if the new one is better.
+     * Tests if this entity should pick up a weapon or an armor piece. Entity drops current weapon or armor if the new one is better.
      */
     @Override
     protected void pickUpItem(ItemEntity itemEntity) {
@@ -238,7 +238,7 @@ public class Dolphin extends WaterAnimal {
             if (this.canHoldItem(itemStack)) {
                 this.onItemPickup(itemEntity);
                 this.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
-                this.handDropChances[EquipmentSlot.MAINHAND.getIndex()] = 2.0F;
+                this.setGuaranteedDrop(EquipmentSlot.MAINHAND);
                 this.take(itemEntity, itemStack.getCount());
                 itemEntity.discard();
             }
@@ -421,7 +421,7 @@ public class Dolphin extends WaterAnimal {
                 this.stuck = false;
                 this.dolphin.getNavigation().stop();
                 BlockPos blockPos = this.dolphin.blockPosition();
-                BlockPos blockPos2 = serverLevel.findNearestMapFeature(ConfiguredStructureTags.DOLPHIN_LOCATED, blockPos, 50, false);
+                BlockPos blockPos2 = serverLevel.findNearestMapStructure(StructureTags.DOLPHIN_LOCATED, blockPos, 50, false);
                 if (blockPos2 != null) {
                     this.dolphin.setTreasurePos(blockPos2);
                     serverLevel.broadcastEntityEvent(this.dolphin, (byte)38);

@@ -74,10 +74,10 @@ public class AssetIndex {
         return this.rootFiles.get(path);
     }
 
-    public Collection<ResourceLocation> getFiles(String path, String namespace, int maxDepth, Predicate<String> filter) {
+    public Collection<ResourceLocation> getFiles(String path, String namespace, Predicate<ResourceLocation> filter) {
         return this.namespacedFiles.keySet().stream().filter(location -> {
             String string3 = location.getPath();
-            return location.getNamespace().equals(namespace) && !string3.endsWith(".mcmeta") && string3.startsWith(path + "/") && filter.test(string3);
+            return location.getNamespace().equals(namespace) && !string3.endsWith(".mcmeta") && string3.startsWith(path + "/") && filter.test(location);
         }).collect(Collectors.toList());
     }
 }

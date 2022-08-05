@@ -1,20 +1,23 @@
 package net.minecraft.network.protocol.game;
 
+import java.util.Optional;
+import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.world.effect.MobEffect;
 
 public class ServerboundSetBeaconPacket implements Packet<ServerGamePacketListener> {
-    private final int primary;
-    private final int secondary;
+    private final Optional<MobEffect> primary;
+    private final Optional<MobEffect> secondary;
 
-    public ServerboundSetBeaconPacket(int primary, int secondary) {
+    public ServerboundSetBeaconPacket(Optional<MobEffect> primary, Optional<MobEffect> secondary) {
         this.primary = primary;
         this.secondary = secondary;
     }
 
     public ServerboundSetBeaconPacket(FriendlyByteBuf buffer) {
-        this.primary = buffer.readVarInt();
-        this.secondary = buffer.readVarInt();
+        this.primary = buffer.readOptional(friendlyByteBuf -> friendlyByteBuf.readById(Registry.MOB_EFFECT));
+        this.secondary = buffer.readOptional(friendlyByteBuf -> friendlyByteBuf.readById(Registry.MOB_EFFECT));
     }
 
     /**
@@ -22,8 +25,8 @@ public class ServerboundSetBeaconPacket implements Packet<ServerGamePacketListen
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeVarInt(this.primary);
-        buffer.writeVarInt(this.secondary);
+        buffer.writeOptional(this.primary, (friendlyByteBuf, mobEffect) -> friendlyByteBuf.writeId(Registry.MOB_EFFECT, mobEffect));
+        buffer.writeOptional(this.secondary, (friendlyByteBuf, mobEffect) -> friendlyByteBuf.writeId(Registry.MOB_EFFECT, mobEffect));
     }
 
     /**
@@ -33,11 +36,11 @@ public class ServerboundSetBeaconPacket implements Packet<ServerGamePacketListen
         handler.handleSetBeaconPacket(this);
     }
 
-    public int getPrimary() {
+    public Optional<MobEffect> getPrimary() {
         return this.primary;
     }
 
-    public int getSecondary() {
+    public Optional<MobEffect> getSecondary() {
         return this.secondary;
     }
 }

@@ -1,7 +1,6 @@
 package net.minecraft.world.level.material;
 
 import java.util.Optional;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,6 +10,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
@@ -43,7 +43,7 @@ public abstract class LavaFluid extends FlowingFluid {
     }
 
     @Override
-    public void animateTick(Level level, BlockPos pos, FluidState state, Random random) {
+    public void animateTick(Level level, BlockPos pos, FluidState state, RandomSource random) {
         BlockPos blockPos = pos.above();
         if (level.getBlockState(blockPos).isAir() && !level.getBlockState(blockPos).isSolidRender(level, blockPos)) {
             if (random.nextInt(100) == 0) {
@@ -72,7 +72,7 @@ public abstract class LavaFluid extends FlowingFluid {
     }
 
     @Override
-    public void randomTick(Level level, BlockPos pos, FluidState state, Random random) {
+    public void randomTick(Level level, BlockPos pos, FluidState state, RandomSource random) {
         if (level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
             int i = random.nextInt(3);
             if (i > 0) {

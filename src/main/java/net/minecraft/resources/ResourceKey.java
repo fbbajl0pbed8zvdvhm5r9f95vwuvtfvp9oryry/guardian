@@ -5,7 +5,6 @@ import com.mojang.serialization.Codec;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
 import net.minecraft.core.Registry;
 
 /**
@@ -27,8 +26,8 @@ public class ResourceKey<T> {
      */
     private final ResourceLocation location;
 
-    public static <T> Codec<ResourceKey<T>> codec(ResourceKey<? extends Registry<T>> resourceKey) {
-        return ResourceLocation.CODEC.xmap(resourceLocation -> create(resourceKey, resourceLocation), ResourceKey::location);
+    public static <T> Codec<ResourceKey<T>> codec(ResourceKey<? extends Registry<T>> registryKey) {
+        return ResourceLocation.CODEC.xmap(resourceLocation -> create(registryKey, resourceLocation), ResourceKey::location);
     }
 
     /**
@@ -69,8 +68,8 @@ public class ResourceKey<T> {
         return this.registryName.equals(registryKey.location());
     }
 
-    public <E> Optional<ResourceKey<E>> cast(ResourceKey<? extends Registry<E>> resourceKey) {
-        return this.isFor(resourceKey) ? Optional.of((ResourceKey<E>)this) : Optional.empty();
+    public <E> Optional<ResourceKey<E>> cast(ResourceKey<? extends Registry<E>> registryKey) {
+        return this.isFor(registryKey) ? Optional.of((ResourceKey<E>)this) : Optional.empty();
     }
 
     public ResourceLocation location() {
@@ -79,13 +78,6 @@ public class ResourceKey<T> {
 
     public ResourceLocation registry() {
         return this.registryName;
-    }
-
-    /**
-     * @return a function that maps a {@link net.minecraft.resources.ResourceLocation} to an equivalent child {@code ResourceKey} of the specified {@code registryKey}.
-     */
-    public static <T> Function<ResourceLocation, ResourceKey<T>> elementKey(ResourceKey<? extends Registry<T>> registryKey) {
-        return resourceLocation -> create(registryKey, resourceLocation);
     }
 }
 

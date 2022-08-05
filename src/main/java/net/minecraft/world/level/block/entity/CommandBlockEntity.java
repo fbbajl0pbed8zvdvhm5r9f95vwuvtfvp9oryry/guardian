@@ -17,9 +17,6 @@ public class CommandBlockEntity extends BlockEntity {
     private boolean auto;
     private boolean conditionMet;
     private final BaseCommandBlock commandBlock = new BaseCommandBlock() {
-        /**
-         * Sets the command.
-         */
         @Override
         public void setCommand(String command) {
             super.setCommand(command);

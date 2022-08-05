@@ -7,9 +7,9 @@ import java.io.IOException;
 public class LongTag extends NumericTag {
     private static final int SELF_SIZE_IN_BITS = 128;
     public static final TagType<LongTag> TYPE = new TagType.StaticSize<LongTag>() {
-        public LongTag load(DataInput input, int depth, NbtAccounter accounter) throws IOException {
-            accounter.accountBits(128L);
-            return LongTag.valueOf(input.readLong());
+        public LongTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
+            nbtAccounter.accountBits(128L);
+            return LongTag.valueOf(dataInput.readLong());
         }
 
         @Override

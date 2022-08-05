@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.ListIterator;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ThreadFactory;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -23,8 +24,8 @@ import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -51,20 +52,20 @@ public class WorldUpgrader {
     private volatile int converted;
     private volatile int skipped;
     private final Object2FloatMap<ResourceKey<Level>> progressMap = Object2FloatMaps.synchronize(new Object2FloatOpenCustomHashMap<>(Util.identityStrategy()));
-    private volatile Component status = new TranslatableComponent("optimizeWorld.stage.counting");
+    private volatile Component status = Component.translatable("optimizeWorld.stage.counting");
     private static final Pattern REGEX = Pattern.compile("^r\\.(-?[0-9]+)\\.(-?[0-9]+)\\.mca$");
     private final DimensionDataStorage overworldDataStorage;
 
-    public WorldUpgrader(LevelStorageSource.LevelStorageAccess levelStorageAccess, DataFixer dataFixer, WorldGenSettings worldGenSettings, boolean bl) {
+    public WorldUpgrader(LevelStorageSource.LevelStorageAccess levelStorage, DataFixer dataFixer, WorldGenSettings worldGenSettings, boolean eraseCache) {
         this.worldGenSettings = worldGenSettings;
-        this.eraseCache = bl;
+        this.eraseCache = eraseCache;
         this.dataFixer = dataFixer;
-        this.levelStorage = levelStorageAccess;
+        this.levelStorage = levelStorage;
         this.overworldDataStorage = new DimensionDataStorage(this.levelStorage.getDimensionPath(Level.OVERWORLD).resolve("data").toFile(), dataFixer);
         this.thread = THREAD_FACTORY.newThread(this::work);
         this.thread.setUncaughtExceptionHandler((thread, throwable) -> {
             LOGGER.error("Error upgrading world", throwable);
-            this.status = new TranslatableComponent("optimizeWorld.stage.failed");
+            this.status = Component.translatable("optimizeWorld.stage.failed");
             this.finished = true;
         });
         this.thread.start();
@@ -104,7 +105,7 @@ public class WorldUpgrader {
 
             ImmutableMap<ResourceKey<Level>, ChunkStorage> immutableMap2 = builder2.build();
             long l = Util.getMillis();
-            this.status = new TranslatableComponent("optimizeWorld.stage.upgrading");
+            this.status = Component.translatable("optimizeWorld.stage.upgrading");
 
             while (this.running) {
                 boolean bl = false;
@@ -118,7 +119,7 @@ public class WorldUpgrader {
                         boolean bl2 = false;
 
                         try {
-                            CompoundTag compoundTag = chunkStorage.read(chunkPos);
+                            CompoundTag compoundTag = chunkStorage.read(chunkPos).join().orElse(null);
                             if (compoundTag != null) {
                                 int i = ChunkStorage.getVersion(compoundTag);
                                 ChunkGenerator chunkGenerator = this.worldGenSettings
@@ -139,6 +140,15 @@ public class WorldUpgrader {
                                     compoundTag2.remove("Heightmaps");
                                     bl3 = bl3 || compoundTag2.contains("isLightOn");
                                     compoundTag2.remove("isLightOn");
+                                    ListTag listTag = compoundTag2.getList("sections", 10);
+
+                                    for (int j = 0; j < listTag.size(); j++) {
+                                        CompoundTag compoundTag3 = listTag.getCompound(j);
+                                        bl3 = bl3 || compoundTag3.contains("BlockLight");
+                                        compoundTag3.remove("BlockLight");
+                                        bl3 = bl3 || compoundTag3.contains("SkyLight");
+                                        compoundTag3.remove("SkyLight");
+                                    }
                                 }
 
                                 if (bl3) {
@@ -146,15 +156,13 @@ public class WorldUpgrader {
                                     bl2 = true;
                                 }
                             }
-                        } catch (ReportedException reportedException) {
-                            Throwable throwable = reportedException.getCause();
+                        } catch (ReportedException | CompletionException runtimeException) {
+                            Throwable throwable = runtimeException.getCause();
                             if (!(throwable instanceof IOException)) {
-                                throw reportedException;
+                                throw runtimeException;
                             }
 
                             LOGGER.error("Error upgrading chunk {}", chunkPos, throwable);
-                        } catch (IOException iOException) {
-                            LOGGER.error("Error upgrading chunk {}", chunkPos, iOException);
                         }
 
                         if (bl2) {
@@ -177,13 +185,13 @@ public class WorldUpgrader {
                 }
             }
 
-            this.status = new TranslatableComponent("optimizeWorld.stage.finished");
+            this.status = Component.translatable("optimizeWorld.stage.finished");
 
             for (ChunkStorage chunkStorage2 : immutableMap2.values()) {
                 try {
                     chunkStorage2.close();
-                } catch (IOException iOException2) {
-                    LOGGER.error("Error upgrading chunk", iOException2);
+                } catch (IOException iOException) {
+                    LOGGER.error("Error upgrading chunk", iOException);
                 }
             }
 

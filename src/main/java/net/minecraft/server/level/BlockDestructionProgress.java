@@ -22,7 +22,7 @@ public class BlockDestructionProgress implements Comparable<BlockDestructionProg
     }
 
     /**
-     * inserts damage value into this partially destroyed Block. -1 causes client renderer to delete it, otherwise ranges from 1 to 10
+     * Inserts damage value into this partially destroyed Block. -1 causes client renderer to delete it, otherwise ranges from 1 to 10.
      */
     public void setProgress(int damage) {
         if (damage > 10) {
@@ -37,14 +37,14 @@ public class BlockDestructionProgress implements Comparable<BlockDestructionProg
     }
 
     /**
-     * saves the current Cloud update tick into the PartiallyDestroyedBlock
+     * Saves the current Cloud update tick into the PartiallyDestroyedBlock.
      */
     public void updateTick(int createdAtCloudUpdateTick) {
         this.updatedRenderTick = createdAtCloudUpdateTick;
     }
 
     /**
-     * retrieves the 'date' at which the PartiallyDestroyedBlock was created
+     * Retrieves the 'date' at which the PartiallyDestroyedBlock was created.
      */
     public int getUpdatedRenderTick() {
         return this.updatedRenderTick;

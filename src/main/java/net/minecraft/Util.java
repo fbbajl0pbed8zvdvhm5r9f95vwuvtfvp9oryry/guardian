@@ -12,6 +12,10 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import it.unimi.dsi.fastutil.Hash.Strategy;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.io.File;
 import java.io.IOException;
 import java.lang.management.ManagementFactory;
@@ -27,29 +31,35 @@ import java.security.AccessController;
 import java.security.PrivilegedActionException;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
 import java.util.UUID;
 import java.util.Map.Entry;
+import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.ForkJoinWorkerThread;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.function.LongSupplier;
+import java.util.function.IntFunction;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.function.ToIntFunction;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -58,9 +68,10 @@ import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.TimeSource;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.world.level.block.state.properties.Property;
-import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 
 public class Util {
@@ -71,7 +82,8 @@ public class Util {
     private static final ExecutorService BOOTSTRAP_EXECUTOR = makeExecutor("Bootstrap");
     private static final ExecutorService BACKGROUND_EXECUTOR = makeExecutor("Main");
     private static final ExecutorService IO_POOL = makeIoExecutor();
-    public static LongSupplier timeSource = System::nanoTime;
+    private static final DateTimeFormatter FILENAME_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss", Locale.ROOT);
+    public static TimeSource.NanoTimeSource timeSource = System::nanoTime;
     public static final Ticker TICKER = new Ticker() {
         @Override
         public long read() {
@@ -108,6 +120,10 @@ public class Util {
 
     public static long getEpochMillis() {
         return Instant.now().toEpochMilli();
+    }
+
+    public static String getFilenameFormattedDateTime() {
+        return FILENAME_DATE_TIME_FORMATTER.format(ZonedDateTime.now());
     }
 
     private static ExecutorService makeExecutor(String serviceName) {
@@ -217,7 +233,7 @@ public class Util {
             System.exit(-1);
         }
 
-        LOGGER.error(String.format("Caught exception in thread %s", thread), throwable);
+        LOGGER.error(String.format(Locale.ROOT, "Caught exception in thread %s", thread), throwable);
     }
 
     @Nullable
@@ -345,6 +361,15 @@ public class Util {
         return object;
     }
 
+    @Nullable
+    public static <T, R> R mapNullable(@Nullable T object, Function<T, R> function) {
+        return object == null ? null : function.apply(object);
+    }
+
+    public static <T, R> R mapNullable(@Nullable T object, Function<T, R> function, R object2) {
+        return object == null ? object2 : function.apply(object);
+    }
+
     public static <K> Strategy<K> identityStrategy() {
         return Util.IdentityStrategy.INSTANCE;
     }
@@ -366,21 +391,36 @@ public class Util {
     }
 
     public static <V> CompletableFuture<List<V>> sequenceFailFast(List<? extends CompletableFuture<? extends V>> completableFutures) {
-        List<V> list = Lists.newArrayListWithCapacity(completableFutures.size());
-        CompletableFuture<?>[] completableFutures2 = new CompletableFuture[completableFutures.size()];
-        CompletableFuture<Void> completableFuture = new CompletableFuture<>();
-        completableFutures.forEach(completableFuture2 -> {
-            int i = list.size();
-            list.add(null);
-            completableFutures2[i] = completableFuture2.whenComplete((object, throwable) -> {
+        CompletableFuture<List<V>> completableFuture = new CompletableFuture<>();
+        return fallibleSequence(completableFutures, completableFuture::completeExceptionally).applyToEither(completableFuture, Function.identity());
+    }
+
+    public static <V> CompletableFuture<List<V>> sequenceFailFastAndCancel(List<? extends CompletableFuture<? extends V>> list) {
+        CompletableFuture<List<V>> completableFuture = new CompletableFuture<>();
+        return fallibleSequence(list, throwable -> {
+            for (CompletableFuture<? extends V> completableFuture2 : list) {
+                completableFuture2.cancel(true);
+            }
+
+            completableFuture.completeExceptionally(throwable);
+        }).applyToEither(completableFuture, Function.identity());
+    }
+
+    private static <V> CompletableFuture<List<V>> fallibleSequence(List<? extends CompletableFuture<? extends V>> list, Consumer<Throwable> consumer) {
+        List<V> list2 = Lists.newArrayListWithCapacity(list.size());
+        CompletableFuture<?>[] completableFutures = new CompletableFuture[list.size()];
+        list.forEach(completableFuture -> {
+            int i = list2.size();
+            list2.add(null);
+            completableFutures[i] = completableFuture.whenComplete((object, throwable) -> {
                 if (throwable != null) {
-                    completableFuture.completeExceptionally(throwable);
+                    consumer.accept(throwable);
                 } else {
-                    list.set(i, (V)object);
+                    list2.set(i, (V)object);
                 }
             });
         });
-        return CompletableFuture.allOf(completableFutures2).applyToEither(completableFuture, void_ -> list);
+        return CompletableFuture.allOf(completableFutures).thenApply(void_ -> list2);
     }
 
     public static <T> Optional<T> ifElse(Optional<T> opt, Consumer<T> consumer, Runnable orElse) {
@@ -391,6 +431,10 @@ public class Util {
         }
 
         return opt;
+    }
+
+    public static <T> Supplier<T> name(Supplier<T> supplier, Supplier<String> supplier2) {
+        return supplier;
     }
 
     public static Runnable name(Runnable runnable, Supplier<String> supplier) {
@@ -441,19 +485,19 @@ public class Util {
         }
     }
 
-    public static <T> T getRandom(T[] selections, Random rand) {
-        return selections[rand.nextInt(selections.length)];
+    public static <T> T getRandom(T[] selections, RandomSource random) {
+        return selections[random.nextInt(selections.length)];
     }
 
-    public static int getRandom(int[] selections, Random rand) {
-        return selections[rand.nextInt(selections.length)];
+    public static int getRandom(int[] selections, RandomSource random) {
+        return selections[random.nextInt(selections.length)];
     }
 
-    public static <T> T getRandom(List<T> selections, Random random) {
+    public static <T> T getRandom(List<T> selections, RandomSource random) {
         return selections.get(random.nextInt(selections.size()));
     }
 
-    public static <T> Optional<T> getRandomSafe(List<T> selections, Random random) {
+    public static <T> Optional<T> getRandomSafe(List<T> selections, RandomSource random) {
         return selections.isEmpty() ? Optional.empty() : Optional.of(getRandom(selections, random));
     }
 
@@ -557,19 +601,17 @@ public class Util {
         safeReplaceOrMoveFile(current, latest, oldBackup, false);
     }
 
-    public static void safeReplaceOrMoveFile(File current, File latest, File oldBackup, boolean bl) {
-        safeReplaceOrMoveFile(current.toPath(), latest.toPath(), oldBackup.toPath(), bl);
+    public static void safeReplaceOrMoveFile(File file, File file2, File file3, boolean bl) {
+        safeReplaceOrMoveFile(file.toPath(), file2.toPath(), file3.toPath(), bl);
     }
 
-    public static void safeReplaceOrMoveFile(Path current, Path latest, Path oldBackup, boolean bl) {
+    public static void safeReplaceOrMoveFile(Path path, Path path2, Path path3, boolean bl) {
         int i = 10;
-        if (!Files.exists(current)
-            || runWithRetries(10, "create backup " + oldBackup, createDeleter(oldBackup), createRenamer(current, oldBackup), createFileCreatedCheck(oldBackup))
-            )
-         {
-            if (runWithRetries(10, "remove old " + current, createDeleter(current), createFileDeletedCheck(current))) {
-                if (!runWithRetries(10, "replace " + current + " with " + latest, createRenamer(latest, current), createFileCreatedCheck(current)) && !bl) {
-                    runWithRetries(10, "restore " + current + " from " + oldBackup, createRenamer(oldBackup, current), createFileCreatedCheck(current));
+        if (!Files.exists(path)
+            || runWithRetries(10, "create backup " + path3, createDeleter(path3), createRenamer(path, path3), createFileCreatedCheck(path3))) {
+            if (runWithRetries(10, "remove old " + path, createDeleter(path), createFileDeletedCheck(path))) {
+                if (!runWithRetries(10, "replace " + path + " with " + path2, createRenamer(path2, path), createFileCreatedCheck(path)) && !bl) {
+                    runWithRetries(10, "restore " + path + " from " + path3, createRenamer(path3, path), createFileCreatedCheck(path));
                 }
             }
         }
@@ -681,6 +723,87 @@ public class Util {
         };
     }
 
+    public static <T> List<T> toShuffledList(Stream<T> stream, RandomSource randomSource) {
+        ObjectArrayList<T> objectArrayList = stream.collect(ObjectArrayList.toList());
+        shuffle(objectArrayList, randomSource);
+        return objectArrayList;
+    }
+
+    public static IntArrayList toShuffledList(IntStream intStream, RandomSource randomSource) {
+        IntArrayList intArrayList = IntArrayList.wrap(intStream.toArray());
+        int i = intArrayList.size();
+
+        for (int j = i; j > 1; j--) {
+            int k = randomSource.nextInt(j);
+            intArrayList.set(j - 1, intArrayList.set(k, intArrayList.getInt(j - 1)));
+        }
+
+        return intArrayList;
+    }
+
+    public static <T> List<T> shuffledCopy(T[] objects, RandomSource randomSource) {
+        ObjectArrayList<T> objectArrayList = new ObjectArrayList<>(objects);
+        shuffle(objectArrayList, randomSource);
+        return objectArrayList;
+    }
+
+    public static <T> List<T> shuffledCopy(ObjectArrayList<T> objectArrayList, RandomSource randomSource) {
+        ObjectArrayList<T> objectArrayList2 = new ObjectArrayList<>(objectArrayList);
+        shuffle(objectArrayList2, randomSource);
+        return objectArrayList2;
+    }
+
+    public static <T> void shuffle(ObjectArrayList<T> objectArrayList, RandomSource randomSource) {
+        int i = objectArrayList.size();
+
+        for (int j = i; j > 1; j--) {
+            int k = randomSource.nextInt(j);
+            objectArrayList.set(j - 1, objectArrayList.set(k, objectArrayList.get(j - 1)));
+        }
+    }
+
+    public static <T> CompletableFuture<T> blockUntilDone(Function<Executor, CompletableFuture<T>> function) {
+        return blockUntilDone(function, CompletableFuture::isDone);
+    }
+
+    public static <T> T blockUntilDone(Function<Executor, T> function, Predicate<T> predicate) {
+        BlockingQueue<Runnable> blockingQueue = new LinkedBlockingQueue<>();
+        T object = function.apply(blockingQueue::add);
+
+        while (!predicate.test(object)) {
+            try {
+                Runnable runnable = blockingQueue.poll(100L, TimeUnit.MILLISECONDS);
+                if (runnable != null) {
+                    runnable.run();
+                }
+            } catch (InterruptedException interruptedException) {
+                LOGGER.warn("Interrupted wait");
+                break;
+            }
+        }
+
+        int i = blockingQueue.size();
+        if (i > 0) {
+            LOGGER.warn("Tasks left in queue: {}", i);
+        }
+
+        return object;
+    }
+
+    public static <T> ToIntFunction<T> createIndexLookup(List<T> list) {
+        return createIndexLookup(list, Object2IntOpenHashMap::new);
+    }
+
+    public static <T> ToIntFunction<T> createIndexLookup(List<T> list, IntFunction<Object2IntMap<T>> intFunction) {
+        Object2IntMap<T> object2IntMap = intFunction.apply(list.size());
+
+        for (int i = 0; i < list.size(); i++) {
+            object2IntMap.put(list.get(i), i);
+        }
+
+        return object2IntMap;
+    }
+
     enum IdentityStrategy implements Strategy<Object> {
         INSTANCE;
 
@@ -721,11 +844,6 @@ public class Util {
         public void openUrl(URL url) {
             try {
                 Process process = AccessController.doPrivileged(() -> Runtime.getRuntime().exec(this.getOpenUrlArguments(url)));
-
-                for (String string : IOUtils.readLines(process.getErrorStream())) {
-                    Util.LOGGER.error(string);
-                }
-
                 process.getInputStream().close();
                 process.getErrorStream().close();
                 process.getOutputStream().close();

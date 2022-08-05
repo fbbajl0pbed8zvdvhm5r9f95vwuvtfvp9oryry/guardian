@@ -10,13 +10,13 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.synchronization.SuggestionProviders;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.crafting.Recipe;
 
 public class RecipeCommand {
-    private static final SimpleCommandExceptionType ERROR_GIVE_FAILED = new SimpleCommandExceptionType(new TranslatableComponent("commands.recipe.give.failed"));
-    private static final SimpleCommandExceptionType ERROR_TAKE_FAILED = new SimpleCommandExceptionType(new TranslatableComponent("commands.recipe.take.failed"));
+    private static final SimpleCommandExceptionType ERROR_GIVE_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.recipe.give.failed"));
+    private static final SimpleCommandExceptionType ERROR_TAKE_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.recipe.take.failed"));
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
@@ -91,11 +91,9 @@ public class RecipeCommand {
         }
 
         if (targets.size() == 1) {
-            source.sendSuccess(
-                new TranslatableComponent("commands.recipe.give.success.single", recipes.size(), targets.iterator().next().getDisplayName()), true
-            );
+            source.sendSuccess(Component.translatable("commands.recipe.give.success.single", recipes.size(), targets.iterator().next().getDisplayName()), true);
         } else {
-            source.sendSuccess(new TranslatableComponent("commands.recipe.give.success.multiple", recipes.size(), targets.size()), true);
+            source.sendSuccess(Component.translatable("commands.recipe.give.success.multiple", recipes.size(), targets.size()), true);
         }
 
         return i;
@@ -113,11 +111,9 @@ public class RecipeCommand {
         }
 
         if (targets.size() == 1) {
-            source.sendSuccess(
-                new TranslatableComponent("commands.recipe.take.success.single", recipes.size(), targets.iterator().next().getDisplayName()), true
-            );
+            source.sendSuccess(Component.translatable("commands.recipe.take.success.single", recipes.size(), targets.iterator().next().getDisplayName()), true);
         } else {
-            source.sendSuccess(new TranslatableComponent("commands.recipe.take.success.multiple", recipes.size(), targets.size()), true);
+            source.sendSuccess(Component.translatable("commands.recipe.take.success.multiple", recipes.size(), targets.size()), true);
         }
 
         return i;

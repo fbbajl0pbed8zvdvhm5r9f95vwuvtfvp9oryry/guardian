@@ -1,7 +1,6 @@
 package net.minecraft.world.level.levelgen.carver;
 
 import com.mojang.serialization.Codec;
-import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
@@ -10,6 +9,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryCodecs;
 import net.minecraft.resources.RegistryFileCodec;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.CarvingMask;
@@ -25,7 +25,7 @@ public record ConfiguredWorldCarver<WC extends CarverConfiguration>(WorldCarver<
         Registry.CONFIGURED_CARVER_REGISTRY, DIRECT_CODEC
     );
 
-    public boolean isStartChunk(Random random) {
+    public boolean isStartChunk(RandomSource random) {
         return this.worldCarver.isStartChunk(this.config, random);
     }
 
@@ -33,7 +33,7 @@ public record ConfiguredWorldCarver<WC extends CarverConfiguration>(WorldCarver<
         CarvingContext context,
         ChunkAccess chunk,
         Function<BlockPos, Holder<Biome>> biomeAccessor,
-        Random random,
+        RandomSource random,
         Aquifer aquifer,
         ChunkPos chunkPos,
         CarvingMask carvingMask

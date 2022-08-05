@@ -10,12 +10,13 @@ import it.unimi.dsi.fastutil.ints.IntRBTreeSet;
 import it.unimi.dsi.fastutil.ints.IntSortedSet;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
-import net.minecraft.world.level.levelgen.RandomSource;
 
 /**
  * This class generates multiple octaves of perlin noise. Each individual octave is an instance of {@link net.minecraft.world.level.levelgen.synth.ImprovedNoise}.
@@ -31,31 +32,31 @@ public class PerlinNoise {
     private final double maxValue;
 
     @Deprecated
-    public static PerlinNoise createLegacyForBlendedNoise(RandomSource randomSource, IntStream octaves) {
-        return new PerlinNoise(randomSource, makeAmplitudes(new IntRBTreeSet(octaves.boxed().collect(ImmutableList.toImmutableList()))), false);
+    public static PerlinNoise createLegacyForBlendedNoise(RandomSource random, IntStream octaves) {
+        return new PerlinNoise(random, makeAmplitudes(new IntRBTreeSet(octaves.boxed().collect(ImmutableList.toImmutableList()))), false);
     }
 
     @Deprecated
-    public static PerlinNoise createLegacyForLegacyNetherBiome(RandomSource randomSource, int i, DoubleList doubleList) {
-        return new PerlinNoise(randomSource, Pair.of(i, doubleList), false);
+    public static PerlinNoise createLegacyForLegacyNetherBiome(RandomSource random, int firstOctave, DoubleList amplitudes) {
+        return new PerlinNoise(random, Pair.of(firstOctave, amplitudes), false);
     }
 
-    public static PerlinNoise create(RandomSource randomSource, IntStream octaves) {
-        return create(randomSource, octaves.boxed().collect(ImmutableList.toImmutableList()));
+    public static PerlinNoise create(RandomSource random, IntStream octaves) {
+        return create(random, octaves.boxed().collect(ImmutableList.toImmutableList()));
     }
 
-    public static PerlinNoise create(RandomSource randomSource, List<Integer> octaves) {
-        return new PerlinNoise(randomSource, makeAmplitudes(new IntRBTreeSet(octaves)), true);
+    public static PerlinNoise create(RandomSource random, List<Integer> octaves) {
+        return new PerlinNoise(random, makeAmplitudes(new IntRBTreeSet(octaves)), true);
     }
 
-    public static PerlinNoise create(RandomSource randomSource, int i, double d, double... ds) {
-        DoubleArrayList doubleArrayList = new DoubleArrayList(ds);
-        doubleArrayList.add(0, d);
-        return new PerlinNoise(randomSource, Pair.of(i, doubleArrayList), true);
+    public static PerlinNoise create(RandomSource random, int firstOctave, double firstAmplitude, double... amplitudes) {
+        DoubleArrayList doubleArrayList = new DoubleArrayList(amplitudes);
+        doubleArrayList.add(0, firstAmplitude);
+        return new PerlinNoise(random, Pair.of(firstOctave, doubleArrayList), true);
     }
 
-    public static PerlinNoise create(RandomSource randomSource, int octaves, DoubleList amplitudes) {
-        return new PerlinNoise(randomSource, Pair.of(octaves, amplitudes), true);
+    public static PerlinNoise create(RandomSource random, int firstOctave, DoubleList amplitudes) {
+        return new PerlinNoise(random, Pair.of(firstOctave, amplitudes), true);
     }
 
     private static Pair<Integer, DoubleList> makeAmplitudes(IntSortedSet octaves) {
@@ -81,14 +82,14 @@ public class PerlinNoise {
         return Pair.of(-i, doubleList);
     }
 
-    protected PerlinNoise(RandomSource randomSource, Pair<Integer, DoubleList> amplitudes, boolean bl) {
-        this.firstOctave = amplitudes.getFirst();
-        this.amplitudes = amplitudes.getSecond();
+    protected PerlinNoise(RandomSource random, Pair<Integer, DoubleList> octavesAndAmplitudes, boolean bl) {
+        this.firstOctave = octavesAndAmplitudes.getFirst();
+        this.amplitudes = octavesAndAmplitudes.getSecond();
         int i = this.amplitudes.size();
         int j = -this.firstOctave;
         this.noiseLevels = new ImprovedNoise[i];
         if (bl) {
-            PositionalRandomFactory positionalRandomFactory = randomSource.forkPositional();
+            PositionalRandomFactory positionalRandomFactory = random.forkPositional();
 
             for (int k = 0; k < i; k++) {
                 if (this.amplitudes.getDouble(k) != 0.0) {
@@ -97,7 +98,7 @@ public class PerlinNoise {
                 }
             }
         } else {
-            ImprovedNoise improvedNoise = new ImprovedNoise(randomSource);
+            ImprovedNoise improvedNoise = new ImprovedNoise(random);
             if (j >= 0 && j < i) {
                 double d = this.amplitudes.getDouble(j);
                 if (d != 0.0) {
@@ -109,12 +110,12 @@ public class PerlinNoise {
                 if (m < i) {
                     double e = this.amplitudes.getDouble(m);
                     if (e != 0.0) {
-                        this.noiseLevels[m] = new ImprovedNoise(randomSource);
+                        this.noiseLevels[m] = new ImprovedNoise(random);
                     } else {
-                        skipOctave(randomSource);
+                        skipOctave(random);
                     }
                 } else {
-                    skipOctave(randomSource);
+                    skipOctave(random);
                 }
             }
 
@@ -136,8 +137,8 @@ public class PerlinNoise {
         return this.maxValue;
     }
 
-    private static void skipOctave(RandomSource randomSource) {
-        randomSource.consumeCount(262);
+    private static void skipOctave(RandomSource random) {
+        random.consumeCount(262);
     }
 
     public double getValue(double x, double y, double z) {
@@ -207,7 +208,7 @@ public class PerlinNoise {
     @VisibleForTesting
     public void parityConfigString(StringBuilder stringBuilder) {
         stringBuilder.append("PerlinNoise{");
-        List<String> list = this.amplitudes.stream().map(double_ -> String.format("%.2f", double_)).toList();
+        List<String> list = this.amplitudes.stream().map(double_ -> String.format(Locale.ROOT, "%.2f", double_)).toList();
         stringBuilder.append("first octave: ").append(this.firstOctave).append(", amplitudes: ").append(list).append(", noise levels: [");
 
         for (int i = 0; i < this.noiseLevels.length; i++) {

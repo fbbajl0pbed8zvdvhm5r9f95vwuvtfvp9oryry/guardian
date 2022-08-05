@@ -8,7 +8,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -188,7 +187,7 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
 
     @Override
     protected Component getDefaultName() {
-        return new TranslatableComponent("container.shulkerBox");
+        return Component.translatable("container.shulkerBox");
     }
 
     @Override
@@ -228,7 +227,7 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     }
 
     /**
-     * Returns true if automation can insert the given item in the given slot from the given side.
+     * Returns {@code true} if automation can insert the given item in the given slot from the given side.
      */
     @Override
     public boolean canPlaceItemThroughFace(int index, ItemStack itemStack, @Nullable Direction direction) {
@@ -236,7 +235,7 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     }
 
     /**
-     * Returns true if automation can extract the given item in the given slot from the given side.
+     * Returns {@code true} if automation can extract the given item in the given slot from the given side.
      */
     @Override
     public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {

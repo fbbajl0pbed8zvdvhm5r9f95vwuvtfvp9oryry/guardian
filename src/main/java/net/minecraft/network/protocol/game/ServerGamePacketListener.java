@@ -11,6 +11,12 @@ public interface ServerGamePacketListener extends ServerPacketListener {
      */
     void handleChat(ServerboundChatPacket packet);
 
+    void handleChatCommand(ServerboundChatCommandPacket packet);
+
+    void handleChatPreview(ServerboundChatPreviewPacket packet);
+
+    void handleChatAck(ServerboundChatAckPacket packet);
+
     /**
      * Processes the client status updates: respawn attempt from player, opening statistics or achievements, or acquiring 'open inventory' achievement
      */
@@ -76,7 +82,7 @@ public interface ServerGamePacketListener extends ServerPacketListener {
     void handlePlayerCommand(ServerboundPlayerCommandPacket packet);
 
     /**
-     * Processes player movement input. Includes walking, strafing, jumping, sneaking" excludes riding and toggling flying/sprinting
+     * Processes player movement input. Includes walking, strafing, jumping, and sneaking. Excludes riding and toggling flying/sprinting.
      */
     void handlePlayerInput(ServerboundPlayerInputPacket packet);
 
@@ -116,7 +122,7 @@ public interface ServerGamePacketListener extends ServerPacketListener {
     void handleSeenAdvancements(ServerboundSeenAdvancementsPacket packet);
 
     /**
-     * This method is only called for manual tab-completion (the {@link net.minecraft.command.arguments.SuggestionProviders#ASK_SERVER minecraft:ask_server} suggestion provider).
+     * This method is only called for manual tab-completion (the {@link net.minecraft.commands.synchronization.SuggestionProviders#ASK_SERVER minecraft:ask_server} suggestion provider).
      */
     void handleCustomCommandSuggestions(ServerboundCommandSuggestionPacket packet);
 

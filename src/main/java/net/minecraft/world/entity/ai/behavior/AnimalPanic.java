@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
@@ -23,7 +24,7 @@ public class AnimalPanic extends Behavior<PathfinderMob> {
     private final float speedMultiplier;
 
     public AnimalPanic(float speedMultiplier) {
-        super(ImmutableMap.of(MemoryModuleType.HURT_BY, MemoryStatus.VALUE_PRESENT), 100, 120);
+        super(ImmutableMap.of(MemoryModuleType.IS_PANICKING, MemoryStatus.REGISTERED, MemoryModuleType.HURT_BY, MemoryStatus.VALUE_PRESENT), 100, 120);
         this.speedMultiplier = speedMultiplier;
     }
 
@@ -32,7 +33,13 @@ public class AnimalPanic extends Behavior<PathfinderMob> {
     }
 
     protected void start(ServerLevel level, PathfinderMob entity, long gameTime) {
+        entity.getBrain().setMemory(MemoryModuleType.IS_PANICKING, true);
         entity.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+    }
+
+    protected void stop(ServerLevel level, PathfinderMob entity, long gameTime) {
+        Brain<?> brain = entity.getBrain();
+        brain.eraseMemory(MemoryModuleType.IS_PANICKING);
     }
 
     protected void tick(ServerLevel level, PathfinderMob owner, long gameTime) {

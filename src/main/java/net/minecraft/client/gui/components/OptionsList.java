@@ -10,7 +10,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Option;
+import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
@@ -22,15 +22,15 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry>
         this.centerListVertically = false;
     }
 
-    public int addBig(Option option) {
+    public int addBig(OptionInstance<?> option) {
         return this.addEntry(OptionsList.Entry.big(this.minecraft.options, this.width, option));
     }
 
-    public void addSmall(Option leftOption, @Nullable Option rightOption) {
+    public void addSmall(OptionInstance<?> leftOption, @Nullable OptionInstance<?> rightOption) {
         this.addEntry(OptionsList.Entry.small(this.minecraft.options, this.width, leftOption, rightOption));
     }
 
-    public void addSmall(Option[] options) {
+    public void addSmall(OptionInstance<?>[] options) {
         for (int i = 0; i < options.length; i += 2) {
             this.addSmall(options[i], i < options.length - 1 ? options[i + 1] : null);
         }
@@ -47,7 +47,7 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry>
     }
 
     @Nullable
-    public AbstractWidget findOption(Option option) {
+    public AbstractWidget findOption(OptionInstance<?> option) {
         for (OptionsList.Entry entry : this.children()) {
             AbstractWidget abstractWidget = entry.options.get(option);
             if (abstractWidget != null) {
@@ -72,30 +72,24 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry>
 
     @Environment(EnvType.CLIENT)
     protected static class Entry extends ContainerObjectSelectionList.Entry<OptionsList.Entry> {
-        final Map<Option, AbstractWidget> options;
+        final Map<OptionInstance<?>, AbstractWidget> options;
         final List<AbstractWidget> children;
 
-        private Entry(Map<Option, AbstractWidget> options) {
+        private Entry(Map<OptionInstance<?>, AbstractWidget> options) {
             this.options = options;
             this.children = ImmutableList.copyOf(options.values());
         }
 
-        /**
-         * Creates an options row with button for the specified option
-         */
-        public static OptionsList.Entry big(Options settings, int guiWidth, Option option) {
-            return new OptionsList.Entry(ImmutableMap.of(option, option.createButton(settings, guiWidth / 2 - 155, 0, 310)));
+        public static OptionsList.Entry big(Options options, int guiWidth, OptionInstance<?> option) {
+            return new OptionsList.Entry(ImmutableMap.of(option, option.createButton(options, guiWidth / 2 - 155, 0, 310)));
         }
 
-        /**
-         * Creates an options row with 1 or 2 buttons for specified options
-         */
-        public static OptionsList.Entry small(Options settings, int guiWidth, Option leftOption, @Nullable Option rightOption) {
-            AbstractWidget abstractWidget = leftOption.createButton(settings, guiWidth / 2 - 155, 0, 150);
+        public static OptionsList.Entry small(Options options, int guiWidth, OptionInstance<?> leftOption, @Nullable OptionInstance<?> rightOption) {
+            AbstractWidget abstractWidget = leftOption.createButton(options, guiWidth / 2 - 155, 0, 150);
             return rightOption == null
                 ? new OptionsList.Entry(ImmutableMap.of(leftOption, abstractWidget))
                 : new OptionsList.Entry(
-                    ImmutableMap.of(leftOption, abstractWidget, rightOption, rightOption.createButton(settings, guiWidth / 2 - 155 + 160, 0, 150))
+                    ImmutableMap.of(leftOption, abstractWidget, rightOption, rightOption.createButton(options, guiWidth / 2 - 155 + 160, 0, 150))
                 );
         }
 

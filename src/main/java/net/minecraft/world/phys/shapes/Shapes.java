@@ -216,13 +216,13 @@ public final class Shapes {
         );
     }
 
-    public static double collide(Direction.Axis movementAxis, AABB collissionBox, Iterable<VoxelShape> possibleHits, double desiredOffset) {
+    public static double collide(Direction.Axis movementAxis, AABB collisionBox, Iterable<VoxelShape> possibleHits, double desiredOffset) {
         for (VoxelShape voxelShape : possibleHits) {
             if (Math.abs(desiredOffset) < 1.0E-7) {
                 return 0.0;
             }
 
-            desiredOffset = voxelShape.collide(movementAxis, collissionBox, desiredOffset);
+            desiredOffset = voxelShape.collide(movementAxis, collisionBox, desiredOffset);
         }
 
         return desiredOffset;

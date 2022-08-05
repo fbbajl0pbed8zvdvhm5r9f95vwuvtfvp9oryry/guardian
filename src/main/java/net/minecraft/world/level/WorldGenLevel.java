@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 
 public interface WorldGenLevel extends ServerLevelAccessor {
     /**
-     * gets the random world seed
+     * Gets the random world seed.
      */
     long getSeed();
 

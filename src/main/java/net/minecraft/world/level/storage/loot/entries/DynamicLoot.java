@@ -12,7 +12,7 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 /**
- * A loot pool entry container that will genererate the dynamic drops with a given name.
+ * A loot pool entry container that will generate the dynamic drops with a given name.
  * 
  * @see LootContext.DynamicDrops
  */

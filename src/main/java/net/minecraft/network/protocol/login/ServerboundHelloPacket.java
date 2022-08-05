@@ -1,18 +1,15 @@
 package net.minecraft.network.protocol.login;
 
-import com.mojang.authlib.GameProfile;
+import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.world.entity.player.ProfilePublicKey;
 
-public class ServerboundHelloPacket implements Packet<ServerLoginPacketListener> {
-    private final GameProfile gameProfile;
-
-    public ServerboundHelloPacket(GameProfile gameProfile) {
-        this.gameProfile = gameProfile;
-    }
-
+public record ServerboundHelloPacket(String name, Optional<ProfilePublicKey.Data> publicKey, Optional<UUID> profileId)
+    implements Packet<ServerLoginPacketListener> {
     public ServerboundHelloPacket(FriendlyByteBuf buffer) {
-        this.gameProfile = new GameProfile(null, buffer.readUtf(16));
+        this(buffer.readUtf(16), buffer.readOptional(ProfilePublicKey.Data::new), buffer.readOptional(FriendlyByteBuf::readUUID));
     }
 
     /**
@@ -20,7 +17,9 @@ public class ServerboundHelloPacket implements Packet<ServerLoginPacketListener>
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeUtf(this.gameProfile.getName());
+        buffer.writeUtf(this.name, 16);
+        buffer.writeOptional(this.publicKey, (friendlyByteBuf2, data) -> data.write(buffer));
+        buffer.writeOptional(this.profileId, FriendlyByteBuf::writeUUID);
     }
 
     /**
@@ -28,10 +27,6 @@ public class ServerboundHelloPacket implements Packet<ServerLoginPacketListener>
      */
     public void handle(ServerLoginPacketListener handler) {
         handler.handleHello(this);
-    }
-
-    public GameProfile getGameProfile() {
-        return this.gameProfile;
     }
 }
 

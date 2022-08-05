@@ -2,12 +2,12 @@ package com.mojang.blaze3d.vertex;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.List;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -17,9 +17,8 @@ public class VertexFormat {
     private final ImmutableMap<String, VertexFormatElement> elementMapping;
     private final IntList offsets = new IntArrayList();
     private final int vertexSize;
-    private int vertexArrayObject;
-    private int vertexBufferObject;
-    private int indexBufferObject;
+    @Nullable
+    private VertexBuffer immediateDrawVertexBuffer;
 
     public VertexFormat(ImmutableMap<String, VertexFormatElement> elementMapping) {
         this.elementMapping = elementMapping;
@@ -109,28 +108,13 @@ public class VertexFormat {
         }
     }
 
-    public int getOrCreateVertexArrayObject() {
-        if (this.vertexArrayObject == 0) {
-            this.vertexArrayObject = GlStateManager._glGenVertexArrays();
+    public VertexBuffer getImmediateDrawVertexBuffer() {
+        VertexBuffer vertexBuffer = this.immediateDrawVertexBuffer;
+        if (vertexBuffer == null) {
+            this.immediateDrawVertexBuffer = vertexBuffer = new VertexBuffer();
         }
 
-        return this.vertexArrayObject;
-    }
-
-    public int getOrCreateVertexBufferObject() {
-        if (this.vertexBufferObject == 0) {
-            this.vertexBufferObject = GlStateManager._glGenBuffers();
-        }
-
-        return this.vertexBufferObject;
-    }
-
-    public int getOrCreateIndexBufferObject() {
-        if (this.indexBufferObject == 0) {
-            this.indexBufferObject = GlStateManager._glGenBuffers();
-        }
-
-        return this.indexBufferObject;
+        return vertexBuffer;
     }
 
     @Environment(EnvType.CLIENT)
@@ -158,23 +142,25 @@ public class VertexFormat {
 
     @Environment(EnvType.CLIENT)
     public enum Mode {
-        LINES(4, 2, 2),
-        LINE_STRIP(5, 2, 1),
-        DEBUG_LINES(1, 2, 2),
-        DEBUG_LINE_STRIP(3, 2, 1),
-        TRIANGLES(4, 3, 3),
-        TRIANGLE_STRIP(5, 3, 1),
-        TRIANGLE_FAN(6, 3, 1),
-        QUADS(4, 4, 4);
+        LINES(4, 2, 2, false),
+        LINE_STRIP(5, 2, 1, true),
+        DEBUG_LINES(1, 2, 2, false),
+        DEBUG_LINE_STRIP(3, 2, 1, true),
+        TRIANGLES(4, 3, 3, false),
+        TRIANGLE_STRIP(5, 3, 1, true),
+        TRIANGLE_FAN(6, 3, 1, true),
+        QUADS(4, 4, 4, false);
 
         public final int asGLMode;
         public final int primitiveLength;
         public final int primitiveStride;
+        public final boolean connectedPrimitives;
 
-        Mode(int asGLMode, int primitiveLength, int primitiveStride) {
+        Mode(int asGLMode, int primitiveLength, int primitiveStride, boolean connectedPrimitives) {
             this.asGLMode = asGLMode;
             this.primitiveLength = primitiveLength;
             this.primitiveStride = primitiveStride;
+            this.connectedPrimitives = connectedPrimitives;
         }
 
         public int indexCount(int vertices) {

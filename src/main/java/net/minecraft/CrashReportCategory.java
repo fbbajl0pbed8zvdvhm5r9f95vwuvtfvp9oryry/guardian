@@ -30,7 +30,7 @@ public class CrashReportCategory {
         StringBuilder stringBuilder = new StringBuilder();
 
         try {
-            stringBuilder.append(String.format("World: (%d,%d,%d)", x, y, z));
+            stringBuilder.append(String.format(Locale.ROOT, "World: (%d,%d,%d)", x, y, z));
         } catch (Throwable throwable) {
             stringBuilder.append("(Error finding world loc)");
         }
@@ -51,7 +51,7 @@ public class CrashReportCategory {
             int s = levelHeightAccess.getMaxBuildHeight() - 1;
             int t = SectionPos.sectionToBlockCoord(k + 1) - 1;
             stringBuilder.append(
-                String.format("Section: (at %d,%d,%d in %d,%d,%d; chunk contains blocks %d,%d,%d to %d,%d,%d)", l, m, n, i, j, k, o, p, q, r, s, t)
+                String.format(Locale.ROOT, "Section: (at %d,%d,%d in %d,%d,%d; chunk contains blocks %d,%d,%d to %d,%d,%d)", l, m, n, i, j, k, o, p, q, r, s, t)
             );
         } catch (Throwable throwable2) {
             stringBuilder.append("(Error finding chunk loc)");
@@ -73,7 +73,9 @@ public class CrashReportCategory {
             int hb = levelHeightAccess.getMaxBuildHeight() - 1;
             int ib = (v + 1 << 9) - 1;
             stringBuilder.append(
-                String.format("Region: (%d,%d; contains chunks %d,%d to %d,%d, blocks %d,%d,%d to %d,%d,%d)", u, v, w, ab, bb, cb, db, eb, fb, gb, hb, ib)
+                String.format(
+                    Locale.ROOT, "Region: (%d,%d; contains chunks %d,%d to %d,%d, blocks %d,%d,%d to %d,%d,%d)", u, v, w, ab, bb, cb, db, eb, fb, gb, hb, ib
+                )
             );
         } catch (Throwable throwable3) {
             stringBuilder.append("(Error finding world loc)");
@@ -83,7 +85,7 @@ public class CrashReportCategory {
     }
 
     /**
-     * Adds an additional section to this crash report category, resolved by calling the given callable.
+     * Adds a section to this crash report category, resolved by calling the given callable.
      * 
      * If the given callable throws an exception, a detail containing that exception will be created instead.
      */
@@ -98,7 +100,7 @@ public class CrashReportCategory {
     }
 
     /**
-     * Adds a Crashreport section with the given name with the given value (convered .toString())
+     * Adds a Crashreport section with the given name with the given value (converted {@code .toString()})
      */
     public CrashReportCategory setDetail(String sectionName, Object value) {
         this.entries.add(new CrashReportCategory.Entry(sectionName, value));

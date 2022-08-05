@@ -5,7 +5,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -19,6 +18,7 @@ import net.minecraft.commands.arguments.blocks.BlockInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
+import net.minecraft.data.CachedOutput;
 import net.minecraft.data.structures.NbtToSnbt;
 import net.minecraft.data.structures.StructureUpdater;
 import net.minecraft.nbt.CompoundTag;
@@ -38,8 +38,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.StructureMode;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.io.IOUtils;
@@ -85,10 +85,10 @@ public class StructureUtils {
         Bootstrap.bootStrap();
         Files.walk(Paths.get(testStructuresDir)).filter(path -> path.toString().endsWith(".snbt")).forEach(path -> {
             try {
-                String string = new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
+                String string = Files.readString(path);
                 CompoundTag compoundTag = NbtUtils.snbtToStructure(string);
                 CompoundTag compoundTag2 = StructureUpdater.update(path.toString(), compoundTag);
-                NbtToSnbt.writeSnbt(path, NbtUtils.structureToSnbt(compoundTag2));
+                NbtToSnbt.writeSnbt(CachedOutput.NO_CACHE, path, NbtUtils.structureToSnbt(compoundTag2));
             } catch (CommandSyntaxException | IOException exception) {
                 LOGGER.error("Something went wrong upgrading: {}", path, exception);
             }
@@ -225,8 +225,8 @@ public class StructureUtils {
     }
 
     private static StructureTemplate getStructureTemplate(String structureName, ServerLevel serverLevel) {
-        StructureManager structureManager = serverLevel.getStructureManager();
-        Optional<StructureTemplate> optional = structureManager.get(new ResourceLocation(structureName));
+        StructureTemplateManager structureTemplateManager = serverLevel.getStructureManager();
+        Optional<StructureTemplate> optional = structureTemplateManager.get(new ResourceLocation(structureName));
         if (optional.isPresent()) {
             return optional.get();
         } else {
@@ -236,7 +236,7 @@ public class StructureUtils {
             if (compoundTag == null) {
                 throw new RuntimeException("Could not find structure file " + path + ", and the structure is not available in the world structures either.");
             } else {
-                return structureManager.readStructure(compoundTag);
+                return structureTemplateManager.readStructure(compoundTag);
             }
         }
     }

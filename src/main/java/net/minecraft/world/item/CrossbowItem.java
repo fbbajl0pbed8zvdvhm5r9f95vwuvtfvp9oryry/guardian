@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import com.mojang.math.Quaternion;
 import com.mojang.math.Vector3f;
 import java.util.List;
-import java.util.Random;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
@@ -12,13 +11,12 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
@@ -297,18 +295,18 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
         onCrossbowShot(level, shooter, crossbowStack);
     }
 
-    private static float[] getShotPitches(Random random) {
+    private static float[] getShotPitches(RandomSource random) {
         boolean bl = random.nextBoolean();
         return new float[]{1.0F, getRandomShotPitch(bl, random), getRandomShotPitch(!bl, random)};
     }
 
-    private static float getRandomShotPitch(boolean isHighPitched, Random random) {
+    private static float getRandomShotPitch(boolean isHighPitched, RandomSource random) {
         float f = isHighPitched ? 0.63F : 0.43F;
         return 1.0F / (random.nextFloat() * 0.5F + 1.8F) + f;
     }
 
     /**
-     * Called after {@plainlink #fireProjectiles} to clear the charged projectile and to update the player advancements.
+     * Called after {@linkplain #fireProjectiles} to clear the charged projectile and to update the player advancements.
      */
     private static void onCrossbowShot(Level level, LivingEntity shooter, ItemStack crossbowStack) {
         if (shooter instanceof ServerPlayer serverPlayer) {
@@ -366,7 +364,7 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
     }
 
     /**
-     * returns the action that specifies what animation to play when the items is being used
+     * Returns the action that specifies what animation to play when the item is being used.
      */
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
@@ -396,20 +394,20 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
     }
 
     /**
-     * allows items to add custom lines of information to the mouseover description
+     * Allows items to add custom lines of information to the mouseover description.
      */
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         List<ItemStack> list = getChargedProjectiles(stack);
         if (isCharged(stack) && !list.isEmpty()) {
             ItemStack itemStack = list.get(0);
-            tooltip.add(new TranslatableComponent("item.minecraft.crossbow.projectile").append(" ").append(itemStack.getDisplayName()));
+            tooltip.add(Component.translatable("item.minecraft.crossbow.projectile").append(" ").append(itemStack.getDisplayName()));
             if (flag.isAdvanced() && itemStack.is(Items.FIREWORK_ROCKET)) {
                 List<Component> list2 = Lists.newArrayList();
                 Items.FIREWORK_ROCKET.appendHoverText(itemStack, level, list2, flag);
                 if (!list2.isEmpty()) {
                     for (int i = 0; i < list2.size(); i++) {
-                        list2.set(i, new TextComponent("  ").append(list2.get(i)).withStyle(ChatFormatting.GRAY));
+                        list2.set(i, Component.literal("  ").append(list2.get(i)).withStyle(ChatFormatting.GRAY));
                     }
 
                     tooltip.addAll(list2);
@@ -419,7 +417,7 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
     }
 
     /**
-     * If this itemstack's item is a crossbow
+     * If this stack's item is a crossbow
      */
     @Override
     public boolean useOnRelease(ItemStack stack) {

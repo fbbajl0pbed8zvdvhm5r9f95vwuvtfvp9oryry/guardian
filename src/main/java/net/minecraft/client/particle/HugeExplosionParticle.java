@@ -9,14 +9,14 @@ import net.minecraft.core.particles.SimpleParticleType;
 public class HugeExplosionParticle extends TextureSheetParticle {
     private final SpriteSet sprites;
 
-    HugeExplosionParticle(ClientLevel level, double x, double y, double z, double quadSizeMulitiplier, SpriteSet sprites) {
+    protected HugeExplosionParticle(ClientLevel level, double x, double y, double z, double quadSizeMultiplier, SpriteSet sprites) {
         super(level, x, y, z, 0.0, 0.0, 0.0);
         this.lifetime = 6 + this.random.nextInt(4);
         float f = this.random.nextFloat() * 0.6F + 0.4F;
         this.rCol = f;
         this.gCol = f;
         this.bCol = f;
-        this.quadSize = 2.0F * (1.0F - (float)quadSizeMulitiplier * 0.5F);
+        this.quadSize = 2.0F * (1.0F - (float)quadSizeMultiplier * 0.5F);
         this.sprites = sprites;
         this.setSpriteFromAge(sprites);
     }

@@ -75,7 +75,7 @@ public class CompoundContainer implements Container {
     }
 
     /**
-     * Returns the maximum stack size for a inventory slot. Seems to always be 64, possibly will be extended.
+     * Returns the maximum stack size for an inventory slot. Seems to always be 64, possibly will be extended.
      */
     @Override
     public int getMaxStackSize() {
@@ -83,7 +83,7 @@ public class CompoundContainer implements Container {
     }
 
     /**
-     * For tile entities, ensures the chunk containing the tile entity is saved to disk later - the game won't think it hasn't changed and skip it.
+     * For block entities, ensures the chunk containing the block entity is saved to disk later - the game won't think it hasn't changed and skip it.
      */
     @Override
     public void setChanged() {
@@ -112,7 +112,7 @@ public class CompoundContainer implements Container {
     }
 
     /**
-     * Returns true if automation is allowed to insert the given stack (ignoring stack size) into the given slot. For guis use Slot.isItemValid
+     * Returns {@code true} if automation is allowed to insert the given stack (ignoring stack size) into the given slot. For guis use Slot.isItemValid
      */
     @Override
     public boolean canPlaceItem(int index, ItemStack stack) {

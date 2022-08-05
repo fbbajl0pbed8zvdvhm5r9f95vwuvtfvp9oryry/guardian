@@ -12,7 +12,6 @@ import com.mojang.math.Matrix4f;
 import com.mojang.math.Transformation;
 import com.mojang.math.Vector3f;
 import java.util.List;
-import java.util.Random;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -31,6 +30,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.FormattedCharSink;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringDecomposer;
 
 @Environment(EnvType.CLIENT)
@@ -39,13 +39,15 @@ public class Font {
     private static final Vector3f SHADOW_OFFSET = new Vector3f(0.0F, 0.0F, 0.03F);
     public static final int ALPHA_CUTOFF = 8;
     public final int lineHeight = 9;
-    public final Random random = new Random();
+    public final RandomSource random = RandomSource.create();
     private final Function<ResourceLocation, FontSet> fonts;
+    final boolean filterFishyGlyphs;
     private final StringSplitter splitter;
 
-    public Font(Function<ResourceLocation, FontSet> fonts) {
+    public Font(Function<ResourceLocation, FontSet> fonts, boolean filterFishyGlyphs) {
         this.fonts = fonts;
-        this.splitter = new StringSplitter((i, style) -> this.getFontSet(style.getFont()).getGlyphInfo(i).getAdvance(style.isBold()));
+        this.filterFishyGlyphs = filterFishyGlyphs;
+        this.splitter = new StringSplitter((i, style) -> this.getFontSet(style.getFont()).getGlyphInfo(i, this.filterFishyGlyphs).getAdvance(style.isBold()));
     }
 
     FontSet getFontSet(ResourceLocation fontLocation) {
@@ -189,7 +191,7 @@ public class Font {
                     text.accept((lx, style, mx) -> {
                         boolean bl = style.isBold();
                         FontSet fontSet = this.getFontSet(style.getFont());
-                        GlyphInfo glyphInfo = fontSet.getGlyphInfo(mx);
+                        GlyphInfo glyphInfo = fontSet.getGlyphInfo(mx, this.filterFishyGlyphs);
                         stringRenderOutput.x = fs[0] + l * glyphInfo.getShadowOffset();
                         stringRenderOutput.y = y + m * glyphInfo.getShadowOffset();
                         fs[0] += glyphInfo.getAdvance(bl);
@@ -359,6 +361,10 @@ public class Font {
         return 9 * this.splitter.splitLines(str, maxWidth, Style.EMPTY).size();
     }
 
+    public int wordWrapHeight(FormattedText formattedText, int i) {
+        return 9 * this.splitter.splitLines(formattedText, i, Style.EMPTY).size();
+    }
+
     public List<FormattedCharSequence> split(FormattedText text, int maxWidth) {
         return Language.getInstance().getVisualOrder(this.splitter.splitLines(text, maxWidth, Style.EMPTY));
     }
@@ -430,7 +436,7 @@ public class Font {
         }
 
         /**
-         * Accepts a single code point from from a {@link net.minecraft.util.FormattedCharSequence}.
+         * Accepts a single code point from a {@link net.minecraft.util.FormattedCharSequence}.
          * @return {@code true} to accept more characters, {@code false} to stop traversing the sequence.
          * 
          * @param positionInCurrentSequence Contains the relative position of the character in the current sub-sequence. If multiple formatted char sequences have been combined, this value will reset to {@code 0} after each sequence has been fully consumed.
@@ -438,7 +444,7 @@ public class Font {
         @Override
         public boolean accept(int positionInCurrentSequence, Style style, int codePoint) {
             FontSet fontSet = Font.this.getFontSet(style.getFont());
-            GlyphInfo glyphInfo = fontSet.getGlyphInfo(codePoint);
+            GlyphInfo glyphInfo = fontSet.getGlyphInfo(codePoint, Font.this.filterFishyGlyphs);
             BakedGlyph bakedGlyph = style.isObfuscated() && codePoint != 32 ? fontSet.getRandomGlyph(glyphInfo) : fontSet.getGlyph(codePoint);
             boolean bl = style.isBold();
             float f = this.a;

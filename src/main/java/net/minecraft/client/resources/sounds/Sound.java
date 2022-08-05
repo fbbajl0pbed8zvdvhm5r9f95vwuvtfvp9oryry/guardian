@@ -6,19 +6,21 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.Weighted;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.valueproviders.SampledFloat;
 
 @Environment(EnvType.CLIENT)
 public class Sound implements Weighted<Sound> {
     private final ResourceLocation location;
-    private final float volume;
-    private final float pitch;
+    private final SampledFloat volume;
+    private final SampledFloat pitch;
     private final int weight;
     private final Sound.Type type;
     private final boolean stream;
     private final boolean preload;
     private final int attenuationDistance;
 
-    public Sound(String path, float volume, float pitch, int weight, Sound.Type type, boolean stream, boolean preload, int attenuationDistance) {
+    public Sound(String path, SampledFloat volume, SampledFloat pitch, int weight, Sound.Type type, boolean stream, boolean preload, int attenuationDistance) {
         this.location = new ResourceLocation(path);
         this.volume = volume;
         this.pitch = pitch;
@@ -37,11 +39,11 @@ public class Sound implements Weighted<Sound> {
         return new ResourceLocation(this.location.getNamespace(), "sounds/" + this.location.getPath() + ".ogg");
     }
 
-    public float getVolume() {
+    public SampledFloat getVolume() {
         return this.volume;
     }
 
-    public float getPitch() {
+    public SampledFloat getPitch() {
         return this.pitch;
     }
 
@@ -50,7 +52,7 @@ public class Sound implements Weighted<Sound> {
         return this.weight;
     }
 
-    public Sound getSound() {
+    public Sound getSound(RandomSource randomSource) {
         return this;
     }
 

@@ -47,7 +47,7 @@ public class CombatEntry {
     }
 
     /**
-     * Returns true if {@link net.minecraft.util.DamageSource#getEntity() damage source} is a living entity
+     * Returns {@code true} if {@link net.minecraft.world.damagesource.DamageSource#getEntity() damage source} is a living entity
      */
     public boolean isCombatRelated() {
         return this.source.getEntity() instanceof LivingEntity;

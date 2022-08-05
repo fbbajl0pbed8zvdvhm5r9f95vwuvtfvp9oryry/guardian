@@ -41,7 +41,7 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
     }
 
     /**
-     * removes the specified IInvBasic from receiving further change notices
+     * Removes the specified {@link net.minecraft.world.ContainerListener} from receiving further change notices.
      */
     public void removeListener(ContainerListener listener) {
         if (this.listeners != null) {
@@ -169,7 +169,7 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
     }
 
     /**
-     * For tile entities, ensures the chunk containing the tile entity is saved to disk later - the game won't think it hasn't changed and skip it.
+     * For block entities, ensures the chunk containing the block entity is saved to disk later - the game won't think it hasn't changed and skip it.
      */
     @Override
     public void setChanged() {

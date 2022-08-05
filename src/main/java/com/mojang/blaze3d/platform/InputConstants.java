@@ -16,8 +16,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.LazyLoadedValue;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWCharModsCallbackI;
@@ -171,7 +169,12 @@ public class InputConstants {
         for (InputConstants.Type type : InputConstants.Type.values()) {
             if (name.startsWith(type.defaultPrefix)) {
                 String string = name.substring(type.defaultPrefix.length() + 1);
-                return type.getOrCreate(Integer.parseInt(string));
+                int i = Integer.parseInt(string);
+                if (type == InputConstants.Type.MOUSE) {
+                    i--;
+                }
+
+                return type.getOrCreate(i);
             }
         }
 
@@ -306,17 +309,17 @@ public class InputConstants {
     public enum Type {
         KEYSYM("key.keyboard", (key, translationKey) -> {
             String string = GLFW.glfwGetKeyName(key, -1);
-            return string != null ? new TextComponent(string) : new TranslatableComponent(translationKey);
+            return string != null ? Component.literal(string) : Component.translatable(translationKey);
         }),
         SCANCODE("scancode", (key, translationKey) -> {
             String string = GLFW.glfwGetKeyName(-1, key);
-            return string != null ? new TextComponent(string) : new TranslatableComponent(translationKey);
+            return string != null ? Component.literal(string) : Component.translatable(translationKey);
         }),
         MOUSE(
             "key.mouse",
             (key, translationKey) -> Language.getInstance().has(translationKey)
-                ? new TranslatableComponent(translationKey)
-                : new TranslatableComponent("key.mouse", key + 1)
+                ? Component.translatable(translationKey)
+                : Component.translatable("key.mouse", key + 1)
         );
 
         private final Int2ObjectMap<InputConstants.Key> map = new Int2ObjectOpenHashMap<>();

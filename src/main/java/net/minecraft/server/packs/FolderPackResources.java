@@ -29,13 +29,13 @@ public class FolderPackResources extends AbstractPackResources {
         super(file);
     }
 
-    public static boolean validatePath(File file, String path) throws IOException {
-        String string = file.getCanonicalPath();
+    public static boolean validatePath(File path, String filename) throws IOException {
+        String string = path.getCanonicalPath();
         if (ON_WINDOWS) {
             string = BACKSLASH_MATCHER.replaceFrom(string, '/');
         }
 
-        return string.endsWith(path);
+        return string.endsWith(filename);
     }
 
     @Override
@@ -54,10 +54,10 @@ public class FolderPackResources extends AbstractPackResources {
     }
 
     @Nullable
-    private File getFile(String path) {
+    private File getFile(String filename) {
         try {
-            File file = new File(this.file, path);
-            if (file.isFile() && validatePath(file, path)) {
+            File file = new File(this.file, filename);
+            if (file.isFile() && validatePath(file, filename)) {
                 return file;
             }
         } catch (IOException var3) {
@@ -90,26 +90,28 @@ public class FolderPackResources extends AbstractPackResources {
     }
 
     @Override
-    public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, int maxDepth, Predicate<String> filter) {
+    public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, Predicate<ResourceLocation> filter) {
         File file = new File(this.file, type.getDirectory());
         List<ResourceLocation> list = Lists.newArrayList();
-        this.listResources(new File(new File(file, namespace), path), maxDepth, namespace, list, path + "/", filter);
+        this.listResources(new File(new File(file, namespace), path), namespace, list, path + "/", filter);
         return list;
     }
 
-    private void listResources(
-        File directory, int maxDepth, String namespace, List<ResourceLocation> resources, String resourcePrefix, Predicate<String> filter
-    ) {
+    private void listResources(File directory, String namespace, List<ResourceLocation> list, String string, Predicate<ResourceLocation> predicate) {
         File[] files = directory.listFiles();
         if (files != null) {
             for (File file : files) {
                 if (file.isDirectory()) {
-                    if (maxDepth > 0) {
-                        this.listResources(file, maxDepth - 1, namespace, resources, resourcePrefix + file.getName() + "/", filter);
-                    }
-                } else if (!file.getName().endsWith(".mcmeta") && filter.test(file.getName())) {
+                    this.listResources(file, namespace, list, string + file.getName() + "/", predicate);
+                } else if (!file.getName().endsWith(".mcmeta")) {
                     try {
-                        resources.add(new ResourceLocation(namespace, resourcePrefix + file.getName()));
+                        String string2 = string + file.getName();
+                        ResourceLocation resourceLocation = ResourceLocation.tryBuild(namespace, string2);
+                        if (resourceLocation == null) {
+                            LOGGER.warn("Invalid path in datapack: {}:{}, ignoring", namespace, string2);
+                        } else if (predicate.test(resourceLocation)) {
+                            list.add(resourceLocation);
+                        }
                     } catch (ResourceLocationException resourceLocationException) {
                         LOGGER.error(resourceLocationException.getMessage());
                     }

@@ -14,14 +14,18 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
+import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.VisibleForDebug;
+import net.minecraft.world.level.levelgen.NoiseRouterData;
 
 public class MultiNoiseBiomeSource extends BiomeSource {
     public static final MapCodec<MultiNoiseBiomeSource> DIRECT_CODEC = RecordCodecBuilder.mapCodec(
@@ -66,11 +70,6 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         return CODEC;
     }
 
-    @Override
-    public BiomeSource withSeed(long seed) {
-        return this;
-    }
-
     private Optional<MultiNoiseBiomeSource.PresetInstance> preset() {
         return this.preset;
     }
@@ -100,7 +99,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         float h = Climate.unquantizeCoord(targetPoint.temperature());
         float l = Climate.unquantizeCoord(targetPoint.humidity());
         float m = Climate.unquantizeCoord(targetPoint.weirdness());
-        double d = TerrainShaper.peaksAndValleys(m);
+        double d = NoiseRouterData.peaksAndValleys(m);
         OverworldBiomeBuilder overworldBiomeBuilder = new OverworldBiomeBuilder();
         info.add(
             "Biome builder PV: "
@@ -122,17 +121,17 @@ public class MultiNoiseBiomeSource extends BiomeSource {
             new ResourceLocation("nether"),
             paramSource -> new Climate.ParameterList<>(
                 ImmutableList.of(
-                    Pair.of(Climate.parameters(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), paramSource.getOrCreateHolder(Biomes.NETHER_WASTES)),
-                    Pair.of(Climate.parameters(0.0F, -0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), paramSource.getOrCreateHolder(Biomes.SOUL_SAND_VALLEY)),
-                    Pair.of(Climate.parameters(0.4F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), paramSource.getOrCreateHolder(Biomes.CRIMSON_FOREST)),
-                    Pair.of(Climate.parameters(0.0F, 0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.375F), paramSource.getOrCreateHolder(Biomes.WARPED_FOREST)),
-                    Pair.of(Climate.parameters(-0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.175F), paramSource.getOrCreateHolder(Biomes.BASALT_DELTAS))
+                    Pair.of(Climate.parameters(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), paramSource.getOrCreateHolderOrThrow(Biomes.NETHER_WASTES)),
+                    Pair.of(Climate.parameters(0.0F, -0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), paramSource.getOrCreateHolderOrThrow(Biomes.SOUL_SAND_VALLEY)),
+                    Pair.of(Climate.parameters(0.4F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), paramSource.getOrCreateHolderOrThrow(Biomes.CRIMSON_FOREST)),
+                    Pair.of(Climate.parameters(0.0F, 0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.375F), paramSource.getOrCreateHolderOrThrow(Biomes.WARPED_FOREST)),
+                    Pair.of(Climate.parameters(-0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.175F), paramSource.getOrCreateHolderOrThrow(Biomes.BASALT_DELTAS))
                 )
             )
         );
         public static final MultiNoiseBiomeSource.Preset OVERWORLD = new MultiNoiseBiomeSource.Preset(new ResourceLocation("overworld"), paramSource -> {
             Builder<Pair<Climate.ParameterPoint, Holder<Biome>>> builder = ImmutableList.builder();
-            new OverworldBiomeBuilder().addBiomes(consumer -> builder.add(consumer.mapSecond(paramSource::getOrCreateHolder)));
+            new OverworldBiomeBuilder().addBiomes(consumer -> builder.add(consumer.mapSecond(paramSource::getOrCreateHolderOrThrow)));
             return new Climate.ParameterList<>(builder.build());
         });
         final ResourceLocation name;
@@ -142,6 +141,11 @@ public class MultiNoiseBiomeSource extends BiomeSource {
             this.name = name;
             this.parameterSource = parameterSource;
             BY_NAME.put(name, this);
+        }
+
+        @VisibleForDebug
+        public static Stream<Pair<ResourceLocation, MultiNoiseBiomeSource.Preset>> getPresets() {
+            return BY_NAME.entrySet().stream().map(entry -> Pair.of(entry.getKey(), entry.getValue()));
         }
 
         MultiNoiseBiomeSource biomeSource(MultiNoiseBiomeSource.PresetInstance presetInstance, boolean hasParams) {
@@ -155,6 +159,10 @@ public class MultiNoiseBiomeSource extends BiomeSource {
 
         public MultiNoiseBiomeSource biomeSource(Registry<Biome> registry) {
             return this.biomeSource(registry, true);
+        }
+
+        public Stream<ResourceKey<Biome>> possibleBiomes() {
+            return this.biomeSource(BuiltinRegistries.BIOME).possibleBiomes().stream().flatMap(holder -> holder.unwrapKey().stream());
         }
     }
 

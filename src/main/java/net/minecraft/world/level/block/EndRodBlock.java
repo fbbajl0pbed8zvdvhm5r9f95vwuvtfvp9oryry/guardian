@@ -1,9 +1,9 @@
 package net.minecraft.world.level.block;
 
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -27,24 +27,24 @@ public class EndRodBlock extends RodBlock {
     }
 
     /**
-     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles). Note that this method is unrelated to {@link randomTick} and {@link #needsRandomTick}, and will always be called regardless of whether the block can receive random update ticks
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         Direction direction = state.getValue(FACING);
-        double d = pos.getX() + 0.55 - rand.nextFloat() * 0.1F;
-        double e = pos.getY() + 0.55 - rand.nextFloat() * 0.1F;
-        double f = pos.getZ() + 0.55 - rand.nextFloat() * 0.1F;
-        double g = 0.4F - (rand.nextFloat() + rand.nextFloat()) * 0.4F;
-        if (rand.nextInt(5) == 0) {
+        double d = pos.getX() + 0.55 - random.nextFloat() * 0.1F;
+        double e = pos.getY() + 0.55 - random.nextFloat() * 0.1F;
+        double f = pos.getZ() + 0.55 - random.nextFloat() * 0.1F;
+        double g = 0.4F - (random.nextFloat() + random.nextFloat()) * 0.4F;
+        if (random.nextInt(5) == 0) {
             level.addParticle(
                 ParticleTypes.END_ROD,
                 d + direction.getStepX() * g,
                 e + direction.getStepY() * g,
                 f + direction.getStepZ() * g,
-                rand.nextGaussian() * 0.005,
-                rand.nextGaussian() * 0.005,
-                rand.nextGaussian() * 0.005
+                random.nextGaussian() * 0.005,
+                random.nextGaussian() * 0.005,
+                random.nextGaussian() * 0.005
             );
         }
     }

@@ -157,13 +157,13 @@ public class ActiveProfiler implements ProfileCollector {
     }
 
     @Override
-    public void incrementCounter(String string, int i) {
-        this.getCurrentEntry().counters.addTo(string, i);
+    public void incrementCounter(String counterName, int increment) {
+        this.getCurrentEntry().counters.addTo(counterName, increment);
     }
 
     @Override
-    public void incrementCounter(Supplier<String> supplier, int i) {
-        this.getCurrentEntry().counters.addTo(supplier.get(), i);
+    public void incrementCounter(Supplier<String> counterNameSupplier, int increment) {
+        this.getCurrentEntry().counters.addTo(counterNameSupplier.get(), increment);
     }
 
     @Override

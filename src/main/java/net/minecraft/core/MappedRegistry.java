@@ -5,6 +5,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Lifecycle;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
@@ -20,7 +21,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.Random;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.Function;
@@ -31,6 +31,7 @@ import net.minecraft.Util;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 
@@ -197,7 +198,7 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     }
 
     @Override
-    public Holder<T> getOrCreateHolder(ResourceKey<T> key) {
+    public Holder<T> getOrCreateHolderOrThrow(ResourceKey<T> key) {
         return this.byKey.computeIfAbsent(key, resourceKey -> {
             if (this.customHolderProvider != null) {
                 throw new IllegalStateException("This registry can't create new holders without value");
@@ -206,6 +207,25 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
             this.validateWrite((ResourceKey<T>)resourceKey);
             return Holder.Reference.createStandAlone(this, (ResourceKey<T>)resourceKey);
         });
+    }
+
+    @Override
+    public DataResult<Holder<T>> getOrCreateHolder(ResourceKey<T> key) {
+        Holder.Reference<T> reference = this.byKey.get(key);
+        if (reference == null) {
+            if (this.customHolderProvider != null) {
+                return DataResult.error("This registry can't create new holders without value (requested key: " + key + ")");
+            }
+
+            if (this.frozen) {
+                return DataResult.error("Registry is already frozen (requested key: " + key + ")");
+            }
+
+            reference = Holder.Reference.createStandAlone(this, key);
+            this.byKey.put(key, reference);
+        }
+
+        return DataResult.success(reference);
     }
 
     @Override
@@ -246,6 +266,11 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     @Override
     public Set<ResourceLocation> keySet() {
         return Collections.unmodifiableSet(this.byLocation.keySet());
+    }
+
+    @Override
+    public Set<ResourceKey<T>> registryKeySet() {
+        return Collections.unmodifiableSet(this.byKey.keySet());
     }
 
     @Override
@@ -296,7 +321,7 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     }
 
     @Override
-    public Optional<Holder<T>> getRandom(Random random) {
+    public Optional<Holder<T>> getRandom(RandomSource random) {
         return Util.getRandomSafe(this.holdersInOrder(), random).map(Holder::hackyErase);
     }
 

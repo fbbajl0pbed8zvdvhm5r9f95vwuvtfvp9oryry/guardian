@@ -93,7 +93,7 @@ public class MapRenderer implements AutoCloseable {
         }
 
         /**
-         * Updates a map {@link net.minecraft.client.gui.MapItemRenderer.Instance#mapTexture texture}
+         * Updates a map texture.
          */
         private void updateTexture() {
             for (int i = 0; i < 128; i++) {

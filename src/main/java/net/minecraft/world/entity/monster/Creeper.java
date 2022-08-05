@@ -75,7 +75,7 @@ public class Creeper extends Monster implements PowerableMob {
     }
 
     /**
-     * The maximum height from where the entity is alowed to jump (used in pathfinder)
+     * The maximum height from where the entity is allowed to jump (used in pathfinder)
      */
     @Override
     public int getMaxFallDistance() {
@@ -300,9 +300,9 @@ public class Creeper extends Monster implements PowerableMob {
     }
 
     /**
-     * Returns true if an entity is able to drop its skull due to being blown up by this creeper.
+     * Returns {@code true} if an entity is able to drop its skull due to being blown up by this creeper.
      * 
-     * Does not test if this creeper is charged" the caller must do that. However, does test the doMobLoot gamerule.
+     * Does not test if this creeper is charged, the caller must do that. However, does test the doMobLoot gamerule.
      */
     public boolean canDropMobsSkull() {
         return this.isPowered() && this.droppedSkulls < 1;

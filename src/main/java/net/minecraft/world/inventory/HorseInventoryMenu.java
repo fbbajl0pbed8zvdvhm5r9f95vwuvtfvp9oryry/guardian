@@ -19,52 +19,33 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
         int i = 3;
         container.startOpen(playerInventory.player);
         int j = -18;
-        this.addSlot(
-            new Slot(container, 0, 8, 18) {
-                /**
-                 * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
-                 */
-                @Override
-                public boolean mayPlace(ItemStack stack) {
-                    return stack.is(Items.SADDLE) && !this.hasItem() && horse.isSaddleable();
-                }
-
-                /**
-                 * Actualy only call when we want to render the white square effect over the slots. Return always True, except for the armor slot of the Donkey/Mule (we can't interact with the Undead and Skeleton horses)
-                 */
-                @Override
-                public boolean isActive() {
-                    return horse.isSaddleable();
-                }
+        this.addSlot(new Slot(container, 0, 8, 18) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return stack.is(Items.SADDLE) && !this.hasItem() && horse.isSaddleable();
             }
-        );
-        this.addSlot(
-            new Slot(container, 1, 8, 36) {
-                /**
-                 * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
-                 */
-                @Override
-                public boolean mayPlace(ItemStack stack) {
-                    return horse.isArmor(stack);
-                }
 
-                /**
-                 * Actualy only call when we want to render the white square effect over the slots. Return always True, except for the armor slot of the Donkey/Mule (we can't interact with the Undead and Skeleton horses)
-                 */
-                @Override
-                public boolean isActive() {
-                    return horse.canWearArmor();
-                }
-
-                /**
-                 * Returns the maximum stack size for a given slot (usually the same as getInventoryStackLimit(), but 1 in the case of armor slots)
-                 */
-                @Override
-                public int getMaxStackSize() {
-                    return 1;
-                }
+            @Override
+            public boolean isActive() {
+                return horse.isSaddleable();
             }
-        );
+        });
+        this.addSlot(new Slot(container, 1, 8, 36) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return horse.isArmor(stack);
+            }
+
+            @Override
+            public boolean isActive() {
+                return horse.canWearArmor();
+            }
+
+            @Override
+            public int getMaxStackSize() {
+                return 1;
+            }
+        });
         if (this.hasChest(horse)) {
             for (int k = 0; k < 3; k++) {
                 for (int l = 0; l < ((AbstractChestedHorse)horse).getInventoryColumns(); l++) {

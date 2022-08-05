@@ -37,7 +37,7 @@ public class WallClimberNavigation extends GroundPathNavigation {
     }
 
     /**
-     * Try to find and set a path to EntityLiving. Returns true if successful. Args : entity, speed
+     * Try to find and set a path to EntityLiving. Returns {@code true} if successful.
      */
     @Override
     public boolean moveTo(Entity entity, double speed) {

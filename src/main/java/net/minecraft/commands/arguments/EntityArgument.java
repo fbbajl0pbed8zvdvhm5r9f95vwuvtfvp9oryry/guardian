@@ -13,38 +13,29 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
-import net.minecraft.commands.synchronization.ArgumentSerializer;
+import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 
 public class EntityArgument implements ArgumentType<EntitySelector> {
     private static final Collection<String> EXAMPLES = Arrays.asList("Player", "0123", "@e", "@e[type=foo]", "dd12be42-52a9-4a91-a8a1-11c01849e498");
-    public static final SimpleCommandExceptionType ERROR_NOT_SINGLE_ENTITY = new SimpleCommandExceptionType(
-        new TranslatableComponent("argument.entity.toomany")
-    );
-    public static final SimpleCommandExceptionType ERROR_NOT_SINGLE_PLAYER = new SimpleCommandExceptionType(
-        new TranslatableComponent("argument.player.toomany")
-    );
+    public static final SimpleCommandExceptionType ERROR_NOT_SINGLE_ENTITY = new SimpleCommandExceptionType(Component.translatable("argument.entity.toomany"));
+    public static final SimpleCommandExceptionType ERROR_NOT_SINGLE_PLAYER = new SimpleCommandExceptionType(Component.translatable("argument.player.toomany"));
     public static final SimpleCommandExceptionType ERROR_ONLY_PLAYERS_ALLOWED = new SimpleCommandExceptionType(
-        new TranslatableComponent("argument.player.entities")
+        Component.translatable("argument.player.entities")
     );
-    public static final SimpleCommandExceptionType NO_ENTITIES_FOUND = new SimpleCommandExceptionType(
-        new TranslatableComponent("argument.entity.notfound.entity")
-    );
-    public static final SimpleCommandExceptionType NO_PLAYERS_FOUND = new SimpleCommandExceptionType(
-        new TranslatableComponent("argument.entity.notfound.player")
-    );
+    public static final SimpleCommandExceptionType NO_ENTITIES_FOUND = new SimpleCommandExceptionType(Component.translatable("argument.entity.notfound.entity"));
+    public static final SimpleCommandExceptionType NO_PLAYERS_FOUND = new SimpleCommandExceptionType(Component.translatable("argument.entity.notfound.player"));
     public static final SimpleCommandExceptionType ERROR_SELECTORS_NOT_ALLOWED = new SimpleCommandExceptionType(
-        new TranslatableComponent("argument.entity.selector.not_allowed")
+        Component.translatable("argument.entity.selector.not_allowed")
     );
-    private static final byte FLAG_SINGLE = 1;
-    private static final byte FLAG_PLAYERS_ONLY = 2;
     final boolean single;
     final boolean playersOnly;
 
@@ -125,10 +116,9 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        if (context.getSource() instanceof SharedSuggestionProvider) {
+        if (context.getSource() instanceof SharedSuggestionProvider sharedSuggestionProvider) {
             StringReader stringReader = new StringReader(builder.getInput());
             stringReader.setCursor(builder.getStart());
-            SharedSuggestionProvider sharedSuggestionProvider = (SharedSuggestionProvider)context.getSource();
             EntitySelectorParser entitySelectorParser = new EntitySelectorParser(stringReader, sharedSuggestionProvider.hasPermission(2));
 
             try {
@@ -151,28 +141,54 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
         return EXAMPLES;
     }
 
-    public static class Serializer implements ArgumentSerializer<EntityArgument> {
-        public void serializeToNetwork(EntityArgument argument, FriendlyByteBuf buffer) {
-            byte b = 0;
-            if (argument.single) {
-                b = (byte)(b | 1);
+    public static class Info implements ArgumentTypeInfo<EntityArgument, EntityArgument.Info.Template> {
+        private static final byte FLAG_SINGLE = 1;
+        private static final byte FLAG_PLAYERS_ONLY = 2;
+
+        public void serializeToNetwork(EntityArgument.Info.Template template, FriendlyByteBuf buffer) {
+            int i = 0;
+            if (template.single) {
+                i |= 1;
             }
 
-            if (argument.playersOnly) {
-                b = (byte)(b | 2);
+            if (template.playersOnly) {
+                i |= 2;
             }
 
-            buffer.writeByte(b);
+            buffer.writeByte(i);
         }
 
-        public EntityArgument deserializeFromNetwork(FriendlyByteBuf buffer) {
+        public EntityArgument.Info.Template deserializeFromNetwork(FriendlyByteBuf buffer) {
             byte b = buffer.readByte();
-            return new EntityArgument((b & 1) != 0, (b & 2) != 0);
+            return new EntityArgument.Info.Template((b & 1) != 0, (b & 2) != 0);
         }
 
-        public void serializeToJson(EntityArgument argument, JsonObject json) {
-            json.addProperty("amount", argument.single ? "single" : "multiple");
-            json.addProperty("type", argument.playersOnly ? "players" : "entities");
+        public void serializeToJson(EntityArgument.Info.Template template, JsonObject json) {
+            json.addProperty("amount", template.single ? "single" : "multiple");
+            json.addProperty("type", template.playersOnly ? "players" : "entities");
+        }
+
+        public EntityArgument.Info.Template unpack(EntityArgument argument) {
+            return new EntityArgument.Info.Template(argument.single, argument.playersOnly);
+        }
+
+        public final class Template implements ArgumentTypeInfo.Template<EntityArgument> {
+            final boolean single;
+            final boolean playersOnly;
+
+            Template(boolean single, boolean playersOnly) {
+                this.single = single;
+                this.playersOnly = playersOnly;
+            }
+
+            public EntityArgument instantiate(CommandBuildContext context) {
+                return new EntityArgument(this.single, this.playersOnly);
+            }
+
+            @Override
+            public ArgumentTypeInfo<EntityArgument, ?> type() {
+                return Info.this;
+            }
         }
     }
 }

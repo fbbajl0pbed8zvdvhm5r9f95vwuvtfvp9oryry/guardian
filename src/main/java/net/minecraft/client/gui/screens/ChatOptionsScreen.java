@@ -2,33 +2,38 @@ package net.minecraft.client.gui.screens;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Option;
+import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 public class ChatOptionsScreen extends SimpleOptionsSubScreen {
-    private static final Option[] CHAT_OPTIONS = new Option[]{
-        Option.CHAT_VISIBILITY,
-        Option.CHAT_COLOR,
-        Option.CHAT_LINKS,
-        Option.CHAT_LINKS_PROMPT,
-        Option.CHAT_OPACITY,
-        Option.TEXT_BACKGROUND_OPACITY,
-        Option.CHAT_SCALE,
-        Option.CHAT_LINE_SPACING,
-        Option.CHAT_DELAY,
-        Option.CHAT_WIDTH,
-        Option.CHAT_HEIGHT_FOCUSED,
-        Option.CHAT_HEIGHT_UNFOCUSED,
-        Option.NARRATOR,
-        Option.AUTO_SUGGESTIONS,
-        Option.HIDE_MATCHED_NAMES,
-        Option.REDUCED_DEBUG_INFO
-    };
-
     public ChatOptionsScreen(Screen lastScreen, Options options) {
-        super(lastScreen, options, new TranslatableComponent("options.chat.title"), CHAT_OPTIONS);
+        super(
+            lastScreen,
+            options,
+            Component.translatable("options.chat.title"),
+            new OptionInstance[]{
+                options.chatVisibility(),
+                options.chatColors(),
+                options.chatLinks(),
+                options.chatLinksPrompt(),
+                options.chatOpacity(),
+                options.textBackgroundOpacity(),
+                options.chatScale(),
+                options.chatLineSpacing(),
+                options.chatDelay(),
+                options.chatWidth(),
+                options.chatHeightFocused(),
+                options.chatHeightUnfocused(),
+                options.narrator(),
+                options.autoSuggestions(),
+                options.hideMatchedNames(),
+                options.reducedDebugInfo(),
+                options.chatPreview(),
+                options.onlyShowSecureChat()
+            }
+        );
     }
 }
 

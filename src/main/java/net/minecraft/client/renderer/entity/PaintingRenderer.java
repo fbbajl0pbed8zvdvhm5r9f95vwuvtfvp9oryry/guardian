@@ -18,8 +18,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.decoration.Motive;
 import net.minecraft.world.entity.decoration.Painting;
+import net.minecraft.world.entity.decoration.PaintingVariant;
 
 @Environment(EnvType.CLIENT)
 public class PaintingRenderer extends EntityRenderer<Painting> {
@@ -30,7 +30,7 @@ public class PaintingRenderer extends EntityRenderer<Painting> {
     public void render(Painting entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
         matrixStack.pushPose();
         matrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - entityYaw));
-        Motive motive = entity.motive;
+        PaintingVariant paintingVariant = entity.getVariant().value();
         float f = 0.0625F;
         matrixStack.scale(0.0625F, 0.0625F, 0.0625F);
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entitySolid(this.getTextureLocation(entity)));
@@ -39,9 +39,9 @@ public class PaintingRenderer extends EntityRenderer<Painting> {
             matrixStack,
             vertexConsumer,
             entity,
-            motive.getWidth(),
-            motive.getHeight(),
-            paintingTextureManager.get(motive),
+            paintingVariant.getWidth(),
+            paintingVariant.getHeight(),
+            paintingTextureManager.get(paintingVariant),
             paintingTextureManager.getBackSprite()
         );
         matrixStack.popPose();

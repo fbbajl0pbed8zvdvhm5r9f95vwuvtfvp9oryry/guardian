@@ -9,9 +9,9 @@ public enum PackType {
     private final String directory;
     private final com.mojang.bridge.game.PackType bridgeType;
 
-    PackType(String string, com.mojang.bridge.game.PackType packType) {
-        this.directory = string;
-        this.bridgeType = packType;
+    PackType(String directory, com.mojang.bridge.game.PackType bridgeType) {
+        this.directory = directory;
+        this.bridgeType = bridgeType;
     }
 
     public String getDirectory() {

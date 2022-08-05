@@ -1,9 +1,18 @@
 package net.minecraft.sounds;
 
+import com.google.common.collect.ImmutableList;
+import java.util.stream.IntStream;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 
 public class SoundEvents {
+    public static final SoundEvent ALLAY_AMBIENT_WITH_ITEM = register("entity.allay.ambient_with_item");
+    public static final SoundEvent ALLAY_AMBIENT_WITHOUT_ITEM = register("entity.allay.ambient_without_item");
+    public static final SoundEvent ALLAY_DEATH = register("entity.allay.death");
+    public static final SoundEvent ALLAY_HURT = register("entity.allay.hurt");
+    public static final SoundEvent ALLAY_ITEM_GIVEN = register("entity.allay.item_given");
+    public static final SoundEvent ALLAY_ITEM_TAKEN = register("entity.allay.item_taken");
+    public static final SoundEvent ALLAY_THROW = register("entity.allay.item_thrown");
     public static final SoundEvent AMBIENT_CAVE = register("ambient.cave");
     public static final SoundEvent AMBIENT_BASALT_DELTAS_ADDITIONS = register("ambient.basalt_deltas.additions");
     public static final SoundEvent AMBIENT_BASALT_DELTAS_LOOP = register("ambient.basalt_deltas.loop");
@@ -158,11 +167,13 @@ public class SoundEvents {
     public static final SoundEvent BUCKET_EMPTY_FISH = register("item.bucket.empty_fish");
     public static final SoundEvent BUCKET_EMPTY_LAVA = register("item.bucket.empty_lava");
     public static final SoundEvent BUCKET_EMPTY_POWDER_SNOW = register("item.bucket.empty_powder_snow");
+    public static final SoundEvent BUCKET_EMPTY_TADPOLE = register("item.bucket.empty_tadpole");
     public static final SoundEvent BUCKET_FILL = register("item.bucket.fill");
     public static final SoundEvent BUCKET_FILL_AXOLOTL = register("item.bucket.fill_axolotl");
     public static final SoundEvent BUCKET_FILL_FISH = register("item.bucket.fill_fish");
     public static final SoundEvent BUCKET_FILL_LAVA = register("item.bucket.fill_lava");
     public static final SoundEvent BUCKET_FILL_POWDER_SNOW = register("item.bucket.fill_powder_snow");
+    public static final SoundEvent BUCKET_FILL_TADPOLE = register("item.bucket.fill_tadpole");
     public static final SoundEvent BUNDLE_DROP_CONTENTS = register("item.bundle.drop_contents");
     public static final SoundEvent BUNDLE_INSERT = register("item.bundle.insert");
     public static final SoundEvent BUNDLE_REMOVE_ONE = register("item.bundle.remove_one");
@@ -395,6 +406,25 @@ public class SoundEvents {
     public static final SoundEvent FOX_SNIFF = register("entity.fox.sniff");
     public static final SoundEvent FOX_SPIT = register("entity.fox.spit");
     public static final SoundEvent FOX_TELEPORT = register("entity.fox.teleport");
+    public static final SoundEvent FROGLIGHT_BREAK = register("block.froglight.break");
+    public static final SoundEvent FROGLIGHT_FALL = register("block.froglight.fall");
+    public static final SoundEvent FROGLIGHT_HIT = register("block.froglight.hit");
+    public static final SoundEvent FROGLIGHT_PLACE = register("block.froglight.place");
+    public static final SoundEvent FROGLIGHT_STEP = register("block.froglight.step");
+    public static final SoundEvent FROGSPAWNSTEP = register("block.frogspawn.step");
+    public static final SoundEvent FROGSPAWN_BREAK = register("block.frogspawn.break");
+    public static final SoundEvent FROGSPAWN_FALL = register("block.frogspawn.fall");
+    public static final SoundEvent FROGSPAWN_HATCH = register("block.frogspawn.hatch");
+    public static final SoundEvent FROGSPAWN_HIT = register("block.frogspawn.hit");
+    public static final SoundEvent FROGSPAWN_PLACE = register("block.frogspawn.place");
+    public static final SoundEvent FROG_AMBIENT = register("entity.frog.ambient");
+    public static final SoundEvent FROG_DEATH = register("entity.frog.death");
+    public static final SoundEvent FROG_EAT = register("entity.frog.eat");
+    public static final SoundEvent FROG_HURT = register("entity.frog.hurt");
+    public static final SoundEvent FROG_LAY_SPAWN = register("entity.frog.lay_spawn");
+    public static final SoundEvent FROG_LONG_JUMP = register("entity.frog.long_jump");
+    public static final SoundEvent FROG_STEP = register("entity.frog.step");
+    public static final SoundEvent FROG_TONGUE = register("entity.frog.tongue");
     public static final SoundEvent ROOTS_BREAK = register("block.roots.break");
     public static final SoundEvent ROOTS_STEP = register("block.roots.step");
     public static final SoundEvent ROOTS_PLACE = register("block.roots.place");
@@ -446,6 +476,8 @@ public class SoundEvents {
     public static final SoundEvent GOAT_MILK = register("entity.goat.milk");
     public static final SoundEvent GOAT_PREPARE_RAM = register("entity.goat.prepare_ram");
     public static final SoundEvent GOAT_RAM_IMPACT = register("entity.goat.ram_impact");
+    public static final SoundEvent GOAT_HORN_BREAK = register("entity.goat.horn_break");
+    public static final SoundEvent GOAT_HORN_PLAY = register("item.goat_horn.play");
     public static final SoundEvent GOAT_SCREAMING_AMBIENT = register("entity.goat.screaming.ambient");
     public static final SoundEvent GOAT_SCREAMING_DEATH = register("entity.goat.screaming.death");
     public static final SoundEvent GOAT_SCREAMING_EAT = register("entity.goat.screaming.eat");
@@ -454,6 +486,7 @@ public class SoundEvents {
     public static final SoundEvent GOAT_SCREAMING_MILK = register("entity.goat.screaming.milk");
     public static final SoundEvent GOAT_SCREAMING_PREPARE_RAM = register("entity.goat.screaming.prepare_ram");
     public static final SoundEvent GOAT_SCREAMING_RAM_IMPACT = register("entity.goat.screaming.ram_impact");
+    public static final SoundEvent GOAT_SCREAMING_HORN_BREAK = register("entity.goat.screaming.horn_break");
     public static final SoundEvent GOAT_STEP = register("entity.goat.step");
     public static final SoundEvent GRASS_BREAK = register("block.grass.break");
     public static final SoundEvent GRASS_FALL = register("block.grass.fall");
@@ -497,6 +530,8 @@ public class SoundEvents {
     public static final SoundEvent HONEY_BLOCK_STEP = register("block.honey_block.step");
     public static final SoundEvent HONEYCOMB_WAX_ON = register("item.honeycomb.wax_on");
     public static final SoundEvent HONEY_DRINK = register("item.honey_bottle.drink");
+    public static final int GOAT_HORN_VARIANT_COUNT = 8;
+    public static final ImmutableList<SoundEvent> GOAT_HORN_SOUND_VARIANTS = registerGoatHornSoundVariants();
     public static final SoundEvent HORSE_AMBIENT = register("entity.horse.ambient");
     public static final SoundEvent HORSE_ANGRY = register("entity.horse.angry");
     public static final SoundEvent HORSE_ARMOR = register("entity.horse.armor");
@@ -589,6 +624,11 @@ public class SoundEvents {
     public static final SoundEvent MAGMA_CUBE_JUMP = register("entity.magma_cube.jump");
     public static final SoundEvent MAGMA_CUBE_SQUISH = register("entity.magma_cube.squish");
     public static final SoundEvent MAGMA_CUBE_SQUISH_SMALL = register("entity.magma_cube.squish_small");
+    public static final SoundEvent MANGROVE_ROOTS_BREAK = register("block.mangrove_roots.break");
+    public static final SoundEvent MANGROVE_ROOTS_FALL = register("block.mangrove_roots.fall");
+    public static final SoundEvent MANGROVE_ROOTS_HIT = register("block.mangrove_roots.hit");
+    public static final SoundEvent MANGROVE_ROOTS_PLACE = register("block.mangrove_roots.place");
+    public static final SoundEvent MANGROVE_ROOTS_STEP = register("block.mangrove_roots.step");
     public static final SoundEvent MEDIUM_AMETHYST_BUD_BREAK = register("block.medium_amethyst_bud.break");
     public static final SoundEvent MEDIUM_AMETHYST_BUD_PLACE = register("block.medium_amethyst_bud.place");
     public static final SoundEvent METAL_BREAK = register("block.metal.break");
@@ -616,6 +656,21 @@ public class SoundEvents {
     public static final SoundEvent MOSS_HIT = register("block.moss.hit");
     public static final SoundEvent MOSS_PLACE = register("block.moss.place");
     public static final SoundEvent MOSS_STEP = register("block.moss.step");
+    public static final SoundEvent MUD_BREAK = register("block.mud.break");
+    public static final SoundEvent MUD_FALL = register("block.mud.fall");
+    public static final SoundEvent MUD_HIT = register("block.mud.hit");
+    public static final SoundEvent MUD_PLACE = register("block.mud.place");
+    public static final SoundEvent MUD_STEP = register("block.mud.step");
+    public static final SoundEvent MUD_BRICKS_BREAK = register("block.mud_bricks.break");
+    public static final SoundEvent MUD_BRICKS_FALL = register("block.mud_bricks.fall");
+    public static final SoundEvent MUD_BRICKS_HIT = register("block.mud_bricks.hit");
+    public static final SoundEvent MUD_BRICKS_PLACE = register("block.mud_bricks.place");
+    public static final SoundEvent MUD_BRICKS_STEP = register("block.mud_bricks.step");
+    public static final SoundEvent MUDDY_MANGROVE_ROOTS_BREAK = register("block.muddy_mangrove_roots.break");
+    public static final SoundEvent MUDDY_MANGROVE_ROOTS_FALL = register("block.muddy_mangrove_roots.fall");
+    public static final SoundEvent MUDDY_MANGROVE_ROOTS_HIT = register("block.muddy_mangrove_roots.hit");
+    public static final SoundEvent MUDDY_MANGROVE_ROOTS_PLACE = register("block.muddy_mangrove_roots.place");
+    public static final SoundEvent MUDDY_MANGROVE_ROOTS_STEP = register("block.muddy_mangrove_roots.step");
     public static final SoundEvent MULE_AMBIENT = register("entity.mule.ambient");
     public static final SoundEvent MULE_ANGRY = register("entity.mule.angry");
     public static final SoundEvent MULE_CHEST = register("entity.mule.chest");
@@ -624,6 +679,7 @@ public class SoundEvents {
     public static final SoundEvent MULE_HURT = register("entity.mule.hurt");
     public static final SoundEvent MUSIC_CREATIVE = register("music.creative");
     public static final SoundEvent MUSIC_CREDITS = register("music.credits");
+    public static final SoundEvent MUSIC_DISC_5 = register("music_disc.5");
     public static final SoundEvent MUSIC_DISC_11 = register("music_disc.11");
     public static final SoundEvent MUSIC_DISC_13 = register("music_disc.13");
     public static final SoundEvent MUSIC_DISC_BLOCKS = register("music_disc.blocks");
@@ -644,10 +700,14 @@ public class SoundEvents {
     public static final SoundEvent MUSIC_MENU = register("music.menu");
     public static final SoundEvent MUSIC_BIOME_BASALT_DELTAS = register("music.nether.basalt_deltas");
     public static final SoundEvent MUSIC_BIOME_CRIMSON_FOREST = register("music.nether.crimson_forest");
+    public static final SoundEvent MUSIC_BIOME_DEEP_DARK = register("music.overworld.deep_dark");
     public static final SoundEvent MUSIC_BIOME_DRIPSTONE_CAVES = register("music.overworld.dripstone_caves");
     public static final SoundEvent MUSIC_BIOME_GROVE = register("music.overworld.grove");
     public static final SoundEvent MUSIC_BIOME_JAGGED_PEAKS = register("music.overworld.jagged_peaks");
     public static final SoundEvent MUSIC_BIOME_LUSH_CAVES = register("music.overworld.lush_caves");
+    public static final SoundEvent MUSIC_BIOME_SWAMP = register("music.overworld.swamp");
+    public static final SoundEvent MUSIC_BIOME_JUNGLE_AND_FOREST = register("music.overworld.jungle_and_forest");
+    public static final SoundEvent MUSIC_BIOME_OLD_GROWTH_TAIGA = register("music.overworld.old_growth_taiga");
     public static final SoundEvent MUSIC_BIOME_MEADOW = register("music.overworld.meadow");
     public static final SoundEvent MUSIC_BIOME_NETHER_WASTES = register("music.nether.nether_wastes");
     public static final SoundEvent MUSIC_BIOME_FROZEN_PEAKS = register("music.overworld.frozen_peaks");
@@ -663,6 +723,11 @@ public class SoundEvents {
     public static final SoundEvent NETHER_BRICKS_FALL = register("block.nether_bricks.fall");
     public static final SoundEvent NETHER_WART_BREAK = register("block.nether_wart.break");
     public static final SoundEvent NETHER_WART_PLANTED = register("item.nether_wart.plant");
+    public static final SoundEvent PACKED_MUD_BREAK = register("block.packed_mud.break");
+    public static final SoundEvent PACKED_MUD_FALL = register("block.packed_mud.fall");
+    public static final SoundEvent PACKED_MUD_HIT = register("block.packed_mud.hit");
+    public static final SoundEvent PACKED_MUD_PLACE = register("block.packed_mud.place");
+    public static final SoundEvent PACKED_MUD_STEP = register("block.packed_mud.step");
     public static final SoundEvent STEM_BREAK = register("block.stem.break");
     public static final SoundEvent STEM_STEP = register("block.stem.step");
     public static final SoundEvent STEM_PLACE = register("block.stem.place");
@@ -766,6 +831,7 @@ public class SoundEvents {
     public static final SoundEvent PARROT_IMITATE_STRAY = register("entity.parrot.imitate.stray");
     public static final SoundEvent PARROT_IMITATE_VEX = register("entity.parrot.imitate.vex");
     public static final SoundEvent PARROT_IMITATE_VINDICATOR = register("entity.parrot.imitate.vindicator");
+    public static final SoundEvent PARROT_IMITATE_WARDEN = register("entity.parrot.imitate.warden");
     public static final SoundEvent PARROT_IMITATE_WITCH = register("entity.parrot.imitate.witch");
     public static final SoundEvent PARROT_IMITATE_WITHER = register("entity.parrot.imitate.wither");
     public static final SoundEvent PARROT_IMITATE_WITHER_SKELETON = register("entity.parrot.imitate.wither_skeleton");
@@ -901,6 +967,19 @@ public class SoundEvents {
     public static final SoundEvent SCAFFOLDING_HIT = register("block.scaffolding.hit");
     public static final SoundEvent SCAFFOLDING_PLACE = register("block.scaffolding.place");
     public static final SoundEvent SCAFFOLDING_STEP = register("block.scaffolding.step");
+    public static final SoundEvent SCULK_BLOCK_SPREAD = register("block.sculk.spread");
+    public static final SoundEvent SCULK_BLOCK_CHARGE = register("block.sculk.charge");
+    public static final SoundEvent SCULK_BLOCK_BREAK = register("block.sculk.break");
+    public static final SoundEvent SCULK_BLOCK_FALL = register("block.sculk.fall");
+    public static final SoundEvent SCULK_BLOCK_HIT = register("block.sculk.hit");
+    public static final SoundEvent SCULK_BLOCK_PLACE = register("block.sculk.place");
+    public static final SoundEvent SCULK_BLOCK_STEP = register("block.sculk.step");
+    public static final SoundEvent SCULK_CATALYST_BLOOM = register("block.sculk_catalyst.bloom");
+    public static final SoundEvent SCULK_CATALYST_BREAK = register("block.sculk_catalyst.break");
+    public static final SoundEvent SCULK_CATALYST_FALL = register("block.sculk_catalyst.fall");
+    public static final SoundEvent SCULK_CATALYST_HIT = register("block.sculk_catalyst.hit");
+    public static final SoundEvent SCULK_CATALYST_PLACE = register("block.sculk_catalyst.place");
+    public static final SoundEvent SCULK_CATALYST_STEP = register("block.sculk_catalyst.step");
     public static final SoundEvent SCULK_CLICKING = register("block.sculk_sensor.clicking");
     public static final SoundEvent SCULK_CLICKING_STOP = register("block.sculk_sensor.clicking_stop");
     public static final SoundEvent SCULK_SENSOR_BREAK = register("block.sculk_sensor.break");
@@ -908,6 +987,17 @@ public class SoundEvents {
     public static final SoundEvent SCULK_SENSOR_HIT = register("block.sculk_sensor.hit");
     public static final SoundEvent SCULK_SENSOR_PLACE = register("block.sculk_sensor.place");
     public static final SoundEvent SCULK_SENSOR_STEP = register("block.sculk_sensor.step");
+    public static final SoundEvent SCULK_SHRIEKER_BREAK = register("block.sculk_shrieker.break");
+    public static final SoundEvent SCULK_SHRIEKER_FALL = register("block.sculk_shrieker.fall");
+    public static final SoundEvent SCULK_SHRIEKER_HIT = register("block.sculk_shrieker.hit");
+    public static final SoundEvent SCULK_SHRIEKER_PLACE = register("block.sculk_shrieker.place");
+    public static final SoundEvent SCULK_SHRIEKER_SHRIEK = register("block.sculk_shrieker.shriek");
+    public static final SoundEvent SCULK_SHRIEKER_STEP = register("block.sculk_shrieker.step");
+    public static final SoundEvent SCULK_VEIN_BREAK = register("block.sculk_vein.break");
+    public static final SoundEvent SCULK_VEIN_FALL = register("block.sculk_vein.fall");
+    public static final SoundEvent SCULK_VEIN_HIT = register("block.sculk_vein.hit");
+    public static final SoundEvent SCULK_VEIN_PLACE = register("block.sculk_vein.place");
+    public static final SoundEvent SCULK_VEIN_STEP = register("block.sculk_vein.step");
     public static final SoundEvent SHEEP_AMBIENT = register("entity.sheep.ambient");
     public static final SoundEvent SHEEP_DEATH = register("entity.sheep.death");
     public static final SoundEvent SHEEP_HURT = register("entity.sheep.hurt");
@@ -1038,6 +1128,10 @@ public class SoundEvents {
     public static final SoundEvent SWEET_BERRY_BUSH_BREAK = register("block.sweet_berry_bush.break");
     public static final SoundEvent SWEET_BERRY_BUSH_PLACE = register("block.sweet_berry_bush.place");
     public static final SoundEvent SWEET_BERRY_BUSH_PICK_BERRIES = register("block.sweet_berry_bush.pick_berries");
+    public static final SoundEvent TADPOLE_DEATH = register("entity.tadpole.death");
+    public static final SoundEvent TADPOLE_FLOP = register("entity.tadpole.flop");
+    public static final SoundEvent TADPOLE_GROW_UP = register("entity.tadpole.grow_up");
+    public static final SoundEvent TADPOLE_HURT = register("entity.tadpole.hurt");
     public static final SoundEvent THORNS_HIT = register("enchant.thorns.hit");
     public static final SoundEvent TNT_PRIMED = register("entity.tnt.primed");
     public static final SoundEvent TOTEM_USE = register("item.totem.use");
@@ -1127,6 +1221,26 @@ public class SoundEvents {
     public static final SoundEvent WANDERING_TRADER_REAPPEARED = register("entity.wandering_trader.reappeared");
     public static final SoundEvent WANDERING_TRADER_TRADE = register("entity.wandering_trader.trade");
     public static final SoundEvent WANDERING_TRADER_YES = register("entity.wandering_trader.yes");
+    public static final SoundEvent WARDEN_AGITATED = register("entity.warden.agitated");
+    public static final SoundEvent WARDEN_AMBIENT = register("entity.warden.ambient");
+    public static final SoundEvent WARDEN_ANGRY = register("entity.warden.angry");
+    public static final SoundEvent WARDEN_ATTACK_IMPACT = register("entity.warden.attack_impact");
+    public static final SoundEvent WARDEN_DEATH = register("entity.warden.death");
+    public static final SoundEvent WARDEN_DIG = register("entity.warden.dig");
+    public static final SoundEvent WARDEN_EMERGE = register("entity.warden.emerge");
+    public static final SoundEvent WARDEN_HEARTBEAT = register("entity.warden.heartbeat");
+    public static final SoundEvent WARDEN_HURT = register("entity.warden.hurt");
+    public static final SoundEvent WARDEN_LISTENING = register("entity.warden.listening");
+    public static final SoundEvent WARDEN_LISTENING_ANGRY = register("entity.warden.listening_angry");
+    public static final SoundEvent WARDEN_NEARBY_CLOSE = register("entity.warden.nearby_close");
+    public static final SoundEvent WARDEN_NEARBY_CLOSER = register("entity.warden.nearby_closer");
+    public static final SoundEvent WARDEN_NEARBY_CLOSEST = register("entity.warden.nearby_closest");
+    public static final SoundEvent WARDEN_ROAR = register("entity.warden.roar");
+    public static final SoundEvent WARDEN_SNIFF = register("entity.warden.sniff");
+    public static final SoundEvent WARDEN_SONIC_BOOM = register("entity.warden.sonic_boom");
+    public static final SoundEvent WARDEN_SONIC_CHARGE = register("entity.warden.sonic_charge");
+    public static final SoundEvent WARDEN_STEP = register("entity.warden.step");
+    public static final SoundEvent WARDEN_TENDRIL_CLICKS = register("entity.warden.tendril_clicks");
     public static final SoundEvent WATER_AMBIENT = register("block.water.ambient");
     public static final SoundEvent WEATHER_RAIN = register("weather.rain");
     public static final SoundEvent WEATHER_RAIN_ABOVE = register("weather.rain.above");
@@ -1208,8 +1322,16 @@ public class SoundEvents {
     public static final SoundEvent ZOMBIE_VILLAGER_HURT = register("entity.zombie_villager.hurt");
     public static final SoundEvent ZOMBIE_VILLAGER_STEP = register("entity.zombie_villager.step");
 
+    private static SoundEvent register(String string, float f) {
+        return Registry.register(Registry.SOUND_EVENT, string, new SoundEvent(new ResourceLocation(string), f));
+    }
+
     private static SoundEvent register(String key) {
         return Registry.register(Registry.SOUND_EVENT, key, new SoundEvent(new ResourceLocation(key)));
+    }
+
+    private static ImmutableList<SoundEvent> registerGoatHornSoundVariants() {
+        return IntStream.range(0, 8).mapToObj(i -> register("item.goat_horn.sound." + i)).collect(ImmutableList.toImmutableList());
     }
 }
 

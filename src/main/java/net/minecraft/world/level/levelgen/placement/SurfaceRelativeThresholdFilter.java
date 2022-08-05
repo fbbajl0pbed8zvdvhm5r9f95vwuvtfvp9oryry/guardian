@@ -2,8 +2,8 @@ package net.minecraft.world.level.levelgen.placement;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 public class SurfaceRelativeThresholdFilter extends PlacementFilter {
@@ -34,7 +34,7 @@ public class SurfaceRelativeThresholdFilter extends PlacementFilter {
     }
 
     @Override
-    protected boolean shouldPlace(PlacementContext context, Random random, BlockPos pos) {
+    protected boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos pos) {
         long l = context.getHeight(this.heightmap, pos.getX(), pos.getZ());
         long m = l + this.minInclusive;
         long n = l + this.maxInclusive;

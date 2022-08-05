@@ -7,7 +7,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
@@ -45,7 +45,7 @@ class ReportGameListener implements GameTestListener {
     public void testPassed(GameTestInfo testInfo) {
         this.successes++;
         if (!testInfo.isFlaky()) {
-            reportPassed(testInfo, testInfo.getTestName() + " passed!");
+            reportPassed(testInfo, testInfo.getTestName() + " passed! (" + testInfo.getRunTime() + "ms)");
         } else {
             if (this.successes >= testInfo.requiredSuccesses()) {
                 reportPassed(testInfo, testInfo + " passed " + this.successes + " times of " + this.attempts + " attempts.");
@@ -163,8 +163,7 @@ class ReportGameListener implements GameTestListener {
     }
 
     protected static void say(ServerLevel serverLevel, ChatFormatting formatting, String message) {
-        serverLevel.getPlayers(serverPlayer -> true)
-            .forEach(serverPlayer -> serverPlayer.sendMessage(new TextComponent(message).withStyle(formatting), Util.NIL_UUID));
+        serverLevel.getPlayers(serverPlayer -> true).forEach(serverPlayer -> serverPlayer.sendSystemMessage(Component.literal(message).withStyle(formatting)));
     }
 
     private static void showRedBox(ServerLevel serverLevel, BlockPos pos, String displayMessage) {

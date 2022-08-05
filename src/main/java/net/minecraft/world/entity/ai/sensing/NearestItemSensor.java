@@ -12,9 +12,9 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.item.ItemEntity;
 
 public class NearestItemSensor extends Sensor<Mob> {
-    private static final long XZ_RANGE = 8L;
-    private static final long Y_RANGE = 4L;
-    public static final int MAX_DISTANCE_TO_WANTED_ITEM = 9;
+    private static final long XZ_RANGE = 32L;
+    private static final long Y_RANGE = 16L;
+    public static final int MAX_DISTANCE_TO_WANTED_ITEM = 32;
 
     @Override
     public Set<MemoryModuleType<?>> requires() {
@@ -23,11 +23,11 @@ public class NearestItemSensor extends Sensor<Mob> {
 
     protected void doTick(ServerLevel level, Mob entity) {
         Brain<?> brain = entity.getBrain();
-        List<ItemEntity> list = level.getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(8.0, 4.0, 8.0), itemEntity -> true);
+        List<ItemEntity> list = level.getEntitiesOfClass(ItemEntity.class, entity.getBoundingBox().inflate(32.0, 16.0, 32.0), itemEntity -> true);
         list.sort(Comparator.comparingDouble(entity::distanceToSqr));
         Optional<ItemEntity> optional = list.stream()
             .filter(itemEntity -> entity.wantsToPickUp(itemEntity.getItem()))
-            .filter(itemEntity -> itemEntity.closerThan(entity, 9.0))
+            .filter(itemEntity -> itemEntity.closerThan(entity, 32.0))
             .filter(entity::hasLineOfSight)
             .findFirst();
         brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM, optional);

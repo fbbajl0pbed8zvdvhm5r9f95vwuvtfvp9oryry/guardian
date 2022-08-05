@@ -25,7 +25,7 @@ public class ClientboundCommandSuggestionsPacket implements Packet<ClientGamePac
         StringRange stringRange = StringRange.between(i, i + j);
         List<Suggestion> list = buffer.readList(friendlyByteBuf -> {
             String string = friendlyByteBuf.readUtf();
-            Component component = friendlyByteBuf.readBoolean() ? friendlyByteBuf.readComponent() : null;
+            Component component = friendlyByteBuf.readNullable(FriendlyByteBuf::readComponent);
             return new Suggestion(stringRange, string, component);
         });
         this.suggestions = new Suggestions(stringRange, list);
@@ -39,13 +39,15 @@ public class ClientboundCommandSuggestionsPacket implements Packet<ClientGamePac
         buffer.writeVarInt(this.id);
         buffer.writeVarInt(this.suggestions.getRange().getStart());
         buffer.writeVarInt(this.suggestions.getRange().getLength());
-        buffer.writeCollection(this.suggestions.getList(), (friendlyByteBuf, suggestion) -> {
-            friendlyByteBuf.writeUtf(suggestion.getText());
-            friendlyByteBuf.writeBoolean(suggestion.getTooltip() != null);
-            if (suggestion.getTooltip() != null) {
-                friendlyByteBuf.writeComponent(ComponentUtils.fromMessage(suggestion.getTooltip()));
+        buffer.writeCollection(
+            this.suggestions.getList(),
+            (friendlyByteBuf, suggestion) -> {
+                friendlyByteBuf.writeUtf(suggestion.getText());
+                friendlyByteBuf.writeNullable(
+                    suggestion.getTooltip(), (friendlyByteBufx, message) -> friendlyByteBufx.writeComponent(ComponentUtils.fromMessage(message))
+                );
             }
-        });
+        );
     }
 
     /**

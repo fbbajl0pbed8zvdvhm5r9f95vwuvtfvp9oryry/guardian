@@ -1,11 +1,11 @@
 package net.minecraft.world.entity.monster;
 
-import java.util.Random;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -24,6 +24,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.dimension.DimensionType;
 
 public abstract class Monster extends PathfinderMob implements Enemy {
     protected Monster(EntityType<? extends Monster> entityType, Level level) {
@@ -47,7 +48,7 @@ public abstract class Monster extends PathfinderMob implements Enemy {
     }
 
     protected void updateNoActionTime() {
-        float f = this.getBrightness();
+        float f = this.getLightLevelDependentMagicValue();
         if (f > 0.5F) {
             this.noActionTime += 2;
         }
@@ -85,30 +86,32 @@ public abstract class Monster extends PathfinderMob implements Enemy {
 
     @Override
     public float getWalkTargetValue(BlockPos pos, LevelReader level) {
-        return 0.5F - level.getBrightness(pos);
+        return -level.getPathfindingCostFromLightLevels(pos);
     }
 
     /**
      * Static predicate for determining if the current light level and environmental conditions allow for a monster to spawn.
      */
-    public static boolean isDarkEnoughToSpawn(ServerLevelAccessor level, BlockPos pos, Random random) {
+    public static boolean isDarkEnoughToSpawn(ServerLevelAccessor level, BlockPos pos, RandomSource random) {
         if (level.getBrightness(LightLayer.SKY, pos) > random.nextInt(32)) {
             return false;
         }
 
-        if (level.getBrightness(LightLayer.BLOCK, pos) > 0) {
+        DimensionType dimensionType = level.dimensionType();
+        int i = dimensionType.monsterSpawnBlockLightLimit();
+        if (i < 15 && level.getBrightness(LightLayer.BLOCK, pos) > i) {
             return false;
         }
 
-        int i = level.getLevel().isThundering() ? level.getMaxLocalRawBrightness(pos, 10) : level.getMaxLocalRawBrightness(pos);
-        return i <= random.nextInt(8);
+        int j = level.getLevel().isThundering() ? level.getMaxLocalRawBrightness(pos, 10) : level.getMaxLocalRawBrightness(pos);
+        return j <= dimensionType.monsterSpawnLightTest().sample(random);
     }
 
     /**
-     * Static predicate for determining whether or not a monster can spawn at the provided location, incorporating a check of the current light level at the location.
+     * Static predicate for determining whether a monster can spawn at the provided location, incorporating a check of the current light level at the location.
      */
     public static boolean checkMonsterSpawnRules(
-        EntityType<? extends Monster> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random
+        EntityType<? extends Monster> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random
     ) {
         return level.getDifficulty() != Difficulty.PEACEFUL
             && isDarkEnoughToSpawn(level, pos, random)
@@ -116,10 +119,10 @@ public abstract class Monster extends PathfinderMob implements Enemy {
     }
 
     /**
-     * Static predicate for determining whether or not a monster can spawn at the provided location.
+     * Static predicate for determining whether a monster can spawn at the provided location.
      */
     public static boolean checkAnyLightMonsterSpawnRules(
-        EntityType<? extends Monster> type, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random
+        EntityType<? extends Monster> type, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random
     ) {
         return level.getDifficulty() != Difficulty.PEACEFUL && checkMobSpawnRules(type, level, spawnType, pos, random);
     }
@@ -132,7 +135,7 @@ public abstract class Monster extends PathfinderMob implements Enemy {
      * Entity won't drop items or experience points if this returns false
      */
     @Override
-    protected boolean shouldDropExperience() {
+    public boolean shouldDropExperience() {
         return true;
     }
 

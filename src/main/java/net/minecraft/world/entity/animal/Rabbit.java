@@ -1,12 +1,11 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -15,8 +14,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
@@ -251,7 +252,7 @@ public class Rabbit extends Animal {
     }
 
     /**
-     * Called frequently so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     * Called frequently, so the entity can update its state every tick as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
      */
     @Override
     public void aiStep() {
@@ -359,7 +360,7 @@ public class Rabbit extends Animal {
             this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
             this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Wolf.class, true));
             if (!this.hasCustomName()) {
-                this.setCustomName(new TranslatableComponent(Util.makeDescriptionId("entity", KILLER_BUNNY)));
+                this.setCustomName(Component.translatable(Util.makeDescriptionId("entity", KILLER_BUNNY)));
             }
         }
 
@@ -384,22 +385,22 @@ public class Rabbit extends Animal {
 
     private int getRandomRabbitType(LevelAccessor level) {
         Holder<Biome> holder = level.getBiome(this.blockPosition());
-        int i = this.random.nextInt(100);
+        int i = level.getRandom().nextInt(100);
         if (holder.value().getPrecipitation() == Biome.Precipitation.SNOW) {
             return i < 80 ? 1 : 3;
-        } else if (Biome.getBiomeCategory(holder) == Biome.BiomeCategory.DESERT) {
+        } else if (holder.is(BiomeTags.ONLY_ALLOWS_SNOW_AND_GOLD_RABBITS)) {
             return 4;
         } else {
             return i < 50 ? 0 : (i < 90 ? 5 : 2);
         }
     }
 
-    public static boolean checkRabbitSpawnRules(EntityType<Rabbit> rabbit, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+    public static boolean checkRabbitSpawnRules(EntityType<Rabbit> rabbit, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         return level.getBlockState(pos.below()).is(BlockTags.RABBITS_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 
     /**
-     * Returns true if {@link net.minecraft.entity.passive.EntityRabbit#carrotTicks carrotTicks} has reached zero
+     * Returns {@code true} if {@link #moreCarrotTicks} has reached zero
      */
     boolean wantsMoreFood() {
         return this.moreCarrotTicks == 0;
@@ -617,7 +618,7 @@ public class Rabbit extends Animal {
         }
 
         /**
-         * Return true to set given position as destination
+         * Return {@code true} to set given position as destination
          */
         @Override
         protected boolean isValidTarget(LevelReader level, BlockPos pos) {

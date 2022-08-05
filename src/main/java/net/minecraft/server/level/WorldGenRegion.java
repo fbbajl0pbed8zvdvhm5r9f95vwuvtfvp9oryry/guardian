@@ -3,7 +3,7 @@ package net.minecraft.server.level;
 import com.mojang.logging.LogUtils;
 import java.util.Collections;
 import java.util.List;
-import java.util.Random;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -16,17 +16,19 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
@@ -48,6 +50,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.ticks.LevelTickAccess;
 import net.minecraft.world.ticks.WorldGenTickAccess;
 import org.slf4j.Logger;
@@ -60,19 +63,20 @@ public class WorldGenRegion implements WorldGenLevel {
     private final ServerLevel level;
     private final long seed;
     private final LevelData levelData;
-    private final Random random;
+    private final RandomSource random;
     private final DimensionType dimensionType;
     private final WorldGenTickAccess<Block> blockTicks = new WorldGenTickAccess<>(blockPos -> this.getChunk(blockPos).getBlockTicks());
     private final WorldGenTickAccess<Fluid> fluidTicks = new WorldGenTickAccess<>(blockPos -> this.getChunk(blockPos).getFluidTicks());
     private final BiomeManager biomeManager;
     private final ChunkPos firstPos;
     private final ChunkPos lastPos;
-    private final StructureFeatureManager structureFeatureManager;
+    private final StructureManager structureManager;
     private final ChunkStatus generatingStatus;
     private final int writeRadiusCutoff;
     @Nullable
     private Supplier<String> currentlyGenerating;
     private final AtomicLong subTickCount = new AtomicLong();
+    private static final ResourceLocation WORLDGEN_REGION_RANDOM = new ResourceLocation("worldgen_region_random");
 
     public WorldGenRegion(ServerLevel level, List<ChunkAccess> cache, ChunkStatus generatingStatus, int writeRadiusCutoff) {
         this.generatingStatus = generatingStatus;
@@ -88,12 +92,16 @@ public class WorldGenRegion implements WorldGenLevel {
         this.level = level;
         this.seed = level.getSeed();
         this.levelData = level.getLevelData();
-        this.random = level.getRandom();
+        this.random = level.getChunkSource().randomState().getOrCreateRandomFactory(WORLDGEN_REGION_RANDOM).at(this.center.getPos().getWorldPosition());
         this.dimensionType = level.dimensionType();
         this.biomeManager = new BiomeManager(this, BiomeManager.obfuscateSeed(this.seed));
         this.firstPos = cache.get(0).getPos();
         this.lastPos = cache.get(cache.size() - 1).getPos();
-        this.structureFeatureManager = level.structureFeatureManager().forWorldGenRegion(this);
+        this.structureManager = level.structureManager().forWorldGenRegion(this);
+    }
+
+    public boolean isOldChunkAround(ChunkPos chunkPos, int i) {
+        return this.level.getChunkSource().chunkMap.isOldChunkAround(chunkPos, i);
     }
 
     public ChunkPos getCenter() {
@@ -133,11 +141,15 @@ public class WorldGenRegion implements WorldGenLevel {
             if (chunkAccess != null) {
                 throw (RuntimeException)Util.pauseInIde(
                     new RuntimeException(
-                        String.format("Chunk is not of correct status. Expecting %s, got %s | %s %s", requiredStatus, chunkAccess.getStatus(), x, z)
+                        String.format(
+                            Locale.ROOT, "Chunk is not of correct status. Expecting %s, got %s | %s %s", requiredStatus, chunkAccess.getStatus(), x, z
+                        )
                     )
                 );
             } else {
-                throw (RuntimeException)Util.pauseInIde(new RuntimeException(String.format("We are asking a region for a chunk out of bound | %s %s", x, z)));
+                throw (RuntimeException)Util.pauseInIde(
+                    new RuntimeException(String.format(Locale.ROOT, "We are asking a region for a chunk out of bound | %s %s", x, z))
+                );
             }
         }
     }
@@ -379,7 +391,7 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     /**
-     * gets the random world seed
+     * Gets the random world seed.
      */
     @Override
     public long getSeed() {
@@ -402,7 +414,7 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public Random getRandom() {
+    public RandomSource getRandom() {
         return this.random;
     }
 
@@ -427,7 +439,7 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public void gameEvent(@Nullable Entity entity, GameEvent event, BlockPos pos) {
+    public void gameEvent(GameEvent event, Vec3 position, GameEvent.Context context) {
     }
 
     @Override

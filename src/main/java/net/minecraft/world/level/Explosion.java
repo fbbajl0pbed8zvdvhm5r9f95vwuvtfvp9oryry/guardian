@@ -1,23 +1,22 @@
 package net.minecraft.world.level;
 
-import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -45,7 +44,7 @@ public class Explosion {
     private static final int MAX_DROPS_PER_COMBINED_STACK = 16;
     private final boolean fire;
     private final Explosion.BlockInteraction blockInteraction;
-    private final Random random = new Random();
+    private final RandomSource random = RandomSource.create();
     private final Level level;
     private final double x;
     private final double y;
@@ -55,7 +54,7 @@ public class Explosion {
     private final float radius;
     private final DamageSource damageSource;
     private final ExplosionDamageCalculator damageCalculator;
-    private final List<BlockPos> toBlow = Lists.newArrayList();
+    private final ObjectArrayList<BlockPos> toBlow = new ObjectArrayList<>();
     private final Map<Player, Vec3> hitPlayers = Maps.newHashMap();
 
     public Explosion(Level level, @Nullable Entity source, double toBlowX, double toBlowY, double toBlowZ, float radius) {
@@ -160,7 +159,7 @@ public class Explosion {
      * Does the first part of the explosion (destroy blocks)
      */
     public void explode() {
-        this.level.gameEvent(this.source, GameEvent.EXPLODE, new BlockPos(this.x, this.y, this.z));
+        this.level.gameEvent(this.source, GameEvent.EXPLODE, new Vec3(this.x, this.y, this.z));
         Set<BlockPos> set = Sets.newHashSet();
         int i = 16;
 
@@ -279,7 +278,8 @@ public class Explosion {
 
         if (bl) {
             ObjectArrayList<Pair<ItemStack, BlockPos>> objectArrayList = new ObjectArrayList<>();
-            Collections.shuffle(this.toBlow, this.level.random);
+            boolean bl2 = this.getSourceMob() instanceof Player;
+            Util.shuffle(this.toBlow, this.level.random);
 
             for (BlockPos blockPos : this.toBlow) {
                 BlockState blockState = this.level.getBlockState(blockPos);
@@ -287,9 +287,9 @@ public class Explosion {
                 if (!blockState.isAir()) {
                     BlockPos blockPos2 = blockPos.immutable();
                     this.level.getProfiler().push("explosion_blocks");
-                    if (block.dropFromExplosion(this) && this.level instanceof ServerLevel) {
+                    if (block.dropFromExplosion(this) && this.level instanceof ServerLevel serverLevel) {
                         BlockEntity blockEntity = blockState.hasBlockEntity() ? this.level.getBlockEntity(blockPos) : null;
-                        LootContext.Builder builder = new LootContext.Builder((ServerLevel)this.level)
+                        LootContext.Builder builder = new LootContext.Builder(serverLevel)
                             .withRandom(this.level.random)
                             .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockPos))
                             .withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
@@ -299,6 +299,7 @@ public class Explosion {
                             builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);
                         }
 
+                        blockState.spawnAfterBreak(serverLevel, blockPos, ItemStack.EMPTY, bl2);
                         blockState.getDrops(builder).forEach(stack -> addBlockDrops(objectArrayList, stack, blockPos2));
                     }
 

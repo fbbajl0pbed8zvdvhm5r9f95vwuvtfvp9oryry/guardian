@@ -14,27 +14,19 @@ import java.util.Collection;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.synchronization.ArgumentSerializer;
+import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 
 public class ResourceOrTagLocationArgument<T> implements ArgumentType<ResourceOrTagLocationArgument.Result<T>> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "012", "#skeletons", "#minecraft:skeletons");
-    private static final DynamicCommandExceptionType ERROR_INVALID_BIOME = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("commands.locatebiome.invalid", object)
-    );
-    private static final DynamicCommandExceptionType ERROR_INVALID_STRUCTURE = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("commands.locate.invalid", object)
-    );
     final ResourceKey<? extends Registry<T>> registryKey;
 
     public ResourceOrTagLocationArgument(ResourceKey<? extends Registry<T>> registryKey) {
@@ -45,22 +37,12 @@ public class ResourceOrTagLocationArgument<T> implements ArgumentType<ResourceOr
         return new ResourceOrTagLocationArgument<>(registryKey);
     }
 
-    private static <T> ResourceOrTagLocationArgument.Result<T> getRegistryType(
+    public static <T> ResourceOrTagLocationArgument.Result<T> getRegistryType(
         CommandContext<CommandSourceStack> context, String name, ResourceKey<Registry<T>> registryKey, DynamicCommandExceptionType dynamicCommandExceptionType
     ) throws CommandSyntaxException {
         ResourceOrTagLocationArgument.Result<?> result = context.getArgument(name, ResourceOrTagLocationArgument.Result.class);
         Optional<ResourceOrTagLocationArgument.Result<T>> optional = result.cast(registryKey);
         return optional.orElseThrow(() -> dynamicCommandExceptionType.create(result));
-    }
-
-    public static ResourceOrTagLocationArgument.Result<Biome> getBiome(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-        return getRegistryType(context, name, Registry.BIOME_REGISTRY, ERROR_INVALID_BIOME);
-    }
-
-    public static ResourceOrTagLocationArgument.Result<ConfiguredStructureFeature<?, ?>> getStructureFeature(
-        CommandContext<CommandSourceStack> context, String name
-    ) throws CommandSyntaxException {
-        return getRegistryType(context, name, Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, ERROR_INVALID_STRUCTURE);
     }
 
     public ResourceOrTagLocationArgument.Result<T> parse(StringReader stringReader) throws CommandSyntaxException {
@@ -82,17 +64,51 @@ public class ResourceOrTagLocationArgument<T> implements ArgumentType<ResourceOr
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder suggestionsBuilder) {
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
         return context.getSource() instanceof SharedSuggestionProvider sharedSuggestionProvider
-            ? sharedSuggestionProvider.suggestRegistryElements(
-                this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ALL, suggestionsBuilder, context
-            )
-            : suggestionsBuilder.buildFuture();
+            ? sharedSuggestionProvider.suggestRegistryElements(this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ALL, builder, context)
+            : builder.buildFuture();
     }
 
     @Override
     public Collection<String> getExamples() {
         return EXAMPLES;
+    }
+
+    public static class Info<T> implements ArgumentTypeInfo<ResourceOrTagLocationArgument<T>, ResourceOrTagLocationArgument.Info<T>.Template> {
+        public void serializeToNetwork(ResourceOrTagLocationArgument.Info<T>.Template template, FriendlyByteBuf buffer) {
+            buffer.writeResourceLocation(template.registryKey.location());
+        }
+
+        public ResourceOrTagLocationArgument.Info<T>.Template deserializeFromNetwork(FriendlyByteBuf buffer) {
+            ResourceLocation resourceLocation = buffer.readResourceLocation();
+            return new ResourceOrTagLocationArgument.Info.Template(ResourceKey.createRegistryKey(resourceLocation));
+        }
+
+        public void serializeToJson(ResourceOrTagLocationArgument.Info<T>.Template template, JsonObject json) {
+            json.addProperty("registry", template.registryKey.location().toString());
+        }
+
+        public ResourceOrTagLocationArgument.Info<T>.Template unpack(ResourceOrTagLocationArgument<T> argument) {
+            return new ResourceOrTagLocationArgument.Info.Template(argument.registryKey);
+        }
+
+        public final class Template implements ArgumentTypeInfo.Template<ResourceOrTagLocationArgument<T>> {
+            final ResourceKey<? extends Registry<T>> registryKey;
+
+            Template(ResourceKey<? extends Registry<T>> registryKey) {
+                this.registryKey = registryKey;
+            }
+
+            public ResourceOrTagLocationArgument<T> instantiate(CommandBuildContext context) {
+                return new ResourceOrTagLocationArgument<>(this.registryKey);
+            }
+
+            @Override
+            public ArgumentTypeInfo<ResourceOrTagLocationArgument<T>, ?> type() {
+                return Info.this;
+            }
+        }
     }
 
     record ResourceResult<T>(ResourceKey<T> key) implements ResourceOrTagLocationArgument.Result<T> {
@@ -122,21 +138,6 @@ public class ResourceOrTagLocationArgument<T> implements ArgumentType<ResourceOr
         <E> Optional<ResourceOrTagLocationArgument.Result<E>> cast(ResourceKey<? extends Registry<E>> registryKey);
 
         String asPrintable();
-    }
-
-    public static class Serializer implements ArgumentSerializer<ResourceOrTagLocationArgument<?>> {
-        public void serializeToNetwork(ResourceOrTagLocationArgument<?> resourceOrTagLocationArgument, FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeResourceLocation(resourceOrTagLocationArgument.registryKey.location());
-        }
-
-        public ResourceOrTagLocationArgument<?> deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
-            ResourceLocation resourceLocation = friendlyByteBuf.readResourceLocation();
-            return new ResourceOrTagLocationArgument(ResourceKey.createRegistryKey(resourceLocation));
-        }
-
-        public void serializeToJson(ResourceOrTagLocationArgument<?> resourceOrTagLocationArgument, JsonObject jsonObject) {
-            jsonObject.addProperty("registry", resourceOrTagLocationArgument.registryKey.location().toString());
-        }
     }
 
     record TagResult<T>(TagKey<T> key) implements ResourceOrTagLocationArgument.Result<T> {

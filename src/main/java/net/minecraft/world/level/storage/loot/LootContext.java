@@ -9,7 +9,6 @@ import com.google.gson.stream.JsonWriter;
 import java.io.IOException;
 import java.util.Map;
 import java.util.NoSuchElementException;
-import java.util.Random;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -17,6 +16,7 @@ import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParam;
@@ -29,7 +29,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * This includes the Level as well as any known {@link LootContextParam}s.
  */
 public class LootContext {
-    private final Random random;
+    private final RandomSource random;
     private final float luck;
     private final ServerLevel level;
     private final Function<ResourceLocation, LootTable> lootTables;
@@ -40,7 +40,7 @@ public class LootContext {
     private final Map<ResourceLocation, LootContext.DynamicDrop> dynamicDrops;
 
     LootContext(
-        Random random,
+        RandomSource random,
         float luck,
         ServerLevel level,
         Function<ResourceLocation, LootTable> lootTables,
@@ -119,11 +119,12 @@ public class LootContext {
         return this.lootTables.apply(tableId);
     }
 
+    @Nullable
     public LootItemCondition getCondition(ResourceLocation conditionId) {
         return this.conditions.apply(conditionId);
     }
 
-    public Random getRandom() {
+    public RandomSource getRandom() {
         return this.random;
     }
 
@@ -143,31 +144,31 @@ public class LootContext {
         private final ServerLevel level;
         private final Map<LootContextParam<?>, Object> params = Maps.newIdentityHashMap();
         private final Map<ResourceLocation, LootContext.DynamicDrop> dynamicDrops = Maps.newHashMap();
-        private Random random;
+        private RandomSource random;
         private float luck;
 
         public Builder(ServerLevel level) {
             this.level = level;
         }
 
-        public LootContext.Builder withRandom(Random random) {
+        public LootContext.Builder withRandom(RandomSource random) {
             this.random = random;
             return this;
         }
 
         public LootContext.Builder withOptionalRandomSeed(long seed) {
             if (seed != 0L) {
-                this.random = new Random(seed);
+                this.random = RandomSource.create(seed);
             }
 
             return this;
         }
 
-        public LootContext.Builder withOptionalRandomSeed(long seed, Random random) {
+        public LootContext.Builder withOptionalRandomSeed(long seed, RandomSource random) {
             if (seed == 0L) {
                 this.random = random;
             } else {
-                this.random = new Random(seed);
+                this.random = RandomSource.create(seed);
             }
 
             return this;
@@ -236,14 +237,20 @@ public class LootContext {
                 throw new IllegalArgumentException("Missing required parameters: " + set2);
             }
 
-            Random random = this.random;
-            if (random == null) {
-                random = new Random();
+            RandomSource randomSource = this.random;
+            if (randomSource == null) {
+                randomSource = RandomSource.create();
             }
 
             MinecraftServer minecraftServer = this.level.getServer();
             return new LootContext(
-                random, this.luck, this.level, minecraftServer.getLootTables()::get, minecraftServer.getPredicateManager()::get, this.params, this.dynamicDrops
+                randomSource,
+                this.luck,
+                this.level,
+                minecraftServer.getLootTables()::get,
+                minecraftServer.getPredicateManager()::get,
+                this.params,
+                this.dynamicDrops
             );
         }
     }

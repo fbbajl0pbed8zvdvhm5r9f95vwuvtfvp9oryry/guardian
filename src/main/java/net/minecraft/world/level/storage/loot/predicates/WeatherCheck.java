@@ -9,7 +9,7 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.storage.loot.LootContext;
 
 /**
- * A LootItemCondition that checks whether it currently raining or trhundering.
+ * A LootItemCondition that checks whether it currently raining or thundering.
  * Both checks are optional.
  */
 public class WeatherCheck implements LootItemCondition {

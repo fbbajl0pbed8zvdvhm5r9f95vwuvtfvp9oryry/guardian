@@ -5,12 +5,12 @@ import java.util.Collection;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextComponent;
 
 public class PlayerTeam extends Team {
     private static final int BIT_FRIENDLY_FIRE = 0;
@@ -19,8 +19,8 @@ public class PlayerTeam extends Team {
     private final String name;
     private final Set<String> players = Sets.newHashSet();
     private Component displayName;
-    private Component playerPrefix = TextComponent.EMPTY;
-    private Component playerSuffix = TextComponent.EMPTY;
+    private Component playerPrefix = CommonComponents.EMPTY;
+    private Component playerSuffix = CommonComponents.EMPTY;
     private boolean allowFriendlyFire = true;
     private boolean seeFriendlyInvisibles = true;
     private Team.Visibility nameTagVisibility = Team.Visibility.ALWAYS;
@@ -32,8 +32,8 @@ public class PlayerTeam extends Team {
     public PlayerTeam(Scoreboard scoreboard, String name) {
         this.scoreboard = scoreboard;
         this.name = name;
-        this.displayName = new TextComponent(name);
-        this.displayNameStyle = Style.EMPTY.withInsertion(name).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new TextComponent(name)));
+        this.displayName = Component.literal(name);
+        this.displayNameStyle = Style.EMPTY.withInsertion(name).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(name)));
     }
 
     public Scoreboard getScoreboard() {
@@ -78,7 +78,7 @@ public class PlayerTeam extends Team {
     }
 
     public void setPlayerPrefix(@Nullable Component playerPrefix) {
-        this.playerPrefix = playerPrefix == null ? TextComponent.EMPTY : playerPrefix;
+        this.playerPrefix = playerPrefix == null ? CommonComponents.EMPTY : playerPrefix;
         this.scoreboard.onTeamChanged(this);
     }
 
@@ -87,7 +87,7 @@ public class PlayerTeam extends Team {
     }
 
     public void setPlayerSuffix(@Nullable Component playerSuffix) {
-        this.playerSuffix = playerSuffix == null ? TextComponent.EMPTY : playerSuffix;
+        this.playerSuffix = playerSuffix == null ? CommonComponents.EMPTY : playerSuffix;
         this.scoreboard.onTeamChanged(this);
     }
 
@@ -105,7 +105,7 @@ public class PlayerTeam extends Team {
 
     @Override
     public MutableComponent getFormattedName(Component formattedName) {
-        MutableComponent mutableComponent = new TextComponent("").append(this.playerPrefix).append(formattedName).append(this.playerSuffix);
+        MutableComponent mutableComponent = Component.empty().append(this.playerPrefix).append(formattedName).append(this.playerSuffix);
         ChatFormatting chatFormatting = this.getColor();
         if (chatFormatting != ChatFormatting.RESET) {
             mutableComponent.withStyle(chatFormatting);
@@ -223,7 +223,7 @@ public class PlayerTeam extends Team {
     }
 
     /**
-     * Sets the color for this team. The team color is used mainly for team kill objectives and team-specific setDisplay usage" it does _not_ affect all situations (for instance, the prefix is used for the glowing effect).
+     * Sets the color for this team. The team color is used mainly for team kill objectives and team-specific setDisplay usage. It does _not_ affect all situations (for instance, the prefix is used for the glowing effect).
      */
     public void setColor(ChatFormatting color) {
         this.color = color;
@@ -231,7 +231,7 @@ public class PlayerTeam extends Team {
     }
 
     /**
-     * Gets the color for this team. The team color is used mainly for team kill objectives and team-specific setDisplay usage" it does _not_ affect all situations (for instance, the prefix is used for the glowing effect).
+     * Gets the color for this team. The team color is used mainly for team kill objectives and team-specific setDisplay usage. It does _not_ affect all situations (for instance, the prefix is used for the glowing effect).
      */
     @Override
     public ChatFormatting getColor() {

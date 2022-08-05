@@ -14,7 +14,6 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.Util;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -29,8 +28,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.NativeModuleLister;
@@ -95,9 +92,7 @@ public class KeyboardHandler {
         this.minecraft
             .gui
             .getChat()
-            .addMessage(
-                new TextComponent("").append(new TranslatableComponent("debug.prefix").withStyle(formatting, ChatFormatting.BOLD)).append(" ").append(message)
-            );
+            .addMessage(Component.empty().append(Component.translatable("debug.prefix").withStyle(formatting, ChatFormatting.BOLD)).append(" ").append(message));
     }
 
     private void debugFeedbackComponent(Component message) {
@@ -105,15 +100,15 @@ public class KeyboardHandler {
     }
 
     private void debugFeedbackTranslated(String message, Object... args) {
-        this.debugFeedbackComponent(new TranslatableComponent(message, args));
+        this.debugFeedbackComponent(Component.translatable(message, args));
     }
 
     private void debugWarningTranslated(String message, Object... args) {
-        this.debugComponent(ChatFormatting.RED, new TranslatableComponent(message, args));
+        this.debugComponent(ChatFormatting.RED, Component.translatable(message, args));
     }
 
     private void debugFeedback(String message, Object... args) {
-        this.debugFeedbackComponent(new TextComponent(MessageFormat.format(message, args)));
+        this.debugFeedbackComponent(Component.literal(MessageFormat.format(message, args)));
     }
 
     private boolean handleDebugKeys(int key) {
@@ -161,18 +156,6 @@ public class KeyboardHandler {
                 }
 
                 return true;
-            case 70:
-                Option.RENDER_DISTANCE
-                    .set(
-                        this.minecraft.options,
-                        Mth.clamp(
-                            this.minecraft.options.renderDistance + (Screen.hasShiftDown() ? -1 : 1),
-                            Option.RENDER_DISTANCE.getMinValue(),
-                            Option.RENDER_DISTANCE.getMaxValue()
-                        )
-                    );
-                this.debugFeedbackTranslated("debug.cycle_renderdistance.message", this.minecraft.options.renderDistance);
-                return true;
             case 71:
                 boolean bl2 = this.minecraft.debugRenderer.switchRenderChunkborder();
                 this.debugFeedbackTranslated(bl2 ? "debug.chunk_boundaries.on" : "debug.chunk_boundaries.off");
@@ -198,11 +181,11 @@ public class KeyboardHandler {
                 if (!this.minecraft.player.hasPermissions(2)) {
                     this.debugFeedbackTranslated("debug.creative_spectator.error");
                 } else if (!this.minecraft.player.isSpectator()) {
-                    this.minecraft.player.chat("/gamemode spectator");
+                    this.minecraft.player.commandUnsigned("gamemode spectator");
                 } else {
                     this.minecraft
                         .player
-                        .chat("/gamemode " + MoreObjects.firstNonNull(this.minecraft.gameMode.getPreviousPlayerMode(), GameType.CREATIVE).getName());
+                        .commandUnsigned("gamemode " + MoreObjects.firstNonNull(this.minecraft.gameMode.getPreviousPlayerMode(), GameType.CREATIVE).getName());
                 }
 
                 return true;
@@ -214,21 +197,20 @@ public class KeyboardHandler {
             case 81:
                 this.debugFeedbackTranslated("debug.help.message");
                 ChatComponent chatComponent = this.minecraft.gui.getChat();
-                chatComponent.addMessage(new TranslatableComponent("debug.reload_chunks.help"));
-                chatComponent.addMessage(new TranslatableComponent("debug.show_hitboxes.help"));
-                chatComponent.addMessage(new TranslatableComponent("debug.copy_location.help"));
-                chatComponent.addMessage(new TranslatableComponent("debug.clear_chat.help"));
-                chatComponent.addMessage(new TranslatableComponent("debug.cycle_renderdistance.help"));
-                chatComponent.addMessage(new TranslatableComponent("debug.chunk_boundaries.help"));
-                chatComponent.addMessage(new TranslatableComponent("debug.advanced_tooltips.help"));
-                chatComponent.addMessage(new TranslatableComponent("debug.inspect.help"));
-                chatComponent.addMessage(new TranslatableComponent("debug.profiling.help"));
-                chatComponent.addMessage(new TranslatableComponent("debug.creative_spectator.help"));
-                chatComponent.addMessage(new TranslatableComponent("debug.pause_focus.help"));
-                chatComponent.addMessage(new TranslatableComponent("debug.help.help"));
-                chatComponent.addMessage(new TranslatableComponent("debug.reload_resourcepacks.help"));
-                chatComponent.addMessage(new TranslatableComponent("debug.pause.help"));
-                chatComponent.addMessage(new TranslatableComponent("debug.gamemodes.help"));
+                chatComponent.addMessage(Component.translatable("debug.reload_chunks.help"));
+                chatComponent.addMessage(Component.translatable("debug.show_hitboxes.help"));
+                chatComponent.addMessage(Component.translatable("debug.copy_location.help"));
+                chatComponent.addMessage(Component.translatable("debug.clear_chat.help"));
+                chatComponent.addMessage(Component.translatable("debug.chunk_boundaries.help"));
+                chatComponent.addMessage(Component.translatable("debug.advanced_tooltips.help"));
+                chatComponent.addMessage(Component.translatable("debug.inspect.help"));
+                chatComponent.addMessage(Component.translatable("debug.profiling.help"));
+                chatComponent.addMessage(Component.translatable("debug.creative_spectator.help"));
+                chatComponent.addMessage(Component.translatable("debug.pause_focus.help"));
+                chatComponent.addMessage(Component.translatable("debug.help.help"));
+                chatComponent.addMessage(Component.translatable("debug.reload_resourcepacks.help"));
+                chatComponent.addMessage(Component.translatable("debug.pause.help"));
+                chatComponent.addMessage(Component.translatable("debug.gamemodes.help"));
                 return true;
             case 84:
                 this.debugFeedbackTranslated("debug.reload_resourcepacks.message");
@@ -337,8 +319,7 @@ public class KeyboardHandler {
             if (action == 1 && (!(this.minecraft.screen instanceof KeyBindsScreen) || ((KeyBindsScreen)screen).lastKeySelection <= Util.getMillis() - 20L)) {
                 if (this.minecraft.options.keyFullscreen.matches(key, scanCode)) {
                     this.minecraft.getWindow().toggleFullScreen();
-                    this.minecraft.options.fullscreen = this.minecraft.getWindow().isFullscreen();
-                    this.minecraft.options.save();
+                    this.minecraft.options.fullscreen().set(this.minecraft.getWindow().isFullscreen());
                     return;
                 }
 
@@ -355,12 +336,11 @@ public class KeyboardHandler {
                 }
             }
 
-            if (NarratorChatListener.INSTANCE.isActive()) {
+            if (this.minecraft.getNarrator().isActive()) {
                 boolean bl = screen == null || !(screen.getFocused() instanceof EditBox) || !((EditBox)screen.getFocused()).canConsumeInput();
                 if (action != 0 && key == 66 && Screen.hasControlDown() && bl) {
-                    boolean bl2 = this.minecraft.options.narratorStatus == NarratorStatus.OFF;
-                    this.minecraft.options.narratorStatus = NarratorStatus.byId(this.minecraft.options.narratorStatus.getId() + 1);
-                    NarratorChatListener.INSTANCE.updateNarratorStatus(this.minecraft.options.narratorStatus);
+                    boolean bl2 = this.minecraft.options.narrator().get() == NarratorStatus.OFF;
+                    this.minecraft.options.narrator().set(NarratorStatus.byId(this.minecraft.options.narrator().get().getId() + 1));
                     if (screen instanceof SimpleOptionsSubScreen) {
                         ((SimpleOptionsSubScreen)screen).updateNarratorButton();
                     }

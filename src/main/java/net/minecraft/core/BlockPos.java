@@ -4,7 +4,6 @@ import com.google.common.collect.AbstractIterator;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import java.util.Optional;
-import java.util.Random;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -12,6 +11,7 @@ import java.util.stream.StreamSupport;
 import javax.annotation.concurrent.Immutable;
 import net.minecraft.Util;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
@@ -200,14 +200,14 @@ public class BlockPos extends Vec3i {
             );
     }
 
-    public BlockPos relative(Direction.Axis axis, int distance) {
-        if (distance == 0) {
+    public BlockPos relative(Direction.Axis axis, int amount) {
+        if (amount == 0) {
             return this;
         }
 
-        int i = axis == Direction.Axis.X ? distance : 0;
-        int j = axis == Direction.Axis.Y ? distance : 0;
-        int k = axis == Direction.Axis.Z ? distance : 0;
+        int i = axis == Direction.Axis.X ? amount : 0;
+        int j = axis == Direction.Axis.Y ? amount : 0;
+        int k = axis == Direction.Axis.Z ? amount : 0;
         return new BlockPos(this.getX() + i, this.getY() + j, this.getZ() + k);
     }
 
@@ -254,7 +254,7 @@ public class BlockPos extends Vec3i {
         return new BlockPos.MutableBlockPos(this.getX(), this.getY(), this.getZ());
     }
 
-    public static Iterable<BlockPos> randomInCube(Random random, int amount, BlockPos center, int radius) {
+    public static Iterable<BlockPos> randomInCube(RandomSource random, int amount, BlockPos center, int radius) {
         return randomBetweenClosed(
             random,
             amount,
@@ -267,7 +267,7 @@ public class BlockPos extends Vec3i {
         );
     }
 
-    public static Iterable<BlockPos> randomBetweenClosed(Random random, int amount, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+    public static Iterable<BlockPos> randomBetweenClosed(RandomSource random, int amount, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
         int i = maxX - minX + 1;
         int j = maxY - minY + 1;
         int k = maxZ - minZ + 1;
@@ -394,7 +394,7 @@ public class BlockPos extends Vec3i {
     }
 
     /**
-     * Creates an Iterable that returns all positions in the box specified by the given corners. <strong>Coordinates must be in order</strong>" e.g. x1 <= x2.
+     * Creates an Iterable that returns all positions in the box specified by the given corners. <strong>Coordinates must be in order</strong>. e.g. x1 <= x2.
      * 
      * This method uses {@link BlockPos.MutableBlockPos MutableBlockPos} instead of regular BlockPos, which grants better performance. However, the resulting BlockPos instances can only be used inside the iteration loop (as otherwise the value will change), unless {@link #toImmutable()} is called. This method is ideal for searching large areas and only storing a few locations.
      * 
@@ -496,8 +496,8 @@ public class BlockPos extends Vec3i {
         }
 
         @Override
-        public BlockPos relative(Direction.Axis axis, int distance) {
-            return super.relative(axis, distance).immutable();
+        public BlockPos relative(Direction.Axis axis, int amount) {
+            return super.relative(axis, amount).immutable();
         }
 
         @Override

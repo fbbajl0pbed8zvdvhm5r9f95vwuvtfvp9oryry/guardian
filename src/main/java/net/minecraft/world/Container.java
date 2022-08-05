@@ -1,6 +1,7 @@
 package net.minecraft.world;
 
 import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -36,14 +37,14 @@ public interface Container extends Clearable {
     void setItem(int slot, ItemStack stack);
 
     /**
-     * Returns the maximum stack size for a inventory slot. Seems to always be 64, possibly will be extended.
+     * Returns the maximum stack size for an inventory slot. Seems to always be 64, possibly will be extended.
      */
     default int getMaxStackSize() {
         return 64;
     }
 
     /**
-     * For tile entities, ensures the chunk containing the tile entity is saved to disk later - the game won't think it hasn't changed and skip it.
+     * For block entities, ensures the chunk containing the block entity is saved to disk later - the game won't think it hasn't changed and skip it.
      */
     void setChanged();
 
@@ -59,7 +60,7 @@ public interface Container extends Clearable {
     }
 
     /**
-     * Returns true if automation is allowed to insert the given stack (ignoring stack size) into the given slot. For guis use Slot.isItemValid
+     * Returns {@code true} if automation is allowed to insert the given stack (ignoring stack size) into the given slot. For guis use Slot.isItemValid
      */
     default boolean canPlaceItem(int index, ItemStack stack) {
         return true;
@@ -82,12 +83,16 @@ public interface Container extends Clearable {
     }
 
     /**
-     * Returns true if any item from the passed set exists in this inventory.
+     * Returns {@code true} if any item from the passed set exists in this inventory.
      */
     default boolean hasAnyOf(Set<Item> set) {
+        return this.hasAnyMatching(itemStack -> !itemStack.isEmpty() && set.contains(itemStack.getItem()));
+    }
+
+    default boolean hasAnyMatching(Predicate<ItemStack> predicate) {
         for (int i = 0; i < this.getContainerSize(); i++) {
             ItemStack itemStack = this.getItem(i);
-            if (set.contains(itemStack.getItem()) && itemStack.getCount() > 0) {
+            if (predicate.test(itemStack)) {
                 return true;
             }
         }

@@ -3,17 +3,12 @@ package net.minecraft.data.recipes;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
-import java.io.BufferedWriter;
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -29,9 +24,9 @@ import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.Registry;
 import net.minecraft.data.BlockFamilies;
 import net.minecraft.data.BlockFamily;
+import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
-import net.minecraft.data.HashCache;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -48,7 +43,6 @@ import org.slf4j.Logger;
 
 public class RecipeProvider implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final ImmutableList<ItemLike> COAL_SMELTABLES = ImmutableList.of(Items.COAL_ORE, Items.DEEPSLATE_COAL_ORE);
     private static final ImmutableList<ItemLike> IRON_SMELTABLES = ImmutableList.of(Items.IRON_ORE, Items.DEEPSLATE_IRON_ORE, Items.RAW_IRON);
     private static final ImmutableList<ItemLike> COPPER_SMELTABLES = ImmutableList.of(Items.COPPER_ORE, Items.DEEPSLATE_COPPER_ORE, Items.RAW_COPPER);
@@ -59,7 +53,8 @@ public class RecipeProvider implements DataProvider {
     private static final ImmutableList<ItemLike> LAPIS_SMELTABLES = ImmutableList.of(Items.LAPIS_ORE, Items.DEEPSLATE_LAPIS_ORE);
     private static final ImmutableList<ItemLike> REDSTONE_SMELTABLES = ImmutableList.of(Items.REDSTONE_ORE, Items.DEEPSLATE_REDSTONE_ORE);
     private static final ImmutableList<ItemLike> EMERALD_SMELTABLES = ImmutableList.of(Items.EMERALD_ORE, Items.DEEPSLATE_EMERALD_ORE);
-    private final DataGenerator generator;
+    private final DataGenerator.PathProvider recipePathProvider;
+    private final DataGenerator.PathProvider advancementPathProvider;
     private static final Map<BlockFamily.Variant, BiFunction<ItemLike, ItemLike, RecipeBuilder>> shapeBuilders = ImmutableMap.<BlockFamily.Variant, BiFunction<ItemLike, ItemLike, RecipeBuilder>>builder()
         .put(BlockFamily.Variant.BUTTON, (itemLike, itemLike2) -> buttonBuilder(itemLike, Ingredient.of(itemLike2)))
         .put(BlockFamily.Variant.CHISELED, (itemLike, itemLike2) -> chiseledBuilder(itemLike, Ingredient.of(itemLike2)))
@@ -77,81 +72,42 @@ public class RecipeProvider implements DataProvider {
         .build();
 
     public RecipeProvider(DataGenerator generator) {
-        this.generator = generator;
+        this.recipePathProvider = generator.createPathProvider(DataGenerator.Target.DATA_PACK, "recipes");
+        this.advancementPathProvider = generator.createPathProvider(DataGenerator.Target.DATA_PACK, "advancements");
     }
 
-    /**
-     * Performs this provider's action.
-     */
     @Override
-    public void run(HashCache cache) {
-        Path path = this.generator.getOutputFolder();
+    public void run(CachedOutput output) {
         Set<ResourceLocation> set = Sets.newHashSet();
-        buildCraftingRecipes(
-            finishedRecipe -> {
-                if (!set.add(finishedRecipe.getId())) {
-                    throw new IllegalStateException("Duplicate recipe " + finishedRecipe.getId());
-                }
-
-                saveRecipe(
-                    cache,
-                    finishedRecipe.serializeRecipe(),
-                    path.resolve("data/" + finishedRecipe.getId().getNamespace() + "/recipes/" + finishedRecipe.getId().getPath() + ".json")
-                );
-                JsonObject jsonObject = finishedRecipe.serializeAdvancement();
-                if (jsonObject != null) {
-                    saveAdvancement(
-                        cache,
-                        jsonObject,
-                        path.resolve("data/" + finishedRecipe.getId().getNamespace() + "/advancements/" + finishedRecipe.getAdvancementId().getPath() + ".json")
-                    );
-                }
+        buildCraftingRecipes(finishedRecipe -> {
+            if (!set.add(finishedRecipe.getId())) {
+                throw new IllegalStateException("Duplicate recipe " + finishedRecipe.getId());
             }
-        );
+
+            saveRecipe(output, finishedRecipe.serializeRecipe(), this.recipePathProvider.json(finishedRecipe.getId()));
+            JsonObject jsonObject = finishedRecipe.serializeAdvancement();
+            if (jsonObject != null) {
+                saveAdvancement(output, jsonObject, this.advancementPathProvider.json(finishedRecipe.getAdvancementId()));
+            }
+        });
         saveAdvancement(
-            cache,
+            output,
             Advancement.Builder.advancement().addCriterion("impossible", new ImpossibleTrigger.TriggerInstance()).serializeToJson(),
-            path.resolve("data/minecraft/advancements/recipes/root.json")
+            this.advancementPathProvider.json(RecipeBuilder.ROOT_RECIPE_ADVANCEMENT)
         );
     }
 
-    /**
-     * Saves a recipe to a file.
-     */
-    private static void saveRecipe(HashCache cache, JsonObject recipeJson, Path path) {
+    private static void saveRecipe(CachedOutput output, JsonObject recipeJson, Path path) {
         try {
-            String string = GSON.toJson(recipeJson);
-            String string2 = SHA1.hashUnencodedChars(string).toString();
-            if (!Objects.equals(cache.getHash(path), string2) || !Files.exists(path)) {
-                Files.createDirectories(path.getParent());
-
-                try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
-                    bufferedWriter.write(string);
-                }
-            }
-
-            cache.putNew(path, string2);
+            DataProvider.saveStable(output, recipeJson, path);
         } catch (IOException iOException) {
             LOGGER.error("Couldn't save recipe {}", path, iOException);
         }
     }
 
-    /**
-     * Saves an advancement to a file.
-     */
-    private static void saveAdvancement(HashCache cache, JsonObject advancementJson, Path path) {
+    private static void saveAdvancement(CachedOutput output, JsonObject advancementJson, Path path) {
         try {
-            String string = GSON.toJson(advancementJson);
-            String string2 = SHA1.hashUnencodedChars(string).toString();
-            if (!Objects.equals(cache.getHash(path), string2) || !Files.exists(path)) {
-                Files.createDirectories(path.getParent());
-
-                try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path)) {
-                    bufferedWriter.write(string);
-                }
-            }
-
-            cache.putNew(path, string2);
+            DataProvider.saveStable(output, advancementJson, path);
         } catch (IOException iOException) {
             LOGGER.error("Couldn't save recipe advancement {}", path, iOException);
         }
@@ -167,6 +123,7 @@ public class RecipeProvider implements DataProvider {
         planksFromLogs(finishedRecipeConsumer, Blocks.OAK_PLANKS, ItemTags.OAK_LOGS);
         planksFromLogs(finishedRecipeConsumer, Blocks.SPRUCE_PLANKS, ItemTags.SPRUCE_LOGS);
         planksFromLogs(finishedRecipeConsumer, Blocks.WARPED_PLANKS, ItemTags.WARPED_STEMS);
+        planksFromLogs(finishedRecipeConsumer, Blocks.MANGROVE_PLANKS, ItemTags.MANGROVE_LOGS);
         woodFromLogs(finishedRecipeConsumer, Blocks.ACACIA_WOOD, Blocks.ACACIA_LOG);
         woodFromLogs(finishedRecipeConsumer, Blocks.BIRCH_WOOD, Blocks.BIRCH_LOG);
         woodFromLogs(finishedRecipeConsumer, Blocks.DARK_OAK_WOOD, Blocks.DARK_OAK_LOG);
@@ -175,6 +132,7 @@ public class RecipeProvider implements DataProvider {
         woodFromLogs(finishedRecipeConsumer, Blocks.SPRUCE_WOOD, Blocks.SPRUCE_LOG);
         woodFromLogs(finishedRecipeConsumer, Blocks.CRIMSON_HYPHAE, Blocks.CRIMSON_STEM);
         woodFromLogs(finishedRecipeConsumer, Blocks.WARPED_HYPHAE, Blocks.WARPED_STEM);
+        woodFromLogs(finishedRecipeConsumer, Blocks.MANGROVE_WOOD, Blocks.MANGROVE_LOG);
         woodFromLogs(finishedRecipeConsumer, Blocks.STRIPPED_ACACIA_WOOD, Blocks.STRIPPED_ACACIA_LOG);
         woodFromLogs(finishedRecipeConsumer, Blocks.STRIPPED_BIRCH_WOOD, Blocks.STRIPPED_BIRCH_LOG);
         woodFromLogs(finishedRecipeConsumer, Blocks.STRIPPED_DARK_OAK_WOOD, Blocks.STRIPPED_DARK_OAK_LOG);
@@ -183,12 +141,14 @@ public class RecipeProvider implements DataProvider {
         woodFromLogs(finishedRecipeConsumer, Blocks.STRIPPED_SPRUCE_WOOD, Blocks.STRIPPED_SPRUCE_LOG);
         woodFromLogs(finishedRecipeConsumer, Blocks.STRIPPED_CRIMSON_HYPHAE, Blocks.STRIPPED_CRIMSON_STEM);
         woodFromLogs(finishedRecipeConsumer, Blocks.STRIPPED_WARPED_HYPHAE, Blocks.STRIPPED_WARPED_STEM);
+        woodFromLogs(finishedRecipeConsumer, Blocks.STRIPPED_MANGROVE_WOOD, Blocks.STRIPPED_MANGROVE_LOG);
         woodenBoat(finishedRecipeConsumer, Items.ACACIA_BOAT, Blocks.ACACIA_PLANKS);
         woodenBoat(finishedRecipeConsumer, Items.BIRCH_BOAT, Blocks.BIRCH_PLANKS);
         woodenBoat(finishedRecipeConsumer, Items.DARK_OAK_BOAT, Blocks.DARK_OAK_PLANKS);
         woodenBoat(finishedRecipeConsumer, Items.JUNGLE_BOAT, Blocks.JUNGLE_PLANKS);
         woodenBoat(finishedRecipeConsumer, Items.OAK_BOAT, Blocks.OAK_PLANKS);
         woodenBoat(finishedRecipeConsumer, Items.SPRUCE_BOAT, Blocks.SPRUCE_PLANKS);
+        woodenBoat(finishedRecipeConsumer, Items.MANGROVE_BOAT, Blocks.MANGROVE_PLANKS);
         coloredWoolFromWhiteWoolAndDye(finishedRecipeConsumer, Blocks.BLACK_WOOL, Items.BLACK_DYE);
         carpet(finishedRecipeConsumer, Blocks.BLACK_CARPET, Blocks.BLACK_WOOL);
         coloredCarpetFromWhiteCarpetAndDye(finishedRecipeConsumer, Blocks.BLACK_CARPET, Items.BLACK_DYE);
@@ -387,6 +347,22 @@ public class RecipeProvider implements DataProvider {
         candle(finishedRecipeConsumer, Blocks.RED_CANDLE, Items.RED_DYE);
         candle(finishedRecipeConsumer, Blocks.WHITE_CANDLE, Items.WHITE_DYE);
         candle(finishedRecipeConsumer, Blocks.YELLOW_CANDLE, Items.YELLOW_DYE);
+        ShapelessRecipeBuilder.shapeless(Blocks.PACKED_MUD, 1)
+            .requires(Blocks.MUD)
+            .requires(Items.WHEAT)
+            .unlockedBy("has_mud", has(Blocks.MUD))
+            .save(finishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Blocks.MUD_BRICKS, 4)
+            .define('#', Blocks.PACKED_MUD)
+            .pattern("##")
+            .pattern("##")
+            .unlockedBy("has_packed_mud", has(Blocks.PACKED_MUD))
+            .save(finishedRecipeConsumer);
+        ShapelessRecipeBuilder.shapeless(Blocks.MUDDY_MANGROVE_ROOTS, 1)
+            .requires(Blocks.MUD)
+            .requires(Items.MANGROVE_ROOTS)
+            .unlockedBy("has_mangrove_roots", has(Blocks.MANGROVE_ROOTS))
+            .save(finishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.ACTIVATOR_RAIL, 6)
             .define('#', Blocks.REDSTONE_TORCH)
             .define('S', Items.STICK)
@@ -601,13 +577,18 @@ public class RecipeProvider implements DataProvider {
                 )
             )
             .save(finishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Items.CHEST_MINECART)
-            .define('A', Blocks.CHEST)
-            .define('B', Items.MINECART)
-            .pattern("A")
-            .pattern("B")
+        ShapelessRecipeBuilder.shapeless(Items.CHEST_MINECART)
+            .requires(Blocks.CHEST)
+            .requires(Items.MINECART)
             .unlockedBy("has_minecart", has(Items.MINECART))
             .save(finishedRecipeConsumer);
+        chestBoat(finishedRecipeConsumer, Items.ACACIA_CHEST_BOAT, Items.ACACIA_BOAT);
+        chestBoat(finishedRecipeConsumer, Items.BIRCH_CHEST_BOAT, Items.BIRCH_BOAT);
+        chestBoat(finishedRecipeConsumer, Items.DARK_OAK_CHEST_BOAT, Items.DARK_OAK_BOAT);
+        chestBoat(finishedRecipeConsumer, Items.JUNGLE_CHEST_BOAT, Items.JUNGLE_BOAT);
+        chestBoat(finishedRecipeConsumer, Items.OAK_CHEST_BOAT, Items.OAK_BOAT);
+        chestBoat(finishedRecipeConsumer, Items.SPRUCE_CHEST_BOAT, Items.SPRUCE_BOAT);
+        chestBoat(finishedRecipeConsumer, Items.MANGROVE_CHEST_BOAT, Items.MANGROVE_BOAT);
         chiseledBuilder(Blocks.CHISELED_QUARTZ_BLOCK, Ingredient.of(Blocks.QUARTZ_SLAB))
             .unlockedBy("has_chiseled_quartz_block", has(Blocks.CHISELED_QUARTZ_BLOCK))
             .unlockedBy("has_quartz_block", has(Blocks.QUARTZ_BLOCK))
@@ -933,11 +914,9 @@ public class RecipeProvider implements DataProvider {
             .pattern("###")
             .unlockedBy("has_cobblestone", has(ItemTags.STONE_CRAFTING_MATERIALS))
             .save(finishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Items.FURNACE_MINECART)
-            .define('A', Blocks.FURNACE)
-            .define('B', Items.MINECART)
-            .pattern("A")
-            .pattern("B")
+        ShapelessRecipeBuilder.shapeless(Items.FURNACE_MINECART)
+            .requires(Blocks.FURNACE)
+            .requires(Items.MINECART)
             .unlockedBy("has_minecart", has(Items.MINECART))
             .save(finishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.GLASS_BOTTLE, 3)
@@ -1103,11 +1082,9 @@ public class RecipeProvider implements DataProvider {
             .pattern(" I ")
             .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
             .save(finishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Items.HOPPER_MINECART)
-            .define('A', Blocks.HOPPER)
-            .define('B', Items.MINECART)
-            .pattern("A")
-            .pattern("B")
+        ShapelessRecipeBuilder.shapeless(Items.HOPPER_MINECART)
+            .requires(Blocks.HOPPER)
+            .requires(Items.MINECART)
             .unlockedBy("has_minecart", has(Items.MINECART))
             .save(finishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Items.IRON_AXE)
@@ -1849,11 +1826,9 @@ public class RecipeProvider implements DataProvider {
             .pattern("X#X")
             .unlockedBy("has_gunpowder", has(Items.GUNPOWDER))
             .save(finishedRecipeConsumer);
-        ShapedRecipeBuilder.shaped(Items.TNT_MINECART)
-            .define('A', Blocks.TNT)
-            .define('B', Items.MINECART)
-            .pattern("A")
-            .pattern("B")
+        ShapelessRecipeBuilder.shapeless(Items.TNT_MINECART)
+            .requires(Blocks.TNT)
+            .requires(Items.MINECART)
             .unlockedBy("has_minecart", has(Items.MINECART))
             .save(finishedRecipeConsumer);
         ShapedRecipeBuilder.shaped(Blocks.TORCH, 4)
@@ -2111,6 +2086,21 @@ public class RecipeProvider implements DataProvider {
             .pattern("SS")
             .pattern("SS")
             .unlockedBy("has_amethyst_shard", has(Items.AMETHYST_SHARD))
+            .save(finishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Items.RECOVERY_COMPASS)
+            .define('C', Items.COMPASS)
+            .define('S', Items.ECHO_SHARD)
+            .pattern("SSS")
+            .pattern("SCS")
+            .pattern("SSS")
+            .unlockedBy("has_echo_shard", has(Items.ECHO_SHARD))
+            .save(finishedRecipeConsumer);
+        ShapedRecipeBuilder.shaped(Items.MUSIC_DISC_5)
+            .define('S', Items.DISC_FRAGMENT_5)
+            .pattern("SSS")
+            .pattern("SSS")
+            .pattern("SSS")
+            .unlockedBy("has_disc_fragment_5", has(Items.DISC_FRAGMENT_5))
             .save(finishedRecipeConsumer);
         SpecialRecipeBuilder.special(RecipeSerializer.ARMOR_DYE).save(finishedRecipeConsumer, "armor_dye");
         SpecialRecipeBuilder.special(RecipeSerializer.BANNER_DUPLICATE).save(finishedRecipeConsumer, "banner_duplicate");
@@ -2456,6 +2446,9 @@ public class RecipeProvider implements DataProvider {
         stonecutterResultFromBase(finishedRecipeConsumer, Blocks.BRICK_SLAB, Blocks.BRICKS, 2);
         stonecutterResultFromBase(finishedRecipeConsumer, Blocks.BRICK_STAIRS, Blocks.BRICKS);
         stonecutterResultFromBase(finishedRecipeConsumer, Blocks.BRICK_WALL, Blocks.BRICKS);
+        stonecutterResultFromBase(finishedRecipeConsumer, Blocks.MUD_BRICK_SLAB, Blocks.MUD_BRICKS, 2);
+        stonecutterResultFromBase(finishedRecipeConsumer, Blocks.MUD_BRICK_STAIRS, Blocks.MUD_BRICKS);
+        stonecutterResultFromBase(finishedRecipeConsumer, Blocks.MUD_BRICK_WALL, Blocks.MUD_BRICKS);
         stonecutterResultFromBase(finishedRecipeConsumer, Blocks.NETHER_BRICK_SLAB, Blocks.NETHER_BRICKS, 2);
         stonecutterResultFromBase(finishedRecipeConsumer, Blocks.NETHER_BRICK_STAIRS, Blocks.NETHER_BRICKS);
         stonecutterResultFromBase(finishedRecipeConsumer, Blocks.NETHER_BRICK_WALL, Blocks.NETHER_BRICKS);
@@ -2721,6 +2714,15 @@ public class RecipeProvider implements DataProvider {
             .group("boat")
             .unlockedBy("in_water", insideOf(Blocks.WATER))
             .save(finishedRecipeConsumer);
+    }
+
+    private static void chestBoat(Consumer<FinishedRecipe> consumer, ItemLike itemLike, ItemLike itemLike2) {
+        ShapelessRecipeBuilder.shapeless(itemLike)
+            .requires(Blocks.CHEST)
+            .requires(itemLike2)
+            .group("chest_boat")
+            .unlockedBy("has_boat", has(ItemTags.BOATS))
+            .save(consumer);
     }
 
     private static RecipeBuilder buttonBuilder(ItemLike button, Ingredient material) {

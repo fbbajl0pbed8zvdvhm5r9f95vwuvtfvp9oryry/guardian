@@ -11,7 +11,6 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -83,16 +82,12 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider {
     private final ContainerData dataAccess = new ContainerData() {
         @Override
         public int get(int index) {
-            switch (index) {
-                case 0:
-                    return BeaconBlockEntity.this.levels;
-                case 1:
-                    return MobEffect.getId(BeaconBlockEntity.this.primaryPower);
-                case 2:
-                    return MobEffect.getId(BeaconBlockEntity.this.secondaryPower);
-                default:
-                    return 0;
-            }
+            return switch (index) {
+                case 0 -> BeaconBlockEntity.this.levels;
+                case 1 -> MobEffect.getIdFromNullable(BeaconBlockEntity.this.primaryPower);
+                case 2 -> MobEffect.getIdFromNullable(BeaconBlockEntity.this.secondaryPower);
+                default -> 0;
+            };
         }
 
         @Override
@@ -307,8 +302,8 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider {
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.putInt("Primary", MobEffect.getId(this.primaryPower));
-        tag.putInt("Secondary", MobEffect.getId(this.secondaryPower));
+        tag.putInt("Primary", MobEffect.getIdFromNullable(this.primaryPower));
+        tag.putInt("Secondary", MobEffect.getIdFromNullable(this.secondaryPower));
         tag.putInt("Levels", this.levels);
         if (this.name != null) {
             tag.putString("CustomName", Component.Serializer.toJson(this.name));
@@ -334,7 +329,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider {
 
     @Override
     public Component getDisplayName() {
-        return this.name != null ? this.name : new TranslatableComponent("container.beacon");
+        return this.name != null ? this.name : Component.translatable("container.beacon");
     }
 
     @Override

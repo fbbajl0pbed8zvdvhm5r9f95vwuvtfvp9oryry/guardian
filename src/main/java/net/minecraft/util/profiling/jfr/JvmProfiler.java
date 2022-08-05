@@ -13,7 +13,7 @@ import org.slf4j.Logger;
 public interface JvmProfiler {
     JvmProfiler INSTANCE = Runtime.class.getModule().getLayer().findModule("jdk.jfr").isPresent() ? JfrProfiler.getInstance() : new JvmProfiler.NoOpProfiler();
 
-    boolean start(Environment enviroment);
+    boolean start(Environment environment);
 
     Path stop();
 
@@ -38,7 +38,7 @@ public interface JvmProfiler {
         static final ProfiledDuration noOpCommit = () -> {};
 
         @Override
-        public boolean start(Environment enviroment) {
+        public boolean start(Environment environment) {
             LOGGER.warn("Attempted to start Flight Recorder, but it's not supported on this JVM");
             return false;
         }

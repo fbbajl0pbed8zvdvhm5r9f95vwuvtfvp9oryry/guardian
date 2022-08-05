@@ -3,6 +3,10 @@ package net.minecraft.network;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.Property;
+import com.mojang.authlib.properties.PropertyMap;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import io.netty.buffer.ByteBuf;
@@ -24,6 +28,8 @@ import java.nio.channels.GatheringByteChannel;
 import java.nio.channels.ScatteringByteChannel;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.security.PublicKey;
+import java.time.Instant;
 import java.util.BitSet;
 import java.util.Collection;
 import java.util.Date;
@@ -38,6 +44,9 @@ import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.IdMap;
+import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
@@ -45,10 +54,14 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Crypt;
+import net.minecraft.util.CryptException;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -59,6 +72,9 @@ public class FriendlyByteBuf extends ByteBuf {
     private final ByteBuf source;
     public static final short MAX_STRING_LENGTH = 32767;
     public static final int MAX_COMPONENT_STRING_LENGTH = 262144;
+    private static final int PUBLIC_KEY_SIZE = 256;
+    private static final int MAX_PUBLIC_KEY_HEADER_SIZE = 256;
+    private static final int MAX_PUBLIC_KEY_LENGTH = 512;
 
     public FriendlyByteBuf(ByteBuf source) {
         this.source = source;
@@ -90,6 +106,7 @@ public class FriendlyByteBuf extends ByteBuf {
         return 10;
     }
 
+    /** @deprecated */
     /**
      * Read a value of type {@code T} from this buffer using the given Codec.
      * NBT is used under the hood to read the data.
@@ -105,6 +122,7 @@ public class FriendlyByteBuf extends ByteBuf {
         return dataResult.result().get();
     }
 
+    /** @deprecated */
     /**
      * Write a value of type {@code T} to this buffer using the given Codec.
      * NBT is used under the hood to write the data.
@@ -117,6 +135,21 @@ public class FriendlyByteBuf extends ByteBuf {
             throw new EncoderException("Failed to encode: " + partialResult.message() + " " + data);
         });
         this.writeNbt((CompoundTag)dataResult.result().get());
+    }
+
+    public <T> void writeId(IdMap<T> idMap, T object) {
+        int i = idMap.getId(object);
+        if (i == -1) {
+            throw new IllegalArgumentException("Can't find id for '" + object + "' in map " + idMap);
+        }
+
+        this.writeVarInt(i);
+    }
+
+    @Nullable
+    public <T> T readById(IdMap<T> idMap) {
+        int i = this.readVarInt();
+        return idMap.byId(i);
     }
 
     public static <T> IntFunction<T> limitValue(IntFunction<T> intFunction, int i) {
@@ -135,7 +168,7 @@ public class FriendlyByteBuf extends ByteBuf {
      * 
      * @see #writeCollection
      */
-    public <T, C extends Collection<T>> C readCollection(IntFunction<C> collectionFactory, Function<FriendlyByteBuf, T> elementReader) {
+    public <T, C extends Collection<T>> C readCollection(IntFunction<C> collectionFactory, FriendlyByteBuf.Reader<T> elementReader) {
         int i = this.readVarInt();
         C collection = (C)collectionFactory.apply(i);
 
@@ -151,7 +184,7 @@ public class FriendlyByteBuf extends ByteBuf {
      * 
      * @see #readCollection
      */
-    public <T> void writeCollection(Collection<T> collection, BiConsumer<FriendlyByteBuf, T> elementWriter) {
+    public <T> void writeCollection(Collection<T> collection, FriendlyByteBuf.Writer<T> elementWriter) {
         this.writeVarInt(collection.size());
 
         for (T object : collection) {
@@ -165,7 +198,7 @@ public class FriendlyByteBuf extends ByteBuf {
      * 
      * @see #writeCollection
      */
-    public <T> List<T> readList(Function<FriendlyByteBuf, T> elementReader) {
+    public <T> List<T> readList(FriendlyByteBuf.Reader<T> elementReader) {
         return this.readCollection(Lists::newArrayListWithCapacity, elementReader);
     }
 
@@ -201,7 +234,7 @@ public class FriendlyByteBuf extends ByteBuf {
      * 
      * @see #writeMap
      */
-    public <K, V, M extends Map<K, V>> M readMap(IntFunction<M> mapFactory, Function<FriendlyByteBuf, K> keyReader, Function<FriendlyByteBuf, V> valueReader) {
+    public <K, V, M extends Map<K, V>> M readMap(IntFunction<M> mapFactory, FriendlyByteBuf.Reader<K> keyReader, FriendlyByteBuf.Reader<V> valueReader) {
         int i = this.readVarInt();
         M map = (M)mapFactory.apply(i);
 
@@ -220,7 +253,7 @@ public class FriendlyByteBuf extends ByteBuf {
      * 
      * @see #writeMap
      */
-    public <K, V> Map<K, V> readMap(Function<FriendlyByteBuf, K> keyReader, Function<FriendlyByteBuf, V> valueReader) {
+    public <K, V> Map<K, V> readMap(FriendlyByteBuf.Reader<K> keyReader, FriendlyByteBuf.Reader<V> valueReader) {
         return this.readMap(Maps::newHashMapWithExpectedSize, keyReader, valueReader);
     }
 
@@ -230,7 +263,7 @@ public class FriendlyByteBuf extends ByteBuf {
      * 
      * @see #readMap
      */
-    public <K, V> void writeMap(Map<K, V> map, BiConsumer<FriendlyByteBuf, K> keyWriter, BiConsumer<FriendlyByteBuf, V> valueWriter) {
+    public <K, V> void writeMap(Map<K, V> map, FriendlyByteBuf.Writer<K> keyWriter, FriendlyByteBuf.Writer<V> valueWriter) {
         this.writeVarInt(map.size());
         map.forEach((object, object2) -> {
             keyWriter.accept(this, (K)object);
@@ -249,17 +282,45 @@ public class FriendlyByteBuf extends ByteBuf {
         }
     }
 
-    public <T> void writeOptional(Optional<T> optional, BiConsumer<FriendlyByteBuf, T> biConsumer) {
+    public <T> void writeOptional(Optional<T> optional, FriendlyByteBuf.Writer<T> writer) {
         if (optional.isPresent()) {
             this.writeBoolean(true);
-            biConsumer.accept(this, optional.get());
+            writer.accept(this, optional.get());
         } else {
             this.writeBoolean(false);
         }
     }
 
-    public <T> Optional<T> readOptional(Function<FriendlyByteBuf, T> function) {
-        return this.readBoolean() ? Optional.of(function.apply(this)) : Optional.empty();
+    public <T> Optional<T> readOptional(FriendlyByteBuf.Reader<T> reader) {
+        return this.readBoolean() ? Optional.of(reader.apply(this)) : Optional.empty();
+    }
+
+    @Nullable
+    public <T> T readNullable(FriendlyByteBuf.Reader<T> reader) {
+        return this.readBoolean() ? reader.apply(this) : null;
+    }
+
+    public <T> void writeNullable(@Nullable T object, FriendlyByteBuf.Writer<T> writer) {
+        if (object != null) {
+            this.writeBoolean(true);
+            writer.accept(this, object);
+        } else {
+            this.writeBoolean(false);
+        }
+    }
+
+    public <L, R> void writeEither(Either<L, R> either, FriendlyByteBuf.Writer<L> writer, FriendlyByteBuf.Writer<R> writer2) {
+        either.ifLeft(object -> {
+            this.writeBoolean(true);
+            writer.accept(this, (L)object);
+        }).ifRight(object -> {
+            this.writeBoolean(false);
+            writer2.accept(this, (R)object);
+        });
+    }
+
+    public <L, R> Either<L, R> readEither(FriendlyByteBuf.Reader<L> reader, FriendlyByteBuf.Reader<R> reader2) {
+        return this.readBoolean() ? Either.left(reader.apply(this)) : Either.right(reader2.apply(this));
     }
 
     public byte[] readByteArray() {
@@ -443,13 +504,29 @@ public class FriendlyByteBuf extends ByteBuf {
         return this;
     }
 
+    public GlobalPos readGlobalPos() {
+        ResourceKey<Level> resourceKey = this.readResourceKey(Registry.DIMENSION_REGISTRY);
+        BlockPos blockPos = this.readBlockPos();
+        return GlobalPos.of(resourceKey, blockPos);
+    }
+
+    public void writeGlobalPos(GlobalPos globalPos) {
+        this.writeResourceKey(globalPos.dimension());
+        this.writeBlockPos(globalPos.pos());
+    }
+
     /**
      * Reads a Component encoded as a JSON string from the buffer.
      * 
      * @see #writeComponent
      */
     public Component readComponent() {
-        return Component.Serializer.fromJson(this.readUtf(262144));
+        Component component = Component.Serializer.fromJson(this.readUtf(262144));
+        if (component == null) {
+            throw new DecoderException("Received unexpected null component");
+        } else {
+            return component;
+        }
     }
 
     /**
@@ -657,7 +734,7 @@ public class FriendlyByteBuf extends ByteBuf {
         } else {
             this.writeBoolean(true);
             Item item = stack.getItem();
-            this.writeVarInt(Item.getId(item));
+            this.writeId(Registry.ITEM, item);
             this.writeByte(stack.getCount());
             CompoundTag compoundTag = null;
             if (item.canBeDepleted() || item.shouldOverrideMultiplayerNbt()) {
@@ -680,9 +757,9 @@ public class FriendlyByteBuf extends ByteBuf {
             return ItemStack.EMPTY;
         }
 
-        int i = this.readVarInt();
-        int j = this.readByte();
-        ItemStack itemStack = new ItemStack(Item.byId(i), j);
+        Item item = this.readById(Registry.ITEM);
+        int i = this.readByte();
+        ItemStack itemStack = new ItemStack(item, i);
         itemStack.setTag(this.readNbt());
         return itemStack;
     }
@@ -703,16 +780,17 @@ public class FriendlyByteBuf extends ByteBuf {
      * @see #writeUtf
      */
     public String readUtf(int maxLength) {
-        int i = this.readVarInt();
-        if (i > maxLength * 4) {
-            throw new DecoderException("The received encoded string buffer length is longer than maximum allowed (" + i + " > " + maxLength * 4 + ")");
-        } else if (i < 0) {
+        int i = getMaxEncodedUtfLength(maxLength);
+        int j = this.readVarInt();
+        if (j > i) {
+            throw new DecoderException("The received encoded string buffer length is longer than maximum allowed (" + j + " > " + i + ")");
+        } else if (j < 0) {
             throw new DecoderException("The received encoded string buffer length is less than zero! Weird string!");
         } else {
-            String string = this.toString(this.readerIndex(), i, StandardCharsets.UTF_8);
-            this.readerIndex(this.readerIndex() + i);
+            String string = this.toString(this.readerIndex(), j, StandardCharsets.UTF_8);
+            this.readerIndex(this.readerIndex() + j);
             if (string.length() > maxLength) {
-                throw new DecoderException("The received string length is longer than maximum allowed (" + i + " > " + maxLength + ")");
+                throw new DecoderException("The received string length is longer than maximum allowed (" + string.length() + " > " + maxLength + ")");
             } else {
                 return string;
             }
@@ -734,14 +812,23 @@ public class FriendlyByteBuf extends ByteBuf {
      * @see #readUtf
      */
     public FriendlyByteBuf writeUtf(String string, int maxLength) {
+        if (string.length() > maxLength) {
+            throw new EncoderException("String too big (was " + string.length() + " characters, max " + maxLength + ")");
+        }
+
         byte[] bs = string.getBytes(StandardCharsets.UTF_8);
-        if (bs.length > maxLength) {
-            throw new EncoderException("String too big (was " + bs.length + " bytes encoded, max " + maxLength + ")");
+        int i = getMaxEncodedUtfLength(maxLength);
+        if (bs.length > i) {
+            throw new EncoderException("String too big (was " + bs.length + " bytes encoded, max " + i + ")");
         }
 
         this.writeVarInt(bs.length);
         this.writeBytes(bs);
         return this;
+    }
+
+    private static int getMaxEncodedUtfLength(int i) {
+        return i * 3;
     }
 
     /**
@@ -763,6 +850,15 @@ public class FriendlyByteBuf extends ByteBuf {
         return this;
     }
 
+    public <T> ResourceKey<T> readResourceKey(ResourceKey<? extends Registry<T>> resourceKey) {
+        ResourceLocation resourceLocation = this.readResourceLocation();
+        return ResourceKey.create(resourceKey, resourceLocation);
+    }
+
+    public void writeResourceKey(ResourceKey<?> resourceKey) {
+        this.writeResourceLocation(resourceKey.location());
+    }
+
     /**
      * Read a timestamp as milliseconds since the unix epoch.
      * 
@@ -779,6 +875,27 @@ public class FriendlyByteBuf extends ByteBuf {
      */
     public FriendlyByteBuf writeDate(Date time) {
         this.writeLong(time.getTime());
+        return this;
+    }
+
+    public Instant readInstant() {
+        return Instant.ofEpochMilli(this.readLong());
+    }
+
+    public void writeInstant(Instant instant) {
+        this.writeLong(instant.toEpochMilli());
+    }
+
+    public PublicKey readPublicKey() {
+        try {
+            return Crypt.byteToPublicKey(this.readByteArray(512));
+        } catch (CryptException cryptException) {
+            throw new DecoderException("Malformed public key bytes", cryptException);
+        }
+    }
+
+    public FriendlyByteBuf writePublicKey(PublicKey publicKey) {
+        this.writeByteArray(publicKey.getEncoded());
         return this;
     }
 
@@ -829,6 +946,46 @@ public class FriendlyByteBuf extends ByteBuf {
      */
     public void writeBitSet(BitSet bitSet) {
         this.writeLongArray(bitSet.toLongArray());
+    }
+
+    public GameProfile readGameProfile() {
+        UUID uUID = this.readUUID();
+        String string = this.readUtf(16);
+        GameProfile gameProfile = new GameProfile(uUID, string);
+        PropertyMap propertyMap = gameProfile.getProperties();
+        this.readWithCount(friendlyByteBuf -> {
+            Property property = this.readProperty();
+            propertyMap.put(property.getName(), property);
+        });
+        return gameProfile;
+    }
+
+    public void writeGameProfile(GameProfile gameProfile) {
+        this.writeUUID(gameProfile.getId());
+        this.writeUtf(gameProfile.getName());
+        this.writeCollection(gameProfile.getProperties().values(), FriendlyByteBuf::writeProperty);
+    }
+
+    public Property readProperty() {
+        String string = this.readUtf();
+        String string2 = this.readUtf();
+        if (this.readBoolean()) {
+            String string3 = this.readUtf();
+            return new Property(string, string2, string3);
+        } else {
+            return new Property(string, string2);
+        }
+    }
+
+    public void writeProperty(Property property) {
+        this.writeUtf(property.getName());
+        this.writeUtf(property.getValue());
+        if (property.hasSignature()) {
+            this.writeBoolean(true);
+            this.writeUtf(property.getSignature());
+        } else {
+            this.writeBoolean(false);
+        }
     }
 
     @Override
@@ -1744,6 +1901,20 @@ public class FriendlyByteBuf extends ByteBuf {
     @Override
     public boolean release(int decrement) {
         return this.source.release(decrement);
+    }
+
+    @FunctionalInterface
+    public interface Reader<T> extends Function<FriendlyByteBuf, T> {
+        default FriendlyByteBuf.Reader<Optional<T>> asOptional() {
+            return friendlyByteBuf -> friendlyByteBuf.readOptional(this);
+        }
+    }
+
+    @FunctionalInterface
+    public interface Writer<T> extends BiConsumer<FriendlyByteBuf, T> {
+        default FriendlyByteBuf.Writer<Optional<T>> asOptional() {
+            return (friendlyByteBuf, optional) -> friendlyByteBuf.writeOptional(optional, this);
+        }
     }
 }
 

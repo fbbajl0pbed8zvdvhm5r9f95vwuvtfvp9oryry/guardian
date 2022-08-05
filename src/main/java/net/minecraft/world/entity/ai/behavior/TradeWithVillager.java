@@ -68,8 +68,8 @@ public class TradeWithVillager extends Behavior<Villager> {
     }
 
     private static Set<Item> figureOutWhatIAmWillingToTrade(Villager villager, Villager other) {
-        ImmutableSet<Item> immutableSet = other.getVillagerData().getProfession().getRequestedItems();
-        ImmutableSet<Item> immutableSet2 = villager.getVillagerData().getProfession().getRequestedItems();
+        ImmutableSet<Item> immutableSet = other.getVillagerData().getProfession().requestedItems();
+        ImmutableSet<Item> immutableSet2 = villager.getVillagerData().getProfession().requestedItems();
         return immutableSet.stream().filter(item -> !immutableSet2.contains(item)).collect(Collectors.toSet());
     }
 

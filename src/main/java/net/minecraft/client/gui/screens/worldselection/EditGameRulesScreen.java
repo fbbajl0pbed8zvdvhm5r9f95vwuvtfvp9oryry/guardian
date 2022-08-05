@@ -30,8 +30,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.level.GameRules;
 
@@ -46,7 +44,7 @@ public class EditGameRulesScreen extends Screen {
     private final GameRules gameRules;
 
     public EditGameRulesScreen(GameRules gameRules, Consumer<Optional<GameRules>> exitCallback) {
-        super(new TranslatableComponent("editGamerule.title"));
+        super(Component.translatable("editGamerule.title"));
         this.gameRules = gameRules;
         this.exitCallback = exitCallback;
     }
@@ -259,33 +257,33 @@ public class EditGameRulesScreen extends Screen {
             GameRules.visitGameRuleTypes(
                 new GameRules.GameRuleTypeVisitor() {
                     @Override
-                    public void visitBoolean(GameRules.Key<GameRules.BooleanValue> value1, GameRules.Type<GameRules.BooleanValue> value2) {
+                    public void visitBoolean(GameRules.Key<GameRules.BooleanValue> key, GameRules.Type<GameRules.BooleanValue> type) {
                         this.addEntry(
-                            value1,
-                            (label, tooltip, string, booleanValue) -> EditGameRulesScreen.this.new BooleanRuleEntry(label, tooltip, string, booleanValue)
+                            key,
+                            (component, list, string, booleanValue) -> EditGameRulesScreen.this.new BooleanRuleEntry(component, list, string, booleanValue)
                         );
                     }
 
                     @Override
-                    public void visitInteger(GameRules.Key<GameRules.IntegerValue> value1, GameRules.Type<GameRules.IntegerValue> value2) {
+                    public void visitInteger(GameRules.Key<GameRules.IntegerValue> key, GameRules.Type<GameRules.IntegerValue> type) {
                         this.addEntry(
-                            value1,
-                            (label, tooltip, string, integerValue) -> EditGameRulesScreen.this.new IntegerRuleEntry(label, tooltip, string, integerValue)
+                            key,
+                            (component, list, string, integerValue) -> EditGameRulesScreen.this.new IntegerRuleEntry(component, list, string, integerValue)
                         );
                     }
 
                     private <T extends GameRules.Value<T>> void addEntry(GameRules.Key<T> key, EditGameRulesScreen.EntryFactory<T> entryFactory) {
-                        Component component = new TranslatableComponent(key.getDescriptionId());
-                        Component component2 = new TextComponent(key.getId()).withStyle(ChatFormatting.YELLOW);
+                        Component component = Component.translatable(key.getDescriptionId());
+                        Component component2 = Component.literal(key.getId()).withStyle(ChatFormatting.YELLOW);
                         T value = gameRules.getRule(key);
                         String string = value.serialize();
-                        Component component3 = new TranslatableComponent("editGamerule.default", new TextComponent(string)).withStyle(ChatFormatting.GRAY);
+                        Component component3 = Component.translatable("editGamerule.default", Component.literal(string)).withStyle(ChatFormatting.GRAY);
                         String string2 = key.getDescriptionId() + ".description";
                         List<FormattedCharSequence> list;
                         String string3;
                         if (I18n.exists(string2)) {
                             Builder<FormattedCharSequence> builder = ImmutableList.<FormattedCharSequence>builder().add(component2.getVisualOrderText());
-                            Component component4 = new TranslatableComponent(string2);
+                            Component component4 = Component.translatable(string2);
                             EditGameRulesScreen.this.font.split(component4, 150).forEach(builder::add);
                             list = builder.add(component3.getVisualOrderText()).build();
                             string3 = component4.getString() + "\n" + component3.getString();
@@ -305,7 +303,7 @@ public class EditGameRulesScreen extends Screen {
                     entry -> {
                         this.addEntry(
                             EditGameRulesScreen.this.new CategoryRuleEntry(
-                                new TranslatableComponent(entry.getKey().getDescriptionId()).withStyle(ChatFormatting.BOLD, ChatFormatting.YELLOW)
+                                Component.translatable(entry.getKey().getDescriptionId()).withStyle(ChatFormatting.BOLD, ChatFormatting.YELLOW)
                             )
                         );
                         entry.getValue()

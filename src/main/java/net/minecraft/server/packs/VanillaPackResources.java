@@ -9,7 +9,6 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
@@ -23,7 +22,9 @@ import java.nio.file.Paths;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Enumeration;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -36,7 +37,7 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import org.slf4j.Logger;
 
-public class VanillaPackResources implements PackResources, ResourceProvider {
+public class VanillaPackResources implements PackResources {
     @Nullable
     public static Path generatedDir;
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -120,12 +121,12 @@ public class VanillaPackResources implements PackResources, ResourceProvider {
     }
 
     @Override
-    public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, int maxDepth, Predicate<String> filter) {
+    public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, Predicate<ResourceLocation> filter) {
         Set<ResourceLocation> set = Sets.newHashSet();
         if (generatedDir != null) {
             try {
-                getResources(set, maxDepth, namespace, generatedDir.resolve(type.getDirectory()), path, filter);
-            } catch (IOException var13) {
+                getResources(set, namespace, generatedDir.resolve(type.getDirectory()), path, filter);
+            } catch (IOException var12) {
             }
 
             if (type == PackType.CLIENT_RESOURCES) {
@@ -133,16 +134,16 @@ public class VanillaPackResources implements PackResources, ResourceProvider {
 
                 try {
                     enumeration = clientObject.getClassLoader().getResources(type.getDirectory() + "/");
-                } catch (IOException var12) {
+                } catch (IOException var11) {
                 }
 
                 while (enumeration != null && enumeration.hasMoreElements()) {
                     try {
                         URI uRI = enumeration.nextElement().toURI();
                         if ("file".equals(uRI.getScheme())) {
-                            getResources(set, maxDepth, namespace, Paths.get(uRI), path, filter);
+                            getResources(set, namespace, Paths.get(uRI), path, filter);
                         }
-                    } catch (URISyntaxException | IOException var11) {
+                    } catch (URISyntaxException | IOException var10) {
                     }
                 }
             }
@@ -151,11 +152,11 @@ public class VanillaPackResources implements PackResources, ResourceProvider {
         try {
             Path path2 = ROOT_DIR_BY_TYPE.get(type);
             if (path2 != null) {
-                getResources(set, maxDepth, namespace, path2, path, filter);
+                getResources(set, namespace, path2, path, filter);
             } else {
                 LOGGER.error("Can't access assets root for type: {}", type);
             }
-        } catch (FileNotFoundException | NoSuchFileException var9) {
+        } catch (FileNotFoundException | NoSuchFileException var8) {
         } catch (IOException iOException) {
             LOGGER.error("Couldn't get a list of all vanilla resources", iOException);
         }
@@ -163,15 +164,19 @@ public class VanillaPackResources implements PackResources, ResourceProvider {
         return set;
     }
 
-    private static void getResources(
-        Collection<ResourceLocation> resourceLocations, int maxDepth, String namespace, Path path, String pathName, Predicate<String> filter
-    ) throws IOException {
+    private static void getResources(Collection<ResourceLocation> collection, String namespace, Path path, String string, Predicate<ResourceLocation> predicate) throws IOException {
         Path path2 = path.resolve(namespace);
 
-        try (Stream<Path> stream = Files.walk(path2.resolve(pathName), maxDepth)) {
-            stream.filter(pathx -> !pathx.endsWith(".mcmeta") && Files.isRegularFile(pathx) && filter.test(pathx.getFileName().toString()))
-                .map(path2x -> new ResourceLocation(namespace, path2.relativize(path2x).toString().replaceAll("\\\\", "/")))
-                .forEach(resourceLocations::add);
+        try (Stream<Path> stream = Files.walk(path2.resolve(string))) {
+            stream.filter(pathx -> !pathx.endsWith(".mcmeta") && Files.isRegularFile(pathx)).<ResourceLocation>mapMulti((path2x, consumer) -> {
+                String string2 = path2.relativize(path2x).toString().replaceAll("\\\\", "/");
+                ResourceLocation resourceLocation = ResourceLocation.tryBuild(namespace, string2);
+                if (resourceLocation == null) {
+                    Util.logAndPauseIfInIde(String.format(Locale.ROOT, "Invalid path in datapack: %s:%s, ignoring", namespace, string2));
+                } else {
+                    consumer.accept(resourceLocation);
+                }
+            }).filter(predicate).forEach(collection::add);
         }
     }
 
@@ -257,51 +262,8 @@ public class VanillaPackResources implements PackResources, ResourceProvider {
     public void close() {
     }
 
-    @Override
-    public Resource getResource(final ResourceLocation resourceLocation) throws IOException {
-        return new Resource() {
-            @Nullable
-            InputStream inputStream;
-
-            @Override
-            public void close() throws IOException {
-                if (this.inputStream != null) {
-                    this.inputStream.close();
-                }
-            }
-
-            @Override
-            public ResourceLocation getLocation() {
-                return resourceLocation;
-            }
-
-            @Override
-            public InputStream getInputStream() {
-                try {
-                    this.inputStream = VanillaPackResources.this.getResource(PackType.CLIENT_RESOURCES, resourceLocation);
-                } catch (IOException iOException) {
-                    throw new UncheckedIOException("Could not get client resource from vanilla pack", iOException);
-                }
-
-                return this.inputStream;
-            }
-
-            @Override
-            public boolean hasMetadata() {
-                return false;
-            }
-
-            @Nullable
-            @Override
-            public <T> T getMetadata(MetadataSectionSerializer<T> serializer) {
-                return null;
-            }
-
-            @Override
-            public String getSourceName() {
-                return resourceLocation.toString();
-            }
-        };
+    public ResourceProvider asProvider() {
+        return resourceLocation -> Optional.of(new Resource(this.getName(), () -> this.getResource(PackType.CLIENT_RESOURCES, resourceLocation)));
     }
 }
 

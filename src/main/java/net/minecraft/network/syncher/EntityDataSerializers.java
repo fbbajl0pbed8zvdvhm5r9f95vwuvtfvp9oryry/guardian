@@ -6,6 +6,8 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.Rotations;
 import net.minecraft.core.particles.ParticleOptions;
@@ -15,6 +17,9 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashBiMap;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.animal.CatVariant;
+import net.minecraft.world.entity.animal.FrogVariant;
+import net.minecraft.world.entity.decoration.PaintingVariant;
 import net.minecraft.world.entity.npc.VillagerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -25,281 +30,122 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class EntityDataSerializers {
     private static final CrudeIncrementalIntIdentityHashBiMap<EntityDataSerializer<?>> SERIALIZERS = CrudeIncrementalIntIdentityHashBiMap.create(16);
-    public static final EntityDataSerializer<Byte> BYTE = new EntityDataSerializer<Byte>() {
-        public void write(FriendlyByteBuf buffer, Byte value) {
-            buffer.writeByte(value);
-        }
-
-        public Byte read(FriendlyByteBuf buffer) {
-            return buffer.readByte();
-        }
-
-        public Byte copy(Byte value) {
-            return value;
-        }
-    };
-    public static final EntityDataSerializer<Integer> INT = new EntityDataSerializer<Integer>() {
-        public void write(FriendlyByteBuf buffer, Integer value) {
-            buffer.writeVarInt(value);
-        }
-
-        public Integer read(FriendlyByteBuf buffer) {
-            return buffer.readVarInt();
-        }
-
-        public Integer copy(Integer value) {
-            return value;
-        }
-    };
-    public static final EntityDataSerializer<Float> FLOAT = new EntityDataSerializer<Float>() {
-        public void write(FriendlyByteBuf buffer, Float value) {
-            buffer.writeFloat(value);
-        }
-
-        public Float read(FriendlyByteBuf buffer) {
-            return buffer.readFloat();
-        }
-
-        public Float copy(Float value) {
-            return value;
-        }
-    };
-    public static final EntityDataSerializer<String> STRING = new EntityDataSerializer<String>() {
-        public void write(FriendlyByteBuf buffer, String value) {
-            buffer.writeUtf(value);
-        }
-
-        public String read(FriendlyByteBuf buffer) {
-            return buffer.readUtf();
-        }
-
-        public String copy(String value) {
-            return value;
-        }
-    };
-    public static final EntityDataSerializer<Component> COMPONENT = new EntityDataSerializer<Component>() {
-        public void write(FriendlyByteBuf buffer, Component value) {
-            buffer.writeComponent(value);
-        }
-
-        public Component read(FriendlyByteBuf buffer) {
-            return buffer.readComponent();
-        }
-
-        public Component copy(Component value) {
-            return value;
-        }
-    };
-    public static final EntityDataSerializer<Optional<Component>> OPTIONAL_COMPONENT = new EntityDataSerializer<Optional<Component>>() {
-        public void write(FriendlyByteBuf buffer, Optional<Component> value) {
-            if (value.isPresent()) {
-                buffer.writeBoolean(true);
-                buffer.writeComponent(value.get());
-            } else {
-                buffer.writeBoolean(false);
-            }
-        }
-
-        public Optional<Component> read(FriendlyByteBuf buffer) {
-            return buffer.readBoolean() ? Optional.of(buffer.readComponent()) : Optional.empty();
-        }
-
-        public Optional<Component> copy(Optional<Component> value) {
-            return value;
-        }
-    };
+    public static final EntityDataSerializer<Byte> BYTE = EntityDataSerializer.simple(
+        (friendlyByteBuf, byte_) -> friendlyByteBuf.writeByte(byte_), FriendlyByteBuf::readByte
+    );
+    public static final EntityDataSerializer<Integer> INT = EntityDataSerializer.simple(FriendlyByteBuf::writeVarInt, FriendlyByteBuf::readVarInt);
+    public static final EntityDataSerializer<Float> FLOAT = EntityDataSerializer.simple(FriendlyByteBuf::writeFloat, FriendlyByteBuf::readFloat);
+    public static final EntityDataSerializer<String> STRING = EntityDataSerializer.simple(FriendlyByteBuf::writeUtf, FriendlyByteBuf::readUtf);
+    public static final EntityDataSerializer<Component> COMPONENT = EntityDataSerializer.simple(FriendlyByteBuf::writeComponent, FriendlyByteBuf::readComponent);
+    public static final EntityDataSerializer<Optional<Component>> OPTIONAL_COMPONENT = EntityDataSerializer.optional(
+        FriendlyByteBuf::writeComponent, FriendlyByteBuf::readComponent
+    );
     public static final EntityDataSerializer<ItemStack> ITEM_STACK = new EntityDataSerializer<ItemStack>() {
-        public void write(FriendlyByteBuf buffer, ItemStack value) {
-            buffer.writeItem(value);
+        public void write(FriendlyByteBuf friendlyByteBuf, ItemStack itemStack) {
+            friendlyByteBuf.writeItem(itemStack);
         }
 
-        public ItemStack read(FriendlyByteBuf buffer) {
-            return buffer.readItem();
+        public ItemStack read(FriendlyByteBuf friendlyByteBuf) {
+            return friendlyByteBuf.readItem();
         }
 
-        public ItemStack copy(ItemStack value) {
-            return value.copy();
+        public ItemStack copy(ItemStack itemStack) {
+            return itemStack.copy();
         }
     };
-    public static final EntityDataSerializer<Optional<BlockState>> BLOCK_STATE = new EntityDataSerializer<Optional<BlockState>>() {
-        public void write(FriendlyByteBuf buffer, Optional<BlockState> value) {
-            if (value.isPresent()) {
-                buffer.writeVarInt(Block.getId(value.get()));
+    public static final EntityDataSerializer<Optional<BlockState>> BLOCK_STATE = new EntityDataSerializer.ForValueType<Optional<BlockState>>() {
+        public void write(FriendlyByteBuf friendlyByteBuf, Optional<BlockState> optional) {
+            if (optional.isPresent()) {
+                friendlyByteBuf.writeVarInt(Block.getId(optional.get()));
             } else {
-                buffer.writeVarInt(0);
+                friendlyByteBuf.writeVarInt(0);
             }
         }
 
-        public Optional<BlockState> read(FriendlyByteBuf buffer) {
-            int i = buffer.readVarInt();
+        public Optional<BlockState> read(FriendlyByteBuf friendlyByteBuf) {
+            int i = friendlyByteBuf.readVarInt();
             return i == 0 ? Optional.empty() : Optional.of(Block.stateById(i));
         }
+    };
+    public static final EntityDataSerializer<Boolean> BOOLEAN = EntityDataSerializer.simple(FriendlyByteBuf::writeBoolean, FriendlyByteBuf::readBoolean);
+    public static final EntityDataSerializer<ParticleOptions> PARTICLE = new EntityDataSerializer.ForValueType<ParticleOptions>() {
+        public void write(FriendlyByteBuf friendlyByteBuf, ParticleOptions particleOptions) {
+            friendlyByteBuf.writeId(Registry.PARTICLE_TYPE, particleOptions.getType());
+            particleOptions.writeToNetwork(friendlyByteBuf);
+        }
 
-        public Optional<BlockState> copy(Optional<BlockState> value) {
-            return value;
+        public ParticleOptions read(FriendlyByteBuf friendlyByteBuf) {
+            return this.readParticle(friendlyByteBuf, friendlyByteBuf.readById(Registry.PARTICLE_TYPE));
+        }
+
+        private <T extends ParticleOptions> T readParticle(FriendlyByteBuf friendlyByteBuf, ParticleType<T> particleType) {
+            return particleType.getDeserializer().fromNetwork(particleType, friendlyByteBuf);
         }
     };
-    public static final EntityDataSerializer<Boolean> BOOLEAN = new EntityDataSerializer<Boolean>() {
-        public void write(FriendlyByteBuf buffer, Boolean value) {
-            buffer.writeBoolean(value);
+    public static final EntityDataSerializer<Rotations> ROTATIONS = new EntityDataSerializer.ForValueType<Rotations>() {
+        public void write(FriendlyByteBuf friendlyByteBuf, Rotations rotations) {
+            friendlyByteBuf.writeFloat(rotations.getX());
+            friendlyByteBuf.writeFloat(rotations.getY());
+            friendlyByteBuf.writeFloat(rotations.getZ());
         }
 
-        public Boolean read(FriendlyByteBuf buffer) {
-            return buffer.readBoolean();
-        }
-
-        public Boolean copy(Boolean value) {
-            return value;
+        public Rotations read(FriendlyByteBuf friendlyByteBuf) {
+            return new Rotations(friendlyByteBuf.readFloat(), friendlyByteBuf.readFloat(), friendlyByteBuf.readFloat());
         }
     };
-    public static final EntityDataSerializer<ParticleOptions> PARTICLE = new EntityDataSerializer<ParticleOptions>() {
-        public void write(FriendlyByteBuf buffer, ParticleOptions value) {
-            buffer.writeVarInt(Registry.PARTICLE_TYPE.getId(value.getType()));
-            value.writeToNetwork(buffer);
-        }
-
-        public ParticleOptions read(FriendlyByteBuf buffer) {
-            return this.readParticle(buffer, (ParticleType<ParticleOptions>)Registry.PARTICLE_TYPE.byId(buffer.readVarInt()));
-        }
-
-        private <T extends ParticleOptions> T readParticle(FriendlyByteBuf buffer, ParticleType<T> particleType) {
-            return particleType.getDeserializer().fromNetwork(particleType, buffer);
-        }
-
-        public ParticleOptions copy(ParticleOptions value) {
-            return value;
-        }
-    };
-    public static final EntityDataSerializer<Rotations> ROTATIONS = new EntityDataSerializer<Rotations>() {
-        public void write(FriendlyByteBuf buffer, Rotations value) {
-            buffer.writeFloat(value.getX());
-            buffer.writeFloat(value.getY());
-            buffer.writeFloat(value.getZ());
-        }
-
-        public Rotations read(FriendlyByteBuf buffer) {
-            return new Rotations(buffer.readFloat(), buffer.readFloat(), buffer.readFloat());
-        }
-
-        public Rotations copy(Rotations value) {
-            return value;
-        }
-    };
-    public static final EntityDataSerializer<BlockPos> BLOCK_POS = new EntityDataSerializer<BlockPos>() {
-        public void write(FriendlyByteBuf buffer, BlockPos value) {
-            buffer.writeBlockPos(value);
-        }
-
-        public BlockPos read(FriendlyByteBuf buffer) {
-            return buffer.readBlockPos();
-        }
-
-        public BlockPos copy(BlockPos value) {
-            return value;
-        }
-    };
-    public static final EntityDataSerializer<Optional<BlockPos>> OPTIONAL_BLOCK_POS = new EntityDataSerializer<Optional<BlockPos>>() {
-        public void write(FriendlyByteBuf buffer, Optional<BlockPos> value) {
-            buffer.writeBoolean(value.isPresent());
-            if (value.isPresent()) {
-                buffer.writeBlockPos(value.get());
-            }
-        }
-
-        public Optional<BlockPos> read(FriendlyByteBuf buffer) {
-            return !buffer.readBoolean() ? Optional.empty() : Optional.of(buffer.readBlockPos());
-        }
-
-        public Optional<BlockPos> copy(Optional<BlockPos> value) {
-            return value;
-        }
-    };
-    public static final EntityDataSerializer<Direction> DIRECTION = new EntityDataSerializer<Direction>() {
-        public void write(FriendlyByteBuf buffer, Direction value) {
-            buffer.writeEnum(value);
-        }
-
-        public Direction read(FriendlyByteBuf buffer) {
-            return buffer.readEnum(Direction.class);
-        }
-
-        public Direction copy(Direction value) {
-            return value;
-        }
-    };
-    public static final EntityDataSerializer<Optional<UUID>> OPTIONAL_UUID = new EntityDataSerializer<Optional<UUID>>() {
-        public void write(FriendlyByteBuf buffer, Optional<UUID> value) {
-            buffer.writeBoolean(value.isPresent());
-            if (value.isPresent()) {
-                buffer.writeUUID(value.get());
-            }
-        }
-
-        public Optional<UUID> read(FriendlyByteBuf buffer) {
-            return !buffer.readBoolean() ? Optional.empty() : Optional.of(buffer.readUUID());
-        }
-
-        public Optional<UUID> copy(Optional<UUID> value) {
-            return value;
-        }
-    };
+    public static final EntityDataSerializer<BlockPos> BLOCK_POS = EntityDataSerializer.simple(FriendlyByteBuf::writeBlockPos, FriendlyByteBuf::readBlockPos);
+    public static final EntityDataSerializer<Optional<BlockPos>> OPTIONAL_BLOCK_POS = EntityDataSerializer.optional(
+        FriendlyByteBuf::writeBlockPos, FriendlyByteBuf::readBlockPos
+    );
+    public static final EntityDataSerializer<Direction> DIRECTION = EntityDataSerializer.simpleEnum(Direction.class);
+    public static final EntityDataSerializer<Optional<UUID>> OPTIONAL_UUID = EntityDataSerializer.optional(
+        FriendlyByteBuf::writeUUID, FriendlyByteBuf::readUUID
+    );
+    public static final EntityDataSerializer<Optional<GlobalPos>> OPTIONAL_GLOBAL_POS = EntityDataSerializer.optional(
+        FriendlyByteBuf::writeGlobalPos, FriendlyByteBuf::readGlobalPos
+    );
     public static final EntityDataSerializer<CompoundTag> COMPOUND_TAG = new EntityDataSerializer<CompoundTag>() {
-        public void write(FriendlyByteBuf buffer, CompoundTag value) {
-            buffer.writeNbt(value);
+        public void write(FriendlyByteBuf friendlyByteBuf, CompoundTag compoundTag) {
+            friendlyByteBuf.writeNbt(compoundTag);
         }
 
-        public CompoundTag read(FriendlyByteBuf buffer) {
-            return buffer.readNbt();
+        public CompoundTag read(FriendlyByteBuf friendlyByteBuf) {
+            return friendlyByteBuf.readNbt();
         }
 
-        public CompoundTag copy(CompoundTag value) {
-            return value.copy();
+        public CompoundTag copy(CompoundTag compoundTag) {
+            return compoundTag.copy();
         }
     };
-    public static final EntityDataSerializer<VillagerData> VILLAGER_DATA = new EntityDataSerializer<VillagerData>() {
-        public void write(FriendlyByteBuf buffer, VillagerData value) {
-            buffer.writeVarInt(Registry.VILLAGER_TYPE.getId(value.getType()));
-            buffer.writeVarInt(Registry.VILLAGER_PROFESSION.getId(value.getProfession()));
-            buffer.writeVarInt(value.getLevel());
+    public static final EntityDataSerializer<VillagerData> VILLAGER_DATA = new EntityDataSerializer.ForValueType<VillagerData>() {
+        public void write(FriendlyByteBuf friendlyByteBuf, VillagerData villagerData) {
+            friendlyByteBuf.writeId(Registry.VILLAGER_TYPE, villagerData.getType());
+            friendlyByteBuf.writeId(Registry.VILLAGER_PROFESSION, villagerData.getProfession());
+            friendlyByteBuf.writeVarInt(villagerData.getLevel());
         }
 
-        public VillagerData read(FriendlyByteBuf buffer) {
+        public VillagerData read(FriendlyByteBuf friendlyByteBuf) {
             return new VillagerData(
-                Registry.VILLAGER_TYPE.byId(buffer.readVarInt()), Registry.VILLAGER_PROFESSION.byId(buffer.readVarInt()), buffer.readVarInt()
+                friendlyByteBuf.readById(Registry.VILLAGER_TYPE), friendlyByteBuf.readById(Registry.VILLAGER_PROFESSION), friendlyByteBuf.readVarInt()
             );
         }
-
-        public VillagerData copy(VillagerData value) {
-            return value;
-        }
     };
-    public static final EntityDataSerializer<OptionalInt> OPTIONAL_UNSIGNED_INT = new EntityDataSerializer<OptionalInt>() {
-        public void write(FriendlyByteBuf buffer, OptionalInt value) {
-            buffer.writeVarInt(value.orElse(-1) + 1);
+    public static final EntityDataSerializer<OptionalInt> OPTIONAL_UNSIGNED_INT = new EntityDataSerializer.ForValueType<OptionalInt>() {
+        public void write(FriendlyByteBuf friendlyByteBuf, OptionalInt optionalInt) {
+            friendlyByteBuf.writeVarInt(optionalInt.orElse(-1) + 1);
         }
 
-        public OptionalInt read(FriendlyByteBuf buffer) {
-            int i = buffer.readVarInt();
+        public OptionalInt read(FriendlyByteBuf friendlyByteBuf) {
+            int i = friendlyByteBuf.readVarInt();
             return i == 0 ? OptionalInt.empty() : OptionalInt.of(i - 1);
         }
-
-        public OptionalInt copy(OptionalInt value) {
-            return value;
-        }
     };
-    public static final EntityDataSerializer<Pose> POSE = new EntityDataSerializer<Pose>() {
-        public void write(FriendlyByteBuf buffer, Pose value) {
-            buffer.writeEnum(value);
-        }
-
-        public Pose read(FriendlyByteBuf buffer) {
-            return buffer.readEnum(Pose.class);
-        }
-
-        public Pose copy(Pose value) {
-            return value;
-        }
-    };
+    public static final EntityDataSerializer<Pose> POSE = EntityDataSerializer.simpleEnum(Pose.class);
+    public static final EntityDataSerializer<CatVariant> CAT_VARIANT = EntityDataSerializer.simpleId(Registry.CAT_VARIANT);
+    public static final EntityDataSerializer<FrogVariant> FROG_VARIANT = EntityDataSerializer.simpleId(Registry.FROG_VARIANT);
+    public static final EntityDataSerializer<Holder<PaintingVariant>> PAINTING_VARIANT = EntityDataSerializer.simpleId(
+        Registry.PAINTING_VARIANT.asHolderIdMap()
+    );
 
     public static void registerSerializer(EntityDataSerializer<?> serializer) {
         SERIALIZERS.add(serializer);
@@ -337,6 +183,10 @@ public class EntityDataSerializers {
         registerSerializer(VILLAGER_DATA);
         registerSerializer(OPTIONAL_UNSIGNED_INT);
         registerSerializer(POSE);
+        registerSerializer(CAT_VARIANT);
+        registerSerializer(FROG_VARIANT);
+        registerSerializer(OPTIONAL_GLOBAL_POS);
+        registerSerializer(PAINTING_VARIANT);
     }
 }
 

@@ -144,20 +144,17 @@ public class Ravager extends Raider {
     }
 
     /**
-     * returns true if all the conditions for steering the entity are met. For pigs, this is true if it is being ridden by a player and the player is holding a carrot-on-a-stick
-     */
-    @Override
-    public boolean canBeControlledByRider() {
-        return !this.isNoAi() && this.getControllingPassenger() instanceof LivingEntity;
-    }
-
-    /**
      * For vehicles, the first passenger is generally considered the controller and "drives" the vehicle. For example, Pigs, Horses, and Boats are generally "steered" by the controlling passenger.
      */
     @Nullable
     @Override
     public Entity getControllingPassenger() {
-        return this.getFirstPassenger();
+        Entity entity = this.getFirstPassenger();
+        return entity != null && this.canBeControlledBy(entity) ? entity : null;
+    }
+
+    private boolean canBeControlledBy(Entity entity) {
+        return !this.isNoAi() && entity instanceof LivingEntity;
     }
 
     /**
@@ -273,7 +270,7 @@ public class Ravager extends Raider {
                 this.level.addParticle(ParticleTypes.POOF, vec3.x, vec3.y, vec3.z, d, e, f);
             }
 
-            this.level.gameEvent(this, GameEvent.RAVAGER_ROAR, this.eyeBlockPosition());
+            this.gameEvent(GameEvent.ENTITY_ROAR);
         }
     }
 

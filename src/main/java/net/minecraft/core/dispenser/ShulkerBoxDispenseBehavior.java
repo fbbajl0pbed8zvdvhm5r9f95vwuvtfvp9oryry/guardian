@@ -15,7 +15,7 @@ public class ShulkerBoxDispenseBehavior extends OptionalDispenseItemBehavior {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     /**
-     * Dispense the specified stack, play the dispense sound and spawn particles.
+     * Dispense the specified stack, play the dispense sound, and spawn particles.
      */
     @Override
     protected ItemStack execute(BlockSource source, ItemStack stack) {

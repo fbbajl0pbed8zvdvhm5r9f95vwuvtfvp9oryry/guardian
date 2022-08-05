@@ -16,22 +16,10 @@ public interface ClientGamePacketListener extends PacketListener {
      */
     void handleAddExperienceOrb(ClientboundAddExperienceOrbPacket packet);
 
-    void handleAddVibrationSignal(ClientboundAddVibrationSignalPacket packet);
-
-    /**
-     * Spawns the mob entity at the specified location, with the specified rotation, momentum and type. Updates the entities Datawatchers with the entity metadata specified in the packet
-     */
-    void handleAddMob(ClientboundAddMobPacket packet);
-
     /**
      * May create a scoreboard objective, remove an objective from the scoreboard or update an objectives' displayname
      */
     void handleAddObjective(ClientboundSetObjectivePacket packet);
-
-    /**
-     * Handles the spawning of a painting object
-     */
-    void handleAddPainting(ClientboundAddPaintingPacket packet);
 
     /**
      * Handles the creation of a nearby player entity, sets the position and held item
@@ -75,10 +63,17 @@ public interface ClientGamePacketListener extends PacketListener {
      */
     void handleBlockUpdate(ClientboundBlockUpdatePacket packet);
 
-    /**
-     * Prints a chatmessage in the chat GUI
-     */
-    void handleChat(ClientboundChatPacket packet);
+    void handleSystemChat(ClientboundSystemChatPacket packet);
+
+    void handlePlayerChat(ClientboundPlayerChatPacket packet);
+
+    void handlePlayerChatHeader(ClientboundPlayerChatHeaderPacket packet);
+
+    void handleChatPreview(ClientboundChatPreviewPacket packet);
+
+    void handleSetDisplayChatPreview(ClientboundSetDisplayChatPreviewPacket packet);
+
+    void handleDeleteChat(ClientboundDeleteChatPacket packet);
 
     /**
      * Received from the servers PlayerManager if between 1 and 64 blocks in a chunk are changed. If only one block requires an update, the server sends S23PacketBlockChange and if 64 or more blocks are changed, the server sends S21PacketChunkData
@@ -108,7 +103,7 @@ public interface ClientGamePacketListener extends PacketListener {
     void handleContainerSetData(ClientboundContainerSetDataPacket packet);
 
     /**
-     * Handles pickin up an ItemStack or dropping one in your inventory or an open (non-creative) container
+     * Handles picking up an ItemStack or dropping one in your inventory or an open (non-creative) container
      */
     void handleContainerSetSlot(ClientboundContainerSetSlotPacket packet);
 
@@ -234,7 +229,7 @@ public interface ClientGamePacketListener extends PacketListener {
     void handleTeleportEntity(ClientboundTeleportEntityPacket packet);
 
     /**
-     * Updates en entity's attributes and their respective modifiers, which are used for speed bonusses (player sprinting, animals fleeing, baby speed), weapon/tool attackDamage, hostiles followRange randomization, zombie maxHealth and knockback resistance as well as reinforcement spawning chance.
+     * Updates en entity's attributes and their respective modifiers, which are used for speed bonuses (player sprinting, animals fleeing, baby speed), weapon/tool attackDamage, hostiles followRange randomization, zombie maxHealth and knockback resistance as well as reinforcement spawning chance.
      */
     void handleUpdateAttributes(ClientboundUpdateAttributesPacket packet);
 
@@ -285,7 +280,7 @@ public interface ClientGamePacketListener extends PacketListener {
     void handleStopSoundEvent(ClientboundStopSoundPacket packet);
 
     /**
-     * This method is only called for manual tab-completion (the {@link net.minecraft.command.arguments.SuggestionProviders#ASK_SERVER minecraft:ask_server} suggestion provider).
+     * This method is only called for manual tab-completion (the {@link net.minecraft.commands.synchronization.SuggestionProviders#ASK_SERVER minecraft:ask_server} suggestion provider).
      */
     void handleCommandSuggestions(ClientboundCommandSuggestionsPacket packet);
 
@@ -309,7 +304,7 @@ public interface ClientGamePacketListener extends PacketListener {
 
     void handleSetChunkCacheCenter(ClientboundSetChunkCacheCenterPacket packet);
 
-    void handleBlockBreakAck(ClientboundBlockBreakAckPacket packet);
+    void handleBlockChangedAck(ClientboundBlockChangedAckPacket packet);
 
     void setActionBarText(ClientboundSetActionBarTextPacket packet);
 
@@ -320,5 +315,9 @@ public interface ClientGamePacketListener extends PacketListener {
     void setTitlesAnimation(ClientboundSetTitlesAnimationPacket packet);
 
     void handleTitlesClear(ClientboundClearTitlesPacket packet);
+
+    void handleServerData(ClientboundServerDataPacket packet);
+
+    void handleCustomChatCompletions(ClientboundCustomChatCompletionsPacket packet);
 }
 

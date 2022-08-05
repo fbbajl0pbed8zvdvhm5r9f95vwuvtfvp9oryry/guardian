@@ -2,9 +2,9 @@ package net.minecraft.world.level.levelgen.feature.foliageplacers;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Random;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,7 +28,7 @@ public class DarkOakFoliagePlacer extends FoliagePlacer {
     protected void createFoliage(
         LevelSimulatedReader level,
         BiConsumer<BlockPos, BlockState> blockSetter,
-        Random random,
+        RandomSource random,
         TreeConfiguration config,
         int maxFreeTreeHeight,
         FoliagePlacer.FoliageAttachment attachment,
@@ -52,19 +52,19 @@ public class DarkOakFoliagePlacer extends FoliagePlacer {
     }
 
     @Override
-    public int foliageHeight(Random random, int height, TreeConfiguration config) {
+    public int foliageHeight(RandomSource random, int height, TreeConfiguration config) {
         return 4;
     }
 
     @Override
-    protected boolean shouldSkipLocationSigned(Random random, int localX, int localY, int localZ, int range, boolean large) {
+    protected boolean shouldSkipLocationSigned(RandomSource random, int localX, int localY, int localZ, int range, boolean large) {
         return localY != 0 || !large || localX != -range && localX < range || localZ != -range && localZ < range
             ? super.shouldSkipLocationSigned(random, localX, localY, localZ, range, large)
             : true;
     }
 
     @Override
-    protected boolean shouldSkipLocation(Random random, int localX, int localY, int localZ, int range, boolean large) {
+    protected boolean shouldSkipLocation(RandomSource random, int localX, int localY, int localZ, int range, boolean large) {
         if (localY == -1 && !large) {
             return localX == range && localZ == range;
         } else {

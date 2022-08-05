@@ -2,7 +2,7 @@ package net.minecraft.world.level.storage.loot.functions;
 
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
-import java.util.Random;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -12,8 +12,8 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * LootItemFunction that reduces a stack's count based on the {@linkplain LootContextParams#EXPLOSION_RADIUS explosion radius}.
  */
 public class ApplyExplosionDecay extends LootItemConditionalFunction {
-    ApplyExplosionDecay(LootItemCondition[] conditions) {
-        super(conditions);
+    ApplyExplosionDecay(LootItemCondition[] predicates) {
+        super(predicates);
     }
 
     @Override
@@ -28,13 +28,13 @@ public class ApplyExplosionDecay extends LootItemConditionalFunction {
     public ItemStack run(ItemStack stack, LootContext context) {
         Float float_ = context.getParamOrNull(LootContextParams.EXPLOSION_RADIUS);
         if (float_ != null) {
-            Random random = context.getRandom();
+            RandomSource randomSource = context.getRandom();
             float f = 1.0F / float_;
             int i = stack.getCount();
             int j = 0;
 
             for (int k = 0; k < i; k++) {
-                if (random.nextFloat() <= f) {
+                if (randomSource.nextFloat() <= f) {
                     j++;
                 }
             }

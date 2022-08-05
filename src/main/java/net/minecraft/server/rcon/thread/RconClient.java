@@ -7,6 +7,7 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import net.minecraft.server.ServerInterface;
 import net.minecraft.server.rcon.PktUtils;
 import org.slf4j.Logger;
@@ -88,7 +89,7 @@ public class RconClient extends GenericThread {
                             this.sendAuthFailure();
                             break;
                         default:
-                            this.sendCmdResponse(l, String.format("Unknown request %s", Integer.toHexString(m)));
+                            this.sendCmdResponse(l, String.format(Locale.ROOT, "Unknown request %s", Integer.toHexString(m)));
                     }
                 }
 
@@ -130,14 +131,14 @@ public class RconClient extends GenericThread {
     /**
      * Splits the response message into individual packets and sends each one
      */
-    private void sendCmdResponse(int id, String string) throws IOException {
-        int i = string.length();
+    private void sendCmdResponse(int id, String message) throws IOException {
+        int i = message.length();
 
         do {
             int j = 4096 <= i ? 4096 : i;
-            this.send(id, 0, string.substring(0, j));
-            string = string.substring(j);
-            i = string.length();
+            this.send(id, 0, message.substring(0, j));
+            message = message.substring(j);
+            i = message.length();
         } while (0 != i);
     }
 

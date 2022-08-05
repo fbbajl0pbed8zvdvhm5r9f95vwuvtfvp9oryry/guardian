@@ -11,8 +11,8 @@ public class WorldGenTickAccess<T> implements LevelTickAccess<T> {
     }
 
     @Override
-    public boolean hasScheduledTick(BlockPos pos, T type) {
-        return this.containerGetter.apply(pos).hasScheduledTick(pos, type);
+    public boolean hasScheduledTick(BlockPos blockPos, T object) {
+        return this.containerGetter.apply(blockPos).hasScheduledTick(blockPos, object);
     }
 
     @Override
@@ -21,7 +21,7 @@ public class WorldGenTickAccess<T> implements LevelTickAccess<T> {
     }
 
     @Override
-    public boolean willTickThisTick(BlockPos pos, T type) {
+    public boolean willTickThisTick(BlockPos blockPos, T object) {
         return false;
     }
 

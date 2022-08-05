@@ -1,11 +1,11 @@
 package net.minecraft.world.level.block;
 
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -29,14 +29,14 @@ public class ChorusFlowerBlock extends Block {
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!state.canSurvive(level, pos)) {
             level.destroyBlock(pos, true);
         }
     }
 
     /**
-     * Returns whether or not this block is of a type that needs random ticking. Called for ref-counting purposes by ExtendedBlockStorage in order to broadly cull a chunk from the random chunk update list for efficiency's sake.
+     * Returns whether this block is of a type that needs random ticking. Called for ref-counting purposes by {@code ExtendedBlockStorage} in order to broadly cull a chunk from the random chunk update list for efficiency's sake.
      */
     @Override
     public boolean isRandomlyTicking(BlockState state) {
@@ -47,7 +47,7 @@ public class ChorusFlowerBlock extends Block {
      * Performs a random tick on a block.
      */
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         BlockPos blockPos = pos.above();
         if (level.isEmptyBlock(blockPos) && blockPos.getY() < level.getMaxBuildHeight()) {
             int i = state.getValue(AGE);
@@ -181,16 +181,16 @@ public class ChorusFlowerBlock extends Block {
         builder.add(AGE);
     }
 
-    public static void generatePlant(LevelAccessor level, BlockPos pos, Random rand, int maxHorizontalDistance) {
+    public static void generatePlant(LevelAccessor level, BlockPos pos, RandomSource random, int maxHorizontalDistance) {
         level.setBlock(pos, ((ChorusPlantBlock)Blocks.CHORUS_PLANT).getStateForPlacement(level, pos), 2);
-        growTreeRecursive(level, pos, rand, pos, maxHorizontalDistance, 0);
+        growTreeRecursive(level, pos, random, pos, maxHorizontalDistance, 0);
     }
 
     private static void growTreeRecursive(
-        LevelAccessor level, BlockPos branchPos, Random rand, BlockPos originalBranchPos, int maxHorizontalDistance, int iterations
+        LevelAccessor level, BlockPos branchPos, RandomSource random, BlockPos originalBranchPos, int maxHorizontalDistance, int iterations
     ) {
         ChorusPlantBlock chorusPlantBlock = (ChorusPlantBlock)Blocks.CHORUS_PLANT;
-        int i = rand.nextInt(4) + 1;
+        int i = random.nextInt(4) + 1;
         if (iterations == 0) {
             i++;
         }
@@ -207,13 +207,13 @@ public class ChorusFlowerBlock extends Block {
 
         boolean bl = false;
         if (iterations < 4) {
-            int k = rand.nextInt(4);
+            int k = random.nextInt(4);
             if (iterations == 0) {
                 k++;
             }
 
             for (int l = 0; l < k; l++) {
-                Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(rand);
+                Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
                 BlockPos blockPos2 = branchPos.above(i).relative(direction);
                 if (Math.abs(blockPos2.getX() - originalBranchPos.getX()) < maxHorizontalDistance
                     && Math.abs(blockPos2.getZ() - originalBranchPos.getZ()) < maxHorizontalDistance
@@ -227,7 +227,7 @@ public class ChorusFlowerBlock extends Block {
                         chorusPlantBlock.getStateForPlacement(level, blockPos2.relative(direction.getOpposite())),
                         2
                     );
-                    growTreeRecursive(level, blockPos2, rand, originalBranchPos, maxHorizontalDistance, iterations + 1);
+                    growTreeRecursive(level, blockPos2, random, originalBranchPos, maxHorizontalDistance, iterations + 1);
                 }
             }
         }

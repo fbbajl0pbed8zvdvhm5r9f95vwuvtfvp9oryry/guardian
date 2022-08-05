@@ -154,7 +154,7 @@ public class BinaryHeap {
     }
 
     /**
-     * Returns true if this path contains no points
+     * Returns {@code true} if this path contains no points
      */
     public boolean isEmpty() {
         return this.size == 0;

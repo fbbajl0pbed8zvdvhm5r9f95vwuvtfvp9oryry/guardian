@@ -1,7 +1,7 @@
 package net.minecraft.world.level.block.entity;
 
 import java.util.Optional;
-import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -9,17 +9,21 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CampfireCookingRecipe;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 public class CampfireBlockEntity extends BlockEntity implements Clearable {
     private static final int BURN_COOL_SPEED = 2;
@@ -27,6 +31,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
     private final NonNullList<ItemStack> items = NonNullList.withSize(4, ItemStack.EMPTY);
     private final int[] cookingProgress = new int[4];
     private final int[] cookingTime = new int[4];
+    private final RecipeManager.CachedCheck<Container, CampfireCookingRecipe> quickCheck = RecipeManager.createCheck(RecipeType.CAMPFIRE_COOKING);
 
     public CampfireBlockEntity(BlockPos pos, BlockState blockState) {
         super(BlockEntityType.CAMPFIRE, pos, blockState);
@@ -42,13 +47,11 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
                 blockEntity.cookingProgress[i]++;
                 if (blockEntity.cookingProgress[i] >= blockEntity.cookingTime[i]) {
                     Container container = new SimpleContainer(itemStack);
-                    ItemStack itemStack2 = level.getRecipeManager()
-                        .getRecipeFor(RecipeType.CAMPFIRE_COOKING, container, level)
-                        .map(recipe -> recipe.assemble(container))
-                        .orElse(itemStack);
+                    ItemStack itemStack2 = blockEntity.quickCheck.getRecipeFor(container, level).map(recipe -> recipe.assemble(container)).orElse(itemStack);
                     Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), itemStack2);
                     blockEntity.items.set(i, ItemStack.EMPTY);
                     level.sendBlockUpdated(pos, state, state, 3);
+                    level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(state));
                 }
             }
         }
@@ -74,9 +77,9 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
     }
 
     public static void particleTick(Level level, BlockPos pos, BlockState state, CampfireBlockEntity blockEntity) {
-        Random random = level.random;
-        if (random.nextFloat() < 0.11F) {
-            for (int i = 0; i < random.nextInt(2) + 2; i++) {
+        RandomSource randomSource = level.random;
+        if (randomSource.nextFloat() < 0.11F) {
+            for (int i = 0; i < randomSource.nextInt(2) + 2; i++) {
                 CampfireBlock.makeParticles(level, pos, state.getValue(CampfireBlock.SIGNAL_FIRE), false);
             }
         }
@@ -84,7 +87,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
         int j = state.getValue(CampfireBlock.FACING).get2DDataValue();
 
         for (int k = 0; k < blockEntity.items.size(); k++) {
-            if (!blockEntity.items.get(k).isEmpty() && random.nextFloat() < 0.2F) {
+            if (!blockEntity.items.get(k).isEmpty() && randomSource.nextFloat() < 0.2F) {
                 Direction direction = Direction.from2DDataValue(Math.floorMod(k + j, 4));
                 float f = 0.3125F;
                 double d = pos.getX() + 0.5 - direction.getStepX() * 0.3125F + direction.getClockWise().getStepX() * 0.3125F;
@@ -141,18 +144,17 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
     }
 
     public Optional<CampfireCookingRecipe> getCookableRecipe(ItemStack stack) {
-        return this.items.stream().noneMatch(ItemStack::isEmpty)
-            ? Optional.empty()
-            : this.level.getRecipeManager().getRecipeFor(RecipeType.CAMPFIRE_COOKING, new SimpleContainer(stack), this.level);
+        return this.items.stream().noneMatch(ItemStack::isEmpty) ? Optional.empty() : this.quickCheck.getRecipeFor(new SimpleContainer(stack), this.level);
     }
 
-    public boolean placeFood(ItemStack stack, int cookTime) {
+    public boolean placeFood(@Nullable Entity entity, ItemStack stack, int cookTime) {
         for (int i = 0; i < this.items.size(); i++) {
             ItemStack itemStack = this.items.get(i);
             if (itemStack.isEmpty()) {
                 this.cookingTime[i] = cookTime;
                 this.cookingProgress[i] = 0;
                 this.items.set(i, stack.split(1));
+                this.level.gameEvent(GameEvent.BLOCK_CHANGE, this.getBlockPos(), GameEvent.Context.of(entity, this.getBlockState()));
                 this.markUpdated();
                 return true;
             }

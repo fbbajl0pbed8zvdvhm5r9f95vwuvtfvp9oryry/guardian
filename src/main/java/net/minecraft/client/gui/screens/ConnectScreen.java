@@ -4,14 +4,15 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import java.net.InetSocketAddress;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.Util;
+import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl;
 import net.minecraft.client.multiplayer.ServerData;
@@ -22,9 +23,9 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
+import net.minecraft.world.entity.player.ProfilePublicKey;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -32,18 +33,16 @@ public class ConnectScreen extends Screen {
     private static final AtomicInteger UNIQUE_THREAD_ID = new AtomicInteger(0);
     static final Logger LOGGER = LogUtils.getLogger();
     private static final long NARRATION_DELAY_MS = 2000L;
-    public static final Component UNKNOWN_HOST_MESSAGE = new TranslatableComponent(
-        "disconnect.genericReason", new TranslatableComponent("disconnect.unknownHost")
-    );
+    public static final Component UNKNOWN_HOST_MESSAGE = Component.translatable("disconnect.genericReason", Component.translatable("disconnect.unknownHost"));
     @Nullable
     volatile Connection connection;
     volatile boolean aborted;
     final Screen parent;
-    private Component status = new TranslatableComponent("connect.connecting");
+    private Component status = Component.translatable("connect.connecting");
     private long lastNarration = -1L;
 
     private ConnectScreen(Screen parent) {
-        super(NarratorChatListener.NO_TITLE);
+        super(GameNarrator.NO_TITLE);
         this.parent = parent;
     }
 
@@ -57,6 +56,7 @@ public class ConnectScreen extends Screen {
     }
 
     private void connect(final Minecraft minecraft, final ServerAddress serverAddress) {
+        final CompletableFuture<Optional<ProfilePublicKey.Data>> completableFuture = minecraft.getProfileKeyPairManager().preparePublicKey();
         LOGGER.info("Connecting to {}, {}", serverAddress.getHost(), serverAddress.getPort());
         Thread thread = new Thread("Server Connector #" + UNIQUE_THREAD_ID.incrementAndGet()) {
             @Override
@@ -94,7 +94,12 @@ public class ConnectScreen extends Screen {
                         );
                     ConnectScreen.this.connection
                         .send(new ClientIntentionPacket(inetSocketAddress.getHostName(), inetSocketAddress.getPort(), ConnectionProtocol.LOGIN));
-                    ConnectScreen.this.connection.send(new ServerboundHelloPacket(minecraft.getUser().getGameProfile()));
+                    ConnectScreen.this.connection
+                        .send(
+                            new ServerboundHelloPacket(
+                                minecraft.getUser().getName(), completableFuture.join(), Optional.ofNullable(minecraft.getUser().getProfileId())
+                            )
+                        );
                 } catch (Exception exception) {
                     if (ConnectScreen.this.aborted) {
                         return;
@@ -116,7 +121,7 @@ public class ConnectScreen extends Screen {
                     minecraft.execute(
                         () -> minecraft.setScreen(
                             new DisconnectedScreen(
-                                ConnectScreen.this.parent, CommonComponents.CONNECT_FAILED, new TranslatableComponent("disconnect.genericReason", string)
+                                ConnectScreen.this.parent, CommonComponents.CONNECT_FAILED, Component.translatable("disconnect.genericReason", string)
                             )
                         )
                     );
@@ -152,7 +157,7 @@ public class ConnectScreen extends Screen {
         this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 120 + 12, 200, 20, CommonComponents.GUI_CANCEL, button -> {
             this.aborted = true;
             if (this.connection != null) {
-                this.connection.disconnect(new TranslatableComponent("connect.aborted"));
+                this.connection.disconnect(Component.translatable("connect.aborted"));
             }
 
             this.minecraft.setScreen(this.parent);
@@ -165,7 +170,7 @@ public class ConnectScreen extends Screen {
         long l = Util.getMillis();
         if (l - this.lastNarration > 2000L) {
             this.lastNarration = l;
-            NarratorChatListener.INSTANCE.sayNow(new TranslatableComponent("narrator.joining"));
+            this.minecraft.getNarrator().sayNow(Component.translatable("narrator.joining"));
         }
 
         drawCenteredString(poseStack, this.font, this.status, this.width / 2, this.height / 2 - 50, 16777215);

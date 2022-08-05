@@ -335,7 +335,7 @@ public class BeeDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         public final List<String> goals = Lists.newArrayList();
         public final Set<BlockPos> blacklistedHives = Sets.newHashSet();
 
-        public BeeInfo(UUID uuid, int id, Position pos, Path path, BlockPos hivePos, BlockPos flowerPos, int travelTicks) {
+        public BeeInfo(UUID uuid, int id, Position pos, @Nullable Path path, @Nullable BlockPos hivePos, @Nullable BlockPos flowerPos, int travelTicks) {
             this.uuid = uuid;
             this.id = id;
             this.pos = pos;

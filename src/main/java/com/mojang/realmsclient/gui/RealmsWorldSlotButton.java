@@ -13,26 +13,24 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class RealmsWorldSlotButton extends Button {
     public static final ResourceLocation SLOT_FRAME_LOCATION = new ResourceLocation("realms", "textures/gui/realms/slot_frame.png");
     public static final ResourceLocation EMPTY_SLOT_LOCATION = new ResourceLocation("realms", "textures/gui/realms/empty_frame.png");
+    public static final ResourceLocation CHECK_MARK_LOCATION = new ResourceLocation("realms", "textures/gui/realms/checkmark.png");
     public static final ResourceLocation DEFAULT_WORLD_SLOT_1 = new ResourceLocation("minecraft", "textures/gui/title/background/panorama_0.png");
     public static final ResourceLocation DEFAULT_WORLD_SLOT_2 = new ResourceLocation("minecraft", "textures/gui/title/background/panorama_2.png");
     public static final ResourceLocation DEFAULT_WORLD_SLOT_3 = new ResourceLocation("minecraft", "textures/gui/title/background/panorama_3.png");
-    private static final Component SLOT_ACTIVE_TOOLTIP = new TranslatableComponent("mco.configure.world.slot.tooltip.active");
-    private static final Component SWITCH_TO_MINIGAME_SLOT_TOOLTIP = new TranslatableComponent("mco.configure.world.slot.tooltip.minigame");
-    private static final Component SWITCH_TO_WORLD_SLOT_TOOLTIP = new TranslatableComponent("mco.configure.world.slot.tooltip");
+    private static final Component SLOT_ACTIVE_TOOLTIP = Component.translatable("mco.configure.world.slot.tooltip.active");
+    private static final Component SWITCH_TO_MINIGAME_SLOT_TOOLTIP = Component.translatable("mco.configure.world.slot.tooltip.minigame");
+    private static final Component SWITCH_TO_WORLD_SLOT_TOOLTIP = Component.translatable("mco.configure.world.slot.tooltip");
     private final Supplier<RealmsServer> serverDataProvider;
     private final Consumer<Component> toolTipSetter;
     private final int slotIndex;
-    private int animTick;
     @Nullable
     private RealmsWorldSlotButton.State state;
 
@@ -46,7 +44,7 @@ public class RealmsWorldSlotButton extends Button {
         int slotIndex,
         Button.OnPress onPress
     ) {
-        super(x, y, width, height, TextComponent.EMPTY, onPress);
+        super(x, y, width, height, CommonComponents.EMPTY, onPress);
         this.serverDataProvider = serverDataProvider;
         this.slotIndex = slotIndex;
         this.toolTipSetter = toolTipSetter;
@@ -58,7 +56,6 @@ public class RealmsWorldSlotButton extends Button {
     }
 
     public void tick() {
-        this.animTick++;
         RealmsServer realmsServer = this.serverDataProvider.get();
         if (realmsServer != null) {
             RealmsWorldOptions realmsWorldOptions = realmsServer.slots.get(this.slotIndex);
@@ -111,18 +108,18 @@ public class RealmsWorldSlotButton extends Button {
         RealmsServer realmsServer, String string, boolean bl, boolean bl2, RealmsWorldSlotButton.Action action
     ) {
         if (action == RealmsWorldSlotButton.Action.NOTHING) {
-            return Pair.of(null, new TextComponent(string));
+            return Pair.of(null, Component.literal(string));
         }
 
         Component component;
         if (bl2) {
             if (bl) {
-                component = TextComponent.EMPTY;
+                component = CommonComponents.EMPTY;
             } else {
-                component = new TextComponent(" ").append(string).append(" ").append(realmsServer.minigameName);
+                component = Component.literal(" ").append(string).append(" ").append(realmsServer.minigameName);
             }
         } else {
-            component = new TextComponent(" ").append(string);
+            component = Component.literal(" ").append(string);
         }
 
         Component component4;
@@ -195,10 +192,9 @@ public class RealmsWorldSlotButton extends Button {
         }
 
         if (bl) {
-            float f = 0.85F + 0.15F * Mth.cos(this.animTick * 0.2F);
-            RenderSystem.setShaderColor(f, f, f, 1.0F);
-        } else {
             RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
+        } else {
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
         blit(poseStack, x + 3, y + 3, 0.0F, 0.0F, 74, 74, 74, 74);
@@ -213,7 +209,20 @@ public class RealmsWorldSlotButton extends Button {
         }
 
         blit(poseStack, x, y, 0.0F, 0.0F, 80, 80, 80, 80);
+        if (bl) {
+            this.renderCheckMark(poseStack, x, y);
+        }
+
         drawCenteredString(poseStack, minecraft.font, text, x + 40, y + 66, 16777215);
+    }
+
+    private void renderCheckMark(PoseStack poseStack, int i, int j) {
+        RenderSystem.setShaderTexture(0, CHECK_MARK_LOCATION);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        blit(poseStack, i + 67, j + 4, 0.0F, 0.0F, 9, 8, 9, 8);
+        RenderSystem.disableBlend();
     }
 
     @Environment(EnvType.CLIENT)

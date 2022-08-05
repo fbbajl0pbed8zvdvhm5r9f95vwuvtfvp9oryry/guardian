@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.PlayerModel;
@@ -9,6 +8,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -37,16 +37,16 @@ public abstract class StuckInBodyLayer<T extends LivingEntity, M extends PlayerM
         float headPitch
     ) {
         int i = this.numStuck(livingEntity);
-        Random random = new Random(livingEntity.getId());
+        RandomSource randomSource = RandomSource.create(livingEntity.getId());
         if (i > 0) {
             for (int j = 0; j < i; j++) {
                 matrixStack.pushPose();
-                ModelPart modelPart = this.getParentModel().getRandomModelPart(random);
-                ModelPart.Cube cube = modelPart.getRandomCube(random);
+                ModelPart modelPart = this.getParentModel().getRandomModelPart(randomSource);
+                ModelPart.Cube cube = modelPart.getRandomCube(randomSource);
                 modelPart.translateAndRotate(matrixStack);
-                float f = random.nextFloat();
-                float g = random.nextFloat();
-                float h = random.nextFloat();
+                float f = randomSource.nextFloat();
+                float g = randomSource.nextFloat();
+                float h = randomSource.nextFloat();
                 float k = Mth.lerp(f, cube.minX, cube.maxX) / 16.0F;
                 float l = Mth.lerp(g, cube.minY, cube.maxY) / 16.0F;
                 float m = Mth.lerp(h, cube.minZ, cube.maxZ) / 16.0F;

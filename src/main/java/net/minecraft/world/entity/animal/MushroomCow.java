@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.animal;
 
 import java.util.Optional;
-import java.util.Random;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -16,6 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffect;
@@ -59,10 +59,12 @@ public class MushroomCow extends Cow implements Shearable {
 
     @Override
     public float getWalkTargetValue(BlockPos pos, LevelReader level) {
-        return level.getBlockState(pos.below()).is(Blocks.MYCELIUM) ? 10.0F : level.getBrightness(pos) - 0.5F;
+        return level.getBlockState(pos.below()).is(Blocks.MYCELIUM) ? 10.0F : level.getPathfindingCostFromLightLevels(pos);
     }
 
-    public static boolean checkMushroomSpawnRules(EntityType<MushroomCow> mushroomCow, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+    public static boolean checkMushroomSpawnRules(
+        EntityType<MushroomCow> mushroomCow, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource randomSource
+    ) {
         return level.getBlockState(pos.below()).is(BlockTags.MOOSHROOMS_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 
@@ -207,7 +209,7 @@ public class MushroomCow extends Cow implements Shearable {
         super.addAdditionalSaveData(compound);
         compound.putString("Type", this.getMushroomType().type);
         if (this.effect != null) {
-            compound.putByte("EffectId", (byte)MobEffect.getId(this.effect));
+            compound.putInt("EffectId", MobEffect.getId(this.effect));
             compound.putInt("EffectDuration", this.effectDuration);
         }
     }
@@ -220,7 +222,7 @@ public class MushroomCow extends Cow implements Shearable {
         super.readAdditionalSaveData(compound);
         this.setMushroomType(MushroomCow.MushroomType.byType(compound.getString("Type")));
         if (compound.contains("EffectId", 1)) {
-            this.effect = MobEffect.byId(compound.getByte("EffectId"));
+            this.effect = MobEffect.byId(compound.getInt("EffectId"));
         }
 
         if (compound.contains("EffectDuration", 3)) {

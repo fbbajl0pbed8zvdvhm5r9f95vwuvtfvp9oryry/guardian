@@ -33,7 +33,7 @@ public class ClientboundBlockEventPacket implements Packet<ClientGamePacketListe
         this.pos = buffer.readBlockPos();
         this.b0 = buffer.readUnsignedByte();
         this.b1 = buffer.readUnsignedByte();
-        this.block = Registry.BLOCK.byId(buffer.readVarInt());
+        this.block = buffer.readById(Registry.BLOCK);
     }
 
     /**
@@ -44,7 +44,7 @@ public class ClientboundBlockEventPacket implements Packet<ClientGamePacketListe
         buffer.writeBlockPos(this.pos);
         buffer.writeByte(this.b0);
         buffer.writeByte(this.b1);
-        buffer.writeVarInt(Registry.BLOCK.getId(this.block));
+        buffer.writeId(Registry.BLOCK, this.block);
     }
 
     /**

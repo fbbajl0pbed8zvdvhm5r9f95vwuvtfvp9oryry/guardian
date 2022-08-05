@@ -19,7 +19,7 @@ public class GiantMobRenderer extends MobRenderer<Giant, HumanoidModel<Giant>> {
     public GiantMobRenderer(EntityRendererProvider.Context context, float scale) {
         super(context, new GiantZombieModel(context.bakeLayer(ModelLayers.GIANT)), 0.5F * scale);
         this.scale = scale;
-        this.addLayer(new ItemInHandLayer<>(this));
+        this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
         this.addLayer(
             new HumanoidArmorLayer<>(
                 this,

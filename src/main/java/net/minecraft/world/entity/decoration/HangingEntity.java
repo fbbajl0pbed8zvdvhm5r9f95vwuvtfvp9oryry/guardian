@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.decoration;
 
+import com.mojang.logging.LogUtils;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -23,8 +24,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.Validate;
+import org.slf4j.Logger;
 
 public abstract class HangingEntity extends Entity {
+    private static final Logger LOGGER = LogUtils.getLogger();
     protected static final Predicate<Entity> HANGING_ENTITY = entity -> entity instanceof HangingEntity;
     private int checkInterval;
     protected BlockPos pos;
@@ -114,7 +117,7 @@ public abstract class HangingEntity extends Entity {
     }
 
     /**
-     * checks to make sure painting can be placed there
+     * Checks to make sure the {@code HangingEntity} can be placed there.
      */
     public boolean survives() {
         if (!this.level.noCollision(this)) {
@@ -143,7 +146,7 @@ public abstract class HangingEntity extends Entity {
     }
 
     /**
-     * Returns true if other Entities should be prevented from moving through this Entity.
+     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
      */
     @Override
     public boolean isPickable() {
@@ -220,7 +223,12 @@ public abstract class HangingEntity extends Entity {
      */
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
-        this.pos = new BlockPos(compound.getInt("TileX"), compound.getInt("TileY"), compound.getInt("TileZ"));
+        BlockPos blockPos = new BlockPos(compound.getInt("TileX"), compound.getInt("TileY"), compound.getInt("TileZ"));
+        if (!blockPos.closerThan(this.blockPosition(), 16.0)) {
+            LOGGER.error("Hanging entity at invalid position: {}", blockPos);
+        } else {
+            this.pos = blockPos;
+        }
     }
 
     public abstract int getWidth();

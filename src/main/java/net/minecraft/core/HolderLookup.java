@@ -1,0 +1,50 @@
+package net.minecraft.core;
+
+import java.util.Optional;
+import java.util.Map.Entry;
+import java.util.stream.Stream;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
+
+public interface HolderLookup<T> {
+    Optional<Holder<T>> get(ResourceKey<T> key);
+
+    Stream<ResourceKey<T>> listElements();
+
+    Optional<? extends HolderSet<T>> get(TagKey<T> key);
+
+    Stream<TagKey<T>> listTags();
+
+    static <T> HolderLookup<T> forRegistry(Registry<T> registry) {
+        return new HolderLookup.RegistryLookup<>(registry);
+    }
+
+    class RegistryLookup<T> implements HolderLookup<T> {
+        protected final Registry<T> registry;
+
+        public RegistryLookup(Registry<T> registry) {
+            this.registry = registry;
+        }
+
+        @Override
+        public Optional<Holder<T>> get(ResourceKey<T> key) {
+            return this.registry.getHolder(key);
+        }
+
+        @Override
+        public Stream<ResourceKey<T>> listElements() {
+            return this.registry.entrySet().stream().map(Entry::getKey);
+        }
+
+        @Override
+        public Optional<? extends HolderSet<T>> get(TagKey<T> key) {
+            return this.registry.getTag(key);
+        }
+
+        @Override
+        public Stream<TagKey<T>> listTags() {
+            return this.registry.getTagNames();
+        }
+    }
+}
+

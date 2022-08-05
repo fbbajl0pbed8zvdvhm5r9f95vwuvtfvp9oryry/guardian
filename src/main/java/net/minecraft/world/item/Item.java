@@ -17,7 +17,6 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -125,7 +124,7 @@ public class Item implements ItemLike {
     }
 
     /**
-     * Called when this item is used when targetting a Block
+     * Called when this item is used when targeting a Block
      */
     public InteractionResult useOn(UseOnContext context) {
         return InteractionResult.PASS;
@@ -136,7 +135,7 @@ public class Item implements ItemLike {
     }
 
     /**
-     * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see {@link net.minecraft.world.item.Item#useOn}.
+     * Called to trigger the item's "innate" right click behavior. To handle when this item is used on a Block, see {@link net.minecraft.world.item.Item#useOn(net.minecraft.world.item.context.UseOnContext)}.
      */
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand usedHand) {
         if (this.isEdible()) {
@@ -206,7 +205,7 @@ public class Item implements ItemLike {
     }
 
     /**
-     * Called when a Block is destroyed using this Item. Return true to trigger the "Use Item" statistic.
+     * Called when a {@link net.minecraft.world.level.block.Block} is destroyed using this Item. Return {@code true} to trigger the "Use Item" statistic.
      */
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity miningEntity) {
         return false;
@@ -220,14 +219,14 @@ public class Item implements ItemLike {
     }
 
     /**
-     * Returns true if the item can be used on the given entity, e.g. shears on sheep.
+     * Try interacting with given entity. Return {@code InteractionResult.PASS} if nothing should happen.
      */
     public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity interactionTarget, InteractionHand usedHand) {
         return InteractionResult.PASS;
     }
 
     public Component getDescription() {
-        return new TranslatableComponent(this.getDescriptionId());
+        return Component.translatable(this.getDescriptionId());
     }
 
     @Override
@@ -277,7 +276,7 @@ public class Item implements ItemLike {
     }
 
     /**
-     * Called each tick as long the item is on a player inventory. Uses by maps to check if is on a player hand and update it's contents.
+     * Called each tick as long the item is in a player's inventory. Used by maps to check if it's in a player's hand and update its contents.
      */
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
     }
@@ -296,7 +295,7 @@ public class Item implements ItemLike {
     }
 
     /**
-     * returns the action that specifies what animation to play when the items is being used
+     * Returns the action that specifies what animation to play when the item is being used.
      */
     public UseAnim getUseAnimation(ItemStack stack) {
         return stack.getItem().isEdible() ? UseAnim.EAT : UseAnim.NONE;
@@ -320,7 +319,7 @@ public class Item implements ItemLike {
     }
 
     /**
-     * allows items to add custom lines of information to the mouseover description
+     * Allows items to add custom lines of information to the mouseover description.
      */
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
     }
@@ -330,11 +329,11 @@ public class Item implements ItemLike {
     }
 
     public Component getName(ItemStack stack) {
-        return new TranslatableComponent(this.getDescriptionId(stack));
+        return Component.translatable(this.getDescriptionId(stack));
     }
 
     /**
-     * Returns true if this item has an enchantment glint. By default, this returns {@code stack.isEnchanted()}, but other items can override it (for instance, written books always return true).
+     * Returns {@code true} if this item has an enchantment glint. By default, this returns {@code stack.isEnchanted()}, but other items can override it (for instance, written books always return true).
      * 
      * Note that if you override this method, you generally want to also call the super version (on {@link Item}) to get the glint for enchanted items. Of course, that is unnecessary if the overwritten version always returns true.
      */
@@ -393,21 +392,21 @@ public class Item implements ItemLike {
     }
 
     /**
-     * returns a list of items with the same ID, but different meta (eg: dye returns 16 items)
+     * Adds some {@code ItemStacks} to the given list for display in the creative tab.
      */
     public void fillItemCategory(CreativeModeTab category, NonNullList<ItemStack> items) {
-        if (this.allowdedIn(category)) {
+        if (this.allowedIn(category)) {
             items.add(new ItemStack(this));
         }
     }
 
-    protected boolean allowdedIn(CreativeModeTab category) {
+    protected boolean allowedIn(CreativeModeTab category) {
         CreativeModeTab creativeModeTab = this.getItemCategory();
         return creativeModeTab != null && (category == CreativeModeTab.TAB_SEARCH || category == creativeModeTab);
     }
 
     /**
-     * gets the CreativeTab this item is displayed on
+     * Gets the {@link net.minecraft.world.item.CreativeModeTab} this item is displayed on.
      */
     @Nullable
     public final CreativeModeTab getItemCategory() {
@@ -429,7 +428,7 @@ public class Item implements ItemLike {
     }
 
     /**
-     * If this itemstack's item is a crossbow
+     * If this stack's item is a crossbow
      */
     public boolean useOnRelease(ItemStack stack) {
         return false;

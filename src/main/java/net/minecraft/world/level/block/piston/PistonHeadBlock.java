@@ -144,8 +144,7 @@ public class PistonHeadBlock extends DirectionalBlock {
     @Override
     public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
         if (state.canSurvive(level, pos)) {
-            BlockPos blockPos = pos.relative(state.getValue(FACING).getOpposite());
-            level.getBlockState(blockPos).neighborChanged(level, blockPos, block, fromPos, false);
+            level.neighborChanged(pos.relative(state.getValue(FACING).getOpposite()), block, fromPos);
         }
     }
 
@@ -156,7 +155,7 @@ public class PistonHeadBlock extends DirectionalBlock {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState rotate(BlockState state, Rotation rot) {
@@ -165,7 +164,7 @@ public class PistonHeadBlock extends DirectionalBlock {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {

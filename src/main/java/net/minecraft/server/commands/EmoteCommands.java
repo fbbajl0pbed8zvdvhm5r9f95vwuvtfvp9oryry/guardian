@@ -1,65 +1,34 @@
 package net.minecraft.server.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.context.CommandContext;
-import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.MessageArgument;
 import net.minecraft.network.chat.ChatType;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.server.players.PlayerList;
 
 public class EmoteCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("me")
                 .then(
-                    Commands.argument("action", StringArgumentType.greedyString())
+                    Commands.argument("action", MessageArgument.message())
                         .executes(
                             commandContext -> {
-                                String string = StringArgumentType.getString(commandContext, "action");
-                                Entity entity = commandContext.getSource().getEntity();
-                                MinecraftServer minecraftServer = commandContext.getSource().getServer();
-                                if (entity != null) {
-                                    if (entity instanceof ServerPlayer serverPlayer) {
-                                        serverPlayer.getTextFilter()
-                                            .processStreamMessage(string)
-                                            .thenAcceptAsync(
-                                                filteredText -> {
-                                                    String stringx = filteredText.getFiltered();
-                                                    Component component = stringx.isEmpty() ? null : createMessage(commandContext, stringx);
-                                                    Component component2 = createMessage(commandContext, filteredText.getRaw());
-                                                    minecraftServer.getPlayerList()
-                                                        .broadcastMessage(
-                                                            component2,
-                                                            serverPlayer2 -> serverPlayer.shouldFilterMessageTo(serverPlayer2) ? component : component2,
-                                                            ChatType.CHAT,
-                                                            entity.getUUID()
-                                                        );
-                                                },
-                                                minecraftServer
-                                            );
-                                        return 1;
-                                    }
-
-                                    minecraftServer.getPlayerList().broadcastMessage(createMessage(commandContext, string), ChatType.CHAT, entity.getUUID());
-                                } else {
-                                    minecraftServer.getPlayerList().broadcastMessage(createMessage(commandContext, string), ChatType.SYSTEM, Util.NIL_UUID);
-                                }
-
+                                MessageArgument.ChatMessage chatMessage = MessageArgument.getChatMessage(commandContext, "action");
+                                CommandSourceStack commandSourceStack = commandContext.getSource();
+                                PlayerList playerList = commandSourceStack.getServer().getPlayerList();
+                                chatMessage.resolve(
+                                    commandSourceStack,
+                                    playerChatMessage -> playerList.broadcastChatMessage(
+                                        playerChatMessage, commandSourceStack, ChatType.bind(ChatType.EMOTE_COMMAND, commandSourceStack)
+                                    )
+                                );
                                 return 1;
                             }
                         )
                 )
         );
-    }
-
-    private static Component createMessage(CommandContext<CommandSourceStack> context, String message) {
-        return new TranslatableComponent("chat.type.emote", context.getSource().getDisplayName(), message);
     }
 }
 

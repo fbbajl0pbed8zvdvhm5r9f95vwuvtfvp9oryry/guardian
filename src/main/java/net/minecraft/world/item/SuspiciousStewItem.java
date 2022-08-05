@@ -21,7 +21,7 @@ public class SuspiciousStewItem extends Item {
         CompoundTag compoundTag = bowlStack.getOrCreateTag();
         ListTag listTag = compoundTag.getList("Effects", 9);
         CompoundTag compoundTag2 = new CompoundTag();
-        compoundTag2.putByte("EffectId", (byte)MobEffect.getId(effect));
+        compoundTag2.putInt("EffectId", MobEffect.getId(effect));
         compoundTag2.putInt("EffectDuration", effectDuration);
         listTag.add(compoundTag2);
         compoundTag.put("Effects", listTag);
@@ -44,7 +44,7 @@ public class SuspiciousStewItem extends Item {
                     j = compoundTag2.getInt("EffectDuration");
                 }
 
-                MobEffect mobEffect = MobEffect.byId(compoundTag2.getByte("EffectId"));
+                MobEffect mobEffect = MobEffect.byId(compoundTag2.getInt("EffectId"));
                 if (mobEffect != null) {
                     entityLiving.addEffect(new MobEffectInstance(mobEffect, j));
                 }

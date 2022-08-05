@@ -66,9 +66,9 @@ public class DefaultClientPackResources extends VanillaPackResources {
     }
 
     @Override
-    public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, int maxDepth, Predicate<String> filter) {
-        Collection<ResourceLocation> collection = super.getResources(type, namespace, path, maxDepth, filter);
-        collection.addAll(this.assetIndex.getFiles(path, namespace, maxDepth, filter));
+    public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, Predicate<ResourceLocation> filter) {
+        Collection<ResourceLocation> collection = super.getResources(type, namespace, path, filter);
+        collection.addAll(this.assetIndex.getFiles(path, namespace, filter));
         return collection;
     }
 }

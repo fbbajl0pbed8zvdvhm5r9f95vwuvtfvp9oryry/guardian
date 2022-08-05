@@ -1,16 +1,17 @@
 package net.minecraft.world.entity.npc;
 
 import java.util.Optional;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
-import net.minecraft.world.entity.ai.village.poi.PoiType;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.entity.animal.horse.TraderLlama;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -18,7 +19,6 @@ import net.minecraft.world.level.CustomSpawner;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.NaturalSpawner;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ServerLevelData;
 
@@ -30,7 +30,7 @@ public class WanderingTraderSpawner implements CustomSpawner {
     private static final int SPAWN_CHANCE_INCREASE = 25;
     private static final int SPAWN_ONE_IN_X_CHANCE = 10;
     private static final int NUMBER_OF_SPAWN_ATTEMPTS = 10;
-    private final Random random = new Random();
+    private final RandomSource random = RandomSource.create();
     private final ServerLevelData serverLevelData;
     private int tickDelay;
     private int spawnDelay;
@@ -95,11 +95,11 @@ public class WanderingTraderSpawner implements CustomSpawner {
         BlockPos blockPos = player.blockPosition();
         int i = 48;
         PoiManager poiManager = serverLevel.getPoiManager();
-        Optional<BlockPos> optional = poiManager.find(PoiType.MEETING.getPredicate(), pos -> true, blockPos, 48, PoiManager.Occupancy.ANY);
+        Optional<BlockPos> optional = poiManager.find(holder -> holder.is(PoiTypes.MEETING), blockPosx -> true, blockPos, 48, PoiManager.Occupancy.ANY);
         BlockPos blockPos2 = optional.orElse(blockPos);
         BlockPos blockPos3 = this.findSpawnPositionNear(serverLevel, blockPos2, 48);
         if (blockPos3 != null && this.hasEnoughSpace(serverLevel, blockPos3)) {
-            if (serverLevel.getBiome(blockPos3).is(Biomes.THE_VOID)) {
+            if (serverLevel.getBiome(blockPos3).is(BiomeTags.WITHOUT_WANDERING_TRADER_SPAWNS)) {
                 return false;
             }
 

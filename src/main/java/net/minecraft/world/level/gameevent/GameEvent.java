@@ -1,13 +1,18 @@
 package net.minecraft.world.level.gameevent;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Describes an in game event or action that can be detected by listeners such as the Sculk Sensor block.
  */
 public class GameEvent {
+    public static final GameEvent BLOCK_ACTIVATE = register("block_activate");
     /**
      * This event is broadcast when a block is attached to another. For example when the tripwire is attached to a tripwire hook.
      */
@@ -17,9 +22,10 @@ public class GameEvent {
      */
     public static final GameEvent BLOCK_CHANGE = register("block_change");
     /**
-     * This event is broadcast when a block such as a door, drap door, or gate is closed.
+     * This event is broadcast when a block such as a door, trap door, or gate is closed.
      */
     public static final GameEvent BLOCK_CLOSE = register("block_close");
+    public static final GameEvent BLOCK_DEACTIVATE = register("block_deactivate");
     /**
      * This event is broadcast when a block is destroyed or picked up by an enderman.
      */
@@ -37,22 +43,6 @@ public class GameEvent {
      */
     public static final GameEvent BLOCK_PLACE = register("block_place");
     /**
-     * This event is broadcast when a block such as a button or pressure plate has been activated.
-     */
-    public static final GameEvent BLOCK_PRESS = register("block_press");
-    /**
-     * This event is broadcast when a block such as a lever is switched on.
-     */
-    public static final GameEvent BLOCK_SWITCH = register("block_switch");
-    /**
-     * This event is broadcast when a block such as a button or pressure plate returns to its unactivated state.
-     */
-    public static final GameEvent BLOCK_UNPRESS = register("block_unpress");
-    /**
-     * This event is broadcast when a block such as a lever is turned off.
-     */
-    public static final GameEvent BLOCK_UNSWITCH = register("block_unswitch");
-    /**
      * This event is broadcast when a block with a storage inventory such as a chest or barrel is closed. Some entities like a minecart with chest may also cause this event to be broadcast.
      */
     public static final GameEvent CONTAINER_CLOSE = register("container_close");
@@ -64,30 +54,21 @@ public class GameEvent {
      * This event is broadcast when a dispenser fails to dispense an item.
      */
     public static final GameEvent DISPENSE_FAIL = register("dispense_fail");
-    /**
-     * This event is broadcast when a drinkable item such as a potion has been fully consumed.
-     */
-    public static final GameEvent DRINKING_FINISH = register("drinking_finish");
+    public static final GameEvent DRINK = register("drink");
     /**
      * This event is broadcast when an entity consumes food. This includes animals eating grass and other sources of food.
      */
     public static final GameEvent EAT = register("eat");
-    /**
-     * This event is broadcast while an entity wearing an elytra is flying. This is generally broadcasted once every ten ticks.
-     */
-    public static final GameEvent ELYTRA_FREE_FALL = register("elytra_free_fall");
-    /**
-     * This event is broadcast when an entity is damaged.
-     */
-    public static final GameEvent ENTITY_DAMAGED = register("entity_damaged");
-    /**
-     * This event is broadcast when an entity is killed.
-     */
-    public static final GameEvent ENTITY_KILLED = register("entity_killed");
+    public static final GameEvent ELYTRA_GLIDE = register("elytra_glide");
+    public static final GameEvent ENTITY_DAMAGE = register("entity_damage");
+    public static final GameEvent ENTITY_DIE = register("entity_die");
+    public static final GameEvent ENTITY_INTERACT = register("entity_interact");
     /**
      * This event is broadcast when an entity is artificially placed in the world using an item. For example when a spawn egg is used.
      */
     public static final GameEvent ENTITY_PLACE = register("entity_place");
+    public static final GameEvent ENTITY_ROAR = register("entity_roar");
+    public static final GameEvent ENTITY_SHAKE = register("entity_shake");
     /**
      * This event is broadcast when an item is equipped to an entity or armor stand.
      */
@@ -96,14 +77,6 @@ public class GameEvent {
      * This event is broadcast when an entity such as a creeper, tnt, or a firework explodes.
      */
     public static final GameEvent EXPLODE = register("explode");
-    /**
-     * This event is broadcast when a fishing rod is casted out.
-     */
-    public static final GameEvent FISHING_ROD_CAST = register("fishing_rod_cast");
-    /**
-     * This event is broadcast when a fishing rod is reeled in.
-     */
-    public static final GameEvent FISHING_ROD_REEL_IN = register("fishing_rod_reel_in");
     /**
      * This event is broadcast when a flying entity such as the ender dragon flaps its wings.
      */
@@ -120,15 +93,16 @@ public class GameEvent {
      * This event is broadcast when an entity falls far enough to take fall damage.
      */
     public static final GameEvent HIT_GROUND = register("hit_ground");
-    /**
-     * This event is broadcast when a player interacts with a mob. For example when the player heals a tamed wolf or feeds an animal.
-     */
-    public static final GameEvent MOB_INTERACT = register("mob_interact");
+    public static final GameEvent INSTRUMENT_PLAY = register("instrument_play");
+    public static final GameEvent ITEM_INTERACT_FINISH = register("item_interact_finish");
+    public static final GameEvent ITEM_INTERACT_START = register("item_interact_start");
+    public static final GameEvent JUKEBOX_PLAY = register("jukebox_play", 10);
+    public static final GameEvent JUKEBOX_STOP_PLAY = register("jukebox_stop_play", 10);
     /**
      * This event is broadcast when lightning strikes a block.
      */
     public static final GameEvent LIGHTNING_STRIKE = register("lightning_strike");
-    public static final GameEvent MINECART_MOVING = register("minecart_moving");
+    public static final GameEvent NOTE_BLOCK_PLAY = register("note_block_play");
     /**
      * This event is broadcast when a piston head is retracted.
      */
@@ -149,26 +123,12 @@ public class GameEvent {
      * This event is broadcast when a projectile is fired.
      */
     public static final GameEvent PROJECTILE_SHOOT = register("projectile_shoot");
-    /**
-     * This event is broadcast when the ravager uses its roar ability.
-     */
-    public static final GameEvent RAVAGER_ROAR = register("ravager_roar");
-    /**
-     * This event is broadcast when the bell block is rung.
-     */
-    public static final GameEvent RING_BELL = register("ring_bell");
+    public static final GameEvent SCULK_SENSOR_TENDRILS_CLICKING = register("sculk_sensor_tendrils_clicking");
     /**
      * This event is broadcast when a shear is used. This includes disarming tripwires, harvesting honeycombs, carving pumpkins, etc.
      */
     public static final GameEvent SHEAR = register("shear");
-    /**
-     * This event is broadcast when a shulker closes its shell.
-     */
-    public static final GameEvent SHULKER_CLOSE = register("shulker_close");
-    /**
-     * This event is broadcast when a shulker opens its shell.
-     */
-    public static final GameEvent SHULKER_OPEN = register("shulker_open");
+    public static final GameEvent SHRIEK = register("shriek", 32);
     /**
      * This event is broadcast wen an entity splashes in the water. This includes boats paddling or hitting bubble columns.
      */
@@ -181,10 +141,7 @@ public class GameEvent {
      * This event is broadcast as an entity swims around in water.
      */
     public static final GameEvent SWIM = register("swim");
-    /**
-     * This event is broadcast when a wolf shakes off water after getting wet.
-     */
-    public static final GameEvent WOLF_SHAKING = register("wolf_shaking");
+    public static final GameEvent TELEPORT = register("teleport");
     /**
      * The default notification radius for events to be broadcasted. @see net.minecraft.world.level.gameevent.GameEvent#register
      */
@@ -254,6 +211,56 @@ public class GameEvent {
 
     public boolean is(TagKey<GameEvent> eventTag) {
         return this.builtInRegistryHolder.is(eventTag);
+    }
+
+    public record Context(@Nullable Entity sourceEntity, @Nullable BlockState affectedState) {
+        public static GameEvent.Context of(@Nullable Entity sourceEntity) {
+            return new GameEvent.Context(sourceEntity, null);
+        }
+
+        public static GameEvent.Context of(@Nullable BlockState affectedState) {
+            return new GameEvent.Context(null, affectedState);
+        }
+
+        public static GameEvent.Context of(@Nullable Entity sourceEntity, @Nullable BlockState affectedState) {
+            return new GameEvent.Context(sourceEntity, affectedState);
+        }
+    }
+
+    public static final class Message implements Comparable<GameEvent.Message> {
+        private final GameEvent gameEvent;
+        private final Vec3 source;
+        private final GameEvent.Context context;
+        private final GameEventListener recipient;
+        private final double distanceToRecipient;
+
+        public Message(GameEvent gameEvent, Vec3 source, GameEvent.Context context, GameEventListener recipient, Vec3 recipientPosition) {
+            this.gameEvent = gameEvent;
+            this.source = source;
+            this.context = context;
+            this.recipient = recipient;
+            this.distanceToRecipient = source.distanceToSqr(recipientPosition);
+        }
+
+        public int compareTo(GameEvent.Message other) {
+            return Double.compare(this.distanceToRecipient, other.distanceToRecipient);
+        }
+
+        public GameEvent gameEvent() {
+            return this.gameEvent;
+        }
+
+        public Vec3 source() {
+            return this.source;
+        }
+
+        public GameEvent.Context context() {
+            return this.context;
+        }
+
+        public GameEventListener recipient() {
+            return this.recipient;
+        }
     }
 }
 

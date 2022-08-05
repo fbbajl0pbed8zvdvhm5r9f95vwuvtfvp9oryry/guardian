@@ -1,67 +1,68 @@
 package net.minecraft.world.level.levelgen.feature.treedecorators;
 
 import com.mojang.serialization.Codec;
-import java.util.List;
-import java.util.Random;
-import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.LevelSimulatedReader;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.VineBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.levelgen.feature.Feature;
 
 public class LeaveVineDecorator extends TreeDecorator {
-    public static final Codec<LeaveVineDecorator> CODEC = Codec.unit(() -> LeaveVineDecorator.INSTANCE);
-    public static final LeaveVineDecorator INSTANCE = new LeaveVineDecorator();
+    public static final Codec<LeaveVineDecorator> CODEC = Codec.floatRange(0.0F, 1.0F)
+        .fieldOf("probability")
+        .xmap(LeaveVineDecorator::new, leaveVineDecorator -> leaveVineDecorator.probability)
+        .codec();
+    private final float probability;
 
     @Override
     protected TreeDecoratorType<?> type() {
         return TreeDecoratorType.LEAVE_VINE;
     }
 
+    public LeaveVineDecorator(float probability) {
+        this.probability = probability;
+    }
+
     @Override
-    public void place(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, List<BlockPos> logPositions, List<BlockPos> leafPositions
-    ) {
-        leafPositions.forEach(pos -> {
-            if (random.nextInt(4) == 0) {
-                BlockPos blockPos = pos.west();
-                if (Feature.isAir(level, blockPos)) {
-                    addHangingVine(level, blockPos, VineBlock.EAST, blockSetter);
+    public void place(TreeDecorator.Context context) {
+        RandomSource randomSource = context.random();
+        context.leaves().forEach(blockPos -> {
+            if (randomSource.nextFloat() < this.probability) {
+                BlockPos blockPos2 = blockPos.west();
+                if (context.isAir(blockPos2)) {
+                    addHangingVine(blockPos2, VineBlock.EAST, context);
                 }
             }
 
-            if (random.nextInt(4) == 0) {
-                BlockPos blockPos2 = pos.east();
-                if (Feature.isAir(level, blockPos2)) {
-                    addHangingVine(level, blockPos2, VineBlock.WEST, blockSetter);
+            if (randomSource.nextFloat() < this.probability) {
+                BlockPos blockPos3 = blockPos.east();
+                if (context.isAir(blockPos3)) {
+                    addHangingVine(blockPos3, VineBlock.WEST, context);
                 }
             }
 
-            if (random.nextInt(4) == 0) {
-                BlockPos blockPos3 = pos.north();
-                if (Feature.isAir(level, blockPos3)) {
-                    addHangingVine(level, blockPos3, VineBlock.SOUTH, blockSetter);
+            if (randomSource.nextFloat() < this.probability) {
+                BlockPos blockPos4 = blockPos.north();
+                if (context.isAir(blockPos4)) {
+                    addHangingVine(blockPos4, VineBlock.SOUTH, context);
                 }
             }
 
-            if (random.nextInt(4) == 0) {
-                BlockPos blockPos4 = pos.south();
-                if (Feature.isAir(level, blockPos4)) {
-                    addHangingVine(level, blockPos4, VineBlock.NORTH, blockSetter);
+            if (randomSource.nextFloat() < this.probability) {
+                BlockPos blockPos5 = blockPos.south();
+                if (context.isAir(blockPos5)) {
+                    addHangingVine(blockPos5, VineBlock.NORTH, context);
                 }
             }
         });
     }
 
-    private static void addHangingVine(LevelSimulatedReader level, BlockPos pos, BooleanProperty sideProperty, BiConsumer<BlockPos, BlockState> blockSetter) {
-        placeVine(blockSetter, pos, sideProperty);
+    private static void addHangingVine(BlockPos pos, BooleanProperty sideProperty, TreeDecorator.Context context) {
+        context.placeVine(pos, sideProperty);
         int i = 4;
 
-        for (BlockPos var5 = pos.below(); Feature.isAir(level, var5) && i > 0; i--) {
-            placeVine(blockSetter, var5, sideProperty);
-            var5 = var5.below();
+        for (BlockPos var4 = pos.below(); context.isAir(var4) && i > 0; i--) {
+            context.placeVine(var4, sideProperty);
+            var4 = var4.below();
         }
     }
 }

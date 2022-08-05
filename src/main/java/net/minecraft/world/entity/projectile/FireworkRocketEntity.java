@@ -53,7 +53,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
             i += stack.getOrCreateTagElement("Fireworks").getByte("Flight");
         }
 
-        this.setDeltaMovement(this.random.nextGaussian() * 0.001, 0.05, this.random.nextGaussian() * 0.001);
+        this.setDeltaMovement(this.random.triangle(0.0, 0.002297), 0.05, this.random.triangle(0.0, 0.002297));
         this.lifetime = 10 * i + this.random.nextInt(6) + this.random.nextInt(7);
     }
 
@@ -262,7 +262,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     }
 
     /**
-     * Handles an entity event fired from {@link net.minecraft.world.level.Level#broadcastEntityEvent}.
+     * Handles an entity event received from a {@link net.minecraft.network.protocol.game.ClientboundEntityEventPacket}.
      */
     @Override
     public void handleEntityEvent(byte id) {
@@ -329,7 +329,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     }
 
     /**
-     * Returns true if it's possible to attack this entity with an item.
+     * Returns {@code true} if it's possible to attack this entity with an item.
      */
     @Override
     public boolean isAttackable() {

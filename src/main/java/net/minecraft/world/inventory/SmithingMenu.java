@@ -53,7 +53,7 @@ public class SmithingMenu extends ItemCombinerMenu {
     }
 
     /**
-     * called when the Anvil Input Slot changes, calculates the new result and puts it in the output slot
+     * Called when the Smithing Input Slot changes, calculates the new result and puts it in the output slot.
      */
     @Override
     public void createResult() {

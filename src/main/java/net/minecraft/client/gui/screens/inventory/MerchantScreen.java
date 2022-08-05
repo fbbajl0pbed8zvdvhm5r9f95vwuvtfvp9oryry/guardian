@@ -6,9 +6,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ServerboundSelectTradePacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -43,9 +42,9 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
     private static final int SCROLL_BAR_HEIGHT = 139;
     private static final int SCROLL_BAR_TOP_POS_Y = 18;
     private static final int SCROLL_BAR_START_X = 94;
-    private static final Component TRADES_LABEL = new TranslatableComponent("merchant.trades");
-    private static final Component LEVEL_SEPARATOR = new TextComponent(" - ");
-    private static final Component DEPRECATED_TOOLTIP = new TranslatableComponent("merchant.deprecated");
+    private static final Component TRADES_LABEL = Component.translatable("merchant.trades");
+    private static final Component LEVEL_SEPARATOR = Component.literal(" - ");
+    private static final Component DEPRECATED_TOOLTIP = Component.translatable("merchant.deprecated");
     /**
      * The integer value corresponding to the currently selected merchant recipe.
      */
@@ -88,7 +87,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
     protected void renderLabels(PoseStack poseStack, int x, int y) {
         int i = this.menu.getTraderLevel();
         if (i > 0 && i <= 5 && this.menu.showProgressBar()) {
-            Component component = this.title.copy().append(LEVEL_SEPARATOR).append(new TranslatableComponent("merchant.level." + i));
+            Component component = this.title.copy().append(LEVEL_SEPARATOR).append(Component.translatable("merchant.level." + i));
             int j = this.font.width(component);
             int k = 49 + this.imageWidth / 2 - j / 2;
             this.font.draw(poseStack, component, k, 6.0F, 4210752);
@@ -302,7 +301,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         final int index;
 
         public TradeOfferButton(int x, int y, int index, Button.OnPress onPress) {
-            super(x, y, 89, 20, TextComponent.EMPTY, onPress);
+            super(x, y, 89, 20, CommonComponents.EMPTY, onPress);
             this.index = index;
             this.visible = false;
         }

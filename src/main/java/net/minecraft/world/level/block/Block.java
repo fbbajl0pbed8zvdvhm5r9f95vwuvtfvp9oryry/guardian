@@ -7,7 +7,6 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2ByteLinkedOpenHashMap;
 import java.util.List;
-import java.util.Random;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
@@ -21,11 +20,12 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -40,6 +40,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameRules;
@@ -127,7 +129,7 @@ public class Block extends BlockBehaviour implements ItemLike {
         return item instanceof BlockItem ? ((BlockItem)item).getBlock() : Blocks.AIR;
     }
 
-    public static BlockState pushEntitiesUp(BlockState oldState, BlockState newState, Level level, BlockPos pos) {
+    public static BlockState pushEntitiesUp(BlockState oldState, BlockState newState, LevelAccessor level, BlockPos pos) {
         VoxelShape voxelShape = Shapes.joinUnoptimized(oldState.getCollisionShape(level, pos), newState.getCollisionShape(level, pos), BooleanOp.ONLY_SECOND)
             .move(pos.getX(), pos.getY(), pos.getZ());
         if (voxelShape.isEmpty()) {
@@ -162,7 +164,7 @@ public class Block extends BlockBehaviour implements ItemLike {
     }
 
     /**
-     * Replaces oldState with newState, possibly playing effects and creating drops. Flags are as in {@link net.minecraft.world.level.Level#setBlock}
+     * Replaces oldState with newState, possibly playing effects and creating drops. Flags are as in {@link net.minecraft.world.level.Level#setBlock(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, int)}.
      */
     public static void updateOrDestroy(BlockState oldState, BlockState newState, LevelAccessor level, BlockPos pos, int flags) {
         updateOrDestroy(oldState, newState, level, pos, flags, 512);
@@ -279,7 +281,7 @@ public class Block extends BlockBehaviour implements ItemLike {
     /**
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
-    public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
     }
 
     /**
@@ -313,27 +315,27 @@ public class Block extends BlockBehaviour implements ItemLike {
         ServerLevel serverLevel = lootContextBuilder.getLevel();
         BlockPos blockPos = new BlockPos(lootContextBuilder.getParameter(LootContextParams.ORIGIN));
         state.getDrops(lootContextBuilder).forEach(drop -> popResource(serverLevel, blockPos, drop));
-        state.spawnAfterBreak(serverLevel, blockPos, ItemStack.EMPTY);
+        state.spawnAfterBreak(serverLevel, blockPos, ItemStack.EMPTY, true);
     }
 
     public static void dropResources(BlockState state, Level level, BlockPos pos) {
         if (level instanceof ServerLevel) {
             getDrops(state, (ServerLevel)level, pos, null).forEach(stack -> popResource(level, pos, stack));
-            state.spawnAfterBreak((ServerLevel)level, pos, ItemStack.EMPTY);
+            state.spawnAfterBreak((ServerLevel)level, pos, ItemStack.EMPTY, true);
         }
     }
 
     public static void dropResources(BlockState state, LevelAccessor level, BlockPos pos, @Nullable BlockEntity blockEntity) {
         if (level instanceof ServerLevel) {
             getDrops(state, (ServerLevel)level, pos, blockEntity).forEach(stack -> popResource((ServerLevel)level, pos, stack));
-            state.spawnAfterBreak((ServerLevel)level, pos, ItemStack.EMPTY);
+            state.spawnAfterBreak((ServerLevel)level, pos, ItemStack.EMPTY, true);
         }
     }
 
     public static void dropResources(BlockState state, Level level, BlockPos pos, @Nullable BlockEntity blockEntity, Entity entity, ItemStack tool) {
         if (level instanceof ServerLevel) {
             getDrops(state, (ServerLevel)level, pos, blockEntity, entity, tool).forEach(stack -> popResource(level, pos, stack));
-            state.spawnAfterBreak((ServerLevel)level, pos, tool);
+            state.spawnAfterBreak((ServerLevel)level, pos, tool, true);
         }
     }
 
@@ -424,7 +426,7 @@ public class Block extends BlockBehaviour implements ItemLike {
     }
 
     public MutableComponent getName() {
-        return new TranslatableComponent(this.getDescriptionId());
+        return Component.translatable(this.getDescriptionId());
     }
 
     /**
@@ -487,7 +489,7 @@ public class Block extends BlockBehaviour implements ItemLike {
             PiglinAi.angerNearbyPiglins(player, false);
         }
 
-        level.gameEvent(player, GameEvent.BLOCK_DESTROY, pos);
+        level.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(player, state));
     }
 
     public void handlePrecipitation(BlockState state, Level level, BlockPos pos, Biome.Precipitation precipitation) {
@@ -571,6 +573,15 @@ public class Block extends BlockBehaviour implements ItemLike {
     @Deprecated
     public Holder.Reference<Block> builtInRegistryHolder() {
         return this.builtInRegistryHolder;
+    }
+
+    protected void tryDropExperience(ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack, IntProvider intProvider) {
+        if (EnchantmentHelper.getItemEnchantmentLevel(Enchantments.SILK_TOUCH, itemStack) == 0) {
+            int i = intProvider.sample(serverLevel.random);
+            if (i > 0) {
+                this.popExperience(serverLevel, blockPos, i);
+            }
+        }
     }
 
     public static final class BlockStatePairKey {

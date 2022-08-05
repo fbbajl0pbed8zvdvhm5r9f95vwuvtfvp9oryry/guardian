@@ -20,7 +20,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -51,7 +50,10 @@ import net.minecraft.world.entity.animal.Squid;
 import net.minecraft.world.entity.animal.TropicalFish;
 import net.minecraft.world.entity.animal.Turtle;
 import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.entity.animal.frog.Frog;
+import net.minecraft.world.entity.animal.frog.Tadpole;
 import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.animal.horse.Donkey;
 import net.minecraft.world.entity.animal.horse.Horse;
@@ -106,6 +108,7 @@ import net.minecraft.world.entity.monster.ZombifiedPiglin;
 import net.minecraft.world.entity.monster.hoglin.Hoglin;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.monster.piglin.PiglinBrute;
+import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
@@ -128,6 +131,7 @@ import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.entity.projectile.WitherSkull;
 import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.ChestBoat;
 import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.entity.vehicle.MinecartChest;
 import net.minecraft.world.entity.vehicle.MinecartCommandBlock;
@@ -153,6 +157,9 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     public static final String ENTITY_TAG = "EntityTag";
     private final Holder.Reference<EntityType<?>> builtInRegistryHolder = Registry.ENTITY_TYPE.createIntrusiveHolder(this);
     private static final float MAGIC_HORSE_WIDTH = 1.3964844F;
+    public static final EntityType<Allay> ALLAY = register(
+        "allay", EntityType.Builder.of(Allay::new, MobCategory.CREATURE).sized(0.35F, 0.6F).clientTrackingRange(8).updateInterval(2)
+    );
     public static final EntityType<AreaEffectCloud> AREA_EFFECT_CLOUD = register(
         "area_effect_cloud",
         EntityType.Builder.<AreaEffectCloud>of(AreaEffectCloud::new, MobCategory.MISC)
@@ -177,6 +184,9 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     );
     public static final EntityType<Boat> BOAT = register(
         "boat", EntityType.Builder.<Boat>of(Boat::new, MobCategory.MISC).sized(1.375F, 0.5625F).clientTrackingRange(10)
+    );
+    public static final EntityType<ChestBoat> CHEST_BOAT = register(
+        "chest_boat", EntityType.Builder.<ChestBoat>of(ChestBoat::new, MobCategory.MISC).sized(1.375F, 0.5625F).clientTrackingRange(10)
     );
     public static final EntityType<Cat> CAT = register("cat", EntityType.Builder.of(Cat::new, MobCategory.CREATURE).sized(0.6F, 0.7F).clientTrackingRange(8));
     public static final EntityType<CaveSpider> CAVE_SPIDER = register(
@@ -242,6 +252,9 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     );
     public static final EntityType<Fox> FOX = register(
         "fox", EntityType.Builder.of(Fox::new, MobCategory.CREATURE).sized(0.6F, 0.7F).clientTrackingRange(8).immuneTo(Blocks.SWEET_BERRY_BUSH)
+    );
+    public static final EntityType<Frog> FROG = register(
+        "frog", EntityType.Builder.of(Frog::new, MobCategory.CREATURE).sized(0.5F, 0.5F).clientTrackingRange(10)
     );
     public static final EntityType<Ghast> GHAST = register(
         "ghast", EntityType.Builder.of(Ghast::new, MobCategory.MONSTER).fireImmune().sized(4.0F, 4.0F).clientTrackingRange(10)
@@ -430,6 +443,9 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     public static final EntityType<Strider> STRIDER = register(
         "strider", EntityType.Builder.of(Strider::new, MobCategory.CREATURE).fireImmune().sized(0.9F, 1.7F).clientTrackingRange(10)
     );
+    public static final EntityType<Tadpole> TADPOLE = register(
+        "tadpole", EntityType.Builder.of(Tadpole::new, MobCategory.CREATURE).sized(Tadpole.HITBOX_WIDTH, Tadpole.HITBOX_HEIGHT).clientTrackingRange(10)
+    );
     public static final EntityType<ThrownEgg> EGG = register(
         "egg", EntityType.Builder.<ThrownEgg>of(ThrownEgg::new, MobCategory.MISC).sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10)
     );
@@ -470,6 +486,9 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     );
     public static final EntityType<WanderingTrader> WANDERING_TRADER = register(
         "wandering_trader", EntityType.Builder.of(WanderingTrader::new, MobCategory.CREATURE).sized(0.6F, 1.95F).clientTrackingRange(10)
+    );
+    public static final EntityType<Warden> WARDEN = register(
+        "warden", EntityType.Builder.of(Warden::new, MobCategory.MONSTER).sized(0.9F, 2.9F).clientTrackingRange(16).fireImmune()
     );
     public static final EntityType<Witch> WITCH = register(
         "witch", EntityType.Builder.of(Witch::new, MobCategory.MONSTER).sized(0.6F, 1.95F).clientTrackingRange(8)
@@ -537,7 +556,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     }
 
     /**
-     * Tries to get the entity type assosiated by the key.
+     * Tries to get the entity type associated by the key.
      */
     public static Optional<EntityType<?>> byString(String key) {
         return Registry.ENTITY_TYPE.getOptional(ResourceLocation.tryParse(key));
@@ -703,7 +722,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
 
     public Component getDescription() {
         if (this.description == null) {
-            this.description = new TranslatableComponent(this.getDescriptionId());
+            this.description = Component.translatable(this.getDescriptionId());
         }
 
         return this.description;
@@ -741,22 +760,12 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         return this.factory.create(this, level);
     }
 
-    @Nullable
-    public static Entity create(int id, Level level) {
-        return create(level, Registry.ENTITY_TYPE.byId(id));
-    }
-
     public static Optional<Entity> create(CompoundTag compound, Level level) {
         return Util.ifElse(
             by(compound).map(entityType -> entityType.create(level)),
             entity -> entity.load(compound),
             () -> LOGGER.warn("Skipping Entity with id {}", compound.getString("id"))
         );
-    }
-
-    @Nullable
-    private static Entity create(Level level, @Nullable EntityType<?> type) {
-        return type == null ? null : type.create(level);
     }
 
     public AABB getAABB(double x, double y, double z) {

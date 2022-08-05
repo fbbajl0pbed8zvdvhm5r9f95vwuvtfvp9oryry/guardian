@@ -7,7 +7,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.WorldlyContainer;
@@ -78,7 +77,7 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
 
     @Override
     protected Component getDefaultName() {
-        return new TranslatableComponent("container.brewing");
+        return Component.translatable("container.brewing");
     }
 
     /**
@@ -145,7 +144,7 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     }
 
     /**
-     * @return an array of size 3 where every element represents whether or not the respective slot is not empty
+     * @return an array of size 3 where every element represents whether the respective slot is not empty
      */
     private boolean[] getPotionBits() {
         boolean[] bls = new boolean[3];
@@ -262,7 +261,7 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     }
 
     /**
-     * Returns true if automation is allowed to insert the given stack (ignoring stack size) into the given slot. For guis use Slot.isItemValid
+     * Returns {@code true} if automation is allowed to insert the given stack (ignoring stack size) into the given slot. For guis use Slot.isItemValid
      */
     @Override
     public boolean canPlaceItem(int index, ItemStack stack) {
@@ -286,7 +285,7 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     }
 
     /**
-     * Returns true if automation can insert the given item in the given slot from the given side.
+     * Returns {@code true} if automation can insert the given item in the given slot from the given side.
      */
     @Override
     public boolean canPlaceItemThroughFace(int index, ItemStack itemStack, @Nullable Direction direction) {
@@ -294,7 +293,7 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     }
 
     /**
-     * Returns true if automation can extract the given item in the given slot from the given side.
+     * Returns {@code true} if automation can extract the given item in the given slot from the given side.
      */
     @Override
     public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {

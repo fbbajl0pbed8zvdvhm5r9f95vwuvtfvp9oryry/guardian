@@ -17,16 +17,14 @@ public class ServerboundCustomQueryPacket implements Packet<ServerLoginPacketLis
 
     public ServerboundCustomQueryPacket(FriendlyByteBuf buffer) {
         this.transactionId = buffer.readVarInt();
-        if (buffer.readBoolean()) {
-            int i = buffer.readableBytes();
-            if (i < 0 || i > 1048576) {
+        this.data = buffer.readNullable(friendlyByteBuf -> {
+            int i = friendlyByteBuf.readableBytes();
+            if (i >= 0 && i <= 1048576) {
+                return new FriendlyByteBuf(friendlyByteBuf.readBytes(i));
+            } else {
                 throw new IllegalArgumentException("Payload may not be larger than 1048576 bytes");
             }
-
-            this.data = new FriendlyByteBuf(buffer.readBytes(i));
-        } else {
-            this.data = null;
-        }
+        });
     }
 
     /**
@@ -35,12 +33,7 @@ public class ServerboundCustomQueryPacket implements Packet<ServerLoginPacketLis
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.transactionId);
-        if (this.data != null) {
-            buffer.writeBoolean(true);
-            buffer.writeBytes(this.data.copy());
-        } else {
-            buffer.writeBoolean(false);
-        }
+        buffer.writeNullable(this.data, (friendlyByteBuf, friendlyByteBuf2) -> friendlyByteBuf.writeBytes(friendlyByteBuf2.slice()));
     }
 
     /**

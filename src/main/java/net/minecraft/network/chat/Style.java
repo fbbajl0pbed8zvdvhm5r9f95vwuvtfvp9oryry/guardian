@@ -8,8 +8,11 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.google.gson.JsonSyntaxException;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.lang.reflect.Type;
 import java.util.Objects;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.ResourceLocationException;
@@ -22,6 +25,19 @@ import net.minecraft.util.GsonHelper;
  */
 public class Style {
     public static final Style EMPTY = new Style(null, null, null, null, null, null, null, null, null, null);
+    public static final Codec<Style> FORMATTING_CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                TextColor.CODEC.optionalFieldOf("color").forGetter(style -> Optional.ofNullable(style.color)),
+                Codec.BOOL.optionalFieldOf("bold").forGetter(style -> Optional.ofNullable(style.bold)),
+                Codec.BOOL.optionalFieldOf("italic").forGetter(style -> Optional.ofNullable(style.italic)),
+                Codec.BOOL.optionalFieldOf("underlined").forGetter(style -> Optional.ofNullable(style.underlined)),
+                Codec.BOOL.optionalFieldOf("strikethrough").forGetter(style -> Optional.ofNullable(style.strikethrough)),
+                Codec.BOOL.optionalFieldOf("obfuscated").forGetter(style -> Optional.ofNullable(style.obfuscated)),
+                Codec.STRING.optionalFieldOf("insertion").forGetter(style -> Optional.ofNullable(style.insertion)),
+                ResourceLocation.CODEC.optionalFieldOf("font").forGetter(style -> Optional.ofNullable(style.font))
+            )
+            .apply(instance, Style::create)
+    );
     public static final ResourceLocation DEFAULT_FONT = new ResourceLocation("minecraft", "default");
     @Nullable
     final TextColor color;
@@ -43,6 +59,30 @@ public class Style {
     final String insertion;
     @Nullable
     final ResourceLocation font;
+
+    private static Style create(
+        Optional<TextColor> color,
+        Optional<Boolean> bold,
+        Optional<Boolean> italic,
+        Optional<Boolean> underlined,
+        Optional<Boolean> strikethrough,
+        Optional<Boolean> obfuscated,
+        Optional<String> insertion,
+        Optional<ResourceLocation> font
+    ) {
+        return new Style(
+            color.orElse(null),
+            bold.orElse(null),
+            italic.orElse(null),
+            underlined.orElse(null),
+            strikethrough.orElse(null),
+            obfuscated.orElse(null),
+            null,
+            null,
+            insertion.orElse(null),
+            font.orElse(null)
+        );
+    }
 
     Style(
         @Nullable TextColor color,
@@ -74,42 +114,42 @@ public class Style {
     }
 
     /**
-     * Whether or not text of this ChatStyle should be in bold.
+     * Whether text of this ChatStyle should be in bold.
      */
     public boolean isBold() {
         return this.bold == Boolean.TRUE;
     }
 
     /**
-     * Whether or not text of this ChatStyle should be italicized.
+     * Whether text of this ChatStyle should be italicized.
      */
     public boolean isItalic() {
         return this.italic == Boolean.TRUE;
     }
 
     /**
-     * Whether or not to format text of this ChatStyle using strikethrough.
+     * Whether to format text of this ChatStyle using strikethrough.
      */
     public boolean isStrikethrough() {
         return this.strikethrough == Boolean.TRUE;
     }
 
     /**
-     * Whether or not text of this ChatStyle should be underlined.
+     * Whether text of this ChatStyle should be underlined.
      */
     public boolean isUnderlined() {
         return this.underlined == Boolean.TRUE;
     }
 
     /**
-     * Whether or not text of this ChatStyle should be obfuscated.
+     * Whether text of this ChatStyle should be obfuscated.
      */
     public boolean isObfuscated() {
         return this.obfuscated == Boolean.TRUE;
     }
 
     /**
-     * Whether or not this style is empty (inherits everything from the parent).
+     * Whether this style is empty (inherits everything from the parent).
      */
     public boolean isEmpty() {
         return this == EMPTY;
@@ -319,7 +359,7 @@ public class Style {
     }
 
     /**
-     * Merges the style with another one. If either styles are empty the other will be returned. If a value already exists on the current style it will not be overriden.
+     * Merges the style with another one. If either style is empty the other will be returned. If a value already exists on the current style it will not be overridden.
      */
     public Style applyTo(Style style) {
         if (this == EMPTY) {
@@ -344,27 +384,53 @@ public class Style {
 
     @Override
     public String toString() {
-        return "Style{ color="
-            + this.color
-            + ", bold="
-            + this.bold
-            + ", italic="
-            + this.italic
-            + ", underlined="
-            + this.underlined
-            + ", strikethrough="
-            + this.strikethrough
-            + ", obfuscated="
-            + this.obfuscated
-            + ", clickEvent="
-            + this.getClickEvent()
-            + ", hoverEvent="
-            + this.getHoverEvent()
-            + ", insertion="
-            + this.getInsertion()
-            + ", font="
-            + this.getFont()
-            + "}";
+        final StringBuilder stringBuilder = new StringBuilder("{");
+
+        class Collector {
+            private boolean isNotFirst;
+
+            private void prependSeparator() {
+                if (this.isNotFirst) {
+                    stringBuilder.append(',');
+                }
+
+                this.isNotFirst = true;
+            }
+
+            void addFlagString(String string, @Nullable Boolean boolean_) {
+                if (boolean_ != null) {
+                    this.prependSeparator();
+                    if (!boolean_) {
+                        stringBuilder.append('!');
+                    }
+
+                    stringBuilder.append(string);
+                }
+            }
+
+            void addValueString(String string, @Nullable Object object) {
+                if (object != null) {
+                    this.prependSeparator();
+                    stringBuilder.append(string);
+                    stringBuilder.append('=');
+                    stringBuilder.append(object);
+                }
+            }
+        }
+
+        Collector collector = new Collector();
+        collector.addValueString("color", this.color);
+        collector.addFlagString("bold", this.bold);
+        collector.addFlagString("italic", this.italic);
+        collector.addFlagString("underlined", this.underlined);
+        collector.addFlagString("strikethrough", this.strikethrough);
+        collector.addFlagString("obfuscated", this.obfuscated);
+        collector.addValueString("clickEvent", this.clickEvent);
+        collector.addValueString("hoverEvent", this.hoverEvent);
+        collector.addValueString("insertion", this.insertion);
+        collector.addValueString("font", this.font);
+        stringBuilder.append("}");
+        return stringBuilder.toString();
     }
 
     @Override

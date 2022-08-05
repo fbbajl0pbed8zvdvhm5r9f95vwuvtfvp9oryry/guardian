@@ -1,37 +1,51 @@
 package net.minecraft.world.level.block.entity;
 
+import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Dynamic;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SculkSensorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.BlockPositionSource;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.vibrations.VibrationListener;
+import org.slf4j.Logger;
 
 public class SculkSensorBlockEntity extends BlockEntity implements VibrationListener.VibrationListenerConfig {
-    private final VibrationListener listener;
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private VibrationListener listener;
     private int lastVibrationFrequency;
 
     public SculkSensorBlockEntity(BlockPos pos, BlockState blockState) {
         super(BlockEntityType.SCULK_SENSOR, pos, blockState);
-        this.listener = new VibrationListener(new BlockPositionSource(this.worldPosition), ((SculkSensorBlock)blockState.getBlock()).getListenerRange(), this);
+        this.listener = new VibrationListener(
+            new BlockPositionSource(this.worldPosition), ((SculkSensorBlock)blockState.getBlock()).getListenerRange(), this, null, 0.0F, 0
+        );
     }
 
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
         this.lastVibrationFrequency = tag.getInt("last_vibration_frequency");
+        if (tag.contains("listener", 10)) {
+            VibrationListener.codec(this)
+                .parse(new Dynamic<>(NbtOps.INSTANCE, tag.getCompound("listener")))
+                .resultOrPartial(LOGGER::error)
+                .ifPresent(vibrationListener -> this.listener = vibrationListener);
+        }
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
         tag.putInt("last_vibration_frequency", this.lastVibrationFrequency);
+        VibrationListener.codec(this).encodeStart(NbtOps.INSTANCE, this.listener).resultOrPartial(LOGGER::error).ifPresent(tagx -> tag.put("listener", tagx));
     }
 
     public VibrationListener getListener() {
@@ -43,24 +57,48 @@ public class SculkSensorBlockEntity extends BlockEntity implements VibrationList
     }
 
     @Override
-    public boolean shouldListen(Level level, GameEventListener listener, BlockPos pos, GameEvent gameEvent, @Nullable Entity entity) {
-        boolean bl = gameEvent == GameEvent.BLOCK_DESTROY && pos.equals(this.getBlockPos());
-        boolean bl2 = gameEvent == GameEvent.BLOCK_PLACE && pos.equals(this.getBlockPos());
-        return !bl && !bl2 && SculkSensorBlock.canActivate(this.getBlockState());
+    public boolean canTriggerAvoidVibration() {
+        return true;
     }
 
     @Override
-    public void onSignalReceive(Level level, GameEventListener listener, GameEvent gameEvent, int distance) {
+    public boolean shouldListen(ServerLevel level, GameEventListener listener, BlockPos pos, GameEvent gameEvent, @Nullable GameEvent.Context context) {
+        return !this.isRemoved() && (!pos.equals(this.getBlockPos()) || gameEvent != GameEvent.BLOCK_DESTROY && gameEvent != GameEvent.BLOCK_PLACE)
+            ? SculkSensorBlock.canActivate(this.getBlockState())
+            : false;
+    }
+
+    @Override
+    public void onSignalReceive(
+        ServerLevel level,
+        GameEventListener listener,
+        BlockPos sourcePos,
+        GameEvent gameEvent,
+        @Nullable Entity sourceEntity,
+        @Nullable Entity projectileOwner,
+        float distance
+    ) {
         BlockState blockState = this.getBlockState();
-        if (!level.isClientSide() && SculkSensorBlock.canActivate(blockState)) {
-            this.lastVibrationFrequency = SculkSensorBlock.VIBRATION_STRENGTH_FOR_EVENT.getInt(gameEvent);
-            SculkSensorBlock.activate(level, this.worldPosition, blockState, getRedstoneStrengthForDistance(distance, listener.getListenerRadius()));
+        if (SculkSensorBlock.canActivate(blockState)) {
+            this.lastVibrationFrequency = SculkSensorBlock.VIBRATION_FREQUENCY_FOR_EVENT.getInt(gameEvent);
+            SculkSensorBlock.activate(
+                sourceEntity, level, this.worldPosition, blockState, getRedstoneStrengthForDistance(distance, listener.getListenerRadius())
+            );
         }
     }
 
-    public static int getRedstoneStrengthForDistance(int distance, int radius) {
+    @Override
+    public void onSignalSchedule() {
+        this.setChanged();
+    }
+
+    public static int getRedstoneStrengthForDistance(float distance, int radius) {
         double d = (double)distance / radius;
         return Math.max(1, 15 - Mth.floor(d * 15.0));
+    }
+
+    public void setLastVibrationFrequency(int lastVibrationFrequency) {
+        this.lastVibrationFrequency = lastVibrationFrequency;
     }
 }
 

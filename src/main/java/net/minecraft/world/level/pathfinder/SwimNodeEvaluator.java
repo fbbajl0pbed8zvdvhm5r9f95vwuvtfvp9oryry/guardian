@@ -31,7 +31,6 @@ public class SwimNodeEvaluator extends NodeEvaluator {
 
     /**
      * This method is called when all nodes have been processed and PathEntity is created.
-     * {@link net.minecraft.world.pathfinder.WalkNodeProcessor WalkNodeProcessor} uses this to change its field {@link net.minecraft.world.pathfinder.WalkNodeProcessor#avoidsWater avoidsWater}
      */
     @Override
     public void done() {
@@ -39,6 +38,7 @@ public class SwimNodeEvaluator extends NodeEvaluator {
         this.pathTypesByPosCache.clear();
     }
 
+    @Nullable
     @Override
     public Node getStart() {
         return super.getNode(
@@ -46,9 +46,10 @@ public class SwimNodeEvaluator extends NodeEvaluator {
         );
     }
 
+    @Nullable
     @Override
     public Target getGoal(double x, double y, double z) {
-        return new Target(super.getNode(Mth.floor(x), Mth.floor(y), Mth.floor(z)));
+        return this.getTargetFromNode(super.getNode(Mth.floor(x), Mth.floor(y), Mth.floor(z)));
     }
 
     @Override
@@ -95,10 +96,12 @@ public class SwimNodeEvaluator extends NodeEvaluator {
             float f = this.mob.getPathfindingMalus(blockPathTypes);
             if (f >= 0.0F) {
                 node = super.getNode(x, y, z);
-                node.type = blockPathTypes;
-                node.costMalus = Math.max(node.costMalus, f);
-                if (this.level.getFluidState(new BlockPos(x, y, z)).isEmpty()) {
-                    node.costMalus += 8.0F;
+                if (node != null) {
+                    node.type = blockPathTypes;
+                    node.costMalus = Math.max(node.costMalus, f);
+                    if (this.level.getFluidState(new BlockPos(x, y, z)).isEmpty()) {
+                        node.costMalus += 8.0F;
+                    }
                 }
             }
         }
@@ -119,7 +122,7 @@ public class SwimNodeEvaluator extends NodeEvaluator {
     }
 
     /**
-     * Returns the significant (e.g LAVA if the entity were half in lava) node type at the location taking the surroundings and the entity size in account
+     * Returns the significant (e.g. {@code LAVA} if the entity were half in lava) node type at the location taking the surroundings and the entity size in account
      */
     @Override
     public BlockPathTypes getBlockPathType(

@@ -3,20 +3,32 @@ package net.minecraft.world.item;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 public class PotionItem extends Item {
@@ -68,8 +80,49 @@ public class PotionItem extends Item {
             }
         }
 
-        level.gameEvent(entityLiving, GameEvent.DRINKING_FINISH, entityLiving.eyeBlockPosition());
+        entityLiving.gameEvent(GameEvent.DRINK);
         return stack;
+    }
+
+    /**
+     * Called when this item is used when targeting a Block
+     */
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos blockPos = context.getClickedPos();
+        Player player = context.getPlayer();
+        ItemStack itemStack = context.getItemInHand();
+        BlockState blockState = level.getBlockState(blockPos);
+        if (context.getClickedFace() != Direction.DOWN && blockState.is(BlockTags.CONVERTABLE_TO_MUD) && PotionUtils.getPotion(itemStack) == Potions.WATER) {
+            level.playSound(null, blockPos, SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1.0F, 1.0F);
+            player.setItemInHand(context.getHand(), ItemUtils.createFilledResult(itemStack, player, new ItemStack(Items.GLASS_BOTTLE)));
+            player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
+            if (!level.isClientSide) {
+                ServerLevel serverLevel = (ServerLevel)level;
+
+                for (int i = 0; i < 5; i++) {
+                    serverLevel.sendParticles(
+                        ParticleTypes.SPLASH,
+                        blockPos.getX() + level.random.nextDouble(),
+                        blockPos.getY() + 1,
+                        blockPos.getZ() + level.random.nextDouble(),
+                        1,
+                        0.0,
+                        0.0,
+                        0.0,
+                        1.0
+                    );
+                }
+            }
+
+            level.playSound(null, blockPos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.gameEvent((Entity)null, GameEvent.FLUID_PLACE, blockPos);
+            level.setBlockAndUpdate(blockPos, Blocks.MUD.defaultBlockState());
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        } else {
+            return InteractionResult.PASS;
+        }
     }
 
     /**
@@ -81,7 +134,7 @@ public class PotionItem extends Item {
     }
 
     /**
-     * returns the action that specifies what animation to play when the items is being used
+     * Returns the action that specifies what animation to play when the item is being used.
      */
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
@@ -105,7 +158,7 @@ public class PotionItem extends Item {
     }
 
     /**
-     * allows items to add custom lines of information to the mouseover description
+     * Allows items to add custom lines of information to the mouseover description.
      */
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
@@ -113,7 +166,7 @@ public class PotionItem extends Item {
     }
 
     /**
-     * Returns true if this item has an enchantment glint. By default, this returns <code>stack.isItemEnchanted()</code>, but other items can override it (for instance, written books always return true).
+     * Returns {@code true} if this item has an enchantment glint. By default, this returns <code>stack.isItemEnchanted()</code>, but other items can override it (for instance, written books always return true).
      * 
      * Note that if you override this method, you generally want to also call the super version (on {@link Item}) to get the glint for enchanted items. Of course, that is unnecessary if the overwritten version always returns true.
      */
@@ -123,11 +176,11 @@ public class PotionItem extends Item {
     }
 
     /**
-     * returns a list of items with the same ID, but different meta (eg: dye returns 16 items)
+     * Adds some {@code ItemStacks} to the given list for display in the creative tab.
      */
     @Override
     public void fillItemCategory(CreativeModeTab group, NonNullList<ItemStack> items) {
-        if (this.allowdedIn(group)) {
+        if (this.allowedIn(group)) {
             for (Potion potion : Registry.POTION) {
                 if (potion != Potions.EMPTY) {
                     items.add(PotionUtils.setPotion(new ItemStack(this), potion));

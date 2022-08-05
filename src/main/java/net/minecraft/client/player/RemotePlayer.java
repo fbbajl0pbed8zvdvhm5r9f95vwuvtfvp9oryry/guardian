@@ -1,7 +1,7 @@
 package net.minecraft.client.player;
 
 import com.mojang.authlib.GameProfile;
-import java.util.UUID;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -9,11 +9,12 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.player.ProfilePublicKey;
 
 @Environment(EnvType.CLIENT)
 public class RemotePlayer extends AbstractClientPlayer {
-    public RemotePlayer(ClientLevel clientLevel, GameProfile gameProfile) {
-        super(clientLevel, gameProfile);
+    public RemotePlayer(ClientLevel clientLevel, GameProfile gameProfile, @Nullable ProfilePublicKey profilePublicKey) {
+        super(clientLevel, gameProfile, profilePublicKey);
         this.maxUpStep = 1.0F;
         this.noPhysics = true;
     }
@@ -89,15 +90,10 @@ public class RemotePlayer extends AbstractClientPlayer {
     protected void updatePlayerPose() {
     }
 
-    /**
-     * Send a chat message to the CommandSender
-     */
     @Override
-    public void sendMessage(Component component, UUID senderUUID) {
+    public void sendSystemMessage(Component component) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!minecraft.isBlocked(senderUUID)) {
-            minecraft.gui.getChat().addMessage(component);
-        }
+        minecraft.gui.getChat().addMessage(component);
     }
 }
 

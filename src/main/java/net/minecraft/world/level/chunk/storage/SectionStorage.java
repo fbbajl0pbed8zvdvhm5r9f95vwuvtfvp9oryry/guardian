@@ -16,15 +16,19 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -40,6 +44,7 @@ public class SectionStorage<R> implements AutoCloseable {
     private final Function<Runnable, R> factory;
     private final DataFixer fixerUpper;
     private final DataFixTypes type;
+    private final RegistryAccess registryAccess;
     protected final LevelHeightAccessor levelHeightAccessor;
 
     public SectionStorage(
@@ -49,12 +54,14 @@ public class SectionStorage<R> implements AutoCloseable {
         DataFixer fixerUpper,
         DataFixTypes type,
         boolean sync,
+        RegistryAccess registryAccess,
         LevelHeightAccessor levelHeightAccessor
     ) {
         this.codec = codec;
         this.factory = factory;
         this.fixerUpper = fixerUpper;
         this.type = type;
+        this.registryAccess = registryAccess;
         this.levelHeightAccessor = levelHeightAccessor;
         this.worker = new IOWorker(folder, sync, folder.getFileName().toString());
     }
@@ -115,17 +122,20 @@ public class SectionStorage<R> implements AutoCloseable {
     }
 
     private void readColumn(ChunkPos chunkPos) {
-        this.readColumn(chunkPos, NbtOps.INSTANCE, this.tryRead(chunkPos));
+        Optional<CompoundTag> optional = this.tryRead(chunkPos).join();
+        RegistryOps<Tag> registryOps = RegistryOps.create(NbtOps.INSTANCE, this.registryAccess);
+        this.readColumn(chunkPos, registryOps, optional.orElse(null));
     }
 
-    @Nullable
-    private CompoundTag tryRead(ChunkPos chunkPos) {
-        try {
-            return this.worker.load(chunkPos);
-        } catch (IOException iOException) {
-            LOGGER.error("Error reading chunk {} data from disk", chunkPos, iOException);
-            return null;
-        }
+    private CompletableFuture<Optional<CompoundTag>> tryRead(ChunkPos chunkPos) {
+        return this.worker.loadAsync(chunkPos).exceptionally(throwable -> {
+            if (throwable instanceof IOException iOException) {
+                LOGGER.error("Error reading chunk {} data from disk", chunkPos, iOException);
+                return Optional.empty();
+            } else {
+                throw new CompletionException(throwable);
+            }
+        });
     }
 
     private <T> void readColumn(ChunkPos chunkPos, DynamicOps<T> ops, @Nullable T value) {
@@ -145,9 +155,9 @@ public class SectionStorage<R> implements AutoCloseable {
                 long m = getKey(chunkPos, l);
                 Optional<R> optional = optionalDynamic.get(Integer.toString(l))
                     .result()
-                    .flatMap(result -> this.codec.apply(() -> this.setDirty(m)).parse((Dynamic<T>)result).resultOrPartial(LOGGER::error));
+                    .flatMap(dynamicx -> this.codec.apply(() -> this.setDirty(m)).parse(dynamicx).resultOrPartial(LOGGER::error));
                 this.storage.put(m, optional);
-                optional.ifPresent(result -> {
+                optional.ifPresent(object -> {
                     this.onSectionLoad(m);
                     if (bl) {
                         this.setDirty(m);
@@ -158,7 +168,8 @@ public class SectionStorage<R> implements AutoCloseable {
     }
 
     private void writeColumn(ChunkPos chunkPos) {
-        Dynamic<Tag> dynamic = this.writeColumn(chunkPos, NbtOps.INSTANCE);
+        RegistryOps<Tag> registryOps = RegistryOps.create(NbtOps.INSTANCE, this.registryAccess);
+        Dynamic<Tag> dynamic = this.writeColumn(chunkPos, registryOps);
         Tag tag = dynamic.getValue();
         if (tag instanceof CompoundTag) {
             this.worker.store(chunkPos, (CompoundTag)tag);
@@ -177,7 +188,7 @@ public class SectionStorage<R> implements AutoCloseable {
             if (optional != null && optional.isPresent()) {
                 DataResult<T> dataResult = this.codec.apply(() -> this.setDirty(l)).encodeStart(ops, optional.get());
                 String string = Integer.toString(i);
-                dataResult.resultOrPartial(LOGGER::error).ifPresent(result -> map.put(ops.createString(string), (T)result));
+                dataResult.resultOrPartial(LOGGER::error).ifPresent(object -> map.put(ops.createString(string), (T)object));
             }
         }
 

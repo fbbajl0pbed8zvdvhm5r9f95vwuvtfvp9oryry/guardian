@@ -30,10 +30,8 @@ import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.storage.ChunkScanAccess;
 import net.minecraft.world.level.chunk.storage.ChunkStorage;
-import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
-import net.minecraft.world.level.levelgen.feature.StructureFeature;
-import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import org.slf4j.Logger;
 
 public class StructureCheck {
@@ -42,23 +40,25 @@ public class StructureCheck {
     private final ChunkScanAccess storageAccess;
     private final RegistryAccess registryAccess;
     private final Registry<Biome> biomes;
-    private final Registry<ConfiguredStructureFeature<?, ?>> structureConfigs;
-    private final StructureManager structureManager;
+    private final Registry<Structure> structureConfigs;
+    private final StructureTemplateManager structureTemplateManager;
     private final ResourceKey<Level> dimension;
     private final ChunkGenerator chunkGenerator;
+    private final RandomState randomState;
     private final LevelHeightAccessor heightAccessor;
     private final BiomeSource biomeSource;
     private final long seed;
     private final DataFixer fixerUpper;
-    private final Long2ObjectMap<Object2IntMap<ConfiguredStructureFeature<?, ?>>> loadedChunks = new Long2ObjectOpenHashMap<>();
-    private final Map<ConfiguredStructureFeature<?, ?>, Long2BooleanMap> featureChecks = new HashMap<>();
+    private final Long2ObjectMap<Object2IntMap<Structure>> loadedChunks = new Long2ObjectOpenHashMap<>();
+    private final Map<Structure, Long2BooleanMap> featureChecks = new HashMap<>();
 
     public StructureCheck(
         ChunkScanAccess storageAccess,
         RegistryAccess registryAccess,
-        StructureManager structureManager,
+        StructureTemplateManager structureTemplateManager,
         ResourceKey<Level> dimension,
         ChunkGenerator chunkGenerator,
+        RandomState randomState,
         LevelHeightAccessor heightAccessor,
         BiomeSource biomeSource,
         long seed,
@@ -66,54 +66,55 @@ public class StructureCheck {
     ) {
         this.storageAccess = storageAccess;
         this.registryAccess = registryAccess;
-        this.structureManager = structureManager;
+        this.structureTemplateManager = structureTemplateManager;
         this.dimension = dimension;
         this.chunkGenerator = chunkGenerator;
+        this.randomState = randomState;
         this.heightAccessor = heightAccessor;
         this.biomeSource = biomeSource;
         this.seed = seed;
         this.fixerUpper = fixerUpper;
         this.biomes = registryAccess.ownedRegistryOrThrow(Registry.BIOME_REGISTRY);
-        this.structureConfigs = registryAccess.ownedRegistryOrThrow(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY);
+        this.structureConfigs = registryAccess.ownedRegistryOrThrow(Registry.STRUCTURE_REGISTRY);
     }
 
-    public StructureCheckResult checkStart(ChunkPos chunkPos, ConfiguredStructureFeature<?, ?> feature, boolean skipKnownStructures) {
+    public StructureCheckResult checkStart(ChunkPos chunkPos, Structure structure, boolean skipKnownStructures) {
         long l = chunkPos.toLong();
-        Object2IntMap<ConfiguredStructureFeature<?, ?>> object2IntMap = this.loadedChunks.get(l);
+        Object2IntMap<Structure> object2IntMap = this.loadedChunks.get(l);
         if (object2IntMap != null) {
-            return this.checkStructureInfo(object2IntMap, feature, skipKnownStructures);
+            return this.checkStructureInfo(object2IntMap, structure, skipKnownStructures);
         }
 
-        StructureCheckResult structureCheckResult = this.tryLoadFromStorage(chunkPos, feature, skipKnownStructures, l);
+        StructureCheckResult structureCheckResult = this.tryLoadFromStorage(chunkPos, structure, skipKnownStructures, l);
         if (structureCheckResult != null) {
             return structureCheckResult;
         }
 
         boolean bl = this.featureChecks
-            .computeIfAbsent(feature, configuredStructureFeature -> new Long2BooleanOpenHashMap())
-            .computeIfAbsent(l, lx -> this.canCreateStructure(chunkPos, feature));
+            .computeIfAbsent(structure, structurex -> new Long2BooleanOpenHashMap())
+            .computeIfAbsent(l, lx -> this.canCreateStructure(chunkPos, structure));
         return !bl ? StructureCheckResult.START_NOT_PRESENT : StructureCheckResult.CHUNK_LOAD_NEEDED;
     }
 
-    private <FC extends FeatureConfiguration, F extends StructureFeature<FC>> boolean canCreateStructure(
-        ChunkPos chunkPos, ConfiguredStructureFeature<FC, F> configuredStructureFeature
-    ) {
-        return configuredStructureFeature.feature
-            .canGenerate(
-                this.registryAccess,
-                this.chunkGenerator,
-                this.biomeSource,
-                this.structureManager,
-                this.seed,
-                chunkPos,
-                configuredStructureFeature.config,
-                this.heightAccessor,
-                configuredStructureFeature.biomes()::contains
-            );
+    private boolean canCreateStructure(ChunkPos chunkPos, Structure structure) {
+        return structure.findGenerationPoint(
+                new Structure.GenerationContext(
+                    this.registryAccess,
+                    this.chunkGenerator,
+                    this.biomeSource,
+                    this.randomState,
+                    this.structureTemplateManager,
+                    this.seed,
+                    chunkPos,
+                    this.heightAccessor,
+                    structure.biomes()::contains
+                )
+            )
+            .isPresent();
     }
 
     @Nullable
-    private StructureCheckResult tryLoadFromStorage(ChunkPos chunkPos, ConfiguredStructureFeature<?, ?> feature, boolean bl, long l) {
+    private StructureCheckResult tryLoadFromStorage(ChunkPos chunkPos, Structure structure, boolean bl, long l) {
         CollectFields collectFields = new CollectFields(
             new FieldSelector(IntTag.TYPE, "DataVersion"),
             new FieldSelector("Level", "Structures", CompoundTag.TYPE, "Starts"),
@@ -145,18 +146,18 @@ public class StructureCheck {
                 return StructureCheckResult.CHUNK_LOAD_NEEDED;
             }
 
-            Object2IntMap<ConfiguredStructureFeature<?, ?>> object2IntMap = this.loadStructures(compoundTag2);
+            Object2IntMap<Structure> object2IntMap = this.loadStructures(compoundTag2);
             if (object2IntMap == null) {
                 return null;
             }
 
             this.storeFullResults(l, object2IntMap);
-            return this.checkStructureInfo(object2IntMap, feature, bl);
+            return this.checkStructureInfo(object2IntMap, structure, bl);
         }
     }
 
     @Nullable
-    private Object2IntMap<ConfiguredStructureFeature<?, ?>> loadStructures(CompoundTag tag) {
+    private Object2IntMap<Structure> loadStructures(CompoundTag tag) {
         if (!tag.contains("structures", 10)) {
             return null;
         }
@@ -171,20 +172,20 @@ public class StructureCheck {
             return Object2IntMaps.emptyMap();
         }
 
-        Object2IntMap<ConfiguredStructureFeature<?, ?>> object2IntMap = new Object2IntOpenHashMap<>();
-        Registry<ConfiguredStructureFeature<?, ?>> registry = this.registryAccess.registryOrThrow(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY);
+        Object2IntMap<Structure> object2IntMap = new Object2IntOpenHashMap<>();
+        Registry<Structure> registry = this.registryAccess.registryOrThrow(Registry.STRUCTURE_REGISTRY);
 
         for (String string : compoundTag2.getAllKeys()) {
             ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
             if (resourceLocation != null) {
-                ConfiguredStructureFeature<?, ?> configuredStructureFeature = registry.get(resourceLocation);
-                if (configuredStructureFeature != null) {
+                Structure structure = registry.get(resourceLocation);
+                if (structure != null) {
                     CompoundTag compoundTag3 = compoundTag2.getCompound(string);
                     if (!compoundTag3.isEmpty()) {
                         String string2 = compoundTag3.getString("id");
                         if (!"INVALID".equals(string2)) {
                             int i = compoundTag3.getInt("references");
-                            object2IntMap.put(configuredStructureFeature, i);
+                            object2IntMap.put(structure, i);
                         }
                     }
                 }
@@ -194,40 +195,38 @@ public class StructureCheck {
         return object2IntMap;
     }
 
-    private static Object2IntMap<ConfiguredStructureFeature<?, ?>> deduplicateEmptyMap(Object2IntMap<ConfiguredStructureFeature<?, ?>> map) {
+    private static Object2IntMap<Structure> deduplicateEmptyMap(Object2IntMap<Structure> map) {
         return map.isEmpty() ? Object2IntMaps.emptyMap() : map;
     }
 
-    private StructureCheckResult checkStructureInfo(
-        Object2IntMap<ConfiguredStructureFeature<?, ?>> object2IntMap, ConfiguredStructureFeature<?, ?> configuredStructureFeature, boolean bl
-    ) {
-        int i = object2IntMap.getOrDefault(configuredStructureFeature, -1);
+    private StructureCheckResult checkStructureInfo(Object2IntMap<Structure> object2IntMap, Structure structure, boolean bl) {
+        int i = object2IntMap.getOrDefault(structure, -1);
         return i == -1 || bl && i != 0 ? StructureCheckResult.START_NOT_PRESENT : StructureCheckResult.START_PRESENT;
     }
 
-    public void onStructureLoad(ChunkPos chunkPos, Map<ConfiguredStructureFeature<?, ?>, StructureStart> map) {
+    public void onStructureLoad(ChunkPos chunkPos, Map<Structure, StructureStart> map) {
         long l = chunkPos.toLong();
-        Object2IntMap<ConfiguredStructureFeature<?, ?>> object2IntMap = new Object2IntOpenHashMap<>();
-        map.forEach((configuredStructureFeature, structureStart) -> {
+        Object2IntMap<Structure> object2IntMap = new Object2IntOpenHashMap<>();
+        map.forEach((structure, structureStart) -> {
             if (structureStart.isValid()) {
-                object2IntMap.put((ConfiguredStructureFeature<?, ?>)configuredStructureFeature, structureStart.getReferences());
+                object2IntMap.put(structure, structureStart.getReferences());
             }
         });
         this.storeFullResults(l, object2IntMap);
     }
 
-    private void storeFullResults(long l, Object2IntMap<ConfiguredStructureFeature<?, ?>> object2IntMap) {
+    private void storeFullResults(long l, Object2IntMap<Structure> object2IntMap) {
         this.loadedChunks.put(l, deduplicateEmptyMap(object2IntMap));
         this.featureChecks.values().forEach(long2BooleanMap -> long2BooleanMap.remove(l));
     }
 
-    public void incrementReference(ChunkPos chunkPos, ConfiguredStructureFeature<?, ?> configuredStructureFeature) {
+    public void incrementReference(ChunkPos chunkPos, Structure structure) {
         this.loadedChunks.compute(chunkPos.toLong(), (long_, object2IntMap) -> {
             if (object2IntMap == null || object2IntMap.isEmpty()) {
                 object2IntMap = new Object2IntOpenHashMap<>();
             }
 
-            object2IntMap.computeInt(configuredStructureFeature, (configuredStructureFeaturexx, integer) -> integer == null ? 1 : integer + 1);
+            object2IntMap.computeInt(structure, (structurexx, integer) -> integer == null ? 1 : integer + 1);
             return object2IntMap;
         });
     }

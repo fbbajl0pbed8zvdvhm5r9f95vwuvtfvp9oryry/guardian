@@ -2,7 +2,6 @@ package net.minecraft.world.damagesource;
 
 import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -42,9 +41,10 @@ public class DamageSource {
     private boolean bypassArmor;
     private boolean bypassInvul;
     /**
-     * Whether or not the damage ignores modification by potion effects or enchantments.
+     * Whether the damage ignores modification by potion effects or enchantments.
      */
     private boolean bypassMagic;
+    private boolean bypassEnchantments;
     private float exhaustion = 0.1F;
     private boolean isFireSource;
     private boolean isProjectile;
@@ -68,14 +68,14 @@ public class DamageSource {
     }
 
     /**
-     * returns an EntityDamageSource of type player
+     * Returns an {@link net.minecraft.world.damagesource.EntityDamageSource} of type player.
      */
     public static DamageSource playerAttack(Player player) {
         return new EntityDamageSource("player", player);
     }
 
     /**
-     * returns EntityDamageSourceIndirect of an arrow
+     * Returns the {@link net.minecraft.world.damagesource.IndirectEntityDamageSource} of an arrow.
      */
     public static DamageSource arrow(AbstractArrow arrow, @Nullable Entity indirectEntity) {
         return new IndirectEntityDamageSource("arrow", arrow, indirectEntity).setProjectile();
@@ -108,7 +108,7 @@ public class DamageSource {
     }
 
     /**
-     * Returns the EntityDamageSource of the Thorns enchantment
+     * Returns the {@link net.minecraft.world.damagesource.EntityDamageSource} of the Thorns enchantment.
      */
     public static DamageSource thorns(Entity source) {
         return new EntityDamageSource("thorns", source).setThorns().setMagic();
@@ -124,6 +124,10 @@ public class DamageSource {
             : new DamageSource("explosion").setScalesWithDifficulty().setExplosion();
     }
 
+    public static DamageSource sonicBoom(Entity entity) {
+        return new EntityDamageSource("sonic_boom", entity).bypassArmor().bypassEnchantments().setMagic();
+    }
+
     public static DamageSource badRespawnPointExplosion() {
         return new BadRespawnPointDamage();
     }
@@ -134,7 +138,7 @@ public class DamageSource {
     }
 
     /**
-     * Returns true if the damage is projectile based.
+     * Returns {@code true} if the damage is projectile based.
      */
     public boolean isProjectile() {
         return this.isProjectile;
@@ -166,7 +170,7 @@ public class DamageSource {
     }
 
     /**
-     * How much satiate(food) is consumed by this DamageSource
+     * How much satiate (food) is consumed by this {@code DamageSource}.
      */
     public float getFoodExhaustion() {
         return this.exhaustion;
@@ -177,10 +181,14 @@ public class DamageSource {
     }
 
     /**
-     * Whether or not the damage ignores modification by potion effects or enchantments.
+     * Whether the damage ignores modification by potion effects or enchantments.
      */
     public boolean isBypassMagic() {
         return this.bypassMagic;
+    }
+
+    public boolean isBypassEnchantments() {
+        return this.bypassEnchantments;
     }
 
     protected DamageSource(String messageId) {
@@ -228,6 +236,11 @@ public class DamageSource {
         return this;
     }
 
+    protected DamageSource bypassEnchantments() {
+        this.bypassEnchantments = true;
+        return this;
+    }
+
     /**
      * Define the damage type as fire based.
      */
@@ -249,12 +262,12 @@ public class DamageSource {
         String string = "death.attack." + this.msgId;
         String string2 = string + ".player";
         return livingEntity2 != null
-            ? new TranslatableComponent(string2, livingEntity.getDisplayName(), livingEntity2.getDisplayName())
-            : new TranslatableComponent(string, livingEntity.getDisplayName());
+            ? Component.translatable(string2, livingEntity.getDisplayName(), livingEntity2.getDisplayName())
+            : Component.translatable(string, livingEntity.getDisplayName());
     }
 
     /**
-     * Returns true if the damage is fire based.
+     * Returns {@code true} if the damage is fire based.
      */
     public boolean isFire() {
         return this.isFireSource;
@@ -287,7 +300,7 @@ public class DamageSource {
     }
 
     /**
-     * Returns true if the damage is magic based.
+     * Returns {@code true} if the damage is magic based.
      */
     public boolean isMagic() {
         return this.isMagic;

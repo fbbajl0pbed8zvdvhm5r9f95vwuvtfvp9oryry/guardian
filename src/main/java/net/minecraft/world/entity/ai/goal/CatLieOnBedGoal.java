@@ -63,7 +63,7 @@ public class CatLieOnBedGoal extends MoveToBlockGoal {
     }
 
     /**
-     * Return true to set given position as destination
+     * Return {@code true} to set given position as destination
      */
     @Override
     protected boolean isValidTarget(LevelReader level, BlockPos pos) {

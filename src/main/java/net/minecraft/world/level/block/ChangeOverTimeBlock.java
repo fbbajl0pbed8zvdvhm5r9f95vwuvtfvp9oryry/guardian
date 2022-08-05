@@ -1,9 +1,9 @@
 package net.minecraft.world.level.block;
 
 import java.util.Optional;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 
 public interface ChangeOverTimeBlock<T extends Enum<T>> {
@@ -13,7 +13,7 @@ public interface ChangeOverTimeBlock<T extends Enum<T>> {
 
     float getChanceModifier();
 
-    default void onRandomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    default void onRandomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         float f = 0.05688889F;
         if (random.nextFloat() < 0.05688889F) {
             this.applyChangeOverTime(state, level, pos, random);
@@ -22,7 +22,7 @@ public interface ChangeOverTimeBlock<T extends Enum<T>> {
 
     T getAge();
 
-    default void applyChangeOverTime(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    default void applyChangeOverTime(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int i = this.getAge().ordinal();
         int j = 0;
         int k = 0;

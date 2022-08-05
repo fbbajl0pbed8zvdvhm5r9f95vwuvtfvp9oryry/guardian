@@ -912,7 +912,7 @@ public class LegacyPackResourcesAdapter implements PackResources {
     }
 
     @Override
-    public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, int maxDepth, Predicate<String> filter) {
+    public Collection<ResourceLocation> getResources(PackType type, String namespace, String path, Predicate<ResourceLocation> filter) {
         return Collections.emptyList();
     }
 

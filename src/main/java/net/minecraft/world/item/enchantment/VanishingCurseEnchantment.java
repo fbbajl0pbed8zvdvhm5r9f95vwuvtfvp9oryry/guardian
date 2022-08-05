@@ -30,7 +30,7 @@ public class VanishingCurseEnchantment extends Enchantment {
 
     /**
      * Checks if the enchantment should be considered a treasure enchantment. These enchantments can not be obtained using the enchantment table. The mending enchantment is an example of a treasure enchantment.
-     * @return Whether or not the enchantment is a treasure enchantment.
+     * @return Whether the enchantment is a treasure enchantment.
      */
     @Override
     public boolean isTreasureOnly() {
@@ -39,7 +39,7 @@ public class VanishingCurseEnchantment extends Enchantment {
 
     /**
      * Checks if the enchantment is considered a curse. These enchantments are treated as debuffs and can not be removed from items under normal circumstances.
-     * @return Whether or not the enchantment is a curse.
+     * @return Whether the enchantment is a curse.
      */
     @Override
     public boolean isCurse() {

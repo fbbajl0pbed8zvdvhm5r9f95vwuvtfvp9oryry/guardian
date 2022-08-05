@@ -157,12 +157,10 @@ public class ArmorStand extends LivingEntity {
         this.verifyEquippedItem(stack);
         switch (slot.getType()) {
             case HAND:
-                this.equipEventAndSound(stack);
-                this.handItems.set(slot.getIndex(), stack);
+                this.onEquipItem(slot, this.handItems.set(slot.getIndex(), stack), stack);
                 break;
             case ARMOR:
-                this.equipEventAndSound(stack);
-                this.armorItems.set(slot.getIndex(), stack);
+                this.onEquipItem(slot, this.armorItems.set(slot.getIndex(), stack), stack);
         }
     }
 
@@ -289,7 +287,7 @@ public class ArmorStand extends LivingEntity {
     }
 
     /**
-     * Returns true if this entity should push and be pushed by other entities when colliding.
+     * Returns {@code true} if this entity should push and be pushed by other entities when colliding.
      */
     @Override
     public boolean isPushable() {
@@ -471,7 +469,7 @@ public class ArmorStand extends LivingEntity {
             long l = this.level.getGameTime();
             if (l - this.lastHit > 5L && !bl) {
                 this.level.broadcastEntityEvent(this, (byte)32);
-                this.gameEvent(GameEvent.ENTITY_DAMAGED, source.getEntity());
+                this.gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity());
                 this.lastHit = l;
             } else {
                 this.brokenByPlayer(source);
@@ -537,7 +535,7 @@ public class ArmorStand extends LivingEntity {
             this.kill();
         } else {
             this.setHealth(f);
-            this.gameEvent(GameEvent.ENTITY_DAMAGED, damageSource.getEntity());
+            this.gameEvent(GameEvent.ENTITY_DAMAGE, damageSource.getEntity());
         }
     }
 
@@ -681,6 +679,7 @@ public class ArmorStand extends LivingEntity {
     @Override
     public void kill() {
         this.remove(Entity.RemovalReason.KILLED);
+        this.gameEvent(GameEvent.ENTITY_DIE);
     }
 
     @Override
@@ -796,7 +795,7 @@ public class ArmorStand extends LivingEntity {
     }
 
     /**
-     * Returns true if other Entities should be prevented from moving through this Entity.
+     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
      */
     @Override
     public boolean isPickable() {
@@ -838,7 +837,7 @@ public class ArmorStand extends LivingEntity {
     }
 
     /**
-     * Returns false if the entity is an armor stand. Returns true for all other entity living bases.
+     * Returns false if the entity is an armor stand. Returns {@code true} for all other entity living bases.
      */
     @Override
     public boolean isAffectedByPotions() {

@@ -2,8 +2,8 @@ package net.minecraft.world.level.levelgen.structure.pieces;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import java.util.Random;
 import javax.annotation.Nullable;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructurePieceAccessor;
@@ -30,7 +30,7 @@ public class StructurePiecesBuilder implements StructurePieceAccessor {
     }
 
     @Deprecated
-    public void moveBelowSeaLevel(int i, int j, Random random, int k) {
+    public int moveBelowSeaLevel(int i, int j, RandomSource random, int k) {
         int l = i - k;
         BoundingBox boundingBox = this.getBoundingBox();
         int m = boundingBox.getYSpan() + j + 1;
@@ -40,10 +40,11 @@ public class StructurePiecesBuilder implements StructurePieceAccessor {
 
         int n = m - boundingBox.maxY();
         this.offsetPiecesVertically(n);
+        return n;
     }
 
     /** @deprecated */
-    public void moveInsideHeights(Random random, int i, int j) {
+    public void moveInsideHeights(RandomSource random, int i, int j) {
         BoundingBox boundingBox = this.getBoundingBox();
         int k = j - i + 1 - boundingBox.getYSpan();
         int l;

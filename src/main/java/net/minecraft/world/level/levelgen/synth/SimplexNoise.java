@@ -1,7 +1,7 @@
 package net.minecraft.world.level.levelgen.synth;
 
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.levelgen.RandomSource;
+import net.minecraft.util.RandomSource;
 
 /**
  * A generator for a single octave of Simplex noise.
@@ -39,10 +39,10 @@ public class SimplexNoise {
     public final double yo;
     public final double zo;
 
-    public SimplexNoise(RandomSource randomSource) {
-        this.xo = randomSource.nextDouble() * 256.0;
-        this.yo = randomSource.nextDouble() * 256.0;
-        this.zo = randomSource.nextDouble() * 256.0;
+    public SimplexNoise(RandomSource random) {
+        this.xo = random.nextDouble() * 256.0;
+        this.yo = random.nextDouble() * 256.0;
+        this.zo = random.nextDouble() * 256.0;
         int i = 0;
 
         while (i < 256) {
@@ -50,7 +50,7 @@ public class SimplexNoise {
         }
 
         for (int j = 0; j < 256; j++) {
-            int k = randomSource.nextInt(256 - j);
+            int k = random.nextInt(256 - j);
             int l = this.p[j];
             this.p[j] = this.p[k + j];
             this.p[k + j] = l;
@@ -62,7 +62,7 @@ public class SimplexNoise {
     }
 
     /**
-     * @return The dot product of the provided three dimensional gradient vector and the vector (x, y, z)
+     * @return The dot product of the provided three-dimensional gradient vector and the vector (x, y, z)
      */
     protected static double dot(int[] gradient, double x, double y, double z) {
         return gradient[0] * x + gradient[1] * y + gradient[2] * z;

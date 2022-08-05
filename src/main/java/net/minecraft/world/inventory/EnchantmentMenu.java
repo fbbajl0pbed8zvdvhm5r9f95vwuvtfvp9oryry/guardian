@@ -1,7 +1,6 @@
 package net.minecraft.world.inventory;
 
 import java.util.List;
-import java.util.Random;
 import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -11,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -25,9 +25,6 @@ import net.minecraft.world.level.block.EnchantmentTableBlock;
 
 public class EnchantmentMenu extends AbstractContainerMenu {
     private final Container enchantSlots = new SimpleContainer(2) {
-        /**
-         * For tile entities, ensures the chunk containing the tile entity is saved to disk later - the game won't think it hasn't changed and skip it.
-         */
         @Override
         public void setChanged() {
             super.setChanged();
@@ -35,7 +32,7 @@ public class EnchantmentMenu extends AbstractContainerMenu {
         }
     };
     private final ContainerLevelAccess access;
-    private final Random random = new Random();
+    private final RandomSource random = RandomSource.create();
     private final DataSlot enchantmentSeed = DataSlot.standalone();
     public final int[] costs = new int[3];
     public final int[] enchantClue = new int[]{-1, -1, -1};
@@ -49,26 +46,17 @@ public class EnchantmentMenu extends AbstractContainerMenu {
         super(MenuType.ENCHANTMENT, containerId);
         this.access = access;
         this.addSlot(new Slot(this.enchantSlots, 0, 15, 47) {
-            /**
-             * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
-             */
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return true;
             }
 
-            /**
-             * Returns the maximum stack size for a given slot (usually the same as getInventoryStackLimit(), but 1 in the case of armor slots)
-             */
             @Override
             public int getMaxStackSize() {
                 return 1;
             }
         });
         this.addSlot(new Slot(this.enchantSlots, 1, 35, 47) {
-            /**
-             * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
-             */
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(Items.LAPIS_LAZULI);

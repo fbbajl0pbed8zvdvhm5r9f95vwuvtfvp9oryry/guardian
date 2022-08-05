@@ -7,23 +7,24 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.function.Predicate;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.item.ItemPredicateArgument;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 public class ClearInventoryCommands {
     private static final DynamicCommandExceptionType ERROR_SINGLE = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("clear.failed.single", object)
+        object -> Component.translatable("clear.failed.single", object)
     );
     private static final DynamicCommandExceptionType ERROR_MULTIPLE = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("clear.failed.multiple", object)
+        object -> Component.translatable("clear.failed.multiple", object)
     );
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("clear")
                 .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
@@ -40,7 +41,7 @@ public class ClearInventoryCommands {
                             )
                         )
                         .then(
-                            Commands.argument("item", ItemPredicateArgument.itemPredicate())
+                            Commands.argument("item", ItemPredicateArgument.itemPredicate(context))
                                 .executes(
                                     commandContext -> clearInventory(
                                         commandContext.getSource(),
@@ -83,14 +84,14 @@ public class ClearInventoryCommands {
         } else {
             if (maxCount == 0) {
                 if (targetPlayers.size() == 1) {
-                    source.sendSuccess(new TranslatableComponent("commands.clear.test.single", i, targetPlayers.iterator().next().getDisplayName()), true);
+                    source.sendSuccess(Component.translatable("commands.clear.test.single", i, targetPlayers.iterator().next().getDisplayName()), true);
                 } else {
-                    source.sendSuccess(new TranslatableComponent("commands.clear.test.multiple", i, targetPlayers.size()), true);
+                    source.sendSuccess(Component.translatable("commands.clear.test.multiple", i, targetPlayers.size()), true);
                 }
             } else if (targetPlayers.size() == 1) {
-                source.sendSuccess(new TranslatableComponent("commands.clear.success.single", i, targetPlayers.iterator().next().getDisplayName()), true);
+                source.sendSuccess(Component.translatable("commands.clear.success.single", i, targetPlayers.iterator().next().getDisplayName()), true);
             } else {
-                source.sendSuccess(new TranslatableComponent("commands.clear.success.multiple", i, targetPlayers.size()), true);
+                source.sendSuccess(Component.translatable("commands.clear.success.multiple", i, targetPlayers.size()), true);
             }
 
             return i;

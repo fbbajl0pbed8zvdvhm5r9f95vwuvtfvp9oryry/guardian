@@ -2,11 +2,11 @@ package net.minecraft.world.entity.monster;
 
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -83,7 +83,7 @@ public abstract class PatrollingMonster extends Monster {
         if (reason != MobSpawnType.PATROL
             && reason != MobSpawnType.EVENT
             && reason != MobSpawnType.STRUCTURE
-            && this.random.nextFloat() < 0.06F
+            && level.getRandom().nextFloat() < 0.06F
             && this.canBeLeader()) {
             this.patrolLeader = true;
         }
@@ -101,7 +101,7 @@ public abstract class PatrollingMonster extends Monster {
     }
 
     public static boolean checkPatrollingMonsterSpawnRules(
-        EntityType<? extends PatrollingMonster> patrollingMonster, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random
+        EntityType<? extends PatrollingMonster> patrollingMonster, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random
     ) {
         return level.getBrightness(LightLayer.BLOCK, pos) > 8 ? false : checkAnyLightMonsterSpawnRules(patrollingMonster, level, spawnType, pos, random);
     }
@@ -232,11 +232,11 @@ public abstract class PatrollingMonster extends Monster {
         }
 
         private boolean moveRandomly() {
-            Random random = this.mob.getRandom();
+            RandomSource randomSource = this.mob.getRandom();
             BlockPos blockPos = this.mob
                 .level
                 .getHeightmapPos(
-                    Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, this.mob.blockPosition().offset(-8 + random.nextInt(16), 0, -8 + random.nextInt(16))
+                    Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, this.mob.blockPosition().offset(-8 + randomSource.nextInt(16), 0, -8 + randomSource.nextInt(16))
                 );
             return this.mob.getNavigation().moveTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), this.speedModifier);
         }

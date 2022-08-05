@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import com.google.common.collect.Maps;
+import java.util.Locale;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,9 +13,9 @@ import net.minecraft.world.entity.animal.axolotl.Axolotl;
 
 @Environment(EnvType.CLIENT)
 public class AxolotlRenderer extends MobRenderer<Axolotl, AxolotlModel<Axolotl>> {
-    private static final Map<Axolotl.Variant, ResourceLocation> TEXTURE_BY_TYPE = Util.make(Maps.newHashMap(), map -> {
+    private static final Map<Axolotl.Variant, ResourceLocation> TEXTURE_BY_TYPE = Util.make(Maps.newHashMap(), hashMap -> {
         for (Axolotl.Variant variant : Axolotl.Variant.BY_ID) {
-            map.put(variant, new ResourceLocation(String.format("textures/entity/axolotl/axolotl_%s.png", variant.getName())));
+            hashMap.put(variant, new ResourceLocation(String.format(Locale.ROOT, "textures/entity/axolotl/axolotl_%s.png", variant.getName())));
         }
     });
 
@@ -22,11 +23,8 @@ public class AxolotlRenderer extends MobRenderer<Axolotl, AxolotlModel<Axolotl>>
         super(context, new AxolotlModel<>(context.bakeLayer(ModelLayers.AXOLOTL)), 0.5F);
     }
 
-    /**
-     * Returns the location of an entity's texture.
-     */
-    public ResourceLocation getTextureLocation(Axolotl entity) {
-        return TEXTURE_BY_TYPE.get(entity.getVariant());
+    public ResourceLocation getTextureLocation(Axolotl axolotl) {
+        return TEXTURE_BY_TYPE.get(axolotl.getVariant());
     }
 }
 

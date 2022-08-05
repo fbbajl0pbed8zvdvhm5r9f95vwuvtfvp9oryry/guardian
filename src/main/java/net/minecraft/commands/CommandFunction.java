@@ -138,8 +138,7 @@ public class CommandFunction {
         }
 
         private int execute(ServerFunctionManager functionManager, CommandSourceStack source) throws CommandSyntaxException {
-            return functionManager.getDispatcher()
-                .execute(new ParseResults<>(this.parse.getContext().withSource(source), this.parse.getReader(), this.parse.getExceptions()));
+            return functionManager.getDispatcher().execute(Commands.mapSource(this.parse, commandSourceStack2 -> source));
         }
 
         @Override

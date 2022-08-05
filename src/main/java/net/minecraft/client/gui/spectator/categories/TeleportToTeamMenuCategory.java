@@ -4,11 +4,11 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
-import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.components.spectator.SpectatorGui;
 import net.minecraft.client.gui.spectator.SpectatorMenu;
 import net.minecraft.client.gui.spectator.SpectatorMenuCategory;
@@ -17,15 +17,15 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.scores.PlayerTeam;
 
 @Environment(EnvType.CLIENT)
 public class TeleportToTeamMenuCategory implements SpectatorMenuCategory, SpectatorMenuItem {
-    private static final Component TELEPORT_TEXT = new TranslatableComponent("spectatorMenu.team_teleport");
-    private static final Component TELEPORT_PROMPT = new TranslatableComponent("spectatorMenu.team_teleport.prompt");
+    private static final Component TELEPORT_TEXT = Component.translatable("spectatorMenu.team_teleport");
+    private static final Component TELEPORT_PROMPT = Component.translatable("spectatorMenu.team_teleport.prompt");
     private final List<SpectatorMenuItem> items = Lists.newArrayList();
 
     public TeleportToTeamMenuCategory() {
@@ -93,7 +93,7 @@ public class TeleportToTeamMenuCategory implements SpectatorMenuCategory, Specta
             if (this.players.isEmpty()) {
                 this.location = DefaultPlayerSkin.getDefaultSkin();
             } else {
-                String string2 = this.players.get(new Random().nextInt(this.players.size())).getProfile().getName();
+                String string2 = this.players.get(RandomSource.create().nextInt(this.players.size())).getProfile().getName();
                 this.location = AbstractClientPlayer.getSkinLocation(string2);
                 AbstractClientPlayer.registerSkinTexture(this.location, string2);
             }
@@ -121,8 +121,7 @@ public class TeleportToTeamMenuCategory implements SpectatorMenuCategory, Specta
 
             RenderSystem.setShaderTexture(0, this.location);
             RenderSystem.setShaderColor(shadeColor, shadeColor, shadeColor, alpha / 255.0F);
-            GuiComponent.blit(poseStack, 2, 2, 12, 12, 8.0F, 8.0F, 8, 8, 64, 64);
-            GuiComponent.blit(poseStack, 2, 2, 12, 12, 40.0F, 8.0F, 8, 8, 64, 64);
+            PlayerFaceRenderer.draw(poseStack, 2, 2, 12);
         }
 
         @Override

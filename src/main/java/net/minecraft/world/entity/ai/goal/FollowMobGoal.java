@@ -12,7 +12,7 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 
 /**
- * A goal allowing an mob to follow others. The mob must have Ground or Flying navigation.
+ * A goal allowing a mob to follow others. The mob must have Ground or Flying navigation.
  */
 public class FollowMobGoal extends Goal {
     private final Mob mob;
@@ -27,7 +27,7 @@ public class FollowMobGoal extends Goal {
     private final float areaSize;
 
     /**
-     * Constructs a goal allowing an mob to follow others. The mob must have Ground or Flying navigation.
+     * Constructs a goal allowing a mob to follow others. The mob must have Ground or Flying navigation.
      */
     public FollowMobGoal(Mob mob, double speedModifier, float stopDistance, float areaSize) {
         this.mob = mob;

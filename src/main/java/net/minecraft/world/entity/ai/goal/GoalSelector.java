@@ -17,9 +17,6 @@ import org.slf4j.Logger;
 public class GoalSelector {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final WrappedGoal NO_GOAL = new WrappedGoal(Integer.MAX_VALUE, new Goal() {
-        /**
-         * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
-         */
         @Override
         public boolean canUse() {
             return false;

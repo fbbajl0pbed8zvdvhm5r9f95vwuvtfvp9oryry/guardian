@@ -11,7 +11,7 @@ import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.RegistryFileCodec;
-import net.minecraft.world.level.levelgen.RandomSource;
+import net.minecraft.util.RandomSource;
 
 /**
  * This samples the sum of two individual samplers of perlin noise octaves.
@@ -27,28 +27,28 @@ public class NormalNoise {
     private final NormalNoise.NoiseParameters parameters;
 
     @Deprecated
-    public static NormalNoise createLegacyNetherBiome(RandomSource randomSource, NormalNoise.NoiseParameters parameters) {
-        return new NormalNoise(randomSource, parameters, false);
+    public static NormalNoise createLegacyNetherBiome(RandomSource random, NormalNoise.NoiseParameters parameters) {
+        return new NormalNoise(random, parameters, false);
     }
 
-    public static NormalNoise create(RandomSource randomSource, int octaves, double... amplitudes) {
-        return create(randomSource, new NormalNoise.NoiseParameters(octaves, new DoubleArrayList(amplitudes)));
+    public static NormalNoise create(RandomSource random, int firstOctave, double... amplitudes) {
+        return create(random, new NormalNoise.NoiseParameters(firstOctave, new DoubleArrayList(amplitudes)));
     }
 
-    public static NormalNoise create(RandomSource randomSource, NormalNoise.NoiseParameters prameters) {
-        return new NormalNoise(randomSource, prameters, true);
+    public static NormalNoise create(RandomSource random, NormalNoise.NoiseParameters parameters) {
+        return new NormalNoise(random, parameters, true);
     }
 
-    private NormalNoise(RandomSource randomSource, NormalNoise.NoiseParameters parameters, boolean useLegacyNetherBiome) {
+    private NormalNoise(RandomSource random, NormalNoise.NoiseParameters parameters, boolean useLegacyNetherBiome) {
         int i = parameters.firstOctave;
         DoubleList doubleList = parameters.amplitudes;
         this.parameters = parameters;
         if (useLegacyNetherBiome) {
-            this.first = PerlinNoise.create(randomSource, i, doubleList);
-            this.second = PerlinNoise.create(randomSource, i, doubleList);
+            this.first = PerlinNoise.create(random, i, doubleList);
+            this.second = PerlinNoise.create(random, i, doubleList);
         } else {
-            this.first = PerlinNoise.createLegacyForLegacyNetherBiome(randomSource, i, doubleList);
-            this.second = PerlinNoise.createLegacyForLegacyNetherBiome(randomSource, i, doubleList);
+            this.first = PerlinNoise.createLegacyForLegacyNetherBiome(random, i, doubleList);
+            this.second = PerlinNoise.createLegacyForLegacyNetherBiome(random, i, doubleList);
         }
 
         int j = Integer.MAX_VALUE;

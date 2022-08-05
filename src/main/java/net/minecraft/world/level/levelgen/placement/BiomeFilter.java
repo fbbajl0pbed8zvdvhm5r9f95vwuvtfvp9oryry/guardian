@@ -1,8 +1,9 @@
 package net.minecraft.world.level.levelgen.placement;
 
 import com.mojang.serialization.Codec;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 
 public class BiomeFilter extends PlacementFilter {
@@ -17,10 +18,11 @@ public class BiomeFilter extends PlacementFilter {
     }
 
     @Override
-    protected boolean shouldPlace(PlacementContext context, Random random, BlockPos pos) {
-        PlacedFeature placedFeature = context.topFeature().orElseThrow(() -> new IllegalStateException("Tried to biome check an unregistered feature"));
-        Biome biome = context.getLevel().getBiome(pos).value();
-        return biome.getGenerationSettings().hasFeature(placedFeature);
+    protected boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos pos) {
+        PlacedFeature placedFeature = context.topFeature()
+            .orElseThrow(() -> new IllegalStateException("Tried to biome check an unregistered feature, or a feature that should not restrict the biome"));
+        Holder<Biome> holder = context.getLevel().getBiome(pos);
+        return context.generator().getBiomeGenerationSettings(holder).hasFeature(placedFeature);
     }
 
     @Override

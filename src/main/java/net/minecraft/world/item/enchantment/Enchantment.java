@@ -8,7 +8,6 @@ import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -36,7 +35,7 @@ public abstract class Enchantment {
     protected String descriptionId;
 
     /**
-     * Gets an enchantment from the registry using it's internal numeric Id.
+     * Gets an {@code Enchantment} from the registry using its internal numeric Id.
      * 
      * @param id The internal numeric id of the enchantment.
      */
@@ -122,7 +121,7 @@ public abstract class Enchantment {
 
     /**
      * Checks if the enchantment is compatible with another enchantment.
-     * @return Whether or not both enchantments agree that they are compatible with eachother.
+     * @return Whether both enchantments agree that they are compatible with each other.
      * 
      * @param other The other enchantment to test compatibility with.
      */
@@ -132,7 +131,7 @@ public abstract class Enchantment {
 
     /**
      * Checks if the enchantment can be applied with another enchantment. Being incompatible will prevent the two enchantments from being applied to the same item.
-     * @return Whether or not the two enchantments are compatible.
+     * @return Whether the two enchantments are compatible.
      * 
      * @param other The other enchantment to test compatibility with.
      */
@@ -141,7 +140,7 @@ public abstract class Enchantment {
     }
 
     /**
-     * Lazily initializes a descriptionId for an enchantment using the enchantments registry name.
+     * Lazily initializes a {@code descriptionId} for an enchantment using the enchantment's registry name.
      */
     protected String getOrCreateDescriptionId() {
         if (this.descriptionId == null) {
@@ -160,12 +159,12 @@ public abstract class Enchantment {
 
     /**
      * Gets the name of the enchantment with the level appended to the end. The game will attempt to convert the letter to roman numerals.
-     * @return The name of the enchantment with the level appened to the end.
+     * @return The name of the enchantment with the level appended to the end.
      * 
      * @param level The level of the enchantment.
      */
     public Component getFullname(int level) {
-        MutableComponent mutableComponent = new TranslatableComponent(this.getDescriptionId());
+        MutableComponent mutableComponent = Component.translatable(this.getDescriptionId());
         if (this.isCurse()) {
             mutableComponent.withStyle(ChatFormatting.RED);
         } else {
@@ -173,7 +172,7 @@ public abstract class Enchantment {
         }
 
         if (level != 1 || this.getMaxLevel() != 1) {
-            mutableComponent.append(" ").append(new TranslatableComponent("enchantment.level." + level));
+            mutableComponent.append(" ").append(Component.translatable("enchantment.level." + level));
         }
 
         return mutableComponent;
@@ -210,7 +209,7 @@ public abstract class Enchantment {
 
     /**
      * Checks if the enchantment should be considered a treasure enchantment. These enchantments can not be obtained using the enchantment table. The mending enchantment is an example of a treasure enchantment.
-     * @return Whether or not the enchantment is a treasure enchantment.
+     * @return Whether the enchantment is a treasure enchantment.
      */
     public boolean isTreasureOnly() {
         return false;
@@ -218,7 +217,7 @@ public abstract class Enchantment {
 
     /**
      * Checks if the enchantment is considered a curse. These enchantments are treated as debuffs and can not be removed from items under normal circumstances.
-     * @return Whether or not the enchantment is a curse.
+     * @return Whether the enchantment is a curse.
      */
     public boolean isCurse() {
         return false;
@@ -226,15 +225,15 @@ public abstract class Enchantment {
 
     /**
      * Checks if the enchantment can be traded by NPCs like villagers.
-     * @return Whether or not this enchantment can be traded.
+     * @return Whether this enchantment can be traded.
      */
     public boolean isTradeable() {
         return true;
     }
 
     /**
-     * Checks if the enchantment can be discovered by game mechanics which pull random enchanments from the enchantment registry.
-     * @return Whether or not the enchantment can be discovered.
+     * Checks if the enchantment can be discovered by game mechanics which pull random enchantments from the enchantment registry.
+     * @return Whether the enchantment can be discovered.
      */
     public boolean isDiscoverable() {
         return true;

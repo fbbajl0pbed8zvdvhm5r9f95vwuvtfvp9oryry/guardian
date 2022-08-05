@@ -2,11 +2,11 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.HashSet;
-import java.util.Random;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -21,7 +21,7 @@ public class WaterloggedVegetationPatchFeature extends VegetationPatchFeature {
 
     @Override
     protected Set<BlockPos> placeGroundPatch(
-        WorldGenLevel level, VegetationPatchConfiguration config, Random random, BlockPos pos, Predicate<BlockState> state, int xRadius, int zRadius
+        WorldGenLevel level, VegetationPatchConfiguration config, RandomSource random, BlockPos pos, Predicate<BlockState> state, int xRadius, int zRadius
     ) {
         Set<BlockPos> set = super.placeGroundPatch(level, config, random, pos, state, xRadius, zRadius);
         Set<BlockPos> set2 = new HashSet<>();
@@ -54,7 +54,9 @@ public class WaterloggedVegetationPatchFeature extends VegetationPatchFeature {
     }
 
     @Override
-    protected boolean placeVegetation(WorldGenLevel level, VegetationPatchConfiguration config, ChunkGenerator chunkGenerator, Random random, BlockPos pos) {
+    protected boolean placeVegetation(
+        WorldGenLevel level, VegetationPatchConfiguration config, ChunkGenerator chunkGenerator, RandomSource random, BlockPos pos
+    ) {
         if (super.placeVegetation(level, config, chunkGenerator, random, pos.below())) {
             BlockState blockState = level.getBlockState(pos);
             if (blockState.hasProperty(BlockStateProperties.WATERLOGGED) && !blockState.getValue(BlockStateProperties.WATERLOGGED)) {

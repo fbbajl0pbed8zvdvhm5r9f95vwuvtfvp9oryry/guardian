@@ -242,7 +242,7 @@ public class MerchantMenu extends AbstractContainerMenu {
     }
 
     /**
-     * net.minecraft.client.network.play.ClientPlayNetHandler uses this to set offers for the client side MerchantContainer
+     * {@link net.minecraft.client.multiplayer.ClientPacketListener} uses this to set offers for the client side MerchantContainer.
      */
     public void setOffers(MerchantOffers offers) {
         this.trader.overrideOffers(offers);

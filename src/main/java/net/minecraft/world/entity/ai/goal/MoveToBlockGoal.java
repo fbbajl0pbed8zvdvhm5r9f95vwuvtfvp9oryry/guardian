@@ -119,7 +119,7 @@ public abstract class MoveToBlockGoal extends Goal {
     }
 
     /**
-     * Searches and sets new destination block and returns true if a suitable block (specified in {@link net.minecraft.entity.ai.EntityAIMoveToBlock#shouldMoveTo(World, BlockPos) EntityAIMoveToBlock#shouldMoveTo(World, BlockPos)}) can be found.
+     * Searches and sets new destination block and returns true if a suitable block (specified in {@link #isValidTarget(net.minecraft.world.level.LevelReader, net.minecraft.core.BlockPos)}) can be found.
      */
     protected boolean findNearestBlock() {
         int i = this.searchRange;
@@ -145,7 +145,7 @@ public abstract class MoveToBlockGoal extends Goal {
     }
 
     /**
-     * Return true to set given position as destination
+     * Return {@code true} to set given position as destination
      */
     protected abstract boolean isValidTarget(LevelReader level, BlockPos pos);
 }

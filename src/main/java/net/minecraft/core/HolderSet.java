@@ -4,13 +4,13 @@ import com.mojang.datafixers.util.Either;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
-import java.util.Random;
 import java.util.Set;
 import java.util.Spliterator;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -21,7 +21,7 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
 
     Either<TagKey<T>, List<Holder<T>>> unwrap();
 
-    Optional<Holder<T>> getRandomElement(Random random);
+    Optional<Holder<T>> getRandomElement(RandomSource random);
 
     Holder<T> get(int index);
 
@@ -39,12 +39,12 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
     }
 
     @SafeVarargs
-    static <E, T> HolderSet.Direct<T> direct(Function<E, Holder<T>> function, E... objects) {
-        return direct(Stream.of(objects).map(function).toList());
+    static <E, T> HolderSet.Direct<T> direct(Function<E, Holder<T>> holderFactory, E... values) {
+        return direct(Stream.of(values).map(holderFactory).toList());
     }
 
-    static <E, T> HolderSet.Direct<T> direct(Function<E, Holder<T>> function, List<E> list) {
-        return direct(list.stream().map(function).toList());
+    static <E, T> HolderSet.Direct<T> direct(Function<E, Holder<T>> holderFactory, List<E> values) {
+        return direct(values.stream().map(holderFactory).toList());
     }
 
     class Direct<T> extends HolderSet.ListBacked<T> {
@@ -106,7 +106,7 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
         }
 
         @Override
-        public Optional<Holder<T>> getRandomElement(Random random) {
+        public Optional<Holder<T>> getRandomElement(RandomSource random) {
             return Util.getRandomSafe(this.contents(), random);
         }
 

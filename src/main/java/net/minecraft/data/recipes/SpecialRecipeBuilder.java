@@ -32,26 +32,17 @@ public class SpecialRecipeBuilder {
                 return SpecialRecipeBuilder.this.serializer;
             }
 
-            /**
-             * Gets the ID for the recipe.
-             */
             @Override
             public ResourceLocation getId() {
                 return new ResourceLocation(id);
             }
 
-            /**
-             * Gets the JSON for the advancement that unlocks this recipe. Null if there is no advancement.
-             */
             @Nullable
             @Override
             public JsonObject serializeAdvancement() {
                 return null;
             }
 
-            /**
-             * Gets the ID for the advancement associated with this recipe. Should not be null if {@link #getAdvancementJson} is non-null.
-             */
             @Override
             public ResourceLocation getAdvancementId() {
                 return new ResourceLocation("");

@@ -7,17 +7,17 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.ConfiguredStructureTags;
+import net.minecraft.tags.StructureTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -41,7 +41,7 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
@@ -338,14 +338,14 @@ public class VillagerTrades {
                         new VillagerTrades.ItemListing[]{
                             new VillagerTrades.EmeraldForItems(Items.GLASS_PANE, 11, 16, 10),
                             new VillagerTrades.TreasureMapForEmeralds(
-                                13, ConfiguredStructureTags.ON_OCEAN_EXPLORER_MAPS, "filled_map.monument", MapDecoration.Type.MONUMENT, 12, 5
+                                13, StructureTags.ON_OCEAN_EXPLORER_MAPS, "filled_map.monument", MapDecoration.Type.MONUMENT, 12, 5
                             )
                         },
                         3,
                         new VillagerTrades.ItemListing[]{
                             new VillagerTrades.EmeraldForItems(Items.COMPASS, 1, 12, 20),
                             new VillagerTrades.TreasureMapForEmeralds(
-                                14, ConfiguredStructureTags.ON_WOODLAND_EXPLORER_MAPS, "filled_map.mansion", MapDecoration.Type.MANSION, 12, 10
+                                14, StructureTags.ON_WOODLAND_EXPLORER_MAPS, "filled_map.mansion", MapDecoration.Type.MANSION, 12, 10
                             )
                         },
                         4,
@@ -673,6 +673,7 @@ public class VillagerTrades {
                 new VillagerTrades.ItemsForEmeralds(Items.JUNGLE_SAPLING, 5, 1, 8, 1),
                 new VillagerTrades.ItemsForEmeralds(Items.OAK_SAPLING, 5, 1, 8, 1),
                 new VillagerTrades.ItemsForEmeralds(Items.SPRUCE_SAPLING, 5, 1, 8, 1),
+                new VillagerTrades.ItemsForEmeralds(Items.MANGROVE_PROPAGULE, 5, 1, 8, 1),
                 new VillagerTrades.ItemsForEmeralds(Items.RED_DYE, 1, 3, 12, 1),
                 new VillagerTrades.ItemsForEmeralds(Items.WHITE_DYE, 1, 3, 12, 1),
                 new VillagerTrades.ItemsForEmeralds(Items.BLUE_DYE, 1, 3, 12, 1),
@@ -739,18 +740,18 @@ public class VillagerTrades {
         }
 
         @Override
-        public MerchantOffer getOffer(Entity trader, Random rand) {
+        public MerchantOffer getOffer(Entity trader, RandomSource random) {
             ItemStack itemStack = new ItemStack(Items.EMERALD, this.value);
             ItemStack itemStack2 = new ItemStack(this.item);
             if (this.item instanceof DyeableArmorItem) {
                 List<DyeItem> list = Lists.newArrayList();
-                list.add(getRandomDye(rand));
-                if (rand.nextFloat() > 0.7F) {
-                    list.add(getRandomDye(rand));
+                list.add(getRandomDye(random));
+                if (random.nextFloat() > 0.7F) {
+                    list.add(getRandomDye(random));
                 }
 
-                if (rand.nextFloat() > 0.8F) {
-                    list.add(getRandomDye(rand));
+                if (random.nextFloat() > 0.8F) {
+                    list.add(getRandomDye(random));
                 }
 
                 itemStack2 = DyeableLeatherItem.dyeArmor(itemStack2, list);
@@ -759,7 +760,7 @@ public class VillagerTrades {
             return new MerchantOffer(itemStack, itemStack2, this.maxUses, this.villagerXp, 0.2F);
         }
 
-        private static DyeItem getRandomDye(Random random) {
+        private static DyeItem getRandomDye(RandomSource random) {
             return DyeItem.byColor(DyeColor.byId(random.nextInt(16)));
         }
     }
@@ -780,7 +781,7 @@ public class VillagerTrades {
         }
 
         @Override
-        public MerchantOffer getOffer(Entity trader, Random rand) {
+        public MerchantOffer getOffer(Entity trader, RandomSource random) {
             ItemStack itemStack = new ItemStack(this.item, this.cost);
             return new MerchantOffer(itemStack, new ItemStack(Items.EMERALD), this.maxUses, this.villagerXp, this.priceMultiplier);
         }
@@ -804,7 +805,7 @@ public class VillagerTrades {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity trader, Random rand) {
+        public MerchantOffer getOffer(Entity trader, RandomSource random) {
             if (trader instanceof VillagerDataHolder) {
                 ItemStack itemStack = new ItemStack(this.trades.get(((VillagerDataHolder)trader).getVillagerData().getType()), this.cost);
                 return new MerchantOffer(itemStack, new ItemStack(Items.EMERALD), this.maxUses, this.villagerXp, 0.05F);
@@ -822,12 +823,12 @@ public class VillagerTrades {
         }
 
         @Override
-        public MerchantOffer getOffer(Entity trader, Random rand) {
+        public MerchantOffer getOffer(Entity trader, RandomSource random) {
             List<Enchantment> list = Registry.ENCHANTMENT.stream().filter(Enchantment::isTradeable).collect(Collectors.toList());
-            Enchantment enchantment = list.get(rand.nextInt(list.size()));
-            int i = Mth.nextInt(rand, enchantment.getMinLevel(), enchantment.getMaxLevel());
+            Enchantment enchantment = list.get(random.nextInt(list.size()));
+            int i = Mth.nextInt(random, enchantment.getMinLevel(), enchantment.getMaxLevel());
             ItemStack itemStack = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, i));
-            int j = 2 + rand.nextInt(5 + i * 10) + 3 * i;
+            int j = 2 + random.nextInt(5 + i * 10) + 3 * i;
             if (enchantment.isTreasureOnly()) {
                 j *= 2;
             }
@@ -860,9 +861,9 @@ public class VillagerTrades {
         }
 
         @Override
-        public MerchantOffer getOffer(Entity trader, Random rand) {
-            int i = 5 + rand.nextInt(15);
-            ItemStack itemStack = EnchantmentHelper.enchantItem(rand, new ItemStack(this.itemStack.getItem()), i, false);
+        public MerchantOffer getOffer(Entity trader, RandomSource random) {
+            int i = 5 + random.nextInt(15);
+            ItemStack itemStack = EnchantmentHelper.enchantItem(random, new ItemStack(this.itemStack.getItem()), i, false);
             int j = Math.min(this.baseEmeraldCost + i, 64);
             ItemStack itemStack2 = new ItemStack(Items.EMERALD, j);
             return new MerchantOffer(itemStack2, itemStack, this.maxUses, this.villagerXp, this.priceMultiplier);
@@ -871,7 +872,7 @@ public class VillagerTrades {
 
     public interface ItemListing {
         @Nullable
-        MerchantOffer getOffer(Entity trader, Random random);
+        MerchantOffer getOffer(Entity trader, RandomSource random);
     }
 
     static class ItemsAndEmeraldsToItems implements VillagerTrades.ItemListing {
@@ -901,7 +902,7 @@ public class VillagerTrades {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity trader, Random rand) {
+        public MerchantOffer getOffer(Entity trader, RandomSource random) {
             return new MerchantOffer(
                 new ItemStack(Items.EMERALD, this.emeraldCost),
                 new ItemStack(this.fromItem.getItem(), this.fromCount),
@@ -947,7 +948,7 @@ public class VillagerTrades {
         }
 
         @Override
-        public MerchantOffer getOffer(Entity trader, Random rand) {
+        public MerchantOffer getOffer(Entity trader, RandomSource random) {
             return new MerchantOffer(
                 new ItemStack(Items.EMERALD, this.emeraldCost),
                 new ItemStack(this.itemStack.getItem(), this.numberOfItems),
@@ -973,7 +974,7 @@ public class VillagerTrades {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity trader, Random random) {
+        public MerchantOffer getOffer(Entity trader, RandomSource random) {
             ItemStack itemStack = new ItemStack(Items.SUSPICIOUS_STEW, 1);
             SuspiciousStewItem.saveMobEffect(itemStack, this.effect, this.duration);
             return new MerchantOffer(new ItemStack(Items.EMERALD, 1), itemStack, 12, this.xp, this.priceMultiplier);
@@ -1005,13 +1006,13 @@ public class VillagerTrades {
         }
 
         @Override
-        public MerchantOffer getOffer(Entity trader, Random rand) {
+        public MerchantOffer getOffer(Entity trader, RandomSource random) {
             ItemStack itemStack = new ItemStack(Items.EMERALD, this.emeraldCost);
             List<Potion> list = Registry.POTION
                 .stream()
                 .filter(potionx -> !potionx.getEffects().isEmpty() && PotionBrewing.isBrewablePotion(potionx))
                 .collect(Collectors.toList());
-            Potion potion = list.get(rand.nextInt(list.size()));
+            Potion potion = list.get(random.nextInt(list.size()));
             ItemStack itemStack2 = PotionUtils.setPotion(new ItemStack(this.toItem.getItem(), this.toCount), potion);
             return new MerchantOffer(itemStack, new ItemStack(this.fromItem, this.fromCount), itemStack2, this.maxUses, this.villagerXp, this.priceMultiplier);
         }
@@ -1019,19 +1020,14 @@ public class VillagerTrades {
 
     static class TreasureMapForEmeralds implements VillagerTrades.ItemListing {
         private final int emeraldCost;
-        private final TagKey<ConfiguredStructureFeature<?, ?>> destination;
+        private final TagKey<Structure> destination;
         private final String displayName;
         private final MapDecoration.Type destinationType;
         private final int maxUses;
         private final int villagerXp;
 
         public TreasureMapForEmeralds(
-            int emeraldCost,
-            TagKey<ConfiguredStructureFeature<?, ?>> destination,
-            String displayName,
-            MapDecoration.Type destinationType,
-            int maxUses,
-            int villagerXp
+            int emeraldCost, TagKey<Structure> destination, String displayName, MapDecoration.Type destinationType, int maxUses, int villagerXp
         ) {
             this.emeraldCost = emeraldCost;
             this.destination = destination;
@@ -1043,16 +1039,16 @@ public class VillagerTrades {
 
         @Nullable
         @Override
-        public MerchantOffer getOffer(Entity trader, Random rand) {
+        public MerchantOffer getOffer(Entity trader, RandomSource random) {
             if (!(trader.level instanceof ServerLevel serverLevel)) {
                 return null;
             } else {
-                BlockPos blockPos = serverLevel.findNearestMapFeature(this.destination, trader.blockPosition(), 100, true);
+                BlockPos blockPos = serverLevel.findNearestMapStructure(this.destination, trader.blockPosition(), 100, true);
                 if (blockPos != null) {
                     ItemStack itemStack = MapItem.create(serverLevel, blockPos.getX(), blockPos.getZ(), (byte)2, true, true);
                     MapItem.renderBiomePreviewMap(serverLevel, itemStack);
                     MapItemSavedData.addTargetDecoration(itemStack, blockPos, "+", this.destinationType);
-                    itemStack.setHoverName(new TranslatableComponent(this.displayName));
+                    itemStack.setHoverName(Component.translatable(this.displayName));
                     return new MerchantOffer(
                         new ItemStack(Items.EMERALD, this.emeraldCost), new ItemStack(Items.COMPASS), itemStack, this.maxUses, this.villagerXp, 0.2F
                     );

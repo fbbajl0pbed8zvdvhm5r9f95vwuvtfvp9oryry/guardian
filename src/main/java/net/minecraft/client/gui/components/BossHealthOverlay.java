@@ -52,17 +52,20 @@ public class BossHealthOverlay extends GuiComponent {
     }
 
     private void drawBar(PoseStack poseStack, int x, int y, BossEvent bossEvent) {
-        this.blit(poseStack, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2, 182, 5);
-        if (bossEvent.getOverlay() != BossEvent.BossBarOverlay.PROGRESS) {
-            this.blit(poseStack, x, y, 0, 80 + (bossEvent.getOverlay().ordinal() - 1) * 5 * 2, 182, 5);
-        }
-
+        this.drawBar(poseStack, x, y, bossEvent, 182, 0);
         int i = (int)(bossEvent.getProgress() * 183.0F);
         if (i > 0) {
-            this.blit(poseStack, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2 + 5, i, 5);
-            if (bossEvent.getOverlay() != BossEvent.BossBarOverlay.PROGRESS) {
-                this.blit(poseStack, x, y, 0, 80 + (bossEvent.getOverlay().ordinal() - 1) * 5 * 2 + 5, i, 5);
-            }
+            this.drawBar(poseStack, x, y, bossEvent, i, 5);
+        }
+    }
+
+    private void drawBar(PoseStack poseStack, int i, int j, BossEvent bossEvent, int k, int l) {
+        this.blit(poseStack, i, j, 0, bossEvent.getColor().ordinal() * 5 * 2 + l, k, 5);
+        if (bossEvent.getOverlay() != BossEvent.BossBarOverlay.PROGRESS) {
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            this.blit(poseStack, i, j, 0, 80 + (bossEvent.getOverlay().ordinal() - 1) * 5 * 2 + l, k, 5);
+            RenderSystem.disableBlend();
         }
     }
 

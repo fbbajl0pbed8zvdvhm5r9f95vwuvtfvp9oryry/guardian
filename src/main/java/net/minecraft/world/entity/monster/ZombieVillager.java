@@ -44,7 +44,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.gameevent.GameEvent;
 import org.slf4j.Logger;
 
 public class ZombieVillager extends Zombie implements VillagerDataHolder {
@@ -160,7 +159,6 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
                     this.startConverting(player.getUUID(), this.random.nextInt(2401) + 3600);
                 }
 
-                this.gameEvent(GameEvent.MOB_INTERACT, this.eyeBlockPosition());
                 return InteractionResult.SUCCESS;
             } else {
                 return InteractionResult.CONSUME;
@@ -251,6 +249,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
 
         villager.setVillagerXp(this.villagerXp);
         villager.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(villager.blockPosition()), MobSpawnType.CONVERSION, null, null);
+        villager.refreshBrain(serverLevel);
         if (this.conversionStarter != null) {
             Player player = serverLevel.getPlayerByUUID(this.conversionStarter);
             if (player instanceof ServerPlayer) {
@@ -343,13 +342,13 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     }
 
     @Override
-    public void setVillagerData(VillagerData villagerData) {
-        VillagerData villagerData2 = this.getVillagerData();
-        if (villagerData2.getProfession() != villagerData.getProfession()) {
+    public void setVillagerData(VillagerData data) {
+        VillagerData villagerData = this.getVillagerData();
+        if (villagerData.getProfession() != data.getProfession()) {
             this.tradeOffers = null;
         }
 
-        this.entityData.set(DATA_VILLAGER_DATA, villagerData);
+        this.entityData.set(DATA_VILLAGER_DATA, data);
     }
 
     @Override

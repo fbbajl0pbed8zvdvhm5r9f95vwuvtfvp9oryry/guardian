@@ -3,6 +3,7 @@ package net.minecraft;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -53,7 +54,7 @@ public class SystemReport {
         this.ignoreErrors("hardware", () -> this.putHardware(new SystemInfo()));
         this.setDetail("JVM Flags", () -> {
             List<String> list = Util.getVmArguments().collect(Collectors.toList());
-            return String.format("%d total; %s", list.size(), String.join(" ", list));
+            return String.format(Locale.ROOT, "%d total; %s", list.size(), String.join(" ", list));
         });
     }
 
@@ -89,18 +90,18 @@ public class SystemReport {
         int i = 0;
 
         for (PhysicalMemory physicalMemory : memorySlots) {
-            String string = String.format("Memory slot #%d ", i++);
-            this.setDetail(string + "capacity (MB)", () -> String.format("%.2f", (float)physicalMemory.getCapacity() / 1048576.0F));
-            this.setDetail(string + "clockSpeed (GHz)", () -> String.format("%.2f", (float)physicalMemory.getClockSpeed() / 1.0E9F));
+            String string = String.format(Locale.ROOT, "Memory slot #%d ", i++);
+            this.setDetail(string + "capacity (MB)", () -> String.format(Locale.ROOT, "%.2f", (float)physicalMemory.getCapacity() / 1048576.0F));
+            this.setDetail(string + "clockSpeed (GHz)", () -> String.format(Locale.ROOT, "%.2f", (float)physicalMemory.getClockSpeed() / 1.0E9F));
             this.setDetail(string + "type", physicalMemory::getMemoryType);
         }
     }
 
     private void putVirtualMemory(VirtualMemory memory) {
-        this.setDetail("Virtual memory max (MB)", () -> String.format("%.2f", (float)memory.getVirtualMax() / 1048576.0F));
-        this.setDetail("Virtual memory used (MB)", () -> String.format("%.2f", (float)memory.getVirtualInUse() / 1048576.0F));
-        this.setDetail("Swap memory total (MB)", () -> String.format("%.2f", (float)memory.getSwapTotal() / 1048576.0F));
-        this.setDetail("Swap memory used (MB)", () -> String.format("%.2f", (float)memory.getSwapUsed() / 1048576.0F));
+        this.setDetail("Virtual memory max (MB)", () -> String.format(Locale.ROOT, "%.2f", (float)memory.getVirtualMax() / 1048576.0F));
+        this.setDetail("Virtual memory used (MB)", () -> String.format(Locale.ROOT, "%.2f", (float)memory.getVirtualInUse() / 1048576.0F));
+        this.setDetail("Swap memory total (MB)", () -> String.format(Locale.ROOT, "%.2f", (float)memory.getSwapTotal() / 1048576.0F));
+        this.setDetail("Swap memory used (MB)", () -> String.format(Locale.ROOT, "%.2f", (float)memory.getSwapUsed() / 1048576.0F));
     }
 
     private void putMemory(GlobalMemory memory) {
@@ -112,10 +113,10 @@ public class SystemReport {
         int i = 0;
 
         for (GraphicsCard graphicsCard : gpus) {
-            String string = String.format("Graphics card #%d ", i++);
+            String string = String.format(Locale.ROOT, "Graphics card #%d ", i++);
             this.setDetail(string + "name", graphicsCard::getName);
             this.setDetail(string + "vendor", graphicsCard::getVendor);
-            this.setDetail(string + "VRAM (MB)", () -> String.format("%.2f", (float)graphicsCard.getVRam() / 1048576.0F));
+            this.setDetail(string + "VRAM (MB)", () -> String.format(Locale.ROOT, "%.2f", (float)graphicsCard.getVRam() / 1048576.0F));
             this.setDetail(string + "deviceId", graphicsCard::getDeviceId);
             this.setDetail(string + "versionInfo", graphicsCard::getVersionInfo);
         }
@@ -127,7 +128,7 @@ public class SystemReport {
         this.setDetail("Processor Name", processorIdentifier::getName);
         this.setDetail("Identifier", processorIdentifier::getIdentifier);
         this.setDetail("Microarchitecture", processorIdentifier::getMicroarchitecture);
-        this.setDetail("Frequency (GHz)", () -> String.format("%.2f", (float)processorIdentifier.getVendorFreq() / 1.0E9F));
+        this.setDetail("Frequency (GHz)", () -> String.format(Locale.ROOT, "%.2f", (float)processorIdentifier.getVendorFreq() / 1.0E9F));
         this.setDetail("Number of physical packages", () -> String.valueOf(cpu.getPhysicalPackageCount()));
         this.setDetail("Number of physical CPUs", () -> String.valueOf(cpu.getPhysicalProcessorCount()));
         this.setDetail("Number of logical CPUs", () -> String.valueOf(cpu.getLogicalProcessorCount()));

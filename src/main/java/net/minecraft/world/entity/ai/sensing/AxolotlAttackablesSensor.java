@@ -8,7 +8,7 @@ public class AxolotlAttackablesSensor extends NearestVisibleLivingEntitySensor {
     public static final float TARGET_DETECTION_DISTANCE = 8.0F;
 
     /**
-     * @return if the second entity is hostile to the axlotl or is huntable by it
+     * @return if the second entity is hostile to the axolotl or is huntable by it
      */
     @Override
     protected boolean isMatchingEntity(LivingEntity attacker, LivingEntity target) {

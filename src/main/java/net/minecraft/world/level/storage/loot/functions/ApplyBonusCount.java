@@ -7,11 +7,11 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -100,7 +100,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
         }
 
         @Override
-        public int calculateNewCount(Random random, int originalCount, int enchantmentLevel) {
+        public int calculateNewCount(RandomSource random, int originalCount, int enchantmentLevel) {
             for (int i = 0; i < enchantmentLevel + this.extraRounds; i++) {
                 if (random.nextFloat() < this.probability) {
                     originalCount++;
@@ -129,7 +129,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
     }
 
     interface Formula {
-        int calculateNewCount(Random random, int originalCount, int enchantmentLevel);
+        int calculateNewCount(RandomSource random, int originalCount, int enchantmentLevel);
 
         void serializeParams(JsonObject json, JsonSerializationContext serializationContext);
 
@@ -147,7 +147,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
         public static final ResourceLocation TYPE = new ResourceLocation("ore_drops");
 
         @Override
-        public int calculateNewCount(Random random, int originalCount, int enchantmentLevel) {
+        public int calculateNewCount(RandomSource random, int originalCount, int enchantmentLevel) {
             if (enchantmentLevel > 0) {
                 int i = random.nextInt(enchantmentLevel + 2) - 1;
                 if (i < 0) {
@@ -223,7 +223,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
         }
 
         @Override
-        public int calculateNewCount(Random random, int originalCount, int enchantmentLevel) {
+        public int calculateNewCount(RandomSource random, int originalCount, int enchantmentLevel) {
             return originalCount + random.nextInt(this.bonusMultiplier * enchantmentLevel + 1);
         }
 

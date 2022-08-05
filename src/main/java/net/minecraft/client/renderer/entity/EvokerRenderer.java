@@ -17,23 +17,12 @@ public class EvokerRenderer<T extends SpellcasterIllager> extends IllagerRendere
     public EvokerRenderer(EntityRendererProvider.Context context) {
         super(context, new IllagerModel<>(context.bakeLayer(ModelLayers.EVOKER)), 0.5F);
         this.addLayer(
-            new ItemInHandLayer<T, IllagerModel<T>>(this) {
+            new ItemInHandLayer<T, IllagerModel<T>>(this, context.getItemInHandRenderer()) {
                 public void render(
-                    PoseStack matrixStack,
-                    MultiBufferSource buffer,
-                    int packedLight,
-                    T livingEntity,
-                    float limbSwing,
-                    float limbSwingAmount,
-                    float partialTicks,
-                    float ageInTicks,
-                    float netHeadYaw,
-                    float headPitch
+                    PoseStack poseStack, MultiBufferSource multiBufferSource, int i, T spellcasterIllager, float f, float g, float h, float j, float k, float l
                 ) {
-                    if (livingEntity.isCastingSpell()) {
-                        super.render(
-                            matrixStack, buffer, packedLight, livingEntity, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch
-                        );
+                    if (spellcasterIllager.isCastingSpell()) {
+                        super.render(poseStack, multiBufferSource, i, spellcasterIllager, f, g, h, j, k, l);
                     }
                 }
             }

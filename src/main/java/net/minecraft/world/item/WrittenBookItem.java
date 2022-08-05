@@ -10,8 +10,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.InteractionHand;
@@ -80,7 +78,7 @@ public class WrittenBookItem extends Item {
         if (compoundTag != null) {
             String string = compoundTag.getString("title");
             if (!StringUtil.isNullOrEmpty(string)) {
-                return new TextComponent(string);
+                return Component.literal(string);
             }
         }
 
@@ -88,7 +86,7 @@ public class WrittenBookItem extends Item {
     }
 
     /**
-     * allows items to add custom lines of information to the mouseover description
+     * Allows items to add custom lines of information to the mouseover description.
      */
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
@@ -96,15 +94,15 @@ public class WrittenBookItem extends Item {
             CompoundTag compoundTag = stack.getTag();
             String string = compoundTag.getString("author");
             if (!StringUtil.isNullOrEmpty(string)) {
-                tooltip.add(new TranslatableComponent("book.byAuthor", string).withStyle(ChatFormatting.GRAY));
+                tooltip.add(Component.translatable("book.byAuthor", string).withStyle(ChatFormatting.GRAY));
             }
 
-            tooltip.add(new TranslatableComponent("book.generation." + compoundTag.getInt("generation")).withStyle(ChatFormatting.GRAY));
+            tooltip.add(Component.translatable("book.generation." + compoundTag.getInt("generation")).withStyle(ChatFormatting.GRAY));
         }
     }
 
     /**
-     * Called when this item is used when targetting a Block
+     * Called when this item is used when targeting a Block
      */
     @Override
     public InteractionResult useOn(UseOnContext context) {
@@ -140,19 +138,34 @@ public class WrittenBookItem extends Item {
             }
 
             ListTag listTag = compoundTag.getList("pages", 8);
+            ListTag listTag2 = new ListTag();
 
             for (int i = 0; i < listTag.size(); i++) {
-                listTag.set(i, StringTag.valueOf(resolvePage(resolvingSource, resolvingPlayer, listTag.getString(i))));
+                String string = resolvePage(resolvingSource, resolvingPlayer, listTag.getString(i));
+                if (string.length() > 32767) {
+                    return false;
+                }
+
+                listTag2.add(i, StringTag.valueOf(string));
             }
 
             if (compoundTag.contains("filtered_pages", 10)) {
                 CompoundTag compoundTag2 = compoundTag.getCompound("filtered_pages");
+                CompoundTag compoundTag3 = new CompoundTag();
 
-                for (String string : compoundTag2.getAllKeys()) {
-                    compoundTag2.putString(string, resolvePage(resolvingSource, resolvingPlayer, compoundTag2.getString(string)));
+                for (String string2 : compoundTag2.getAllKeys()) {
+                    String string3 = resolvePage(resolvingSource, resolvingPlayer, compoundTag2.getString(string2));
+                    if (string3.length() > 32767) {
+                        return false;
+                    }
+
+                    compoundTag3.putString(string2, string3);
                 }
+
+                compoundTag.put("filtered_pages", compoundTag3);
             }
 
+            compoundTag.put("pages", listTag2);
             return true;
         } else {
             return false;
@@ -165,14 +178,14 @@ public class WrittenBookItem extends Item {
             component2 = Component.Serializer.fromJsonLenient(resolvingPageContents);
             component2 = ComponentUtils.updateForEntity(resolvingSource, component2, resolvingPlayer, 0);
         } catch (Exception exception) {
-            component2 = new TextComponent(resolvingPageContents);
+            component2 = Component.literal(resolvingPageContents);
         }
 
         return Component.Serializer.toJson(component2);
     }
 
     /**
-     * Returns true if this item has an enchantment glint. By default, this returns <code>stack.isItemEnchanted()</code>, but other items can override it (for instance, written books always return true).
+     * Returns {@code true} if this item has an enchantment glint. By default, this returns <code>stack.isItemEnchanted()</code>, but other items can override it (for instance, written books always return true).
      * 
      * Note that if you override this method, you generally want to also call the super version (on {@link Item}) to get the glint for enchanted items. Of course, that is unnecessary if the overwritten version always returns true.
      */

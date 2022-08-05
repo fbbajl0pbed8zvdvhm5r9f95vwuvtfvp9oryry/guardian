@@ -43,24 +43,29 @@ public interface MultiLineLabel {
         public int getLineCount() {
             return 0;
         }
+
+        @Override
+        public int getWidth() {
+            return 0;
+        }
     };
 
-    static MultiLineLabel create(Font font, FormattedText formattedText, int i) {
+    static MultiLineLabel create(Font font, FormattedText formattedText, int maxWidth) {
         return createFixed(
             font,
-            font.split(formattedText, i)
+            font.split(formattedText, maxWidth)
                 .stream()
                 .map(formattedCharSequence -> new MultiLineLabel.TextWithWidth(formattedCharSequence, font.width(formattedCharSequence)))
                 .collect(ImmutableList.toImmutableList())
         );
     }
 
-    static MultiLineLabel create(Font font, FormattedText formattedText, int i, int j) {
+    static MultiLineLabel create(Font font, FormattedText formattedText, int maxWidth, int maxLines) {
         return createFixed(
             font,
-            font.split(formattedText, i)
+            font.split(formattedText, maxWidth)
                 .stream()
-                .limit(j)
+                .limit(maxLines)
                 .map(formattedCharSequence -> new MultiLineLabel.TextWithWidth(formattedCharSequence, font.width(formattedCharSequence)))
                 .collect(ImmutableList.toImmutableList())
         );
@@ -86,8 +91,10 @@ public interface MultiLineLabel {
         );
     }
 
-    static MultiLineLabel createFixed(final Font font, final List<MultiLineLabel.TextWithWidth> list) {
-        return list.isEmpty() ? EMPTY : new MultiLineLabel() {
+    static MultiLineLabel createFixed(final Font font, final List<MultiLineLabel.TextWithWidth> textList) {
+        return textList.isEmpty() ? EMPTY : new MultiLineLabel() {
+            private final int width = textList.stream().mapToInt(textWithWidth -> textWithWidth.width).max().orElse(0);
+
             @Override
             public int renderCentered(PoseStack poseStack, int width, int textWithWidthList) {
                 return this.renderCentered(poseStack, width, textWithWidthList, 9, 16777215);
@@ -97,7 +104,7 @@ public interface MultiLineLabel {
             public int renderCentered(PoseStack poseStack, int width, int x, int y, int color) {
                 int i = x;
 
-                for (MultiLineLabel.TextWithWidth textWithWidth : list) {
+                for (MultiLineLabel.TextWithWidth textWithWidth : textList) {
                     font.drawShadow(poseStack, textWithWidth.text, width - textWithWidth.width / 2, i, color);
                     i += y;
                 }
@@ -109,7 +116,7 @@ public interface MultiLineLabel {
             public int renderLeftAligned(PoseStack poseStack, int x, int y, int lineHeight, int color) {
                 int i = y;
 
-                for (MultiLineLabel.TextWithWidth textWithWidth : list) {
+                for (MultiLineLabel.TextWithWidth textWithWidth : textList) {
                     font.drawShadow(poseStack, textWithWidth.text, x, i, color);
                     i += lineHeight;
                 }
@@ -121,7 +128,7 @@ public interface MultiLineLabel {
             public int renderLeftAlignedNoShadow(PoseStack poseStack, int x, int y, int lineHeight, int color) {
                 int i = y;
 
-                for (MultiLineLabel.TextWithWidth textWithWidth : list) {
+                for (MultiLineLabel.TextWithWidth textWithWidth : textList) {
                     font.draw(poseStack, textWithWidth.text, x, i, color);
                     i += lineHeight;
                 }
@@ -131,15 +138,20 @@ public interface MultiLineLabel {
 
             @Override
             public void renderBackgroundCentered(PoseStack poseStack, int x, int y, int i, int j, int color) {
-                int k = list.stream().mapToInt(textWithWidth -> textWithWidth.width).max().orElse(0);
+                int k = textList.stream().mapToInt(textWithWidth -> textWithWidth.width).max().orElse(0);
                 if (k > 0) {
-                    GuiComponent.fill(poseStack, x - k / 2 - j, y - j, x + k / 2 + j, y + list.size() * i + j, color);
+                    GuiComponent.fill(poseStack, x - k / 2 - j, y - j, x + k / 2 + j, y + textList.size() * i + j, color);
                 }
             }
 
             @Override
             public int getLineCount() {
-                return list.size();
+                return textList.size();
+            }
+
+            @Override
+            public int getWidth() {
+                return this.width;
             }
         };
     }
@@ -155,6 +167,8 @@ public interface MultiLineLabel {
     void renderBackgroundCentered(PoseStack poseStack, int x, int y, int i, int j, int color);
 
     int getLineCount();
+
+    int getWidth();
 
     @Environment(EnvType.CLIENT)
     class TextWithWidth {

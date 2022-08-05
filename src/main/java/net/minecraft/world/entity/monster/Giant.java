@@ -25,7 +25,7 @@ public class Giant extends Monster {
 
     @Override
     public float getWalkTargetValue(BlockPos pos, LevelReader level) {
-        return level.getBrightness(pos) - 0.5F;
+        return level.getPathfindingCostFromLightLevels(pos);
     }
 }
 

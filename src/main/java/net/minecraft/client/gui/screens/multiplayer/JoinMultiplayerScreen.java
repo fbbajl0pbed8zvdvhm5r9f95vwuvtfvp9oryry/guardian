@@ -21,7 +21,6 @@ import net.minecraft.client.server.LanServer;
 import net.minecraft.client.server.LanServerDetection;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -46,7 +45,7 @@ public class JoinMultiplayerScreen extends Screen {
     private boolean initedOnce;
 
     public JoinMultiplayerScreen(Screen lastScreen) {
-        super(new TranslatableComponent("multiplayer.title"));
+        super(Component.translatable("multiplayer.title"));
         this.lastScreen = lastScreen;
     }
 
@@ -75,18 +74,18 @@ public class JoinMultiplayerScreen extends Screen {
 
         this.addWidget(this.serverSelectionList);
         this.selectButton = this.addRenderableWidget(
-            new Button(this.width / 2 - 154, this.height - 52, 100, 20, new TranslatableComponent("selectServer.select"), button -> this.joinSelectedServer())
+            new Button(this.width / 2 - 154, this.height - 52, 100, 20, Component.translatable("selectServer.select"), button -> this.joinSelectedServer())
         );
-        this.addRenderableWidget(new Button(this.width / 2 - 50, this.height - 52, 100, 20, new TranslatableComponent("selectServer.direct"), button -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 50, this.height - 52, 100, 20, Component.translatable("selectServer.direct"), button -> {
             this.editingServer = new ServerData(I18n.get("selectServer.defaultName"), "", false);
             this.minecraft.setScreen(new DirectJoinServerScreen(this, this::directJoinCallback, this.editingServer));
         }));
-        this.addRenderableWidget(new Button(this.width / 2 + 4 + 50, this.height - 52, 100, 20, new TranslatableComponent("selectServer.add"), button -> {
+        this.addRenderableWidget(new Button(this.width / 2 + 4 + 50, this.height - 52, 100, 20, Component.translatable("selectServer.add"), button -> {
             this.editingServer = new ServerData(I18n.get("selectServer.defaultName"), "", false);
             this.minecraft.setScreen(new EditServerScreen(this, this::addServerCallback, this.editingServer));
         }));
         this.editButton = this.addRenderableWidget(
-            new Button(this.width / 2 - 154, this.height - 28, 70, 20, new TranslatableComponent("selectServer.edit"), button -> {
+            new Button(this.width / 2 - 154, this.height - 28, 70, 20, Component.translatable("selectServer.edit"), button -> {
                 ServerSelectionList.Entry entry = this.serverSelectionList.getSelected();
                 if (entry instanceof ServerSelectionList.OnlineServerEntry) {
                     ServerData serverData = ((ServerSelectionList.OnlineServerEntry)entry).getServerData();
@@ -97,14 +96,14 @@ public class JoinMultiplayerScreen extends Screen {
             })
         );
         this.deleteButton = this.addRenderableWidget(
-            new Button(this.width / 2 - 74, this.height - 28, 70, 20, new TranslatableComponent("selectServer.delete"), button -> {
+            new Button(this.width / 2 - 74, this.height - 28, 70, 20, Component.translatable("selectServer.delete"), button -> {
                 ServerSelectionList.Entry entry = this.serverSelectionList.getSelected();
                 if (entry instanceof ServerSelectionList.OnlineServerEntry) {
                     String string = ((ServerSelectionList.OnlineServerEntry)entry).getServerData().name;
                     if (string != null) {
-                        Component component = new TranslatableComponent("selectServer.deleteQuestion");
-                        Component component2 = new TranslatableComponent("selectServer.deleteWarning", string);
-                        Component component3 = new TranslatableComponent("selectServer.deleteButton");
+                        Component component = Component.translatable("selectServer.deleteQuestion");
+                        Component component2 = Component.translatable("selectServer.deleteWarning", string);
+                        Component component3 = Component.translatable("selectServer.deleteButton");
                         Component component4 = CommonComponents.GUI_CANCEL;
                         this.minecraft.setScreen(new ConfirmScreen(this::deleteCallback, component, component2, component3, component4));
                     }
@@ -112,7 +111,7 @@ public class JoinMultiplayerScreen extends Screen {
             })
         );
         this.addRenderableWidget(
-            new Button(this.width / 2 + 4, this.height - 28, 70, 20, new TranslatableComponent("selectServer.refresh"), button -> this.refreshServerList())
+            new Button(this.width / 2 + 4, this.height - 28, 70, 20, Component.translatable("selectServer.refresh"), button -> this.refreshServerList())
         );
         this.addRenderableWidget(
             new Button(this.width / 2 + 4 + 76, this.height - 28, 75, 20, CommonComponents.GUI_CANCEL, button -> this.minecraft.setScreen(this.lastScreen))
@@ -175,8 +174,15 @@ public class JoinMultiplayerScreen extends Screen {
 
     private void addServerCallback(boolean confirmed) {
         if (confirmed) {
-            this.servers.add(this.editingServer);
-            this.servers.save();
+            ServerData serverData = this.servers.unhide(this.editingServer.ip);
+            if (serverData != null) {
+                serverData.copyNameIconFrom(this.editingServer);
+                this.servers.save();
+            } else {
+                this.servers.add(this.editingServer, false);
+                this.servers.save();
+            }
+
             this.serverSelectionList.setSelected((ServerSelectionList.Entry)null);
             this.serverSelectionList.updateOnlineServers(this.servers);
         }
@@ -186,7 +192,14 @@ public class JoinMultiplayerScreen extends Screen {
 
     private void directJoinCallback(boolean confirmed) {
         if (confirmed) {
-            this.join(this.editingServer);
+            ServerData serverData = this.servers.get(this.editingServer.ip);
+            if (serverData == null) {
+                this.servers.add(this.editingServer, true);
+                this.servers.save();
+                this.join(this.editingServer);
+            } else {
+                this.join(serverData);
+            }
         } else {
             this.minecraft.setScreen(this);
         }

@@ -3,9 +3,9 @@ package net.minecraft.world.level.levelgen.feature.stateproviders;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.Random;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
@@ -31,7 +31,7 @@ public class NoiseThresholdProvider extends NoiseBasedStateProvider {
 
     public NoiseThresholdProvider(
         long seed,
-        NormalNoise.NoiseParameters paramaters,
+        NormalNoise.NoiseParameters parameters,
         float scale,
         float threshold,
         float highChance,
@@ -39,7 +39,7 @@ public class NoiseThresholdProvider extends NoiseBasedStateProvider {
         List<BlockState> lowStates,
         List<BlockState> highStates
     ) {
-        super(seed, paramaters, scale);
+        super(seed, parameters, scale);
         this.threshold = threshold;
         this.highChance = highChance;
         this.defaultState = defaultState;
@@ -53,8 +53,8 @@ public class NoiseThresholdProvider extends NoiseBasedStateProvider {
     }
 
     @Override
-    public BlockState getState(Random random, BlockPos pos) {
-        double d = this.getNoiseValue(pos, this.scale);
+    public BlockState getState(RandomSource random, BlockPos state) {
+        double d = this.getNoiseValue(state, this.scale);
         if (d < this.threshold) {
             return Util.getRandom(this.lowStates, random);
         } else {

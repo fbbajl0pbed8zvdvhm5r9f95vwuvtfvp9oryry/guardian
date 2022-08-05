@@ -82,18 +82,18 @@ public class JumpOnBed extends Behavior<Mob> {
         mob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(pos, this.speedModifier, 0));
     }
 
-    private boolean nearBed(ServerLevel serverLevel, Mob mob) {
-        return this.onOrOverBed(serverLevel, mob) || this.getNearestBed(mob).isPresent();
+    private boolean nearBed(ServerLevel level, Mob mob) {
+        return this.onOrOverBed(level, mob) || this.getNearestBed(mob).isPresent();
     }
 
-    private boolean onOrOverBed(ServerLevel serverLevel, Mob mob) {
+    private boolean onOrOverBed(ServerLevel level, Mob mob) {
         BlockPos blockPos = mob.blockPosition();
         BlockPos blockPos2 = blockPos.below();
-        return this.isBed(serverLevel, blockPos) || this.isBed(serverLevel, blockPos2);
+        return this.isBed(level, blockPos) || this.isBed(level, blockPos2);
     }
 
-    private boolean onBedSurface(ServerLevel serverLevel, Mob mob) {
-        return this.isBed(serverLevel, mob.blockPosition());
+    private boolean onBedSurface(ServerLevel level, Mob mob) {
+        return this.isBed(level, mob.blockPosition());
     }
 
     private boolean isBed(ServerLevel level, BlockPos pos) {
@@ -104,12 +104,12 @@ public class JumpOnBed extends Behavior<Mob> {
         return mob.getBrain().getMemory(MemoryModuleType.NEAREST_BED);
     }
 
-    private boolean tiredOfWalking(ServerLevel serverLevel, Mob mob) {
-        return !this.onOrOverBed(serverLevel, mob) && this.remainingTimeToReachBed <= 0;
+    private boolean tiredOfWalking(ServerLevel level, Mob mob) {
+        return !this.onOrOverBed(level, mob) && this.remainingTimeToReachBed <= 0;
     }
 
-    private boolean tiredOfJumping(ServerLevel serverLevel, Mob mob) {
-        return this.onOrOverBed(serverLevel, mob) && this.remainingJumps <= 0;
+    private boolean tiredOfJumping(ServerLevel level, Mob mob) {
+        return this.onOrOverBed(level, mob) && this.remainingJumps <= 0;
     }
 }
 

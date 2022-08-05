@@ -1,10 +1,10 @@
 package net.minecraft.world.level.block;
 
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -25,14 +25,17 @@ public class FrostedIceBlock extends IceBlock {
         this.registerDefaultState(this.stateDefinition.any().setValue(AGE, 0));
     }
 
+    /**
+     * Performs a random tick on a block.
+     */
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         this.tick(state, level, pos, random);
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
-        if ((rand.nextInt(3) == 0 || this.fewerNeigboursThan(level, pos, 4))
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if ((random.nextInt(3) == 0 || this.fewerNeigboursThan(level, pos, 4))
             && level.getMaxLocalRawBrightness(pos) > 11 - state.getValue(AGE) - state.getLightBlock(level, pos)
             && this.slightlyMelt(state, level, pos)) {
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
@@ -41,11 +44,11 @@ public class FrostedIceBlock extends IceBlock {
                 mutableBlockPos.setWithOffset(pos, direction);
                 BlockState blockState = level.getBlockState(mutableBlockPos);
                 if (blockState.is(this) && !this.slightlyMelt(blockState, level, mutableBlockPos)) {
-                    level.scheduleTick(mutableBlockPos, this, Mth.nextInt(rand, 20, 40));
+                    level.scheduleTick(mutableBlockPos, this, Mth.nextInt(random, 20, 40));
                 }
             }
         } else {
-            level.scheduleTick(pos, this, Mth.nextInt(rand, 20, 40));
+            level.scheduleTick(pos, this, Mth.nextInt(random, 20, 40));
         }
     }
 

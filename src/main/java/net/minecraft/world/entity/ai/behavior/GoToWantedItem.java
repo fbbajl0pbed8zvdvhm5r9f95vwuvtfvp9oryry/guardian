@@ -35,7 +35,7 @@ public class GoToWantedItem<E extends LivingEntity> extends Behavior<E> {
 
     @Override
     protected boolean checkExtraStartConditions(ServerLevel level, E owner) {
-        return this.predicate.test(owner) && this.getClosestLovedItem(owner).closerThan(owner, this.maxDistToWalk);
+        return !this.isOnPickupCooldown(owner) && this.predicate.test(owner) && this.getClosestLovedItem(owner).closerThan(owner, this.maxDistToWalk);
     }
 
     @Override
@@ -43,8 +43,12 @@ public class GoToWantedItem<E extends LivingEntity> extends Behavior<E> {
         BehaviorUtils.setWalkAndLookTargetMemories(entity, this.getClosestLovedItem(entity), this.speedModifier, 0);
     }
 
-    private ItemEntity getClosestLovedItem(E livingEntity) {
-        return livingEntity.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM).get();
+    private boolean isOnPickupCooldown(E entity) {
+        return entity.getBrain().checkMemory(MemoryModuleType.ITEM_PICKUP_COOLDOWN_TICKS, MemoryStatus.VALUE_PRESENT);
+    }
+
+    private ItemEntity getClosestLovedItem(E entity) {
+        return entity.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM).get();
     }
 }
 

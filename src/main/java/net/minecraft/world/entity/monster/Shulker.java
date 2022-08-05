@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.game.ClientboundAddMobPacket;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -410,6 +410,7 @@ public class Shulker extends AbstractGolem implements Enemy {
                         this.setAttachFace(direction);
                         this.playSound(SoundEvents.SHULKER_TELEPORT, 1.0F, 1.0F);
                         this.setPos(blockPos2.getX() + 0.5, blockPos2.getY(), blockPos2.getZ() + 0.5);
+                        this.level.gameEvent(GameEvent.TELEPORT, blockPos, GameEvent.Context.of(this));
                         this.entityData.set(DATA_PEEK_ID, (byte)0);
                         this.setTarget(null);
                         return true;
@@ -519,10 +520,10 @@ public class Shulker extends AbstractGolem implements Enemy {
             if (peekAmount == 0) {
                 this.getAttribute(Attributes.ARMOR).addPermanentModifier(COVERED_ARMOR_MODIFIER);
                 this.playSound(SoundEvents.SHULKER_CLOSE, 1.0F, 1.0F);
-                this.gameEvent(GameEvent.SHULKER_CLOSE);
+                this.gameEvent(GameEvent.CONTAINER_CLOSE);
             } else {
                 this.playSound(SoundEvents.SHULKER_OPEN, 1.0F, 1.0F);
-                this.gameEvent(GameEvent.SHULKER_OPEN);
+                this.gameEvent(GameEvent.CONTAINER_OPEN);
             }
         }
 
@@ -539,14 +540,14 @@ public class Shulker extends AbstractGolem implements Enemy {
     }
 
     @Override
-    public void recreateFromPacket(ClientboundAddMobPacket packet) {
+    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
         super.recreateFromPacket(packet);
         this.yBodyRot = 0.0F;
         this.yBodyRotO = 0.0F;
     }
 
     /**
-     * The speed it takes to move the entityliving's rotationPitch through the faceEntity method. This is only currently use in wolves.
+     * The speed it takes to move the entity's rotationPitch through the faceEntity method. This is only currently use in wolves.
      */
     @Override
     public int getMaxHeadXRot() {
@@ -559,7 +560,7 @@ public class Shulker extends AbstractGolem implements Enemy {
     }
 
     /**
-     * Applies a velocity to the entities, to push them away from eachother.
+     * Applies a velocity to the entities, to push them away from each other.
      */
     @Override
     public void push(Entity entity) {
@@ -668,7 +669,7 @@ public class Shulker extends AbstractGolem implements Enemy {
         }
 
         /**
-         * Update the Head and Body rendenring angles
+         * Update the Head and Body rendering angles
          */
         @Override
         public void clientTick() {

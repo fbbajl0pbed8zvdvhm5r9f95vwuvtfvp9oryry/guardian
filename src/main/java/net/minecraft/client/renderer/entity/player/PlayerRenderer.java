@@ -25,7 +25,6 @@ import net.minecraft.client.renderer.entity.layers.PlayerItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.SpinAttackEffectLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -51,11 +50,11 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
                 new HumanoidModel(context.bakeLayer(useSlimModel ? ModelLayers.PLAYER_SLIM_OUTER_ARMOR : ModelLayers.PLAYER_OUTER_ARMOR))
             )
         );
-        this.addLayer(new PlayerItemInHandLayer<>(this));
+        this.addLayer(new PlayerItemInHandLayer<>(this, context.getItemInHandRenderer()));
         this.addLayer(new ArrowLayer<>(context, this));
         this.addLayer(new Deadmau5EarsLayer(this));
         this.addLayer(new CapeLayer(this));
-        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet()));
+        this.addLayer(new CustomHeadLayer<>(this, context.getModelSet(), context.getItemInHandRenderer()));
         this.addLayer(new ElytraLayer<>(this, context.getModelSet()));
         this.addLayer(new ParrotOnShoulderLayer<>(this, context.getModelSet()));
         this.addLayer(new SpinAttackEffectLayer<>(this, context.getModelSet()));
@@ -129,6 +128,10 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             if (useAnim == UseAnim.SPYGLASS) {
                 return HumanoidModel.ArmPose.SPYGLASS;
             }
+
+            if (useAnim == UseAnim.TOOT_HORN) {
+                return HumanoidModel.ArmPose.TOOT_HORN;
+            }
         } else if (!player.swinging && itemStack.is(Items.CROSSBOW) && CrossbowItem.isCharged(itemStack)) {
             return HumanoidModel.ArmPose.CROSSBOW_HOLD;
         }
@@ -158,7 +161,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
                 Score score = scoreboard.getOrCreatePlayerScore(entity.getScoreboardName(), objective);
                 super.renderNameTag(
                     entity,
-                    new TextComponent(Integer.toString(score.getScore())).append(" ").append(objective.getDisplayName()),
+                    Component.literal(Integer.toString(score.getScore())).append(" ").append(objective.getDisplayName()),
                     matrixStack,
                     buffer,
                     packedLight

@@ -9,13 +9,14 @@ import java.util.Deque;
 import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.blocks.BlockPredicateArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.level.block.Blocks;
@@ -26,14 +27,14 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class CloneCommands {
     private static final int MAX_CLONE_AREA = 32768;
-    private static final SimpleCommandExceptionType ERROR_OVERLAP = new SimpleCommandExceptionType(new TranslatableComponent("commands.clone.overlap"));
+    private static final SimpleCommandExceptionType ERROR_OVERLAP = new SimpleCommandExceptionType(Component.translatable("commands.clone.overlap"));
     private static final Dynamic2CommandExceptionType ERROR_AREA_TOO_LARGE = new Dynamic2CommandExceptionType(
-        (object, object2) -> new TranslatableComponent("commands.clone.toobig", object, object2)
+        (object, object2) -> Component.translatable("commands.clone.toobig", object, object2)
     );
-    private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(new TranslatableComponent("commands.clone.failed"));
+    private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.clone.failed"));
     public static final Predicate<BlockInWorld> FILTER_AIR = blockInWorld -> !blockInWorld.getState().isAir();
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("clone")
                 .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
@@ -160,7 +161,7 @@ public class CloneCommands {
                                         .then(
                                             Commands.literal("filtered")
                                                 .then(
-                                                    Commands.argument("filter", BlockPredicateArgument.blockPredicate())
+                                                    Commands.argument("filter", BlockPredicateArgument.blockPredicate(context))
                                                         .executes(
                                                             commandContext -> clone(
                                                                 commandContext.getSource(),
@@ -319,7 +320,7 @@ public class CloneCommands {
                 throw ERROR_FAILED.create();
             }
 
-            source.sendSuccess(new TranslatableComponent("commands.clone.success", m), true);
+            source.sendSuccess(Component.translatable("commands.clone.success", m), true);
             return m;
         } else {
             throw BlockPosArgument.ERROR_NOT_LOADED.create();

@@ -144,7 +144,7 @@ public class BrewingStandMenu extends AbstractContainerMenu {
         }
 
         /**
-         * Returns true if the given ItemStack is usable as a fuel in the brewing stand.
+         * Returns {@code true} if the given {@link net.minecraft.world.item.ItemStack} is usable as fuel in the brewing stand.
          */
         public static boolean mayPlaceItem(ItemStack itemStack) {
             return itemStack.is(Items.BLAZE_POWDER);
@@ -213,7 +213,7 @@ public class BrewingStandMenu extends AbstractContainerMenu {
         }
 
         /**
-         * Returns true if this itemstack can be filled with a potion
+         * Returns {@code true} if this {@link net.minecraft.world.item.ItemStack} can be filled with a potion.
          */
         public static boolean mayPlaceItem(ItemStack stack) {
             return stack.is(Items.POTION) || stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION) || stack.is(Items.GLASS_BOTTLE);

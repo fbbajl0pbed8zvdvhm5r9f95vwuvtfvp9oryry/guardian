@@ -12,17 +12,24 @@ public class ServerboundPlayerActionPacket implements Packet<ServerGamePacketLis
      * Status of the digging (started, ongoing, broken).
      */
     private final ServerboundPlayerActionPacket.Action action;
+    private final int sequence;
 
-    public ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action action, BlockPos pos, Direction direction) {
+    public ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action action, BlockPos pos, Direction direction, int sequence) {
         this.action = action;
         this.pos = pos.immutable();
         this.direction = direction;
+        this.sequence = sequence;
+    }
+
+    public ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action action, BlockPos pos, Direction direction) {
+        this(action, pos, direction, 0);
     }
 
     public ServerboundPlayerActionPacket(FriendlyByteBuf buffer) {
         this.action = buffer.readEnum(ServerboundPlayerActionPacket.Action.class);
         this.pos = buffer.readBlockPos();
         this.direction = Direction.from3DDataValue(buffer.readUnsignedByte());
+        this.sequence = buffer.readVarInt();
     }
 
     /**
@@ -33,6 +40,7 @@ public class ServerboundPlayerActionPacket implements Packet<ServerGamePacketLis
         buffer.writeEnum(this.action);
         buffer.writeBlockPos(this.pos);
         buffer.writeByte(this.direction.get3DDataValue());
+        buffer.writeVarInt(this.sequence);
     }
 
     /**
@@ -52,6 +60,10 @@ public class ServerboundPlayerActionPacket implements Packet<ServerGamePacketLis
 
     public ServerboundPlayerActionPacket.Action getAction() {
         return this.action;
+    }
+
+    public int getSequence() {
+        return this.sequence;
     }
 
     public enum Action {

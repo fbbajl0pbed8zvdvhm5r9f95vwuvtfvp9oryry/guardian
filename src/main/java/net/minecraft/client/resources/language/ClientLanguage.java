@@ -3,10 +3,10 @@ package net.minecraft.client.resources.language;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -35,15 +35,15 @@ public class ClientLanguage extends Language {
 
         for (LanguageInfo languageInfo2 : languageInfo) {
             bl |= languageInfo2.isBidirectional();
-            String string = String.format("lang/%s.json", languageInfo2.getCode());
+            String string = languageInfo2.getCode();
+            String string2 = String.format(Locale.ROOT, "lang/%s.json", string);
 
-            for (String string2 : resourceManager.getNamespaces()) {
+            for (String string3 : resourceManager.getNamespaces()) {
                 try {
-                    ResourceLocation resourceLocation = new ResourceLocation(string2, string);
-                    appendFrom(resourceManager.getResources(resourceLocation), map);
-                } catch (FileNotFoundException var10) {
+                    ResourceLocation resourceLocation = new ResourceLocation(string3, string2);
+                    appendFrom(string, resourceManager.getResourceStack(resourceLocation), map);
                 } catch (Exception exception) {
-                    LOGGER.warn("Skipped language file: {}:{} ({})", string2, string, exception.toString());
+                    LOGGER.warn("Skipped language file: {}:{} ({})", string3, string2, exception.toString());
                 }
             }
         }
@@ -51,12 +51,12 @@ public class ClientLanguage extends Language {
         return new ClientLanguage(ImmutableMap.copyOf(map), bl);
     }
 
-    private static void appendFrom(List<Resource> resources, Map<String, String> destinationMap) {
+    private static void appendFrom(String languageName, List<Resource> resources, Map<String, String> destinationMap) {
         for (Resource resource : resources) {
-            try (InputStream inputStream = resource.getInputStream()) {
+            try (InputStream inputStream = resource.open()) {
                 Language.loadFromJson(inputStream, destinationMap::put);
             } catch (IOException iOException) {
-                LOGGER.warn("Failed to load translations from {}", resource, iOException);
+                LOGGER.warn("Failed to load translations for {} from pack {}", languageName, resource.sourcePackId(), iOException);
             }
         }
     }

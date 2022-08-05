@@ -28,6 +28,7 @@ public class FollowTemptation extends Behavior<PathfinderMob> {
             builder.put(MemoryModuleType.IS_TEMPTED, MemoryStatus.REGISTERED);
             builder.put(MemoryModuleType.TEMPTING_PLAYER, MemoryStatus.VALUE_PRESENT);
             builder.put(MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT);
+            builder.put(MemoryModuleType.IS_PANICKING, MemoryStatus.VALUE_ABSENT);
             return builder.build();
         }));
         this.speedModifier = speedModifier;
@@ -47,7 +48,9 @@ public class FollowTemptation extends Behavior<PathfinderMob> {
     }
 
     protected boolean canStillUse(ServerLevel level, PathfinderMob entity, long gameTime) {
-        return this.getTemptingPlayer(entity).isPresent() && !entity.getBrain().hasMemoryValue(MemoryModuleType.BREED_TARGET);
+        return this.getTemptingPlayer(entity).isPresent()
+            && !entity.getBrain().hasMemoryValue(MemoryModuleType.BREED_TARGET)
+            && !entity.getBrain().hasMemoryValue(MemoryModuleType.IS_PANICKING);
     }
 
     protected void start(ServerLevel level, PathfinderMob entity, long gameTime) {

@@ -34,7 +34,7 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
     }
 
     public ClientboundLevelParticlesPacket(FriendlyByteBuf buffer) {
-        ParticleType<?> particleType = Registry.PARTICLE_TYPE.byId(buffer.readInt());
+        ParticleType<?> particleType = buffer.readById(Registry.PARTICLE_TYPE);
         this.overrideLimiter = buffer.readBoolean();
         this.x = buffer.readDouble();
         this.y = buffer.readDouble();
@@ -56,7 +56,7 @@ public class ClientboundLevelParticlesPacket implements Packet<ClientGamePacketL
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeInt(Registry.PARTICLE_TYPE.getId(this.particle.getType()));
+        buffer.writeId(Registry.PARTICLE_TYPE, this.particle.getType());
         buffer.writeBoolean(this.overrideLimiter);
         buffer.writeDouble(this.x);
         buffer.writeDouble(this.y);

@@ -92,7 +92,7 @@ public class LevelChunk extends ChunkAccess {
         ChunkPos pos,
         UpgradeData data,
         LevelChunkTicks<Block> blockTicks,
-        LevelChunkTicks<Fluid> fluidTIcks,
+        LevelChunkTicks<Fluid> fluidTicks,
         long inhabitedTime,
         @Nullable LevelChunkSection[] sections,
         @Nullable LevelChunk.PostLoadProcessor postLoad,
@@ -110,7 +110,7 @@ public class LevelChunk extends ChunkAccess {
 
         this.postLoad = postLoad;
         this.blockTicks = blockTicks;
-        this.fluidTicks = fluidTIcks;
+        this.fluidTicks = fluidTicks;
     }
 
     public LevelChunk(ServerLevel level, ProtoChunk chunk, @Nullable LevelChunk.PostLoadProcessor postLoad) {
@@ -166,7 +166,9 @@ public class LevelChunk extends ChunkAccess {
 
     @Override
     public GameEventDispatcher getEventDispatcher(int sectionY) {
-        return this.gameEventDispatcherSections.computeIfAbsent(sectionY, section -> new EuclideanGameEventDispatcher(this.level));
+        return this.level instanceof ServerLevel serverLevel
+            ? this.gameEventDispatcherSections.computeIfAbsent(sectionY, i -> new EuclideanGameEventDispatcher(serverLevel))
+            : super.getEventDispatcher(sectionY);
     }
 
     @Override
@@ -337,7 +339,10 @@ public class LevelChunk extends ChunkAccess {
     public void addAndRegisterBlockEntity(BlockEntity blockEntity) {
         this.setBlockEntity(blockEntity);
         if (this.isInLevel()) {
-            this.addGameEventListener(blockEntity);
+            if (this.level instanceof ServerLevel serverLevel) {
+                this.addGameEventListener(blockEntity, serverLevel);
+            }
+
             this.updateBlockEntityTicker(blockEntity);
         }
     }
@@ -393,7 +398,10 @@ public class LevelChunk extends ChunkAccess {
         if (this.isInLevel()) {
             BlockEntity blockEntity = this.blockEntities.remove(pos);
             if (blockEntity != null) {
-                this.removeGameEventListener(blockEntity);
+                if (this.level instanceof ServerLevel serverLevel) {
+                    this.removeGameEventListener(blockEntity, serverLevel);
+                }
+
                 blockEntity.setRemoved();
             }
         }
@@ -401,18 +409,16 @@ public class LevelChunk extends ChunkAccess {
         this.removeBlockEntityTicker(pos);
     }
 
-    private <T extends BlockEntity> void removeGameEventListener(T blockEntity) {
-        if (!this.level.isClientSide) {
-            Block block = blockEntity.getBlockState().getBlock();
-            if (block instanceof EntityBlock) {
-                GameEventListener gameEventListener = ((EntityBlock)block).getListener(this.level, blockEntity);
-                if (gameEventListener != null) {
-                    int i = SectionPos.blockToSectionCoord(blockEntity.getBlockPos().getY());
-                    GameEventDispatcher gameEventDispatcher = this.getEventDispatcher(i);
-                    gameEventDispatcher.unregister(gameEventListener);
-                    if (gameEventDispatcher.isEmpty()) {
-                        this.gameEventDispatcherSections.remove(i);
-                    }
+    private <T extends BlockEntity> void removeGameEventListener(T blockEntity, ServerLevel level) {
+        Block block = blockEntity.getBlockState().getBlock();
+        if (block instanceof EntityBlock) {
+            GameEventListener gameEventListener = ((EntityBlock)block).getListener(level, blockEntity);
+            if (gameEventListener != null) {
+                int i = SectionPos.blockToSectionCoord(blockEntity.getBlockPos().getY());
+                GameEventDispatcher gameEventDispatcher = this.getEventDispatcher(i);
+                gameEventDispatcher.unregister(gameEventListener);
+                if (gameEventDispatcher.isEmpty()) {
+                    this.gameEventDispatcherSections.remove(i);
                 }
             }
         }
@@ -579,21 +585,22 @@ public class LevelChunk extends ChunkAccess {
     }
 
     public void registerAllBlockEntitiesAfterLevelLoad() {
-        this.blockEntities.values().forEach(blockEnttiy -> {
-            this.addGameEventListener(blockEnttiy);
-            this.updateBlockEntityTicker(blockEnttiy);
+        this.blockEntities.values().forEach(blockEntity -> {
+            if (this.level instanceof ServerLevel serverLevel) {
+                this.addGameEventListener(blockEntity, serverLevel);
+            }
+
+            this.updateBlockEntityTicker(blockEntity);
         });
     }
 
-    private <T extends BlockEntity> void addGameEventListener(T blockEntity) {
-        if (!this.level.isClientSide) {
-            Block block = blockEntity.getBlockState().getBlock();
-            if (block instanceof EntityBlock) {
-                GameEventListener gameEventListener = ((EntityBlock)block).getListener(this.level, blockEntity);
-                if (gameEventListener != null) {
-                    GameEventDispatcher gameEventDispatcher = this.getEventDispatcher(SectionPos.blockToSectionCoord(blockEntity.getBlockPos().getY()));
-                    gameEventDispatcher.register(gameEventListener);
-                }
+    private <T extends BlockEntity> void addGameEventListener(T blockEntity, ServerLevel level) {
+        Block block = blockEntity.getBlockState().getBlock();
+        if (block instanceof EntityBlock) {
+            GameEventListener gameEventListener = ((EntityBlock)block).getListener(level, blockEntity);
+            if (gameEventListener != null) {
+                GameEventDispatcher gameEventDispatcher = this.getEventDispatcher(SectionPos.blockToSectionCoord(blockEntity.getBlockPos().getY()));
+                gameEventDispatcher.register(gameEventListener);
             }
         }
     }

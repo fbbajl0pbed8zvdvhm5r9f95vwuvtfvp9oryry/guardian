@@ -1,6 +1,7 @@
 package net.minecraft.data.models;
 
 import com.google.gson.JsonElement;
+import java.util.Locale;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import net.minecraft.data.models.model.ModelLocationUtils;
@@ -34,8 +35,23 @@ public class ItemModelGenerators {
         modelTemplate.create(ModelLocationUtils.getModelLocation(item), TextureMapping.layer0(layerZeroItem), this.output);
     }
 
+    private void generateCompassItem(Item item) {
+        for (int i = 0; i < 32; i++) {
+            if (i != 16) {
+                this.generateFlatItem(item, String.format(Locale.ROOT, "_%02d", i), ModelTemplates.FLAT_ITEM);
+            }
+        }
+    }
+
+    private void generateClockItem(Item item) {
+        for (int i = 1; i < 64; i++) {
+            this.generateFlatItem(item, String.format(Locale.ROOT, "_%02d", i), ModelTemplates.FLAT_ITEM);
+        }
+    }
+
     public void run() {
         this.generateFlatItem(Items.ACACIA_BOAT, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.ACACIA_CHEST_BOAT, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.AMETHYST_SHARD, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.APPLE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.ARMOR_STAND, ModelTemplates.FLAT_ITEM);
@@ -46,6 +62,7 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.BEETROOT, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.BEETROOT_SOUP, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.BIRCH_BOAT, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.BIRCH_CHEST_BOAT, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.BLACK_DYE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.BLAZE_POWDER, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.BLAZE_ROD, ModelTemplates.FLAT_HANDHELD_ITEM);
@@ -68,21 +85,12 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.CHICKEN, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.CHORUS_FRUIT, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.CLAY_BALL, ModelTemplates.FLAT_ITEM);
-
-        for (int i = 1; i < 64; i++) {
-            this.generateFlatItem(Items.CLOCK, String.format("_%02d", i), ModelTemplates.FLAT_ITEM);
-        }
-
+        this.generateClockItem(Items.CLOCK);
         this.generateFlatItem(Items.COAL, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.COD_BUCKET, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.COMMAND_BLOCK_MINECART, ModelTemplates.FLAT_ITEM);
-
-        for (int j = 0; j < 32; j++) {
-            if (j != 16) {
-                this.generateFlatItem(Items.COMPASS, String.format("_%02d", j), ModelTemplates.FLAT_ITEM);
-            }
-        }
-
+        this.generateCompassItem(Items.COMPASS);
+        this.generateCompassItem(Items.RECOVERY_COMPASS);
         this.generateFlatItem(Items.COOKED_BEEF, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.COOKED_CHICKEN, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.COOKED_COD, ModelTemplates.FLAT_ITEM);
@@ -96,6 +104,7 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.CREEPER_BANNER_PATTERN, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.CYAN_DYE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.DARK_OAK_BOAT, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.DARK_OAK_CHEST_BOAT, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.DIAMOND, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.DIAMOND_AXE, ModelTemplates.FLAT_HANDHELD_ITEM);
         this.generateFlatItem(Items.DIAMOND_BOOTS, ModelTemplates.FLAT_ITEM);
@@ -169,6 +178,7 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.IRON_SWORD, ModelTemplates.FLAT_HANDHELD_ITEM);
         this.generateFlatItem(Items.ITEM_FRAME, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.JUNGLE_BOAT, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.JUNGLE_CHEST_BOAT, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.KNOWLEDGE_BOOK, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.LAPIS_LAZULI, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.LAVA_BUCKET, ModelTemplates.FLAT_ITEM);
@@ -179,12 +189,15 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.LIME_DYE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.MAGENTA_DYE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.MAGMA_CREAM, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.MANGROVE_BOAT, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.MANGROVE_CHEST_BOAT, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.MAP, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.MELON_SLICE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.MILK_BUCKET, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.MINECART, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.MOJANG_BANNER_PATTERN, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.MUSHROOM_STEW, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.DISC_FRAGMENT_5, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.MUSIC_DISC_11, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.MUSIC_DISC_13, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.MUSIC_DISC_BLOCKS, ModelTemplates.FLAT_ITEM);
@@ -199,6 +212,7 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.MUSIC_DISC_WAIT, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.MUSIC_DISC_WARD, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.MUSIC_DISC_OTHERSIDE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.MUSIC_DISC_5, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.MUTTON, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.NAME_TAG, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.NAUTILUS_SHELL, ModelTemplates.FLAT_ITEM);
@@ -216,6 +230,7 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.NETHER_BRICK, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.NETHER_STAR, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.OAK_BOAT, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.OAK_CHEST_BOAT, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.ORANGE_DYE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.PAINTING, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.PAPER, ModelTemplates.FLAT_ITEM);
@@ -248,9 +263,11 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.SKULL_BANNER_PATTERN, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.SLIME_BALL, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.SNOWBALL, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.ECHO_SHARD, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.SPECTRAL_ARROW, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.SPIDER_EYE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.SPRUCE_BOAT, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.SPRUCE_CHEST_BOAT, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.SPYGLASS, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.STICK, ModelTemplates.FLAT_HANDHELD_ITEM);
         this.generateFlatItem(Items.STONE_AXE, ModelTemplates.FLAT_HANDHELD_ITEM);
@@ -266,6 +283,7 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.TROPICAL_FISH, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.TROPICAL_FISH_BUCKET, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.AXOLOTL_BUCKET, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.TADPOLE_BUCKET, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.TURTLE_HELMET, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.WATER_BUCKET, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.WHEAT, ModelTemplates.FLAT_ITEM);

@@ -1,23 +1,18 @@
 package net.minecraft.world.level.block;
 
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.mojang.datafixers.util.Pair;
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+import java.util.Collection;
+import java.util.EnumSet;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.Random;
+import java.util.Set;
 import java.util.function.Function;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -33,7 +28,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class MultifaceBlock extends Block {
+public abstract class MultifaceBlock extends Block {
     private static final float AABB_OFFSET = 1.0F;
     private static final VoxelShape UP_AABB = Block.box(0.0, 15.0, 0.0, 16.0, 16.0, 16.0);
     private static final VoxelShape DOWN_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 1.0, 16.0);
@@ -63,6 +58,44 @@ public class MultifaceBlock extends Block {
         this.canRotate = Direction.Plane.HORIZONTAL.stream().allMatch(this::isFaceSupported);
         this.canMirrorX = Direction.Plane.HORIZONTAL.stream().filter(Direction.Axis.X).filter(this::isFaceSupported).count() % 2L == 0L;
         this.canMirrorZ = Direction.Plane.HORIZONTAL.stream().filter(Direction.Axis.Z).filter(this::isFaceSupported).count() % 2L == 0L;
+    }
+
+    public static Set<Direction> availableFaces(BlockState blockState) {
+        if (!(blockState.getBlock() instanceof MultifaceBlock)) {
+            return Set.of();
+        }
+
+        Set<Direction> set = EnumSet.noneOf(Direction.class);
+
+        for (Direction direction : Direction.values()) {
+            if (hasFace(blockState, direction)) {
+                set.add(direction);
+            }
+        }
+
+        return set;
+    }
+
+    public static Set<Direction> unpack(byte b) {
+        Set<Direction> set = EnumSet.noneOf(Direction.class);
+
+        for (Direction direction : Direction.values()) {
+            if ((b & (byte)(1 << direction.ordinal())) > 0) {
+                set.add(direction);
+            }
+        }
+
+        return set;
+    }
+
+    public static byte pack(Collection<Direction> collection) {
+        byte b = 0;
+
+        for (Direction direction : collection) {
+            b = (byte)(b | 1 << direction.ordinal());
+        }
+
+        return b;
     }
 
     protected boolean isFaceSupported(Direction face) {
@@ -137,18 +170,23 @@ public class MultifaceBlock extends Block {
             .orElse(null);
     }
 
+    public boolean isValidStateForPlacement(BlockGetter level, BlockState state, BlockPos pos, Direction direction) {
+        if (this.isFaceSupported(direction) && (!state.is(this) || !hasFace(state, direction))) {
+            BlockPos blockPos = pos.relative(direction);
+            return canAttachTo(level, direction, blockPos, level.getBlockState(blockPos));
+        } else {
+            return false;
+        }
+    }
+
     @Nullable
     public BlockState getStateForPlacement(BlockState currentState, BlockGetter level, BlockPos pos, Direction lookingDirection) {
-        if (!this.isFaceSupported(lookingDirection)) {
+        if (!this.isValidStateForPlacement(level, currentState, pos, lookingDirection)) {
             return null;
         }
 
         BlockState blockState;
         if (currentState.is(this)) {
-            if (hasFace(currentState, lookingDirection)) {
-                return null;
-            }
-
             blockState = currentState;
         } else if (this.isWaterloggable() && currentState.getFluidState().isSourceOfType(Fluids.WATER)) {
             blockState = this.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true);
@@ -156,15 +194,12 @@ public class MultifaceBlock extends Block {
             blockState = this.defaultBlockState();
         }
 
-        BlockPos blockPos = pos.relative(lookingDirection);
-        return canAttachTo(level, lookingDirection, blockPos, level.getBlockState(blockPos))
-            ? blockState.setValue(getFaceProperty(lookingDirection), true)
-            : null;
+        return blockState.setValue(getFaceProperty(lookingDirection), true);
     }
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState rotate(BlockState state, Rotation rotation) {
@@ -173,7 +208,7 @@ public class MultifaceBlock extends Block {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
@@ -196,94 +231,14 @@ public class MultifaceBlock extends Block {
         return blockState;
     }
 
-    public boolean spreadFromRandomFaceTowardRandomDirection(BlockState state, ServerLevel level, BlockPos pos, Random random) {
-        List<Direction> list = Lists.newArrayList(DIRECTIONS);
-        Collections.shuffle(list);
-        return list.stream()
-            .filter(dir -> hasFace(state, dir))
-            .anyMatch(dir -> this.spreadFromFaceTowardRandomDirection(state, level, pos, dir, random, false));
-    }
-
-    public boolean spreadFromFaceTowardRandomDirection(
-        BlockState state, LevelAccessor level, BlockPos pos, Direction face, Random random, boolean postProcessing
-    ) {
-        List<Direction> list = Arrays.asList(DIRECTIONS);
-        Collections.shuffle(list, random);
-        return list.stream().anyMatch(matched -> this.spreadFromFaceTowardDirection(state, level, pos, face, matched, postProcessing));
-    }
-
-    public boolean spreadFromFaceTowardDirection(
-        BlockState state, LevelAccessor level, BlockPos pos, Direction face, Direction direction, boolean postProcessing
-    ) {
-        Optional<Pair<BlockPos, Direction>> optional = this.getSpreadFromFaceTowardDirection(state, level, pos, face, direction);
-        if (optional.isPresent()) {
-            Pair<BlockPos, Direction> pair = optional.get();
-            return this.spreadToFace(level, pair.getFirst(), pair.getSecond(), postProcessing);
-        } else {
-            return false;
-        }
-    }
-
-    protected boolean canSpread(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-        return Stream.of(DIRECTIONS).anyMatch(matched -> this.getSpreadFromFaceTowardDirection(state, level, pos, direction, matched).isPresent());
-    }
-
-    private Optional<Pair<BlockPos, Direction>> getSpreadFromFaceTowardDirection(
-        BlockState state, BlockGetter level, BlockPos pos, Direction direction, Direction matched
-    ) {
-        if (matched.getAxis() == direction.getAxis() || !hasFace(state, direction) || hasFace(state, matched)) {
-            return Optional.empty();
-        }
-
-        if (this.canSpreadToFace(level, pos, matched)) {
-            return Optional.of(Pair.of(pos, matched));
-        }
-
-        BlockPos blockPos = pos.relative(matched);
-        if (this.canSpreadToFace(level, blockPos, direction)) {
-            return Optional.of(Pair.of(blockPos, direction));
-        }
-
-        BlockPos blockPos2 = blockPos.relative(direction);
-        Direction direction2 = matched.getOpposite();
-        return this.canSpreadToFace(level, blockPos2, direction2) ? Optional.of(Pair.of(blockPos2, direction2)) : Optional.empty();
-    }
-
-    private boolean canSpreadToFace(BlockGetter level, BlockPos pos, Direction direction) {
-        BlockState blockState = level.getBlockState(pos);
-        if (!this.canSpreadInto(blockState)) {
-            return false;
-        }
-
-        BlockState blockState2 = this.getStateForPlacement(blockState, level, pos, direction);
-        return blockState2 != null;
-    }
-
-    private boolean spreadToFace(LevelAccessor accessor, BlockPos pos, Direction face, boolean postProcessing) {
-        BlockState blockState = accessor.getBlockState(pos);
-        BlockState blockState2 = this.getStateForPlacement(blockState, accessor, pos, face);
-        if (blockState2 != null) {
-            if (postProcessing) {
-                accessor.getChunk(pos).markPosForPostprocessing(pos);
-            }
-
-            return accessor.setBlock(pos, blockState2, 2);
-        } else {
-            return false;
-        }
-    }
-
-    private boolean canSpreadInto(BlockState state) {
-        return state.isAir() || state.is(this) || state.is(Blocks.WATER) && state.getFluidState().isSource();
-    }
-
-    private static boolean hasFace(BlockState state, Direction direction) {
+    public static boolean hasFace(BlockState state, Direction direction) {
         BooleanProperty booleanProperty = getFaceProperty(direction);
         return state.hasProperty(booleanProperty) && state.getValue(booleanProperty);
     }
 
-    private static boolean canAttachTo(BlockGetter level, Direction direction, BlockPos pos, BlockState state) {
-        return Block.isFaceFull(state.getCollisionShape(level, pos), direction.getOpposite());
+    public static boolean canAttachTo(BlockGetter level, Direction direction, BlockPos pos, BlockState state) {
+        return Block.isFaceFull(state.getBlockSupportShape(level, pos), direction.getOpposite())
+            || Block.isFaceFull(state.getCollisionShape(level, pos), direction.getOpposite());
     }
 
     private boolean isWaterloggable() {
@@ -330,5 +285,7 @@ public class MultifaceBlock extends Block {
     private static boolean hasAnyVacantFace(BlockState state) {
         return Arrays.stream(DIRECTIONS).anyMatch(direction -> !hasFace(state, direction));
     }
+
+    public abstract MultifaceSpreader getSpreader();
 }
 

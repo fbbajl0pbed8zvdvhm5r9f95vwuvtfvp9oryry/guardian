@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.phys.Vec3;
 
@@ -16,9 +17,9 @@ public abstract class DimensionSpecialEffects {
     private static final Object2ObjectMap<ResourceLocation, DimensionSpecialEffects> EFFECTS = Util.make(new Object2ObjectArrayMap<>(), dimensionEffectMap -> {
         DimensionSpecialEffects.OverworldEffects overworldEffects = new DimensionSpecialEffects.OverworldEffects();
         dimensionEffectMap.defaultReturnValue(overworldEffects);
-        dimensionEffectMap.put(DimensionType.OVERWORLD_EFFECTS, overworldEffects);
-        dimensionEffectMap.put(DimensionType.NETHER_EFFECTS, new DimensionSpecialEffects.NetherEffects());
-        dimensionEffectMap.put(DimensionType.END_EFFECTS, new DimensionSpecialEffects.EndEffects());
+        dimensionEffectMap.put(BuiltinDimensionTypes.OVERWORLD_EFFECTS, overworldEffects);
+        dimensionEffectMap.put(BuiltinDimensionTypes.NETHER_EFFECTS, new DimensionSpecialEffects.NetherEffects());
+        dimensionEffectMap.put(BuiltinDimensionTypes.END_EFFECTS, new DimensionSpecialEffects.EndEffects());
     });
     private final float[] sunriseCol = new float[4];
     private final float cloudLevel;

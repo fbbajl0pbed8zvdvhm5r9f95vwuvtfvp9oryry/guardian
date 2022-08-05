@@ -10,17 +10,17 @@ import com.mojang.serialization.DataResult;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.Iterator;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Random;
+import java.util.List;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.Entity;
 
@@ -32,7 +32,7 @@ public enum Direction implements StringRepresentable {
     WEST(4, 5, 1, "west", Direction.AxisDirection.NEGATIVE, Direction.Axis.X, new Vec3i(-1, 0, 0)),
     EAST(5, 4, 3, "east", Direction.AxisDirection.POSITIVE, Direction.Axis.X, new Vec3i(1, 0, 0));
 
-    public static final Codec<Direction> CODEC = StringRepresentable.fromEnum(Direction::values, Direction::byName);
+    public static final StringRepresentable.EnumCodec<Direction> CODEC = StringRepresentable.fromEnum(Direction::values);
     public static final Codec<Direction> VERTICAL_CODEC = CODEC.flatXmap(Direction::verifyVertical, Direction::verifyVertical);
     /**
      * Ordering index for D-U-N-S-W-E
@@ -54,8 +54,6 @@ public enum Direction implements StringRepresentable {
      */
     private final Vec3i normal;
     private static final Direction[] VALUES = values();
-    private static final Map<String, Direction> BY_NAME = Arrays.stream(VALUES)
-        .collect(Collectors.toMap(Direction::getName, direction -> (Direction)direction));
     private static final Direction[] BY_3D_DATA = Arrays.stream(VALUES)
         .sorted(Comparator.comparingInt(direction -> direction.data3d))
         .toArray(Direction[]::new);
@@ -125,6 +123,14 @@ public enum Direction implements StringRepresentable {
         Vector4f vector4f = new Vector4f(vec3i.getX(), vec3i.getY(), vec3i.getZ(), 0.0F);
         vector4f.transform(matrix);
         return getNearest(vector4f.x(), vector4f.y(), vector4f.z());
+    }
+
+    public static Collection<Direction> allShuffled(RandomSource random) {
+        return Util.shuffledCopy(values(), random);
+    }
+
+    public static Stream<Direction> stream() {
+        return Stream.of(VALUES);
     }
 
     public Quaternion getRotation() {
@@ -302,7 +308,7 @@ public enum Direction implements StringRepresentable {
      */
     @Nullable
     public static Direction byName(@Nullable String name) {
-        return name == null ? null : BY_NAME.get(name.toLowerCase(Locale.ROOT));
+        return CODEC.byName(name);
     }
 
     /**
@@ -354,7 +360,7 @@ public enum Direction implements StringRepresentable {
         return (this.data2d & 3) * 90;
     }
 
-    public static Direction getRandom(Random random) {
+    public static Direction getRandom(RandomSource random) {
         return Util.getRandom(VALUES, random);
     }
 
@@ -451,9 +457,7 @@ public enum Direction implements StringRepresentable {
         };
 
         public static final Direction.Axis[] VALUES = values();
-        public static final Codec<Direction.Axis> CODEC = StringRepresentable.fromEnum(Direction.Axis::values, Direction.Axis::byName);
-        private static final Map<String, Direction.Axis> BY_NAME = Arrays.stream(VALUES)
-            .collect(Collectors.toMap(Direction.Axis::getName, axis -> (Direction.Axis)axis));
+        public static final StringRepresentable.EnumCodec<Direction.Axis> CODEC = StringRepresentable.fromEnum(Direction.Axis::values);
         private final String name;
 
         Axis(String name) {
@@ -465,7 +469,7 @@ public enum Direction implements StringRepresentable {
          */
         @Nullable
         public static Direction.Axis byName(String name) {
-            return BY_NAME.get(name.toLowerCase(Locale.ROOT));
+            return CODEC.byName(name);
         }
 
         public String getName() {
@@ -488,7 +492,7 @@ public enum Direction implements StringRepresentable {
             return this.name;
         }
 
-        public static Direction.Axis getRandom(Random random) {
+        public static Direction.Axis getRandom(RandomSource random) {
             return Util.getRandom(VALUES, random);
         }
 
@@ -561,14 +565,11 @@ public enum Direction implements StringRepresentable {
             this.axis = axis;
         }
 
-        /**
-         * Choose a random Direction from this Plane using the given Random
-         */
-        public Direction getRandomDirection(Random random) {
+        public Direction getRandomDirection(RandomSource random) {
             return Util.getRandom(this.faces, random);
         }
 
-        public Direction.Axis getRandomAxis(Random random) {
+        public Direction.Axis getRandomAxis(RandomSource random) {
             return Util.getRandom(this.axis, random);
         }
 
@@ -583,6 +584,10 @@ public enum Direction implements StringRepresentable {
 
         public Stream<Direction> stream() {
             return Arrays.stream(this.faces);
+        }
+
+        public List<Direction> shuffledCopy(RandomSource random) {
+            return Util.shuffledCopy(this.faces, random);
         }
     }
 }

@@ -15,7 +15,7 @@ import java.util.Scanner;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.commands.ChaseCommand;
@@ -118,7 +118,7 @@ public class ChaseClient {
                 teleportTarget -> this.executeCommand(
                     String.format(
                         Locale.ROOT,
-                        "/execute in %s run tp @s %.3f %.3f %.3f %.3f %.3f",
+                        "execute in %s run tp @s %.3f %.3f %.3f %.3f %.3f",
                         teleportTarget.level.location(),
                         teleportTarget.pos.x,
                         teleportTarget.pos.y,
@@ -159,12 +159,12 @@ public class ChaseClient {
                             serverLevel,
                             4,
                             "",
-                            TextComponent.EMPTY,
+                            CommonComponents.EMPTY,
                             this.server,
                             serverPlayer
                         );
                         Commands commands = this.server.getCommands();
-                        commands.performCommand(commandSourceStack, string);
+                        commands.performPrefixedCommand(commandSourceStack, string);
                     }
                 }
             );

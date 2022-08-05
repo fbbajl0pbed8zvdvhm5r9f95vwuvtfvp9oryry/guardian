@@ -4,11 +4,11 @@ import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.InclusiveRange;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
@@ -31,18 +31,18 @@ public class DualNoiseProvider extends NoiseProvider {
 
     public DualNoiseProvider(
         InclusiveRange<Integer> variety,
-        NormalNoise.NoiseParameters slowNoiseParamaters,
+        NormalNoise.NoiseParameters slowNoiseParameters,
         float slowScale,
         long seed,
-        NormalNoise.NoiseParameters paramaters,
+        NormalNoise.NoiseParameters parameters,
         float scale,
         List<BlockState> states
     ) {
-        super(seed, paramaters, scale, states);
+        super(seed, parameters, scale, states);
         this.variety = variety;
-        this.slowNoiseParameters = slowNoiseParamaters;
+        this.slowNoiseParameters = slowNoiseParameters;
         this.slowScale = slowScale;
-        this.slowNoise = NormalNoise.create(new WorldgenRandom(new LegacyRandomSource(seed)), slowNoiseParamaters);
+        this.slowNoise = NormalNoise.create(new WorldgenRandom(new LegacyRandomSource(seed)), slowNoiseParameters);
     }
 
     @Override
@@ -51,16 +51,16 @@ public class DualNoiseProvider extends NoiseProvider {
     }
 
     @Override
-    public BlockState getState(Random random, BlockPos pos) {
-        double d = this.getSlowNoiseValue(pos);
+    public BlockState getState(RandomSource random, BlockPos state) {
+        double d = this.getSlowNoiseValue(state);
         int i = (int)Mth.clampedMap(d, -1.0, 1.0, this.variety.minInclusive().intValue(), this.variety.maxInclusive() + 1);
         List<BlockState> list = Lists.newArrayListWithCapacity(i);
 
         for (int j = 0; j < i; j++) {
-            list.add(this.getRandomState(this.states, this.getSlowNoiseValue(pos.offset(j * 54545, 0, j * 34234))));
+            list.add(this.getRandomState(this.states, this.getSlowNoiseValue(state.offset(j * 54545, 0, j * 34234))));
         }
 
-        return this.getRandomState(list, pos, this.scale);
+        return this.getRandomState(list, state, this.scale);
     }
 
     protected double getSlowNoiseValue(BlockPos pos) {

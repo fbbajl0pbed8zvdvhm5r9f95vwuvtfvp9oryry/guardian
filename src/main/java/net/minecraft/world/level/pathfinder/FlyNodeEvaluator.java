@@ -1,6 +1,5 @@
 package net.minecraft.world.level.pathfinder;
 
-import com.google.common.collect.ImmutableSet;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.EnumSet;
@@ -25,7 +24,6 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
 
     /**
      * This method is called when all nodes have been processed and PathEntity is created.
-     * {@link net.minecraft.world.pathfinder.WalkNodeProcessor WalkNodeProcessor} uses this to change its field {@link net.minecraft.world.pathfinder.WalkNodeProcessor#avoidsWater avoidsWater}
      */
     @Override
     public void done() {
@@ -34,6 +32,7 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
         super.done();
     }
 
+    @Nullable
     @Override
     public Node getStart() {
         int i;
@@ -54,25 +53,20 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
         BlockPos blockPos = this.mob.blockPosition();
         BlockPathTypes blockPathTypes = this.getCachedBlockPathType(blockPos.getX(), i, blockPos.getZ());
         if (this.mob.getPathfindingMalus(blockPathTypes) < 0.0F) {
-            for (BlockPos blockPos2 : ImmutableSet.of(
-                new BlockPos(this.mob.getBoundingBox().minX, i, this.mob.getBoundingBox().minZ),
-                new BlockPos(this.mob.getBoundingBox().minX, i, this.mob.getBoundingBox().maxZ),
-                new BlockPos(this.mob.getBoundingBox().maxX, i, this.mob.getBoundingBox().minZ),
-                new BlockPos(this.mob.getBoundingBox().maxX, i, this.mob.getBoundingBox().maxZ)
-            )) {
-                BlockPathTypes blockPathTypes2 = this.getCachedBlockPathType(blockPos.getX(), i, blockPos.getZ());
+            for (BlockPos blockPos2 : this.mob.iteratePathfindingStartNodeCandidatePositions()) {
+                BlockPathTypes blockPathTypes2 = this.getCachedBlockPathType(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
                 if (this.mob.getPathfindingMalus(blockPathTypes2) >= 0.0F) {
-                    return super.getNode(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
+                    return super.getStartNode(blockPos2);
                 }
             }
         }
 
-        return super.getNode(blockPos.getX(), i, blockPos.getZ());
+        return super.getStartNode(new BlockPos(blockPos.getX(), i, blockPos.getZ()));
     }
 
     @Override
     public Target getGoal(double x, double y, double z) {
-        return new Target(super.getNode(Mth.floor(x), Mth.floor(y), Mth.floor(z)));
+        return this.getTargetFromNode(super.getNode(Mth.floor(x), Mth.floor(y), Mth.floor(z)));
     }
 
     @Override
@@ -278,10 +272,12 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
         float f = this.mob.getPathfindingMalus(blockPathTypes);
         if (f >= 0.0F) {
             node = super.getNode(x, y, z);
-            node.type = blockPathTypes;
-            node.costMalus = Math.max(node.costMalus, f);
-            if (blockPathTypes == BlockPathTypes.WALKABLE) {
-                node.costMalus++;
+            if (node != null) {
+                node.type = blockPathTypes;
+                node.costMalus = Math.max(node.costMalus, f);
+                if (blockPathTypes == BlockPathTypes.WALKABLE) {
+                    node.costMalus++;
+                }
             }
         }
 
@@ -299,7 +295,7 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
     }
 
     /**
-     * Returns the significant (e.g LAVA if the entity were half in lava) node type at the location taking the surroundings and the entity size in account
+     * Returns the significant (e.g. {@code LAVA} if the entity were half in lava) node type at the location taking the surroundings and the entity size in account
      */
     @Override
     public BlockPathTypes getBlockPathType(
@@ -346,7 +342,9 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
             } else if (blockPathTypes2 == BlockPathTypes.COCOA) {
                 blockPathTypes = BlockPathTypes.COCOA;
             } else if (blockPathTypes2 == BlockPathTypes.FENCE) {
-                blockPathTypes = BlockPathTypes.FENCE;
+                if (!mutableBlockPos.equals(this.mob.blockPosition())) {
+                    blockPathTypes = BlockPathTypes.FENCE;
+                }
             } else {
                 blockPathTypes = blockPathTypes2 != BlockPathTypes.WALKABLE
                         && blockPathTypes2 != BlockPathTypes.OPEN

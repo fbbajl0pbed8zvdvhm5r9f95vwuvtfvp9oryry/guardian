@@ -189,16 +189,13 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
         this.setItem(itemStack);
     }
 
-    /**
-     * Gets how bright this entity is.
-     */
     @Override
-    public float getBrightness() {
+    public float getLightLevelDependentMagicValue() {
         return 1.0F;
     }
 
     /**
-     * Returns true if it's possible to attack this entity with an item.
+     * Returns {@code true} if it's possible to attack this entity with an item.
      */
     @Override
     public boolean isAttackable() {

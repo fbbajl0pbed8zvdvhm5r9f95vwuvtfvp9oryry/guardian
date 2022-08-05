@@ -14,6 +14,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,6 +23,7 @@ import net.minecraft.world.level.pathfinder.NodeEvaluator;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class PathNavigation {
@@ -181,14 +183,14 @@ public abstract class PathNavigation {
     }
 
     /**
-     * Try to find and set a path to XYZ. Returns true if successful. Args : x, y, z, speed
+     * Try to find and set a path to XYZ. Returns {@code true} if successful.
      */
     public boolean moveTo(double x, double y, double z, double speed) {
         return this.moveTo(this.createPath(x, y, z, 1), speed);
     }
 
     /**
-     * Try to find and set a path to EntityLiving. Returns true if successful. Args : entity, speed
+     * Try to find and set a path to EntityLiving. Returns {@code true} if successful.
      */
     public boolean moveTo(Entity entity, double speed) {
         Path path = this.createPath(entity, 1);
@@ -196,7 +198,7 @@ public abstract class PathNavigation {
     }
 
     /**
-     * Sets a new path. If it's diferent from the old path. Checks to adjust path for sun avoiding, and stores start coords. Args : path, speed
+     * Sets a new path. If it's different from the old path. Checks to adjust path for sun avoiding, and stores start coords.
      */
     public boolean moveTo(@Nullable Path pathentity, double speed) {
         if (pathentity == null) {
@@ -225,7 +227,7 @@ public abstract class PathNavigation {
     }
 
     /**
-     * gets the actively used PathEntity
+     * Gets the actively used {@link net.minecraft.world.level.pathfinder.Path}.
      */
     @Nullable
     public Path getPath() {
@@ -298,7 +300,7 @@ public abstract class PathNavigation {
     }
 
     /**
-     * Checks if entity haven't been moved when last checked and if so, clears current {@link net.minecraft.pathfinding.PathEntity}
+     * Checks if entity haven't been moved when last checked and if so, stops the current navigation.
      */
     protected void doStuckDetection(Vec3 positionVec3) {
         if (this.tick - this.lastStuckCheck > 100) {
@@ -355,7 +357,7 @@ public abstract class PathNavigation {
     }
 
     /**
-     * sets active PathEntity to null
+     * Sets the active {@link net.minecraft.world.level.pathfinder.Path} to {@code null}.
      */
     public void stop() {
         this.path = null;
@@ -369,7 +371,7 @@ public abstract class PathNavigation {
     protected abstract boolean canUpdatePath();
 
     /**
-     * Returns true if the entity is in water or lava, false otherwise
+     * Returns {@code true} if the entity is in water or lava, {@code false} otherwise.
      */
     protected boolean isInLiquid() {
         return this.mob.isInWaterOrBubble() || this.mob.isInLava();
@@ -399,6 +401,11 @@ public abstract class PathNavigation {
      */
     protected boolean canMoveDirectly(Vec3 posVec31, Vec3 posVec32) {
         return false;
+    }
+
+    protected static boolean isClearForMovementBetween(Mob mob, Vec3 vec3, Vec3 vec32) {
+        Vec3 vec33 = new Vec3(vec32.x, vec32.y + mob.getBbHeight() * 0.5, vec32.z);
+        return mob.level.clip(new ClipContext(vec3, vec33, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob)).getType() == HitResult.Type.MISS;
     }
 
     public boolean isStableDestination(BlockPos pos) {

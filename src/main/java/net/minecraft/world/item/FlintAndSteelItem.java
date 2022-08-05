@@ -23,7 +23,7 @@ public class FlintAndSteelItem extends Item {
     }
 
     /**
-     * Called when this item is used when targetting a Block
+     * Called when this item is used when targeting a Block
      */
     @Override
     public InteractionResult useOn(UseOnContext context) {
@@ -51,7 +51,7 @@ public class FlintAndSteelItem extends Item {
         } else {
             level.playSound(player, blockPos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.4F + 0.8F);
             level.setBlock(blockPos, blockState.setValue(BlockStateProperties.LIT, true), 11);
-            level.gameEvent(player, GameEvent.BLOCK_PLACE, blockPos);
+            level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
             if (player != null) {
                 context.getItemInHand().hurtAndBreak(1, player, contextPlayer -> contextPlayer.broadcastBreakEvent(context.getHand()));
             }

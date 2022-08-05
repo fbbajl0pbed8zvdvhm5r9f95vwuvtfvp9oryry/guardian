@@ -8,8 +8,13 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
+import java.util.Optional;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
@@ -23,10 +28,10 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
  * LootItemFunction that sets the banner patterns for a banner item. Optionally appends to any existing patterns.
  */
 public class SetBannerPatternFunction extends LootItemConditionalFunction {
-    final List<Pair<BannerPattern, DyeColor>> patterns;
+    final List<Pair<Holder<BannerPattern>, DyeColor>> patterns;
     final boolean append;
 
-    SetBannerPatternFunction(LootItemCondition[] conditions, List<Pair<BannerPattern, DyeColor>> patterns, boolean append) {
+    SetBannerPatternFunction(LootItemCondition[] conditions, List<Pair<Holder<BannerPattern>, DyeColor>> patterns, boolean append) {
         super(conditions);
         this.patterns = patterns;
         this.append = append;
@@ -68,7 +73,7 @@ public class SetBannerPatternFunction extends LootItemConditionalFunction {
     }
 
     public static class Builder extends LootItemConditionalFunction.Builder<SetBannerPatternFunction.Builder> {
-        private final ImmutableList.Builder<Pair<BannerPattern, DyeColor>> patterns = ImmutableList.builder();
+        private final ImmutableList.Builder<Pair<Holder<BannerPattern>, DyeColor>> patterns = ImmutableList.builder();
         private final boolean append;
 
         Builder(boolean append) {
@@ -84,7 +89,11 @@ public class SetBannerPatternFunction extends LootItemConditionalFunction {
             return new SetBannerPatternFunction(this.getConditions(), this.patterns.build(), this.append);
         }
 
-        public SetBannerPatternFunction.Builder addPattern(BannerPattern pattern, DyeColor color) {
+        public SetBannerPatternFunction.Builder addPattern(ResourceKey<BannerPattern> pattern, DyeColor color) {
+            return this.addPattern(Registry.BANNER_PATTERN.getHolderOrThrow(pattern), color);
+        }
+
+        public SetBannerPatternFunction.Builder addPattern(Holder<BannerPattern> pattern, DyeColor color) {
             this.patterns.add(Pair.of(pattern, color));
             return this;
         }
@@ -94,12 +103,18 @@ public class SetBannerPatternFunction extends LootItemConditionalFunction {
         public void serialize(JsonObject jsonObject, SetBannerPatternFunction setBannerPatternFunction, JsonSerializationContext jsonSerializationContext) {
             super.serialize(jsonObject, setBannerPatternFunction, jsonSerializationContext);
             JsonArray jsonArray = new JsonArray();
-            setBannerPatternFunction.patterns.forEach(pair -> {
-                JsonObject jsonObjectx = new JsonObject();
-                jsonObjectx.addProperty("pattern", pair.getFirst().getFilename());
-                jsonObjectx.addProperty("color", pair.getSecond().getName());
-                jsonArray.add(jsonObjectx);
-            });
+            setBannerPatternFunction.patterns
+                .forEach(
+                    pair -> {
+                        JsonObject jsonObjectx = new JsonObject();
+                        jsonObjectx.addProperty(
+                            "pattern",
+                            pair.getFirst().unwrapKey().orElseThrow(() -> new JsonSyntaxException("Unknown pattern: " + pair.getFirst())).location().toString()
+                        );
+                        jsonObjectx.addProperty("color", pair.getSecond().getName());
+                        jsonArray.add(jsonObjectx);
+                    }
+                );
             jsonObject.add("patterns", jsonArray);
             jsonObject.addProperty("append", setBannerPatternFunction.append);
         }
@@ -107,14 +122,15 @@ public class SetBannerPatternFunction extends LootItemConditionalFunction {
         public SetBannerPatternFunction deserialize(
             JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions
         ) {
-            ImmutableList.Builder<Pair<BannerPattern, DyeColor>> builder = ImmutableList.builder();
+            ImmutableList.Builder<Pair<Holder<BannerPattern>, DyeColor>> builder = ImmutableList.builder();
             JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "patterns");
 
             for (int i = 0; i < jsonArray.size(); i++) {
                 JsonObject jsonObject2 = GsonHelper.convertToJsonObject(jsonArray.get(i), "pattern[" + i + "]");
                 String string = GsonHelper.getAsString(jsonObject2, "pattern");
-                BannerPattern bannerPattern = BannerPattern.byFilename(string);
-                if (bannerPattern == null) {
+                Optional<Holder<BannerPattern>> optional = Registry.BANNER_PATTERN
+                    .getHolder(ResourceKey.create(Registry.BANNER_PATTERN_REGISTRY, new ResourceLocation(string)));
+                if (optional.isEmpty()) {
                     throw new JsonSyntaxException("Unknown pattern: " + string);
                 }
 
@@ -124,7 +140,7 @@ public class SetBannerPatternFunction extends LootItemConditionalFunction {
                     throw new JsonSyntaxException("Unknown color: " + string2);
                 }
 
-                builder.add(Pair.of(bannerPattern, dyeColor));
+                builder.add(Pair.of(optional.get(), dyeColor));
             }
 
             boolean bl = GsonHelper.getAsBoolean(jsonObject, "append");

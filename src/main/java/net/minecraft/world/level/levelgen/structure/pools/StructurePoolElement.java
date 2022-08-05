@@ -4,7 +4,6 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.Random;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -14,16 +13,17 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
 import net.minecraft.data.worldgen.ProcessorLists;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 public abstract class StructurePoolElement {
     public static final Codec<StructurePoolElement> CODEC = Registry.STRUCTURE_POOL_ELEMENT
@@ -40,31 +40,31 @@ public abstract class StructurePoolElement {
         this.projection = projection;
     }
 
-    public abstract Vec3i getSize(StructureManager structureManager, Rotation rotation);
+    public abstract Vec3i getSize(StructureTemplateManager structureTemplateManager, Rotation rotation);
 
     public abstract List<StructureTemplate.StructureBlockInfo> getShuffledJigsawBlocks(
-        StructureManager structureManager, BlockPos pos, Rotation rotation, Random random
+        StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation, RandomSource randomSource
     );
 
-    public abstract BoundingBox getBoundingBox(StructureManager structureManager, BlockPos pos, Rotation rotation);
+    public abstract BoundingBox getBoundingBox(StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation);
 
     public abstract boolean place(
-        StructureManager structureManager,
+        StructureTemplateManager structureTemplateManager,
         WorldGenLevel level,
-        StructureFeatureManager structureFeatureManager,
+        StructureManager structureManager,
         ChunkGenerator generator,
-        BlockPos pos,
         BlockPos blockPos,
+        BlockPos blockPos2,
         Rotation rotation,
         BoundingBox box,
-        Random random,
-        boolean keepJigsaws
+        RandomSource random,
+        boolean bl
     );
 
     public abstract StructurePoolElementType<?> getType();
 
     public void handleDataMarker(
-        LevelAccessor level, StructureTemplate.StructureBlockInfo blockInfo, BlockPos pos, Rotation rotation, Random random, BoundingBox box
+        LevelAccessor level, StructureTemplate.StructureBlockInfo blockInfo, BlockPos pos, Rotation rotation, RandomSource random, BoundingBox box
     ) {
     }
 
@@ -90,30 +90,30 @@ public abstract class StructurePoolElement {
         return projection -> EmptyPoolElement.INSTANCE;
     }
 
-    public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String key) {
-        return projection -> new LegacySinglePoolElement(Either.left(new ResourceLocation(key)), ProcessorLists.EMPTY, projection);
+    public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String string) {
+        return projection -> new LegacySinglePoolElement(Either.left(new ResourceLocation(string)), ProcessorLists.EMPTY, projection);
     }
 
-    public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String key, Holder<StructureProcessorList> processors) {
-        return projection -> new LegacySinglePoolElement(Either.left(new ResourceLocation(key)), processors, projection);
+    public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String string, Holder<StructureProcessorList> holder) {
+        return projection -> new LegacySinglePoolElement(Either.left(new ResourceLocation(string)), holder, projection);
     }
 
-    public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String key) {
-        return projection -> new SinglePoolElement(Either.left(new ResourceLocation(key)), ProcessorLists.EMPTY, projection);
+    public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String string) {
+        return projection -> new SinglePoolElement(Either.left(new ResourceLocation(string)), ProcessorLists.EMPTY, projection);
     }
 
-    public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String key, Holder<StructureProcessorList> processors) {
-        return projection -> new SinglePoolElement(Either.left(new ResourceLocation(key)), processors, projection);
+    public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String string, Holder<StructureProcessorList> holder) {
+        return projection -> new SinglePoolElement(Either.left(new ResourceLocation(string)), holder, projection);
     }
 
-    public static Function<StructureTemplatePool.Projection, FeaturePoolElement> feature(Holder<PlacedFeature> feature) {
-        return projection -> new FeaturePoolElement(feature, projection);
+    public static Function<StructureTemplatePool.Projection, FeaturePoolElement> feature(Holder<PlacedFeature> holder) {
+        return projection -> new FeaturePoolElement(holder, projection);
     }
 
     public static Function<StructureTemplatePool.Projection, ListPoolElement> list(
-        List<Function<StructureTemplatePool.Projection, ? extends StructurePoolElement>> elements
+        List<Function<StructureTemplatePool.Projection, ? extends StructurePoolElement>> list
     ) {
-        return projection -> new ListPoolElement(elements.stream().map(function -> function.apply(projection)).collect(Collectors.toList()), projection);
+        return projection -> new ListPoolElement(list.stream().map(function -> function.apply(projection)).collect(Collectors.toList()), projection);
     }
 }
 

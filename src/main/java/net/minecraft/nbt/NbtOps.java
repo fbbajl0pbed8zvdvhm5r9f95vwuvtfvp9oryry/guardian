@@ -121,7 +121,7 @@ public class NbtOps implements DynamicOps<Tag> {
     }
 
     /**
-     * Returns {@code true} if {@code collectionElementId} if it is the same type as the {@code newCollectionElementId} and the {@code newElementId} being added is either the same type as those entries in the collection or is an {@link EndTag}.
+     * Returns {@code true} if {@code collectionElementId} is the same type as the {@code newCollectionElementId} and the {@code newElementId} being added is either the same type as those entries in the collection or is an {@link EndTag}.
      */
     private static boolean typesMatch(byte collectionElementId, byte newElementId, byte newCollectionElementId) {
         return collectionElementId == newCollectionElementId && (newElementId == newCollectionElementId || newElementId == 0);

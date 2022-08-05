@@ -31,7 +31,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.slf4j.Logger;
 
 public abstract class AbstractContainerMenu {
-    private static Logger LOGGER = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final int SLOT_CLICKED_OUTSIDE = -999;
     public static final int QUICKCRAFT_TYPE_CHARITABLE = 0;
     public static final int QUICKCRAFT_TYPE_GREEDY = 1;
@@ -129,8 +129,8 @@ public abstract class AbstractContainerMenu {
         }
     }
 
-    public void setSynchronizer(ContainerSynchronizer syncronizer) {
-        this.synchronizer = syncronizer;
+    public void setSynchronizer(ContainerSynchronizer synchronizer) {
+        this.synchronizer = synchronizer;
         this.sendAllDataToRemote();
     }
 
@@ -161,7 +161,7 @@ public abstract class AbstractContainerMenu {
     }
 
     /**
-     * returns a list if itemStacks, for each slot.
+     * Returns a list if {@code ItemStacks}, for each slot.
      */
     public NonNullList<ItemStack> getItems() {
         NonNullList<ItemStack> nonNullList = NonNullList.create();
@@ -297,9 +297,7 @@ public abstract class AbstractContainerMenu {
     /**
      * Handle when the stack in slot {@code index} is shift-clicked. Normally this moves the stack between the player inventory and the other inventory(s).
      */
-    public ItemStack quickMoveStack(Player player, int index) {
-        return this.slots.get(index).getItem();
-    }
+    public abstract ItemStack quickMoveStack(Player player, int index);
 
     public void clicked(int slotId, int button, ClickType clickType, Player player) {
         try {
@@ -440,8 +438,8 @@ public abstract class AbstractContainerMenu {
                                 int p = clickAction == ClickAction.PRIMARY ? itemStack7.getCount() : 1;
                                 this.setCarried(slot4.safeInsert(itemStack7, p));
                             } else if (itemStack7.getCount() <= slot4.getMaxStackSize(itemStack7)) {
-                                slot4.set(itemStack7);
                                 this.setCarried(itemStack6);
+                                slot4.set(itemStack7);
                             }
                         } else if (ItemStack.isSameItemSameTags(itemStack6, itemStack7)) {
                             Optional<ItemStack> optional2 = slot4.tryRemove(itemStack6.getCount(), itemStack7.getMaxStackSize() - itemStack7.getCount(), player);
@@ -602,7 +600,7 @@ public abstract class AbstractContainerMenu {
 
     public void initializeContents(int stateId, List<ItemStack> items, ItemStack carried) {
         for (int i = 0; i < items.size(); i++) {
-            this.getSlot(i).set(items.get(i));
+            this.getSlot(i).initialize(items.get(i));
         }
 
         this.carried = carried;
@@ -619,7 +617,7 @@ public abstract class AbstractContainerMenu {
     public abstract boolean stillValid(Player player);
 
     /**
-     * Merges provided ItemStack with the first avaliable one in the container/player inventor between minIndex (included) and maxIndex (excluded). Args : stack, minIndex, maxIndex, negativDirection. [!] the Container implementation do not check if the item is valid for the slot
+     * Merges provided ItemStack with the first available one in the container/player inventor between minIndex (included) and maxIndex (excluded). Args : stack, minIndex, maxIndex, negativDirection. [!] the Container implementation do not check if the item is valid for the slot
      */
     protected boolean moveItemStackTo(ItemStack stack, int startIndex, int endIndex, boolean reverseDirection) {
         boolean bl = false;
@@ -751,14 +749,14 @@ public abstract class AbstractContainerMenu {
     }
 
     /**
-     * Returns true if the player can "drag-spilt" items into this slot,. returns true by default. Called to check if the slot can be added to a list of Slots to split the held ItemStack across.
+     * Returns {@code true} if the player can "drag-spilt" items into this slot. Returns {@code true} by default. Called to check if the slot can be added to a list of Slots to split the held ItemStack across.
      */
     public boolean canDragTo(Slot slot) {
         return true;
     }
 
     /**
-     * Like the version that takes an inventory. If the given TileEntity is not an Inventory, 0 is returned instead.
+     * Like the version that takes an inventory. If the given BlockEntity is not an Inventory, 0 is returned instead.
      */
     public static int getRedstoneSignalFromBlockEntity(@Nullable BlockEntity blockEntity) {
         return blockEntity instanceof Container ? getRedstoneSignalFromContainer((Container)blockEntity) : 0;

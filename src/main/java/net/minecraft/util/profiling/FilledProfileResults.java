@@ -216,7 +216,7 @@ public class FilledProfileResults implements ProfileResults {
     }
 
     private static StringBuilder indentLine(StringBuilder builder, int indents) {
-        builder.append(String.format("[%02d] ", indents));
+        builder.append(String.format(Locale.ROOT, "[%02d] ", indents));
 
         for (int i = 0; i < indents; i++) {
             builder.append("|   ");

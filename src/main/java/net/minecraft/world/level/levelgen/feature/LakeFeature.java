@@ -2,10 +2,10 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,7 +31,7 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
     public boolean place(FeaturePlaceContext<LakeFeature.Configuration> context) {
         BlockPos blockPos = context.origin();
         WorldGenLevel worldGenLevel = context.level();
-        Random random = context.random();
+        RandomSource randomSource = context.random();
         LakeFeature.Configuration configuration = context.config();
         if (blockPos.getY() <= worldGenLevel.getMinBuildHeight() + 4) {
             return false;
@@ -39,15 +39,15 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
 
         blockPos = blockPos.below(4);
         boolean[] bls = new boolean[2048];
-        int i = random.nextInt(4) + 4;
+        int i = randomSource.nextInt(4) + 4;
 
         for (int j = 0; j < i; j++) {
-            double d = random.nextDouble() * 6.0 + 3.0;
-            double e = random.nextDouble() * 4.0 + 2.0;
-            double f = random.nextDouble() * 6.0 + 3.0;
-            double g = random.nextDouble() * (16.0 - d - 2.0) + 1.0 + d / 2.0;
-            double h = random.nextDouble() * (8.0 - e - 4.0) + 2.0 + e / 2.0;
-            double k = random.nextDouble() * (16.0 - f - 2.0) + 1.0 + f / 2.0;
+            double d = randomSource.nextDouble() * 6.0 + 3.0;
+            double e = randomSource.nextDouble() * 4.0 + 2.0;
+            double f = randomSource.nextDouble() * 6.0 + 3.0;
+            double g = randomSource.nextDouble() * (16.0 - d - 2.0) + 1.0 + d / 2.0;
+            double h = randomSource.nextDouble() * (8.0 - e - 4.0) + 2.0 + e / 2.0;
+            double k = randomSource.nextDouble() * (16.0 - f - 2.0) + 1.0 + f / 2.0;
 
             for (int l = 1; l < 15; l++) {
                 for (int m = 1; m < 15; m++) {
@@ -64,7 +64,7 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
             }
         }
 
-        BlockState blockState = configuration.fluid().getState(random, blockPos);
+        BlockState blockState = configuration.fluid().getState(randomSource, blockPos);
 
         for (int s = 0; s < 16; s++) {
             for (int t = 0; t < 16; t++) {
@@ -110,7 +110,7 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
             }
         }
 
-        BlockState blockState2 = configuration.barrier().getState(random, blockPos);
+        BlockState blockState2 = configuration.barrier().getState(randomSource, blockPos);
         if (!blockState2.isAir()) {
             for (int y = 0; y < 16; y++) {
                 for (int z = 0; z < 16; z++) {
@@ -124,7 +124,7 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
                                     || ab < 7 && bls[(y * 16 + z) * 8 + ab + 1]
                                     || ab > 0 && bls[(y * 16 + z) * 8 + (ab - 1)]
                             );
-                        if (bl3 && (ab < 4 || random.nextInt(2) != 0)) {
+                        if (bl3 && (ab < 4 || randomSource.nextInt(2) != 0)) {
                             BlockState blockState3 = worldGenLevel.getBlockState(blockPos.offset(y, ab, z));
                             if (blockState3.getMaterial().isSolid() && !blockState3.is(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE)) {
                                 BlockPos blockPos3 = blockPos.offset(y, ab, z);

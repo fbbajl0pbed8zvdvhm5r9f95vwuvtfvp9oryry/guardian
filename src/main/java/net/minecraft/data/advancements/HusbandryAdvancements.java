@@ -1,5 +1,7 @@
 package net.minecraft.data.advancements;
 
+import java.util.Comparator;
+import java.util.Map.Entry;
 import java.util.function.Consumer;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRewards;
@@ -12,22 +14,25 @@ import net.minecraft.advancements.critereon.ConsumeItemTrigger;
 import net.minecraft.advancements.critereon.EffectsChangedTrigger;
 import net.minecraft.advancements.critereon.EnchantmentPredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
+import net.minecraft.advancements.critereon.EntitySubPredicate;
 import net.minecraft.advancements.critereon.FilledBucketTrigger;
 import net.minecraft.advancements.critereon.FishingRodHookedTrigger;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
+import net.minecraft.advancements.critereon.ItemInteractWithBlockTrigger;
 import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.ItemUsedOnBlockTrigger;
 import net.minecraft.advancements.critereon.LocationPredicate;
 import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.advancements.critereon.PickedUpItemTrigger;
 import net.minecraft.advancements.critereon.PlacedBlockTrigger;
+import net.minecraft.advancements.critereon.PlayerInteractTrigger;
 import net.minecraft.advancements.critereon.StartRidingTrigger;
 import net.minecraft.advancements.critereon.TameAnimalTrigger;
 import net.minecraft.core.Registry;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.item.HoneycombItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -57,6 +62,7 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
         EntityType.GOAT,
         EntityType.AXOLOTL
     };
+    private static final EntityType<?>[] INDIRECTLY_BREEDABLE_ANIMALS = new EntityType[]{EntityType.TURTLE, EntityType.FROG};
     private static final Item[] FISH = new Item[]{Items.COD, Items.TROPICAL_FISH, Items.PUFFERFISH, Items.SALMON};
     private static final Item[] FISH_BUCKETS = new Item[]{Items.COD_BUCKET, Items.TROPICAL_FISH_BUCKET, Items.PUFFERFISH_BUCKET, Items.SALMON_BUCKET};
     private static final Item[] EDIBLE_ITEMS = new Item[]{
@@ -109,8 +115,8 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
         Advancement advancement = Advancement.Builder.advancement()
             .display(
                 Blocks.HAY_BLOCK,
-                new TranslatableComponent("advancements.husbandry.root.title"),
-                new TranslatableComponent("advancements.husbandry.root.description"),
+                Component.translatable("advancements.husbandry.root.title"),
+                Component.translatable("advancements.husbandry.root.description"),
                 new ResourceLocation("textures/gui/advancements/backgrounds/husbandry.png"),
                 FrameType.TASK,
                 false,
@@ -123,8 +129,8 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement)
             .display(
                 Items.WHEAT,
-                new TranslatableComponent("advancements.husbandry.plant_seed.title"),
-                new TranslatableComponent("advancements.husbandry.plant_seed.description"),
+                Component.translatable("advancements.husbandry.plant_seed.title"),
+                Component.translatable("advancements.husbandry.plant_seed.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -142,8 +148,8 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement)
             .display(
                 Items.WHEAT,
-                new TranslatableComponent("advancements.husbandry.breed_an_animal.title"),
-                new TranslatableComponent("advancements.husbandry.breed_an_animal.description"),
+                Component.translatable("advancements.husbandry.breed_an_animal.title"),
+                Component.translatable("advancements.husbandry.breed_an_animal.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -157,8 +163,8 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement2)
             .display(
                 Items.APPLE,
-                new TranslatableComponent("advancements.husbandry.balanced_diet.title"),
-                new TranslatableComponent("advancements.husbandry.balanced_diet.description"),
+                Component.translatable("advancements.husbandry.balanced_diet.title"),
+                Component.translatable("advancements.husbandry.balanced_diet.description"),
                 null,
                 FrameType.CHALLENGE,
                 true,
@@ -171,8 +177,8 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement2)
             .display(
                 Items.NETHERITE_HOE,
-                new TranslatableComponent("advancements.husbandry.netherite_hoe.title"),
-                new TranslatableComponent("advancements.husbandry.netherite_hoe.description"),
+                Component.translatable("advancements.husbandry.netherite_hoe.title"),
+                Component.translatable("advancements.husbandry.netherite_hoe.description"),
                 null,
                 FrameType.CHALLENGE,
                 true,
@@ -186,8 +192,8 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement)
             .display(
                 Items.LEAD,
-                new TranslatableComponent("advancements.husbandry.tame_an_animal.title"),
-                new TranslatableComponent("advancements.husbandry.tame_an_animal.description"),
+                Component.translatable("advancements.husbandry.tame_an_animal.title"),
+                Component.translatable("advancements.husbandry.tame_an_animal.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -200,8 +206,8 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement3)
             .display(
                 Items.GOLDEN_CARROT,
-                new TranslatableComponent("advancements.husbandry.breed_all_animals.title"),
-                new TranslatableComponent("advancements.husbandry.breed_all_animals.description"),
+                Component.translatable("advancements.husbandry.breed_all_animals.title"),
+                Component.translatable("advancements.husbandry.breed_all_animals.description"),
                 null,
                 FrameType.CHALLENGE,
                 true,
@@ -215,8 +221,8 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             .requirements(RequirementsStrategy.OR)
             .display(
                 Items.FISHING_ROD,
-                new TranslatableComponent("advancements.husbandry.fishy_business.title"),
-                new TranslatableComponent("advancements.husbandry.fishy_business.description"),
+                Component.translatable("advancements.husbandry.fishy_business.title"),
+                Component.translatable("advancements.husbandry.fishy_business.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -229,8 +235,8 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             .requirements(RequirementsStrategy.OR)
             .display(
                 Items.PUFFERFISH_BUCKET,
-                new TranslatableComponent("advancements.husbandry.tactical_fishing.title"),
-                new TranslatableComponent("advancements.husbandry.tactical_fishing.description"),
+                Component.translatable("advancements.husbandry.tactical_fishing.title"),
+                Component.translatable("advancements.husbandry.tactical_fishing.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -247,8 +253,8 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             )
             .display(
                 Items.AXOLOTL_BUCKET,
-                new TranslatableComponent("advancements.husbandry.axolotl_in_a_bucket.title"),
-                new TranslatableComponent("advancements.husbandry.axolotl_in_a_bucket.description"),
+                Component.translatable("advancements.husbandry.axolotl_in_a_bucket.title"),
+                Component.translatable("advancements.husbandry.axolotl_in_a_bucket.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -263,8 +269,8 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             )
             .display(
                 Items.TROPICAL_FISH_BUCKET,
-                new TranslatableComponent("advancements.husbandry.kill_axolotl_target.title"),
-                new TranslatableComponent("advancements.husbandry.kill_axolotl_target.description"),
+                Component.translatable("advancements.husbandry.kill_axolotl_target.title"),
+                Component.translatable("advancements.husbandry.kill_axolotl_target.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -276,8 +282,8 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement4)
             .display(
                 Items.COD,
-                new TranslatableComponent("advancements.husbandry.complete_catalogue.title"),
-                new TranslatableComponent("advancements.husbandry.complete_catalogue.description"),
+                Component.translatable("advancements.husbandry.complete_catalogue.title"),
+                Component.translatable("advancements.husbandry.complete_catalogue.description"),
                 null,
                 FrameType.CHALLENGE,
                 true,
@@ -290,15 +296,15 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement)
             .addCriterion(
                 "safely_harvest_honey",
-                ItemUsedOnBlockTrigger.TriggerInstance.itemUsedOnBlock(
+                ItemInteractWithBlockTrigger.TriggerInstance.itemUsedOnBlock(
                     LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(BlockTags.BEEHIVES).build()).setSmokey(true),
                     ItemPredicate.Builder.item().of(Items.GLASS_BOTTLE)
                 )
             )
             .display(
                 Items.HONEY_BOTTLE,
-                new TranslatableComponent("advancements.husbandry.safely_harvest_honey.title"),
-                new TranslatableComponent("advancements.husbandry.safely_harvest_honey.description"),
+                Component.translatable("advancements.husbandry.safely_harvest_honey.title"),
+                Component.translatable("advancements.husbandry.safely_harvest_honey.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -310,8 +316,8 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement8)
             .display(
                 Items.HONEYCOMB,
-                new TranslatableComponent("advancements.husbandry.wax_on.title"),
-                new TranslatableComponent("advancements.husbandry.wax_on.description"),
+                Component.translatable("advancements.husbandry.wax_on.title"),
+                Component.translatable("advancements.husbandry.wax_on.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -320,7 +326,7 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             )
             .addCriterion(
                 "wax_on",
-                ItemUsedOnBlockTrigger.TriggerInstance.itemUsedOnBlock(
+                ItemInteractWithBlockTrigger.TriggerInstance.itemUsedOnBlock(
                     LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(HoneycombItem.WAXABLES.get().keySet()).build()),
                     ItemPredicate.Builder.item().of(Items.HONEYCOMB)
                 )
@@ -330,8 +336,8 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement9)
             .display(
                 Items.STONE_AXE,
-                new TranslatableComponent("advancements.husbandry.wax_off.title"),
-                new TranslatableComponent("advancements.husbandry.wax_off.description"),
+                Component.translatable("advancements.husbandry.wax_off.title"),
+                Component.translatable("advancements.husbandry.wax_off.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -340,12 +346,58 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             )
             .addCriterion(
                 "wax_off",
-                ItemUsedOnBlockTrigger.TriggerInstance.itemUsedOnBlock(
+                ItemInteractWithBlockTrigger.TriggerInstance.itemUsedOnBlock(
                     LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(HoneycombItem.WAX_OFF_BY_BLOCK.get().keySet()).build()),
                     ItemPredicate.Builder.item().of(WAX_SCRAPING_TOOLS)
                 )
             )
             .save(consumer, "husbandry/wax_off");
+        Advancement advancement10 = Advancement.Builder.advancement()
+            .parent(advancement)
+            .addCriterion(
+                Registry.ITEM.getKey(Items.TADPOLE_BUCKET).getPath(),
+                FilledBucketTrigger.TriggerInstance.filledBucket(ItemPredicate.Builder.item().of(Items.TADPOLE_BUCKET).build())
+            )
+            .display(
+                Items.TADPOLE_BUCKET,
+                Component.translatable("advancements.husbandry.tadpole_in_a_bucket.title"),
+                Component.translatable("advancements.husbandry.tadpole_in_a_bucket.description"),
+                null,
+                FrameType.TASK,
+                true,
+                true,
+                false
+            )
+            .save(consumer, "husbandry/tadpole_in_a_bucket");
+        Advancement advancement11 = this.addLeashedFrogVariants(Advancement.Builder.advancement())
+            .parent(advancement10)
+            .display(
+                Items.LEAD,
+                Component.translatable("advancements.husbandry.leash_all_frog_variants.title"),
+                Component.translatable("advancements.husbandry.leash_all_frog_variants.description"),
+                null,
+                FrameType.TASK,
+                true,
+                true,
+                false
+            )
+            .save(consumer, "husbandry/leash_all_frog_variants");
+        Advancement.Builder.advancement()
+            .parent(advancement11)
+            .display(
+                Items.VERDANT_FROGLIGHT,
+                Component.translatable("advancements.husbandry.froglights.title"),
+                Component.translatable("advancements.husbandry.froglights.description"),
+                null,
+                FrameType.CHALLENGE,
+                true,
+                true,
+                false
+            )
+            .addCriterion(
+                "froglights", InventoryChangeTrigger.TriggerInstance.hasItems(Items.OCHRE_FROGLIGHT, Items.PEARLESCENT_FROGLIGHT, Items.VERDANT_FROGLIGHT)
+            )
+            .save(consumer, "husbandry/froglights");
         Advancement.Builder.advancement()
             .parent(advancement)
             .addCriterion(
@@ -358,8 +410,8 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             )
             .display(
                 Blocks.BEE_NEST,
-                new TranslatableComponent("advancements.husbandry.silk_touch_nest.title"),
-                new TranslatableComponent("advancements.husbandry.silk_touch_nest.description"),
+                Component.translatable("advancements.husbandry.silk_touch_nest.title"),
+                Component.translatable("advancements.husbandry.silk_touch_nest.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -371,8 +423,8 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement)
             .display(
                 Items.OAK_BOAT,
-                new TranslatableComponent("advancements.husbandry.ride_a_boat_with_a_goat.title"),
-                new TranslatableComponent("advancements.husbandry.ride_a_boat_with_a_goat.description"),
+                Component.translatable("advancements.husbandry.ride_a_boat_with_a_goat.title"),
+                Component.translatable("advancements.husbandry.ride_a_boat_with_a_goat.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -396,8 +448,8 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             .parent(advancement)
             .display(
                 Items.GLOW_INK_SAC,
-                new TranslatableComponent("advancements.husbandry.make_a_sign_glow.title"),
-                new TranslatableComponent("advancements.husbandry.make_a_sign_glow.description"),
+                Component.translatable("advancements.husbandry.make_a_sign_glow.title"),
+                Component.translatable("advancements.husbandry.make_a_sign_glow.description"),
                 null,
                 FrameType.TASK,
                 true,
@@ -406,12 +458,70 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             )
             .addCriterion(
                 "make_a_sign_glow",
-                ItemUsedOnBlockTrigger.TriggerInstance.itemUsedOnBlock(
+                ItemInteractWithBlockTrigger.TriggerInstance.itemUsedOnBlock(
                     LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(BlockTags.SIGNS).build()),
                     ItemPredicate.Builder.item().of(Items.GLOW_INK_SAC)
                 )
             )
             .save(consumer, "husbandry/make_a_sign_glow");
+        Advancement advancement12 = Advancement.Builder.advancement()
+            .parent(advancement)
+            .display(
+                Items.COOKIE,
+                Component.translatable("advancements.husbandry.allay_deliver_item_to_player.title"),
+                Component.translatable("advancements.husbandry.allay_deliver_item_to_player.description"),
+                null,
+                FrameType.TASK,
+                true,
+                true,
+                true
+            )
+            .addCriterion(
+                "allay_deliver_item_to_player",
+                PickedUpItemTrigger.TriggerInstance.thrownItemPickedUpByPlayer(
+                    EntityPredicate.Composite.ANY,
+                    ItemPredicate.ANY,
+                    EntityPredicate.Composite.wrap(EntityPredicate.Builder.entity().of(EntityType.ALLAY).build())
+                )
+            )
+            .save(consumer, "husbandry/allay_deliver_item_to_player");
+        Advancement.Builder.advancement()
+            .parent(advancement12)
+            .display(
+                Items.NOTE_BLOCK,
+                Component.translatable("advancements.husbandry.allay_deliver_cake_to_note_block.title"),
+                Component.translatable("advancements.husbandry.allay_deliver_cake_to_note_block.description"),
+                null,
+                FrameType.CHALLENGE,
+                true,
+                true,
+                true
+            )
+            .addCriterion(
+                "allay_deliver_cake_to_note_block",
+                ItemInteractWithBlockTrigger.TriggerInstance.allayDropItemOnBlock(
+                    LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(Blocks.NOTE_BLOCK).build()),
+                    ItemPredicate.Builder.item().of(Items.CAKE)
+                )
+            )
+            .save(consumer, "husbandry/allay_deliver_cake_to_note_block");
+    }
+
+    private Advancement.Builder addLeashedFrogVariants(Advancement.Builder builder) {
+        Registry.FROG_VARIANT
+            .holders()
+            .forEach(
+                reference -> builder.addCriterion(
+                    reference.key().location().toString(),
+                    PlayerInteractTrigger.TriggerInstance.itemUsedOnEntity(
+                        ItemPredicate.Builder.item().of(Items.LEAD),
+                        EntityPredicate.Composite.wrap(
+                            EntityPredicate.Builder.entity().of(EntityType.FROG).subPredicate(EntitySubPredicate.variant(reference.value())).build()
+                        )
+                    )
+                )
+            );
+        return builder;
     }
 
     /**
@@ -432,14 +542,15 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
             );
         }
 
-        builder.addCriterion(
-            EntityType.getKey(EntityType.TURTLE).toString(),
-            BredAnimalsTrigger.TriggerInstance.bredAnimals(
-                EntityPredicate.Builder.entity().of(EntityType.TURTLE).build(),
-                EntityPredicate.Builder.entity().of(EntityType.TURTLE).build(),
-                EntityPredicate.ANY
-            )
-        );
+        for (EntityType<?> entityType2 : INDIRECTLY_BREEDABLE_ANIMALS) {
+            builder.addCriterion(
+                EntityType.getKey(entityType2).toString(),
+                BredAnimalsTrigger.TriggerInstance.bredAnimals(
+                    EntityPredicate.Builder.entity().of(entityType2).build(), EntityPredicate.Builder.entity().of(entityType2).build(), EntityPredicate.ANY
+                )
+            );
+        }
+
         return builder;
     }
 
@@ -465,10 +576,16 @@ public class HusbandryAdvancements implements Consumer<Consumer<Advancement>> {
     }
 
     private Advancement.Builder addCatVariants(Advancement.Builder builder) {
-        Cat.TEXTURE_BY_TYPE
+        Registry.CAT_VARIANT
+            .entrySet()
+            .stream()
+            .sorted(Entry.comparingByKey(Comparator.comparing(ResourceKey::location)))
             .forEach(
-                (integer, resourceLocation) -> builder.addCriterion(
-                    resourceLocation.getPath(), TameAnimalTrigger.TriggerInstance.tamedAnimal(EntityPredicate.Builder.entity().of(resourceLocation).build())
+                entry -> builder.addCriterion(
+                    entry.getKey().location().toString(),
+                    TameAnimalTrigger.TriggerInstance.tamedAnimal(
+                        EntityPredicate.Builder.entity().subPredicate(EntitySubPredicate.variant(entry.getValue())).build()
+                    )
                 )
             );
         return builder;

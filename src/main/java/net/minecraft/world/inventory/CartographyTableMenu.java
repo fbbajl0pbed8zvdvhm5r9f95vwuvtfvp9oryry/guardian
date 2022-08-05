@@ -23,9 +23,6 @@ public class CartographyTableMenu extends AbstractContainerMenu {
     private final ContainerLevelAccess access;
     long lastSoundTime;
     public final Container container = new SimpleContainer(2) {
-        /**
-         * For tile entities, ensures the chunk containing the tile entity is saved to disk later - the game won't think it hasn't changed and skip it.
-         */
         @Override
         public void setChanged() {
             CartographyTableMenu.this.slotsChanged(this);
@@ -33,9 +30,6 @@ public class CartographyTableMenu extends AbstractContainerMenu {
         }
     };
     private final ResultContainer resultContainer = new ResultContainer() {
-        /**
-         * For tile entities, ensures the chunk containing the tile entity is saved to disk later - the game won't think it hasn't changed and skip it.
-         */
         @Override
         public void setChanged() {
             CartographyTableMenu.this.slotsChanged(this);
@@ -51,27 +45,18 @@ public class CartographyTableMenu extends AbstractContainerMenu {
         super(MenuType.CARTOGRAPHY_TABLE, containerId);
         this.access = access;
         this.addSlot(new Slot(this.container, 0, 15, 15) {
-            /**
-             * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
-             */
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(Items.FILLED_MAP);
             }
         });
         this.addSlot(new Slot(this.container, 1, 15, 52) {
-            /**
-             * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
-             */
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(Items.PAPER) || stack.is(Items.MAP) || stack.is(Items.GLASS_PANE);
             }
         });
         this.addSlot(new Slot(this.resultContainer, 2, 145, 39) {
-            /**
-             * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
-             */
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;

@@ -80,17 +80,14 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
     @Nullable
     @Override
     public Entity getControllingPassenger() {
-        return this.getFirstPassenger();
+        Entity entity = this.getFirstPassenger();
+        return entity != null && this.canBeControlledBy(entity) ? entity : null;
     }
 
-    /**
-     * returns true if all the conditions for steering the entity are met. For pigs, this is true if it is being ridden by a player and the player is holding a carrot-on-a-stick
-     */
-    @Override
-    public boolean canBeControlledByRider() {
-        return !(this.getControllingPassenger() instanceof Player player)
-            ? false
-            : player.getMainHandItem().is(Items.CARROT_ON_A_STICK) || player.getOffhandItem().is(Items.CARROT_ON_A_STICK);
+    private boolean canBeControlledBy(Entity entity) {
+        return this.isSaddled() && entity instanceof Player player
+            ? player.getMainHandItem().is(Items.CARROT_ON_A_STICK) || player.getOffhandItem().is(Items.CARROT_ON_A_STICK)
+            : false;
     }
 
     @Override

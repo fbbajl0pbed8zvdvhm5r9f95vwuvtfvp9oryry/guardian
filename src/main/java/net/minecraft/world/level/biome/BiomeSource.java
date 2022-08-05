@@ -1,48 +1,29 @@
 package net.minecraft.world.level.biome;
 
-import com.google.common.base.Suppliers;
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
-import java.util.ListIterator;
-import java.util.Map;
-import java.util.Random;
 import java.util.Set;
-import java.util.TreeMap;
-import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.function.Supplier;
-import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
-import net.minecraft.util.Graph;
-import net.minecraft.world.level.levelgen.placement.PlacedFeature;
-import org.apache.commons.lang3.mutable.MutableInt;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LevelReader;
 
 public abstract class BiomeSource implements BiomeResolver {
     public static final Codec<BiomeSource> CODEC = Registry.BIOME_SOURCE.byNameCodec().dispatchStable(BiomeSource::codec, Function.identity());
     private final Set<Holder<Biome>> possibleBiomes;
-    private final Supplier<List<BiomeSource.StepFeatureData>> featuresPerStep;
 
     protected BiomeSource(Stream<Holder<Biome>> possibleBiomes) {
         this(possibleBiomes.distinct().toList());
@@ -50,102 +31,9 @@ public abstract class BiomeSource implements BiomeResolver {
 
     protected BiomeSource(List<Holder<Biome>> possibleBiomes) {
         this.possibleBiomes = new ObjectLinkedOpenHashSet<>(possibleBiomes);
-        this.featuresPerStep = Suppliers.memoize(() -> this.buildFeaturesPerStep(possibleBiomes, true));
-    }
-
-    private List<BiomeSource.StepFeatureData> buildFeaturesPerStep(List<Holder<Biome>> possibleBiomes, boolean verify) {
-        Object2IntMap<PlacedFeature> object2IntMap = new Object2IntOpenHashMap<>();
-        MutableInt mutableInt = new MutableInt(0);
-
-        record FeatureData(int featureIndex, int step, PlacedFeature feature) {
-        }
-
-        Comparator<FeatureData> comparator = Comparator.comparingInt(FeatureData::step).thenComparingInt(FeatureData::featureIndex);
-        Map<FeatureData, Set<FeatureData>> map = new TreeMap<>(comparator);
-        int i = 0;
-
-        for (Holder<Biome> holder : possibleBiomes) {
-            Biome biome = holder.value();
-            List<FeatureData> list = Lists.newArrayList();
-            List<HolderSet<PlacedFeature>> list2 = biome.getGenerationSettings().features();
-            i = Math.max(i, list2.size());
-
-            for (int j = 0; j < list2.size(); j++) {
-                for (Holder<PlacedFeature> holder2 : list2.get(j)) {
-                    PlacedFeature placedFeature = holder2.value();
-                    list.add(new FeatureData(object2IntMap.computeIfAbsent(placedFeature, data -> mutableInt.getAndIncrement()), j, placedFeature));
-                }
-            }
-
-            for (int k = 0; k < list.size(); k++) {
-                Set<FeatureData> set = map.computeIfAbsent(list.get(k), data -> new TreeSet<>(comparator));
-                if (k < list.size() - 1) {
-                    set.add(list.get(k + 1));
-                }
-            }
-        }
-
-        Set<FeatureData> set2 = new TreeSet<>(comparator);
-        Set<FeatureData> set3 = new TreeSet<>(comparator);
-        List<FeatureData> list3 = Lists.newArrayList();
-
-        for (FeatureData featureData : map.keySet()) {
-            if (!set3.isEmpty()) {
-                throw new IllegalStateException("You somehow broke the universe; DFS bork (iteration finished with non-empty in-progress vertex set");
-            }
-
-            if (!set2.contains(featureData) && Graph.depthFirstSearch(map, set2, set3, list3::add, featureData)) {
-                if (!verify) {
-                    throw new IllegalStateException("Feature order cycle found");
-                }
-
-                List<Holder<Biome>> list4 = new ArrayList<>(possibleBiomes);
-
-                int l;
-                do {
-                    l = list4.size();
-                    ListIterator<Holder<Biome>> listIterator = list4.listIterator();
-
-                    while (listIterator.hasNext()) {
-                        Holder<Biome> holder3 = listIterator.next();
-                        listIterator.remove();
-
-                        try {
-                            this.buildFeaturesPerStep(list4, false);
-                        } catch (IllegalStateException illegalStateException) {
-                            continue;
-                        }
-
-                        listIterator.add(holder3);
-                    }
-                } while (l != list4.size());
-
-                throw new IllegalStateException("Feature order cycle found, involved biomes: " + list4);
-            }
-        }
-
-        Collections.reverse(list3);
-        Builder<BiomeSource.StepFeatureData> builder = ImmutableList.builder();
-
-        for (int m = 0; m < i; m++) {
-            int n = m;
-            List<PlacedFeature> list5 = list3.stream().filter(placed -> placed.step() == n).map(FeatureData::feature).collect(Collectors.toList());
-            int o = list5.size();
-            Object2IntMap<PlacedFeature> object2IntMap2 = new Object2IntOpenCustomHashMap<>(o, Util.identityStrategy());
-
-            for (int p = 0; p < o; p++) {
-                object2IntMap2.put(list5.get(p), p);
-            }
-
-            builder.add(new BiomeSource.StepFeatureData(list5, object2IntMap2));
-        }
-
-        return builder.build();
     }
 
     protected abstract Codec<? extends BiomeSource> codec();
-
-    public abstract BiomeSource withSeed(long seed);
 
     public Set<Holder<Biome>> possibleBiomes() {
         return this.possibleBiomes;
@@ -179,14 +67,52 @@ public abstract class BiomeSource implements BiomeResolver {
 
     @Nullable
     public Pair<BlockPos, Holder<Biome>> findBiomeHorizontal(
-        int x, int y, int z, int radius, Predicate<Holder<Biome>> biomePredicate, Random random, Climate.Sampler sampler
+        int x, int y, int z, int radius, Predicate<Holder<Biome>> biomePredicate, RandomSource random, Climate.Sampler sampler
     ) {
         return this.findBiomeHorizontal(x, y, z, radius, 1, biomePredicate, random, false, sampler);
     }
 
     @Nullable
+    public Pair<BlockPos, Holder<Biome>> findClosestBiome3d(
+        BlockPos blockPos, int i, int j, int k, Predicate<Holder<Biome>> predicate, Climate.Sampler sampler, LevelReader levelReader
+    ) {
+        Set<Holder<Biome>> set = this.possibleBiomes().stream().filter(predicate).collect(Collectors.toUnmodifiableSet());
+        if (set.isEmpty()) {
+            return null;
+        }
+
+        int l = Math.floorDiv(i, j);
+        int[] is = Mth.outFromOrigin(blockPos.getY(), levelReader.getMinBuildHeight() + 1, levelReader.getMaxBuildHeight(), k).toArray();
+
+        for (BlockPos.MutableBlockPos mutableBlockPos : BlockPos.spiralAround(BlockPos.ZERO, l, Direction.EAST, Direction.SOUTH)) {
+            int m = blockPos.getX() + mutableBlockPos.getX() * j;
+            int n = blockPos.getZ() + mutableBlockPos.getZ() * j;
+            int o = QuartPos.fromBlock(m);
+            int p = QuartPos.fromBlock(n);
+
+            for (int q : is) {
+                int r = QuartPos.fromBlock(q);
+                Holder<Biome> holder = this.getNoiseBiome(o, r, p, sampler);
+                if (set.contains(holder)) {
+                    return Pair.of(new BlockPos(m, q, n), holder);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    @Nullable
     public Pair<BlockPos, Holder<Biome>> findBiomeHorizontal(
-        int x, int y, int z, int radius, int increment, Predicate<Holder<Biome>> biomePredicate, Random random, boolean findClosest, Climate.Sampler sampler
+        int x,
+        int y,
+        int z,
+        int radius,
+        int increment,
+        Predicate<Holder<Biome>> biomePredicate,
+        RandomSource random,
+        boolean findClosest,
+        Climate.Sampler sampler
     ) {
         int i = QuartPos.fromBlock(x);
         int j = QuartPos.fromBlock(z);
@@ -237,20 +163,6 @@ public abstract class BiomeSource implements BiomeResolver {
     public abstract Holder<Biome> getNoiseBiome(int x, int y, int z, Climate.Sampler sampler);
 
     public void addDebugInfo(List<String> info, BlockPos pos, Climate.Sampler sampler) {
-    }
-
-    public List<BiomeSource.StepFeatureData> featuresPerStep() {
-        return this.featuresPerStep.get();
-    }
-
-    static {
-        Registry.register(Registry.BIOME_SOURCE, "fixed", FixedBiomeSource.CODEC);
-        Registry.register(Registry.BIOME_SOURCE, "multi_noise", MultiNoiseBiomeSource.CODEC);
-        Registry.register(Registry.BIOME_SOURCE, "checkerboard", CheckerboardColumnBiomeSource.CODEC);
-        Registry.register(Registry.BIOME_SOURCE, "the_end", TheEndBiomeSource.CODEC);
-    }
-
-    public record StepFeatureData(List<PlacedFeature> features, ToIntFunction<PlacedFeature> indexMapping) {
     }
 }
 

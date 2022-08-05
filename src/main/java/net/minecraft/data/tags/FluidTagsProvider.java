@@ -16,13 +16,5 @@ public class FluidTagsProvider extends TagsProvider<Fluid> {
         this.tag(FluidTags.WATER).add(Fluids.WATER, Fluids.FLOWING_WATER);
         this.tag(FluidTags.LAVA).add(Fluids.LAVA, Fluids.FLOWING_LAVA);
     }
-
-    /**
-     * Gets a name for this provider, to use in logging.
-     */
-    @Override
-    public String getName() {
-        return "Fluid Tags";
-    }
 }
 

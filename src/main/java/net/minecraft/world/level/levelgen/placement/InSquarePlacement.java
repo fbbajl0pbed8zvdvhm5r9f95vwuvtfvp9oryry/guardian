@@ -1,9 +1,9 @@
 package net.minecraft.world.level.levelgen.placement;
 
 import com.mojang.serialization.Codec;
-import java.util.Random;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
 
 public class InSquarePlacement extends PlacementModifier {
     private static final InSquarePlacement INSTANCE = new InSquarePlacement();
@@ -14,7 +14,7 @@ public class InSquarePlacement extends PlacementModifier {
     }
 
     @Override
-    public Stream<BlockPos> getPositions(PlacementContext context, Random random, BlockPos pos) {
+    public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos pos) {
         int i = random.nextInt(16) + pos.getX();
         int j = random.nextInt(16) + pos.getZ();
         return Stream.of(new BlockPos(i, pos.getY(), j));

@@ -2,12 +2,12 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Optional;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.FloatProvider;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -33,7 +33,7 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
         WorldGenLevel worldGenLevel = context.level();
         BlockPos blockPos = context.origin();
         LargeDripstoneConfiguration largeDripstoneConfiguration = context.config();
-        Random random = context.random();
+        RandomSource randomSource = context.random();
         if (!DripstoneUtils.isEmptyOrWater(worldGenLevel, blockPos)) {
             return false;
         }
@@ -53,16 +53,26 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
 
             int i = (int)(range.height() * largeDripstoneConfiguration.maxColumnRadiusToCaveHeightRatio);
             int j = Mth.clamp(i, largeDripstoneConfiguration.columnRadius.getMinValue(), largeDripstoneConfiguration.columnRadius.getMaxValue());
-            int k = Mth.randomBetweenInclusive(random, largeDripstoneConfiguration.columnRadius.getMinValue(), j);
+            int k = Mth.randomBetweenInclusive(randomSource, largeDripstoneConfiguration.columnRadius.getMinValue(), j);
             LargeDripstoneFeature.LargeDripstone largeDripstone = makeDripstone(
-                blockPos.atY(range.ceiling() - 1), false, random, k, largeDripstoneConfiguration.stalactiteBluntness, largeDripstoneConfiguration.heightScale
+                blockPos.atY(range.ceiling() - 1),
+                false,
+                randomSource,
+                k,
+                largeDripstoneConfiguration.stalactiteBluntness,
+                largeDripstoneConfiguration.heightScale
             );
             LargeDripstoneFeature.LargeDripstone largeDripstone2 = makeDripstone(
-                blockPos.atY(range.floor() + 1), true, random, k, largeDripstoneConfiguration.stalagmiteBluntness, largeDripstoneConfiguration.heightScale
+                blockPos.atY(range.floor() + 1),
+                true,
+                randomSource,
+                k,
+                largeDripstoneConfiguration.stalagmiteBluntness,
+                largeDripstoneConfiguration.heightScale
             );
             LargeDripstoneFeature.WindOffsetter windOffsetter;
             if (largeDripstone.isSuitableForWind(largeDripstoneConfiguration) && largeDripstone2.isSuitableForWind(largeDripstoneConfiguration)) {
-                windOffsetter = new LargeDripstoneFeature.WindOffsetter(blockPos.getY(), random, largeDripstoneConfiguration.windSpeed);
+                windOffsetter = new LargeDripstoneFeature.WindOffsetter(blockPos.getY(), randomSource, largeDripstoneConfiguration.windSpeed);
             } else {
                 windOffsetter = LargeDripstoneFeature.WindOffsetter.noWind();
             }
@@ -70,11 +80,11 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
             boolean bl = largeDripstone.moveBackUntilBaseIsInsideStoneAndShrinkRadiusIfNecessary(worldGenLevel, windOffsetter);
             boolean bl2 = largeDripstone2.moveBackUntilBaseIsInsideStoneAndShrinkRadiusIfNecessary(worldGenLevel, windOffsetter);
             if (bl) {
-                largeDripstone.placeBlocks(worldGenLevel, random, windOffsetter);
+                largeDripstone.placeBlocks(worldGenLevel, randomSource, windOffsetter);
             }
 
             if (bl2) {
-                largeDripstone2.placeBlocks(worldGenLevel, random, windOffsetter);
+                largeDripstone2.placeBlocks(worldGenLevel, randomSource, windOffsetter);
             }
 
             return true;
@@ -84,7 +94,7 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
     }
 
     private static LargeDripstoneFeature.LargeDripstone makeDripstone(
-        BlockPos root, boolean pointingUp, Random random, int radius, FloatProvider bluntnessBase, FloatProvider scaleBase
+        BlockPos root, boolean pointingUp, RandomSource random, int radius, FloatProvider bluntnessBase, FloatProvider scaleBase
     ) {
         return new LargeDripstoneFeature.LargeDripstone(root, pointingUp, radius, bluntnessBase.sample(random), scaleBase.sample(random));
     }
@@ -159,7 +169,7 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
             return (int)DripstoneUtils.getDripstoneHeight(radius, this.radius, this.scale, this.bluntness);
         }
 
-        void placeBlocks(WorldGenLevel level, Random random, LargeDripstoneFeature.WindOffsetter windOffsetter) {
+        void placeBlocks(WorldGenLevel level, RandomSource random, LargeDripstoneFeature.WindOffsetter windOffsetter) {
             for (int i = -this.radius; i <= this.radius; i++) {
                 for (int j = -this.radius; j <= this.radius; j++) {
                     float f = Mth.sqrt(i * i + j * j);
@@ -204,7 +214,7 @@ public class LargeDripstoneFeature extends Feature<LargeDripstoneConfiguration> 
         @Nullable
         private final Vec3 windSpeed;
 
-        WindOffsetter(int originY, Random random, FloatProvider magnitude) {
+        WindOffsetter(int originY, RandomSource random, FloatProvider magnitude) {
             this.originY = originY;
             float f = magnitude.sample(random);
             float g = Mth.randomBetween(random, 0.0F, (float) Math.PI);

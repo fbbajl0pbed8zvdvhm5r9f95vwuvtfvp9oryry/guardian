@@ -6,6 +6,7 @@ import io.netty.util.ResourceLeakDetector.Level;
 import java.time.Duration;
 import javax.annotation.Nullable;
 import net.minecraft.commands.BrigadierExceptions;
+import net.minecraft.util.datafix.DataFixerOptimizationOption;
 import net.minecraft.world.level.ChunkPos;
 
 /**
@@ -34,7 +35,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getWorldVersion()} instead.
      */
     @Deprecated
-    public static final int WORLD_VERSION = 2975;
+    public static final int WORLD_VERSION = 3120;
     @Deprecated
     public static final String SERIES = "main";
     /**
@@ -44,7 +45,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getName()} instead.
      */
     @Deprecated
-    public static final String VERSION_STRING = "1.18.2";
+    public static final String VERSION_STRING = "1.19.2";
     /**
      * The human readable version target for this game version.
      * 
@@ -52,7 +53,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getReleaseTarget()} instead.
      */
     @Deprecated
-    public static final String RELEASE_TARGET = "1.18.2";
+    public static final String RELEASE_TARGET = "1.19.2";
     /**
      * The numeric format number for the networking protocol used by the release target of this game version.
      * 
@@ -62,9 +63,9 @@ public class SharedConstants {
      * @deprecated Use {@link #getProtocolVersion()} instead.
      */
     @Deprecated
-    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 758;
+    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 760;
     /**
-     * The numeric format number for the networking protocol used by the snapshot of this game verison.
+     * The numeric format number for the networking protocol used by the snapshot of this game version.
      * 
      * <p>This protocol version is used when this game version is a {@linkplain #SNAPSHOT snapshot version}. For releases, see {@link #RELEASE_NETWORK_PROTOCOL_VERSION}.</p>
      * 
@@ -74,8 +75,8 @@ public class SharedConstants {
      * @deprecated Use {@link #getProtocolVersion()} instead.
      */
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 73;
-    public static final int SNBT_NAG_VERSION = 2965;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 103;
+    public static final int SNBT_NAG_VERSION = 3075;
     /**
      * The bit in the networking protocol version for denoting {@linkplain #SNAPSHOT snapshot versions}.
      * 
@@ -90,7 +91,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()}, {@link com.mojang.bridge.game.GameVersion#com.mojang.bridge.game.GameVersion#getPackVersion(com.mojang.bridge.game.PackType)}, and com.mojang.bridge.game.PackType#RESOURCE instead.
      */
     @Deprecated
-    public static final int RESOURCE_PACK_FORMAT = 8;
+    public static final int RESOURCE_PACK_FORMAT = 9;
     /**
      * The format of the data packs used by this game version. Data packs contain server-side data such as recipes, loot tables, and tags.
      * 
@@ -98,7 +99,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()}, {@link com.mojang.bridge.game.GameVersion#com.mojang.bridge.game.GameVersion#getPackVersion(com.mojang.bridge.game.PackType)}, and com.mojang.bridge.game.PackType#DATA instead.
      */
     @Deprecated
-    public static final int DATA_PACK_FORMAT = 9;
+    public static final int DATA_PACK_FORMAT = 10;
     /**
      * The key for the NBT tag which contains the data version of some data, for use in datafixing.
      * 
@@ -151,6 +152,9 @@ public class SharedConstants {
     public static final boolean DEBUG_PACKET_SERIALIZATION = false;
     public static final boolean DEBUG_CARVERS = false;
     public static final boolean DEBUG_ORE_VEINS = false;
+    public static final boolean DEBUG_SCULK_CATALYST = false;
+    public static final boolean DEBUG_BYPASS_REALMS_VERSION_CHECK = false;
+    public static final boolean DEBUG_SOCIAL_INTERACTIONS = false;
     public static final boolean DEBUG_IGNORE_LOCAL_MOB_CAP = false;
     public static final boolean DEBUG_SMALL_SPAWN = false;
     public static final boolean DEBUG_DISABLE_LIQUID_SPREADING = false;
@@ -189,6 +193,7 @@ public class SharedConstants {
     public static final long MAXIMUM_TICK_TIME_NANOS = Duration.ofMillis(300L).toNanos();
     public static boolean CHECK_DATA_FIXER_SCHEMA = true;
     public static boolean IS_RUNNING_IN_IDE;
+    public static DataFixerOptimizationOption DATAFIXER_OPTIMIZATION_OPTION = DataFixerOptimizationOption.UNINITIALIZED_UNOPTIMIZED;
     public static final int WORLD_RESOLUTION = 16;
     /**
      * The maximum length of a chat message that can be typed by a player.
@@ -198,6 +203,8 @@ public class SharedConstants {
      * The maximum length of a command that can be typed in a command block by a player.
      */
     public static final int MAX_COMMAND_LENGTH = 32500;
+    public static final int MAX_CHAINED_NEIGHBOR_UPDATES = 1000000;
+    public static final int MAX_RENDER_DISTANCE = 32;
     /**
      * The characters which may not form part of a file's name. Used in various file processing methods to replace these illegal characters with valid characters, such as the underscore "{@code _}".
      * 
@@ -245,10 +252,16 @@ public class SharedConstants {
      * @param input the input string
      */
     public static String filterText(String input) {
+        return filterText(input, false);
+    }
+
+    public static String filterText(String string, boolean bl) {
         StringBuilder stringBuilder = new StringBuilder();
 
-        for (char c : input.toCharArray()) {
+        for (char c : string.toCharArray()) {
             if (isAllowedChatCharacter(c)) {
+                stringBuilder.append(c);
+            } else if (bl && c == '\n') {
                 stringBuilder.append(c);
             }
         }
@@ -293,16 +306,24 @@ public class SharedConstants {
     /**
      * {@return the networking protocol version in use by this game version}
      * 
-     * <p>For releases, this will be equivalent to {@link #RELEASE_NETWORK_PROTOCOL_VERSION}. For snapshot verisons, this will be the combination (bitwise OR) of {@link #SNAPSHOT_NETWORK_PROTOCOL_VERSION} and the bit marked by {@link #SNAPSHOT_PROTOCOL_BIT}.</p>
+     * <p>For releases, this will be equivalent to {@link #RELEASE_NETWORK_PROTOCOL_VERSION}. For snapshot versions, this will be the combination (bitwise OR) of {@link #SNAPSHOT_NETWORK_PROTOCOL_VERSION} and the bit marked by {@link #SNAPSHOT_PROTOCOL_BIT}.</p>
      */
     public static int getProtocolVersion() {
-        return 758;
+        return 760;
     }
 
     public static boolean debugVoidTerrain(ChunkPos chunkPos) {
         int i = chunkPos.getMinBlockX();
         int j = chunkPos.getMinBlockZ();
         return !debugGenerateSquareTerrainWithoutNoise ? false : i > 8192 || i < 0 || j > 1024 || j < 0;
+    }
+
+    public static void enableDataFixerOptimizations() {
+        DATAFIXER_OPTIMIZATION_OPTION = switch (DATAFIXER_OPTIMIZATION_OPTION) {
+            case INITIALIZED_UNOPTIMIZED -> throw new IllegalStateException("Tried to enable datafixer optimization after unoptimized initialization");
+            case INITIALIZED_OPTIMIZED -> DataFixerOptimizationOption.INITIALIZED_OPTIMIZED;
+            default -> DataFixerOptimizationOption.UNINITIALIZED_OPTIMIZED;
+        };
     }
 
     static {

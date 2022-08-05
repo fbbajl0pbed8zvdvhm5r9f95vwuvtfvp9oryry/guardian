@@ -10,6 +10,8 @@ import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.context.ParsedArgument;
+import com.mojang.brigadier.context.ParsedCommandNode;
+import com.mojang.brigadier.context.StringRange;
 import com.mojang.brigadier.context.SuggestionContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestion;
@@ -33,7 +35,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.commands.Commands;
@@ -41,7 +42,6 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec2;
@@ -74,7 +74,7 @@ public class CommandSuggestions {
     @Nullable
     private CompletableFuture<Suggestions> pendingSuggestions;
     @Nullable
-    CommandSuggestions.SuggestionsList suggestions;
+    private CommandSuggestions.SuggestionsList suggestions;
     private boolean allowSuggestions;
     boolean keepSuggestions;
 
@@ -146,6 +146,10 @@ public class CommandSuggestions {
         }
     }
 
+    public void hide() {
+        this.suggestions = null;
+    }
+
     private List<Suggestion> sortSuggestions(Suggestions suggestions) {
         String string = this.input.getValue().substring(0, this.input.getCursorPosition());
         int i = getLastWordIndex(string);
@@ -203,7 +207,7 @@ public class CommandSuggestions {
         } else {
             String string2 = string.substring(0, i);
             int k = getLastWordIndex(string2);
-            Collection<String> collection = this.minecraft.player.connection.getSuggestionsProvider().getOnlinePlayerNames();
+            Collection<String> collection = this.minecraft.player.connection.getSuggestionsProvider().getCustomTabSugggestions();
             this.pendingSuggestions = SharedSuggestionProvider.suggest(collection, new SuggestionsBuilder(string2, k));
         }
     }
@@ -228,7 +232,7 @@ public class CommandSuggestions {
         String string = exception.getContext();
         return string == null
             ? component.getVisualOrderText()
-            : new TranslatableComponent("command.context.parse_error", component, exception.getCursor(), string).getVisualOrderText();
+            : Component.translatable("command.context.parse_error", component, exception.getCursor(), string).getVisualOrderText();
     }
 
     private void updateUsageInfo() {
@@ -260,7 +264,7 @@ public class CommandSuggestions {
         }
 
         this.suggestions = null;
-        if (this.allowSuggestions && this.minecraft.options.autoSuggestions) {
+        if (this.allowSuggestions && this.minecraft.options.autoSuggestions().get()) {
             this.showSuggestions(false);
         }
     }
@@ -341,22 +345,72 @@ public class CommandSuggestions {
     }
 
     public void render(PoseStack poseStack, int mouseX, int mouseY) {
+        if (!this.renderSuggestions(poseStack, mouseX, mouseY)) {
+            this.renderUsage(poseStack);
+        }
+    }
+
+    public boolean renderSuggestions(PoseStack poseStack, int mouseX, int mouseY) {
         if (this.suggestions != null) {
             this.suggestions.render(poseStack, mouseX, mouseY);
+            return true;
         } else {
-            int i = 0;
+            return false;
+        }
+    }
 
-            for (FormattedCharSequence formattedCharSequence : this.commandUsage) {
-                int j = this.anchorToBottom ? this.screen.height - 14 - 13 - 12 * i : 72 + 12 * i;
-                GuiComponent.fill(poseStack, this.commandUsagePosition - 1, j, this.commandUsagePosition + this.commandUsageWidth + 1, j + 12, this.fillColor);
-                this.font.drawShadow(poseStack, formattedCharSequence, this.commandUsagePosition, j + 2, -1);
-                i++;
-            }
+    public void renderUsage(PoseStack poseStack) {
+        int i = 0;
+
+        for (FormattedCharSequence formattedCharSequence : this.commandUsage) {
+            int j = this.anchorToBottom ? this.screen.height - 14 - 13 - 12 * i : 72 + 12 * i;
+            GuiComponent.fill(poseStack, this.commandUsagePosition - 1, j, this.commandUsagePosition + this.commandUsageWidth + 1, j + 12, this.fillColor);
+            this.font.drawShadow(poseStack, formattedCharSequence, this.commandUsagePosition, j + 2, -1);
+            i++;
         }
     }
 
     public String getNarrationMessage() {
         return this.suggestions != null ? "\n" + this.suggestions.getNarrationMessage() : "";
+    }
+
+    @Nullable
+    public CommandNode<SharedSuggestionProvider> getNodeAt(int i) {
+        return this.currentParse != null ? getNodeAt(i, this.currentParse.getContext()) : null;
+    }
+
+    @Nullable
+    public ParseResults<SharedSuggestionProvider> getCurrentContext() {
+        return this.currentParse;
+    }
+
+    @Nullable
+    private static <S> CommandNode<S> getNodeAt(int i, CommandContextBuilder<S> commandContextBuilder) {
+        StringRange stringRange = commandContextBuilder.getRange();
+        if (i < stringRange.getStart()) {
+            return null;
+        }
+
+        List<ParsedCommandNode<S>> list = commandContextBuilder.getNodes();
+        if (i <= stringRange.getEnd()) {
+            for (ParsedCommandNode<S> parsedCommandNode : list) {
+                StringRange stringRange2 = parsedCommandNode.getRange();
+                if (i >= stringRange2.getStart() && i <= stringRange2.getEnd()) {
+                    return parsedCommandNode.getNode();
+                }
+            }
+        } else {
+            if (commandContextBuilder.getChild() != null) {
+                return getNodeAt(i, commandContextBuilder.getChild());
+            }
+
+            if (!list.isEmpty()) {
+                ParsedCommandNode<S> parsedCommandNode2 = list.get(list.size() - 1);
+                return parsedCommandNode2.getNode();
+            }
+        }
+
+        return commandContextBuilder.getRootNode();
     }
 
     @Environment(EnvType.CLIENT)
@@ -525,7 +579,7 @@ public class CommandSuggestions {
                 this.useSuggestion();
                 return true;
             } else if (keyCode == 256) {
-                this.hide();
+                CommandSuggestions.this.hide();
                 return true;
             } else {
                 return false;
@@ -561,7 +615,7 @@ public class CommandSuggestions {
             CommandSuggestions.this.input
                 .setSuggestion(CommandSuggestions.calculateSuggestionSuffix(CommandSuggestions.this.input.getValue(), suggestion.apply(this.originalContents)));
             if (this.lastNarratedEntry != this.current) {
-                NarratorChatListener.INSTANCE.sayNow(this.getNarrationMessage());
+                CommandSuggestions.this.minecraft.getNarrator().sayNow(this.getNarrationMessage());
             }
         }
 
@@ -582,12 +636,8 @@ public class CommandSuggestions {
             Suggestion suggestion = this.suggestionList.get(this.current);
             Message message = suggestion.getTooltip();
             return message != null
-                ? new TranslatableComponent("narration.suggestion.tooltip", this.current + 1, this.suggestionList.size(), suggestion.getText(), message)
-                : new TranslatableComponent("narration.suggestion", this.current + 1, this.suggestionList.size(), suggestion.getText());
-        }
-
-        public void hide() {
-            CommandSuggestions.this.suggestions = null;
+                ? Component.translatable("narration.suggestion.tooltip", this.current + 1, this.suggestionList.size(), suggestion.getText(), message)
+                : Component.translatable("narration.suggestion", this.current + 1, this.suggestionList.size(), suggestion.getText());
         }
     }
 }

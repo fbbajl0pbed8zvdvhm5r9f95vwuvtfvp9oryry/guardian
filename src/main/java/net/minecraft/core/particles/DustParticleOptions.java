@@ -19,20 +19,20 @@ public class DustParticleOptions extends DustParticleOptionsBase {
             .apply(instance, DustParticleOptions::new)
     );
     public static final ParticleOptions.Deserializer<DustParticleOptions> DESERIALIZER = new ParticleOptions.Deserializer<DustParticleOptions>() {
-        public DustParticleOptions fromCommand(ParticleType<DustParticleOptions> particleType, StringReader reader) throws CommandSyntaxException {
-            Vector3f vector3f = DustParticleOptionsBase.readVector3f(reader);
-            reader.expect(' ');
-            float f = reader.readFloat();
+        public DustParticleOptions fromCommand(ParticleType<DustParticleOptions> particleType, StringReader stringReader) throws CommandSyntaxException {
+            Vector3f vector3f = DustParticleOptionsBase.readVector3f(stringReader);
+            stringReader.expect(' ');
+            float f = stringReader.readFloat();
             return new DustParticleOptions(vector3f, f);
         }
 
-        public DustParticleOptions fromNetwork(ParticleType<DustParticleOptions> particleType, FriendlyByteBuf buffer) {
-            return new DustParticleOptions(DustParticleOptionsBase.readVector3f(buffer), buffer.readFloat());
+        public DustParticleOptions fromNetwork(ParticleType<DustParticleOptions> particleType, FriendlyByteBuf friendlyByteBuf) {
+            return new DustParticleOptions(DustParticleOptionsBase.readVector3f(friendlyByteBuf), friendlyByteBuf.readFloat());
         }
     };
 
-    public DustParticleOptions(Vector3f color, float scale) {
-        super(color, scale);
+    public DustParticleOptions(Vector3f vector3f, float f) {
+        super(vector3f, f);
     }
 
     @Override

@@ -27,21 +27,21 @@ public class CompoundTag implements Tag {
     private static final int SELF_SIZE_IN_BITS = 384;
     private static final int MAP_ENTRY_SIZE_IN_BITS = 256;
     public static final TagType<CompoundTag> TYPE = new TagType.VariableSize<CompoundTag>() {
-        public CompoundTag load(DataInput input, int depth, NbtAccounter accounter) throws IOException {
-            accounter.accountBits(384L);
-            if (depth > 512) {
+        public CompoundTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
+            nbtAccounter.accountBits(384L);
+            if (i > 512) {
                 throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
             }
 
             Map<String, Tag> map = Maps.newHashMap();
 
             byte b;
-            while ((b = CompoundTag.readNamedTagType(input, accounter)) != 0) {
-                String string = CompoundTag.readNamedTagName(input, accounter);
-                accounter.accountBits(224 + 16 * string.length());
-                Tag tag = CompoundTag.readNamedTagData(TagTypes.getType(b), string, input, depth + 1, accounter);
+            while ((b = CompoundTag.readNamedTagType(dataInput, nbtAccounter)) != 0) {
+                String string = CompoundTag.readNamedTagName(dataInput, nbtAccounter);
+                nbtAccounter.accountBits(224 + 16 * string.length());
+                Tag tag = CompoundTag.readNamedTagData(TagTypes.getType(b), string, dataInput, i + 1, nbtAccounter);
                 if (map.put(string, tag) != null) {
-                    accounter.accountBits(288L);
+                    nbtAccounter.accountBits(288L);
                 }
             }
 

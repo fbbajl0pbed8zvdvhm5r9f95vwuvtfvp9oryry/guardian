@@ -1,12 +1,12 @@
 package net.minecraft.world.level.levelgen;
 
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.ServerStatsCounter;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -32,13 +32,13 @@ public class PhantomSpawner implements CustomSpawner {
             return 0;
         }
 
-        Random random = level.random;
+        RandomSource randomSource = level.random;
         this.nextTick--;
         if (this.nextTick > 0) {
             return 0;
         }
 
-        this.nextTick = this.nextTick + (60 + random.nextInt(60)) * 20;
+        this.nextTick = this.nextTick + (60 + randomSource.nextInt(60)) * 20;
         if (level.getSkyDarken() < 5 && level.dimensionType().hasSkyLight()) {
             return 0;
         }
@@ -50,17 +50,19 @@ public class PhantomSpawner implements CustomSpawner {
                 BlockPos blockPos = player.blockPosition();
                 if (!level.dimensionType().hasSkyLight() || blockPos.getY() >= level.getSeaLevel() && level.canSeeSky(blockPos)) {
                     DifficultyInstance difficultyInstance = level.getCurrentDifficultyAt(blockPos);
-                    if (difficultyInstance.isHarderThan(random.nextFloat() * 3.0F)) {
+                    if (difficultyInstance.isHarderThan(randomSource.nextFloat() * 3.0F)) {
                         ServerStatsCounter serverStatsCounter = ((ServerPlayer)player).getStats();
                         int j = Mth.clamp(serverStatsCounter.getValue(Stats.CUSTOM.get(Stats.TIME_SINCE_REST)), 1, Integer.MAX_VALUE);
                         int k = 24000;
-                        if (random.nextInt(j) >= 72000) {
-                            BlockPos blockPos2 = blockPos.above(20 + random.nextInt(15)).east(-10 + random.nextInt(21)).south(-10 + random.nextInt(21));
+                        if (randomSource.nextInt(j) >= 72000) {
+                            BlockPos blockPos2 = blockPos.above(20 + randomSource.nextInt(15))
+                                .east(-10 + randomSource.nextInt(21))
+                                .south(-10 + randomSource.nextInt(21));
                             BlockState blockState = level.getBlockState(blockPos2);
                             FluidState fluidState = level.getFluidState(blockPos2);
                             if (NaturalSpawner.isValidEmptySpawnBlock(level, blockPos2, blockState, fluidState, EntityType.PHANTOM)) {
                                 SpawnGroupData spawnGroupData = null;
-                                int l = 1 + random.nextInt(difficultyInstance.getDifficulty().getId() + 1);
+                                int l = 1 + randomSource.nextInt(difficultyInstance.getDifficulty().getId() + 1);
 
                                 for (int m = 0; m < l; m++) {
                                     Phantom phantom = EntityType.PHANTOM.create(level);

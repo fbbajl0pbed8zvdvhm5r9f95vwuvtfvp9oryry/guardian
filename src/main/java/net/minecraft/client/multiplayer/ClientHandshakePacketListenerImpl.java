@@ -1,10 +1,12 @@
 package net.minecraft.client.multiplayer;
 
+import com.google.common.primitives.Longs;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.exceptions.AuthenticationException;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
 import com.mojang.authlib.exceptions.InsufficientPrivilegesException;
 import com.mojang.authlib.exceptions.InvalidCredentialsException;
+import com.mojang.authlib.exceptions.UserBannedException;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.logging.LogUtils;
 import java.math.BigInteger;
@@ -20,9 +22,9 @@ import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.Connection;
 import net.minecraft.network.ConnectionProtocol;
+import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.login.ClientLoginPacketListener;
 import net.minecraft.network.protocol.login.ClientboundCustomQueryPacket;
 import net.minecraft.network.protocol.login.ClientboundGameProfilePacket;
@@ -34,8 +36,8 @@ import net.minecraft.network.protocol.login.ServerboundKeyPacket;
 import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.util.Crypt;
-import net.minecraft.util.CryptException;
 import net.minecraft.util.HttpUtil;
+import net.minecraft.util.Signer;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -67,12 +69,23 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
             string = new BigInteger(Crypt.digestData(packet.getServerId(), publicKey, secretKey)).toString(16);
             cipher = Crypt.getCipher(2, secretKey);
             cipher2 = Crypt.getCipher(1, secretKey);
-            serverboundKeyPacket = new ServerboundKeyPacket(secretKey, publicKey, packet.getNonce());
-        } catch (CryptException cryptException) {
-            throw new IllegalStateException("Protocol error", cryptException);
+            byte[] bs = packet.getNonce();
+            Signer signer = this.minecraft.getProfileKeyPairManager().signer();
+            if (signer == null) {
+                serverboundKeyPacket = new ServerboundKeyPacket(secretKey, publicKey, bs);
+            } else {
+                long l = Crypt.SaltSupplier.getLong();
+                byte[] cs = signer.sign(output -> {
+                    output.update(bs);
+                    output.update(Longs.toByteArray(l));
+                });
+                serverboundKeyPacket = new ServerboundKeyPacket(secretKey, publicKey, l, cs);
+            }
+        } catch (Exception exception) {
+            throw new IllegalStateException("Protocol error", exception);
         }
 
-        this.updateStatus.accept(new TranslatableComponent("connect.authorizing"));
+        this.updateStatus.accept(Component.translatable("connect.authorizing"));
         HttpUtil.DOWNLOAD_EXECUTOR.submit(() -> {
             Component component = this.authenticateServer(string);
             if (component != null) {
@@ -84,8 +97,8 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
                 LOGGER.warn(component.getString());
             }
 
-            this.updateStatus.accept(new TranslatableComponent("connect.encrypting"));
-            this.connection.send(serverboundKeyPacket, future -> this.connection.setEncryptionKey(cipher, cipher2));
+            this.updateStatus.accept(Component.translatable("connect.encrypting"));
+            this.connection.send(serverboundKeyPacket, PacketSendListener.thenRun(() -> this.connection.setEncryptionKey(cipher, cipher2)));
         });
     }
 
@@ -95,13 +108,15 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
             this.getMinecraftSessionService().joinServer(this.minecraft.getUser().getGameProfile(), this.minecraft.getUser().getAccessToken(), serverHash);
             return null;
         } catch (AuthenticationUnavailableException authenticationUnavailableException) {
-            return new TranslatableComponent("disconnect.loginFailedInfo", new TranslatableComponent("disconnect.loginFailedInfo.serversUnavailable"));
+            return Component.translatable("disconnect.loginFailedInfo", Component.translatable("disconnect.loginFailedInfo.serversUnavailable"));
         } catch (InvalidCredentialsException invalidCredentialsException) {
-            return new TranslatableComponent("disconnect.loginFailedInfo", new TranslatableComponent("disconnect.loginFailedInfo.invalidSession"));
+            return Component.translatable("disconnect.loginFailedInfo", Component.translatable("disconnect.loginFailedInfo.invalidSession"));
         } catch (InsufficientPrivilegesException insufficientPrivilegesException) {
-            return new TranslatableComponent("disconnect.loginFailedInfo", new TranslatableComponent("disconnect.loginFailedInfo.insufficientPrivileges"));
+            return Component.translatable("disconnect.loginFailedInfo", Component.translatable("disconnect.loginFailedInfo.insufficientPrivileges"));
+        } catch (UserBannedException userBannedException) {
+            return Component.translatable("disconnect.loginFailedInfo", Component.translatable("disconnect.loginFailedInfo.userBanned"));
         } catch (AuthenticationException authenticationException) {
-            return new TranslatableComponent("disconnect.loginFailedInfo", authenticationException.getMessage());
+            return Component.translatable("disconnect.loginFailedInfo", authenticationException.getMessage());
         }
     }
 
@@ -111,7 +126,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
 
     @Override
     public void handleGameProfile(ClientboundGameProfilePacket packet) {
-        this.updateStatus.accept(new TranslatableComponent("connect.joining"));
+        this.updateStatus.accept(Component.translatable("connect.joining"));
         this.localGameProfile = packet.getGameProfile();
         this.connection.setProtocol(ConnectionProtocol.PLAY);
         this.connection
@@ -152,7 +167,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
 
     @Override
     public void handleCustomQuery(ClientboundCustomQueryPacket packet) {
-        this.updateStatus.accept(new TranslatableComponent("connect.negotiating"));
+        this.updateStatus.accept(Component.translatable("connect.negotiating"));
         this.connection.send(new ServerboundCustomQueryPacket(packet.getTransactionId(), null));
     }
 }

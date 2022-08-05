@@ -80,7 +80,7 @@ public class DerivedLevelData implements ServerLevelData {
     }
 
     /**
-     * Returns true if it is thundering, false otherwise.
+     * Returns {@code true} if it is thundering, {@code false} otherwise.
      */
     @Override
     public boolean isThundering() {
@@ -96,7 +96,7 @@ public class DerivedLevelData implements ServerLevelData {
     }
 
     /**
-     * Returns true if it is raining, false otherwise.
+     * Returns {@code true} if it is raining, {@code false} otherwise.
      */
     @Override
     public boolean isRaining() {
@@ -192,7 +192,7 @@ public class DerivedLevelData implements ServerLevelData {
     }
 
     /**
-     * Returns true if hardcore mode is enabled, otherwise false
+     * Returns {@code true} if hardcore mode is enabled, otherwise {@code false}.
      */
     @Override
     public boolean isHardcore() {
@@ -200,7 +200,7 @@ public class DerivedLevelData implements ServerLevelData {
     }
 
     /**
-     * Returns true if commands are allowed on this World.
+     * Returns {@code true} if commands are allowed on this World.
      */
     @Override
     public boolean getAllowCommands() {
@@ -208,7 +208,7 @@ public class DerivedLevelData implements ServerLevelData {
     }
 
     /**
-     * Returns true if the World is initialized.
+     * Returns {@code true} if the World is initialized.
      */
     @Override
     public boolean isInitialized() {

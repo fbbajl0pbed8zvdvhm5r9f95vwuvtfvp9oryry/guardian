@@ -1,32 +1,34 @@
 package net.minecraft.server.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.MessageArgument;
 import net.minecraft.network.chat.ChatType;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.server.players.PlayerList;
 
 public class SayCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("say")
                 .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
-                .then(Commands.argument("message", MessageArgument.message()).executes(commandContext -> {
-                    Component component = MessageArgument.getMessage(commandContext, "message");
-                    Component component2 = new TranslatableComponent("chat.type.announcement", commandContext.getSource().getDisplayName(), component);
-                    Entity entity = commandContext.getSource().getEntity();
-                    if (entity != null) {
-                        commandContext.getSource().getServer().getPlayerList().broadcastMessage(component2, ChatType.CHAT, entity.getUUID());
-                    } else {
-                        commandContext.getSource().getServer().getPlayerList().broadcastMessage(component2, ChatType.SYSTEM, Util.NIL_UUID);
-                    }
-
-                    return 1;
-                }))
+                .then(
+                    Commands.argument("message", MessageArgument.message())
+                        .executes(
+                            commandContext -> {
+                                MessageArgument.ChatMessage chatMessage = MessageArgument.getChatMessage(commandContext, "message");
+                                CommandSourceStack commandSourceStack = commandContext.getSource();
+                                PlayerList playerList = commandSourceStack.getServer().getPlayerList();
+                                chatMessage.resolve(
+                                    commandSourceStack,
+                                    playerChatMessage -> playerList.broadcastChatMessage(
+                                        playerChatMessage, commandSourceStack, ChatType.bind(ChatType.SAY_COMMAND, commandSourceStack)
+                                    )
+                                );
+                                return 1;
+                            }
+                        )
+                )
         );
     }
 }

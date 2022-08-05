@@ -21,8 +21,8 @@ import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
+import java.io.InputStream;
+import java.io.Reader;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -99,11 +99,9 @@ public class ShaderInstance implements Shader, AutoCloseable {
         this.name = name;
         this.vertexFormat = vertexFormat;
         ResourceLocation resourceLocation = new ResourceLocation("shaders/core/" + name + ".json");
-        Resource resource = null;
 
-        try {
-            resource = resourceProvider.getResource(resourceLocation);
-            JsonObject jsonObject = GsonHelper.parse(new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8));
+        try (Reader reader = resourceProvider.openAsReader(resourceLocation)) {
+            JsonObject jsonObject = GsonHelper.parse(reader);
             String string = GsonHelper.getAsString(jsonObject, "vertex");
             String string2 = GsonHelper.getAsString(jsonObject, "fragment");
             JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "samplers", null);
@@ -182,8 +180,6 @@ public class ShaderInstance implements Shader, AutoCloseable {
             ChainedJsonException chainedJsonException4 = ChainedJsonException.forException(exception4);
             chainedJsonException4.setFilenameAndFlush(resourceLocation.getPath());
             throw chainedJsonException4;
-        } finally {
-            IOUtils.closeQuietly(resource);
         }
 
         this.markDirty();
@@ -209,12 +205,11 @@ public class ShaderInstance implements Shader, AutoCloseable {
         Program program2;
         if (program == null) {
             String string = "shaders/core/" + name + programType.getExtension();
-            ResourceLocation resourceLocation = new ResourceLocation(string);
-            Resource resource = resourceProvider.getResource(resourceLocation);
-            final String string2 = FileUtil.getFullResourcePath(string);
+            Resource resource = resourceProvider.getResourceOrThrow(new ResourceLocation(string));
 
-            try {
-                program2 = Program.compileShader(programType, name, resource.getInputStream(), resource.getSourceName(), new GlslPreprocessor() {
+            try (InputStream inputStream = resource.open()) {
+                final String string2 = FileUtil.getFullResourcePath(string);
+                program2 = Program.compileShader(programType, name, inputStream, resource.sourcePackId(), new GlslPreprocessor() {
                     private final Set<String> importedPaths = Sets.newHashSet();
 
                     @Override
@@ -224,18 +219,16 @@ public class ShaderInstance implements Shader, AutoCloseable {
                             return null;
                         }
 
-                        ResourceLocation resourceLocationx = new ResourceLocation(directory);
+                        ResourceLocation resourceLocation = new ResourceLocation(directory);
 
-                        try (Resource resourcex = resourceProvider.getResource(resourceLocationx)) {
-                            return IOUtils.toString(resourcex.getInputStream(), StandardCharsets.UTF_8);
+                        try (Reader reader = resourceProvider.openAsReader(resourceLocation)) {
+                            return IOUtils.toString(reader);
                         } catch (IOException iOException) {
                             ShaderInstance.LOGGER.error("Could not open GLSL import {}: {}", directory, iOException.getMessage());
                             return "#error " + iOException.getMessage();
                         }
                     }
                 });
-            } finally {
-                IOUtils.closeQuietly(resource);
             }
         } else {
             program2 = program;

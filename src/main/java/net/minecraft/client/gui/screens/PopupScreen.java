@@ -11,7 +11,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.network.chat.TextComponent;
 
 @Environment(EnvType.CLIENT)
 public class PopupScreen extends Screen {
@@ -28,7 +27,7 @@ public class PopupScreen extends Screen {
     protected PopupScreen(Component title, List<Component> message, ImmutableList<PopupScreen.ButtonOption> buttonOptions) {
         super(title);
         this.message = FormattedText.composite(message);
-        this.narrationMessage = CommonComponents.joinForNarration(title, ComponentUtils.formatList(message, TextComponent.EMPTY));
+        this.narrationMessage = CommonComponents.joinForNarration(title, ComponentUtils.formatList(message, CommonComponents.EMPTY));
         this.buttonOptions = buttonOptions;
     }
 

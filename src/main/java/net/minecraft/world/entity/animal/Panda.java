@@ -4,7 +4,6 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Random;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -18,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -395,7 +395,7 @@ public class Panda extends Animal {
                 if (this.getEatCounter() > 100 && this.isFoodOrCake(this.getItemBySlot(EquipmentSlot.MAINHAND))) {
                     if (!this.level.isClientSide) {
                         this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
-                        this.gameEvent(GameEvent.EAT, this.eyeBlockPosition());
+                        this.gameEvent(GameEvent.EAT);
                     }
 
                     this.sit(false);
@@ -521,7 +521,7 @@ public class Panda extends Animal {
     }
 
     /**
-     * Tests if this entity should pickup a weapon or an armor. Entity drops current weapon or armor if the new one is better.
+     * Tests if this entity should pick up a weapon or an armor piece. Entity drops current weapon or armor if the new one is better.
      */
     @Override
     protected void pickUpItem(ItemEntity itemEntity) {
@@ -529,7 +529,7 @@ public class Panda extends Animal {
             this.onItemPickup(itemEntity);
             ItemStack itemStack = itemEntity.getItem();
             this.setItemSlot(EquipmentSlot.MAINHAND, itemStack);
-            this.handDropChances[EquipmentSlot.MAINHAND.getIndex()] = 2.0F;
+            this.setGuaranteedDrop(EquipmentSlot.MAINHAND);
             this.take(itemEntity, itemStack.getCount());
             itemEntity.discard();
         }
@@ -552,8 +552,9 @@ public class Panda extends Animal {
     public SpawnGroupData finalizeSpawn(
         ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
     ) {
-        this.setMainGene(Panda.Gene.getRandom(this.random));
-        this.setHiddenGene(Panda.Gene.getRandom(this.random));
+        RandomSource randomSource = level.getRandom();
+        this.setMainGene(Panda.Gene.getRandom(randomSource));
+        this.setHiddenGene(Panda.Gene.getRandom(randomSource));
         this.setAttributes();
         if (spawnData == null) {
             spawnData = new AgeableMob.AgeableMobGroupData(0.2F);
@@ -630,11 +631,9 @@ public class Panda extends Animal {
             if (this.isBaby()) {
                 this.usePlayerItem(player, hand, itemStack);
                 this.ageUp((int)(-this.getAge() / 20 * 0.1F), true);
-                this.gameEvent(GameEvent.MOB_INTERACT, this.eyeBlockPosition());
             } else if (!this.level.isClientSide && this.getAge() == 0 && this.canFallInLove()) {
                 this.usePlayerItem(player, hand, itemStack);
                 this.setInLove(player);
-                this.gameEvent(GameEvent.MOB_INTERACT, this.eyeBlockPosition());
             } else {
                 if (this.level.isClientSide || this.isSitting() || this.isInWater()) {
                     return InteractionResult.PASS;
@@ -759,8 +758,8 @@ public class Panda extends Animal {
             return NORMAL;
         }
 
-        public static Panda.Gene getRandom(Random rand) {
-            int i = rand.nextInt(16);
+        public static Panda.Gene getRandom(RandomSource random) {
+            int i = random.nextInt(16);
             if (i == 0) {
                 return LAZY;
             } else if (i == 1) {

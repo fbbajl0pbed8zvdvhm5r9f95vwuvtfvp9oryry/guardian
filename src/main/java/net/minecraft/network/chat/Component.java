@@ -18,11 +18,23 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.lang.reflect.Field;
 import java.lang.reflect.Type;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
+import net.minecraft.network.chat.contents.BlockDataSource;
+import net.minecraft.network.chat.contents.DataSource;
+import net.minecraft.network.chat.contents.EntityDataSource;
+import net.minecraft.network.chat.contents.KeybindContents;
+import net.minecraft.network.chat.contents.LiteralContents;
+import net.minecraft.network.chat.contents.NbtContents;
+import net.minecraft.network.chat.contents.ScoreContents;
+import net.minecraft.network.chat.contents.SelectorContents;
+import net.minecraft.network.chat.contents.StorageDataSource;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.GsonHelper;
@@ -34,10 +46,7 @@ public interface Component extends Message, FormattedText {
      */
     Style getStyle();
 
-    /**
-     * Gets the raw content of this component if possible. For special components (like {@link TranslatableComponent} this usually returns the empty string.
-     */
-    String getContents();
+    ComponentContents getContents();
 
     /**
      * Get the plain text of this FormattedText, without any styling or formatting codes.
@@ -72,19 +81,23 @@ public interface Component extends Message, FormattedText {
     /**
      * Creates a copy of this component, losing any style or siblings.
      */
-    MutableComponent plainCopy();
+    default MutableComponent plainCopy() {
+        return MutableComponent.create(this.getContents());
+    }
 
     /**
      * Creates a copy of this component and also copies the style and siblings. Note that the siblings are copied shallowly, meaning the siblings themselves are not copied.
      */
-    MutableComponent copy();
+    default MutableComponent copy() {
+        return new MutableComponent(this.getContents(), new ArrayList<>(this.getSiblings()), this.getStyle());
+    }
 
     FormattedCharSequence getVisualOrderText();
 
     @Override
     default <T> Optional<T> visit(FormattedText.StyledContentConsumer<T> acceptor, Style style) {
         Style style2 = this.getStyle().applyTo(style);
-        Optional<T> optional = this.visitSelf(acceptor, style2);
+        Optional<T> optional = this.getContents().visit(acceptor, style2);
         if (optional.isPresent()) {
             return optional;
         }
@@ -101,7 +114,7 @@ public interface Component extends Message, FormattedText {
 
     @Override
     default <T> Optional<T> visit(FormattedText.ContentConsumer<T> acceptor) {
-        Optional<T> optional = this.visitSelf(acceptor);
+        Optional<T> optional = this.getContents().visit(acceptor);
         if (optional.isPresent()) {
             return optional;
         }
@@ -116,19 +129,15 @@ public interface Component extends Message, FormattedText {
         return Optional.empty();
     }
 
-    default <T> Optional<T> visitSelf(FormattedText.StyledContentConsumer<T> consumer, Style style) {
-        return consumer.accept(style, this.getContents());
-    }
-
-    default <T> Optional<T> visitSelf(FormattedText.ContentConsumer<T> consumer) {
-        return consumer.accept(this.getContents());
+    default List<Component> toFlatList() {
+        return this.toFlatList(Style.EMPTY);
     }
 
     default List<Component> toFlatList(Style style) {
         List<Component> list = Lists.newArrayList();
         this.visit((stylex, string) -> {
             if (!string.isEmpty()) {
-                list.add(new TextComponent(string).withStyle(stylex));
+                list.add(literal(string).withStyle(stylex));
             }
 
             return Optional.empty();
@@ -136,8 +145,50 @@ public interface Component extends Message, FormattedText {
         return list;
     }
 
+    default boolean contains(Component other) {
+        if (this.equals(other)) {
+            return true;
+        }
+
+        List<Component> list = this.toFlatList();
+        List<Component> list2 = other.toFlatList(this.getStyle());
+        return Collections.indexOfSubList(list, list2) != -1;
+    }
+
     static Component nullToEmpty(@Nullable String text) {
-        return text != null ? new TextComponent(text) : TextComponent.EMPTY;
+        return text != null ? literal(text) : CommonComponents.EMPTY;
+    }
+
+    static MutableComponent literal(String text) {
+        return MutableComponent.create(new LiteralContents(text));
+    }
+
+    static MutableComponent translatable(String key) {
+        return MutableComponent.create(new TranslatableContents(key));
+    }
+
+    static MutableComponent translatable(String key, Object... args) {
+        return MutableComponent.create(new TranslatableContents(key, args));
+    }
+
+    static MutableComponent empty() {
+        return MutableComponent.create(ComponentContents.EMPTY);
+    }
+
+    static MutableComponent keybind(String name) {
+        return MutableComponent.create(new KeybindContents(name));
+    }
+
+    static MutableComponent nbt(String nbtPathPattern, boolean interpreting, Optional<Component> separator, DataSource dataSource) {
+        return MutableComponent.create(new NbtContents(nbtPathPattern, interpreting, separator, dataSource));
+    }
+
+    static MutableComponent score(String name, String objective) {
+        return MutableComponent.create(new ScoreContents(name, objective));
+    }
+
+    static MutableComponent selector(String pattern, Optional<Component> separator) {
+        return MutableComponent.create(new SelectorContents(pattern, separator));
     }
 
     class Serializer implements JsonDeserializer<MutableComponent>, JsonSerializer<Component> {
@@ -172,24 +223,24 @@ public interface Component extends Message, FormattedText {
 
         public MutableComponent deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
             if (json.isJsonPrimitive()) {
-                return new TextComponent(json.getAsString());
+                return Component.literal(json.getAsString());
             }
 
             if (!json.isJsonObject()) {
                 if (json.isJsonArray()) {
                     JsonArray jsonArray3 = json.getAsJsonArray();
-                    MutableComponent mutableComponent13 = null;
+                    MutableComponent mutableComponent10 = null;
 
                     for (JsonElement jsonElement : jsonArray3) {
-                        MutableComponent mutableComponent14 = this.deserialize(jsonElement, jsonElement.getClass(), context);
-                        if (mutableComponent13 == null) {
-                            mutableComponent13 = mutableComponent14;
+                        MutableComponent mutableComponent11 = this.deserialize(jsonElement, jsonElement.getClass(), context);
+                        if (mutableComponent10 == null) {
+                            mutableComponent10 = mutableComponent11;
                         } else {
-                            mutableComponent13.append(mutableComponent14);
+                            mutableComponent10.append(mutableComponent11);
                         }
                     }
 
-                    return mutableComponent13;
+                    return mutableComponent10;
                 } else {
                     throw new JsonParseException("Don't know how to turn " + json + " into a Component");
                 }
@@ -197,25 +248,21 @@ public interface Component extends Message, FormattedText {
                 JsonObject jsonObject = json.getAsJsonObject();
                 MutableComponent mutableComponent;
                 if (jsonObject.has("text")) {
-                    mutableComponent = new TextComponent(GsonHelper.getAsString(jsonObject, "text"));
+                    String string = GsonHelper.getAsString(jsonObject, "text");
+                    mutableComponent = string.isEmpty() ? Component.empty() : Component.literal(string);
                 } else if (jsonObject.has("translate")) {
-                    String string = GsonHelper.getAsString(jsonObject, "translate");
+                    String string2 = GsonHelper.getAsString(jsonObject, "translate");
                     if (jsonObject.has("with")) {
                         JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "with");
                         Object[] objects = new Object[jsonArray.size()];
 
                         for (int i = 0; i < objects.length; i++) {
-                            objects[i] = this.deserialize(jsonArray.get(i), typeOfT, context);
-                            if (objects[i] instanceof TextComponent textComponent
-                                && textComponent.getStyle().isEmpty()
-                                && textComponent.getSiblings().isEmpty()) {
-                                objects[i] = textComponent.getText();
-                            }
+                            objects[i] = unwrapTextArgument(this.deserialize(jsonArray.get(i), typeOfT, context));
                         }
 
-                        mutableComponent = new TranslatableComponent(string, objects);
+                        mutableComponent = Component.translatable(string2, objects);
                     } else {
-                        mutableComponent = new TranslatableComponent(string);
+                        mutableComponent = Component.translatable(string2);
                     }
                 } else if (jsonObject.has("score")) {
                     JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "score");
@@ -223,33 +270,34 @@ public interface Component extends Message, FormattedText {
                         throw new JsonParseException("A score component needs a least a name and an objective");
                     }
 
-                    mutableComponent = new ScoreComponent(GsonHelper.getAsString(jsonObject2, "name"), GsonHelper.getAsString(jsonObject2, "objective"));
+                    mutableComponent = Component.score(GsonHelper.getAsString(jsonObject2, "name"), GsonHelper.getAsString(jsonObject2, "objective"));
                 } else if (jsonObject.has("selector")) {
                     Optional<Component> optional = this.parseSeparator(typeOfT, context, jsonObject);
-                    mutableComponent = new SelectorComponent(GsonHelper.getAsString(jsonObject, "selector"), optional);
+                    mutableComponent = Component.selector(GsonHelper.getAsString(jsonObject, "selector"), optional);
                 } else if (jsonObject.has("keybind")) {
-                    mutableComponent = new KeybindComponent(GsonHelper.getAsString(jsonObject, "keybind"));
+                    mutableComponent = Component.keybind(GsonHelper.getAsString(jsonObject, "keybind"));
                 } else {
                     if (!jsonObject.has("nbt")) {
                         throw new JsonParseException("Don't know how to turn " + json + " into a Component");
                     }
 
-                    String string2 = GsonHelper.getAsString(jsonObject, "nbt");
+                    String string3 = GsonHelper.getAsString(jsonObject, "nbt");
                     Optional<Component> optional2 = this.parseSeparator(typeOfT, context, jsonObject);
                     boolean bl = GsonHelper.getAsBoolean(jsonObject, "interpret", false);
+                    DataSource dataSource;
                     if (jsonObject.has("block")) {
-                        mutableComponent = new NbtComponent.BlockNbtComponent(string2, bl, GsonHelper.getAsString(jsonObject, "block"), optional2);
+                        dataSource = new BlockDataSource(GsonHelper.getAsString(jsonObject, "block"));
                     } else if (jsonObject.has("entity")) {
-                        mutableComponent = new NbtComponent.EntityNbtComponent(string2, bl, GsonHelper.getAsString(jsonObject, "entity"), optional2);
+                        dataSource = new EntityDataSource(GsonHelper.getAsString(jsonObject, "entity"));
                     } else {
                         if (!jsonObject.has("storage")) {
                             throw new JsonParseException("Don't know how to turn " + json + " into a Component");
                         }
 
-                        mutableComponent = new NbtComponent.StorageNbtComponent(
-                            string2, bl, new ResourceLocation(GsonHelper.getAsString(jsonObject, "storage")), optional2
-                        );
+                        dataSource = new StorageDataSource(new ResourceLocation(GsonHelper.getAsString(jsonObject, "storage")));
                     }
+
+                    mutableComponent = Component.nbt(string3, bl, optional2, dataSource);
                 }
 
                 if (jsonObject.has("extra")) {
@@ -266,6 +314,15 @@ public interface Component extends Message, FormattedText {
                 mutableComponent.setStyle(context.deserialize(json, Style.class));
                 return mutableComponent;
             }
+        }
+
+        private static Object unwrapTextArgument(Object object) {
+            return object instanceof Component component
+                    && component.getStyle().isEmpty()
+                    && component.getSiblings().isEmpty()
+                    && component.getContents() instanceof LiteralContents literalContents
+                ? literalContents.text()
+                : object;
         }
 
         private Optional<Component> parseSeparator(Type type, JsonDeserializationContext jsonContext, JsonObject jsonObject) {
@@ -293,20 +350,23 @@ public interface Component extends Message, FormattedText {
                 JsonArray jsonArray = new JsonArray();
 
                 for (Component component : src.getSiblings()) {
-                    jsonArray.add(this.serialize(component, component.getClass(), context));
+                    jsonArray.add(this.serialize(component, Component.class, context));
                 }
 
                 jsonObject.add("extra", jsonArray);
             }
 
-            if (src instanceof TextComponent) {
-                jsonObject.addProperty("text", ((TextComponent)src).getText());
-            } else if (src instanceof TranslatableComponent translatableComponent) {
-                jsonObject.addProperty("translate", translatableComponent.getKey());
-                if (translatableComponent.getArgs() != null && translatableComponent.getArgs().length > 0) {
+            ComponentContents componentContents = src.getContents();
+            if (componentContents == ComponentContents.EMPTY) {
+                jsonObject.addProperty("text", "");
+            } else if (componentContents instanceof LiteralContents literalContents) {
+                jsonObject.addProperty("text", literalContents.text());
+            } else if (componentContents instanceof TranslatableContents translatableContents) {
+                jsonObject.addProperty("translate", translatableContents.getKey());
+                if (translatableContents.getArgs().length > 0) {
                     JsonArray jsonArray2 = new JsonArray();
 
-                    for (Object object : translatableComponent.getArgs()) {
+                    for (Object object : translatableContents.getArgs()) {
                         if (object instanceof Component) {
                             jsonArray2.add(this.serialize((Component)object, object.getClass(), context));
                         } else {
@@ -316,34 +376,35 @@ public interface Component extends Message, FormattedText {
 
                     jsonObject.add("with", jsonArray2);
                 }
-            } else if (src instanceof ScoreComponent scoreComponent) {
+            } else if (componentContents instanceof ScoreContents scoreContents) {
                 JsonObject jsonObject2 = new JsonObject();
-                jsonObject2.addProperty("name", scoreComponent.getName());
-                jsonObject2.addProperty("objective", scoreComponent.getObjective());
+                jsonObject2.addProperty("name", scoreContents.getName());
+                jsonObject2.addProperty("objective", scoreContents.getObjective());
                 jsonObject.add("score", jsonObject2);
-            } else if (src instanceof SelectorComponent selectorComponent) {
-                jsonObject.addProperty("selector", selectorComponent.getPattern());
-                this.serializeSeparator(context, jsonObject, selectorComponent.getSeparator());
-            } else if (src instanceof KeybindComponent keybindComponent) {
-                jsonObject.addProperty("keybind", keybindComponent.getName());
+            } else if (componentContents instanceof SelectorContents selectorContents) {
+                jsonObject.addProperty("selector", selectorContents.getPattern());
+                this.serializeSeparator(context, jsonObject, selectorContents.getSeparator());
+            } else if (componentContents instanceof KeybindContents keybindContents) {
+                jsonObject.addProperty("keybind", keybindContents.getName());
             } else {
-                if (!(src instanceof NbtComponent nbtComponent)) {
-                    throw new IllegalArgumentException("Don't know how to serialize " + src + " as a Component");
+                if (!(componentContents instanceof NbtContents nbtContents)) {
+                    throw new IllegalArgumentException("Don't know how to serialize " + componentContents + " as a Component");
                 }
 
-                jsonObject.addProperty("nbt", nbtComponent.getNbtPath());
-                jsonObject.addProperty("interpret", nbtComponent.isInterpreting());
-                this.serializeSeparator(context, jsonObject, nbtComponent.separator);
-                if (src instanceof NbtComponent.BlockNbtComponent blockNbtComponent) {
-                    jsonObject.addProperty("block", blockNbtComponent.getPos());
-                } else if (src instanceof NbtComponent.EntityNbtComponent entityNbtComponent) {
-                    jsonObject.addProperty("entity", entityNbtComponent.getSelector());
+                jsonObject.addProperty("nbt", nbtContents.getNbtPath());
+                jsonObject.addProperty("interpret", nbtContents.isInterpreting());
+                this.serializeSeparator(context, jsonObject, nbtContents.getSeparator());
+                DataSource dataSource = nbtContents.getDataSource();
+                if (dataSource instanceof BlockDataSource blockDataSource) {
+                    jsonObject.addProperty("block", blockDataSource.posPattern());
+                } else if (dataSource instanceof EntityDataSource entityDataSource) {
+                    jsonObject.addProperty("entity", entityDataSource.selectorPattern());
                 } else {
-                    if (!(src instanceof NbtComponent.StorageNbtComponent storageNbtComponent)) {
-                        throw new IllegalArgumentException("Don't know how to serialize " + src + " as a Component");
+                    if (!(dataSource instanceof StorageDataSource storageDataSource)) {
+                        throw new IllegalArgumentException("Don't know how to serialize " + componentContents + " as a Component");
                     }
 
-                    jsonObject.addProperty("storage", storageNbtComponent.getId().toString());
+                    jsonObject.addProperty("storage", storageDataSource.id().toString());
                 }
             }
 
@@ -359,6 +420,10 @@ public interface Component extends Message, FormattedText {
          */
         public static String toJson(Component component) {
             return GSON.toJson(component);
+        }
+
+        public static String toStableJson(Component component) {
+            return GsonHelper.toStableString(toJsonTree(component));
         }
 
         public static JsonElement toJsonTree(Component component) {

@@ -18,7 +18,7 @@ public class MinecartSoundInstance extends AbstractTickableSoundInstance {
     private float pitch = 0.0F;
 
     public MinecartSoundInstance(AbstractMinecart minecart) {
-        super(SoundEvents.MINECART_RIDING, SoundSource.NEUTRAL);
+        super(SoundEvents.MINECART_RIDING, SoundSource.NEUTRAL, SoundInstance.createUnseededRandom());
         this.minecart = minecart;
         this.looping = true;
         this.delay = 0;

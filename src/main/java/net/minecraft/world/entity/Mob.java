@@ -1,14 +1,15 @@
 package net.minecraft.world.entity;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.FloatTag;
@@ -24,6 +25,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -65,6 +67,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -74,13 +77,15 @@ public abstract class Mob extends LivingEntity {
     private static final int MOB_FLAG_NO_AI = 1;
     private static final int MOB_FLAG_LEFTHANDED = 2;
     private static final int MOB_FLAG_AGGRESSIVE = 4;
+    protected static final int PICKUP_REACH = 1;
+    private static final Vec3i ITEM_PICKUP_REACH = new Vec3i(1, 0, 1);
     public static final float MAX_WEARING_ARMOR_CHANCE = 0.15F;
     public static final float MAX_PICKUP_LOOT_CHANCE = 0.55F;
     public static final float MAX_ENCHANTED_ARMOR_CHANCE = 0.5F;
     public static final float MAX_ENCHANTED_WEAPON_CHANCE = 0.25F;
     public static final String LEASH_TAG = "Leash";
-    private static final int PICKUP_REACH = 1;
     public static final float DEFAULT_EQUIPMENT_DROP_CHANCE = 0.085F;
+    public static final int PRESERVE_ITEM_DROP_CHANCE = 2;
     public static final int UPDATE_GOAL_SELECTOR_EVERY_N_TICKS = 2;
     public int ambientSoundTime;
     protected int xpReward;
@@ -229,6 +234,7 @@ public abstract class Mob extends LivingEntity {
      * Applies the benefits of growing back wool and faster growing up to the acting entity. This function is used in the {@code EatBlockGoal}.
      */
     public void ate() {
+        this.gameEvent(GameEvent.EAT);
     }
 
     @Override
@@ -279,11 +285,8 @@ public abstract class Mob extends LivingEntity {
         this.ambientSoundTime = -this.getAmbientSoundInterval();
     }
 
-    /**
-     * Get the experience points the entity currently has.
-     */
     @Override
-    protected int getExperienceReward(Player player) {
+    public int getExperienceReward() {
         if (this.xpReward > 0) {
             int i = this.xpReward;
 
@@ -532,7 +535,7 @@ public abstract class Mob extends LivingEntity {
     }
 
     /**
-     * set the movespeed used for the new AI system
+     * Sets the movespeed used for the new AI system.
      */
     @Override
     public void setSpeed(float speed) {
@@ -552,7 +555,10 @@ public abstract class Mob extends LivingEntity {
             && this.isAlive()
             && !this.dead
             && this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
-            for (ItemEntity itemEntity : this.level.getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(1.0, 0.0, 1.0))) {
+            Vec3i vec3i = this.getPickupReach();
+
+            for (ItemEntity itemEntity : this.level
+                .getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(vec3i.getX(), vec3i.getY(), vec3i.getZ()))) {
                 if (!itemEntity.isRemoved() && !itemEntity.getItem().isEmpty() && !itemEntity.hasPickUpDelay() && this.wantsToPickUp(itemEntity.getItem())) {
                     this.pickUpItem(itemEntity);
                 }
@@ -562,8 +568,12 @@ public abstract class Mob extends LivingEntity {
         this.level.getProfiler().pop();
     }
 
+    protected Vec3i getPickupReach() {
+        return ITEM_PICKUP_REACH;
+    }
+
     /**
-     * Tests if this entity should pickup a weapon or an armor. Entity drops current weapon or armor if the new one is better.
+     * Tests if this entity should pick up a weapon or an armor piece. Entity drops current weapon or armor if the new one is better.
      */
     protected void pickUpItem(ItemEntity itemEntity) {
         ItemStack itemStack = itemEntity.getItem();
@@ -585,7 +595,6 @@ public abstract class Mob extends LivingEntity {
             }
 
             this.setItemSlotAndDropWhenKilled(equipmentSlot, stack);
-            this.equipEventAndSound(stack);
             return true;
         } else {
             return false;
@@ -780,7 +789,7 @@ public abstract class Mob extends LivingEntity {
     }
 
     /**
-     * The speed it takes to move the entityliving's head rotation through the faceEntity method.
+     * The speed it takes to move the entity's head rotation through the faceEntity method.
      */
     public int getMaxHeadXRot() {
         return 40;
@@ -830,10 +839,7 @@ public abstract class Mob extends LivingEntity {
         return angle + f;
     }
 
-    /**
-     * Returns true if entity is spawned from spawner or if entity can spawn on given BlockPos
-     */
-    public static boolean checkMobSpawnRules(EntityType<? extends Mob> type, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+    public static boolean checkMobSpawnRules(EntityType<? extends Mob> type, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         BlockPos blockPos = pos.below();
         return spawnType == MobSpawnType.SPAWNER || level.getBlockState(blockPos).isValidSpawn(level, blockPos, type);
     }
@@ -858,7 +864,7 @@ public abstract class Mob extends LivingEntity {
     }
 
     /**
-     * The maximum height from where the entity is alowed to jump (used in pathfinder)
+     * The maximum height from where the entity is allowed to jump (used in pathfinder)
      */
     @Override
     public int getMaxFallDistance() {
@@ -902,10 +908,10 @@ public abstract class Mob extends LivingEntity {
         this.verifyEquippedItem(stack);
         switch (slot.getType()) {
             case HAND:
-                this.handItems.set(slot.getIndex(), stack);
+                this.onEquipItem(slot, this.handItems.set(slot.getIndex(), stack), stack);
                 break;
             case ARMOR:
-                this.armorItems.set(slot.getIndex(), stack);
+                this.onEquipItem(slot, this.armorItems.set(slot.getIndex(), stack), stack);
         }
     }
 
@@ -939,22 +945,19 @@ public abstract class Mob extends LivingEntity {
         };
     }
 
-    /**
-     * Gives armor or weapon for entity based on given DifficultyInstance
-     */
-    protected void populateDefaultEquipmentSlots(DifficultyInstance difficulty) {
-        if (this.random.nextFloat() < 0.15F * difficulty.getSpecialMultiplier()) {
-            int i = this.random.nextInt(2);
+    protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
+        if (random.nextFloat() < 0.15F * difficulty.getSpecialMultiplier()) {
+            int i = random.nextInt(2);
             float f = this.level.getDifficulty() == Difficulty.HARD ? 0.1F : 0.25F;
-            if (this.random.nextFloat() < 0.095F) {
+            if (random.nextFloat() < 0.095F) {
                 i++;
             }
 
-            if (this.random.nextFloat() < 0.095F) {
+            if (random.nextFloat() < 0.095F) {
                 i++;
             }
 
-            if (this.random.nextFloat() < 0.095F) {
+            if (random.nextFloat() < 0.095F) {
                 i++;
             }
 
@@ -963,7 +966,7 @@ public abstract class Mob extends LivingEntity {
             for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
                 if (equipmentSlot.getType() == EquipmentSlot.Type.ARMOR) {
                     ItemStack itemStack = this.getItemBySlot(equipmentSlot);
-                    if (!bl && this.random.nextFloat() < f) {
+                    if (!bl && random.nextFloat() < f) {
                         break;
                     }
 
@@ -1035,33 +1038,30 @@ public abstract class Mob extends LivingEntity {
         }
     }
 
-    /**
-     * Enchants Entity's current equipments based on given DifficultyInstance
-     */
-    protected void populateDefaultEquipmentEnchantments(DifficultyInstance difficulty) {
+    protected void populateDefaultEquipmentEnchantments(RandomSource random, DifficultyInstance difficulty) {
         float f = difficulty.getSpecialMultiplier();
-        this.enchantSpawnedWeapon(f);
+        this.enchantSpawnedWeapon(random, f);
 
         for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
             if (equipmentSlot.getType() == EquipmentSlot.Type.ARMOR) {
-                this.enchantSpawnedArmor(f, equipmentSlot);
+                this.enchantSpawnedArmor(random, f, equipmentSlot);
             }
         }
     }
 
-    protected void enchantSpawnedWeapon(float chanceMultiplier) {
-        if (!this.getMainHandItem().isEmpty() && this.random.nextFloat() < 0.25F * chanceMultiplier) {
+    protected void enchantSpawnedWeapon(RandomSource random, float chanceMultiplier) {
+        if (!this.getMainHandItem().isEmpty() && random.nextFloat() < 0.25F * chanceMultiplier) {
             this.setItemSlot(
                 EquipmentSlot.MAINHAND,
-                EnchantmentHelper.enchantItem(this.random, this.getMainHandItem(), (int)(5.0F + chanceMultiplier * this.random.nextInt(18)), false)
+                EnchantmentHelper.enchantItem(random, this.getMainHandItem(), (int)(5.0F + chanceMultiplier * random.nextInt(18)), false)
             );
         }
     }
 
-    protected void enchantSpawnedArmor(float chanceMultiplier, EquipmentSlot slot) {
+    protected void enchantSpawnedArmor(RandomSource random, float chanceMultiplier, EquipmentSlot slot) {
         ItemStack itemStack = this.getItemBySlot(slot);
-        if (!itemStack.isEmpty() && this.random.nextFloat() < 0.5F * chanceMultiplier) {
-            this.setItemSlot(slot, EnchantmentHelper.enchantItem(this.random, itemStack, (int)(5.0F + chanceMultiplier * this.random.nextInt(18)), false));
+        if (!itemStack.isEmpty() && random.nextFloat() < 0.5F * chanceMultiplier) {
+            this.setItemSlot(slot, EnchantmentHelper.enchantItem(random, itemStack, (int)(5.0F + chanceMultiplier * random.nextInt(18)), false));
         }
     }
 
@@ -1069,22 +1069,18 @@ public abstract class Mob extends LivingEntity {
     public SpawnGroupData finalizeSpawn(
         ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
     ) {
+        RandomSource randomSource = level.getRandom();
         this.getAttribute(Attributes.FOLLOW_RANGE)
-            .addPermanentModifier(new AttributeModifier("Random spawn bonus", this.random.nextGaussian() * 0.05, AttributeModifier.Operation.MULTIPLY_BASE));
-        if (this.random.nextFloat() < 0.05F) {
+            .addPermanentModifier(
+                new AttributeModifier("Random spawn bonus", randomSource.triangle(0.0, 0.11485000000000001), AttributeModifier.Operation.MULTIPLY_BASE)
+            );
+        if (randomSource.nextFloat() < 0.05F) {
             this.setLeftHanded(true);
         } else {
             this.setLeftHanded(false);
         }
 
         return spawnData;
-    }
-
-    /**
-     * @return true if all the conditions for steering the entity are met. For pigs, this is true if it is being ridden by a player and the player is holding a carrot-on-a-stick
-     */
-    public boolean canBeControlledByRider() {
-        return false;
     }
 
     /**
@@ -1129,20 +1125,23 @@ public abstract class Mob extends LivingEntity {
     public final InteractionResult interact(Player player, InteractionHand hand) {
         if (!this.isAlive()) {
             return InteractionResult.PASS;
-        }
-
-        if (this.getLeashHolder() == player) {
+        } else if (this.getLeashHolder() == player) {
             this.dropLeash(true, !player.getAbilities().instabuild);
             return InteractionResult.sidedSuccess(this.level.isClientSide);
+        } else {
+            InteractionResult interactionResult = this.checkAndHandleImportantInteractions(player, hand);
+            if (interactionResult.consumesAction()) {
+                return interactionResult;
+            } else {
+                interactionResult = this.mobInteract(player, hand);
+                if (interactionResult.consumesAction()) {
+                    this.gameEvent(GameEvent.ENTITY_INTERACT);
+                    return interactionResult;
+                } else {
+                    return super.interact(player, hand);
+                }
+            }
         }
-
-        InteractionResult interactionResult = this.checkAndHandleImportantInteractions(player, hand);
-        if (interactionResult.consumesAction()) {
-            return interactionResult;
-        }
-
-        interactionResult = this.mobInteract(player, hand);
-        return interactionResult.consumesAction() ? interactionResult : super.interact(player, hand);
     }
 
     private InteractionResult checkAndHandleImportantInteractions(Player player, InteractionHand hand) {
@@ -1359,7 +1358,7 @@ public abstract class Mob extends LivingEntity {
 
     @Override
     public boolean isControlledByLocalInstance() {
-        return this.canBeControlledByRider() && super.isControlledByLocalInstance();
+        return this.hasControllingPassenger() && super.isControlledByLocalInstance();
     }
 
     /**
@@ -1418,6 +1417,11 @@ public abstract class Mob extends LivingEntity {
         return this.getBbWidth() * 2.0F * (this.getBbWidth() * 2.0F) + entity.getBbWidth();
     }
 
+    public boolean isWithinMeleeAttackRange(LivingEntity entity) {
+        double d = this.distanceToSqr(entity.getX(), entity.getY(), entity.getZ());
+        return d <= this.getMeleeAttackRangeSqr(entity);
+    }
+
     @Override
     public boolean doHurtTarget(Entity entity) {
         float f = (float)this.getAttributeValue(Attributes.ATTACK_DAMAGE);
@@ -1463,7 +1467,7 @@ public abstract class Mob extends LivingEntity {
 
     protected boolean isSunBurnTick() {
         if (this.level.isDay() && !this.level.isClientSide) {
-            float f = this.getBrightness();
+            float f = this.getLightLevelDependentMagicValue();
             BlockPos blockPos = new BlockPos(this.getX(), this.getEyeY(), this.getZ());
             boolean bl = this.isInWaterRainOrBubble() || this.isInPowderSnow || this.wasInPowderSnow;
             if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && !bl && this.level.canSeeSky(blockPos)) {
@@ -1500,6 +1504,15 @@ public abstract class Mob extends LivingEntity {
     public ItemStack getPickResult() {
         SpawnEggItem spawnEggItem = SpawnEggItem.byId(this.getType());
         return spawnEggItem == null ? null : new ItemStack(spawnEggItem);
+    }
+
+    public Iterable<BlockPos> iteratePathfindingStartNodeCandidatePositions() {
+        return ImmutableSet.of(
+            new BlockPos(this.getBoundingBox().minX, this.getBlockY(), this.getBoundingBox().minZ),
+            new BlockPos(this.getBoundingBox().minX, this.getBlockY(), this.getBoundingBox().maxZ),
+            new BlockPos(this.getBoundingBox().maxX, this.getBlockY(), this.getBoundingBox().minZ),
+            new BlockPos(this.getBoundingBox().maxX, this.getBlockY(), this.getBoundingBox().maxZ)
+        );
     }
 }
 

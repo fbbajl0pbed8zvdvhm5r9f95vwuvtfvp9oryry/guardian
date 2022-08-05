@@ -1,6 +1,5 @@
 package net.minecraft.world.item;
 
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -8,13 +7,14 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.BaseCoralWallFanBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -31,7 +31,7 @@ public class BoneMealItem extends Item {
     }
 
     /**
-     * Called when this item is used when targetting a Block
+     * Called when this item is used when targeting a Block
      */
     @Override
     public InteractionResult useOn(UseOnContext context) {
@@ -85,7 +85,7 @@ public class BoneMealItem extends Item {
                 return true;
             }
 
-            Random random = level.getRandom();
+            RandomSource randomSource = level.getRandom();
 
             label78:
             for (int i = 0; i < 128; i++) {
@@ -93,14 +93,16 @@ public class BoneMealItem extends Item {
                 BlockState blockState = Blocks.SEAGRASS.defaultBlockState();
 
                 for (int j = 0; j < i / 16; j++) {
-                    blockPos = blockPos.offset(random.nextInt(3) - 1, (random.nextInt(3) - 1) * random.nextInt(3) / 2, random.nextInt(3) - 1);
+                    blockPos = blockPos.offset(
+                        randomSource.nextInt(3) - 1, (randomSource.nextInt(3) - 1) * randomSource.nextInt(3) / 2, randomSource.nextInt(3) - 1
+                    );
                     if (level.getBlockState(blockPos).isCollisionShapeFullBlock(level, blockPos)) {
                         continue label78;
                     }
                 }
 
                 Holder<Biome> holder = level.getBiome(blockPos);
-                if (holder.is(Biomes.WARM_OCEAN)) {
+                if (holder.is(BiomeTags.PRODUCES_CORALS_FROM_BONEMEAL)) {
                     if (i == 0 && clickedSide != null && clickedSide.getAxis().isHorizontal()) {
                         blockState = Registry.BLOCK
                             .getTag(BlockTags.WALL_CORALS)
@@ -110,7 +112,7 @@ public class BoneMealItem extends Item {
                         if (blockState.hasProperty(BaseCoralWallFanBlock.FACING)) {
                             blockState = blockState.setValue(BaseCoralWallFanBlock.FACING, clickedSide);
                         }
-                    } else if (random.nextInt(4) == 0) {
+                    } else if (randomSource.nextInt(4) == 0) {
                         blockState = Registry.BLOCK
                             .getTag(BlockTags.UNDERWATER_BONEMEALS)
                             .flatMap(set -> set.getRandomElement(level.random))
@@ -121,7 +123,7 @@ public class BoneMealItem extends Item {
 
                 if (blockState.is(BlockTags.WALL_CORALS, state -> state.hasProperty(BaseCoralWallFanBlock.FACING))) {
                     for (int k = 0; !blockState.canSurvive(level, blockPos) && k < 4; k++) {
-                        blockState = blockState.setValue(BaseCoralWallFanBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random));
+                        blockState = blockState.setValue(BaseCoralWallFanBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(randomSource));
                     }
                 }
 
@@ -129,8 +131,8 @@ public class BoneMealItem extends Item {
                     BlockState blockState2 = level.getBlockState(blockPos);
                     if (blockState2.is(Blocks.WATER) && level.getFluidState(blockPos).getAmount() == 8) {
                         level.setBlock(blockPos, blockState, 3);
-                    } else if (blockState2.is(Blocks.SEAGRASS) && random.nextInt(10) == 0) {
-                        ((BonemealableBlock)Blocks.SEAGRASS).performBonemeal((ServerLevel)level, random, blockPos, blockState2);
+                    } else if (blockState2.is(Blocks.SEAGRASS) && randomSource.nextInt(10) == 0) {
+                        ((BonemealableBlock)Blocks.SEAGRASS).performBonemeal((ServerLevel)level, randomSource, blockPos, blockState2);
                     }
                 }
             }
@@ -165,16 +167,16 @@ public class BoneMealItem extends Item {
             }
 
             level.addParticle(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 0.0, 0.0, 0.0);
-            Random random = level.getRandom();
+            RandomSource randomSource = level.getRandom();
 
             for (int i = 0; i < data; i++) {
-                double h = random.nextGaussian() * 0.02;
-                double j = random.nextGaussian() * 0.02;
-                double k = random.nextGaussian() * 0.02;
+                double h = randomSource.nextGaussian() * 0.02;
+                double j = randomSource.nextGaussian() * 0.02;
+                double k = randomSource.nextGaussian() * 0.02;
                 double l = 0.5 - d;
-                double m = pos.getX() + l + random.nextDouble() * d * 2.0;
-                double n = pos.getY() + random.nextDouble() * e;
-                double o = pos.getZ() + l + random.nextDouble() * d * 2.0;
+                double m = pos.getX() + l + randomSource.nextDouble() * d * 2.0;
+                double n = pos.getY() + randomSource.nextDouble() * e;
+                double o = pos.getZ() + l + randomSource.nextDouble() * d * 2.0;
                 if (!level.getBlockState(new BlockPos(m, n, o).below()).isAir()) {
                     level.addParticle(ParticleTypes.HAPPY_VILLAGER, m, n, o, h, j, k);
                 }

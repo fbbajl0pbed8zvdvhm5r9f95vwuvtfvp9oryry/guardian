@@ -9,6 +9,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import java.util.Collection;
 import java.util.Collections;
@@ -19,6 +20,7 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
@@ -69,24 +71,42 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
     }
 
     public <C extends Container, T extends Recipe<C>> Optional<T> getRecipeFor(RecipeType<T> recipeType, C inventory, Level level) {
-        return this.byType(recipeType).values().stream().flatMap(recipe -> recipeType.tryMatch((Recipe<C>)recipe, level, inventory).stream()).findFirst();
+        return this.byType(recipeType).values().stream().filter(recipe -> recipe.matches(inventory, level)).findFirst();
+    }
+
+    public <C extends Container, T extends Recipe<C>> Optional<Pair<ResourceLocation, T>> getRecipeFor(
+        RecipeType<T> recipeType, C container, Level level, @Nullable ResourceLocation resourceLocation
+    ) {
+        Map<ResourceLocation, T> map = this.byType(recipeType);
+        if (resourceLocation != null) {
+            T recipe = (T)map.get(resourceLocation);
+            if (recipe != null && recipe.matches(container, level)) {
+                return Optional.of(Pair.of(resourceLocation, recipe));
+            }
+        }
+
+        return map.entrySet()
+            .stream()
+            .filter(entry -> entry.getValue().matches(container, level))
+            .findFirst()
+            .map(entry -> Pair.of(entry.getKey(), entry.getValue()));
     }
 
     public <C extends Container, T extends Recipe<C>> List<T> getAllRecipesFor(RecipeType<T> recipeType) {
-        return this.byType(recipeType).values().stream().map(recipe -> (Recipe)recipe).collect(Collectors.toList());
+        return List.copyOf(this.byType(recipeType).values());
     }
 
     public <C extends Container, T extends Recipe<C>> List<T> getRecipesFor(RecipeType<T> recipeType, C inventory, Level level) {
         return this.byType(recipeType)
             .values()
             .stream()
-            .flatMap(recipe -> recipeType.tryMatch((Recipe<C>)recipe, level, inventory).stream())
-            .sorted(Comparator.comparing(recipeToSort -> recipeToSort.getResultItem().getDescriptionId()))
+            .filter(recipe -> recipe.matches(inventory, level))
+            .sorted(Comparator.comparing(recipe -> recipe.getResultItem().getDescriptionId()))
             .collect(Collectors.toList());
     }
 
-    private <C extends Container, T extends Recipe<C>> Map<ResourceLocation, Recipe<C>> byType(RecipeType<T> recipeType) {
-        return (Map<ResourceLocation, Recipe<C>>)this.recipes.getOrDefault(recipeType, Collections.emptyMap());
+    private <C extends Container, T extends Recipe<C>> Map<ResourceLocation, T> byType(RecipeType<T> recipeType) {
+        return this.recipes.getOrDefault(recipeType, Collections.emptyMap());
     }
 
     public <C extends Container, T extends Recipe<C>> NonNullList<ItemStack> getRemainingItemsFor(RecipeType<T> recipeType, C inventory, Level level) {
@@ -109,11 +129,11 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
     }
 
     public Collection<Recipe<?>> getRecipes() {
-        return this.recipes.values().stream().flatMap(recipeMap -> recipeMap.values().stream()).collect(Collectors.toSet());
+        return this.recipes.values().stream().flatMap(map -> map.values().stream()).collect(Collectors.toSet());
     }
 
     public Stream<ResourceLocation> getRecipeIds() {
-        return this.recipes.values().stream().flatMap(recipeMap -> recipeMap.keySet().stream());
+        return this.recipes.values().stream().flatMap(map -> map.keySet().stream());
     }
 
     /**
@@ -132,7 +152,7 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
         Map<RecipeType<?>, Map<ResourceLocation, Recipe<?>>> map = Maps.newHashMap();
         Builder<ResourceLocation, Recipe<?>> builder = ImmutableMap.builder();
         recipes.forEach(recipe -> {
-            Map<ResourceLocation, Recipe<?>> map2 = map.computeIfAbsent(recipe.getType(), value -> Maps.newHashMap());
+            Map<ResourceLocation, Recipe<?>> map2 = map.computeIfAbsent(recipe.getType(), recipeType -> Maps.newHashMap());
             ResourceLocation resourceLocation = recipe.getId();
             Recipe<?> recipe2 = map2.put(resourceLocation, (Recipe<?>)recipe);
             builder.put(resourceLocation, (Recipe<?>)recipe);
@@ -142,6 +162,30 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
         });
         this.recipes = ImmutableMap.copyOf(map);
         this.byName = builder.build();
+    }
+
+    public static <C extends Container, T extends Recipe<C>> RecipeManager.CachedCheck<C, T> createCheck(final RecipeType<T> recipeType) {
+        return new RecipeManager.CachedCheck<C, T>() {
+            @Nullable
+            private ResourceLocation lastRecipe;
+
+            @Override
+            public Optional<T> getRecipeFor(C container, Level level) {
+                RecipeManager recipeManager = level.getRecipeManager();
+                Optional<Pair<ResourceLocation, T>> optional = recipeManager.getRecipeFor(recipeType, container, level, this.lastRecipe);
+                if (optional.isPresent()) {
+                    Pair<ResourceLocation, T> pair = optional.get();
+                    this.lastRecipe = pair.getFirst();
+                    return Optional.of(pair.getSecond());
+                } else {
+                    return Optional.empty();
+                }
+            }
+        };
+    }
+
+    public interface CachedCheck<C extends Container, T extends Recipe<C>> {
+        Optional<T> getRecipeFor(C container, Level level);
     }
 }
 

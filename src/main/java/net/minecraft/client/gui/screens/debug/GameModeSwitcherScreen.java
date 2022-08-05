@@ -9,8 +9,8 @@ import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
@@ -19,7 +19,6 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -36,8 +35,8 @@ public class GameModeSwitcherScreen extends Screen {
     private static final int SLOT_AREA_PADDED = 31;
     private static final int HELP_TIPS_OFFSET_Y = 5;
     private static final int ALL_SLOTS_WIDTH = GameModeSwitcherScreen.GameModeIcon.values().length * 31 - 5;
-    private static final Component SELECT_KEY = new TranslatableComponent(
-        "debug.gamemodes.select_next", new TranslatableComponent("debug.gamemodes.press_f4").withStyle(ChatFormatting.AQUA)
+    private static final Component SELECT_KEY = Component.translatable(
+        "debug.gamemodes.select_next", Component.translatable("debug.gamemodes.press_f4").withStyle(ChatFormatting.AQUA)
     );
     private final Optional<GameModeSwitcherScreen.GameModeIcon> previousHovered;
     private Optional<GameModeSwitcherScreen.GameModeIcon> currentlyHovered = Optional.empty();
@@ -47,7 +46,7 @@ public class GameModeSwitcherScreen extends Screen {
     private final List<GameModeSwitcherScreen.GameModeSlot> slots = Lists.newArrayList();
 
     public GameModeSwitcherScreen() {
-        super(NarratorChatListener.NO_TITLE);
+        super(GameNarrator.NO_TITLE);
         this.previousHovered = GameModeSwitcherScreen.GameModeIcon.getFromGameType(this.getDefaultSelected());
     }
 
@@ -115,7 +114,7 @@ public class GameModeSwitcherScreen extends Screen {
             Optional<GameModeSwitcherScreen.GameModeIcon> optional = GameModeSwitcherScreen.GameModeIcon.getFromGameType(minecraft.gameMode.getPlayerMode());
             GameModeSwitcherScreen.GameModeIcon gameModeIcon = icon.get();
             if (optional.isPresent() && minecraft.player.hasPermissions(2) && gameModeIcon != optional.get()) {
-                minecraft.player.chat(gameModeIcon.getCommand());
+                minecraft.player.commandUnsigned(gameModeIcon.getCommand());
             }
         }
     }
@@ -148,10 +147,10 @@ public class GameModeSwitcherScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     enum GameModeIcon {
-        CREATIVE(new TranslatableComponent("gameMode.creative"), "/gamemode creative", new ItemStack(Blocks.GRASS_BLOCK)),
-        SURVIVAL(new TranslatableComponent("gameMode.survival"), "/gamemode survival", new ItemStack(Items.IRON_SWORD)),
-        ADVENTURE(new TranslatableComponent("gameMode.adventure"), "/gamemode adventure", new ItemStack(Items.MAP)),
-        SPECTATOR(new TranslatableComponent("gameMode.spectator"), "/gamemode spectator", new ItemStack(Items.ENDER_EYE));
+        CREATIVE(Component.translatable("gameMode.creative"), "gamemode creative", new ItemStack(Blocks.GRASS_BLOCK)),
+        SURVIVAL(Component.translatable("gameMode.survival"), "gamemode survival", new ItemStack(Items.IRON_SWORD)),
+        ADVENTURE(Component.translatable("gameMode.adventure"), "gamemode adventure", new ItemStack(Items.MAP)),
+        SPECTATOR(Component.translatable("gameMode.spectator"), "gamemode spectator", new ItemStack(Items.ENDER_EYE));
 
         protected static final GameModeSwitcherScreen.GameModeIcon[] VALUES = values();
         private static final int ICON_AREA = 16;

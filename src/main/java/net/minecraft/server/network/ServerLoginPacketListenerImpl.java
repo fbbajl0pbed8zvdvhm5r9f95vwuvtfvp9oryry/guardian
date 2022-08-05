@@ -1,5 +1,6 @@
 package net.minecraft.server.network;
 
+import com.google.common.primitives.Ints;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
 import com.mojang.logging.LogUtils;
@@ -8,17 +9,18 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.security.PrivateKey;
-import java.util.Arrays;
-import java.util.Random;
+import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
 import net.minecraft.DefaultUncaughtExceptionHandler;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.Connection;
+import net.minecraft.network.PacketSendListener;
+import net.minecraft.network.TickablePacketListener;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ClientboundDisconnectPacket;
 import net.minecraft.network.protocol.login.ClientboundGameProfilePacket;
 import net.minecraft.network.protocol.login.ClientboundHelloPacket;
@@ -32,16 +34,18 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.SignatureValidator;
+import net.minecraft.world.entity.player.ProfilePublicKey;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 
-public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener {
+public class ServerLoginPacketListenerImpl implements TickablePacketListener, ServerLoginPacketListener {
     private static final AtomicInteger UNIQUE_THREAD_ID = new AtomicInteger(0);
     static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_TICKS_BEFORE_LOGIN = 600;
-    private static final Random RANDOM = new Random();
-    private final byte[] nonce = new byte[4];
+    private static final RandomSource RANDOM = RandomSource.create();
+    private final byte[] nonce;
     final MinecraftServer server;
     public final Connection connection;
     ServerLoginPacketListenerImpl.State state = ServerLoginPacketListenerImpl.State.HELLO;
@@ -54,13 +58,16 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
     private final String serverId = "";
     @Nullable
     private ServerPlayer delayedAcceptPlayer;
+    @Nullable
+    private ProfilePublicKey.Data profilePublicKeyData;
 
     public ServerLoginPacketListenerImpl(MinecraftServer server, Connection connection) {
         this.server = server;
         this.connection = connection;
-        RANDOM.nextBytes(this.nonce);
+        this.nonce = Ints.toByteArray(RANDOM.nextInt());
     }
 
+    @Override
     public void tick() {
         if (this.state == ServerLoginPacketListenerImpl.State.READY_TO_ACCEPT) {
             this.handleAcceptedLogin();
@@ -74,7 +81,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
         }
 
         if (this.tick++ == 600) {
-            this.disconnect(new TranslatableComponent("multiplayer.disconnect.slow_login"));
+            this.disconnect(Component.translatable("multiplayer.disconnect.slow_login"));
         }
     }
 
@@ -97,8 +104,22 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
     }
 
     public void handleAcceptedLogin() {
+        ProfilePublicKey profilePublicKey = null;
         if (!this.gameProfile.isComplete()) {
             this.gameProfile = this.createFakeProfile(this.gameProfile);
+        } else {
+            try {
+                SignatureValidator signatureValidator = this.server.getServiceSignatureValidator();
+                profilePublicKey = validatePublicKey(
+                    this.profilePublicKeyData, this.gameProfile.getId(), signatureValidator, this.server.enforceSecureProfile()
+                );
+            } catch (ProfilePublicKey.ValidationException validationException) {
+                LOGGER.error("Failed to validate profile key: {}", validationException.getMessage());
+                if (!this.connection.isMemoryConnection()) {
+                    this.disconnect(validationException.getComponent());
+                    return;
+                }
+            }
         }
 
         Component component = this.server.getPlayerList().canPlayerLogin(this.connection.getRemoteAddress(), this.gameProfile);
@@ -110,7 +131,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
                 this.connection
                     .send(
                         new ClientboundLoginCompressionPacket(this.server.getCompressionThreshold()),
-                        channelFuture -> this.connection.setupCompression(this.server.getCompressionThreshold(), true)
+                        PacketSendListener.thenRun(() -> this.connection.setupCompression(this.server.getCompressionThreshold(), true))
                     );
             }
 
@@ -118,7 +139,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
             ServerPlayer serverPlayer = this.server.getPlayerList().getPlayer(this.gameProfile.getId());
 
             try {
-                ServerPlayer serverPlayer2 = this.server.getPlayerList().getPlayerForLogin(this.gameProfile);
+                ServerPlayer serverPlayer2 = this.server.getPlayerList().getPlayerForLogin(this.gameProfile, profilePublicKey);
                 if (serverPlayer != null) {
                     this.state = ServerLoginPacketListenerImpl.State.DELAY_ACCEPT;
                     this.delayedAcceptPlayer = serverPlayer2;
@@ -127,7 +148,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
                 }
             } catch (Exception exception) {
                 LOGGER.error("Couldn't place player in world", exception);
-                Component component2 = new TranslatableComponent("multiplayer.disconnect.invalid_player_data");
+                Component component2 = Component.translatable("multiplayer.disconnect.invalid_player_data");
                 this.connection.send(new ClientboundDisconnectPacket(component2));
                 this.connection.disconnect(component2);
             }
@@ -152,16 +173,38 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
             : String.valueOf(this.connection.getRemoteAddress());
     }
 
+    @Nullable
+    private static ProfilePublicKey validatePublicKey(
+        @Nullable ProfilePublicKey.Data profilePublicKeyData, UUID profileId, SignatureValidator signatureValidator, boolean enforceSecureProfile
+    ) throws ProfilePublicKey.ValidationException {
+        if (profilePublicKeyData == null) {
+            if (enforceSecureProfile) {
+                throw new ProfilePublicKey.ValidationException(ProfilePublicKey.MISSING_PROFILE_PUBLIC_KEY);
+            } else {
+                return null;
+            }
+        } else {
+            return ProfilePublicKey.createValidated(signatureValidator, profileId, profilePublicKeyData, Duration.ZERO);
+        }
+    }
+
     @Override
     public void handleHello(ServerboundHelloPacket packet) {
         Validate.validState(this.state == ServerLoginPacketListenerImpl.State.HELLO, "Unexpected hello packet");
-        this.gameProfile = packet.getGameProfile();
-        Validate.validState(isValidUsername(this.gameProfile.getName()), "Invalid characters in username");
-        if (this.server.usesAuthentication() && !this.connection.isMemoryConnection()) {
-            this.state = ServerLoginPacketListenerImpl.State.KEY;
-            this.connection.send(new ClientboundHelloPacket("", this.server.getKeyPair().getPublic().getEncoded(), this.nonce));
-        } else {
+        Validate.validState(isValidUsername(packet.name()), "Invalid characters in username");
+        this.profilePublicKeyData = packet.publicKey().orElse(null);
+        GameProfile gameProfile = this.server.getSingleplayerProfile();
+        if (gameProfile != null && packet.name().equalsIgnoreCase(gameProfile.getName())) {
+            this.gameProfile = gameProfile;
             this.state = ServerLoginPacketListenerImpl.State.READY_TO_ACCEPT;
+        } else {
+            this.gameProfile = new GameProfile(null, packet.name());
+            if (this.server.usesAuthentication() && !this.connection.isMemoryConnection()) {
+                this.state = ServerLoginPacketListenerImpl.State.KEY;
+                this.connection.send(new ClientboundHelloPacket("", this.server.getKeyPair().getPublic().getEncoded(), this.nonce));
+            } else {
+                this.state = ServerLoginPacketListenerImpl.State.READY_TO_ACCEPT;
+            }
         }
     }
 
@@ -172,11 +215,16 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
     @Override
     public void handleKey(ServerboundKeyPacket packet) {
         Validate.validState(this.state == ServerLoginPacketListenerImpl.State.KEY, "Unexpected key packet");
-        PrivateKey privateKey = this.server.getKeyPair().getPrivate();
 
         final String string;
         try {
-            if (!Arrays.equals(this.nonce, packet.getNonce(privateKey))) {
+            PrivateKey privateKey = this.server.getKeyPair().getPrivate();
+            if (this.profilePublicKeyData != null) {
+                ProfilePublicKey profilePublicKey = new ProfilePublicKey(this.profilePublicKeyData);
+                if (!packet.isChallengeSignatureValid(this.nonce, profilePublicKey)) {
+                    throw new IllegalStateException("Protocol error");
+                }
+            } else if (!packet.isNonceValid(this.nonce, privateKey)) {
                 throw new IllegalStateException("Protocol error");
             }
 
@@ -209,19 +257,19 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
                         ServerLoginPacketListenerImpl.this.state = ServerLoginPacketListenerImpl.State.READY_TO_ACCEPT;
                     } else if (ServerLoginPacketListenerImpl.this.server.isSingleplayer()) {
                         ServerLoginPacketListenerImpl.LOGGER.warn("Failed to verify username but will let them in anyway!");
-                        ServerLoginPacketListenerImpl.this.gameProfile = ServerLoginPacketListenerImpl.this.createFakeProfile(gameProfile);
+                        ServerLoginPacketListenerImpl.this.gameProfile = gameProfile;
                         ServerLoginPacketListenerImpl.this.state = ServerLoginPacketListenerImpl.State.READY_TO_ACCEPT;
                     } else {
-                        ServerLoginPacketListenerImpl.this.disconnect(new TranslatableComponent("multiplayer.disconnect.unverified_username"));
+                        ServerLoginPacketListenerImpl.this.disconnect(Component.translatable("multiplayer.disconnect.unverified_username"));
                         ServerLoginPacketListenerImpl.LOGGER.error("Username '{}' tried to join with an invalid session", gameProfile.getName());
                     }
                 } catch (AuthenticationUnavailableException authenticationUnavailableException) {
                     if (ServerLoginPacketListenerImpl.this.server.isSingleplayer()) {
                         ServerLoginPacketListenerImpl.LOGGER.warn("Authentication servers are down but will let them in anyway!");
-                        ServerLoginPacketListenerImpl.this.gameProfile = ServerLoginPacketListenerImpl.this.createFakeProfile(gameProfile);
+                        ServerLoginPacketListenerImpl.this.gameProfile = gameProfile;
                         ServerLoginPacketListenerImpl.this.state = ServerLoginPacketListenerImpl.State.READY_TO_ACCEPT;
                     } else {
-                        ServerLoginPacketListenerImpl.this.disconnect(new TranslatableComponent("multiplayer.disconnect.authservers_down"));
+                        ServerLoginPacketListenerImpl.this.disconnect(Component.translatable("multiplayer.disconnect.authservers_down"));
                         ServerLoginPacketListenerImpl.LOGGER.error("Couldn't verify username because servers are unavailable");
                     }
                 }
@@ -241,11 +289,11 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener 
 
     @Override
     public void handleCustomQueryPacket(ServerboundCustomQueryPacket packet) {
-        this.disconnect(new TranslatableComponent("multiplayer.disconnect.unexpected_query_response"));
+        this.disconnect(Component.translatable("multiplayer.disconnect.unexpected_query_response"));
     }
 
     protected GameProfile createFakeProfile(GameProfile original) {
-        UUID uUID = Player.createPlayerUUID(original.getName());
+        UUID uUID = UUIDUtil.createOfflinePlayerUUID(original.getName());
         return new GameProfile(uUID, original.getName());
     }
 

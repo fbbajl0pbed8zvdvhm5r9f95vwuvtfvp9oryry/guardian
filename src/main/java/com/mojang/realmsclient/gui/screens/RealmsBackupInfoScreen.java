@@ -13,19 +13,17 @@ import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.realms.RealmsScreen;
 
 @Environment(EnvType.CLIENT)
 public class RealmsBackupInfoScreen extends RealmsScreen {
-    private static final Component TEXT_UNKNOWN = new TextComponent("UNKNOWN");
+    private static final Component TEXT_UNKNOWN = Component.literal("UNKNOWN");
     private final Screen lastScreen;
     final Backup backup;
     private RealmsBackupInfoScreen.BackupInfoList backupInfoList;
 
     public RealmsBackupInfoScreen(Screen lastScreen, Backup backup) {
-        super(new TextComponent("Changes from last backup"));
+        super(Component.literal("Changes from last backup"));
         this.lastScreen = lastScreen;
         this.backup = backup;
     }
@@ -75,7 +73,7 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         if (string.contains("game") && string.contains("mode")) {
             return this.gameModeMetadata(value);
         } else {
-            return string.contains("game") && string.contains("difficulty") ? this.gameDifficultyMetadata(value) : new TextComponent(value);
+            return string.contains("game") && string.contains("difficulty") ? this.gameDifficultyMetadata(value) : Component.literal(value);
         }
     }
 
@@ -129,7 +127,7 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
 
         @Override
         public Component getNarration() {
-            return new TranslatableComponent("narrator.select", this.key + " " + this.value);
+            return Component.translatable("narrator.select", this.key + " " + this.value);
         }
     }
 }

@@ -7,32 +7,51 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.MutableComponent;
 
 @Environment(EnvType.CLIENT)
 public class ConfirmLinkScreen extends ConfirmScreen {
-    private static final Component COPY_BUTTON_TEXT = new TranslatableComponent("chat.copy");
-    private static final Component WARNING_TEXT = new TranslatableComponent("chat.link.warning");
+    private static final Component COPY_BUTTON_TEXT = Component.translatable("chat.copy");
+    private static final Component WARNING_TEXT = Component.translatable("chat.link.warning");
     private final String url;
     private final boolean showWarning;
 
     public ConfirmLinkScreen(BooleanConsumer callback, String url, boolean trusted) {
-        super(callback, new TranslatableComponent(trusted ? "chat.link.confirmTrusted" : "chat.link.confirm"), new TextComponent(url));
-        this.yesButton = trusted ? new TranslatableComponent("chat.link.open") : CommonComponents.GUI_YES;
-        this.noButton = trusted ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_NO;
+        this(callback, confirmMessage(trusted), Component.literal(url), url, trusted ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_NO, trusted);
+    }
+
+    public ConfirmLinkScreen(BooleanConsumer callback, Component title, String url, boolean trusted) {
+        this(callback, title, url, trusted ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_NO, trusted);
+    }
+
+    public ConfirmLinkScreen(BooleanConsumer callback, Component title, String url, Component noButton, boolean trusted) {
+        this(callback, title, confirmMessage(trusted, url), url, noButton, trusted);
+    }
+
+    public ConfirmLinkScreen(BooleanConsumer callback, Component title, Component message, String url, Component noButton, boolean trusted) {
+        super(callback, title, message);
+        this.yesButton = trusted ? Component.translatable("chat.link.open") : CommonComponents.GUI_YES;
+        this.noButton = noButton;
         this.showWarning = !trusted;
         this.url = url;
     }
 
+    protected static MutableComponent confirmMessage(boolean trusted, String extraInfo) {
+        return confirmMessage(trusted).append(" ").append(Component.literal(extraInfo));
+    }
+
+    protected static MutableComponent confirmMessage(boolean trusted) {
+        return Component.translatable(trusted ? "chat.link.confirmTrusted" : "chat.link.confirm");
+    }
+
     @Override
     protected void addButtons(int y) {
-        this.addRenderableWidget(new Button(this.width / 2 - 50 - 105, this.height / 6 + 96, 100, 20, this.yesButton, button -> this.callback.accept(true)));
-        this.addRenderableWidget(new Button(this.width / 2 - 50, this.height / 6 + 96, 100, 20, COPY_BUTTON_TEXT, button -> {
+        this.addRenderableWidget(new Button(this.width / 2 - 50 - 105, y, 100, 20, this.yesButton, button -> this.callback.accept(true)));
+        this.addRenderableWidget(new Button(this.width / 2 - 50, y, 100, 20, COPY_BUTTON_TEXT, button -> {
             this.copyToClipboard();
             this.callback.accept(false);
         }));
-        this.addRenderableWidget(new Button(this.width / 2 - 50 + 105, this.height / 6 + 96, 100, 20, this.noButton, button -> this.callback.accept(false)));
+        this.addRenderableWidget(new Button(this.width / 2 - 50 + 105, y, 100, 20, this.noButton, button -> this.callback.accept(false)));
     }
 
     /**

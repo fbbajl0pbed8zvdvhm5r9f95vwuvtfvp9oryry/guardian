@@ -9,6 +9,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.blocks.BlockInput;
@@ -16,7 +17,7 @@ import net.minecraft.commands.arguments.blocks.BlockPredicateArgument;
 import net.minecraft.commands.arguments.blocks.BlockStateArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.level.block.Block;
@@ -28,12 +29,12 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 public class FillCommand {
     private static final int MAX_FILL_AREA = 32768;
     private static final Dynamic2CommandExceptionType ERROR_AREA_TOO_LARGE = new Dynamic2CommandExceptionType(
-        (object, object2) -> new TranslatableComponent("commands.fill.toobig", object, object2)
+        (object, object2) -> Component.translatable("commands.fill.toobig", object, object2)
     );
     static final BlockInput HOLLOW_CORE = new BlockInput(Blocks.AIR.defaultBlockState(), Collections.emptySet(), null);
-    private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(new TranslatableComponent("commands.fill.failed"));
+    private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.fill.failed"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("fill")
                 .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
@@ -42,7 +43,7 @@ public class FillCommand {
                         .then(
                             Commands.argument("to", BlockPosArgument.blockPos())
                                 .then(
-                                    Commands.argument("block", BlockStateArgument.block())
+                                    Commands.argument("block", BlockStateArgument.block(context))
                                         .executes(
                                             commandContext -> fillBlocks(
                                                 commandContext.getSource(),
@@ -70,7 +71,7 @@ public class FillCommand {
                                                     )
                                                 )
                                                 .then(
-                                                    Commands.argument("filter", BlockPredicateArgument.blockPredicate())
+                                                    Commands.argument("filter", BlockPredicateArgument.blockPredicate(context))
                                                         .executes(
                                                             commandContext -> fillBlocks(
                                                                 commandContext.getSource(),
@@ -186,7 +187,7 @@ public class FillCommand {
             throw ERROR_FAILED.create();
         }
 
-        source.sendSuccess(new TranslatableComponent("commands.fill.success", j), true);
+        source.sendSuccess(Component.translatable("commands.fill.success", j), true);
         return j;
     }
 

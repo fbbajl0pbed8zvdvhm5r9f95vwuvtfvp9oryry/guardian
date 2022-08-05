@@ -4,12 +4,13 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Collection;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.commands.arguments.item.ItemInput;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -19,14 +20,14 @@ import net.minecraft.world.item.ItemStack;
 public class GiveCommand {
     public static final int MAX_ALLOWED_ITEMSTACKS = 100;
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("give")
                 .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
                 .then(
                     Commands.argument("targets", EntityArgument.players())
                         .then(
-                            Commands.argument("item", ItemArgument.item())
+                            Commands.argument("item", ItemArgument.item(context))
                                 .executes(
                                     commandContext -> giveItem(
                                         commandContext.getSource(),
@@ -55,7 +56,7 @@ public class GiveCommand {
         int i = item.getItem().getMaxStackSize();
         int j = i * 100;
         if (count > j) {
-            source.sendFailure(new TranslatableComponent("commands.give.failed.toomanyitems", j, item.createItemStack(count, false).getDisplayName()));
+            source.sendFailure(Component.translatable("commands.give.failed.toomanyitems", j, item.createItemStack(count, false).getDisplayName()));
             return 0;
         }
 
@@ -98,14 +99,14 @@ public class GiveCommand {
 
         if (targets.size() == 1) {
             source.sendSuccess(
-                new TranslatableComponent(
+                Component.translatable(
                     "commands.give.success.single", count, item.createItemStack(count, false).getDisplayName(), targets.iterator().next().getDisplayName()
                 ),
                 true
             );
         } else {
             source.sendSuccess(
-                new TranslatableComponent("commands.give.success.single", count, item.createItemStack(count, false).getDisplayName(), targets.size()), true
+                Component.translatable("commands.give.success.single", count, item.createItemStack(count, false).getDisplayName(), targets.size()), true
             );
         }
 

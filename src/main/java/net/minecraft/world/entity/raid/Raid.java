@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -23,7 +22,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -32,6 +30,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -52,6 +51,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BannerPattern;
+import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -75,9 +75,9 @@ public class Raid {
     public static final int TICKS_PER_DAY = 24000;
     public static final int DEFAULT_MAX_BAD_OMEN_LEVEL = 5;
     private static final int LOW_MOB_THRESHOLD = 2;
-    private static final Component RAID_NAME_COMPONENT = new TranslatableComponent("event.minecraft.raid");
-    private static final Component VICTORY = new TranslatableComponent("event.minecraft.raid.victory");
-    private static final Component DEFEAT = new TranslatableComponent("event.minecraft.raid.defeat");
+    private static final Component RAID_NAME_COMPONENT = Component.translatable("event.minecraft.raid");
+    private static final Component VICTORY = Component.translatable("event.minecraft.raid.victory");
+    private static final Component DEFEAT = Component.translatable("event.minecraft.raid.defeat");
     private static final Component RAID_BAR_VICTORY_COMPONENT = RAID_NAME_COMPONENT.copy().append(" - ").append(VICTORY);
     private static final Component RAID_BAR_DEFEAT_COMPONENT = RAID_NAME_COMPONENT.copy().append(" - ").append(DEFEAT);
     private static final int HERO_OF_THE_VILLAGE_DURATION = 48000;
@@ -98,7 +98,7 @@ public class Raid {
     private final ServerBossEvent raidEvent = new ServerBossEvent(RAID_NAME_COMPONENT, BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_10);
     private int postRaidTicks;
     private int raidCooldownTicks;
-    private final Random random = new Random();
+    private final RandomSource random = RandomSource.create();
     private final int numGroups;
     private Raid.RaidStatus status;
     private int celebrationTicks;
@@ -190,9 +190,9 @@ public class Raid {
     }
 
     private Predicate<ServerPlayer> validPlayer() {
-        return player -> {
-            BlockPos blockPos = player.blockPosition();
-            return player.isAlive() && this.level.getRaidAt(blockPos) == this;
+        return serverPlayer -> {
+            BlockPos blockPos = serverPlayer.blockPosition();
+            return serverPlayer.isAlive() && this.level.getRaidAt(blockPos) == this;
         };
     }
 
@@ -317,9 +317,7 @@ public class Raid {
                     if (i > 0) {
                         if (i <= 2) {
                             this.raidEvent
-                                .setName(
-                                    RAID_NAME_COMPONENT.copy().append(" - ").append(new TranslatableComponent("event.minecraft.raid.raiders_remaining", i))
-                                );
+                                .setName(RAID_NAME_COMPONENT.copy().append(" - ").append(Component.translatable("event.minecraft.raid.raiders_remaining", i)));
                         } else {
                             this.raidEvent.setName(RAID_NAME_COMPONENT);
                         }
@@ -467,6 +465,7 @@ public class Raid {
         float f = 13.0F;
         int i = 64;
         Collection<ServerPlayer> collection = this.raidEvent.getPlayers();
+        long l = this.random.nextLong();
 
         for (ServerPlayer serverPlayer : this.level.players()) {
             Vec3 vec3 = serverPlayer.position();
@@ -475,7 +474,7 @@ public class Raid {
             double e = vec3.x + 13.0 / d * (vec32.x - vec3.x);
             double g = vec3.z + 13.0 / d * (vec32.z - vec3.z);
             if (d <= 64.0 || collection.contains(serverPlayer)) {
-                serverPlayer.connection.send(new ClientboundSoundPacket(SoundEvents.RAID_HORN, SoundSource.NEUTRAL, e, serverPlayer.getY(), g, 64.0F, 1.0F));
+                serverPlayer.connection.send(new ClientboundSoundPacket(SoundEvents.RAID_HORN, SoundSource.NEUTRAL, e, serverPlayer.getY(), g, 64.0F, 1.0F, l));
             }
         }
     }
@@ -593,19 +592,19 @@ public class Raid {
         ItemStack itemStack = new ItemStack(Items.WHITE_BANNER);
         CompoundTag compoundTag = new CompoundTag();
         ListTag listTag = new BannerPattern.Builder()
-            .addPattern(BannerPattern.RHOMBUS_MIDDLE, DyeColor.CYAN)
-            .addPattern(BannerPattern.STRIPE_BOTTOM, DyeColor.LIGHT_GRAY)
-            .addPattern(BannerPattern.STRIPE_CENTER, DyeColor.GRAY)
-            .addPattern(BannerPattern.BORDER, DyeColor.LIGHT_GRAY)
-            .addPattern(BannerPattern.STRIPE_MIDDLE, DyeColor.BLACK)
-            .addPattern(BannerPattern.HALF_HORIZONTAL, DyeColor.LIGHT_GRAY)
-            .addPattern(BannerPattern.CIRCLE_MIDDLE, DyeColor.LIGHT_GRAY)
-            .addPattern(BannerPattern.BORDER, DyeColor.BLACK)
+            .addPattern(BannerPatterns.RHOMBUS_MIDDLE, DyeColor.CYAN)
+            .addPattern(BannerPatterns.STRIPE_BOTTOM, DyeColor.LIGHT_GRAY)
+            .addPattern(BannerPatterns.STRIPE_CENTER, DyeColor.GRAY)
+            .addPattern(BannerPatterns.BORDER, DyeColor.LIGHT_GRAY)
+            .addPattern(BannerPatterns.STRIPE_MIDDLE, DyeColor.BLACK)
+            .addPattern(BannerPatterns.HALF_HORIZONTAL, DyeColor.LIGHT_GRAY)
+            .addPattern(BannerPatterns.CIRCLE_MIDDLE, DyeColor.LIGHT_GRAY)
+            .addPattern(BannerPatterns.BORDER, DyeColor.BLACK)
             .toListTag();
         compoundTag.put("Patterns", listTag);
         BlockItem.setBlockEntityData(itemStack, BlockEntityType.BANNER, compoundTag);
         itemStack.hideTooltipPart(ItemStack.TooltipPart.ADDITIONAL);
-        itemStack.setHoverName(new TranslatableComponent("block.minecraft.ominous_banner").withStyle(ChatFormatting.GOLD));
+        itemStack.setHoverName(Component.translatable("block.minecraft.ominous_banner").withStyle(ChatFormatting.GOLD));
         return itemStack;
     }
 
@@ -645,26 +644,26 @@ public class Raid {
         return this.addWaveMob(wave, raider, true);
     }
 
-    public boolean addWaveMob(int wave, Raider radier, boolean isRecruited) {
+    public boolean addWaveMob(int wave, Raider raider, boolean isRecruited) {
         this.groupRaiderMap.computeIfAbsent(wave, value -> Sets.newHashSet());
         Set<Raider> set = this.groupRaiderMap.get(wave);
-        Raider raider = null;
+        Raider raider2 = null;
 
-        for (Raider raider2 : set) {
-            if (raider2.getUUID().equals(radier.getUUID())) {
-                raider = raider2;
+        for (Raider raider3 : set) {
+            if (raider3.getUUID().equals(raider.getUUID())) {
+                raider2 = raider3;
                 break;
             }
         }
 
-        if (raider != null) {
-            set.remove(raider);
-            set.add(radier);
+        if (raider2 != null) {
+            set.remove(raider2);
+            set.add(raider);
         }
 
-        set.add(radier);
+        set.add(raider);
         if (isRecruited) {
-            this.totalHealth = this.totalHealth + radier.getHealth();
+            this.totalHealth = this.totalHealth + raider.getHealth();
         }
 
         this.updateBossbar();
@@ -698,7 +697,7 @@ public class Raid {
         return shouldSpawnBonusGroup ? raiderType.spawnsPerWaveBeforeBonus[this.numGroups] : raiderType.spawnsPerWaveBeforeBonus[wave];
     }
 
-    private int getPotentialBonusSpawns(Raid.RaiderType raiderType, Random random, int wave, DifficultyInstance difficulty, boolean shouldSpawnBonusGroup) {
+    private int getPotentialBonusSpawns(Raid.RaiderType raiderType, RandomSource random, int wave, DifficultyInstance difficulty, boolean shouldSpawnBonusGroup) {
         Difficulty difficulty2 = difficulty.getDifficulty();
         boolean bl = difficulty2 == Difficulty.EASY;
         boolean bl2 = difficulty2 == Difficulty.NORMAL;

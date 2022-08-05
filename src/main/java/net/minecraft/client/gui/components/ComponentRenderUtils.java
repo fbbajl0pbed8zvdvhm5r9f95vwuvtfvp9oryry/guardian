@@ -19,7 +19,7 @@ public class ComponentRenderUtils {
     private static final FormattedCharSequence INDENT = FormattedCharSequence.codepoint(32, Style.EMPTY);
 
     private static String stripColor(String text) {
-        return Minecraft.getInstance().options.chatColors ? text : ChatFormatting.stripFormatting(text);
+        return Minecraft.getInstance().options.chatColors().get() ? text : ChatFormatting.stripFormatting(text);
     }
 
     public static List<FormattedCharSequence> wrapComponents(FormattedText component, int maxWidth, Font font) {

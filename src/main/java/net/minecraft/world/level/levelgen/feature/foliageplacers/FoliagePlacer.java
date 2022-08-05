@@ -4,15 +4,17 @@ import com.mojang.datafixers.Products.P2;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder.Instance;
 import com.mojang.serialization.codecs.RecordCodecBuilder.Mu;
-import java.util.Random;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.material.Fluids;
 
 public abstract class FoliagePlacer {
     public static final Codec<FoliagePlacer> CODEC = Registry.FOLIAGE_PLACER_TYPES.byNameCodec().dispatch(FoliagePlacer::type, FoliagePlacerType::codec);
@@ -36,7 +38,7 @@ public abstract class FoliagePlacer {
     public void createFoliage(
         LevelSimulatedReader level,
         BiConsumer<BlockPos, BlockState> blockSetter,
-        Random random,
+        RandomSource random,
         TreeConfiguration config,
         int maxFreeTreeHeight,
         FoliagePlacer.FoliageAttachment attachment,
@@ -49,7 +51,7 @@ public abstract class FoliagePlacer {
     protected abstract void createFoliage(
         LevelSimulatedReader level,
         BiConsumer<BlockPos, BlockState> blockSetter,
-        Random random,
+        RandomSource random,
         TreeConfiguration config,
         int maxFreeTreeHeight,
         FoliagePlacer.FoliageAttachment attachment,
@@ -58,13 +60,13 @@ public abstract class FoliagePlacer {
         int offset
     );
 
-    public abstract int foliageHeight(Random random, int height, TreeConfiguration config);
+    public abstract int foliageHeight(RandomSource random, int height, TreeConfiguration config);
 
-    public int foliageRadius(Random random, int radius) {
+    public int foliageRadius(RandomSource random, int radius) {
         return this.radius.sample(random);
     }
 
-    private int offset(Random random) {
+    private int offset(RandomSource random) {
         return this.offset.sample(random);
     }
 
@@ -72,9 +74,9 @@ public abstract class FoliagePlacer {
      * Skips certain positions based on the provided shape, such as rounding corners randomly.
      * The coordinates are passed in as absolute value, and should be within [0, {@code range}].
      */
-    protected abstract boolean shouldSkipLocation(Random random, int localX, int localY, int localZ, int range, boolean large);
+    protected abstract boolean shouldSkipLocation(RandomSource random, int localX, int localY, int localZ, int range, boolean large);
 
-    protected boolean shouldSkipLocationSigned(Random random, int localX, int localY, int localZ, int range, boolean large) {
+    protected boolean shouldSkipLocationSigned(RandomSource random, int localX, int localY, int localZ, int range, boolean large) {
         int i;
         int j;
         if (large) {
@@ -96,7 +98,7 @@ public abstract class FoliagePlacer {
     protected void placeLeavesRow(
         LevelSimulatedReader level,
         BiConsumer<BlockPos, BlockState> blockSetter,
-        Random random,
+        RandomSource random,
         TreeConfiguration config,
         BlockPos pos,
         int range,
@@ -120,10 +122,17 @@ public abstract class FoliagePlacer {
      * Attempts to place a leaf block at the given position, if possible.
      */
     protected static void tryPlaceLeaf(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, TreeConfiguration config, BlockPos pos
+        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, RandomSource random, TreeConfiguration config, BlockPos pos
     ) {
         if (TreeFeature.validTreePos(level, pos)) {
-            blockSetter.accept(pos, config.foliageProvider.getState(random, pos));
+            BlockState blockState = config.foliageProvider.getState(random, pos);
+            if (blockState.hasProperty(BlockStateProperties.WATERLOGGED)) {
+                blockState = blockState.setValue(
+                    BlockStateProperties.WATERLOGGED, level.isFluidAtPosition(pos, fluidState -> fluidState.isSourceOfType(Fluids.WATER))
+                );
+            }
+
+            blockSetter.accept(pos, blockState);
         }
     }
 

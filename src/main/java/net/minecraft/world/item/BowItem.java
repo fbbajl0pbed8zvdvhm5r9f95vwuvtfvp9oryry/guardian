@@ -60,7 +60,7 @@ public class BowItem extends ProjectileWeaponItem implements Vanishable {
                             abstractArrow.setSecondsOnFire(100);
                         }
 
-                        stack.hurtAndBreak(1, player, contextPlayer -> contextPlayer.broadcastBreakEvent(player.getUsedItemHand()));
+                        stack.hurtAndBreak(1, player, player2 -> player2.broadcastBreakEvent(player.getUsedItemHand()));
                         if (bl2 || player.getAbilities().instabuild && (itemStack.is(Items.SPECTRAL_ARROW) || itemStack.is(Items.TIPPED_ARROW))) {
                             abstractArrow.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
                         }
@@ -113,7 +113,7 @@ public class BowItem extends ProjectileWeaponItem implements Vanishable {
     }
 
     /**
-     * returns the action that specifies what animation to play when the items is being used
+     * Returns the action that specifies what animation to play when the item is being used.
      */
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {

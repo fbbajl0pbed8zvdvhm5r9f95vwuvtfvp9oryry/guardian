@@ -3,8 +3,6 @@ package net.minecraft.client.server;
 import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.GameProfileRepository;
-import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.io.IOException;
@@ -18,11 +16,11 @@ import net.minecraft.SharedConstants;
 import net.minecraft.SystemReport;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.Services;
 import net.minecraft.server.WorldStem;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.progress.ChunkProgressListenerFactory;
 import net.minecraft.server.packs.repository.PackRepository;
-import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.ModCheck;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -51,24 +49,11 @@ public class IntegratedServer extends MinecraftServer {
         LevelStorageSource.LevelStorageAccess storageSource,
         PackRepository packRepository,
         WorldStem worldStem,
-        MinecraftSessionService sessionService,
-        GameProfileRepository profileRepository,
-        GameProfileCache profileCache,
+        Services services,
         ChunkProgressListenerFactory progressListenerFactory
     ) {
-        super(
-            serverThread,
-            storageSource,
-            packRepository,
-            worldStem,
-            minecraft.getProxy(),
-            minecraft.getFixerUpper(),
-            sessionService,
-            profileRepository,
-            profileCache,
-            progressListenerFactory
-        );
-        this.setSingleplayerName(minecraft.getUser().getName());
+        super(serverThread, storageSource, packRepository, worldStem, minecraft.getProxy(), minecraft.getFixerUpper(), services, progressListenerFactory);
+        this.setSingleplayerProfile(minecraft.getUser().getGameProfile());
         this.setDemo(minecraft.isDemo());
         this.setPlayerList(new IntegratedPlayerList(this, this.registryAccess(), this.playerDataStorage));
         this.minecraft = minecraft;
@@ -85,7 +70,9 @@ public class IntegratedServer extends MinecraftServer {
         this.setFlightAllowed(true);
         this.initializeKeyPair();
         this.loadLevel();
-        this.setMotd(this.getSingleplayerName() + " - " + this.getWorldData().getLevelName());
+        GameProfile gameProfile = this.getSingleplayerProfile();
+        String string = this.getWorldData().getLevelName();
+        this.setMotd(gameProfile != null ? gameProfile.getName() + " - " + string : string);
         return true;
     }
 
@@ -109,13 +96,13 @@ public class IntegratedServer extends MinecraftServer {
             this.tickPaused();
         } else {
             super.tickServer(hasTimeLeft);
-            int i = Math.max(2, this.minecraft.options.renderDistance);
+            int i = Math.max(2, this.minecraft.options.renderDistance().get());
             if (i != this.getPlayerList().getViewDistance()) {
                 LOGGER.info("Changing view distance to {}, from {}", i, this.getPlayerList().getViewDistance());
                 this.getPlayerList().setViewDistance(i);
             }
 
-            int j = Math.max(2, this.minecraft.options.simulationDistance);
+            int j = Math.max(2, this.minecraft.options.simulationDistance().get());
             if (j != this.previousSimulationDistance) {
                 LOGGER.info("Changing simulation distance to {}, from {}", j, this.previousSimulationDistance);
                 this.getPlayerList().setSimulationDistance(j);
@@ -168,13 +155,14 @@ public class IntegratedServer extends MinecraftServer {
      */
     @Override
     public void onServerCrash(CrashReport report) {
-        this.minecraft.delayCrash(() -> report);
+        this.minecraft.delayCrashRaw(report);
     }
 
     @Override
     public SystemReport fillServerSystemReport(SystemReport report) {
         report.setDetail("Type", "Integrated Server (map_client.txt)");
         report.setDetail("Is Modded", () -> this.getModdedStatus().fullDescription());
+        report.setDetail("Launched Version", this.minecraft::getLaunchedVersion);
         return report;
     }
 
@@ -239,7 +227,7 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     /**
-     * Returns true if this integrated server is open to LAN
+     * Returns {@code true} if this integrated server is open to LAN
      */
     @Override
     public boolean isPublished() {
@@ -287,12 +275,12 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     public boolean isSingleplayerOwner(GameProfile profile) {
-        return profile.getName().equalsIgnoreCase(this.getSingleplayerName());
+        return this.getSingleplayerProfile() != null && profile.getName().equalsIgnoreCase(this.getSingleplayerProfile().getName());
     }
 
     @Override
     public int getScaledTrackingDistance(int i) {
-        return (int)(this.minecraft.options.entityDistanceScaling * i);
+        return (int)(this.minecraft.options.entityDistanceScaling().get() * i);
     }
 
     @Override

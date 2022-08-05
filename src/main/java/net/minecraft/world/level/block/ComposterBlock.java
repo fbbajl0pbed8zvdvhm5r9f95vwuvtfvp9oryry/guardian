@@ -2,7 +2,6 @@ package net.minecraft.world.level.block;
 
 import it.unimi.dsi.fastutil.objects.Object2FloatMap;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -12,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleContainer;
@@ -67,12 +67,14 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         add(0.3F, Items.ACACIA_LEAVES);
         add(0.3F, Items.BIRCH_LEAVES);
         add(0.3F, Items.AZALEA_LEAVES);
+        add(0.3F, Items.MANGROVE_LEAVES);
         add(0.3F, Items.OAK_SAPLING);
         add(0.3F, Items.SPRUCE_SAPLING);
         add(0.3F, Items.BIRCH_SAPLING);
         add(0.3F, Items.JUNGLE_SAPLING);
         add(0.3F, Items.ACACIA_SAPLING);
         add(0.3F, Items.DARK_OAK_SAPLING);
+        add(0.3F, Items.MANGROVE_PROPAGULE);
         add(0.3F, Items.BEETROOT_SEEDS);
         add(0.3F, Items.DRIED_KELP);
         add(0.3F, Items.GRASS);
@@ -86,6 +88,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         add(0.3F, Items.MOSS_CARPET);
         add(0.3F, Items.SMALL_DRIPLEAF);
         add(0.3F, Items.HANGING_ROOTS);
+        add(0.3F, Items.MANGROVE_ROOTS);
         add(0.5F, Items.DRIED_KELP_BLOCK);
         add(0.5F, Items.TALL_GRASS);
         add(0.5F, Items.FLOWERING_AZALEA_LEAVES);
@@ -177,17 +180,17 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         double d = blockState.getShape(level, pos).max(Direction.Axis.Y, 0.5, 0.5) + 0.03125;
         double e = 0.13125F;
         double f = 0.7375F;
-        Random random = level.getRandom();
+        RandomSource randomSource = level.getRandom();
 
         for (int i = 0; i < 10; i++) {
-            double g = random.nextGaussian() * 0.02;
-            double h = random.nextGaussian() * 0.02;
-            double j = random.nextGaussian() * 0.02;
+            double g = randomSource.nextGaussian() * 0.02;
+            double h = randomSource.nextGaussian() * 0.02;
+            double j = randomSource.nextGaussian() * 0.02;
             level.addParticle(
                 ParticleTypes.COMPOSTER,
-                pos.getX() + 0.13125F + 0.7375F * random.nextFloat(),
-                pos.getY() + d + random.nextFloat() * (1.0 - d),
-                pos.getZ() + 0.13125F + 0.7375F * random.nextFloat(),
+                pos.getX() + 0.13125F + 0.7375F * randomSource.nextFloat(),
+                pos.getY() + d + randomSource.nextFloat() * (1.0 - d),
+                pos.getZ() + 0.13125F + 0.7375F * randomSource.nextFloat(),
                 g,
                 h,
                 j
@@ -291,7 +294,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(LEVEL) == 7) {
             level.setBlock(pos, state.cycle(LEVEL), 3);
             level.playSound(null, pos, SoundEvents.COMPOSTER_READY, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -299,7 +302,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
     }
 
     /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public boolean hasAnalogOutputSignal(BlockState state) {
@@ -307,7 +310,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
     }
 
     /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
@@ -345,7 +348,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         }
 
         /**
-         * Returns true if automation can insert the given item in the given slot from the given side.
+         * Returns {@code true} if automation can insert the given item in the given slot from the given side.
          */
         @Override
         public boolean canPlaceItemThroughFace(int index, ItemStack itemStack, @Nullable Direction direction) {
@@ -353,7 +356,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         }
 
         /**
-         * Returns true if automation can extract the given item in the given slot from the given side.
+         * Returns {@code true} if automation can extract the given item in the given slot from the given side.
          */
         @Override
         public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
@@ -375,7 +378,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         }
 
         /**
-         * Returns the maximum stack size for a inventory slot. Seems to always be 64, possibly will be extended.
+         * Returns the maximum stack size for an inventory slot. Seems to always be 64, possibly will be extended.
          */
         @Override
         public int getMaxStackSize() {
@@ -388,7 +391,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         }
 
         /**
-         * Returns true if automation can insert the given item in the given slot from the given side.
+         * Returns {@code true} if automation can insert the given item in the given slot from the given side.
          */
         @Override
         public boolean canPlaceItemThroughFace(int index, ItemStack itemStack, @Nullable Direction direction) {
@@ -396,7 +399,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         }
 
         /**
-         * Returns true if automation can extract the given item in the given slot from the given side.
+         * Returns {@code true} if automation can extract the given item in the given slot from the given side.
          */
         @Override
         public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
@@ -404,7 +407,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         }
 
         /**
-         * For tile entities, ensures the chunk containing the tile entity is saved to disk later - the game won't think it hasn't changed and skip it.
+         * For block entities, ensures the chunk containing the block entity is saved to disk later - the game won't think it hasn't changed and skip it.
          */
         @Override
         public void setChanged() {
@@ -432,7 +435,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         }
 
         /**
-         * Returns the maximum stack size for a inventory slot. Seems to always be 64, possibly will be extended.
+         * Returns the maximum stack size for an inventory slot. Seems to always be 64, possibly will be extended.
          */
         @Override
         public int getMaxStackSize() {
@@ -445,7 +448,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         }
 
         /**
-         * Returns true if automation can insert the given item in the given slot from the given side.
+         * Returns {@code true} if automation can insert the given item in the given slot from the given side.
          */
         @Override
         public boolean canPlaceItemThroughFace(int index, ItemStack itemStack, @Nullable Direction direction) {
@@ -453,7 +456,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         }
 
         /**
-         * Returns true if automation can extract the given item in the given slot from the given side.
+         * Returns {@code true} if automation can extract the given item in the given slot from the given side.
          */
         @Override
         public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
@@ -461,7 +464,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         }
 
         /**
-         * For tile entities, ensures the chunk containing the tile entity is saved to disk later - the game won't think it hasn't changed and skip it.
+         * For block entities, ensures the chunk containing the block entity is saved to disk later - the game won't think it hasn't changed and skip it.
          */
         @Override
         public void setChanged() {

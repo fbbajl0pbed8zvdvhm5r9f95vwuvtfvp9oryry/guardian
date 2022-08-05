@@ -11,6 +11,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class SolidBucketItem extends BlockItem implements DispensibleContainerItem {
@@ -22,7 +23,7 @@ public class SolidBucketItem extends BlockItem implements DispensibleContainerIt
     }
 
     /**
-     * Called when this item is used when targetting a Block
+     * Called when this item is used when targeting a Block
      */
     @Override
     public InteractionResult useOn(UseOnContext context) {
@@ -56,6 +57,7 @@ public class SolidBucketItem extends BlockItem implements DispensibleContainerIt
                 level.setBlock(pos, this.getBlock().defaultBlockState(), 3);
             }
 
+            level.gameEvent(player, GameEvent.FLUID_PLACE, pos);
             level.playSound(player, pos, this.placeSound, SoundSource.BLOCKS, 1.0F, 1.0F);
             return true;
         } else {

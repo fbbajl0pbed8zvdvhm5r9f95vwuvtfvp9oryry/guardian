@@ -15,7 +15,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
 import java.util.UUID;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -33,7 +32,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientboundAddMobPacket;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
@@ -55,6 +54,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.CombatRules;
@@ -82,6 +82,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.Item;
@@ -235,6 +236,7 @@ public abstract class LivingEntity extends Entity {
     private float swimAmount;
     private float swimAmountO;
     protected Brain<?> brain;
+    private boolean skipDropExperience;
 
     protected LivingEntity(EntityType<? extends LivingEntity> entityType, Level level) {
         super(entityType, level);
@@ -492,7 +494,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected void tryAddSoulSpeed() {
-        if (!this.getBlockStateOn().isAir()) {
+        if (!this.getBlockStateOnLegacy().isAir()) {
             int i = EnchantmentHelper.getEnchantmentLevel(Enchantments.SOUL_SPEED, this);
             if (i > 0 && this.onSoulSpeedBlock()) {
                 AttributeInstance attributeInstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -521,7 +523,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected void tryAddFrost() {
-        if (!this.getBlockStateOn().isAir()) {
+        if (!this.getBlockStateOnLegacy().isAir()) {
             int i = this.getTicksFrozen();
             if (i > 0) {
                 AttributeInstance attributeInstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -543,7 +545,7 @@ public abstract class LivingEntity extends Entity {
             FrostWalkerEnchantment.onEntityMoved(this, this.level, pos, i);
         }
 
-        if (this.shouldRemoveSoulSpeed(this.getBlockStateOn())) {
+        if (this.shouldRemoveSoulSpeed(this.getBlockStateOnLegacy())) {
             this.removeSoulSpeed();
         }
 
@@ -571,7 +573,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     /**
-     * handles entity death timer, experience orb and particle creation
+     * Handles entity death timer, experience orb, and particle creation.
      */
     protected void tickDeath() {
         this.deathTime++;
@@ -584,7 +586,7 @@ public abstract class LivingEntity extends Entity {
     /**
      * Entity won't drop experience points if this returns false
      */
-    protected boolean shouldDropExperience() {
+    public boolean shouldDropExperience() {
         return !this.isBaby();
     }
 
@@ -607,10 +609,7 @@ public abstract class LivingEntity extends Entity {
         return Math.min(currentAir + 4, this.getMaxAirSupply());
     }
 
-    /**
-     * Get the experience points the entity currently has.
-     */
-    protected int getExperienceReward(Player player) {
+    public int getExperienceReward() {
         return 0;
     }
 
@@ -621,7 +620,7 @@ public abstract class LivingEntity extends Entity {
         return false;
     }
 
-    public Random getRandom() {
+    public RandomSource getRandom() {
         return this.random;
     }
 
@@ -682,11 +681,29 @@ public abstract class LivingEntity extends Entity {
         this.discardFriction = discardFriction;
     }
 
-    protected void equipEventAndSound(ItemStack equippedItem) {
-        SoundEvent soundEvent = equippedItem.getEquipSound();
-        if (!equippedItem.isEmpty() && soundEvent != null && !this.isSpectator()) {
-            this.gameEvent(GameEvent.EQUIP);
-            this.playSound(soundEvent, 1.0F, 1.0F);
+    protected boolean doesEmitEquipEvent(EquipmentSlot slot) {
+        return true;
+    }
+
+    public void onEquipItem(EquipmentSlot equipmentSlot, ItemStack itemStack, ItemStack itemStack2) {
+        boolean bl = itemStack2.isEmpty() && itemStack.isEmpty();
+        if (!bl && !ItemStack.isSameIgnoreDurability(itemStack, itemStack2) && !this.firstTick) {
+            if (equipmentSlot.getType() == EquipmentSlot.Type.ARMOR) {
+                this.playEquipSound(itemStack2);
+            }
+
+            if (this.doesEmitEquipEvent(equipmentSlot)) {
+                this.gameEvent(GameEvent.EQUIP);
+            }
+        }
+    }
+
+    protected void playEquipSound(ItemStack itemStack) {
+        if (!itemStack.isEmpty() && !this.isSpectator()) {
+            SoundEvent soundEvent = itemStack.getEquipSound();
+            if (soundEvent != null) {
+                this.playSound(soundEvent, 1.0F, 1.0F);
+            }
         }
     }
 
@@ -901,7 +918,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     /**
-     * Returns true if all of the potion effects in the specified collection are ambient.
+     * Returns {@code true} if all the potion effects in the specified collection are ambient.
      */
     public static boolean areAllEffectsAmbient(Collection<MobEffectInstance> potionEffects) {
         for (MobEffectInstance mobEffectInstance : potionEffects) {
@@ -950,7 +967,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     /**
-     * returns the PotionEffect for the supplied Potion if it is active, null otherwise.
+     * Returns the {@link net.minecraft.world.effect.MobEffectInstance} for the supplied {@link net.minecraft.world.effect.MobEffect} if it is active, {@code null} otherwise.
      */
     @Nullable
     public MobEffectInstance getEffect(MobEffect effect) {
@@ -1002,7 +1019,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     /**
-     * Returns true if this entity is undead.
+     * Returns {@code true} if this entity is undead.
      */
     public boolean isInvertedHealAndHarm() {
         return this.getMobType() == MobType.UNDEAD;
@@ -1359,15 +1376,15 @@ public abstract class LivingEntity extends Entity {
             this.dead = true;
             this.getCombatTracker().recheckStatus();
             if (this.level instanceof ServerLevel) {
-                if (entity != null) {
-                    entity.killed((ServerLevel)this.level, this);
+                if (entity == null || entity.wasKilled((ServerLevel)this.level, this)) {
+                    this.gameEvent(GameEvent.ENTITY_DIE);
+                    this.dropAllDeathLoot(damageSource);
+                    this.createWitherRose(livingEntity);
                 }
 
-                this.dropAllDeathLoot(damageSource);
-                this.createWitherRose(livingEntity);
+                this.level.broadcastEntityEvent(this, (byte)3);
             }
 
-            this.level.broadcastEntityEvent(this, (byte)3);
             this.setPose(Pose.DYING);
         }
     }
@@ -1417,11 +1434,12 @@ public abstract class LivingEntity extends Entity {
 
     protected void dropExperience() {
         if (this.level instanceof ServerLevel
+            && !this.wasExperienceConsumed()
             && (
                 this.isAlwaysExperienceDropper()
                     || this.lastHurtByPlayerTime > 0 && this.shouldDropExperience() && this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)
             )) {
-            ExperienceOrb.award((ServerLevel)this.level, this.position(), this.getExperienceReward(this.lastHurtByPlayer));
+            ExperienceOrb.award((ServerLevel)this.level, this.position(), this.getExperienceReward());
         }
     }
 
@@ -1478,6 +1496,14 @@ public abstract class LivingEntity extends Entity {
         return height > 4 ? this.getFallSounds().big() : this.getFallSounds().small();
     }
 
+    public void skipDropExperience() {
+        this.skipDropExperience = true;
+    }
+
+    public boolean wasExperienceConsumed() {
+        return this.skipDropExperience;
+    }
+
     public LivingEntity.Fallsounds getFallSounds() {
         return new LivingEntity.Fallsounds(SoundEvents.GENERIC_SMALL_FALL, SoundEvents.GENERIC_BIG_FALL);
     }
@@ -1503,7 +1529,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     /**
-     * Returns true if this entity should move as if it were on a ladder (either because it's actually on a ladder, or for AI reasons)
+     * Returns {@code true} if this entity should move as if it were on a ladder (either because it's actually on a ladder, or for AI reasons)
      */
     public boolean onClimbable() {
         if (this.isSpectator()) {
@@ -1535,7 +1561,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     /**
-     * Returns true if the entity has not been {@link #removed}.
+     * Returns {@code true} if the entity has not been {@link #removed}.
      */
     @Override
     public boolean isAlive() {
@@ -1644,6 +1670,10 @@ public abstract class LivingEntity extends Entity {
             return 0.0F;
         }
 
+        if (damageSource.isBypassEnchantments()) {
+            return damageAmount;
+        }
+
         int k = EnchantmentHelper.getDamageProtection(this.getArmorSlots(), damageSource);
         if (k > 0) {
             damageAmount = CombatRules.getDamageAfterMagicAbsorb(damageAmount, k);
@@ -1672,7 +1702,7 @@ public abstract class LivingEntity extends Entity {
                 this.setHealth(h - damageAmount);
                 this.getCombatTracker().recordDamage(damageSource, h, damageAmount);
                 this.setAbsorptionAmount(this.getAbsorptionAmount() - damageAmount);
-                this.gameEvent(GameEvent.ENTITY_DAMAGED, damageSource.getEntity());
+                this.gameEvent(GameEvent.ENTITY_DAMAGE);
             }
         }
     }
@@ -1696,21 +1726,21 @@ public abstract class LivingEntity extends Entity {
     }
 
     /**
-     * Returns the maximum health of the entity (what it is able to regenerate up to, what it spawned with, etc)
+     * Returns the maximum health of the entity (what it is able to regenerate up to, what it spawned with, etc.)
      */
     public final float getMaxHealth() {
         return (float)this.getAttributeValue(Attributes.MAX_HEALTH);
     }
 
     /**
-     * counts the amount of arrows stuck in the entity. getting hit by arrows increases this, used in rendering
+     * Counts the amount of arrows stuck in the entity. Getting hit by arrows increases this, used for rendering.
      */
     public final int getArrowCount() {
         return this.entityData.get(DATA_ARROW_COUNT_ID);
     }
 
     /**
-     * sets the amount of arrows stuck in the entity. used for rendering those
+     * Sets the amount of arrows stuck in the entity. Used for rendering those.
      */
     public final void setArrowCount(int count) {
         this.entityData.set(DATA_ARROW_COUNT_ID, count);
@@ -1918,7 +1948,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     /**
-     * sets the dead flag. Used when you fall off the bottom of the world.
+     * Sets the dead flag. Used when you fall off the bottom of the world.
      */
     @Override
     protected void outOfWorld() {
@@ -2077,7 +2107,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     /**
-     * Applies a velocity to the entities, to push them away from eachother.
+     * Applies a velocity to the entities, to push them away from each other.
      */
     @Override
     public void push(Entity entity) {
@@ -2346,14 +2376,14 @@ public abstract class LivingEntity extends Entity {
     }
 
     /**
-     * the movespeed used for the new AI system
+     * Gets the movespeed used for the new AI system.
      */
     public float getSpeed() {
         return this.speed;
     }
 
     /**
-     * set the movespeed used for the new AI system
+     * Sets the movespeed used for the new AI system.
      */
     public void setSpeed(float speed) {
         this.speed = speed;
@@ -2407,7 +2437,10 @@ public abstract class LivingEntity extends Entity {
             }
         }
 
-        this.aiStep();
+        if (!this.isRemoved()) {
+            this.aiStep();
+        }
+
         double d = this.getX() - this.xo;
         double e = this.getZ() - this.zo;
         float f = (float)(d * d + e * e);
@@ -2615,7 +2648,7 @@ public abstract class LivingEntity extends Entity {
 
         if (this.isControlledByLocalInstance()) {
             this.lerpSteps = 0;
-            this.setPacketCoordinates(this.getX(), this.getY(), this.getZ());
+            this.syncPacketPositionCodec(this.getX(), this.getY(), this.getZ());
         }
 
         if (this.lerpSteps > 0) {
@@ -2753,7 +2786,7 @@ public abstract class LivingEntity extends Entity {
                         itemStack.hurtAndBreak(1, this, entity -> entity.broadcastBreakEvent(EquipmentSlot.CHEST));
                     }
 
-                    this.gameEvent(GameEvent.ELYTRA_FREE_FALL);
+                    this.gameEvent(GameEvent.ELYTRA_GLIDE);
                 }
             } else {
                 bl = false;
@@ -2877,7 +2910,7 @@ public abstract class LivingEntity extends Entity {
     public void onItemPickup(ItemEntity itemEntity) {
         Player player = itemEntity.getThrower() != null ? this.level.getPlayerByUUID(itemEntity.getThrower()) : null;
         if (player instanceof ServerPlayer) {
-            CriteriaTriggers.ITEM_PICKED_UP_BY_ENTITY.trigger((ServerPlayer)player, itemEntity.getItem(), this);
+            CriteriaTriggers.THROWN_ITEM_PICKED_UP_BY_ENTITY.trigger((ServerPlayer)player, itemEntity.getItem(), this);
         }
     }
 
@@ -2932,7 +2965,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     /**
-     * Returns true if other Entities should be prevented from moving through this Entity.
+     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
      */
     @Override
     public boolean isPickable() {
@@ -2940,7 +2973,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     /**
-     * Returns true if this entity should push and be pushed by other entities when colliding.
+     * Returns {@code true} if this entity should push and be pushed by other entities when colliding.
      */
     @Override
     public boolean isPushable() {
@@ -3076,6 +3109,7 @@ public abstract class LivingEntity extends Entity {
             if (!this.level.isClientSide) {
                 this.setLivingEntityFlag(1, true);
                 this.setLivingEntityFlag(2, hand == InteractionHand.OFF_HAND);
+                this.gameEvent(GameEvent.ITEM_INTERACT_START);
             }
         }
     }
@@ -3184,7 +3218,11 @@ public abstract class LivingEntity extends Entity {
 
     public void stopUsingItem() {
         if (!this.level.isClientSide) {
+            boolean bl = this.isUsingItem();
             this.setLivingEntityFlag(1, false);
+            if (bl) {
+                this.gameEvent(GameEvent.ITEM_INTERACT_FINISH);
+            }
         }
 
         this.useItem = ItemStack.EMPTY;
@@ -3210,7 +3248,7 @@ public abstract class LivingEntity extends Entity {
 
     @Override
     public boolean isVisuallySwimming() {
-        return super.isVisuallySwimming() || !this.isFallFlying() && this.getPose() == Pose.FALL_FLYING;
+        return super.isVisuallySwimming() || !this.isFallFlying() && this.hasPose(Pose.FALL_FLYING);
     }
 
     public int getFallFlyingTicks() {
@@ -3264,7 +3302,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     /**
-     * Returns false if the entity is an armor stand. Returns true for all other entity living bases.
+     * Returns false if the entity is an armor stand. Returns {@code true} for all other entity living bases.
      */
     public boolean isAffectedByPotions() {
         return true;
@@ -3286,7 +3324,7 @@ public abstract class LivingEntity extends Entity {
 
     @Override
     public Packet<?> getAddEntityPacket() {
-        return new ClientboundAddMobPacket(this);
+        return new ClientboundAddEntityPacket(this);
     }
 
     @Override
@@ -3380,7 +3418,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     /**
-     * gets the Direction for the camera if this entity is sleeping
+     * Gets the {@link net.minecraft.core.Direction} for the camera if this entity is sleeping.
      */
     @Nullable
     public Direction getBedOrientation() {
@@ -3389,7 +3427,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     /**
-     * Checks if this entity is inside of an opaque block
+     * Checks if this entity is inside an opaque block.
      */
     @Override
     public boolean isInWall() {
@@ -3411,7 +3449,6 @@ public abstract class LivingEntity extends Entity {
 
     public ItemStack eat(Level level, ItemStack food) {
         if (food.isEdible()) {
-            level.gameEvent(this, GameEvent.EAT, this.eyeBlockPosition());
             level.playSound(
                 null,
                 this.getX(),
@@ -3548,21 +3585,31 @@ public abstract class LivingEntity extends Entity {
         return !this.level.isClientSide() && this.hasEffect(MobEffects.GLOWING) || super.isCurrentlyGlowing();
     }
 
-    public void recreateFromPacket(ClientboundAddMobPacket packet) {
+    @Override
+    public float getVisualRotationYInDegrees() {
+        return this.yBodyRot;
+    }
+
+    @Override
+    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
         double d = packet.getX();
         double e = packet.getY();
         double f = packet.getZ();
-        float g = packet.getyRot() * 360 / 256.0F;
-        float h = packet.getxRot() * 360 / 256.0F;
-        this.setPacketCoordinates(d, e, f);
-        this.yBodyRot = packet.getyHeadRot() * 360 / 256.0F;
-        this.yHeadRot = packet.getyHeadRot() * 360 / 256.0F;
+        float g = packet.getYRot();
+        float h = packet.getXRot();
+        this.syncPacketPositionCodec(d, e, f);
+        this.yBodyRot = packet.getYHeadRot();
+        this.yHeadRot = packet.getYHeadRot();
         this.yBodyRotO = this.yBodyRot;
         this.yHeadRotO = this.yHeadRot;
         this.setId(packet.getId());
         this.setUUID(packet.getUUID());
         this.absMoveTo(d, e, f, g, h);
-        this.setDeltaMovement(packet.getXd() / 8000.0F, packet.getYd() / 8000.0F, packet.getZd() / 8000.0F);
+        this.setDeltaMovement(packet.getXa(), packet.getYa(), packet.getZa());
+    }
+
+    public boolean canDisableShield() {
+        return this.getMainHandItem().getItem() instanceof AxeItem;
     }
 
     public record Fallsounds(SoundEvent small, SoundEvent big) {

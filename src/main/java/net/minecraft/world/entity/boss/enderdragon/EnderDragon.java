@@ -7,7 +7,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.game.ClientboundAddMobPacket;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -18,7 +18,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.EntityDamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
@@ -40,9 +39,9 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.dimension.end.EndDragonFight;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.EndPodiumFeature;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.level.pathfinder.BinaryHeap;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
@@ -386,7 +385,7 @@ public class EnderDragon extends Mob implements Enemy {
     }
 
     /**
-     * Updates the state of the enderdragon's current endercrystal.
+     * Updates the state of the dragon's current endercrystal.
      */
     private void checkCrystals() {
         if (this.nearestCrystal != null) {
@@ -472,7 +471,7 @@ public class EnderDragon extends Mob implements Enemy {
                 for (int q = k; q <= n; q++) {
                     BlockPos blockPos = new BlockPos(o, p, q);
                     BlockState blockState = this.level.getBlockState(blockPos);
-                    if (!blockState.isAir() && blockState.getMaterial() != Material.FIRE) {
+                    if (!blockState.isAir() && !blockState.is(BlockTags.DRAGON_TRANSPARENT)) {
                         if (this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) && !blockState.is(BlockTags.DRAGON_IMMUNE)) {
                             bl2 = this.level.removeBlock(blockPos, false) || bl2;
                         } else {
@@ -530,11 +529,7 @@ public class EnderDragon extends Mob implements Enemy {
      */
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (source instanceof EntityDamageSource && ((EntityDamageSource)source).isThorns() && !this.level.isClientSide) {
-            this.hurt(this.body, source, amount);
-        }
-
-        return false;
+        return !this.level.isClientSide ? this.hurt(this.body, source, amount) : false;
     }
 
     /**
@@ -550,6 +545,7 @@ public class EnderDragon extends Mob implements Enemy {
     @Override
     public void kill() {
         this.remove(Entity.RemovalReason.KILLED);
+        this.gameEvent(GameEvent.ENTITY_DIE);
         if (this.dragonFight != null) {
             this.dragonFight.updateDragon(this);
             this.dragonFight.setDragonKilled(this);
@@ -557,7 +553,7 @@ public class EnderDragon extends Mob implements Enemy {
     }
 
     /**
-     * handles entity death timer, experience orb and particle creation
+     * Handles entity death timer, experience orb, and particle creation.
      */
     @Override
     protected void tickDeath() {
@@ -602,6 +598,7 @@ public class EnderDragon extends Mob implements Enemy {
             }
 
             this.remove(Entity.RemovalReason.KILLED);
+            this.gameEvent(GameEvent.ENTITY_DIE);
         }
     }
 
@@ -828,7 +825,7 @@ public class EnderDragon extends Mob implements Enemy {
     }
 
     /**
-     * Returns true if other Entities should be prevented from moving through this Entity.
+     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
      */
     @Override
     public boolean isPickable() {
@@ -955,7 +952,7 @@ public class EnderDragon extends Mob implements Enemy {
     }
 
     @Override
-    public void recreateFromPacket(ClientboundAddMobPacket packet) {
+    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
         super.recreateFromPacket(packet);
         EnderDragonPart[] enderDragonParts = this.getSubEntities();
 

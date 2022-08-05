@@ -10,38 +10,38 @@ import java.util.Locale;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.Vec2Argument;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.Vec2;
 
 public class WorldBorderCommand {
     private static final SimpleCommandExceptionType ERROR_SAME_CENTER = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.worldborder.center.failed")
+        Component.translatable("commands.worldborder.center.failed")
     );
     private static final SimpleCommandExceptionType ERROR_SAME_SIZE = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.worldborder.set.failed.nochange")
+        Component.translatable("commands.worldborder.set.failed.nochange")
     );
     private static final SimpleCommandExceptionType ERROR_TOO_SMALL = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.worldborder.set.failed.small")
+        Component.translatable("commands.worldborder.set.failed.small")
     );
     private static final SimpleCommandExceptionType ERROR_TOO_BIG = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.worldborder.set.failed.big", 5.999997E7F)
+        Component.translatable("commands.worldborder.set.failed.big", 5.999997E7F)
     );
     private static final SimpleCommandExceptionType ERROR_TOO_FAR_OUT = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.worldborder.set.failed.far", 2.9999984E7)
+        Component.translatable("commands.worldborder.set.failed.far", 2.9999984E7)
     );
     private static final SimpleCommandExceptionType ERROR_SAME_WARNING_TIME = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.worldborder.warning.time.failed")
+        Component.translatable("commands.worldborder.warning.time.failed")
     );
     private static final SimpleCommandExceptionType ERROR_SAME_WARNING_DISTANCE = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.worldborder.warning.distance.failed")
+        Component.translatable("commands.worldborder.warning.distance.failed")
     );
     private static final SimpleCommandExceptionType ERROR_SAME_DAMAGE_BUFFER = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.worldborder.damage.buffer.failed")
+        Component.translatable("commands.worldborder.damage.buffer.failed")
     );
     private static final SimpleCommandExceptionType ERROR_SAME_DAMAGE_AMOUNT = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.worldborder.damage.amount.failed")
+        Component.translatable("commands.worldborder.damage.amount.failed")
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -157,7 +157,7 @@ public class WorldBorderCommand {
         }
 
         worldBorder.setDamageSafeZone(distance);
-        source.sendSuccess(new TranslatableComponent("commands.worldborder.damage.buffer.success", String.format(Locale.ROOT, "%.2f", distance)), true);
+        source.sendSuccess(Component.translatable("commands.worldborder.damage.buffer.success", String.format(Locale.ROOT, "%.2f", distance)), true);
         return (int)distance;
     }
 
@@ -168,7 +168,7 @@ public class WorldBorderCommand {
         }
 
         worldBorder.setDamagePerBlock(damagePerBlock);
-        source.sendSuccess(new TranslatableComponent("commands.worldborder.damage.amount.success", String.format(Locale.ROOT, "%.2f", damagePerBlock)), true);
+        source.sendSuccess(Component.translatable("commands.worldborder.damage.amount.success", String.format(Locale.ROOT, "%.2f", damagePerBlock)), true);
         return (int)damagePerBlock;
     }
 
@@ -179,7 +179,7 @@ public class WorldBorderCommand {
         }
 
         worldBorder.setWarningTime(time);
-        source.sendSuccess(new TranslatableComponent("commands.worldborder.warning.time.success", time), true);
+        source.sendSuccess(Component.translatable("commands.worldborder.warning.time.success", time), true);
         return time;
     }
 
@@ -190,13 +190,13 @@ public class WorldBorderCommand {
         }
 
         worldBorder.setWarningBlocks(distance);
-        source.sendSuccess(new TranslatableComponent("commands.worldborder.warning.distance.success", distance), true);
+        source.sendSuccess(Component.translatable("commands.worldborder.warning.distance.success", distance), true);
         return distance;
     }
 
     private static int getSize(CommandSourceStack source) {
         double d = source.getServer().overworld().getWorldBorder().getSize();
-        source.sendSuccess(new TranslatableComponent("commands.worldborder.get", String.format(Locale.ROOT, "%.0f", d)), false);
+        source.sendSuccess(Component.translatable("commands.worldborder.get", String.format(Locale.ROOT, "%.0f", d)), false);
         return Mth.floor(d + 0.5);
     }
 
@@ -207,7 +207,10 @@ public class WorldBorderCommand {
         } else if (!(Math.abs(pos.x) > 2.9999984E7) && !(Math.abs(pos.y) > 2.9999984E7)) {
             worldBorder.setCenter(pos.x, pos.y);
             source.sendSuccess(
-                new TranslatableComponent("commands.worldborder.center.success", String.format(Locale.ROOT, "%.2f", pos.x), String.format("%.2f", pos.y)), true
+                Component.translatable(
+                    "commands.worldborder.center.success", String.format(Locale.ROOT, "%.2f", pos.x), String.format(Locale.ROOT, "%.2f", pos.y)
+                ),
+                true
             );
             return 0;
         } else {
@@ -234,17 +237,16 @@ public class WorldBorderCommand {
             worldBorder.lerpSizeBetween(d, newSize, time);
             if (newSize > d) {
                 source.sendSuccess(
-                    new TranslatableComponent("commands.worldborder.set.grow", String.format(Locale.ROOT, "%.1f", newSize), Long.toString(time / 1000L)), true
+                    Component.translatable("commands.worldborder.set.grow", String.format(Locale.ROOT, "%.1f", newSize), Long.toString(time / 1000L)), true
                 );
             } else {
                 source.sendSuccess(
-                    new TranslatableComponent("commands.worldborder.set.shrink", String.format(Locale.ROOT, "%.1f", newSize), Long.toString(time / 1000L)),
-                    true
+                    Component.translatable("commands.worldborder.set.shrink", String.format(Locale.ROOT, "%.1f", newSize), Long.toString(time / 1000L)), true
                 );
             }
         } else {
             worldBorder.setSize(newSize);
-            source.sendSuccess(new TranslatableComponent("commands.worldborder.set.immediate", String.format(Locale.ROOT, "%.1f", newSize)), true);
+            source.sendSuccess(Component.translatable("commands.worldborder.set.immediate", String.format(Locale.ROOT, "%.1f", newSize)), true);
         }
 
         return (int)(newSize - d);

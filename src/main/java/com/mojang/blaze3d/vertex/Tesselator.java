@@ -25,11 +25,10 @@ public class Tesselator {
     }
 
     /**
-     * Draws the data set up in this tessellator and resets the state to prepare for new drawing.
+     * Draws the data set up in this tesselator and resets the state to prepare for new drawing.
      */
     public void end() {
-        this.builder.end();
-        BufferUploader.end(this.builder);
+        BufferUploader.drawWithShader(this.builder.end());
     }
 
     public BufferBuilder getBuilder() {

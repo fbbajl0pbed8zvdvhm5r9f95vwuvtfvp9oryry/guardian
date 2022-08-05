@@ -31,6 +31,7 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
@@ -137,7 +138,7 @@ public abstract class AbstractMinecart extends Entity {
     }
 
     /**
-     * Returns true if this entity should push and be pushed by other entities when colliding.
+     * Returns {@code true} if this entity should push and be pushed by other entities when colliding.
      */
     @Override
     public boolean isPushable() {
@@ -226,7 +227,7 @@ public abstract class AbstractMinecart extends Entity {
         this.setHurtTime(10);
         this.markHurt();
         this.setDamage(this.getDamage() + amount * 10.0F);
-        this.gameEvent(GameEvent.ENTITY_DAMAGED, source.getEntity());
+        this.gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity());
         boolean bl = source.getEntity() instanceof Player && ((Player)source.getEntity()).getAbilities().instabuild;
         if (bl || this.getDamage() > 40.0F) {
             this.ejectPassengers();
@@ -247,9 +248,9 @@ public abstract class AbstractMinecart extends Entity {
     }
 
     public void destroy(DamageSource damageSource) {
-        this.remove(Entity.RemovalReason.KILLED);
+        this.kill();
         if (this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
-            ItemStack itemStack = new ItemStack(Items.MINECART);
+            ItemStack itemStack = new ItemStack(this.getDropItem());
             if (this.hasCustomName()) {
                 itemStack.setHoverName(this.getCustomName());
             }
@@ -257,6 +258,8 @@ public abstract class AbstractMinecart extends Entity {
             this.spawnAtLocation(itemStack);
         }
     }
+
+    abstract Item getDropItem();
 
     /**
      * Setups the entity to do the hurt animation. Only used by packets in multiplayer.
@@ -269,7 +272,7 @@ public abstract class AbstractMinecart extends Entity {
     }
 
     /**
-     * Returns true if other Entities should be prevented from moving through this Entity.
+     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
      */
     @Override
     public boolean isPickable() {
@@ -395,7 +398,7 @@ public abstract class AbstractMinecart extends Entity {
     }
 
     /**
-     * Get's the maximum speed for a minecart
+     * Gets the maximum speed for a minecart
      */
     protected double getMaxSpeed() {
         return (this.isInWater() ? 4.0 : 8.0) / 20.0;
@@ -717,7 +720,7 @@ public abstract class AbstractMinecart extends Entity {
     }
 
     /**
-     * Applies a velocity to the entities, to push them away from eachother.
+     * Applies a velocity to the entities, to push them away from each other.
      */
     @Override
     public void push(Entity entity) {

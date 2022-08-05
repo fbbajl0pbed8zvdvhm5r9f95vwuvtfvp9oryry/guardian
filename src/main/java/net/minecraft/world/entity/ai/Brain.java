@@ -71,9 +71,11 @@ public class Brain<E extends LivingEntity> {
                     public <T> Stream<T> keys(DynamicOps<T> ops) {
                         return memoryTypes.stream()
                             .flatMap(
-                                memoryType -> memoryType.getCodec().map(codec -> Registry.MEMORY_MODULE_TYPE.getKey((MemoryModuleType<?>)memoryType)).stream()
+                                memoryModuleType -> memoryModuleType.getCodec()
+                                    .map(codec -> Registry.MEMORY_MODULE_TYPE.getKey((MemoryModuleType<?>)memoryModuleType))
+                                    .stream()
                             )
-                            .map(key -> ops.createString(key.toString()));
+                            .map(resourceLocation -> ops.createString(resourceLocation.toString()));
                     }
 
                     @Override
@@ -83,10 +85,10 @@ public class Brain<E extends LivingEntity> {
                         );
                         input.entries()
                             .forEach(
-                                memoryEntry -> {
-                                    DataResult<MemoryModuleType<?>> dataResult = Registry.MEMORY_MODULE_TYPE.byNameCodec().parse(ops, memoryEntry.getFirst());
+                                pair -> {
+                                    DataResult<MemoryModuleType<?>> dataResult = Registry.MEMORY_MODULE_TYPE.byNameCodec().parse(ops, pair.getFirst());
                                     DataResult<? extends Brain.MemoryValue<?>> dataResult2 = dataResult.flatMap(
-                                        memoryType -> this.captureRead((MemoryModuleType<T>)memoryType, ops, (T)memoryEntry.getSecond())
+                                        memoryModuleType -> this.captureRead((MemoryModuleType<T>)memoryModuleType, ops, (T)pair.getSecond())
                                     );
                                     mutableObject.setValue(mutableObject.getValue().apply2(Builder::add, dataResult2));
                                 }
@@ -98,17 +100,17 @@ public class Brain<E extends LivingEntity> {
                         return DataResult.success(new Brain<>(memoryTypes, sensorTypes, immutableList, mutableObject::getValue));
                     }
 
-                    private <T, U> DataResult<Brain.MemoryValue<U>> captureRead(MemoryModuleType<U> memoryType, DynamicOps<T> ops, T input) {
-                        return memoryType.getCodec()
+                    private <T, U> DataResult<Brain.MemoryValue<U>> captureRead(MemoryModuleType<U> memoryModuleType, DynamicOps<T> dynamicOps, T object) {
+                        return memoryModuleType.getCodec()
                             .map(DataResult::success)
-                            .orElseGet(() -> DataResult.error("No codec for memory: " + memoryType))
-                            .<ExpirableValue<U>>flatMap(codec -> codec.parse(ops, input))
-                            .map(expirableValue -> new Brain.MemoryValue<>(memoryType, Optional.of(expirableValue)));
+                            .orElseGet(() -> DataResult.error("No codec for memory: " + memoryModuleType))
+                            .<ExpirableValue<U>>flatMap(codec -> codec.parse(dynamicOps, object))
+                            .map(expirableValue -> new Brain.MemoryValue<>(memoryModuleType, Optional.of(expirableValue)));
                     }
 
-                    public <T> RecordBuilder<T> encode(Brain<E> brain, DynamicOps<T> ops, RecordBuilder<T> builder) {
-                        brain.memories().forEach(memory -> memory.serialize(ops, builder));
-                        return builder;
+                    public <T> RecordBuilder<T> encode(Brain<E> input, DynamicOps<T> ops, RecordBuilder<T> prefix) {
+                        input.memories().forEach(memoryValue -> memoryValue.serialize(ops, prefix));
+                        return prefix;
                     }
                 })
                 .fieldOf("memories")
@@ -183,7 +185,12 @@ public class Brain<E extends LivingEntity> {
     }
 
     public <U> Optional<U> getMemory(MemoryModuleType<U> type) {
-        return this.memories.get(type).map(ExpirableValue::getValue);
+        Optional<? extends ExpirableValue<?>> optional = this.memories.get(type);
+        if (optional == null) {
+            throw new IllegalStateException("Unregistered memory fetched: " + type);
+        } else {
+            return optional.map(ExpirableValue::getValue);
+        }
     }
 
     public <U> long getTimeUntilExpiry(MemoryModuleType<U> memoryType) {
@@ -395,10 +402,11 @@ public class Brain<E extends LivingEntity> {
         for (Entry<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> entry : this.memories.entrySet()) {
             if (entry.getValue().isPresent()) {
                 ExpirableValue<?> expirableValue = (ExpirableValue<?>)entry.getValue().get();
-                expirableValue.tick();
                 if (expirableValue.hasExpired()) {
                     this.eraseMemory(entry.getKey());
                 }
+
+                expirableValue.tick();
             }
         }
     }

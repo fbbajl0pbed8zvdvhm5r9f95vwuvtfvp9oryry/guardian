@@ -1,22 +1,25 @@
 package net.minecraft.world.level.block;
 
-import com.google.common.collect.Lists;
 import com.mojang.math.OctahedralGroup;
-import java.util.Collections;
+import com.mojang.serialization.Codec;
 import java.util.List;
-import java.util.Random;
 import net.minecraft.Util;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 
-public enum Rotation {
-    NONE(OctahedralGroup.IDENTITY),
-    CLOCKWISE_90(OctahedralGroup.ROT_90_Y_NEG),
-    CLOCKWISE_180(OctahedralGroup.ROT_180_FACE_XZ),
-    COUNTERCLOCKWISE_90(OctahedralGroup.ROT_90_Y_POS);
+public enum Rotation implements StringRepresentable {
+    NONE("none", OctahedralGroup.IDENTITY),
+    CLOCKWISE_90("clockwise_90", OctahedralGroup.ROT_90_Y_NEG),
+    CLOCKWISE_180("180", OctahedralGroup.ROT_180_FACE_XZ),
+    COUNTERCLOCKWISE_90("counterclockwise_90", OctahedralGroup.ROT_90_Y_POS);
 
+    public static final Codec<Rotation> CODEC = StringRepresentable.fromEnum(Rotation::values);
+    private final String id;
     private final OctahedralGroup rotation;
 
-    Rotation(OctahedralGroup rotation) {
+    Rotation(String id, OctahedralGroup rotation) {
+        this.id = id;
         this.rotation = rotation;
     }
 
@@ -97,17 +100,20 @@ public enum Rotation {
     /**
      * Chooses a random rotation.
      */
-    public static Rotation getRandom(Random random) {
+    public static Rotation getRandom(RandomSource random) {
         return Util.getRandom(values(), random);
     }
 
     /**
      * Get a list of all rotations in random order.
      */
-    public static List<Rotation> getShuffled(Random random) {
-        List<Rotation> list = Lists.newArrayList(values());
-        Collections.shuffle(list, random);
-        return list;
+    public static List<Rotation> getShuffled(RandomSource random) {
+        return Util.shuffledCopy(values(), random);
+    }
+
+    @Override
+    public String getSerializedName() {
+        return this.id;
     }
 }
 

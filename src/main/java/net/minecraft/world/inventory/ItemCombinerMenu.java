@@ -18,9 +18,6 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
     private static final int USE_ROW_SLOT_END = 39;
     protected final ResultContainer resultSlots = new ResultContainer();
     protected final Container inputSlots = new SimpleContainer(2) {
-        /**
-         * For tile entities, ensures the chunk containing the tile entity is saved to disk later - the game won't think it hasn't changed and skip it.
-         */
         @Override
         public void setChanged() {
             super.setChanged();
@@ -43,17 +40,11 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
         this.addSlot(new Slot(this.inputSlots, 0, 27, 47));
         this.addSlot(new Slot(this.inputSlots, 1, 76, 47));
         this.addSlot(new Slot(this.resultSlots, 2, 134, 47) {
-            /**
-             * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
-             */
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
             }
 
-            /**
-             * Return whether this slot's stack can be taken from this slot.
-             */
             @Override
             public boolean mayPickup(Player player) {
                 return ItemCombinerMenu.this.mayPickup(player, this.hasItem());
@@ -77,7 +68,7 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
     }
 
     /**
-     * called when the Anvil Input Slot changes, calculates the new result and puts it in the output slot
+     * Called when the Anvil Input Slot changes, calculates the new result and puts it in the output slot.
      */
     public abstract void createResult();
 

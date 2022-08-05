@@ -187,19 +187,22 @@ public class ChunkHolder {
     }
 
     public void sectionLightChanged(LightLayer type, int sectionY) {
-        LevelChunk levelChunk = this.getFullChunk();
-        if (levelChunk != null) {
-            levelChunk.setUnsaved(true);
-            LevelChunk levelChunk2 = this.getTickingChunk();
-            if (levelChunk2 != null) {
-                int i = this.lightEngine.getMinLightSection();
-                int j = this.lightEngine.getMaxLightSection();
-                if (sectionY >= i && sectionY <= j) {
-                    int k = sectionY - i;
-                    if (type == LightLayer.SKY) {
-                        this.skyChangedLightSectionFilter.set(k);
-                    } else {
-                        this.blockChangedLightSectionFilter.set(k);
+        Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure> either = this.getFutureIfPresent(ChunkStatus.FEATURES).getNow(null);
+        if (either != null) {
+            ChunkAccess chunkAccess = either.left().orElse(null);
+            if (chunkAccess != null) {
+                chunkAccess.setUnsaved(true);
+                LevelChunk levelChunk = this.getTickingChunk();
+                if (levelChunk != null) {
+                    int i = this.lightEngine.getMinLightSection();
+                    int j = this.lightEngine.getMaxLightSection();
+                    if (sectionY >= i && sectionY <= j) {
+                        int k = sectionY - i;
+                        if (type == LightLayer.SKY) {
+                            this.skyChangedLightSectionFilter.set(k);
+                        } else {
+                            this.blockChangedLightSectionFilter.set(k);
+                        }
                     }
                 }
             }

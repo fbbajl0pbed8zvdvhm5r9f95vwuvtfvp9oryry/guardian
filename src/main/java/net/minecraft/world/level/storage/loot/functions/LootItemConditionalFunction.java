@@ -23,9 +23,9 @@ public abstract class LootItemConditionalFunction implements LootItemFunction {
     protected final LootItemCondition[] predicates;
     private final Predicate<LootContext> compositePredicates;
 
-    protected LootItemConditionalFunction(LootItemCondition[] conditions) {
-        this.predicates = conditions;
-        this.compositePredicates = LootItemConditions.andConditions(conditions);
+    protected LootItemConditionalFunction(LootItemCondition[] predicates) {
+        this.predicates = predicates;
+        this.compositePredicates = LootItemConditions.andConditions(predicates);
     }
 
     public final ItemStack apply(ItemStack stack, LootContext context) {
@@ -56,8 +56,8 @@ public abstract class LootItemConditionalFunction implements LootItemFunction {
     public abstract static class Builder<T extends LootItemConditionalFunction.Builder<T>> implements LootItemFunction.Builder, ConditionUserBuilder<T> {
         private final List<LootItemCondition> conditions = Lists.newArrayList();
 
-        public T when(LootItemCondition.Builder conditionBuilder) {
-            this.conditions.add(conditionBuilder.build());
+        public T when(LootItemCondition.Builder builder) {
+            this.conditions.add(builder.build());
             return this.getThis();
         }
 

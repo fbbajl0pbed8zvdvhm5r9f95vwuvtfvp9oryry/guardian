@@ -16,14 +16,14 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.DoublePredicate;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.minecraft.core.SerializableUUID;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.VisibleForDebug;
 
 public class GossipContainer {
@@ -56,7 +56,7 @@ public class GossipContainer {
         return this.gossips.entrySet().stream().flatMap(gossip -> gossip.getValue().unpack(gossip.getKey()));
     }
 
-    private Collection<GossipContainer.GossipEntry> selectGossipsForTransfer(Random rand, int gossipAmount) {
+    private Collection<GossipContainer.GossipEntry> selectGossipsForTransfer(RandomSource random, int amount) {
         List<GossipContainer.GossipEntry> list = this.unpack().collect(Collectors.toList());
         if (list.isEmpty()) {
             return Collections.emptyList();
@@ -73,8 +73,8 @@ public class GossipContainer {
 
         Set<GossipContainer.GossipEntry> set = Sets.newIdentityHashSet();
 
-        for (int k = 0; k < gossipAmount; k++) {
-            int l = rand.nextInt(i);
+        for (int k = 0; k < amount; k++) {
+            int l = random.nextInt(i);
             int m = Arrays.binarySearch(is, l);
             set.add(list.get(m < 0 ? -m - 1 : m));
         }
@@ -86,12 +86,12 @@ public class GossipContainer {
         return this.gossips.computeIfAbsent(identifier, uuid -> new GossipContainer.EntityGossips());
     }
 
-    public void transferFrom(GossipContainer gossip, Random rand, int gossipAmount) {
-        Collection<GossipContainer.GossipEntry> collection = gossip.selectGossipsForTransfer(rand, gossipAmount);
-        collection.forEach(gossipx -> {
-            int i = gossipx.value - gossipx.type.decayPerTransfer;
+    public void transferFrom(GossipContainer container, RandomSource randomSource, int amount) {
+        Collection<GossipContainer.GossipEntry> collection = container.selectGossipsForTransfer(randomSource, amount);
+        collection.forEach(gossip -> {
+            int i = gossip.value - gossip.type.decayPerTransfer;
             if (i >= 2) {
-                this.getOrCreate(gossipx.target).entries.mergeInt(gossipx.type, i, GossipContainer::mergeValuesForTransfer);
+                this.getOrCreate(gossip.target).entries.mergeInt(gossip.type, i, GossipContainer::mergeValuesForTransfer);
             }
         });
     }
@@ -242,7 +242,7 @@ public class GossipContainer {
                 dynamic.createMap(
                     ImmutableMap.of(
                         dynamic.createString("Target"),
-                        SerializableUUID.CODEC.encodeStart(dynamic, this.target).result().orElseThrow(RuntimeException::new),
+                        UUIDUtil.CODEC.encodeStart(dynamic, this.target).result().orElseThrow(RuntimeException::new),
                         dynamic.createString("Type"),
                         dynamic.createString(this.type.id),
                         dynamic.createString("Value"),
@@ -256,7 +256,7 @@ public class GossipContainer {
             return DataResult.unbox(
                 DataResult.instance()
                     .group(
-                        dynamic.get("Target").read(SerializableUUID.CODEC),
+                        dynamic.get("Target").read(UUIDUtil.CODEC),
                         dynamic.get("Type").asString().map(GossipType::byId),
                         dynamic.get("Value").asNumber().map(Number::intValue)
                     )

@@ -21,7 +21,7 @@ public class WritableBookItem extends Item {
     }
 
     /**
-     * Called when this item is used when targetting a Block
+     * Called when this item is used when targeting a Block
      */
     @Override
     public InteractionResult useOn(UseOnContext context) {
@@ -49,7 +49,7 @@ public class WritableBookItem extends Item {
     }
 
     /**
-     * this method returns true if the book's NBT Tag List "pages" is valid
+     * Returns {@code true} if the book's NBT Tag List "pages" is valid.
      */
     public static boolean makeSureTagIsValid(@Nullable CompoundTag compoundTag) {
         if (compoundTag == null) {

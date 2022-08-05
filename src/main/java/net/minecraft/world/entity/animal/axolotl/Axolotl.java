@@ -10,7 +10,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -24,6 +23,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -48,8 +48,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.SmoothSwimmingLookControl;
 import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.animal.Animal;
@@ -60,9 +60,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.pathfinder.AmphibiousNodeEvaluator;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
-import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
@@ -91,7 +89,8 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
         MemoryModuleType.TEMPTING_PLAYER,
         MemoryModuleType.TEMPTATION_COOLDOWN_TICKS,
         MemoryModuleType.IS_TEMPTED,
-        MemoryModuleType.HAS_HUNTING_COOLDOWN
+        MemoryModuleType.HAS_HUNTING_COOLDOWN,
+        MemoryModuleType.IS_PANICKING
     );
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(Axolotl.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_PLAYING_DEAD = SynchedEntityData.defineId(Axolotl.class, EntityDataSerializers.BOOLEAN);
@@ -167,17 +166,16 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
             return spawnData;
         }
 
+        RandomSource randomSource = level.getRandom();
         if (spawnData instanceof Axolotl.AxolotlGroupData) {
             if (((Axolotl.AxolotlGroupData)spawnData).getGroupSize() >= 2) {
                 bl = true;
             }
         } else {
-            spawnData = new Axolotl.AxolotlGroupData(
-                Axolotl.Variant.getCommonSpawnVariant(this.level.random), Axolotl.Variant.getCommonSpawnVariant(this.level.random)
-            );
+            spawnData = new Axolotl.AxolotlGroupData(Axolotl.Variant.getCommonSpawnVariant(randomSource), Axolotl.Variant.getCommonSpawnVariant(randomSource));
         }
 
-        this.setVariant(((Axolotl.AxolotlGroupData)spawnData).getVariant(this.level.random));
+        this.setVariant(((Axolotl.AxolotlGroupData)spawnData).getVariant(randomSource));
         if (bl) {
             this.setAge(-24000);
         }
@@ -227,7 +225,7 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
         this.entityData.set(DATA_VARIANT, variant.getId());
     }
 
-    private static boolean useRareVariant(Random random) {
+    private static boolean useRareVariant(RandomSource random) {
         return random.nextInt(1200) == 0;
     }
 
@@ -326,7 +324,7 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
 
     @Override
     protected PathNavigation createNavigation(Level level) {
-        return new Axolotl.AxolotlPathNavigation(this, level);
+        return new AmphibiousPathNavigation(this, level);
     }
 
     @Override
@@ -366,7 +364,7 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
     }
 
     /**
-     * The speed it takes to move the entityliving's head rotation through the faceEntity method.
+     * The speed it takes to move the entity's head rotation through the faceEntity method.
      */
     @Override
     public int getMaxHeadXRot() {
@@ -384,9 +382,9 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
     }
 
     @Override
-    public void saveToBucketTag(ItemStack bucket) {
-        Bucketable.saveDefaultDataToBucketTag(this, bucket);
-        CompoundTag compoundTag = bucket.getOrCreateTag();
+    public void saveToBucketTag(ItemStack stack) {
+        Bucketable.saveDefaultDataToBucketTag(this, stack);
+        CompoundTag compoundTag = stack.getOrCreateTag();
         compoundTag.putInt("Variant", this.getVariant().getId());
         compoundTag.putInt("Age", this.getAge());
         Brain<?> brain = this.getBrain();
@@ -429,21 +427,17 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
         return !this.isPlayingDead() && super.canBeSeenAsEnemy();
     }
 
-    public static void onStopAttacking(Axolotl axolotl) {
-        Optional<LivingEntity> optional = axolotl.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET);
-        if (optional.isPresent()) {
-            Level level = axolotl.level;
-            LivingEntity livingEntity = optional.get();
-            if (livingEntity.isDeadOrDying()) {
-                DamageSource damageSource = livingEntity.getLastDamageSource();
-                if (damageSource != null) {
-                    Entity entity = damageSource.getEntity();
-                    if (entity != null && entity.getType() == EntityType.PLAYER) {
-                        Player player = (Player)entity;
-                        List<Player> list = level.getEntitiesOfClass(Player.class, axolotl.getBoundingBox().inflate(20.0));
-                        if (list.contains(player)) {
-                            axolotl.applySupportingEffects(player);
-                        }
+    public static void onStopAttacking(Axolotl axolotl, LivingEntity target) {
+        Level level = axolotl.level;
+        if (target.isDeadOrDying()) {
+            DamageSource damageSource = target.getLastDamageSource();
+            if (damageSource != null) {
+                Entity entity = damageSource.getEntity();
+                if (entity != null && entity.getType() == EntityType.PLAYER) {
+                    Player player = (Player)entity;
+                    List<Player> list = level.getEntitiesOfClass(Player.class, axolotl.getBoundingBox().inflate(20.0));
+                    if (list.contains(player)) {
+                        axolotl.applySupportingEffects(player);
                     }
                 }
             }
@@ -540,7 +534,7 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
     }
 
     public static boolean checkAxolotlSpawnRules(
-        EntityType<? extends LivingEntity> entityType, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random rand
+        EntityType<? extends LivingEntity> axolotl, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random
     ) {
         return level.getBlockState(pos.below()).is(BlockTags.AXOLOTLS_SPAWNABLE_ON);
     }
@@ -553,7 +547,7 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
             this.types = types;
         }
 
-        public Axolotl.Variant getVariant(Random random) {
+        public Axolotl.Variant getVariant(RandomSource random) {
             return this.types[random.nextInt(this.types.length)];
         }
     }
@@ -590,31 +584,6 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
         }
     }
 
-    static class AxolotlPathNavigation extends WaterBoundPathNavigation {
-        AxolotlPathNavigation(Axolotl axolotl, Level level) {
-            super(axolotl, level);
-        }
-
-        /**
-         * If on ground or swimming and can swim
-         */
-        @Override
-        protected boolean canUpdatePath() {
-            return true;
-        }
-
-        @Override
-        protected PathFinder createPathFinder(int maxVisitedNodes) {
-            this.nodeEvaluator = new AmphibiousNodeEvaluator(false);
-            return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
-        }
-
-        @Override
-        public boolean isStableDestination(BlockPos pos) {
-            return !this.level.getBlockState(pos.below()).isAir();
-        }
-    }
-
     public enum Variant {
         LUCY(0, "lucy", true),
         WILD(1, "wild", true),
@@ -643,16 +612,16 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
             return this.name;
         }
 
-        public static Axolotl.Variant getCommonSpawnVariant(Random random) {
+        public static Axolotl.Variant getCommonSpawnVariant(RandomSource random) {
             return getSpawnVariant(random, true);
         }
 
-        public static Axolotl.Variant getRareSpawnVariant(Random random) {
+        public static Axolotl.Variant getRareSpawnVariant(RandomSource random) {
             return getSpawnVariant(random, false);
         }
 
-        private static Axolotl.Variant getSpawnVariant(Random random, boolean rare) {
-            Axolotl.Variant[] variants = Arrays.stream(BY_ID).filter(type -> type.common == rare).toArray(Axolotl.Variant[]::new);
+        private static Axolotl.Variant getSpawnVariant(RandomSource random, boolean common) {
+            Axolotl.Variant[] variants = Arrays.stream(BY_ID).filter(type -> type.common == common).toArray(Axolotl.Variant[]::new);
             return Util.getRandom(variants, random);
         }
     }

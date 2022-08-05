@@ -3,10 +3,10 @@ package net.minecraft.world.entity.item;
 import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -70,8 +70,12 @@ public class ItemEntity extends Entity {
     }
 
     @Override
-    public boolean occludesVibrations() {
-        return this.getItem().is(ItemTags.OCCLUDES_VIBRATION_SIGNALS);
+    public boolean dampensVibrations() {
+        return this.getItem().is(ItemTags.DAMPENS_VIBRATIONS);
+    }
+
+    public Entity getThrowingEntity() {
+        return Util.mapNullable(this.getThrower(), this.level::getPlayerByUUID);
     }
 
     @Override
@@ -265,7 +269,7 @@ public class ItemEntity extends Entity {
 
         this.markHurt();
         this.health = (int)(this.health - amount);
-        this.gameEvent(GameEvent.ENTITY_DAMAGED, source.getEntity());
+        this.gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity());
         if (this.health <= 0) {
             this.getItem().onDestroyed(this);
             this.discard();
@@ -343,11 +347,11 @@ public class ItemEntity extends Entity {
     @Override
     public Component getName() {
         Component component = this.getCustomName();
-        return component != null ? component : new TranslatableComponent(this.getItem().getDescriptionId());
+        return component != null ? component : Component.translatable(this.getItem().getDescriptionId());
     }
 
     /**
-     * Returns true if it's possible to attack this entity with an item.
+     * Returns {@code true} if it's possible to attack this entity with an item.
      */
     @Override
     public boolean isAttackable() {
@@ -458,6 +462,11 @@ public class ItemEntity extends Entity {
     @Override
     public SoundSource getSoundSource() {
         return SoundSource.AMBIENT;
+    }
+
+    @Override
+    public float getVisualRotationYInDegrees() {
+        return 180.0F - this.getSpin(0.5F) / (float) (Math.PI * 2) * 360.0F;
     }
 }
 

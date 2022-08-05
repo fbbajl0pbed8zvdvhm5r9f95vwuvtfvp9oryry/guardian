@@ -11,10 +11,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -28,7 +27,7 @@ public class PotionUtils {
     public static final String TAG_CUSTOM_POTION_COLOR = "CustomPotionColor";
     public static final String TAG_POTION = "Potion";
     private static final int EMPTY_COLOR = 16253176;
-    private static final Component NO_EFFECT = new TranslatableComponent("effect.none").withStyle(ChatFormatting.GRAY);
+    private static final Component NO_EFFECT = Component.translatable("effect.none").withStyle(ChatFormatting.GRAY);
 
     /**
      * Creates a list of {@code MobEffectInstance} from data on the passed {@code ItemStack} {@code CompoundTag}.
@@ -105,7 +104,7 @@ public class PotionUtils {
     }
 
     /**
-     * Gets the integer color of an {@code ItemStack} as defined by it's stored potion color tag
+     * Gets the integer color of an {@link net.minecraft.world.item.ItemStack} as defined by its stored potion color tag.
      * 
      * @param stack the passed {@code ItemStack}
      */
@@ -119,7 +118,7 @@ public class PotionUtils {
     }
 
     /**
-     * Gets the integer color of an {@code Potion}
+     * Gets the integer color of a {@link net.minecraft.world.item.alchemy.Potion}
      * 
      * @param potion the passed {@code Potion}
      */
@@ -237,7 +236,7 @@ public class PotionUtils {
             tooltips.add(NO_EFFECT);
         } else {
             for (MobEffectInstance mobEffectInstance : list) {
-                MutableComponent mutableComponent = new TranslatableComponent(mobEffectInstance.getDescriptionId());
+                MutableComponent mutableComponent = Component.translatable(mobEffectInstance.getDescriptionId());
                 MobEffect mobEffect = mobEffectInstance.getEffect();
                 Map<Attribute, AttributeModifier> map = mobEffect.getAttributeModifiers();
                 if (!map.isEmpty()) {
@@ -253,13 +252,13 @@ public class PotionUtils {
                 }
 
                 if (mobEffectInstance.getAmplifier() > 0) {
-                    mutableComponent = new TranslatableComponent(
-                        "potion.withAmplifier", mutableComponent, new TranslatableComponent("potion.potency." + mobEffectInstance.getAmplifier())
+                    mutableComponent = Component.translatable(
+                        "potion.withAmplifier", mutableComponent, Component.translatable("potion.potency." + mobEffectInstance.getAmplifier())
                     );
                 }
 
                 if (mobEffectInstance.getDuration() > 20) {
-                    mutableComponent = new TranslatableComponent(
+                    mutableComponent = Component.translatable(
                         "potion.withDuration", mutableComponent, MobEffectUtil.formatDuration(mobEffectInstance, durationFactor)
                     );
                 }
@@ -269,8 +268,8 @@ public class PotionUtils {
         }
 
         if (!list2.isEmpty()) {
-            tooltips.add(TextComponent.EMPTY);
-            tooltips.add(new TranslatableComponent("potion.whenDrank").withStyle(ChatFormatting.DARK_PURPLE));
+            tooltips.add(CommonComponents.EMPTY);
+            tooltips.add(Component.translatable("potion.whenDrank").withStyle(ChatFormatting.DARK_PURPLE));
 
             for (Pair<Attribute, AttributeModifier> pair : list2) {
                 AttributeModifier attributeModifier3 = pair.getSecond();
@@ -285,20 +284,20 @@ public class PotionUtils {
 
                 if (d > 0.0) {
                     tooltips.add(
-                        new TranslatableComponent(
+                        Component.translatable(
                                 "attribute.modifier.plus." + attributeModifier3.getOperation().toValue(),
                                 ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(f),
-                                new TranslatableComponent(pair.getFirst().getDescriptionId())
+                                Component.translatable(pair.getFirst().getDescriptionId())
                             )
                             .withStyle(ChatFormatting.BLUE)
                     );
                 } else if (d < 0.0) {
                     f *= -1.0;
                     tooltips.add(
-                        new TranslatableComponent(
+                        Component.translatable(
                                 "attribute.modifier.take." + attributeModifier3.getOperation().toValue(),
                                 ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(f),
-                                new TranslatableComponent(pair.getFirst().getDescriptionId())
+                                Component.translatable(pair.getFirst().getDescriptionId())
                             )
                             .withStyle(ChatFormatting.RED)
                     );

@@ -228,13 +228,13 @@ public class LightningBolt extends Entity {
         }
     }
 
-    private static Optional<BlockPos> randomStepCleaningCopper(Level level, BlockPos blockPos) {
-        for (BlockPos blockPos2 : BlockPos.randomInCube(level.random, 10, blockPos, 1)) {
-            BlockState blockState = level.getBlockState(blockPos2);
+    private static Optional<BlockPos> randomStepCleaningCopper(Level level, BlockPos pos) {
+        for (BlockPos blockPos : BlockPos.randomInCube(level.random, 10, pos, 1)) {
+            BlockState blockState = level.getBlockState(blockPos);
             if (blockState.getBlock() instanceof WeatheringCopper) {
-                WeatheringCopper.getPrevious(blockState).ifPresent(blockStatex -> level.setBlockAndUpdate(blockPos2, blockStatex));
-                level.levelEvent(3002, blockPos2, -1);
-                return Optional.of(blockPos2);
+                WeatheringCopper.getPrevious(blockState).ifPresent(blockStatex -> level.setBlockAndUpdate(blockPos, blockStatex));
+                level.levelEvent(3002, blockPos, -1);
+                return Optional.of(blockPos);
             }
         }
 

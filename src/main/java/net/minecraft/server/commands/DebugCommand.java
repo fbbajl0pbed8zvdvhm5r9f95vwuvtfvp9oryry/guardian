@@ -11,11 +11,8 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.text.SimpleDateFormat;
 import java.util.Collection;
-import java.util.Date;
 import java.util.Locale;
-import java.util.UUID;
 import net.minecraft.Util;
 import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSource;
@@ -23,7 +20,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.item.FunctionArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerFunctionManager;
@@ -33,9 +29,9 @@ import org.slf4j.Logger;
 
 public class DebugCommand {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final SimpleCommandExceptionType ERROR_NOT_RUNNING = new SimpleCommandExceptionType(new TranslatableComponent("commands.debug.notRunning"));
+    private static final SimpleCommandExceptionType ERROR_NOT_RUNNING = new SimpleCommandExceptionType(Component.translatable("commands.debug.notRunning"));
     private static final SimpleCommandExceptionType ERROR_ALREADY_RUNNING = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.debug.alreadyRunning")
+        Component.translatable("commands.debug.alreadyRunning")
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -63,7 +59,7 @@ public class DebugCommand {
         }
 
         minecraftServer.startTimeProfiler();
-        source.sendSuccess(new TranslatableComponent("commands.debug.started"), true);
+        source.sendSuccess(Component.translatable("commands.debug.started"), true);
         return 0;
     }
 
@@ -77,8 +73,8 @@ public class DebugCommand {
         double d = (double)profileResults.getNanoDuration() / TimeUtil.NANOSECONDS_PER_SECOND;
         double e = profileResults.getTickDuration() / d;
         source.sendSuccess(
-            new TranslatableComponent(
-                "commands.debug.stopped", String.format(Locale.ROOT, "%.2f", d), profileResults.getTickDuration(), String.format("%.2f", e)
+            Component.translatable(
+                "commands.debug.stopped", String.format(Locale.ROOT, "%.2f", d), profileResults.getTickDuration(), String.format(Locale.ROOT, "%.2f", e)
             ),
             true
         );
@@ -88,7 +84,7 @@ public class DebugCommand {
     private static int traceFunction(CommandSourceStack source, Collection<CommandFunction> functions) {
         int i = 0;
         MinecraftServer minecraftServer = source.getServer();
-        String string = "debug-trace-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + ".txt";
+        String string = "debug-trace-" + Util.getFilenameFormattedDateTime() + ".txt";
 
         try {
             Path path = minecraftServer.getFile("debug").toPath();
@@ -105,19 +101,19 @@ public class DebugCommand {
             }
         } catch (UncheckedIOException | IOException exception) {
             LOGGER.warn("Tracing failed", exception);
-            source.sendFailure(new TranslatableComponent("commands.debug.function.traceFailed"));
+            source.sendFailure(Component.translatable("commands.debug.function.traceFailed"));
         }
 
         if (functions.size() == 1) {
-            source.sendSuccess(new TranslatableComponent("commands.debug.function.success.single", i, functions.iterator().next().getId(), string), true);
+            source.sendSuccess(Component.translatable("commands.debug.function.success.single", i, functions.iterator().next().getId(), string), true);
         } else {
-            source.sendSuccess(new TranslatableComponent("commands.debug.function.success.multiple", i, functions.size(), string), true);
+            source.sendSuccess(Component.translatable("commands.debug.function.success.multiple", i, functions.size(), string), true);
         }
 
         return i;
     }
 
-    static class Tracer implements CommandSource, ServerFunctionManager.TraceCallbacks {
+    static class Tracer implements ServerFunctionManager.TraceCallbacks, CommandSource {
         public static final int INDENT_OFFSET = 1;
         private final PrintWriter output;
         private int lastIndent;
@@ -187,19 +183,11 @@ public class DebugCommand {
             this.output.print(string);
         }
 
-        /**
-         * Send a chat message to the CommandSender
-         */
         @Override
-        public void sendMessage(Component component, UUID senderUUID) {
+        public void sendSystemMessage(Component component) {
             this.newLine();
             this.printIndent(this.lastIndent + 1);
             this.output.print("[M] ");
-            if (senderUUID != Util.NIL_UUID) {
-                this.output.print(senderUUID);
-                this.output.print(": ");
-            }
-
             this.output.println(component.getString());
         }
 

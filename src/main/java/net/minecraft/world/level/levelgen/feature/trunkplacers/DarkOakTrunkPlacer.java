@@ -4,10 +4,10 @@ import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.Random;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.TreeFeature;
@@ -30,7 +30,12 @@ public class DarkOakTrunkPlacer extends TrunkPlacer {
 
     @Override
     public List<FoliagePlacer.FoliageAttachment> placeTrunk(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, Random random, int freeTreeHeight, BlockPos pos, TreeConfiguration config
+        LevelSimulatedReader level,
+        BiConsumer<BlockPos, BlockState> blockSetter,
+        RandomSource random,
+        int freeTreeHeight,
+        BlockPos pos,
+        TreeConfiguration config
     ) {
         List<FoliagePlacer.FoliageAttachment> list = Lists.newArrayList();
         BlockPos blockPos = pos.below();
@@ -58,10 +63,10 @@ public class DarkOakTrunkPlacer extends TrunkPlacer {
             int r = l + q;
             BlockPos blockPos2 = new BlockPos(n, r, o);
             if (TreeFeature.isAirOrLeaves(level, blockPos2)) {
-                placeLog(level, blockSetter, random, blockPos2, config);
-                placeLog(level, blockSetter, random, blockPos2.east(), config);
-                placeLog(level, blockSetter, random, blockPos2.south(), config);
-                placeLog(level, blockSetter, random, blockPos2.east().south(), config);
+                this.placeLog(level, blockSetter, random, blockPos2, config);
+                this.placeLog(level, blockSetter, random, blockPos2.east(), config);
+                this.placeLog(level, blockSetter, random, blockPos2.south(), config);
+                this.placeLog(level, blockSetter, random, blockPos2.east().south(), config);
             }
         }
 
@@ -73,7 +78,7 @@ public class DarkOakTrunkPlacer extends TrunkPlacer {
                     int u = random.nextInt(3) + 2;
 
                     for (int v = 0; v < u; v++) {
-                        placeLog(level, blockSetter, random, new BlockPos(k + s, p - v - 1, m + t), config);
+                        this.placeLog(level, blockSetter, random, new BlockPos(k + s, p - v - 1, m + t), config);
                     }
 
                     list.add(new FoliagePlacer.FoliageAttachment(new BlockPos(n + s, p, o + t), 0, false));

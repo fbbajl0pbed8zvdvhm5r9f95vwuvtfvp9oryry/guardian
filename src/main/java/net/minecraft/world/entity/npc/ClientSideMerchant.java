@@ -43,7 +43,7 @@ public class ClientSideMerchant implements Merchant {
     }
 
     /**
-     * Notifies the merchant of a possible merchantrecipe being fulfilled or not. Usually, this is just a sound byte being played depending if the suggested itemstack is not null.
+     * Notifies the merchant of a possible merchant recipe being fulfilled or not. Usually, this is just a sound byte being played depending on whether the suggested {@link net.minecraft.world.item.ItemStack} is not empty.
      */
     @Override
     public void notifyTradeUpdated(ItemStack stack) {

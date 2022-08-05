@@ -1,6 +1,5 @@
 package net.minecraft.client.particle;
 
-import com.google.common.base.Charsets;
 import com.google.common.collect.EvictingQueue;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
@@ -14,7 +13,6 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.Reader;
 import java.util.Collection;
 import java.util.Iterator;
@@ -22,7 +20,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Queue;
-import java.util.Random;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
@@ -50,10 +47,10 @@ import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
-import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.RenderShape;
@@ -75,7 +72,7 @@ public class ParticleEngine implements PreparableReloadListener {
     private final Map<ParticleRenderType, Queue<Particle>> particles = Maps.newIdentityHashMap();
     private final Queue<TrackingEmitter> trackingEmitters = Queues.newArrayDeque();
     private final TextureManager textureManager;
-    private final Random random = new Random();
+    private final RandomSource random = RandomSource.create();
     private final Int2ObjectMap<ParticleProvider<?>> providers = new Int2ObjectOpenHashMap<>();
     private final Queue<Particle> particlesToAdd = Queues.newArrayDeque();
     private final Map<ResourceLocation, ParticleEngine.MutableSpriteSet> spriteSets = Maps.newHashMap();
@@ -122,10 +119,14 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.ENTITY_EFFECT, SpellParticle.MobProvider::new);
         this.register(ParticleTypes.EXPLOSION_EMITTER, new HugeExplosionSeedParticle.Provider());
         this.register(ParticleTypes.EXPLOSION, HugeExplosionParticle.Provider::new);
+        this.register(ParticleTypes.SONIC_BOOM, SonicBoomParticle.Provider::new);
         this.register(ParticleTypes.FALLING_DUST, FallingDustParticle.Provider::new);
         this.register(ParticleTypes.FIREWORK, FireworkParticles.SparkProvider::new);
         this.register(ParticleTypes.FISHING, WakeParticle.Provider::new);
         this.register(ParticleTypes.FLAME, FlameParticle.Provider::new);
+        this.register(ParticleTypes.SCULK_SOUL, SoulParticle.EmissiveProvider::new);
+        this.register(ParticleTypes.SCULK_CHARGE, SculkChargeParticle.Provider::new);
+        this.register(ParticleTypes.SCULK_CHARGE_POP, SculkChargePopParticle.Provider::new);
         this.register(ParticleTypes.SOUL, SoulParticle.Provider::new);
         this.register(ParticleTypes.SOUL_FIRE_FLAME, FlameParticle.Provider::new);
         this.register(ParticleTypes.FLASH, FireworkParticles.FlashProvider::new);
@@ -179,6 +180,7 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.WAX_OFF, GlowParticle.WaxOffProvider::new);
         this.register(ParticleTypes.ELECTRIC_SPARK, GlowParticle.ElectricSparkProvider::new);
         this.register(ParticleTypes.SCRAPE, GlowParticle.ScrapeProvider::new);
+        this.register(ParticleTypes.SHRIEK, ShriekParticle.Provider::new);
     }
 
     private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleProvider<T> particleFactory) {
@@ -250,10 +252,7 @@ public class ParticleEngine implements PreparableReloadListener {
     private void loadParticleDescription(ResourceManager manager, ResourceLocation registryName, Map<ResourceLocation, List<ResourceLocation>> textures) {
         ResourceLocation resourceLocation = new ResourceLocation(registryName.getNamespace(), "particles/" + registryName.getPath() + ".json");
 
-        try (
-            Resource resource = manager.getResource(resourceLocation);
-            Reader reader = new InputStreamReader(resource.getInputStream(), Charsets.UTF_8);
-        ) {
+        try (Reader reader = manager.openAsReader(resourceLocation)) {
             ParticleDescription particleDescription = ParticleDescription.fromJson(GsonHelper.parse(reader));
             List<ResourceLocation> list = particleDescription.getTextures();
             boolean bl = this.spriteSets.containsKey(registryName);
@@ -316,9 +315,9 @@ public class ParticleEngine implements PreparableReloadListener {
     }
 
     public void tick() {
-        this.particles.forEach((renderType, queue) -> {
+        this.particles.forEach((renderType, particles) -> {
             this.level.getProfiler().push(renderType.toString());
-            this.tickParticleList(queue);
+            this.tickParticleList(particles);
             this.level.getProfiler().pop();
         });
         if (!this.trackingEmitters.isEmpty()) {
@@ -350,7 +349,7 @@ public class ParticleEngine implements PreparableReloadListener {
                 Particle particle = iterator.next();
                 this.tickParticle(particle);
                 if (!particle.isAlive()) {
-                    particle.getParticleGroup().ifPresent(grouo -> this.updateCount(grouo, -1));
+                    particle.getParticleGroup().ifPresent(group -> this.updateCount(group, -1));
                     iterator.remove();
                 }
             }
@@ -509,8 +508,8 @@ public class ParticleEngine implements PreparableReloadListener {
         }
 
         @Override
-        public TextureAtlasSprite get(Random rand) {
-            return this.sprites.get(rand.nextInt(this.sprites.size()));
+        public TextureAtlasSprite get(RandomSource random) {
+            return this.sprites.get(random.nextInt(this.sprites.size()));
         }
 
         public void rebind(List<TextureAtlasSprite> sprites) {

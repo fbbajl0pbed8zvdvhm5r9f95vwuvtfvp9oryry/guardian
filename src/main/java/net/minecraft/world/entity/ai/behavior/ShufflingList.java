@@ -8,12 +8,12 @@ import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Random;
 import java.util.stream.Stream;
+import net.minecraft.util.RandomSource;
 
 public class ShufflingList<U> {
     protected final List<ShufflingList.WeightedEntry<U>> entries;
-    private final Random random = new Random();
+    private final RandomSource random = RandomSource.create();
 
     public ShufflingList() {
         this.entries = Lists.newArrayList();
@@ -81,16 +81,16 @@ public class ShufflingList<U> {
         public static <E> Codec<ShufflingList.WeightedEntry<E>> codec(final Codec<E> codec) {
             return new Codec<ShufflingList.WeightedEntry<E>>() {
                 @Override
-                public <T> DataResult<Pair<ShufflingList.WeightedEntry<E>, T>> decode(DynamicOps<T> ops, T data) {
-                    Dynamic<T> dynamic = new Dynamic<>(ops, data);
+                public <T> DataResult<Pair<ShufflingList.WeightedEntry<E>, T>> decode(DynamicOps<T> ops, T input) {
+                    Dynamic<T> dynamic = new Dynamic<>(ops, input);
                     return dynamic.get("data")
                         .flatMap(codec::parse)
-                        .map(datax -> new ShufflingList.WeightedEntry<>(datax, dynamic.get("weight").asInt(1)))
-                        .map(entry -> Pair.of((ShufflingList.WeightedEntry<E>)entry, ops.empty()));
+                        .map(object -> new ShufflingList.WeightedEntry<>(object, dynamic.get("weight").asInt(1)))
+                        .map(weightedEntry -> Pair.of((ShufflingList.WeightedEntry<E>)weightedEntry, ops.empty()));
                 }
 
-                public <T> DataResult<T> encode(ShufflingList.WeightedEntry<E> entry, DynamicOps<T> ops, T data) {
-                    return ops.mapBuilder().add("weight", ops.createInt(entry.weight)).add("data", codec.encodeStart(ops, entry.data)).build(data);
+                public <T> DataResult<T> encode(ShufflingList.WeightedEntry<E> input, DynamicOps<T> ops, T prefix) {
+                    return ops.mapBuilder().add("weight", ops.createInt(input.weight)).add("data", codec.encodeStart(ops, input.data)).build(prefix);
                 }
             };
         }

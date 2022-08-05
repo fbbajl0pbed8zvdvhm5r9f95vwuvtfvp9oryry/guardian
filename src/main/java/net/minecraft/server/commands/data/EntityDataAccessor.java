@@ -16,24 +16,17 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 
 public class EntityDataAccessor implements DataAccessor {
-    private static final SimpleCommandExceptionType ERROR_NO_PLAYERS = new SimpleCommandExceptionType(new TranslatableComponent("commands.data.entity.invalid"));
+    private static final SimpleCommandExceptionType ERROR_NO_PLAYERS = new SimpleCommandExceptionType(Component.translatable("commands.data.entity.invalid"));
     public static final Function<String, DataCommands.DataProvider> PROVIDER = string -> new DataCommands.DataProvider() {
-        /**
-         * Creates an accessor based on the command context. This should only refer to arguments registered in {@link createArgument}.
-         */
         @Override
         public DataAccessor access(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
             return new EntityDataAccessor(EntityArgument.getEntity(context, string));
         }
 
-        /**
-         * Creates an argument used for accessing data related to this type of thing, including a literal to distinguish from other types.
-         */
         @Override
         public ArgumentBuilder<CommandSourceStack, ?> wrap(
             ArgumentBuilder<CommandSourceStack, ?> builder, Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> action
@@ -65,7 +58,7 @@ public class EntityDataAccessor implements DataAccessor {
 
     @Override
     public Component getModifiedSuccess() {
-        return new TranslatableComponent("commands.data.entity.modified", this.entity.getDisplayName());
+        return Component.translatable("commands.data.entity.modified", this.entity.getDisplayName());
     }
 
     /**
@@ -73,7 +66,7 @@ public class EntityDataAccessor implements DataAccessor {
      */
     @Override
     public Component getPrintSuccess(Tag nbt) {
-        return new TranslatableComponent("commands.data.entity.query", this.entity.getDisplayName(), NbtUtils.toPrettyComponent(nbt));
+        return Component.translatable("commands.data.entity.query", this.entity.getDisplayName(), NbtUtils.toPrettyComponent(nbt));
     }
 
     /**
@@ -81,7 +74,7 @@ public class EntityDataAccessor implements DataAccessor {
      */
     @Override
     public Component getPrintSuccess(NbtPathArgument.NbtPath path, double scale, int value) {
-        return new TranslatableComponent("commands.data.entity.get", path, this.entity.getDisplayName(), String.format(Locale.ROOT, "%.2f", scale), value);
+        return Component.translatable("commands.data.entity.get", path, this.entity.getDisplayName(), String.format(Locale.ROOT, "%.2f", scale), value);
     }
 }
 

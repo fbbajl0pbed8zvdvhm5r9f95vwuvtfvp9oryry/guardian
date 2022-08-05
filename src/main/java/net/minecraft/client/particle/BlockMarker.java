@@ -9,9 +9,9 @@ import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public class BlockMarker extends TextureSheetParticle {
-    BlockMarker(ClientLevel clientLevel, double d, double e, double f, BlockState blockState) {
-        super(clientLevel, d, e, f);
-        this.setSprite(Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(blockState));
+    BlockMarker(ClientLevel level, double x, double y, double z, BlockState state) {
+        super(level, x, y, z);
+        this.setSprite(Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getParticleIcon(state));
         this.gravity = 0.0F;
         this.lifetime = 80;
         this.hasPhysics = false;

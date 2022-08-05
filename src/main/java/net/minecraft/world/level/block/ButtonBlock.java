@@ -1,13 +1,13 @@
 package net.minecraft.world.level.block;
 
 import java.util.List;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -102,7 +102,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
 
         this.press(state, level, pos);
         this.playSound(player, level, pos, true);
-        level.gameEvent(player, GameEvent.BLOCK_PRESS, pos);
+        level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
@@ -130,7 +130,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
     }
 
     /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -138,7 +138,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
     }
 
     /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
@@ -147,7 +147,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
 
     /**
      * Can this block provide power. Only wire currently seems to have this change based on its state.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public boolean isSignalSource(BlockState state) {
@@ -155,7 +155,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(POWERED)) {
             if (this.sensitive) {
                 this.checkPressed(state, level, pos);
@@ -163,7 +163,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
                 level.setBlock(pos, state.setValue(POWERED, false), 3);
                 this.updateNeighbours(state, level, pos);
                 this.playSound(null, level, pos, false);
-                level.gameEvent(GameEvent.BLOCK_UNPRESS, pos);
+                level.gameEvent(null, GameEvent.BLOCK_DEACTIVATE, pos);
             }
         }
     }
@@ -183,7 +183,7 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
             level.setBlock(pos, state.setValue(POWERED, bl), 3);
             this.updateNeighbours(state, level, pos);
             this.playSound(null, level, pos, bl);
-            level.gameEvent(list.stream().findFirst().orElse(null), bl ? GameEvent.BLOCK_PRESS : GameEvent.BLOCK_UNPRESS, pos);
+            level.gameEvent(list.stream().findFirst().orElse(null), bl ? GameEvent.BLOCK_ACTIVATE : GameEvent.BLOCK_DEACTIVATE, pos);
         }
 
         if (bl) {

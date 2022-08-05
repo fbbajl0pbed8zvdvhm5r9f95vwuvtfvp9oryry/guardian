@@ -10,7 +10,6 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -538,7 +537,7 @@ public class Inventory implements Container, Nameable {
 
     @Override
     public Component getName() {
-        return new TranslatableComponent("container.inventory");
+        return Component.translatable("container.inventory");
     }
 
     /**
@@ -548,17 +547,19 @@ public class Inventory implements Container, Nameable {
         return this.armor.get(slot);
     }
 
-    public void hurtArmor(DamageSource source, float f, int[] is) {
-        if (!(f <= 0.0F)) {
-            f /= 4.0F;
-            if (f < 1.0F) {
-                f = 1.0F;
+    public void hurtArmor(DamageSource source, float damage, int[] is) {
+        if (!(damage <= 0.0F)) {
+            damage /= 4.0F;
+            if (damage < 1.0F) {
+                damage = 1.0F;
             }
 
             for (int i : is) {
                 ItemStack itemStack = this.armor.get(i);
                 if ((!source.isFire() || !itemStack.getItem().isFireResistant()) && itemStack.getItem() instanceof ArmorItem) {
-                    itemStack.hurtAndBreak((int)f, this.player, entity -> entity.broadcastBreakEvent(EquipmentSlot.byTypeAndIndex(EquipmentSlot.Type.ARMOR, i)));
+                    itemStack.hurtAndBreak(
+                        (int)damage, this.player, entity -> entity.broadcastBreakEvent(EquipmentSlot.byTypeAndIndex(EquipmentSlot.Type.ARMOR, i))
+                    );
                 }
             }
         }
@@ -580,7 +581,7 @@ public class Inventory implements Container, Nameable {
     }
 
     /**
-     * For tile entities, ensures the chunk containing the tile entity is saved to disk later - the game won't think it hasn't changed and skip it.
+     * For block entities, ensures the chunk containing the block entity is saved to disk later - the game won't think it hasn't changed and skip it.
      */
     @Override
     public void setChanged() {
@@ -600,7 +601,7 @@ public class Inventory implements Container, Nameable {
     }
 
     /**
-     * Returns true if the specified ItemStack exists in the inventory.
+     * Returns {@code true} if the specified {@link net.minecraft.world.item.ItemStack} exists in the inventory.
      */
     public boolean contains(ItemStack stack) {
         for (List<ItemStack> list : this.compartments) {
@@ -650,9 +651,12 @@ public class Inventory implements Container, Nameable {
         }
     }
 
-    public ItemStack removeFromSelected(boolean bl) {
+    /**
+     * @param removeStack Whether to remove the entire stack of items. If {@code false}, removes a single item.
+     */
+    public ItemStack removeFromSelected(boolean removeStack) {
         ItemStack itemStack = this.getSelected();
-        return itemStack.isEmpty() ? ItemStack.EMPTY : this.removeItem(this.selected, bl ? itemStack.getCount() : 1);
+        return itemStack.isEmpty() ? ItemStack.EMPTY : this.removeItem(this.selected, removeStack ? itemStack.getCount() : 1);
     }
 }
 

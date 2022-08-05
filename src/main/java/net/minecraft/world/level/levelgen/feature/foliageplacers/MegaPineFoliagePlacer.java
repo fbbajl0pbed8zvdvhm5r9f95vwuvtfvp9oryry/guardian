@@ -2,10 +2,10 @@ package net.minecraft.world.level.levelgen.feature.foliageplacers;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Random;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.LevelSimulatedReader;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,7 +33,7 @@ public class MegaPineFoliagePlacer extends FoliagePlacer {
     protected void createFoliage(
         LevelSimulatedReader level,
         BiConsumer<BlockPos, BlockState> blockSetter,
-        Random random,
+        RandomSource random,
         TreeConfiguration config,
         int maxFreeTreeHeight,
         FoliagePlacer.FoliageAttachment attachment,
@@ -60,7 +60,7 @@ public class MegaPineFoliagePlacer extends FoliagePlacer {
     }
 
     @Override
-    public int foliageHeight(Random random, int height, TreeConfiguration config) {
+    public int foliageHeight(RandomSource random, int height, TreeConfiguration config) {
         return this.crownHeight.sample(random);
     }
 
@@ -69,7 +69,7 @@ public class MegaPineFoliagePlacer extends FoliagePlacer {
      * The coordinates are passed in as absolute value, and should be within [0, {@code range}].
      */
     @Override
-    protected boolean shouldSkipLocation(Random random, int localX, int localY, int localZ, int range, boolean large) {
+    protected boolean shouldSkipLocation(RandomSource random, int localX, int localY, int localZ, int range, boolean large) {
         return localX + localZ >= 7 ? true : localX * localX + localZ * localZ > range * range;
     }
 }

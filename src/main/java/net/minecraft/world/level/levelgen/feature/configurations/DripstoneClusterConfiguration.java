@@ -53,7 +53,7 @@ public class DripstoneClusterConfiguration implements FeatureConfiguration {
         int maxStalagmiteStalactiteHeightDiff,
         int heightDeviation,
         IntProvider dripstoneBlockLayerThickness,
-        FloatProvider desity,
+        FloatProvider density,
         FloatProvider wetness,
         float chanceOfDripstoneColumnAtMaxDistanceFromCenter,
         int maxDistanceFromEdgeAffectingChanceOfDripstoneColumn,
@@ -65,7 +65,7 @@ public class DripstoneClusterConfiguration implements FeatureConfiguration {
         this.maxStalagmiteStalactiteHeightDiff = maxStalagmiteStalactiteHeightDiff;
         this.heightDeviation = heightDeviation;
         this.dripstoneBlockLayerThickness = dripstoneBlockLayerThickness;
-        this.density = desity;
+        this.density = density;
         this.wetness = wetness;
         this.chanceOfDripstoneColumnAtMaxDistanceFromCenter = chanceOfDripstoneColumnAtMaxDistanceFromCenter;
         this.maxDistanceFromEdgeAffectingChanceOfDripstoneColumn = maxDistanceFromEdgeAffectingChanceOfDripstoneColumn;

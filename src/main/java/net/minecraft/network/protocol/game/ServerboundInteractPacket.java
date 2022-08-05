@@ -43,9 +43,9 @@ public class ServerboundInteractPacket implements Packet<ServerGamePacketListene
         return new ServerboundInteractPacket(entity.getId(), usingSecondaryAction, new ServerboundInteractPacket.InteractionAction(hand));
     }
 
-    public static ServerboundInteractPacket createInteractionPacket(Entity entity, boolean usingSecondaryAction, InteractionHand hand, Vec3 ineractionLocation) {
+    public static ServerboundInteractPacket createInteractionPacket(Entity entity, boolean usingSecondaryAction, InteractionHand hand, Vec3 interactionLocation) {
         return new ServerboundInteractPacket(
-            entity.getId(), usingSecondaryAction, new ServerboundInteractPacket.InteractionAtLocationAction(hand, ineractionLocation)
+            entity.getId(), usingSecondaryAction, new ServerboundInteractPacket.InteractionAtLocationAction(hand, interactionLocation)
         );
     }
 
@@ -97,7 +97,7 @@ public class ServerboundInteractPacket implements Packet<ServerGamePacketListene
 
     enum ActionType {
         INTERACT(ServerboundInteractPacket.InteractionAction::new),
-        ATTACK(friendlyByteBuf -> ServerboundInteractPacket.ATTACK_ACTION),
+        ATTACK(buffer -> ServerboundInteractPacket.ATTACK_ACTION),
         INTERACT_AT(ServerboundInteractPacket.InteractionAtLocationAction::new);
 
         final Function<FriendlyByteBuf, ServerboundInteractPacket.Action> reader;

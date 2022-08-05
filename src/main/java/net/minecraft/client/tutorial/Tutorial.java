@@ -13,7 +13,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.Input;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.KeybindComponent;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -137,7 +136,7 @@ public class Tutorial {
     }
 
     public static Component key(String keybind) {
-        return new KeybindComponent("key." + keybind).withStyle(ChatFormatting.BOLD);
+        return Component.keybind("key." + keybind).withStyle(ChatFormatting.BOLD);
     }
 
     public void onInventoryAction(ItemStack carriedStack, ItemStack slottedStack, ClickAction action) {

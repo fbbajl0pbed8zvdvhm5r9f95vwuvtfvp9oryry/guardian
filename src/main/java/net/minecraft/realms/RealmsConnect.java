@@ -3,20 +3,23 @@ package net.minecraft.realms;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.dto.RealmsServer;
 import java.net.InetSocketAddress;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.chat.NarratorChatListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.Connection;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.chat.CommonComponents;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
+import net.minecraft.world.entity.player.ProfilePublicKey;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -35,7 +38,8 @@ public class RealmsConnect {
         final Minecraft minecraft = Minecraft.getInstance();
         minecraft.setConnectedToRealms(true);
         minecraft.prepareForMultiplayer();
-        NarratorChatListener.INSTANCE.sayNow(new TranslatableComponent("mco.connect.success"));
+        minecraft.getNarrator().sayNow(Component.translatable("mco.connect.success"));
+        final CompletableFuture<Optional<ProfilePublicKey.Data>> completableFuture = minecraft.getProfileKeyPairManager().preparePublicKey();
         final String string = address.getHost();
         final int i = address.getPort();
         (new Thread("Realms-connect-task") {
@@ -69,8 +73,10 @@ public class RealmsConnect {
                             return;
                         }
 
-                        RealmsConnect.this.connection.send(new ServerboundHelloPacket(minecraft.getUser().getGameProfile()));
-                        minecraft.setCurrentServer(server.toServerData(string));
+                        String stringx = minecraft.getUser().getName();
+                        UUID uUID = minecraft.getUser().getProfileId();
+                        RealmsConnect.this.connection.send(new ServerboundHelloPacket(stringx, completableFuture.join(), Optional.ofNullable(uUID)));
+                        minecraft.setCurrentServer(server, string);
                     } catch (Exception exception) {
                         minecraft.getClientPackSource().clearServerPack();
                         if (RealmsConnect.this.aborted) {
@@ -78,14 +84,14 @@ public class RealmsConnect {
                         }
 
                         RealmsConnect.LOGGER.error("Couldn't connect to world", exception);
-                        String stringx = exception.toString();
+                        String string2 = exception.toString();
                         if (inetSocketAddress != null) {
-                            String string2 = inetSocketAddress + ":" + i;
-                            stringx = stringx.replaceAll(string2, "");
+                            String string3 = inetSocketAddress + ":" + i;
+                            string2 = string2.replaceAll(string3, "");
                         }
 
                         DisconnectedRealmsScreen disconnectedRealmsScreen = new DisconnectedRealmsScreen(
-                            RealmsConnect.this.onlineScreen, CommonComponents.CONNECT_FAILED, new TranslatableComponent("disconnect.genericReason", stringx)
+                            RealmsConnect.this.onlineScreen, CommonComponents.CONNECT_FAILED, Component.translatable("disconnect.genericReason", string2)
                         );
                         minecraft.execute(() -> minecraft.setScreen(disconnectedRealmsScreen));
                     }
@@ -97,7 +103,7 @@ public class RealmsConnect {
     public void abort() {
         this.aborted = true;
         if (this.connection != null && this.connection.isConnected()) {
-            this.connection.disconnect(new TranslatableComponent("disconnect.genericReason"));
+            this.connection.disconnect(Component.translatable("disconnect.genericReason"));
             this.connection.handleDisconnection();
         }
     }

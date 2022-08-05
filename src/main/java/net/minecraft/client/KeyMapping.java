@@ -11,7 +11,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 
 @Environment(EnvType.CLIENT)
 public class KeyMapping implements Comparable<KeyMapping> {
@@ -95,7 +94,7 @@ public class KeyMapping implements Comparable<KeyMapping> {
     }
 
     /**
-     * Returns true if the key is pressed (used for continuous querying). Should be used in tickers.
+     * Returns {@code true} if the key is pressed (used for continuous querying). Should be used in tickers.
      */
     public boolean isDown() {
         return this.isDown;
@@ -106,7 +105,7 @@ public class KeyMapping implements Comparable<KeyMapping> {
     }
 
     /**
-     * Returns true on the initial key press. For continuous querying use {@link isKeyDown()}. Should be used in key events.
+     * Returns {@code true} on the initial key press. For continuous querying use {@link isKeyDown()}. Should be used in key events.
      */
     public boolean consumeClick() {
         if (this.clickCount == 0) {
@@ -148,11 +147,11 @@ public class KeyMapping implements Comparable<KeyMapping> {
      */
     public static Supplier<Component> createNameSupplier(String key) {
         KeyMapping keyMapping = ALL.get(key);
-        return keyMapping == null ? () -> new TranslatableComponent(key) : keyMapping::getTranslatedKeyMessage;
+        return keyMapping == null ? () -> Component.translatable(key) : keyMapping::getTranslatedKeyMessage;
     }
 
     /**
-     * Returns true if the supplied KeyBinding conflicts with this
+     * Returns {@code true} if the supplied {@code KeyMapping} conflicts with this
      */
     public boolean same(KeyMapping binding) {
         return this.key.equals(binding.key);
@@ -169,7 +168,7 @@ public class KeyMapping implements Comparable<KeyMapping> {
     }
 
     /**
-     * Returns true if the KeyBinding is set to a mouse key and the key matches
+     * Returns {@code true} if the {@code KeyMapping} is set to a mouse key and the key matches.
      */
     public boolean matchesMouse(int key) {
         return this.key.getType() == InputConstants.Type.MOUSE && this.key.getValue() == key;
@@ -180,7 +179,7 @@ public class KeyMapping implements Comparable<KeyMapping> {
     }
 
     /**
-     * Returns true if the keybinding is using the default key and key modifier
+     * Returns {@code true} if the {@code KeyMapping} is using the default key and key modifier
      */
     public boolean isDefault() {
         return this.key.equals(this.defaultKey);

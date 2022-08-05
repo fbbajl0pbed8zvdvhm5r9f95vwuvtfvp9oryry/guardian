@@ -5,7 +5,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.GameRules;
 
 public class GameRuleCommand {
@@ -31,13 +31,13 @@ public class GameRuleCommand {
         CommandSourceStack commandSourceStack = source.getSource();
         T value = commandSourceStack.getServer().getGameRules().getRule(gameRule);
         value.setFromArgument(source, "value");
-        commandSourceStack.sendSuccess(new TranslatableComponent("commands.gamerule.set", gameRule.getId(), value.toString()), true);
+        commandSourceStack.sendSuccess(Component.translatable("commands.gamerule.set", gameRule.getId(), value.toString()), true);
         return value.getCommandResult();
     }
 
     static <T extends GameRules.Value<T>> int queryRule(CommandSourceStack source, GameRules.Key<T> gameRule) {
         T value = source.getServer().getGameRules().getRule(gameRule);
-        source.sendSuccess(new TranslatableComponent("commands.gamerule.query", gameRule.getId(), value.toString()), false);
+        source.sendSuccess(Component.translatable("commands.gamerule.query", gameRule.getId(), value.toString()), false);
         return value.getCommandResult();
     }
 }

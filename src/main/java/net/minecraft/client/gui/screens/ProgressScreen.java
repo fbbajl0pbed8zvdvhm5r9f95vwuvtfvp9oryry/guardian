@@ -4,10 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.chat.NarratorChatListener;
+import net.minecraft.client.GameNarrator;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.util.ProgressListener;
 
 @Environment(EnvType.CLIENT)
@@ -21,7 +19,7 @@ public class ProgressScreen extends Screen implements ProgressListener {
     private final boolean clearScreenAfterStop;
 
     public ProgressScreen(boolean clearScreenAfterStop) {
-        super(NarratorChatListener.NO_TITLE);
+        super(GameNarrator.NO_TITLE);
         this.clearScreenAfterStop = clearScreenAfterStop;
     }
 
@@ -38,7 +36,7 @@ public class ProgressScreen extends Screen implements ProgressListener {
     @Override
     public void progressStart(Component component) {
         this.header = component;
-        this.progressStage(new TranslatableComponent("progress.working"));
+        this.progressStage(Component.translatable("progress.working"));
     }
 
     @Override
@@ -73,9 +71,7 @@ public class ProgressScreen extends Screen implements ProgressListener {
             }
 
             if (this.stage != null && this.progress != 0) {
-                drawCenteredString(
-                    poseStack, this.font, new TextComponent("").append(this.stage).append(" " + this.progress + "%"), this.width / 2, 90, 16777215
-                );
+                drawCenteredString(poseStack, this.font, Component.empty().append(this.stage).append(" " + this.progress + "%"), this.width / 2, 90, 16777215);
             }
 
             super.render(poseStack, mouseX, mouseY, partialTick);

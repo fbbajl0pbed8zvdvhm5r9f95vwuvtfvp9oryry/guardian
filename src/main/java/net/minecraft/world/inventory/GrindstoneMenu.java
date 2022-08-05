@@ -32,9 +32,6 @@ public class GrindstoneMenu extends AbstractContainerMenu {
      */
     private final Container resultSlots = new ResultContainer();
     final Container repairSlots = new SimpleContainer(2) {
-        /**
-         * For tile entities, ensures the chunk containing the tile entity is saved to disk later - the game won't think it hasn't changed and skip it.
-         */
         @Override
         public void setChanged() {
             super.setChanged();
@@ -51,18 +48,12 @@ public class GrindstoneMenu extends AbstractContainerMenu {
         super(MenuType.GRINDSTONE, containerId);
         this.access = access;
         this.addSlot(new Slot(this.repairSlots, 0, 49, 19) {
-            /**
-             * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
-             */
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.isDamageableItem() || stack.is(Items.ENCHANTED_BOOK) || stack.isEnchanted();
             }
         });
         this.addSlot(new Slot(this.repairSlots, 1, 49, 40) {
-            /**
-             * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
-             */
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.isDamageableItem() || stack.is(Items.ENCHANTED_BOOK) || stack.isEnchanted();
@@ -92,7 +83,7 @@ public class GrindstoneMenu extends AbstractContainerMenu {
                 }
 
                 /**
-                 * Returns the total amount of XP stored in all of the input slots of this container. The return value is randomized, so that it returns between 50% and 100% of the total XP.
+                 * Returns the total amount of XP stored in all the input slots of this container. The return value is randomized, so that it returns between 50% and 100% of the total XP.
                  */
                 private int getExperienceAmount(Level level) {
                     int i = 0;
@@ -216,7 +207,7 @@ public class GrindstoneMenu extends AbstractContainerMenu {
     }
 
     /**
-     * Removes all enchantments from the {@plainlink ItemStack}. Note that the curses are not removed.
+     * Removes all enchantments from the {@linkplain net.minecraft.world.item.ItemStack}. Note that the curses are not removed.
      */
     private ItemStack removeNonCurses(ItemStack stack, int damage, int count) {
         ItemStack itemStack = stack.copy();

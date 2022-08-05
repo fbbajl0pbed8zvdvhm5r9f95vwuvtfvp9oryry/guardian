@@ -1,10 +1,10 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -31,7 +31,7 @@ public class TwistingVinesFeature extends Feature<TwistingVinesConfig> {
             return false;
         }
 
-        Random random = context.random();
+        RandomSource randomSource = context.random();
         TwistingVinesConfig twistingVinesConfig = context.config();
         int i = twistingVinesConfig.spreadWidth();
         int j = twistingVinesConfig.spreadHeight();
@@ -39,20 +39,20 @@ public class TwistingVinesFeature extends Feature<TwistingVinesConfig> {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
         for (int l = 0; l < i * i; l++) {
-            mutableBlockPos.set(blockPos).move(Mth.nextInt(random, -i, i), Mth.nextInt(random, -j, j), Mth.nextInt(random, -i, i));
+            mutableBlockPos.set(blockPos).move(Mth.nextInt(randomSource, -i, i), Mth.nextInt(randomSource, -j, j), Mth.nextInt(randomSource, -i, i));
             if (findFirstAirBlockAboveGround(worldGenLevel, mutableBlockPos) && !isInvalidPlacementLocation(worldGenLevel, mutableBlockPos)) {
-                int m = Mth.nextInt(random, 1, k);
-                if (random.nextInt(6) == 0) {
+                int m = Mth.nextInt(randomSource, 1, k);
+                if (randomSource.nextInt(6) == 0) {
                     m *= 2;
                 }
 
-                if (random.nextInt(5) == 0) {
+                if (randomSource.nextInt(5) == 0) {
                     m = 1;
                 }
 
                 int n = 17;
                 int o = 25;
-                placeWeepingVinesColumn(worldGenLevel, random, mutableBlockPos, m, 17, 25);
+                placeWeepingVinesColumn(worldGenLevel, randomSource, mutableBlockPos, m, 17, 25);
             }
         }
 
@@ -71,7 +71,7 @@ public class TwistingVinesFeature extends Feature<TwistingVinesConfig> {
         return true;
     }
 
-    public static void placeWeepingVinesColumn(LevelAccessor level, Random random, BlockPos.MutableBlockPos pos, int length, int minAge, int maxAge) {
+    public static void placeWeepingVinesColumn(LevelAccessor level, RandomSource random, BlockPos.MutableBlockPos pos, int length, int minAge, int maxAge) {
         for (int i = 1; i <= length; i++) {
             if (level.isEmptyBlock(pos)) {
                 if (i == length || !level.isEmptyBlock(pos.above())) {

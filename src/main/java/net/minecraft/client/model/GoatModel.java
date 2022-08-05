@@ -70,8 +70,8 @@ public class GoatModel<T extends Goat> extends QuadrupedModel<T> {
      * Sets this entity's model rotation angles
      */
     public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        this.head.getChild("left_horn").visible = !entity.isBaby();
-        this.head.getChild("right_horn").visible = !entity.isBaby();
+        this.head.getChild("left_horn").visible = entity.hasLeftHorn();
+        this.head.getChild("right_horn").visible = entity.hasRightHorn();
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
         float f = entity.getRammingXHeadRot();
         if (f != 0.0F) {

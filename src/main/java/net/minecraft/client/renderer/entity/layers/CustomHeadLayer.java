@@ -6,11 +6,11 @@ import com.mojang.math.Vector3f;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.SkullModelBase;
 import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
@@ -35,17 +35,21 @@ public class CustomHeadLayer<T extends LivingEntity, M extends EntityModel<T> & 
     private final float scaleY;
     private final float scaleZ;
     private final Map<SkullBlock.Type, SkullModelBase> skullModels;
+    private final ItemInHandRenderer itemInHandRenderer;
 
-    public CustomHeadLayer(RenderLayerParent<T, M> renderer, EntityModelSet skullModels) {
-        this(renderer, skullModels, 1.0F, 1.0F, 1.0F);
+    public CustomHeadLayer(RenderLayerParent<T, M> renderer, EntityModelSet modelSet, ItemInHandRenderer itemInHandRenderer) {
+        this(renderer, modelSet, 1.0F, 1.0F, 1.0F, itemInHandRenderer);
     }
 
-    public CustomHeadLayer(RenderLayerParent<T, M> renderer, EntityModelSet skullModels, float scaleX, float scaleY, float scaleZ) {
+    public CustomHeadLayer(
+        RenderLayerParent<T, M> renderer, EntityModelSet modelSet, float scaleX, float scaleY, float scaleZ, ItemInHandRenderer itemInHandRenderer
+    ) {
         super(renderer);
         this.scaleX = scaleX;
         this.scaleY = scaleY;
         this.scaleZ = scaleZ;
-        this.skullModels = SkullBlockRenderer.createSkullRenderers(skullModels);
+        this.skullModels = SkullBlockRenderer.createSkullRenderers(modelSet);
+        this.itemInHandRenderer = itemInHandRenderer;
     }
 
     public void render(
@@ -97,9 +101,7 @@ public class CustomHeadLayer<T extends LivingEntity, M extends EntityModel<T> & 
                 SkullBlockRenderer.renderSkull(null, 180.0F, limbSwing, matrixStack, buffer, packedLight, skullModelBase, renderType);
             } else if (!(item instanceof ArmorItem) || ((ArmorItem)item).getSlot() != EquipmentSlot.HEAD) {
                 translateToHead(matrixStack, bl);
-                Minecraft.getInstance()
-                    .getItemInHandRenderer()
-                    .renderItem(livingEntity, itemStack, ItemTransforms.TransformType.HEAD, false, matrixStack, buffer, packedLight);
+                this.itemInHandRenderer.renderItem(livingEntity, itemStack, ItemTransforms.TransformType.HEAD, false, matrixStack, buffer, packedLight);
             }
 
             matrixStack.popPose();

@@ -164,16 +164,16 @@ public class SuffixArray<T> {
         return 0;
     }
 
-    public List<T> search(String string) {
+    public List<T> search(String query) {
         int i = this.suffixToT.size();
         int j = 0;
         int k = i;
 
         while (j < k) {
             int l = j + (k - j) / 2;
-            int m = this.compare(string, l);
+            int m = this.compare(query, l);
             if (DEBUG_COMPARISONS) {
-                LOGGER.debug("comparing lower \"{}\" with {} \"{}\": {}", string, l, this.getString(l), m);
+                LOGGER.debug("comparing lower \"{}\" with {} \"{}\": {}", query, l, this.getString(l), m);
             }
 
             if (m > 0) {
@@ -189,9 +189,9 @@ public class SuffixArray<T> {
 
             while (j < k) {
                 int o = j + (k - j) / 2;
-                int p = this.compare(string, o);
+                int p = this.compare(query, o);
                 if (DEBUG_COMPARISONS) {
-                    LOGGER.debug("comparing upper \"{}\" with {} \"{}\": {}", string, o, this.getString(o), p);
+                    LOGGER.debug("comparing upper \"{}\" with {} \"{}\": {}", query, o, this.getString(o), p);
                 }
 
                 if (p >= 0) {

@@ -56,7 +56,7 @@ public abstract class GenericThread implements Runnable {
     }
 
     /**
-     * Returns true if the Thread is running, false otherwise
+     * Returns {@code true} if the Thread is running, {@code false} otherwise.
      */
     public boolean isRunning() {
         return this.running;

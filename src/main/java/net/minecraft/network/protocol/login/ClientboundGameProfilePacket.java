@@ -1,8 +1,6 @@
 package net.minecraft.network.protocol.login;
 
 import com.mojang.authlib.GameProfile;
-import java.util.UUID;
-import net.minecraft.core.SerializableUUID;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 
@@ -14,15 +12,7 @@ public class ClientboundGameProfilePacket implements Packet<ClientLoginPacketLis
     }
 
     public ClientboundGameProfilePacket(FriendlyByteBuf buffer) {
-        int[] is = new int[4];
-
-        for (int i = 0; i < is.length; i++) {
-            is[i] = buffer.readInt();
-        }
-
-        UUID uUID = SerializableUUID.uuidFromIntArray(is);
-        String string = buffer.readUtf(16);
-        this.gameProfile = new GameProfile(uUID, string);
+        this.gameProfile = buffer.readGameProfile();
     }
 
     /**
@@ -30,11 +20,7 @@ public class ClientboundGameProfilePacket implements Packet<ClientLoginPacketLis
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
-        for (int i : SerializableUUID.uuidToIntArray(this.gameProfile.getId())) {
-            buffer.writeInt(i);
-        }
-
-        buffer.writeUtf(this.gameProfile.getName());
+        buffer.writeGameProfile(this.gameProfile);
     }
 
     /**

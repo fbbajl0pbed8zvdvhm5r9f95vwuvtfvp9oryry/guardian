@@ -1,36 +1,70 @@
 package net.minecraft.server.packs.resources;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
-import java.io.FileNotFoundException;
+import com.mojang.logging.LogUtils;
 import java.io.IOException;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
+import org.slf4j.Logger;
 
 public class MultiPackResourceManager implements CloseableResourceManager {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final Map<String, FallbackResourceManager> namespacedManagers;
     private final List<PackResources> packs;
 
-    public MultiPackResourceManager(PackType type, List<PackResources> packResources) {
-        this.packs = List.copyOf(packResources);
+    public MultiPackResourceManager(PackType type, List<PackResources> packs) {
+        this.packs = List.copyOf(packs);
         Map<String, FallbackResourceManager> map = new HashMap<>();
+        List<String> list = packs.stream().flatMap(packResourcesx -> packResourcesx.getNamespaces(type).stream()).distinct().toList();
 
-        for (PackResources packResources2 : packResources) {
-            for (String string : packResources2.getNamespaces(type)) {
-                map.computeIfAbsent(string, stringx -> new FallbackResourceManager(type, stringx)).add(packResources2);
+        for (PackResources packResources : packs) {
+            ResourceFilterSection resourceFilterSection = this.getPackFilterSection(packResources);
+            Set<String> set = packResources.getNamespaces(type);
+            Predicate<ResourceLocation> predicate = resourceFilterSection != null
+                ? resourceLocation -> resourceFilterSection.isPathFiltered(resourceLocation.getPath())
+                : null;
+
+            for (String string : list) {
+                boolean bl = set.contains(string);
+                boolean bl2 = resourceFilterSection != null && resourceFilterSection.isNamespaceFiltered(string);
+                if (bl || bl2) {
+                    FallbackResourceManager fallbackResourceManager = map.get(string);
+                    if (fallbackResourceManager == null) {
+                        fallbackResourceManager = new FallbackResourceManager(type, string);
+                        map.put(string, fallbackResourceManager);
+                    }
+
+                    if (bl && bl2) {
+                        fallbackResourceManager.push(packResources, predicate);
+                    } else if (bl) {
+                        fallbackResourceManager.push(packResources);
+                    } else {
+                        fallbackResourceManager.pushFilterOnly(packResources.getName(), predicate);
+                    }
+                }
             }
         }
 
         this.namespacedManagers = map;
+    }
+
+    @Nullable
+    private ResourceFilterSection getPackFilterSection(PackResources packResources) {
+        try {
+            return packResources.getMetadataSection(ResourceFilterSection.SERIALIZER);
+        } catch (IOException iOException) {
+            LOGGER.error("Failed to get filter section from pack {}", packResources.getName());
+            return null;
+        }
     }
 
     @Override
@@ -39,42 +73,37 @@ public class MultiPackResourceManager implements CloseableResourceManager {
     }
 
     @Override
-    public Resource getResource(ResourceLocation resourceLocation) throws IOException {
-        ResourceManager resourceManager = this.namespacedManagers.get(resourceLocation.getNamespace());
-        if (resourceManager != null) {
-            return resourceManager.getResource(resourceLocation);
-        } else {
-            throw new FileNotFoundException(resourceLocation.toString());
-        }
+    public Optional<Resource> getResource(ResourceLocation location) {
+        ResourceManager resourceManager = this.namespacedManagers.get(location.getNamespace());
+        return resourceManager != null ? resourceManager.getResource(location) : Optional.empty();
     }
 
     @Override
-    public boolean hasResource(ResourceLocation path) {
-        ResourceManager resourceManager = this.namespacedManagers.get(path.getNamespace());
-        return resourceManager != null ? resourceManager.hasResource(path) : false;
+    public List<Resource> getResourceStack(ResourceLocation location) {
+        ResourceManager resourceManager = this.namespacedManagers.get(location.getNamespace());
+        return resourceManager != null ? resourceManager.getResourceStack(location) : List.of();
     }
 
     @Override
-    public List<Resource> getResources(ResourceLocation resourceLocation) throws IOException {
-        ResourceManager resourceManager = this.namespacedManagers.get(resourceLocation.getNamespace());
-        if (resourceManager != null) {
-            return resourceManager.getResources(resourceLocation);
-        } else {
-            throw new FileNotFoundException(resourceLocation.toString());
-        }
-    }
-
-    @Override
-    public Collection<ResourceLocation> listResources(String path, Predicate<String> filter) {
-        Set<ResourceLocation> set = Sets.newHashSet();
+    public Map<ResourceLocation, Resource> listResources(String path, Predicate<ResourceLocation> filter) {
+        Map<ResourceLocation, Resource> map = new TreeMap<>();
 
         for (FallbackResourceManager fallbackResourceManager : this.namespacedManagers.values()) {
-            set.addAll(fallbackResourceManager.listResources(path, filter));
+            map.putAll(fallbackResourceManager.listResources(path, filter));
         }
 
-        List<ResourceLocation> list = Lists.newArrayList(set);
-        Collections.sort(list);
-        return list;
+        return map;
+    }
+
+    @Override
+    public Map<ResourceLocation, List<Resource>> listResourceStacks(String path, Predicate<ResourceLocation> filter) {
+        Map<ResourceLocation, List<Resource>> map = new TreeMap<>();
+
+        for (FallbackResourceManager fallbackResourceManager : this.namespacedManagers.values()) {
+            map.putAll(fallbackResourceManager.listResourceStacks(path, filter));
+        }
+
+        return map;
     }
 
     @Override

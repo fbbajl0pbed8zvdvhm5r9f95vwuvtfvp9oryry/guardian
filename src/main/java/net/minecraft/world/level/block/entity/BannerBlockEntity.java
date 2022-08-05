@@ -5,10 +5,11 @@ import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.item.BlockItem;
@@ -35,7 +36,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
      * A list of all patterns stored on this banner.
      */
     @Nullable
-    private List<Pair<BannerPattern, DyeColor>> patterns;
+    private List<Pair<Holder<BannerPattern>, DyeColor>> patterns;
 
     public BannerBlockEntity(BlockPos pos, BlockState blockState) {
         super(BlockEntityType.BANNER, pos, blockState);
@@ -71,7 +72,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
 
     @Override
     public Component getName() {
-        return this.name != null ? this.name : new TranslatableComponent("block.minecraft.banner");
+        return this.name != null ? this.name : Component.translatable("block.minecraft.banner");
     }
 
     @Nullable
@@ -127,7 +128,7 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     /**
      * @return the patterns for this banner.
      */
-    public List<Pair<BannerPattern, DyeColor>> getPatterns() {
+    public List<Pair<Holder<BannerPattern>, DyeColor>> getPatterns() {
         if (this.patterns == null) {
             this.patterns = createPatterns(this.baseColor, this.itemPatterns);
         }
@@ -135,16 +136,16 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
         return this.patterns;
     }
 
-    public static List<Pair<BannerPattern, DyeColor>> createPatterns(DyeColor color, @Nullable ListTag listTag) {
-        List<Pair<BannerPattern, DyeColor>> list = Lists.newArrayList();
-        list.add(Pair.of(BannerPattern.BASE, color));
+    public static List<Pair<Holder<BannerPattern>, DyeColor>> createPatterns(DyeColor color, @Nullable ListTag listTag) {
+        List<Pair<Holder<BannerPattern>, DyeColor>> list = Lists.newArrayList();
+        list.add(Pair.of(Registry.BANNER_PATTERN.getHolderOrThrow(BannerPatterns.BASE), color));
         if (listTag != null) {
             for (int i = 0; i < listTag.size(); i++) {
                 CompoundTag compoundTag = listTag.getCompound(i);
-                BannerPattern bannerPattern = BannerPattern.byHash(compoundTag.getString("Pattern"));
-                if (bannerPattern != null) {
+                Holder<BannerPattern> holder = BannerPattern.byHash(compoundTag.getString("Pattern"));
+                if (holder != null) {
                     int j = compoundTag.getInt("Color");
-                    list.add(Pair.of(bannerPattern, DyeColor.byId(j)));
+                    list.add(Pair.of(holder, DyeColor.byId(j)));
                 }
             }
         }

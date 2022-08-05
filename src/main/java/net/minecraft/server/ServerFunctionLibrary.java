@@ -6,29 +6,28 @@ import com.google.common.collect.ImmutableMap.Builder;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
+import java.io.BufferedReader;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.tags.Tag;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 
 public class ServerFunctionLibrary implements PreparableReloadListener {
@@ -38,7 +37,7 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
     private static final int PATH_SUFFIX_LENGTH = ".mcfunction".length();
     private volatile Map<ResourceLocation, CommandFunction> functions = ImmutableMap.of();
     private final TagLoader<CommandFunction> tagsLoader = new TagLoader<>(this::getFunction, "tags/functions");
-    private volatile Map<ResourceLocation, Tag<CommandFunction>> tags = Map.of();
+    private volatile Map<ResourceLocation, Collection<CommandFunction>> tags = Map.of();
     private final int functionCompilationLevel;
     private final CommandDispatcher<CommandSourceStack> dispatcher;
 
@@ -50,8 +49,8 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
         return this.functions;
     }
 
-    public Tag<CommandFunction> getTag(ResourceLocation resourceLocation) {
-        return this.tags.getOrDefault(resourceLocation, Tag.empty());
+    public Collection<CommandFunction> getTag(ResourceLocation resourceLocation) {
+        return this.tags.getOrDefault(resourceLocation, List.of());
     }
 
     public Iterable<ResourceLocation> getAvailableTags() {
@@ -72,32 +71,33 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
         Executor backgroundExecutor,
         Executor gameExecutor
     ) {
-        CompletableFuture<Map<ResourceLocation, Tag.Builder>> completableFuture = CompletableFuture.supplyAsync(
+        CompletableFuture<Map<ResourceLocation, List<TagLoader.EntryWithSource>>> completableFuture = CompletableFuture.supplyAsync(
             () -> this.tagsLoader.load(resourceManager), backgroundExecutor
         );
-        CompletableFuture<Map<ResourceLocation, CompletableFuture<CommandFunction>>> completableFuture2 = CompletableFuture.<Collection<ResourceLocation>>supplyAsync(
-                () -> resourceManager.listResources("functions", string -> string.endsWith(".mcfunction")), backgroundExecutor
+        CompletableFuture<Map<ResourceLocation, CompletableFuture<CommandFunction>>> completableFuture2 = CompletableFuture.<Map<ResourceLocation, Resource>>supplyAsync(
+                () -> resourceManager.listResources("functions", resourceLocation -> resourceLocation.getPath().endsWith(".mcfunction")), backgroundExecutor
             )
             .thenCompose(
-                collection -> {
-                    Map<ResourceLocation, CompletableFuture<CommandFunction>> map = Maps.newHashMap();
+                map -> {
+                    Map<ResourceLocation, CompletableFuture<CommandFunction>> map2 = Maps.newHashMap();
                     CommandSourceStack commandSourceStack = new CommandSourceStack(
-                        CommandSource.NULL, Vec3.ZERO, Vec2.ZERO, null, this.functionCompilationLevel, "", TextComponent.EMPTY, null, null
+                        CommandSource.NULL, Vec3.ZERO, Vec2.ZERO, null, this.functionCompilationLevel, "", CommonComponents.EMPTY, null, null
                     );
 
-                    for (ResourceLocation resourceLocation : collection) {
+                    for (Entry<ResourceLocation, Resource> entry : map.entrySet()) {
+                        ResourceLocation resourceLocation = entry.getKey();
                         String string = resourceLocation.getPath();
                         ResourceLocation resourceLocation2 = new ResourceLocation(
                             resourceLocation.getNamespace(), string.substring(PATH_PREFIX_LENGTH, string.length() - PATH_SUFFIX_LENGTH)
                         );
-                        map.put(resourceLocation2, CompletableFuture.supplyAsync(() -> {
-                            List<String> list = readLines(resourceManager, resourceLocation);
+                        map2.put(resourceLocation2, CompletableFuture.supplyAsync(() -> {
+                            List<String> list = readLines(entry.getValue());
                             return CommandFunction.fromLines(resourceLocation2, this.dispatcher, commandSourceStack, list);
                         }, backgroundExecutor));
                     }
 
-                    CompletableFuture<?>[] completableFutures = map.values().toArray(new CompletableFuture[0]);
-                    return CompletableFuture.allOf(completableFutures).handle((void_, throwable) -> map);
+                    CompletableFuture<?>[] completableFutures = map2.values().toArray(new CompletableFuture[0]);
+                    return CompletableFuture.allOf(completableFutures).handle((void_, throwable) -> map2);
                 }
             );
         return completableFuture.thenCombine(completableFuture2, Pair::of).thenCompose(stage::wait).thenAcceptAsync(pair -> {
@@ -113,13 +113,13 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
                 return null;
             }).join());
             this.functions = builder.build();
-            this.tags = this.tagsLoader.build((Map<ResourceLocation, Tag.Builder>)pair.getFirst());
+            this.tags = this.tagsLoader.build((Map<ResourceLocation, List<TagLoader.EntryWithSource>>)pair.getFirst());
         }, gameExecutor);
     }
 
-    private static List<String> readLines(ResourceManager resourceManager, ResourceLocation resourceLocation) {
-        try (Resource resource = resourceManager.getResource(resourceLocation)) {
-            return IOUtils.readLines(resource.getInputStream(), StandardCharsets.UTF_8);
+    private static List<String> readLines(Resource resource) {
+        try (BufferedReader bufferedReader = resource.openAsReader()) {
+            return bufferedReader.lines().toList();
         } catch (IOException iOException) {
             throw new CompletionException(iOException);
         }

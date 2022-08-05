@@ -8,15 +8,18 @@ import net.minecraft.world.phys.BlockHitResult;
 public class ServerboundUseItemOnPacket implements Packet<ServerGamePacketListener> {
     private final BlockHitResult blockHit;
     private final InteractionHand hand;
+    private final int sequence;
 
-    public ServerboundUseItemOnPacket(InteractionHand hand, BlockHitResult blockHit) {
+    public ServerboundUseItemOnPacket(InteractionHand hand, BlockHitResult blockHit, int sequence) {
         this.hand = hand;
         this.blockHit = blockHit;
+        this.sequence = sequence;
     }
 
     public ServerboundUseItemOnPacket(FriendlyByteBuf buffer) {
         this.hand = buffer.readEnum(InteractionHand.class);
         this.blockHit = buffer.readBlockHitResult();
+        this.sequence = buffer.readVarInt();
     }
 
     /**
@@ -26,6 +29,7 @@ public class ServerboundUseItemOnPacket implements Packet<ServerGamePacketListen
     public void write(FriendlyByteBuf buffer) {
         buffer.writeEnum(this.hand);
         buffer.writeBlockHitResult(this.blockHit);
+        buffer.writeVarInt(this.sequence);
     }
 
     /**
@@ -41,6 +45,10 @@ public class ServerboundUseItemOnPacket implements Packet<ServerGamePacketListen
 
     public BlockHitResult getHitResult() {
         return this.blockHit;
+    }
+
+    public int getSequence() {
+        return this.sequence;
     }
 }
 

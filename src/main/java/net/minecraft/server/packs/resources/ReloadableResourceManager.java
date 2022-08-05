@@ -2,9 +2,9 @@ package net.minecraft.server.packs.resources;
 
 import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
-import java.io.IOException;
-import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -47,8 +47,8 @@ public class ReloadableResourceManager implements ResourceManager, AutoCloseable
     }
 
     @Override
-    public Resource getResource(ResourceLocation resourceLocation) throws IOException {
-        return this.resources.getResource(resourceLocation);
+    public Optional<Resource> getResource(ResourceLocation location) {
+        return this.resources.getResource(location);
     }
 
     @Override
@@ -57,18 +57,18 @@ public class ReloadableResourceManager implements ResourceManager, AutoCloseable
     }
 
     @Override
-    public boolean hasResource(ResourceLocation path) {
-        return this.resources.hasResource(path);
+    public List<Resource> getResourceStack(ResourceLocation location) {
+        return this.resources.getResourceStack(location);
     }
 
     @Override
-    public List<Resource> getResources(ResourceLocation resourceLocation) throws IOException {
-        return this.resources.getResources(resourceLocation);
-    }
-
-    @Override
-    public Collection<ResourceLocation> listResources(String path, Predicate<String> filter) {
+    public Map<ResourceLocation, Resource> listResources(String path, Predicate<ResourceLocation> filter) {
         return this.resources.listResources(path, filter);
+    }
+
+    @Override
+    public Map<ResourceLocation, List<Resource>> listResourceStacks(String path, Predicate<ResourceLocation> filter) {
+        return this.resources.listResourceStacks(path, filter);
     }
 
     @Override

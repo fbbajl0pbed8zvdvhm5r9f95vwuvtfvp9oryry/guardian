@@ -12,13 +12,14 @@ import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
+import java.util.Locale;
 import java.util.Map;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.server.ServerInterface;
 import net.minecraft.server.rcon.NetworkDataOutputStream;
 import net.minecraft.server.rcon.PktUtils;
+import net.minecraft.util.RandomSource;
 import org.slf4j.Logger;
 
 public class QueryThreadGs4 extends GenericThread {
@@ -198,7 +199,7 @@ public class QueryThreadGs4 extends GenericThread {
     }
 
     /**
-     * Returns true if the client has a valid auth, otherwise false
+     * Returns {@code true} if the client has a valid auth, otherwise {@code false}.
      */
     private Boolean validChallenge(DatagramPacket requestPacket) {
         SocketAddress socketAddress = requestPacket.getSocketAddress();
@@ -308,12 +309,12 @@ public class QueryThreadGs4 extends GenericThread {
             this.identBytes[2] = bs[5];
             this.identBytes[3] = bs[6];
             this.ident = new String(this.identBytes, StandardCharsets.UTF_8);
-            this.challenge = new Random().nextInt(16777216);
-            this.challengeBytes = String.format("\t%s%d\u0000", this.ident, this.challenge).getBytes(StandardCharsets.UTF_8);
+            this.challenge = RandomSource.create().nextInt(16777216);
+            this.challengeBytes = String.format(Locale.ROOT, "\t%s%d\u0000", this.ident, this.challenge).getBytes(StandardCharsets.UTF_8);
         }
 
         /**
-         * Returns true if the auth's creation timestamp is less than the given time, otherwise false
+         * Returns {@code true} if the auth's creation timestamp is less than the given time, otherwise {@code false}.
          */
         public Boolean before(long currentTime) {
             return this.time < currentTime;

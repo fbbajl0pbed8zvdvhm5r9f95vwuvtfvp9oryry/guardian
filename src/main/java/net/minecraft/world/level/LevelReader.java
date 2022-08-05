@@ -52,7 +52,7 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
 
     /**
      * Gets the biome at the given quart positions.
-     * Note that the coordinates passed into this method are 1/4 the scale of block coordinates. The noise biome is then used by the {@link net.minecraft.world.level.biome.BiomeZoomer} to produce a biome for each unique position, whilst only saving the biomes once per each 4x4x4 cube.
+     * Note that the coordinates passed into this method are 1/4 the scale of block coordinates.
      */
     @Override
     default Holder<Biome> getNoiseBiome(int x, int y, int z) {
@@ -110,9 +110,15 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
         return true;
     }
 
+    default float getPathfindingCostFromLightLevels(BlockPos blockPos) {
+        return this.getLightLevelDependentMagicValue(blockPos) - 0.5F;
+    }
+
     @Deprecated
-    default float getBrightness(BlockPos pos) {
-        return this.dimensionType().brightness(this.getMaxLocalRawBrightness(pos));
+    default float getLightLevelDependentMagicValue(BlockPos blockPos) {
+        float f = this.getMaxLocalRawBrightness(blockPos) / 15.0F;
+        float g = f / (4.0F - 3.0F * f);
+        return Mth.lerp(this.dimensionType().ambientLight(), g, 1.0F);
     }
 
     default int getDirectSignal(BlockPos pos, Direction direction) {

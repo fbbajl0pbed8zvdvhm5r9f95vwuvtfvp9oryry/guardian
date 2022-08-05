@@ -28,11 +28,7 @@ public class ClientboundResourcePackPacket implements Packet<ClientGamePacketLis
         this.url = buffer.readUtf();
         this.hash = buffer.readUtf(40);
         this.required = buffer.readBoolean();
-        if (buffer.readBoolean()) {
-            this.prompt = buffer.readComponent();
-        } else {
-            this.prompt = null;
-        }
+        this.prompt = buffer.readNullable(FriendlyByteBuf::readComponent);
     }
 
     /**
@@ -43,12 +39,7 @@ public class ClientboundResourcePackPacket implements Packet<ClientGamePacketLis
         buffer.writeUtf(this.url);
         buffer.writeUtf(this.hash);
         buffer.writeBoolean(this.required);
-        if (this.prompt != null) {
-            buffer.writeBoolean(true);
-            buffer.writeComponent(this.prompt);
-        } else {
-            buffer.writeBoolean(false);
-        }
+        buffer.writeNullable(this.prompt, FriendlyByteBuf::writeComponent);
     }
 
     /**

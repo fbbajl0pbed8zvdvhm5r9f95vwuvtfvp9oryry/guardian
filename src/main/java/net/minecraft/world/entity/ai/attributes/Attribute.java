@@ -11,7 +11,7 @@ public class Attribute {
      */
     private final double defaultValue;
     /**
-     * Whether or not the value of this attribute should be kept in sync on the client.
+     * Whether the value of this attribute should be kept in sync on the client.
      */
     private boolean syncable;
     /**
@@ -34,17 +34,17 @@ public class Attribute {
 
     /**
      * Checks if the attribute value should be kept in sync on the client.
-     * @return Whether or not the attribute value should be kept in sync on the client.
+     * @return Whether the attribute value should be kept in sync on the client.
      */
     public boolean isClientSyncable() {
         return this.syncable;
     }
 
     /**
-     * Sets whether or not the attribute value should be synced to the client.
+     * Sets whether the attribute value should be synced to the client.
      * @return The same attribute instance being modified.
      * 
-     * @param watch Whether or not the attribute value should be kept in sync.
+     * @param watch Whether the attribute value should be kept in sync.
      */
     public Attribute setSyncable(boolean watch) {
         this.syncable = watch;

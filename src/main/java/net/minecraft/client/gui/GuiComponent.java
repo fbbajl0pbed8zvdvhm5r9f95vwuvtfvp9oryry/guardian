@@ -1,6 +1,7 @@
 package net.minecraft.client.gui;
 
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -12,6 +13,7 @@ import com.mojang.math.Matrix4f;
 import java.util.function.BiConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
@@ -45,6 +47,21 @@ public abstract class GuiComponent {
         fill(poseStack, x, minY + 1, x + 1, maxY, color);
     }
 
+    public static void enableScissor(int i, int j, int k, int l) {
+        Window window = Minecraft.getInstance().getWindow();
+        int m = window.getHeight();
+        double d = window.getGuiScale();
+        double e = i * d;
+        double f = m - l * d;
+        double g = (k - i) * d;
+        double h = (l - j) * d;
+        RenderSystem.enableScissor((int)e, (int)f, Math.max(0, (int)g), Math.max(0, (int)h));
+    }
+
+    public static void disableScissor() {
+        RenderSystem.disableScissor();
+    }
+
     public static void fill(PoseStack poseStack, int minX, int minY, int maxX, int maxY, int color) {
         innerFill(poseStack.last().pose(), minX, minY, maxX, maxY, color);
     }
@@ -76,8 +93,7 @@ public abstract class GuiComponent {
         bufferBuilder.vertex(matrix, maxX, maxY, 0.0F).color(g, h, k, f).endVertex();
         bufferBuilder.vertex(matrix, maxX, minY, 0.0F).color(g, h, k, f).endVertex();
         bufferBuilder.vertex(matrix, minX, minY, 0.0F).color(g, h, k, f).endVertex();
-        bufferBuilder.end();
-        BufferUploader.end(bufferBuilder);
+        BufferUploader.drawWithShader(bufferBuilder.end());
         RenderSystem.enableTexture();
         RenderSystem.disableBlend();
     }
@@ -215,8 +231,7 @@ public abstract class GuiComponent {
         bufferBuilder.vertex(matrix, x2, y2, blitOffset).uv(maxU, maxV).endVertex();
         bufferBuilder.vertex(matrix, x2, y1, blitOffset).uv(maxU, minV).endVertex();
         bufferBuilder.vertex(matrix, x1, y1, blitOffset).uv(minU, minV).endVertex();
-        bufferBuilder.end();
-        BufferUploader.end(bufferBuilder);
+        BufferUploader.drawWithShader(bufferBuilder.end());
     }
 
     public int getBlitOffset() {

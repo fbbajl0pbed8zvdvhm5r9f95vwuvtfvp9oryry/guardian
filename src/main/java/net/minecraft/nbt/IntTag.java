@@ -7,9 +7,9 @@ import java.io.IOException;
 public class IntTag extends NumericTag {
     private static final int SELF_SIZE_IN_BITS = 96;
     public static final TagType<IntTag> TYPE = new TagType.StaticSize<IntTag>() {
-        public IntTag load(DataInput input, int depth, NbtAccounter accounter) throws IOException {
-            accounter.accountBits(96L);
-            return IntTag.valueOf(input.readInt());
+        public IntTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
+            nbtAccounter.accountBits(96L);
+            return IntTag.valueOf(dataInput.readInt());
         }
 
         @Override

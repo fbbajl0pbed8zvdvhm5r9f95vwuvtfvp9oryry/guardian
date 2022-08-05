@@ -2,9 +2,9 @@ package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
 import java.util.Optional;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.levelgen.feature.configurations.PointedDripstoneConfiguration;
 
@@ -23,16 +23,16 @@ public class PointedDripstoneFeature extends Feature<PointedDripstoneConfigurati
     public boolean place(FeaturePlaceContext<PointedDripstoneConfiguration> context) {
         LevelAccessor levelAccessor = context.level();
         BlockPos blockPos = context.origin();
-        Random random = context.random();
+        RandomSource randomSource = context.random();
         PointedDripstoneConfiguration pointedDripstoneConfiguration = context.config();
-        Optional<Direction> optional = getTipDirection(levelAccessor, blockPos, random);
+        Optional<Direction> optional = getTipDirection(levelAccessor, blockPos, randomSource);
         if (optional.isEmpty()) {
             return false;
         }
 
         BlockPos blockPos2 = blockPos.relative(optional.get().getOpposite());
-        createPatchOfDripstoneBlocks(levelAccessor, random, blockPos2, pointedDripstoneConfiguration);
-        int i = random.nextFloat() < pointedDripstoneConfiguration.chanceOfTallerDripstone
+        createPatchOfDripstoneBlocks(levelAccessor, randomSource, blockPos2, pointedDripstoneConfiguration);
+        int i = randomSource.nextFloat() < pointedDripstoneConfiguration.chanceOfTallerDripstone
                 && DripstoneUtils.isEmptyOrWater(levelAccessor.getBlockState(blockPos.relative(optional.get())))
             ? 2
             : 1;
@@ -40,7 +40,7 @@ public class PointedDripstoneFeature extends Feature<PointedDripstoneConfigurati
         return true;
     }
 
-    private static Optional<Direction> getTipDirection(LevelAccessor level, BlockPos pos, Random random) {
+    private static Optional<Direction> getTipDirection(LevelAccessor level, BlockPos pos, RandomSource random) {
         boolean bl = DripstoneUtils.isDripstoneBase(level.getBlockState(pos.above()));
         boolean bl2 = DripstoneUtils.isDripstoneBase(level.getBlockState(pos.below()));
         if (bl && bl2) {
@@ -52,7 +52,7 @@ public class PointedDripstoneFeature extends Feature<PointedDripstoneConfigurati
         }
     }
 
-    private static void createPatchOfDripstoneBlocks(LevelAccessor level, Random random, BlockPos pos, PointedDripstoneConfiguration config) {
+    private static void createPatchOfDripstoneBlocks(LevelAccessor level, RandomSource random, BlockPos pos, PointedDripstoneConfiguration config) {
         DripstoneUtils.placeDripstoneBlockIfPossible(level, pos);
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {

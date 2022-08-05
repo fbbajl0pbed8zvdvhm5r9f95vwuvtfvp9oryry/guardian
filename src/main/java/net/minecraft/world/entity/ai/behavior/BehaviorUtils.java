@@ -65,26 +65,33 @@ public class BehaviorUtils {
     }
 
     public static void setWalkAndLookTargetMemories(LivingEntity livingEntity, Entity target, float speed, int distance) {
-        WalkTarget walkTarget = new WalkTarget(new EntityTracker(target, false), speed, distance);
-        livingEntity.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(target, true));
-        livingEntity.getBrain().setMemory(MemoryModuleType.WALK_TARGET, walkTarget);
+        setWalkAndLookTargetMemories(livingEntity, new EntityTracker(target, true), speed, distance);
     }
 
     public static void setWalkAndLookTargetMemories(LivingEntity livingEntity, BlockPos pos, float speed, int distance) {
-        WalkTarget walkTarget = new WalkTarget(new BlockPosTracker(pos), speed, distance);
-        livingEntity.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new BlockPosTracker(pos));
-        livingEntity.getBrain().setMemory(MemoryModuleType.WALK_TARGET, walkTarget);
+        setWalkAndLookTargetMemories(livingEntity, new BlockPosTracker(pos), speed, distance);
+    }
+
+    public static void setWalkAndLookTargetMemories(LivingEntity entity, PositionTracker positionTracker, float speedModifier, int closeEnoughDist) {
+        WalkTarget walkTarget = new WalkTarget(positionTracker, speedModifier, closeEnoughDist);
+        entity.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, positionTracker);
+        entity.getBrain().setMemory(MemoryModuleType.WALK_TARGET, walkTarget);
     }
 
     public static void throwItem(LivingEntity livingEntity, ItemStack stack, Vec3 offset) {
-        double d = livingEntity.getEyeY() - 0.3F;
-        ItemEntity itemEntity = new ItemEntity(livingEntity.level, livingEntity.getX(), d, livingEntity.getZ(), stack);
-        float f = 0.3F;
-        Vec3 vec3 = offset.subtract(livingEntity.position());
-        vec3 = vec3.normalize().scale(0.3F);
-        itemEntity.setDeltaMovement(vec3);
+        Vec3 vec3 = new Vec3(0.3F, 0.3F, 0.3F);
+        throwItem(livingEntity, stack, offset, vec3, 0.3F);
+    }
+
+    public static void throwItem(LivingEntity entity, ItemStack stack, Vec3 vec3, Vec3 vec32, float yOffset) {
+        double d = entity.getEyeY() - yOffset;
+        ItemEntity itemEntity = new ItemEntity(entity.level, entity.getX(), d, entity.getZ(), stack);
+        itemEntity.setThrower(entity.getUUID());
+        Vec3 vec33 = vec3.subtract(entity.position());
+        vec33 = vec33.normalize().multiply(vec32.x, vec32.y, vec32.z);
+        itemEntity.setDeltaMovement(vec33);
         itemEntity.setDefaultPickUpDelay();
-        livingEntity.level.addFreshEntity(itemEntity);
+        entity.level.addFreshEntity(itemEntity);
     }
 
     public static SectionPos findSectionClosestToVillage(ServerLevel serverLevel, SectionPos sectionPos, int radius) {
@@ -101,13 +108,8 @@ public class BehaviorUtils {
             int i = projectileWeaponItem.getDefaultProjectileRange() - cooldown;
             return mob.closerThan(target, i);
         } else {
-            return isWithinMeleeAttackRange(mob, target);
+            return mob.isWithinMeleeAttackRange(target);
         }
-    }
-
-    public static boolean isWithinMeleeAttackRange(Mob mob, LivingEntity entity) {
-        double d = mob.distanceToSqr(entity.getX(), entity.getY(), entity.getZ());
-        return d <= mob.getMeleeAttackRangeSqr(entity);
     }
 
     public static boolean isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(LivingEntity livingEntity, LivingEntity target, double distance) {
@@ -171,6 +173,10 @@ public class BehaviorUtils {
         }
 
         return vec3;
+    }
+
+    public static boolean isBreeding(LivingEntity entity) {
+        return entity.getBrain().hasMemoryValue(MemoryModuleType.BREED_TARGET);
     }
 }
 

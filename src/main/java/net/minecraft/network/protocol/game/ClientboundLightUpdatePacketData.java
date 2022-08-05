@@ -21,7 +21,7 @@ public class ClientboundLightUpdatePacketData {
     private final boolean trustEdges;
 
     public ClientboundLightUpdatePacketData(
-        ChunkPos chunkPos, LevelLightEngine levelLightEngine, @Nullable BitSet bitSet, @Nullable BitSet bitSet2, boolean trustEdges
+        ChunkPos chunkPos, LevelLightEngine levelLightEngine, @Nullable BitSet skyLight, @Nullable BitSet blockLight, boolean trustEdges
     ) {
         this.trustEdges = trustEdges;
         this.skyYMask = new BitSet();
@@ -32,11 +32,11 @@ public class ClientboundLightUpdatePacketData {
         this.blockUpdates = Lists.newArrayList();
 
         for (int i = 0; i < levelLightEngine.getLightSectionCount(); i++) {
-            if (bitSet == null || bitSet.get(i)) {
+            if (skyLight == null || skyLight.get(i)) {
                 this.prepareSectionData(chunkPos, levelLightEngine, LightLayer.SKY, i, this.skyYMask, this.emptySkyYMask, this.skyUpdates);
             }
 
-            if (bitSet2 == null || bitSet2.get(i)) {
+            if (blockLight == null || blockLight.get(i)) {
                 this.prepareSectionData(chunkPos, levelLightEngine, LightLayer.BLOCK, i, this.blockYMask, this.emptyBlockYMask, this.blockUpdates);
             }
         }
@@ -63,15 +63,15 @@ public class ClientboundLightUpdatePacketData {
     }
 
     private void prepareSectionData(
-        ChunkPos chunkPos, LevelLightEngine levelLightEngine, LightLayer lightLayer, int i, BitSet bitSet, BitSet bitSet2, List<byte[]> list
+        ChunkPos chunkPos, LevelLightEngine levelLightEngine, LightLayer lightLayer, int i, BitSet skyLight, BitSet blockLight, List<byte[]> list
     ) {
         DataLayer dataLayer = levelLightEngine.getLayerListener(lightLayer)
             .getDataLayerData(SectionPos.of(chunkPos, levelLightEngine.getMinLightSection() + i));
         if (dataLayer != null) {
             if (dataLayer.isEmpty()) {
-                bitSet2.set(i);
+                blockLight.set(i);
             } else {
-                bitSet.set(i);
+                skyLight.set(i);
                 list.add((byte[])dataLayer.getData().clone());
             }
         }

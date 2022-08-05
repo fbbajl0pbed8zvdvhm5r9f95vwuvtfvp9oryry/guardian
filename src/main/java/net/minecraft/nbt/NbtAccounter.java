@@ -2,10 +2,6 @@ package net.minecraft.nbt;
 
 public class NbtAccounter {
     public static final NbtAccounter UNLIMITED = new NbtAccounter(0L) {
-        /**
-         * Adds the bits to the current number of read bytes. If the number of bytes is greater than the stored quota, an exception will occur.
-         * @throws RuntimeException if the number of {@code usage} bytes exceed the number of {@code quota} bytes
-         */
         @Override
         public void accountBits(long bits) {
         }

@@ -15,8 +15,9 @@ public class ClientboundCustomSoundPacket implements Packet<ClientGamePacketList
     private final int z;
     private final float volume;
     private final float pitch;
+    private final long seed;
 
-    public ClientboundCustomSoundPacket(ResourceLocation name, SoundSource source, Vec3 position, float volume, float pitch) {
+    public ClientboundCustomSoundPacket(ResourceLocation name, SoundSource source, Vec3 position, float volume, float pitch, long seed) {
         this.name = name;
         this.source = source;
         this.x = (int)(position.x * 8.0);
@@ -24,6 +25,7 @@ public class ClientboundCustomSoundPacket implements Packet<ClientGamePacketList
         this.z = (int)(position.z * 8.0);
         this.volume = volume;
         this.pitch = pitch;
+        this.seed = seed;
     }
 
     public ClientboundCustomSoundPacket(FriendlyByteBuf buffer) {
@@ -34,6 +36,7 @@ public class ClientboundCustomSoundPacket implements Packet<ClientGamePacketList
         this.z = buffer.readInt();
         this.volume = buffer.readFloat();
         this.pitch = buffer.readFloat();
+        this.seed = buffer.readLong();
     }
 
     /**
@@ -48,6 +51,7 @@ public class ClientboundCustomSoundPacket implements Packet<ClientGamePacketList
         buffer.writeInt(this.z);
         buffer.writeFloat(this.volume);
         buffer.writeFloat(this.pitch);
+        buffer.writeLong(this.seed);
     }
 
     public ResourceLocation getName() {
@@ -76,6 +80,10 @@ public class ClientboundCustomSoundPacket implements Packet<ClientGamePacketList
 
     public float getPitch() {
         return this.pitch;
+    }
+
+    public long getSeed() {
+        return this.seed;
     }
 
     /**

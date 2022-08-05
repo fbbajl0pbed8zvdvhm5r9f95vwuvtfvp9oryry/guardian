@@ -6,7 +6,6 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.Map.Entry;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -16,6 +15,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.WeightedRandom;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -33,6 +33,7 @@ import org.apache.commons.lang3.mutable.MutableInt;
 public class EnchantmentHelper {
     private static final String TAG_ENCH_ID = "id";
     private static final String TAG_ENCH_LEVEL = "lvl";
+    private static final float SWIFT_SNEAK_EXTRA_FACTOR = 0.15F;
 
     public static CompoundTag storeEnchantment(@Nullable ResourceLocation id, int level) {
         CompoundTag compoundTag = new CompoundTag();
@@ -209,6 +210,10 @@ public class EnchantmentHelper {
         return i;
     }
 
+    public static float getSneakingSpeedBonus(LivingEntity livingEntity) {
+        return getEnchantmentLevel(Enchantments.SWIFT_SNEAK, livingEntity) * 0.15F;
+    }
+
     /**
      * Returns the Knockback modifier of the enchantment on the players held item.
      */
@@ -313,7 +318,7 @@ public class EnchantmentHelper {
     /**
      * Returns the enchantability of itemstack, using a separate calculation for each enchantNum (0, 1 or 2), cutting to the max enchantability power of the table, which is locked to a max of 15.
      */
-    public static int getEnchantmentCost(Random rand, int enchantNum, int power, ItemStack stack) {
+    public static int getEnchantmentCost(RandomSource random, int enchantNum, int power, ItemStack stack) {
         Item item = stack.getItem();
         int i = item.getEnchantmentValue();
         if (i <= 0) {
@@ -324,7 +329,7 @@ public class EnchantmentHelper {
             power = 15;
         }
 
-        int j = rand.nextInt(8) + 1 + (power >> 1) + rand.nextInt(power + 1);
+        int j = random.nextInt(8) + 1 + (power >> 1) + random.nextInt(power + 1);
         if (enchantNum == 0) {
             return Math.max(j / 3, 1);
         } else {
@@ -333,9 +338,9 @@ public class EnchantmentHelper {
     }
 
     /**
-     * Applys a random enchantment to the specified item.
+     * Applies a random enchantment to the specified item.
      */
-    public static ItemStack enchantItem(Random random, ItemStack stack, int level, boolean allowTreasure) {
+    public static ItemStack enchantItem(RandomSource random, ItemStack stack, int level, boolean allowTreasure) {
         List<EnchantmentInstance> list = selectEnchantment(random, stack, level, allowTreasure);
         boolean bl = stack.is(Items.BOOK);
         if (bl) {
@@ -356,7 +361,7 @@ public class EnchantmentHelper {
     /**
      * Create a list of random EnchantmentData (enchantments) that can be added together to the ItemStack, the 3rd parameter is the total enchantability level.
      */
-    public static List<EnchantmentInstance> selectEnchantment(Random random, ItemStack itemStack, int level, boolean allowTreasure) {
+    public static List<EnchantmentInstance> selectEnchantment(RandomSource random, ItemStack itemStack, int level, boolean allowTreasure) {
         List<EnchantmentInstance> list = Lists.newArrayList();
         Item item = itemStack.getItem();
         int i = item.getEnchantmentValue();

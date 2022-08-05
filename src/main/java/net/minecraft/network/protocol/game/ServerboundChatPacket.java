@@ -1,22 +1,25 @@
 package net.minecraft.network.protocol.game;
 
+import java.time.Instant;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.LastSeenMessages;
+import net.minecraft.network.chat.MessageSignature;
+import net.minecraft.network.chat.MessageSigner;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.server.level.ServerPlayer;
 
-public class ServerboundChatPacket implements Packet<ServerGamePacketListener> {
-    private static final int MAX_MESSAGE_LENGTH = 256;
-    private final String message;
-
-    public ServerboundChatPacket(String message) {
-        if (message.length() > 256) {
-            message = message.substring(0, 256);
-        }
-
-        this.message = message;
-    }
-
+public record ServerboundChatPacket(
+    String message, Instant timeStamp, long salt, MessageSignature signature, boolean signedPreview, LastSeenMessages.Update lastSeenMessages
+) implements Packet<ServerGamePacketListener> {
     public ServerboundChatPacket(FriendlyByteBuf buffer) {
-        this.message = buffer.readUtf(256);
+        this(
+            buffer.readUtf(256),
+            buffer.readInstant(),
+            buffer.readLong(),
+            new MessageSignature(buffer),
+            buffer.readBoolean(),
+            new LastSeenMessages.Update(buffer)
+        );
     }
 
     /**
@@ -24,7 +27,12 @@ public class ServerboundChatPacket implements Packet<ServerGamePacketListener> {
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeUtf(this.message);
+        buffer.writeUtf(this.message, 256);
+        buffer.writeInstant(this.timeStamp);
+        buffer.writeLong(this.salt);
+        this.signature.write(buffer);
+        buffer.writeBoolean(this.signedPreview);
+        this.lastSeenMessages.write(buffer);
     }
 
     /**
@@ -34,8 +42,8 @@ public class ServerboundChatPacket implements Packet<ServerGamePacketListener> {
         handler.handleChat(this);
     }
 
-    public String getMessage() {
-        return this.message;
+    public MessageSigner getSigner(ServerPlayer player) {
+        return new MessageSigner(player.getUUID(), this.timeStamp, this.salt);
     }
 }
 

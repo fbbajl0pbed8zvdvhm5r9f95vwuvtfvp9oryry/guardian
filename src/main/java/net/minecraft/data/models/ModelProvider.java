@@ -2,8 +2,6 @@ package net.minecraft.data.models;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.mojang.logging.LogUtils;
 import java.nio.file.Path;
@@ -11,14 +9,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
-import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 import net.minecraft.core.Registry;
+import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
-import net.minecraft.data.HashCache;
 import net.minecraft.data.models.blockstates.BlockStateGenerator;
 import net.minecraft.data.models.model.DelegatedModel;
 import net.minecraft.data.models.model.ModelLocationUtils;
@@ -29,19 +26,16 @@ import org.slf4j.Logger;
 
 public class ModelProvider implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-    private final DataGenerator generator;
+    private final DataGenerator.PathProvider blockStatePathProvider;
+    private final DataGenerator.PathProvider modelPathProvider;
 
     public ModelProvider(DataGenerator generator) {
-        this.generator = generator;
+        this.blockStatePathProvider = generator.createPathProvider(DataGenerator.Target.RESOURCE_PACK, "blockstates");
+        this.modelPathProvider = generator.createPathProvider(DataGenerator.Target.RESOURCE_PACK, "models");
     }
 
-    /**
-     * Performs this provider's action.
-     */
     @Override
-    public void run(HashCache cache) {
-        Path path = this.generator.getOutputFolder();
+    public void run(CachedOutput output) {
         Map<Block, BlockStateGenerator> map = Maps.newHashMap();
         Consumer<BlockStateGenerator> consumer = blockStateGenerator -> {
             Block block = blockStateGenerator.getBlock();
@@ -61,7 +55,7 @@ public class ModelProvider implements DataProvider {
         Consumer<Item> consumer2 = set::add;
         new BlockModelGenerators(consumer, biConsumer, consumer2).run();
         new ItemModelGenerators(biConsumer).run();
-        List<Block> list = Registry.BLOCK.stream().filter(block -> !map.containsKey(block)).collect(Collectors.toList());
+        List<Block> list = Registry.BLOCK.stream().filter(block -> !map.containsKey(block)).toList();
         if (!list.isEmpty()) {
             throw new IllegalStateException("Missing blockstate definitions for: " + list);
         }
@@ -79,31 +73,20 @@ public class ModelProvider implements DataProvider {
                 }
             }
         });
-        this.saveCollection(cache, path, map, ModelProvider::createBlockStatePath);
-        this.saveCollection(cache, path, map2, ModelProvider::createModelPath);
+        this.saveCollection(output, map, block -> this.blockStatePathProvider.json(block.builtInRegistryHolder().key().location()));
+        this.saveCollection(output, map2, this.modelPathProvider::json);
     }
 
-    private <T> void saveCollection(
-        HashCache cache, Path rootPath, Map<T, ? extends Supplier<JsonElement>> objectToJsonMap, BiFunction<Path, T, Path> resolveObjectPath
-    ) {
+    private <T> void saveCollection(CachedOutput output, Map<T, ? extends Supplier<JsonElement>> objectToJsonMap, Function<T, Path> resolveObjectPath) {
         objectToJsonMap.forEach((object, supplier) -> {
-            Path path2 = resolveObjectPath.apply(rootPath, (T)object);
+            Path path = resolveObjectPath.apply((T)object);
 
             try {
-                DataProvider.save(GSON, cache, supplier.get(), path2);
+                DataProvider.saveStable(output, supplier.get(), path);
             } catch (Exception exception) {
-                LOGGER.error("Couldn't save {}", path2, exception);
+                LOGGER.error("Couldn't save {}", path, exception);
             }
         });
-    }
-
-    private static Path createBlockStatePath(Path rootPath, Block block) {
-        ResourceLocation resourceLocation = Registry.BLOCK.getKey(block);
-        return rootPath.resolve("assets/" + resourceLocation.getNamespace() + "/blockstates/" + resourceLocation.getPath() + ".json");
-    }
-
-    private static Path createModelPath(Path rootPath, ResourceLocation modelLocation) {
-        return rootPath.resolve("assets/" + modelLocation.getNamespace() + "/models/" + modelLocation.getPath() + ".json");
     }
 
     /**

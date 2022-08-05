@@ -58,10 +58,10 @@ public class ProfiledReloadInstance extends SimpleReloadInstance<ProfiledReloadI
             alsoWaitedFor
         );
         this.total.start();
-        this.allDone.thenAcceptAsync(this::finish, gameExecutor);
+        this.allDone = this.allDone.thenApplyAsync(this::finish, gameExecutor);
     }
 
-    private void finish(List<ProfiledReloadInstance.State> datapoints) {
+    private List<ProfiledReloadInstance.State> finish(List<ProfiledReloadInstance.State> datapoints) {
         this.total.stop();
         int i = 0;
         LOGGER.info("Resource reload finished after {} ms", this.total.elapsed(TimeUnit.MILLISECONDS));
@@ -78,6 +78,7 @@ public class ProfiledReloadInstance extends SimpleReloadInstance<ProfiledReloadI
         }
 
         LOGGER.info("Total blocking time: {} ms", i);
+        return datapoints;
     }
 
     public static class State {
@@ -87,11 +88,11 @@ public class ProfiledReloadInstance extends SimpleReloadInstance<ProfiledReloadI
         final AtomicLong preparationNanos;
         final AtomicLong reloadNanos;
 
-        State(String name, ProfileResults preparationResult, ProfileResults reloadResult, AtomicLong preparationNanos, AtomicLong reloadNanos) {
+        State(String name, ProfileResults preperationResult, ProfileResults reloadResult, AtomicLong preperationNanos, AtomicLong reloadNanos) {
             this.name = name;
-            this.preparationResult = preparationResult;
+            this.preparationResult = preperationResult;
             this.reloadResult = reloadResult;
-            this.preparationNanos = preparationNanos;
+            this.preparationNanos = preperationNanos;
             this.reloadNanos = reloadNanos;
         }
     }

@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.monster;
 
 import com.google.common.collect.Sets;
-import java.util.Random;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -17,6 +16,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -91,7 +91,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         this.setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, 0.0F);
     }
 
-    public static boolean checkStriderSpawnRules(EntityType<Strider> strider, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+    public static boolean checkStriderSpawnRules(EntityType<Strider> strider, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
 
         do {
@@ -189,16 +189,6 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         return this.getBbHeight() - 0.19 + 0.12F * Mth.cos(g * 1.5F) * 2.0F * f;
     }
 
-    /**
-     * returns true if all the conditions for steering the entity are met. For pigs, this is true if it is being ridden by a player and the player is holding a carrot-on-a-stick
-     */
-    @Override
-    public boolean canBeControlledByRider() {
-        return !(this.getControllingPassenger() instanceof Player player)
-            ? false
-            : player.getMainHandItem().is(Items.WARPED_FUNGUS_ON_A_STICK) || player.getOffhandItem().is(Items.WARPED_FUNGUS_ON_A_STICK);
-    }
-
     @Override
     public boolean checkSpawnObstruction(LevelReader level) {
         return level.isUnobstructed(this);
@@ -210,7 +200,14 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     @Nullable
     @Override
     public Entity getControllingPassenger() {
-        return this.getFirstPassenger();
+        Entity entity = this.getFirstPassenger();
+        return entity != null && this.canBeControlledBy(entity) ? entity : null;
+    }
+
+    private boolean canBeControlledBy(Entity entity) {
+        return !(entity instanceof Player player)
+            ? false
+            : player.getMainHandItem().is(Items.WARPED_FUNGUS_ON_A_STICK) || player.getOffhandItem().is(Items.WARPED_FUNGUS_ON_A_STICK);
     }
 
     @Override
@@ -312,10 +309,15 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
             this.playSound(SoundEvents.STRIDER_RETREAT, 1.0F, this.getVoicePitch());
         }
 
-        BlockState blockState = this.level.getBlockState(this.blockPosition());
-        BlockState blockState2 = this.getBlockStateOn();
-        boolean bl = blockState.is(BlockTags.STRIDER_WARM_BLOCKS) || blockState2.is(BlockTags.STRIDER_WARM_BLOCKS) || this.getFluidHeight(FluidTags.LAVA) > 0.0;
-        this.setSuffocating(!bl);
+        if (!this.isNoAi()) {
+            BlockState blockState = this.level.getBlockState(this.blockPosition());
+            BlockState blockState2 = this.getBlockStateOnLegacy();
+            boolean bl = blockState.is(BlockTags.STRIDER_WARM_BLOCKS)
+                || blockState2.is(BlockTags.STRIDER_WARM_BLOCKS)
+                || this.getFluidHeight(FluidTags.LAVA) > 0.0;
+            this.setSuffocating(!bl);
+        }
+
         super.tick();
         this.floatStrider();
         this.checkInsideBlocks();
@@ -376,7 +378,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     }
 
     /**
-     * Returns true if the entity is on fire. Used by render to add the fire effect on rendering.
+     * Returns {@code true} if the entity is on fire. Used by render to add the fire effect on rendering.
      */
     @Override
     public boolean isOnFire() {
@@ -465,12 +467,13 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
             return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
         }
 
-        if (this.random.nextInt(30) == 0) {
+        RandomSource randomSource = level.getRandom();
+        if (randomSource.nextInt(30) == 0) {
             Mob mob = EntityType.ZOMBIFIED_PIGLIN.create(level.getLevel());
-            spawnData = this.spawnJockey(level, difficulty, mob, new Zombie.ZombieGroupData(Zombie.getSpawnAsBabyOdds(this.random), false));
+            spawnData = this.spawnJockey(level, difficulty, mob, new Zombie.ZombieGroupData(Zombie.getSpawnAsBabyOdds(randomSource), false));
             mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.WARPED_FUNGUS_ON_A_STICK));
             this.equipSaddle(null);
-        } else if (this.random.nextInt(10) == 0) {
+        } else if (randomSource.nextInt(10) == 0) {
             AgeableMob ageableMob = EntityType.STRIDER.create(level.getLevel());
             ageableMob.setAge(-24000);
             spawnData = this.spawnJockey(level, difficulty, ageableMob, null);
@@ -523,7 +526,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         }
 
         /**
-         * Return true to set given position as destination
+         * Return {@code true} to set given position as destination
          */
         @Override
         protected boolean isValidTarget(LevelReader level, BlockPos pos) {
@@ -539,6 +542,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         @Override
         protected PathFinder createPathFinder(int maxVisitedNodes) {
             this.nodeEvaluator = new WalkNodeEvaluator();
+            this.nodeEvaluator.setCanPassDoors(true);
             return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
         }
 

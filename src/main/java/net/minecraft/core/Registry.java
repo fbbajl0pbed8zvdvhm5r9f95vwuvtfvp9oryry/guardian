@@ -13,7 +13,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Random;
 import java.util.Set;
 import java.util.Map.Entry;
 import java.util.function.Function;
@@ -22,9 +21,12 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
+import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.data.BuiltinRegistries;
+import net.minecraft.network.chat.ChatType;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
@@ -34,6 +36,7 @@ import net.minecraft.stats.StatType;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.FloatProviderType;
 import net.minecraft.util.valueproviders.IntProviderType;
 import net.minecraft.world.effect.MobEffect;
@@ -44,12 +47,18 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
-import net.minecraft.world.entity.decoration.Motive;
+import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.entity.animal.CatVariant;
+import net.minecraft.world.entity.animal.FrogVariant;
+import net.minecraft.world.entity.decoration.PaintingVariant;
+import net.minecraft.world.entity.decoration.PaintingVariants;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.entity.schedule.Schedule;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.Instrument;
+import net.minecraft.world.item.Instruments;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
@@ -61,10 +70,14 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.BiomeSources;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BannerPattern;
+import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.ChunkGenerators;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
@@ -78,18 +91,21 @@ import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicateType;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.carver.WorldCarver;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
-import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.StructureFeature;
 import net.minecraft.world.level.levelgen.feature.featuresize.FeatureSizeType;
 import net.minecraft.world.level.levelgen.feature.foliageplacers.FoliagePlacerType;
+import net.minecraft.world.level.levelgen.feature.rootplacers.RootPlacerType;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProviderType;
 import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
 import net.minecraft.world.level.levelgen.feature.trunkplacers.TrunkPlacerType;
+import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorPreset;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProviderType;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
+import net.minecraft.world.level.levelgen.presets.WorldPreset;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
+import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElementType;
@@ -134,7 +150,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     public static final ResourceKey<Registry<Potion>> POTION_REGISTRY = createRegistryKey("potion");
     public static final ResourceKey<Registry<ParticleType<?>>> PARTICLE_TYPE_REGISTRY = createRegistryKey("particle_type");
     public static final ResourceKey<Registry<BlockEntityType<?>>> BLOCK_ENTITY_TYPE_REGISTRY = createRegistryKey("block_entity_type");
-    public static final ResourceKey<Registry<Motive>> MOTIVE_REGISTRY = createRegistryKey("motive");
+    public static final ResourceKey<Registry<PaintingVariant>> PAINTING_VARIANT_REGISTRY = createRegistryKey("painting_variant");
     public static final ResourceKey<Registry<ResourceLocation>> CUSTOM_STAT_REGISTRY = createRegistryKey("custom_stat");
     public static final ResourceKey<Registry<ChunkStatus>> CHUNK_STATUS_REGISTRY = createRegistryKey("chunk_status");
     public static final ResourceKey<Registry<RuleTestType<?>>> RULE_TEST_REGISTRY = createRegistryKey("rule_test");
@@ -159,6 +175,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     public static final ResourceKey<Registry<LootNumberProviderType>> LOOT_NUMBER_PROVIDER_REGISTRY = createRegistryKey("loot_number_provider_type");
     public static final ResourceKey<Registry<LootNbtProviderType>> LOOT_NBT_PROVIDER_REGISTRY = createRegistryKey("loot_nbt_provider_type");
     public static final ResourceKey<Registry<LootScoreProviderType>> LOOT_SCORE_PROVIDER_REGISTRY = createRegistryKey("loot_score_provider_type");
+    public static final ResourceKey<Registry<ArgumentTypeInfo<?, ?>>> COMMAND_ARGUMENT_TYPE_REGISTRY = createRegistryKey("command_argument_type");
     public static final ResourceKey<Registry<DimensionType>> DIMENSION_TYPE_REGISTRY = createRegistryKey("dimension_type");
     public static final ResourceKey<Registry<Level>> DIMENSION_REGISTRY = createRegistryKey("dimension");
     public static final ResourceKey<Registry<LevelStem>> LEVEL_STEM_REGISTRY = createRegistryKey("dimension");
@@ -177,7 +194,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     public static final DefaultedRegistry<Potion> POTION = registerDefaulted(POTION_REGISTRY, "empty", registry -> Potions.EMPTY);
     public static final Registry<ParticleType<?>> PARTICLE_TYPE = registerSimple(PARTICLE_TYPE_REGISTRY, registry -> ParticleTypes.BLOCK);
     public static final Registry<BlockEntityType<?>> BLOCK_ENTITY_TYPE = registerSimple(BLOCK_ENTITY_TYPE_REGISTRY, registry -> BlockEntityType.FURNACE);
-    public static final DefaultedRegistry<Motive> MOTIVE = registerDefaulted(MOTIVE_REGISTRY, "kebab", registry -> Motive.KEBAB);
+    public static final DefaultedRegistry<PaintingVariant> PAINTING_VARIANT = registerDefaulted(PAINTING_VARIANT_REGISTRY, "kebab", PaintingVariants::bootstrap);
     public static final Registry<ResourceLocation> CUSTOM_STAT = registerSimple(CUSTOM_STAT_REGISTRY, registry -> Stats.JUMP);
     public static final DefaultedRegistry<ChunkStatus> CHUNK_STATUS = registerDefaulted(CHUNK_STATUS_REGISTRY, "empty", registry -> ChunkStatus.EMPTY);
     public static final Registry<RuleTestType<?>> RULE_TEST = registerSimple(RULE_TEST_REGISTRY, registry -> RuleTestType.ALWAYS_TRUE_TEST);
@@ -191,14 +208,13 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     public static final Registry<PositionSourceType<?>> POSITION_SOURCE_TYPE = registerSimple(
         POSITION_SOURCE_TYPE_REGISTRY, registry -> PositionSourceType.BLOCK
     );
+    public static final Registry<ArgumentTypeInfo<?, ?>> COMMAND_ARGUMENT_TYPE = registerSimple(COMMAND_ARGUMENT_TYPE_REGISTRY, ArgumentTypeInfos::bootstrap);
     public static final Registry<StatType<?>> STAT_TYPE = registerSimple(STAT_TYPE_REGISTRY, registry -> Stats.ITEM_USED);
     public static final DefaultedRegistry<VillagerType> VILLAGER_TYPE = registerDefaulted(VILLAGER_TYPE_REGISTRY, "plains", registry -> VillagerType.PLAINS);
     public static final DefaultedRegistry<VillagerProfession> VILLAGER_PROFESSION = registerDefaulted(
         VILLAGER_PROFESSION_REGISTRY, "none", registry -> VillagerProfession.NONE
     );
-    public static final DefaultedRegistry<PoiType> POINT_OF_INTEREST_TYPE = registerDefaulted(
-        POINT_OF_INTEREST_TYPE_REGISTRY, "unemployed", registry -> PoiType.UNEMPLOYED
-    );
+    public static final Registry<PoiType> POINT_OF_INTEREST_TYPE = registerSimple(POINT_OF_INTEREST_TYPE_REGISTRY, PoiTypes::bootstrap);
     public static final DefaultedRegistry<MemoryModuleType<?>> MEMORY_MODULE_TYPE = registerDefaulted(
         MEMORY_MODULE_TYPE_REGISTRY, "dummy", registry -> MemoryModuleType.DUMMY
     );
@@ -233,27 +249,29 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     public static final ResourceKey<Registry<ConfiguredWorldCarver<?>>> CONFIGURED_CARVER_REGISTRY = createRegistryKey("worldgen/configured_carver");
     public static final ResourceKey<Registry<ConfiguredFeature<?, ?>>> CONFIGURED_FEATURE_REGISTRY = createRegistryKey("worldgen/configured_feature");
     public static final ResourceKey<Registry<PlacedFeature>> PLACED_FEATURE_REGISTRY = createRegistryKey("worldgen/placed_feature");
-    public static final ResourceKey<Registry<ConfiguredStructureFeature<?, ?>>> CONFIGURED_STRUCTURE_FEATURE_REGISTRY = createRegistryKey(
-        "worldgen/configured_structure_feature"
-    );
+    public static final ResourceKey<Registry<Structure>> STRUCTURE_REGISTRY = createRegistryKey("worldgen/structure");
     public static final ResourceKey<Registry<StructureSet>> STRUCTURE_SET_REGISTRY = createRegistryKey("worldgen/structure_set");
     public static final ResourceKey<Registry<StructureProcessorList>> PROCESSOR_LIST_REGISTRY = createRegistryKey("worldgen/processor_list");
     public static final ResourceKey<Registry<StructureTemplatePool>> TEMPLATE_POOL_REGISTRY = createRegistryKey("worldgen/template_pool");
     public static final ResourceKey<Registry<Biome>> BIOME_REGISTRY = createRegistryKey("worldgen/biome");
     public static final ResourceKey<Registry<NormalNoise.NoiseParameters>> NOISE_REGISTRY = createRegistryKey("worldgen/noise");
     public static final ResourceKey<Registry<DensityFunction>> DENSITY_FUNCTION_REGISTRY = createRegistryKey("worldgen/density_function");
+    public static final ResourceKey<Registry<WorldPreset>> WORLD_PRESET_REGISTRY = createRegistryKey("worldgen/world_preset");
+    public static final ResourceKey<Registry<FlatLevelGeneratorPreset>> FLAT_LEVEL_GENERATOR_PRESET_REGISTRY = createRegistryKey(
+        "worldgen/flat_level_generator_preset"
+    );
     public static final ResourceKey<Registry<WorldCarver<?>>> CARVER_REGISTRY = createRegistryKey("worldgen/carver");
     public static final Registry<WorldCarver<?>> CARVER = registerSimple(CARVER_REGISTRY, registry -> WorldCarver.CAVE);
     public static final ResourceKey<Registry<Feature<?>>> FEATURE_REGISTRY = createRegistryKey("worldgen/feature");
     public static final Registry<Feature<?>> FEATURE = registerSimple(FEATURE_REGISTRY, registry -> Feature.ORE);
-    public static final ResourceKey<Registry<StructureFeature<?>>> STRUCTURE_FEATURE_REGISTRY = createRegistryKey("worldgen/structure_feature");
-    public static final Registry<StructureFeature<?>> STRUCTURE_FEATURE = registerSimple(STRUCTURE_FEATURE_REGISTRY, registry -> StructureFeature.MINESHAFT);
     public static final ResourceKey<Registry<StructurePlacementType<?>>> STRUCTURE_PLACEMENT_TYPE_REGISTRY = createRegistryKey("worldgen/structure_placement");
     public static final Registry<StructurePlacementType<?>> STRUCTURE_PLACEMENT_TYPE = registerSimple(
         STRUCTURE_PLACEMENT_TYPE_REGISTRY, registry -> StructurePlacementType.RANDOM_SPREAD
     );
     public static final ResourceKey<Registry<StructurePieceType>> STRUCTURE_PIECE_REGISTRY = createRegistryKey("worldgen/structure_piece");
     public static final Registry<StructurePieceType> STRUCTURE_PIECE = registerSimple(STRUCTURE_PIECE_REGISTRY, registry -> StructurePieceType.MINE_SHAFT_ROOM);
+    public static final ResourceKey<Registry<StructureType<?>>> STRUCTURE_TYPE_REGISTRY = createRegistryKey("worldgen/structure_type");
+    public static final Registry<StructureType<?>> STRUCTURE_TYPES = registerSimple(STRUCTURE_TYPE_REGISTRY, registry -> StructureType.JIGSAW);
     public static final ResourceKey<Registry<PlacementModifierType<?>>> PLACEMENT_MODIFIER_REGISTRY = createRegistryKey("worldgen/placement_modifier_type");
     public static final Registry<PlacementModifierType<?>> PLACEMENT_MODIFIERS = registerSimple(
         PLACEMENT_MODIFIER_REGISTRY, registry -> PlacementModifierType.COUNT
@@ -264,6 +282,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     public static final ResourceKey<Registry<FoliagePlacerType<?>>> FOLIAGE_PLACER_TYPE_REGISTRY = createRegistryKey("worldgen/foliage_placer_type");
     public static final ResourceKey<Registry<TrunkPlacerType<?>>> TRUNK_PLACER_TYPE_REGISTRY = createRegistryKey("worldgen/trunk_placer_type");
     public static final ResourceKey<Registry<TreeDecoratorType<?>>> TREE_DECORATOR_TYPE_REGISTRY = createRegistryKey("worldgen/tree_decorator_type");
+    public static final ResourceKey<Registry<RootPlacerType<?>>> ROOT_PLACER_TYPE_REGISTRY = createRegistryKey("worldgen/root_placer_type");
     public static final ResourceKey<Registry<FeatureSizeType<?>>> FEATURE_SIZE_TYPE_REGISTRY = createRegistryKey("worldgen/feature_size_type");
     public static final ResourceKey<Registry<Codec<? extends BiomeSource>>> BIOME_SOURCE_REGISTRY = createRegistryKey("worldgen/biome_source");
     public static final ResourceKey<Registry<Codec<? extends ChunkGenerator>>> CHUNK_GENERATOR_REGISTRY = createRegistryKey("worldgen/chunk_generator");
@@ -287,17 +306,18 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     public static final Registry<TrunkPlacerType<?>> TRUNK_PLACER_TYPES = registerSimple(
         TRUNK_PLACER_TYPE_REGISTRY, registry -> TrunkPlacerType.STRAIGHT_TRUNK_PLACER
     );
+    public static final Registry<RootPlacerType<?>> ROOT_PLACER_TYPES = registerSimple(
+        ROOT_PLACER_TYPE_REGISTRY, registry -> RootPlacerType.MANGROVE_ROOT_PLACER
+    );
     public static final Registry<TreeDecoratorType<?>> TREE_DECORATOR_TYPES = registerSimple(
         TREE_DECORATOR_TYPE_REGISTRY, registry -> TreeDecoratorType.LEAVE_VINE
     );
     public static final Registry<FeatureSizeType<?>> FEATURE_SIZE_TYPES = registerSimple(
         FEATURE_SIZE_TYPE_REGISTRY, registry -> FeatureSizeType.TWO_LAYERS_FEATURE_SIZE
     );
-    public static final Registry<Codec<? extends BiomeSource>> BIOME_SOURCE = registerSimple(
-        BIOME_SOURCE_REGISTRY, Lifecycle.stable(), registry -> BiomeSource.CODEC
-    );
+    public static final Registry<Codec<? extends BiomeSource>> BIOME_SOURCE = registerSimple(BIOME_SOURCE_REGISTRY, Lifecycle.stable(), BiomeSources::bootstrap);
     public static final Registry<Codec<? extends ChunkGenerator>> CHUNK_GENERATOR = registerSimple(
-        CHUNK_GENERATOR_REGISTRY, Lifecycle.stable(), registry -> ChunkGenerator.CODEC
+        CHUNK_GENERATOR_REGISTRY, Lifecycle.stable(), ChunkGenerators::bootstrap
     );
     public static final Registry<Codec<? extends SurfaceRules.ConditionSource>> CONDITION = registerSimple(
         CONDITION_REGISTRY, SurfaceRules.ConditionSource::bootstrap
@@ -312,6 +332,15 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     public static final Registry<StructurePoolElementType<?>> STRUCTURE_POOL_ELEMENT = registerSimple(
         STRUCTURE_POOL_ELEMENT_REGISTRY, registry -> StructurePoolElementType.EMPTY
     );
+    public static final ResourceKey<Registry<ChatType>> CHAT_TYPE_REGISTRY = createRegistryKey("chat_type");
+    public static final ResourceKey<Registry<CatVariant>> CAT_VARIANT_REGISTRY = createRegistryKey("cat_variant");
+    public static final Registry<CatVariant> CAT_VARIANT = registerSimple(CAT_VARIANT_REGISTRY, registry -> CatVariant.BLACK);
+    public static final ResourceKey<Registry<FrogVariant>> FROG_VARIANT_REGISTRY = createRegistryKey("frog_variant");
+    public static final Registry<FrogVariant> FROG_VARIANT = registerSimple(FROG_VARIANT_REGISTRY, registry -> FrogVariant.TEMPERATE);
+    public static final ResourceKey<Registry<BannerPattern>> BANNER_PATTERN_REGISTRY = createRegistryKey("banner_pattern");
+    public static final Registry<BannerPattern> BANNER_PATTERN = registerSimple(BANNER_PATTERN_REGISTRY, BannerPatterns::bootstrap);
+    public static final ResourceKey<Registry<Instrument>> INSTRUMENT_REGISTRY = createRegistryKey("instrument");
+    public static final Registry<Instrument> INSTRUMENT = registerSimple(INSTRUMENT_REGISTRY, Instruments::bootstrap);
     private final ResourceKey<? extends Registry<T>> key;
     private final Lifecycle lifecycle;
 
@@ -349,9 +378,9 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
         ResourceKey<? extends Registry<T>> registryKey,
         String defaultValueName,
         Function<T, Holder.Reference<T>> customHolderProvider,
-        Registry.RegistryBootstrap<T> registryBootstrap
+        Registry.RegistryBootstrap<T> bootstrap
     ) {
-        return registerDefaulted(registryKey, defaultValueName, Lifecycle.experimental(), customHolderProvider, registryBootstrap);
+        return registerDefaulted(registryKey, defaultValueName, Lifecycle.experimental(), customHolderProvider, bootstrap);
     }
 
     /**
@@ -365,9 +394,9 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
         ResourceKey<? extends Registry<T>> key,
         Lifecycle lifecycle,
         Function<T, Holder.Reference<T>> customHolderProvider,
-        Registry.RegistryBootstrap<T> registryBootstrap
+        Registry.RegistryBootstrap<T> bootstrap
     ) {
-        return internalRegister(key, new MappedRegistry<>(key, lifecycle, customHolderProvider), registryBootstrap, lifecycle);
+        return internalRegister(key, new MappedRegistry<>(key, lifecycle, customHolderProvider), bootstrap, lifecycle);
     }
 
     private static <T> DefaultedRegistry<T> registerDefaulted(
@@ -381,16 +410,16 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
         String defaultName,
         Lifecycle elementsLifecycle,
         Function<T, Holder.Reference<T>> customHolderProvider,
-        Registry.RegistryBootstrap<T> registryBootstrap
+        Registry.RegistryBootstrap<T> bootstrap
     ) {
-        return internalRegister(key, new DefaultedRegistry<>(defaultName, key, elementsLifecycle, customHolderProvider), registryBootstrap, elementsLifecycle);
+        return internalRegister(key, new DefaultedRegistry<>(defaultName, key, elementsLifecycle, customHolderProvider), bootstrap, elementsLifecycle);
     }
 
     private static <T, R extends WritableRegistry<T>> R internalRegister(
-        ResourceKey<? extends Registry<T>> registryKey, R registry, Registry.RegistryBootstrap<T> loadaer, Lifecycle lifecycle
+        ResourceKey<? extends Registry<T>> registryKey, R registry, Registry.RegistryBootstrap<T> loader, Lifecycle lifecycle
     ) {
         ResourceLocation resourceLocation = registryKey.location();
-        LOADERS.put(resourceLocation, () -> loadaer.run(registry));
+        LOADERS.put(resourceLocation, () -> loader.run(registry));
         WRITABLE_REGISTRY.register((ResourceKey<WritableRegistry<?>>)registryKey, registry, lifecycle);
         return registry;
     }
@@ -502,7 +531,9 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
 
     public abstract Set<Entry<ResourceKey<T>, T>> entrySet();
 
-    public abstract Optional<Holder<T>> getRandom(Random random);
+    public abstract Set<ResourceKey<T>> registryKeySet();
+
+    public abstract Optional<Holder<T>> getRandom(RandomSource random);
 
     public Stream<T> stream() {
         return StreamSupport.stream(this.spliterator(), false);
@@ -532,7 +563,9 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
 
     public abstract Registry<T> freeze();
 
-    public abstract Holder<T> getOrCreateHolder(ResourceKey<T> key);
+    public abstract Holder<T> getOrCreateHolderOrThrow(ResourceKey<T> key);
+
+    public abstract DataResult<Holder<T>> getOrCreateHolder(ResourceKey<T> key);
 
     public abstract Holder.Reference<T> createIntrusiveHolder(T value);
 
@@ -566,16 +599,13 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
 
     public IdMap<Holder<T>> asHolderIdMap() {
         return new IdMap<Holder<T>>() {
-            /**
-             * @return the integer ID used to identify the given object
-             */
-            public int getId(Holder<T> value) {
-                return Registry.this.getId(value.value());
+            public int getId(Holder<T> holder) {
+                return Registry.this.getId(holder.value());
             }
 
             @Nullable
-            public Holder<T> byId(int id) {
-                return (Holder<T>)Registry.this.getHolder(id).orElse(null);
+            public Holder<T> byId(int i) {
+                return (Holder<T>)Registry.this.getHolder(i).orElse(null);
             }
 
             @Override
@@ -592,9 +622,9 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
 
     static {
         BuiltinRegistries.bootstrap();
-        LOADERS.forEach((registryKey, registry) -> {
-            if (registry.get() == null) {
-                LOGGER.error("Unable to bootstrap registry '{}'", registryKey);
+        LOADERS.forEach((resourceLocation, supplier) -> {
+            if (supplier.get() == null) {
+                LOGGER.error("Unable to bootstrap registry '{}'", resourceLocation);
             }
         });
         checkRegistry(WRITABLE_REGISTRY);

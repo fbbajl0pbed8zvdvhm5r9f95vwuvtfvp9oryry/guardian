@@ -3,9 +3,9 @@ package net.minecraft.util.valueproviders;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 
 public class ClampedNormalFloat extends FloatProvider {
     public static final Codec<ClampedNormalFloat> CODEC = RecordCodecBuilder.<ClampedNormalFloat>create(
@@ -40,11 +40,11 @@ public class ClampedNormalFloat extends FloatProvider {
     }
 
     @Override
-    public float sample(Random random) {
+    public float sample(RandomSource random) {
         return sample(random, this.mean, this.deviation, this.min, this.max);
     }
 
-    public static float sample(Random random, float mean, float deviation, float min, float max) {
+    public static float sample(RandomSource random, float mean, float deviation, float min, float max) {
         return Mth.clamp(Mth.normal(random, mean, deviation), min, max);
     }
 

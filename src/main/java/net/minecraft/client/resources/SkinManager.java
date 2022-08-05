@@ -27,6 +27,7 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.HttpTexture;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
@@ -65,13 +66,13 @@ public class SkinManager {
     }
 
     /**
-     * May download the skin if its not in the cache, can be passed a SkinManager#SkinAvailableCallback for handling
+     * May download the skin if it's not in the cache, can be passed a SkinManager#SkinAvailableCallback for handling
      */
     private ResourceLocation registerTexture(
         MinecraftProfileTexture profileTexture, Type textureType, @Nullable SkinManager.SkinTextureCallback skinAvailableCallback
     ) {
         String string = Hashing.sha1().hashUnencodedChars(profileTexture.getHash()).toString();
-        ResourceLocation resourceLocation = new ResourceLocation("skins/" + string);
+        ResourceLocation resourceLocation = getTextureLocation(textureType, string);
         AbstractTexture abstractTexture = this.textureManager.getTexture(resourceLocation, MissingTextureAtlasSprite.getTexture());
         if (abstractTexture == MissingTextureAtlasSprite.getTexture()) {
             File file = new File(this.skinsDirectory, string.length() > 2 ? string.substring(0, 2) : "xx");
@@ -87,6 +88,15 @@ public class SkinManager {
         }
 
         return resourceLocation;
+    }
+
+    private static ResourceLocation getTextureLocation(Type type, String string) {
+        String string2 = switch (type) {
+            case SKIN -> "skins";
+            case CAPE -> "capes";
+            case ELYTRA -> "elytra";
+        };
+        return new ResourceLocation(string2 + "/" + string);
     }
 
     public void registerSkins(GameProfile profile, SkinManager.SkinTextureCallback skinAvailableCallback, boolean requireSecure) {
@@ -125,6 +135,13 @@ public class SkinManager {
     public Map<Type, MinecraftProfileTexture> getInsecureSkinInformation(GameProfile profile) {
         Property property = Iterables.getFirst(profile.getProperties().get("textures"), null);
         return property == null ? ImmutableMap.of() : this.insecureSkinCache.getUnchecked(property.getValue());
+    }
+
+    public ResourceLocation getInsecureSkinLocation(GameProfile profile) {
+        MinecraftProfileTexture minecraftProfileTexture = this.getInsecureSkinInformation(profile).get(Type.SKIN);
+        return minecraftProfileTexture != null
+            ? this.registerTexture(minecraftProfileTexture, Type.SKIN)
+            : DefaultPlayerSkin.getDefaultSkin(UUIDUtil.getOrCreatePlayerUUID(profile));
     }
 
     @Environment(EnvType.CLIENT)

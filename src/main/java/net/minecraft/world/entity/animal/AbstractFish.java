@@ -147,8 +147,8 @@ public abstract class AbstractFish extends WaterAnimal implements Bucketable {
     }
 
     @Override
-    public void saveToBucketTag(ItemStack bucketStack) {
-        Bucketable.saveDefaultDataToBucketTag(this, bucketStack);
+    public void saveToBucketTag(ItemStack stack) {
+        Bucketable.saveDefaultDataToBucketTag(this, stack);
     }
 
     @Override

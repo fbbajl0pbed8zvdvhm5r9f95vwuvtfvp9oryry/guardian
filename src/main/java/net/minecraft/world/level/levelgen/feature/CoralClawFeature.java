@@ -1,13 +1,12 @@
 package net.minecraft.world.level.levelgen.feature;
 
-import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
-import java.util.Collections;
 import java.util.List;
-import java.util.Random;
+import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -18,15 +17,14 @@ public class CoralClawFeature extends CoralFeature {
     }
 
     @Override
-    protected boolean placeFeature(LevelAccessor level, Random random, BlockPos pos, BlockState state) {
+    protected boolean placeFeature(LevelAccessor level, RandomSource random, BlockPos pos, BlockState state) {
         if (!this.placeCoralBlock(level, random, pos, state)) {
             return false;
         }
 
         Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
         int i = random.nextInt(2) + 2;
-        List<Direction> list = Lists.newArrayList(direction, direction.getClockWise(), direction.getCounterClockWise());
-        Collections.shuffle(list, random);
+        List<Direction> list = Util.toShuffledList(Stream.of(direction, direction.getClockWise(), direction.getCounterClockWise()), random);
 
         for (Direction direction2 : list.subList(0, i)) {
             BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();

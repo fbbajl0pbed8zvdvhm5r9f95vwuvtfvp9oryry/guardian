@@ -2,11 +2,11 @@ package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -20,7 +20,7 @@ public class StructurePlaceSettings {
     private BoundingBox boundingBox;
     private boolean keepLiquids = true;
     @Nullable
-    private Random random;
+    private RandomSource random;
     private int palette;
     private final List<StructureProcessor> processors = Lists.newArrayList();
     private boolean knownShape;
@@ -67,7 +67,7 @@ public class StructurePlaceSettings {
         return this;
     }
 
-    public StructurePlaceSettings setRandom(@Nullable Random random) {
+    public StructurePlaceSettings setRandom(@Nullable RandomSource random) {
         this.random = random;
         return this;
     }
@@ -109,11 +109,11 @@ public class StructurePlaceSettings {
         return this.rotationPivot;
     }
 
-    public Random getRandom(@Nullable BlockPos seedPos) {
+    public RandomSource getRandom(@Nullable BlockPos seedPos) {
         if (this.random != null) {
             return this.random;
         } else {
-            return seedPos == null ? new Random(Util.getMillis()) : new Random(Mth.getSeed(seedPos));
+            return seedPos == null ? RandomSource.create(Util.getMillis()) : RandomSource.create(Mth.getSeed(seedPos));
         }
     }
 

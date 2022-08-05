@@ -33,7 +33,9 @@ public class Slot {
     }
 
     /**
-     * the itemStack passed in is the output - ie, iron ingots, and pickaxes, not ore and wood. Typically increases an internal count then calls onCrafting(item).
+     * Typically increases an internal count, then calls {@code onCrafting(item)}.
+     * 
+     * @param stack the output - ie, iron ingots, and pickaxes, not ore and wood.
      */
     protected void onQuickCraft(ItemStack stack, int amount) {
     }
@@ -42,7 +44,7 @@ public class Slot {
     }
 
     /**
-     * the itemStack passed in is the output - ie, iron ingots, and pickaxes, not ore and wood.
+     * @param stack the output - ie, iron ingots, and pickaxes, not ore and wood.
      */
     protected void checkTakeAchievements(ItemStack stack) {
     }
@@ -59,7 +61,7 @@ public class Slot {
     }
 
     /**
-     * Helper fnct to get the stack in the slot.
+     * Helper function to get the stack in the slot.
      */
     public ItemStack getItem() {
         return this.container.getItem(this.slot);
@@ -77,6 +79,11 @@ public class Slot {
      */
     public void set(ItemStack stack) {
         this.container.setItem(this.slot, stack);
+        this.setChanged();
+    }
+
+    public void initialize(ItemStack itemStack) {
+        this.container.setItem(this.slot, itemStack);
         this.setChanged();
     }
 
@@ -118,7 +125,7 @@ public class Slot {
     }
 
     /**
-     * Actualy only call when we want to render the white square effect over the slots. Return always True, except for the armor slot of the Donkey/Mule (we can't interact with the Undead and Skeleton horses)
+     * Actually only call when we want to render the white square effect over the slots. Return always True, except for the armor slot of the Donkey/Mule (we can't interact with the Undead and Skeleton horses)
      */
     public boolean isActive() {
         return true;

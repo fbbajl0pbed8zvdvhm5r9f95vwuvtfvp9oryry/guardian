@@ -20,7 +20,7 @@ public interface Bucketable {
 
     void setFromBucket(boolean fromBucket);
 
-    void saveToBucketTag(ItemStack bucket);
+    void saveToBucketTag(ItemStack stack);
 
     void loadFromBucketTag(CompoundTag tag);
 

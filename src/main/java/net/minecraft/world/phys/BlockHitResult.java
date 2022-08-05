@@ -56,7 +56,7 @@ public class BlockHitResult extends HitResult {
     }
 
     /**
-     * True if the player's head is inside of a block (used by scaffolding)
+     * @return {@code true} if the player's head is inside a block (used by scaffolding)
      */
     public boolean isInside() {
         return this.inside;

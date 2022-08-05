@@ -1,24 +1,24 @@
 package net.minecraft.world.level.levelgen.structure;
 
-import java.util.Random;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 
 @FunctionalInterface
 public interface PostPlacementProcessor {
-    PostPlacementProcessor NONE = (worldGenLevel, structureFeatureManager, chunkGenerator, random, boundingBox, chunkPos, piecesContainer) -> {};
+    PostPlacementProcessor NONE = (worldGenLevel, structureManager, chunkGenerator, randomSource, boundingBox, chunkPos, piecesContainer) -> {};
 
     void afterPlace(
         WorldGenLevel level,
-        StructureFeatureManager manager,
+        StructureManager structureManager,
         ChunkGenerator generator,
-        Random random,
-        BoundingBox boundingBox,
+        RandomSource random,
+        BoundingBox box,
         ChunkPos chunkPos,
-        PiecesContainer container
+        PiecesContainer pieces
     );
 }
 

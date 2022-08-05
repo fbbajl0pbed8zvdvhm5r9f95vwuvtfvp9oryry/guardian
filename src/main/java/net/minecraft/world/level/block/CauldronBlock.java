@@ -2,6 +2,7 @@ package net.minecraft.world.level.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.cauldron.CauldronInteraction;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -36,10 +37,10 @@ public class CauldronBlock extends AbstractCauldronBlock {
         if (shouldHandlePrecipitation(level, precipitation)) {
             if (precipitation == Biome.Precipitation.RAIN) {
                 level.setBlockAndUpdate(pos, Blocks.WATER_CAULDRON.defaultBlockState());
-                level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
+                level.gameEvent((Entity)null, GameEvent.BLOCK_CHANGE, pos);
             } else if (precipitation == Biome.Precipitation.SNOW) {
                 level.setBlockAndUpdate(pos, Blocks.POWDER_SNOW_CAULDRON.defaultBlockState());
-                level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
+                level.gameEvent((Entity)null, GameEvent.BLOCK_CHANGE, pos);
             }
         }
     }
@@ -52,13 +53,15 @@ public class CauldronBlock extends AbstractCauldronBlock {
     @Override
     protected void receiveStalactiteDrip(BlockState state, Level level, BlockPos pos, Fluid fluid) {
         if (fluid == Fluids.WATER) {
-            level.setBlockAndUpdate(pos, Blocks.WATER_CAULDRON.defaultBlockState());
+            BlockState blockState = Blocks.WATER_CAULDRON.defaultBlockState();
+            level.setBlockAndUpdate(pos, blockState);
+            level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(blockState));
             level.levelEvent(1047, pos, 0);
-            level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
         } else if (fluid == Fluids.LAVA) {
-            level.setBlockAndUpdate(pos, Blocks.LAVA_CAULDRON.defaultBlockState());
+            BlockState blockState2 = Blocks.LAVA_CAULDRON.defaultBlockState();
+            level.setBlockAndUpdate(pos, blockState2);
+            level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(blockState2));
             level.levelEvent(1046, pos, 0);
-            level.gameEvent(null, GameEvent.FLUID_PLACE, pos);
         }
     }
 }

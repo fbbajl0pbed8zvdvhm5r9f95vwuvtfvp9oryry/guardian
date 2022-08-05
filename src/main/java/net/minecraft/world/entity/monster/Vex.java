@@ -10,6 +10,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -196,11 +197,8 @@ public class Vex extends Monster {
         return SoundEvents.VEX_HURT;
     }
 
-    /**
-     * Gets how bright this entity is.
-     */
     @Override
-    public float getBrightness() {
+    public float getLightLevelDependentMagicValue() {
         return 1.0F;
     }
 
@@ -209,16 +207,14 @@ public class Vex extends Monster {
     public SpawnGroupData finalizeSpawn(
         ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
     ) {
-        this.populateDefaultEquipmentSlots(difficulty);
-        this.populateDefaultEquipmentEnchantments(difficulty);
+        RandomSource randomSource = level.getRandom();
+        this.populateDefaultEquipmentSlots(randomSource, difficulty);
+        this.populateDefaultEquipmentEnchantments(randomSource, difficulty);
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 
-    /**
-     * Gives armor or weapon for entity based on given DifficultyInstance
-     */
     @Override
-    protected void populateDefaultEquipmentSlots(DifficultyInstance difficulty) {
+    protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
         this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
         this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
     }
@@ -233,8 +229,12 @@ public class Vex extends Monster {
          */
         @Override
         public boolean canUse() {
-            return Vex.this.getTarget() != null && !Vex.this.getMoveControl().hasWanted() && Vex.this.random.nextInt(reducedTickDelay(7)) == 0
-                ? Vex.this.distanceToSqr(Vex.this.getTarget()) > 4.0
+            LivingEntity livingEntity = Vex.this.getTarget();
+            return livingEntity != null
+                    && livingEntity.isAlive()
+                    && !Vex.this.getMoveControl().hasWanted()
+                    && Vex.this.random.nextInt(reducedTickDelay(7)) == 0
+                ? Vex.this.distanceToSqr(livingEntity) > 4.0
                 : false;
         }
 

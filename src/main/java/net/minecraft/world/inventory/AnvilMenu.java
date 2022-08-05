@@ -2,7 +2,7 @@ package net.minecraft.world.inventory;
 
 import com.mojang.logging.LogUtils;
 import java.util.Map;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -88,7 +88,7 @@ public class AnvilMenu extends ItemCombinerMenu {
     }
 
     /**
-     * called when the Anvil Input Slot changes, calculates the new result and puts it in the output slot
+     * Called when the Anvil Input Slot changes, calculates the new result and puts it in the output slot.
      */
     @Override
     public void createResult() {
@@ -222,7 +222,7 @@ public class AnvilMenu extends ItemCombinerMenu {
             } else if (!this.itemName.equals(itemStack.getHoverName().getString())) {
                 k = 1;
                 i += k;
-                itemStack2.setHoverName(new TextComponent(this.itemName));
+                itemStack2.setHoverName(Component.literal(this.itemName));
             }
 
             this.cost.set(j + i);
@@ -262,7 +262,7 @@ public class AnvilMenu extends ItemCombinerMenu {
     }
 
     /**
-     * used by the Anvil GUI to update the Item Name being typed by the player
+     * Used by the Anvil GUI to update the Item Name being typed by the player.
      */
     public void setItemName(String newName) {
         this.itemName = newName;
@@ -271,7 +271,7 @@ public class AnvilMenu extends ItemCombinerMenu {
             if (StringUtils.isBlank(newName)) {
                 itemStack.resetHoverName();
             } else {
-                itemStack.setHoverName(new TextComponent(this.itemName));
+                itemStack.setHoverName(Component.literal(this.itemName));
             }
         }
 
@@ -279,7 +279,7 @@ public class AnvilMenu extends ItemCombinerMenu {
     }
 
     /**
-     * Get's the maximum xp cost
+     * Gets the maximum xp cost
      */
     public int getCost() {
         return this.cost.get();

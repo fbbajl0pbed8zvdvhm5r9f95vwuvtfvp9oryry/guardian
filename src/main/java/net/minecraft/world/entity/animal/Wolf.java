@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.Random;
 import java.util.UUID;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -15,6 +14,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.InteractionHand;
@@ -227,7 +227,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
             } else if ((this.isWet || this.isShaking) && this.isShaking) {
                 if (this.shakeAnim == 0.0F) {
                     this.playSound(SoundEvents.WOLF_SHAKE, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-                    this.gameEvent(GameEvent.WOLF_SHAKING);
+                    this.gameEvent(GameEvent.ENTITY_SHAKE);
                 }
 
                 this.shakeAnimO = this.shakeAnim;
@@ -307,7 +307,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     }
 
     /**
-     * The speed it takes to move the entityliving's rotationPitch through the faceEntity method. This is only currently use in wolves.
+     * The speed it takes to move the entity's rotationPitch through the faceEntity method. This is only currently use in wolves.
      */
     @Override
     public int getMaxHeadXRot() {
@@ -374,7 +374,6 @@ public class Wolf extends TamableAnimal implements NeutralMob {
                 }
 
                 this.heal(item.getFoodProperties().getNutrition());
-                this.gameEvent(GameEvent.MOB_INTERACT, this.eyeBlockPosition());
                 return InteractionResult.SUCCESS;
             }
 
@@ -512,7 +511,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     }
 
     /**
-     * Returns true if the mob is currently able to mate with the specified mob.
+     * Returns {@code true} if the mob is currently able to mate with the specified mob.
      */
     @Override
     public boolean canMate(Animal otherAnimal) {
@@ -558,7 +557,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         return new Vec3(0.0, 0.6F * this.getEyeHeight(), this.getBbWidth() * 0.4F);
     }
 
-    public static boolean checkWolfSpawnRules(EntityType<Wolf> type, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+    public static boolean checkWolfSpawnRules(EntityType<Wolf> wolf, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         return level.getBlockState(pos.below()).is(BlockTags.WOLVES_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 

@@ -1,12 +1,12 @@
 package net.minecraft.world.level.block;
 
 import java.util.Optional;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -50,7 +50,7 @@ public abstract class BaseFireBlock extends Block {
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (random.nextInt(24) == 0) {
             level.playLocalSound(
                 pos.getX() + 0.5,
@@ -130,10 +130,9 @@ public abstract class BaseFireBlock extends Block {
             if (entity.getRemainingFireTicks() == 0) {
                 entity.setSecondsOnFire(8);
             }
-
-            entity.hurt(DamageSource.IN_FIRE, this.fireDamage);
         }
 
+        entity.hurt(DamageSource.IN_FIRE, this.fireDamage);
         super.entityInside(state, level, pos, entity);
     }
 

@@ -20,9 +20,6 @@ public class MinecartItem extends Item {
     private static final DispenseItemBehavior DISPENSE_ITEM_BEHAVIOR = new DefaultDispenseItemBehavior() {
         private final DefaultDispenseItemBehavior defaultDispenseItemBehavior = new DefaultDispenseItemBehavior();
 
-        /**
-         * Dispense the specified stack, play the dispense sound and spawn particles.
-         */
         @Override
         public ItemStack execute(BlockSource source, ItemStack stack) {
             Direction direction = source.getBlockState().getValue(DispenserBlock.FACING);
@@ -68,9 +65,6 @@ public class MinecartItem extends Item {
             return stack;
         }
 
-        /**
-         * Play the dispense sound from the specified block.
-         */
         @Override
         protected void playSound(BlockSource source) {
             source.getLevel().levelEvent(1000, source.getPos(), 0);
@@ -85,7 +79,7 @@ public class MinecartItem extends Item {
     }
 
     /**
-     * Called when this item is used when targetting a Block
+     * Called when this item is used when targeting a Block
      */
     @Override
     public InteractionResult useOn(UseOnContext context) {
@@ -114,7 +108,7 @@ public class MinecartItem extends Item {
             }
 
             level.addFreshEntity(abstractMinecart);
-            level.gameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, blockPos);
+            level.gameEvent(GameEvent.ENTITY_PLACE, blockPos, GameEvent.Context.of(context.getPlayer(), level.getBlockState(blockPos.below())));
         }
 
         itemStack.shrink(1);

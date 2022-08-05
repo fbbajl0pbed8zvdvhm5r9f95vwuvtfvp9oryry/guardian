@@ -4,8 +4,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
@@ -15,9 +13,9 @@ import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
-import net.minecraft.data.HashCache;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -29,8 +27,7 @@ import org.slf4j.Logger;
 
 public class LootTableProvider implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
-    private final DataGenerator generator;
+    private final DataGenerator.PathProvider pathProvider;
     private final List<Pair<Supplier<Consumer<BiConsumer<ResourceLocation, LootTable.Builder>>>, LootContextParamSet>> subProviders = ImmutableList.of(
         Pair.of(FishingLoot::new, LootContextParamSets.FISHING),
         Pair.of(ChestLoot::new, LootContextParamSets.CHEST),
@@ -41,15 +38,11 @@ public class LootTableProvider implements DataProvider {
     );
 
     public LootTableProvider(DataGenerator generator) {
-        this.generator = generator;
+        this.pathProvider = generator.createPathProvider(DataGenerator.Target.DATA_PACK, "loot_tables");
     }
 
-    /**
-     * Performs this provider's action.
-     */
     @Override
-    public void run(HashCache cache) {
-        Path path = this.generator.getOutputFolder();
+    public void run(CachedOutput output) {
         Map<ResourceLocation, LootTable> map = Maps.newHashMap();
         this.subProviders.forEach(pair -> pair.getFirst().get().accept((resourceLocationx, builder) -> {
             if (map.put(resourceLocationx, builder.setParamSet(pair.getSecond()).build()) != null) {
@@ -70,18 +63,14 @@ public class LootTableProvider implements DataProvider {
         }
 
         map.forEach((resourceLocationx, lootTable) -> {
-            Path path2 = createPath(path, resourceLocationx);
+            Path path = this.pathProvider.json(resourceLocationx);
 
             try {
-                DataProvider.save(GSON, cache, LootTables.serialize(lootTable), path2);
+                DataProvider.saveStable(output, LootTables.serialize(lootTable), path);
             } catch (IOException iOException) {
-                LOGGER.error("Couldn't save loot table {}", path2, iOException);
+                LOGGER.error("Couldn't save loot table {}", path, iOException);
             }
         });
-    }
-
-    private static Path createPath(Path path, ResourceLocation id) {
-        return path.resolve("data/" + id.getNamespace() + "/loot_tables/" + id.getPath() + ".json");
     }
 
     /**

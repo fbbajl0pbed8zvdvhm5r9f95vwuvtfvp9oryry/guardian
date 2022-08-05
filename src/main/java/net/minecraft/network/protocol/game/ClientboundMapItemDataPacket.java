@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
@@ -32,23 +33,14 @@ public class ClientboundMapItemDataPacket implements Packet<ClientGamePacketList
         this.mapId = buffer.readVarInt();
         this.scale = buffer.readByte();
         this.locked = buffer.readBoolean();
-        if (buffer.readBoolean()) {
-            this.decorations = buffer.readList(
-                friendlyByteBuf -> {
-                    MapDecoration.Type type = friendlyByteBuf.readEnum(MapDecoration.Type.class);
-                    return new MapDecoration(
-                        type,
-                        friendlyByteBuf.readByte(),
-                        friendlyByteBuf.readByte(),
-                        (byte)(friendlyByteBuf.readByte() & 15),
-                        friendlyByteBuf.readBoolean() ? friendlyByteBuf.readComponent() : null
-                    );
-                }
-            );
-        } else {
-            this.decorations = null;
-        }
-
+        this.decorations = buffer.readNullable(friendlyByteBuf -> friendlyByteBuf.readList(friendlyByteBufx -> {
+            MapDecoration.Type type = friendlyByteBufx.readEnum(MapDecoration.Type.class);
+            byte b = friendlyByteBufx.readByte();
+            byte c = friendlyByteBufx.readByte();
+            byte d = (byte)(friendlyByteBufx.readByte() & 15);
+            Component component = friendlyByteBufx.readNullable(FriendlyByteBuf::readComponent);
+            return new MapDecoration(type, b, c, d, component);
+        }));
         int i = buffer.readUnsignedByte();
         if (i > 0) {
             int j = buffer.readUnsignedByte();
@@ -69,24 +61,13 @@ public class ClientboundMapItemDataPacket implements Packet<ClientGamePacketList
         buffer.writeVarInt(this.mapId);
         buffer.writeByte(this.scale);
         buffer.writeBoolean(this.locked);
-        if (this.decorations != null) {
-            buffer.writeBoolean(true);
-            buffer.writeCollection(this.decorations, (friendlyByteBuf, mapDecoration) -> {
-                friendlyByteBuf.writeEnum(mapDecoration.getType());
-                friendlyByteBuf.writeByte(mapDecoration.getX());
-                friendlyByteBuf.writeByte(mapDecoration.getY());
-                friendlyByteBuf.writeByte(mapDecoration.getRot() & 15);
-                if (mapDecoration.getName() != null) {
-                    friendlyByteBuf.writeBoolean(true);
-                    friendlyByteBuf.writeComponent(mapDecoration.getName());
-                } else {
-                    friendlyByteBuf.writeBoolean(false);
-                }
-            });
-        } else {
-            buffer.writeBoolean(false);
-        }
-
+        buffer.writeNullable(this.decorations, (friendlyByteBuf, list) -> friendlyByteBuf.writeCollection(list, (friendlyByteBufx, mapDecoration) -> {
+            friendlyByteBufx.writeEnum(mapDecoration.getType());
+            friendlyByteBufx.writeByte(mapDecoration.getX());
+            friendlyByteBufx.writeByte(mapDecoration.getY());
+            friendlyByteBufx.writeByte(mapDecoration.getRot() & 15);
+            friendlyByteBufx.writeNullable(mapDecoration.getName(), FriendlyByteBuf::writeComponent);
+        }));
         if (this.colorPatch != null) {
             buffer.writeByte(this.colorPatch.width);
             buffer.writeByte(this.colorPatch.height);

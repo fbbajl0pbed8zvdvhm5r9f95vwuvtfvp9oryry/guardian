@@ -6,7 +6,6 @@ import it.unimi.dsi.fastutil.longs.Long2FloatLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntLinkedOpenHashMap;
 import java.util.BitSet;
 import java.util.List;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -22,6 +21,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,11 +41,9 @@ public class ModelBlockRenderer {
     }
 
     /**
-     * @return {@code true} if at least one side was rendered
-     * 
      * @param checkSides if {@code true}, only renders each side if {@link net.minecraft.world.level.block.Block#shouldRenderFace(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.core.Direction, net.minecraft.core.BlockPos)} returns {@code true}
      */
-    public boolean tesselateBlock(
+    public void tesselateBlock(
         BlockAndTintGetter level,
         BakedModel model,
         BlockState state,
@@ -53,7 +51,7 @@ public class ModelBlockRenderer {
         PoseStack poseStack,
         VertexConsumer consumer,
         boolean checkSides,
-        Random random,
+        RandomSource random,
         long seed,
         int packedOverlay
     ) {
@@ -62,9 +60,11 @@ public class ModelBlockRenderer {
         poseStack.translate(vec3.x, vec3.y, vec3.z);
 
         try {
-            return bl
-                ? this.tesselateWithAO(level, model, state, pos, poseStack, consumer, checkSides, random, seed, packedOverlay)
-                : this.tesselateWithoutAO(level, model, state, pos, poseStack, consumer, checkSides, random, seed, packedOverlay);
+            if (bl) {
+                this.tesselateWithAO(level, model, state, pos, poseStack, consumer, checkSides, random, seed, packedOverlay);
+            } else {
+                this.tesselateWithoutAO(level, model, state, pos, poseStack, consumer, checkSides, random, seed, packedOverlay);
+            }
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Tesselating block model");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block model being tesselated");
@@ -75,11 +75,9 @@ public class ModelBlockRenderer {
     }
 
     /**
-     * @return {@code true} if at least one side was rendered
-     * 
      * @param checkSides if {@code true}, only renders each side if {@link net.minecraft.world.level.block.Block#shouldRenderFace(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.core.Direction, net.minecraft.core.BlockPos)} returns {@code true}
      */
-    public boolean tesselateWithAO(
+    public void tesselateWithAO(
         BlockAndTintGetter level,
         BakedModel model,
         BlockState state,
@@ -87,11 +85,10 @@ public class ModelBlockRenderer {
         PoseStack poseStack,
         VertexConsumer consumer,
         boolean checkSides,
-        Random random,
+        RandomSource random,
         long seed,
         int packedOverlay
     ) {
-        boolean bl = false;
         float[] fs = new float[DIRECTIONS.length * 2];
         BitSet bitSet = new BitSet(3);
         ModelBlockRenderer.AmbientOcclusionFace ambientOcclusionFace = new ModelBlockRenderer.AmbientOcclusionFace();
@@ -104,7 +101,6 @@ public class ModelBlockRenderer {
                 mutableBlockPos.setWithOffset(pos, direction);
                 if (!checkSides || Block.shouldRenderFace(state, level, pos, direction, mutableBlockPos)) {
                     this.renderModelFaceAO(level, state, pos, poseStack, consumer, list, fs, bitSet, ambientOcclusionFace, packedOverlay);
-                    bl = true;
                 }
             }
         }
@@ -113,18 +109,13 @@ public class ModelBlockRenderer {
         List<BakedQuad> list2 = model.getQuads(state, null, random);
         if (!list2.isEmpty()) {
             this.renderModelFaceAO(level, state, pos, poseStack, consumer, list2, fs, bitSet, ambientOcclusionFace, packedOverlay);
-            bl = true;
         }
-
-        return bl;
     }
 
     /**
-     * @return {@code true} if at least one side was rendered
-     * 
      * @param checkSides if {@code true}, only renders each side if {@link net.minecraft.world.level.block.Block#shouldRenderFace(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.core.Direction, net.minecraft.core.BlockPos)} returns {@code true}
      */
-    public boolean tesselateWithoutAO(
+    public void tesselateWithoutAO(
         BlockAndTintGetter level,
         BakedModel model,
         BlockState state,
@@ -132,11 +123,10 @@ public class ModelBlockRenderer {
         PoseStack poseStack,
         VertexConsumer consumer,
         boolean checkSides,
-        Random random,
+        RandomSource random,
         long seed,
         int packedOverlay
     ) {
-        boolean bl = false;
         BitSet bitSet = new BitSet(3);
         BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
 
@@ -148,7 +138,6 @@ public class ModelBlockRenderer {
                 if (!checkSides || Block.shouldRenderFace(state, level, pos, direction, mutableBlockPos)) {
                     int i = LevelRenderer.getLightColor(level, state, mutableBlockPos);
                     this.renderModelFaceFlat(level, state, pos, i, packedOverlay, false, poseStack, consumer, list, bitSet);
-                    bl = true;
                 }
             }
         }
@@ -157,10 +146,7 @@ public class ModelBlockRenderer {
         List<BakedQuad> list2 = model.getQuads(state, null, random);
         if (!list2.isEmpty()) {
             this.renderModelFaceFlat(level, state, pos, -1, packedOverlay, true, poseStack, consumer, list2, bitSet);
-            bl = true;
         }
-
-        return bl;
     }
 
     /**
@@ -360,16 +346,16 @@ public class ModelBlockRenderer {
         int packedLight,
         int packedOverlay
     ) {
-        Random random = new Random();
+        RandomSource randomSource = RandomSource.create();
         long l = 42L;
 
         for (Direction direction : DIRECTIONS) {
-            random.setSeed(42L);
-            renderQuadList(pose, consumer, red, green, blue, model.getQuads(state, direction, random), packedLight, packedOverlay);
+            randomSource.setSeed(42L);
+            renderQuadList(pose, consumer, red, green, blue, model.getQuads(state, direction, randomSource), packedLight, packedOverlay);
         }
 
-        random.setSeed(42L);
-        renderQuadList(pose, consumer, red, green, blue, model.getQuads(state, null, random), packedLight, packedOverlay);
+        randomSource.setSeed(42L);
+        renderQuadList(pose, consumer, red, green, blue, model.getQuads(state, null, randomSource), packedLight, packedOverlay);
     }
 
     private static void renderQuadList(
@@ -715,7 +701,7 @@ public class ModelBlockRenderer {
     }
 
     @Environment(EnvType.CLIENT)
-    class AmbientOcclusionFace {
+    static class AmbientOcclusionFace {
         final float[] brightness = new float[4];
         final int[] lightmap = new int[4];
 

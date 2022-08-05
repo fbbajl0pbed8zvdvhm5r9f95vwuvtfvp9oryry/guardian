@@ -1,9 +1,10 @@
 package net.minecraft.network.protocol.game;
 
 import com.google.common.collect.Sets;
+import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
-import net.minecraft.core.Holder;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
@@ -14,8 +15,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
 
 /**
- * @param showDeathScreen Set to false when the doImmediateRespawn gamerule is true
  * @param seed First 8 bytes of the SHA-256 hash of the world's seed
+ * @param showDeathScreen Set to false when the doImmediateRespawn gamerule is true
  */
 public record ClientboundLoginPacket(
     int playerId,
@@ -24,7 +25,7 @@ public record ClientboundLoginPacket(
     @Nullable GameType previousGameType,
     Set<ResourceKey<Level>> levels,
     RegistryAccess.Frozen registryHolder,
-    Holder<DimensionType> dimensionType,
+    ResourceKey<DimensionType> dimensionType,
     ResourceKey<Level> dimension,
     long seed,
     int maxPlayers,
@@ -33,7 +34,8 @@ public record ClientboundLoginPacket(
     boolean reducedDebugInfo,
     boolean showDeathScreen,
     boolean isDebug,
-    boolean isFlat
+    boolean isFlat,
+    Optional<GlobalPos> lastDeathLocation
 ) implements Packet<ClientGamePacketListener> {
     public ClientboundLoginPacket(FriendlyByteBuf buffer) {
         this(
@@ -41,12 +43,10 @@ public record ClientboundLoginPacket(
             buffer.readBoolean(),
             GameType.byId(buffer.readByte()),
             GameType.byNullableId(buffer.readByte()),
-            buffer.readCollection(
-                Sets::newHashSetWithExpectedSize, friendlyByteBuf -> ResourceKey.create(Registry.DIMENSION_REGISTRY, friendlyByteBuf.readResourceLocation())
-            ),
+            buffer.readCollection(Sets::newHashSetWithExpectedSize, friendlyByteBuf -> friendlyByteBuf.readResourceKey(Registry.DIMENSION_REGISTRY)),
             buffer.readWithCodec(RegistryAccess.NETWORK_CODEC).freeze(),
-            buffer.readWithCodec(DimensionType.CODEC),
-            ResourceKey.create(Registry.DIMENSION_REGISTRY, buffer.readResourceLocation()),
+            buffer.readResourceKey(Registry.DIMENSION_TYPE_REGISTRY),
+            buffer.readResourceKey(Registry.DIMENSION_REGISTRY),
             buffer.readLong(),
             buffer.readVarInt(),
             buffer.readVarInt(),
@@ -54,7 +54,8 @@ public record ClientboundLoginPacket(
             buffer.readBoolean(),
             buffer.readBoolean(),
             buffer.readBoolean(),
-            buffer.readBoolean()
+            buffer.readBoolean(),
+            buffer.readOptional(FriendlyByteBuf::readGlobalPos)
         );
     }
 
@@ -67,10 +68,10 @@ public record ClientboundLoginPacket(
         buffer.writeBoolean(this.hardcore);
         buffer.writeByte(this.gameType.getId());
         buffer.writeByte(GameType.getNullableId(this.previousGameType));
-        buffer.writeCollection(this.levels, (friendlyByteBuf, resourceKey) -> friendlyByteBuf.writeResourceLocation(resourceKey.location()));
+        buffer.writeCollection(this.levels, FriendlyByteBuf::writeResourceKey);
         buffer.writeWithCodec(RegistryAccess.NETWORK_CODEC, this.registryHolder);
-        buffer.writeWithCodec(DimensionType.CODEC, this.dimensionType);
-        buffer.writeResourceLocation(this.dimension.location());
+        buffer.writeResourceKey(this.dimensionType);
+        buffer.writeResourceKey(this.dimension);
         buffer.writeLong(this.seed);
         buffer.writeVarInt(this.maxPlayers);
         buffer.writeVarInt(this.chunkRadius);
@@ -79,6 +80,7 @@ public record ClientboundLoginPacket(
         buffer.writeBoolean(this.showDeathScreen);
         buffer.writeBoolean(this.isDebug);
         buffer.writeBoolean(this.isFlat);
+        buffer.writeOptional(this.lastDeathLocation, FriendlyByteBuf::writeGlobalPos);
     }
 
     /**

@@ -13,7 +13,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.ObjectiveArgument;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.scores.Objective;
@@ -23,10 +23,10 @@ import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
 public class TriggerCommand {
     private static final SimpleCommandExceptionType ERROR_NOT_PRIMED = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.trigger.failed.unprimed")
+        Component.translatable("commands.trigger.failed.unprimed")
     );
     private static final SimpleCommandExceptionType ERROR_INVALID_OBJECTIVE = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.trigger.failed.invalid")
+        Component.translatable("commands.trigger.failed.invalid")
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -99,19 +99,19 @@ public class TriggerCommand {
 
     private static int addValue(CommandSourceStack source, Score objective, int amount) {
         objective.add(amount);
-        source.sendSuccess(new TranslatableComponent("commands.trigger.add.success", objective.getObjective().getFormattedDisplayName(), amount), true);
+        source.sendSuccess(Component.translatable("commands.trigger.add.success", objective.getObjective().getFormattedDisplayName(), amount), true);
         return objective.getScore();
     }
 
     private static int setValue(CommandSourceStack source, Score objective, int value) {
         objective.setScore(value);
-        source.sendSuccess(new TranslatableComponent("commands.trigger.set.success", objective.getObjective().getFormattedDisplayName(), value), true);
+        source.sendSuccess(Component.translatable("commands.trigger.set.success", objective.getObjective().getFormattedDisplayName(), value), true);
         return value;
     }
 
     private static int simpleTrigger(CommandSourceStack source, Score objectives) {
         objectives.add(1);
-        source.sendSuccess(new TranslatableComponent("commands.trigger.simple.success", objectives.getObjective().getFormattedDisplayName()), true);
+        source.sendSuccess(Component.translatable("commands.trigger.simple.success", objectives.getObjective().getFormattedDisplayName()), true);
         return objectives.getScore();
     }
 

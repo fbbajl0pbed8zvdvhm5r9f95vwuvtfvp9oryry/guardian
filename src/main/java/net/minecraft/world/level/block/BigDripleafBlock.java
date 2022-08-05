@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableMap;
 import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.Map;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -15,6 +14,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -86,7 +86,7 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
         return Shapes.or(LEAF_SHAPES.get(state.getValue(TILT)), STEM_SHAPES.get(state.getValue(FACING)));
     }
 
-    public static void placeWithRandomHeight(LevelAccessor level, Random random, BlockPos pos, Direction direction) {
+    public static void placeWithRandomHeight(LevelAccessor level, RandomSource random, BlockPos pos, Direction direction) {
         int i = Mth.nextInt(random, 2, 5);
         BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
         int j = 0;
@@ -172,12 +172,12 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, Random random, BlockPos pos, BlockState state) {
+    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel level, Random random, BlockPos pos, BlockState state) {
+    public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
         BlockPos blockPos = pos.above();
         BlockState blockState = level.getBlockState(blockPos);
         if (canPlaceAt(level, blockPos, blockState)) {
@@ -197,7 +197,7 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.hasNeighborSignal(pos)) {
             resetTilt(state, level, pos);
         } else {
@@ -248,9 +248,10 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
     }
 
     private static void setTilt(BlockState state, Level level, BlockPos pos, Tilt tilt) {
+        Tilt tilt2 = state.getValue(TILT);
         level.setBlock(pos, state.setValue(TILT, tilt), 2);
-        if (tilt.causesVibration()) {
-            level.gameEvent(GameEvent.BLOCK_CHANGE, pos);
+        if (tilt.causesVibration() && tilt != tilt2) {
+            level.gameEvent((Entity)null, GameEvent.BLOCK_CHANGE, pos);
         }
     }
 

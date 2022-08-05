@@ -21,11 +21,7 @@ public class ClientboundSelectAdvancementsTabPacket implements Packet<ClientGame
     }
 
     public ClientboundSelectAdvancementsTabPacket(FriendlyByteBuf buffer) {
-        if (buffer.readBoolean()) {
-            this.tab = buffer.readResourceLocation();
-        } else {
-            this.tab = null;
-        }
+        this.tab = buffer.readNullable(FriendlyByteBuf::readResourceLocation);
     }
 
     /**
@@ -33,10 +29,7 @@ public class ClientboundSelectAdvancementsTabPacket implements Packet<ClientGame
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeBoolean(this.tab != null);
-        if (this.tab != null) {
-            buffer.writeResourceLocation(this.tab);
-        }
+        buffer.writeNullable(this.tab, FriendlyByteBuf::writeResourceLocation);
     }
 
     @Nullable

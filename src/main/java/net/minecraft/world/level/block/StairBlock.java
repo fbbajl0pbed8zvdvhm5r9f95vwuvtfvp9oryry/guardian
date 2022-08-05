@@ -1,10 +1,10 @@
 package net.minecraft.world.level.block;
 
-import java.util.Random;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -116,8 +116,8 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
-        this.base.animateTick(state, level, pos, rand);
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        this.base.animateTick(state, level, pos, random);
     }
 
     @Override
@@ -144,7 +144,7 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
     @Override
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
         if (!state.is(state.getBlock())) {
-            this.baseState.neighborChanged(level, pos, Blocks.AIR, pos, false);
+            level.neighborChanged(this.baseState, pos, Blocks.AIR, pos, false);
             this.base.onPlace(this.baseState, level, pos, oldState, false);
         }
     }
@@ -173,13 +173,13 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
      * Performs a random tick on a block.
      */
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         this.base.randomTick(state, level, pos, random);
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
-        this.base.tick(state, level, pos, rand);
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        this.base.tick(state, level, pos, random);
     }
 
     @Override
@@ -269,7 +269,7 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState rotate(BlockState state, Rotation rot) {
@@ -278,7 +278,7 @@ public class StairBlock extends Block implements SimpleWaterloggedBlock {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {

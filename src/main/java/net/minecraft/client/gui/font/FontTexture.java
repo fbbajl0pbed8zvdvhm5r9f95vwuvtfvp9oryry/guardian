@@ -1,6 +1,6 @@
 package net.minecraft.client.gui.font;
 
-import com.mojang.blaze3d.font.RawGlyph;
+import com.mojang.blaze3d.font.SheetGlyphInfo;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.TextureUtil;
 import javax.annotation.Nullable;
@@ -42,7 +42,7 @@ public class FontTexture extends AbstractTexture {
     }
 
     @Nullable
-    public BakedGlyph add(RawGlyph glyphInfo) {
+    public BakedGlyph add(SheetGlyphInfo glyphInfo) {
         if (glyphInfo.isColored() != this.colored) {
             return null;
         } else {
@@ -96,7 +96,7 @@ public class FontTexture extends AbstractTexture {
         }
 
         @Nullable
-        FontTexture.Node insert(RawGlyph glyphInfo) {
+        FontTexture.Node insert(SheetGlyphInfo glyphInfo) {
             if (this.left != null && this.right != null) {
                 FontTexture.Node node = this.left.insert(glyphInfo);
                 if (node == null) {

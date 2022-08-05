@@ -57,7 +57,7 @@ public class SheepFurLayer extends RenderLayer<Sheep, SheepModel<Sheep>> {
                 float g;
                 float h;
                 float n;
-                if (livingEntity.hasCustomName() && "jeb_".equals(livingEntity.getName().getContents())) {
+                if (livingEntity.hasCustomName() && "jeb_".equals(livingEntity.getName().getString())) {
                     int i = 25;
                     int j = livingEntity.tickCount / 25 + livingEntity.getId();
                     int k = DyeColor.values().length;

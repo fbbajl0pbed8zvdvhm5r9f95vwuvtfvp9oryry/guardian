@@ -13,13 +13,14 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Supplier;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
-import net.minecraft.commands.synchronization.ArgumentSerializer;
+import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 
 public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Result> {
@@ -38,8 +39,7 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
         );
     };
     private static final Collection<String> EXAMPLES = Arrays.asList("Player", "0123", "*", "@e");
-    private static final SimpleCommandExceptionType ERROR_NO_RESULTS = new SimpleCommandExceptionType(new TranslatableComponent("argument.scoreHolder.empty"));
-    private static final byte FLAG_MULTIPLE = 1;
+    private static final SimpleCommandExceptionType ERROR_NO_RESULTS = new SimpleCommandExceptionType(Component.translatable("argument.scoreHolder.empty"));
     final boolean multiple;
 
     public ScoreHolderArgument(boolean multiple) {
@@ -125,6 +125,50 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
         return EXAMPLES;
     }
 
+    public static class Info implements ArgumentTypeInfo<ScoreHolderArgument, ScoreHolderArgument.Info.Template> {
+        private static final byte FLAG_MULTIPLE = 1;
+
+        public void serializeToNetwork(ScoreHolderArgument.Info.Template template, FriendlyByteBuf buffer) {
+            int i = 0;
+            if (template.multiple) {
+                i |= 1;
+            }
+
+            buffer.writeByte(i);
+        }
+
+        public ScoreHolderArgument.Info.Template deserializeFromNetwork(FriendlyByteBuf buffer) {
+            byte b = buffer.readByte();
+            boolean bl = (b & 1) != 0;
+            return new ScoreHolderArgument.Info.Template(bl);
+        }
+
+        public void serializeToJson(ScoreHolderArgument.Info.Template template, JsonObject json) {
+            json.addProperty("amount", template.multiple ? "multiple" : "single");
+        }
+
+        public ScoreHolderArgument.Info.Template unpack(ScoreHolderArgument argument) {
+            return new ScoreHolderArgument.Info.Template(argument.multiple);
+        }
+
+        public final class Template implements ArgumentTypeInfo.Template<ScoreHolderArgument> {
+            final boolean multiple;
+
+            Template(boolean multiple) {
+                this.multiple = multiple;
+            }
+
+            public ScoreHolderArgument instantiate(CommandBuildContext context) {
+                return new ScoreHolderArgument(this.multiple);
+            }
+
+            @Override
+            public ArgumentTypeInfo<ScoreHolderArgument, ?> type() {
+                return Info.this;
+            }
+        }
+    }
+
     @FunctionalInterface
     public interface Result {
         Collection<String> getNames(CommandSourceStack source, Supplier<Collection<String>> objectives) throws CommandSyntaxException;
@@ -151,27 +195,6 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
             }
 
             return list2;
-        }
-    }
-
-    public static class Serializer implements ArgumentSerializer<ScoreHolderArgument> {
-        public void serializeToNetwork(ScoreHolderArgument argument, FriendlyByteBuf buffer) {
-            byte b = 0;
-            if (argument.multiple) {
-                b = (byte)(b | 1);
-            }
-
-            buffer.writeByte(b);
-        }
-
-        public ScoreHolderArgument deserializeFromNetwork(FriendlyByteBuf buffer) {
-            byte b = buffer.readByte();
-            boolean bl = (b & 1) != 0;
-            return new ScoreHolderArgument(bl);
-        }
-
-        public void serializeToJson(ScoreHolderArgument argument, JsonObject json) {
-            json.addProperty("amount", argument.multiple ? "multiple" : "single");
         }
     }
 }

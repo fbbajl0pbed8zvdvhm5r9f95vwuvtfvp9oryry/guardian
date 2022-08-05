@@ -1,11 +1,11 @@
 package net.minecraft.world.level.block;
 
 import java.util.List;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
@@ -59,19 +59,19 @@ public class EnchantmentTableBlock extends BaseEntityBlock {
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
-        super.animateTick(state, level, pos, rand);
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        super.animateTick(state, level, pos, random);
 
         for (BlockPos blockPos : BOOKSHELF_OFFSETS) {
-            if (rand.nextInt(16) == 0 && isValidBookShelf(level, pos, blockPos)) {
+            if (random.nextInt(16) == 0 && isValidBookShelf(level, pos, blockPos)) {
                 level.addParticle(
                     ParticleTypes.ENCHANT,
                     pos.getX() + 0.5,
                     pos.getY() + 2.0,
                     pos.getZ() + 0.5,
-                    blockPos.getX() + rand.nextFloat() - 0.5,
-                    blockPos.getY() - rand.nextFloat() - 1.0F,
-                    blockPos.getZ() + rand.nextFloat() - 0.5
+                    blockPos.getX() + random.nextFloat() - 0.5,
+                    blockPos.getY() - random.nextFloat() - 1.0F,
+                    blockPos.getZ() + random.nextFloat() - 0.5
                 );
             }
         }
@@ -79,7 +79,7 @@ public class EnchantmentTableBlock extends BaseEntityBlock {
 
     /**
      * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public RenderShape getRenderShape(BlockState state) {

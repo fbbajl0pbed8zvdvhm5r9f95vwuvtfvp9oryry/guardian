@@ -15,19 +15,20 @@ import java.util.function.BinaryOperator;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.chat.ChatSender;
+import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.OutgoingPlayerChatMessage;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.util.TaskChainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -36,8 +37,8 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 public class CommandSourceStack implements SharedSuggestionProvider {
-    public static final SimpleCommandExceptionType ERROR_NOT_PLAYER = new SimpleCommandExceptionType(new TranslatableComponent("permissions.requires.player"));
-    public static final SimpleCommandExceptionType ERROR_NOT_ENTITY = new SimpleCommandExceptionType(new TranslatableComponent("permissions.requires.entity"));
+    public static final SimpleCommandExceptionType ERROR_NOT_PLAYER = new SimpleCommandExceptionType(Component.translatable("permissions.requires.player"));
+    public static final SimpleCommandExceptionType ERROR_NOT_ENTITY = new SimpleCommandExceptionType(Component.translatable("permissions.requires.entity"));
     private final CommandSource source;
     private final Vec3 worldPosition;
     private final ServerLevel level;
@@ -52,6 +53,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     private final ResultConsumer<CommandSourceStack> consumer;
     private final EntityAnchorArgument.Anchor anchor;
     private final Vec2 rotation;
+    private final CommandSigningContext signingContext;
+    private final TaskChainer chatMessageChainer;
 
     public CommandSourceStack(
         CommandSource source,
@@ -76,7 +79,9 @@ public class CommandSourceStack implements SharedSuggestionProvider {
             entity,
             false,
             (context, success, result) -> {},
-            EntityAnchorArgument.Anchor.FEET
+            EntityAnchorArgument.Anchor.FEET,
+            CommandSigningContext.ANONYMOUS,
+            TaskChainer.IMMEDIATE
         );
     }
 
@@ -92,7 +97,9 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         @Nullable Entity entity,
         boolean silent,
         @Nullable ResultConsumer<CommandSourceStack> consumer,
-        EntityAnchorArgument.Anchor anchor
+        EntityAnchorArgument.Anchor anchor,
+        CommandSigningContext signingContext,
+        TaskChainer chatMessageChainer
     ) {
         this.source = source;
         this.worldPosition = worldPosition;
@@ -106,6 +113,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         this.consumer = consumer;
         this.anchor = anchor;
         this.rotation = rotation;
+        this.signingContext = signingContext;
+        this.chatMessageChainer = chatMessageChainer;
     }
 
     public CommandSourceStack withSource(CommandSource source) {
@@ -123,7 +132,9 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.entity,
                 this.silent,
                 this.consumer,
-                this.anchor
+                this.anchor,
+                this.signingContext,
+                this.chatMessageChainer
             );
     }
 
@@ -142,7 +153,9 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 entity,
                 this.silent,
                 this.consumer,
-                this.anchor
+                this.anchor,
+                this.signingContext,
+                this.chatMessageChainer
             );
     }
 
@@ -161,7 +174,9 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.entity,
                 this.silent,
                 this.consumer,
-                this.anchor
+                this.anchor,
+                this.signingContext,
+                this.chatMessageChainer
             );
     }
 
@@ -180,7 +195,9 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.entity,
                 this.silent,
                 this.consumer,
-                this.anchor
+                this.anchor,
+                this.signingContext,
+                this.chatMessageChainer
             );
     }
 
@@ -199,7 +216,9 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.entity,
                 this.silent,
                 consumer,
-                this.anchor
+                this.anchor,
+                this.signingContext,
+                this.chatMessageChainer
             );
     }
 
@@ -224,7 +243,9 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.entity,
                 true,
                 this.consumer,
-                this.anchor
+                this.anchor,
+                this.signingContext,
+                this.chatMessageChainer
             )
             : this;
     }
@@ -244,7 +265,9 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.entity,
                 this.silent,
                 this.consumer,
-                this.anchor
+                this.anchor,
+                this.signingContext,
+                this.chatMessageChainer
             );
     }
 
@@ -263,7 +286,9 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.entity,
                 this.silent,
                 this.consumer,
-                this.anchor
+                this.anchor,
+                this.signingContext,
+                this.chatMessageChainer
             );
     }
 
@@ -282,7 +307,9 @@ public class CommandSourceStack implements SharedSuggestionProvider {
                 this.entity,
                 this.silent,
                 this.consumer,
-                anchor
+                anchor,
+                this.signingContext,
+                this.chatMessageChainer
             );
     }
 
@@ -305,7 +332,9 @@ public class CommandSourceStack implements SharedSuggestionProvider {
             this.entity,
             this.silent,
             this.consumer,
-            this.anchor
+            this.anchor,
+            this.signingContext,
+            this.chatMessageChainer
         );
     }
 
@@ -324,12 +353,58 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         return this.withRotation(new Vec2(h, i));
     }
 
+    public CommandSourceStack withSigningContext(CommandSigningContext signingContext) {
+        return signingContext == this.signingContext
+            ? this
+            : new CommandSourceStack(
+                this.source,
+                this.worldPosition,
+                this.rotation,
+                this.level,
+                this.permissionLevel,
+                this.textName,
+                this.displayName,
+                this.server,
+                this.entity,
+                this.silent,
+                this.consumer,
+                this.anchor,
+                signingContext,
+                this.chatMessageChainer
+            );
+    }
+
+    public CommandSourceStack withChatMessageChainer(TaskChainer chatMessageChainer) {
+        return chatMessageChainer == this.chatMessageChainer
+            ? this
+            : new CommandSourceStack(
+                this.source,
+                this.worldPosition,
+                this.rotation,
+                this.level,
+                this.permissionLevel,
+                this.textName,
+                this.displayName,
+                this.server,
+                this.entity,
+                this.silent,
+                this.consumer,
+                this.anchor,
+                this.signingContext,
+                chatMessageChainer
+            );
+    }
+
     public Component getDisplayName() {
         return this.displayName;
     }
 
     public String getTextName() {
         return this.textName;
+    }
+
+    public ChatSender asChatSender() {
+        return this.entity != null ? this.entity.asChatSender() : ChatSender.SYSTEM;
     }
 
     @Override
@@ -359,11 +434,20 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     }
 
     public ServerPlayer getPlayerOrException() throws CommandSyntaxException {
-        if (!(this.entity instanceof ServerPlayer)) {
-            throw ERROR_NOT_PLAYER.create();
+        if (this.entity instanceof ServerPlayer serverPlayer) {
+            return serverPlayer;
         } else {
-            return (ServerPlayer)this.entity;
+            throw ERROR_NOT_PLAYER.create();
         }
+    }
+
+    @Nullable
+    public ServerPlayer getPlayer() {
+        return this.entity instanceof ServerPlayer serverPlayer ? serverPlayer : null;
+    }
+
+    public boolean isPlayer() {
+        return this.entity instanceof ServerPlayer;
     }
 
     public Vec2 getRotation() {
@@ -378,9 +462,44 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         return this.anchor;
     }
 
+    public CommandSigningContext getSigningContext() {
+        return this.signingContext;
+    }
+
+    public TaskChainer getChatMessageChainer() {
+        return this.chatMessageChainer;
+    }
+
+    public boolean shouldFilterMessageTo(ServerPlayer receiver) {
+        ServerPlayer serverPlayer = this.getPlayer();
+        return receiver == serverPlayer ? false : serverPlayer != null && serverPlayer.isTextFilteringEnabled() || receiver.isTextFilteringEnabled();
+    }
+
+    public void sendChatMessage(OutgoingPlayerChatMessage message, boolean shouldFilter, ChatType.Bound boundChatType) {
+        if (!this.silent) {
+            ServerPlayer serverPlayer = this.getPlayer();
+            if (serverPlayer != null) {
+                serverPlayer.sendChatMessage(message, shouldFilter, boundChatType);
+            } else {
+                this.source.sendSystemMessage(boundChatType.decorate(message.serverContent()));
+            }
+        }
+    }
+
+    public void sendSystemMessage(Component message) {
+        if (!this.silent) {
+            ServerPlayer serverPlayer = this.getPlayer();
+            if (serverPlayer != null) {
+                serverPlayer.sendSystemMessage(message);
+            } else {
+                this.source.sendSystemMessage(message);
+            }
+        }
+    }
+
     public void sendSuccess(Component message, boolean allowLogging) {
         if (this.source.acceptsSuccess() && !this.silent) {
-            this.source.sendMessage(message, Util.NIL_UUID);
+            this.source.sendSystemMessage(message);
         }
 
         if (allowLogging && this.source.shouldInformAdmins() && !this.silent) {
@@ -389,24 +508,23 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     }
 
     private void broadcastToAdmins(Component message) {
-        Component component = new TranslatableComponent("chat.type.admin", this.getDisplayName(), message)
-            .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+        Component component = Component.translatable("chat.type.admin", this.getDisplayName(), message).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
         if (this.server.getGameRules().getBoolean(GameRules.RULE_SENDCOMMANDFEEDBACK)) {
             for (ServerPlayer serverPlayer : this.server.getPlayerList().getPlayers()) {
                 if (serverPlayer != this.source && this.server.getPlayerList().isOp(serverPlayer.getGameProfile())) {
-                    serverPlayer.sendMessage(component, Util.NIL_UUID);
+                    serverPlayer.sendSystemMessage(component);
                 }
             }
         }
 
         if (this.source != this.server && this.server.getGameRules().getBoolean(GameRules.RULE_LOGADMINCOMMANDS)) {
-            this.server.sendMessage(component, Util.NIL_UUID);
+            this.server.sendSystemMessage(component);
         }
     }
 
     public void sendFailure(Component message) {
         if (this.source.acceptsFailure() && !this.silent) {
-            this.source.sendMessage(new TextComponent("").append(message).withStyle(ChatFormatting.RED), Util.NIL_UUID);
+            this.source.sendSystemMessage(Component.empty().append(message).withStyle(ChatFormatting.RED));
         }
     }
 

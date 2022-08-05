@@ -34,9 +34,6 @@ public class ArmorItem extends Item implements Wearable {
         UUID.fromString("2AD3F246-FEE1-4E67-B886-69FD380BB150")
     };
     public static final DispenseItemBehavior DISPENSE_ITEM_BEHAVIOR = new DefaultDispenseItemBehavior() {
-        /**
-         * Dispense the specified stack, play the dispense sound and spawn particles.
-         */
         @Override
         protected ItemStack execute(BlockSource source, ItemStack stack) {
             return ArmorItem.dispenseArmor(source, stack) ? stack : super.execute(source, stack);

@@ -16,7 +16,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.SerializableUUID;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
@@ -33,6 +33,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.timers.TimerCallbacks;
 import net.minecraft.world.level.timers.TimerQueue;
@@ -108,6 +109,10 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         WorldGenSettings worldGenSettings,
         Lifecycle worldGenSettingsLifecycle
     ) {
+        if (!worldGenSettings.dimensions().containsKey(LevelStem.OVERWORLD)) {
+            throw new IllegalStateException("Missing Overworld dimension data");
+        }
+
         this.fixerUpper = fixerUpper;
         this.wasModded = wasModded;
         this.xSpawn = xSpawn;
@@ -210,7 +215,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             WorldBorder.Settings.read(dynamic, WorldBorder.DEFAULT_SETTINGS),
             dynamic.get("WanderingTraderSpawnDelay").asInt(0),
             dynamic.get("WanderingTraderSpawnChance").asInt(0),
-            dynamic.get("WanderingTraderId").read(SerializableUUID.CODEC).result().orElse(null),
+            dynamic.get("WanderingTraderId").read(UUIDUtil.CODEC).result().orElse(null),
             dynamic.get("ServerBrands")
                 .asStream()
                 .flatMap(dynamicx -> dynamicx.asString().result().stream())
@@ -431,7 +436,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     /**
-     * Returns true if it is thundering, false otherwise.
+     * Returns {@code true} if it is thundering, {@code false} otherwise.
      */
     @Override
     public boolean isThundering() {
@@ -463,7 +468,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     /**
-     * Returns true if it is raining, false otherwise.
+     * Returns {@code true} if it is raining, {@code false} otherwise.
      */
     @Override
     public boolean isRaining() {
@@ -508,7 +513,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     /**
-     * Returns true if hardcore mode is enabled, otherwise false
+     * Returns {@code true} if hardcore mode is enabled, otherwise {@code false}.
      */
     @Override
     public boolean isHardcore() {
@@ -516,7 +521,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     /**
-     * Returns true if commands are allowed on this World.
+     * Returns {@code true} if commands are allowed on this World.
      */
     @Override
     public boolean getAllowCommands() {
@@ -524,7 +529,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     /**
-     * Returns true if the World is initialized.
+     * Returns {@code true} if the World is initialized.
      */
     @Override
     public boolean isInitialized() {

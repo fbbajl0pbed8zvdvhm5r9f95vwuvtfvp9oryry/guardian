@@ -2,8 +2,10 @@ package net.minecraft.world.level.levelgen.carver;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.HolderSet;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.valueproviders.FloatProvider;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 
@@ -27,16 +29,17 @@ public class CanyonCarverConfiguration extends CarverConfiguration {
         FloatProvider yScale,
         VerticalAnchor lavaLevel,
         CarverDebugSettings debugSettings,
+        HolderSet<Block> replaceable,
         FloatProvider verticalRotation,
         CanyonCarverConfiguration.CanyonShapeConfiguration shape
     ) {
-        super(probability, y, yScale, lavaLevel, debugSettings);
+        super(probability, y, yScale, lavaLevel, debugSettings, replaceable);
         this.verticalRotation = verticalRotation;
         this.shape = shape;
     }
 
     public CanyonCarverConfiguration(CarverConfiguration config, FloatProvider verticalRotation, CanyonCarverConfiguration.CanyonShapeConfiguration shape) {
-        this(config.probability, config.y, config.yScale, config.lavaLevel, config.debugSettings, verticalRotation, shape);
+        this(config.probability, config.y, config.yScale, config.lavaLevel, config.debugSettings, config.replaceable, verticalRotation, shape);
     }
 
     public static class CanyonShapeConfiguration {

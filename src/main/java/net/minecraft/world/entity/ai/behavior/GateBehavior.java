@@ -96,16 +96,15 @@ public class GateBehavior<E extends LivingEntity> extends Behavior<E> {
         RUN_ONE {
             @Override
             public <E extends LivingEntity> void apply(Stream<Behavior<? super E>> behaviors, ServerLevel level, E owner, long gameTime) {
-                behaviors.filter(behaviour -> behaviour.getStatus() == Behavior.Status.STOPPED)
-                    .filter(behaviour -> behaviour.tryStart(level, owner, gameTime))
+                behaviors.filter(behavior -> behavior.getStatus() == Behavior.Status.STOPPED)
+                    .filter(behavior -> behavior.tryStart(level, owner, gameTime))
                     .findFirst();
             }
         },
         TRY_ALL {
             @Override
             public <E extends LivingEntity> void apply(Stream<Behavior<? super E>> behaviors, ServerLevel level, E owner, long gameTime) {
-                behaviors.filter(behaviour -> behaviour.getStatus() == Behavior.Status.STOPPED)
-                    .forEach(behaviour -> behaviour.tryStart(level, owner, gameTime));
+                behaviors.filter(behavior -> behavior.getStatus() == Behavior.Status.STOPPED).forEach(behavior -> behavior.tryStart(level, owner, gameTime));
             }
         };
 

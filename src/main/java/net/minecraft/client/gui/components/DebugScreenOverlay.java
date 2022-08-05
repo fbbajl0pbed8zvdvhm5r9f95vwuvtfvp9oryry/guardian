@@ -16,6 +16,8 @@ import com.mojang.math.Transformation;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import java.lang.management.GarbageCollectorMXBean;
+import java.lang.management.ManagementFactory;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
@@ -24,6 +26,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -65,6 +68,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -84,6 +88,7 @@ public class DebugScreenOverlay extends GuiComponent {
         enumMap.put(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, "ML");
     });
     private final Minecraft minecraft;
+    private final DebugScreenOverlay.AllocationRateCalculator allocationRateCalculator;
     private final Font font;
     private HitResult block;
     private HitResult liquid;
@@ -99,6 +104,7 @@ public class DebugScreenOverlay extends GuiComponent {
 
     public DebugScreenOverlay(Minecraft minecraft) {
         this.minecraft = minecraft;
+        this.allocationRateCalculator = new DebugScreenOverlay.AllocationRateCalculator();
         this.font = minecraft.font;
     }
 
@@ -175,9 +181,9 @@ public class DebugScreenOverlay extends GuiComponent {
         float g = connection.getAverageReceivedPackets();
         String string;
         if (integratedServer != null) {
-            string = String.format("Integrated server @ %.0f ms ticks, %.0f tx, %.0f rx", integratedServer.getAverageTickTime(), f, g);
+            string = String.format(Locale.ROOT, "Integrated server @ %.0f ms ticks, %.0f tx, %.0f rx", integratedServer.getAverageTickTime(), f, g);
         } else {
-            string = String.format("\"%s\" server, %.0f tx, %.0f rx", this.minecraft.player.getServerBrand(), f, g);
+            string = String.format(Locale.ROOT, "\"%s\" server, %.0f tx, %.0f rx", this.minecraft.player.getServerBrand(), f, g);
         }
 
         BlockPos blockPos = this.minecraft.getCameraEntity().blockPosition();
@@ -197,7 +203,7 @@ public class DebugScreenOverlay extends GuiComponent {
                 "P: " + this.minecraft.particleEngine.countParticles() + ". T: " + this.minecraft.level.getEntityCount(),
                 this.minecraft.level.gatherChunkSourceStats(),
                 "",
-                String.format("Chunk-relative: %d %d %d", blockPos.getX() & 15, blockPos.getY() & 15, blockPos.getZ() & 15)
+                String.format(Locale.ROOT, "Chunk-relative: %d %d %d", blockPos.getX() & 15, blockPos.getY() & 15, blockPos.getZ() & 15)
             );
         }
 
@@ -253,6 +259,7 @@ public class DebugScreenOverlay extends GuiComponent {
         );
         list.add(
             String.format(
+                Locale.ROOT,
                 "Block: %d %d %d [%d %d %d]",
                 blockPos.getX(),
                 blockPos.getY(),
@@ -264,6 +271,7 @@ public class DebugScreenOverlay extends GuiComponent {
         );
         list.add(
             String.format(
+                Locale.ROOT,
                 "Chunk: %d %d %d [%d %d in r.%d.%d.mca]",
                 chunkPos.x,
                 SectionPos.blockToSectionCoord(blockPos.getY()),
@@ -335,14 +343,19 @@ public class DebugScreenOverlay extends GuiComponent {
                     )
                 );
             }
+
+            if (levelChunk2 != null && levelChunk2.isOldNoiseGeneration()) {
+                list.add("Blending: Old");
+            }
         }
 
         ServerLevel serverLevel = this.getServerLevel();
         if (serverLevel != null) {
             ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
             ChunkGenerator chunkGenerator = serverChunkCache.getGenerator();
-            chunkGenerator.addDebugScreenInfo(list, blockPos);
-            Climate.Sampler sampler = chunkGenerator.climateSampler();
+            RandomState randomState = serverChunkCache.randomState();
+            chunkGenerator.addDebugScreenInfo(list, randomState, blockPos);
+            Climate.Sampler sampler = randomState.sampler();
             BiomeSource biomeSource = chunkGenerator.getBiomeSource();
             biomeSource.addDebugInfo(list, blockPos, sampler);
             NaturalSpawner.SpawnState spawnState = serverChunkCache.getLastSpawnState();
@@ -367,7 +380,10 @@ public class DebugScreenOverlay extends GuiComponent {
             list.add("Shader: " + postChain.getName());
         }
 
-        list.add(this.minecraft.getSoundManager().getDebugString() + String.format(" (Mood %d%%)", Math.round(this.minecraft.player.getCurrentMood() * 100.0F)));
+        list.add(
+            this.minecraft.getSoundManager().getDebugString()
+                + String.format(Locale.ROOT, " (Mood %d%%)", Math.round(this.minecraft.player.getCurrentMood() * 100.0F))
+        );
         return list;
     }
 
@@ -427,14 +443,19 @@ public class DebugScreenOverlay extends GuiComponent {
         long n = Runtime.getRuntime().freeMemory();
         long o = m - n;
         List<String> list = Lists.newArrayList(
-            String.format("Java: %s %dbit", System.getProperty("java.version"), this.minecraft.is64Bit() ? 64 : 32),
-            String.format("Mem: % 2d%% %03d/%03dMB", o * 100L / l, bytesToMegabytes(o), bytesToMegabytes(l)),
-            String.format("Allocated: % 2d%% %03dMB", m * 100L / l, bytesToMegabytes(m)),
+            String.format(Locale.ROOT, "Java: %s %dbit", System.getProperty("java.version"), this.minecraft.is64Bit() ? 64 : 32),
+            String.format(Locale.ROOT, "Mem: % 2d%% %03d/%03dMB", o * 100L / l, bytesToMegabytes(o), bytesToMegabytes(l)),
+            String.format(Locale.ROOT, "Allocation rate: %03dMB /s", bytesToMegabytes(this.allocationRateCalculator.bytesAllocatedPerSecond(o))),
+            String.format(Locale.ROOT, "Allocated: % 2d%% %03dMB", m * 100L / l, bytesToMegabytes(m)),
             "",
-            String.format("CPU: %s", GlUtil.getCpuInfo()),
+            String.format(Locale.ROOT, "CPU: %s", GlUtil.getCpuInfo()),
             "",
             String.format(
-                "Display: %dx%d (%s)", Minecraft.getInstance().getWindow().getWidth(), Minecraft.getInstance().getWindow().getHeight(), GlUtil.getVendor()
+                Locale.ROOT,
+                "Display: %dx%d (%s)",
+                Minecraft.getInstance().getWindow().getWidth(),
+                Minecraft.getInstance().getWindow().getHeight(),
+                GlUtil.getVendor()
             ),
             GlUtil.getRenderer(),
             GlUtil.getOpenGLVersion()
@@ -544,8 +565,7 @@ public class DebugScreenOverlay extends GuiComponent {
             m = frameTimer.wrapIndex(m + 1);
         }
 
-        bufferBuilder.end();
-        BufferUploader.end(bufferBuilder);
+        BufferUploader.drawWithShader(bufferBuilder.end());
         RenderSystem.enableTexture();
         RenderSystem.disableBlend();
         if (drawForFps) {
@@ -564,8 +584,9 @@ public class DebugScreenOverlay extends GuiComponent {
         this.hLine(poseStack, i, i + p - 1, v - 1, -1);
         this.vLine(poseStack, i, v - 60, v, -1);
         this.vLine(poseStack, i + p - 1, v - 60, v, -1);
-        if (drawForFps && this.minecraft.options.framerateLimit > 0 && this.minecraft.options.framerateLimit <= 250) {
-            this.hLine(poseStack, i, i + p - 1, v - 1 - (int)(1800.0 / this.minecraft.options.framerateLimit), -16711681);
+        int db = this.minecraft.options.framerateLimit().get();
+        if (drawForFps && db > 0 && db <= 250) {
+            this.hLine(poseStack, i, i + p - 1, v - 1 - (int)(1800.0 / db), -16711681);
         }
 
         String string = r + " ms min";
@@ -601,6 +622,45 @@ public class DebugScreenOverlay extends GuiComponent {
 
     private static long bytesToMegabytes(long bytes) {
         return bytes / 1024L / 1024L;
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class AllocationRateCalculator {
+        private static final int UPDATE_INTERVAL_MS = 500;
+        private static final List<GarbageCollectorMXBean> GC_MBEANS = ManagementFactory.getGarbageCollectorMXBeans();
+        private long lastTime = 0L;
+        private long lastHeapUsage = -1L;
+        private long lastGcCounts = -1L;
+        private long lastRate = 0L;
+
+        long bytesAllocatedPerSecond(long l) {
+            long m = System.currentTimeMillis();
+            if (m - this.lastTime < 500L) {
+                return this.lastRate;
+            }
+
+            long n = gcCounts();
+            if (this.lastTime != 0L && n == this.lastGcCounts) {
+                double d = (double)TimeUnit.SECONDS.toMillis(1L) / (m - this.lastTime);
+                long o = l - this.lastHeapUsage;
+                this.lastRate = Math.round(o * d);
+            }
+
+            this.lastTime = m;
+            this.lastHeapUsage = l;
+            this.lastGcCounts = n;
+            return this.lastRate;
+        }
+
+        private static long gcCounts() {
+            long l = 0L;
+
+            for (GarbageCollectorMXBean garbageCollectorMXBean : GC_MBEANS) {
+                l += garbageCollectorMXBean.getCollectionCount();
+            }
+
+            return l;
+        }
     }
 }
 

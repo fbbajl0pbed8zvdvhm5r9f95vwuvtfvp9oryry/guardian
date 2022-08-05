@@ -15,7 +15,7 @@ import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.CampfireBlock;
-import net.minecraft.world.level.levelgen.feature.ConfiguredStructureFeature;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import org.slf4j.Logger;
 
 public class LocationPredicate {
@@ -38,7 +38,7 @@ public class LocationPredicate {
     @Nullable
     private final ResourceKey<Biome> biome;
     @Nullable
-    private final ResourceKey<ConfiguredStructureFeature<?, ?>> feature;
+    private final ResourceKey<Structure> structure;
     @Nullable
     private final ResourceKey<Level> dimension;
     @Nullable
@@ -52,7 +52,7 @@ public class LocationPredicate {
         MinMaxBounds.Doubles y,
         MinMaxBounds.Doubles z,
         @Nullable ResourceKey<Biome> biome,
-        @Nullable ResourceKey<ConfiguredStructureFeature<?, ?>> feature,
+        @Nullable ResourceKey<Structure> feature,
         @Nullable ResourceKey<Level> dimension,
         @Nullable Boolean smokey,
         LightPredicate light,
@@ -63,7 +63,7 @@ public class LocationPredicate {
         this.y = y;
         this.z = z;
         this.biome = biome;
-        this.feature = feature;
+        this.structure = feature;
         this.dimension = dimension;
         this.smokey = smokey;
         this.light = light;
@@ -101,13 +101,13 @@ public class LocationPredicate {
         );
     }
 
-    public static LocationPredicate inFeature(ResourceKey<ConfiguredStructureFeature<?, ?>> feature) {
+    public static LocationPredicate inStructure(ResourceKey<Structure> structure) {
         return new LocationPredicate(
             MinMaxBounds.Doubles.ANY,
             MinMaxBounds.Doubles.ANY,
             MinMaxBounds.Doubles.ANY,
             null,
-            feature,
+            structure,
             null,
             null,
             LightPredicate.ANY,
@@ -142,7 +142,7 @@ public class LocationPredicate {
         BlockPos blockPos = new BlockPos(x, y, z);
         boolean bl = level.isLoaded(blockPos);
         if (this.biome == null || bl && level.getBiome(blockPos).is(this.biome)) {
-            if (this.feature == null || bl && level.structureFeatureManager().getStructureWithPieceAt(blockPos, this.feature).isValid()) {
+            if (this.structure == null || bl && level.structureManager().getStructureWithPieceAt(blockPos, this.structure).isValid()) {
                 if (this.smokey == null || bl && this.smokey == CampfireBlock.isSmokeyPos(level, blockPos)) {
                     if (!this.light.matches(level, blockPos)) {
                         return false;
@@ -181,8 +181,8 @@ public class LocationPredicate {
                 .ifPresent(jsonElement -> jsonObject.add("dimension", jsonElement));
         }
 
-        if (this.feature != null) {
-            jsonObject.addProperty("feature", this.feature.location().toString());
+        if (this.structure != null) {
+            jsonObject.addProperty("structure", this.structure.location().toString());
         }
 
         if (this.biome != null) {
@@ -213,11 +213,11 @@ public class LocationPredicate {
                     .map(resourceLocation -> ResourceKey.create(Registry.DIMENSION_REGISTRY, resourceLocation))
                     .orElse(null)
                 : null;
-            ResourceKey<ConfiguredStructureFeature<?, ?>> resourceKey2 = jsonObject.has("feature")
+            ResourceKey<Structure> resourceKey2 = jsonObject.has("structure")
                 ? ResourceLocation.CODEC
-                    .parse(JsonOps.INSTANCE, jsonObject.get("feature"))
+                    .parse(JsonOps.INSTANCE, jsonObject.get("structure"))
                     .resultOrPartial(LOGGER::error)
-                    .map(resourceLocation -> ResourceKey.create(Registry.CONFIGURED_STRUCTURE_FEATURE_REGISTRY, resourceLocation))
+                    .map(resourceLocation -> ResourceKey.create(Registry.STRUCTURE_REGISTRY, resourceLocation))
                     .orElse(null)
                 : null;
             ResourceKey<Biome> resourceKey3 = null;
@@ -245,7 +245,7 @@ public class LocationPredicate {
         @Nullable
         private ResourceKey<Biome> biome;
         @Nullable
-        private ResourceKey<ConfiguredStructureFeature<?, ?>> feature;
+        private ResourceKey<Structure> structure;
         @Nullable
         private ResourceKey<Level> dimension;
         @Nullable
@@ -278,8 +278,8 @@ public class LocationPredicate {
             return this;
         }
 
-        public LocationPredicate.Builder setFeature(@Nullable ResourceKey<ConfiguredStructureFeature<?, ?>> feature) {
-            this.feature = feature;
+        public LocationPredicate.Builder setStructure(@Nullable ResourceKey<Structure> structure) {
+            this.structure = structure;
             return this;
         }
 
@@ -309,7 +309,7 @@ public class LocationPredicate {
         }
 
         public LocationPredicate build() {
-            return new LocationPredicate(this.x, this.y, this.z, this.biome, this.feature, this.dimension, this.smokey, this.light, this.block, this.fluid);
+            return new LocationPredicate(this.x, this.y, this.z, this.biome, this.structure, this.dimension, this.smokey, this.light, this.block, this.fluid);
         }
     }
 }

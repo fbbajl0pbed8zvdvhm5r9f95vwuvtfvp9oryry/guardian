@@ -18,8 +18,6 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import org.apache.commons.lang3.ArrayUtils;
 
 @Environment(EnvType.CLIENT)
@@ -38,10 +36,10 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
             String string2 = keyMapping.getCategory();
             if (!string2.equals(string)) {
                 string = string2;
-                this.addEntry(new KeyBindsList.CategoryEntry(new TranslatableComponent(string2)));
+                this.addEntry(new KeyBindsList.CategoryEntry(Component.translatable(string2)));
             }
 
-            Component component = new TranslatableComponent(keyMapping.getName());
+            Component component = Component.translatable(keyMapping.getName());
             int i = minecraft.font.width(component);
             if (i > this.maxNameWidth) {
                 this.maxNameWidth = i;
@@ -130,17 +128,17 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
                 @Override
                 protected MutableComponent createNarrationMessage() {
                     return key.isUnbound()
-                        ? new TranslatableComponent("narrator.controls.unbound", name)
-                        : new TranslatableComponent("narrator.controls.bound", name, super.createNarrationMessage());
+                        ? Component.translatable("narrator.controls.unbound", name)
+                        : Component.translatable("narrator.controls.bound", name, super.createNarrationMessage());
                 }
             };
-            this.resetButton = new Button(0, 0, 50, 20, new TranslatableComponent("controls.reset"), button -> {
+            this.resetButton = new Button(0, 0, 50, 20, Component.translatable("controls.reset"), button -> {
                 KeyBindsList.this.minecraft.options.setKey(key, key.getDefaultKey());
                 KeyMapping.resetMapping();
             }) {
                 @Override
                 protected MutableComponent createNarrationMessage() {
-                    return new TranslatableComponent("narrator.controls.reset", name);
+                    return Component.translatable("narrator.controls.reset", name);
                 }
             };
         }
@@ -172,7 +170,7 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
             if (bl) {
                 this.changeButton
                     .setMessage(
-                        new TextComponent("> ")
+                        Component.literal("> ")
                             .append(this.changeButton.getMessage().copy().withStyle(ChatFormatting.YELLOW))
                             .append(" <")
                             .withStyle(ChatFormatting.YELLOW)

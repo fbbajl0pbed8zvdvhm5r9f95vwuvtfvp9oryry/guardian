@@ -45,7 +45,7 @@ public class TridentItem extends Item implements Vanishable {
     }
 
     /**
-     * returns the action that specifies what animation to play when the items is being used
+     * Returns the action that specifies what animation to play when the item is being used.
      */
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
@@ -150,7 +150,7 @@ public class TridentItem extends Item implements Vanishable {
     }
 
     /**
-     * Called when a Block is destroyed using this Item. Return true to trigger the "Use Item" statistic.
+     * Called when a {@link net.minecraft.world.level.block.Block} is destroyed using this Item. Return {@code true} to trigger the "Use Item" statistic.
      */
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entityLiving) {

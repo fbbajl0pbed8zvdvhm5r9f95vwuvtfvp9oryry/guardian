@@ -10,6 +10,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -40,10 +41,10 @@ public class Horse extends AbstractHorse {
     }
 
     @Override
-    protected void randomizeAttributes() {
-        this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(this.generateRandomMaxHealth());
-        this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(this.generateRandomSpeed());
-        this.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(this.generateRandomJumpStrength());
+    protected void randomizeAttributes(RandomSource randomSource) {
+        this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(this.generateRandomMaxHealth(randomSource));
+        this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(this.generateRandomSpeed(randomSource));
+        this.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(this.generateRandomJumpStrength(randomSource));
     }
 
     @Override
@@ -131,7 +132,7 @@ public class Horse extends AbstractHorse {
     }
 
     /**
-     * Called by InventoryBasic.onInventoryChanged() on a array that is never filled.
+     * Called by {@code InventoryBasic.onInventoryChanged()} on an array that is never filled.
      */
     @Override
     public void containerChanged(Container invBasic) {
@@ -186,7 +187,7 @@ public class Horse extends AbstractHorse {
         ItemStack itemStack = player.getItemInHand(hand);
         if (!this.isBaby()) {
             if (this.isTamed() && player.isSecondaryUseActive()) {
-                this.openInventory(player);
+                this.openCustomInventoryScreen(player);
                 return InteractionResult.sidedSuccess(this.level.isClientSide);
             }
 
@@ -212,7 +213,7 @@ public class Horse extends AbstractHorse {
 
             boolean bl = !this.isBaby() && !this.isSaddled() && itemStack.is(Items.SADDLE);
             if (this.isArmor(itemStack) || bl) {
-                this.openInventory(player);
+                this.openCustomInventoryScreen(player);
                 return InteractionResult.sidedSuccess(this.level.isClientSide);
             }
         }
@@ -226,7 +227,7 @@ public class Horse extends AbstractHorse {
     }
 
     /**
-     * Returns true if the mob is currently able to mate with the specified mob.
+     * Returns {@code true} if the mob is currently able to mate with the specified mob.
      */
     @Override
     public boolean canMate(Animal otherAnimal) {
@@ -287,15 +288,16 @@ public class Horse extends AbstractHorse {
     public SpawnGroupData finalizeSpawn(
         ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
     ) {
+        RandomSource randomSource = level.getRandom();
         Variant variant;
         if (spawnData instanceof Horse.HorseGroupData) {
             variant = ((Horse.HorseGroupData)spawnData).variant;
         } else {
-            variant = Util.getRandom(Variant.values(), this.random);
+            variant = Util.getRandom(Variant.values(), randomSource);
             spawnData = new Horse.HorseGroupData(variant);
         }
 
-        this.setVariantAndMarkings(variant, Util.getRandom(Markings.values(), this.random));
+        this.setVariantAndMarkings(variant, Util.getRandom(Markings.values(), randomSource));
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 

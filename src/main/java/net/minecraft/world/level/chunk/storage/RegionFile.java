@@ -98,7 +98,7 @@ public class RegionFile implements AutoCloseable {
     }
 
     /**
-     * Gets the path to store a chunk that can not be stored within the region file because its larger than 1 MiB.
+     * Gets the path to store a chunk that can not be stored within the region file because it's larger than 1 MiB.
      */
     private Path getExternalChunkPath(ChunkPos chunkPos) {
         String string = "c." + chunkPos.x + "." + chunkPos.z + ".mcc";
@@ -190,21 +190,21 @@ public class RegionFile implements AutoCloseable {
     }
 
     /**
-     * Packs the offset in 4KiB sectors from the region file start and the amount of 4KiB sectors used to store a chunk into one {@code int}.
+     * Packs the offset in 4 KiB sectors from the region file start and the amount of 4 KiB sectors used to store a chunk into one {@code int}.
      */
     private int packSectorOffset(int sectorOffset, int sectorCount) {
         return sectorOffset << 8 | sectorCount;
     }
 
     /**
-     * Gets the amount of 4KiB sectors used to store a chunk.
+     * Gets the amount of 4 KiB sectors used to store a chunk.
      */
     private static int getNumSectors(int packedSectorOffset) {
         return packedSectorOffset & 0xFF;
     }
 
     /**
-     * Gets the offset in 4KiB sectors from the start of the region file, where the data for a chunk starts.
+     * Gets the offset in 4 KiB sectors from the start of the region file, where the data for a chunk starts.
      */
     private static int getSectorNumber(int packedSectorOffset) {
         return packedSectorOffset >> 8 & 16777215;

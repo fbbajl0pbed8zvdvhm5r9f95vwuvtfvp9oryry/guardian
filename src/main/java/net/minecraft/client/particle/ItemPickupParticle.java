@@ -51,7 +51,7 @@ public class ItemPickupParticle extends Particle {
         float f = (this.life + partialTicks) / 3.0F;
         f *= f;
         double d = Mth.lerp(partialTicks, this.target.xOld, this.target.getX());
-        double e = Mth.lerp(partialTicks, this.target.yOld, this.target.getY()) + 0.5;
+        double e = Mth.lerp(partialTicks, this.target.yOld, (this.target.getY() + this.target.getEyeY()) / 2.0);
         double g = Mth.lerp(partialTicks, this.target.zOld, this.target.getZ());
         double h = Mth.lerp(f, this.itemEntity.getX(), d);
         double i = Mth.lerp(f, this.itemEntity.getY(), e);

@@ -1,12 +1,12 @@
 package net.minecraft.world.level.levelgen.carver;
 
 import com.mojang.serialization.Codec;
-import java.util.Random;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.CarvingMask;
@@ -21,7 +21,7 @@ public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
         super(codec);
     }
 
-    public boolean isStartChunk(CaveCarverConfiguration config, Random random) {
+    public boolean isStartChunk(CaveCarverConfiguration config, RandomSource random) {
         return random.nextFloat() <= config.probability;
     }
 
@@ -39,7 +39,7 @@ public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
         CaveCarverConfiguration config,
         ChunkAccess chunk,
         Function<BlockPos, Holder<Biome>> biomeAccessor,
-        Random random,
+        RandomSource random,
         Aquifer aquifer,
         ChunkPos chunkPos,
         CarvingMask carvingMask
@@ -100,7 +100,7 @@ public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
         return 15;
     }
 
-    protected float getThickness(Random random) {
+    protected float getThickness(RandomSource random) {
         float f = random.nextFloat() * 2.0F + random.nextFloat();
         if (random.nextInt(10) == 0) {
             f *= random.nextFloat() * random.nextFloat() * 3.0F + 1.0F;
@@ -153,9 +153,9 @@ public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
         CarvingMask carvingMask,
         WorldCarver.CarveSkipChecker skipChecker
     ) {
-        Random random = new Random(seed);
-        int i = random.nextInt(branchCount / 2) + branchCount / 4;
-        boolean bl = random.nextInt(6) == 0;
+        RandomSource randomSource = RandomSource.create(seed);
+        int i = randomSource.nextInt(branchCount / 2) + branchCount / 4;
+        boolean bl = randomSource.nextInt(6) == 0;
         float f = 0.0F;
         float g = 0.0F;
 
@@ -171,22 +171,22 @@ public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
             yaw += f * 0.1F;
             g *= 0.9F;
             f *= 0.75F;
-            g += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 2.0F;
-            f += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 4.0F;
+            g += (randomSource.nextFloat() - randomSource.nextFloat()) * randomSource.nextFloat() * 2.0F;
+            f += (randomSource.nextFloat() - randomSource.nextFloat()) * randomSource.nextFloat() * 4.0F;
             if (j == i && thickness > 1.0F) {
                 this.createTunnel(
                     context,
                     config,
                     chunk,
                     biomeAccessor,
-                    random.nextLong(),
+                    randomSource.nextLong(),
                     aquifer,
                     x,
                     y,
                     z,
                     horizontalRadiusMultiplier,
                     verticalRadiusMultiplier,
-                    random.nextFloat() * 0.5F + 0.5F,
+                    randomSource.nextFloat() * 0.5F + 0.5F,
                     yaw - (float) (Math.PI / 2),
                     pitch / 3.0F,
                     j,
@@ -200,14 +200,14 @@ public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
                     config,
                     chunk,
                     biomeAccessor,
-                    random.nextLong(),
+                    randomSource.nextLong(),
                     aquifer,
                     x,
                     y,
                     z,
                     horizontalRadiusMultiplier,
                     verticalRadiusMultiplier,
-                    random.nextFloat() * 0.5F + 0.5F,
+                    randomSource.nextFloat() * 0.5F + 0.5F,
                     yaw + (float) (Math.PI / 2),
                     pitch / 3.0F,
                     j,
@@ -219,7 +219,7 @@ public class CaveWorldCarver extends WorldCarver<CaveCarverConfiguration> {
                 return;
             }
 
-            if (random.nextInt(4) != 0) {
+            if (randomSource.nextInt(4) != 0) {
                 if (!canReach(chunk.getPos(), x, z, j, branchCount, thickness)) {
                     return;
                 }

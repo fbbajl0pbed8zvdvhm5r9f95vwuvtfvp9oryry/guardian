@@ -2,7 +2,6 @@ package net.minecraft.advancements;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 
 public enum FrameType {
     TASK("task", 0, ChatFormatting.GREEN),
@@ -18,7 +17,7 @@ public enum FrameType {
         this.name = name;
         this.texture = texture;
         this.chatColor = chatColor;
-        this.displayName = new TranslatableComponent("advancements.toast." + name);
+        this.displayName = Component.translatable("advancements.toast." + name);
     }
 
     public String getName() {

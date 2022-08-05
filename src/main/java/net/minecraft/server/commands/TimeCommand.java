@@ -5,7 +5,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.TimeArgument;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
 public class TimeCommand {
@@ -65,7 +65,7 @@ public class TimeCommand {
     }
 
     private static int queryTime(CommandSourceStack source, int time) {
-        source.sendSuccess(new TranslatableComponent("commands.time.query", time), false);
+        source.sendSuccess(Component.translatable("commands.time.query", time), false);
         return time;
     }
 
@@ -74,7 +74,7 @@ public class TimeCommand {
             serverLevel.setDayTime(time);
         }
 
-        source.sendSuccess(new TranslatableComponent("commands.time.set", time), true);
+        source.sendSuccess(Component.translatable("commands.time.set", time), true);
         return getDayTime(source.getLevel());
     }
 
@@ -84,7 +84,7 @@ public class TimeCommand {
         }
 
         int i = getDayTime(source.getLevel());
-        source.sendSuccess(new TranslatableComponent("commands.time.set", i), true);
+        source.sendSuccess(Component.translatable("commands.time.set", i), true);
         return i;
     }
 }

@@ -12,19 +12,19 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.MobEffectArgument;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 
 public class EffectCommands {
-    private static final SimpleCommandExceptionType ERROR_GIVE_FAILED = new SimpleCommandExceptionType(new TranslatableComponent("commands.effect.give.failed"));
+    private static final SimpleCommandExceptionType ERROR_GIVE_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.effect.give.failed"));
     private static final SimpleCommandExceptionType ERROR_CLEAR_EVERYTHING_FAILED = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.effect.clear.everything.failed")
+        Component.translatable("commands.effect.clear.everything.failed")
     );
     private static final SimpleCommandExceptionType ERROR_CLEAR_SPECIFIC_FAILED = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.effect.clear.specific.failed")
+        Component.translatable("commands.effect.clear.specific.failed")
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -144,11 +144,11 @@ public class EffectCommands {
 
         if (targets.size() == 1) {
             source.sendSuccess(
-                new TranslatableComponent("commands.effect.give.success.single", effect.getDisplayName(), targets.iterator().next().getDisplayName(), j / 20),
+                Component.translatable("commands.effect.give.success.single", effect.getDisplayName(), targets.iterator().next().getDisplayName(), j / 20),
                 true
             );
         } else {
-            source.sendSuccess(new TranslatableComponent("commands.effect.give.success.multiple", effect.getDisplayName(), targets.size(), j / 20), true);
+            source.sendSuccess(Component.translatable("commands.effect.give.success.multiple", effect.getDisplayName(), targets.size(), j / 20), true);
         }
 
         return i;
@@ -168,9 +168,9 @@ public class EffectCommands {
         }
 
         if (targets.size() == 1) {
-            source.sendSuccess(new TranslatableComponent("commands.effect.clear.everything.success.single", targets.iterator().next().getDisplayName()), true);
+            source.sendSuccess(Component.translatable("commands.effect.clear.everything.success.single", targets.iterator().next().getDisplayName()), true);
         } else {
-            source.sendSuccess(new TranslatableComponent("commands.effect.clear.everything.success.multiple", targets.size()), true);
+            source.sendSuccess(Component.translatable("commands.effect.clear.everything.success.multiple", targets.size()), true);
         }
 
         return i;
@@ -191,11 +191,11 @@ public class EffectCommands {
 
         if (targets.size() == 1) {
             source.sendSuccess(
-                new TranslatableComponent("commands.effect.clear.specific.success.single", effect.getDisplayName(), targets.iterator().next().getDisplayName()),
+                Component.translatable("commands.effect.clear.specific.success.single", effect.getDisplayName(), targets.iterator().next().getDisplayName()),
                 true
             );
         } else {
-            source.sendSuccess(new TranslatableComponent("commands.effect.clear.specific.success.multiple", effect.getDisplayName(), targets.size()), true);
+            source.sendSuccess(Component.translatable("commands.effect.clear.specific.success.multiple", effect.getDisplayName(), targets.size()), true);
         }
 
         return i;

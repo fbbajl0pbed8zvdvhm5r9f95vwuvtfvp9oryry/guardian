@@ -8,6 +8,12 @@ public enum Pose {
     SPIN_ATTACK,
     CROUCHING,
     LONG_JUMPING,
-    DYING;
+    DYING,
+    CROAKING,
+    USING_TONGUE,
+    ROARING,
+    SNIFFING,
+    EMERGING,
+    DIGGING;
 }
 

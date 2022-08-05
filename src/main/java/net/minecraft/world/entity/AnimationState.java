@@ -1,0 +1,48 @@
+package net.minecraft.world.entity;
+
+import java.util.function.Consumer;
+import net.minecraft.util.Mth;
+
+public class AnimationState {
+    private static final long STOPPED = Long.MAX_VALUE;
+    private long lastTime = Long.MAX_VALUE;
+    private long accumulatedTime;
+
+    public void start(int tickCount) {
+        this.lastTime = tickCount * 1000L / 20L;
+        this.accumulatedTime = 0L;
+    }
+
+    public void startIfStopped(int tickCount) {
+        if (!this.isStarted()) {
+            this.start(tickCount);
+        }
+    }
+
+    public void stop() {
+        this.lastTime = Long.MAX_VALUE;
+    }
+
+    public void ifStarted(Consumer<AnimationState> action) {
+        if (this.isStarted()) {
+            action.accept(this);
+        }
+    }
+
+    public void updateTime(float ageInTicks, float speed) {
+        if (this.isStarted()) {
+            long l = Mth.lfloor(ageInTicks * 1000.0F / 20.0F);
+            this.accumulatedTime = this.accumulatedTime + (long)((float)(l - this.lastTime) * speed);
+            this.lastTime = l;
+        }
+    }
+
+    public long getAccumulatedTime() {
+        return this.accumulatedTime;
+    }
+
+    public boolean isStarted() {
+        return this.lastTime != Long.MAX_VALUE;
+    }
+}
+

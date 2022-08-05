@@ -2,7 +2,6 @@ package net.minecraft.world.level.block;
 
 import com.google.common.annotations.VisibleForTesting;
 import java.util.Optional;
-import java.util.Random;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -12,6 +11,7 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.DripstoneThickness;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -52,8 +53,8 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
     private static final float DRIP_PROBABILITY_PER_ANIMATE_TICK = 0.02F;
     private static final float DRIP_PROBABILITY_PER_ANIMATE_TICK_IF_UNDER_LIQUID_SOURCE = 0.12F;
     private static final int MAX_SEARCH_LENGTH_BETWEEN_STALACTITE_TIP_AND_CAULDRON = 11;
-    private static final float WATER_CAULDRON_FILL_PROBABILITY_PER_RANDOM_TICK = 0.17578125F;
-    private static final float LAVA_CAULDRON_FILL_PROBABILITY_PER_RANDOM_TICK = 0.05859375F;
+    private static final float WATER_TRANSFER_PROBABILITY_PER_RANDOM_TICK = 0.17578125F;
+    private static final float LAVA_TRANSFER_PROBABILITY_PER_RANDOM_TICK = 0.05859375F;
     private static final double MIN_TRIDENT_VELOCITY_TO_BREAK_DRIPSTONE = 0.6;
     private static final float STALACTITE_DAMAGE_PER_FALL_DISTANCE_AND_SIZE = 1.0F;
     private static final int STALACTITE_MAX_DAMAGE = 40;
@@ -152,19 +153,19 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, Random random) {
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (canDrip(state)) {
             float f = random.nextFloat();
             if (!(f > 0.12F)) {
                 getFluidAboveStalactite(level, pos, state)
-                    .filter(fluid -> f < 0.02F || canFillCauldron(fluid))
-                    .ifPresent(fluid -> spawnDripParticle(level, pos, state, fluid));
+                    .filter(fluidInfo -> f < 0.02F || canFillCauldron(fluidInfo.fluid))
+                    .ifPresent(fluidInfo -> spawnDripParticle(level, pos, state, fluidInfo.fluid));
             }
         }
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (isStalagmite(state) && !this.canSurvive(state, level, pos)) {
             level.destroyBlock(pos, true);
         } else {
@@ -176,39 +177,50 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
      * Performs a random tick on a block.
      */
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
-        maybeFillCauldron(state, level, pos, random.nextFloat());
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        maybeTransferFluid(state, level, pos, random.nextFloat());
         if (random.nextFloat() < 0.011377778F && isStalactiteStartPos(state, level, pos)) {
             growStalactiteOrStalagmiteIfPossible(state, level, pos, random);
         }
     }
 
     @VisibleForTesting
-    public static void maybeFillCauldron(BlockState state, ServerLevel level, BlockPos pos, float randChance) {
+    public static void maybeTransferFluid(BlockState state, ServerLevel level, BlockPos pos, float randChance) {
         if (!(randChance > 0.17578125F) || !(randChance > 0.05859375F)) {
             if (isStalactiteStartPos(state, level, pos)) {
-                Fluid fluid = getCauldronFillFluidType(level, pos);
-                float f;
-                if (fluid == Fluids.WATER) {
-                    f = 0.17578125F;
-                } else {
-                    if (fluid != Fluids.LAVA) {
-                        return;
+                Optional<PointedDripstoneBlock.FluidInfo> optional = getFluidAboveStalactite(level, pos, state);
+                if (!optional.isEmpty()) {
+                    Fluid fluid = optional.get().fluid;
+                    float f;
+                    if (fluid == Fluids.WATER) {
+                        f = 0.17578125F;
+                    } else {
+                        if (fluid != Fluids.LAVA) {
+                            return;
+                        }
+
+                        f = 0.05859375F;
                     }
 
-                    f = 0.05859375F;
-                }
-
-                if (!(randChance >= f)) {
-                    BlockPos blockPos = findTip(state, level, pos, 11, false);
-                    if (blockPos != null) {
-                        BlockPos blockPos2 = findFillableCauldronBelowStalactiteTip(level, blockPos, fluid);
-                        if (blockPos2 != null) {
-                            level.levelEvent(1504, blockPos, 0);
-                            int i = blockPos.getY() - blockPos2.getY();
-                            int j = 50 + i;
-                            BlockState blockState = level.getBlockState(blockPos2);
-                            level.scheduleTick(blockPos2, blockState.getBlock(), j);
+                    if (!(randChance >= f)) {
+                        BlockPos blockPos = findTip(state, level, pos, 11, false);
+                        if (blockPos != null) {
+                            if (optional.get().sourceState.is(Blocks.MUD) && fluid == Fluids.WATER) {
+                                BlockState blockState = Blocks.CLAY.defaultBlockState();
+                                level.setBlockAndUpdate(optional.get().pos, blockState);
+                                Block.pushEntitiesUp(optional.get().sourceState, blockState, level, optional.get().pos);
+                                level.gameEvent(GameEvent.BLOCK_CHANGE, optional.get().pos, GameEvent.Context.of(blockState));
+                                level.levelEvent(1504, blockPos, 0);
+                            } else {
+                                BlockPos blockPos2 = findFillableCauldronBelowStalactiteTip(level, blockPos, fluid);
+                                if (blockPos2 != null) {
+                                    level.levelEvent(1504, blockPos, 0);
+                                    int i = blockPos.getY() - blockPos2.getY();
+                                    int j = 50 + i;
+                                    BlockState blockState2 = level.getBlockState(blockPos2);
+                                    level.scheduleTick(blockPos2, blockState2.getBlock(), j);
+                                }
+                            }
                         }
                     }
                 }
@@ -217,7 +229,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
     }
 
     /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getPistonPushReaction} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getPistonPushReaction} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public PushReaction getPistonPushReaction(BlockState state) {
@@ -284,14 +296,6 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         return false;
     }
 
-    /**
-     * Get the OffsetType for this Block. Determines if the model is rendered slightly offset.
-     */
-    @Override
-    public BlockBehaviour.OffsetType getOffsetType() {
-        return BlockBehaviour.OffsetType.XZ;
-    }
-
     @Override
     public float getMaxHorizontalOffset() {
         return 0.125F;
@@ -333,7 +337,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
     }
 
     @VisibleForTesting
-    public static void growStalactiteOrStalagmiteIfPossible(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    public static void growStalactiteOrStalagmiteIfPossible(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         BlockState blockState = level.getBlockState(pos.above(1));
         BlockState blockState2 = level.getBlockState(pos.above(2));
         if (canGrow(blockState, blockState2)) {
@@ -412,7 +416,7 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
     }
 
     public static void spawnDripParticle(Level level, BlockPos pos, BlockState state) {
-        getFluidAboveStalactite(level, pos, state).ifPresent(fluid -> spawnDripParticle(level, pos, state, fluid));
+        getFluidAboveStalactite(level, pos, state).ifPresent(fluidInfo -> spawnDripParticle(level, pos, state, fluidInfo.fluid));
     }
 
     private static void spawnDripParticle(Level level, BlockPos pos, BlockState state, Fluid fluid) {
@@ -550,12 +554,26 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         return findBlockVertical(level, pos, Direction.UP.getAxisDirection(), biPredicate, PointedDripstoneBlock::canDrip, 11).orElse(null);
     }
 
-    public static Fluid getCauldronFillFluidType(Level level, BlockPos pos) {
-        return getFluidAboveStalactite(level, pos, level.getBlockState(pos)).filter(PointedDripstoneBlock::canFillCauldron).orElse(Fluids.EMPTY);
+    public static Fluid getCauldronFillFluidType(ServerLevel level, BlockPos pos) {
+        return getFluidAboveStalactite(level, pos, level.getBlockState(pos))
+            .map(fluidInfo -> fluidInfo.fluid)
+            .filter(PointedDripstoneBlock::canFillCauldron)
+            .orElse(Fluids.EMPTY);
     }
 
-    private static Optional<Fluid> getFluidAboveStalactite(Level level, BlockPos pos, BlockState state) {
-        return !isStalactite(state) ? Optional.empty() : findRootBlock(level, pos, state, 11).map(posx -> level.getFluidState(posx.above()).getType());
+    private static Optional<PointedDripstoneBlock.FluidInfo> getFluidAboveStalactite(Level level, BlockPos pos, BlockState state) {
+        return !isStalactite(state) ? Optional.empty() : findRootBlock(level, pos, state, 11).map(blockPos -> {
+            BlockPos blockPos2 = blockPos.above();
+            BlockState blockState = level.getBlockState(blockPos2);
+            Fluid fluid;
+            if (blockState.is(Blocks.MUD) && !level.dimensionType().ultraWarm()) {
+                fluid = Fluids.WATER;
+            } else {
+                fluid = level.getFluidState(blockPos2).getType();
+            }
+
+            return new PointedDripstoneBlock.FluidInfo(blockPos2, fluid, blockState);
+        });
     }
 
     private static boolean canFillCauldron(Fluid fluid) {
@@ -615,6 +633,9 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
 
         VoxelShape voxelShape = state.getCollisionShape(level, pos);
         return !Shapes.joinIsNotEmpty(REQUIRED_SPACE_TO_DRIP_THROUGH_NON_SOLID_BLOCK, voxelShape, BooleanOp.AND);
+    }
+
+    record FluidInfo(BlockPos pos, Fluid fluid, BlockState sourceState) {
     }
 }
 

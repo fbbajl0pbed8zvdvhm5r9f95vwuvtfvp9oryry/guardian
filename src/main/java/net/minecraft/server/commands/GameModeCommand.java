@@ -5,12 +5,10 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.Collection;
 import java.util.Collections;
-import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -37,15 +35,15 @@ public class GameModeCommand {
     }
 
     private static void logGamemodeChange(CommandSourceStack source, ServerPlayer player, GameType gameType) {
-        Component component = new TranslatableComponent("gameMode." + gameType.getName());
+        Component component = Component.translatable("gameMode." + gameType.getName());
         if (source.getEntity() == player) {
-            source.sendSuccess(new TranslatableComponent("commands.gamemode.success.self", component), true);
+            source.sendSuccess(Component.translatable("commands.gamemode.success.self", component), true);
         } else {
             if (source.getLevel().getGameRules().getBoolean(GameRules.RULE_SENDCOMMANDFEEDBACK)) {
-                player.sendMessage(new TranslatableComponent("gameMode.changed", component), Util.NIL_UUID);
+                player.sendSystemMessage(Component.translatable("gameMode.changed", component));
             }
 
-            source.sendSuccess(new TranslatableComponent("commands.gamemode.success.other", player.getDisplayName(), component), true);
+            source.sendSuccess(Component.translatable("commands.gamemode.success.other", player.getDisplayName(), component), true);
         }
     }
 

@@ -3,10 +3,10 @@ package net.minecraft.world.level.levelgen.structure.templatesystem;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class ProcessorRule {
@@ -50,7 +50,7 @@ public class ProcessorRule {
      * @param relativePos The actual position of the target state. {@code existingState} is the current in world state at this position.
      * @param structurePos The origin position of the structure.
      */
-    public boolean test(BlockState inputState, BlockState existingState, BlockPos localPos, BlockPos relativePos, BlockPos structurePos, Random random) {
+    public boolean test(BlockState inputState, BlockState existingState, BlockPos localPos, BlockPos relativePos, BlockPos structurePos, RandomSource random) {
         return this.inputPredicate.test(inputState, random)
             && this.locPredicate.test(existingState, random)
             && this.posPredicate.test(localPos, relativePos, structurePos, random);

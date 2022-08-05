@@ -1,6 +1,6 @@
 package net.minecraft.world.item.enchantment;
 
-import java.util.Random;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
@@ -44,8 +44,8 @@ public class DigDurabilityEnchantment extends Enchantment {
     /**
      * Used by ItemStack.attemptDamageItem. Randomly determines if a point of damage should be negated using the enchantment level (par1). If the ItemStack is Armor then there is a flat 60% chance for damage to be negated no matter the enchantment level, otherwise there is a 1-(par/1) chance for damage to be negated.
      */
-    public static boolean shouldIgnoreDurabilityDrop(ItemStack stack, int level, Random rand) {
-        return stack.getItem() instanceof ArmorItem && rand.nextFloat() < 0.6F ? false : rand.nextInt(level + 1) > 0;
+    public static boolean shouldIgnoreDurabilityDrop(ItemStack stack, int level, RandomSource random) {
+        return stack.getItem() instanceof ArmorItem && random.nextFloat() < 0.6F ? false : random.nextInt(level + 1) > 0;
     }
 }
 

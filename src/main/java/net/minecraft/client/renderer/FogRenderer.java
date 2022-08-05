@@ -1,8 +1,11 @@
 package net.minecraft.client.renderer;
 
+import com.google.common.collect.Lists;
 import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Vector3f;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
@@ -11,8 +14,11 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.CubicSampler;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,6 +30,9 @@ import net.minecraft.world.phys.Vec3;
 @Environment(EnvType.CLIENT)
 public class FogRenderer {
     private static final int WATER_FOG_DISTANCE = 96;
+    private static final List<FogRenderer.MobEffectFogFunction> MOB_EFFECT_FOG = Lists.newArrayList(
+        new FogRenderer.BlindnessFogFunction(), new FogRenderer.DarknessFogFunction()
+    );
     public static final float BIOME_FOG_TRANSITION_TIME = 5000.0F;
     private static float fogRed;
     private static float fogGreen;
@@ -134,13 +143,10 @@ public class FogRenderer {
         }
 
         float db = ((float)activeRenderInfo.getPosition().y - level.getMinBuildHeight()) * level.getLevelData().getClearColorScale();
-        if (activeRenderInfo.getEntity() instanceof LivingEntity && ((LivingEntity)activeRenderInfo.getEntity()).hasEffect(MobEffects.BLINDNESS)) {
-            int eb = ((LivingEntity)activeRenderInfo.getEntity()).getEffect(MobEffects.BLINDNESS).getDuration();
-            if (eb < 20) {
-                db = 1.0F - eb / 20.0F;
-            } else {
-                db = 0.0F;
-            }
+        FogRenderer.MobEffectFogFunction mobEffectFogFunction = getPriorityFogFunction(entity, partialTicks);
+        if (mobEffectFogFunction != null) {
+            LivingEntity livingEntity = (LivingEntity)entity;
+            db = mobEffectFogFunction.getModifiedVoidDarkness(livingEntity, livingEntity.getEffect(mobEffectFogFunction.getMobEffect()), db, partialTicks);
         }
 
         if (db < 1.0F && fogType != FogType.LAVA && fogType != FogType.POWDER_SNOW) {
@@ -160,24 +166,26 @@ public class FogRenderer {
             fogBlue = fogBlue * (1.0F - bossColorModifier) + fogBlue * 0.6F * bossColorModifier;
         }
 
-        float fb;
+        float eb;
         if (fogType == FogType.WATER) {
             if (entity instanceof LocalPlayer) {
-                fb = ((LocalPlayer)entity).getWaterVision();
+                eb = ((LocalPlayer)entity).getWaterVision();
             } else {
-                fb = 1.0F;
+                eb = 1.0F;
             }
-        } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasEffect(MobEffects.NIGHT_VISION)) {
-            fb = GameRenderer.getNightVisionScale((LivingEntity)entity, partialTicks);
+        } else if (entity instanceof LivingEntity livingEntity2
+            && livingEntity2.hasEffect(MobEffects.NIGHT_VISION)
+            && !livingEntity2.hasEffect(MobEffects.DARKNESS)) {
+            eb = GameRenderer.getNightVisionScale(livingEntity2, partialTicks);
         } else {
-            fb = 0.0F;
+            eb = 0.0F;
         }
 
         if (fogRed != 0.0F && fogGreen != 0.0F && fogBlue != 0.0F) {
-            float jb = Math.min(1.0F / fogRed, Math.min(1.0F / fogGreen, 1.0F / fogBlue));
-            fogRed = fogRed * (1.0F - fb) + fogRed * jb * fb;
-            fogGreen = fogGreen * (1.0F - fb) + fogGreen * jb * fb;
-            fogBlue = fogBlue * (1.0F - fb) + fogBlue * jb * fb;
+            float ib = Math.min(1.0F / fogRed, Math.min(1.0F / fogGreen, 1.0F / fogBlue));
+            fogRed = fogRed * (1.0F - eb) + fogRed * ib * eb;
+            fogGreen = fogGreen * (1.0F - eb) + fogGreen * ib * eb;
+            fogBlue = fogBlue * (1.0F - eb) + fogBlue * ib * eb;
         }
 
         RenderSystem.clearColor(fogRed, fogGreen, fogBlue, 0.0F);
@@ -187,73 +195,75 @@ public class FogRenderer {
         RenderSystem.setShaderFogStart(Float.MAX_VALUE);
     }
 
-    public static void setupFog(Camera activeRenderInfo, FogRenderer.FogMode fogType, float farPlaneDistance, boolean nearFog) {
-        FogType fogType2 = activeRenderInfo.getFluidInCamera();
-        Entity entity = activeRenderInfo.getEntity();
-        FogShape fogShape = FogShape.SPHERE;
-        float f;
-        float g;
-        if (fogType2 == FogType.LAVA) {
+    @Nullable
+    private static FogRenderer.MobEffectFogFunction getPriorityFogFunction(Entity entity, float f) {
+        return entity instanceof LivingEntity livingEntity
+            ? MOB_EFFECT_FOG.stream().filter(effect -> effect.isEnabled(livingEntity, f)).findFirst().orElse(null)
+            : null;
+    }
+
+    public static void setupFog(Camera camera, FogRenderer.FogMode fogMode, float farPlaneDistance, boolean bl, float f) {
+        FogType fogType = camera.getFluidInCamera();
+        Entity entity = camera.getEntity();
+        FogRenderer.FogData fogData = new FogRenderer.FogData(fogMode);
+        FogRenderer.MobEffectFogFunction mobEffectFogFunction = getPriorityFogFunction(entity, f);
+        if (fogType == FogType.LAVA) {
             if (entity.isSpectator()) {
-                f = -8.0F;
-                g = farPlaneDistance * 0.5F;
+                fogData.start = -8.0F;
+                fogData.end = farPlaneDistance * 0.5F;
             } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasEffect(MobEffects.FIRE_RESISTANCE)) {
-                f = 0.0F;
-                g = 3.0F;
+                fogData.start = 0.0F;
+                fogData.end = 3.0F;
             } else {
-                f = 0.25F;
-                g = 1.0F;
+                fogData.start = 0.25F;
+                fogData.end = 1.0F;
             }
-        } else if (fogType2 == FogType.POWDER_SNOW) {
+        } else if (fogType == FogType.POWDER_SNOW) {
             if (entity.isSpectator()) {
-                f = -8.0F;
-                g = farPlaneDistance * 0.5F;
+                fogData.start = -8.0F;
+                fogData.end = farPlaneDistance * 0.5F;
             } else {
-                f = 0.0F;
-                g = 2.0F;
+                fogData.start = 0.0F;
+                fogData.end = 2.0F;
             }
-        } else if (entity instanceof LivingEntity && ((LivingEntity)entity).hasEffect(MobEffects.BLINDNESS)) {
-            int p = ((LivingEntity)entity).getEffect(MobEffects.BLINDNESS).getDuration();
-            float q = Mth.lerp(Math.min(1.0F, p / 20.0F), farPlaneDistance, 5.0F);
-            if (fogType == FogRenderer.FogMode.FOG_SKY) {
-                f = 0.0F;
-                g = q * 0.8F;
-            } else {
-                f = fogType2 == FogType.WATER ? -4.0F : q * 0.25F;
-                g = q;
+        } else if (mobEffectFogFunction != null) {
+            LivingEntity livingEntity = (LivingEntity)entity;
+            MobEffectInstance mobEffectInstance = livingEntity.getEffect(mobEffectFogFunction.getMobEffect());
+            if (mobEffectInstance != null) {
+                mobEffectFogFunction.setupFog(fogData, livingEntity, mobEffectInstance, farPlaneDistance, f);
             }
-        } else if (fogType2 == FogType.WATER) {
-            f = -8.0F;
-            g = 96.0F;
+        } else if (fogType == FogType.WATER) {
+            fogData.start = -8.0F;
+            fogData.end = 96.0F;
             if (entity instanceof LocalPlayer localPlayer) {
-                g *= Math.max(0.25F, localPlayer.getWaterVision());
+                fogData.end = fogData.end * Math.max(0.25F, localPlayer.getWaterVision());
                 Holder<Biome> holder = localPlayer.level.getBiome(localPlayer.blockPosition());
-                if (Biome.getBiomeCategory(holder) == Biome.BiomeCategory.SWAMP) {
-                    g *= 0.85F;
+                if (holder.is(BiomeTags.HAS_CLOSER_WATER_FOG)) {
+                    fogData.end *= 0.85F;
                 }
             }
 
-            if (g > farPlaneDistance) {
-                g = farPlaneDistance;
-                fogShape = FogShape.CYLINDER;
+            if (fogData.end > farPlaneDistance) {
+                fogData.end = farPlaneDistance;
+                fogData.shape = FogShape.CYLINDER;
             }
-        } else if (nearFog) {
-            f = farPlaneDistance * 0.05F;
-            g = Math.min(farPlaneDistance, 192.0F) * 0.5F;
-        } else if (fogType == FogRenderer.FogMode.FOG_SKY) {
-            f = 0.0F;
-            g = farPlaneDistance;
-            fogShape = FogShape.CYLINDER;
+        } else if (bl) {
+            fogData.start = farPlaneDistance * 0.05F;
+            fogData.end = Math.min(farPlaneDistance, 192.0F) * 0.5F;
+        } else if (fogMode == FogRenderer.FogMode.FOG_SKY) {
+            fogData.start = 0.0F;
+            fogData.end = farPlaneDistance;
+            fogData.shape = FogShape.CYLINDER;
         } else {
-            float bb = Mth.clamp(farPlaneDistance / 10.0F, 4.0F, 64.0F);
-            f = farPlaneDistance - bb;
-            g = farPlaneDistance;
-            fogShape = FogShape.CYLINDER;
+            float g = Mth.clamp(farPlaneDistance / 10.0F, 4.0F, 64.0F);
+            fogData.start = farPlaneDistance - g;
+            fogData.end = farPlaneDistance;
+            fogData.shape = FogShape.CYLINDER;
         }
 
-        RenderSystem.setShaderFogStart(f);
-        RenderSystem.setShaderFogEnd(g);
-        RenderSystem.setShaderFogShape(fogShape);
+        RenderSystem.setShaderFogStart(fogData.start);
+        RenderSystem.setShaderFogEnd(fogData.end);
+        RenderSystem.setShaderFogShape(fogData.shape);
     }
 
     public static void levelFogColor() {
@@ -261,9 +271,87 @@ public class FogRenderer {
     }
 
     @Environment(EnvType.CLIENT)
+    static class BlindnessFogFunction implements FogRenderer.MobEffectFogFunction {
+        @Override
+        public MobEffect getMobEffect() {
+            return MobEffects.BLINDNESS;
+        }
+
+        @Override
+        public void setupFog(FogRenderer.FogData fogData, LivingEntity entity, MobEffectInstance effectInstance, float f, float g) {
+            float h = Mth.lerp(Math.min(1.0F, effectInstance.getDuration() / 20.0F), f, 5.0F);
+            if (fogData.mode == FogRenderer.FogMode.FOG_SKY) {
+                fogData.start = 0.0F;
+                fogData.end = h * 0.8F;
+            } else {
+                fogData.start = h * 0.25F;
+                fogData.end = h;
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class DarknessFogFunction implements FogRenderer.MobEffectFogFunction {
+        @Override
+        public MobEffect getMobEffect() {
+            return MobEffects.DARKNESS;
+        }
+
+        @Override
+        public void setupFog(FogRenderer.FogData fogData, LivingEntity entity, MobEffectInstance effectInstance, float f, float g) {
+            if (!effectInstance.getFactorData().isEmpty()) {
+                float h = Mth.lerp(effectInstance.getFactorData().get().getFactor(entity, g), f, 15.0F);
+                fogData.start = fogData.mode == FogRenderer.FogMode.FOG_SKY ? 0.0F : h * 0.75F;
+                fogData.end = h;
+            }
+        }
+
+        @Override
+        public float getModifiedVoidDarkness(LivingEntity entity, MobEffectInstance effectInstance, float f, float g) {
+            return effectInstance.getFactorData().isEmpty() ? 0.0F : 1.0F - effectInstance.getFactorData().get().getFactor(entity, g);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class FogData {
+        public final FogRenderer.FogMode mode;
+        public float start;
+        public float end;
+        public FogShape shape = FogShape.SPHERE;
+
+        public FogData(FogRenderer.FogMode mode) {
+            this.mode = mode;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public enum FogMode {
         FOG_SKY,
         FOG_TERRAIN;
+    }
+
+    @Environment(EnvType.CLIENT)
+    interface MobEffectFogFunction {
+        MobEffect getMobEffect();
+
+        void setupFog(FogRenderer.FogData fogData, LivingEntity entity, MobEffectInstance effectInstance, float f, float g);
+
+        default boolean isEnabled(LivingEntity entity, float f) {
+            return entity.hasEffect(this.getMobEffect());
+        }
+
+        default float getModifiedVoidDarkness(LivingEntity entity, MobEffectInstance effectInstance, float f, float g) {
+            MobEffectInstance mobEffectInstance = entity.getEffect(this.getMobEffect());
+            if (mobEffectInstance != null) {
+                if (mobEffectInstance.getDuration() < 20) {
+                    f = 1.0F - mobEffectInstance.getDuration() / 20.0F;
+                } else {
+                    f = 0.0F;
+                }
+            }
+
+            return f;
+        }
     }
 }
 

@@ -1,19 +1,24 @@
 package net.minecraft.world.level.gameevent;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
-import javax.annotation.Nullable;
-import net.minecraft.core.BlockPos;
+import java.util.Set;
+import java.util.function.BiConsumer;
 import net.minecraft.network.protocol.game.DebugPackets;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Level;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.Vec3;
 
 public class EuclideanGameEventDispatcher implements GameEventDispatcher {
     private final List<GameEventListener> listeners = Lists.newArrayList();
-    private final Level level;
+    private final Set<GameEventListener> listenersToRemove = Sets.newHashSet();
+    private final List<GameEventListener> listenersToAdd = Lists.newArrayList();
+    private boolean processing;
+    private final ServerLevel level;
 
-    public EuclideanGameEventDispatcher(Level level) {
+    public EuclideanGameEventDispatcher(ServerLevel level) {
         this.level = level;
     }
 
@@ -24,39 +29,70 @@ public class EuclideanGameEventDispatcher implements GameEventDispatcher {
 
     @Override
     public void register(GameEventListener listener) {
-        this.listeners.add(listener);
+        if (this.processing) {
+            this.listenersToAdd.add(listener);
+        } else {
+            this.listeners.add(listener);
+        }
+
         DebugPackets.sendGameEventListenerInfo(this.level, listener);
     }
 
     @Override
     public void unregister(GameEventListener listener) {
-        this.listeners.remove(listener);
+        if (this.processing) {
+            this.listenersToRemove.add(listener);
+        } else {
+            this.listeners.remove(listener);
+        }
     }
 
     @Override
-    public void post(GameEvent event, @Nullable Entity entity, BlockPos pos) {
+    public boolean walkListeners(GameEvent event, Vec3 vec3, GameEvent.Context context, BiConsumer<GameEventListener, Vec3> biConsumer) {
+        this.processing = true;
         boolean bl = false;
 
-        for (GameEventListener gameEventListener : this.listeners) {
-            if (this.postToListener(this.level, event, entity, pos, gameEventListener)) {
-                bl = true;
+        try {
+            Iterator<GameEventListener> iterator = this.listeners.iterator();
+
+            while (iterator.hasNext()) {
+                GameEventListener gameEventListener = iterator.next();
+                if (this.listenersToRemove.remove(gameEventListener)) {
+                    iterator.remove();
+                } else {
+                    Optional<Vec3> optional = getPostableListenerPosition(this.level, vec3, gameEventListener);
+                    if (optional.isPresent()) {
+                        biConsumer.accept(gameEventListener, optional.get());
+                        bl = true;
+                    }
+                }
             }
+        } finally {
+            this.processing = false;
         }
 
-        if (bl) {
-            DebugPackets.sendGameEventInfo(this.level, event, pos);
+        if (!this.listenersToAdd.isEmpty()) {
+            this.listeners.addAll(this.listenersToAdd);
+            this.listenersToAdd.clear();
         }
+
+        if (!this.listenersToRemove.isEmpty()) {
+            this.listeners.removeAll(this.listenersToRemove);
+            this.listenersToRemove.clear();
+        }
+
+        return bl;
     }
 
-    private boolean postToListener(Level level, GameEvent event, @Nullable Entity entity, BlockPos pos, GameEventListener listener) {
-        Optional<BlockPos> optional = listener.getListenerSource().getPosition(level);
-        if (!optional.isPresent()) {
-            return false;
+    private static Optional<Vec3> getPostableListenerPosition(ServerLevel level, Vec3 vec3, GameEventListener listener) {
+        Optional<Vec3> optional = listener.getListenerSource().getPosition(level);
+        if (optional.isEmpty()) {
+            return Optional.empty();
         }
 
-        double d = optional.get().distSqr(pos);
+        double d = optional.get().distanceToSqr(vec3);
         int i = listener.getListenerRadius() * listener.getListenerRadius();
-        return d <= i && listener.handleGameEvent(level, event, entity, pos);
+        return d > i ? Optional.empty() : optional;
     }
 }
 

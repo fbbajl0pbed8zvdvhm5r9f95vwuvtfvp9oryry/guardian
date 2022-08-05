@@ -23,6 +23,7 @@ import java.util.function.BiPredicate;
 import java.util.function.BinaryOperator;
 import java.util.function.IntFunction;
 import net.minecraft.advancements.critereon.MinMaxBounds;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -48,7 +49,7 @@ import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.LongTag;
 import net.minecraft.nbt.ShortTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.bossevents.CustomBossEvent;
 import net.minecraft.server.commands.data.DataAccessor;
 import net.minecraft.server.commands.data.DataCommands;
@@ -71,13 +72,13 @@ import net.minecraft.world.scores.Scoreboard;
 public class ExecuteCommand {
     private static final int MAX_TEST_AREA = 32768;
     private static final Dynamic2CommandExceptionType ERROR_AREA_TOO_LARGE = new Dynamic2CommandExceptionType(
-        (object, object2) -> new TranslatableComponent("commands.execute.blocks.toobig", object, object2)
+        (object, object2) -> Component.translatable("commands.execute.blocks.toobig", object, object2)
     );
     private static final SimpleCommandExceptionType ERROR_CONDITIONAL_FAILED = new SimpleCommandExceptionType(
-        new TranslatableComponent("commands.execute.conditional.fail")
+        Component.translatable("commands.execute.conditional.fail")
     );
     private static final DynamicCommandExceptionType ERROR_CONDITIONAL_FAILED_COUNT = new DynamicCommandExceptionType(
-        object -> new TranslatableComponent("commands.execute.conditional.fail_count", object)
+        object -> Component.translatable("commands.execute.conditional.fail_count", object)
     );
     private static final BinaryOperator<ResultConsumer<CommandSourceStack>> CALLBACK_CHAINER = (resultConsumer, resultConsumer2) -> (commandContext, bl, i) -> {
         resultConsumer.onCommandComplete(commandContext, bl, i);
@@ -88,7 +89,7 @@ public class ExecuteCommand {
         return SharedSuggestionProvider.suggestResource(predicateManager.getKeys(), suggestionsBuilder);
     };
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         LiteralCommandNode<CommandSourceStack> literalCommandNode = dispatcher.register(
             Commands.literal("execute").requires(commandSourceStack -> commandSourceStack.hasPermission(2))
         );
@@ -96,8 +97,8 @@ public class ExecuteCommand {
             Commands.literal("execute")
                 .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
                 .then(Commands.literal("run").redirect(dispatcher.getRoot()))
-                .then(addConditionals(literalCommandNode, Commands.literal("if"), true))
-                .then(addConditionals(literalCommandNode, Commands.literal("unless"), false))
+                .then(addConditionals(literalCommandNode, Commands.literal("if"), true, context))
+                .then(addConditionals(literalCommandNode, Commands.literal("unless"), false, context))
                 .then(Commands.literal("as").then(Commands.argument("targets", EntityArgument.entities()).fork(literalCommandNode, commandContext -> {
                     List<CommandSourceStack> list = Lists.newArrayList();
 
@@ -422,7 +423,7 @@ public class ExecuteCommand {
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> addConditionals(
-        CommandNode<CommandSourceStack> parent, LiteralArgumentBuilder<CommandSourceStack> literal, boolean isIf
+        CommandNode<CommandSourceStack> parent, LiteralArgumentBuilder<CommandSourceStack> literal, boolean isIf, CommandBuildContext context
     ) {
         literal.then(
                 Commands.literal("block")
@@ -431,7 +432,7 @@ public class ExecuteCommand {
                             .then(
                                 addConditional(
                                     parent,
-                                    Commands.argument("block", BlockPredicateArgument.blockPredicate()),
+                                    Commands.argument("block", BlockPredicateArgument.blockPredicate(context)),
                                     isIf,
                                     commandContext -> BlockPredicateArgument.getBlockPredicate(commandContext, "block")
                                         .test(
@@ -612,7 +613,7 @@ public class ExecuteCommand {
         return bl ? commandContext -> {
             int i = commandNumericPredicate.test(commandContext);
             if (i > 0) {
-                commandContext.getSource().sendSuccess(new TranslatableComponent("commands.execute.conditional.pass_count", i), false);
+                commandContext.getSource().sendSuccess(Component.translatable("commands.execute.conditional.pass_count", i), false);
                 return i;
             } else {
                 throw ERROR_CONDITIONAL_FAILED.create();
@@ -620,7 +621,7 @@ public class ExecuteCommand {
         } : commandContext -> {
             int i = commandNumericPredicate.test(commandContext);
             if (i == 0) {
-                commandContext.getSource().sendSuccess(new TranslatableComponent("commands.execute.conditional.pass"), false);
+                commandContext.getSource().sendSuccess(Component.translatable("commands.execute.conditional.pass"), false);
                 return 1;
             } else {
                 throw ERROR_CONDITIONAL_FAILED_COUNT.create(i);
@@ -674,7 +675,7 @@ public class ExecuteCommand {
     ) {
         return builder.fork(context, commandContext -> expect(commandContext, value, test.test(commandContext))).executes(commandContext -> {
             if (value == test.test(commandContext)) {
-                commandContext.getSource().sendSuccess(new TranslatableComponent("commands.execute.conditional.pass"), false);
+                commandContext.getSource().sendSuccess(Component.translatable("commands.execute.conditional.pass"), false);
                 return 1;
             } else {
                 throw ERROR_CONDITIONAL_FAILED.create();
@@ -692,7 +693,7 @@ public class ExecuteCommand {
     private static int checkIfRegions(CommandContext<CommandSourceStack> context, boolean isMasked) throws CommandSyntaxException {
         OptionalInt optionalInt = checkRegions(context, isMasked);
         if (optionalInt.isPresent()) {
-            context.getSource().sendSuccess(new TranslatableComponent("commands.execute.conditional.pass_count", optionalInt.getAsInt()), false);
+            context.getSource().sendSuccess(Component.translatable("commands.execute.conditional.pass_count", optionalInt.getAsInt()), false);
             return optionalInt.getAsInt();
         } else {
             throw ERROR_CONDITIONAL_FAILED.create();
@@ -705,7 +706,7 @@ public class ExecuteCommand {
             throw ERROR_CONDITIONAL_FAILED_COUNT.create(optionalInt.getAsInt());
         }
 
-        context.getSource().sendSuccess(new TranslatableComponent("commands.execute.conditional.pass"), false);
+        context.getSource().sendSuccess(Component.translatable("commands.execute.conditional.pass"), false);
         return 1;
     }
 

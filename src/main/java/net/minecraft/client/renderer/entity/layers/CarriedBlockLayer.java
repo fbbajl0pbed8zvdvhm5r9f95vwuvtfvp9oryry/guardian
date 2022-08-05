@@ -4,9 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EndermanModel;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.entity.monster.EnderMan;
@@ -14,8 +14,11 @@ import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public class CarriedBlockLayer extends RenderLayer<EnderMan, EndermanModel<EnderMan>> {
-    public CarriedBlockLayer(RenderLayerParent<EnderMan, EndermanModel<EnderMan>> renderer) {
-        super(renderer);
+    private final BlockRenderDispatcher blockRenderer;
+
+    public CarriedBlockLayer(RenderLayerParent<EnderMan, EndermanModel<EnderMan>> renderLayerParent, BlockRenderDispatcher blockRenderDispatcher) {
+        super(renderLayerParent);
+        this.blockRenderer = blockRenderDispatcher;
     }
 
     public void render(
@@ -40,7 +43,7 @@ public class CarriedBlockLayer extends RenderLayer<EnderMan, EndermanModel<Ender
             float f = 0.5F;
             matrixStack.scale(-0.5F, -0.5F, 0.5F);
             matrixStack.mulPose(Vector3f.YP.rotationDegrees(90.0F));
-            Minecraft.getInstance().getBlockRenderer().renderSingleBlock(blockState, matrixStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
+            this.blockRenderer.renderSingleBlock(blockState, matrixStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
             matrixStack.popPose();
         }
     }

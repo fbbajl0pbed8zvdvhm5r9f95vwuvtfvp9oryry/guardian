@@ -3,17 +3,15 @@ package net.minecraft.server.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import java.util.Collection;
-import java.util.UUID;
-import java.util.function.Consumer;
-import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.MessageArgument;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.ChatType;
+import net.minecraft.network.chat.OutgoingPlayerChatMessage;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerList;
+import net.minecraft.world.entity.Entity;
 
 public class MsgCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -21,46 +19,44 @@ public class MsgCommand {
             Commands.literal("msg")
                 .then(
                     Commands.argument("targets", EntityArgument.players())
-                        .then(
-                            Commands.argument("message", MessageArgument.message())
-                                .executes(
-                                    commandContext -> sendMessage(
-                                        commandContext.getSource(),
-                                        EntityArgument.getPlayers(commandContext, "targets"),
-                                        MessageArgument.getMessage(commandContext, "message")
-                                    )
-                                )
-                        )
+                        .then(Commands.argument("message", MessageArgument.message()).executes(commandContext -> {
+                            MessageArgument.ChatMessage chatMessage = MessageArgument.getChatMessage(commandContext, "message");
+
+                            try {
+                                return sendMessage(commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), chatMessage);
+                            } catch (Exception exception) {
+                                chatMessage.consume(commandContext.getSource());
+                                throw exception;
+                            }
+                        }))
                 )
         );
         dispatcher.register(Commands.literal("tell").redirect(literalCommandNode));
         dispatcher.register(Commands.literal("w").redirect(literalCommandNode));
     }
 
-    private static int sendMessage(CommandSourceStack source, Collection<ServerPlayer> recipients, Component message) {
-        UUID uUID = source.getEntity() == null ? Util.NIL_UUID : source.getEntity().getUUID();
-        Consumer<Component> consumer;
-        if (source.getEntity() instanceof ServerPlayer serverPlayer) {
-            consumer = component2 -> serverPlayer.sendMessage(
-                new TranslatableComponent("commands.message.display.outgoing", component2, message).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC),
-                serverPlayer.getUUID()
-            );
-        } else {
-            consumer = component2 -> source.sendSuccess(
-                new TranslatableComponent("commands.message.display.outgoing", component2, message).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC),
-                false
-            );
-        }
+    private static int sendMessage(CommandSourceStack source, Collection<ServerPlayer> recipients, MessageArgument.ChatMessage chatMessage) {
+        ChatType.Bound bound = ChatType.bind(ChatType.MSG_COMMAND_INCOMING, source);
+        chatMessage.resolve(source, playerChatMessage -> {
+            OutgoingPlayerChatMessage outgoingPlayerChatMessage = OutgoingPlayerChatMessage.create(playerChatMessage);
+            boolean bl = playerChatMessage.isFullyFiltered();
+            Entity entity = source.getEntity();
+            boolean bl2 = false;
 
-        for (ServerPlayer serverPlayer2 : recipients) {
-            consumer.accept(serverPlayer2.getDisplayName());
-            serverPlayer2.sendMessage(
-                new TranslatableComponent("commands.message.display.incoming", source.getDisplayName(), message)
-                    .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC),
-                uUID
-            );
-        }
+            for (ServerPlayer serverPlayer : recipients) {
+                ChatType.Bound bound2 = ChatType.bind(ChatType.MSG_COMMAND_OUTGOING, source).withTargetName(serverPlayer.getDisplayName());
+                source.sendChatMessage(outgoingPlayerChatMessage, false, bound2);
+                boolean bl3 = source.shouldFilterMessageTo(serverPlayer);
+                serverPlayer.sendChatMessage(outgoingPlayerChatMessage, bl3, bound);
+                bl2 |= bl && bl3 && serverPlayer != entity;
+            }
 
+            if (bl2) {
+                source.sendSystemMessage(PlayerList.CHAT_FILTERED_FULL);
+            }
+
+            outgoingPlayerChatMessage.sendHeadersToRemainingPlayers(source.getServer().getPlayerList());
+        });
         return recipients.size();
     }
 }

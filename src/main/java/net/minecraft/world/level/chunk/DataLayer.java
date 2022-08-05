@@ -30,8 +30,8 @@ public final class DataLayer {
     }
 
     /**
-     * @return The value of this data layer at the provided position.
      * Note all coordinates must be in the range [0, 16), they <strong>are not checked</strong>, and will either silently overrun the array or throw an exception.
+     * @return The value of this data layer at the provided position.
      */
     public int get(int x, int y, int z) {
         return this.get(getIndex(x, y, z));

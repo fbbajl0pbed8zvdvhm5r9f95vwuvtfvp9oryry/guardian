@@ -120,7 +120,7 @@ public class FoodData {
     }
 
     /**
-     * adds input to foodExhaustionLevel to a max of 40
+     * Adds input to {@code foodExhaustionLevel} to a max of 40.
      */
     public void addExhaustion(float exhaustion) {
         this.exhaustionLevel = Math.min(this.exhaustionLevel + exhaustion, 40.0F);

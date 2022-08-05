@@ -69,7 +69,7 @@ public class SwordItem extends TieredItem implements Vanishable {
     }
 
     /**
-     * Called when a Block is destroyed using this Item. Return true to trigger the "Use Item" statistic.
+     * Called when a {@link net.minecraft.world.level.block.Block} is destroyed using this Item. Return {@code true} to trigger the "Use Item" statistic.
      */
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entityLiving) {

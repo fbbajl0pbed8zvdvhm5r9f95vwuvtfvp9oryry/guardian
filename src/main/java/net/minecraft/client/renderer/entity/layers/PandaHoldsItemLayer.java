@@ -3,8 +3,8 @@ package net.minecraft.client.renderer.entity.layers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PandaModel;
+import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -15,8 +15,11 @@ import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class PandaHoldsItemLayer extends RenderLayer<Panda, PandaModel<Panda>> {
-    public PandaHoldsItemLayer(RenderLayerParent<Panda, PandaModel<Panda>> renderer) {
-        super(renderer);
+    private final ItemInHandRenderer itemInHandRenderer;
+
+    public PandaHoldsItemLayer(RenderLayerParent<Panda, PandaModel<Panda>> renderLayerParent, ItemInHandRenderer itemInHandRenderer) {
+        super(renderLayerParent);
+        this.itemInHandRenderer = itemInHandRenderer;
     }
 
     public void render(
@@ -42,9 +45,7 @@ public class PandaHoldsItemLayer extends RenderLayer<Panda, PandaModel<Panda>> {
 
             matrixStack.pushPose();
             matrixStack.translate(0.1F, g, f);
-            Minecraft.getInstance()
-                .getItemInHandRenderer()
-                .renderItem(livingEntity, itemStack, ItemTransforms.TransformType.GROUND, false, matrixStack, buffer, packedLight);
+            this.itemInHandRenderer.renderItem(livingEntity, itemStack, ItemTransforms.TransformType.GROUND, false, matrixStack, buffer, packedLight);
             matrixStack.popPose();
         }
     }

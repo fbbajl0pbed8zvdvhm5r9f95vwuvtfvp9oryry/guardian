@@ -9,9 +9,6 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -20,14 +17,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class Screenshot {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final DateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
     private int rowHeight;
     private final DataOutputStream outputStream;
     private final byte[] bytes;
@@ -69,13 +63,13 @@ public class Screenshot {
                 () -> {
                     try {
                         nativeImage.writeToFile(file2);
-                        Component component = new TextComponent(file2.getName())
+                        Component component = Component.literal(file2.getName())
                             .withStyle(ChatFormatting.UNDERLINE)
                             .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file2.getAbsolutePath())));
-                        messageConsumer.accept(new TranslatableComponent("screenshot.success", component));
+                        messageConsumer.accept(Component.translatable("screenshot.success", component));
                     } catch (Exception exception) {
                         LOGGER.warn("Couldn't save screenshot", exception);
-                        messageConsumer.accept(new TranslatableComponent("screenshot.failure", exception.getMessage()));
+                        messageConsumer.accept(Component.translatable("screenshot.failure", exception.getMessage()));
                     } finally {
                         nativeImage.close();
                     }
@@ -94,10 +88,10 @@ public class Screenshot {
     }
 
     /**
-     * Creates a unique PNG file in the given directory named by a timestamp.  Handles cases where the timestamp alone is not enough to create a uniquely named file, though it still might suffer from an unlikely race condition where the filename was unique when this method was called, but another process or thread created a file at the same path immediately after this method returned.
+     * Creates a unique PNG file in the given directory named by a timestamp. Handles cases where the timestamp alone is not enough to create a uniquely named file, though it still might suffer from an unlikely race condition where the filename was unique when this method was called, but another process or thread created a file at the same path immediately after this method returned.
      */
     private static File getFile(File gameDirectory) {
-        String string = DATE_FORMAT.format(new Date());
+        String string = Util.getFilenameFormattedDateTime();
         int i = 1;
 
         while (true) {
@@ -116,7 +110,7 @@ public class Screenshot {
         this.rowHeight = rowHeight;
         File file = new File(gameDirectory, "screenshots");
         file.mkdir();
-        String string = "huge_" + DATE_FORMAT.format(new Date());
+        String string = "huge_" + Util.getFilenameFormattedDateTime();
         int i = 1;
 
         while ((this.file = new File(file, string + (i == 1 ? "" : "_" + i) + ".tga")).exists()) {

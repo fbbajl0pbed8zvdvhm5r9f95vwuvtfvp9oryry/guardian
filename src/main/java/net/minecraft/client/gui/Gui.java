@@ -2,7 +2,6 @@ package net.minecraft.client.gui;
 
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.google.common.collect.Ordering;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -15,9 +14,6 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.math.Vector3f;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
-import java.util.Random;
-import java.util.UUID;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -28,10 +24,6 @@ import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.chat.ChatListener;
-import net.minecraft.client.gui.chat.NarratorChatListener;
-import net.minecraft.client.gui.chat.OverlayChatListener;
-import net.minecraft.client.gui.chat.StandardChatListener;
 import net.minecraft.client.gui.components.BossHealthOverlay;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
@@ -41,22 +33,20 @@ import net.minecraft.client.gui.components.spectator.SpectatorGui;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.MobEffectTextureManager;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
-import net.minecraft.util.StringDecomposer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.effect.MobEffect;
@@ -80,7 +70,6 @@ import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
-import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
 public class Gui extends GuiComponent {
@@ -89,8 +78,8 @@ public class Gui extends GuiComponent {
     private static final ResourceLocation PUMPKIN_BLUR_LOCATION = new ResourceLocation("textures/misc/pumpkinblur.png");
     private static final ResourceLocation SPYGLASS_SCOPE_LOCATION = new ResourceLocation("textures/misc/spyglass_scope.png");
     private static final ResourceLocation POWDER_SNOW_OUTLINE_LOCATION = new ResourceLocation("textures/misc/powder_snow_outline.png");
-    private static final Component DEMO_EXPIRED_TEXT = new TranslatableComponent("demo.demoExpired");
-    private static final Component SAVING_TEXT = new TranslatableComponent("menu.savingLevel");
+    private static final Component DEMO_EXPIRED_TEXT = Component.translatable("demo.demoExpired");
+    private static final Component SAVING_TEXT = Component.translatable("menu.savingLevel");
     private static final int COLOR_WHITE = 16777215;
     private static final float MIN_CROSSHAIR_ATTACK_SPEED = 5.0F;
     private static final int NUM_HEARTS_PER_ROW = 10;
@@ -100,7 +89,7 @@ public class Gui extends GuiComponent {
     private static final int HEART_SIZE = 9;
     private static final int HEART_SEPARATION = 8;
     private static final float AUTOSAVE_FADE_SPEED_FACTOR = 0.2F;
-    private final Random random = new Random();
+    private final RandomSource random = RandomSource.create();
     private final Minecraft minecraft;
     private final ItemRenderer itemRenderer;
     private final ChatComponent chat;
@@ -109,6 +98,7 @@ public class Gui extends GuiComponent {
     private Component overlayMessageString;
     private int overlayMessageTime;
     private boolean animateOverlayMessageColor;
+    private boolean chatDisabledByPlayerShown;
     public float vignetteBrightness = 1.0F;
     private int toolHighlightTimer;
     private ItemStack lastToolHighlight = ItemStack.EMPTY;
@@ -160,34 +150,22 @@ public class Gui extends GuiComponent {
     private int screenHeight;
     private float autosaveIndicatorValue;
     private float lastAutosaveIndicatorValue;
-    private final Map<ChatType, List<ChatListener>> chatListeners = Maps.newHashMap();
     private float scopeScale;
 
-    public Gui(Minecraft minecraft) {
+    public Gui(Minecraft minecraft, ItemRenderer itemRenderer) {
         this.minecraft = minecraft;
-        this.itemRenderer = minecraft.getItemRenderer();
+        this.itemRenderer = itemRenderer;
         this.debugScreen = new DebugScreenOverlay(minecraft);
         this.spectatorGui = new SpectatorGui(minecraft);
         this.chat = new ChatComponent(minecraft);
         this.tabList = new PlayerTabOverlay(minecraft, this);
         this.bossOverlay = new BossHealthOverlay(minecraft);
         this.subtitleOverlay = new SubtitleOverlay(minecraft);
-
-        for (ChatType chatType : ChatType.values()) {
-            this.chatListeners.put(chatType, Lists.newArrayList());
-        }
-
-        ChatListener chatListener = NarratorChatListener.INSTANCE;
-        this.chatListeners.get(ChatType.CHAT).add(new StandardChatListener(minecraft));
-        this.chatListeners.get(ChatType.CHAT).add(chatListener);
-        this.chatListeners.get(ChatType.SYSTEM).add(new StandardChatListener(minecraft));
-        this.chatListeners.get(ChatType.SYSTEM).add(chatListener);
-        this.chatListeners.get(ChatType.GAME_INFO).add(new OverlayChatListener(minecraft));
         this.resetTitleTimes();
     }
 
     /**
-     * Set the differents times for the titles to their default values
+     * Set the different times for the titles to their default values
      */
     public void resetTitleTimes() {
         this.titleFadeInTime = 10;
@@ -317,7 +295,7 @@ public class Gui extends GuiComponent {
                     int o = m << 24 & 0xFF000000;
                     int p = font.width(this.overlayMessageString);
                     this.drawBackdrop(poseStack, font, -4, p, 16777215 | o);
-                    font.draw(poseStack, this.overlayMessageString, -p / 2, -4.0F, n | o);
+                    font.drawShadow(poseStack, this.overlayMessageString, -p / 2, -4.0F, n | o);
                     RenderSystem.disableBlend();
                     poseStack.popPose();
                 }
@@ -418,7 +396,7 @@ public class Gui extends GuiComponent {
         Options options = this.minecraft.options;
         if (options.getCameraType().isFirstPerson()) {
             if (this.minecraft.gameMode.getPlayerMode() != GameType.SPECTATOR || this.canRenderCrosshairForSpectator(this.minecraft.hitResult)) {
-                if (options.renderDebug && !options.hideGui && !this.minecraft.player.isReducedDebugInfo() && !options.reducedDebugInfo) {
+                if (options.renderDebug && !options.hideGui && !this.minecraft.player.isReducedDebugInfo() && !options.reducedDebugInfo().get()) {
                     Camera camera = this.minecraft.gameRenderer.getMainCamera();
                     PoseStack poseStack2 = RenderSystem.getModelViewStack();
                     poseStack2.pushPose();
@@ -439,7 +417,7 @@ public class Gui extends GuiComponent {
                     );
                     int i = 15;
                     this.blit(poseStack, (this.screenWidth - 15) / 2, (this.screenHeight - 15) / 2, 0, 0, 15, 15);
-                    if (this.minecraft.options.attackIndicator == AttackIndicatorStatus.CROSSHAIR) {
+                    if (this.minecraft.options.attackIndicator().get() == AttackIndicatorStatus.CROSSHAIR) {
                         float f = this.minecraft.player.getAttackStrengthScale(0.0F);
                         boolean bl = false;
                         if (this.minecraft.crosshairPickEntity != null && this.minecraft.crosshairPickEntity instanceof LivingEntity && f >= 1.0F) {
@@ -581,7 +559,7 @@ public class Gui extends GuiComponent {
                 }
             }
 
-            if (this.minecraft.options.attackIndicator == AttackIndicatorStatus.HOTBAR) {
+            if (this.minecraft.options.attackIndicator().get() == AttackIndicatorStatus.HOTBAR) {
                 float f = this.minecraft.player.getAttackStrengthScale(0.0F);
                 if (f < 1.0F) {
                     int r = this.screenHeight - 20;
@@ -649,7 +627,7 @@ public class Gui extends GuiComponent {
     public void renderSelectedItemName(PoseStack poseStack) {
         this.minecraft.getProfiler().push("selectedItemName");
         if (this.toolHighlightTimer > 0 && !this.lastToolHighlight.isEmpty()) {
-            MutableComponent mutableComponent = new TextComponent("")
+            MutableComponent mutableComponent = Component.empty()
                 .append(this.lastToolHighlight.getHoverName())
                 .withStyle(this.lastToolHighlight.getRarity().color);
             if (this.lastToolHighlight.hasCustomHoverName()) {
@@ -686,7 +664,7 @@ public class Gui extends GuiComponent {
         if (this.minecraft.level.getGameTime() >= 120500L) {
             component = DEMO_EXPIRED_TEXT;
         } else {
-            component = new TranslatableComponent("demo.remainingTime", StringUtil.formatTickDuration((int)(120500L - this.minecraft.level.getGameTime())));
+            component = Component.translatable("demo.remainingTime", StringUtil.formatTickDuration((int)(120500L - this.minecraft.level.getGameTime())));
         }
 
         int i = this.getFont().width(component);
@@ -712,7 +690,7 @@ public class Gui extends GuiComponent {
 
         for (Score score : collection) {
             PlayerTeam playerTeam = scoreboard.getPlayersTeam(score.getOwner());
-            Component component2 = PlayerTeam.formatNameForTeam(playerTeam, new TextComponent(score.getOwner()));
+            Component component2 = PlayerTeam.formatNameForTeam(playerTeam, Component.literal(score.getOwner()));
             list2.add(Pair.of(score, component2));
             j = Math.max(j, this.getFont().width(component2) + k + this.getFont().width(Integer.toString(score.getScore())));
         }
@@ -1053,8 +1031,10 @@ public class Gui extends GuiComponent {
 
     private void updateVignetteBrightness(Entity entity) {
         if (entity != null) {
-            float f = Mth.clamp(1.0F - entity.getBrightness(), 0.0F, 1.0F);
-            this.vignetteBrightness = this.vignetteBrightness + (f - this.vignetteBrightness) * 0.01F;
+            BlockPos blockPos = new BlockPos(entity.getX(), entity.getEyeY(), entity.getZ());
+            float f = LightTexture.getBrightness(entity.level.dimensionType(), entity.level.getMaxLocalRawBrightness(blockPos));
+            float g = Mth.clamp(1.0F - f, 0.0F, 1.0F);
+            this.vignetteBrightness = this.vignetteBrightness + (g - this.vignetteBrightness) * 0.01F;
         }
     }
 
@@ -1210,13 +1190,24 @@ public class Gui extends GuiComponent {
     }
 
     public void setNowPlaying(Component displayName) {
-        this.setOverlayMessage(new TranslatableComponent("record.nowPlaying", displayName), true);
+        Component component = Component.translatable("record.nowPlaying", displayName);
+        this.setOverlayMessage(component, true);
+        this.minecraft.getNarrator().sayNow(component);
     }
 
     public void setOverlayMessage(Component component, boolean animateColor) {
+        this.setChatDisabledByPlayerShown(false);
         this.overlayMessageString = component;
         this.overlayMessageTime = 60;
         this.animateOverlayMessageColor = animateColor;
+    }
+
+    public void setChatDisabledByPlayerShown(boolean bl) {
+        this.chatDisabledByPlayerShown = bl;
+    }
+
+    public boolean isShowingChatDisabledByPlayer() {
+        return this.chatDisabledByPlayerShown && this.overlayMessageTime > 0;
     }
 
     public void setTimes(int titleFadeInTime, int titleStayTime, int titleFadeOutTime) {
@@ -1252,24 +1243,8 @@ public class Gui extends GuiComponent {
         this.titleTime = 0;
     }
 
-    public UUID guessChatUUID(Component component) {
-        String string = StringDecomposer.getPlainText(component);
-        String string2 = StringUtils.substringBetween(string, "<", ">");
-        return string2 == null ? Util.NIL_UUID : this.minecraft.getPlayerSocialManager().getDiscoveredUUID(string2);
-    }
-
-    public void handleChat(ChatType chatType, Component component, UUID senderId) {
-        if (!this.minecraft.isBlocked(senderId)) {
-            if (!this.minecraft.options.hideMatchedNames || !this.minecraft.isBlocked(this.guessChatUUID(component))) {
-                for (ChatListener chatListener : this.chatListeners.get(chatType)) {
-                    chatListener.handle(chatType, component, senderId);
-                }
-            }
-        }
-    }
-
     /**
-     * returns a pointer to the persistant Chat GUI, containing all previous chat messages and such
+     * Returns a pointer to the persistent Chat GUI, containing all previous chat messages and such.
      */
     public ChatComponent getChat() {
         return this.chat;
@@ -1314,7 +1289,7 @@ public class Gui extends GuiComponent {
     }
 
     private void renderSavingIndicator(PoseStack poseStack) {
-        if (this.minecraft.options.showAutosaveIndicator && (this.autosaveIndicatorValue > 0.0F || this.lastAutosaveIndicatorValue > 0.0F)) {
+        if (this.minecraft.options.showAutosaveIndicator().get() && (this.autosaveIndicatorValue > 0.0F || this.lastAutosaveIndicatorValue > 0.0F)) {
             int i = Mth.floor(
                 255.0F * Mth.clamp(Mth.lerp(this.minecraft.getFrameTime(), this.lastAutosaveIndicatorValue, this.autosaveIndicatorValue), 0.0F, 1.0F)
             );

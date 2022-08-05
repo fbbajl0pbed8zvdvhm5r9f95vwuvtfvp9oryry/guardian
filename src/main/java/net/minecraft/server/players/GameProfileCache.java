@@ -40,7 +40,7 @@ import java.util.function.Consumer;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.UUIDUtil;
 import org.slf4j.Logger;
 
 public class GameProfileCache {
@@ -70,17 +70,17 @@ public class GameProfileCache {
         Lists.reverse(this.load()).forEach(this::safeAdd);
     }
 
-    private void safeAdd(GameProfileCache.GameProfileInfo gameProfileInfo) {
-        GameProfile gameProfile = gameProfileInfo.getProfile();
-        gameProfileInfo.setLastAccess(this.getNextOperation());
+    private void safeAdd(GameProfileCache.GameProfileInfo profile) {
+        GameProfile gameProfile = profile.getProfile();
+        profile.setLastAccess(this.getNextOperation());
         String string = gameProfile.getName();
         if (string != null) {
-            this.profilesByName.put(string.toLowerCase(Locale.ROOT), gameProfileInfo);
+            this.profilesByName.put(string.toLowerCase(Locale.ROOT), profile);
         }
 
         UUID uUID = gameProfile.getId();
         if (uUID != null) {
-            this.profilesByUUID.put(uUID, gameProfileInfo);
+            this.profilesByUUID.put(uUID, profile);
         }
     }
 
@@ -88,19 +88,19 @@ public class GameProfileCache {
         final AtomicReference<GameProfile> atomicReference = new AtomicReference<>();
         ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
             @Override
-            public void onProfileLookupSucceeded(GameProfile gameProfile) {
-                atomicReference.set(gameProfile);
+            public void onProfileLookupSucceeded(GameProfile profile) {
+                atomicReference.set(profile);
             }
 
             @Override
-            public void onProfileLookupFailed(GameProfile gameProfile, Exception exception) {
+            public void onProfileLookupFailed(GameProfile profile, Exception exception) {
                 atomicReference.set(null);
             }
         };
         profileRepo.findProfilesByNames(new String[]{name}, Agent.MINECRAFT, profileLookupCallback);
         GameProfile gameProfile = atomicReference.get();
         if (!usesAuthentication() && gameProfile == null) {
-            UUID uUID = Player.createPlayerUUID(new GameProfile(null, name));
+            UUID uUID = UUIDUtil.getOrCreatePlayerUUID(new GameProfile(null, name));
             return Optional.of(new GameProfile(uUID, name));
         } else {
             return Optional.ofNullable(gameProfile);
@@ -133,7 +133,7 @@ public class GameProfileCache {
     }
 
     /**
-     * Get a player's GameProfile given their username. Mojang's server's will be contacted if the entry is not cached locally.
+     * Get a player's GameProfile given their username. Mojang's servers will be contacted if the entry is not cached locally.
      */
     public Optional<GameProfile> get(String name) {
         String string = name.toLowerCase(Locale.ROOT);
@@ -198,8 +198,8 @@ public class GameProfileCache {
         return Optional.of(gameProfileInfo.getProfile());
     }
 
-    public void setExecutor(Executor executor) {
-        this.executor = executor;
+    public void setExecutor(Executor exectutor) {
+        this.executor = exectutor;
     }
 
     public void clearExecutor() {
@@ -207,7 +207,7 @@ public class GameProfileCache {
     }
 
     private static DateFormat createDateFormat() {
-        return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z");
+        return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT);
     }
 
     public List<GameProfileCache.GameProfileInfo> load() {
@@ -251,28 +251,28 @@ public class GameProfileCache {
             .limit(limit);
     }
 
-    private static JsonElement writeGameProfile(GameProfileCache.GameProfileInfo gameProfileInfo, DateFormat dateFormat) {
+    private static JsonElement writeGameProfile(GameProfileCache.GameProfileInfo profileInfo, DateFormat dateFormat) {
         JsonObject jsonObject = new JsonObject();
-        jsonObject.addProperty("name", gameProfileInfo.getProfile().getName());
-        UUID uUID = gameProfileInfo.getProfile().getId();
+        jsonObject.addProperty("name", profileInfo.getProfile().getName());
+        UUID uUID = profileInfo.getProfile().getId();
         jsonObject.addProperty("uuid", uUID == null ? "" : uUID.toString());
-        jsonObject.addProperty("expiresOn", dateFormat.format(gameProfileInfo.getExpirationDate()));
+        jsonObject.addProperty("expiresOn", dateFormat.format(profileInfo.getExpirationDate()));
         return jsonObject;
     }
 
-    private static Optional<GameProfileCache.GameProfileInfo> readGameProfile(JsonElement jsonElement, DateFormat dateFormat) {
-        if (jsonElement.isJsonObject()) {
-            JsonObject jsonObject = jsonElement.getAsJsonObject();
-            JsonElement jsonElement2 = jsonObject.get("name");
-            JsonElement jsonElement3 = jsonObject.get("uuid");
-            JsonElement jsonElement4 = jsonObject.get("expiresOn");
-            if (jsonElement2 != null && jsonElement3 != null) {
-                String string = jsonElement3.getAsString();
-                String string2 = jsonElement2.getAsString();
+    private static Optional<GameProfileCache.GameProfileInfo> readGameProfile(JsonElement json, DateFormat dateFormat) {
+        if (json.isJsonObject()) {
+            JsonObject jsonObject = json.getAsJsonObject();
+            JsonElement jsonElement = jsonObject.get("name");
+            JsonElement jsonElement2 = jsonObject.get("uuid");
+            JsonElement jsonElement3 = jsonObject.get("expiresOn");
+            if (jsonElement != null && jsonElement2 != null) {
+                String string = jsonElement2.getAsString();
+                String string2 = jsonElement.getAsString();
                 Date date = null;
-                if (jsonElement4 != null) {
+                if (jsonElement3 != null) {
                     try {
-                        date = dateFormat.parse(jsonElement4.getAsString());
+                        date = dateFormat.parse(jsonElement3.getAsString());
                     } catch (ParseException var12) {
                     }
                 }

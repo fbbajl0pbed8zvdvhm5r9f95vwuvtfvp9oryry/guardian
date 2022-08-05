@@ -1,9 +1,9 @@
 package net.minecraft.world.level.levelgen;
 
-import java.util.Random;
 import java.util.function.LongFunction;
+import net.minecraft.util.RandomSource;
 
-public class WorldgenRandom extends Random implements RandomSource {
+public class WorldgenRandom extends LegacyRandomSource {
     private final RandomSource randomSource;
     private int count;
 
@@ -56,7 +56,7 @@ public class WorldgenRandom extends Random implements RandomSource {
 
     /**
      * Seeds the current random for placing features.
-     * Each feature is seeded differently in order to seem more random. However it does not do a good job of this, and issues can arise from the salt being small with features that have the same decoration step and are close together in the feature lists.
+     * Each feature is seeded differently in order to seem more random. However, it does not do a good job of this, and issues can arise from the salt being small with features that have the same decoration step and are close together in the feature lists.
      * 
      * @param decorationSeed The seed computed by {@link #setDecorationSeed(long, int, int)}
      * @param index The cumulative index of the generating feature within the biome's list of features.
@@ -93,12 +93,12 @@ public class WorldgenRandom extends Random implements RandomSource {
     }
 
     /**
-     * Creates a new {@code Random}, seeded for determining wether a chunk is a slime chunk or not.
+     * Creates a new {@code RandomSource}, seeded for determining whether a chunk is a slime chunk or not.
      * 
-     * @param salt For vanilla slimes this is always {@code 987234911L}
+     * @param salt For vanilla slimes, this is always {@code 987234911L}
      */
-    public static Random seedSlimeChunk(int chunkX, int chunkZ, long levelSeed, long salt) {
-        return new Random(levelSeed + chunkX * chunkX * 4987142 + chunkX * 5947611 + chunkZ * chunkZ * 4392871L + chunkZ * 389711 ^ salt);
+    public static RandomSource seedSlimeChunk(int chunkX, int chunkZ, long levelSeed, long salt) {
+        return RandomSource.create(levelSeed + chunkX * chunkX * 4987142 + chunkX * 5947611 + chunkZ * chunkZ * 4392871L + chunkZ * 389711 ^ salt);
     }
 
     public enum Algorithm {

@@ -6,8 +6,10 @@ import com.google.common.hash.Hashing;
 import com.mojang.logging.LogUtils;
 import java.io.File;
 import java.io.IOException;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -28,7 +30,6 @@ import net.minecraft.client.gui.screens.ProgressScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.FilePackResources;
 import net.minecraft.server.packs.FolderPackResources;
@@ -41,6 +42,8 @@ import net.minecraft.server.packs.repository.PackCompatibility;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.repository.RepositorySource;
 import net.minecraft.util.HttpUtil;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.level.storage.LevelStorageSource;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.comparator.LastModifiedFileComparator;
 import org.apache.commons.io.filefilter.TrueFileFilter;
@@ -49,7 +52,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class ClientPackSource implements RepositorySource {
     private static final PackMetadataSection BUILT_IN = new PackMetadataSection(
-        new TranslatableComponent("resourcePack.vanilla.description"), PackType.CLIENT_RESOURCES.getVersion(SharedConstants.getCurrentVersion())
+        Component.translatable("resourcePack.vanilla.description"), PackType.CLIENT_RESOURCES.getVersion(SharedConstants.getCurrentVersion())
     );
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Pattern SHA1 = Pattern.compile("^[a-fA-F0-9]{40}$");
@@ -59,7 +62,7 @@ public class ClientPackSource implements RepositorySource {
     private static final String SERVER_ID = "server";
     private static final String PROGRAMMER_ART_ID = "programer_art";
     private static final String PROGRAMMER_ART_NAME = "Programmer Art";
-    private static final Component APPLYING_PACK_TEXT = new TranslatableComponent("multiplayer.applyingPack");
+    private static final Component APPLYING_PACK_TEXT = Component.translatable("multiplayer.applyingPack");
     private final VanillaPackResources vanillaPack;
     private final File serverPackDir;
     private final ReentrantLock downloadLock = new ReentrantLock();
@@ -107,14 +110,13 @@ public class ClientPackSource implements RepositorySource {
         return map;
     }
 
-    public CompletableFuture<?> downloadAndSelectResourcePack(String url, String hash, boolean clearScreenAfterStop) {
-        String string = Hashing.sha1().hashString(url, StandardCharsets.UTF_8).toString();
+    public CompletableFuture<?> downloadAndSelectResourcePack(URL url, String hash, boolean clearScreenAfterStop) {
+        String string = Hashing.sha1().hashString(url.toString(), StandardCharsets.UTF_8).toString();
         String string2 = SHA1.matcher(hash).matches() ? hash : "";
         this.downloadLock.lock();
 
         try {
-            this.clearServerPack();
-            this.clearOldDownloads();
+            Minecraft minecraft = Minecraft.getInstance();
             File file = new File(this.serverPackDir, string);
             CompletableFuture<?> completableFuture;
             if (file.exists()) {
@@ -122,7 +124,6 @@ public class ClientPackSource implements RepositorySource {
             } else {
                 ProgressScreen progressScreen = new ProgressScreen(clearScreenAfterStop);
                 Map<String, String> map = getDownloadHeaders();
-                Minecraft minecraft = Minecraft.getInstance();
                 minecraft.executeBlocking(() -> minecraft.setScreen(progressScreen));
                 completableFuture = HttpUtil.downloadTo(file, url, map, 262144000, progressScreen, minecraft.getProxy());
             }
@@ -132,43 +133,42 @@ public class ClientPackSource implements RepositorySource {
                         return Util.failedFuture(new RuntimeException("Hash check failure for file " + file + ", see log"));
                     }
 
-                    Minecraft minecraftx = Minecraft.getInstance();
-                    minecraftx.execute(() -> {
+                    minecraft.execute(() -> {
                         if (!clearScreenAfterStop) {
-                            minecraftx.setScreen(new GenericDirtMessageScreen(APPLYING_PACK_TEXT));
+                            minecraft.setScreen(new GenericDirtMessageScreen(APPLYING_PACK_TEXT));
                         }
                     });
                     return this.setServerPack(file, PackSource.SERVER);
                 })
-                .whenComplete(
-                    (void_, connection) -> {
-                        if (connection != null) {
-                            LOGGER.warn("Pack application failed: {}, deleting file {}", connection.getMessage(), file);
+                .exceptionallyCompose(
+                    throwable -> this.clearServerPack()
+                        .thenAcceptAsync(void_ -> {
+                            LOGGER.warn("Pack application failed: {}, deleting file {}", throwable.getMessage(), file);
                             deleteQuietly(file);
-                            Minecraft minecraftx = Minecraft.getInstance();
-                            minecraftx.execute(
-                                () -> minecraftx.setScreen(
-                                    new ConfirmScreen(
-                                        confirmed -> {
-                                            if (confirmed) {
-                                                minecraftx.setScreen(null);
-                                            } else {
-                                                ClientPacketListener clientPacketListener = minecraftx.getConnection();
-                                                if (clientPacketListener != null) {
-                                                    clientPacketListener.getConnection().disconnect(new TranslatableComponent("connect.aborted"));
-                                                }
+                        }, Util.ioPool())
+                        .thenAcceptAsync(
+                            void_ -> minecraft.setScreen(
+                                new ConfirmScreen(
+                                    confirmed -> {
+                                        if (confirmed) {
+                                            minecraft.setScreen(null);
+                                        } else {
+                                            ClientPacketListener clientPacketListener = minecraft.getConnection();
+                                            if (clientPacketListener != null) {
+                                                clientPacketListener.getConnection().disconnect(Component.translatable("connect.aborted"));
                                             }
-                                        },
-                                        new TranslatableComponent("multiplayer.texturePrompt.failure.line1"),
-                                        new TranslatableComponent("multiplayer.texturePrompt.failure.line2"),
-                                        CommonComponents.GUI_PROCEED,
-                                        new TranslatableComponent("menu.disconnect")
-                                    )
+                                        }
+                                    },
+                                    Component.translatable("multiplayer.texturePrompt.failure.line1"),
+                                    Component.translatable("multiplayer.texturePrompt.failure.line2"),
+                                    CommonComponents.GUI_PROCEED,
+                                    Component.translatable("menu.disconnect")
                                 )
-                            );
-                        }
-                    }
-                );
+                            ),
+                            minecraft
+                        )
+                )
+                .thenAcceptAsync(void_ -> this.clearOldDownloads(), Util.ioPool());
             return this.currentDownload;
         } finally {
             this.downloadLock.unlock();
@@ -183,7 +183,7 @@ public class ClientPackSource implements RepositorySource {
         }
     }
 
-    public void clearServerPack() {
+    public CompletableFuture<Void> clearServerPack() {
         this.downloadLock.lock();
 
         try {
@@ -194,11 +194,13 @@ public class ClientPackSource implements RepositorySource {
             this.currentDownload = null;
             if (this.serverPack != null) {
                 this.serverPack = null;
-                Minecraft.getInstance().delayTextureReload();
+                return Minecraft.getInstance().delayTextureReload();
             }
         } finally {
             this.downloadLock.unlock();
         }
+
+        return CompletableFuture.completedFuture(null);
     }
 
     private boolean checkHash(String expectedHash, File file) {
@@ -241,12 +243,17 @@ public class ClientPackSource implements RepositorySource {
         }
     }
 
+    public CompletableFuture<Void> loadBundledResourcePack(LevelStorageSource.LevelStorageAccess levelStorageAccess) {
+        Path path = levelStorageAccess.getLevelPath(LevelResource.MAP_RESOURCE_FILE);
+        return Files.exists(path) && !Files.isDirectory(path) ? this.setServerPack(path.toFile(), PackSource.WORLD) : CompletableFuture.completedFuture(null);
+    }
+
     public CompletableFuture<Void> setServerPack(File file, PackSource packSource) {
         PackMetadataSection packMetadataSection;
         try (FilePackResources filePackResources = new FilePackResources(file)) {
             packMetadataSection = filePackResources.getMetadataSection(PackMetadataSection.SERIALIZER);
         } catch (IOException iOException) {
-            return Util.failedFuture(new IOException(String.format("Invalid resourcepack at %s", file), iOException));
+            return Util.failedFuture(new IOException(String.format(Locale.ROOT, "Invalid resourcepack at %s", file), iOException));
         }
 
         LOGGER.info("Applying server pack {}", file);
@@ -254,7 +261,7 @@ public class ClientPackSource implements RepositorySource {
             "server",
             true,
             () -> new FilePackResources(file),
-            new TranslatableComponent("resourcePack.server.name"),
+            Component.translatable("resourcePack.server.name"),
             packMetadataSection.getDescription(),
             PackCompatibility.forMetadata(packMetadataSection, PackType.CLIENT_RESOURCES),
             Pack.Position.TOP,

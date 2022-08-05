@@ -54,13 +54,17 @@ public abstract class CompositeEntryBase extends LootPoolEntryContainer {
         final CompositeEntryBase.CompositeEntryConstructor<T> factory
     ) {
         return new LootPoolEntryContainer.Serializer<T>() {
-            public void serializeCustom(JsonObject object, T context, JsonSerializationContext conditions) {
-                object.add("children", conditions.serialize(context.children));
+            public void serializeCustom(JsonObject jsonObject, T compositeEntryBase, JsonSerializationContext jsonSerializationContext) {
+                jsonObject.add("children", jsonSerializationContext.serialize(compositeEntryBase.children));
             }
 
-            public final T deserializeCustom(JsonObject object, JsonDeserializationContext context, LootItemCondition[] conditions) {
-                LootPoolEntryContainer[] lootPoolEntryContainers = GsonHelper.getAsObject(object, "children", context, LootPoolEntryContainer[].class);
-                return factory.create(lootPoolEntryContainers, conditions);
+            public final T deserializeCustom(
+                JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions
+            ) {
+                LootPoolEntryContainer[] lootPoolEntryContainers = GsonHelper.getAsObject(
+                    jsonObject, "children", jsonDeserializationContext, LootPoolEntryContainer[].class
+                );
+                return factory.create(lootPoolEntryContainers, lootItemConditions);
             }
         };
     }

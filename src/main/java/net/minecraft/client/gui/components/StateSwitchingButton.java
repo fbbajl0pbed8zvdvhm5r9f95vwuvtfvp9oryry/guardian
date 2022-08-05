@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
@@ -19,7 +19,7 @@ public class StateSwitchingButton extends AbstractWidget {
     protected int yDiffTex;
 
     public StateSwitchingButton(int x, int y, int width, int height, boolean initialState) {
-        super(x, y, width, height, TextComponent.EMPTY);
+        super(x, y, width, height, CommonComponents.EMPTY);
         this.isStateTriggered = initialState;
     }
 

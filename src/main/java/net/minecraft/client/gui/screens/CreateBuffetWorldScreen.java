@@ -12,20 +12,19 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 
 @Environment(EnvType.CLIENT)
 public class CreateBuffetWorldScreen extends Screen {
-    private static final Component BIOME_SELECT_INFO = new TranslatableComponent("createWorld.customize.buffet.biome");
+    private static final Component BIOME_SELECT_INFO = Component.translatable("createWorld.customize.buffet.biome");
     private final Screen parent;
     private final Consumer<Holder<Biome>> applySettings;
     final Registry<Biome> biomes;
@@ -33,12 +32,13 @@ public class CreateBuffetWorldScreen extends Screen {
     Holder<Biome> biome;
     private Button doneButton;
 
-    public CreateBuffetWorldScreen(Screen parent, RegistryAccess registryAccess, Consumer<Holder<Biome>> applySettings, Holder<Biome> biome) {
-        super(new TranslatableComponent("createWorld.customize.buffet.title"));
+    public CreateBuffetWorldScreen(Screen parent, WorldCreationContext context, Consumer<Holder<Biome>> applySettings) {
+        super(Component.translatable("createWorld.customize.buffet.title"));
         this.parent = parent;
         this.applySettings = applySettings;
-        this.biome = biome;
-        this.biomes = registryAccess.registryOrThrow(Registry.BIOME_REGISTRY);
+        this.biomes = context.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
+        Holder<Biome> holder = this.biomes.getHolder(Biomes.PLAINS).or(() -> this.biomes.holders().findAny()).orElseThrow();
+        this.biome = context.worldGenSettings().overworld().getBiomeSource().possibleBiomes().stream().findFirst().orElse(holder);
     }
 
     @Override
@@ -115,17 +115,17 @@ public class CreateBuffetWorldScreen extends Screen {
             public Entry(Holder.Reference<Biome> biome) {
                 this.biome = biome;
                 ResourceLocation resourceLocation = biome.key().location();
-                String string = "biome." + resourceLocation.getNamespace() + "." + resourceLocation.getPath();
+                String string = resourceLocation.toLanguageKey("biome");
                 if (Language.getInstance().has(string)) {
-                    this.name = new TranslatableComponent(string);
+                    this.name = Component.translatable(string);
                 } else {
-                    this.name = new TextComponent(resourceLocation.toString());
+                    this.name = Component.literal(resourceLocation.toString());
                 }
             }
 
             @Override
             public Component getNarration() {
-                return new TranslatableComponent("narrator.select", this.name);
+                return Component.translatable("narrator.select", this.name);
             }
 
             @Override

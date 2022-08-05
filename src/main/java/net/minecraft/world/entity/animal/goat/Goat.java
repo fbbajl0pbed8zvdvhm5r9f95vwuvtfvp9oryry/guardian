@@ -2,9 +2,10 @@ package net.minecraft.world.entity.animal.goat;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -15,7 +16,10 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.InstrumentTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -34,7 +38,10 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Instrument;
+import net.minecraft.world.item.InstrumentItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
@@ -43,6 +50,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.phys.Vec3;
 
 public class Goat extends Animal {
     public static final EntityDimensions LONG_JUMPING_DIMENSIONS = EntityDimensions.scalable(0.9F, 1.3F).scale(0.7F);
@@ -71,11 +79,15 @@ public class Goat extends Animal {
         MemoryModuleType.TEMPTATION_COOLDOWN_TICKS,
         MemoryModuleType.IS_TEMPTED,
         MemoryModuleType.RAM_COOLDOWN_TICKS,
-        MemoryModuleType.RAM_TARGET
+        MemoryModuleType.RAM_TARGET,
+        MemoryModuleType.IS_PANICKING
     );
     public static final int GOAT_FALL_DAMAGE_REDUCTION = 10;
     public static final double GOAT_SCREAMING_CHANCE = 0.02;
+    public static final double UNIHORN_CHANCE = 0.1F;
     private static final EntityDataAccessor<Boolean> DATA_IS_SCREAMING_GOAT = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_HAS_LEFT_HORN = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_HAS_RIGHT_HORN = SynchedEntityData.defineId(Goat.class, EntityDataSerializers.BOOLEAN);
     private boolean isLoweringHead;
     private int lowerHeadTick;
 
@@ -84,6 +96,13 @@ public class Goat extends Animal {
         this.getNavigation().setCanFloat(true);
         this.setPathfindingMalus(BlockPathTypes.POWDER_SNOW, -1.0F);
         this.setPathfindingMalus(BlockPathTypes.DANGER_POWDER_SNOW, -1.0F);
+    }
+
+    public ItemStack createHorn() {
+        RandomSource randomSource = RandomSource.create(this.getUUID().hashCode());
+        TagKey<Instrument> tagKey = this.isScreamingGoat() ? InstrumentTags.SCREAMING_GOAT_HORNS : InstrumentTags.REGULAR_GOAT_HORNS;
+        HolderSet<Instrument> holderSet = Registry.INSTRUMENT.getOrCreateTag(tagKey);
+        return InstrumentItem.create(Items.GOAT_HORN, holderSet.getRandomElement(randomSource).get());
     }
 
     @Override
@@ -104,8 +123,10 @@ public class Goat extends Animal {
     protected void ageBoundaryReached() {
         if (this.isBaby()) {
             this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(1.0);
+            this.removeHorns();
         } else {
             this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(2.0);
+            this.addHorns();
         }
     }
 
@@ -141,7 +162,7 @@ public class Goat extends Animal {
     public Goat getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         Goat goat = EntityType.GOAT.create(level);
         if (goat != null) {
-            GoatAi.initMemories(goat);
+            GoatAi.initMemories(goat, level.getRandom());
             boolean bl = otherParent instanceof Goat && ((Goat)otherParent).isScreamingGoat();
             goat.setScreamingGoat(bl || level.getRandom().nextDouble() < 0.02);
         }
@@ -208,8 +229,15 @@ public class Goat extends Animal {
     public SpawnGroupData finalizeSpawn(
         ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag
     ) {
-        GoatAi.initMemories(this);
-        this.setScreamingGoat(level.getRandom().nextDouble() < 0.02);
+        RandomSource randomSource = level.getRandom();
+        GoatAi.initMemories(this, randomSource);
+        this.setScreamingGoat(randomSource.nextDouble() < 0.02);
+        this.ageBoundaryReached();
+        if (!this.isBaby() && randomSource.nextFloat() < 0.1F) {
+            EntityDataAccessor<Boolean> entityDataAccessor = randomSource.nextBoolean() ? DATA_HAS_LEFT_HORN : DATA_HAS_RIGHT_HORN;
+            this.entityData.set(entityDataAccessor, false);
+        }
+
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 
@@ -228,6 +256,8 @@ public class Goat extends Animal {
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         compound.putBoolean("IsScreamingGoat", this.isScreamingGoat());
+        compound.putBoolean("HasLeftHorn", this.hasLeftHorn());
+        compound.putBoolean("HasRightHorn", this.hasRightHorn());
     }
 
     /**
@@ -237,6 +267,8 @@ public class Goat extends Animal {
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
         this.setScreamingGoat(compound.getBoolean("IsScreamingGoat"));
+        this.entityData.set(DATA_HAS_LEFT_HORN, compound.getBoolean("HasLeftHorn"));
+        this.entityData.set(DATA_HAS_RIGHT_HORN, compound.getBoolean("HasRightHorn"));
     }
 
     /**
@@ -272,6 +304,53 @@ public class Goat extends Animal {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_IS_SCREAMING_GOAT, false);
+        this.entityData.define(DATA_HAS_LEFT_HORN, true);
+        this.entityData.define(DATA_HAS_RIGHT_HORN, true);
+    }
+
+    public boolean hasLeftHorn() {
+        return this.entityData.get(DATA_HAS_LEFT_HORN);
+    }
+
+    public boolean hasRightHorn() {
+        return this.entityData.get(DATA_HAS_RIGHT_HORN);
+    }
+
+    public boolean dropHorn() {
+        boolean bl = this.hasLeftHorn();
+        boolean bl2 = this.hasRightHorn();
+        if (!bl && !bl2) {
+            return false;
+        }
+
+        EntityDataAccessor<Boolean> entityDataAccessor;
+        if (!bl) {
+            entityDataAccessor = DATA_HAS_RIGHT_HORN;
+        } else if (!bl2) {
+            entityDataAccessor = DATA_HAS_LEFT_HORN;
+        } else {
+            entityDataAccessor = this.random.nextBoolean() ? DATA_HAS_LEFT_HORN : DATA_HAS_RIGHT_HORN;
+        }
+
+        this.entityData.set(entityDataAccessor, false);
+        Vec3 vec3 = this.position();
+        ItemStack itemStack = this.createHorn();
+        double d = Mth.randomBetween(this.random, -0.2F, 0.2F);
+        double e = Mth.randomBetween(this.random, 0.3F, 0.7F);
+        double f = Mth.randomBetween(this.random, -0.2F, 0.2F);
+        ItemEntity itemEntity = new ItemEntity(this.level, vec3.x(), vec3.y(), vec3.z(), itemStack, d, e, f);
+        this.level.addFreshEntity(itemEntity);
+        return true;
+    }
+
+    public void addHorns() {
+        this.entityData.set(DATA_HAS_LEFT_HORN, true);
+        this.entityData.set(DATA_HAS_RIGHT_HORN, true);
+    }
+
+    public void removeHorns() {
+        this.entityData.set(DATA_HAS_LEFT_HORN, false);
+        this.entityData.set(DATA_HAS_RIGHT_HORN, false);
     }
 
     public boolean isScreamingGoat() {
@@ -286,7 +365,7 @@ public class Goat extends Animal {
         return this.lowerHeadTick / 20.0F * 30.0F * (float) (Math.PI / 180.0);
     }
 
-    public static boolean checkGoatSpawnRules(EntityType<? extends Animal> type, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, Random random) {
+    public static boolean checkGoatSpawnRules(EntityType<? extends Animal> goat, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         return level.getBlockState(pos.below()).is(BlockTags.GOATS_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 }

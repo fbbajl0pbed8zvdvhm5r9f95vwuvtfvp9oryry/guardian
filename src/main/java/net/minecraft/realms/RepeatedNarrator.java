@@ -5,7 +5,7 @@ import java.time.Duration;
 import java.util.concurrent.atomic.AtomicReference;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.chat.NarratorChatListener;
+import net.minecraft.client.GameNarrator;
 import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
@@ -17,7 +17,7 @@ public class RepeatedNarrator {
         this.permitsPerSecond = 1000.0F / (float)duration.toMillis();
     }
 
-    public void narrate(Component narration) {
+    public void narrate(GameNarrator narrator, Component narration) {
         RepeatedNarrator.Params params = this.params
             .updateAndGet(
                 paramsx -> paramsx != null && narration.equals(paramsx.narration)
@@ -25,7 +25,7 @@ public class RepeatedNarrator {
                     : new RepeatedNarrator.Params(narration, RateLimiter.create(this.permitsPerSecond))
             );
         if (params.rateLimiter.tryAcquire(1)) {
-            NarratorChatListener.INSTANCE.sayNow(narration);
+            narrator.sayNow(narration);
         }
     }
 

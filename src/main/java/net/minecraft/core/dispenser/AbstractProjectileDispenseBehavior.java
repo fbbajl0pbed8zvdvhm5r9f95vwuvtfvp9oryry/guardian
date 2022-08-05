@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.DispenserBlock;
 
 public abstract class AbstractProjectileDispenseBehavior extends DefaultDispenseItemBehavior {
     /**
-     * Dispense the specified stack, play the dispense sound and spawn particles.
+     * Dispense the specified stack, play the dispense sound, and spawn particles.
      */
     @Override
     public ItemStack execute(BlockSource source, ItemStack stack) {

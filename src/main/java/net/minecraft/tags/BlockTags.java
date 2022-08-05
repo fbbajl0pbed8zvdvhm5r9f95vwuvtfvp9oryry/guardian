@@ -10,7 +10,7 @@ public final class BlockTags {
     public static final TagKey<Block> STONE_BRICKS = create("stone_bricks");
     public static final TagKey<Block> WOODEN_BUTTONS = create("wooden_buttons");
     public static final TagKey<Block> BUTTONS = create("buttons");
-    public static final TagKey<Block> CARPETS = create("carpets");
+    public static final TagKey<Block> WOOL_CARPETS = create("wool_carpets");
     public static final TagKey<Block> WOODEN_DOORS = create("wooden_doors");
     public static final TagKey<Block> WOODEN_STAIRS = create("wooden_stairs");
     public static final TagKey<Block> WOODEN_SLABS = create("wooden_slabs");
@@ -22,6 +22,7 @@ public final class BlockTags {
     public static final TagKey<Block> DOORS = create("doors");
     public static final TagKey<Block> SAPLINGS = create("saplings");
     public static final TagKey<Block> LOGS_THAT_BURN = create("logs_that_burn");
+    public static final TagKey<Block> OVERWORLD_NATURAL_LOGS = create("overworld_natural_logs");
     public static final TagKey<Block> LOGS = create("logs");
     public static final TagKey<Block> DARK_OAK_LOGS = create("dark_oak_logs");
     public static final TagKey<Block> OAK_LOGS = create("oak_logs");
@@ -29,8 +30,10 @@ public final class BlockTags {
     public static final TagKey<Block> ACACIA_LOGS = create("acacia_logs");
     public static final TagKey<Block> JUNGLE_LOGS = create("jungle_logs");
     public static final TagKey<Block> SPRUCE_LOGS = create("spruce_logs");
+    public static final TagKey<Block> MANGROVE_LOGS = create("mangrove_logs");
     public static final TagKey<Block> CRIMSON_STEMS = create("crimson_stems");
     public static final TagKey<Block> WARPED_STEMS = create("warped_stems");
+    public static final TagKey<Block> WART_BLOCKS = create("wart_blocks");
     public static final TagKey<Block> BANNERS = create("banners");
     public static final TagKey<Block> SAND = create("sand");
     public static final TagKey<Block> STAIRS = create("stairs");
@@ -58,6 +61,7 @@ public final class BlockTags {
     public static final TagKey<Block> CANDLES = create("candles");
     public static final TagKey<Block> DIRT = create("dirt");
     public static final TagKey<Block> TERRACOTTA = create("terracotta");
+    public static final TagKey<Block> COMPLETES_FIND_TREE_TUTORIAL = create("completes_find_tree_tutorial");
     public static final TagKey<Block> FLOWER_POTS = create("flower_pots");
     public static final TagKey<Block> ENDERMAN_HOLDABLE = create("enderman_holdable");
     public static final TagKey<Block> ICE = create("ice");
@@ -73,6 +77,7 @@ public final class BlockTags {
     public static final TagKey<Block> WALL_SIGNS = create("wall_signs");
     public static final TagKey<Block> SIGNS = create("signs");
     public static final TagKey<Block> DRAGON_IMMUNE = create("dragon_immune");
+    public static final TagKey<Block> DRAGON_TRANSPARENT = create("dragon_transparent");
     public static final TagKey<Block> WITHER_IMMUNE = create("wither_immune");
     public static final TagKey<Block> WITHER_SUMMON_BASE_BLOCKS = create("wither_summon_base_blocks");
     public static final TagKey<Block> BEEHIVES = create("beehives");
@@ -81,7 +86,6 @@ public final class BlockTags {
     public static final TagKey<Block> PORTALS = create("portals");
     public static final TagKey<Block> FIRE = create("fire");
     public static final TagKey<Block> NYLIUM = create("nylium");
-    public static final TagKey<Block> WART_BLOCKS = create("wart_blocks");
     public static final TagKey<Block> BEACON_BASE_BLOCKS = create("beacon_base_blocks");
     public static final TagKey<Block> SOUL_SPEED_BLOCKS = create("soul_speed_blocks");
     public static final TagKey<Block> WALL_POST_OVERRIDE = create("wall_post_override");
@@ -104,11 +108,14 @@ public final class BlockTags {
     public static final TagKey<Block> STONE_ORE_REPLACEABLES = create("stone_ore_replaceables");
     public static final TagKey<Block> DEEPSLATE_ORE_REPLACEABLES = create("deepslate_ore_replaceables");
     public static final TagKey<Block> BASE_STONE_NETHER = create("base_stone_nether");
+    public static final TagKey<Block> OVERWORLD_CARVER_REPLACEABLES = create("overworld_carver_replaceables");
+    public static final TagKey<Block> NETHER_CARVER_REPLACEABLES = create("nether_carver_replaceables");
     public static final TagKey<Block> CANDLE_CAKES = create("candle_cakes");
     public static final TagKey<Block> CAULDRONS = create("cauldrons");
     public static final TagKey<Block> CRYSTAL_SOUND_BLOCKS = create("crystal_sound_blocks");
     public static final TagKey<Block> INSIDE_STEP_SOUND_BLOCKS = create("inside_step_sound_blocks");
     public static final TagKey<Block> OCCLUDES_VIBRATION_SIGNALS = create("occludes_vibration_signals");
+    public static final TagKey<Block> DAMPENS_VIBRATIONS = create("dampens_vibrations");
     public static final TagKey<Block> DRIPSTONE_REPLACEABLE = create("dripstone_replaceable_blocks");
     public static final TagKey<Block> CAVE_VINES = create("cave_vines");
     public static final TagKey<Block> MOSS_REPLACEABLE = create("moss_replaceable");
@@ -127,17 +134,29 @@ public final class BlockTags {
     public static final TagKey<Block> FEATURES_CANNOT_REPLACE = create("features_cannot_replace");
     public static final TagKey<Block> LAVA_POOL_STONE_CANNOT_REPLACE = create("lava_pool_stone_cannot_replace");
     public static final TagKey<Block> GEODE_INVALID_BLOCKS = create("geode_invalid_blocks");
+    public static final TagKey<Block> FROG_PREFER_JUMP_TO = create("frog_prefer_jump_to");
+    public static final TagKey<Block> SCULK_REPLACEABLE = create("sculk_replaceable");
+    public static final TagKey<Block> SCULK_REPLACEABLE_WORLD_GEN = create("sculk_replaceable_world_gen");
+    public static final TagKey<Block> ANCIENT_CITY_REPLACEABLE = create("ancient_city_replaceable");
     public static final TagKey<Block> ANIMALS_SPAWNABLE_ON = create("animals_spawnable_on");
     public static final TagKey<Block> AXOLOTLS_SPAWNABLE_ON = create("axolotls_spawnable_on");
     public static final TagKey<Block> GOATS_SPAWNABLE_ON = create("goats_spawnable_on");
     public static final TagKey<Block> MOOSHROOMS_SPAWNABLE_ON = create("mooshrooms_spawnable_on");
     public static final TagKey<Block> PARROTS_SPAWNABLE_ON = create("parrots_spawnable_on");
-    public static final TagKey<Block> POLAR_BEARS_SPAWNABLE_ON_IN_FROZEN_OCEAN = create("polar_bears_spawnable_on_in_frozen_ocean");
+    public static final TagKey<Block> POLAR_BEARS_SPAWNABLE_ON_ALTERNATE = create("polar_bears_spawnable_on_alternate");
     public static final TagKey<Block> RABBITS_SPAWNABLE_ON = create("rabbits_spawnable_on");
     public static final TagKey<Block> FOXES_SPAWNABLE_ON = create("foxes_spawnable_on");
     public static final TagKey<Block> WOLVES_SPAWNABLE_ON = create("wolves_spawnable_on");
+    public static final TagKey<Block> FROGS_SPAWNABLE_ON = create("frogs_spawnable_on");
     public static final TagKey<Block> AZALEA_GROWS_ON = create("azalea_grows_on");
     public static final TagKey<Block> REPLACEABLE_PLANTS = create("replaceable_plants");
+    public static final TagKey<Block> CONVERTABLE_TO_MUD = create("convertable_to_mud");
+    public static final TagKey<Block> MANGROVE_LOGS_CAN_GROW_THROUGH = create("mangrove_logs_can_grow_through");
+    public static final TagKey<Block> MANGROVE_ROOTS_CAN_GROW_THROUGH = create("mangrove_roots_can_grow_through");
+    public static final TagKey<Block> DEAD_BUSH_MAY_PLACE_ON = create("dead_bush_may_place_on");
+    public static final TagKey<Block> SNAPS_GOAT_HORN = create("snaps_goat_horn");
+    public static final TagKey<Block> SNOW_LAYER_CANNOT_SURVIVE_ON = create("snow_layer_cannot_survive_on");
+    public static final TagKey<Block> SNOW_LAYER_CAN_SURVIVE_ON = create("snow_layer_can_survive_on");
 
     private BlockTags() {
     }

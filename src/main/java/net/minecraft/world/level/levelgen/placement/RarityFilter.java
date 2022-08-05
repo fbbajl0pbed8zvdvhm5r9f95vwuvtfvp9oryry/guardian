@@ -1,9 +1,9 @@
 package net.minecraft.world.level.levelgen.placement;
 
 import com.mojang.serialization.Codec;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.RandomSource;
 
 public class RarityFilter extends PlacementFilter {
     public static final Codec<RarityFilter> CODEC = ExtraCodecs.POSITIVE_INT
@@ -21,7 +21,7 @@ public class RarityFilter extends PlacementFilter {
     }
 
     @Override
-    protected boolean shouldPlace(PlacementContext context, Random random, BlockPos pos) {
+    protected boolean shouldPlace(PlacementContext context, RandomSource random, BlockPos pos) {
         return random.nextFloat() < 1.0F / this.chance;
     }
 

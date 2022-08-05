@@ -5,10 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2FloatLinkedOpenHashMap;
-import java.util.Arrays;
-import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -36,22 +33,23 @@ import net.minecraft.world.level.material.Fluids;
 
 public final class Biome {
     public static final Codec<Biome> DIRECT_CODEC = RecordCodecBuilder.create(
-        codec -> codec.group(
+        instance -> instance.group(
                 Biome.ClimateSettings.CODEC.forGetter(settings -> settings.climateSettings),
-                Biome.BiomeCategory.CODEC.fieldOf("category").forGetter(settings -> settings.biomeCategory),
-                BiomeSpecialEffects.CODEC.fieldOf("effects").forGetter(settings -> settings.specialEffects),
-                BiomeGenerationSettings.CODEC.forGetter(settings -> settings.generationSettings),
-                MobSpawnSettings.CODEC.forGetter(settings -> settings.mobSettings)
+                BiomeSpecialEffects.CODEC.fieldOf("effects").forGetter(biome -> biome.specialEffects),
+                BiomeGenerationSettings.CODEC.forGetter(biome -> biome.generationSettings),
+                MobSpawnSettings.CODEC.forGetter(biome -> biome.mobSettings)
             )
-            .apply(codec, Biome::new)
+            .apply(instance, Biome::new)
     );
     public static final Codec<Biome> NETWORK_CODEC = RecordCodecBuilder.create(
-        codec -> codec.group(
-                Biome.ClimateSettings.CODEC.forGetter(settings -> settings.climateSettings),
-                Biome.BiomeCategory.CODEC.fieldOf("category").forGetter(settings -> settings.biomeCategory),
-                BiomeSpecialEffects.CODEC.fieldOf("effects").forGetter(settings -> settings.specialEffects)
+        instance -> instance.group(
+                Biome.ClimateSettings.CODEC.forGetter(biome -> biome.climateSettings),
+                BiomeSpecialEffects.CODEC.fieldOf("effects").forGetter(biome -> biome.specialEffects)
             )
-            .apply(codec, (settings, category, effects) -> new Biome(settings, category, effects, BiomeGenerationSettings.EMPTY, MobSpawnSettings.EMPTY))
+            .apply(
+                instance,
+                (climateSettings, biomeSpecialEffects) -> new Biome(climateSettings, biomeSpecialEffects, BiomeGenerationSettings.EMPTY, MobSpawnSettings.EMPTY)
+            )
     );
     public static final Codec<Holder<Biome>> CODEC = RegistryFileCodec.create(Registry.BIOME_REGISTRY, DIRECT_CODEC);
     public static final Codec<HolderSet<Biome>> LIST_CODEC = RegistryCodecs.homogeneousList(Registry.BIOME_REGISTRY, DIRECT_CODEC);
@@ -65,29 +63,21 @@ public final class Biome {
     private final Biome.ClimateSettings climateSettings;
     private final BiomeGenerationSettings generationSettings;
     private final MobSpawnSettings mobSettings;
-    private final Biome.BiomeCategory biomeCategory;
     private final BiomeSpecialEffects specialEffects;
     private final ThreadLocal<Long2FloatLinkedOpenHashMap> temperatureCache = ThreadLocal.withInitial(() -> Util.make(() -> {
         Long2FloatLinkedOpenHashMap long2FloatLinkedOpenHashMap = new Long2FloatLinkedOpenHashMap(1024, 0.25F) {
             @Override
-            protected void rehash(int hash) {
+            protected void rehash(int i) {
             }
         };
         long2FloatLinkedOpenHashMap.defaultReturnValue(Float.NaN);
         return long2FloatLinkedOpenHashMap;
     }));
 
-    Biome(
-        Biome.ClimateSettings climateSettings,
-        Biome.BiomeCategory biomeCategory,
-        BiomeSpecialEffects specialEffects,
-        BiomeGenerationSettings generationSettings,
-        MobSpawnSettings mobSettings
-    ) {
+    Biome(Biome.ClimateSettings climateSettings, BiomeSpecialEffects specialEffects, BiomeGenerationSettings generationSettings, MobSpawnSettings mobSettings) {
         this.climateSettings = climateSettings;
         this.generationSettings = generationSettings;
         this.mobSettings = mobSettings;
-        this.biomeCategory = biomeCategory;
         this.specialEffects = specialEffects;
     }
 
@@ -228,11 +218,11 @@ public final class Biome {
     /**
      * Gets a floating point representation of this biome's rainfall
      */
-    public final float getDownfall() {
+    public float getDownfall() {
         return this.climateSettings.downfall;
     }
 
-    public final float getBaseTemperature() {
+    public float getBaseTemperature() {
         return this.climateSettings.temperature;
     }
 
@@ -240,11 +230,11 @@ public final class Biome {
         return this.specialEffects;
     }
 
-    public final int getWaterColor() {
+    public int getWaterColor() {
         return this.specialEffects.getWaterColor();
     }
 
-    public final int getWaterFogColor() {
+    public int getWaterFogColor() {
         return this.specialEffects.getWaterFogColor();
     }
 
@@ -268,20 +258,9 @@ public final class Biome {
         return this.specialEffects.getBackgroundMusic();
     }
 
-    Biome.BiomeCategory getBiomeCategory() {
-        return this.biomeCategory;
-    }
-
-    @Deprecated
-    public static Biome.BiomeCategory getBiomeCategory(Holder<Biome> holder) {
-        return holder.value().getBiomeCategory();
-    }
-
     public static class BiomeBuilder {
         @Nullable
         private Biome.Precipitation precipitation;
-        @Nullable
-        private Biome.BiomeCategory biomeCategory;
         @Nullable
         private Float temperature;
         private Biome.TemperatureModifier temperatureModifier = Biome.TemperatureModifier.NONE;
@@ -294,24 +273,8 @@ public final class Biome {
         @Nullable
         private BiomeGenerationSettings generationSettings;
 
-        public static Biome.BiomeBuilder from(Biome biome) {
-            return new Biome.BiomeBuilder()
-                .precipitation(biome.getPrecipitation())
-                .biomeCategory(biome.getBiomeCategory())
-                .temperature(biome.getBaseTemperature())
-                .downfall(biome.getDownfall())
-                .specialEffects(biome.getSpecialEffects())
-                .generationSettings(biome.getGenerationSettings())
-                .mobSpawnSettings(biome.getMobSettings());
-        }
-
         public Biome.BiomeBuilder precipitation(Biome.Precipitation precipitation) {
             this.precipitation = precipitation;
-            return this;
-        }
-
-        public Biome.BiomeBuilder biomeCategory(Biome.BiomeCategory biomeCategory) {
-            this.biomeCategory = biomeCategory;
             return this;
         }
 
@@ -347,7 +310,6 @@ public final class Biome {
 
         public Biome build() {
             if (this.precipitation != null
-                && this.biomeCategory != null
                 && this.temperature != null
                 && this.downfall != null
                 && this.specialEffects != null
@@ -355,7 +317,6 @@ public final class Biome {
                 && this.generationSettings != null) {
                 return new Biome(
                     new Biome.ClimateSettings(this.precipitation, this.temperature, this.temperatureModifier, this.downfall),
-                    this.biomeCategory,
                     this.specialEffects,
                     this.generationSettings,
                     this.mobSpawnSettings
@@ -369,8 +330,6 @@ public final class Biome {
         public String toString() {
             return "BiomeBuilder{\nprecipitation="
                 + this.precipitation
-                + ",\nbiomeCategory="
-                + this.biomeCategory
                 + ",\ntemperature="
                 + this.temperature
                 + ",\ntemperatureModifier="
@@ -387,51 +346,7 @@ public final class Biome {
         }
     }
 
-    public enum BiomeCategory implements StringRepresentable {
-        NONE("none"),
-        TAIGA("taiga"),
-        EXTREME_HILLS("extreme_hills"),
-        JUNGLE("jungle"),
-        MESA("mesa"),
-        PLAINS("plains"),
-        SAVANNA("savanna"),
-        ICY("icy"),
-        THEEND("the_end"),
-        BEACH("beach"),
-        FOREST("forest"),
-        OCEAN("ocean"),
-        DESERT("desert"),
-        RIVER("river"),
-        SWAMP("swamp"),
-        MUSHROOM("mushroom"),
-        NETHER("nether"),
-        UNDERGROUND("underground"),
-        MOUNTAIN("mountain");
-
-        public static final Codec<Biome.BiomeCategory> CODEC = StringRepresentable.fromEnum(Biome.BiomeCategory::values, Biome.BiomeCategory::byName);
-        private static final Map<String, Biome.BiomeCategory> BY_NAME = Arrays.stream(values())
-            .collect(Collectors.toMap(Biome.BiomeCategory::getName, name -> (Biome.BiomeCategory)name));
-        private final String name;
-
-        BiomeCategory(String name) {
-            this.name = name;
-        }
-
-        public String getName() {
-            return this.name;
-        }
-
-        public static Biome.BiomeCategory byName(String name) {
-            return BY_NAME.get(name);
-        }
-
-        @Override
-        public String getSerializedName() {
-            return this.name;
-        }
-    }
-
-    static class ClimateSettings {
+    record ClimateSettings(Biome.Precipitation precipitation, float temperature, Biome.TemperatureModifier temperatureModifier, float downfall) {
         public static final MapCodec<Biome.ClimateSettings> CODEC = RecordCodecBuilder.mapCodec(
             codec -> codec.group(
                     Biome.Precipitation.CODEC.fieldOf("precipitation").forGetter(settings -> settings.precipitation),
@@ -443,17 +358,6 @@ public final class Biome {
                 )
                 .apply(codec, Biome.ClimateSettings::new)
         );
-        final Biome.Precipitation precipitation;
-        final float temperature;
-        final Biome.TemperatureModifier temperatureModifier;
-        final float downfall;
-
-        ClimateSettings(Biome.Precipitation precipitation, float temperature, Biome.TemperatureModifier temperatureModifier, float downfall) {
-            this.precipitation = precipitation;
-            this.temperature = temperature;
-            this.temperatureModifier = temperatureModifier;
-            this.downfall = downfall;
-        }
     }
 
     public enum Precipitation implements StringRepresentable {
@@ -461,9 +365,7 @@ public final class Biome {
         RAIN("rain"),
         SNOW("snow");
 
-        public static final Codec<Biome.Precipitation> CODEC = StringRepresentable.fromEnum(Biome.Precipitation::values, Biome.Precipitation::byName);
-        private static final Map<String, Biome.Precipitation> BY_NAME = Arrays.stream(values())
-            .collect(Collectors.toMap(Biome.Precipitation::getName, name -> (Biome.Precipitation)name));
+        public static final Codec<Biome.Precipitation> CODEC = StringRepresentable.fromEnum(Biome.Precipitation::values);
         private final String name;
 
         Precipitation(String name) {
@@ -472,10 +374,6 @@ public final class Biome {
 
         public String getName() {
             return this.name;
-        }
-
-        public static Biome.Precipitation byName(String name) {
-            return BY_NAME.get(name);
         }
 
         @Override
@@ -509,11 +407,7 @@ public final class Biome {
         };
 
         private final String name;
-        public static final Codec<Biome.TemperatureModifier> CODEC = StringRepresentable.fromEnum(
-            Biome.TemperatureModifier::values, Biome.TemperatureModifier::byName
-        );
-        private static final Map<String, Biome.TemperatureModifier> BY_NAME = Arrays.stream(values())
-            .collect(Collectors.toMap(Biome.TemperatureModifier::getName, name -> (Biome.TemperatureModifier)name));
+        public static final Codec<Biome.TemperatureModifier> CODEC = StringRepresentable.fromEnum(Biome.TemperatureModifier::values);
 
         public abstract float modifyTemperature(BlockPos pos, float temperature);
 
@@ -528,10 +422,6 @@ public final class Biome {
         @Override
         public String getSerializedName() {
             return this.name;
-        }
-
-        public static Biome.TemperatureModifier byName(String name) {
-            return BY_NAME.get(name);
         }
     }
 }

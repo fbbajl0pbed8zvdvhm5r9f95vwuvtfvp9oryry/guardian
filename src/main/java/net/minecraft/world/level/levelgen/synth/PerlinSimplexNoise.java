@@ -3,8 +3,8 @@ package net.minecraft.world.level.levelgen.synth;
 import it.unimi.dsi.fastutil.ints.IntRBTreeSet;
 import it.unimi.dsi.fastutil.ints.IntSortedSet;
 import java.util.List;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
-import net.minecraft.world.level.levelgen.RandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 
 /**
@@ -16,11 +16,11 @@ public class PerlinSimplexNoise {
     private final double highestFreqValueFactor;
     private final double highestFreqInputFactor;
 
-    public PerlinSimplexNoise(RandomSource randomSource, List<Integer> octaves) {
-        this(randomSource, new IntRBTreeSet(octaves));
+    public PerlinSimplexNoise(RandomSource random, List<Integer> octaves) {
+        this(random, new IntRBTreeSet(octaves));
     }
 
-    private PerlinSimplexNoise(RandomSource randomSource, IntSortedSet octaves) {
+    private PerlinSimplexNoise(RandomSource random, IntSortedSet octaves) {
         if (octaves.isEmpty()) {
             throw new IllegalArgumentException("Need some octaves!");
         }
@@ -32,7 +32,7 @@ public class PerlinSimplexNoise {
             throw new IllegalArgumentException("Total number of octaves needs to be >= 1");
         }
 
-        SimplexNoise simplexNoise = new SimplexNoise(randomSource);
+        SimplexNoise simplexNoise = new SimplexNoise(random);
         int l = j;
         this.noiseLevels = new SimplexNoise[k];
         if (l >= 0 && l < k && octaves.contains(0)) {
@@ -41,21 +41,21 @@ public class PerlinSimplexNoise {
 
         for (int m = l + 1; m < k; m++) {
             if (m >= 0 && octaves.contains(l - m)) {
-                this.noiseLevels[m] = new SimplexNoise(randomSource);
+                this.noiseLevels[m] = new SimplexNoise(random);
             } else {
-                randomSource.consumeCount(262);
+                random.consumeCount(262);
             }
         }
 
         if (j > 0) {
             long n = (long)(simplexNoise.getValue(simplexNoise.xo, simplexNoise.yo, simplexNoise.zo) * 9.223372E18F);
-            RandomSource randomSource2 = new WorldgenRandom(new LegacyRandomSource(n));
+            RandomSource randomSource = new WorldgenRandom(new LegacyRandomSource(n));
 
             for (int o = l - 1; o >= 0; o--) {
                 if (o < k && octaves.contains(l - o)) {
-                    this.noiseLevels[o] = new SimplexNoise(randomSource2);
+                    this.noiseLevels[o] = new SimplexNoise(randomSource);
                 } else {
-                    randomSource2.consumeCount(262);
+                    randomSource.consumeCount(262);
                 }
             }
         }

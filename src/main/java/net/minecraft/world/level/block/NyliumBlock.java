@@ -1,10 +1,10 @@
 package net.minecraft.world.level.block;
 
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.data.worldgen.features.NetherFeatures;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -29,7 +29,7 @@ public class NyliumBlock extends Block implements BonemealableBlock {
      * Performs a random tick on a block.
      */
     @Override
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!canBeNylium(state, level, pos)) {
             level.setBlockAndUpdate(pos, Blocks.NETHERRACK.defaultBlockState());
         }
@@ -44,22 +44,22 @@ public class NyliumBlock extends Block implements BonemealableBlock {
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, Random rand, BlockPos pos, BlockState state) {
+    public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel level, Random rand, BlockPos pos, BlockState state) {
+    public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
         BlockState blockState = level.getBlockState(pos);
         BlockPos blockPos = pos.above();
         ChunkGenerator chunkGenerator = level.getChunkSource().getGenerator();
         if (blockState.is(Blocks.CRIMSON_NYLIUM)) {
-            NetherFeatures.CRIMSON_FOREST_VEGETATION_BONEMEAL.value().place(level, chunkGenerator, rand, blockPos);
+            NetherFeatures.CRIMSON_FOREST_VEGETATION_BONEMEAL.value().place(level, chunkGenerator, random, blockPos);
         } else if (blockState.is(Blocks.WARPED_NYLIUM)) {
-            NetherFeatures.WARPED_FOREST_VEGETATION_BONEMEAL.value().place(level, chunkGenerator, rand, blockPos);
-            NetherFeatures.NETHER_SPROUTS_BONEMEAL.value().place(level, chunkGenerator, rand, blockPos);
-            if (rand.nextInt(8) == 0) {
-                NetherFeatures.TWISTING_VINES_BONEMEAL.value().place(level, chunkGenerator, rand, blockPos);
+            NetherFeatures.WARPED_FOREST_VEGETATION_BONEMEAL.value().place(level, chunkGenerator, random, blockPos);
+            NetherFeatures.NETHER_SPROUTS_BONEMEAL.value().place(level, chunkGenerator, random, blockPos);
+            if (random.nextInt(8) == 0) {
+                NetherFeatures.TWISTING_VINES_BONEMEAL.value().place(level, chunkGenerator, random, blockPos);
             }
         }
     }

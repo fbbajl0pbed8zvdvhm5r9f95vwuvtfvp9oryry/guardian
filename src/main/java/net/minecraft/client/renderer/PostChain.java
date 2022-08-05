@@ -11,10 +11,8 @@ import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.math.Matrix4f;
-import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
+import java.io.Reader;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -28,7 +26,6 @@ import net.minecraft.server.ChainedJsonException;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
-import org.apache.commons.io.IOUtils;
 
 @Environment(EnvType.CLIENT)
 public class PostChain implements AutoCloseable {
@@ -58,11 +55,10 @@ public class PostChain implements AutoCloseable {
     }
 
     private void load(TextureManager textureManager, ResourceLocation resourceLocation) throws IOException, JsonSyntaxException {
-        Resource resource = null;
+        Resource resource = this.resourceManager.getResourceOrThrow(resourceLocation);
 
-        try {
-            resource = this.resourceManager.getResource(resourceLocation);
-            JsonObject jsonObject = GsonHelper.parse(new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8));
+        try (Reader reader = resource.openAsReader()) {
+            JsonObject jsonObject = GsonHelper.parse(reader);
             if (GsonHelper.isArrayNode(jsonObject, "targets")) {
                 JsonArray jsonArray = jsonObject.getAsJsonArray("targets");
                 int i = 0;
@@ -97,18 +93,9 @@ public class PostChain implements AutoCloseable {
                 }
             }
         } catch (Exception exception3) {
-            String string;
-            if (resource != null) {
-                string = " (" + resource.getSourceName() + ")";
-            } else {
-                string = "";
-            }
-
             ChainedJsonException chainedJsonException3 = ChainedJsonException.forException(exception3);
-            chainedJsonException3.setFilenameAndFlush(resourceLocation.getPath() + string);
+            chainedJsonException3.setFilenameAndFlush(resourceLocation.getPath() + " (" + resource.sourcePackId() + ")");
             throw chainedJsonException3;
-        } finally {
-            IOUtils.closeQuietly(resource);
         }
     }
 
@@ -170,16 +157,9 @@ public class PostChain implements AutoCloseable {
                         }
 
                         ResourceLocation resourceLocation = new ResourceLocation("textures/effect/" + string6 + ".png");
-                        Resource resource = null;
-
-                        try {
-                            resource = this.resourceManager.getResource(resourceLocation);
-                        } catch (FileNotFoundException fileNotFoundException) {
-                            throw new ChainedJsonException("Render target or texture '" + string6 + "' does not exist");
-                        } finally {
-                            IOUtils.closeQuietly(resource);
-                        }
-
+                        this.resourceManager
+                            .getResource(resourceLocation)
+                            .orElseThrow(() -> new ChainedJsonException("Render target or texture '" + string6 + "' does not exist"));
                         RenderSystem.setShaderTexture(0, resourceLocation);
                         textureManager.bindForSetup(resourceLocation);
                         AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation);

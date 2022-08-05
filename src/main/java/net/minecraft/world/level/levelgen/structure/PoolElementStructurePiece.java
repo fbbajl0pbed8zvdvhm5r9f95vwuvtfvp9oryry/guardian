@@ -5,15 +5,16 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import java.util.List;
-import java.util.Random;
+import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.StructureFeatureManager;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -21,7 +22,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.pools.JigsawJunction;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureManager;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import org.slf4j.Logger;
 
 public class PoolElementStructurePiece extends StructurePiece {
@@ -31,13 +32,18 @@ public class PoolElementStructurePiece extends StructurePiece {
     private final int groundLevelDelta;
     protected final Rotation rotation;
     private final List<JigsawJunction> junctions = Lists.newArrayList();
-    private final StructureManager structureManager;
+    private final StructureTemplateManager structureTemplateManager;
 
     public PoolElementStructurePiece(
-        StructureManager structureManager, StructurePoolElement element, BlockPos position, int groundLevelDelta, Rotation rotation, BoundingBox box
+        StructureTemplateManager structureTemplateManager,
+        StructurePoolElement element,
+        BlockPos position,
+        int groundLevelDelta,
+        Rotation rotation,
+        BoundingBox box
     ) {
         super(StructurePieceType.JIGSAW, 0, box);
-        this.structureManager = structureManager;
+        this.structureTemplateManager = structureTemplateManager;
         this.element = element;
         this.position = position;
         this.groundLevelDelta = groundLevelDelta;
@@ -46,7 +52,7 @@ public class PoolElementStructurePiece extends StructurePiece {
 
     public PoolElementStructurePiece(StructurePieceSerializationContext context, CompoundTag tag) {
         super(StructurePieceType.JIGSAW, tag);
-        this.structureManager = context.structureManager();
+        this.structureTemplateManager = context.structureTemplateManager();
         this.position = new BlockPos(tag.getInt("PosX"), tag.getInt("PosY"), tag.getInt("PosZ"));
         this.groundLevelDelta = tag.getInt("ground_level_delta");
         DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, context.registryAccess());
@@ -55,7 +61,7 @@ public class PoolElementStructurePiece extends StructurePiece {
             .resultOrPartial(LOGGER::error)
             .orElseThrow(() -> new IllegalStateException("Invalid pool element found"));
         this.rotation = Rotation.valueOf(tag.getString("rotation"));
-        this.boundingBox = this.element.getBoundingBox(this.structureManager, this.position, this.rotation);
+        this.boundingBox = this.element.getBoundingBox(this.structureTemplateManager, this.position, this.rotation);
         ListTag listTag = tag.getList("junctions", 10);
         this.junctions.clear();
         listTag.forEach(junctionTag -> this.junctions.add(JigsawJunction.deserialize(new Dynamic<>(dynamicOps, junctionTag))));
@@ -84,27 +90,21 @@ public class PoolElementStructurePiece extends StructurePiece {
 
     @Override
     public void postProcess(
-        WorldGenLevel level,
-        StructureFeatureManager structureFeatureManager,
-        ChunkGenerator chunkGenerator,
-        Random random,
-        BoundingBox box,
-        ChunkPos chunkPos,
-        BlockPos pos
+        WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator, RandomSource random, BoundingBox box, ChunkPos chunkPos, BlockPos pos
     ) {
-        this.place(level, structureFeatureManager, chunkGenerator, random, box, pos, false);
+        this.place(level, structureManager, generator, random, box, pos, false);
     }
 
     public void place(
         WorldGenLevel level,
-        StructureFeatureManager structureFeatureManager,
-        ChunkGenerator chunkGenerator,
-        Random random,
+        StructureManager structureManager,
+        ChunkGenerator generator,
+        RandomSource random,
         BoundingBox box,
         BlockPos pos,
         boolean keepJigsaws
     ) {
-        this.element.place(this.structureManager, level, structureFeatureManager, chunkGenerator, this.position, pos, this.rotation, box, random, keepJigsaws);
+        this.element.place(this.structureTemplateManager, level, structureManager, generator, this.position, pos, this.rotation, box, random, keepJigsaws);
     }
 
     @Override
@@ -120,7 +120,7 @@ public class PoolElementStructurePiece extends StructurePiece {
 
     @Override
     public String toString() {
-        return String.format("<%s | %s | %s | %s>", this.getClass().getSimpleName(), this.position, this.rotation, this.element);
+        return String.format(Locale.ROOT, "<%s | %s | %s | %s>", this.getClass().getSimpleName(), this.position, this.rotation, this.element);
     }
 
     public StructurePoolElement getElement() {

@@ -11,15 +11,23 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.phys.AABB;
 
-public class NearestLivingEntitySensor extends Sensor<LivingEntity> {
+public class NearestLivingEntitySensor<T extends LivingEntity> extends Sensor<T> {
     @Override
-    protected void doTick(ServerLevel level, LivingEntity entity) {
-        AABB aABB = entity.getBoundingBox().inflate(16.0, 16.0, 16.0);
+    protected void doTick(ServerLevel level, T entity) {
+        AABB aABB = entity.getBoundingBox().inflate(this.radiusXZ(), this.radiusY(), this.radiusXZ());
         List<LivingEntity> list = level.getEntitiesOfClass(LivingEntity.class, aABB, matchableEntity -> matchableEntity != entity && matchableEntity.isAlive());
         list.sort(Comparator.comparingDouble(entity::distanceToSqr));
         Brain<?> brain = entity.getBrain();
         brain.setMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES, list);
         brain.setMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, new NearestVisibleLivingEntities(entity, list));
+    }
+
+    protected int radiusXZ() {
+        return 16;
+    }
+
+    protected int radiusY() {
+        return 16;
     }
 
     @Override

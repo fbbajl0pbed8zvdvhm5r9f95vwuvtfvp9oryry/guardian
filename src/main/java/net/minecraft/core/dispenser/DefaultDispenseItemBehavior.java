@@ -18,7 +18,7 @@ public class DefaultDispenseItemBehavior implements DispenseItemBehavior {
     }
 
     /**
-     * Dispense the specified stack, play the dispense sound and spawn particles.
+     * Dispense the specified stack, play the dispense sound, and spawn particles.
      */
     protected ItemStack execute(BlockSource source, ItemStack stack) {
         Direction direction = source.getBlockState().getValue(DispenserBlock.FACING);
@@ -41,9 +41,9 @@ public class DefaultDispenseItemBehavior implements DispenseItemBehavior {
         ItemEntity itemEntity = new ItemEntity(level, d, e, f, stack);
         double g = level.random.nextDouble() * 0.1 + 0.2;
         itemEntity.setDeltaMovement(
-            level.random.nextGaussian() * 0.0075F * speed + facing.getStepX() * g,
-            level.random.nextGaussian() * 0.0075F * speed + 0.2F,
-            level.random.nextGaussian() * 0.0075F * speed + facing.getStepZ() * g
+            level.random.triangle(facing.getStepX() * g, 0.0172275 * speed),
+            level.random.triangle(0.2, 0.0172275 * speed),
+            level.random.triangle(facing.getStepZ() * g, 0.0172275 * speed)
         );
         level.addFreshEntity(itemEntity);
     }

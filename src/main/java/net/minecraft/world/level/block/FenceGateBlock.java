@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -144,7 +145,7 @@ public class FenceGateBlock extends HorizontalDirectionalBlock {
                 level.setBlock(pos, state.setValue(POWERED, bl).setValue(OPEN, bl), 2);
                 if (state.getValue(OPEN) != bl) {
                     level.levelEvent(null, bl ? 1008 : 1014, pos, 0);
-                    level.gameEvent(bl ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
+                    level.gameEvent((Entity)null, bl ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
                 }
             }
         }

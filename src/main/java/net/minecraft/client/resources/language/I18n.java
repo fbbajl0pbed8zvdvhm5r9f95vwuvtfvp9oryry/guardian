@@ -17,7 +17,7 @@ public class I18n {
     }
 
     /**
-     * Translates the given string and then formats it. Equivilant to String.format(translate(key), parameters).
+     * Translates the given string and then formats it. Equivalent to {@code String.format(translate(key), parameters)}.
      */
     public static String get(String translateKey, Object... parameters) {
         String string = language.getOrDefault(translateKey);

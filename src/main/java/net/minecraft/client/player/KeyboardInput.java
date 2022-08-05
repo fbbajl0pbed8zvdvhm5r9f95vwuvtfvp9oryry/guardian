@@ -7,7 +7,6 @@ import net.minecraft.client.Options;
 @Environment(EnvType.CLIENT)
 public class KeyboardInput extends Input {
     private final Options options;
-    private static final float MOVING_SLOW_FACTOR = 0.3F;
 
     public KeyboardInput(Options options) {
         this.options = options;
@@ -22,7 +21,7 @@ public class KeyboardInput extends Input {
     }
 
     @Override
-    public void tick(boolean isMovingSlowly) {
+    public void tick(boolean bl, float f) {
         this.up = this.options.keyUp.isDown();
         this.down = this.options.keyDown.isDown();
         this.left = this.options.keyLeft.isDown();
@@ -31,9 +30,9 @@ public class KeyboardInput extends Input {
         this.leftImpulse = calculateImpulse(this.left, this.right);
         this.jumping = this.options.keyJump.isDown();
         this.shiftKeyDown = this.options.keyShift.isDown();
-        if (isMovingSlowly) {
-            this.leftImpulse *= 0.3F;
-            this.forwardImpulse *= 0.3F;
+        if (bl) {
+            this.leftImpulse *= f;
+            this.forwardImpulse *= f;
         }
     }
 }

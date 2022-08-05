@@ -7,6 +7,7 @@ import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSoundInstance implements SoundInstance {
@@ -25,14 +26,16 @@ public abstract class AbstractSoundInstance implements SoundInstance {
     protected int delay;
     protected SoundInstance.Attenuation attenuation = SoundInstance.Attenuation.LINEAR;
     protected boolean relative;
+    protected RandomSource random;
 
-    protected AbstractSoundInstance(SoundEvent soundEvent, SoundSource source) {
-        this(soundEvent.getLocation(), source);
+    protected AbstractSoundInstance(SoundEvent soundEvent, SoundSource source, RandomSource random) {
+        this(soundEvent.getLocation(), source, random);
     }
 
-    protected AbstractSoundInstance(ResourceLocation location, SoundSource source) {
+    protected AbstractSoundInstance(ResourceLocation location, SoundSource source, RandomSource random) {
         this.location = location;
         this.source = source;
+        this.random = random;
     }
 
     @Override
@@ -46,7 +49,7 @@ public abstract class AbstractSoundInstance implements SoundInstance {
         if (weighedSoundEvents == null) {
             this.sound = SoundManager.EMPTY_SOUND;
         } else {
-            this.sound = weighedSoundEvents.getSound();
+            this.sound = weighedSoundEvents.getSound(this.random);
         }
 
         return weighedSoundEvents;
@@ -74,12 +77,12 @@ public abstract class AbstractSoundInstance implements SoundInstance {
 
     @Override
     public float getVolume() {
-        return this.volume * this.sound.getVolume();
+        return this.volume * this.sound.getVolume().sample(this.random);
     }
 
     @Override
     public float getPitch() {
-        return this.pitch * this.sound.getPitch();
+        return this.pitch * this.sound.getPitch().sample(this.random);
     }
 
     @Override

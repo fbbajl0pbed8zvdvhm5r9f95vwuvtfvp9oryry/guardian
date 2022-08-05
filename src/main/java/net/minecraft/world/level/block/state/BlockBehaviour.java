@@ -5,7 +5,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Random;
+import java.util.Locale;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
@@ -13,6 +13,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.network.protocol.game.DebugPackets;
@@ -21,6 +22,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
@@ -164,8 +166,8 @@ public abstract class BlockBehaviour {
     }
 
     /**
-     * Called on server when {@link net.minecraft.world.level.Level#blockEvent} is called. If server returns true, then also called on the client. On the Server, this may perform additional changes to the world, like pistons replacing the block with an extended base. On the client, the update may involve replacing tile entities or effects such as sounds or particles
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#onBlockEventReceived} whenever possible. Implementing/overriding is fine.
+     * Called on server when {@link net.minecraft.world.level.Level#blockEvent} is called. If server returns true, then also called on the client. On the Server, this may perform additional changes to the world, like pistons replacing the block with an extended base. On the client, the update may involve replacing block entities or effects such as sounds or particles
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#triggerEvent} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
     public boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
@@ -174,7 +176,7 @@ public abstract class BlockBehaviour {
 
     /**
      * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
     public RenderShape getRenderShape(BlockState state) {
@@ -188,7 +190,7 @@ public abstract class BlockBehaviour {
 
     /**
      * Can this block provide power. Only wire currently seems to have this change based on its state.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
     public boolean isSignalSource(BlockState state) {
@@ -196,7 +198,7 @@ public abstract class BlockBehaviour {
     }
 
     /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getPistonPushReaction} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getPistonPushReaction} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
     public PushReaction getPistonPushReaction(BlockState state) {
@@ -209,18 +211,11 @@ public abstract class BlockBehaviour {
     }
 
     /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#hasAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
     public boolean hasAnalogOutputSignal(BlockState state) {
         return false;
-    }
-
-    /**
-     * Get the OffsetType for this Block. Determines if the model is rendered slightly offset.
-     */
-    public BlockBehaviour.OffsetType getOffsetType() {
-        return BlockBehaviour.OffsetType.NONE;
     }
 
     public float getMaxHorizontalOffset() {
@@ -233,7 +228,7 @@ public abstract class BlockBehaviour {
 
     /**
      * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#rotate} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
     public BlockState rotate(BlockState state, Rotation rotation) {
@@ -242,7 +237,7 @@ public abstract class BlockBehaviour {
 
     /**
      * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#mirror} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
     public BlockState mirror(BlockState state, Mirror mirror) {
@@ -321,7 +316,7 @@ public abstract class BlockBehaviour {
     }
 
     /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
@@ -344,6 +339,11 @@ public abstract class BlockBehaviour {
     }
 
     @Deprecated
+    public boolean isOcclusionShapeFullBlock(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+        return Block.isShapeFullBlock(blockState.getOcclusionShape(blockGetter, blockPos));
+    }
+
+    @Deprecated
     public VoxelShape getVisualShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return this.getCollisionShape(state, level, pos, context);
     }
@@ -352,17 +352,17 @@ public abstract class BlockBehaviour {
      * Performs a random tick on a block.
      */
     @Deprecated
-    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         this.tick(state, level, pos, random);
     }
 
     @Deprecated
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random random) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
     }
 
     /**
      * Get the hardness of this Block relative to the ability of the given player
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getDestroyProgress} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDestroyProgress} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
     public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
@@ -379,7 +379,7 @@ public abstract class BlockBehaviour {
      * Perform side-effects from block dropping, such as creating silverfish
      */
     @Deprecated
-    public void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack stack) {
+    public void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack stack, boolean dropExperience) {
     }
 
     @Deprecated
@@ -387,7 +387,7 @@ public abstract class BlockBehaviour {
     }
 
     /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
     public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
@@ -399,7 +399,7 @@ public abstract class BlockBehaviour {
     }
 
     /**
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
     public int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
@@ -445,6 +445,7 @@ public abstract class BlockBehaviour {
         private final BlockBehaviour.StatePredicate isViewBlocking;
         private final BlockBehaviour.StatePredicate hasPostProcess;
         private final BlockBehaviour.StatePredicate emissiveRendering;
+        private final BlockBehaviour.OffsetType offsetType;
         @Nullable
         protected BlockBehaviour.BlockStateBase.Cache cache;
 
@@ -464,6 +465,7 @@ public abstract class BlockBehaviour {
             this.isViewBlocking = properties.isViewBlocking;
             this.hasPostProcess = properties.hasPostProcess;
             this.emissiveRendering = properties.emissiveRendering;
+            this.offsetType = properties.offsetType.apply(this.asState());
         }
 
         public void initCache() {
@@ -474,6 +476,10 @@ public abstract class BlockBehaviour {
 
         public Block getBlock() {
             return this.owner;
+        }
+
+        public Holder<Block> getBlockHolder() {
+            return this.owner.builtInRegistryHolder();
         }
 
         public Material getMaterial() {
@@ -641,16 +647,15 @@ public abstract class BlockBehaviour {
         }
 
         public Vec3 getOffset(BlockGetter level, BlockPos pos) {
-            Block block = this.getBlock();
-            BlockBehaviour.OffsetType offsetType = block.getOffsetType();
-            if (offsetType == BlockBehaviour.OffsetType.NONE) {
+            if (this.offsetType == BlockBehaviour.OffsetType.NONE) {
                 return Vec3.ZERO;
             }
 
+            Block block = this.getBlock();
             long l = Mth.getSeed(pos.getX(), 0, pos.getZ());
             float f = block.getMaxHorizontalOffset();
             double d = Mth.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);
-            double e = offsetType == BlockBehaviour.OffsetType.XYZ ? ((float)(l >> 4 & 15L) / 15.0F - 1.0) * block.getMaxVerticalOffset() : 0.0;
+            double e = this.offsetType == BlockBehaviour.OffsetType.XYZ ? ((float)(l >> 4 & 15L) / 15.0F - 1.0) * block.getMaxVerticalOffset() : 0.0;
             double g = Mth.clamp(((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5, -f, f);
             return new Vec3(d, e, g);
         }
@@ -659,6 +664,7 @@ public abstract class BlockBehaviour {
             return this.getBlock().triggerEvent(this.asState(), level, pos, id, param);
         }
 
+        @Deprecated
         public void neighborChanged(Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
             this.getBlock().neighborChanged(this.asState(), level, pos, block, fromPos, isMoving);
         }
@@ -673,9 +679,7 @@ public abstract class BlockBehaviour {
 
             for (Direction direction : BlockBehaviour.UPDATE_SHAPE_ORDER) {
                 mutableBlockPos.setWithOffset(pos, direction);
-                BlockState blockState = level.getBlockState(mutableBlockPos);
-                BlockState blockState2 = blockState.updateShape(direction.getOpposite(), this.asState(), level, mutableBlockPos, pos);
-                Block.updateOrDestroy(blockState, blockState2, level, mutableBlockPos, flag, recursionLeft);
+                level.neighborShapeChanged(direction.getOpposite(), this.asState(), mutableBlockPos, pos, flag, recursionLeft);
             }
         }
 
@@ -698,11 +702,11 @@ public abstract class BlockBehaviour {
             this.getBlock().onRemove(this.asState(), level, pos, newState, isMoving);
         }
 
-        public void tick(ServerLevel level, BlockPos pos, Random random) {
+        public void tick(ServerLevel level, BlockPos pos, RandomSource random) {
             this.getBlock().tick(this.asState(), level, pos, random);
         }
 
-        public void randomTick(ServerLevel level, BlockPos pos, Random random) {
+        public void randomTick(ServerLevel level, BlockPos pos, RandomSource random) {
             this.getBlock().randomTick(this.asState(), level, pos, random);
         }
 
@@ -710,8 +714,8 @@ public abstract class BlockBehaviour {
             this.getBlock().entityInside(this.asState(), level, pos, entity);
         }
 
-        public void spawnAfterBreak(ServerLevel level, BlockPos pos, ItemStack stack) {
-            this.getBlock().spawnAfterBreak(this.asState(), level, pos, stack);
+        public void spawnAfterBreak(ServerLevel level, BlockPos pos, ItemStack stack, boolean bl) {
+            this.getBlock().spawnAfterBreak(this.asState(), level, pos, stack, bl);
         }
 
         public List<ItemStack> getDrops(LootContext.Builder builder) {
@@ -830,6 +834,13 @@ public abstract class BlockBehaviour {
             return this.requiresCorrectToolForDrops;
         }
 
+        /**
+         * Get the OffsetType for this Block. Determines if the model is rendered slightly offset.
+         */
+        public BlockBehaviour.OffsetType getOffsetType() {
+            return this.offsetType;
+        }
+
         static final class Cache {
             private static final Direction[] DIRECTIONS = Direction.values();
             private static final int SUPPORT_TYPE_COUNT = SupportType.values().length;
@@ -860,10 +871,12 @@ public abstract class BlockBehaviour {
                 }
 
                 this.collisionShape = block.getCollisionShape(state, EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty());
-                if (!this.collisionShape.isEmpty() && block.getOffsetType() != BlockBehaviour.OffsetType.NONE) {
+                if (!this.collisionShape.isEmpty() && state.getOffsetType() != BlockBehaviour.OffsetType.NONE) {
                     throw new IllegalStateException(
                         String.format(
-                            "%s has a collision shape and an offset type, but is not marked as dynamicShape in its properties.", Registry.BLOCK.getKey(block)
+                            Locale.ROOT,
+                            "%s has a collision shape and an offset type, but is not marked as dynamicShape in its properties.",
+                            Registry.BLOCK.getKey(block)
                         )
                     );
                 }
@@ -930,6 +943,7 @@ public abstract class BlockBehaviour {
         BlockBehaviour.StatePredicate hasPostProcess = (state, level, pos) -> false;
         BlockBehaviour.StatePredicate emissiveRendering = (state, level, pos) -> false;
         boolean dynamicShape;
+        Function<BlockState, BlockBehaviour.OffsetType> offsetType = state -> BlockBehaviour.OffsetType.NONE;
 
         private Properties(Material material, MaterialColor materialColor) {
             this(material, state -> materialColor);
@@ -972,6 +986,7 @@ public abstract class BlockBehaviour {
             properties.canOcclude = blockBehaviour.properties.canOcclude;
             properties.isAir = blockBehaviour.properties.isAir;
             properties.requiresCorrectToolForDrops = blockBehaviour.properties.requiresCorrectToolForDrops;
+            properties.offsetType = blockBehaviour.properties.offsetType;
             return properties;
         }
 
@@ -1034,7 +1049,7 @@ public abstract class BlockBehaviour {
             return this;
         }
 
-        public BlockBehaviour.Properties noDrops() {
+        public BlockBehaviour.Properties noLootTable() {
             this.drops = BuiltInLootTables.EMPTY;
             return this;
         }
@@ -1099,6 +1114,15 @@ public abstract class BlockBehaviour {
 
         public BlockBehaviour.Properties explosionResistance(float explosionResistance) {
             this.explosionResistance = Math.max(0.0F, explosionResistance);
+            return this;
+        }
+
+        public BlockBehaviour.Properties offsetType(BlockBehaviour.OffsetType offsetType) {
+            return this.offsetType(state -> offsetType);
+        }
+
+        public BlockBehaviour.Properties offsetType(Function<BlockState, BlockBehaviour.OffsetType> offsetType) {
+            this.offsetType = offsetType;
             return this;
         }
     }

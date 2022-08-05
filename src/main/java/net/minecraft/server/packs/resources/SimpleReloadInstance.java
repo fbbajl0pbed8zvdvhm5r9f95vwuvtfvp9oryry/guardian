@@ -17,7 +17,7 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
     private static final int EXTRA_RELOAD_PROGRESS_WEIGHT = 2;
     private static final int LISTENER_PROGRESS_WEIGHT = 1;
     protected final CompletableFuture<Unit> allPreparations = new CompletableFuture<>();
-    protected final CompletableFuture<List<S>> allDone;
+    protected CompletableFuture<List<S>> allDone;
     final Set<PreparableReloadListener> preparingListeners;
     private final int listenerCount;
     private int startedReloads;
@@ -118,16 +118,16 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
         Executor backgroundExecutor,
         Executor gameExecutor,
         CompletableFuture<Unit> alsoWaitedFor,
-        boolean isProfiled
+        boolean profiled
     ) {
-        return isProfiled
+        return profiled
             ? new ProfiledReloadInstance(resourceManager, listeners, backgroundExecutor, gameExecutor, alsoWaitedFor)
             : of(resourceManager, listeners, backgroundExecutor, gameExecutor, alsoWaitedFor);
     }
 
     protected interface StateFactory<S> {
         CompletableFuture<S> create(
-            PreparableReloadListener.PreparationBarrier preparationBarrier,
+            PreparableReloadListener.PreparationBarrier preperationBarrier,
             ResourceManager resourceManager,
             PreparableReloadListener listener,
             Executor backgroundExecutor,

@@ -1,7 +1,6 @@
 package net.minecraft.world.level.block;
 
 import java.util.Optional;
-import java.util.Random;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -9,6 +8,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -75,7 +75,7 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
     }
 
     @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, Random rand) {
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         updateColumn(level, pos, state, level.getBlockState(pos.below()));
     }
 
@@ -123,36 +123,38 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
      * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
      */
     @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, Random rand) {
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         double d = pos.getX();
         double e = pos.getY();
         double f = pos.getZ();
         if (state.getValue(DRAG_DOWN)) {
             level.addAlwaysVisibleParticle(ParticleTypes.CURRENT_DOWN, d + 0.5, e + 0.8, f, 0.0, 0.0, 0.0);
-            if (rand.nextInt(200) == 0) {
+            if (random.nextInt(200) == 0) {
                 level.playLocalSound(
                     d,
                     e,
                     f,
                     SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_AMBIENT,
                     SoundSource.BLOCKS,
-                    0.2F + rand.nextFloat() * 0.2F,
-                    0.9F + rand.nextFloat() * 0.15F,
+                    0.2F + random.nextFloat() * 0.2F,
+                    0.9F + random.nextFloat() * 0.15F,
                     false
                 );
             }
         } else {
             level.addAlwaysVisibleParticle(ParticleTypes.BUBBLE_COLUMN_UP, d + 0.5, e, f + 0.5, 0.0, 0.04, 0.0);
-            level.addAlwaysVisibleParticle(ParticleTypes.BUBBLE_COLUMN_UP, d + rand.nextFloat(), e + rand.nextFloat(), f + rand.nextFloat(), 0.0, 0.04, 0.0);
-            if (rand.nextInt(200) == 0) {
+            level.addAlwaysVisibleParticle(
+                ParticleTypes.BUBBLE_COLUMN_UP, d + random.nextFloat(), e + random.nextFloat(), f + random.nextFloat(), 0.0, 0.04, 0.0
+            );
+            if (random.nextInt(200) == 0) {
                 level.playLocalSound(
                     d,
                     e,
                     f,
                     SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT,
                     SoundSource.BLOCKS,
-                    0.2F + rand.nextFloat() * 0.2F,
-                    0.9F + rand.nextFloat() * 0.15F,
+                    0.2F + random.nextFloat() * 0.2F,
+                    0.9F + random.nextFloat() * 0.15F,
                     false
                 );
             }
@@ -189,7 +191,7 @@ public class BubbleColumnBlock extends Block implements BucketPickup {
 
     /**
      * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
-     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehavior.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getRenderShape} whenever possible. Implementing/overriding is fine.
      */
     @Override
     public RenderShape getRenderShape(BlockState state) {

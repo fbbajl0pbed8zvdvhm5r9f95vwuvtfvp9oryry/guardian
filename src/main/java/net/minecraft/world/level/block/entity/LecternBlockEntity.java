@@ -6,8 +6,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Clearable;
@@ -32,9 +30,6 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     public static final int SLOT_BOOK = 0;
     public static final int NUM_SLOTS = 1;
     private final Container bookAccess = new Container() {
-        /**
-         * Returns the number of slots in the inventory.
-         */
         @Override
         public int getContainerSize() {
             return 1;
@@ -45,21 +40,15 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
             return LecternBlockEntity.this.book.isEmpty();
         }
 
-        /**
-         * Returns the stack in the given slot.
-         */
         @Override
-        public ItemStack getItem(int index) {
-            return index == 0 ? LecternBlockEntity.this.book : ItemStack.EMPTY;
+        public ItemStack getItem(int slot) {
+            return slot == 0 ? LecternBlockEntity.this.book : ItemStack.EMPTY;
         }
 
-        /**
-         * Removes up to a specified number of items from an inventory slot and returns them in a new stack.
-         */
         @Override
-        public ItemStack removeItem(int index, int count) {
-            if (index == 0) {
-                ItemStack itemStack = LecternBlockEntity.this.book.split(count);
+        public ItemStack removeItem(int slot, int amount) {
+            if (slot == 0) {
+                ItemStack itemStack = LecternBlockEntity.this.book.split(amount);
                 if (LecternBlockEntity.this.book.isEmpty()) {
                     LecternBlockEntity.this.onBookItemRemove();
                 }
@@ -70,12 +59,9 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
             }
         }
 
-        /**
-         * Removes a stack from the given slot and returns it.
-         */
         @Override
-        public ItemStack removeItemNoUpdate(int index) {
-            if (index == 0) {
+        public ItemStack removeItemNoUpdate(int slot) {
+            if (slot == 0) {
                 ItemStack itemStack = LecternBlockEntity.this.book;
                 LecternBlockEntity.this.book = ItemStack.EMPTY;
                 LecternBlockEntity.this.onBookItemRemove();
@@ -85,32 +71,20 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
             }
         }
 
-        /**
-         * Sets the given item stack to the specified slot in the inventory (can be crafting or armor sections).
-         */
         @Override
-        public void setItem(int index, ItemStack stack) {
+        public void setItem(int slot, ItemStack stack) {
         }
 
-        /**
-         * Returns the maximum stack size for a inventory slot. Seems to always be 64, possibly will be extended.
-         */
         @Override
         public int getMaxStackSize() {
             return 1;
         }
 
-        /**
-         * For tile entities, ensures the chunk containing the tile entity is saved to disk later - the game won't think it hasn't changed and skip it.
-         */
         @Override
         public void setChanged() {
             LecternBlockEntity.this.setChanged();
         }
 
-        /**
-         * Don't rename this method to canInteractWith due to conflicts with Container
-         */
         @Override
         public boolean stillValid(Player player) {
             if (LecternBlockEntity.this.level.getBlockEntity(LecternBlockEntity.this.worldPosition) != LecternBlockEntity.this) {
@@ -127,9 +101,6 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
             }
         }
 
-        /**
-         * Returns true if automation is allowed to insert the given stack (ignoring stack size) into the given slot. For guis use Slot.isItemValid
-         */
         @Override
         public boolean canPlaceItem(int index, ItemStack stack) {
             return false;
@@ -238,7 +209,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
         Component component;
         if (player == null) {
             string = "Lectern";
-            component = new TextComponent("Lectern");
+            component = Component.literal("Lectern");
         } else {
             string = player.getName().getString();
             component = player.getDisplayName();
@@ -287,7 +258,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
 
     @Override
     public Component getDisplayName() {
-        return new TranslatableComponent("container.lectern");
+        return Component.translatable("container.lectern");
     }
 }
 

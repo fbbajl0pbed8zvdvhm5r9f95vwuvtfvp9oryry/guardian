@@ -21,11 +21,11 @@ public class TippedArrowItem extends ArrowItem {
     }
 
     /**
-     * returns a list of items with the same ID, but different meta (eg: dye returns 16 items)
+     * Adds some {@code ItemStacks} to the given list for display in the creative tab.
      */
     @Override
     public void fillItemCategory(CreativeModeTab group, NonNullList<ItemStack> items) {
-        if (this.allowdedIn(group)) {
+        if (this.allowedIn(group)) {
             for (Potion potion : Registry.POTION) {
                 if (!potion.getEffects().isEmpty()) {
                     items.add(PotionUtils.setPotion(new ItemStack(this), potion));
@@ -35,7 +35,7 @@ public class TippedArrowItem extends ArrowItem {
     }
 
     /**
-     * allows items to add custom lines of information to the mouseover description
+     * Allows items to add custom lines of information to the mouseover description.
      */
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {

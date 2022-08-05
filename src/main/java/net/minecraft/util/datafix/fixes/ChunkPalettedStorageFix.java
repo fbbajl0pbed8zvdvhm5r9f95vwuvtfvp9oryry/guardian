@@ -148,253 +148,253 @@ public class ChunkPalettedStorageFix extends DataFix {
         }
     }
 
-    private static void mapDoor(Map<String, Dynamic<?>> map, String string, int i) {
+    private static void mapDoor(Map<String, Dynamic<?>> map, String doorId, int i) {
         map.put(
-            "minecraft:" + string + "eastlowerleftfalsefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'false',powered:'false'}}")
+            "minecraft:" + doorId + "eastlowerleftfalsefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'false',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "eastlowerleftfalsetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'false',powered:'true'}}")
+            "minecraft:" + doorId + "eastlowerleftfalsetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'false',powered:'true'}}")
         );
         map.put(
-            "minecraft:" + string + "eastlowerlefttruefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'true',powered:'false'}}")
+            "minecraft:" + doorId + "eastlowerlefttruefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'true',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "eastlowerlefttruetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'true',powered:'true'}}")
+            "minecraft:" + doorId + "eastlowerlefttruetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'east',half:'lower',hinge:'left',open:'true',powered:'true'}}")
         );
-        map.put("minecraft:" + string + "eastlowerrightfalsefalse", BlockStateData.getTag(i));
+        map.put("minecraft:" + doorId + "eastlowerrightfalsefalse", BlockStateData.getTag(i));
         map.put(
-            "minecraft:" + string + "eastlowerrightfalsetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'lower',hinge:'right',open:'false',powered:'true'}}")
+            "minecraft:" + doorId + "eastlowerrightfalsetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'east',half:'lower',hinge:'right',open:'false',powered:'true'}}")
         );
-        map.put("minecraft:" + string + "eastlowerrighttruefalse", BlockStateData.getTag(i + 4));
+        map.put("minecraft:" + doorId + "eastlowerrighttruefalse", BlockStateData.getTag(i + 4));
         map.put(
-            "minecraft:" + string + "eastlowerrighttruetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'lower',hinge:'right',open:'true',powered:'true'}}")
+            "minecraft:" + doorId + "eastlowerrighttruetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'east',half:'lower',hinge:'right',open:'true',powered:'true'}}")
         );
-        map.put("minecraft:" + string + "eastupperleftfalsefalse", BlockStateData.getTag(i + 8));
-        map.put("minecraft:" + string + "eastupperleftfalsetrue", BlockStateData.getTag(i + 10));
+        map.put("minecraft:" + doorId + "eastupperleftfalsefalse", BlockStateData.getTag(i + 8));
+        map.put("minecraft:" + doorId + "eastupperleftfalsetrue", BlockStateData.getTag(i + 10));
         map.put(
-            "minecraft:" + string + "eastupperlefttruefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'upper',hinge:'left',open:'true',powered:'false'}}")
-        );
-        map.put(
-            "minecraft:" + string + "eastupperlefttruetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'upper',hinge:'left',open:'true',powered:'true'}}")
-        );
-        map.put("minecraft:" + string + "eastupperrightfalsefalse", BlockStateData.getTag(i + 9));
-        map.put("minecraft:" + string + "eastupperrightfalsetrue", BlockStateData.getTag(i + 11));
-        map.put(
-            "minecraft:" + string + "eastupperrighttruefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'upper',hinge:'right',open:'true',powered:'false'}}")
+            "minecraft:" + doorId + "eastupperlefttruefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'east',half:'upper',hinge:'left',open:'true',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "eastupperrighttruetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'east',half:'upper',hinge:'right',open:'true',powered:'true'}}")
+            "minecraft:" + doorId + "eastupperlefttruetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'east',half:'upper',hinge:'left',open:'true',powered:'true'}}")
+        );
+        map.put("minecraft:" + doorId + "eastupperrightfalsefalse", BlockStateData.getTag(i + 9));
+        map.put("minecraft:" + doorId + "eastupperrightfalsetrue", BlockStateData.getTag(i + 11));
+        map.put(
+            "minecraft:" + doorId + "eastupperrighttruefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'east',half:'upper',hinge:'right',open:'true',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "northlowerleftfalsefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'lower',hinge:'left',open:'false',powered:'false'}}")
+            "minecraft:" + doorId + "eastupperrighttruetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'east',half:'upper',hinge:'right',open:'true',powered:'true'}}")
         );
         map.put(
-            "minecraft:" + string + "northlowerleftfalsetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'lower',hinge:'left',open:'false',powered:'true'}}")
+            "minecraft:" + doorId + "northlowerleftfalsefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'north',half:'lower',hinge:'left',open:'false',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "northlowerlefttruefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'lower',hinge:'left',open:'true',powered:'false'}}")
+            "minecraft:" + doorId + "northlowerleftfalsetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'north',half:'lower',hinge:'left',open:'false',powered:'true'}}")
         );
         map.put(
-            "minecraft:" + string + "northlowerlefttruetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'lower',hinge:'left',open:'true',powered:'true'}}")
-        );
-        map.put("minecraft:" + string + "northlowerrightfalsefalse", BlockStateData.getTag(i + 3));
-        map.put(
-            "minecraft:" + string + "northlowerrightfalsetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'lower',hinge:'right',open:'false',powered:'true'}}")
-        );
-        map.put("minecraft:" + string + "northlowerrighttruefalse", BlockStateData.getTag(i + 7));
-        map.put(
-            "minecraft:" + string + "northlowerrighttruetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'lower',hinge:'right',open:'true',powered:'true'}}")
+            "minecraft:" + doorId + "northlowerlefttruefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'north',half:'lower',hinge:'left',open:'true',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "northupperleftfalsefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'upper',hinge:'left',open:'false',powered:'false'}}")
+            "minecraft:" + doorId + "northlowerlefttruetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'north',half:'lower',hinge:'left',open:'true',powered:'true'}}")
+        );
+        map.put("minecraft:" + doorId + "northlowerrightfalsefalse", BlockStateData.getTag(i + 3));
+        map.put(
+            "minecraft:" + doorId + "northlowerrightfalsetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'north',half:'lower',hinge:'right',open:'false',powered:'true'}}")
+        );
+        map.put("minecraft:" + doorId + "northlowerrighttruefalse", BlockStateData.getTag(i + 7));
+        map.put(
+            "minecraft:" + doorId + "northlowerrighttruetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'north',half:'lower',hinge:'right',open:'true',powered:'true'}}")
         );
         map.put(
-            "minecraft:" + string + "northupperleftfalsetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'upper',hinge:'left',open:'false',powered:'true'}}")
+            "minecraft:" + doorId + "northupperleftfalsefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'north',half:'upper',hinge:'left',open:'false',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "northupperlefttruefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'upper',hinge:'left',open:'true',powered:'false'}}")
+            "minecraft:" + doorId + "northupperleftfalsetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'north',half:'upper',hinge:'left',open:'false',powered:'true'}}")
         );
         map.put(
-            "minecraft:" + string + "northupperlefttruetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'upper',hinge:'left',open:'true',powered:'true'}}")
+            "minecraft:" + doorId + "northupperlefttruefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'north',half:'upper',hinge:'left',open:'true',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "northupperrightfalsefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'upper',hinge:'right',open:'false',powered:'false'}}")
+            "minecraft:" + doorId + "northupperlefttruetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'north',half:'upper',hinge:'left',open:'true',powered:'true'}}")
         );
         map.put(
-            "minecraft:" + string + "northupperrightfalsetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'upper',hinge:'right',open:'false',powered:'true'}}")
+            "minecraft:" + doorId + "northupperrightfalsefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'north',half:'upper',hinge:'right',open:'false',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "northupperrighttruefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'upper',hinge:'right',open:'true',powered:'false'}}")
+            "minecraft:" + doorId + "northupperrightfalsetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'north',half:'upper',hinge:'right',open:'false',powered:'true'}}")
         );
         map.put(
-            "minecraft:" + string + "northupperrighttruetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'north',half:'upper',hinge:'right',open:'true',powered:'true'}}")
+            "minecraft:" + doorId + "northupperrighttruefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'north',half:'upper',hinge:'right',open:'true',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "southlowerleftfalsefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'lower',hinge:'left',open:'false',powered:'false'}}")
+            "minecraft:" + doorId + "northupperrighttruetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'north',half:'upper',hinge:'right',open:'true',powered:'true'}}")
         );
         map.put(
-            "minecraft:" + string + "southlowerleftfalsetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'lower',hinge:'left',open:'false',powered:'true'}}")
+            "minecraft:" + doorId + "southlowerleftfalsefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'south',half:'lower',hinge:'left',open:'false',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "southlowerlefttruefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'lower',hinge:'left',open:'true',powered:'false'}}")
+            "minecraft:" + doorId + "southlowerleftfalsetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'south',half:'lower',hinge:'left',open:'false',powered:'true'}}")
         );
         map.put(
-            "minecraft:" + string + "southlowerlefttruetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'lower',hinge:'left',open:'true',powered:'true'}}")
-        );
-        map.put("minecraft:" + string + "southlowerrightfalsefalse", BlockStateData.getTag(i + 1));
-        map.put(
-            "minecraft:" + string + "southlowerrightfalsetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'lower',hinge:'right',open:'false',powered:'true'}}")
-        );
-        map.put("minecraft:" + string + "southlowerrighttruefalse", BlockStateData.getTag(i + 5));
-        map.put(
-            "minecraft:" + string + "southlowerrighttruetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'lower',hinge:'right',open:'true',powered:'true'}}")
+            "minecraft:" + doorId + "southlowerlefttruefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'south',half:'lower',hinge:'left',open:'true',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "southupperleftfalsefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'upper',hinge:'left',open:'false',powered:'false'}}")
+            "minecraft:" + doorId + "southlowerlefttruetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'south',half:'lower',hinge:'left',open:'true',powered:'true'}}")
+        );
+        map.put("minecraft:" + doorId + "southlowerrightfalsefalse", BlockStateData.getTag(i + 1));
+        map.put(
+            "minecraft:" + doorId + "southlowerrightfalsetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'south',half:'lower',hinge:'right',open:'false',powered:'true'}}")
+        );
+        map.put("minecraft:" + doorId + "southlowerrighttruefalse", BlockStateData.getTag(i + 5));
+        map.put(
+            "minecraft:" + doorId + "southlowerrighttruetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'south',half:'lower',hinge:'right',open:'true',powered:'true'}}")
         );
         map.put(
-            "minecraft:" + string + "southupperleftfalsetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'upper',hinge:'left',open:'false',powered:'true'}}")
+            "minecraft:" + doorId + "southupperleftfalsefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'south',half:'upper',hinge:'left',open:'false',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "southupperlefttruefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'upper',hinge:'left',open:'true',powered:'false'}}")
+            "minecraft:" + doorId + "southupperleftfalsetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'south',half:'upper',hinge:'left',open:'false',powered:'true'}}")
         );
         map.put(
-            "minecraft:" + string + "southupperlefttruetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'upper',hinge:'left',open:'true',powered:'true'}}")
+            "minecraft:" + doorId + "southupperlefttruefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'south',half:'upper',hinge:'left',open:'true',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "southupperrightfalsefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'upper',hinge:'right',open:'false',powered:'false'}}")
+            "minecraft:" + doorId + "southupperlefttruetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'south',half:'upper',hinge:'left',open:'true',powered:'true'}}")
         );
         map.put(
-            "minecraft:" + string + "southupperrightfalsetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'upper',hinge:'right',open:'false',powered:'true'}}")
+            "minecraft:" + doorId + "southupperrightfalsefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'south',half:'upper',hinge:'right',open:'false',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "southupperrighttruefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'upper',hinge:'right',open:'true',powered:'false'}}")
+            "minecraft:" + doorId + "southupperrightfalsetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'south',half:'upper',hinge:'right',open:'false',powered:'true'}}")
         );
         map.put(
-            "minecraft:" + string + "southupperrighttruetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'south',half:'upper',hinge:'right',open:'true',powered:'true'}}")
+            "minecraft:" + doorId + "southupperrighttruefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'south',half:'upper',hinge:'right',open:'true',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "westlowerleftfalsefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'lower',hinge:'left',open:'false',powered:'false'}}")
+            "minecraft:" + doorId + "southupperrighttruetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'south',half:'upper',hinge:'right',open:'true',powered:'true'}}")
         );
         map.put(
-            "minecraft:" + string + "westlowerleftfalsetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'lower',hinge:'left',open:'false',powered:'true'}}")
+            "minecraft:" + doorId + "westlowerleftfalsefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'west',half:'lower',hinge:'left',open:'false',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "westlowerlefttruefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'lower',hinge:'left',open:'true',powered:'false'}}")
+            "minecraft:" + doorId + "westlowerleftfalsetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'west',half:'lower',hinge:'left',open:'false',powered:'true'}}")
         );
         map.put(
-            "minecraft:" + string + "westlowerlefttruetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'lower',hinge:'left',open:'true',powered:'true'}}")
-        );
-        map.put("minecraft:" + string + "westlowerrightfalsefalse", BlockStateData.getTag(i + 2));
-        map.put(
-            "minecraft:" + string + "westlowerrightfalsetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'lower',hinge:'right',open:'false',powered:'true'}}")
-        );
-        map.put("minecraft:" + string + "westlowerrighttruefalse", BlockStateData.getTag(i + 6));
-        map.put(
-            "minecraft:" + string + "westlowerrighttruetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'lower',hinge:'right',open:'true',powered:'true'}}")
+            "minecraft:" + doorId + "westlowerlefttruefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'west',half:'lower',hinge:'left',open:'true',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "westupperleftfalsefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'upper',hinge:'left',open:'false',powered:'false'}}")
+            "minecraft:" + doorId + "westlowerlefttruetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'west',half:'lower',hinge:'left',open:'true',powered:'true'}}")
+        );
+        map.put("minecraft:" + doorId + "westlowerrightfalsefalse", BlockStateData.getTag(i + 2));
+        map.put(
+            "minecraft:" + doorId + "westlowerrightfalsetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'west',half:'lower',hinge:'right',open:'false',powered:'true'}}")
+        );
+        map.put("minecraft:" + doorId + "westlowerrighttruefalse", BlockStateData.getTag(i + 6));
+        map.put(
+            "minecraft:" + doorId + "westlowerrighttruetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'west',half:'lower',hinge:'right',open:'true',powered:'true'}}")
         );
         map.put(
-            "minecraft:" + string + "westupperleftfalsetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'upper',hinge:'left',open:'false',powered:'true'}}")
+            "minecraft:" + doorId + "westupperleftfalsefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'west',half:'upper',hinge:'left',open:'false',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "westupperlefttruefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'upper',hinge:'left',open:'true',powered:'false'}}")
+            "minecraft:" + doorId + "westupperleftfalsetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'west',half:'upper',hinge:'left',open:'false',powered:'true'}}")
         );
         map.put(
-            "minecraft:" + string + "westupperlefttruetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'upper',hinge:'left',open:'true',powered:'true'}}")
+            "minecraft:" + doorId + "westupperlefttruefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'west',half:'upper',hinge:'left',open:'true',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "westupperrightfalsefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'upper',hinge:'right',open:'false',powered:'false'}}")
+            "minecraft:" + doorId + "westupperlefttruetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'west',half:'upper',hinge:'left',open:'true',powered:'true'}}")
         );
         map.put(
-            "minecraft:" + string + "westupperrightfalsetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'upper',hinge:'right',open:'false',powered:'true'}}")
+            "minecraft:" + doorId + "westupperrightfalsefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'west',half:'upper',hinge:'right',open:'false',powered:'false'}}")
         );
         map.put(
-            "minecraft:" + string + "westupperrighttruefalse",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'upper',hinge:'right',open:'true',powered:'false'}}")
+            "minecraft:" + doorId + "westupperrightfalsetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'west',half:'upper',hinge:'right',open:'false',powered:'true'}}")
         );
         map.put(
-            "minecraft:" + string + "westupperrighttruetrue",
-            BlockStateData.parse("{Name:'minecraft:" + string + "',Properties:{facing:'west',half:'upper',hinge:'right',open:'true',powered:'true'}}")
+            "minecraft:" + doorId + "westupperrighttruefalse",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'west',half:'upper',hinge:'right',open:'true',powered:'false'}}")
+        );
+        map.put(
+            "minecraft:" + doorId + "westupperrighttruetrue",
+            BlockStateData.parse("{Name:'minecraft:" + doorId + "',Properties:{facing:'west',half:'upper',hinge:'right',open:'true',powered:'true'}}")
         );
     }
 
-    private static void addBeds(Map<String, Dynamic<?>> map, int i, String string) {
-        map.put("southfalsefoot" + i, BlockStateData.parse("{Name:'minecraft:" + string + "_bed',Properties:{facing:'south',occupied:'false',part:'foot'}}"));
-        map.put("westfalsefoot" + i, BlockStateData.parse("{Name:'minecraft:" + string + "_bed',Properties:{facing:'west',occupied:'false',part:'foot'}}"));
-        map.put("northfalsefoot" + i, BlockStateData.parse("{Name:'minecraft:" + string + "_bed',Properties:{facing:'north',occupied:'false',part:'foot'}}"));
-        map.put("eastfalsefoot" + i, BlockStateData.parse("{Name:'minecraft:" + string + "_bed',Properties:{facing:'east',occupied:'false',part:'foot'}}"));
-        map.put("southfalsehead" + i, BlockStateData.parse("{Name:'minecraft:" + string + "_bed',Properties:{facing:'south',occupied:'false',part:'head'}}"));
-        map.put("westfalsehead" + i, BlockStateData.parse("{Name:'minecraft:" + string + "_bed',Properties:{facing:'west',occupied:'false',part:'head'}}"));
-        map.put("northfalsehead" + i, BlockStateData.parse("{Name:'minecraft:" + string + "_bed',Properties:{facing:'north',occupied:'false',part:'head'}}"));
-        map.put("eastfalsehead" + i, BlockStateData.parse("{Name:'minecraft:" + string + "_bed',Properties:{facing:'east',occupied:'false',part:'head'}}"));
-        map.put("southtruehead" + i, BlockStateData.parse("{Name:'minecraft:" + string + "_bed',Properties:{facing:'south',occupied:'true',part:'head'}}"));
-        map.put("westtruehead" + i, BlockStateData.parse("{Name:'minecraft:" + string + "_bed',Properties:{facing:'west',occupied:'true',part:'head'}}"));
-        map.put("northtruehead" + i, BlockStateData.parse("{Name:'minecraft:" + string + "_bed',Properties:{facing:'north',occupied:'true',part:'head'}}"));
-        map.put("easttruehead" + i, BlockStateData.parse("{Name:'minecraft:" + string + "_bed',Properties:{facing:'east',occupied:'true',part:'head'}}"));
+    private static void addBeds(Map<String, Dynamic<?>> map, int i, String bedColor) {
+        map.put("southfalsefoot" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'south',occupied:'false',part:'foot'}}"));
+        map.put("westfalsefoot" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'west',occupied:'false',part:'foot'}}"));
+        map.put("northfalsefoot" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'north',occupied:'false',part:'foot'}}"));
+        map.put("eastfalsefoot" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'east',occupied:'false',part:'foot'}}"));
+        map.put("southfalsehead" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'south',occupied:'false',part:'head'}}"));
+        map.put("westfalsehead" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'west',occupied:'false',part:'head'}}"));
+        map.put("northfalsehead" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'north',occupied:'false',part:'head'}}"));
+        map.put("eastfalsehead" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'east',occupied:'false',part:'head'}}"));
+        map.put("southtruehead" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'south',occupied:'true',part:'head'}}"));
+        map.put("westtruehead" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'west',occupied:'true',part:'head'}}"));
+        map.put("northtruehead" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'north',occupied:'true',part:'head'}}"));
+        map.put("easttruehead" + i, BlockStateData.parse("{Name:'minecraft:" + bedColor + "_bed',Properties:{facing:'east',occupied:'true',part:'head'}}"));
     }
 
-    private static void addBanners(Map<String, Dynamic<?>> map, int i, String string) {
+    private static void addBanners(Map<String, Dynamic<?>> map, int i, String bannerColor) {
         for (int j = 0; j < 16; j++) {
-            map.put(j + "_" + i, BlockStateData.parse("{Name:'minecraft:" + string + "_banner',Properties:{rotation:'" + j + "'}}"));
+            map.put(j + "_" + i, BlockStateData.parse("{Name:'minecraft:" + bannerColor + "_banner',Properties:{rotation:'" + j + "'}}"));
         }
 
-        map.put("north_" + i, BlockStateData.parse("{Name:'minecraft:" + string + "_wall_banner',Properties:{facing:'north'}}"));
-        map.put("south_" + i, BlockStateData.parse("{Name:'minecraft:" + string + "_wall_banner',Properties:{facing:'south'}}"));
-        map.put("west_" + i, BlockStateData.parse("{Name:'minecraft:" + string + "_wall_banner',Properties:{facing:'west'}}"));
-        map.put("east_" + i, BlockStateData.parse("{Name:'minecraft:" + string + "_wall_banner',Properties:{facing:'east'}}"));
+        map.put("north_" + i, BlockStateData.parse("{Name:'minecraft:" + bannerColor + "_wall_banner',Properties:{facing:'north'}}"));
+        map.put("south_" + i, BlockStateData.parse("{Name:'minecraft:" + bannerColor + "_wall_banner',Properties:{facing:'south'}}"));
+        map.put("west_" + i, BlockStateData.parse("{Name:'minecraft:" + bannerColor + "_wall_banner',Properties:{facing:'west'}}"));
+        map.put("east_" + i, BlockStateData.parse("{Name:'minecraft:" + bannerColor + "_wall_banner',Properties:{facing:'east'}}"));
     }
 
     public static String getName(Dynamic<?> dynamic) {

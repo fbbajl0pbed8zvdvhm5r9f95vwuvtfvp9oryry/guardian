@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientboundAddMobPacket;
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundRotateHeadPacket;
@@ -21,6 +20,7 @@ import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
+import net.minecraft.network.protocol.game.VecDeltaCodec;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -45,9 +45,7 @@ public class ServerEntity {
     private final int updateInterval;
     private final boolean trackDelta;
     private final Consumer<Packet<?>> broadcast;
-    private long xp;
-    private long yp;
-    private long zp;
+    private final VecDeltaCodec positionCodec = new VecDeltaCodec();
     private int yRotp;
     private int xRotp;
     private int yHeadRotp;
@@ -64,7 +62,7 @@ public class ServerEntity {
         this.entity = entity;
         this.updateInterval = updateInterval;
         this.trackDelta = trackDelta;
-        this.updateSentPos();
+        this.positionCodec.setBase(entity.trackingPosition());
         this.yRotp = Mth.floor(entity.getYRot() * 256.0F / 360.0F);
         this.xRotp = Mth.floor(entity.getXRot() * 256.0F / 360.0F);
         this.yHeadRotp = Mth.floor(entity.getYHeadRot() * 256.0F / 360.0F);
@@ -78,8 +76,7 @@ public class ServerEntity {
             this.broadcast.accept(new ClientboundSetPassengersPacket(this.entity));
         }
 
-        if (this.entity instanceof ItemFrame && this.tickCount % 10 == 0) {
-            ItemFrame itemFrame = (ItemFrame)this.entity;
+        if (this.entity instanceof ItemFrame itemFrame && this.tickCount % 10 == 0) {
             ItemStack itemStack = itemFrame.getItem();
             if (itemStack.getItem() instanceof MapItem) {
                 Integer integer = MapItem.getMapId(itemStack);
@@ -109,22 +106,22 @@ public class ServerEntity {
                     this.xRotp = j;
                 }
 
-                this.updateSentPos();
+                this.positionCodec.setBase(this.entity.trackingPosition());
                 this.sendDirtyEntityData();
                 this.wasRiding = true;
             } else {
                 this.teleportDelay++;
                 int k = Mth.floor(this.entity.getYRot() * 256.0F / 360.0F);
                 int l = Mth.floor(this.entity.getXRot() * 256.0F / 360.0F);
-                Vec3 vec3 = this.entity.position().subtract(ClientboundMoveEntityPacket.packetToEntity(this.xp, this.yp, this.zp));
-                boolean bl2 = vec3.lengthSqr() >= 7.6293945E-6F;
+                Vec3 vec3 = this.entity.trackingPosition();
+                boolean bl2 = this.positionCodec.delta(vec3).lengthSqr() >= 7.6293945E-6F;
                 Packet<?> packet2 = null;
                 boolean bl3 = bl2 || this.tickCount % 60 == 0;
                 boolean bl4 = Math.abs(k - this.yRotp) >= 1 || Math.abs(l - this.xRotp) >= 1;
                 if (this.tickCount > 0 || this.entity instanceof AbstractArrow) {
-                    long m = ClientboundMoveEntityPacket.entityToPacket(vec3.x);
-                    long n = ClientboundMoveEntityPacket.entityToPacket(vec3.y);
-                    long o = ClientboundMoveEntityPacket.entityToPacket(vec3.z);
+                    long m = this.positionCodec.encodeX(vec3);
+                    long n = this.positionCodec.encodeY(vec3);
+                    long o = this.positionCodec.encodeZ(vec3);
                     boolean bl5 = m < -32768L || m > 32767L || n < -32768L || n > 32767L || o < -32768L || o > 32767L;
                     if (bl5 || this.teleportDelay > 400 || this.wasRiding || this.wasOnGround != this.entity.isOnGround()) {
                         this.wasOnGround = this.entity.isOnGround();
@@ -159,7 +156,7 @@ public class ServerEntity {
 
                 this.sendDirtyEntityData();
                 if (bl3) {
-                    this.updateSentPos();
+                    this.positionCodec.setBase(vec3);
                 }
 
                 if (bl4) {
@@ -221,7 +218,7 @@ public class ServerEntity {
         }
 
         this.ap = this.entity.getDeltaMovement();
-        if (bl && !(packet instanceof ClientboundAddMobPacket)) {
+        if (bl && !(this.entity instanceof LivingEntity)) {
             packetConsumer.accept(new ClientboundSetEntityMotionPacket(this.entity.getId(), this.ap));
         }
 
@@ -273,16 +270,6 @@ public class ServerEntity {
 
             set.clear();
         }
-    }
-
-    private void updateSentPos() {
-        this.xp = ClientboundMoveEntityPacket.entityToPacket(this.entity.getX());
-        this.yp = ClientboundMoveEntityPacket.entityToPacket(this.entity.getY());
-        this.zp = ClientboundMoveEntityPacket.entityToPacket(this.entity.getZ());
-    }
-
-    public Vec3 sentPos() {
-        return ClientboundMoveEntityPacket.packetToEntity(this.xp, this.yp, this.zp);
     }
 
     private void broadcastAndSend(Packet<?> packet) {

@@ -18,9 +18,9 @@ import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.InputStream;
 import java.io.InvalidClassException;
-import java.nio.charset.StandardCharsets;
+import java.io.Reader;
 import java.util.List;
 import java.util.Map;
 import java.util.function.IntSupplier;
@@ -32,7 +32,6 @@ import net.minecraft.server.ChainedJsonException;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
-import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -61,11 +60,10 @@ public class EffectInstance implements Effect, AutoCloseable {
     public EffectInstance(ResourceManager resourceManager, String name) throws IOException {
         ResourceLocation resourceLocation = new ResourceLocation("shaders/program/" + name + ".json");
         this.name = name;
-        Resource resource = null;
+        Resource resource = resourceManager.getResourceOrThrow(resourceLocation);
 
-        try {
-            resource = resourceManager.getResource(resourceLocation);
-            JsonObject jsonObject = GsonHelper.parse(new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8));
+        try (Reader reader = resource.openAsReader()) {
+            JsonObject jsonObject = GsonHelper.parse(reader);
             String string = GsonHelper.getAsString(jsonObject, "vertex");
             String string2 = GsonHelper.getAsString(jsonObject, "fragment");
             JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "samplers", null);
@@ -137,18 +135,9 @@ public class EffectInstance implements Effect, AutoCloseable {
                 }
             }
         } catch (Exception exception4) {
-            String string4;
-            if (resource != null) {
-                string4 = " (" + resource.getSourceName() + ")";
-            } else {
-                string4 = "";
-            }
-
             ChainedJsonException chainedJsonException4 = ChainedJsonException.forException(exception4);
-            chainedJsonException4.setFilenameAndFlush(resourceLocation.getPath() + string4);
+            chainedJsonException4.setFilenameAndFlush(resourceLocation.getPath() + " (" + resource.sourcePackId() + ")");
             throw chainedJsonException4;
-        } finally {
-            IOUtils.closeQuietly(resource);
         }
 
         this.markDirty();
@@ -163,12 +152,10 @@ public class EffectInstance implements Effect, AutoCloseable {
         EffectProgram effectProgram;
         if (program == null) {
             ResourceLocation resourceLocation = new ResourceLocation("shaders/program/" + name + programType.getExtension());
-            Resource resource = resourceManager.getResource(resourceLocation);
+            Resource resource = resourceManager.getResourceOrThrow(resourceLocation);
 
-            try {
-                effectProgram = EffectProgram.compileShader(programType, name, resource.getInputStream(), resource.getSourceName());
-            } finally {
-                IOUtils.closeQuietly(resource);
+            try (InputStream inputStream = resource.open()) {
+                effectProgram = EffectProgram.compileShader(programType, name, inputStream, resource.sourcePackId());
             }
         } else {
             effectProgram = (EffectProgram)program;

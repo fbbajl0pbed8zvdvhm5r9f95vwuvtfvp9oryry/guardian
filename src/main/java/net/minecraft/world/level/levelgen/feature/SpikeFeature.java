@@ -6,15 +6,15 @@ import com.google.common.cache.LoadingCache;
 import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Collections;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.util.List;
-import java.util.Random;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -38,8 +38,8 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
     }
 
     public static List<SpikeFeature.EndSpike> getSpikesForLevel(WorldGenLevel level) {
-        Random random = new Random(level.getSeed());
-        long l = random.nextLong() & 65535L;
+        RandomSource randomSource = RandomSource.create(level.getSeed());
+        long l = randomSource.nextLong() & 65535L;
         return SPIKE_CACHE.getUnchecked(l);
     }
 
@@ -53,7 +53,7 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
     public boolean place(FeaturePlaceContext<SpikeConfiguration> context) {
         SpikeConfiguration spikeConfiguration = context.config();
         WorldGenLevel worldGenLevel = context.level();
-        Random random = context.random();
+        RandomSource randomSource = context.random();
         BlockPos blockPos = context.origin();
         List<SpikeFeature.EndSpike> list = spikeConfiguration.getSpikes();
         if (list.isEmpty()) {
@@ -62,7 +62,7 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
 
         for (SpikeFeature.EndSpike endSpike : list) {
             if (endSpike.isCenterWithinChunk(blockPos)) {
-                this.placeSpike(worldGenLevel, random, spikeConfiguration, endSpike);
+                this.placeSpike(worldGenLevel, randomSource, spikeConfiguration, endSpike);
             }
         }
 
@@ -72,7 +72,7 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
     /**
      * Places the End Spike in the world. Also generates the obsidian tower.
      */
-    private void placeSpike(ServerLevelAccessor level, Random random, SpikeConfiguration config, SpikeFeature.EndSpike spike) {
+    private void placeSpike(ServerLevelAccessor level, RandomSource random, SpikeConfiguration config, SpikeFeature.EndSpike spike) {
         int i = spike.getRadius();
 
         for (BlockPos blockPos : BlockPos.betweenClosed(
@@ -181,21 +181,20 @@ public class SpikeFeature extends Feature<SpikeConfiguration> {
 
     static class SpikeCacheLoader extends CacheLoader<Long, List<SpikeFeature.EndSpike>> {
         public List<SpikeFeature.EndSpike> load(Long long_) {
-            List<Integer> list = IntStream.range(0, 10).boxed().collect(Collectors.toList());
-            Collections.shuffle(list, new Random(long_));
-            List<SpikeFeature.EndSpike> list2 = Lists.newArrayList();
+            IntArrayList intArrayList = Util.toShuffledList(IntStream.range(0, 10), RandomSource.create(long_));
+            List<SpikeFeature.EndSpike> list = Lists.newArrayList();
 
             for (int i = 0; i < 10; i++) {
                 int j = Mth.floor(42.0 * Math.cos(2.0 * (-Math.PI + (Math.PI / 10) * i)));
                 int k = Mth.floor(42.0 * Math.sin(2.0 * (-Math.PI + (Math.PI / 10) * i)));
-                int l = list.get(i);
+                int l = intArrayList.get(i);
                 int m = 2 + l / 3;
                 int n = 76 + l * 3;
                 boolean bl = l == 1 || l == 2;
-                list2.add(new SpikeFeature.EndSpike(j, k, m, n, bl));
+                list.add(new SpikeFeature.EndSpike(j, k, m, n, bl));
             }
 
-            return list2;
+            return list;
         }
     }
 }

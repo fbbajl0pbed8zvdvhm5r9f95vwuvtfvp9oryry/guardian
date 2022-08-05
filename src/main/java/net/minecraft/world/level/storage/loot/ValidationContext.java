@@ -114,7 +114,7 @@ public class ValidationContext {
     }
 
     /**
-     * Get all problems that have been recorded. The resulting Multimap maps the {@linkplain #getContext context} at the time the problem occured to the problems.
+     * Get all problems that have been recorded. The resulting Multimap maps the {@linkplain #getContext context} at the time the problem occurred to the problems.
      */
     public Multimap<String, String> getProblems() {
         return ImmutableMultimap.copyOf(this.problems);

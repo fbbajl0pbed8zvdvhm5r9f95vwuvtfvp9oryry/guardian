@@ -3,10 +3,10 @@ package net.minecraft.world.level.levelgen.structure.templatesystem;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import java.util.List;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -32,11 +32,11 @@ public class RuleProcessor extends StructureProcessor {
         StructureTemplate.StructureBlockInfo relativeBlockInfo,
         StructurePlaceSettings settings
     ) {
-        Random random = new Random(Mth.getSeed(relativeBlockInfo.pos));
+        RandomSource randomSource = RandomSource.create(Mth.getSeed(relativeBlockInfo.pos));
         BlockState blockState = level.getBlockState(relativeBlockInfo.pos);
 
         for (ProcessorRule processorRule : this.rules) {
-            if (processorRule.test(relativeBlockInfo.state, blockState, blockInfo.pos, relativeBlockInfo.pos, pos, random)) {
+            if (processorRule.test(relativeBlockInfo.state, blockState, blockInfo.pos, relativeBlockInfo.pos, pos, randomSource)) {
                 return new StructureTemplate.StructureBlockInfo(relativeBlockInfo.pos, processorRule.getOutputState(), processorRule.getOutputTag());
             }
         }

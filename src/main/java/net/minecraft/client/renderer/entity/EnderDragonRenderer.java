@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix3f;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
-import java.util.Random;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -22,6 +21,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 
 @Environment(EnvType.CLIENT)
@@ -70,20 +70,20 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
         if (entity.dragonDeathTime > 0) {
             float i = (entity.dragonDeathTime + partialTicks) / 200.0F;
             float j = Math.min(i > 0.8F ? (i - 0.8F) / 0.2F : 0.0F, 1.0F);
-            Random random = new Random(432L);
+            RandomSource randomSource = RandomSource.create(432L);
             VertexConsumer vertexConsumer5 = buffer.getBuffer(RenderType.lightning());
             matrixStack.pushPose();
             matrixStack.translate(0.0, -1.0, -2.0);
 
             for (int k = 0; k < (i + i * i) / 2.0F * 60.0F; k++) {
-                matrixStack.mulPose(Vector3f.XP.rotationDegrees(random.nextFloat() * 360.0F));
-                matrixStack.mulPose(Vector3f.YP.rotationDegrees(random.nextFloat() * 360.0F));
-                matrixStack.mulPose(Vector3f.ZP.rotationDegrees(random.nextFloat() * 360.0F));
-                matrixStack.mulPose(Vector3f.XP.rotationDegrees(random.nextFloat() * 360.0F));
-                matrixStack.mulPose(Vector3f.YP.rotationDegrees(random.nextFloat() * 360.0F));
-                matrixStack.mulPose(Vector3f.ZP.rotationDegrees(random.nextFloat() * 360.0F + i * 90.0F));
-                float l = random.nextFloat() * 20.0F + 5.0F + j * 10.0F;
-                float m = random.nextFloat() * 2.0F + 1.0F + j * 2.0F;
+                matrixStack.mulPose(Vector3f.XP.rotationDegrees(randomSource.nextFloat() * 360.0F));
+                matrixStack.mulPose(Vector3f.YP.rotationDegrees(randomSource.nextFloat() * 360.0F));
+                matrixStack.mulPose(Vector3f.ZP.rotationDegrees(randomSource.nextFloat() * 360.0F));
+                matrixStack.mulPose(Vector3f.XP.rotationDegrees(randomSource.nextFloat() * 360.0F));
+                matrixStack.mulPose(Vector3f.YP.rotationDegrees(randomSource.nextFloat() * 360.0F));
+                matrixStack.mulPose(Vector3f.ZP.rotationDegrees(randomSource.nextFloat() * 360.0F + i * 90.0F));
+                float l = randomSource.nextFloat() * 20.0F + 5.0F + j * 10.0F;
+                float m = randomSource.nextFloat() * 2.0F + 1.0F + j * 2.0F;
                 Matrix4f matrix4f = matrixStack.last().pose();
                 int n = (int)(255.0F * (1.0F - j));
                 vertex01(vertexConsumer5, matrix4f, n);

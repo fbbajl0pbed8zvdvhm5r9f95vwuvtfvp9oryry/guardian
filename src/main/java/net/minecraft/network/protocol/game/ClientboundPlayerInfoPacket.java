@@ -3,8 +3,6 @@ package net.minecraft.network.protocol.game;
 import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
-import com.mojang.authlib.properties.Property;
-import com.mojang.authlib.properties.PropertyMap;
 import java.util.Collection;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -12,6 +10,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.ProfilePublicKey;
 import net.minecraft.world.level.GameType;
 
 public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListener> {
@@ -23,12 +22,7 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
         this.entries = Lists.newArrayListWithCapacity(players.length);
 
         for (ServerPlayer serverPlayer : players) {
-            this.entries
-                .add(
-                    new ClientboundPlayerInfoPacket.PlayerUpdate(
-                        serverPlayer.getGameProfile(), serverPlayer.latency, serverPlayer.gameMode.getGameModeForPlayer(), serverPlayer.getTabListDisplayName()
-                    )
-                );
+            this.entries.add(createPlayerUpdate(serverPlayer));
         }
     }
 
@@ -37,18 +31,21 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
         this.entries = Lists.newArrayListWithCapacity(players.size());
 
         for (ServerPlayer serverPlayer : players) {
-            this.entries
-                .add(
-                    new ClientboundPlayerInfoPacket.PlayerUpdate(
-                        serverPlayer.getGameProfile(), serverPlayer.latency, serverPlayer.gameMode.getGameModeForPlayer(), serverPlayer.getTabListDisplayName()
-                    )
-                );
+            this.entries.add(createPlayerUpdate(serverPlayer));
         }
     }
 
     public ClientboundPlayerInfoPacket(FriendlyByteBuf buffer) {
         this.action = buffer.readEnum(ClientboundPlayerInfoPacket.Action.class);
         this.entries = buffer.readList(this.action::read);
+    }
+
+    private static ClientboundPlayerInfoPacket.PlayerUpdate createPlayerUpdate(ServerPlayer player) {
+        ProfilePublicKey profilePublicKey = player.getProfilePublicKey();
+        ProfilePublicKey.Data data = profilePublicKey != null ? profilePublicKey.data() : null;
+        return new ClientboundPlayerInfoPacket.PlayerUpdate(
+            player.getGameProfile(), player.latency, player.gameMode.getGameModeForPlayer(), player.getTabListDisplayName(), data
+        );
     }
 
     /**
@@ -75,20 +72,6 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
         return this.action;
     }
 
-    @Nullable
-    static Component readDisplayName(FriendlyByteBuf buffer) {
-        return buffer.readBoolean() ? buffer.readComponent() : null;
-    }
-
-    static void writeDisplayName(FriendlyByteBuf buffer, @Nullable Component displayName) {
-        if (displayName == null) {
-            buffer.writeBoolean(false);
-        } else {
-            buffer.writeBoolean(true);
-            buffer.writeComponent(displayName);
-        }
-    }
-
     @Override
     public String toString() {
         return MoreObjects.toStringHelper(this).add("action", this.action).add("entries", this.entries).toString();
@@ -98,41 +81,21 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
         ADD_PLAYER {
             @Override
             protected ClientboundPlayerInfoPacket.PlayerUpdate read(FriendlyByteBuf buffer) {
-                GameProfile gameProfile = new GameProfile(buffer.readUUID(), buffer.readUtf(16));
-                PropertyMap propertyMap = gameProfile.getProperties();
-                buffer.readWithCount(friendlyByteBuf -> {
-                    String string = friendlyByteBuf.readUtf();
-                    String string2 = friendlyByteBuf.readUtf();
-                    if (friendlyByteBuf.readBoolean()) {
-                        String string3 = friendlyByteBuf.readUtf();
-                        propertyMap.put(string, new Property(string, string2, string3));
-                    } else {
-                        propertyMap.put(string, new Property(string, string2));
-                    }
-                });
+                GameProfile gameProfile = buffer.readGameProfile();
                 GameType gameType = GameType.byId(buffer.readVarInt());
                 int i = buffer.readVarInt();
-                Component component = ClientboundPlayerInfoPacket.readDisplayName(buffer);
-                return new ClientboundPlayerInfoPacket.PlayerUpdate(gameProfile, i, gameType, component);
+                Component component = buffer.readNullable(FriendlyByteBuf::readComponent);
+                ProfilePublicKey.Data data = buffer.readNullable(ProfilePublicKey.Data::new);
+                return new ClientboundPlayerInfoPacket.PlayerUpdate(gameProfile, i, gameType, component, data);
             }
 
             @Override
             protected void write(FriendlyByteBuf buffer, ClientboundPlayerInfoPacket.PlayerUpdate updateData) {
-                buffer.writeUUID(updateData.getProfile().getId());
-                buffer.writeUtf(updateData.getProfile().getName());
-                buffer.writeCollection(updateData.getProfile().getProperties().values(), (friendlyByteBuf, property) -> {
-                    friendlyByteBuf.writeUtf(property.getName());
-                    friendlyByteBuf.writeUtf(property.getValue());
-                    if (property.hasSignature()) {
-                        friendlyByteBuf.writeBoolean(true);
-                        friendlyByteBuf.writeUtf(property.getSignature());
-                    } else {
-                        friendlyByteBuf.writeBoolean(false);
-                    }
-                });
+                buffer.writeGameProfile(updateData.getProfile());
                 buffer.writeVarInt(updateData.getGameMode().getId());
                 buffer.writeVarInt(updateData.getLatency());
-                ClientboundPlayerInfoPacket.writeDisplayName(buffer, updateData.getDisplayName());
+                buffer.writeNullable(updateData.getDisplayName(), FriendlyByteBuf::writeComponent);
+                buffer.writeNullable(updateData.getProfilePublicKey(), (friendlyByteBuf, data) -> data.write(friendlyByteBuf));
             }
         },
         UPDATE_GAME_MODE {
@@ -140,7 +103,7 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
             protected ClientboundPlayerInfoPacket.PlayerUpdate read(FriendlyByteBuf buffer) {
                 GameProfile gameProfile = new GameProfile(buffer.readUUID(), null);
                 GameType gameType = GameType.byId(buffer.readVarInt());
-                return new ClientboundPlayerInfoPacket.PlayerUpdate(gameProfile, 0, gameType, null);
+                return new ClientboundPlayerInfoPacket.PlayerUpdate(gameProfile, 0, gameType, null, null);
             }
 
             @Override
@@ -154,7 +117,7 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
             protected ClientboundPlayerInfoPacket.PlayerUpdate read(FriendlyByteBuf buffer) {
                 GameProfile gameProfile = new GameProfile(buffer.readUUID(), null);
                 int i = buffer.readVarInt();
-                return new ClientboundPlayerInfoPacket.PlayerUpdate(gameProfile, i, null, null);
+                return new ClientboundPlayerInfoPacket.PlayerUpdate(gameProfile, i, null, null, null);
             }
 
             @Override
@@ -167,21 +130,21 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
             @Override
             protected ClientboundPlayerInfoPacket.PlayerUpdate read(FriendlyByteBuf buffer) {
                 GameProfile gameProfile = new GameProfile(buffer.readUUID(), null);
-                Component component = ClientboundPlayerInfoPacket.readDisplayName(buffer);
-                return new ClientboundPlayerInfoPacket.PlayerUpdate(gameProfile, 0, null, component);
+                Component component = buffer.readNullable(FriendlyByteBuf::readComponent);
+                return new ClientboundPlayerInfoPacket.PlayerUpdate(gameProfile, 0, null, component, null);
             }
 
             @Override
             protected void write(FriendlyByteBuf buffer, ClientboundPlayerInfoPacket.PlayerUpdate updateData) {
                 buffer.writeUUID(updateData.getProfile().getId());
-                ClientboundPlayerInfoPacket.writeDisplayName(buffer, updateData.getDisplayName());
+                buffer.writeNullable(updateData.getDisplayName(), FriendlyByteBuf::writeComponent);
             }
         },
         REMOVE_PLAYER {
             @Override
             protected ClientboundPlayerInfoPacket.PlayerUpdate read(FriendlyByteBuf buffer) {
                 GameProfile gameProfile = new GameProfile(buffer.readUUID(), null);
-                return new ClientboundPlayerInfoPacket.PlayerUpdate(gameProfile, 0, null, null);
+                return new ClientboundPlayerInfoPacket.PlayerUpdate(gameProfile, 0, null, null, null);
             }
 
             @Override
@@ -201,12 +164,17 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
         private final GameProfile profile;
         @Nullable
         private final Component displayName;
+        @Nullable
+        private final ProfilePublicKey.Data profilePublicKey;
 
-        public PlayerUpdate(GameProfile profile, int latency, @Nullable GameType gameMode, @Nullable Component displayName) {
+        public PlayerUpdate(
+            GameProfile profile, int latency, @Nullable GameType gameMode, @Nullable Component displayName, @Nullable ProfilePublicKey.Data profilePublicKey
+        ) {
             this.profile = profile;
             this.latency = latency;
             this.gameMode = gameMode;
             this.displayName = displayName;
+            this.profilePublicKey = profilePublicKey;
         }
 
         public GameProfile getProfile() {
@@ -226,6 +194,11 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
             return this.displayName;
         }
 
+        @Nullable
+        public ProfilePublicKey.Data getProfilePublicKey() {
+            return this.profilePublicKey;
+        }
+
         @Override
         public String toString() {
             return MoreObjects.toStringHelper(this)
@@ -233,6 +206,7 @@ public class ClientboundPlayerInfoPacket implements Packet<ClientGamePacketListe
                 .add("gameMode", this.gameMode)
                 .add("profile", this.profile)
                 .add("displayName", this.displayName == null ? null : Component.Serializer.toJson(this.displayName))
+                .add("profilePublicKey", this.profilePublicKey)
                 .toString();
         }
     }
