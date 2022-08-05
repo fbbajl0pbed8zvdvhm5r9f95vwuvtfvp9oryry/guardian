@@ -81,7 +81,7 @@ public interface TypeSpecificPredicate {
     }
 
     interface Deserializer {
-        TypeSpecificPredicate deserialize(JsonObject jsonObject);
+        TypeSpecificPredicate deserialize(JsonObject json);
     }
 
     final class Deserializers {

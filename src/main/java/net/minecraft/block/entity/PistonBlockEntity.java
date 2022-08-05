@@ -178,9 +178,9 @@ public class PistonBlockEntity extends BlockEntity {
         }
     }
 
-    private static void moveEntity(Direction direction, Entity entity, double d, Direction direction2) {
+    private static void moveEntity(Direction direction, Entity entity, double d, Direction movementDirection) {
         field_12205.set(direction);
-        entity.move(MovementType.PISTON, new Vec3d(d * direction2.getOffsetX(), d * direction2.getOffsetY(), d * direction2.getOffsetZ()));
+        entity.move(MovementType.PISTON, new Vec3d(d * movementDirection.getOffsetX(), d * movementDirection.getOffsetY(), d * movementDirection.getOffsetZ()));
         field_12205.set(null);
     }
 

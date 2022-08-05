@@ -43,10 +43,10 @@ public class ModelProvider implements DataProvider {
         };
         Map<Identifier, Supplier<JsonElement>> map2 = Maps.newHashMap();
         Set<Item> set = Sets.newHashSet();
-        BiConsumer<Identifier, Supplier<JsonElement>> biConsumer = (identifier, supplier) -> {
-            Supplier<JsonElement> supplier2 = map2.put(identifier, supplier);
-            if (supplier2 != null) {
-                throw new IllegalStateException("Duplicate model definition for " + identifier);
+        BiConsumer<Identifier, Supplier<JsonElement>> biConsumer = (id, jsonSupplier) -> {
+            Supplier<JsonElement> supplier = map2.put(id, jsonSupplier);
+            if (supplier != null) {
+                throw new IllegalStateException("Duplicate model definition for " + id);
             }
         };
         Consumer<Item> consumer2 = set::add;
@@ -74,12 +74,12 @@ public class ModelProvider implements DataProvider {
         this.writeJsons(writer, map2, this.modelsPathResolver::resolveJson);
     }
 
-    private <T> void writeJsons(DataWriter cache, Map<T, ? extends Supplier<JsonElement>> map, Function<T, Path> function) {
-        map.forEach((object, supplier) -> {
-            Path path = function.apply((T)object);
+    private <T> void writeJsons(DataWriter cache, Map<T, ? extends Supplier<JsonElement>> models, Function<T, Path> pathGetter) {
+        models.forEach((id, jsonSupplier) -> {
+            Path path = pathGetter.apply((T)id);
 
             try {
-                DataProvider.writeToPath(cache, supplier.get(), path);
+                DataProvider.writeToPath(cache, jsonSupplier.get(), path);
             } catch (Exception exception) {
                 LOGGER.error("Couldn't save {}", path, exception);
             }

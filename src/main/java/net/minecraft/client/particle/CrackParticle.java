@@ -39,22 +39,22 @@ public class CrackParticle extends SpriteBillboardParticle {
     }
 
     @Override
-    protected float getMinU() {
+    protected float method_18133() {
         return this.sprite.getFrameU((this.sampleU + 1.0F) / 4.0F * 16.0F);
     }
 
     @Override
-    protected float getMaxU() {
+    protected float method_18134() {
         return this.sprite.getFrameU(this.sampleU / 4.0F * 16.0F);
     }
 
     @Override
-    protected float getMinV() {
+    protected float method_18135() {
         return this.sprite.getFrameV(this.sampleV / 4.0F * 16.0F);
     }
 
     @Override
-    protected float getMaxV() {
+    protected float method_18136() {
         return this.sprite.getFrameV((this.sampleV + 1.0F) / 4.0F * 16.0F);
     }
 

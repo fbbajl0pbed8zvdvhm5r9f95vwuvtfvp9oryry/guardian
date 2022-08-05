@@ -51,12 +51,12 @@ public class AdvancementManager {
         }
     }
 
-    public void load(Map<Identifier, Advancement.Builder> map) {
-        Map<Identifier, Advancement.Builder> map2 = Maps.newHashMap(map);
+    public void load(Map<Identifier, Advancement.Builder> advancements) {
+        Map<Identifier, Advancement.Builder> map = Maps.newHashMap(advancements);
 
-        while (!map2.isEmpty()) {
+        while (!map.isEmpty()) {
             boolean bl = false;
-            Iterator<Entry<Identifier, Advancement.Builder>> iterator = map2.entrySet().iterator();
+            Iterator<Entry<Identifier, Advancement.Builder>> iterator = map.entrySet().iterator();
 
             while (iterator.hasNext()) {
                 Entry<Identifier, Advancement.Builder> entry = iterator.next();
@@ -82,7 +82,7 @@ public class AdvancementManager {
             }
 
             if (!bl) {
-                for (Entry<Identifier, Advancement.Builder> entry2 : map2.entrySet()) {
+                for (Entry<Identifier, Advancement.Builder> entry2 : map.entrySet()) {
                     LOGGER.error("Couldn't load advancement {}: {}", entry2.getKey(), entry2.getValue());
                 }
                 break;

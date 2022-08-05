@@ -15,7 +15,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
-import net.minecraft.class_7428$class_7652;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.PacketCallbacks;
 import net.minecraft.network.encryption.NetworkEncryptionException;
@@ -135,10 +134,10 @@ public class ServerLoginNetworkHandler implements TickablePacketListener, Server
             try {
                 SignatureVerifier signatureVerifier = this.server.getServicesSignatureVerifier();
                 playerPublicKey = getVerifiedPublicKey(this.publicKeyData, this.profile.getId(), signatureVerifier, this.server.shouldEnforceSecureProfile());
-            } catch (class_7428$class_7652 textifiedException) {
-                LOGGER.error("Failed to validate profile key: {}", textifiedException.getMessage());
+            } catch (PlayerPublicKey.PublicKeyException publicKeyException) {
+                LOGGER.error("Failed to validate profile key: {}", publicKeyException.getMessage());
                 if (!this.connection.isLocal()) {
-                    this.disconnect(textifiedException.getMessageText());
+                    this.disconnect(publicKeyException.getMessageText());
                     return;
                 }
             }
@@ -193,10 +192,10 @@ public class ServerLoginNetworkHandler implements TickablePacketListener, Server
     @Nullable
     private static PlayerPublicKey getVerifiedPublicKey(
         @Nullable PlayerPublicKey.PublicKeyData publicKeyData, UUID playerUuid, SignatureVerifier servicesSignatureVerifier, boolean shouldThrowOnMissingKey
-    ) throws class_7428$class_7652 {
+    ) throws PlayerPublicKey.PublicKeyException {
         if (publicKeyData == null) {
             if (shouldThrowOnMissingKey) {
-                throw new class_7428$class_7652(PlayerPublicKey.field_39953);
+                throw new PlayerPublicKey.PublicKeyException(PlayerPublicKey.MISSING_PUBLIC_KEY_TEXT);
             } else {
                 return null;
             }

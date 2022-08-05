@@ -5,6 +5,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.world.ClientWorld;
 
+/**
+ * {@link SpriteBillboardParticle} is a {@link BillboardParticle} implementation class that renders a {@link Sprite} as its camera-facing texture.
+ */
 @Environment(EnvType.CLIENT)
 public abstract class SpriteBillboardParticle extends BillboardParticle {
     protected Sprite sprite;
@@ -17,34 +20,60 @@ public abstract class SpriteBillboardParticle extends BillboardParticle {
         super(clientWorld, d, e, f, g, h, i);
     }
 
+    /**
+     * Sets the current {@link Sprite} of this {@link SpriteBillboardParticle}.
+     * 
+     * <p>
+     * To assign a {@link Sprite} based on particle age, visit {@link SpriteBillboardParticle#setSpriteForAge}.
+     * 
+     * @param sprite the new {@link Sprite} to assign to this {@link Particle}
+     */
     protected void setSprite(Sprite sprite) {
         this.sprite = sprite;
     }
 
-    @Override
-    protected float getMinU() {
+    /**
+     * @return the lower U coordinate of the {@link Sprite} rendered by this particle
+     */
+    protected float method_18133() {
         return this.sprite.getMinU();
     }
 
-    @Override
-    protected float getMaxU() {
+    /**
+     * @return the upper U coordinate of the {@link Sprite} rendered by this particle
+     */
+    protected float method_18134() {
         return this.sprite.getMaxU();
     }
 
-    @Override
-    protected float getMinV() {
+    /**
+     * @return the lower V coordinate of the {@link Sprite} rendered by this particle
+     */
+    protected float method_18135() {
         return this.sprite.getMinV();
     }
 
-    @Override
-    protected float getMaxV() {
+    /**
+     * @return the upper V coordinate of the {@link Sprite} rendered by this particle
+     */
+    protected float method_18136() {
         return this.sprite.getMaxV();
     }
 
+    /**
+     * Sets the current {@link Sprite} of this {@link SpriteBillboardParticle} to a random frame in its atlas sheet.
+     * 
+     * @param spriteProvider sprite access for retrieving random {@link Sprite} frames
+     */
     public void setSprite(SpriteProvider spriteProvider) {
         this.setSprite(spriteProvider.getSprite(this.random));
     }
 
+    /**
+     * Sets the current {@link Sprite} of this {@link SpriteBillboardParticle} based on the age of the particle, assuming the particle texture is an atlas with multiple frames.
+     * 
+     * @param spriteProvider sprite access for retrieving the proper {@link Sprite} based on lifetime progress
+     */
     public void setSpriteForAge(SpriteProvider spriteProvider) {
         if (!this.dead) {
             this.setSprite(spriteProvider.getSprite(this.age, this.maxAge));

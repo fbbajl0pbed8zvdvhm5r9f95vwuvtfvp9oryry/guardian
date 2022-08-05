@@ -74,7 +74,7 @@ public class FlameParticle extends AbstractSlowingParticle {
         ) {
             FlameParticle flameParticle = new FlameParticle(clientWorld, d, e, f, g, h, i);
             flameParticle.setSprite(this.spriteProvider);
-            flameParticle.scale(0.5F);
+            flameParticle.method_3087(0.5F);
             return flameParticle;
         }
     }

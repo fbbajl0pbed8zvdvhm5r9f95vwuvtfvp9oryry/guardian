@@ -13,7 +13,7 @@ public class SculkChargeParticle extends SpriteBillboardParticle {
         super(world, x, y, z, velocityX, velocityY, velocityZ);
         this.velocityMultiplier = 0.96F;
         this.spriteProvider = spriteProvider;
-        this.scale(1.5F);
+        this.method_3087(1.5F);
         this.collidesWithWorld = false;
         this.setSpriteForAge(spriteProvider);
     }

@@ -1350,7 +1350,7 @@ public final class DensityFunctionTypes {
 
         @Override
         public double sample(DensityFunction.NoisePos pos) {
-            return MathHelper.clampedLerpFromProgress(pos.blockY(), this.fromY, this.toY, this.fromValue, this.toValue);
+            return MathHelper.clampedMap(pos.blockY(), this.fromY, this.toY, this.fromValue, this.toValue);
         }
 
         @Override

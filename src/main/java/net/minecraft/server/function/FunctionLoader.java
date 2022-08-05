@@ -90,29 +90,29 @@ public class FunctionLoader implements ResourceReloader {
             () -> this.tagLoader.loadTags(manager), prepareExecutor
         );
         CompletableFuture<Map<Identifier, CompletableFuture<CommandFunction>>> completableFuture2 = CompletableFuture.<Map<Identifier, Resource>>supplyAsync(
-                () -> manager.findResources("functions", identifier -> identifier.getPath().endsWith(".mcfunction")), prepareExecutor
+                () -> manager.findResources("functions", id -> id.getPath().endsWith(".mcfunction")), prepareExecutor
             )
             .thenCompose(
-                map -> {
-                    Map<Identifier, CompletableFuture<CommandFunction>> map2 = Maps.newHashMap();
+                functions -> {
+                    Map<Identifier, CompletableFuture<CommandFunction>> map = Maps.newHashMap();
                     ServerCommandSource serverCommandSource = new ServerCommandSource(
                         CommandOutput.DUMMY, Vec3d.ZERO, Vec2f.ZERO, null, this.level, "", ScreenTexts.EMPTY, null, null
                     );
 
-                    for (Entry<Identifier, Resource> entry : map.entrySet()) {
+                    for (Entry<Identifier, Resource> entry : functions.entrySet()) {
                         Identifier identifier = entry.getKey();
                         String string = identifier.getPath();
                         Identifier identifier2 = new Identifier(
                             identifier.getNamespace(), string.substring(PATH_PREFIX_LENGTH, string.length() - EXTENSION_LENGTH)
                         );
-                        map2.put(identifier2, CompletableFuture.supplyAsync(() -> {
+                        map.put(identifier2, CompletableFuture.supplyAsync(() -> {
                             List<String> list = readLines(entry.getValue());
                             return CommandFunction.create(identifier2, this.commandDispatcher, serverCommandSource, list);
                         }, prepareExecutor));
                     }
 
-                    CompletableFuture<?>[] completableFutures = map2.values().toArray(new CompletableFuture[0]);
-                    return CompletableFuture.allOf(completableFutures).handle((unused, ex) -> map2);
+                    CompletableFuture<?>[] completableFutures = map.values().toArray(new CompletableFuture[0]);
+                    return CompletableFuture.allOf(completableFutures).handle((unused, ex) -> map);
                 }
             );
         return completableFuture.thenCombine(completableFuture2, Pair::of).thenCompose(synchronizer::whenPrepared).thenAcceptAsync(intermediate -> {

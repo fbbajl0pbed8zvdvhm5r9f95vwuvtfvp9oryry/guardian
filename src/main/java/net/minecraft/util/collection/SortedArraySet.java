@@ -157,17 +157,17 @@ public class SortedArraySet<T> extends AbstractSet<T> {
     }
 
     @Override
-    public <U> U[] toArray(U[] objects) {
-        if (objects.length < this.size) {
-            return (U[])Arrays.copyOf(this.elements, this.size, (Class<? extends T[]>)objects.getClass());
+    public <U> U[] toArray(U[] array) {
+        if (array.length < this.size) {
+            return (U[])Arrays.copyOf(this.elements, this.size, (Class<? extends T[]>)array.getClass());
         }
 
-        System.arraycopy(this.elements, 0, objects, 0, this.size);
-        if (objects.length > this.size) {
-            objects[this.size] = null;
+        System.arraycopy(this.elements, 0, array, 0, this.size);
+        if (array.length > this.size) {
+            array[this.size] = null;
         }
 
-        return objects;
+        return array;
     }
 
     @Override

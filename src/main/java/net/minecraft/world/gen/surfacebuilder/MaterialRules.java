@@ -733,7 +733,7 @@ public class MaterialRules {
                     int j = StoneDepthMaterialCondition.this.addSurfaceDepth ? this.context.runDepth : 0;
                     int k = StoneDepthMaterialCondition.this.secondaryDepthRange == 0
                         ? 0
-                        : (int)MathHelper.lerpFromProgress(this.context.method_39550(), -1.0, 1.0, 0.0, StoneDepthMaterialCondition.this.secondaryDepthRange);
+                        : (int)MathHelper.map(this.context.method_39550(), -1.0, 1.0, 0.0, StoneDepthMaterialCondition.this.secondaryDepthRange);
                     return i <= 1 + StoneDepthMaterialCondition.this.offset + j + k;
                 }
             }
@@ -825,7 +825,7 @@ public class MaterialRules {
                         return false;
                     }
 
-                    double d = MathHelper.lerpFromProgress(i, i, j, 1.0, 0.0);
+                    double d = MathHelper.map(i, i, j, 1.0, 0.0);
                     Random random = randomSplitter.split(this.context.blockX, i, this.context.blockZ);
                     return random.nextFloat() < d;
                 }

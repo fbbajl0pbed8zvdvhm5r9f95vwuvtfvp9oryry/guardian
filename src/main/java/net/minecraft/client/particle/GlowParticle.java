@@ -50,7 +50,7 @@ public class GlowParticle extends SpriteBillboardParticle {
 
     @Environment(EnvType.CLIENT)
     public static class ElectricSparkFactory implements ParticleFactory<DefaultParticleType> {
-        private final double field_29570 = 0.25;
+        private final double velocityMultiplier = 0.25;
         private final SpriteProvider spriteProvider;
 
         public ElectricSparkFactory(SpriteProvider spriteProvider) {
@@ -103,7 +103,7 @@ public class GlowParticle extends SpriteBillboardParticle {
 
     @Environment(EnvType.CLIENT)
     public static class ScrapeFactory implements ParticleFactory<DefaultParticleType> {
-        private final double field_29573 = 0.01;
+        private final double velocityMultiplier = 0.01;
         private final SpriteProvider spriteProvider;
 
         public ScrapeFactory(SpriteProvider spriteProvider) {
@@ -130,7 +130,7 @@ public class GlowParticle extends SpriteBillboardParticle {
 
     @Environment(EnvType.CLIENT)
     public static class WaxOffFactory implements ParticleFactory<DefaultParticleType> {
-        private final double field_29575 = 0.01;
+        private final double velocityMultiplier = 0.01;
         private final SpriteProvider spriteProvider;
 
         public WaxOffFactory(SpriteProvider spriteProvider) {
@@ -152,7 +152,7 @@ public class GlowParticle extends SpriteBillboardParticle {
 
     @Environment(EnvType.CLIENT)
     public static class WaxOnFactory implements ParticleFactory<DefaultParticleType> {
-        private final double field_29577 = 0.01;
+        private final double velocityMultiplier = 0.01;
         private final SpriteProvider spriteProvider;
 
         public WaxOnFactory(SpriteProvider spriteProvider) {

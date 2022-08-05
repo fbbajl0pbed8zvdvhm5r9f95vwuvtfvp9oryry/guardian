@@ -34,16 +34,14 @@ public class ClientRecipeBook extends RecipeBook {
         Map<RecipeBookGroup, List<RecipeResultCollection>> map2 = Maps.newHashMap();
         Builder<RecipeResultCollection> builder = ImmutableList.builder();
         map.forEach(
-            (recipeBookGroup, list) -> map2.put(
-                recipeBookGroup, list.stream().map(RecipeResultCollection::new).peek(builder::add).collect(ImmutableList.toImmutableList())
-            )
+            (group, recipesx) -> map2.put(group, recipesx.stream().map(RecipeResultCollection::new).peek(builder::add).collect(ImmutableList.toImmutableList()))
         );
         RecipeBookGroup.SEARCH_MAP
             .forEach(
-                (recipeBookGroup, list) -> map2.put(
-                    recipeBookGroup,
-                    list.stream()
-                        .flatMap(recipeBookGroupx -> map2.getOrDefault(recipeBookGroupx, ImmutableList.of()).stream())
+                (group, searchGroups) -> map2.put(
+                    group,
+                    searchGroups.stream()
+                        .flatMap(searchGroup -> map2.getOrDefault(searchGroup, ImmutableList.of()).stream())
                         .collect(ImmutableList.toImmutableList())
                 )
             );

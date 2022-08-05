@@ -55,7 +55,7 @@ public class DualNoiseBlockStateProvider extends NoiseBlockStateProvider {
     @Override
     public BlockState getBlockState(Random random, BlockPos pos) {
         double d = this.getSlowNoiseValue(pos);
-        int i = (int)MathHelper.clampedLerpFromProgress(d, -1.0, 1.0, this.variety.minInclusive().intValue(), this.variety.maxInclusive() + 1);
+        int i = (int)MathHelper.clampedMap(d, -1.0, 1.0, this.variety.minInclusive().intValue(), this.variety.maxInclusive() + 1);
         List<BlockState> list = Lists.newArrayListWithCapacity(i);
 
         for (int j = 0; j < i; j++) {

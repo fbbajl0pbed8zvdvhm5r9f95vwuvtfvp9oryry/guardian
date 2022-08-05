@@ -406,11 +406,11 @@ public final class SimpleOption<T> {
         int maxInclusive();
 
         default double toSliderProgress(Integer integer) {
-            return MathHelper.lerpFromProgress(integer.intValue(), this.minInclusive(), this.maxInclusive(), 0.0F, 1.0F);
+            return MathHelper.map(integer.intValue(), this.minInclusive(), this.maxInclusive(), 0.0F, 1.0F);
         }
 
         default Integer toValue(double d) {
-            return MathHelper.floor(MathHelper.lerpFromProgress(d, 0.0, 1.0, this.minInclusive(), this.maxInclusive()));
+            return MathHelper.floor(MathHelper.map(d, 0.0, 1.0, this.minInclusive(), this.maxInclusive()));
         }
 
         /**

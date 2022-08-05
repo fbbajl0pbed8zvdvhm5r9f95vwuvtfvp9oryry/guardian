@@ -155,7 +155,7 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterFeatureConf
         }
 
         int i = Math.abs(localX) + Math.abs(localZ);
-        float f = (float)MathHelper.clampedLerpFromProgress(i, 0.0, config.maxDistanceFromCenterAffectingHeightBias, height / 2.0, 0.0);
+        float f = (float)MathHelper.clampedMap(i, 0.0, config.maxDistanceFromCenterAffectingHeightBias, height / 2.0, 0.0);
         return (int)clampedGaussian(random, 0.0F, height, f, config.heightDeviation);
     }
 
@@ -199,7 +199,7 @@ public class DripstoneClusterFeature extends Feature<DripstoneClusterFeatureConf
         int i = radiusX - Math.abs(localX);
         int j = radiusZ - Math.abs(localZ);
         int k = Math.min(i, j);
-        return MathHelper.clampedLerpFromProgress(
+        return MathHelper.clampedMap(
             k, 0.0F, config.maxDistanceFromCenterAffectingChanceOfDripstoneColumn, config.chanceOfDripstoneColumnAtMaxDistanceFromCenter, 1.0F
         );
     }

@@ -13,7 +13,7 @@ public class SculkChargePopParticle extends SpriteBillboardParticle {
         super(world, x, y, z, velocityX, velocityY, velocityZ);
         this.velocityMultiplier = 0.96F;
         this.spriteProvider = spriteProvider;
-        this.scale(1.0F);
+        this.method_3087(1.0F);
         this.collidesWithWorld = false;
         this.setSpriteForAge(spriteProvider);
     }

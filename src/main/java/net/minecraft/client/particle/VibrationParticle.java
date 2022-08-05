@@ -20,11 +20,11 @@ public class VibrationParticle extends SpriteBillboardParticle {
     private float field_28250;
     private float field_28248;
 
-    VibrationParticle(ClientWorld world, double d, double e, double f, PositionSource positionSource, int i) {
-        super(world, d, e, f, 0.0, 0.0, 0.0);
+    VibrationParticle(ClientWorld world, double x, double y, double z, PositionSource vibration, int maxAge) {
+        super(world, x, y, z, 0.0, 0.0, 0.0);
         this.scale = 0.3F;
-        this.vibration = positionSource;
-        this.maxAge = i;
+        this.vibration = vibration;
+        this.maxAge = maxAge;
     }
 
     @Override
@@ -65,10 +65,10 @@ public class VibrationParticle extends SpriteBillboardParticle {
             vec3f3.add(f, g, h);
         }
 
-        float k = this.getMinU();
-        float l = this.getMaxU();
-        float m = this.getMinV();
-        float n = this.getMaxV();
+        float k = this.method_18133();
+        float l = this.method_18134();
+        float m = this.method_18135();
+        float n = this.method_18136();
         int o = this.getBrightness(tickDelta);
         vertexConsumer.vertex(vec3fs[0].getX(), vec3fs[0].getY(), vec3fs[0].getZ())
             .texture(l, n)
