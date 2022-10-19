@@ -70,7 +70,7 @@ public class TurtleEggBlock extends Block {
     }
 
     private void decreaseEggs(Level level, BlockPos blockPos, BlockState blockState) {
-        level.playSound(null, blockPos, SoundEvents.TURTLE_EGG_BREAK, SoundSource.BLOCKS, 0.7F, 0.9F + level.random.nextFloat() * 0.2F);
+        level.playSound((Player)null, blockPos, SoundEvents.TURTLE_EGG_BREAK, SoundSource.BLOCKS, 0.7F, 0.9F + level.random.nextFloat() * 0.2F);
         int i = blockState.getValue(EGGS);
         if (i <= 1) {
             level.destroyBlock(blockPos, false);
@@ -86,19 +86,21 @@ public class TurtleEggBlock extends Block {
         if (this.shouldUpdateHatchLevel(serverLevel) && onSand(serverLevel, blockPos)) {
             int i = blockState.getValue(HATCH);
             if (i < 2) {
-                serverLevel.playSound(null, blockPos, SoundEvents.TURTLE_EGG_CRACK, SoundSource.BLOCKS, 0.7F, 0.9F + randomSource.nextFloat() * 0.2F);
+                serverLevel.playSound((Player)null, blockPos, SoundEvents.TURTLE_EGG_CRACK, SoundSource.BLOCKS, 0.7F, 0.9F + randomSource.nextFloat() * 0.2F);
                 serverLevel.setBlock(blockPos, blockState.setValue(HATCH, i + 1), 2);
             } else {
-                serverLevel.playSound(null, blockPos, SoundEvents.TURTLE_EGG_HATCH, SoundSource.BLOCKS, 0.7F, 0.9F + randomSource.nextFloat() * 0.2F);
+                serverLevel.playSound((Player)null, blockPos, SoundEvents.TURTLE_EGG_HATCH, SoundSource.BLOCKS, 0.7F, 0.9F + randomSource.nextFloat() * 0.2F);
                 serverLevel.removeBlock(blockPos, false);
 
                 for (int j = 0; j < blockState.getValue(EGGS); j++) {
                     serverLevel.levelEvent(2001, blockPos, Block.getId(blockState));
                     Turtle turtle = EntityType.TURTLE.create(serverLevel);
-                    turtle.setAge(-24000);
-                    turtle.setHomePos(blockPos);
-                    turtle.moveTo(blockPos.getX() + 0.3 + j * 0.2, blockPos.getY(), blockPos.getZ() + 0.3, 0.0F, 0.0F);
-                    serverLevel.addFreshEntity(turtle);
+                    if (turtle != null) {
+                        turtle.setAge(-24000);
+                        turtle.setHomePos(blockPos);
+                        turtle.moveTo(blockPos.getX() + 0.3 + j * 0.2, blockPos.getY(), blockPos.getZ() + 0.3, 0.0F, 0.0F);
+                        serverLevel.addFreshEntity(turtle);
+                    }
                 }
             }
         }

@@ -95,7 +95,7 @@ public class NoteBlock extends Block {
     public boolean triggerEvent(BlockState blockState, Level level, BlockPos blockPos, int i, int j) {
         int k = blockState.getValue(NOTE);
         float f = (float)Math.pow(2.0, (k - 12) / 12.0);
-        level.playSound(null, blockPos, blockState.getValue(INSTRUMENT).getSoundEvent(), SoundSource.RECORDS, 3.0F, f);
+        level.playSound((Player)null, blockPos, blockState.getValue(INSTRUMENT).getSoundEvent(), SoundSource.RECORDS, 3.0F, f);
         level.addParticle(ParticleTypes.NOTE, blockPos.getX() + 0.5, blockPos.getY() + 1.2, blockPos.getZ() + 0.5, k / 24.0, 0.0, 0.0);
         return true;
     }

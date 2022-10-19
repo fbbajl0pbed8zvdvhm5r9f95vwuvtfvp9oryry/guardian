@@ -11,6 +11,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -54,7 +55,7 @@ public class MagmaBlock extends Block {
         BlockPos blockPos2 = blockPos.above();
         if (serverLevel.getFluidState(blockPos).is(FluidTags.WATER)) {
             serverLevel.playSound(
-                null,
+                (Player)null,
                 blockPos,
                 SoundEvents.FIRE_EXTINGUISH,
                 SoundSource.BLOCKS,

@@ -11,6 +11,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.frog.Tadpole;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -87,7 +88,7 @@ public class FrogspawnBlock extends Block {
 
     private void hatchFrogspawn(ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
         this.destroyBlock(serverLevel, blockPos);
-        serverLevel.playSound(null, blockPos, SoundEvents.FROGSPAWN_HATCH, SoundSource.BLOCKS, 1.0F, 1.0F);
+        serverLevel.playSound((Player)null, blockPos, SoundEvents.FROGSPAWN_HATCH, SoundSource.BLOCKS, 1.0F, 1.0F);
         this.spawnTadpoles(serverLevel, blockPos, randomSource);
     }
 
@@ -100,12 +101,14 @@ public class FrogspawnBlock extends Block {
 
         for (int j = 1; j <= i; j++) {
             Tadpole tadpole = EntityType.TADPOLE.create(serverLevel);
-            double d = blockPos.getX() + this.getRandomTadpolePositionOffset(randomSource);
-            double e = blockPos.getZ() + this.getRandomTadpolePositionOffset(randomSource);
-            int k = randomSource.nextInt(1, 361);
-            tadpole.moveTo(d, blockPos.getY() - 0.5, e, k, 0.0F);
-            tadpole.setPersistenceRequired();
-            serverLevel.addFreshEntity(tadpole);
+            if (tadpole != null) {
+                double d = blockPos.getX() + this.getRandomTadpolePositionOffset(randomSource);
+                double e = blockPos.getZ() + this.getRandomTadpolePositionOffset(randomSource);
+                int k = randomSource.nextInt(1, 361);
+                tadpole.moveTo(d, blockPos.getY() - 0.5, e, k, 0.0F);
+                tadpole.setPersistenceRequired();
+                serverLevel.addFreshEntity(tadpole);
+            }
         }
     }
 

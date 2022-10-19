@@ -167,16 +167,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
 
     public static void handleFill(Level level, BlockPos blockPos, boolean bl) {
         BlockState blockState = level.getBlockState(blockPos);
-        level.playLocalSound(
-            blockPos.getX(),
-            blockPos.getY(),
-            blockPos.getZ(),
-            bl ? SoundEvents.COMPOSTER_FILL_SUCCESS : SoundEvents.COMPOSTER_FILL,
-            SoundSource.BLOCKS,
-            1.0F,
-            1.0F,
-            false
-        );
+        level.playLocalSound(blockPos, bl ? SoundEvents.COMPOSTER_FILL_SUCCESS : SoundEvents.COMPOSTER_FILL, SoundSource.BLOCKS, 1.0F, 1.0F, false);
         double d = blockState.getShape(level, blockPos).max(Direction.Axis.Y, 0.5, 0.5) + 0.03125;
         double e = 0.13125F;
         double f = 0.7375F;
@@ -268,7 +259,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         }
 
         BlockState blockState2 = empty(blockState, level, blockPos);
-        level.playSound(null, blockPos, SoundEvents.COMPOSTER_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound((Player)null, blockPos, SoundEvents.COMPOSTER_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
         return blockState2;
     }
 
@@ -299,7 +290,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
     public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
         if (blockState.getValue(LEVEL) == 7) {
             serverLevel.setBlock(blockPos, blockState.cycle(LEVEL), 3);
-            serverLevel.playSound(null, blockPos, SoundEvents.COMPOSTER_READY, SoundSource.BLOCKS, 1.0F, 1.0F);
+            serverLevel.playSound((Player)null, blockPos, SoundEvents.COMPOSTER_READY, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
     }
 

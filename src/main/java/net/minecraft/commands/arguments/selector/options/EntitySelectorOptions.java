@@ -501,7 +501,7 @@ public class EntitySelectorOptions {
     public static EntitySelectorOptions.Modifier get(EntitySelectorParser entitySelectorParser, String string, int i) throws CommandSyntaxException {
         EntitySelectorOptions.Option option = OPTIONS.get(string);
         if (option != null) {
-            if (option.predicate.test(entitySelectorParser)) {
+            if (option.canUse.test(entitySelectorParser)) {
                 return option.modifier;
             } else {
                 throw ERROR_INAPPLICABLE_OPTION.createWithContext(entitySelectorParser.getReader(), string);
@@ -516,7 +516,7 @@ public class EntitySelectorOptions {
         String string = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
 
         for (Entry<String, EntitySelectorOptions.Option> entry : OPTIONS.entrySet()) {
-            if (entry.getValue().predicate.test(entitySelectorParser) && entry.getKey().toLowerCase(Locale.ROOT).startsWith(string)) {
+            if (entry.getValue().canUse.test(entitySelectorParser) && entry.getKey().toLowerCase(Locale.ROOT).startsWith(string)) {
                 suggestionsBuilder.suggest(entry.getKey() + "=", entry.getValue().description);
             }
         }
@@ -526,16 +526,7 @@ public class EntitySelectorOptions {
         void handle(EntitySelectorParser entitySelectorParser) throws CommandSyntaxException;
     }
 
-    static class Option {
-        public final EntitySelectorOptions.Modifier modifier;
-        public final Predicate<EntitySelectorParser> predicate;
-        public final Component description;
-
-        Option(EntitySelectorOptions.Modifier modifier, Predicate<EntitySelectorParser> predicate, Component component) {
-            this.modifier = modifier;
-            this.predicate = predicate;
-            this.description = component;
-        }
+    record Option(EntitySelectorOptions.Modifier modifier, Predicate<EntitySelectorParser> canUse, Component description) {
     }
 }
 

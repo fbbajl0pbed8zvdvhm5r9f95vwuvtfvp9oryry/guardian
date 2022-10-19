@@ -23,6 +23,7 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -31,7 +32,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
@@ -1861,8 +1861,16 @@ public abstract class LivingEntity extends Entity {
         return this.getAttributes().getInstance(attribute);
     }
 
+    public double getAttributeValue(Holder<Attribute> holder) {
+        return this.getAttributeValue(holder.value());
+    }
+
     public double getAttributeValue(Attribute attribute) {
         return this.getAttributes().getValue(attribute);
+    }
+
+    public double getAttributeBaseValue(Holder<Attribute> holder) {
+        return this.getAttributeBaseValue(holder.value());
     }
 
     public double getAttributeBaseValue(Attribute attribute) {
@@ -2105,11 +2113,8 @@ public abstract class LivingEntity extends Entity {
                     this.setDeltaMovement(vec35.x, 0.3F, vec35.z);
                 }
             } else if (this.isFallFlying()) {
+                this.checkSlowFallDistance();
                 Vec3 vec36 = this.getDeltaMovement();
-                if (vec36.y > -0.5) {
-                    this.fallDistance = 1.0F;
-                }
-
                 Vec3 vec37 = this.getLookAngle();
                 float j = this.getXRot() * (float) (Math.PI / 180.0);
                 double k = Math.sqrt(vec37.x * vec37.x + vec37.z * vec37.z);
@@ -2403,7 +2408,7 @@ public abstract class LivingEntity extends Entity {
             }
 
             ItemStack itemStack4 = this.getItemBySlot(equipmentSlot);
-            if (!ItemStack.matches(itemStack4, itemStack)) {
+            if (this.equipmentHasChanged(itemStack, itemStack4)) {
                 if (map == null) {
                     map = Maps.newEnumMap(EquipmentSlot.class);
                 }
@@ -2420,6 +2425,10 @@ public abstract class LivingEntity extends Entity {
         }
 
         return map;
+    }
+
+    public boolean equipmentHasChanged(ItemStack itemStack, ItemStack itemStack2) {
+        return !ItemStack.matches(itemStack2, itemStack);
     }
 
     private void handleHandSwap(Map<EquipmentSlot, ItemStack> map) {
@@ -3119,11 +3128,6 @@ public abstract class LivingEntity extends Entity {
 
     public boolean canTakeItem(ItemStack itemStack) {
         return false;
-    }
-
-    @Override
-    public Packet<?> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this);
     }
 
     @Override

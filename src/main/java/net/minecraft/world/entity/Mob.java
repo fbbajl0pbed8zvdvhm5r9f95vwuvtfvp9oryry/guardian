@@ -1157,6 +1157,10 @@ public abstract class Mob extends LivingEntity {
         }
 
         T mob = (T)entityType.create(this.level);
+        if (mob == null) {
+            return null;
+        }
+
         mob.copyPosition(this);
         mob.setBaby(this.isBaby());
         mob.setNoAi(this.isNoAi());

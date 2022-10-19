@@ -13,6 +13,8 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -21,7 +23,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.worldupdate.WorldUpgrader;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
-import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.WorldData;
 import org.slf4j.Logger;
@@ -46,8 +48,11 @@ public class OptimizeWorldScreen extends Screen {
     ) {
         try (WorldStem worldStem = minecraft.createWorldOpenFlows().loadWorldStem(levelStorageAccess, false)) {
             WorldData worldData = worldStem.worldData();
-            levelStorageAccess.saveDataTag(worldStem.registryAccess(), worldData);
-            return new OptimizeWorldScreen(booleanConsumer, dataFixer, levelStorageAccess, worldData.getLevelSettings(), bl, worldData.worldGenSettings());
+            RegistryAccess.Frozen frozen = worldStem.registries().compositeAccess();
+            levelStorageAccess.saveDataTag(frozen, worldData);
+            return new OptimizeWorldScreen(
+                booleanConsumer, dataFixer, levelStorageAccess, worldData.getLevelSettings(), bl, frozen.registryOrThrow(Registry.LEVEL_STEM_REGISTRY)
+            );
         } catch (Exception exception) {
             LOGGER.warn("Failed to load datapacks, can't optimize world", exception);
             return null;
@@ -60,11 +65,11 @@ public class OptimizeWorldScreen extends Screen {
         LevelStorageSource.LevelStorageAccess levelStorageAccess,
         LevelSettings levelSettings,
         boolean bl,
-        WorldGenSettings worldGenSettings
+        Registry<LevelStem> registry
     ) {
         super(Component.translatable("optimizeWorld.title", levelSettings.levelName()));
         this.callback = booleanConsumer;
-        this.upgrader = new WorldUpgrader(levelStorageAccess, dataFixer, worldGenSettings, bl);
+        this.upgrader = new WorldUpgrader(levelStorageAccess, dataFixer, registry, bl);
     }
 
     @Override

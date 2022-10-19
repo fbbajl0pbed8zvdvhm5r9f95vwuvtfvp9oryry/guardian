@@ -13,6 +13,7 @@ import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -129,11 +130,14 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
             BlockPos blockPos = blockHitResult.getBlockPos();
             if (level.canSeeSky(blockPos)) {
                 LightningBolt lightningBolt = EntityType.LIGHTNING_BOLT.create(level);
-                lightningBolt.moveTo(Vec3.atBottomCenterOf(blockPos.above()));
-                Entity entity = projectile.getOwner();
-                lightningBolt.setCause(entity instanceof ServerPlayer ? (ServerPlayer)entity : null);
-                level.addFreshEntity(lightningBolt);
-                level.playSound(null, blockPos, SoundEvents.TRIDENT_THUNDER, SoundSource.WEATHER, 5.0F, 1.0F);
+                if (lightningBolt != null) {
+                    lightningBolt.moveTo(Vec3.atBottomCenterOf(blockPos.above()));
+                    Entity entity = projectile.getOwner();
+                    lightningBolt.setCause(entity instanceof ServerPlayer ? (ServerPlayer)entity : null);
+                    level.addFreshEntity(lightningBolt);
+                }
+
+                level.playSound((Player)null, blockPos, SoundEvents.TRIDENT_THUNDER, SoundSource.WEATHER, 5.0F, 1.0F);
             }
         }
     }

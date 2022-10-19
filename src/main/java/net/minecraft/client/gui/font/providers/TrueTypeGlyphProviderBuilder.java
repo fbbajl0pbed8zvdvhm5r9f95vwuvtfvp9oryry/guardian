@@ -86,7 +86,7 @@ public class TrueTypeGlyphProviderBuilder implements GlyphProviderBuilder {
 
         try {
             TrueTypeGlyphProvider var5;
-            try (InputStream inputStream = resourceManager.open(new ResourceLocation(this.location.getNamespace(), "font/" + this.location.getPath()))) {
+            try (InputStream inputStream = resourceManager.open(this.location.withPrefix("font/"))) {
                 LOGGER.debug("Loading font {}", this.location);
                 sTBTTFontinfo = STBTTFontinfo.malloc();
                 byteBuffer = TextureUtil.readResource(inputStream);

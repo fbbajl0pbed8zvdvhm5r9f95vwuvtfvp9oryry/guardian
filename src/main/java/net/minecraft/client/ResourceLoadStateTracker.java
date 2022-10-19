@@ -27,7 +27,7 @@ public class ResourceLoadStateTracker {
         }
 
         this.reloadState = new ResourceLoadStateTracker.ReloadState(
-            reloadReason, list.stream().map(PackResources::getName).collect(ImmutableList.toImmutableList())
+            reloadReason, list.stream().map(PackResources::packId).collect(ImmutableList.toImmutableList())
         );
     }
 

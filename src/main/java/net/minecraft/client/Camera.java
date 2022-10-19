@@ -79,7 +79,7 @@ public class Camera {
             h *= 0.1F;
             Vec3 vec3 = this.position.add(f, g, h);
             Vec3 vec32 = new Vec3(
-                this.position.x - this.forwards.x() * d + f + h, this.position.y - this.forwards.y() * d + g, this.position.z - this.forwards.z() * d + h
+                this.position.x - this.forwards.x() * d + f, this.position.y - this.forwards.y() * d + g, this.position.z - this.forwards.z() * d + h
             );
             HitResult hitResult = this.level.clip(new ClipContext(vec3, vec32, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, this.entity));
             if (hitResult.getType() != HitResult.Type.MISS) {

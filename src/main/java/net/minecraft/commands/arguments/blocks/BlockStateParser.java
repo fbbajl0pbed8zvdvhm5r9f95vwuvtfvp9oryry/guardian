@@ -89,12 +89,8 @@ public class BlockStateParser {
         this.allowNbt = bl2;
     }
 
-    public static BlockStateParser.BlockResult parseForBlock(Registry<Block> registry, String string, boolean bl) throws CommandSyntaxException {
-        return parseForBlock(registry, new StringReader(string), bl);
-    }
-
-    public static BlockStateParser.BlockResult parseForBlock(Registry<Block> registry, StringReader stringReader, boolean bl) throws CommandSyntaxException {
-        return parseForBlock(HolderLookup.forRegistry(registry), stringReader, bl);
+    public static BlockStateParser.BlockResult parseForBlock(HolderLookup<Block> holderLookup, String string, boolean bl) throws CommandSyntaxException {
+        return parseForBlock(holderLookup, new StringReader(string), bl);
     }
 
     public static BlockStateParser.BlockResult parseForBlock(HolderLookup<Block> holderLookup, StringReader stringReader, boolean bl) throws CommandSyntaxException {
@@ -110,14 +106,8 @@ public class BlockStateParser {
         }
     }
 
-    public static Either<BlockStateParser.BlockResult, BlockStateParser.TagResult> parseForTesting(Registry<Block> registry, String string, boolean bl) throws CommandSyntaxException {
-        return parseForTesting(registry, new StringReader(string), bl);
-    }
-
-    public static Either<BlockStateParser.BlockResult, BlockStateParser.TagResult> parseForTesting(
-        Registry<Block> registry, StringReader stringReader, boolean bl
-    ) throws CommandSyntaxException {
-        return parseForTesting(HolderLookup.forRegistry(registry), new StringReader(stringReader), bl);
+    public static Either<BlockStateParser.BlockResult, BlockStateParser.TagResult> parseForTesting(HolderLookup<Block> holderLookup, String string, boolean bl) throws CommandSyntaxException {
+        return parseForTesting(holderLookup, new StringReader(string), bl);
     }
 
     public static Either<BlockStateParser.BlockResult, BlockStateParser.TagResult> parseForTesting(
@@ -383,7 +373,7 @@ public class BlockStateParser {
         this.reader.expect('#');
         this.suggestions = this::suggestTag;
         ResourceLocation resourceLocation = ResourceLocation.read(this.reader);
-        this.tag = (HolderSet<Block>)this.blocks.get(TagKey.create(Registry.BLOCK_REGISTRY, resourceLocation)).orElseThrow(() -> {
+        this.tag = this.blocks.get(TagKey.create(Registry.BLOCK_REGISTRY, resourceLocation)).orElseThrow(() -> {
             this.reader.setCursor(i);
             return ERROR_UNKNOWN_TAG.createWithContext(this.reader, resourceLocation.toString());
         });

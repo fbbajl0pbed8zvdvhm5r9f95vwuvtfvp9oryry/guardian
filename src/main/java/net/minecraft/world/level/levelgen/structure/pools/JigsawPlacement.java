@@ -73,7 +73,11 @@ public class JigsawPlacement {
                 structurePoolElement, resourceLocation, blockPos, rotation, structureTemplateManager, worldgenRandom
             );
             if (optional3.isEmpty()) {
-                LOGGER.error("No starting jigsaw {} found in start pool {}", resourceLocation, holder.unwrapKey().get().location());
+                LOGGER.error(
+                    "No starting jigsaw {} found in start pool {}",
+                    resourceLocation,
+                    holder.unwrapKey().map(resourceKey -> resourceKey.location().toString()).orElse("<unregistered>")
+                );
                 return Optional.empty();
             }
 

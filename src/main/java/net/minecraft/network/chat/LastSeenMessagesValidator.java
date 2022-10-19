@@ -2,132 +2,74 @@ package net.minecraft.network.chat;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
-import java.util.Arrays;
-import java.util.EnumSet;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.Optional;
 import javax.annotation.Nullable;
 
 public class LastSeenMessagesValidator {
-    private static final int NOT_FOUND = Integer.MIN_VALUE;
-    private LastSeenMessages lastSeenMessages = LastSeenMessages.EMPTY;
-    private final ObjectList<LastSeenMessages.Entry> pendingEntries = new ObjectArrayList<>();
+    private final int lastSeenCount;
+    private final ObjectList<LastSeenTrackedEntry> trackedMessages = new ObjectArrayList<>();
+    @Nullable
+    private MessageSignature lastPendingMessage;
 
-    public void addPending(LastSeenMessages.Entry entry) {
-        this.pendingEntries.add(entry);
+    public LastSeenMessagesValidator(int i) {
+        this.lastSeenCount = i;
+
+        for (int j = 0; j < i; j++) {
+            this.trackedMessages.add(null);
+        }
     }
 
-    public int pendingMessagesCount() {
-        return this.pendingEntries.size();
+    public void addPending(MessageSignature messageSignature) {
+        if (!messageSignature.equals(this.lastPendingMessage)) {
+            this.trackedMessages.add(new LastSeenTrackedEntry(messageSignature, true));
+            this.lastPendingMessage = messageSignature;
+        }
     }
 
-    private boolean hasDuplicateProfiles(LastSeenMessages lastSeenMessages) {
-        Set<UUID> set = new HashSet<>(lastSeenMessages.entries().size());
-
-        for (LastSeenMessages.Entry entry : lastSeenMessages.entries()) {
-            if (!set.add(entry.profileId())) {
-                return true;
-            }
-        }
-
-        return false;
+    public int trackedMessagesCount() {
+        return this.trackedMessages.size();
     }
 
-    private int calculateIndices(List<LastSeenMessages.Entry> list, int[] is, @Nullable LastSeenMessages.Entry entry) {
-        Arrays.fill(is, Integer.MIN_VALUE);
-        List<LastSeenMessages.Entry> list2 = this.lastSeenMessages.entries();
-        int i = list2.size();
-
-        for (int j = i - 1; j >= 0; j--) {
-            int k = list.indexOf(list2.get(j));
-            if (k != -1) {
-                is[k] = -j - 1;
-            }
+    public boolean applyOffset(int i) {
+        int j = this.trackedMessages.size() - this.lastSeenCount;
+        if (i >= 0 && i <= j) {
+            this.trackedMessages.removeElements(0, i);
+            return true;
+        } else {
+            return false;
         }
-
-        int l = Integer.MIN_VALUE;
-        int m = this.pendingEntries.size();
-
-        for (int n = 0; n < m; n++) {
-            LastSeenMessages.Entry entry2 = this.pendingEntries.get(n);
-            int o = list.indexOf(entry2);
-            if (o != -1) {
-                is[o] = n;
-            }
-
-            if (entry2.equals(entry)) {
-                l = n;
-            }
-        }
-
-        return l;
     }
 
-    public Set<LastSeenMessagesValidator.ErrorCondition> validateAndUpdate(LastSeenMessages.Update update) {
-        EnumSet<LastSeenMessagesValidator.ErrorCondition> enumSet = EnumSet.noneOf(LastSeenMessagesValidator.ErrorCondition.class);
-        LastSeenMessages lastSeenMessages = update.lastSeen();
-        LastSeenMessages.Entry entry = update.lastReceived().orElse(null);
-        List<LastSeenMessages.Entry> list = lastSeenMessages.entries();
-        int i = this.lastSeenMessages.entries().size();
-        int j = Integer.MIN_VALUE;
-        int k = list.size();
-        if (k < i) {
-            enumSet.add(LastSeenMessagesValidator.ErrorCondition.REMOVED_MESSAGES);
+    public Optional<LastSeenMessages> applyUpdate(LastSeenMessages.Update update) {
+        if (!this.applyOffset(update.offset())) {
+            return Optional.empty();
         }
 
-        int[] is = new int[k];
-        int l = this.calculateIndices(list, is, entry);
+        ObjectList<MessageSignature> objectList = new ObjectArrayList<>(update.acknowledged().cardinality());
+        if (update.acknowledged().length() > this.lastSeenCount) {
+            return Optional.empty();
+        }
 
-        for (int m = k - 1; m >= 0; m--) {
-            int n = is[m];
-            if (n != Integer.MIN_VALUE) {
-                if (n < j) {
-                    enumSet.add(LastSeenMessagesValidator.ErrorCondition.OUT_OF_ORDER);
-                } else {
-                    j = n;
+        for (int i = 0; i < this.lastSeenCount; i++) {
+            boolean bl = update.acknowledged().get(i);
+            LastSeenTrackedEntry lastSeenTrackedEntry = this.trackedMessages.get(i);
+            if (bl) {
+                if (lastSeenTrackedEntry == null) {
+                    return Optional.empty();
                 }
+
+                this.trackedMessages.set(i, lastSeenTrackedEntry.acknowledge());
+                objectList.add(lastSeenTrackedEntry.signature());
             } else {
-                enumSet.add(LastSeenMessagesValidator.ErrorCondition.UNKNOWN_MESSAGES);
+                if (lastSeenTrackedEntry != null && !lastSeenTrackedEntry.pending()) {
+                    return Optional.empty();
+                }
+
+                this.trackedMessages.set(i, null);
             }
         }
 
-        if (entry != null) {
-            if (l != Integer.MIN_VALUE && l >= j) {
-                j = l;
-            } else {
-                enumSet.add(LastSeenMessagesValidator.ErrorCondition.UNKNOWN_MESSAGES);
-            }
-        }
-
-        if (j >= 0) {
-            this.pendingEntries.removeElements(0, j + 1);
-        }
-
-        if (this.hasDuplicateProfiles(lastSeenMessages)) {
-            enumSet.add(LastSeenMessagesValidator.ErrorCondition.DUPLICATED_PROFILES);
-        }
-
-        this.lastSeenMessages = lastSeenMessages;
-        return enumSet;
-    }
-
-    public enum ErrorCondition {
-        OUT_OF_ORDER("messages received out of order"),
-        DUPLICATED_PROFILES("multiple entries for single profile"),
-        UNKNOWN_MESSAGES("unknown message"),
-        REMOVED_MESSAGES("previously present messages removed from context");
-
-        private final String message;
-
-        ErrorCondition(String string) {
-            this.message = string;
-        }
-
-        public String message() {
-            return this.message;
-        }
+        return Optional.of(new LastSeenMessages(objectList));
     }
 }
 

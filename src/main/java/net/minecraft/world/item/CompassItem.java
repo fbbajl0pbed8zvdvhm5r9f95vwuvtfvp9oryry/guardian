@@ -93,7 +93,7 @@ public class CompassItem extends Item implements Vanishable {
             return super.useOn(useOnContext);
         }
 
-        level.playSound(null, blockPos, SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 1.0F, 1.0F);
+        level.playSound((Player)null, blockPos, SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 1.0F, 1.0F);
         Player player = useOnContext.getPlayer();
         ItemStack itemStack = useOnContext.getItemInHand();
         boolean bl = !player.getAbilities().instabuild && itemStack.getCount() == 1;
