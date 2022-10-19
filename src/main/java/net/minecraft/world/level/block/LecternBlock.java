@@ -163,7 +163,7 @@ public class LecternBlock extends BaseEntityBlock {
         if (level.getBlockEntity(blockPos) instanceof LecternBlockEntity lecternBlockEntity) {
             lecternBlockEntity.setBook(itemStack.split(1));
             resetBookState(level, blockPos, blockState, true);
-            level.playSound(null, blockPos, SoundEvents.BOOK_PUT, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound((Player)null, blockPos, SoundEvents.BOOK_PUT, SoundSource.BLOCKS, 1.0F, 1.0F);
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
         }
     }

@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -177,7 +178,7 @@ public class PistonBaseBlock extends DirectionalBlock {
             }
 
             level.setBlock(blockPos, blockState.setValue(EXTENDED, true), 67);
-            level.playSound(null, blockPos, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.5F, level.random.nextFloat() * 0.25F + 0.6F);
+            level.playSound((Player)null, blockPos, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.5F, level.random.nextFloat() * 0.25F + 0.6F);
             level.gameEvent((Entity)null, GameEvent.PISTON_EXTEND, blockPos);
         } else if (i == 1 || i == 2) {
             BlockEntity blockEntity = level.getBlockEntity(blockPos.relative(direction));
@@ -225,7 +226,7 @@ public class PistonBaseBlock extends DirectionalBlock {
                 level.removeBlock(blockPos.relative(direction), false);
             }
 
-            level.playSound(null, blockPos, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.5F, level.random.nextFloat() * 0.15F + 0.6F);
+            level.playSound((Player)null, blockPos, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.5F, level.random.nextFloat() * 0.15F + 0.6F);
             level.gameEvent((Entity)null, GameEvent.PISTON_CONTRACT, blockPos);
         }
 

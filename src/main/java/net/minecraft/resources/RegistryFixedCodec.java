@@ -46,7 +46,7 @@ public final class RegistryFixedCodec<E> implements Codec<Holder<E>> {
             if (optional.isPresent()) {
                 return ResourceLocation.CODEC.decode(dynamicOps, object).flatMap(pair -> {
                     ResourceLocation resourceLocation = pair.getFirst();
-                    DataResult<Holder<E>> dataResult = optional.get().getOrCreateHolder(ResourceKey.create(this.registryKey, resourceLocation));
+                    DataResult<? extends Holder<E>> dataResult = optional.get().getOrCreateHolder(ResourceKey.create(this.registryKey, resourceLocation));
                     return dataResult.<Pair<Holder<E>, T>>map(holder -> Pair.of((Holder<E>)holder, (T)pair.getSecond())).setLifecycle(Lifecycle.stable());
                 });
             }

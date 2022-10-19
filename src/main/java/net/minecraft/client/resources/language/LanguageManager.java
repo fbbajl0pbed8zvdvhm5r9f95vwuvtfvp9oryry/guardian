@@ -43,7 +43,7 @@ public class LanguageManager implements ResourceManagerReloadListener {
                     }
                 }
             } catch (RuntimeException | IOException exception) {
-                LOGGER.warn("Unable to parse language metadata section of resourcepack: {}", packResources.getName(), exception);
+                LOGGER.warn("Unable to parse language metadata section of resourcepack: {}", packResources.packId(), exception);
             }
         });
         return ImmutableMap.copyOf(map);

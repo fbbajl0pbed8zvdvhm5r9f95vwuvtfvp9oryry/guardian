@@ -101,7 +101,7 @@ public class ConduitBlockEntity extends BlockEntity {
             boolean bl = updateShape(level, blockPos, list);
             if (bl != conduitBlockEntity.isActive) {
                 SoundEvent soundEvent = bl ? SoundEvents.CONDUIT_ACTIVATE : SoundEvents.CONDUIT_DEACTIVATE;
-                level.playSound(null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playSound((Player)null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
 
             conduitBlockEntity.isActive = bl;
@@ -114,12 +114,12 @@ public class ConduitBlockEntity extends BlockEntity {
 
         if (conduitBlockEntity.isActive()) {
             if (l % 80L == 0L) {
-                level.playSound(null, blockPos, SoundEvents.CONDUIT_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playSound((Player)null, blockPos, SoundEvents.CONDUIT_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
 
             if (l > conduitBlockEntity.nextAmbientSoundActivation) {
                 conduitBlockEntity.nextAmbientSoundActivation = l + 60L + level.getRandom().nextInt(40);
-                level.playSound(null, blockPos, SoundEvents.CONDUIT_AMBIENT_SHORT, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playSound((Player)null, blockPos, SoundEvents.CONDUIT_AMBIENT_SHORT, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
         }
     }

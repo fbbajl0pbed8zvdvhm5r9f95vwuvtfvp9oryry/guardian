@@ -255,15 +255,16 @@ public final class NaturalSpawner {
     @Nullable
     private static Mob getMobForSpawn(ServerLevel serverLevel, EntityType<?> entityType) {
         try {
-            if (!(entityType.create(serverLevel) instanceof Mob mob)) {
-                throw new IllegalStateException("Trying to spawn a non-mob: " + Registry.ENTITY_TYPE.getKey(entityType));
-            } else {
+            if (entityType.create(serverLevel) instanceof Mob mob) {
                 return mob;
             }
+
+            LOGGER.warn("Can't spawn entity of type: {}", Registry.ENTITY_TYPE.getKey(entityType));
         } catch (Exception exception) {
             LOGGER.warn("Failed to create mob", exception);
-            return null;
         }
+
+        return null;
     }
 
     private static boolean isValidPositionForMob(ServerLevel serverLevel, Mob mob, double d) {
@@ -416,6 +417,10 @@ public final class NaturalSpawner {
                                     entity = spawnerData.type.create(serverLevelAccessor.getLevel());
                                 } catch (Exception exception) {
                                     LOGGER.warn("Failed to create mob", exception);
+                                    continue;
+                                }
+
+                                if (entity == null) {
                                     continue;
                                 }
 

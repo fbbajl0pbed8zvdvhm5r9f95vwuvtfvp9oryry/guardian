@@ -16,6 +16,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -213,7 +214,7 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
 
     private static void playTiltSound(Level level, BlockPos blockPos, SoundEvent soundEvent) {
         float f = Mth.randomBetween(level.random, 0.8F, 1.2F);
-        level.playSound(null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, f);
+        level.playSound((Player)null, blockPos, soundEvent, SoundSource.BLOCKS, 1.0F, f);
     }
 
     private static boolean canEntityTilt(BlockPos blockPos, Entity entity) {

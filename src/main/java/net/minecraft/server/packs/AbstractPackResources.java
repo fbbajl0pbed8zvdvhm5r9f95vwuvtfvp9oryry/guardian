@@ -3,65 +3,33 @@ package net.minecraft.server.packs;
 import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.Locale;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
+import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.util.GsonHelper;
 import org.slf4j.Logger;
 
 public abstract class AbstractPackResources implements PackResources {
     private static final Logger LOGGER = LogUtils.getLogger();
-    protected final File file;
+    private final String name;
 
-    public AbstractPackResources(File file) {
-        this.file = file;
-    }
-
-    private static String getPathFromLocation(PackType packType, ResourceLocation resourceLocation) {
-        return String.format(Locale.ROOT, "%s/%s/%s", packType.getDirectory(), resourceLocation.getNamespace(), resourceLocation.getPath());
-    }
-
-    protected static String getRelativePath(File file, File file2) {
-        return file.toURI().relativize(file2.toURI()).getPath();
-    }
-
-    @Override
-    public InputStream getResource(PackType packType, ResourceLocation resourceLocation) throws IOException {
-        return this.getResource(getPathFromLocation(packType, resourceLocation));
-    }
-
-    @Override
-    public boolean hasResource(PackType packType, ResourceLocation resourceLocation) {
-        return this.hasResource(getPathFromLocation(packType, resourceLocation));
-    }
-
-    protected abstract InputStream getResource(String string) throws IOException;
-
-    @Override
-    public InputStream getRootResource(String string) throws IOException {
-        if (!string.contains("/") && !string.contains("\\")) {
-            return this.getResource(string);
-        } else {
-            throw new IllegalArgumentException("Root resources can only be filenames, not paths (no / allowed!)");
-        }
-    }
-
-    protected abstract boolean hasResource(String string);
-
-    protected void logWarning(String string) {
-        LOGGER.warn("ResourcePack: ignored non-lowercase namespace: {} in {}", string, this.file);
+    protected AbstractPackResources(String string) {
+        this.name = string;
     }
 
     @Nullable
     @Override
     public <T> T getMetadataSection(MetadataSectionSerializer<T> metadataSectionSerializer) throws IOException {
-        try (InputStream inputStream = this.getResource("pack.mcmeta")) {
+        IoSupplier<InputStream> ioSupplier = this.getRootResource("pack.mcmeta");
+        if (ioSupplier == null) {
+            return null;
+        }
+
+        try (InputStream inputStream = ioSupplier.get()) {
             return getMetadataFromStream(metadataSectionSerializer, inputStream);
         }
     }
@@ -89,8 +57,8 @@ public abstract class AbstractPackResources implements PackResources {
     }
 
     @Override
-    public String getName() {
-        return this.file.getName();
+    public String packId() {
+        return this.name;
     }
 }
 

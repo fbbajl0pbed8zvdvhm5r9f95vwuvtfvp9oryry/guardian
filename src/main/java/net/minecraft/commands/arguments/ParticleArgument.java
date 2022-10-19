@@ -10,12 +10,15 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
 public class ParticleArgument implements ArgumentType<ParticleOptions> {
@@ -23,9 +26,14 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_PARTICLE = new DynamicCommandExceptionType(
         object -> Component.translatable("particle.notFound", object)
     );
+    private final HolderLookup<ParticleType<?>> particles;
 
-    public static ParticleArgument particle() {
-        return new ParticleArgument();
+    public ParticleArgument(CommandBuildContext commandBuildContext) {
+        this.particles = commandBuildContext.holderLookup(Registry.PARTICLE_TYPE_REGISTRY);
+    }
+
+    public static ParticleArgument particle(CommandBuildContext commandBuildContext) {
+        return new ParticleArgument(commandBuildContext);
     }
 
     public static ParticleOptions getParticle(CommandContext<CommandSourceStack> commandContext, String string) {
@@ -33,7 +41,7 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
     }
 
     public ParticleOptions parse(StringReader stringReader) throws CommandSyntaxException {
-        return readParticle(stringReader);
+        return readParticle(stringReader, this.particles);
     }
 
     @Override
@@ -41,10 +49,15 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
         return EXAMPLES;
     }
 
-    public static ParticleOptions readParticle(StringReader stringReader) throws CommandSyntaxException {
-        ResourceLocation resourceLocation = ResourceLocation.read(stringReader);
-        ParticleType<?> particleType = Registry.PARTICLE_TYPE.getOptional(resourceLocation).orElseThrow(() -> ERROR_UNKNOWN_PARTICLE.create(resourceLocation));
+    public static ParticleOptions readParticle(StringReader stringReader, HolderLookup<ParticleType<?>> holderLookup) throws CommandSyntaxException {
+        ParticleType<?> particleType = readParticleType(stringReader, holderLookup);
         return readParticle(stringReader, (ParticleType<ParticleOptions>)particleType);
+    }
+
+    private static ParticleType<?> readParticleType(StringReader stringReader, HolderLookup<ParticleType<?>> holderLookup) throws CommandSyntaxException {
+        ResourceLocation resourceLocation = ResourceLocation.read(stringReader);
+        ResourceKey<ParticleType<?>> resourceKey = ResourceKey.create(Registry.PARTICLE_TYPE_REGISTRY, resourceLocation);
+        return holderLookup.get(resourceKey).orElseThrow(() -> ERROR_UNKNOWN_PARTICLE.create(resourceLocation)).value();
     }
 
     private static <T extends ParticleOptions> T readParticle(StringReader stringReader, ParticleType<T> particleType) throws CommandSyntaxException {
@@ -53,7 +66,7 @@ public class ParticleArgument implements ArgumentType<ParticleOptions> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SharedSuggestionProvider.suggestResource(Registry.PARTICLE_TYPE.keySet(), suggestionsBuilder);
+        return SharedSuggestionProvider.suggestResource(this.particles.listElements().map(ResourceKey::location), suggestionsBuilder);
     }
 }
 

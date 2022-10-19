@@ -18,7 +18,7 @@ import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.StructureAccess;
-import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureCheck;
 import net.minecraft.world.level.levelgen.structure.StructureCheckResult;
@@ -27,12 +27,12 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 public class StructureManager {
     private final LevelAccessor level;
-    private final WorldGenSettings worldGenSettings;
+    private final WorldOptions worldOptions;
     private final StructureCheck structureCheck;
 
-    public StructureManager(LevelAccessor levelAccessor, WorldGenSettings worldGenSettings, StructureCheck structureCheck) {
+    public StructureManager(LevelAccessor levelAccessor, WorldOptions worldOptions, StructureCheck structureCheck) {
         this.level = levelAccessor;
-        this.worldGenSettings = worldGenSettings;
+        this.worldOptions = worldOptions;
         this.structureCheck = structureCheck;
     }
 
@@ -40,7 +40,7 @@ public class StructureManager {
         if (worldGenRegion.getLevel() != this.level) {
             throw new IllegalStateException("Using invalid structure manager (source level: " + worldGenRegion.getLevel() + ", region: " + worldGenRegion);
         } else {
-            return new StructureManager(worldGenRegion, this.worldGenSettings, this.structureCheck);
+            return new StructureManager(worldGenRegion, this.worldOptions, this.structureCheck);
         }
     }
 
@@ -91,7 +91,7 @@ public class StructureManager {
     }
 
     public boolean shouldGenerateStructures() {
-        return this.worldGenSettings.generateStructures();
+        return this.worldOptions.generateStructures();
     }
 
     public StructureStart getStructureAt(BlockPos blockPos, Structure structure) {
@@ -113,7 +113,7 @@ public class StructureManager {
         Registry<Structure> registry = this.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY);
 
         for (StructureStart structureStart : this.startsForStructure(
-            new ChunkPos(blockPos), structure -> registry.getHolder(registry.getId(structure)).map(holder -> holder.is(tagKey)).orElse(false)
+            new ChunkPos(blockPos), structure -> registry.getHolder(registry.getId(structure)).map(reference -> reference.is(tagKey)).orElse(false)
         )) {
             if (this.structureHasPieceAt(blockPos, structureStart)) {
                 return structureStart;

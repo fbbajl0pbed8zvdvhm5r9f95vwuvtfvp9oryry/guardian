@@ -211,7 +211,7 @@ public class SculkVeinBlock extends MultifaceBlock implements SculkBehaviour, Si
                 Material material = blockState.getMaterial();
                 return material == Material.FIRE
                     ? false
-                    : material.isReplaceable() || super.stateCanBeReplaced(blockGetter, blockPos, blockPos2, direction, blockState);
+                    : blockState.canBeReplaced() || super.stateCanBeReplaced(blockGetter, blockPos, blockPos2, direction, blockState);
             } else {
                 return false;
             }

@@ -25,6 +25,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -400,8 +401,7 @@ public abstract class AbstractContainerMenu {
                 ItemStack itemStack6 = slot4.getItem();
                 ItemStack itemStack7 = this.getCarried();
                 player.updateTutorialInventoryAction(itemStack7, slot4.getItem(), clickAction);
-                if (!itemStack7.overrideStackedOnOther(slot4, clickAction, player)
-                    && !itemStack6.overrideOtherStackedOnMe(itemStack7, slot4, clickAction, player, this.createCarriedSlotAccess())) {
+                if (!this.tryItemClickBehaviourOverride(player, clickAction, slot4, itemStack6, itemStack7)) {
                     if (itemStack6.isEmpty()) {
                         if (!itemStack7.isEmpty()) {
                             int p = clickAction == ClickAction.PRIMARY ? itemStack7.getCount() : 1;
@@ -508,6 +508,14 @@ public abstract class AbstractContainerMenu {
                 }
             }
         }
+    }
+
+    private boolean tryItemClickBehaviourOverride(Player player, ClickAction clickAction, Slot slot, ItemStack itemStack, ItemStack itemStack2) {
+        FeatureFlagSet featureFlagSet = player.getLevel().enabledFeatures();
+        return itemStack2.isItemEnabled(featureFlagSet) && itemStack2.overrideStackedOnOther(slot, clickAction, player)
+            ? true
+            : itemStack.isItemEnabled(featureFlagSet)
+                && itemStack.overrideOtherStackedOnMe(itemStack2, slot, clickAction, player, this.createCarriedSlotAccess());
     }
 
     private SlotAccess createCarriedSlotAccess() {

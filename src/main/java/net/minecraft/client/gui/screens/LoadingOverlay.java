@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Optional;
@@ -19,6 +20,7 @@ import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.VanillaPackResources;
+import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.server.packs.resources.ReloadInstance;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.FastColor;
@@ -167,10 +169,13 @@ public class LoadingOverlay extends Overlay {
 
         @Override
         protected SimpleTexture.TextureImage getTextureImage(ResourceManager resourceManager) {
-            Minecraft minecraft = Minecraft.getInstance();
-            VanillaPackResources vanillaPackResources = minecraft.getClientPackSource().getVanillaPack();
+            VanillaPackResources vanillaPackResources = Minecraft.getInstance().getVanillaPackResources();
+            IoSupplier<InputStream> ioSupplier = vanillaPackResources.getResource(PackType.CLIENT_RESOURCES, LoadingOverlay.MOJANG_STUDIOS_LOGO_LOCATION);
+            if (ioSupplier == null) {
+                return new SimpleTexture.TextureImage(new FileNotFoundException(LoadingOverlay.MOJANG_STUDIOS_LOGO_LOCATION.toString()));
+            }
 
-            try (InputStream inputStream = vanillaPackResources.getResource(PackType.CLIENT_RESOURCES, LoadingOverlay.MOJANG_STUDIOS_LOGO_LOCATION)) {
+            try (InputStream inputStream = ioSupplier.get()) {
                 return new SimpleTexture.TextureImage(new TextureMetadataSection(true, true), NativeImage.read(inputStream));
             } catch (IOException iOException) {
                 return new SimpleTexture.TextureImage(iOException);

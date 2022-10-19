@@ -74,7 +74,7 @@ public class VillagerProfessionLayer<T extends LivingEntity & VillagerDataHolder
     }
 
     private ResourceLocation getResourceLocation(String string, ResourceLocation resourceLocation) {
-        return new ResourceLocation(resourceLocation.getNamespace(), "textures/entity/" + this.path + "/" + string + "/" + resourceLocation.getPath() + ".png");
+        return resourceLocation.withPath(string2 -> "textures/entity/" + this.path + "/" + string + "/" + string2 + ".png");
     }
 
     public <K> VillagerMetaDataSection.Hat getHatData(

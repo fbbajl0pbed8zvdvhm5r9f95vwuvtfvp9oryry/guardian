@@ -9,6 +9,7 @@ import java.util.Base64;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.server.packs.resources.IoSupplier;
 import org.lwjgl.glfw.GLFWNativeCocoa;
 
 @Environment(EnvType.CLIENT)
@@ -32,12 +33,14 @@ public class MacosUtil {
         nSObject.send("toggleFullScreen:", Pointer.NULL);
     }
 
-    public static void loadIcon(InputStream inputStream) throws IOException {
-        String string = Base64.getEncoder().encodeToString(inputStream.readAllBytes());
-        Client client = Client.getInstance();
-        Object object = client.sendProxy("NSData", "alloc").send("initWithBase64Encoding:", string);
-        Object object2 = client.sendProxy("NSImage", "alloc").send("initWithData:", object);
-        client.sendProxy("NSApplication", "sharedApplication").send("setApplicationIconImage:", object2);
+    public static void loadIcon(IoSupplier<InputStream> ioSupplier) throws IOException {
+        try (InputStream inputStream = ioSupplier.get()) {
+            String string = Base64.getEncoder().encodeToString(inputStream.readAllBytes());
+            Client client = Client.getInstance();
+            Object object = client.sendProxy("NSData", "alloc").send("initWithBase64Encoding:", string);
+            Object object2 = client.sendProxy("NSImage", "alloc").send("initWithData:", object);
+            client.sendProxy("NSApplication", "sharedApplication").send("setApplicationIconImage:", object2);
+        }
     }
 }
 

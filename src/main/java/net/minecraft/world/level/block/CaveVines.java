@@ -6,6 +6,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -22,7 +23,7 @@ public interface CaveVines {
         if (blockState.getValue(BERRIES)) {
             Block.popResource(level, blockPos, new ItemStack(Items.GLOW_BERRIES, 1));
             float f = Mth.randomBetween(level.random, 0.8F, 1.2F);
-            level.playSound(null, blockPos, SoundEvents.CAVE_VINES_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, f);
+            level.playSound((Player)null, blockPos, SoundEvents.CAVE_VINES_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, f);
             level.setBlock(blockPos, blockState.setValue(BERRIES, false), 2);
             return InteractionResult.sidedSuccess(level.isClientSide);
         } else {
