@@ -1236,6 +1236,10 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         T mobEntity = (T)entityType.create(this.world);
+        if (mobEntity == null) {
+            return null;
+        }
+
         mobEntity.copyPositionAndRotation(this);
         mobEntity.setBaby(this.isBaby());
         mobEntity.setAiDisabled(this.isAiDisabled());

@@ -3,8 +3,9 @@ package net.minecraft.client.gui.hud;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
-import java.util.Iterator;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.ListIterator;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,6 +20,7 @@ import net.minecraft.network.message.MessageSignatureData;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import org.slf4j.Logger;
@@ -36,18 +38,28 @@ public class ChatHud extends DrawableHelper {
     private static final int MISSING_MESSAGE_INDEX = -1;
     private static final int field_39772 = 4;
     private static final int field_39773 = 4;
+    private static final int field_40389 = 40;
+    private static final int field_40390 = 60;
+    private static final Text DELETED_MARKER_TEXT = Text.translatable("chat.deleted_marker").formatted(Formatting.GRAY, Formatting.ITALIC);
     private final MinecraftClient client;
     private final List<String> messageHistory = Lists.newArrayList();
     private final List<ChatHudLine> messages = Lists.newArrayList();
     private final List<ChatHudLine.Visible> visibleMessages = Lists.newArrayList();
     private int scrolledLines;
     private boolean hasUnreadNewMessages;
+    private final List<ChatHud.RemovalQueuedMessage> removalQueue = new ArrayList<>();
 
     public ChatHud(MinecraftClient client) {
         this.client = client;
     }
 
-    public void render(MatrixStack matrices, int currentTick) {
+    public void tickRemovalQueueIfExists() {
+        if (!this.removalQueue.isEmpty()) {
+            this.tickRemovalQueue();
+        }
+    }
+
+    public void render(MatrixStack matrices, int currentTick, int mouseX, int mouseY) {
         if (!this.isChatHidden()) {
             int i = this.getVisibleLineCount();
             int j = this.visibleMessages.size();
@@ -55,46 +67,50 @@ public class ChatHud extends DrawableHelper {
                 boolean bl = this.isChatFocused();
                 float f = (float)this.getChatScale();
                 int k = MathHelper.ceil(this.getWidth() / f);
+                int l = this.client.getWindow().getScaledHeight();
                 matrices.push();
-                matrices.translate(4.0, 8.0, 0.0);
+                matrices.translate(4.0, 0.0, 0.0);
                 matrices.scale(f, f, 1.0F);
+                int m = MathHelper.floor((l - 40) / f);
+                int n = this.getMessageIndex(this.toChatLineX(mouseX), this.toChatLineY(mouseY));
                 double d = this.client.options.getChatOpacity().getValue() * 0.9F + 0.1F;
                 double e = this.client.options.getTextBackgroundOpacity().getValue();
                 double g = this.client.options.getChatLineSpacing().getValue();
-                int l = this.getLineHeight();
+                int o = this.getLineHeight();
                 double h = -8.0 * (g + 1.0) + 4.0 * g;
-                int m = 0;
+                int p = 0;
 
-                for (int n = 0; n + this.scrolledLines < this.visibleMessages.size() && n < i; n++) {
-                    ChatHudLine.Visible visible = this.visibleMessages.get(n + this.scrolledLines);
+                for (int q = 0; q + this.scrolledLines < this.visibleMessages.size() && q < i; q++) {
+                    int r = q + this.scrolledLines;
+                    ChatHudLine.Visible visible = this.visibleMessages.get(r);
                     if (visible != null) {
-                        int o = currentTick - visible.addedTime();
-                        if (o < 200 || bl) {
-                            double p = bl ? 1.0 : getMessageOpacityMultiplier(o);
-                            int q = (int)(255.0 * p * d);
-                            int r = (int)(255.0 * p * e);
-                            m++;
-                            if (q > 3) {
-                                int s = 0;
-                                int t = -n * l;
-                                int u = (int)(t + h);
+                        int s = currentTick - visible.addedTime();
+                        if (s < 200 || bl) {
+                            double t = bl ? 1.0 : getMessageOpacityMultiplier(s);
+                            int u = (int)(255.0 * t * d);
+                            int v = (int)(255.0 * t * e);
+                            p++;
+                            if (u > 3) {
+                                int w = 0;
+                                int x = m - q * o;
+                                int y = (int)(x + h);
                                 matrices.push();
                                 matrices.translate(0.0, 0.0, 50.0);
-                                fill(matrices, -4, t - l, 0 + k + 4 + 4, t, r << 24);
+                                fill(matrices, -4, x - o, 0 + k + 4 + 4, x, v << 24);
                                 MessageIndicator messageIndicator = visible.indicator();
                                 if (messageIndicator != null) {
-                                    int v = messageIndicator.indicatorColor() | q << 24;
-                                    fill(matrices, -4, t - l, -2, t, v);
-                                    if (bl && visible.endOfEntry() && messageIndicator.icon() != null) {
-                                        int w = this.getIndicatorX(visible);
-                                        int x = u + 9;
-                                        this.drawIndicatorIcon(matrices, w, x, messageIndicator.icon());
+                                    int z = messageIndicator.indicatorColor() | u << 24;
+                                    fill(matrices, -4, x - o, -2, x, z);
+                                    if (r == n && messageIndicator.icon() != null) {
+                                        int ab = this.getIndicatorX(visible);
+                                        int bb = y + 9;
+                                        this.drawIndicatorIcon(matrices, ab, bb, messageIndicator.icon());
                                     }
                                 }
 
                                 RenderSystem.enableBlend();
                                 matrices.translate(0.0, 0.0, 50.0);
-                                this.client.textRenderer.drawWithShadow(matrices, visible.content(), 0.0F, u, 16777215 + (q << 24));
+                                this.client.textRenderer.drawWithShadow(matrices, visible.content(), 0.0F, y, 16777215 + (u << 24));
                                 RenderSystem.disableBlend();
                                 matrices.pop();
                             }
@@ -102,32 +118,32 @@ public class ChatHud extends DrawableHelper {
                     }
                 }
 
-                long y = this.client.getMessageHandler().getUnprocessedMessageCount();
-                if (y > 0L) {
-                    int z = (int)(128.0 * d);
-                    int ab = (int)(255.0 * e);
+                long cb = this.client.getMessageHandler().getUnprocessedMessageCount();
+                if (cb > 0L) {
+                    int db = (int)(128.0 * d);
+                    int eb = (int)(255.0 * e);
                     matrices.push();
-                    matrices.translate(0.0, 0.0, 50.0);
-                    fill(matrices, -2, 0, k + 4, 9, ab << 24);
+                    matrices.translate(0.0, m, 50.0);
+                    fill(matrices, -2, 0, k + 4, 9, eb << 24);
                     RenderSystem.enableBlend();
                     matrices.translate(0.0, 0.0, 50.0);
-                    this.client.textRenderer.drawWithShadow(matrices, Text.translatable("chat.queue", y), 0.0F, 1.0F, 16777215 + (z << 24));
+                    this.client.textRenderer.drawWithShadow(matrices, Text.translatable("chat.queue", cb), 0.0F, 1.0F, 16777215 + (db << 24));
                     matrices.pop();
                     RenderSystem.disableBlend();
                 }
 
                 if (bl) {
-                    int bb = this.getLineHeight();
-                    int cb = j * bb;
-                    int db = m * bb;
-                    int eb = this.scrolledLines * db / j;
-                    int fb = db * db / cb;
-                    if (cb != db) {
-                        int gb = eb > 0 ? 170 : 96;
-                        int hb = this.hasUnreadNewMessages ? 13382451 : 3355562;
-                        int ib = k + 4;
-                        fill(matrices, ib, -eb, ib + 2, -eb - fb, hb + (gb << 24));
-                        fill(matrices, ib + 2, -eb, ib + 1, -eb - fb, 13421772 + (gb << 24));
+                    int fb = this.getLineHeight();
+                    int gb = j * fb;
+                    int hb = p * fb;
+                    int ib = this.scrolledLines * hb / j - m;
+                    int jb = hb * hb / gb;
+                    if (gb != hb) {
+                        int kb = ib > 0 ? 170 : 96;
+                        int lb = this.hasUnreadNewMessages ? 13382451 : 3355562;
+                        int mb = k + 4;
+                        fill(matrices, mb, -ib, mb + 2, -ib - jb, lb + (kb << 24));
+                        fill(matrices, mb + 2, -ib, mb + 1, -ib - jb, 13421772 + (kb << 24));
                     }
                 }
 
@@ -159,6 +175,7 @@ public class ChatHud extends DrawableHelper {
 
     public void clear(boolean clearHistory) {
         this.client.getMessageHandler().processAll();
+        this.removalQueue.clear();
         this.visibleMessages.clear();
         this.messages.clear();
         if (clearHistory) {
@@ -171,6 +188,7 @@ public class ChatHud extends DrawableHelper {
     }
 
     public void addMessage(Text message, @Nullable MessageSignatureData signature, @Nullable MessageIndicator indicator) {
+        this.logChatMessage(message, indicator);
         this.addMessage(message, signature, this.client.inGameHud.getTicks(), indicator, false);
     }
 
@@ -185,7 +203,6 @@ public class ChatHud extends DrawableHelper {
     }
 
     private void addMessage(Text message, @Nullable MessageSignatureData signature, int ticks, @Nullable MessageIndicator indicator, boolean refresh) {
-        this.logChatMessage(message, indicator);
         int i = MathHelper.floor(this.getWidth() / this.getChatScale());
         if (indicator != null && indicator.icon() != null) {
             i -= indicator.icon().width + 4 + 2;
@@ -218,18 +235,42 @@ public class ChatHud extends DrawableHelper {
         }
     }
 
-    public void hideMessage(MessageSignatureData signature) {
-        Iterator<ChatHudLine> iterator = this.messages.iterator();
+    private void tickRemovalQueue() {
+        int i = this.client.inGameHud.getTicks();
+        this.removalQueue.removeIf(message -> i >= message.deletableAfter() ? this.queueForRemoval(message.signature()) == null : false);
+    }
 
-        while (iterator.hasNext()) {
-            MessageSignatureData messageSignatureData = iterator.next().headerSignature();
-            if (messageSignatureData != null && messageSignatureData.equals(signature)) {
-                iterator.remove();
-                break;
+    public void removeMessage(MessageSignatureData signature) {
+        ChatHud.RemovalQueuedMessage removalQueuedMessage = this.queueForRemoval(signature);
+        if (removalQueuedMessage != null) {
+            this.removalQueue.add(removalQueuedMessage);
+        }
+    }
+
+    @Nullable
+    private ChatHud.RemovalQueuedMessage queueForRemoval(MessageSignatureData signature) {
+        int i = this.client.inGameHud.getTicks();
+        ListIterator<ChatHudLine> listIterator = this.messages.listIterator();
+
+        while (listIterator.hasNext()) {
+            ChatHudLine chatHudLine = listIterator.next();
+            if (signature.equals(chatHudLine.signature())) {
+                int j = chatHudLine.creationTick() + 60;
+                if (i >= j) {
+                    listIterator.set(this.createRemovalMarker(chatHudLine));
+                    this.refresh();
+                    return null;
+                }
+
+                return new ChatHud.RemovalQueuedMessage(signature, j);
             }
         }
 
-        this.refresh();
+        return null;
+    }
+
+    private ChatHudLine createRemovalMarker(ChatHudLine original) {
+        return new ChatHudLine(original.creationTick(), DELETED_MARKER_TEXT, null, MessageIndicator.system());
     }
 
     public void reset() {
@@ -242,7 +283,7 @@ public class ChatHud extends DrawableHelper {
 
         for (int i = this.messages.size() - 1; i >= 0; i--) {
             ChatHudLine chatHudLine = this.messages.get(i);
-            this.addMessage(chatHudLine.content(), chatHudLine.headerSignature(), chatHudLine.creationTick(), chatHudLine.indicator(), true);
+            this.addMessage(chatHudLine.content(), chatHudLine.signature(), chatHudLine.creationTick(), chatHudLine.indicator(), true);
         }
     }
 
@@ -297,15 +338,11 @@ public class ChatHud extends DrawableHelper {
     @Nullable
     public Style getTextStyleAt(double x, double y) {
         double d = this.toChatLineX(x);
-        if (!(d < 0.0) && !(d > MathHelper.floor(this.getWidth() / this.getChatScale()))) {
-            double e = this.toChatLineY(y);
-            int i = this.getMessageIndex(e);
-            if (i >= 0 && i < this.visibleMessages.size()) {
-                ChatHudLine.Visible visible = this.visibleMessages.get(i);
-                return this.client.textRenderer.getTextHandler().getStyleAt(visible.content(), MathHelper.floor(d));
-            } else {
-                return null;
-            }
+        double e = this.toChatLineY(y);
+        int i = this.getMessageLineIndex(d, e);
+        if (i >= 0 && i < this.visibleMessages.size()) {
+            ChatHudLine.Visible visible = this.visibleMessages.get(i);
+            return this.client.textRenderer.getTextHandler().getStyleAt(visible.content(), MathHelper.floor(d));
         } else {
             return null;
         }
@@ -315,7 +352,7 @@ public class ChatHud extends DrawableHelper {
     public MessageIndicator getIndicatorAt(double mouseX, double mouseY) {
         double d = this.toChatLineX(mouseX);
         double e = this.toChatLineY(mouseY);
-        int i = this.getMessageIndex(e);
+        int i = this.getMessageIndex(d, e);
         if (i >= 0 && i < this.visibleMessages.size()) {
             ChatHudLine.Visible visible = this.visibleMessages.get(i);
             MessageIndicator messageIndicator = visible.indicator();
@@ -351,29 +388,45 @@ public class ChatHud extends DrawableHelper {
         return d / (this.getChatScale() * (this.client.options.getChatLineSpacing().getValue() + 1.0));
     }
 
-    private int getMessageIndex(double y) {
-        if (this.isChatFocused() && !this.client.options.hudHidden && !this.isChatHidden()) {
-            int i = Math.min(this.getVisibleLineCount(), this.visibleMessages.size());
-            if (y >= 0.0 && y < 9 * i + i) {
-                int j = MathHelper.floor(y / 9.0 + this.scrolledLines);
-                if (j >= 0 && j < this.visibleMessages.size()) {
-                    return j;
-                }
+    private int getMessageIndex(double chatLineX, double chatLineY) {
+        int i = this.getMessageLineIndex(chatLineX, chatLineY);
+        if (i == -1) {
+            return -1;
+        }
+
+        while (i >= 0) {
+            if (this.visibleMessages.get(i).endOfEntry()) {
+                return i;
             }
 
-            return -1;
+            i--;
+        }
+
+        return i;
+    }
+
+    private int getMessageLineIndex(double chatLineX, double chatLineY) {
+        if (this.isChatFocused() && !this.client.options.hudHidden && !this.isChatHidden()) {
+            if (!(chatLineX < -4.0) && !(chatLineX > MathHelper.floor(this.getWidth() / this.getChatScale()))) {
+                int i = Math.min(this.getVisibleLineCount(), this.visibleMessages.size());
+                if (chatLineY >= 0.0 && chatLineY < 9 * i + i) {
+                    int j = MathHelper.floor(chatLineY / 9.0 + this.scrolledLines);
+                    if (j >= 0 && j < this.visibleMessages.size()) {
+                        return j;
+                    }
+                }
+
+                return -1;
+            } else {
+                return -1;
+            }
         } else {
             return -1;
         }
     }
 
-    @Nullable
-    public ChatScreen getChatScreen() {
-        return this.client.currentScreen instanceof ChatScreen chatScreen ? chatScreen : null;
-    }
-
     private boolean isChatFocused() {
-        return this.getChatScreen() != null;
+        return this.client.currentScreen instanceof ChatScreen;
     }
 
     public int getWidth() {
@@ -412,6 +465,10 @@ public class ChatHud extends DrawableHelper {
 
     private int getLineHeight() {
         return (int)(9.0 * (this.client.options.getChatLineSpacing().getValue() + 1.0));
+    }
+
+    @Environment(EnvType.CLIENT)
+    record RemovalQueuedMessage(MessageSignatureData signature, int deletableAfter) {
     }
 }
 

@@ -26,6 +26,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.RotationPropertyHelper;
 import net.minecraft.util.math.Vec3f;
 import net.minecraft.util.registry.RegistryEntry;
 import net.minecraft.util.registry.RegistryKey;
@@ -73,7 +74,7 @@ public class BannerBlockEntityRenderer implements BlockEntityRenderer<BannerBloc
             BlockState blockState = bannerBlockEntity.getCachedState();
             if (blockState.getBlock() instanceof BannerBlock) {
                 matrixStack.translate(0.5, 0.5, 0.5);
-                float h = -blockState.get(BannerBlock.ROTATION) * 360 / 16.0F;
+                float h = -RotationPropertyHelper.toDegrees(blockState.get(BannerBlock.ROTATION));
                 matrixStack.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(h));
                 this.pillar.visible = true;
             } else {

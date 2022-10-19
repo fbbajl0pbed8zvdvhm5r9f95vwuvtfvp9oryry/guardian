@@ -76,7 +76,7 @@ public class VillagerClothingFeatureRenderer<T extends LivingEntity & VillagerDa
     }
 
     private Identifier findTexture(String keyType, Identifier keyId) {
-        return new Identifier(keyId.getNamespace(), "textures/entity/" + this.entityType + "/" + keyType + "/" + keyId.getPath() + ".png");
+        return keyId.withPath(string2 -> "textures/entity/" + this.entityType + "/" + keyType + "/" + string2 + ".png");
     }
 
     public <K> VillagerResourceMetadata.HatType getHatType(

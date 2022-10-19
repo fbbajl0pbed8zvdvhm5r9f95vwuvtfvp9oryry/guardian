@@ -75,14 +75,7 @@ public final class RegistryElementCodec<E> implements Codec<RegistryEntry<E>> {
 
             Pair<Identifier, T> pair = dataResult.result().get();
             RegistryKey<E> registryKey = RegistryKey.of(this.registryRef, pair.getFirst());
-            Optional<RegistryLoader.LoaderAccess> optional2 = registryOps.getLoaderAccess();
-            if (optional2.isPresent()) {
-                return optional2.get()
-                    .load(this.registryRef, this.elementCodec, registryKey, registryOps.getEntryOps())
-                    .map(entry -> Pair.of((RegistryEntry<E>)entry, pair.getSecond()));
-            }
-
-            DataResult<RegistryEntry<E>> dataResult2 = registry.getOrCreateEntryDataResult(registryKey);
+            DataResult<? extends RegistryEntry<E>> dataResult2 = registry.getOrCreateEntryDataResult(registryKey);
             return dataResult2.<Pair<RegistryEntry<E>, T>>map(entry -> Pair.of((RegistryEntry<E>)entry, pair.getSecond())).setLifecycle(Lifecycle.stable());
         } else {
             return this.elementCodec.decode(ops, input).map(pairx -> pairx.mapFirst(RegistryEntry::of));

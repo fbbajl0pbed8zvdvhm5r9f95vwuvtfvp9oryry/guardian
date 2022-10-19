@@ -68,7 +68,7 @@ public class TurtleEggBlock extends Block {
     }
 
     private void breakEgg(World world, BlockPos pos, BlockState state) {
-        world.playSound(null, pos, SoundEvents.ENTITY_TURTLE_EGG_BREAK, SoundCategory.BLOCKS, 0.7F, 0.9F + world.random.nextFloat() * 0.2F);
+        world.playSound((PlayerEntity)null, pos, SoundEvents.ENTITY_TURTLE_EGG_BREAK, SoundCategory.BLOCKS, 0.7F, 0.9F + world.random.nextFloat() * 0.2F);
         int i = state.get(EGGS);
         if (i <= 1) {
             world.breakBlock(pos, false);
@@ -84,19 +84,21 @@ public class TurtleEggBlock extends Block {
         if (this.shouldHatchProgress(world) && isSandBelow(world, pos)) {
             int i = state.get(HATCH);
             if (i < 2) {
-                world.playSound(null, pos, SoundEvents.ENTITY_TURTLE_EGG_CRACK, SoundCategory.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
+                world.playSound((PlayerEntity)null, pos, SoundEvents.ENTITY_TURTLE_EGG_CRACK, SoundCategory.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
                 world.setBlockState(pos, state.with(HATCH, i + 1), Block.NOTIFY_LISTENERS);
             } else {
-                world.playSound(null, pos, SoundEvents.ENTITY_TURTLE_EGG_HATCH, SoundCategory.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
+                world.playSound((PlayerEntity)null, pos, SoundEvents.ENTITY_TURTLE_EGG_HATCH, SoundCategory.BLOCKS, 0.7F, 0.9F + random.nextFloat() * 0.2F);
                 world.removeBlock(pos, false);
 
                 for (int j = 0; j < state.get(EGGS); j++) {
                     world.syncWorldEvent(WorldEvents.BLOCK_BROKEN, pos, Block.getRawIdFromState(state));
                     TurtleEntity turtleEntity = EntityType.TURTLE.create(world);
-                    turtleEntity.setBreedingAge(-24000);
-                    turtleEntity.setHomePos(pos);
-                    turtleEntity.refreshPositionAndAngles(pos.getX() + 0.3 + j * 0.2, pos.getY(), pos.getZ() + 0.3, 0.0F, 0.0F);
-                    world.spawnEntity(turtleEntity);
+                    if (turtleEntity != null) {
+                        turtleEntity.setBreedingAge(-24000);
+                        turtleEntity.setHomePos(pos);
+                        turtleEntity.refreshPositionAndAngles(pos.getX() + 0.3 + j * 0.2, pos.getY(), pos.getZ() + 0.3, 0.0F, 0.0F);
+                        world.spawnEntity(turtleEntity);
+                    }
                 }
             }
         }

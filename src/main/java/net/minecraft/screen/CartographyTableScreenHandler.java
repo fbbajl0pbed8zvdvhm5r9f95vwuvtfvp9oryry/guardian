@@ -72,7 +72,7 @@ public class CartographyTableScreenHandler extends ScreenHandler {
                 context.run((world, pos) -> {
                     long l = world.getTime();
                     if (CartographyTableScreenHandler.this.lastTakeResultTime != l) {
-                        world.playSound(null, pos, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                        world.playSound((PlayerEntity)null, pos, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundCategory.BLOCKS, 1.0F, 1.0F);
                         CartographyTableScreenHandler.this.lastTakeResultTime = l;
                     }
                 });

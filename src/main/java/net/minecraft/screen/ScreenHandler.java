@@ -21,6 +21,7 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.StackReference;
 import net.minecraft.item.ItemStack;
+import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -649,8 +650,7 @@ public abstract class ScreenHandler {
                 ItemStack itemStack6 = slot4.getStack();
                 ItemStack itemStack7 = this.getCursorStack();
                 player.onPickupSlotClick(itemStack7, slot4.getStack(), clickType);
-                if (!itemStack7.onStackClicked(slot4, clickType, player)
-                    && !itemStack6.onClicked(itemStack7, slot4, clickType, player, this.getCursorStackReference())) {
+                if (!this.method_45409(player, clickType, slot4, itemStack6, itemStack7)) {
                     if (itemStack6.isEmpty()) {
                         if (!itemStack7.isEmpty()) {
                             int n = clickType == ClickType.LEFT ? itemStack7.getCount() : 1;
@@ -759,6 +759,13 @@ public abstract class ScreenHandler {
                 }
             }
         }
+    }
+
+    private boolean method_45409(PlayerEntity playerEntity, ClickType clickType, Slot slot, ItemStack itemStack, ItemStack itemStack2) {
+        FeatureSet featureSet = playerEntity.getWorld().getEnabledFeatures();
+        return itemStack2.isItemEnabled(featureSet) && itemStack2.onStackClicked(slot, clickType, playerEntity)
+            ? true
+            : itemStack.isItemEnabled(featureSet) && itemStack.onClicked(itemStack2, slot, clickType, playerEntity, this.getCursorStackReference());
     }
 
     /**

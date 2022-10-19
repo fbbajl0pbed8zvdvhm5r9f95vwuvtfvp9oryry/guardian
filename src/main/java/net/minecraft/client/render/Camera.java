@@ -79,7 +79,7 @@ public class Camera {
             h *= 0.1F;
             Vec3d vec3d = this.pos.add(f, g, h);
             Vec3d vec3d2 = new Vec3d(
-                this.pos.x - this.horizontalPlane.getX() * desiredCameraDistance + f + h,
+                this.pos.x - this.horizontalPlane.getX() * desiredCameraDistance + f,
                 this.pos.y - this.horizontalPlane.getY() * desiredCameraDistance + g,
                 this.pos.z - this.horizontalPlane.getZ() * desiredCameraDistance + h
             );

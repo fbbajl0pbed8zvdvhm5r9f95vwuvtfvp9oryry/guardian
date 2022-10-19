@@ -70,7 +70,7 @@ public class StonecutterScreenHandler extends ScreenHandler {
                 context.run((world, pos) -> {
                     long l = world.getTime();
                     if (StonecutterScreenHandler.this.lastTakeTime != l) {
-                        world.playSound(null, pos, SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                        world.playSound((PlayerEntity)null, pos, SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundCategory.BLOCKS, 1.0F, 1.0F);
                         StonecutterScreenHandler.this.lastTakeTime = l;
                     }
                 });
@@ -147,8 +147,13 @@ public class StonecutterScreenHandler extends ScreenHandler {
     void populateResult() {
         if (!this.availableRecipes.isEmpty() && this.isInBounds(this.selectedRecipe.get())) {
             StonecuttingRecipe stonecuttingRecipe = this.availableRecipes.get(this.selectedRecipe.get());
-            this.output.setLastRecipe(stonecuttingRecipe);
-            this.outputSlot.setStack(stonecuttingRecipe.craft(this.input));
+            ItemStack itemStack = stonecuttingRecipe.craft(this.input);
+            if (itemStack.isItemEnabled(this.world.getEnabledFeatures())) {
+                this.output.setLastRecipe(stonecuttingRecipe);
+                this.outputSlot.setStack(itemStack);
+            } else {
+                this.outputSlot.setStack(ItemStack.EMPTY);
+            }
         } else {
             this.outputSlot.setStack(ItemStack.EMPTY);
         }

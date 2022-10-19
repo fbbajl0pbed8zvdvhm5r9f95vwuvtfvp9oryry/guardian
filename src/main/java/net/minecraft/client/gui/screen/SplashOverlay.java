@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Optional;
@@ -16,6 +17,7 @@ import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.ResourceTexture;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.resource.DefaultResourcePack;
+import net.minecraft.resource.InputSupplier;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceReload;
 import net.minecraft.resource.ResourceType;
@@ -165,10 +167,13 @@ public class SplashOverlay extends Overlay {
 
         @Override
         protected ResourceTexture.TextureData loadTextureData(ResourceManager resourceManager) {
-            MinecraftClient minecraftClient = MinecraftClient.getInstance();
-            DefaultResourcePack defaultResourcePack = minecraftClient.getResourcePackProvider().getPack();
+            DefaultResourcePack defaultResourcePack = MinecraftClient.getInstance().getDefaultResourcePack();
+            InputSupplier<InputStream> inputSupplier = defaultResourcePack.open(ResourceType.CLIENT_RESOURCES, SplashOverlay.LOGO);
+            if (inputSupplier == null) {
+                return new ResourceTexture.TextureData(new FileNotFoundException(SplashOverlay.LOGO.toString()));
+            }
 
-            try (InputStream inputStream = defaultResourcePack.open(ResourceType.CLIENT_RESOURCES, SplashOverlay.LOGO)) {
+            try (InputStream inputStream = inputSupplier.get()) {
                 return new ResourceTexture.TextureData(new TextureResourceMetadata(true, true), NativeImage.read(inputStream));
             } catch (IOException iOException) {
                 return new ResourceTexture.TextureData(iOException);

@@ -82,7 +82,7 @@ public class TrueTypeFontLoader implements FontLoader {
         STBTTFontinfo sTBTTFontinfo = null;
         ByteBuffer byteBuffer = null;
 
-        try (InputStream inputStream = manager.open(new Identifier(this.filename.getNamespace(), "font/" + this.filename.getPath()))) {
+        try (InputStream inputStream = manager.open(this.filename.withPrefixedPath("font/"))) {
             LOGGER.debug("Loading font {}", this.filename);
             sTBTTFontinfo = STBTTFontinfo.malloc();
             byteBuffer = TextureUtil.readResource(inputStream);

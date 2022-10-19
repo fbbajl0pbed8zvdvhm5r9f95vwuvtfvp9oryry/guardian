@@ -163,7 +163,7 @@ public class LecternBlock extends BlockWithEntity {
         if (world.getBlockEntity(pos) instanceof LecternBlockEntity lecternBlockEntity) {
             lecternBlockEntity.setBook(stack.split(1));
             setHasBook(world, pos, state, true);
-            world.playSound(null, pos, SoundEvents.ITEM_BOOK_PUT, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound((PlayerEntity)null, pos, SoundEvents.ITEM_BOOK_PUT, SoundCategory.BLOCKS, 1.0F, 1.0F);
             world.emitGameEvent(player, GameEvent.BLOCK_CHANGE, pos);
         }
     }
@@ -175,7 +175,7 @@ public class LecternBlock extends BlockWithEntity {
 
     public static void setPowered(World world, BlockPos pos, BlockState state) {
         setPowered(world, pos, state, true);
-        world.createAndScheduleBlockTick(pos, state.getBlock(), 2);
+        world.scheduleBlockTick(pos, state.getBlock(), 2);
         world.syncWorldEvent(WorldEvents.LECTERN_BOOK_PAGE_TURNED, pos, 0);
     }
 

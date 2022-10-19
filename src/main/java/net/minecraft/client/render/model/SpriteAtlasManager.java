@@ -1,36 +1,100 @@
 package net.minecraft.client.render.model;
 
-import java.util.Collection;
 import java.util.Map;
+import java.util.Map.Entry;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
-import net.minecraft.client.util.SpriteIdentifier;
+import net.minecraft.client.texture.SpriteLoader;
+import net.minecraft.client.texture.TextureManager;
+import net.minecraft.resource.Resource;
+import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class SpriteAtlasManager implements AutoCloseable {
-    private final Map<Identifier, SpriteAtlasTexture> atlases;
+    private final Map<Identifier, SpriteAtlasManager.Atlas> atlases;
 
-    public SpriteAtlasManager(Collection<SpriteAtlasTexture> atlases) {
-        this.atlases = atlases.stream().collect(Collectors.toMap(SpriteAtlasTexture::getId, Function.identity()));
+    public SpriteAtlasManager(Map<Identifier, SpriteAtlasManager.SpriteResourceLoader> loaders, TextureManager textureManager) {
+        this.atlases = loaders.entrySet().stream().collect(Collectors.toMap(Entry::getKey, entry -> {
+            SpriteAtlasTexture spriteAtlasTexture = new SpriteAtlasTexture(entry.getKey());
+            textureManager.registerTexture(entry.getKey(), spriteAtlasTexture);
+            return new SpriteAtlasManager.Atlas(spriteAtlasTexture, entry.getValue());
+        }));
     }
 
     public SpriteAtlasTexture getAtlas(Identifier id) {
-        return this.atlases.get(id);
-    }
-
-    public Sprite getSprite(SpriteIdentifier id) {
-        return this.atlases.get(id.getAtlasId()).getSprite(id.getTextureId());
+        return this.atlases.get(id).atlas();
     }
 
     @Override
     public void close() {
-        this.atlases.values().forEach(SpriteAtlasTexture::clear);
+        this.atlases.values().forEach(SpriteAtlasManager.Atlas::close);
         this.atlases.clear();
+    }
+
+    public Map<Identifier, CompletableFuture<SpriteAtlasManager.AtlasPreparation>> reload(ResourceManager resourceManager, int mipmapLevels, Executor executor) {
+        return this.atlases
+            .entrySet()
+            .stream()
+            .collect(
+                Collectors.toMap(
+                    Entry::getKey,
+                    entry -> {
+                        SpriteAtlasManager.Atlas atlas = entry.getValue();
+                        return CompletableFuture.<Map<Identifier, Resource>>supplyAsync(() -> atlas.loader.apply(resourceManager), executor)
+                            .thenCompose(sprites -> SpriteLoader.fromAtlas(atlas.atlas).stitch((Map<Identifier, Resource>)sprites, mipmapLevels, executor))
+                            .thenApply(stitchResult -> new SpriteAtlasManager.AtlasPreparation(atlas.atlas, stitchResult));
+                    }
+                )
+            );
+    }
+
+    @Environment(EnvType.CLIENT)
+    record Atlas(SpriteAtlasTexture atlas, SpriteAtlasManager.SpriteResourceLoader loader) implements AutoCloseable {
+        @Override
+        public void close() {
+            this.atlas.clear();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class AtlasPreparation {
+        private final SpriteAtlasTexture atlasTexture;
+        private final SpriteLoader.StitchResult stitchResult;
+
+        public AtlasPreparation(SpriteAtlasTexture atlasTexture, SpriteLoader.StitchResult stitchResult) {
+            this.atlasTexture = atlasTexture;
+            this.stitchResult = stitchResult;
+        }
+
+        @Nullable
+        public Sprite getSprite(Identifier id) {
+            return this.stitchResult.regions().get(id);
+        }
+
+        public Sprite getMissingSprite() {
+            return this.stitchResult.missing();
+        }
+
+        public CompletableFuture<Void> whenComplete() {
+            return this.stitchResult.readyForUpload();
+        }
+
+        public void upload() {
+            this.atlasTexture.upload(this.stitchResult);
+        }
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    public interface SpriteResourceLoader extends Function<ResourceManager, Map<Identifier, Resource>> {
     }
 }
 

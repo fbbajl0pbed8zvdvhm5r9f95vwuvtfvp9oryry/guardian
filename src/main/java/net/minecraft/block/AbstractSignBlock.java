@@ -43,7 +43,7 @@ public abstract class AbstractSignBlock extends BlockWithEntity implements Water
         BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos
     ) {
         if (state.get(WATERLOGGED)) {
-            world.createAndScheduleFluidTick(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
+            world.scheduleFluidTick(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
         }
 
         return super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
@@ -82,16 +82,16 @@ public abstract class AbstractSignBlock extends BlockWithEntity implements Water
                 if (bl4) {
                     boolean bl6;
                     if (bl2) {
-                        world.playSound(null, pos, SoundEvents.ITEM_GLOW_INK_SAC_USE, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                        world.playSound((PlayerEntity)null, pos, SoundEvents.ITEM_GLOW_INK_SAC_USE, SoundCategory.BLOCKS, 1.0F, 1.0F);
                         bl6 = signBlockEntity.setGlowingText(true);
                         if (player instanceof ServerPlayerEntity) {
                             Criteria.ITEM_USED_ON_BLOCK.trigger((ServerPlayerEntity)player, pos, itemStack);
                         }
                     } else if (bl3) {
-                        world.playSound(null, pos, SoundEvents.ITEM_INK_SAC_USE, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                        world.playSound((PlayerEntity)null, pos, SoundEvents.ITEM_INK_SAC_USE, SoundCategory.BLOCKS, 1.0F, 1.0F);
                         bl6 = signBlockEntity.setGlowingText(false);
                     } else {
-                        world.playSound(null, pos, SoundEvents.ITEM_DYE_USE, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                        world.playSound((PlayerEntity)null, pos, SoundEvents.ITEM_DYE_USE, SoundCategory.BLOCKS, 1.0F, 1.0F);
                         bl6 = signBlockEntity.setTextColor(((DyeItem)item).getColor());
                     }
 
@@ -118,6 +118,17 @@ public abstract class AbstractSignBlock extends BlockWithEntity implements Water
 
     public SignType getSignType() {
         return this.type;
+    }
+
+    public static SignType getSignType(Block block) {
+        SignType signType;
+        if (block instanceof AbstractSignBlock) {
+            signType = ((AbstractSignBlock)block).getSignType();
+        } else {
+            signType = SignType.OAK;
+        }
+
+        return signType;
     }
 }
 

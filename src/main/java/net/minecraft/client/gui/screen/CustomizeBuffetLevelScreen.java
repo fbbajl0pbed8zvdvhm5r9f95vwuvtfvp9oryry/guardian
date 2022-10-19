@@ -36,9 +36,9 @@ public class CustomizeBuffetLevelScreen extends Screen {
         super(Text.translatable("createWorld.customize.buffet.title"));
         this.parent = parent;
         this.onDone = onDone;
-        this.biomeRegistry = generatorOptionsHolder.dynamicRegistryManager().get(Registry.BIOME_KEY);
+        this.biomeRegistry = generatorOptionsHolder.getCombinedRegistryManager().get(Registry.BIOME_KEY);
         RegistryEntry<Biome> registryEntry = this.biomeRegistry.getEntry(BiomeKeys.PLAINS).or(() -> this.biomeRegistry.streamEntries().findAny()).orElseThrow();
-        this.biome = generatorOptionsHolder.generatorOptions().getChunkGenerator().getBiomeSource().getBiomes().stream().findFirst().orElse(registryEntry);
+        this.biome = generatorOptionsHolder.selectedDimensions().getChunkGenerator().getBiomeSource().getBiomes().stream().findFirst().orElse(registryEntry);
     }
 
     @Override

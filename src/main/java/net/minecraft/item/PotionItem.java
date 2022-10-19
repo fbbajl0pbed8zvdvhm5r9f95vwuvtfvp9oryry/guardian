@@ -11,7 +11,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.potion.Potion;
 import net.minecraft.potion.PotionUtil;
 import net.minecraft.potion.Potions;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -25,10 +24,8 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.UseAction;
-import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.registry.Registry;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 
@@ -90,7 +87,7 @@ public class PotionItem extends Item {
         ItemStack itemStack = context.getStack();
         BlockState blockState = world.getBlockState(blockPos);
         if (context.getSide() != Direction.DOWN && blockState.isIn(BlockTags.CONVERTABLE_TO_MUD) && PotionUtil.getPotion(itemStack) == Potions.WATER) {
-            world.playSound(null, blockPos, SoundEvents.ENTITY_GENERIC_SPLASH, SoundCategory.PLAYERS, 1.0F, 1.0F);
+            world.playSound((PlayerEntity)null, blockPos, SoundEvents.ENTITY_GENERIC_SPLASH, SoundCategory.BLOCKS, 1.0F, 1.0F);
             playerEntity.setStackInHand(context.getHand(), ItemUsage.exchangeStack(itemStack, playerEntity, new ItemStack(Items.GLASS_BOTTLE)));
             playerEntity.incrementStat(Stats.USED.getOrCreateStat(itemStack.getItem()));
             if (!world.isClient) {
@@ -111,7 +108,7 @@ public class PotionItem extends Item {
                 }
             }
 
-            world.playSound(null, blockPos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound((PlayerEntity)null, blockPos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
             world.emitGameEvent((Entity)null, GameEvent.FLUID_PLACE, blockPos);
             world.setBlockState(blockPos, Blocks.MUD.getDefaultState());
             return ActionResult.success(world.isClient);
@@ -148,17 +145,6 @@ public class PotionItem extends Item {
     @Override
     public boolean hasGlint(ItemStack stack) {
         return super.hasGlint(stack) || !PotionUtil.getPotionEffects(stack).isEmpty();
-    }
-
-    @Override
-    public void appendStacks(ItemGroup group, DefaultedList<ItemStack> stacks) {
-        if (this.isIn(group)) {
-            for (Potion potion : Registry.POTION) {
-                if (potion != Potions.EMPTY) {
-                    stacks.add(PotionUtil.setPotion(new ItemStack(this), potion));
-                }
-            }
-        }
     }
 }
 

@@ -292,7 +292,7 @@ public class PointOfInterestStorage extends SerializingRegionBasedStorage<PointO
     public enum OccupationStatus {
         HAS_SPACE(PointOfInterest::hasSpace),
         IS_OCCUPIED(PointOfInterest::isOccupied),
-        ANY(pointOfInterest -> true);
+        ANY(poi -> true);
 
         private final Predicate<? super PointOfInterest> predicate;
 

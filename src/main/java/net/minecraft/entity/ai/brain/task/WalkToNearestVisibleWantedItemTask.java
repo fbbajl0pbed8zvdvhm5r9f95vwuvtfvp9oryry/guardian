@@ -35,7 +35,11 @@ public class WalkToNearestVisibleWantedItemTask<E extends LivingEntity> extends 
 
     @Override
     protected boolean shouldRun(ServerWorld world, E entity) {
-        return !this.isInPickupCooldown(entity) && this.startCondition.test(entity) && this.getNearestVisibleWantedItem(entity).isInRange(entity, this.radius);
+        ItemEntity itemEntity = this.getNearestVisibleWantedItem(entity);
+        return !this.isInPickupCooldown(entity)
+            && this.startCondition.test(entity)
+            && itemEntity.isInRange(entity, this.radius)
+            && entity.world.getWorldBorder().contains(itemEntity.getBlockPos());
     }
 
     @Override

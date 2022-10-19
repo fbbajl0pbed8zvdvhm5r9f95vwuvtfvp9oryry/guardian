@@ -4,6 +4,7 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -41,7 +42,7 @@ public class MagmaBlock extends Block {
         BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos
     ) {
         if (direction == Direction.UP && neighborState.isOf(Blocks.WATER)) {
-            world.createAndScheduleBlockTick(pos, this, 20);
+            world.scheduleBlockTick(pos, this, 20);
         }
 
         return super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
@@ -52,7 +53,12 @@ public class MagmaBlock extends Block {
         BlockPos blockPos = pos.up();
         if (world.getFluidState(pos).isIn(FluidTags.WATER)) {
             world.playSound(
-                null, pos, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.BLOCKS, 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F
+                (PlayerEntity)null,
+                pos,
+                SoundEvents.BLOCK_FIRE_EXTINGUISH,
+                SoundCategory.BLOCKS,
+                0.5F,
+                2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F
             );
             world.spawnParticles(ParticleTypes.LARGE_SMOKE, blockPos.getX() + 0.5, blockPos.getY() + 0.25, blockPos.getZ() + 0.5, 8, 0.5, 0.25, 0.5, 0.0);
         }
@@ -60,7 +66,7 @@ public class MagmaBlock extends Block {
 
     @Override
     public void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
-        world.createAndScheduleBlockTick(pos, this, 20);
+        world.scheduleBlockTick(pos, this, 20);
     }
 }
 

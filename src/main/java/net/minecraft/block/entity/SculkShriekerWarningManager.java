@@ -9,7 +9,6 @@ import java.util.OptionalInt;
 import java.util.function.Predicate;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.WardenEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -72,17 +71,23 @@ public class SculkShriekerWarningManager {
             list.add(player);
         }
 
-        if (list.stream().anyMatch(nearbyPlayer -> nearbyPlayer.getSculkShriekerWarningManager().isInCooldown())) {
+        if (list.stream().anyMatch(nearbyPlayer -> nearbyPlayer.getSculkShriekerWarningManager().map(SculkShriekerWarningManager::isInCooldown).orElse(false))) {
             return OptionalInt.empty();
+        } else {
+            Optional<SculkShriekerWarningManager> optional = list.stream()
+                .flatMap(playerx -> playerx.getSculkShriekerWarningManager().stream())
+                .max(Comparator.comparingInt(SculkShriekerWarningManager::getWarningLevel));
+            if (optional.isPresent()) {
+                SculkShriekerWarningManager sculkShriekerWarningManager = optional.get();
+                sculkShriekerWarningManager.increaseWarningLevel();
+                list.forEach(
+                    nearbyPlayer -> nearbyPlayer.getSculkShriekerWarningManager().ifPresent(warningManager -> warningManager.copy(sculkShriekerWarningManager))
+                );
+                return OptionalInt.of(sculkShriekerWarningManager.warningLevel);
+            } else {
+                return OptionalInt.empty();
+            }
         }
-
-        Optional<SculkShriekerWarningManager> optional = list.stream()
-            .map(PlayerEntity::getSculkShriekerWarningManager)
-            .max(Comparator.comparingInt(manager -> manager.warningLevel));
-        SculkShriekerWarningManager sculkShriekerWarningManager = optional.get();
-        sculkShriekerWarningManager.increaseWarningLevel();
-        list.forEach(nearbyPlayer -> nearbyPlayer.getSculkShriekerWarningManager().copy(sculkShriekerWarningManager));
-        return OptionalInt.of(sculkShriekerWarningManager.warningLevel);
     }
 
     private boolean isInCooldown() {

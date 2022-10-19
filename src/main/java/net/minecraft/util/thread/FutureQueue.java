@@ -2,7 +2,7 @@ package net.minecraft.util.thread;
 
 import com.mojang.logging.LogUtils;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Supplier;
+import java.util.concurrent.Executor;
 import org.slf4j.Logger;
 
 /**
@@ -11,17 +11,21 @@ import org.slf4j.Logger;
 @FunctionalInterface
 public interface FutureQueue {
     Logger LOGGER = LogUtils.getLogger();
-    FutureQueue NOOP = future -> future.get().exceptionally(throwable -> {
-        LOGGER.error("Task failed", throwable);
-        return null;
-    });
+
+    static FutureQueue immediate(Executor executor) {
+        return future -> future.submit(executor).exceptionally(throwable -> {
+            LOGGER.error("Task failed", throwable);
+            return null;
+        });
+    }
 
     void append(FutureQueue.FutureSupplier future);
 
     /**
      * A functional interface supplying the queued future to {@link FutureQueue}.
      */
-    interface FutureSupplier extends Supplier<CompletableFuture<?>> {
+    interface FutureSupplier {
+        CompletableFuture<?> submit(Executor executor);
     }
 }
 

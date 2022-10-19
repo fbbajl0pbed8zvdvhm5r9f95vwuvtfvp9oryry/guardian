@@ -117,7 +117,7 @@ public class GameModeSelectionScreen extends Screen {
             );
             GameModeSelectionScreen.GameModeSelection gameModeSelection = gameMode.get();
             if (optional.isPresent() && client.player.hasPermissionLevel(2) && gameModeSelection != optional.get()) {
-                client.player.sendCommand(gameModeSelection.getCommand());
+                client.player.networkHandler.sendCommand(gameModeSelection.getCommand());
             }
         }
     }

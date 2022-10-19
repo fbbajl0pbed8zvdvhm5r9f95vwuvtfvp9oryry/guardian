@@ -16,49 +16,57 @@ public class MipmapHelper {
     private MipmapHelper() {
     }
 
-    public static NativeImage[] getMipmapLevelsImages(NativeImage image, int mipmap) {
+    public static NativeImage[] getMipmapLevelsImages(NativeImage[] originals, int mipmap) {
+        if (mipmap + 1 <= originals.length) {
+            return originals;
+        }
+
         NativeImage[] nativeImages = new NativeImage[mipmap + 1];
-        nativeImages[0] = image;
-        if (mipmap > 0) {
-            boolean bl = false;
+        nativeImages[0] = originals[0];
+        boolean bl = hasAlpha(nativeImages[0]);
 
-            label51:
-            for (int i = 0; i < image.getWidth(); i++) {
-                for (int j = 0; j < image.getHeight(); j++) {
-                    if (image.getColor(i, j) >> 24 == 0) {
-                        bl = true;
-                        break label51;
-                    }
-                }
-            }
-
-            for (int k = 1; k <= mipmap; k++) {
-                NativeImage nativeImage = nativeImages[k - 1];
+        for (int i = 1; i <= mipmap; i++) {
+            if (i < originals.length) {
+                nativeImages[i] = originals[i];
+            } else {
+                NativeImage nativeImage = nativeImages[i - 1];
                 NativeImage nativeImage2 = new NativeImage(nativeImage.getWidth() >> 1, nativeImage.getHeight() >> 1, false);
-                int l = nativeImage2.getWidth();
-                int m = nativeImage2.getHeight();
+                int j = nativeImage2.getWidth();
+                int k = nativeImage2.getHeight();
 
-                for (int n = 0; n < l; n++) {
-                    for (int o = 0; o < m; o++) {
+                for (int l = 0; l < j; l++) {
+                    for (int m = 0; m < k; m++) {
                         nativeImage2.setColor(
-                            n,
-                            o,
+                            l,
+                            m,
                             blend(
-                                nativeImage.getColor(n * 2 + 0, o * 2 + 0),
-                                nativeImage.getColor(n * 2 + 1, o * 2 + 0),
-                                nativeImage.getColor(n * 2 + 0, o * 2 + 1),
-                                nativeImage.getColor(n * 2 + 1, o * 2 + 1),
+                                nativeImage.getColor(l * 2 + 0, m * 2 + 0),
+                                nativeImage.getColor(l * 2 + 1, m * 2 + 0),
+                                nativeImage.getColor(l * 2 + 0, m * 2 + 1),
+                                nativeImage.getColor(l * 2 + 1, m * 2 + 1),
                                 bl
                             )
                         );
                     }
                 }
 
-                nativeImages[k] = nativeImage2;
+                nativeImages[i] = nativeImage2;
             }
         }
 
         return nativeImages;
+    }
+
+    private static boolean hasAlpha(NativeImage image) {
+        for (int i = 0; i < image.getWidth(); i++) {
+            for (int j = 0; j < image.getHeight(); j++) {
+                if (image.getColor(i, j) >> 24 == 0) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private static int blend(int one, int two, int three, int four, boolean checkAlpha) {

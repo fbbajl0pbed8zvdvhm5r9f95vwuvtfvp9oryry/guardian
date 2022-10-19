@@ -169,15 +169,8 @@ public class ComposterBlock extends Block implements InventoryProvider {
 
     public static void playEffects(World world, BlockPos pos, boolean fill) {
         BlockState blockState = world.getBlockState(pos);
-        world.playSound(
-            pos.getX(),
-            pos.getY(),
-            pos.getZ(),
-            fill ? SoundEvents.BLOCK_COMPOSTER_FILL_SUCCESS : SoundEvents.BLOCK_COMPOSTER_FILL,
-            SoundCategory.BLOCKS,
-            1.0F,
-            1.0F,
-            false
+        world.playSoundAtBlockCenter(
+            pos, fill ? SoundEvents.BLOCK_COMPOSTER_FILL_SUCCESS : SoundEvents.BLOCK_COMPOSTER_FILL, SoundCategory.BLOCKS, 1.0F, 1.0F, false
         );
         double d = blockState.getOutlineShape(world, pos).getEndingCoord(Direction.Axis.Y, 0.5, 0.5) + 0.03125;
         double e = 0.13125F;
@@ -218,7 +211,7 @@ public class ComposterBlock extends Block implements InventoryProvider {
     @Override
     public void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
         if (state.get(LEVEL) == 7) {
-            world.createAndScheduleBlockTick(pos, state.getBlock(), 20);
+            world.scheduleBlockTick(pos, state.getBlock(), 20);
         }
     }
 
@@ -268,7 +261,7 @@ public class ComposterBlock extends Block implements InventoryProvider {
         }
 
         BlockState blockState = emptyComposter(state, world, pos);
-        world.playSound(null, pos, SoundEvents.BLOCK_COMPOSTER_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
+        world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_COMPOSTER_EMPTY, SoundCategory.BLOCKS, 1.0F, 1.0F);
         return blockState;
     }
 
@@ -289,7 +282,7 @@ public class ComposterBlock extends Block implements InventoryProvider {
         BlockState blockState = state.with(LEVEL, j);
         world.setBlockState(pos, blockState, Block.NOTIFY_ALL);
         if (j == 7) {
-            world.createAndScheduleBlockTick(pos, state.getBlock(), 20);
+            world.scheduleBlockTick(pos, state.getBlock(), 20);
         }
 
         return blockState;
@@ -299,7 +292,7 @@ public class ComposterBlock extends Block implements InventoryProvider {
     public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
         if (state.get(LEVEL) == 7) {
             world.setBlockState(pos, state.cycle(LEVEL), Block.NOTIFY_ALL);
-            world.playSound(null, pos, SoundEvents.BLOCK_COMPOSTER_READY, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_COMPOSTER_READY, SoundCategory.BLOCKS, 1.0F, 1.0F);
         }
     }
 

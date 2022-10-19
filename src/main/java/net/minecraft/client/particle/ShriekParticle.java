@@ -70,10 +70,10 @@ public class ShriekParticle extends SpriteBillboardParticle {
         }
 
         int k = this.getBrightness(tickDelta);
-        this.vertex(vertexConsumer, vec3fs[0], this.method_18134(), this.method_18136(), k);
-        this.vertex(vertexConsumer, vec3fs[1], this.method_18134(), this.method_18135(), k);
-        this.vertex(vertexConsumer, vec3fs[2], this.method_18133(), this.method_18135(), k);
-        this.vertex(vertexConsumer, vec3fs[3], this.method_18133(), this.method_18136(), k);
+        this.vertex(vertexConsumer, vec3fs[0], this.getMaxU(), this.getMaxV(), k);
+        this.vertex(vertexConsumer, vec3fs[1], this.getMaxU(), this.getMinV(), k);
+        this.vertex(vertexConsumer, vec3fs[2], this.getMinU(), this.getMinV(), k);
+        this.vertex(vertexConsumer, vec3fs[3], this.getMinU(), this.getMaxV(), k);
     }
 
     private void vertex(VertexConsumer vertexConsumer, Vec3f pos, float u, float v, int light) {

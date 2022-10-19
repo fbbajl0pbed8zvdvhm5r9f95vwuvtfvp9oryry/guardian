@@ -80,39 +80,35 @@ public abstract class BillboardParticle extends Particle {
     }
 
     /**
-     * @return the draw scale of this particle, which is used while rendering in {@link BillboardParticle#buildGeometry}
+     * {@return the draw scale of this particle, which is used while rendering in {@link #buildGeometry}}
      */
     public float getSize(float tickDelta) {
         return this.scale;
     }
 
-    /**
-     * Scales the size of this particle by the given {@code scale} amount.
-     * 
-     * @return this {@link Particle}
-     */
-    public Particle method_3087(float f) {
-        this.scale *= f;
-        return super.scale(f);
+    @Override
+    public Particle scale(float scale) {
+        this.scale *= scale;
+        return super.scale(scale);
     }
 
     /**
-     * @return the lower U coordinate of the UV coordinates used to draw this particle
+     * {@return the lower U coordinate of the UV coordinates used to draw this particle}
      */
     protected abstract float getMinU();
 
     /**
-     * @return the upper U coordinate of the UV coordinates used to draw this particle
+     * {@return the upper U coordinate of the UV coordinates used to draw this particle}
      */
     protected abstract float getMaxU();
 
     /**
-     * @return the lower V coordinate of the UV coordinates used to draw this particle
+     * {@return the lower V coordinate of the UV coordinates used to draw this particle}
      */
     protected abstract float getMinV();
 
     /**
-     * @return the upper V coordinate of the UV coordinates used to draw this particle
+     * {@return the upper V coordinate of the UV coordinates used to draw this particle}
      */
     protected abstract float getMaxV();
 }

@@ -32,12 +32,13 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.tag.BlockTags;
 import net.minecraft.text.Text;
+import net.minecraft.util.Nameable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 
-public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandlerFactory {
+public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandlerFactory, Nameable {
     private static final int field_31304 = 4;
     public static final StatusEffect[][] EFFECTS_BY_LEVEL = new StatusEffect[][]{
         {StatusEffects.SPEED, StatusEffects.HASTE},
@@ -51,6 +52,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
     public static final int SECONDARY_PROPERTY_INDEX = 2;
     public static final int PROPERTY_COUNT = 3;
     private static final int field_31305 = 10;
+    private static final Text field_40328 = Text.translatable("container.beacon");
     List<BeaconBlockEntity.BeamSegment> beamSegments = Lists.newArrayList();
     private List<BeaconBlockEntity.BeamSegment> field_19178 = Lists.newArrayList();
     int level;
@@ -243,7 +245,7 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
     }
 
     public static void playSound(World world, BlockPos pos, SoundEvent sound) {
-        world.playSound(null, pos, sound, SoundCategory.BLOCKS, 1.0F, 1.0F);
+        world.playSound((PlayerEntity)null, pos, sound, SoundCategory.BLOCKS, 1.0F, 1.0F);
     }
 
     public List<BeaconBlockEntity.BeamSegment> getBeamSegments() {
@@ -296,6 +298,12 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
 
     @Nullable
     @Override
+    public Text getCustomName() {
+        return this.customName;
+    }
+
+    @Nullable
+    @Override
     public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) {
         return LockableContainerBlockEntity.checkUnlocked(player, this.lock, this.getDisplayName())
             ? new BeaconScreenHandler(syncId, inv, this.propertyDelegate, ScreenHandlerContext.create(this.world, this.getPos()))
@@ -304,7 +312,12 @@ public class BeaconBlockEntity extends BlockEntity implements NamedScreenHandler
 
     @Override
     public Text getDisplayName() {
-        return this.customName != null ? this.customName : Text.translatable("container.beacon");
+        return this.getName();
+    }
+
+    @Override
+    public Text getName() {
+        return this.customName != null ? this.customName : field_40328;
     }
 
     @Override

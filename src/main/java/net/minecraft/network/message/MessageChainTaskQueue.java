@@ -11,18 +11,23 @@ import org.slf4j.Logger;
 /**
  * Queues a future that handles received messages on the server thread.
  */
-public class MessageChainTaskQueue implements FutureQueue {
+public class MessageChainTaskQueue implements FutureQueue, AutoCloseable {
     private static final Logger field_39828 = LogUtils.getLogger();
     private CompletableFuture<?> current = CompletableFuture.completedFuture(null);
     private final Executor executor;
+    private volatile boolean closed;
 
     public MessageChainTaskQueue(Executor executor) {
-        this.executor = executor;
+        this.executor = runnable -> {
+            if (!this.closed) {
+                executor.execute(runnable);
+            }
+        };
     }
 
     @Override
     public void append(FutureQueue.FutureSupplier future) {
-        this.current = this.current.thenComposeAsync(void_ -> future.get(), this.executor).exceptionally(throwable -> {
+        this.current = this.current.thenComposeAsync(object -> future.submit(this.executor), this.executor).exceptionally(throwable -> {
             if (throwable instanceof CompletionException completionException) {
                 throwable = completionException.getCause();
             }
@@ -34,6 +39,11 @@ public class MessageChainTaskQueue implements FutureQueue {
                 return null;
             }
         });
+    }
+
+    @Override
+    public void close() {
+        this.closed = true;
     }
 }
 

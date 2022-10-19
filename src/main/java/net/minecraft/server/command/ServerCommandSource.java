@@ -17,10 +17,10 @@ import javax.annotation.Nullable;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.entity.Entity;
-import net.minecraft.network.message.MessageSourceProfile;
 import net.minecraft.network.message.MessageType;
 import net.minecraft.network.message.SentMessage;
 import net.minecraft.network.message.SignedCommandArguments;
+import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -89,7 +89,7 @@ public class ServerCommandSource implements CommandSource {
             (context, success, result) -> {},
             EntityAnchorArgumentType.EntityAnchor.FEET,
             SignedCommandArguments.EMPTY,
-            FutureQueue.NOOP
+            FutureQueue.immediate(server)
         );
     }
 
@@ -409,10 +409,6 @@ public class ServerCommandSource implements CommandSource {
         return this.name;
     }
 
-    public MessageSourceProfile getMessageSourceProfile() {
-        return this.entity != null ? this.entity.getMessageSourceProfile() : MessageSourceProfile.NONE;
-    }
-
     @Override
     public boolean hasPermissionLevel(int level) {
         return this.level >= level;
@@ -612,6 +608,11 @@ public class ServerCommandSource implements CommandSource {
     @Override
     public DynamicRegistryManager getRegistryManager() {
         return this.server.getRegistryManager();
+    }
+
+    @Override
+    public FeatureSet getEnabledFeatures() {
+        return this.world.getEnabledFeatures();
     }
 }
 

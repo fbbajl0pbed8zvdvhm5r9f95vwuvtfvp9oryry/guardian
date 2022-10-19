@@ -4,6 +4,7 @@ import com.google.common.annotations.VisibleForTesting;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.TadpoleEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.server.world.ServerWorld;
@@ -44,7 +45,7 @@ public class FrogspawnBlock extends Block {
 
     @Override
     public void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
-        world.createAndScheduleBlockTick(pos, this, getHatchTime(world.getRandom()));
+        world.scheduleBlockTick(pos, this, getHatchTime(world.getRandom()));
     }
 
     private static int getHatchTime(Random random) {
@@ -84,7 +85,7 @@ public class FrogspawnBlock extends Block {
 
     private void hatch(ServerWorld world, BlockPos pos, Random random) {
         this.breakWithoutDrop(world, pos);
-        world.playSound(null, pos, SoundEvents.BLOCK_FROGSPAWN_HATCH, SoundCategory.BLOCKS, 1.0F, 1.0F);
+        world.playSound((PlayerEntity)null, pos, SoundEvents.BLOCK_FROGSPAWN_HATCH, SoundCategory.BLOCKS, 1.0F, 1.0F);
         this.spawnTadpoles(world, pos, random);
     }
 
@@ -97,12 +98,14 @@ public class FrogspawnBlock extends Block {
 
         for (int j = 1; j <= i; j++) {
             TadpoleEntity tadpoleEntity = EntityType.TADPOLE.create(world);
-            double d = pos.getX() + this.getSpawnOffset(random);
-            double e = pos.getZ() + this.getSpawnOffset(random);
-            int k = random.nextBetweenExclusive(1, 361);
-            tadpoleEntity.refreshPositionAndAngles(d, pos.getY() - 0.5, e, k, 0.0F);
-            tadpoleEntity.setPersistent();
-            world.spawnEntity(tadpoleEntity);
+            if (tadpoleEntity != null) {
+                double d = pos.getX() + this.getSpawnOffset(random);
+                double e = pos.getZ() + this.getSpawnOffset(random);
+                int k = random.nextBetweenExclusive(1, 361);
+                tadpoleEntity.refreshPositionAndAngles(d, pos.getY() - 0.5, e, k, 0.0F);
+                tadpoleEntity.setPersistent();
+                world.spawnEntity(tadpoleEntity);
+            }
         }
     }
 

@@ -242,15 +242,16 @@ public final class SpawnHelper {
     @Nullable
     private static MobEntity createMob(ServerWorld world, EntityType<?> type) {
         try {
-            if (!(type.create(world) instanceof MobEntity mobEntity)) {
-                throw new IllegalStateException("Trying to spawn a non-mob: " + Registry.ENTITY_TYPE.getId(type));
-            } else {
+            if (type.create(world) instanceof MobEntity mobEntity) {
                 return mobEntity;
             }
+
+            LOGGER.warn("Can't spawn entity of type: {}", Registry.ENTITY_TYPE.getId(type));
         } catch (Exception exception) {
             LOGGER.warn("Failed to create mob", exception);
-            return null;
         }
+
+        return null;
     }
 
     private static boolean isValidSpawn(ServerWorld world, MobEntity entity, double squaredDistance) {
@@ -390,6 +391,10 @@ public final class SpawnHelper {
                                     entity = spawnEntry.type.create(world.toServerWorld());
                                 } catch (Exception exception) {
                                     LOGGER.warn("Failed to create mob", exception);
+                                    continue;
+                                }
+
+                                if (entity == null) {
                                     continue;
                                 }
 

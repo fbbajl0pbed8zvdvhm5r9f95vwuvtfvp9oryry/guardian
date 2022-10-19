@@ -20,8 +20,6 @@ import org.slf4j.Logger;
  */
 public abstract class JsonDataLoader extends SinglePreparationResourceReloader<Map<Identifier, JsonElement>> {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final String FILE_SUFFIX = ".json";
-    private static final int FILE_SUFFIX_LENGTH = ".json".length();
     private final Gson gson;
     private final String dataType;
 
@@ -32,12 +30,11 @@ public abstract class JsonDataLoader extends SinglePreparationResourceReloader<M
 
     protected Map<Identifier, JsonElement> prepare(ResourceManager resourceManager, Profiler profiler) {
         Map<Identifier, JsonElement> map = Maps.newHashMap();
-        int i = this.dataType.length() + 1;
+        ResourceFinder resourceFinder = ResourceFinder.json(this.dataType);
 
-        for (Entry<Identifier, Resource> entry : resourceManager.findResources(this.dataType, id -> id.getPath().endsWith(".json")).entrySet()) {
+        for (Entry<Identifier, Resource> entry : resourceFinder.findResources(resourceManager).entrySet()) {
             Identifier identifier = entry.getKey();
-            String string = identifier.getPath();
-            Identifier identifier2 = new Identifier(identifier.getNamespace(), string.substring(i, string.length() - FILE_SUFFIX_LENGTH));
+            Identifier identifier2 = resourceFinder.toResourceId(identifier);
 
             try (Reader reader = entry.getValue().getReader()) {
                 JsonElement jsonElement = JsonHelper.deserialize(this.gson, reader, JsonElement.class);

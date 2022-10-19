@@ -10,23 +10,23 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.resource.ResourceManager;
+import net.minecraft.resource.ResourceFactory;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
 public class SoundLoader {
-    private final ResourceManager resourceManager;
+    private final ResourceFactory resourceFactory;
     private final Map<Identifier, CompletableFuture<StaticSound>> loadedSounds = Maps.newHashMap();
 
-    public SoundLoader(ResourceManager resourceManager) {
-        this.resourceManager = resourceManager;
+    public SoundLoader(ResourceFactory resourceFactory) {
+        this.resourceFactory = resourceFactory;
     }
 
     public CompletableFuture<StaticSound> loadStatic(Identifier id) {
         return this.loadedSounds.computeIfAbsent(id, id2 -> CompletableFuture.supplyAsync(() -> {
             try (
-                InputStream inputStream = this.resourceManager.open(id2);
+                InputStream inputStream = this.resourceFactory.open(id2);
                 OggAudioStream oggAudioStream = new OggAudioStream(inputStream);
             ) {
                 ByteBuffer byteBuffer = oggAudioStream.getBuffer();
@@ -40,7 +40,7 @@ public class SoundLoader {
     public CompletableFuture<AudioStream> loadStreamed(Identifier id, boolean repeatInstantly) {
         return CompletableFuture.supplyAsync(() -> {
             try {
-                InputStream inputStream = this.resourceManager.open(id);
+                InputStream inputStream = this.resourceFactory.open(id);
                 return repeatInstantly ? new RepeatingAudioStream(OggAudioStream::new, inputStream) : new OggAudioStream(inputStream);
             } catch (IOException iOException) {
                 throw new CompletionException(iOException);

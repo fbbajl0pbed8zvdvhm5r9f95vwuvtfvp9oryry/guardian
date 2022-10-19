@@ -13,7 +13,7 @@ public class SoulParticle extends AbstractSlowingParticle {
     SoulParticle(ClientWorld world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, SpriteProvider spriteProvider) {
         super(world, x, y, z, velocityX, velocityY, velocityZ);
         this.spriteProvider = spriteProvider;
-        this.method_3087(1.5F);
+        this.scale(1.5F);
         this.setSpriteForAge(spriteProvider);
     }
 

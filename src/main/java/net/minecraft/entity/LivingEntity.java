@@ -76,7 +76,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.network.Packet;
 import net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityEquipmentUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
@@ -113,6 +112,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.util.registry.RegistryEntry;
 import net.minecraft.world.BlockLocating;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameRules;
@@ -1986,8 +1986,16 @@ public abstract class LivingEntity extends Entity {
         return this.getAttributes().getCustomInstance(attribute);
     }
 
+    public double getAttributeValue(RegistryEntry<EntityAttribute> attribute) {
+        return this.getAttributeValue(attribute.value());
+    }
+
     public double getAttributeValue(EntityAttribute attribute) {
         return this.getAttributes().getValue(attribute);
+    }
+
+    public double getAttributeBaseValue(RegistryEntry<EntityAttribute> attribute) {
+        return this.getAttributeBaseValue(attribute.value());
     }
 
     public double getAttributeBaseValue(EntityAttribute attribute) {
@@ -2249,11 +2257,8 @@ public abstract class LivingEntity extends Entity {
                     this.setVelocity(vec3d4.x, 0.3F, vec3d4.z);
                 }
             } else if (this.isFallFlying()) {
+                this.limitFallDistance();
                 Vec3d vec3d5 = this.getVelocity();
-                if (vec3d5.y > -0.5) {
-                    this.fallDistance = 1.0F;
-                }
-
                 Vec3d vec3d6 = this.getRotationVector();
                 float j = this.getPitch() * (float) (Math.PI / 180.0);
                 double k = Math.sqrt(vec3d6.x * vec3d6.x + vec3d6.z * vec3d6.z);
@@ -2554,7 +2559,7 @@ public abstract class LivingEntity extends Entity {
             }
 
             ItemStack itemStack4 = this.getEquippedStack(equipmentSlot);
-            if (!ItemStack.areEqual(itemStack4, itemStack)) {
+            if (this.areItemsDifferent(itemStack, itemStack4)) {
                 if (map == null) {
                     map = Maps.newEnumMap(EquipmentSlot.class);
                 }
@@ -2571,6 +2576,10 @@ public abstract class LivingEntity extends Entity {
         }
 
         return map;
+    }
+
+    public boolean areItemsDifferent(ItemStack stack, ItemStack stack2) {
+        return !ItemStack.areEqual(stack2, stack);
     }
 
     /**
@@ -3285,11 +3294,6 @@ public abstract class LivingEntity extends Entity {
 
     public boolean canEquip(ItemStack stack) {
         return false;
-    }
-
-    @Override
-    public Packet<?> createSpawnPacket() {
-        return new EntitySpawnS2CPacket(this);
     }
 
     @Override

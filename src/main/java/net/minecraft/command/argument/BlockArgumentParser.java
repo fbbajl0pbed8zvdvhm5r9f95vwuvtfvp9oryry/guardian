@@ -87,12 +87,8 @@ public class BlockArgumentParser {
         this.allowSnbt = allowSnbt;
     }
 
-    public static BlockArgumentParser.BlockResult block(Registry<Block> registry, String string, boolean allowSnbt) throws CommandSyntaxException {
-        return block(registry, new StringReader(string), allowSnbt);
-    }
-
-    public static BlockArgumentParser.BlockResult block(Registry<Block> registry, StringReader reader, boolean allowSnbt) throws CommandSyntaxException {
-        return block(CommandRegistryWrapper.of(registry), reader, allowSnbt);
+    public static BlockArgumentParser.BlockResult block(CommandRegistryWrapper<Block> registryWrapper, String string, boolean allowSnbt) throws CommandSyntaxException {
+        return block(registryWrapper, new StringReader(string), allowSnbt);
     }
 
     public static BlockArgumentParser.BlockResult block(CommandRegistryWrapper<Block> registryWrapper, StringReader reader, boolean allowSnbt) throws CommandSyntaxException {
@@ -108,14 +104,10 @@ public class BlockArgumentParser {
         }
     }
 
-    public static Either<BlockArgumentParser.BlockResult, BlockArgumentParser.TagResult> blockOrTag(Registry<Block> registry, String string, boolean allowSnbt) throws CommandSyntaxException {
-        return blockOrTag(registry, new StringReader(string), allowSnbt);
-    }
-
     public static Either<BlockArgumentParser.BlockResult, BlockArgumentParser.TagResult> blockOrTag(
-        Registry<Block> registry, StringReader reader, boolean allowSnbt
+        CommandRegistryWrapper<Block> registryWrapper, String string, boolean allowSnbt
     ) throws CommandSyntaxException {
-        return blockOrTag(CommandRegistryWrapper.of(registry), new StringReader(reader), allowSnbt);
+        return blockOrTag(registryWrapper, new StringReader(string), allowSnbt);
     }
 
     public static Either<BlockArgumentParser.BlockResult, BlockArgumentParser.TagResult> blockOrTag(
@@ -383,7 +375,7 @@ public class BlockArgumentParser {
         this.reader.expect('#');
         this.suggestions = this::suggestIdentifiers;
         Identifier identifier = Identifier.fromCommandInput(this.reader);
-        this.tagId = (RegistryEntryList<Block>)this.registryWrapper.getEntryList(TagKey.of(Registry.BLOCK_KEY, identifier)).orElseThrow(() -> {
+        this.tagId = this.registryWrapper.getEntryList(TagKey.of(Registry.BLOCK_KEY, identifier)).orElseThrow(() -> {
             this.reader.setCursor(i);
             return UNKNOWN_BLOCK_TAG_EXCEPTION.createWithContext(this.reader, identifier.toString());
         });
