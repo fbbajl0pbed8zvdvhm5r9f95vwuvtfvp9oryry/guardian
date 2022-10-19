@@ -187,7 +187,7 @@ public class ChunkStatus {
         });
         STRUCTURE_STARTS = register("structure_starts", EMPTY, 0, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, executor, serverLevel, chunkGenerator, structureTemplateManager, threadedLevelLightEngine, function, list, chunkAccess, bl) -> {
             if (!chunkAccess.getStatus().isOrAfter(chunkStatus)) {
-                if (serverLevel.getServer().getWorldData().worldGenSettings().generateStructures()) {
+                if (serverLevel.getServer().getWorldData().worldGenOptions().generateStructures()) {
                     chunkGenerator.createStructures(serverLevel.registryAccess(), serverLevel.getChunkSource().randomState(), serverLevel.structureManager(), chunkAccess, structureTemplateManager, serverLevel.getSeed());
                 }
 

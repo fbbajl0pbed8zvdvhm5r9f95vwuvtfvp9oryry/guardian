@@ -31,12 +31,14 @@ public class Sheets {
     public static final ResourceLocation BANNER_SHEET = new ResourceLocation("textures/atlas/banner_patterns.png");
     public static final ResourceLocation SHIELD_SHEET = new ResourceLocation("textures/atlas/shield_patterns.png");
     public static final ResourceLocation SIGN_SHEET = new ResourceLocation("textures/atlas/signs.png");
+    public static final ResourceLocation HANGING_SIGN_SHEET = new ResourceLocation("textures/atlas/hanging_signs.png");
     public static final ResourceLocation CHEST_SHEET = new ResourceLocation("textures/atlas/chest.png");
     private static final RenderType SHULKER_BOX_SHEET_TYPE;
     private static final RenderType BED_SHEET_TYPE;
     private static final RenderType BANNER_SHEET_TYPE;
     private static final RenderType SHIELD_SHEET_TYPE;
     private static final RenderType SIGN_SHEET_TYPE;
+    private static final RenderType HANGING_SIGN_SHEET_TYPE;
     private static final RenderType CHEST_SHEET_TYPE;
     private static final RenderType SOLID_BLOCK_SHEET;
     private static final RenderType CUTOUT_BLOCK_SHEET;
@@ -45,6 +47,7 @@ public class Sheets {
     public static final Material DEFAULT_SHULKER_TEXTURE_LOCATION;
     public static final List<Material> SHULKER_TEXTURE_LOCATION;
     public static final Map<WoodType, Material> SIGN_MATERIALS;
+    public static final Map<WoodType, Material> HANGING_SIGN_MATERIALS;
     public static final Map<ResourceKey<BannerPattern>, Material> BANNER_MATERIALS;
     public static final Map<ResourceKey<BannerPattern>, Material> SHIELD_MATERIALS;
     public static final Material[] BED_TEXTURES;
@@ -79,6 +82,10 @@ public class Sheets {
         return SIGN_SHEET_TYPE;
     }
 
+    public static RenderType hangingSignSheet() {
+        return HANGING_SIGN_SHEET_TYPE;
+    }
+
     public static RenderType chestSheet() {
         return CHEST_SHEET_TYPE;
     }
@@ -105,6 +112,7 @@ public class Sheets {
         BANNER_MATERIALS.values().forEach(consumer);
         SHIELD_MATERIALS.values().forEach(consumer);
         SIGN_MATERIALS.values().forEach(consumer);
+        HANGING_SIGN_MATERIALS.values().forEach(consumer);
         Material[] var1 = BED_TEXTURES;
         int var2 = var1.length;
 
@@ -129,8 +137,16 @@ public class Sheets {
         return new Material(SIGN_SHEET, new ResourceLocation("entity/signs/" + woodType.name()));
     }
 
+    private static Material createHangingSignMaterial(WoodType woodType) {
+        return new Material(HANGING_SIGN_SHEET, new ResourceLocation("entity/signs/hanging/" + woodType.name()));
+    }
+
     public static Material getSignMaterial(WoodType woodType) {
         return (Material)SIGN_MATERIALS.get(woodType);
+    }
+
+    public static Material getHangingSignMaterial(WoodType woodType) {
+        return (Material)HANGING_SIGN_MATERIALS.get(woodType);
     }
 
     private static Material createBannerMaterial(ResourceKey<BannerPattern> resourceKey) {
@@ -181,6 +197,7 @@ public class Sheets {
         BANNER_SHEET_TYPE = RenderType.entityNoOutline(BANNER_SHEET);
         SHIELD_SHEET_TYPE = RenderType.entityNoOutline(SHIELD_SHEET);
         SIGN_SHEET_TYPE = RenderType.entityCutoutNoCull(SIGN_SHEET);
+        HANGING_SIGN_SHEET_TYPE = RenderType.entityCutoutNoCull(HANGING_SIGN_SHEET);
         CHEST_SHEET_TYPE = RenderType.entityCutout(CHEST_SHEET);
         SOLID_BLOCK_SHEET = RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS);
         CUTOUT_BLOCK_SHEET = RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS);
@@ -191,6 +208,7 @@ public class Sheets {
             return new Material(SHULKER_SHEET, new ResourceLocation("entity/shulker/shulker_" + string));
         }).collect(ImmutableList.toImmutableList());
         SIGN_MATERIALS = (Map)WoodType.values().collect(Collectors.toMap(Function.identity(), Sheets::createSignMaterial));
+        HANGING_SIGN_MATERIALS = (Map)WoodType.values().collect(Collectors.toMap(Function.identity(), Sheets::createHangingSignMaterial));
         BANNER_MATERIALS = (Map)Registry.BANNER_PATTERN.registryKeySet().stream().collect(Collectors.toMap(Function.identity(), Sheets::createBannerMaterial));
         SHIELD_MATERIALS = (Map)Registry.BANNER_PATTERN.registryKeySet().stream().collect(Collectors.toMap(Function.identity(), Sheets::createShieldMaterial));
         BED_TEXTURES = (Material[])Arrays.stream(DyeColor.values()).sorted(Comparator.comparingInt(DyeColor::getId)).map((dyeColor) -> {

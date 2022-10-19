@@ -47,6 +47,7 @@ public class AllayAi {
     private static final int MAX_WAIT_DURATION = 60;
     private static final int TIME_TO_FORGET_NOTEBLOCK = 600;
     private static final int DISTANCE_TO_WANTED_ITEM = 32;
+    private static final int GIVE_ITEM_TIMEOUT_DURATION = 20;
 
     protected static Brain<?> makeBrain(Brain<Allay> brain) {
         initCoreActivity(brain);
@@ -64,7 +65,7 @@ public class AllayAi {
     private static void initIdleActivity(Brain<Allay> brain) {
         brain.addActivityWithConditions(Activity.IDLE, ImmutableList.of(Pair.of(0, new GoToWantedItem((allay) -> {
             return true;
-        }, 1.75F, true, 32)), Pair.of(1, new GoAndGiveItemsToTarget(AllayAi::getItemDepositPosition, 2.25F)), Pair.of(2, new StayCloseToTarget(AllayAi::getItemDepositPosition, 4, 16, 2.25F)), Pair.of(3, new RunSometimes(new SetEntityLookTarget((livingEntity) -> {
+        }, 1.75F, true, 32)), Pair.of(1, new GoAndGiveItemsToTarget(AllayAi::getItemDepositPosition, 2.25F, 20)), Pair.of(2, new StayCloseToTarget(AllayAi::getItemDepositPosition, 4, 16, 2.25F)), Pair.of(3, new RunSometimes(new SetEntityLookTarget((livingEntity) -> {
             return true;
         }, 6.0F), UniformInt.of(30, 60))), Pair.of(4, new RunOne(ImmutableList.of(Pair.of(new FlyingRandomStroll(1.0F), 2), Pair.of(new SetWalkTargetFromLookTarget(1.0F, 3), 2), Pair.of(new DoNothing(30, 60), 1))))), ImmutableSet.of());
     }

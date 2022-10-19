@@ -7,11 +7,13 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -114,8 +116,15 @@ public class Painting extends HangingEntity {
     }
 
     public void readAdditionalSaveData(CompoundTag compoundTag) {
-        ResourceKey<PaintingVariant> resourceKey = ResourceKey.create(Registry.PAINTING_VARIANT_REGISTRY, ResourceLocation.tryParse(compoundTag.getString("variant")));
-        this.setVariant((Holder)Registry.PAINTING_VARIANT.getHolder(resourceKey).orElseGet(Painting::getDefaultVariant));
+        Optional var10000 = Optional.ofNullable(ResourceLocation.tryParse(compoundTag.getString("variant"))).map((resourceLocation) -> {
+            return ResourceKey.create(Registry.PAINTING_VARIANT_REGISTRY, resourceLocation);
+        });
+        DefaultedRegistry var10001 = Registry.PAINTING_VARIANT;
+        Objects.requireNonNull(var10001);
+        Holder<PaintingVariant> holder = (Holder)var10000.flatMap(var10001::getHolder).map((reference) -> {
+            return reference;
+        }).orElseGet(Painting::getDefaultVariant);
+        this.setVariant(holder);
         this.direction = Direction.from2DDataValue(compoundTag.getByte("facing"));
         super.readAdditionalSaveData(compoundTag);
         this.setDirection(this.direction);
@@ -159,7 +168,7 @@ public class Painting extends HangingEntity {
         return Vec3.atLowerCornerOf(this.pos);
     }
 
-    public Packet<?> getAddEntityPacket() {
+    public Packet<ClientGamePacketListener> getAddEntityPacket() {
         return new ClientboundAddEntityPacket(this, this.direction.get3DDataValue(), this.getPos());
     }
 

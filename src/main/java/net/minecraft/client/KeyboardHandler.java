@@ -22,7 +22,6 @@ import net.minecraft.client.gui.screens.SimpleOptionsSubScreen;
 import net.minecraft.client.gui.screens.controls.KeyBindsScreen;
 import net.minecraft.client.gui.screens.debug.GameModeSwitcherScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -167,11 +166,11 @@ public class KeyboardHandler {
                     if (!this.minecraft.player.hasPermissions(2)) {
                         this.debugFeedbackTranslated("debug.creative_spectator.error");
                     } else if (!this.minecraft.player.isSpectator()) {
-                        this.minecraft.player.commandUnsigned("gamemode spectator");
+                        this.minecraft.player.connection.sendUnsignedCommand("gamemode spectator");
                     } else {
-                        LocalPlayer var10000 = this.minecraft.player;
+                        ClientPacketListener var10000 = this.minecraft.player.connection;
                         GameType var10001 = this.minecraft.gameMode.getPreviousPlayerMode();
-                        var10000.commandUnsigned("gamemode " + ((GameType)MoreObjects.firstNonNull(var10001, GameType.CREATIVE)).getName());
+                        var10000.sendUnsignedCommand("gamemode " + ((GameType)MoreObjects.firstNonNull(var10001, GameType.CREATIVE)).getName());
                     }
 
                     return true;

@@ -1,39 +1,66 @@
 package net.minecraft.client.resources.model;
 
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
+import com.google.gson.JsonObject;
+import com.mojang.datafixers.util.Pair;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import java.io.IOException;
+import java.io.Reader;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
-import javax.annotation.Nullable;
+import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.client.color.block.BlockColors;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.BlockModelShaper;
-import net.minecraft.client.renderer.texture.AtlasSet;
+import net.minecraft.client.renderer.block.model.BlockModel;
+import net.minecraft.client.renderer.blockentity.BellRenderer;
+import net.minecraft.client.renderer.blockentity.EnchantTableRenderer;
+import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
+import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
+import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class ModelManager extends SimplePreparableReloadListener<ModelBakery> implements AutoCloseable {
+public class ModelManager implements PreparableReloadListener, AutoCloseable {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Map<ResourceLocation, AtlasSet.ResourceLister> VANILLA_ATLASES;
     private Map<ResourceLocation, BakedModel> bakedRegistry;
-    @Nullable
-    private AtlasSet atlases;
+    private final AtlasSet atlases;
     private final BlockModelShaper blockModelShaper;
-    private final TextureManager textureManager;
     private final BlockColors blockColors;
     private int maxMipmapLevels;
     private BakedModel missingModel;
     private Object2IntMap<BlockState> modelGroups;
 
     public ModelManager(TextureManager textureManager, BlockColors blockColors, int i) {
-        this.textureManager = textureManager;
         this.blockColors = blockColors;
         this.maxMipmapLevels = i;
         this.blockModelShaper = new BlockModelShaper(this);
+        this.atlases = new AtlasSet(VANILLA_ATLASES, textureManager);
     }
 
     public BakedModel getModel(ModelResourceLocation modelResourceLocation) {
@@ -48,26 +75,183 @@ public class ModelManager extends SimplePreparableReloadListener<ModelBakery> im
         return this.blockModelShaper;
     }
 
-    protected ModelBakery prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+    public final CompletableFuture<Void> reload(PreparableReloadListener.PreparationBarrier preparationBarrier, ResourceManager resourceManager, ProfilerFiller profilerFiller, ProfilerFiller profilerFiller2, Executor executor, Executor executor2) {
         profilerFiller.startTick();
-        ModelBakery modelBakery = new ModelBakery(resourceManager, this.blockColors, profilerFiller, this.maxMipmapLevels);
-        profilerFiller.endTick();
-        return modelBakery;
+        CompletableFuture<Map<ResourceLocation, BlockModel>> completableFuture = loadBlockModels(resourceManager, executor);
+        CompletableFuture<Map<ResourceLocation, List<ModelBakery.LoadedJson>>> completableFuture2 = loadBlockStates(resourceManager, executor);
+        CompletableFuture<ModelBakery> completableFuture3 = completableFuture.thenCombineAsync(completableFuture2, (mapx, map2) -> {
+            return new ModelBakery(this.blockColors, profilerFiller, mapx, map2);
+        }, executor);
+        Map<ResourceLocation, CompletableFuture<AtlasSet.StitchResult>> map = this.atlases.scheduleLoad(resourceManager, this.maxMipmapLevels, executor);
+        CompletableFuture var10000 = CompletableFuture.allOf((CompletableFuture[])Stream.concat(map.values().stream(), Stream.of(completableFuture3)).toArray((i) -> {
+            return new CompletableFuture[i];
+        })).thenApplyAsync((void_) -> {
+            return this.loadModels(profilerFiller, (Map)map.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, (entry) -> {
+                return (AtlasSet.StitchResult)((CompletableFuture)entry.getValue()).join();
+            })), (ModelBakery)completableFuture3.join());
+        }, executor).thenCompose((reloadState) -> {
+            return reloadState.readyForUpload.thenApply((void_) -> {
+                return reloadState;
+            });
+        });
+        Objects.requireNonNull(preparationBarrier);
+        return var10000.thenCompose(preparationBarrier::wait).thenAcceptAsync((reloadState) -> {
+            this.apply(reloadState, profilerFiller2);
+        }, executor2);
     }
 
-    protected void apply(ModelBakery modelBakery, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        profilerFiller.startTick();
-        profilerFiller.push("upload");
-        if (this.atlases != null) {
-            this.atlases.close();
+    private static CompletableFuture<Map<ResourceLocation, BlockModel>> loadBlockModels(ResourceManager resourceManager, Executor executor) {
+        return CompletableFuture.supplyAsync(() -> {
+            return ModelBakery.MODEL_LISTER.listMatchingResources(resourceManager);
+        }, executor).thenCompose((map) -> {
+            List<CompletableFuture<Pair<ResourceLocation, BlockModel>>> list = new ArrayList(map.size());
+            Iterator var3 = map.entrySet().iterator();
+
+            while(var3.hasNext()) {
+                Map.Entry<ResourceLocation, Resource> entry = (Map.Entry)var3.next();
+                list.add(CompletableFuture.supplyAsync(() -> {
+                    try {
+                        Reader reader = ((Resource)entry.getValue()).openAsReader();
+
+                        Pair var2;
+                        try {
+                            var2 = Pair.of((ResourceLocation)entry.getKey(), BlockModel.fromStream(reader));
+                        } catch (Throwable var5) {
+                            if (reader != null) {
+                                try {
+                                    reader.close();
+                                } catch (Throwable var4) {
+                                    var5.addSuppressed(var4);
+                                }
+                            }
+
+                            throw var5;
+                        }
+
+                        if (reader != null) {
+                            reader.close();
+                        }
+
+                        return var2;
+                    } catch (IOException var6) {
+                        LOGGER.error((String)"Failed to load model {}", (Object)entry.getKey(), (Object)var6);
+                        return null;
+                    }
+                }, executor));
+            }
+
+            return Util.sequence(list).thenApply((listx) -> {
+                return (Map)listx.stream().filter(Objects::nonNull).collect(Collectors.toUnmodifiableMap(Pair::getFirst, Pair::getSecond));
+            });
+        });
+    }
+
+    private static CompletableFuture<Map<ResourceLocation, List<ModelBakery.LoadedJson>>> loadBlockStates(ResourceManager resourceManager, Executor executor) {
+        return CompletableFuture.supplyAsync(() -> {
+            return ModelBakery.BLOCKSTATE_LISTER.listMatchingResourceStacks(resourceManager);
+        }, executor).thenCompose((map) -> {
+            List<CompletableFuture<Pair<ResourceLocation, List<ModelBakery.LoadedJson>>>> list = new ArrayList(map.size());
+            Iterator var3 = map.entrySet().iterator();
+
+            while(var3.hasNext()) {
+                Map.Entry<ResourceLocation, List<Resource>> entry = (Map.Entry)var3.next();
+                list.add(CompletableFuture.supplyAsync(() -> {
+                    List<Resource> list = (List)entry.getValue();
+                    List<ModelBakery.LoadedJson> list2 = new ArrayList(list.size());
+                    Iterator var3 = list.iterator();
+
+                    while(var3.hasNext()) {
+                        Resource resource = (Resource)var3.next();
+
+                        try {
+                            Reader reader = resource.openAsReader();
+
+                            try {
+                                JsonObject jsonObject = GsonHelper.parse((Reader)reader);
+                                list2.add(new ModelBakery.LoadedJson(resource.sourcePackId(), jsonObject));
+                            } catch (Throwable var9) {
+                                if (reader != null) {
+                                    try {
+                                        reader.close();
+                                    } catch (Throwable var8) {
+                                        var9.addSuppressed(var8);
+                                    }
+                                }
+
+                                throw var9;
+                            }
+
+                            if (reader != null) {
+                                reader.close();
+                            }
+                        } catch (IOException var10) {
+                            LOGGER.error("Failed to load blockstate {} from pack {}", entry.getKey(), resource.sourcePackId(), var10);
+                        }
+                    }
+
+                    return Pair.of((ResourceLocation)entry.getKey(), list2);
+                }, executor));
+            }
+
+            return Util.sequence(list).thenApply((listx) -> {
+                return (Map)listx.stream().filter(Objects::nonNull).collect(Collectors.toUnmodifiableMap(Pair::getFirst, Pair::getSecond));
+            });
+        });
+    }
+
+    private ReloadState loadModels(ProfilerFiller profilerFiller, Map<ResourceLocation, AtlasSet.StitchResult> map, ModelBakery modelBakery) {
+        profilerFiller.push("load");
+        profilerFiller.popPush("baking");
+        Multimap<ResourceLocation, Material> multimap = HashMultimap.create();
+        modelBakery.bakeModels((resourceLocation, material) -> {
+            AtlasSet.StitchResult stitchResult = (AtlasSet.StitchResult)map.get(material.atlasLocation());
+            TextureAtlasSprite textureAtlasSprite = stitchResult.getSprite(material.texture());
+            if (textureAtlasSprite != null) {
+                return textureAtlasSprite;
+            } else {
+                multimap.put(resourceLocation, material);
+                return stitchResult.missing();
+            }
+        });
+        multimap.asMap().forEach((resourceLocation, collection) -> {
+            LOGGER.warn((String)"Missing textures in model {}:\n{}", (Object)resourceLocation, (Object)collection.stream().sorted(Material.COMPARATOR).map((material) -> {
+                ResourceLocation var10000 = material.atlasLocation();
+                return "    " + var10000 + ":" + material.texture();
+            }).collect(Collectors.joining("\n")));
+        });
+        profilerFiller.popPush("dispatch");
+        Map<ResourceLocation, BakedModel> map2 = modelBakery.getBakedTopLevelModels();
+        BakedModel bakedModel = (BakedModel)map2.get(ModelBakery.MISSING_MODEL_LOCATION);
+        Map<BlockState, BakedModel> map3 = new IdentityHashMap();
+        Iterator var8 = Registry.BLOCK.iterator();
+
+        while(var8.hasNext()) {
+            Block block = (Block)var8.next();
+            block.getStateDefinition().getPossibleStates().forEach((blockState) -> {
+                ResourceLocation resourceLocation = blockState.getBlock().builtInRegistryHolder().key().location();
+                BakedModel bakedModel2 = (BakedModel)map2.getOrDefault(BlockModelShaper.stateToModelLocation(resourceLocation, blockState), bakedModel);
+                map3.put(blockState, bakedModel2);
+            });
         }
 
-        this.atlases = modelBakery.uploadTextures(this.textureManager, profilerFiller);
+        CompletableFuture<Void> completableFuture = CompletableFuture.allOf((CompletableFuture[])map.values().stream().map(AtlasSet.StitchResult::readyForUpload).toArray((i) -> {
+            return new CompletableFuture[i];
+        }));
+        profilerFiller.pop();
+        profilerFiller.endTick();
+        return new ReloadState(modelBakery, bakedModel, map3, map, completableFuture);
+    }
+
+    private void apply(ReloadState reloadState, ProfilerFiller profilerFiller) {
+        profilerFiller.startTick();
+        profilerFiller.push("upload");
+        reloadState.atlasPreparations.values().forEach(AtlasSet.StitchResult::upload);
+        ModelBakery modelBakery = reloadState.modelBakery;
         this.bakedRegistry = modelBakery.getBakedTopLevelModels();
         this.modelGroups = modelBakery.getModelGroups();
-        this.missingModel = (BakedModel)this.bakedRegistry.get(ModelBakery.MISSING_MODEL_LOCATION);
+        this.missingModel = reloadState.missingModel;
         profilerFiller.popPush("cache");
-        this.blockModelShaper.rebuildCache();
+        this.blockModelShaper.replaceCache(reloadState.modelCache);
         profilerFiller.pop();
         profilerFiller.endTick();
     }
@@ -95,14 +279,90 @@ public class ModelManager extends SimplePreparableReloadListener<ModelBakery> im
     }
 
     public void close() {
-        if (this.atlases != null) {
-            this.atlases.close();
-        }
-
+        this.atlases.close();
     }
 
     public void updateMaxMipLevel(int i) {
         this.maxMipmapLevels = i;
+    }
+
+    static {
+        VANILLA_ATLASES = Map.of(Sheets.BANNER_SHEET, (resourceManager) -> {
+            Map<ResourceLocation, Resource> map = new HashMap();
+            ResourceLocation var10001 = ModelBakery.BANNER_BASE.texture();
+            Objects.requireNonNull(map);
+            SpriteLoader.addSprite(resourceManager, var10001, map::put);
+            Objects.requireNonNull(map);
+            SpriteLoader.listSprites(resourceManager, "entity/banner", map::put);
+            return map;
+        }, Sheets.BED_SHEET, (resourceManager) -> {
+            return SpriteLoader.listSprites(resourceManager, "entity/bed");
+        }, Sheets.CHEST_SHEET, (resourceManager) -> {
+            return SpriteLoader.listSprites(resourceManager, "entity/chest");
+        }, Sheets.SHIELD_SHEET, (resourceManager) -> {
+            Map<ResourceLocation, Resource> map = new HashMap();
+            ResourceLocation var10001 = ModelBakery.SHIELD_BASE.texture();
+            Objects.requireNonNull(map);
+            SpriteLoader.addSprite(resourceManager, var10001, map::put);
+            var10001 = ModelBakery.NO_PATTERN_SHIELD.texture();
+            Objects.requireNonNull(map);
+            SpriteLoader.addSprite(resourceManager, var10001, map::put);
+            Objects.requireNonNull(map);
+            SpriteLoader.listSprites(resourceManager, "entity/shield", map::put);
+            return map;
+        }, Sheets.SIGN_SHEET, (resourceManager) -> {
+            return SpriteLoader.listSprites(resourceManager, "entity/signs");
+        }, Sheets.SHULKER_SHEET, (resourceManager) -> {
+            return SpriteLoader.listSprites(resourceManager, "entity/shulker");
+        }, TextureAtlas.LOCATION_BLOCKS, (resourceManager) -> {
+            Map<ResourceLocation, Resource> map = new HashMap();
+            Objects.requireNonNull(map);
+            SpriteLoader.listSprites(resourceManager, "block", map::put);
+            Objects.requireNonNull(map);
+            SpriteLoader.listSprites(resourceManager, "item", map::put);
+            Objects.requireNonNull(map);
+            SpriteLoader.listSprites(resourceManager, "entity/conduit", map::put);
+            ResourceLocation var10001 = BellRenderer.BELL_RESOURCE_LOCATION.texture();
+            Objects.requireNonNull(map);
+            SpriteLoader.addSprite(resourceManager, var10001, map::put);
+            var10001 = EnchantTableRenderer.BOOK_LOCATION.texture();
+            Objects.requireNonNull(map);
+            SpriteLoader.addSprite(resourceManager, var10001, map::put);
+            return map;
+        }, Sheets.HANGING_SIGN_SHEET, (resourceManager) -> {
+            return SpriteLoader.listSprites(resourceManager, "entity/signs/hanging");
+        });
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static record ReloadState(ModelBakery modelBakery, BakedModel missingModel, Map<BlockState, BakedModel> modelCache, Map<ResourceLocation, AtlasSet.StitchResult> atlasPreparations, CompletableFuture<Void> readyForUpload) {
+        ReloadState(ModelBakery modelBakery, BakedModel bakedModel, Map<BlockState, BakedModel> map, Map<ResourceLocation, AtlasSet.StitchResult> map2, CompletableFuture<Void> completableFuture) {
+            this.modelBakery = modelBakery;
+            this.missingModel = bakedModel;
+            this.modelCache = map;
+            this.atlasPreparations = map2;
+            this.readyForUpload = completableFuture;
+        }
+
+        public ModelBakery modelBakery() {
+            return this.modelBakery;
+        }
+
+        public BakedModel missingModel() {
+            return this.missingModel;
+        }
+
+        public Map<BlockState, BakedModel> modelCache() {
+            return this.modelCache;
+        }
+
+        public Map<ResourceLocation, AtlasSet.StitchResult> atlasPreparations() {
+            return this.atlasPreparations;
+        }
+
+        public CompletableFuture<Void> readyForUpload() {
+            return this.readyForUpload;
+        }
     }
 }
 

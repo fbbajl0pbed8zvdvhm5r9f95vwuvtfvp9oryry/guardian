@@ -13,7 +13,6 @@ import java.io.OutputStream;
 import java.net.Proxy;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
@@ -25,6 +24,7 @@ import net.minecraft.DefaultUncaughtExceptionHandler;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -35,22 +35,20 @@ import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.dedicated.DedicatedServerProperties;
 import net.minecraft.server.dedicated.DedicatedServerSettings;
 import net.minecraft.server.level.progress.LoggerChunkProgressListener;
-import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.repository.FolderRepositorySource;
 import net.minecraft.server.packs.repository.PackRepository;
-import net.minecraft.server.packs.repository.PackSource;
-import net.minecraft.server.packs.repository.RepositorySource;
 import net.minecraft.server.packs.repository.ServerPacksSource;
-import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.profiling.jfr.Environment;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
 import net.minecraft.util.worldupdate.WorldUpgrader;
-import net.minecraft.world.level.DataPackConfig;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.LevelSettings;
-import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.WorldDimensions;
+import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
@@ -136,51 +134,52 @@ public class Main {
                 LOGGER.warn("Safe mode active, only vanilla datapack will be loaded");
             }
 
-            PackRepository packRepository = new PackRepository(PackType.SERVER_DATA, new RepositorySource[]{new ServerPacksSource(), new FolderRepositorySource(levelStorageAccess.getLevelPath(LevelResource.DATAPACK_DIR).toFile(), PackSource.WORLD)});
+            PackRepository packRepository = ServerPacksSource.createPackRepository(levelStorageAccess.getLevelPath(LevelResource.DATAPACK_DIR));
 
             WorldStem worldStem2;
             try {
-                DataPackConfig dataPackConfig = (DataPackConfig)Objects.requireNonNullElse(levelStorageAccess.getDataPacks(), DataPackConfig.DEFAULT);
-                WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(packRepository, dataPackConfig, bl);
-                WorldLoader.InitConfig initConfig = new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.DEDICATED, dedicatedServerSettings.getProperties().functionPermissionLevel);
+                WorldLoader.InitConfig initConfig = loadOrCreateConfig(dedicatedServerSettings.getProperties(), levelStorageAccess, bl, packRepository);
                 worldStem2 = (WorldStem)Util.blockUntilDone((executor) -> {
-                    return WorldStem.load(initConfig, (resourceManager, dataPackConfig) -> {
-                        RegistryAccess.Writable writable = RegistryAccess.builtinCopy();
-                        DynamicOps<Tag> dynamicOps = RegistryOps.createAndLoad(NbtOps.INSTANCE, writable, (ResourceManager)resourceManager);
-                        WorldData worldData = levelStorageAccess.getDataTag(dynamicOps, dataPackConfig, writable.allElementsLifecycle());
-                        if (worldData != null) {
-                            return Pair.of(worldData, writable.freeze());
+                    return WorldLoader.load(initConfig, (dataLoadContext) -> {
+                        Registry<LevelStem> registry = dataLoadContext.datapackDimensions().registryOrThrow(Registry.LEVEL_STEM_REGISTRY);
+                        DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, dataLoadContext.datapackWorldgen());
+                        Pair<WorldData, WorldDimensions.Complete> pair = levelStorageAccess.getDataTag(dynamicOps, dataLoadContext.dataConfiguration(), registry, dataLoadContext.datapackWorldgen().allElementsLifecycle());
+                        if (pair != null) {
+                            return new WorldLoader.DataLoadOutput((WorldData)pair.getFirst(), ((WorldDimensions.Complete)pair.getSecond()).dimensionsRegistryAccess());
                         } else {
                             LevelSettings levelSettings2;
-                            WorldGenSettings worldGenSettings2;
+                            WorldOptions worldOptions2;
+                            WorldDimensions worldDimensions2;
                             if (optionSet.has(optionSpec3)) {
                                 levelSettings2 = MinecraftServer.DEMO_SETTINGS;
-                                worldGenSettings2 = WorldPresets.demoSettings(writable);
+                                worldOptions2 = WorldOptions.DEMO_OPTIONS;
+                                worldDimensions2 = WorldPresets.createNormalWorldDimensions(dataLoadContext.datapackWorldgen());
                             } else {
                                 DedicatedServerProperties dedicatedServerProperties = dedicatedServerSettings.getProperties();
-                                levelSettings2 = new LevelSettings(dedicatedServerProperties.levelName, dedicatedServerProperties.gamemode, dedicatedServerProperties.hardcore, dedicatedServerProperties.difficulty, false, new GameRules(), dataPackConfig);
-                                worldGenSettings2 = optionSet.has(optionSpec4) ? dedicatedServerProperties.getWorldGenSettings(writable).withBonusChest() : dedicatedServerProperties.getWorldGenSettings(writable);
+                                levelSettings2 = new LevelSettings(dedicatedServerProperties.levelName, dedicatedServerProperties.gamemode, dedicatedServerProperties.hardcore, dedicatedServerProperties.difficulty, false, new GameRules(), dataLoadContext.dataConfiguration());
+                                worldOptions2 = optionSet.has(optionSpec4) ? dedicatedServerProperties.worldOptions.withBonusChest(true) : dedicatedServerProperties.worldOptions;
+                                worldDimensions2 = dedicatedServerProperties.createDimensions(dataLoadContext.datapackWorldgen());
                             }
 
-                            PrimaryLevelData primaryLevelData = new PrimaryLevelData(levelSettings2, worldGenSettings2, Lifecycle.stable());
-                            return Pair.of(primaryLevelData, writable.freeze());
+                            WorldDimensions.Complete complete = worldDimensions2.bake(registry);
+                            Lifecycle lifecycle = complete.lifecycle().add(dataLoadContext.datapackWorldgen().allElementsLifecycle());
+                            return new WorldLoader.DataLoadOutput(new PrimaryLevelData(levelSettings2, worldOptions2, complete.specialWorldProperty(), lifecycle), complete.dimensionsRegistryAccess());
                         }
-                    }, Util.backgroundExecutor(), executor);
+                    }, WorldStem::new, Util.backgroundExecutor(), executor);
                 }).get();
             } catch (Exception var35) {
                 LOGGER.warn((String)"Failed to load datapacks, can't proceed with server load. You can either fix your datapacks or reset to vanilla with --safeMode", (Throwable)var35);
                 return;
             }
 
-            RegistryAccess.Frozen frozen = worldStem2.registryAccess();
-            dedicatedServerSettings.getProperties().getWorldGenSettings(frozen);
-            WorldData worldData = worldStem2.worldData();
+            RegistryAccess.Frozen frozen = worldStem2.registries().compositeAccess();
             if (optionSet.has((OptionSpec)optionSpec5)) {
                 forceUpgrade(levelStorageAccess, DataFixers.getDataFixer(), optionSet.has((OptionSpec)optionSpec6), () -> {
                     return true;
-                }, worldData.worldGenSettings());
+                }, frozen.registryOrThrow(Registry.LEVEL_STEM_REGISTRY));
             }
 
+            WorldData worldData = worldStem2.worldData();
             levelStorageAccess.saveDataTag(frozen, worldData);
             final DedicatedServer dedicatedServer = (DedicatedServer)MinecraftServer.spin((threadx) -> {
                 DedicatedServer dedicatedServer = new DedicatedServer(threadx, levelStorageAccess, packRepository, worldStem2, dedicatedServerSettings, DataFixers.getDataFixer(), services, LoggerChunkProgressListener::new);
@@ -208,9 +207,25 @@ public class Main {
 
     }
 
-    private static void forceUpgrade(LevelStorageSource.LevelStorageAccess levelStorageAccess, DataFixer dataFixer, boolean bl, BooleanSupplier booleanSupplier, WorldGenSettings worldGenSettings) {
+    private static WorldLoader.InitConfig loadOrCreateConfig(DedicatedServerProperties dedicatedServerProperties, LevelStorageSource.LevelStorageAccess levelStorageAccess, boolean bl, PackRepository packRepository) {
+        WorldDataConfiguration worldDataConfiguration = levelStorageAccess.getDataConfiguration();
+        WorldDataConfiguration worldDataConfiguration3;
+        boolean bl3;
+        if (worldDataConfiguration != null) {
+            bl3 = false;
+            worldDataConfiguration3 = worldDataConfiguration;
+        } else {
+            bl3 = true;
+            worldDataConfiguration3 = new WorldDataConfiguration(dedicatedServerProperties.initialDataPackConfiguration, FeatureFlags.DEFAULT_FLAGS);
+        }
+
+        WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(packRepository, worldDataConfiguration3, bl, bl3);
+        return new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.DEDICATED, dedicatedServerProperties.functionPermissionLevel);
+    }
+
+    private static void forceUpgrade(LevelStorageSource.LevelStorageAccess levelStorageAccess, DataFixer dataFixer, boolean bl, BooleanSupplier booleanSupplier, Registry<LevelStem> registry) {
         LOGGER.info("Forcing world upgrade!");
-        WorldUpgrader worldUpgrader = new WorldUpgrader(levelStorageAccess, dataFixer, worldGenSettings, bl);
+        WorldUpgrader worldUpgrader = new WorldUpgrader(levelStorageAccess, dataFixer, registry, bl);
         Component component = null;
 
         while(!worldUpgrader.isFinished()) {

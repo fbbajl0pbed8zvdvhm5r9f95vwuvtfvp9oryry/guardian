@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -135,7 +134,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<ResourceLocation, Supplier<?>> LOADERS = Maps.newLinkedHashMap();
     public static final ResourceLocation ROOT_REGISTRY_NAME = new ResourceLocation("root");
-    protected static final WritableRegistry<WritableRegistry<?>> WRITABLE_REGISTRY = new MappedRegistry(createRegistryKey("root"), Lifecycle.experimental(), (Function)null);
+    protected static final WritableRegistry<WritableRegistry<?>> WRITABLE_REGISTRY = new MappedRegistry(createRegistryKey("root"), Lifecycle.stable());
     public static final Registry<? extends Registry<?>> REGISTRY;
     public static final ResourceKey<Registry<SoundEvent>> SOUND_EVENT_REGISTRY;
     public static final ResourceKey<Registry<Fluid>> FLUID_REGISTRY;
@@ -281,7 +280,15 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     public static final ResourceKey<Registry<Instrument>> INSTRUMENT_REGISTRY;
     public static final Registry<Instrument> INSTRUMENT;
     private final ResourceKey<? extends Registry<T>> key;
-    private final Lifecycle lifecycle;
+    private final Lifecycle initialLifecycle;
+
+    public static ResourceKey<Level> levelStemToLevel(ResourceKey<LevelStem> resourceKey) {
+        return ResourceKey.create(DIMENSION_REGISTRY, resourceKey.location());
+    }
+
+    public static ResourceKey<LevelStem> levelToLevelStem(ResourceKey<Level> resourceKey) {
+        return ResourceKey.create(LEVEL_STEM_REGISTRY, resourceKey.location());
+    }
 
     private static <T> ResourceKey<Registry<T>> createRegistryKey(String string) {
         return ResourceKey.createRegistryKey(new ResourceLocation(string));
@@ -303,31 +310,27 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
     }
 
     private static <T> Registry<T> registerSimple(ResourceKey<? extends Registry<T>> resourceKey, RegistryBootstrap<T> registryBootstrap) {
-        return registerSimple(resourceKey, Lifecycle.experimental(), registryBootstrap);
+        return registerSimple(resourceKey, Lifecycle.stable(), registryBootstrap);
     }
 
     private static <T> DefaultedRegistry<T> registerDefaulted(ResourceKey<? extends Registry<T>> resourceKey, String string, RegistryBootstrap<T> registryBootstrap) {
-        return registerDefaulted(resourceKey, string, Lifecycle.experimental(), registryBootstrap);
+        return registerDefaulted(resourceKey, string, Lifecycle.stable(), registryBootstrap);
     }
 
-    private static <T> DefaultedRegistry<T> registerDefaulted(ResourceKey<? extends Registry<T>> resourceKey, String string, Function<T, Holder.Reference<T>> function, RegistryBootstrap<T> registryBootstrap) {
-        return registerDefaulted(resourceKey, string, Lifecycle.experimental(), function, registryBootstrap);
+    private static <T> DefaultedRegistry<T> registerDefaultedWithIntrusiveHolders(ResourceKey<? extends Registry<T>> resourceKey, String string, RegistryBootstrap<T> registryBootstrap) {
+        return registerDefaultedWithIntrusiveHolders(resourceKey, string, Lifecycle.stable(), registryBootstrap);
     }
 
     private static <T> Registry<T> registerSimple(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, RegistryBootstrap<T> registryBootstrap) {
-        return internalRegister(resourceKey, new MappedRegistry(resourceKey, lifecycle, (Function)null), registryBootstrap, lifecycle);
-    }
-
-    private static <T> Registry<T> registerSimple(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, Function<T, Holder.Reference<T>> function, RegistryBootstrap<T> registryBootstrap) {
-        return internalRegister(resourceKey, new MappedRegistry(resourceKey, lifecycle, function), registryBootstrap, lifecycle);
+        return internalRegister(resourceKey, new MappedRegistry(resourceKey, lifecycle, false), registryBootstrap, lifecycle);
     }
 
     private static <T> DefaultedRegistry<T> registerDefaulted(ResourceKey<? extends Registry<T>> resourceKey, String string, Lifecycle lifecycle, RegistryBootstrap<T> registryBootstrap) {
-        return (DefaultedRegistry)internalRegister(resourceKey, new DefaultedRegistry(string, resourceKey, lifecycle, (Function)null), registryBootstrap, lifecycle);
+        return (DefaultedRegistry)internalRegister(resourceKey, new DefaultedRegistry(string, resourceKey, lifecycle, false), registryBootstrap, lifecycle);
     }
 
-    private static <T> DefaultedRegistry<T> registerDefaulted(ResourceKey<? extends Registry<T>> resourceKey, String string, Lifecycle lifecycle, Function<T, Holder.Reference<T>> function, RegistryBootstrap<T> registryBootstrap) {
-        return (DefaultedRegistry)internalRegister(resourceKey, new DefaultedRegistry(string, resourceKey, lifecycle, function), registryBootstrap, lifecycle);
+    private static <T> DefaultedRegistry<T> registerDefaultedWithIntrusiveHolders(ResourceKey<? extends Registry<T>> resourceKey, String string, Lifecycle lifecycle, RegistryBootstrap<T> registryBootstrap) {
+        return (DefaultedRegistry)internalRegister(resourceKey, new DefaultedRegistry(string, resourceKey, lifecycle, true), registryBootstrap, lifecycle);
     }
 
     private static <T, R extends WritableRegistry<T>> R internalRegister(ResourceKey<? extends Registry<T>> resourceKey, R writableRegistry, RegistryBootstrap<T> registryBootstrap, Lifecycle lifecycle) {
@@ -344,10 +347,11 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
             return "registry " + resourceKey;
         });
         this.key = resourceKey;
-        this.lifecycle = lifecycle;
+        this.initialLifecycle = lifecycle;
     }
 
     public static void freezeBuiltins() {
+        REGISTRY.freeze();
         Iterator var0 = REGISTRY.iterator();
 
         while(var0.hasNext()) {
@@ -361,12 +365,9 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
         return this.key;
     }
 
-    public Lifecycle lifecycle() {
-        return this.lifecycle;
-    }
-
     public String toString() {
-        return "Registry[" + this.key + " (" + this.lifecycle + ")]";
+        ResourceKey var10000 = this.key;
+        return "Registry[" + var10000 + " (" + this.initialLifecycle + "->" + this.elementsLifecycle() + ")]";
     }
 
     public Codec<T> byNameCodec() {
@@ -383,7 +384,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
             return this.getResourceKey(object).isPresent() ? this.getId(object) : -1;
         }, this::byId, -1);
         return ExtraCodecs.overrideLifecycle(ExtraCodecs.orCompressed(codec, codec2), this::lifecycle, (object) -> {
-            return this.lifecycle;
+            return this.initialLifecycle;
         });
     }
 
@@ -400,7 +401,7 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
         return ExtraCodecs.overrideLifecycle(codec, (holder) -> {
             return this.lifecycle(holder.value());
         }, (holder) -> {
-            return this.lifecycle;
+            return this.initialLifecycle;
         });
     }
 
@@ -480,18 +481,18 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
 
     public abstract Registry<T> freeze();
 
-    public abstract Holder<T> getOrCreateHolderOrThrow(ResourceKey<T> var1);
+    public abstract Holder.Reference<T> getOrCreateHolderOrThrow(ResourceKey<T> var1);
 
-    public abstract DataResult<Holder<T>> getOrCreateHolder(ResourceKey<T> var1);
+    public abstract DataResult<Holder.Reference<T>> getOrCreateHolder(ResourceKey<T> var1);
 
     public abstract Holder.Reference<T> createIntrusiveHolder(T var1);
 
-    public abstract Optional<Holder<T>> getHolder(int var1);
+    public abstract Optional<Holder.Reference<T>> getHolder(int var1);
 
-    public abstract Optional<Holder<T>> getHolder(ResourceKey<T> var1);
+    public abstract Optional<Holder.Reference<T>> getHolder(ResourceKey<T> var1);
 
-    public Holder<T> getHolderOrThrow(ResourceKey<T> resourceKey) {
-        return (Holder)this.getHolder(resourceKey).orElseThrow(() -> {
+    public Holder.Reference<T> getHolderOrThrow(ResourceKey<T> resourceKey) {
+        return (Holder.Reference)this.getHolder(resourceKey).orElseThrow(() -> {
             return new IllegalStateException("Missing key in " + this.key + ": " + resourceKey);
         });
     }
@@ -580,28 +581,28 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
         DIMENSION_TYPE_REGISTRY = createRegistryKey("dimension_type");
         DIMENSION_REGISTRY = createRegistryKey("dimension");
         LEVEL_STEM_REGISTRY = createRegistryKey("dimension");
-        GAME_EVENT = registerDefaulted(GAME_EVENT_REGISTRY, "step", GameEvent::builtInRegistryHolder, (registry) -> {
+        GAME_EVENT = registerDefaultedWithIntrusiveHolders(GAME_EVENT_REGISTRY, "step", (registry) -> {
             return GameEvent.STEP;
         });
         SOUND_EVENT = registerSimple(SOUND_EVENT_REGISTRY, (registry) -> {
             return SoundEvents.ITEM_PICKUP;
         });
-        FLUID = registerDefaulted(FLUID_REGISTRY, "empty", Fluid::builtInRegistryHolder, (registry) -> {
+        FLUID = registerDefaultedWithIntrusiveHolders(FLUID_REGISTRY, "empty", (registry) -> {
             return Fluids.EMPTY;
         });
         MOB_EFFECT = registerSimple(MOB_EFFECT_REGISTRY, (registry) -> {
             return MobEffects.LUCK;
         });
-        BLOCK = registerDefaulted(BLOCK_REGISTRY, "air", Block::builtInRegistryHolder, (registry) -> {
+        BLOCK = registerDefaultedWithIntrusiveHolders(BLOCK_REGISTRY, "air", (registry) -> {
             return Blocks.AIR;
         });
         ENCHANTMENT = registerSimple(ENCHANTMENT_REGISTRY, (registry) -> {
             return Enchantments.BLOCK_FORTUNE;
         });
-        ENTITY_TYPE = registerDefaulted(ENTITY_TYPE_REGISTRY, "pig", EntityType::builtInRegistryHolder, (registry) -> {
+        ENTITY_TYPE = registerDefaultedWithIntrusiveHolders(ENTITY_TYPE_REGISTRY, "pig", (registry) -> {
             return EntityType.PIG;
         });
-        ITEM = registerDefaulted(ITEM_REGISTRY, "air", Item::builtInRegistryHolder, (registry) -> {
+        ITEM = registerDefaultedWithIntrusiveHolders(ITEM_REGISTRY, "air", (registry) -> {
             return Items.AIR;
         });
         POTION = registerDefaulted(POTION_REGISTRY, "empty", (registry) -> {
@@ -797,7 +798,6 @@ public abstract class Registry<T> implements Keyable, IdMap<T> {
             }
 
         });
-        checkRegistry(WRITABLE_REGISTRY);
     }
 
     @FunctionalInterface

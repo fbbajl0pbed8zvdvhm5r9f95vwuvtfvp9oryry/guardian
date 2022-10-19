@@ -20,7 +20,6 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
@@ -97,6 +96,7 @@ import net.minecraft.world.entity.npc.Npc;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.raid.Raids;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.BlockEventData;
 import net.minecraft.world.level.ChunkPos;
@@ -130,7 +130,7 @@ import net.minecraft.world.level.entity.LevelEntityGetter;
 import net.minecraft.world.level.entity.PersistentEntitySectionManager;
 import net.minecraft.world.level.gameevent.DynamicGameEventListener;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.gameevent.GameEventListener;
+import net.minecraft.world.level.gameevent.GameEventDispatcher;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -171,6 +171,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     private final ServerLevelData serverLevelData;
     final EntityTickList entityTickList;
     private final PersistentEntitySectionManager<Entity> entityManager;
+    private final GameEventDispatcher gameEventDispatcher;
     public boolean noSave;
     private final SleepStatus sleepStatus;
     private int emptyTime;
@@ -182,7 +183,6 @@ public class ServerLevel extends Level implements WorldGenLevel {
     protected final Raids raids;
     private final ObjectLinkedOpenHashSet<BlockEventData> blockEvents;
     private final List<BlockEventData> blockEventsToReschedule;
-    private List<GameEvent.Message> gameEventMessages;
     private boolean handlingTick;
     private final List<CustomSpawner> customSpawners;
     @Nullable
@@ -193,7 +193,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     private final boolean tickTime;
 
     public ServerLevel(MinecraftServer minecraftServer, Executor executor, LevelStorageSource.LevelStorageAccess levelStorageAccess, ServerLevelData serverLevelData, ResourceKey<Level> resourceKey, LevelStem levelStem, ChunkProgressListener chunkProgressListener, boolean bl, long l, List<CustomSpawner> list, boolean bl2) {
-        Holder var10003 = levelStem.typeHolder();
+        Holder var10003 = levelStem.type();
         Objects.requireNonNull(minecraftServer);
         super(serverLevelData, resourceKey, var10003, minecraftServer::getProfiler, false, bl, l, minecraftServer.getMaxChainedNeighborUpdates());
         this.players = Lists.newArrayList();
@@ -203,7 +203,6 @@ public class ServerLevel extends Level implements WorldGenLevel {
         this.navigatingMobs = new ObjectOpenHashSet();
         this.blockEvents = new ObjectLinkedOpenHashSet();
         this.blockEventsToReschedule = new ArrayList(64);
-        this.gameEventMessages = new ArrayList();
         this.dragonParts = new Int2ObjectOpenHashMap();
         this.tickTime = bl2;
         this.server = minecraftServer;
@@ -236,9 +235,9 @@ public class ServerLevel extends Level implements WorldGenLevel {
             serverLevelData.setGameType(minecraftServer.getDefaultGameType());
         }
 
-        long m = minecraftServer.getWorldData().worldGenSettings().seed();
+        long m = minecraftServer.getWorldData().worldGenOptions().seed();
         this.structureCheck = new StructureCheck(this.chunkSource.chunkScanner(), this.registryAccess(), minecraftServer.getStructureManager(), resourceKey, chunkGenerator, this.chunkSource.randomState(), this, chunkGenerator.getBiomeSource(), m, dataFixer);
-        this.structureManager = new StructureManager(this, minecraftServer.getWorldData().worldGenSettings(), this.structureCheck);
+        this.structureManager = new StructureManager(this, minecraftServer.getWorldData().worldGenOptions(), this.structureCheck);
         if (this.dimension() == Level.END && this.dimensionTypeRegistration().is(BuiltinDimensionTypes.END)) {
             this.dragonFight = new EndDragonFight(this, m, minecraftServer.getWorldData().endDragonFightData());
         } else {
@@ -246,6 +245,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         }
 
         this.sleepStatus = new SleepStatus();
+        this.gameEventDispatcher = new GameEventDispatcher(this);
     }
 
     public void setWeatherParameters(int i, int j, boolean bl, boolean bl2) {
@@ -349,8 +349,6 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         profilerFiller.push("entityManagement");
         this.entityManager.tick();
-        profilerFiller.popPush("gameEvents");
-        this.sendGameEvents();
         profilerFiller.pop();
     }
 
@@ -414,16 +412,20 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 boolean bl2 = this.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) && this.random.nextDouble() < (double)difficultyInstance.getEffectiveDifficulty() * 0.01 && !this.getBlockState(blockPos2.below()).is(Blocks.LIGHTNING_ROD);
                 if (bl2) {
                     SkeletonHorse skeletonHorse = (SkeletonHorse)EntityType.SKELETON_HORSE.create(this);
-                    skeletonHorse.setTrap(true);
-                    skeletonHorse.setAge(0);
-                    skeletonHorse.setPos((double)blockPos2.getX(), (double)blockPos2.getY(), (double)blockPos2.getZ());
-                    this.addFreshEntity(skeletonHorse);
+                    if (skeletonHorse != null) {
+                        skeletonHorse.setTrap(true);
+                        skeletonHorse.setAge(0);
+                        skeletonHorse.setPos((double)blockPos2.getX(), (double)blockPos2.getY(), (double)blockPos2.getZ());
+                        this.addFreshEntity(skeletonHorse);
+                    }
                 }
 
                 LightningBolt lightningBolt = (LightningBolt)EntityType.LIGHTNING_BOLT.create(this);
-                lightningBolt.moveTo(Vec3.atBottomCenterOf(blockPos2));
-                lightningBolt.setVisualOnly(bl2);
-                this.addFreshEntity(lightningBolt);
+                if (lightningBolt != null) {
+                    lightningBolt.moveTo(Vec3.atBottomCenterOf(blockPos2));
+                    lightningBolt.setVisualOnly(bl2);
+                    this.addFreshEntity(lightningBolt);
+                }
             }
         }
 
@@ -889,58 +891,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     public void gameEvent(GameEvent gameEvent, Vec3 vec3, GameEvent.Context context) {
-        int i = gameEvent.getNotificationRadius();
-        BlockPos blockPos = new BlockPos(vec3);
-        int j = SectionPos.blockToSectionCoord(blockPos.getX() - i);
-        int k = SectionPos.blockToSectionCoord(blockPos.getY() - i);
-        int l = SectionPos.blockToSectionCoord(blockPos.getZ() - i);
-        int m = SectionPos.blockToSectionCoord(blockPos.getX() + i);
-        int n = SectionPos.blockToSectionCoord(blockPos.getY() + i);
-        int o = SectionPos.blockToSectionCoord(blockPos.getZ() + i);
-        List<GameEvent.Message> list = new ArrayList();
-        boolean bl = false;
-
-        for(int p = j; p <= m; ++p) {
-            for(int q = l; q <= o; ++q) {
-                ChunkAccess chunkAccess = this.getChunkSource().getChunkNow(p, q);
-                if (chunkAccess != null) {
-                    for(int r = k; r <= n; ++r) {
-                        bl |= chunkAccess.getEventDispatcher(r).walkListeners(gameEvent, vec3, context, (gameEventListener, vec32) -> {
-                            (gameEventListener.handleEventsImmediately() ? list : this.gameEventMessages).add(new GameEvent.Message(gameEvent, vec3, context, gameEventListener, vec32));
-                        });
-                    }
-                }
-            }
-        }
-
-        if (!list.isEmpty()) {
-            this.handleGameEventMessagesInQueue(list);
-        }
-
-        if (bl) {
-            DebugPackets.sendGameEventInfo(this, gameEvent, vec3);
-        }
-
-    }
-
-    private void sendGameEvents() {
-        if (!this.gameEventMessages.isEmpty()) {
-            List<GameEvent.Message> list = this.gameEventMessages;
-            this.gameEventMessages = new ArrayList();
-            this.handleGameEventMessagesInQueue(list);
-        }
-    }
-
-    private void handleGameEventMessagesInQueue(List<GameEvent.Message> list) {
-        Collections.sort(list);
-        Iterator var2 = list.iterator();
-
-        while(var2.hasNext()) {
-            GameEvent.Message message = (GameEvent.Message)var2.next();
-            GameEventListener gameEventListener = message.recipient();
-            gameEventListener.handleGameEvent(this, message);
-        }
-
+        this.gameEventDispatcher.post(gameEvent, vec3, context);
     }
 
     public void sendBlockUpdated(BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
@@ -1123,7 +1074,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     @Nullable
     public BlockPos findNearestMapStructure(TagKey<Structure> tagKey, BlockPos blockPos, int i, boolean bl) {
-        if (!this.server.getWorldData().worldGenSettings().generateStructures()) {
+        if (!this.server.getWorldData().worldGenOptions().generateStructures()) {
             return null;
         } else {
             Optional<HolderSet.Named<Structure>> optional = this.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY).getTag(tagKey);
@@ -1296,8 +1247,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer != null) {
                 try {
                     writer.close();
-                } catch (Throwable var11) {
-                    var22.addSuppressed(var11);
+                } catch (Throwable var13) {
+                    var22.addSuppressed(var13);
                 }
             }
 
@@ -1314,16 +1265,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             writer2.write(crashReport.getFriendlyReport());
-        } catch (Throwable var17) {
+        } catch (Throwable var19) {
             if (writer2 != null) {
                 try {
                     writer2.close();
-                } catch (Throwable var12) {
-                    var17.addSuppressed(var12);
+                } catch (Throwable var14) {
+                    var19.addSuppressed(var14);
                 }
             }
 
-            throw var17;
+            throw var19;
         }
 
         if (writer2 != null) {
@@ -1339,8 +1290,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer3 != null) {
                 try {
                     writer3.close();
-                } catch (Throwable var13) {
-                    var18.addSuppressed(var13);
+                } catch (Throwable var11) {
+                    var18.addSuppressed(var11);
                 }
             }
 
@@ -1356,16 +1307,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.entityManager.dumpSections(writer4);
-        } catch (Throwable var21) {
+        } catch (Throwable var20) {
             if (writer4 != null) {
                 try {
                     writer4.close();
-                } catch (Throwable var16) {
-                    var21.addSuppressed(var16);
+                } catch (Throwable var15) {
+                    var20.addSuppressed(var15);
                 }
             }
 
-            throw var21;
+            throw var20;
         }
 
         if (writer4 != null) {
@@ -1377,16 +1328,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var19) {
+        } catch (Throwable var21) {
             if (writer5 != null) {
                 try {
                     writer5.close();
-                } catch (Throwable var14) {
-                    var19.addSuppressed(var14);
+                } catch (Throwable var16) {
+                    var21.addSuppressed(var16);
                 }
             }
 
-            throw var19;
+            throw var21;
         }
 
         if (writer5 != null) {
@@ -1398,16 +1349,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var20) {
+        } catch (Throwable var17) {
             if (writer6 != null) {
                 try {
                     writer6.close();
-                } catch (Throwable var15) {
-                    var20.addSuppressed(var15);
+                } catch (Throwable var12) {
+                    var17.addSuppressed(var12);
                 }
             }
 
-            throw var20;
+            throw var17;
         }
 
         if (writer6 != null) {
@@ -1468,11 +1419,11 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     public boolean isFlat() {
-        return this.server.getWorldData().worldGenSettings().isFlatWorld();
+        return this.server.getWorldData().isFlatWorld();
     }
 
     public long getSeed() {
-        return this.server.getWorldData().worldGenSettings().seed();
+        return this.server.getWorldData().worldGenOptions().seed();
     }
 
     @Nullable
@@ -1574,6 +1525,10 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     public boolean isNaturalSpawningAllowed(ChunkPos chunkPos) {
         return this.entityManager.canPositionTick(chunkPos);
+    }
+
+    public FeatureFlagSet enabledFeatures() {
+        return this.server.getWorldData().enabledFeatures();
     }
 
     final class EntityCallbacks implements LevelCallback<Entity> {

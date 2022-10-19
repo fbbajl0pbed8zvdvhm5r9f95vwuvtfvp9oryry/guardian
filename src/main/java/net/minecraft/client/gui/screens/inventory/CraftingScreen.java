@@ -98,11 +98,6 @@ public class CraftingScreen extends AbstractContainerScreen<CraftingMenu> implem
         this.recipeBookComponent.recipesUpdated();
     }
 
-    public void removed() {
-        this.recipeBookComponent.removed();
-        super.removed();
-    }
-
     public RecipeBookComponent getRecipeBookComponent() {
         return this.recipeBookComponent;
     }

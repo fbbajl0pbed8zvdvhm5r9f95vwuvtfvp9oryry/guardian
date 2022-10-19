@@ -2,6 +2,8 @@ package net.minecraft.world.level.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -37,10 +39,14 @@ public class FenceGateBlock extends HorizontalDirectionalBlock {
     protected static final VoxelShape X_OCCLUSION_SHAPE;
     protected static final VoxelShape Z_OCCLUSION_SHAPE_LOW;
     protected static final VoxelShape X_OCCLUSION_SHAPE_LOW;
+    private final SoundEvent closeSound;
+    private final SoundEvent openSound;
 
-    public FenceGateBlock(BlockBehaviour.Properties properties) {
+    public FenceGateBlock(BlockBehaviour.Properties properties, SoundEvent soundEvent, SoundEvent soundEvent2) {
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(OPEN, false)).setValue(POWERED, false)).setValue(IN_WALL, false));
+        this.closeSound = soundEvent;
+        this.openSound = soundEvent2;
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
@@ -119,7 +125,7 @@ public class FenceGateBlock extends HorizontalDirectionalBlock {
         }
 
         boolean bl = (Boolean)blockState.getValue(OPEN);
-        level.levelEvent(player, bl ? 1008 : 1014, blockPos, 0);
+        level.playSound(player, blockPos, bl ? this.openSound : this.closeSound, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);
         level.gameEvent(player, bl ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, blockPos);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -130,7 +136,7 @@ public class FenceGateBlock extends HorizontalDirectionalBlock {
             if ((Boolean)blockState.getValue(POWERED) != bl2) {
                 level.setBlock(blockPos, (BlockState)((BlockState)blockState.setValue(POWERED, bl2)).setValue(OPEN, bl2), 2);
                 if ((Boolean)blockState.getValue(OPEN) != bl2) {
-                    level.levelEvent((Player)null, bl2 ? 1008 : 1014, blockPos, 0);
+                    level.playSound((Player)null, (BlockPos)blockPos, bl2 ? this.openSound : this.closeSound, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);
                     level.gameEvent((Entity)null, bl2 ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, blockPos);
                 }
             }

@@ -1153,11 +1153,11 @@ public final class DensityFunctions {
             }
 
             public float minValue() {
-                return (float)((DensityFunction)this.function.value()).minValue();
+                return this.function.isBound() ? (float)((DensityFunction)this.function.value()).minValue() : Float.NEGATIVE_INFINITY;
             }
 
             public float maxValue() {
-                return (float)((DensityFunction)this.function.value()).maxValue();
+                return this.function.isBound() ? (float)((DensityFunction)this.function.value()).maxValue() : Float.POSITIVE_INFINITY;
             }
 
             public Coordinate mapAll(DensityFunction.Visitor visitor) {
@@ -1497,11 +1497,11 @@ public final class DensityFunctions {
         }
 
         public double minValue() {
-            return ((DensityFunction)this.function.value()).minValue();
+            return this.function.isBound() ? ((DensityFunction)this.function.value()).minValue() : Double.NEGATIVE_INFINITY;
         }
 
         public double maxValue() {
-            return ((DensityFunction)this.function.value()).maxValue();
+            return this.function.isBound() ? ((DensityFunction)this.function.value()).maxValue() : Double.POSITIVE_INFINITY;
         }
 
         public KeyDispatchDataCodec<? extends DensityFunction> codec() {

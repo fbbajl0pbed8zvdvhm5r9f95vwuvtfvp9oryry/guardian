@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.RegistrySynchronization;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceKey;
@@ -18,7 +19,7 @@ public record ClientboundLoginPacket(int playerId, boolean hardcore, GameType ga
     public ClientboundLoginPacket(FriendlyByteBuf friendlyByteBuf) {
         this(friendlyByteBuf.readInt(), friendlyByteBuf.readBoolean(), GameType.byId(friendlyByteBuf.readByte()), GameType.byNullableId(friendlyByteBuf.readByte()), (Set)friendlyByteBuf.readCollection(Sets::newHashSetWithExpectedSize, (friendlyByteBufx) -> {
             return friendlyByteBufx.readResourceKey(Registry.DIMENSION_REGISTRY);
-        }), ((RegistryAccess)friendlyByteBuf.readWithCodec(RegistryAccess.NETWORK_CODEC)).freeze(), friendlyByteBuf.readResourceKey(Registry.DIMENSION_TYPE_REGISTRY), friendlyByteBuf.readResourceKey(Registry.DIMENSION_REGISTRY), friendlyByteBuf.readLong(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readOptional(FriendlyByteBuf::readGlobalPos));
+        }), ((RegistryAccess)friendlyByteBuf.readWithCodec(RegistrySynchronization.NETWORK_CODEC)).freeze(), friendlyByteBuf.readResourceKey(Registry.DIMENSION_TYPE_REGISTRY), friendlyByteBuf.readResourceKey(Registry.DIMENSION_REGISTRY), friendlyByteBuf.readLong(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readBoolean(), friendlyByteBuf.readOptional(FriendlyByteBuf::readGlobalPos));
     }
 
     public ClientboundLoginPacket(int i, boolean bl, GameType gameType, @Nullable GameType gameType2, Set<ResourceKey<Level>> set, RegistryAccess.Frozen frozen, ResourceKey<DimensionType> resourceKey, ResourceKey<Level> resourceKey2, long l, int j, int k, int m, boolean bl2, boolean bl3, boolean bl4, boolean bl5, Optional<GlobalPos> optional) {
@@ -47,7 +48,7 @@ public record ClientboundLoginPacket(int playerId, boolean hardcore, GameType ga
         friendlyByteBuf.writeByte(this.gameType.getId());
         friendlyByteBuf.writeByte(GameType.getNullableId(this.previousGameType));
         friendlyByteBuf.writeCollection(this.levels, FriendlyByteBuf::writeResourceKey);
-        friendlyByteBuf.writeWithCodec(RegistryAccess.NETWORK_CODEC, this.registryHolder);
+        friendlyByteBuf.writeWithCodec(RegistrySynchronization.NETWORK_CODEC, this.registryHolder);
         friendlyByteBuf.writeResourceKey(this.dimensionType);
         friendlyByteBuf.writeResourceKey(this.dimension);
         friendlyByteBuf.writeLong(this.seed);

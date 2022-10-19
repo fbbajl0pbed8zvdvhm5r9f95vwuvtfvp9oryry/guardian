@@ -324,16 +324,21 @@ public class MultiPlayerGameMode {
         } else {
             boolean bl = !localPlayer.getMainHandItem().isEmpty() || !localPlayer.getOffhandItem().isEmpty();
             boolean bl2 = localPlayer.isSecondaryUseActive() && bl;
-            InteractionResult interactionResult3;
             if (!bl2) {
-                interactionResult3 = this.minecraft.level.getBlockState(blockPos).use(this.minecraft.level, localPlayer, interactionHand, blockHitResult);
-                if (interactionResult3.consumesAction()) {
-                    return interactionResult3;
+                BlockState blockState = this.minecraft.level.getBlockState(blockPos);
+                if (!this.connection.isFeatureEnabled(blockState.getBlock().requiredFeatures())) {
+                    return InteractionResult.FAIL;
+                }
+
+                InteractionResult interactionResult = blockState.use(this.minecraft.level, localPlayer, interactionHand, blockHitResult);
+                if (interactionResult.consumesAction()) {
+                    return interactionResult;
                 }
             }
 
             if (!itemStack.isEmpty() && !localPlayer.getCooldowns().isOnCooldown(itemStack.getItem())) {
                 UseOnContext useOnContext = new UseOnContext(localPlayer, interactionHand, blockHitResult);
+                InteractionResult interactionResult3;
                 if (this.localPlayerMode.isCreative()) {
                     int i = itemStack.getCount();
                     interactionResult3 = itemStack.useOn(useOnContext);
@@ -447,14 +452,14 @@ public class MultiPlayerGameMode {
     }
 
     public void handleCreativeModeItemAdd(ItemStack itemStack, int i) {
-        if (this.localPlayerMode.isCreative()) {
+        if (this.localPlayerMode.isCreative() && this.connection.isFeatureEnabled(itemStack.getItem().requiredFeatures())) {
             this.connection.send((Packet)(new ServerboundSetCreativeModeSlotPacket(i, itemStack)));
         }
 
     }
 
     public void handleCreativeModeItemDrop(ItemStack itemStack) {
-        if (this.localPlayerMode.isCreative() && !itemStack.isEmpty()) {
+        if (this.localPlayerMode.isCreative() && !itemStack.isEmpty() && this.connection.isFeatureEnabled(itemStack.getItem().requiredFeatures())) {
             this.connection.send((Packet)(new ServerboundSetCreativeModeSlotPacket(-1, itemStack)));
         }
 

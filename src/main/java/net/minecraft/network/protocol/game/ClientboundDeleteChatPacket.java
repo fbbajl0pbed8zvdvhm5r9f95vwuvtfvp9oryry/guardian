@@ -4,24 +4,24 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.protocol.Packet;
 
-public record ClientboundDeleteChatPacket(MessageSignature messageSignature) implements Packet<ClientGamePacketListener> {
+public record ClientboundDeleteChatPacket(MessageSignature.Packed messageSignature) implements Packet<ClientGamePacketListener> {
     public ClientboundDeleteChatPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(new MessageSignature(friendlyByteBuf));
+        this(MessageSignature.Packed.read(friendlyByteBuf));
     }
 
-    public ClientboundDeleteChatPacket(MessageSignature messageSignature) {
-        this.messageSignature = messageSignature;
+    public ClientboundDeleteChatPacket(MessageSignature.Packed packed) {
+        this.messageSignature = packed;
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {
-        this.messageSignature.write(friendlyByteBuf);
+        MessageSignature.Packed.write(friendlyByteBuf, this.messageSignature);
     }
 
     public void handle(ClientGamePacketListener clientGamePacketListener) {
         clientGamePacketListener.handleDeleteChat(this);
     }
 
-    public MessageSignature messageSignature() {
+    public MessageSignature.Packed messageSignature() {
         return this.messageSignature;
     }
 }

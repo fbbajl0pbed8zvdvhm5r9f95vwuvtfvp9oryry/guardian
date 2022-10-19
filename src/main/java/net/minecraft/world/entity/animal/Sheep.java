@@ -128,41 +128,61 @@ public class Sheep extends Animal implements Shearable {
         if (this.isSheared()) {
             return this.getType().getDefaultLootTable();
         } else {
+            ResourceLocation var10000;
             switch (this.getColor()) {
                 case WHITE:
-                default:
-                    return BuiltInLootTables.SHEEP_WHITE;
+                    var10000 = BuiltInLootTables.SHEEP_WHITE;
+                    break;
                 case ORANGE:
-                    return BuiltInLootTables.SHEEP_ORANGE;
+                    var10000 = BuiltInLootTables.SHEEP_ORANGE;
+                    break;
                 case MAGENTA:
-                    return BuiltInLootTables.SHEEP_MAGENTA;
+                    var10000 = BuiltInLootTables.SHEEP_MAGENTA;
+                    break;
                 case LIGHT_BLUE:
-                    return BuiltInLootTables.SHEEP_LIGHT_BLUE;
+                    var10000 = BuiltInLootTables.SHEEP_LIGHT_BLUE;
+                    break;
                 case YELLOW:
-                    return BuiltInLootTables.SHEEP_YELLOW;
+                    var10000 = BuiltInLootTables.SHEEP_YELLOW;
+                    break;
                 case LIME:
-                    return BuiltInLootTables.SHEEP_LIME;
+                    var10000 = BuiltInLootTables.SHEEP_LIME;
+                    break;
                 case PINK:
-                    return BuiltInLootTables.SHEEP_PINK;
+                    var10000 = BuiltInLootTables.SHEEP_PINK;
+                    break;
                 case GRAY:
-                    return BuiltInLootTables.SHEEP_GRAY;
+                    var10000 = BuiltInLootTables.SHEEP_GRAY;
+                    break;
                 case LIGHT_GRAY:
-                    return BuiltInLootTables.SHEEP_LIGHT_GRAY;
+                    var10000 = BuiltInLootTables.SHEEP_LIGHT_GRAY;
+                    break;
                 case CYAN:
-                    return BuiltInLootTables.SHEEP_CYAN;
+                    var10000 = BuiltInLootTables.SHEEP_CYAN;
+                    break;
                 case PURPLE:
-                    return BuiltInLootTables.SHEEP_PURPLE;
+                    var10000 = BuiltInLootTables.SHEEP_PURPLE;
+                    break;
                 case BLUE:
-                    return BuiltInLootTables.SHEEP_BLUE;
+                    var10000 = BuiltInLootTables.SHEEP_BLUE;
+                    break;
                 case BROWN:
-                    return BuiltInLootTables.SHEEP_BROWN;
+                    var10000 = BuiltInLootTables.SHEEP_BROWN;
+                    break;
                 case GREEN:
-                    return BuiltInLootTables.SHEEP_GREEN;
+                    var10000 = BuiltInLootTables.SHEEP_GREEN;
+                    break;
                 case RED:
-                    return BuiltInLootTables.SHEEP_RED;
+                    var10000 = BuiltInLootTables.SHEEP_RED;
+                    break;
                 case BLACK:
-                    return BuiltInLootTables.SHEEP_BLACK;
+                    var10000 = BuiltInLootTables.SHEEP_BLACK;
+                    break;
+                default:
+                    throw new IncompatibleClassChangeError();
             }
+
+            return var10000;
         }
     }
 
@@ -296,11 +316,14 @@ public class Sheep extends Animal implements Shearable {
         }
     }
 
+    @Nullable
     public Sheep getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Sheep sheep = (Sheep)ageableMob;
-        Sheep sheep2 = (Sheep)EntityType.SHEEP.create(serverLevel);
-        sheep2.setColor(this.getOffspringColor(this, sheep));
-        return sheep2;
+        Sheep sheep = (Sheep)EntityType.SHEEP.create(serverLevel);
+        if (sheep != null) {
+            sheep.setColor(this.getOffspringColor(this, (Sheep)ageableMob));
+        }
+
+        return sheep;
     }
 
     public void ate() {

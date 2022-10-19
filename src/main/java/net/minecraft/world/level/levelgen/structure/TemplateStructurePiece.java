@@ -93,7 +93,7 @@ public abstract class TemplateStructurePiece extends StructurePiece {
                     BlockState blockState = Blocks.AIR.defaultBlockState();
 
                     try {
-                        blockState = BlockStateParser.parseForBlock((Registry)Registry.BLOCK, (String)string, true).blockState();
+                        blockState = BlockStateParser.parseForBlock(worldGenLevel.holderLookup(Registry.BLOCK_REGISTRY), string, true).blockState();
                     } catch (CommandSyntaxException var15) {
                         LOGGER.error((String)"Error while parsing blockstate {} in jigsaw block @ {}", (Object)string, (Object)structureBlockInfo2.pos);
                     }

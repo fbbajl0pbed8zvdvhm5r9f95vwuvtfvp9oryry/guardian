@@ -184,26 +184,26 @@ public class EntitySelectorOptions {
                 entitySelectorParser.setSuggestions((suggestionsBuilder, consumer) -> {
                     return SharedSuggestionProvider.suggest((Iterable)Arrays.asList("nearest", "furthest", "random", "arbitrary"), suggestionsBuilder);
                 });
-                BiConsumer biConsumer5;
+                BiConsumer var10001;
                 switch (string) {
                     case "nearest":
-                        biConsumer5 = EntitySelectorParser.ORDER_NEAREST;
+                        var10001 = EntitySelectorParser.ORDER_NEAREST;
                         break;
                     case "furthest":
-                        biConsumer5 = EntitySelectorParser.ORDER_FURTHEST;
+                        var10001 = EntitySelectorParser.ORDER_FURTHEST;
                         break;
                     case "random":
-                        biConsumer5 = EntitySelectorParser.ORDER_RANDOM;
+                        var10001 = EntitySelectorParser.ORDER_RANDOM;
                         break;
                     case "arbitrary":
-                        biConsumer5 = EntitySelectorParser.ORDER_ARBITRARY;
+                        var10001 = EntitySelectorParser.ORDER_ARBITRARY;
                         break;
                     default:
                         entitySelectorParser.getReader().setCursor(i);
                         throw ERROR_SORT_UNKNOWN.createWithContext(entitySelectorParser.getReader(), string);
                 }
 
-                entitySelectorParser.setOrder(biConsumer5);
+                entitySelectorParser.setOrder(var10001);
                 entitySelectorParser.setSorted(true);
             }, (entitySelectorParser) -> {
                 return !entitySelectorParser.isCurrentEntity() && !entitySelectorParser.isSorted();
@@ -550,7 +550,7 @@ public class EntitySelectorOptions {
     public static Modifier get(EntitySelectorParser entitySelectorParser, String string, int i) throws CommandSyntaxException {
         Option option = (Option)OPTIONS.get(string);
         if (option != null) {
-            if (option.predicate.test(entitySelectorParser)) {
+            if (option.canUse.test(entitySelectorParser)) {
                 return option.modifier;
             } else {
                 throw ERROR_INAPPLICABLE_OPTION.createWithContext(entitySelectorParser.getReader(), string);
@@ -567,22 +567,30 @@ public class EntitySelectorOptions {
 
         while(var3.hasNext()) {
             Map.Entry<String, Option> entry = (Map.Entry)var3.next();
-            if (((Option)entry.getValue()).predicate.test(entitySelectorParser) && ((String)entry.getKey()).toLowerCase(Locale.ROOT).startsWith(string)) {
+            if (((Option)entry.getValue()).canUse.test(entitySelectorParser) && ((String)entry.getKey()).toLowerCase(Locale.ROOT).startsWith(string)) {
                 suggestionsBuilder.suggest((String)entry.getKey() + "=", ((Option)entry.getValue()).description);
             }
         }
 
     }
 
-    static class Option {
-        public final Modifier modifier;
-        public final Predicate<EntitySelectorParser> predicate;
-        public final Component description;
-
+    static record Option(Modifier modifier, Predicate<EntitySelectorParser> canUse, Component description) {
         Option(Modifier modifier, Predicate<EntitySelectorParser> predicate, Component component) {
             this.modifier = modifier;
-            this.predicate = predicate;
+            this.canUse = predicate;
             this.description = component;
+        }
+
+        public Modifier modifier() {
+            return this.modifier;
+        }
+
+        public Predicate<EntitySelectorParser> canUse() {
+            return this.canUse;
+        }
+
+        public Component description() {
+            return this.description;
         }
     }
 

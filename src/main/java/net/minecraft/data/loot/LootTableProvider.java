@@ -1,10 +1,8 @@
 package net.minecraft.data.loot;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -13,15 +11,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.LootTables;
 import net.minecraft.world.level.storage.loot.ValidationContext;
@@ -31,19 +26,23 @@ import org.slf4j.Logger;
 
 public class LootTableProvider implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final DataGenerator.PathProvider pathProvider;
-    private final List<Pair<Supplier<Consumer<BiConsumer<ResourceLocation, LootTable.Builder>>>, LootContextParamSet>> subProviders;
+    private final String name;
+    private final PackOutput.PathProvider pathProvider;
+    private final Set<ResourceLocation> requiredTables;
+    private final List<SubProviderEntry> subProviders;
 
-    public LootTableProvider(DataGenerator dataGenerator) {
-        this.subProviders = ImmutableList.of(Pair.of(FishingLoot::new, LootContextParamSets.FISHING), Pair.of(ChestLoot::new, LootContextParamSets.CHEST), Pair.of(EntityLoot::new, LootContextParamSets.ENTITY), Pair.of(BlockLoot::new, LootContextParamSets.BLOCK), Pair.of(PiglinBarterLoot::new, LootContextParamSets.PIGLIN_BARTER), Pair.of(GiftLoot::new, LootContextParamSets.GIFT));
-        this.pathProvider = dataGenerator.createPathProvider(DataGenerator.Target.DATA_PACK, "loot_tables");
+    public LootTableProvider(String string, PackOutput packOutput, Set<ResourceLocation> set, List<SubProviderEntry> list) {
+        this.name = string;
+        this.pathProvider = packOutput.createPathProvider(PackOutput.Target.DATA_PACK, "loot_tables");
+        this.subProviders = list;
+        this.requiredTables = set;
     }
 
     public void run(CachedOutput cachedOutput) {
         Map<ResourceLocation, LootTable> map = Maps.newHashMap();
-        this.subProviders.forEach((pair) -> {
-            ((Consumer)((Supplier)pair.getFirst()).get()).accept((resourceLocation, builder) -> {
-                if (map.put(resourceLocation, builder.setParamSet((LootContextParamSet)pair.getSecond()).build()) != null) {
+        this.subProviders.forEach((subProviderEntry) -> {
+            ((LootTableSubProvider)subProviderEntry.provider().get()).generate((resourceLocation, builder) -> {
+                if (map.put(resourceLocation, builder.setParamSet(subProviderEntry.paramSet).build()) != null) {
                     throw new IllegalStateException("Duplicate loot table " + resourceLocation);
                 }
             });
@@ -54,7 +53,7 @@ public class LootTableProvider implements DataProvider {
         };
         Objects.requireNonNull(map);
         ValidationContext validationContext = new ValidationContext(var10002, var10003, map::get);
-        Set<ResourceLocation> set = Sets.difference(BuiltInLootTables.all(), map.keySet());
+        Set<ResourceLocation> set = Sets.difference(this.requiredTables, map.keySet());
         Iterator var5 = set.iterator();
 
         while(var5.hasNext()) {
@@ -86,7 +85,22 @@ public class LootTableProvider implements DataProvider {
     }
 
     public String getName() {
-        return "LootTables";
+        return this.name;
+    }
+
+    public static record SubProviderEntry(Supplier<LootTableSubProvider> provider, LootContextParamSet paramSet) {
+        public SubProviderEntry(Supplier<LootTableSubProvider> supplier, LootContextParamSet lootContextParamSet) {
+            this.provider = supplier;
+            this.paramSet = lootContextParamSet;
+        }
+
+        public Supplier<LootTableSubProvider> provider() {
+            return this.provider;
+        }
+
+        public LootContextParamSet paramSet() {
+            return this.paramSet;
+        }
     }
 }
 

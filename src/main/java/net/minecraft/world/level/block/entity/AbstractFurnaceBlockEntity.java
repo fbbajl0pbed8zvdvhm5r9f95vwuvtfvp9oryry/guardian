@@ -142,6 +142,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         add(map, (ItemLike)Blocks.MANGROVE_FENCE_GATE, 300);
         add(map, (ItemLike)Blocks.NOTE_BLOCK, 300);
         add(map, (ItemLike)Blocks.BOOKSHELF, 300);
+        add(map, (ItemLike)Blocks.CHISELED_BOOKSHELF, 300);
         add(map, (ItemLike)Blocks.LECTERN, 300);
         add(map, (ItemLike)Blocks.JUKEBOX, 300);
         add(map, (ItemLike)Blocks.CHEST, 300);
@@ -153,6 +154,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         add(map, (ItemLike)Items.FISHING_ROD, 300);
         add(map, (ItemLike)Blocks.LADDER, 300);
         add(map, (TagKey)ItemTags.SIGNS, 200);
+        add(map, (TagKey)ItemTags.HANGING_SIGNS, 800);
         add(map, (ItemLike)Items.WOODEN_SHOVEL, 200);
         add(map, (ItemLike)Items.WOODEN_SWORD, 200);
         add(map, (ItemLike)Items.WOODEN_HOE, 200);

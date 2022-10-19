@@ -2,12 +2,14 @@ package net.minecraft.network.chat;
 
 import java.util.BitSet;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
+import org.apache.commons.lang3.StringUtils;
 
 public class FilterMask {
     public static final FilterMask FULLY_FILTERED;
     public static final FilterMask PASS_THROUGH;
+    public static final Style FILTERED_STYLE;
     private static final char HASH = '#';
     private final BitSet mask;
     private final Type type;
@@ -82,9 +84,42 @@ public class FilterMask {
     }
 
     @Nullable
-    public Component apply(ChatMessageContent chatMessageContent) {
-        String string = chatMessageContent.plain();
-        return (Component)Util.mapNullable(this.apply(string), Component::literal);
+    public Component applyWithFormatting(String string) {
+        MutableComponent var10000;
+        switch (this.type) {
+            case PASS_THROUGH:
+                var10000 = Component.literal(string);
+                break;
+            case FULLY_FILTERED:
+                var10000 = null;
+                break;
+            case PARTIALLY_FILTERED:
+                MutableComponent mutableComponent = Component.empty();
+                int i = 0;
+                boolean bl = this.mask.get(0);
+
+                while(true) {
+                    int j = bl ? this.mask.nextClearBit(i) : this.mask.nextSetBit(i);
+                    j = j < 0 ? string.length() : j;
+                    if (j == i) {
+                        var10000 = mutableComponent;
+                        return var10000;
+                    }
+
+                    if (bl) {
+                        mutableComponent.append((Component)Component.literal(StringUtils.repeat('#', j - i)).withStyle(FILTERED_STYLE));
+                    } else {
+                        mutableComponent.append(string.substring(i, j));
+                    }
+
+                    bl = !bl;
+                    i = j;
+                }
+            default:
+                throw new IncompatibleClassChangeError();
+        }
+
+        return var10000;
     }
 
     public boolean isEmpty() {
@@ -98,6 +133,7 @@ public class FilterMask {
     static {
         FULLY_FILTERED = new FilterMask(new BitSet(0), FilterMask.Type.FULLY_FILTERED);
         PASS_THROUGH = new FilterMask(new BitSet(0), FilterMask.Type.PASS_THROUGH);
+        FILTERED_STYLE = Style.EMPTY.withColor(ChatFormatting.DARK_GRAY).withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("chat.filtered")));
     }
 
     private static enum Type {

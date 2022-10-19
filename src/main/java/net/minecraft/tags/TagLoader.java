@@ -25,6 +25,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -32,27 +33,23 @@ import org.slf4j.Logger;
 
 public class TagLoader<T> {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final String PATH_SUFFIX = ".json";
-    private static final int PATH_SUFFIX_LENGTH = ".json".length();
-    final Function<ResourceLocation, Optional<T>> idToValue;
+    final Function<ResourceLocation, Optional<? extends T>> idToValue;
     private final String directory;
 
-    public TagLoader(Function<ResourceLocation, Optional<T>> function, String string) {
+    public TagLoader(Function<ResourceLocation, Optional<? extends T>> function, String string) {
         this.idToValue = function;
         this.directory = string;
     }
 
     public Map<ResourceLocation, List<EntryWithSource>> load(ResourceManager resourceManager) {
         Map<ResourceLocation, List<EntryWithSource>> map = Maps.newHashMap();
-        Iterator var3 = resourceManager.listResourceStacks(this.directory, (resourceLocationx) -> {
-            return resourceLocationx.getPath().endsWith(".json");
-        }).entrySet().iterator();
+        FileToIdConverter fileToIdConverter = FileToIdConverter.json(this.directory);
+        Iterator var4 = fileToIdConverter.listMatchingResourceStacks(resourceManager).entrySet().iterator();
 
-        while(var3.hasNext()) {
-            Map.Entry<ResourceLocation, List<Resource>> entry = (Map.Entry)var3.next();
+        while(var4.hasNext()) {
+            Map.Entry<ResourceLocation, List<Resource>> entry = (Map.Entry)var4.next();
             ResourceLocation resourceLocation = (ResourceLocation)entry.getKey();
-            String string = resourceLocation.getPath();
-            ResourceLocation resourceLocation2 = new ResourceLocation(resourceLocation.getNamespace(), string.substring(this.directory.length() + 1, string.length() - PATH_SUFFIX_LENGTH));
+            ResourceLocation resourceLocation2 = fileToIdConverter.fileToId(resourceLocation);
             Iterator var8 = ((List)entry.getValue()).iterator();
 
             while(var8.hasNext()) {
@@ -74,9 +71,9 @@ public class TagLoader<T> {
                             list.clear();
                         }
 
-                        String string2 = resource.sourcePackId();
+                        String string = resource.sourcePackId();
                         tagFile.entries().forEach((tagEntry) -> {
-                            list.add(new EntryWithSource(tagEntry, string2));
+                            list.add(new EntryWithSource(tagEntry, string));
                         });
                     } catch (Throwable var16) {
                         if (reader != null) {

@@ -16,7 +16,7 @@ class ReplaceablePredicate extends StateTestingPredicate {
     }
 
     protected boolean test(BlockState blockState) {
-        return blockState.getMaterial().isReplaceable();
+        return blockState.canBeReplaced();
     }
 
     public BlockPredicateType<?> type() {

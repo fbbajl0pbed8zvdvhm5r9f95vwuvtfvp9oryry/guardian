@@ -22,8 +22,8 @@ public class FireworkStarRecipe extends CustomRecipe {
     private static final Map<Item, FireworkRocketItem.Shape> SHAPE_BY_ITEM;
     private static final Ingredient GUNPOWDER_INGREDIENT;
 
-    public FireworkStarRecipe(ResourceLocation resourceLocation) {
-        super(resourceLocation);
+    public FireworkStarRecipe(ResourceLocation resourceLocation, CraftingBookCategory craftingBookCategory) {
+        super(resourceLocation, craftingBookCategory);
     }
 
     public boolean matches(CraftingContainer craftingContainer, Level level) {

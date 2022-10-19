@@ -109,6 +109,9 @@ public class ChestBoat extends Boat implements HasCustomInventoryScreen, Contain
             case MANGROVE:
                 var10000 = Items.MANGROVE_CHEST_BOAT;
                 break;
+            case BAMBOO:
+                var10000 = Items.BAMBOO_CHEST_RAFT;
+                break;
             default:
                 var10000 = Items.OAK_CHEST_BOAT;
         }

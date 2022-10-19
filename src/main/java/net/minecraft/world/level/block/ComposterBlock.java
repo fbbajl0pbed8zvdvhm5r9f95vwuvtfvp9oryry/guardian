@@ -161,7 +161,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
 
     public static void handleFill(Level level, BlockPos blockPos, boolean bl) {
         BlockState blockState = level.getBlockState(blockPos);
-        level.playLocalSound((double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ(), bl ? SoundEvents.COMPOSTER_FILL_SUCCESS : SoundEvents.COMPOSTER_FILL, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+        level.playLocalSound(blockPos, bl ? SoundEvents.COMPOSTER_FILL_SUCCESS : SoundEvents.COMPOSTER_FILL, SoundSource.BLOCKS, 1.0F, 1.0F, false);
         double d = blockState.getShape(level, blockPos).max(Direction.Axis.Y, 0.5, 0.5) + 0.03125;
         double e = 0.13124999403953552;
         double f = 0.737500011920929;

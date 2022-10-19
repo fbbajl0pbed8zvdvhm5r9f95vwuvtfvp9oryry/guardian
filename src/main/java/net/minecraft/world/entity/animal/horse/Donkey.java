@@ -16,17 +16,14 @@ public class Donkey extends AbstractChestedHorse {
     }
 
     protected SoundEvent getAmbientSound() {
-        super.getAmbientSound();
         return SoundEvents.DONKEY_AMBIENT;
     }
 
     protected SoundEvent getAngrySound() {
-        super.getAngrySound();
         return SoundEvents.DONKEY_ANGRY;
     }
 
     protected SoundEvent getDeathSound() {
-        super.getDeathSound();
         return SoundEvents.DONKEY_DEATH;
     }
 
@@ -36,7 +33,6 @@ public class Donkey extends AbstractChestedHorse {
     }
 
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        super.getHurtSound(damageSource);
         return SoundEvents.DONKEY_HURT;
     }
 
@@ -50,10 +46,14 @@ public class Donkey extends AbstractChestedHorse {
         }
     }
 
+    @Nullable
     public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         EntityType<? extends AbstractHorse> entityType = ageableMob instanceof Horse ? EntityType.MULE : EntityType.DONKEY;
         AbstractHorse abstractHorse = (AbstractHorse)entityType.create(serverLevel);
-        this.setOffspringAttributes(ageableMob, abstractHorse);
+        if (abstractHorse != null) {
+            this.setOffspringAttributes(ageableMob, abstractHorse);
+        }
+
         return abstractHorse;
     }
 }

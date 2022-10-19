@@ -13,10 +13,9 @@ public class SayCommand {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("say").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
         })).then(Commands.argument("message", MessageArgument.message()).executes((commandContext) -> {
-            MessageArgument.ChatMessage chatMessage = MessageArgument.getChatMessage(commandContext, "message");
-            CommandSourceStack commandSourceStack = (CommandSourceStack)commandContext.getSource();
-            PlayerList playerList = commandSourceStack.getServer().getPlayerList();
-            chatMessage.resolve(commandSourceStack, (playerChatMessage) -> {
+            MessageArgument.resolveChatMessage(commandContext, "message", (playerChatMessage) -> {
+                CommandSourceStack commandSourceStack = (CommandSourceStack)commandContext.getSource();
+                PlayerList playerList = commandSourceStack.getServer().getPlayerList();
                 playerList.broadcastChatMessage(playerChatMessage, commandSourceStack, ChatType.bind(ChatType.SAY_COMMAND, commandSourceStack));
             });
             return 1;

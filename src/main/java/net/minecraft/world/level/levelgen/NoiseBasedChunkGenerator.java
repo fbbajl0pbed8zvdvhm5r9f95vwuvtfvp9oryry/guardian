@@ -1,6 +1,7 @@
 package net.minecraft.world.level.levelgen;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.google.common.base.Suppliers;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.kinds.App;
 import com.mojang.serialization.Codec;
@@ -15,6 +16,7 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
@@ -62,22 +64,25 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         }))).apply(instance, (App)instance.stable(NoiseBasedChunkGenerator::new));
     });
     private static final BlockState AIR;
-    protected final BlockState defaultBlock;
     private final Registry<NormalNoise.NoiseParameters> noises;
-    protected final Holder<NoiseGeneratorSettings> settings;
-    private final Aquifer.FluidPicker globalFluidPicker;
+    private final Holder<NoiseGeneratorSettings> settings;
+    private final Supplier<Aquifer.FluidPicker> globalFluidPicker;
 
     public NoiseBasedChunkGenerator(Registry<StructureSet> registry, Registry<NormalNoise.NoiseParameters> registry2, BiomeSource biomeSource, Holder<NoiseGeneratorSettings> holder) {
         super(registry, Optional.empty(), biomeSource);
         this.noises = registry2;
         this.settings = holder;
-        NoiseGeneratorSettings noiseGeneratorSettings = (NoiseGeneratorSettings)this.settings.value();
-        this.defaultBlock = noiseGeneratorSettings.defaultBlock();
+        this.globalFluidPicker = Suppliers.memoize(() -> {
+            return createFluidPicker((NoiseGeneratorSettings)holder.value());
+        });
+    }
+
+    private static Aquifer.FluidPicker createFluidPicker(NoiseGeneratorSettings noiseGeneratorSettings) {
         Aquifer.FluidStatus fluidStatus = new Aquifer.FluidStatus(-54, Blocks.LAVA.defaultBlockState());
         int i = noiseGeneratorSettings.seaLevel();
         Aquifer.FluidStatus fluidStatus2 = new Aquifer.FluidStatus(i, noiseGeneratorSettings.defaultFluid());
         Aquifer.FluidStatus fluidStatus3 = new Aquifer.FluidStatus(DimensionType.MIN_Y * 2, Blocks.AIR.defaultBlockState());
-        this.globalFluidPicker = (j, k, l) -> {
+        return (j, k, l) -> {
             return k < Math.min(-54, i) ? fluidStatus : fluidStatus2;
         };
     }
@@ -98,7 +103,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
     }
 
     private NoiseChunk createNoiseChunk(ChunkAccess chunkAccess, StructureManager structureManager, Blender blender, RandomState randomState) {
-        return NoiseChunk.forChunk(chunkAccess, randomState, Beardifier.forStructuresInChunk(structureManager, chunkAccess.getPos()), (NoiseGeneratorSettings)this.settings.value(), this.globalFluidPicker, blender);
+        return NoiseChunk.forChunk(chunkAccess, randomState, Beardifier.forStructuresInChunk(structureManager, chunkAccess.getPos()), (NoiseGeneratorSettings)this.settings.value(), (Aquifer.FluidPicker)this.globalFluidPicker.get(), blender);
     }
 
     protected Codec<? extends ChunkGenerator> codec() {
@@ -158,7 +163,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
             int u = q * o;
             double d = (double)r / (double)o;
             double e = (double)s / (double)o;
-            NoiseChunk noiseChunk = new NoiseChunk(1, randomState, t, u, noiseSettings, DensityFunctions.BeardifierMarker.INSTANCE, (NoiseGeneratorSettings)this.settings.value(), this.globalFluidPicker, Blender.empty());
+            NoiseChunk noiseChunk = new NoiseChunk(1, randomState, t, u, noiseSettings, DensityFunctions.BeardifierMarker.INSTANCE, (NoiseGeneratorSettings)this.settings.value(), (Aquifer.FluidPicker)this.globalFluidPicker.get(), Blender.empty());
             noiseChunk.initializeForFirstCellX();
             noiseChunk.advanceCellX(0);
 
@@ -172,7 +177,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                     noiseChunk.updateForX(i, d);
                     noiseChunk.updateForZ(j, e);
                     BlockState blockState = noiseChunk.getInterpolatedState();
-                    BlockState blockState2 = blockState == null ? this.defaultBlock : blockState;
+                    BlockState blockState2 = blockState == null ? ((NoiseGeneratorSettings)this.settings.value()).defaultBlock() : blockState;
                     if (blockStates2 != null) {
                         int y = v * k + w;
                         blockStates2[y] = blockState2;
@@ -326,7 +331,7 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
                                 noiseChunk.updateForZ(bb, f);
                                 BlockState blockState = noiseChunk.getInterpolatedState();
                                 if (blockState == null) {
-                                    blockState = this.defaultBlock;
+                                    blockState = ((NoiseGeneratorSettings)this.settings.value()).defaultBlock();
                                 }
 
                                 blockState = this.debugPreliminarySurfaceLevel(noiseChunk, y, u, bb, blockState);

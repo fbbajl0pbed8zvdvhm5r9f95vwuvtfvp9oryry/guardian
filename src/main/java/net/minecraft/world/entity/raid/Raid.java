@@ -548,6 +548,10 @@ public class Raid {
 
             for(int l = 0; l < j; ++l) {
                 Raider raider = (Raider)raiderType.entityType.create(this.level);
+                if (raider == null) {
+                    break;
+                }
+
                 if (!bl && raider.canBeLeader()) {
                     raider.setPatrolLeader(true);
                     this.setLeader(i, raider);

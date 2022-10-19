@@ -1,15 +1,11 @@
 package net.minecraft.world.item;
 
-import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.core.NonNullList;
-import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.Level;
@@ -68,38 +64,6 @@ public class EnchantedBookItem extends Item {
         ItemStack itemStack = new ItemStack(Items.ENCHANTED_BOOK);
         addEnchantment(itemStack, enchantmentInstance);
         return itemStack;
-    }
-
-    public void fillItemCategory(CreativeModeTab creativeModeTab, NonNullList<ItemStack> nonNullList) {
-        Iterator var3;
-        Enchantment enchantment;
-        if (creativeModeTab == CreativeModeTab.TAB_SEARCH) {
-            var3 = Registry.ENCHANTMENT.iterator();
-
-            while(true) {
-                do {
-                    if (!var3.hasNext()) {
-                        return;
-                    }
-
-                    enchantment = (Enchantment)var3.next();
-                } while(enchantment.category == null);
-
-                for(int i = enchantment.getMinLevel(); i <= enchantment.getMaxLevel(); ++i) {
-                    nonNullList.add(createForEnchantment(new EnchantmentInstance(enchantment, i)));
-                }
-            }
-        } else if (creativeModeTab.getEnchantmentCategories().length != 0) {
-            var3 = Registry.ENCHANTMENT.iterator();
-
-            while(var3.hasNext()) {
-                enchantment = (Enchantment)var3.next();
-                if (creativeModeTab.hasEnchantmentCategory(enchantment.category)) {
-                    nonNullList.add(createForEnchantment(new EnchantmentInstance(enchantment, enchantment.getMaxLevel())));
-                }
-            }
-        }
-
     }
 }
 

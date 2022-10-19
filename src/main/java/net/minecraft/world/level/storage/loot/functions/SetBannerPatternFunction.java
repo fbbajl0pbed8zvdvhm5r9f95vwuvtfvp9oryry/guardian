@@ -85,7 +85,7 @@ public class SetBannerPatternFunction extends LootItemConditionalFunction {
         }
 
         public Builder addPattern(ResourceKey<BannerPattern> resourceKey, DyeColor dyeColor) {
-            return this.addPattern(Registry.BANNER_PATTERN.getHolderOrThrow(resourceKey), dyeColor);
+            return this.addPattern((Holder)Registry.BANNER_PATTERN.getHolderOrThrow(resourceKey), dyeColor);
         }
 
         public Builder addPattern(Holder<BannerPattern> holder, DyeColor dyeColor) {
@@ -117,7 +117,7 @@ public class SetBannerPatternFunction extends LootItemConditionalFunction {
             for(int i = 0; i < jsonArray.size(); ++i) {
                 JsonObject jsonObject2 = GsonHelper.convertToJsonObject(jsonArray.get(i), "pattern[" + i + "]");
                 String string = GsonHelper.getAsString(jsonObject2, "pattern");
-                Optional<Holder<BannerPattern>> optional = Registry.BANNER_PATTERN.getHolder(ResourceKey.create(Registry.BANNER_PATTERN_REGISTRY, new ResourceLocation(string)));
+                Optional<? extends Holder<BannerPattern>> optional = Registry.BANNER_PATTERN.getHolder(ResourceKey.create(Registry.BANNER_PATTERN_REGISTRY, new ResourceLocation(string)));
                 if (optional.isEmpty()) {
                     throw new JsonSyntaxException("Unknown pattern: " + string);
                 }

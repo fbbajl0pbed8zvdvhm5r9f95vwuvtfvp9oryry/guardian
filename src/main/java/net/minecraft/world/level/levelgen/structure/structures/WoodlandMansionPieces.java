@@ -1093,7 +1093,7 @@ public class WoodlandMansionPieces {
                 this.createChest(serverLevelAccessor, boundingBox, randomSource, blockPos, BuiltInLootTables.WOODLAND_MANSION, blockState);
             } else {
                 List<Mob> list = new ArrayList();
-                label57:
+                label60:
                 switch (string) {
                     case "Mage":
                         list.add((Mob)EntityType.EVOKER.create(serverLevelAccessor.getLevel()));
@@ -1107,7 +1107,7 @@ public class WoodlandMansionPieces {
 
                         while(true) {
                             if (j >= i) {
-                                break label57;
+                                break label60;
                             }
 
                             list.add((Mob)EntityType.ALLAY.create(serverLevelAccessor.getLevel()));
@@ -1121,11 +1121,13 @@ public class WoodlandMansionPieces {
 
                 while(var7.hasNext()) {
                     Mob mob = (Mob)var7.next();
-                    mob.setPersistenceRequired();
-                    mob.moveTo(blockPos, 0.0F, 0.0F);
-                    mob.finalizeSpawn(serverLevelAccessor, serverLevelAccessor.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.STRUCTURE, (SpawnGroupData)null, (CompoundTag)null);
-                    serverLevelAccessor.addFreshEntityWithPassengers(mob);
-                    serverLevelAccessor.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 2);
+                    if (mob != null) {
+                        mob.setPersistenceRequired();
+                        mob.moveTo(blockPos, 0.0F, 0.0F);
+                        mob.finalizeSpawn(serverLevelAccessor, serverLevelAccessor.getCurrentDifficultyAt(mob.blockPosition()), MobSpawnType.STRUCTURE, (SpawnGroupData)null, (CompoundTag)null);
+                        serverLevelAccessor.addFreshEntityWithPassengers(mob);
+                        serverLevelAccessor.setBlock(blockPos, Blocks.AIR.defaultBlockState(), 2);
+                    }
                 }
             }
 

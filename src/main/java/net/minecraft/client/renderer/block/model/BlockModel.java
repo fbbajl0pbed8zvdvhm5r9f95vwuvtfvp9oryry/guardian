@@ -14,7 +14,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.datafixers.util.Either;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import java.io.Reader;
 import java.io.StringReader;
@@ -37,6 +36,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.BuiltInModel;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.SimpleBakedModel;
@@ -110,13 +110,8 @@ public class BlockModel implements UnbakedModel {
         return this.overrides;
     }
 
-    private ItemOverrides getItemOverrides(ModelBakery modelBakery, BlockModel blockModel) {
-        if (this.overrides.isEmpty()) {
-            return ItemOverrides.EMPTY;
-        } else {
-            Objects.requireNonNull(modelBakery);
-            return new ItemOverrides(modelBakery, blockModel, modelBakery::getModel, this.overrides);
-        }
+    private ItemOverrides getItemOverrides(ModelBaker modelBaker, BlockModel blockModel) {
+        return this.overrides.isEmpty() ? ItemOverrides.EMPTY : new ItemOverrides(modelBaker, blockModel, this.overrides);
     }
 
     public Collection<ResourceLocation> getDependencies() {
@@ -135,18 +130,18 @@ public class BlockModel implements UnbakedModel {
         return set;
     }
 
-    public Collection<Material> getMaterials(Function<ResourceLocation, UnbakedModel> function, Set<Pair<String, String>> set) {
-        Set<UnbakedModel> set2 = Sets.newLinkedHashSet();
+    public void resolveParents(Function<ResourceLocation, UnbakedModel> function) {
+        Set<UnbakedModel> set = Sets.newLinkedHashSet();
 
         for(BlockModel blockModel = this; blockModel.parentLocation != null && blockModel.parent == null; blockModel = blockModel.parent) {
-            set2.add(blockModel);
+            set.add(blockModel);
             UnbakedModel unbakedModel = (UnbakedModel)function.apply(blockModel.parentLocation);
             if (unbakedModel == null) {
                 LOGGER.warn((String)"No parent '{}' while loading model '{}'", (Object)this.parentLocation, (Object)blockModel);
             }
 
-            if (set2.contains(unbakedModel)) {
-                LOGGER.warn("Found 'parent' loop while loading model '{}' in chain: {} -> {}", blockModel, set2.stream().map(Object::toString).collect(Collectors.joining(" -> ")), this.parentLocation);
+            if (set.contains(unbakedModel)) {
+                LOGGER.warn("Found 'parent' loop while loading model '{}' in chain: {} -> {}", blockModel, set.stream().map(Object::toString).collect(Collectors.joining(" -> ")), this.parentLocation);
                 unbakedModel = null;
             }
 
@@ -162,47 +157,24 @@ public class BlockModel implements UnbakedModel {
             blockModel.parent = (BlockModel)unbakedModel;
         }
 
-        Set<Material> set3 = Sets.newHashSet((Object[])(this.getMaterial("particle")));
-        Iterator var6 = this.getElements().iterator();
-
-        while(var6.hasNext()) {
-            BlockElement blockElement = (BlockElement)var6.next();
-
-            Material material;
-            for(Iterator var8 = blockElement.faces.values().iterator(); var8.hasNext(); set3.add(material)) {
-                BlockElementFace blockElementFace = (BlockElementFace)var8.next();
-                material = this.getMaterial(blockElementFace.texture);
-                if (Objects.equals(material.texture(), MissingTextureAtlasSprite.getLocation())) {
-                    set.add(Pair.of(blockElementFace.texture, this.name));
-                }
-            }
-        }
-
         this.overrides.forEach((itemOverride) -> {
             UnbakedModel unbakedModel = (UnbakedModel)function.apply(itemOverride.getModel());
             if (!Objects.equals(unbakedModel, this)) {
-                set3.addAll(unbakedModel.getMaterials(function, set));
+                unbakedModel.resolveParents(function);
             }
         });
-        if (this.getRootModel() == ModelBakery.GENERATION_MARKER) {
-            ItemModelGenerator.LAYERS.forEach((string) -> {
-                set3.add(this.getMaterial(string));
-            });
-        }
-
-        return set3;
     }
 
-    public BakedModel bake(ModelBakery modelBakery, Function<Material, TextureAtlasSprite> function, ModelState modelState, ResourceLocation resourceLocation) {
-        return this.bake(modelBakery, this, function, modelState, resourceLocation, true);
+    public BakedModel bake(ModelBaker modelBaker, Function<Material, TextureAtlasSprite> function, ModelState modelState, ResourceLocation resourceLocation) {
+        return this.bake(modelBaker, this, function, modelState, resourceLocation, true);
     }
 
-    public BakedModel bake(ModelBakery modelBakery, BlockModel blockModel, Function<Material, TextureAtlasSprite> function, ModelState modelState, ResourceLocation resourceLocation, boolean bl) {
+    public BakedModel bake(ModelBaker modelBaker, BlockModel blockModel, Function<Material, TextureAtlasSprite> function, ModelState modelState, ResourceLocation resourceLocation, boolean bl) {
         TextureAtlasSprite textureAtlasSprite = (TextureAtlasSprite)function.apply(this.getMaterial("particle"));
         if (this.getRootModel() == ModelBakery.BLOCK_ENTITY_MARKER) {
-            return new BuiltInModel(this.getTransforms(), this.getItemOverrides(modelBakery, blockModel), textureAtlasSprite, this.getGuiLight().lightLikeBlock());
+            return new BuiltInModel(this.getTransforms(), this.getItemOverrides(modelBaker, blockModel), textureAtlasSprite, this.getGuiLight().lightLikeBlock());
         } else {
-            SimpleBakedModel.Builder builder = (new SimpleBakedModel.Builder(this, this.getItemOverrides(modelBakery, blockModel), bl)).particle(textureAtlasSprite);
+            SimpleBakedModel.Builder builder = (new SimpleBakedModel.Builder(this, this.getItemOverrides(modelBaker, blockModel), bl)).particle(textureAtlasSprite);
             Iterator var9 = this.getElements().iterator();
 
             while(var9.hasNext()) {

@@ -16,11 +16,13 @@ import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.ItemLike;
 
-public class ShapelessRecipeBuilder implements RecipeBuilder {
+public class ShapelessRecipeBuilder extends CraftingRecipeBuilder implements RecipeBuilder {
+    private final RecipeCategory category;
     private final Item result;
     private final int count;
     private final List<Ingredient> ingredients = Lists.newArrayList();
@@ -28,17 +30,18 @@ public class ShapelessRecipeBuilder implements RecipeBuilder {
     @Nullable
     private String group;
 
-    public ShapelessRecipeBuilder(ItemLike itemLike, int i) {
+    public ShapelessRecipeBuilder(RecipeCategory recipeCategory, ItemLike itemLike, int i) {
+        this.category = recipeCategory;
         this.result = itemLike.asItem();
         this.count = i;
     }
 
-    public static ShapelessRecipeBuilder shapeless(ItemLike itemLike) {
-        return new ShapelessRecipeBuilder(itemLike, 1);
+    public static ShapelessRecipeBuilder shapeless(RecipeCategory recipeCategory, ItemLike itemLike) {
+        return new ShapelessRecipeBuilder(recipeCategory, itemLike, 1);
     }
 
-    public static ShapelessRecipeBuilder shapeless(ItemLike itemLike, int i) {
-        return new ShapelessRecipeBuilder(itemLike, i);
+    public static ShapelessRecipeBuilder shapeless(RecipeCategory recipeCategory, ItemLike itemLike, int i) {
+        return new ShapelessRecipeBuilder(recipeCategory, itemLike, i);
     }
 
     public ShapelessRecipeBuilder requires(TagKey<Item> tagKey) {
@@ -86,14 +89,7 @@ public class ShapelessRecipeBuilder implements RecipeBuilder {
     public void save(Consumer<FinishedRecipe> consumer, ResourceLocation resourceLocation) {
         this.ensureValid(resourceLocation);
         this.advancement.parent(ROOT_RECIPE_ADVANCEMENT).addCriterion("has_the_recipe", (CriterionTriggerInstance)RecipeUnlockedTrigger.unlocked(resourceLocation)).rewards(AdvancementRewards.Builder.recipe(resourceLocation)).requirements(RequirementsStrategy.OR);
-        Item var10004 = this.result;
-        int var10005 = this.count;
-        String var10006 = this.group == null ? "" : this.group;
-        List var10007 = this.ingredients;
-        Advancement.Builder var10008 = this.advancement;
-        String var10011 = resourceLocation.getNamespace();
-        String var10012 = this.result.getItemCategory().getRecipeFolderName();
-        consumer.accept(new Result(resourceLocation, var10004, var10005, var10006, var10007, var10008, new ResourceLocation(var10011, "recipes/" + var10012 + "/" + resourceLocation.getPath())));
+        consumer.accept(new Result(resourceLocation, this.result, this.count, this.group == null ? "" : this.group, determineBookCategory(this.category), this.ingredients, this.advancement, resourceLocation.withPrefix("recipes/" + this.category.getFolderName() + "/")));
     }
 
     private void ensureValid(ResourceLocation resourceLocation) {
@@ -102,7 +98,7 @@ public class ShapelessRecipeBuilder implements RecipeBuilder {
         }
     }
 
-    public static class Result implements FinishedRecipe {
+    public static class Result extends CraftingRecipeBuilder.CraftingResult {
         private final ResourceLocation id;
         private final Item result;
         private final int count;
@@ -111,7 +107,8 @@ public class ShapelessRecipeBuilder implements RecipeBuilder {
         private final Advancement.Builder advancement;
         private final ResourceLocation advancementId;
 
-        public Result(ResourceLocation resourceLocation, Item item, int i, String string, List<Ingredient> list, Advancement.Builder builder, ResourceLocation resourceLocation2) {
+        public Result(ResourceLocation resourceLocation, Item item, int i, String string, CraftingBookCategory craftingBookCategory, List<Ingredient> list, Advancement.Builder builder, ResourceLocation resourceLocation2) {
+            super(craftingBookCategory);
             this.id = resourceLocation;
             this.result = item;
             this.count = i;
@@ -122,6 +119,7 @@ public class ShapelessRecipeBuilder implements RecipeBuilder {
         }
 
         public void serializeRecipeData(JsonObject jsonObject) {
+            super.serializeRecipeData(jsonObject);
             if (!this.group.isEmpty()) {
                 jsonObject.addProperty("group", this.group);
             }

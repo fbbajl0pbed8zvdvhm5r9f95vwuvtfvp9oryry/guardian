@@ -52,6 +52,7 @@ import net.minecraft.world.entity.animal.Turtle;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.entity.animal.frog.Tadpole;
 import net.minecraft.world.entity.animal.goat.Goat;
@@ -139,6 +140,10 @@ import net.minecraft.world.entity.vehicle.MinecartFurnace;
 import net.minecraft.world.entity.vehicle.MinecartHopper;
 import net.minecraft.world.entity.vehicle.MinecartSpawner;
 import net.minecraft.world.entity.vehicle.MinecartTNT;
+import net.minecraft.world.flag.FeatureElement;
+import net.minecraft.world.flag.FeatureFlag;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -152,7 +157,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.slf4j.Logger;
 
-public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
+public class EntityType<T extends Entity> implements FeatureElement, EntityTypeTest<Entity, T> {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String ENTITY_TAG = "EntityTag";
     private final Holder.Reference<EntityType<?>> builtInRegistryHolder;
@@ -168,6 +173,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     public static final EntityType<Boat> BOAT;
     public static final EntityType<ChestBoat> CHEST_BOAT;
     public static final EntityType<Cat> CAT;
+    public static final EntityType<Camel> CAMEL;
     public static final EntityType<CaveSpider> CAVE_SPIDER;
     public static final EntityType<Chicken> CHICKEN;
     public static final EntityType<Cod> COD;
@@ -291,6 +297,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     @Nullable
     private ResourceLocation lootTable;
     private final EntityDimensions dimensions;
+    private final FeatureFlagSet requiredFeatures;
 
     private static <T extends Entity> EntityType<T> register(String string, Builder<T> builder) {
         return (EntityType)Registry.register(Registry.ENTITY_TYPE, (String)string, builder.build(string));
@@ -304,7 +311,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         return Registry.ENTITY_TYPE.getOptional(ResourceLocation.tryParse(string));
     }
 
-    public EntityType(EntityFactory<T> entityFactory, MobCategory mobCategory, boolean bl, boolean bl2, boolean bl3, boolean bl4, ImmutableSet<Block> immutableSet, EntityDimensions entityDimensions, int i, int j) {
+    public EntityType(EntityFactory<T> entityFactory, MobCategory mobCategory, boolean bl, boolean bl2, boolean bl3, boolean bl4, ImmutableSet<Block> immutableSet, EntityDimensions entityDimensions, int i, int j, FeatureFlagSet featureFlagSet) {
         this.builtInRegistryHolder = Registry.ENTITY_TYPE.createIntrusiveHolder(this);
         this.factory = entityFactory;
         this.category = mobCategory;
@@ -316,6 +323,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         this.dimensions = entityDimensions;
         this.clientTrackingRange = i;
         this.updateInterval = j;
+        this.requiredFeatures = featureFlagSet;
     }
 
     @Nullable
@@ -438,7 +446,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     public ResourceLocation getDefaultLootTable() {
         if (this.lootTable == null) {
             ResourceLocation resourceLocation = Registry.ENTITY_TYPE.getKey(this);
-            this.lootTable = new ResourceLocation(resourceLocation.getNamespace(), "entities/" + resourceLocation.getPath());
+            this.lootTable = resourceLocation.withPrefix("entities/");
         }
 
         return this.lootTable;
@@ -452,9 +460,13 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         return this.dimensions.height;
     }
 
+    public FeatureFlagSet requiredFeatures() {
+        return this.requiredFeatures;
+    }
+
     @Nullable
     public T create(Level level) {
-        return this.factory.create(this, level);
+        return !this.isEnabled(level.enabledFeatures()) ? null : this.factory.create(this, level);
     }
 
     public static Optional<Entity> create(CompoundTag compoundTag, Level level) {
@@ -586,6 +598,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         BOAT = register("boat", EntityType.Builder.of(Boat::new, MobCategory.MISC).sized(1.375F, 0.5625F).clientTrackingRange(10));
         CHEST_BOAT = register("chest_boat", EntityType.Builder.of(ChestBoat::new, MobCategory.MISC).sized(1.375F, 0.5625F).clientTrackingRange(10));
         CAT = register("cat", EntityType.Builder.of(Cat::new, MobCategory.CREATURE).sized(0.6F, 0.7F).clientTrackingRange(8));
+        CAMEL = register("camel", EntityType.Builder.of(Camel::new, MobCategory.CREATURE).sized(1.7F, 2.375F).clientTrackingRange(10).requiredFeatures(FeatureFlags.UPDATE_1_20));
         CAVE_SPIDER = register("cave_spider", EntityType.Builder.of(CaveSpider::new, MobCategory.MONSTER).sized(0.7F, 0.5F).clientTrackingRange(8));
         CHICKEN = register("chicken", EntityType.Builder.of(Chicken::new, MobCategory.CREATURE).sized(0.4F, 0.7F).clientTrackingRange(10));
         COD = register("cod", EntityType.Builder.of(Cod::new, MobCategory.WATER_AMBIENT).sized(0.5F, 0.3F).clientTrackingRange(4));
@@ -706,8 +719,10 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         private int clientTrackingRange = 5;
         private int updateInterval = 3;
         private EntityDimensions dimensions = EntityDimensions.scalable(0.6F, 1.8F);
+        private FeatureFlagSet requiredFeatures;
 
         private Builder(EntityFactory<T> entityFactory, MobCategory mobCategory) {
+            this.requiredFeatures = FeatureFlags.VANILLA_SET;
             this.factory = entityFactory;
             this.category = mobCategory;
             this.canSpawnFarFromPlayer = mobCategory == MobCategory.CREATURE || mobCategory == MobCategory.MISC;
@@ -763,12 +778,17 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
             return this;
         }
 
+        public Builder<T> requiredFeatures(FeatureFlag... featureFlags) {
+            this.requiredFeatures = FeatureFlags.REGISTRY.subset(featureFlags);
+            return this;
+        }
+
         public EntityType<T> build(String string) {
             if (this.serialize) {
                 Util.fetchChoiceType(References.ENTITY_TREE, string);
             }
 
-            return new EntityType(this.factory, this.category, this.serialize, this.summon, this.fireImmune, this.canSpawnFarFromPlayer, this.immuneTo, this.dimensions, this.clientTrackingRange, this.updateInterval);
+            return new EntityType(this.factory, this.category, this.serialize, this.summon, this.fireImmune, this.canSpawnFarFromPlayer, this.immuneTo, this.dimensions, this.clientTrackingRange, this.updateInterval, this.requiredFeatures);
         }
     }
 

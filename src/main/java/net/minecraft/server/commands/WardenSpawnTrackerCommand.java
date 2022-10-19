@@ -9,6 +9,7 @@ import java.util.Iterator;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.monster.warden.WardenSpawnTracker;
 import net.minecraft.world.entity.player.Player;
 
 public class WardenSpawnTrackerCommand {
@@ -27,7 +28,9 @@ public class WardenSpawnTrackerCommand {
 
         while(var3.hasNext()) {
             Player player = (Player)var3.next();
-            player.getWardenSpawnTracker().setWarningLevel(i);
+            player.getWardenSpawnTracker().ifPresent((wardenSpawnTracker) -> {
+                wardenSpawnTracker.setWarningLevel(i);
+            });
         }
 
         if (collection.size() == 1) {
@@ -44,7 +47,7 @@ public class WardenSpawnTrackerCommand {
 
         while(var2.hasNext()) {
             Player player = (Player)var2.next();
-            player.getWardenSpawnTracker().reset();
+            player.getWardenSpawnTracker().ifPresent(WardenSpawnTracker::reset);
         }
 
         if (collection.size() == 1) {

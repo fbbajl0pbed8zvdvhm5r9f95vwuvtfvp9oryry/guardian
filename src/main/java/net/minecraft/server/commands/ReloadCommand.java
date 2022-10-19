@@ -28,7 +28,7 @@ public class ReloadCommand {
     private static Collection<String> discoverNewPacks(PackRepository packRepository, WorldData worldData, Collection<String> collection) {
         packRepository.reload();
         Collection<String> collection2 = Lists.newArrayList((Iterable)collection);
-        Collection<String> collection3 = worldData.getDataPackConfig().getDisabled();
+        Collection<String> collection3 = worldData.getDataConfiguration().dataPacks().getDisabled();
         Iterator var5 = packRepository.getAvailableIds().iterator();
 
         while(var5.hasNext()) {

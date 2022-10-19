@@ -85,6 +85,10 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
         NeighborUpdater.executeShapeUpdate(this, direction, blockState, blockPos, blockPos2, i, j - 1);
     }
 
+    default void playSound(@Nullable Player player, BlockPos blockPos, SoundEvent soundEvent, SoundSource soundSource) {
+        this.playSound(player, blockPos, soundEvent, soundSource, 1.0F, 1.0F);
+    }
+
     void playSound(@Nullable Player var1, BlockPos var2, SoundEvent var3, SoundSource var4, float var5, float var6);
 
     void addParticle(ParticleOptions var1, double var2, double var4, double var6, double var8, double var10, double var12);

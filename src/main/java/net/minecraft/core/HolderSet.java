@@ -13,6 +13,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.VisibleForTesting;
 
 public interface HolderSet<T> extends Iterable<Holder<T>> {
     Stream<Holder<T>> stream();
@@ -28,6 +29,15 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
     boolean contains(Holder<T> var1);
 
     boolean isValidInRegistry(Registry<T> var1);
+
+    Optional<TagKey<T>> unwrapKey();
+
+    /** @deprecated */
+    @Deprecated
+    @VisibleForTesting
+    static <T> Named<T> emptyNamed(Registry<T> registry, TagKey<T> tagKey) {
+        return new Named(registry, tagKey);
+    }
 
     @SafeVarargs
     static <T> Direct<T> direct(Holder<T>... holders) {
@@ -45,35 +55,6 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
 
     static <E, T> Direct<T> direct(Function<E, Holder<T>> function, List<E> list) {
         return direct(list.stream().map(function).toList());
-    }
-
-    public static class Direct<T> extends ListBacked<T> {
-        private final List<Holder<T>> contents;
-        private @Nullable Set<Holder<T>> contentsSet;
-
-        Direct(List<Holder<T>> list) {
-            this.contents = list;
-        }
-
-        protected List<Holder<T>> contents() {
-            return this.contents;
-        }
-
-        public Either<TagKey<T>, List<Holder<T>>> unwrap() {
-            return Either.right(this.contents);
-        }
-
-        public boolean contains(Holder<T> holder) {
-            if (this.contentsSet == null) {
-                this.contentsSet = Set.copyOf(this.contents);
-            }
-
-            return this.contentsSet.contains(holder);
-        }
-
-        public String toString() {
-            return "DirectSet[" + this.contents + "]";
-        }
     }
 
     public static class Named<T> extends ListBacked<T> {
@@ -102,6 +83,10 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
             return Either.left(this.key);
         }
 
+        public Optional<TagKey<T>> unwrapKey() {
+            return Optional.of(this.key);
+        }
+
         public boolean contains(Holder<T> holder) {
             return holder.is(this.key);
         }
@@ -112,6 +97,39 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
 
         public boolean isValidInRegistry(Registry<T> registry) {
             return this.registry == registry;
+        }
+    }
+
+    public static class Direct<T> extends ListBacked<T> {
+        private final List<Holder<T>> contents;
+        private @Nullable Set<Holder<T>> contentsSet;
+
+        Direct(List<Holder<T>> list) {
+            this.contents = list;
+        }
+
+        protected List<Holder<T>> contents() {
+            return this.contents;
+        }
+
+        public Either<TagKey<T>, List<Holder<T>>> unwrap() {
+            return Either.right(this.contents);
+        }
+
+        public Optional<TagKey<T>> unwrapKey() {
+            return Optional.empty();
+        }
+
+        public boolean contains(Holder<T> holder) {
+            if (this.contentsSet == null) {
+                this.contentsSet = Set.copyOf(this.contents);
+            }
+
+            return this.contentsSet.contains(holder);
+        }
+
+        public String toString() {
+            return "DirectSet[" + this.contents + "]";
         }
     }
 

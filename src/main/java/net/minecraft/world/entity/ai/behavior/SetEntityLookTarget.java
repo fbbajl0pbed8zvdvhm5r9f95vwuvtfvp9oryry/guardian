@@ -52,7 +52,7 @@ public class SetEntityLookTarget extends Behavior<LivingEntity> {
     protected boolean checkExtraStartConditions(ServerLevel serverLevel, LivingEntity livingEntity) {
         NearestVisibleLivingEntities nearestVisibleLivingEntities = (NearestVisibleLivingEntities)livingEntity.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get();
         this.nearestEntityMatchingTest = nearestVisibleLivingEntities.findClosest(this.predicate.and((livingEntity2) -> {
-            return livingEntity2.distanceToSqr(livingEntity) <= (double)this.maxDistSqr;
+            return livingEntity2.distanceToSqr(livingEntity) <= (double)this.maxDistSqr && !livingEntity.hasPassenger(livingEntity2);
         }));
         return this.nearestEntityMatchingTest.isPresent();
     }

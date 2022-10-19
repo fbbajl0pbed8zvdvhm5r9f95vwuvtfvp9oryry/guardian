@@ -10,10 +10,13 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
 import java.util.Iterator;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.ItemEnchantmentArgument;
+import net.minecraft.commands.arguments.ResourceArgument;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -36,28 +39,29 @@ public class EnchantCommand {
     });
     private static final SimpleCommandExceptionType ERROR_NOTHING_HAPPENED = new SimpleCommandExceptionType(Component.translatable("commands.enchant.failed"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("enchant").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
-        })).then(Commands.argument("targets", EntityArgument.entities()).then(((RequiredArgumentBuilder)Commands.argument("enchantment", ItemEnchantmentArgument.enchantment()).executes((commandContext) -> {
-            return enchant((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets"), ItemEnchantmentArgument.getEnchantment(commandContext, "enchantment"), 1);
+        })).then(Commands.argument("targets", EntityArgument.entities()).then(((RequiredArgumentBuilder)Commands.argument("enchantment", ResourceArgument.resource(commandBuildContext, Registry.ENCHANTMENT_REGISTRY)).executes((commandContext) -> {
+            return enchant((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets"), ResourceArgument.getEnchantment(commandContext, "enchantment"), 1);
         })).then(Commands.argument("level", IntegerArgumentType.integer(0)).executes((commandContext) -> {
-            return enchant((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets"), ItemEnchantmentArgument.getEnchantment(commandContext, "enchantment"), IntegerArgumentType.getInteger(commandContext, "level"));
+            return enchant((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets"), ResourceArgument.getEnchantment(commandContext, "enchantment"), IntegerArgumentType.getInteger(commandContext, "level"));
         })))));
     }
 
-    private static int enchant(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection, Enchantment enchantment, int i) throws CommandSyntaxException {
+    private static int enchant(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection, Holder<Enchantment> holder, int i) throws CommandSyntaxException {
+        Enchantment enchantment = (Enchantment)holder.value();
         if (i > enchantment.getMaxLevel()) {
             throw ERROR_LEVEL_TOO_HIGH.create(i, enchantment.getMaxLevel());
         } else {
             int j = 0;
-            Iterator var5 = collection.iterator();
+            Iterator var6 = collection.iterator();
 
             while(true) {
                 while(true) {
                     while(true) {
-                        while(var5.hasNext()) {
-                            Entity entity = (Entity)var5.next();
+                        while(var6.hasNext()) {
+                            Entity entity = (Entity)var6.next();
                             if (entity instanceof LivingEntity) {
                                 LivingEntity livingEntity = (LivingEntity)entity;
                                 ItemStack itemStack = livingEntity.getMainHandItem();

@@ -33,6 +33,7 @@ public class EntityDataSerializers {
         friendlyByteBuf.writeByte(byte_);
     }, FriendlyByteBuf::readByte);
     public static final EntityDataSerializer<Integer> INT = EntityDataSerializer.simple(FriendlyByteBuf::writeVarInt, FriendlyByteBuf::readVarInt);
+    public static final EntityDataSerializer<Long> LONG = EntityDataSerializer.simple(FriendlyByteBuf::writeVarLong, FriendlyByteBuf::readVarLong);
     public static final EntityDataSerializer<Float> FLOAT = EntityDataSerializer.simple(FriendlyByteBuf::writeFloat, FriendlyByteBuf::readFloat);
     public static final EntityDataSerializer<String> STRING = EntityDataSerializer.simple(FriendlyByteBuf::writeUtf, FriendlyByteBuf::readUtf);
     public static final EntityDataSerializer<Component> COMPONENT = EntityDataSerializer.simple(FriendlyByteBuf::writeComponent, FriendlyByteBuf::readComponent);
@@ -157,6 +158,7 @@ public class EntityDataSerializers {
         PAINTING_VARIANT = EntityDataSerializer.simpleId(Registry.PAINTING_VARIANT.asHolderIdMap());
         registerSerializer(BYTE);
         registerSerializer(INT);
+        registerSerializer(LONG);
         registerSerializer(FLOAT);
         registerSerializer(STRING);
         registerSerializer(COMPONENT);

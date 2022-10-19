@@ -95,20 +95,18 @@ public class DismountHelper {
                 Iterable<VoxelShape> iterable = collisionGetter.getBlockCollisions((Entity)null, aABB);
                 Iterator var9 = iterable.iterator();
 
-                VoxelShape voxelShape;
-                do {
-                    if (!var9.hasNext()) {
-                        if (!collisionGetter.getWorldBorder().isWithinBounds(aABB)) {
-                            return null;
-                        }
-
-                        return vec3;
+                while(var9.hasNext()) {
+                    VoxelShape voxelShape = (VoxelShape)var9.next();
+                    if (!voxelShape.isEmpty()) {
+                        return null;
                     }
+                }
 
-                    voxelShape = (VoxelShape)var9.next();
-                } while(voxelShape.isEmpty());
-
-                return null;
+                if (entityType != EntityType.PLAYER || !collisionGetter.getBlockState(blockPos).is(BlockTags.INVALID_SPAWN_INSIDE) && !collisionGetter.getBlockState(blockPos.above()).is(BlockTags.INVALID_SPAWN_INSIDE)) {
+                    return !collisionGetter.getWorldBorder().isWithinBounds(aABB) ? null : vec3;
+                } else {
+                    return null;
+                }
             }
         }
     }

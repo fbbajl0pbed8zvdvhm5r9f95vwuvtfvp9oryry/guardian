@@ -44,18 +44,25 @@ public enum RecipeBookCategories {
     }
 
     public static List<RecipeBookCategories> getCategories(RecipeBookType recipeBookType) {
+        List var10000;
         switch (recipeBookType) {
             case CRAFTING:
-                return CRAFTING_CATEGORIES;
+                var10000 = CRAFTING_CATEGORIES;
+                break;
             case FURNACE:
-                return FURNACE_CATEGORIES;
+                var10000 = FURNACE_CATEGORIES;
+                break;
             case BLAST_FURNACE:
-                return BLAST_FURNACE_CATEGORIES;
+                var10000 = BLAST_FURNACE_CATEGORIES;
+                break;
             case SMOKER:
-                return SMOKER_CATEGORIES;
+                var10000 = SMOKER_CATEGORIES;
+                break;
             default:
-                return ImmutableList.of();
+                throw new IncompatibleClassChangeError();
         }
+
+        return var10000;
     }
 
     public List<ItemStack> getIconItems() {

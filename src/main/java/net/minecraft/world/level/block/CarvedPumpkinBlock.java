@@ -7,6 +7,7 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.SnowGolem;
@@ -54,61 +55,54 @@ public class CarvedPumpkinBlock extends HorizontalDirectionalBlock implements We
 
     private void trySpawnGolem(Level level, BlockPos blockPos) {
         BlockPattern.BlockPatternMatch blockPatternMatch = this.getOrCreateSnowGolemFull().find(level, blockPos);
-        int k;
-        Iterator var6;
-        ServerPlayer serverPlayer2;
-        int m;
         if (blockPatternMatch != null) {
-            for(k = 0; k < this.getOrCreateSnowGolemFull().getHeight(); ++k) {
-                BlockInWorld blockInWorld = blockPatternMatch.getBlock(0, k, 0);
+            SnowGolem snowGolem = (SnowGolem)EntityType.SNOW_GOLEM.create(level);
+            if (snowGolem != null) {
+                spawnGolemInWorld(level, blockPatternMatch, snowGolem, blockPatternMatch.getBlock(0, 2, 0).getPos());
+            }
+        } else {
+            BlockPattern.BlockPatternMatch blockPatternMatch2 = this.getOrCreateIronGolemFull().find(level, blockPos);
+            if (blockPatternMatch2 != null) {
+                IronGolem ironGolem = (IronGolem)EntityType.IRON_GOLEM.create(level);
+                if (ironGolem != null) {
+                    ironGolem.setPlayerCreated(true);
+                    spawnGolemInWorld(level, blockPatternMatch2, ironGolem, blockPatternMatch2.getBlock(1, 2, 0).getPos());
+                }
+            }
+        }
+
+    }
+
+    private static void spawnGolemInWorld(Level level, BlockPattern.BlockPatternMatch blockPatternMatch, Entity entity, BlockPos blockPos) {
+        clearPatternBlocks(level, blockPatternMatch);
+        entity.moveTo((double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.05, (double)blockPos.getZ() + 0.5, 0.0F, 0.0F);
+        level.addFreshEntity(entity);
+        Iterator var4 = level.getEntitiesOfClass(ServerPlayer.class, entity.getBoundingBox().inflate(5.0)).iterator();
+
+        while(var4.hasNext()) {
+            ServerPlayer serverPlayer = (ServerPlayer)var4.next();
+            CriteriaTriggers.SUMMONED_ENTITY.trigger(serverPlayer, entity);
+        }
+
+        updatePatternBlocks(level, blockPatternMatch);
+    }
+
+    public static void clearPatternBlocks(Level level, BlockPattern.BlockPatternMatch blockPatternMatch) {
+        for(int i = 0; i < blockPatternMatch.getWidth(); ++i) {
+            for(int j = 0; j < blockPatternMatch.getHeight(); ++j) {
+                BlockInWorld blockInWorld = blockPatternMatch.getBlock(i, j, 0);
                 level.setBlock(blockInWorld.getPos(), Blocks.AIR.defaultBlockState(), 2);
                 level.levelEvent(2001, blockInWorld.getPos(), Block.getId(blockInWorld.getState()));
             }
+        }
 
-            SnowGolem snowGolem = (SnowGolem)EntityType.SNOW_GOLEM.create(level);
-            BlockPos blockPos2 = blockPatternMatch.getBlock(0, 2, 0).getPos();
-            snowGolem.moveTo((double)blockPos2.getX() + 0.5, (double)blockPos2.getY() + 0.05, (double)blockPos2.getZ() + 0.5, 0.0F, 0.0F);
-            level.addFreshEntity(snowGolem);
-            var6 = level.getEntitiesOfClass(ServerPlayer.class, snowGolem.getBoundingBox().inflate(5.0)).iterator();
+    }
 
-            while(var6.hasNext()) {
-                serverPlayer2 = (ServerPlayer)var6.next();
-                CriteriaTriggers.SUMMONED_ENTITY.trigger(serverPlayer2, snowGolem);
-            }
-
-            for(m = 0; m < this.getOrCreateSnowGolemFull().getHeight(); ++m) {
-                BlockInWorld blockInWorld2 = blockPatternMatch.getBlock(0, m, 0);
-                level.blockUpdated(blockInWorld2.getPos(), Blocks.AIR);
-            }
-        } else {
-            blockPatternMatch = this.getOrCreateIronGolemFull().find(level, blockPos);
-            if (blockPatternMatch != null) {
-                for(k = 0; k < this.getOrCreateIronGolemFull().getWidth(); ++k) {
-                    for(int l = 0; l < this.getOrCreateIronGolemFull().getHeight(); ++l) {
-                        BlockInWorld blockInWorld3 = blockPatternMatch.getBlock(k, l, 0);
-                        level.setBlock(blockInWorld3.getPos(), Blocks.AIR.defaultBlockState(), 2);
-                        level.levelEvent(2001, blockInWorld3.getPos(), Block.getId(blockInWorld3.getState()));
-                    }
-                }
-
-                BlockPos blockPos3 = blockPatternMatch.getBlock(1, 2, 0).getPos();
-                IronGolem ironGolem = (IronGolem)EntityType.IRON_GOLEM.create(level);
-                ironGolem.setPlayerCreated(true);
-                ironGolem.moveTo((double)blockPos3.getX() + 0.5, (double)blockPos3.getY() + 0.05, (double)blockPos3.getZ() + 0.5, 0.0F, 0.0F);
-                level.addFreshEntity(ironGolem);
-                var6 = level.getEntitiesOfClass(ServerPlayer.class, ironGolem.getBoundingBox().inflate(5.0)).iterator();
-
-                while(var6.hasNext()) {
-                    serverPlayer2 = (ServerPlayer)var6.next();
-                    CriteriaTriggers.SUMMONED_ENTITY.trigger(serverPlayer2, ironGolem);
-                }
-
-                for(m = 0; m < this.getOrCreateIronGolemFull().getWidth(); ++m) {
-                    for(int n = 0; n < this.getOrCreateIronGolemFull().getHeight(); ++n) {
-                        BlockInWorld blockInWorld4 = blockPatternMatch.getBlock(m, n, 0);
-                        level.blockUpdated(blockInWorld4.getPos(), Blocks.AIR);
-                    }
-                }
+    public static void updatePatternBlocks(Level level, BlockPattern.BlockPatternMatch blockPatternMatch) {
+        for(int i = 0; i < blockPatternMatch.getWidth(); ++i) {
+            for(int j = 0; j < blockPatternMatch.getHeight(); ++j) {
+                BlockInWorld blockInWorld = blockPatternMatch.getBlock(i, j, 0);
+                level.blockUpdated(blockInWorld.getPos(), Blocks.AIR);
             }
         }
 

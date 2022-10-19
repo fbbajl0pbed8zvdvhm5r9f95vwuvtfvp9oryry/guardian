@@ -66,7 +66,7 @@ public class MultiPackResourceManager implements CloseableResourceManager {
                     } else if (bl) {
                         fallbackResourceManager.push(packResources);
                     } else {
-                        fallbackResourceManager.pushFilterOnly(packResources.getName(), predicate);
+                        fallbackResourceManager.pushFilterOnly(packResources.packId(), predicate);
                     }
                 }
             }
@@ -78,9 +78,9 @@ public class MultiPackResourceManager implements CloseableResourceManager {
     @Nullable
     private ResourceFilterSection getPackFilterSection(PackResources packResources) {
         try {
-            return (ResourceFilterSection)packResources.getMetadataSection(ResourceFilterSection.SERIALIZER);
+            return (ResourceFilterSection)packResources.getMetadataSection(ResourceFilterSection.TYPE);
         } catch (IOException var3) {
-            LOGGER.error((String)"Failed to get filter section from pack {}", (Object)packResources.getName());
+            LOGGER.error((String)"Failed to get filter section from pack {}", (Object)packResources.packId());
             return null;
         }
     }
@@ -100,6 +100,7 @@ public class MultiPackResourceManager implements CloseableResourceManager {
     }
 
     public Map<ResourceLocation, Resource> listResources(String string, Predicate<ResourceLocation> predicate) {
+        checkTrailingDirectoryPath(string);
         Map<ResourceLocation, Resource> map = new TreeMap();
         Iterator var4 = this.namespacedManagers.values().iterator();
 
@@ -112,6 +113,7 @@ public class MultiPackResourceManager implements CloseableResourceManager {
     }
 
     public Map<ResourceLocation, List<Resource>> listResourceStacks(String string, Predicate<ResourceLocation> predicate) {
+        checkTrailingDirectoryPath(string);
         Map<ResourceLocation, List<Resource>> map = new TreeMap();
         Iterator var4 = this.namespacedManagers.values().iterator();
 
@@ -121,6 +123,12 @@ public class MultiPackResourceManager implements CloseableResourceManager {
         }
 
         return map;
+    }
+
+    private static void checkTrailingDirectoryPath(String string) {
+        if (string.endsWith("/")) {
+            throw new IllegalArgumentException("Trailing slash in path " + string);
+        }
     }
 
     public Stream<PackResources> listPacks() {

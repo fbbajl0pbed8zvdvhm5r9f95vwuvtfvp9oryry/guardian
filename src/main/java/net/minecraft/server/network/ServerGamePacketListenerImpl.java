@@ -5,8 +5,6 @@ import com.google.common.primitives.Floats;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
@@ -40,7 +38,6 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.commands.CommandSigningContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.ArgumentSignatures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -50,30 +47,27 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.TickablePacketListener;
-import net.minecraft.network.chat.ChatMessageContent;
-import net.minecraft.network.chat.ChatPreviewCache;
-import net.minecraft.network.chat.ChatPreviewThrottler;
-import net.minecraft.network.chat.ChatSender;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FilterMask;
 import net.minecraft.network.chat.LastSeenMessages;
 import net.minecraft.network.chat.LastSeenMessagesValidator;
 import net.minecraft.network.chat.MessageSignature;
-import net.minecraft.network.chat.MessageSigner;
+import net.minecraft.network.chat.MessageSignatureCache;
 import net.minecraft.network.chat.PlayerChatMessage;
-import net.minecraft.network.chat.PreviewableCommand;
+import net.minecraft.network.chat.SignableCommand;
+import net.minecraft.network.chat.SignedMessageBody;
 import net.minecraft.network.chat.SignedMessageChain;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.game.ClientboundBlockChangedAckPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
-import net.minecraft.network.protocol.game.ClientboundChatPreviewPacket;
 import net.minecraft.network.protocol.game.ClientboundCommandSuggestionsPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.network.protocol.game.ClientboundDisconnectPacket;
+import net.minecraft.network.protocol.game.ClientboundDisguisedChatPacket;
 import net.minecraft.network.protocol.game.ClientboundKeepAlivePacket;
 import net.minecraft.network.protocol.game.ClientboundMoveVehiclePacket;
+import net.minecraft.network.protocol.game.ClientboundPlayerChatPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
@@ -85,7 +79,6 @@ import net.minecraft.network.protocol.game.ServerboundChangeDifficultyPacket;
 import net.minecraft.network.protocol.game.ServerboundChatAckPacket;
 import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundChatPacket;
-import net.minecraft.network.protocol.game.ServerboundChatPreviewPacket;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundClientInformationPacket;
 import net.minecraft.network.protocol.game.ServerboundCommandSuggestionPacket;
@@ -148,7 +141,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.ProfilePublicKey;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -181,7 +173,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 
 public class ServerGamePacketListenerImpl implements ServerPlayerConnection, TickablePacketListener, ServerGamePacketListener {
@@ -189,7 +180,8 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
     private static final int LATENCY_CHECK_INTERVAL = 15000;
     public static final double MAX_INTERACTION_DISTANCE = Mth.square(6.0);
     private static final int NO_BLOCK_UPDATES_TO_ACK = -1;
-    private static final int PENDING_MESSAGE_DISCONNECT_THRESHOLD = 4096;
+    private static final int TRACKED_MESSAGE_DISCONNECT_THRESHOLD = 4096;
+    private static final Component CHAT_VALIDATION_FAILED = Component.translatable("multiplayer.disconnect.chat_validation_failed");
     public final Connection connection;
     private final MinecraftServer server;
     public ServerPlayer player;
@@ -224,16 +216,18 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
     private int aboveGroundVehicleTickCount;
     private int receivedMovePacketCount;
     private int knownMovePacketCount;
-    private final ChatPreviewCache chatPreviewCache = new ChatPreviewCache();
-    private final ChatPreviewThrottler chatPreviewThrottler = new ChatPreviewThrottler();
     private final AtomicReference<Instant> lastChatTimeStamp;
     private final SignedMessageChain.Decoder signedMessageDecoder;
-    private final LastSeenMessagesValidator lastSeenMessagesValidator;
+    private final LastSeenMessagesValidator lastSeenMessages;
+    private final MessageSignatureCache messageSignatureCache;
+    private final MessageSignature.Packer messageSignaturePacker;
     private final FutureChain chatMessageChain;
 
     public ServerGamePacketListenerImpl(MinecraftServer minecraftServer, Connection connection, ServerPlayer serverPlayer) {
         this.lastChatTimeStamp = new AtomicReference(Instant.EPOCH);
-        this.lastSeenMessagesValidator = new LastSeenMessagesValidator();
+        this.lastSeenMessages = new LastSeenMessagesValidator(20);
+        this.messageSignatureCache = MessageSignatureCache.createDefault();
+        this.messageSignaturePacker = this.messageSignatureCache.packer();
         this.server = minecraftServer;
         this.connection = connection;
         connection.setListener(this);
@@ -241,13 +235,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         serverPlayer.connection = this;
         this.keepAliveTime = Util.getMillis();
         serverPlayer.getTextFilter().join();
-        ProfilePublicKey profilePublicKey = serverPlayer.getProfilePublicKey();
-        if (profilePublicKey != null) {
-            this.signedMessageDecoder = (new SignedMessageChain()).decoder();
-        } else {
-            this.signedMessageDecoder = SignedMessageChain.Decoder.UNSIGNED;
-        }
-
+        this.signedMessageDecoder = serverPlayer.getChatSession().createMessageDecoder(serverPlayer.getUUID());
         this.chatMessageChain = new FutureChain(minecraftServer);
     }
 
@@ -326,7 +314,6 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
             this.disconnect(Component.translatable("multiplayer.disconnect.idling"));
         }
 
-        this.chatPreviewThrottler.tick();
     }
 
     public void resetPosition() {
@@ -1059,36 +1046,38 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         ServerLevel serverLevel = this.player.getLevel();
         InteractionHand interactionHand = serverboundUseItemOnPacket.getHand();
         ItemStack itemStack = this.player.getItemInHand(interactionHand);
-        BlockHitResult blockHitResult = serverboundUseItemOnPacket.getHitResult();
-        Vec3 vec3 = blockHitResult.getLocation();
-        BlockPos blockPos = blockHitResult.getBlockPos();
-        Vec3 vec32 = Vec3.atCenterOf(blockPos);
-        if (!(this.player.getEyePosition().distanceToSqr(vec32) > MAX_INTERACTION_DISTANCE)) {
-            Vec3 vec33 = vec3.subtract(vec32);
-            double d = 1.0000001;
-            if (Math.abs(vec33.x()) < 1.0000001 && Math.abs(vec33.y()) < 1.0000001 && Math.abs(vec33.z()) < 1.0000001) {
-                Direction direction = blockHitResult.getDirection();
-                this.player.resetLastActionTime();
-                int i = this.player.level.getMaxBuildHeight();
-                if (blockPos.getY() < i) {
-                    if (this.awaitingPositionFromClient == null && this.player.distanceToSqr((double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5) < 64.0 && serverLevel.mayInteract(this.player, blockPos)) {
-                        InteractionResult interactionResult = this.player.gameMode.useItemOn(this.player, serverLevel, itemStack, interactionHand, blockHitResult);
-                        if (direction == Direction.UP && !interactionResult.consumesAction() && blockPos.getY() >= i - 1 && wasBlockPlacementAttempt(this.player, itemStack)) {
-                            Component component = Component.translatable("build.tooHigh", i - 1).withStyle(ChatFormatting.RED);
-                            this.player.sendSystemMessage(component, true);
-                        } else if (interactionResult.shouldSwing()) {
-                            this.player.swing(interactionHand, true);
+        if (itemStack.isItemEnabled(serverLevel.enabledFeatures())) {
+            BlockHitResult blockHitResult = serverboundUseItemOnPacket.getHitResult();
+            Vec3 vec3 = blockHitResult.getLocation();
+            BlockPos blockPos = blockHitResult.getBlockPos();
+            Vec3 vec32 = Vec3.atCenterOf(blockPos);
+            if (!(this.player.getEyePosition().distanceToSqr(vec32) > MAX_INTERACTION_DISTANCE)) {
+                Vec3 vec33 = vec3.subtract(vec32);
+                double d = 1.0000001;
+                if (Math.abs(vec33.x()) < 1.0000001 && Math.abs(vec33.y()) < 1.0000001 && Math.abs(vec33.z()) < 1.0000001) {
+                    Direction direction = blockHitResult.getDirection();
+                    this.player.resetLastActionTime();
+                    int i = this.player.level.getMaxBuildHeight();
+                    if (blockPos.getY() < i) {
+                        if (this.awaitingPositionFromClient == null && this.player.distanceToSqr((double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5) < 64.0 && serverLevel.mayInteract(this.player, blockPos)) {
+                            InteractionResult interactionResult = this.player.gameMode.useItemOn(this.player, serverLevel, itemStack, interactionHand, blockHitResult);
+                            if (direction == Direction.UP && !interactionResult.consumesAction() && blockPos.getY() >= i - 1 && wasBlockPlacementAttempt(this.player, itemStack)) {
+                                Component component = Component.translatable("build.tooHigh", i - 1).withStyle(ChatFormatting.RED);
+                                this.player.sendSystemMessage(component, true);
+                            } else if (interactionResult.shouldSwing()) {
+                                this.player.swing(interactionHand, true);
+                            }
                         }
+                    } else {
+                        Component component2 = Component.translatable("build.tooHigh", i - 1).withStyle(ChatFormatting.RED);
+                        this.player.sendSystemMessage(component2, true);
                     }
-                } else {
-                    Component component2 = Component.translatable("build.tooHigh", i - 1).withStyle(ChatFormatting.RED);
-                    this.player.sendSystemMessage(component2, true);
-                }
 
-                this.player.connection.send(new ClientboundBlockUpdatePacket(serverLevel, blockPos));
-                this.player.connection.send(new ClientboundBlockUpdatePacket(serverLevel, blockPos.relative(direction)));
-            } else {
-                LOGGER.warn("Rejecting UseItemOnPacket from {}: Location {} too far away from hit block {}.", this.player.getGameProfile().getName(), vec3, blockPos);
+                    this.player.connection.send(new ClientboundBlockUpdatePacket(serverLevel, blockPos));
+                    this.player.connection.send(new ClientboundBlockUpdatePacket(serverLevel, blockPos.relative(direction)));
+                } else {
+                    LOGGER.warn("Rejecting UseItemOnPacket from {}: Location {} too far away from hit block {}.", this.player.getGameProfile().getName(), vec3, blockPos);
+                }
             }
         }
     }
@@ -1100,7 +1089,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         InteractionHand interactionHand = serverboundUseItemPacket.getHand();
         ItemStack itemStack = this.player.getItemInHand(interactionHand);
         this.player.resetLastActionTime();
-        if (!itemStack.isEmpty()) {
+        if (!itemStack.isEmpty() && itemStack.isItemEnabled(serverLevel.enabledFeatures())) {
             InteractionResult interactionResult = this.player.gameMode.useItem(this.player, serverLevel, itemStack, interactionHand);
             if (interactionResult.shouldSwing()) {
                 this.player.swing(interactionHand, true);
@@ -1148,6 +1137,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
     }
 
     public void onDisconnect(Component component) {
+        this.chatMessageChain.close();
         LOGGER.info((String)"{} lost connection: {}", (Object)this.player.getName().getString(), (Object)component.getString());
         this.server.invalidateStatus();
         this.server.getPlayerList().broadcastSystemMessage(Component.translatable("multiplayer.player.left", this.player.getDisplayName()).withStyle(ChatFormatting.YELLOW), false);
@@ -1204,20 +1194,25 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         if (isChatMessageIllegal(serverboundChatPacket.message())) {
             this.disconnect(Component.translatable("multiplayer.disconnect.illegal_characters"));
         } else {
-            if (this.tryHandleChat(serverboundChatPacket.message(), serverboundChatPacket.timeStamp(), serverboundChatPacket.lastSeenMessages())) {
+            Optional<LastSeenMessages> optional = this.tryHandleChat(serverboundChatPacket.message(), serverboundChatPacket.timeStamp(), serverboundChatPacket.lastSeenMessages());
+            if (optional.isPresent()) {
                 this.server.submit(() -> {
-                    PlayerChatMessage playerChatMessage = this.getSignedMessage(serverboundChatPacket);
-                    if (this.verifyChatMessage(playerChatMessage)) {
-                        this.chatMessageChain.append(() -> {
-                            CompletableFuture<FilteredText> completableFuture = this.filterTextPacket(playerChatMessage.signedContent().plain());
-                            CompletableFuture<PlayerChatMessage> completableFuture2 = this.server.getChatDecorator().decorate(this.player, playerChatMessage);
-                            return CompletableFuture.allOf(completableFuture, completableFuture2).thenAcceptAsync((void_) -> {
-                                FilterMask filterMask = ((FilteredText)completableFuture.join()).mask();
-                                PlayerChatMessage playerChatMessage = ((PlayerChatMessage)completableFuture2.join()).filter(filterMask);
-                                this.broadcastChatMessage(playerChatMessage);
-                            }, this.server);
-                        });
+                    PlayerChatMessage playerChatMessage2;
+                    try {
+                        playerChatMessage2 = this.getSignedMessage(serverboundChatPacket, (LastSeenMessages)optional.get());
+                    } catch (SignedMessageChain.DecodeException var6) {
+                        this.handleMessageDecodeFailure(var6);
+                        return;
                     }
+
+                    CompletableFuture<FilteredText> completableFuture = this.filterTextPacket(playerChatMessage2.signedContent());
+                    CompletableFuture<Component> completableFuture2 = this.server.getChatDecorator().decorate(this.player, playerChatMessage2.decoratedContent());
+                    this.chatMessageChain.append((executor) -> {
+                        return CompletableFuture.allOf(completableFuture, completableFuture2).thenAcceptAsync((void_) -> {
+                            PlayerChatMessage playerChatMessage2x = playerChatMessage2.withUnsignedContent((Component)completableFuture2.join()).filter(((FilteredText)completableFuture.join()).mask());
+                            this.broadcastChatMessage(playerChatMessage2x);
+                        }, executor);
+                    });
                 });
             }
 
@@ -1228,9 +1223,10 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         if (isChatMessageIllegal(serverboundChatCommandPacket.command())) {
             this.disconnect(Component.translatable("multiplayer.disconnect.illegal_characters"));
         } else {
-            if (this.tryHandleChat(serverboundChatCommandPacket.command(), serverboundChatCommandPacket.timeStamp(), serverboundChatCommandPacket.lastSeenMessages())) {
+            Optional<LastSeenMessages> optional = this.tryHandleChat(serverboundChatCommandPacket.command(), serverboundChatCommandPacket.timeStamp(), serverboundChatCommandPacket.lastSeenMessages());
+            if (optional.isPresent()) {
                 this.server.submit(() -> {
-                    this.performChatCommand(serverboundChatCommandPacket);
+                    this.performChatCommand(serverboundChatCommandPacket, (LastSeenMessages)optional.get());
                     this.detectRateSpam();
                 });
             }
@@ -1238,49 +1234,42 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         }
     }
 
-    private void performChatCommand(ServerboundChatCommandPacket serverboundChatCommandPacket) {
+    private void performChatCommand(ServerboundChatCommandPacket serverboundChatCommandPacket, LastSeenMessages lastSeenMessages) {
         ParseResults<CommandSourceStack> parseResults = this.parseCommand(serverboundChatCommandPacket.command());
-        Map<String, PlayerChatMessage> map = this.collectSignedArguments(serverboundChatCommandPacket, PreviewableCommand.of(parseResults));
-        Iterator var4 = map.values().iterator();
 
-        PlayerChatMessage playerChatMessage;
-        do {
-            if (!var4.hasNext()) {
-                CommandSigningContext commandSigningContext = new CommandSigningContext.SignedArguments(map);
-                parseResults = Commands.mapSource(parseResults, (commandSourceStack) -> {
-                    return commandSourceStack.withSigningContext(commandSigningContext);
-                });
-                this.server.getCommands().performCommand(parseResults, serverboundChatCommandPacket.command());
-                return;
-            }
+        Map map2;
+        try {
+            map2 = this.collectSignedArguments(serverboundChatCommandPacket, SignableCommand.of(parseResults), lastSeenMessages);
+        } catch (SignedMessageChain.DecodeException var6) {
+            this.handleMessageDecodeFailure(var6);
+            return;
+        }
 
-            playerChatMessage = (PlayerChatMessage)var4.next();
-        } while(this.verifyChatMessage(playerChatMessage));
+        CommandSigningContext commandSigningContext = new CommandSigningContext.SignedArguments(map2);
+        parseResults = Commands.mapSource(parseResults, (commandSourceStack) -> {
+            return commandSourceStack.withSigningContext(commandSigningContext);
+        });
+        this.server.getCommands().performCommand(parseResults, serverboundChatCommandPacket.command());
+    }
+
+    private void handleMessageDecodeFailure(SignedMessageChain.DecodeException decodeException) {
+        if (decodeException.shouldDisconnect()) {
+            this.disconnect(decodeException.getComponent());
+        } else {
+            this.player.sendSystemMessage(decodeException.getComponent().copy().withStyle(ChatFormatting.RED));
+        }
 
     }
 
-    private Map<String, PlayerChatMessage> collectSignedArguments(ServerboundChatCommandPacket serverboundChatCommandPacket, PreviewableCommand<?> previewableCommand) {
-        Component component = this.chatPreviewCache.pull(serverboundChatCommandPacket.command());
-        MessageSigner messageSigner = new MessageSigner(this.player.getUUID(), serverboundChatCommandPacket.timeStamp(), serverboundChatCommandPacket.salt());
-        LastSeenMessages lastSeenMessages = serverboundChatCommandPacket.lastSeenMessages().lastSeen();
+    private Map<String, PlayerChatMessage> collectSignedArguments(ServerboundChatCommandPacket serverboundChatCommandPacket, SignableCommand<?> signableCommand, LastSeenMessages lastSeenMessages) throws SignedMessageChain.DecodeException {
         Map<String, PlayerChatMessage> map = new Object2ObjectOpenHashMap();
-        SignedMessageChain.Decoder decoder = this.player.connection.signedMessageDecoder();
-        Iterator var8 = ArgumentSignatures.collectPlainSignableArguments(previewableCommand).iterator();
+        Iterator var5 = signableCommand.arguments().iterator();
 
-        while(var8.hasNext()) {
-            Pair<String, String> pair = (Pair)var8.next();
-            String string = (String)pair.getFirst();
-            String string2 = (String)pair.getSecond();
-            MessageSignature messageSignature = serverboundChatCommandPacket.argumentSignatures().get(string);
-            ChatMessageContent chatMessageContent2;
-            if (serverboundChatCommandPacket.signedPreview() && component != null) {
-                chatMessageContent2 = new ChatMessageContent(string2, component);
-            } else {
-                chatMessageContent2 = new ChatMessageContent(string2);
-            }
-
-            SignedMessageChain.Link link = new SignedMessageChain.Link(messageSignature);
-            map.put(string, decoder.unpack(link, messageSigner, chatMessageContent2, lastSeenMessages));
+        while(var5.hasNext()) {
+            SignableCommand.Argument<?> argument = (SignableCommand.Argument)var5.next();
+            MessageSignature messageSignature = serverboundChatCommandPacket.argumentSignatures().get(argument.name());
+            SignedMessageBody signedMessageBody = new SignedMessageBody(argument.value(), serverboundChatCommandPacket.timeStamp(), serverboundChatCommandPacket.salt(), lastSeenMessages);
+            map.put(argument.name(), this.signedMessageDecoder.unpack(messageSignature, signedMessageBody));
         }
 
         return map;
@@ -1291,27 +1280,30 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         return commandDispatcher.parse((String)string, this.player.createCommandSourceStack());
     }
 
-    private boolean tryHandleChat(String string, Instant instant, LastSeenMessages.Update update) {
+    private Optional<LastSeenMessages> tryHandleChat(String string, Instant instant, LastSeenMessages.Update update) {
         if (!this.updateChatOrder(instant)) {
             LOGGER.warn((String)"{} sent out-of-order chat: '{}'", (Object)this.player.getName().getString(), (Object)string);
             this.disconnect(Component.translatable("multiplayer.disconnect.out_of_order_chat"));
-            return false;
+            return Optional.empty();
         } else if (this.player.getChatVisibility() == ChatVisiblity.HIDDEN) {
             this.send(new ClientboundSystemChatPacket(Component.translatable("chat.disabled.options").withStyle(ChatFormatting.RED), false));
-            return false;
+            return Optional.empty();
         } else {
-            Set set2;
-            synchronized(this.lastSeenMessagesValidator) {
-                set2 = this.lastSeenMessagesValidator.validateAndUpdate(update);
+            Optional<LastSeenMessages> optional = this.unpackAndApplyLastSeen(update);
+            this.player.resetLastActionTime();
+            return optional;
+        }
+    }
+
+    private Optional<LastSeenMessages> unpackAndApplyLastSeen(LastSeenMessages.Update update) {
+        synchronized(this.lastSeenMessages) {
+            Optional<LastSeenMessages> optional = this.lastSeenMessages.applyUpdate(update);
+            if (optional.isEmpty()) {
+                LOGGER.warn((String)"Failed to validate message acknowledgements from {}", (Object)this.player.getName().getString());
+                this.disconnect(CHAT_VALIDATION_FAILED);
             }
 
-            if (!set2.isEmpty()) {
-                this.handleValidationFailure(set2);
-                return false;
-            } else {
-                this.player.resetLastActionTime();
-                return true;
-            }
+            return optional;
         }
     }
 
@@ -1337,44 +1329,14 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         return false;
     }
 
-    private PlayerChatMessage getSignedMessage(ServerboundChatPacket serverboundChatPacket) {
-        MessageSigner messageSigner = serverboundChatPacket.getSigner(this.player);
-        SignedMessageChain.Link link = new SignedMessageChain.Link(serverboundChatPacket.signature());
-        LastSeenMessages lastSeenMessages = serverboundChatPacket.lastSeenMessages().lastSeen();
-        ChatMessageContent chatMessageContent = this.getSignedContent(serverboundChatPacket);
-        return this.signedMessageDecoder.unpack(link, messageSigner, chatMessageContent, lastSeenMessages);
-    }
-
-    private ChatMessageContent getSignedContent(ServerboundChatPacket serverboundChatPacket) {
-        Component component = this.chatPreviewCache.pull(serverboundChatPacket.message());
-        return serverboundChatPacket.signedPreview() && component != null ? new ChatMessageContent(serverboundChatPacket.message(), component) : new ChatMessageContent(serverboundChatPacket.message());
+    private PlayerChatMessage getSignedMessage(ServerboundChatPacket serverboundChatPacket, LastSeenMessages lastSeenMessages) throws SignedMessageChain.DecodeException {
+        SignedMessageBody signedMessageBody = new SignedMessageBody(serverboundChatPacket.message(), serverboundChatPacket.timeStamp(), serverboundChatPacket.salt(), lastSeenMessages);
+        return this.signedMessageDecoder.unpack(serverboundChatPacket.signature(), signedMessageBody);
     }
 
     private void broadcastChatMessage(PlayerChatMessage playerChatMessage) {
         this.server.getPlayerList().broadcastChatMessage(playerChatMessage, this.player, ChatType.bind(ChatType.CHAT, (Entity)this.player));
         this.detectRateSpam();
-    }
-
-    private boolean verifyChatMessage(PlayerChatMessage playerChatMessage) {
-        ChatSender chatSender = this.player.asChatSender();
-        ProfilePublicKey profilePublicKey = chatSender.profilePublicKey();
-        if (profilePublicKey != null) {
-            if (profilePublicKey.data().hasExpired()) {
-                this.player.sendSystemMessage(Component.translatable("chat.disabled.expiredProfileKey").withStyle(ChatFormatting.RED));
-                return false;
-            }
-
-            if (!playerChatMessage.verify(chatSender)) {
-                this.disconnect(Component.translatable("multiplayer.disconnect.unsigned_chat"));
-                return false;
-            }
-        }
-
-        if (playerChatMessage.hasExpiredServer(Instant.now())) {
-            LOGGER.warn((String)"{} sent expired chat: '{}'. Is the client/server system time unsynchronized?", (Object)this.player.getName().getString(), (Object)playerChatMessage.signedContent().plain());
-        }
-
-        return true;
     }
 
     private void detectRateSpam() {
@@ -1385,92 +1347,14 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
 
     }
 
-    public void handleChatPreview(ServerboundChatPreviewPacket serverboundChatPreviewPacket) {
-        if (this.handlesPreviewRequests()) {
-            this.chatPreviewThrottler.schedule(() -> {
-                int i = serverboundChatPreviewPacket.queryId();
-                String string = serverboundChatPreviewPacket.query();
-                return this.queryPreview(string).thenAccept((component) -> {
-                    this.sendPreviewResponse(i, component);
-                });
-            });
-        }
-
-    }
-
-    private boolean handlesPreviewRequests() {
-        return this.server.previewsChat() || this.connection.isMemoryConnection();
-    }
-
-    private void sendPreviewResponse(int i, Component component) {
-        this.send(new ClientboundChatPreviewPacket(i, component), PacketSendListener.exceptionallySend(() -> {
-            return new ClientboundChatPreviewPacket(i, (Component)null);
-        }));
-    }
-
-    private CompletableFuture<Component> queryPreview(String string) {
-        String string2 = StringUtils.normalizeSpace(string);
-        return string2.startsWith("/") ? this.queryCommandPreview(string2.substring(1)) : this.queryChatPreview(string);
-    }
-
-    private CompletableFuture<Component> queryChatPreview(String string) {
-        Component component = Component.literal(string);
-        CompletableFuture<Component> completableFuture = this.server.getChatDecorator().decorate(this.player, (Component)component).thenApply((component2) -> {
-            return !component.equals(component2) ? component2 : null;
-        });
-        completableFuture.thenAcceptAsync((componentx) -> {
-            this.chatPreviewCache.set(string, componentx);
-        }, this.server);
-        return completableFuture;
-    }
-
-    private CompletableFuture<Component> queryCommandPreview(String string) {
-        CommandSourceStack commandSourceStack = this.player.createCommandSourceStack();
-        ParseResults<CommandSourceStack> parseResults = this.server.getCommands().getDispatcher().parse((String)string, commandSourceStack);
-        CompletableFuture<Component> completableFuture = this.getPreviewedArgument(commandSourceStack, PreviewableCommand.of(parseResults));
-        completableFuture.thenAcceptAsync((component) -> {
-            this.chatPreviewCache.set(string, component);
-        }, this.server);
-        return completableFuture;
-    }
-
-    private CompletableFuture<Component> getPreviewedArgument(CommandSourceStack commandSourceStack, PreviewableCommand<CommandSourceStack> previewableCommand) {
-        List<PreviewableCommand.Argument<CommandSourceStack>> list = previewableCommand.arguments();
-        if (list.isEmpty()) {
-            return CompletableFuture.completedFuture((Object)null);
-        } else {
-            for(int i = list.size() - 1; i >= 0; --i) {
-                PreviewableCommand.Argument<CommandSourceStack> argument = (PreviewableCommand.Argument)list.get(i);
-
-                try {
-                    CompletableFuture<Component> completableFuture = argument.previewType().resolvePreview(commandSourceStack, argument.parsedValue());
-                    if (completableFuture != null) {
-                        return completableFuture;
-                    }
-                } catch (CommandSyntaxException var7) {
-                    return CompletableFuture.completedFuture((Object)null);
-                }
+    public void handleChatAck(ServerboundChatAckPacket serverboundChatAckPacket) {
+        synchronized(this.lastSeenMessages) {
+            if (!this.lastSeenMessages.applyOffset(serverboundChatAckPacket.offset())) {
+                LOGGER.warn((String)"Failed to validate message acknowledgements from {}", (Object)this.player.getName().getString());
+                this.disconnect(CHAT_VALIDATION_FAILED);
             }
 
-            return CompletableFuture.completedFuture((Object)null);
         }
-    }
-
-    public void handleChatAck(ServerboundChatAckPacket serverboundChatAckPacket) {
-        Set set2;
-        synchronized(this.lastSeenMessagesValidator) {
-            set2 = this.lastSeenMessagesValidator.validateAndUpdate(serverboundChatAckPacket.lastSeenMessages());
-        }
-
-        if (!set2.isEmpty()) {
-            this.handleValidationFailure(set2);
-        }
-
-    }
-
-    private void handleValidationFailure(Set<LastSeenMessagesValidator.ErrorCondition> set) {
-        LOGGER.warn((String)"Failed to validate message from {}, reasons: {}", (Object)this.player.getName().getString(), (Object)set.stream().map(LastSeenMessagesValidator.ErrorCondition::message).collect(Collectors.joining(",")));
-        this.disconnect(Component.translatable("multiplayer.disconnect.chat_validation_failed"));
     }
 
     public void handleAnimate(ServerboundSwingPacket serverboundSwingPacket) {
@@ -1534,17 +1418,14 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
 
     }
 
-    public SignedMessageChain.Decoder signedMessageDecoder() {
-        return this.signedMessageDecoder;
-    }
-
     public void addPendingMessage(PlayerChatMessage playerChatMessage) {
-        LastSeenMessages.Entry entry = playerChatMessage.toLastSeenEntry();
-        if (entry != null) {
+        MessageSignature messageSignature = playerChatMessage.signature();
+        if (messageSignature != null) {
+            this.messageSignatureCache.push(playerChatMessage);
             int j;
-            synchronized(this.lastSeenMessagesValidator) {
-                this.lastSeenMessagesValidator.addPending(entry);
-                j = this.lastSeenMessagesValidator.pendingMessagesCount();
+            synchronized(this.lastSeenMessages) {
+                this.lastSeenMessages.addPending(messageSignature);
+                j = this.lastSeenMessages.trackedMessagesCount();
             }
 
             if (j > 4096) {
@@ -1554,9 +1435,18 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         }
     }
 
+    public void sendPlayerChatMessage(PlayerChatMessage playerChatMessage, ChatType.Bound bound) {
+        this.send(new ClientboundPlayerChatPacket(playerChatMessage.link().sender(), playerChatMessage.link().index(), playerChatMessage.signature(), playerChatMessage.signedBody().pack(this.messageSignaturePacker), playerChatMessage.unsignedContent(), playerChatMessage.filterMask(), bound.toNetwork(this.player.level.registryAccess())));
+        this.addPendingMessage(playerChatMessage);
+    }
+
+    public void sendDisguisedChatMessage(Component component, ChatType.Bound bound) {
+        this.send(new ClientboundDisguisedChatPacket(component, bound.toNetwork(this.player.level.registryAccess())));
+    }
+
     public void handleInteract(ServerboundInteractPacket serverboundInteractPacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundInteractPacket, this, (ServerLevel)this.player.getLevel());
-        ServerLevel serverLevel = this.player.getLevel();
+        final ServerLevel serverLevel = this.player.getLevel();
         final Entity entity = serverboundInteractPacket.getTarget(serverLevel);
         this.player.resetLastActionTime();
         this.player.setShiftKeyDown(serverboundInteractPacket.isUsingSecondaryAction());
@@ -1568,15 +1458,18 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
             if (entity.distanceToSqr(this.player.getEyePosition()) < MAX_INTERACTION_DISTANCE) {
                 serverboundInteractPacket.dispatch(new ServerboundInteractPacket.Handler() {
                     private void performInteraction(InteractionHand interactionHand, EntityInteraction entityInteraction) {
-                        ItemStack itemStack = ServerGamePacketListenerImpl.this.player.getItemInHand(interactionHand).copy();
-                        InteractionResult interactionResult = entityInteraction.run(ServerGamePacketListenerImpl.this.player, entity, interactionHand);
-                        if (interactionResult.consumesAction()) {
-                            CriteriaTriggers.PLAYER_INTERACTED_WITH_ENTITY.trigger(ServerGamePacketListenerImpl.this.player, itemStack, entity);
-                            if (interactionResult.shouldSwing()) {
-                                ServerGamePacketListenerImpl.this.player.swing(interactionHand, true);
+                        ItemStack itemStack = ServerGamePacketListenerImpl.this.player.getItemInHand(interactionHand);
+                        if (itemStack.isItemEnabled(serverLevel.enabledFeatures())) {
+                            ItemStack itemStack2 = itemStack.copy();
+                            InteractionResult interactionResult = entityInteraction.run(ServerGamePacketListenerImpl.this.player, entity, interactionHand);
+                            if (interactionResult.consumesAction()) {
+                                CriteriaTriggers.PLAYER_INTERACTED_WITH_ENTITY.trigger(ServerGamePacketListenerImpl.this.player, itemStack2, entity);
+                                if (interactionResult.shouldSwing()) {
+                                    ServerGamePacketListenerImpl.this.player.swing(interactionHand, true);
+                                }
                             }
-                        }
 
+                        }
                     }
 
                     public void onInteraction(InteractionHand interactionHand) {
@@ -1591,7 +1484,10 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
 
                     public void onAttack() {
                         if (!(entity instanceof ItemEntity) && !(entity instanceof ExperienceOrb) && !(entity instanceof AbstractArrow) && entity != ServerGamePacketListenerImpl.this.player) {
-                            ServerGamePacketListenerImpl.this.player.attack(entity);
+                            ItemStack itemStack = ServerGamePacketListenerImpl.this.player.getItemInHand(InteractionHand.MAIN_HAND);
+                            if (itemStack.isItemEnabled(serverLevel.enabledFeatures())) {
+                                ServerGamePacketListenerImpl.this.player.attack(entity);
+                            }
                         } else {
                             ServerGamePacketListenerImpl.this.disconnect(Component.translatable("multiplayer.disconnect.invalid_entity_attacked"));
                             ServerGamePacketListenerImpl.LOGGER.warn((String)"Player {} tried to attack an invalid entity", (Object)ServerGamePacketListenerImpl.this.player.getName().getString());
@@ -1707,6 +1603,10 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         if (this.player.gameMode.isCreative()) {
             boolean bl = serverboundSetCreativeModeSlotPacket.getSlotNum() < 0;
             ItemStack itemStack = serverboundSetCreativeModeSlotPacket.getItem();
+            if (!itemStack.isItemEnabled(this.player.getLevel().enabledFeatures())) {
+                return;
+            }
+
             CompoundTag compoundTag = BlockItem.getBlockEntityData(itemStack);
             if (!itemStack.isEmpty() && compoundTag != null && compoundTag.contains("x") && compoundTag.contains("y") && compoundTag.contains("z")) {
                 BlockPos blockPos = BlockEntity.getPosFromTag(compoundTag);

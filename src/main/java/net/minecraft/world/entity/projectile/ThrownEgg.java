@@ -52,9 +52,11 @@ public class ThrownEgg extends ThrowableItemProjectile {
 
                 for(int j = 0; j < i; ++j) {
                     Chicken chicken = (Chicken)EntityType.CHICKEN.create(this.level);
-                    chicken.setAge(-24000);
-                    chicken.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-                    this.level.addFreshEntity(chicken);
+                    if (chicken != null) {
+                        chicken.setAge(-24000);
+                        chicken.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
+                        this.level.addFreshEntity(chicken);
+                    }
                 }
             }
 

@@ -60,7 +60,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements VibrationLi
 
     public SculkShriekerBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(BlockEntityType.SCULK_SHRIEKER, blockPos, blockState);
-        this.listener = new VibrationListener(new BlockPositionSource(this.worldPosition), 8, this, (VibrationListener.ReceivingEvent)null, 0.0F, 0);
+        this.listener = new VibrationListener(new BlockPositionSource(this.worldPosition), 8, this);
     }
 
     public VibrationListener getListener() {
@@ -100,7 +100,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements VibrationLi
     }
 
     public boolean shouldListen(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, GameEvent.Context context) {
-        return !this.isRemoved() && !(Boolean)this.getBlockState().getValue(SculkShriekerBlock.SHRIEKING) && tryGetPlayer(context.sourceEntity()) != null;
+        return !(Boolean)this.getBlockState().getValue(SculkShriekerBlock.SHRIEKING) && tryGetPlayer(context.sourceEntity()) != null;
     }
 
     @Nullable

@@ -15,6 +15,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -106,7 +107,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     public AnimationState diggingAnimationState = new AnimationState();
     public AnimationState attackAnimationState = new AnimationState();
     public AnimationState sonicBoomAnimationState = new AnimationState();
-    private final DynamicGameEventListener<VibrationListener> dynamicGameEventListener = new DynamicGameEventListener(new VibrationListener(new EntityPositionSource(this, this.getEyeHeight()), 16, this, (VibrationListener.ReceivingEvent)null, 0.0F, 0));
+    private final DynamicGameEventListener<VibrationListener> dynamicGameEventListener = new DynamicGameEventListener(new VibrationListener(new EntityPositionSource(this, this.getEyeHeight()), 16, this));
     private AngerManagement angerManagement = new AngerManagement(this::canTargetEntity, Collections.emptyList());
 
     public Warden(EntityType<? extends Monster> entityType, Level level) {
@@ -121,7 +122,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
         this.setPathfindingMalus(BlockPathTypes.DANGER_FIRE, 0.0F);
     }
 
-    public Packet<?> getAddEntityPacket() {
+    public Packet<ClientGamePacketListener> getAddEntityPacket() {
         return new ClientboundAddEntityPacket(this, this.hasPose(Pose.EMERGING) ? 1 : 0);
     }
 
@@ -530,7 +531,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     }
 
     public boolean shouldListen(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, GameEvent.Context context) {
-        if (!this.isNoAi() && !this.isDeadOrDying() && !this.getBrain().hasMemoryValue(MemoryModuleType.VIBRATION_COOLDOWN) && !this.isDiggingOrEmerging() && serverLevel.getWorldBorder().isWithinBounds(blockPos) && !this.isRemoved() && this.level == serverLevel) {
+        if (!this.isNoAi() && !this.isDeadOrDying() && !this.getBrain().hasMemoryValue(MemoryModuleType.VIBRATION_COOLDOWN) && !this.isDiggingOrEmerging() && serverLevel.getWorldBorder().isWithinBounds(blockPos)) {
             Entity var7 = context.sourceEntity();
             boolean var10000;
             if (var7 instanceof LivingEntity) {

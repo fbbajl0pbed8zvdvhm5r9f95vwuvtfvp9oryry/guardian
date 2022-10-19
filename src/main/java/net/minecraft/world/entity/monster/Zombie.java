@@ -374,23 +374,24 @@ public class Zombie extends Monster {
 
     public boolean wasKilled(ServerLevel serverLevel, LivingEntity livingEntity) {
         boolean bl = super.wasKilled(serverLevel, livingEntity);
-        if ((serverLevel.getDifficulty() == Difficulty.NORMAL || serverLevel.getDifficulty() == Difficulty.HARD) && livingEntity instanceof Villager) {
+        if ((serverLevel.getDifficulty() == Difficulty.NORMAL || serverLevel.getDifficulty() == Difficulty.HARD) && livingEntity instanceof Villager villager) {
             if (serverLevel.getDifficulty() != Difficulty.HARD && this.random.nextBoolean()) {
                 return bl;
             }
 
-            Villager villager = (Villager)livingEntity;
             ZombieVillager zombieVillager = (ZombieVillager)villager.convertTo(EntityType.ZOMBIE_VILLAGER, false);
-            zombieVillager.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(zombieVillager.blockPosition()), MobSpawnType.CONVERSION, new ZombieGroupData(false, true), (CompoundTag)null);
-            zombieVillager.setVillagerData(villager.getVillagerData());
-            zombieVillager.setGossips((Tag)villager.getGossips().store(NbtOps.INSTANCE).getValue());
-            zombieVillager.setTradeOffers(villager.getOffers().createTag());
-            zombieVillager.setVillagerXp(villager.getVillagerXp());
-            if (!this.isSilent()) {
-                serverLevel.levelEvent((Player)null, 1026, this.blockPosition(), 0);
-            }
+            if (zombieVillager != null) {
+                zombieVillager.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(zombieVillager.blockPosition()), MobSpawnType.CONVERSION, new ZombieGroupData(false, true), (CompoundTag)null);
+                zombieVillager.setVillagerData(villager.getVillagerData());
+                zombieVillager.setGossips((Tag)villager.getGossips().store(NbtOps.INSTANCE).getValue());
+                zombieVillager.setTradeOffers(villager.getOffers().createTag());
+                zombieVillager.setVillagerXp(villager.getVillagerXp());
+                if (!this.isSilent()) {
+                    serverLevel.levelEvent((Player)null, 1026, this.blockPosition(), 0);
+                }
 
-            bl = false;
+                bl = false;
+            }
         }
 
         return bl;
@@ -431,11 +432,13 @@ public class Zombie extends Monster {
                         }
                     } else if ((double)randomSource.nextFloat() < 0.05) {
                         Chicken chicken2 = (Chicken)EntityType.CHICKEN.create(this.level);
-                        chicken2.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-                        chicken2.finalizeSpawn(serverLevelAccessor, difficultyInstance, MobSpawnType.JOCKEY, (SpawnGroupData)null, (CompoundTag)null);
-                        chicken2.setChickenJockey(true);
-                        this.startRiding(chicken2);
-                        serverLevelAccessor.addFreshEntity(chicken2);
+                        if (chicken2 != null) {
+                            chicken2.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
+                            chicken2.finalizeSpawn(serverLevelAccessor, difficultyInstance, MobSpawnType.JOCKEY, (SpawnGroupData)null, (CompoundTag)null);
+                            chicken2.setChickenJockey(true);
+                            this.startRiding(chicken2);
+                            serverLevelAccessor.addFreshEntity(chicken2);
+                        }
                     }
                 }
             }

@@ -6,12 +6,10 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
-import com.mojang.datafixers.util.Pair;
 import java.lang.reflect.Type;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -20,7 +18,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.Material;
-import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.client.resources.model.WeightedBakedModel;
@@ -57,14 +55,14 @@ public class MultiVariant implements UnbakedModel {
         return (Collection)this.getVariants().stream().map(Variant::getModelLocation).collect(Collectors.toSet());
     }
 
-    public Collection<Material> getMaterials(Function<ResourceLocation, UnbakedModel> function, Set<Pair<String, String>> set) {
-        return (Collection)this.getVariants().stream().map(Variant::getModelLocation).distinct().flatMap((resourceLocation) -> {
-            return ((UnbakedModel)function.apply(resourceLocation)).getMaterials(function, set).stream();
-        }).collect(Collectors.toSet());
+    public void resolveParents(Function<ResourceLocation, UnbakedModel> function) {
+        this.getVariants().stream().map(Variant::getModelLocation).distinct().forEach((resourceLocation) -> {
+            ((UnbakedModel)function.apply(resourceLocation)).resolveParents(function);
+        });
     }
 
     @Nullable
-    public BakedModel bake(ModelBakery modelBakery, Function<Material, TextureAtlasSprite> function, ModelState modelState, ResourceLocation resourceLocation) {
+    public BakedModel bake(ModelBaker modelBaker, Function<Material, TextureAtlasSprite> function, ModelState modelState, ResourceLocation resourceLocation) {
         if (this.getVariants().isEmpty()) {
             return null;
         } else {
@@ -73,7 +71,7 @@ public class MultiVariant implements UnbakedModel {
 
             while(var6.hasNext()) {
                 Variant variant = (Variant)var6.next();
-                BakedModel bakedModel = modelBakery.bake(variant.getModelLocation(), variant);
+                BakedModel bakedModel = modelBaker.bake(variant.getModelLocation(), variant);
                 builder.add(bakedModel, variant.getWeight());
             }
 

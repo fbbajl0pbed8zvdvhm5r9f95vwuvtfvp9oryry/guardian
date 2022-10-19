@@ -1,24 +1,22 @@
 package net.minecraft.network.protocol.game;
 
 import java.time.Instant;
+import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.LastSeenMessages;
 import net.minecraft.network.chat.MessageSignature;
-import net.minecraft.network.chat.MessageSigner;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.server.level.ServerPlayer;
 
-public record ServerboundChatPacket(String message, Instant timeStamp, long salt, MessageSignature signature, boolean signedPreview, LastSeenMessages.Update lastSeenMessages) implements Packet<ServerGamePacketListener> {
+public record ServerboundChatPacket(String message, Instant timeStamp, long salt, @Nullable MessageSignature signature, LastSeenMessages.Update lastSeenMessages) implements Packet<ServerGamePacketListener> {
     public ServerboundChatPacket(FriendlyByteBuf friendlyByteBuf) {
-        this(friendlyByteBuf.readUtf(256), friendlyByteBuf.readInstant(), friendlyByteBuf.readLong(), new MessageSignature(friendlyByteBuf), friendlyByteBuf.readBoolean(), new LastSeenMessages.Update(friendlyByteBuf));
+        this(friendlyByteBuf.readUtf(256), friendlyByteBuf.readInstant(), friendlyByteBuf.readLong(), (MessageSignature)friendlyByteBuf.readNullable(MessageSignature::read), new LastSeenMessages.Update(friendlyByteBuf));
     }
 
-    public ServerboundChatPacket(String string, Instant instant, long l, MessageSignature messageSignature, boolean bl, LastSeenMessages.Update update) {
+    public ServerboundChatPacket(String string, Instant instant, long l, @Nullable MessageSignature messageSignature, LastSeenMessages.Update update) {
         this.message = string;
         this.timeStamp = instant;
         this.salt = l;
         this.signature = messageSignature;
-        this.signedPreview = bl;
         this.lastSeenMessages = update;
     }
 
@@ -26,17 +24,12 @@ public record ServerboundChatPacket(String message, Instant timeStamp, long salt
         friendlyByteBuf.writeUtf(this.message, 256);
         friendlyByteBuf.writeInstant(this.timeStamp);
         friendlyByteBuf.writeLong(this.salt);
-        this.signature.write(friendlyByteBuf);
-        friendlyByteBuf.writeBoolean(this.signedPreview);
+        friendlyByteBuf.writeNullable(this.signature, MessageSignature::write);
         this.lastSeenMessages.write(friendlyByteBuf);
     }
 
     public void handle(ServerGamePacketListener serverGamePacketListener) {
         serverGamePacketListener.handleChat(this);
-    }
-
-    public MessageSigner getSigner(ServerPlayer serverPlayer) {
-        return new MessageSigner(serverPlayer.getUUID(), this.timeStamp, this.salt);
     }
 
     public String message() {
@@ -51,12 +44,9 @@ public record ServerboundChatPacket(String message, Instant timeStamp, long salt
         return this.salt;
     }
 
+    @Nullable
     public MessageSignature signature() {
         return this.signature;
-    }
-
-    public boolean signedPreview() {
-        return this.signedPreview;
     }
 
     public LastSeenMessages.Update lastSeenMessages() {

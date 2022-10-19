@@ -30,6 +30,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.flag.FeatureElement;
+import net.minecraft.world.flag.FeatureFlag;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -68,7 +72,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public abstract class BlockBehaviour {
+public abstract class BlockBehaviour implements FeatureElement {
     protected static final Direction[] UPDATE_SHAPE_ORDER;
     protected final Material material;
     protected final boolean hasCollision;
@@ -79,6 +83,7 @@ public abstract class BlockBehaviour {
     protected final float speedFactor;
     protected final float jumpFactor;
     protected final boolean dynamicShape;
+    protected final FeatureFlagSet requiredFeatures;
     protected final Properties properties;
     @Nullable
     protected ResourceLocation drops;
@@ -94,6 +99,7 @@ public abstract class BlockBehaviour {
         this.speedFactor = properties.speedFactor;
         this.jumpFactor = properties.jumpFactor;
         this.dynamicShape = properties.dynamicShape;
+        this.requiredFeatures = properties.requiredFeatures;
         this.properties = properties;
     }
 
@@ -203,6 +209,10 @@ public abstract class BlockBehaviour {
 
     public float getMaxVerticalOffset() {
         return 0.2F;
+    }
+
+    public FeatureFlagSet requiredFeatures() {
+        return this.requiredFeatures;
     }
 
     /** @deprecated */
@@ -385,7 +395,7 @@ public abstract class BlockBehaviour {
     public final ResourceLocation getLootTable() {
         if (this.drops == null) {
             ResourceLocation resourceLocation = Registry.BLOCK.getKey(this.asBlock());
-            this.drops = new ResourceLocation(resourceLocation.getNamespace(), "blocks/" + resourceLocation.getPath());
+            this.drops = resourceLocation.withPrefix("blocks/");
         }
 
         return this.drops;
@@ -428,6 +438,7 @@ public abstract class BlockBehaviour {
         ResourceLocation drops;
         boolean canOcclude;
         boolean isAir;
+        boolean spawnParticlesOnBreak;
         StateArgumentPredicate<EntityType<?>> isValidSpawn;
         StatePredicate isRedstoneConductor;
         StatePredicate isSuffocating;
@@ -435,6 +446,7 @@ public abstract class BlockBehaviour {
         StatePredicate hasPostProcess;
         StatePredicate emissiveRendering;
         boolean dynamicShape;
+        FeatureFlagSet requiredFeatures;
         Function<BlockState, OffsetType> offsetType;
 
         private Properties(Material material, MaterialColor materialColor) {
@@ -453,6 +465,7 @@ public abstract class BlockBehaviour {
             this.speedFactor = 1.0F;
             this.jumpFactor = 1.0F;
             this.canOcclude = true;
+            this.spawnParticlesOnBreak = true;
             this.isValidSpawn = (blockState, blockGetter, blockPos, entityType) -> {
                 return blockState.isFaceSturdy(blockGetter, blockPos, Direction.UP) && blockState.getLightEmission() < 14;
             };
@@ -469,6 +482,7 @@ public abstract class BlockBehaviour {
             this.emissiveRendering = (blockState, blockGetter, blockPos) -> {
                 return false;
             };
+            this.requiredFeatures = FeatureFlags.VANILLA_SET;
             this.offsetType = (blockState) -> {
                 return BlockBehaviour.OffsetType.NONE;
             };
@@ -509,6 +523,8 @@ public abstract class BlockBehaviour {
             properties.isAir = blockBehaviour.properties.isAir;
             properties.requiresCorrectToolForDrops = blockBehaviour.properties.requiresCorrectToolForDrops;
             properties.offsetType = blockBehaviour.properties.offsetType;
+            properties.spawnParticlesOnBreak = blockBehaviour.properties.spawnParticlesOnBreak;
+            properties.requiredFeatures = blockBehaviour.properties.requiredFeatures;
             return properties;
         }
 
@@ -648,6 +664,16 @@ public abstract class BlockBehaviour {
             this.offsetType = function;
             return this;
         }
+
+        public Properties noParticlesOnBreak() {
+            this.spawnParticlesOnBreak = false;
+            return this;
+        }
+
+        public Properties requiredFeatures(FeatureFlag... featureFlags) {
+            this.requiredFeatures = FeatureFlags.REGISTRY.subset(featureFlags);
+            return this;
+        }
     }
 
     public interface StateArgumentPredicate<A> {
@@ -673,11 +699,15 @@ public abstract class BlockBehaviour {
         private final StatePredicate hasPostProcess;
         private final StatePredicate emissiveRendering;
         private final OffsetType offsetType;
+        private final boolean spawnParticlesOnBreak;
         @Nullable
         protected Cache cache;
+        private FluidState fluidState;
+        private boolean isRandomlyTicking;
 
         protected BlockStateBase(Block block, ImmutableMap<Property<?>, Comparable<?>> immutableMap, MapCodec<BlockState> mapCodec) {
             super(block, immutableMap, mapCodec);
+            this.fluidState = Fluids.EMPTY.defaultFluidState();
             Properties properties = block.properties;
             this.lightEmission = properties.lightEmission.applyAsInt(this.asState());
             this.useShapeForLightOcclusion = block.useShapeForLightOcclusion(this.asState());
@@ -693,6 +723,7 @@ public abstract class BlockBehaviour {
             this.hasPostProcess = properties.hasPostProcess;
             this.emissiveRendering = properties.emissiveRendering;
             this.offsetType = (OffsetType)properties.offsetType.apply(this.asState());
+            this.spawnParticlesOnBreak = properties.spawnParticlesOnBreak;
         }
 
         public void initCache() {
@@ -700,6 +731,8 @@ public abstract class BlockBehaviour {
                 this.cache = new Cache(this.asState());
             }
 
+            this.fluidState = ((Block)this.owner).getFluidState(this.asState());
+            this.isRandomlyTicking = ((Block)this.owner).isRandomlyTicking(this.asState());
         }
 
         public Block getBlock() {
@@ -973,6 +1006,10 @@ public abstract class BlockBehaviour {
             return this.getBlock().canBeReplaced(this.asState(), fluid);
         }
 
+        public boolean canBeReplaced() {
+            return this.getMaterial().isReplaceable();
+        }
+
         public boolean canSurvive(LevelReader levelReader, BlockPos blockPos) {
             return this.getBlock().canSurvive(this.asState(), levelReader, blockPos);
         }
@@ -1016,11 +1053,11 @@ public abstract class BlockBehaviour {
         }
 
         public FluidState getFluidState() {
-            return this.getBlock().getFluidState(this.asState());
+            return this.fluidState;
         }
 
         public boolean isRandomlyTicking() {
-            return this.getBlock().isRandomlyTicking(this.asState());
+            return this.isRandomlyTicking;
         }
 
         public long getSeed(BlockPos blockPos) {
@@ -1055,6 +1092,10 @@ public abstract class BlockBehaviour {
 
         public OffsetType getOffsetType() {
             return this.offsetType;
+        }
+
+        public boolean shouldSpawnParticlesOnBreak() {
+            return this.spawnParticlesOnBreak;
         }
 
         static final class Cache {

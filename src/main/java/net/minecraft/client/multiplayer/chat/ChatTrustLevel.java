@@ -1,46 +1,50 @@
 package net.minecraft.client.multiplayer.chat;
 
 import java.time.Instant;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GuiMessageTag;
-import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.PlayerChatMessage;
-import net.minecraft.network.chat.SignedMessageValidator;
+import net.minecraft.network.chat.Style;
 
 @Environment(EnvType.CLIENT)
 public enum ChatTrustLevel {
     SECURE,
     MODIFIED,
-    FILTERED,
-    NOT_SECURE,
-    BROKEN_CHAIN;
+    NOT_SECURE;
 
-    public static ChatTrustLevel evaluate(PlayerChatMessage playerChatMessage, Component component, @Nullable PlayerInfo playerInfo, Instant instant) {
-        if (playerInfo == null) {
-            return NOT_SECURE;
+    public static ChatTrustLevel evaluate(PlayerChatMessage playerChatMessage, Component component, Instant instant) {
+        if (playerChatMessage.hasSignature() && !playerChatMessage.hasExpiredClient(instant)) {
+            return isModified(playerChatMessage, component) ? MODIFIED : SECURE;
         } else {
-            SignedMessageValidator.State state = playerInfo.getMessageValidator().validateMessage(playerChatMessage);
-            if (state == SignedMessageValidator.State.BROKEN_CHAIN) {
-                return BROKEN_CHAIN;
-            } else if (state == SignedMessageValidator.State.NOT_SECURE) {
-                return NOT_SECURE;
-            } else if (playerChatMessage.hasExpiredClient(instant)) {
-                return NOT_SECURE;
-            } else if (!playerChatMessage.filterMask().isEmpty()) {
-                return FILTERED;
-            } else if (playerChatMessage.unsignedContent().isPresent()) {
-                return MODIFIED;
-            } else {
-                return !component.contains(playerChatMessage.signedContent().decorated()) ? MODIFIED : SECURE;
-            }
+            return NOT_SECURE;
         }
     }
 
+    private static boolean isModified(PlayerChatMessage playerChatMessage, Component component) {
+        if (!component.getString().contains(playerChatMessage.signedContent())) {
+            return true;
+        } else {
+            Component component2 = playerChatMessage.unsignedContent();
+            return component2 == null ? false : containsModifiedStyle(component2);
+        }
+    }
+
+    private static boolean containsModifiedStyle(Component component) {
+        return (Boolean)component.visit((style, string) -> {
+            return isModifiedStyle(style) ? Optional.of(true) : Optional.empty();
+        }, Style.EMPTY).orElse(false);
+    }
+
+    private static boolean isModifiedStyle(Style style) {
+        return !style.getFont().equals(Style.DEFAULT_FONT);
+    }
+
     public boolean isNotSecure() {
-        return this == NOT_SECURE || this == BROKEN_CHAIN;
+        return this == NOT_SECURE;
     }
 
     @Nullable
@@ -48,10 +52,7 @@ public enum ChatTrustLevel {
         GuiMessageTag var10000;
         switch (this) {
             case MODIFIED:
-                var10000 = GuiMessageTag.chatModified(playerChatMessage.signedContent().plain());
-                break;
-            case FILTERED:
-                var10000 = GuiMessageTag.chatFiltered();
+                var10000 = GuiMessageTag.chatModified(playerChatMessage.signedContent());
                 break;
             case NOT_SECURE:
                 var10000 = GuiMessageTag.chatNotSecure();

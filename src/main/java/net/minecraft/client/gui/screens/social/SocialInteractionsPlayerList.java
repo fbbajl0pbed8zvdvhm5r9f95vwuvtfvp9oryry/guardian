@@ -6,6 +6,7 @@ import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -14,6 +15,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -22,6 +24,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.multiplayer.chat.ChatLog;
+import net.minecraft.client.multiplayer.chat.LoggedChatEvent;
+import net.minecraft.client.multiplayer.chat.LoggedChatMessage;
 
 @Environment(EnvType.CLIENT)
 public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<PlayerEntry> {
@@ -59,20 +64,19 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
             UUID uUID = (UUID)var4.next();
             PlayerInfo playerInfo = clientPacketListener.getPlayerInfo(uUID);
             if (playerInfo != null) {
-                UUID uUID2 = playerInfo.getProfile().getId();
-                boolean bl = playerInfo.getProfilePublicKey() != null;
+                boolean bl = playerInfo.hasVerifiableChat();
                 Minecraft var10004 = this.minecraft;
                 SocialInteractionsScreen var10005 = this.socialInteractionsScreen;
                 String var10007 = playerInfo.getProfile().getName();
                 Objects.requireNonNull(playerInfo);
-                map.put(uUID2, new PlayerEntry(var10004, var10005, uUID2, var10007, playerInfo::getSkinLocation, bl));
+                map.put(uUID, new PlayerEntry(var10004, var10005, uUID, var10007, playerInfo::getSkinLocation, bl));
             }
         }
 
     }
 
     private void updatePlayersFromChatLog(Map<UUID, PlayerEntry> map, boolean bl) {
-        Collection<GameProfile> collection = this.minecraft.getReportingContext().chatLog().selectAllDescending().reportableGameProfiles();
+        Collection<GameProfile> collection = collectProfilesFromChatLog(this.minecraft.getReportingContext().chatLog());
         Iterator var4 = collection.iterator();
 
         while(true) {
@@ -99,6 +103,21 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
 
             playerEntry2.setHasRecentMessages(true);
         }
+    }
+
+    private static Collection<GameProfile> collectProfilesFromChatLog(ChatLog chatLog) {
+        Set<GameProfile> set = new ObjectLinkedOpenHashSet();
+
+        for(int i = chatLog.end(); i >= chatLog.start(); --i) {
+            LoggedChatEvent loggedChatEvent = chatLog.lookup(i);
+            if (loggedChatEvent instanceof LoggedChatMessage.Player player) {
+                if (player.message().hasSignature()) {
+                    set.add(player.profile());
+                }
+            }
+        }
+
+        return set;
     }
 
     private void sortPlayerEntries() {
@@ -163,7 +182,7 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
         }
 
         if ((page == SocialInteractionsScreen.Page.ALL || this.minecraft.getPlayerSocialManager().shouldHideMessageFrom(uUID)) && (Strings.isNullOrEmpty(this.filter) || playerInfo.getProfile().getName().toLowerCase(Locale.ROOT).contains(this.filter))) {
-            boolean bl = playerInfo.getProfilePublicKey() != null;
+            boolean bl = playerInfo.hasVerifiableChat();
             Minecraft var10002 = this.minecraft;
             SocialInteractionsScreen var10003 = this.socialInteractionsScreen;
             UUID var10004 = playerInfo.getProfile().getId();

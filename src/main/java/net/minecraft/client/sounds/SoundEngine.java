@@ -29,7 +29,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.resources.sounds.TickableSoundInstance;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -72,7 +72,7 @@ public class SoundEngine {
     private final List<TickableSoundInstance> queuedTickableSounds;
     private final List<Sound> preloadQueue;
 
-    public SoundEngine(SoundManager soundManager, Options options, ResourceManager resourceManager) {
+    public SoundEngine(SoundManager soundManager, Options options, ResourceProvider resourceProvider) {
         this.listener = this.library.getListener();
         this.executor = new SoundEngineExecutor();
         this.channelAccess = new ChannelAccess(this.library, this.executor);
@@ -87,7 +87,7 @@ public class SoundEngine {
         this.preloadQueue = Lists.newArrayList();
         this.soundManager = soundManager;
         this.options = options;
-        this.soundBuffers = new SoundBufferLibrary(resourceManager);
+        this.soundBuffers = new SoundBufferLibrary(resourceProvider);
     }
 
     public void reload() {

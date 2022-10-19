@@ -38,7 +38,7 @@ public class ReloadableResourceManager implements ResourceManager, AutoCloseable
 
     public ReloadInstance createReload(Executor executor, Executor executor2, CompletableFuture<Unit> completableFuture, List<PackResources> list) {
         LOGGER.info("Reloading ResourceManager: {}", LogUtils.defer(() -> {
-            return list.stream().map(PackResources::getName).collect(Collectors.joining(", "));
+            return list.stream().map(PackResources::packId).collect(Collectors.joining(", "));
         }));
         this.resources.close();
         this.resources = new MultiPackResourceManager(this.type, list);

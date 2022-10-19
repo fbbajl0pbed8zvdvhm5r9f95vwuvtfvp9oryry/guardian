@@ -10,8 +10,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ServerboundPaddleBoatPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -142,7 +140,7 @@ public class Boat extends Entity {
     }
 
     public double getPassengersRidingOffset() {
-        return -0.1;
+        return this.getBoatType() == Boat.Type.BAMBOO ? 0.3 : -0.1;
     }
 
     public boolean hurt(DamageSource damageSource, float f) {
@@ -202,23 +200,34 @@ public class Boat extends Entity {
     }
 
     public Item getDropItem() {
+        Item var10000;
         switch (this.getBoatType()) {
-            case OAK:
-            default:
-                return Items.OAK_BOAT;
             case SPRUCE:
-                return Items.SPRUCE_BOAT;
+                var10000 = Items.SPRUCE_BOAT;
+                break;
             case BIRCH:
-                return Items.BIRCH_BOAT;
+                var10000 = Items.BIRCH_BOAT;
+                break;
             case JUNGLE:
-                return Items.JUNGLE_BOAT;
+                var10000 = Items.JUNGLE_BOAT;
+                break;
             case ACACIA:
-                return Items.ACACIA_BOAT;
+                var10000 = Items.ACACIA_BOAT;
+                break;
             case DARK_OAK:
-                return Items.DARK_OAK_BOAT;
+                var10000 = Items.DARK_OAK_BOAT;
+                break;
             case MANGROVE:
-                return Items.MANGROVE_BOAT;
+                var10000 = Items.MANGROVE_BOAT;
+                break;
+            case BAMBOO:
+                var10000 = Items.BAMBOO_RAFT;
+                break;
+            default:
+                var10000 = Items.OAK_BOAT;
         }
+
+        return var10000;
     }
 
     public void animateHurt() {
@@ -840,10 +849,6 @@ public class Boat extends Entity {
         this.inputDown = bl4;
     }
 
-    public Packet<?> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this);
-    }
-
     public boolean isUnderWater() {
         return this.status == Boat.Status.UNDER_WATER || this.status == Boat.Status.UNDER_FLOWING_WATER;
     }
@@ -869,7 +874,8 @@ public class Boat extends Entity {
         JUNGLE(Blocks.JUNGLE_PLANKS, "jungle"),
         ACACIA(Blocks.ACACIA_PLANKS, "acacia"),
         DARK_OAK(Blocks.DARK_OAK_PLANKS, "dark_oak"),
-        MANGROVE(Blocks.MANGROVE_PLANKS, "mangrove");
+        MANGROVE(Blocks.MANGROVE_PLANKS, "mangrove"),
+        BAMBOO(Blocks.BAMBOO_PLANKS, "bamboo");
 
         private final String name;
         private final Block planks;

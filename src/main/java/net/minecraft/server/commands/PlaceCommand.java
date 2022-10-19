@@ -85,17 +85,15 @@ public class PlaceCommand {
         })))))))));
     }
 
-    public static int placeFeature(CommandSourceStack commandSourceStack, Holder<ConfiguredFeature<?, ?>> holder, BlockPos blockPos) throws CommandSyntaxException {
+    public static int placeFeature(CommandSourceStack commandSourceStack, Holder.Reference<ConfiguredFeature<?, ?>> reference, BlockPos blockPos) throws CommandSyntaxException {
         ServerLevel serverLevel = commandSourceStack.getLevel();
-        ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature)holder.value();
+        ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature)reference.value();
         ChunkPos chunkPos = new ChunkPos(blockPos);
         checkLoaded(serverLevel, new ChunkPos(chunkPos.x - 1, chunkPos.z - 1), new ChunkPos(chunkPos.x + 1, chunkPos.z + 1));
         if (!configuredFeature.place(serverLevel, serverLevel.getChunkSource().getGenerator(), serverLevel.getRandom(), blockPos)) {
             throw ERROR_FEATURE_FAILED.create();
         } else {
-            String string = (String)holder.unwrapKey().map((resourceKey) -> {
-                return resourceKey.location().toString();
-            }).orElse("[unregistered]");
+            String string = reference.key().location().toString();
             commandSourceStack.sendSuccess(Component.translatable("commands.place.feature.success", string, blockPos.getX(), blockPos.getY(), blockPos.getZ()), true);
             return 1;
         }
@@ -111,11 +109,11 @@ public class PlaceCommand {
         }
     }
 
-    public static int placeStructure(CommandSourceStack commandSourceStack, Holder<Structure> holder, BlockPos blockPos) throws CommandSyntaxException {
+    public static int placeStructure(CommandSourceStack commandSourceStack, Holder.Reference<Structure> reference, BlockPos blockPos) throws CommandSyntaxException {
         ServerLevel serverLevel = commandSourceStack.getLevel();
-        Structure structure = (Structure)holder.value();
+        Structure structure = (Structure)reference.value();
         ChunkGenerator chunkGenerator = serverLevel.getChunkSource().getGenerator();
-        StructureStart structureStart = structure.generate(commandSourceStack.registryAccess(), chunkGenerator, chunkGenerator.getBiomeSource(), serverLevel.getChunkSource().randomState(), serverLevel.getStructureManager(), serverLevel.getSeed(), new ChunkPos(blockPos), 0, serverLevel, (holderx) -> {
+        StructureStart structureStart = structure.generate(commandSourceStack.registryAccess(), chunkGenerator, chunkGenerator.getBiomeSource(), serverLevel.getChunkSource().randomState(), serverLevel.getStructureManager(), serverLevel.getSeed(), new ChunkPos(blockPos), 0, serverLevel, (holder) -> {
             return true;
         });
         if (!structureStart.isValid()) {
@@ -128,9 +126,7 @@ public class PlaceCommand {
             ChunkPos.rangeClosed(chunkPos, chunkPos2).forEach((chunkPosx) -> {
                 structureStart.placeInChunk(serverLevel, serverLevel.structureManager(), chunkGenerator, serverLevel.getRandom(), new BoundingBox(chunkPosx.getMinBlockX(), serverLevel.getMinBuildHeight(), chunkPosx.getMinBlockZ(), chunkPosx.getMaxBlockX(), serverLevel.getMaxBuildHeight(), chunkPosx.getMaxBlockZ()), chunkPosx);
             });
-            String string = (String)holder.unwrapKey().map((resourceKey) -> {
-                return resourceKey.location().toString();
-            }).orElse("[unregistered]");
+            String string = reference.key().location().toString();
             commandSourceStack.sendSuccess(Component.translatable("commands.place.structure.success", string, blockPos.getX(), blockPos.getY(), blockPos.getZ()), true);
             return 1;
         }

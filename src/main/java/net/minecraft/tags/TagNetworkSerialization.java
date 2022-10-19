@@ -13,15 +13,17 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.RegistrySynchronization;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.RegistryLayer;
 
 public class TagNetworkSerialization {
-    public static Map<ResourceKey<? extends Registry<?>>, NetworkPayload> serializeTagsToNetwork(RegistryAccess registryAccess) {
-        return (Map)registryAccess.networkSafeRegistries().map((registryEntry) -> {
+    public static Map<ResourceKey<? extends Registry<?>>, NetworkPayload> serializeTagsToNetwork(LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess) {
+        return (Map)RegistrySynchronization.networkSafeRegistries(layeredRegistryAccess).map((registryEntry) -> {
             return Pair.of(registryEntry.key(), serializeToNetwork(registryEntry.value()));
         }).filter((pair) -> {
             return !((NetworkPayload)pair.getSecond()).isEmpty();
@@ -54,7 +56,7 @@ public class TagNetworkSerialization {
             TagKey<T> tagKey = TagKey.create(resourceKey, resourceLocation);
             IntStream var10000 = intList.intStream();
             Objects.requireNonNull(registry);
-            List<Holder<T>> list = var10000.mapToObj(registry::getHolder).flatMap(Optional::stream).toList();
+            List<Holder<T>> list = (List)var10000.mapToObj(registry::getHolder).flatMap(Optional::stream).collect(Collectors.toUnmodifiableList());
             tagOutput.accept(tagKey, list);
         });
     }

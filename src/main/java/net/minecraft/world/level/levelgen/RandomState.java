@@ -2,8 +2,6 @@ package net.minecraft.world.level.levelgen;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -57,17 +55,17 @@ public final class RandomState {
                 Holder<NormalNoise.NoiseParameters> holder = noiseHolder.noiseData();
                 NormalNoise normalNoise3;
                 if (bl) {
-                    if (Objects.equals(holder.unwrapKey(), Optional.of(Noises.TEMPERATURE))) {
+                    if (holder.is(Noises.TEMPERATURE)) {
                         normalNoise3 = NormalNoise.createLegacyNetherBiome(this.newLegacyInstance(0L), new NormalNoise.NoiseParameters(-7, 1.0, new double[]{1.0}));
                         return new DensityFunction.NoiseHolder(holder, normalNoise3);
                     }
 
-                    if (Objects.equals(holder.unwrapKey(), Optional.of(Noises.VEGETATION))) {
+                    if (holder.is(Noises.VEGETATION)) {
                         normalNoise3 = NormalNoise.createLegacyNetherBiome(this.newLegacyInstance(1L), new NormalNoise.NoiseParameters(-7, 1.0, new double[]{1.0}));
                         return new DensityFunction.NoiseHolder(holder, normalNoise3);
                     }
 
-                    if (Objects.equals(holder.unwrapKey(), Optional.of(Noises.SHIFT))) {
+                    if (holder.is(Noises.SHIFT)) {
                         normalNoise3 = NormalNoise.create(RandomState.this.random.fromHashOf(Noises.SHIFT.location()), new NormalNoise.NoiseParameters(0, 0.0, new double[0]));
                         return new DensityFunction.NoiseHolder(holder, normalNoise3);
                     }
@@ -92,7 +90,24 @@ public final class RandomState {
         }
 
         this.router = noiseGeneratorSettings.noiseRouter().mapAll(new NoiseWiringHelper());
-        this.sampler = new Climate.Sampler(this.router.temperature(), this.router.vegetation(), this.router.continents(), this.router.erosion(), this.router.depth(), this.router.ridges(), noiseGeneratorSettings.spawnTarget());
+        DensityFunction.Visitor visitor = new DensityFunction.Visitor() {
+            private final Map<DensityFunction, DensityFunction> wrapped = new HashMap();
+
+            private DensityFunction wrapNew(DensityFunction densityFunction) {
+                if (densityFunction instanceof DensityFunctions.HolderHolder holderHolder) {
+                    return (DensityFunction)holderHolder.function().value();
+                } else if (densityFunction instanceof DensityFunctions.Marker marker) {
+                    return marker.wrapped();
+                } else {
+                    return densityFunction;
+                }
+            }
+
+            public DensityFunction apply(DensityFunction densityFunction) {
+                return (DensityFunction)this.wrapped.computeIfAbsent(densityFunction, this::wrapNew);
+            }
+        };
+        this.sampler = new Climate.Sampler(this.router.temperature().mapAll(visitor), this.router.vegetation().mapAll(visitor), this.router.continents().mapAll(visitor), this.router.erosion().mapAll(visitor), this.router.depth().mapAll(visitor), this.router.ridges().mapAll(visitor), noiseGeneratorSettings.spawnTarget());
     }
 
     public NormalNoise getOrCreateNoise(ResourceKey<NormalNoise.NoiseParameters> resourceKey) {

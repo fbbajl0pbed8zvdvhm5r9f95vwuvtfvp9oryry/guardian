@@ -56,7 +56,9 @@ public class SuggestionProviders {
             return SharedSuggestionProvider.suggestResource((Iterable)((SharedSuggestionProvider)commandContext.getSource()).getAvailableSoundEvents(), suggestionsBuilder);
         });
         SUMMONABLE_ENTITIES = register(new ResourceLocation("summonable_entities"), (commandContext, suggestionsBuilder) -> {
-            return SharedSuggestionProvider.suggestResource(Registry.ENTITY_TYPE.stream().filter(EntityType::canSummon), suggestionsBuilder, EntityType::getKey, (entityType) -> {
+            return SharedSuggestionProvider.suggestResource(Registry.ENTITY_TYPE.stream().filter((entityType) -> {
+                return entityType.isEnabled(((SharedSuggestionProvider)commandContext.getSource()).enabledFeatures()) && entityType.canSummon();
+            }), suggestionsBuilder, EntityType::getKey, (entityType) -> {
                 return Component.translatable(Util.makeDescriptionId("entity", EntityType.getKey(entityType)));
             });
         });

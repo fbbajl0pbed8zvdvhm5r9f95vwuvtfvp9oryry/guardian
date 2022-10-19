@@ -127,13 +127,11 @@ public class LiquidBlockRenderer {
             float pb;
             float rb;
             float tb;
-            float hd;
-            float id;
+            float fd;
+            float gd;
             float sb;
             float ub;
             float wb;
-            float nd;
-            float od;
             if (bl2 && !isFaceOccludedByNeighbor(blockAndTintGetter, blockPos, Direction.UP, Math.min(Math.min(x, z), Math.min(y, w)), blockState3)) {
                 x -= 0.001F;
                 z -= 0.001F;
@@ -143,60 +141,57 @@ public class LiquidBlockRenderer {
                 TextureAtlasSprite textureAtlasSprite2;
                 float yb;
                 float zb;
-                float ac;
                 float bc;
                 if (vec3.x == 0.0 && vec3.z == 0.0) {
                     textureAtlasSprite2 = textureAtlasSprites[0];
                     pb = textureAtlasSprite2.getU(0.0);
-                    id = textureAtlasSprite2.getV(0.0);
+                    gd = textureAtlasSprite2.getV(0.0);
                     rb = pb;
                     sb = textureAtlasSprite2.getV(16.0);
                     tb = textureAtlasSprite2.getU(16.0);
                     ub = sb;
-                    hd = tb;
-                    wb = id;
+                    fd = tb;
+                    wb = gd;
                 } else {
                     textureAtlasSprite2 = textureAtlasSprites[1];
                     yb = (float)Mth.atan2(vec3.z, vec3.x) - 1.5707964F;
                     zb = Mth.sin(yb) * 0.25F;
-                    ac = Mth.cos(yb) * 0.25F;
+                    float nb = Mth.cos(yb) * 0.25F;
                     bc = 8.0F;
-                    pb = textureAtlasSprite2.getU((double)(8.0F + (-ac - zb) * 16.0F));
-                    id = textureAtlasSprite2.getV((double)(8.0F + (-ac + zb) * 16.0F));
-                    rb = textureAtlasSprite2.getU((double)(8.0F + (-ac + zb) * 16.0F));
-                    sb = textureAtlasSprite2.getV((double)(8.0F + (ac + zb) * 16.0F));
-                    tb = textureAtlasSprite2.getU((double)(8.0F + (ac + zb) * 16.0F));
-                    ub = textureAtlasSprite2.getV((double)(8.0F + (ac - zb) * 16.0F));
-                    hd = textureAtlasSprite2.getU((double)(8.0F + (ac - zb) * 16.0F));
-                    wb = textureAtlasSprite2.getV((double)(8.0F + (-ac - zb) * 16.0F));
+                    pb = textureAtlasSprite2.getU((double)(8.0F + (-nb - zb) * 16.0F));
+                    gd = textureAtlasSprite2.getV((double)(8.0F + (-nb + zb) * 16.0F));
+                    rb = textureAtlasSprite2.getU((double)(8.0F + (-nb + zb) * 16.0F));
+                    sb = textureAtlasSprite2.getV((double)(8.0F + (nb + zb) * 16.0F));
+                    tb = textureAtlasSprite2.getU((double)(8.0F + (nb + zb) * 16.0F));
+                    ub = textureAtlasSprite2.getV((double)(8.0F + (nb - zb) * 16.0F));
+                    fd = textureAtlasSprite2.getU((double)(8.0F + (nb - zb) * 16.0F));
+                    wb = textureAtlasSprite2.getV((double)(8.0F + (-nb - zb) * 16.0F));
                 }
 
-                float xb = (pb + rb + tb + hd) / 4.0F;
-                yb = (id + sb + ub + wb) / 4.0F;
-                zb = (float)textureAtlasSprites[0].getWidth() / (textureAtlasSprites[0].getU1() - textureAtlasSprites[0].getU0());
-                ac = (float)textureAtlasSprites[0].getHeight() / (textureAtlasSprites[0].getV1() - textureAtlasSprites[0].getV0());
-                bc = 4.0F / Math.max(ac, zb);
-                pb = Mth.lerp(bc, pb, xb);
-                rb = Mth.lerp(bc, rb, xb);
-                tb = Mth.lerp(bc, tb, xb);
-                hd = Mth.lerp(bc, hd, xb);
-                id = Mth.lerp(bc, id, yb);
-                sb = Mth.lerp(bc, sb, yb);
-                ub = Mth.lerp(bc, ub, yb);
-                wb = Mth.lerp(bc, wb, yb);
-                int cc = this.getLightColor(blockAndTintGetter, blockPos);
-                float dc = k * f;
-                nd = k * g;
-                od = k * h;
-                this.vertex(vertexConsumer, d + 0.0, e + (double)x, ab + 0.0, dc, nd, od, pb, id, cc);
-                this.vertex(vertexConsumer, d + 0.0, e + (double)z, ab + 1.0, dc, nd, od, rb, sb, cc);
-                this.vertex(vertexConsumer, d + 1.0, e + (double)y, ab + 1.0, dc, nd, od, tb, ub, cc);
-                this.vertex(vertexConsumer, d + 1.0, e + (double)w, ab + 0.0, dc, nd, od, hd, wb, cc);
+                float xb = (pb + rb + tb + fd) / 4.0F;
+                yb = (gd + sb + ub + wb) / 4.0F;
+                zb = textureAtlasSprites[0].uvShrinkRatio();
+                pb = Mth.lerp(zb, pb, xb);
+                rb = Mth.lerp(zb, rb, xb);
+                tb = Mth.lerp(zb, tb, xb);
+                fd = Mth.lerp(zb, fd, xb);
+                gd = Mth.lerp(zb, gd, yb);
+                sb = Mth.lerp(zb, sb, yb);
+                ub = Mth.lerp(zb, ub, yb);
+                wb = Mth.lerp(zb, wb, yb);
+                int ac = this.getLightColor(blockAndTintGetter, blockPos);
+                bc = k * f;
+                float cc = k * g;
+                float dc = k * h;
+                this.vertex(vertexConsumer, d + 0.0, e + (double)x, ab + 0.0, bc, cc, dc, pb, gd, ac);
+                this.vertex(vertexConsumer, d + 0.0, e + (double)z, ab + 1.0, bc, cc, dc, rb, sb, ac);
+                this.vertex(vertexConsumer, d + 1.0, e + (double)y, ab + 1.0, bc, cc, dc, tb, ub, ac);
+                this.vertex(vertexConsumer, d + 1.0, e + (double)w, ab + 0.0, bc, cc, dc, fd, wb, ac);
                 if (fluidState.shouldRenderBackwardUpFace(blockAndTintGetter, blockPos.above())) {
-                    this.vertex(vertexConsumer, d + 0.0, e + (double)x, ab + 0.0, dc, nd, od, pb, id, cc);
-                    this.vertex(vertexConsumer, d + 1.0, e + (double)w, ab + 0.0, dc, nd, od, hd, wb, cc);
-                    this.vertex(vertexConsumer, d + 1.0, e + (double)y, ab + 1.0, dc, nd, od, tb, ub, cc);
-                    this.vertex(vertexConsumer, d + 0.0, e + (double)z, ab + 1.0, dc, nd, od, rb, sb, cc);
+                    this.vertex(vertexConsumer, d + 0.0, e + (double)x, ab + 0.0, bc, cc, dc, pb, gd, ac);
+                    this.vertex(vertexConsumer, d + 1.0, e + (double)w, ab + 0.0, bc, cc, dc, fd, wb, ac);
+                    this.vertex(vertexConsumer, d + 1.0, e + (double)y, ab + 1.0, bc, cc, dc, tb, ub, ac);
+                    this.vertex(vertexConsumer, d + 0.0, e + (double)z, ab + 1.0, bc, cc, dc, rb, sb, ac);
                 }
             }
 
@@ -204,26 +199,26 @@ public class LiquidBlockRenderer {
                 pb = textureAtlasSprites[0].getU0();
                 rb = textureAtlasSprites[0].getU1();
                 tb = textureAtlasSprites[0].getV0();
-                hd = textureAtlasSprites[0].getV1();
-                int kc = this.getLightColor(blockAndTintGetter, blockPos.below());
+                fd = textureAtlasSprites[0].getV1();
+                int ic = this.getLightColor(blockAndTintGetter, blockPos.below());
                 sb = j * f;
                 ub = j * g;
                 wb = j * h;
-                this.vertex(vertexConsumer, d, e + (double)cb, ab + 1.0, sb, ub, wb, pb, hd, kc);
-                this.vertex(vertexConsumer, d, e + (double)cb, ab, sb, ub, wb, pb, tb, kc);
-                this.vertex(vertexConsumer, d + 1.0, e + (double)cb, ab, sb, ub, wb, rb, tb, kc);
-                this.vertex(vertexConsumer, d + 1.0, e + (double)cb, ab + 1.0, sb, ub, wb, rb, hd, kc);
+                this.vertex(vertexConsumer, d, e + (double)cb, ab + 1.0, sb, ub, wb, pb, fd, ic);
+                this.vertex(vertexConsumer, d, e + (double)cb, ab, sb, ub, wb, pb, tb, ic);
+                this.vertex(vertexConsumer, d + 1.0, e + (double)cb, ab, sb, ub, wb, rb, tb, ic);
+                this.vertex(vertexConsumer, d + 1.0, e + (double)cb, ab + 1.0, sb, ub, wb, rb, fd, ic);
             }
 
-            int oc = this.getLightColor(blockAndTintGetter, blockPos);
+            int mc = this.getLightColor(blockAndTintGetter, blockPos);
             Iterator var76 = Direction.Plane.HORIZONTAL.iterator();
 
             while(true) {
                 Direction direction;
+                double hd;
                 double jd;
-                double ld;
+                double id;
                 double kd;
-                double md;
                 boolean bl11;
                 do {
                     do {
@@ -234,43 +229,43 @@ public class LiquidBlockRenderer {
                         direction = (Direction)var76.next();
                         switch (direction) {
                             case NORTH:
-                                hd = x;
-                                id = w;
-                                jd = d;
-                                kd = d + 1.0;
-                                ld = ab + 0.0010000000474974513;
-                                md = ab + 0.0010000000474974513;
+                                fd = x;
+                                gd = w;
+                                hd = d;
+                                id = d + 1.0;
+                                jd = ab + 0.0010000000474974513;
+                                kd = ab + 0.0010000000474974513;
                                 bl11 = bl4;
                                 break;
                             case SOUTH:
-                                hd = y;
-                                id = z;
-                                jd = d + 1.0;
-                                kd = d;
-                                ld = ab + 1.0 - 0.0010000000474974513;
-                                md = ab + 1.0 - 0.0010000000474974513;
+                                fd = y;
+                                gd = z;
+                                hd = d + 1.0;
+                                id = d;
+                                jd = ab + 1.0 - 0.0010000000474974513;
+                                kd = ab + 1.0 - 0.0010000000474974513;
                                 bl11 = bl5;
                                 break;
                             case WEST:
-                                hd = z;
-                                id = x;
-                                jd = d + 0.0010000000474974513;
-                                kd = d + 0.0010000000474974513;
-                                ld = ab + 1.0;
-                                md = ab;
+                                fd = z;
+                                gd = x;
+                                hd = d + 0.0010000000474974513;
+                                id = d + 0.0010000000474974513;
+                                jd = ab + 1.0;
+                                kd = ab;
                                 bl11 = bl6;
                                 break;
                             default:
-                                hd = w;
-                                id = y;
-                                jd = d + 1.0 - 0.0010000000474974513;
-                                kd = d + 1.0 - 0.0010000000474974513;
-                                ld = ab;
-                                md = ab + 1.0;
+                                fd = w;
+                                gd = y;
+                                hd = d + 1.0 - 0.0010000000474974513;
+                                id = d + 1.0 - 0.0010000000474974513;
+                                jd = ab;
+                                kd = ab + 1.0;
                                 bl11 = bl7;
                         }
                     } while(!bl11);
-                } while(isFaceOccludedByNeighbor(blockAndTintGetter, blockPos, direction, Math.max(hd, id), blockAndTintGetter.getBlockState(blockPos.relative(direction))));
+                } while(isFaceOccludedByNeighbor(blockAndTintGetter, blockPos, direction, Math.max(fd, gd), blockAndTintGetter.getBlockState(blockPos.relative(direction))));
 
                 BlockPos blockPos2 = blockPos.relative(direction);
                 TextureAtlasSprite textureAtlasSprite3 = textureAtlasSprites[1];
@@ -281,24 +276,24 @@ public class LiquidBlockRenderer {
                     }
                 }
 
-                nd = textureAtlasSprite3.getU(0.0);
-                od = textureAtlasSprite3.getU(8.0);
-                float pd = textureAtlasSprite3.getV((double)((1.0F - hd) * 16.0F * 0.5F));
-                float qd = textureAtlasSprite3.getV((double)((1.0F - id) * 16.0F * 0.5F));
-                float rd = textureAtlasSprite3.getV(8.0);
-                float sd = direction.getAxis() == Direction.Axis.Z ? l : m;
-                float td = k * sd * f;
-                float ud = k * sd * g;
-                float vd = k * sd * h;
-                this.vertex(vertexConsumer, jd, e + (double)hd, ld, td, ud, vd, nd, pd, oc);
-                this.vertex(vertexConsumer, kd, e + (double)id, md, td, ud, vd, od, qd, oc);
-                this.vertex(vertexConsumer, kd, e + (double)cb, md, td, ud, vd, od, rd, oc);
-                this.vertex(vertexConsumer, jd, e + (double)cb, ld, td, ud, vd, nd, rd, oc);
+                float ld = textureAtlasSprite3.getU(0.0);
+                float md = textureAtlasSprite3.getU(8.0);
+                float nd = textureAtlasSprite3.getV((double)((1.0F - fd) * 16.0F * 0.5F));
+                float od = textureAtlasSprite3.getV((double)((1.0F - gd) * 16.0F * 0.5F));
+                float pd = textureAtlasSprite3.getV(8.0);
+                float qd = direction.getAxis() == Direction.Axis.Z ? l : m;
+                float rd = k * qd * f;
+                float sd = k * qd * g;
+                float td = k * qd * h;
+                this.vertex(vertexConsumer, hd, e + (double)fd, jd, rd, sd, td, ld, nd, mc);
+                this.vertex(vertexConsumer, id, e + (double)gd, kd, rd, sd, td, md, od, mc);
+                this.vertex(vertexConsumer, id, e + (double)cb, kd, rd, sd, td, md, pd, mc);
+                this.vertex(vertexConsumer, hd, e + (double)cb, jd, rd, sd, td, ld, pd, mc);
                 if (textureAtlasSprite3 != this.waterOverlay) {
-                    this.vertex(vertexConsumer, jd, e + (double)cb, ld, td, ud, vd, nd, rd, oc);
-                    this.vertex(vertexConsumer, kd, e + (double)cb, md, td, ud, vd, od, rd, oc);
-                    this.vertex(vertexConsumer, kd, e + (double)id, md, td, ud, vd, od, qd, oc);
-                    this.vertex(vertexConsumer, jd, e + (double)hd, ld, td, ud, vd, nd, pd, oc);
+                    this.vertex(vertexConsumer, hd, e + (double)cb, jd, rd, sd, td, ld, pd, mc);
+                    this.vertex(vertexConsumer, id, e + (double)cb, kd, rd, sd, td, md, pd, mc);
+                    this.vertex(vertexConsumer, id, e + (double)gd, kd, rd, sd, td, md, od, mc);
+                    this.vertex(vertexConsumer, hd, e + (double)fd, jd, rd, sd, td, ld, nd, mc);
                 }
             }
         }

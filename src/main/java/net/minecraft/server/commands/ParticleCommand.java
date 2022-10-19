@@ -9,6 +9,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
 import java.util.Iterator;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -23,10 +24,10 @@ import net.minecraft.world.phys.Vec3;
 public class ParticleCommand {
     private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.particle.failed"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("particle").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
-        })).then(((RequiredArgumentBuilder)Commands.argument("name", ParticleArgument.particle()).executes((commandContext) -> {
+        })).then(((RequiredArgumentBuilder)Commands.argument("name", ParticleArgument.particle(commandBuildContext)).executes((commandContext) -> {
             return sendParticles((CommandSourceStack)commandContext.getSource(), ParticleArgument.getParticle(commandContext, "name"), ((CommandSourceStack)commandContext.getSource()).getPosition(), Vec3.ZERO, 0.0F, 0, false, ((CommandSourceStack)commandContext.getSource()).getServer().getPlayerList().getPlayers());
         })).then(((RequiredArgumentBuilder)Commands.argument("pos", Vec3Argument.vec3()).executes((commandContext) -> {
             return sendParticles((CommandSourceStack)commandContext.getSource(), ParticleArgument.getParticle(commandContext, "name"), Vec3Argument.getVec3(commandContext, "pos"), Vec3.ZERO, 0.0F, 0, false, ((CommandSourceStack)commandContext.getSource()).getServer().getPlayerList().getPlayers());

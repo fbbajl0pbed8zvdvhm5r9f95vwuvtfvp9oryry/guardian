@@ -28,7 +28,8 @@ public class GoToWantedItem<E extends LivingEntity> extends Behavior<E> {
     }
 
     protected boolean checkExtraStartConditions(ServerLevel serverLevel, E livingEntity) {
-        return !this.isOnPickupCooldown(livingEntity) && this.predicate.test(livingEntity) && this.getClosestLovedItem(livingEntity).closerThan(livingEntity, (double)this.maxDistToWalk);
+        ItemEntity itemEntity = this.getClosestLovedItem(livingEntity);
+        return !this.isOnPickupCooldown(livingEntity) && this.predicate.test(livingEntity) && itemEntity.closerThan(livingEntity, (double)this.maxDistToWalk) && livingEntity.level.getWorldBorder().isWithinBounds(itemEntity.blockPosition());
     }
 
     protected void start(ServerLevel serverLevel, E livingEntity, long l) {

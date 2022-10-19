@@ -23,6 +23,7 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -31,7 +32,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
@@ -1836,8 +1836,16 @@ public abstract class LivingEntity extends Entity {
         return this.getAttributes().getInstance(attribute);
     }
 
+    public double getAttributeValue(Holder<Attribute> holder) {
+        return this.getAttributeValue((Attribute)holder.value());
+    }
+
     public double getAttributeValue(Attribute attribute) {
         return this.getAttributes().getValue(attribute);
+    }
+
+    public double getAttributeBaseValue(Holder<Attribute> holder) {
+        return this.getAttributeBaseValue((Attribute)holder.value());
     }
 
     public double getAttributeBaseValue(Attribute attribute) {
@@ -2022,11 +2030,11 @@ public abstract class LivingEntity extends Entity {
             }
 
             FluidState fluidState = this.level.getFluidState(this.blockPosition());
-            float j;
+            float f;
             double e;
             if (this.isInWater() && this.isAffectedByFluids() && !this.canStandOnFluid(fluidState)) {
                 e = this.getY();
-                j = this.isSprinting() ? 0.9F : this.getWaterSlowDown();
+                f = this.isSprinting() ? 0.9F : this.getWaterSlowDown();
                 float g = 0.02F;
                 float h = (float)EnchantmentHelper.getDepthStrider(this);
                 if (h > 3.0F) {
@@ -2038,12 +2046,12 @@ public abstract class LivingEntity extends Entity {
                 }
 
                 if (h > 0.0F) {
-                    j += (0.54600006F - j) * h / 3.0F;
+                    f += (0.54600006F - f) * h / 3.0F;
                     g += (this.getSpeed() - g) * h / 3.0F;
                 }
 
                 if (this.hasEffect(MobEffects.DOLPHINS_GRACE)) {
-                    j = 0.96F;
+                    f = 0.96F;
                 }
 
                 this.moveRelative(g, vec3);
@@ -2053,7 +2061,7 @@ public abstract class LivingEntity extends Entity {
                     vec32 = new Vec3(vec32.x, 0.2, vec32.z);
                 }
 
-                this.setDeltaMovement(vec32.multiply((double)j, 0.800000011920929, (double)j));
+                this.setDeltaMovement(vec32.multiply((double)f, 0.800000011920929, (double)f));
                 Vec3 vec33 = this.getFluidFallingAdjustedMovement(d, bl, this.getDeltaMovement());
                 this.setDeltaMovement(vec33);
                 if (this.horizontalCollision && this.isFree(vec33.x, vec33.y + 0.6000000238418579 - this.getY() + e, vec33.z)) {
@@ -2081,17 +2089,14 @@ public abstract class LivingEntity extends Entity {
                     this.setDeltaMovement(vec35.x, 0.30000001192092896, vec35.z);
                 }
             } else if (this.isFallFlying()) {
+                this.checkSlowFallDistance();
                 Vec3 vec36 = this.getDeltaMovement();
-                if (vec36.y > -0.5) {
-                    this.fallDistance = 1.0F;
-                }
-
                 Vec3 vec37 = this.getLookAngle();
-                j = this.getXRot() * 0.017453292F;
+                f = this.getXRot() * 0.017453292F;
                 double k = Math.sqrt(vec37.x * vec37.x + vec37.z * vec37.z);
                 double l = vec36.horizontalDistance();
                 double m = vec37.length();
-                double n = Math.cos((double)j);
+                double n = Math.cos((double)f);
                 n = n * n * Math.min(1.0, m / 0.4);
                 vec36 = this.getDeltaMovement().add(0.0, d * (-1.0 + n * 0.75), 0.0);
                 double q;
@@ -2100,8 +2105,8 @@ public abstract class LivingEntity extends Entity {
                     vec36 = vec36.add(vec37.x * q / k, q, vec37.z * q / k);
                 }
 
-                if (j < 0.0F && k > 0.0) {
-                    q = l * (double)(-Mth.sin(j)) * 0.04;
+                if (f < 0.0F && k > 0.0) {
+                    q = l * (double)(-Mth.sin(f)) * 0.04;
                     vec36 = vec36.add(-vec37.x * q / k, q * 3.2, -vec37.z * q / k);
                 }
 
@@ -2127,7 +2132,7 @@ public abstract class LivingEntity extends Entity {
             } else {
                 BlockPos blockPos = this.getBlockPosBelowThatAffectsMyMovement();
                 float t = this.level.getBlockState(blockPos).getBlock().getFriction();
-                j = this.onGround ? t * 0.91F : 0.91F;
+                f = this.onGround ? t * 0.91F : 0.91F;
                 Vec3 vec38 = this.handleRelativeFrictionAndCalculateMovement(vec3, t);
                 double v = vec38.y;
                 if (this.hasEffect(MobEffects.LEVITATION)) {
@@ -2146,7 +2151,7 @@ public abstract class LivingEntity extends Entity {
                 if (this.shouldDiscardFriction()) {
                     this.setDeltaMovement(vec38.x, v, vec38.z);
                 } else {
-                    this.setDeltaMovement(vec38.x * (double)j, v * 0.9800000190734863, vec38.z * (double)j);
+                    this.setDeltaMovement(vec38.x * (double)f, v * 0.9800000190734863, vec38.z * (double)f);
                 }
             }
         }
@@ -2383,7 +2388,7 @@ public abstract class LivingEntity extends Entity {
             }
 
             ItemStack itemStack4 = this.getItemBySlot(equipmentSlot);
-            if (!ItemStack.matches(itemStack4, itemStack3)) {
+            if (this.equipmentHasChanged(itemStack3, itemStack4)) {
                 if (map == null) {
                     map = Maps.newEnumMap(EquipmentSlot.class);
                 }
@@ -2400,6 +2405,10 @@ public abstract class LivingEntity extends Entity {
         }
 
         return map;
+    }
+
+    public boolean equipmentHasChanged(ItemStack itemStack, ItemStack itemStack2) {
+        return !ItemStack.matches(itemStack2, itemStack);
     }
 
     private void handleHandSwap(Map<EquipmentSlot, ItemStack> map) {
@@ -3103,10 +3112,6 @@ public abstract class LivingEntity extends Entity {
 
     public boolean canTakeItem(ItemStack itemStack) {
         return false;
-    }
-
-    public Packet<?> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this);
     }
 
     public EntityDimensions getDimensions(Pose pose) {

@@ -7,7 +7,6 @@ import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
-import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -16,6 +15,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -27,7 +27,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 
 public class InstrumentItem extends Item {
     private static final String TAG_INSTRUMENT = "instrument";
-    private TagKey<Instrument> instruments;
+    private final TagKey<Instrument> instruments;
 
     public InstrumentItem(Item.Properties properties, TagKey<Instrument> tagKey) {
         super(properties);
@@ -54,10 +54,9 @@ public class InstrumentItem extends Item {
         Optional<Holder<Instrument>> optional = Registry.INSTRUMENT.getTag(tagKey).flatMap((named) -> {
             return named.getRandomElement(randomSource);
         });
-        if (optional.isPresent()) {
-            setSoundVariantId(itemStack, (Holder)optional.get());
-        }
-
+        optional.ifPresent((holder) -> {
+            setSoundVariantId(itemStack, holder);
+        });
     }
 
     private static void setSoundVariantId(ItemStack itemStack, Holder<Instrument> holder) {
@@ -67,26 +66,15 @@ public class InstrumentItem extends Item {
         })).location().toString());
     }
 
-    public void fillItemCategory(CreativeModeTab creativeModeTab, NonNullList<ItemStack> nonNullList) {
-        if (this.allowedIn(creativeModeTab)) {
-            Iterator var3 = Registry.INSTRUMENT.getTagOrEmpty(this.instruments).iterator();
-
-            while(var3.hasNext()) {
-                Holder<Instrument> holder = (Holder)var3.next();
-                nonNullList.add(create(Items.GOAT_HORN, holder));
-            }
-        }
-
-    }
-
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
-        Optional<Holder<Instrument>> optional = this.getInstrument(itemStack);
+        Optional<? extends Holder<Instrument>> optional = this.getInstrument(itemStack);
         if (optional.isPresent()) {
             Instrument instrument = (Instrument)((Holder)optional.get()).value();
             player.startUsingItem(interactionHand);
             play(level, player, instrument);
             player.getCooldowns().addCooldown(this, instrument.useDuration());
+            player.awardStat(Stats.ITEM_USED.get(this));
             return InteractionResultHolder.consume(itemStack);
         } else {
             return InteractionResultHolder.fail(itemStack);
@@ -94,11 +82,13 @@ public class InstrumentItem extends Item {
     }
 
     public int getUseDuration(ItemStack itemStack) {
-        Optional<Holder<Instrument>> optional = this.getInstrument(itemStack);
-        return optional.isPresent() ? ((Instrument)((Holder)optional.get()).value()).useDuration() : 0;
+        Optional<? extends Holder<Instrument>> optional = this.getInstrument(itemStack);
+        return (Integer)optional.map((holder) -> {
+            return ((Instrument)holder.value()).useDuration();
+        }).orElse(0);
     }
 
-    private Optional<Holder<Instrument>> getInstrument(ItemStack itemStack) {
+    private Optional<? extends Holder<Instrument>> getInstrument(ItemStack itemStack) {
         CompoundTag compoundTag = itemStack.getTag();
         if (compoundTag != null) {
             ResourceLocation resourceLocation = ResourceLocation.tryParse(compoundTag.getString("instrument"));
@@ -118,7 +108,7 @@ public class InstrumentItem extends Item {
     private static void play(Level level, Player player, Instrument instrument) {
         SoundEvent soundEvent = instrument.soundEvent();
         float f = instrument.range() / 16.0F;
-        level.playSound(player, (Entity)player, soundEvent, SoundSource.RECORDS, f, 1.0F);
+        level.playSound((Player)player, (Entity)player, soundEvent, SoundSource.RECORDS, f, 1.0F);
         level.gameEvent(GameEvent.INSTRUMENT_PLAY, player.position(), GameEvent.Context.of((Entity)player));
     }
 }

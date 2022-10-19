@@ -221,7 +221,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         return bl;
     }
 
-    protected boolean isImmobile() {
+    public boolean isImmobile() {
         return this.isDeadOrDying() || this.isEating();
     }
 
@@ -239,6 +239,10 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
 
         this.setVariant(j);
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
+    }
+
+    protected boolean canPerformRearing() {
+        return false;
     }
 
     protected SoundEvent getAngrySound() {
@@ -268,14 +272,6 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
 
     protected void playChestEquipsSound() {
         this.playSound(SoundEvents.LLAMA_CHEST, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-    }
-
-    public void makeMad() {
-        SoundEvent soundEvent = this.getAngrySound();
-        if (soundEvent != null) {
-            this.playSound(soundEvent, this.getSoundVolume(), this.getVoicePitch());
-        }
-
     }
 
     public int getInventoryColumns() {
@@ -339,21 +335,26 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         return animal != this && animal instanceof Llama && this.canParent() && ((Llama)animal).canParent();
     }
 
+    @Nullable
     public Llama getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Llama llama = this.makeBabyLlama();
-        this.setOffspringAttributes(ageableMob, llama);
-        Llama llama2 = (Llama)ageableMob;
-        int i = this.random.nextInt(Math.max(this.getStrength(), llama2.getStrength())) + 1;
-        if (this.random.nextFloat() < 0.03F) {
-            ++i;
+        Llama llama = this.makeNewLlama();
+        if (llama != null) {
+            this.setOffspringAttributes(ageableMob, llama);
+            Llama llama2 = (Llama)ageableMob;
+            int i = this.random.nextInt(Math.max(this.getStrength(), llama2.getStrength())) + 1;
+            if (this.random.nextFloat() < 0.03F) {
+                ++i;
+            }
+
+            llama.setStrength(i);
+            llama.setVariant(this.random.nextBoolean() ? this.getVariant() : llama2.getVariant());
         }
 
-        llama.setStrength(i);
-        llama.setVariant(this.random.nextBoolean() ? this.getVariant() : llama2.getVariant());
         return llama;
     }
 
-    protected Llama makeBabyLlama() {
+    @Nullable
+    protected Llama makeNewLlama() {
         return (Llama)EntityType.LLAMA.create(this.level);
     }
 

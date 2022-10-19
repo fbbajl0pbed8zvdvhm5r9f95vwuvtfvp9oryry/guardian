@@ -240,11 +240,15 @@ public class Panda extends Animal {
     @Nullable
     public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Panda panda = (Panda)EntityType.PANDA.create(serverLevel);
-        if (ageableMob instanceof Panda) {
-            panda.setGeneFromParents(this, (Panda)ageableMob);
+        if (panda != null) {
+            if (ageableMob instanceof Panda) {
+                Panda panda2 = (Panda)ageableMob;
+                panda.setGeneFromParents(this, panda2);
+            }
+
+            panda.setAttributes();
         }
 
-        panda.setAttributes();
         return panda;
     }
 

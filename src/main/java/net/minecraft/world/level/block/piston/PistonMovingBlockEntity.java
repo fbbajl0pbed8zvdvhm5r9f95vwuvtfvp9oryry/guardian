@@ -4,6 +4,8 @@ import java.util.Iterator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerPlayer;
@@ -314,7 +316,8 @@ public class PistonMovingBlockEntity extends BlockEntity {
 
     public void load(CompoundTag compoundTag) {
         super.load(compoundTag);
-        this.movedState = NbtUtils.readBlockState(compoundTag.getCompound("blockState"));
+        HolderLookup<Block> holderLookup = this.level != null ? this.level.holderLookup(Registry.BLOCK_REGISTRY) : HolderLookup.forRegistry(Registry.BLOCK);
+        this.movedState = NbtUtils.readBlockState((HolderLookup)holderLookup, compoundTag.getCompound("blockState"));
         this.direction = Direction.from3DDataValue(compoundTag.getInt("facing"));
         this.progress = compoundTag.getFloat("progress");
         this.progressO = this.progress;
@@ -360,6 +363,14 @@ public class PistonMovingBlockEntity extends BlockEntity {
 
     public long getLastTicked() {
         return this.lastTicked;
+    }
+
+    public void setLevel(Level level) {
+        super.setLevel(level);
+        if (level.holderLookup(Registry.BLOCK_REGISTRY).get(this.movedState.getBlock().builtInRegistryHolder().key()).isEmpty()) {
+            this.movedState = Blocks.AIR.defaultBlockState();
+        }
+
     }
 }
 

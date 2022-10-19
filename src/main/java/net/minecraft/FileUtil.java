@@ -1,5 +1,6 @@
 package net.minecraft;
 
+import com.mojang.serialization.DataResult;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.FileAlreadyExistsException;
@@ -7,7 +8,10 @@ import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Iterator;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.apache.commons.io.FilenameUtils;
@@ -16,6 +20,7 @@ public class FileUtil {
     private static final Pattern COPY_COUNTER_PATTERN = Pattern.compile("(<name>.*) \\((<count>\\d*)\\)", 66);
     private static final int MAX_FILE_NAME = 255;
     private static final Pattern RESERVED_WINDOWS_FILENAMES = Pattern.compile(".*\\.|(?:COM|CLOCK\\$|CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\\..*)?", 2);
+    private static final Pattern STRICT_PATH_SEGMENT_CHECK = Pattern.compile("[._a-z0-9]+");
 
     public static String findAvailableName(Path path, String string, String string2) throws IOException {
         char[] var3 = SharedConstants.ILLEGAL_FILE_CHARACTERS;
@@ -103,6 +108,97 @@ public class FileUtil {
 
     public static String normalizeResourcePath(String string) {
         return FilenameUtils.normalize(string).replace(File.separator, "/");
+    }
+
+    public static DataResult<List<String>> decomposePath(String string) {
+        int i = string.indexOf(47);
+        if (i == -1) {
+            DataResult var10000;
+            switch (string) {
+                case "":
+                case ".":
+                case "..":
+                    var10000 = DataResult.error("Invalid path '" + string + "'");
+                    break;
+                default:
+                    var10000 = DataResult.success(List.of(string));
+            }
+
+            return var10000;
+        } else {
+            List<String> list = new ArrayList();
+            int j = 0;
+            boolean bl = false;
+
+            while(true) {
+                switch (string.substring(j, i)) {
+                    case "":
+                    case ".":
+                    case "..":
+                        return DataResult.error("Invalid segment '" + string2 + "' in path '" + string + "'");
+                }
+
+                if (!isValidStrictPathSegment(string2)) {
+                    return DataResult.error("Invalid segment '" + string2 + "' in path '" + string + "'");
+                }
+
+                list.add(string2);
+                if (bl) {
+                    return DataResult.success(list);
+                }
+
+                j = i + 1;
+                i = string.indexOf(47, j);
+                if (i == -1) {
+                    i = string.length();
+                    bl = true;
+                }
+            }
+        }
+    }
+
+    public static Path resolvePath(Path path, List<String> list) {
+        int i = list.size();
+        Path var10000;
+        switch (i) {
+            case 0:
+                var10000 = path;
+                break;
+            case 1:
+                var10000 = path.resolve((String)list.get(0));
+                break;
+            default:
+                String[] strings = new String[i - 1];
+
+                for(int j = 1; j < i; ++j) {
+                    strings[j - 1] = (String)list.get(j);
+                }
+
+                var10000 = path.resolve(path.getFileSystem().getPath((String)list.get(0), strings));
+        }
+
+        return var10000;
+    }
+
+    public static boolean isValidStrictPathSegment(String string) {
+        return STRICT_PATH_SEGMENT_CHECK.matcher(string).matches();
+    }
+
+    public static void validatePath(String... strings) {
+        if (strings.length == 0) {
+            throw new IllegalArgumentException("Path must have at least one element");
+        } else {
+            String[] var1 = strings;
+            int var2 = strings.length;
+
+            for(int var3 = 0; var3 < var2; ++var3) {
+                String string = var1[var3];
+                if (string.equals("..") || string.equals(".") || !isValidStrictPathSegment(string)) {
+                    throw new IllegalArgumentException("Illegal segment " + string + " in path " + Arrays.toString(strings));
+                }
+            }
+
+        }
     }
 }
 

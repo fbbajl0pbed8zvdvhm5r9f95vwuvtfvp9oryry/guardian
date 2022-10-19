@@ -1,27 +1,17 @@
 package net.minecraft.client.multiplayer;
 
-import com.mojang.logging.LogUtils;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.text.ParseException;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
-import java.util.function.BiFunction;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
-import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ServerData {
-    private static final Logger LOGGER = LogUtils.getLogger();
     public String name;
     public String ip;
     public Component status;
@@ -35,14 +25,10 @@ public class ServerData {
     @Nullable
     private String iconB64;
     private boolean lan;
-    @Nullable
-    private ChatPreview chatPreview;
-    private boolean chatPreviewEnabled;
     private boolean enforcesSecureChat;
 
     public ServerData(String string, String string2, boolean bl) {
         this.packStatus = ServerData.ServerPackStatus.PROMPT;
-        this.chatPreviewEnabled = true;
         this.name = string;
         this.ip = string2;
         this.lan = bl;
@@ -60,12 +46,6 @@ public class ServerData {
             compoundTag.putBoolean("acceptTextures", true);
         } else if (this.packStatus == ServerData.ServerPackStatus.DISABLED) {
             compoundTag.putBoolean("acceptTextures", false);
-        }
-
-        if (this.chatPreview != null) {
-            ServerData.ChatPreview.CODEC.encodeStart(NbtOps.INSTANCE, this.chatPreview).result().ifPresent((tag) -> {
-                compoundTag.put("chatPreview", tag);
-            });
         }
 
         return compoundTag;
@@ -95,15 +75,6 @@ public class ServerData {
             serverData.setResourcePackStatus(ServerData.ServerPackStatus.PROMPT);
         }
 
-        if (compoundTag.contains("chatPreview", 10)) {
-            DataResult var10000 = ServerData.ChatPreview.CODEC.parse(NbtOps.INSTANCE, compoundTag.getCompound("chatPreview"));
-            Logger var10001 = LOGGER;
-            Objects.requireNonNull(var10001);
-            var10000.resultOrPartial(var10001::error).ifPresent((chatPreview) -> {
-                serverData.chatPreview = chatPreview;
-            });
-        }
-
         return serverData;
     }
 
@@ -128,28 +99,6 @@ public class ServerData {
         return this.lan;
     }
 
-    public void setPreviewsChat(boolean bl) {
-        if (bl && this.chatPreview == null) {
-            this.chatPreview = new ChatPreview(false, false);
-        } else if (!bl && this.chatPreview != null) {
-            this.chatPreview = null;
-        }
-
-    }
-
-    @Nullable
-    public ChatPreview getChatPreview() {
-        return this.chatPreview;
-    }
-
-    public void setChatPreviewEnabled(boolean bl) {
-        this.chatPreviewEnabled = bl;
-    }
-
-    public boolean previewsChat() {
-        return this.chatPreviewEnabled && this.chatPreview != null;
-    }
-
     public void setEnforcesSecureChat(boolean bl) {
         this.enforcesSecureChat = bl;
     }
@@ -168,7 +117,6 @@ public class ServerData {
         this.copyNameIconFrom(serverData);
         this.setResourcePackStatus(serverData.getResourcePackStatus());
         this.lan = serverData.lan;
-        this.chatPreview = (ChatPreview)Util.mapNullable(serverData.chatPreview, ChatPreview::copy);
         this.enforcesSecureChat = serverData.enforcesSecureChat;
     }
 
@@ -186,45 +134,6 @@ public class ServerData {
 
         public Component getName() {
             return this.name;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class ChatPreview {
-        public static final Codec<ChatPreview> CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(Codec.BOOL.optionalFieldOf("acknowledged", false).forGetter((chatPreview) -> {
-                return chatPreview.acknowledged;
-            }), Codec.BOOL.optionalFieldOf("toastShown", false).forGetter((chatPreview) -> {
-                return chatPreview.toastShown;
-            })).apply(instance, (BiFunction)(ChatPreview::new));
-        });
-        private boolean acknowledged;
-        private boolean toastShown;
-
-        ChatPreview(boolean bl, boolean bl2) {
-            this.acknowledged = bl;
-            this.toastShown = bl2;
-        }
-
-        public void acknowledge() {
-            this.acknowledged = true;
-        }
-
-        public boolean showToast() {
-            if (!this.toastShown) {
-                this.toastShown = true;
-                return true;
-            } else {
-                return false;
-            }
-        }
-
-        public boolean isAcknowledged() {
-            return this.acknowledged;
-        }
-
-        private ChatPreview copy() {
-            return new ChatPreview(this.acknowledged, this.toastShown);
         }
     }
 }

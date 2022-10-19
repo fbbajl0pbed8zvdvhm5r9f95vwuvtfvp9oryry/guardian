@@ -10,6 +10,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.Registry;
@@ -29,10 +30,12 @@ public class ShapedRecipe implements CraftingRecipe {
     final ItemStack result;
     private final ResourceLocation id;
     final String group;
+    final CraftingBookCategory category;
 
-    public ShapedRecipe(ResourceLocation resourceLocation, String string, int i, int j, NonNullList<Ingredient> nonNullList, ItemStack itemStack) {
+    public ShapedRecipe(ResourceLocation resourceLocation, String string, CraftingBookCategory craftingBookCategory, int i, int j, NonNullList<Ingredient> nonNullList, ItemStack itemStack) {
         this.id = resourceLocation;
         this.group = string;
+        this.category = craftingBookCategory;
         this.width = i;
         this.height = j;
         this.recipeItems = nonNullList;
@@ -49,6 +52,10 @@ public class ShapedRecipe implements CraftingRecipe {
 
     public String getGroup() {
         return this.group;
+    }
+
+    public CraftingBookCategory category() {
+        return this.category;
     }
 
     public ItemStack getResultItem() {
@@ -274,19 +281,21 @@ public class ShapedRecipe implements CraftingRecipe {
     public static class Serializer implements RecipeSerializer<ShapedRecipe> {
         public ShapedRecipe fromJson(ResourceLocation resourceLocation, JsonObject jsonObject) {
             String string = GsonHelper.getAsString(jsonObject, "group", "");
+            CraftingBookCategory craftingBookCategory = (CraftingBookCategory)Objects.requireNonNullElse((CraftingBookCategory)CraftingBookCategory.CODEC.byName(GsonHelper.getAsString(jsonObject, "category", (String)null)), CraftingBookCategory.MISC);
             Map<String, Ingredient> map = ShapedRecipe.keyFromJson(GsonHelper.getAsJsonObject(jsonObject, "key"));
             String[] strings = ShapedRecipe.shrink(ShapedRecipe.patternFromJson(GsonHelper.getAsJsonArray(jsonObject, "pattern")));
             int i = strings[0].length();
             int j = strings.length;
             NonNullList<Ingredient> nonNullList = ShapedRecipe.dissolvePattern(strings, map, i, j);
             ItemStack itemStack = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(jsonObject, "result"));
-            return new ShapedRecipe(resourceLocation, string, i, j, nonNullList, itemStack);
+            return new ShapedRecipe(resourceLocation, string, craftingBookCategory, i, j, nonNullList, itemStack);
         }
 
         public ShapedRecipe fromNetwork(ResourceLocation resourceLocation, FriendlyByteBuf friendlyByteBuf) {
             int i = friendlyByteBuf.readVarInt();
             int j = friendlyByteBuf.readVarInt();
             String string = friendlyByteBuf.readUtf();
+            CraftingBookCategory craftingBookCategory = (CraftingBookCategory)friendlyByteBuf.readEnum(CraftingBookCategory.class);
             NonNullList<Ingredient> nonNullList = NonNullList.withSize(i * j, Ingredient.EMPTY);
 
             for(int k = 0; k < nonNullList.size(); ++k) {
@@ -294,13 +303,14 @@ public class ShapedRecipe implements CraftingRecipe {
             }
 
             ItemStack itemStack = friendlyByteBuf.readItem();
-            return new ShapedRecipe(resourceLocation, string, i, j, nonNullList, itemStack);
+            return new ShapedRecipe(resourceLocation, string, craftingBookCategory, i, j, nonNullList, itemStack);
         }
 
         public void toNetwork(FriendlyByteBuf friendlyByteBuf, ShapedRecipe shapedRecipe) {
             friendlyByteBuf.writeVarInt(shapedRecipe.width);
             friendlyByteBuf.writeVarInt(shapedRecipe.height);
             friendlyByteBuf.writeUtf(shapedRecipe.group);
+            friendlyByteBuf.writeEnum(shapedRecipe.category);
             Iterator var3 = shapedRecipe.recipeItems.iterator();
 
             while(var3.hasNext()) {

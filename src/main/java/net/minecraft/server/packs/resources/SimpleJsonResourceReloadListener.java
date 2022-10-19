@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.Reader;
 import java.util.Iterator;
 import java.util.Map;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -16,8 +17,6 @@ import org.slf4j.Logger;
 
 public abstract class SimpleJsonResourceReloadListener extends SimplePreparableReloadListener<Map<ResourceLocation, JsonElement>> {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final String PATH_SUFFIX = ".json";
-    private static final int PATH_SUFFIX_LENGTH = ".json".length();
     private final Gson gson;
     private final String directory;
 
@@ -28,16 +27,13 @@ public abstract class SimpleJsonResourceReloadListener extends SimplePreparableR
 
     protected Map<ResourceLocation, JsonElement> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         Map<ResourceLocation, JsonElement> map = Maps.newHashMap();
-        int i = this.directory.length() + 1;
-        Iterator var5 = resourceManager.listResources(this.directory, (resourceLocationx) -> {
-            return resourceLocationx.getPath().endsWith(".json");
-        }).entrySet().iterator();
+        FileToIdConverter fileToIdConverter = FileToIdConverter.json(this.directory);
+        Iterator var5 = fileToIdConverter.listMatchingResources(resourceManager).entrySet().iterator();
 
         while(var5.hasNext()) {
             Map.Entry<ResourceLocation, Resource> entry = (Map.Entry)var5.next();
             ResourceLocation resourceLocation = (ResourceLocation)entry.getKey();
-            String string = resourceLocation.getPath();
-            ResourceLocation resourceLocation2 = new ResourceLocation(resourceLocation.getNamespace(), string.substring(i, string.length() - PATH_SUFFIX_LENGTH));
+            ResourceLocation resourceLocation2 = fileToIdConverter.fileToId(resourceLocation);
 
             try {
                 Reader reader = ((Resource)entry.getValue()).openAsReader();
@@ -52,23 +48,23 @@ public abstract class SimpleJsonResourceReloadListener extends SimplePreparableR
                     } else {
                         LOGGER.error((String)"Couldn't load data file {} from {} as it's null or empty", (Object)resourceLocation2, (Object)resourceLocation);
                     }
-                } catch (Throwable var14) {
+                } catch (Throwable var13) {
                     if (reader != null) {
                         try {
                             reader.close();
-                        } catch (Throwable var13) {
-                            var14.addSuppressed(var13);
+                        } catch (Throwable var12) {
+                            var13.addSuppressed(var12);
                         }
                     }
 
-                    throw var14;
+                    throw var13;
                 }
 
                 if (reader != null) {
                     reader.close();
                 }
-            } catch (IllegalArgumentException | IOException | JsonParseException var15) {
-                LOGGER.error("Couldn't parse data file {} from {}", resourceLocation2, resourceLocation, var15);
+            } catch (IllegalArgumentException | IOException | JsonParseException var14) {
+                LOGGER.error("Couldn't parse data file {} from {}", resourceLocation2, resourceLocation, var14);
             }
         }
 

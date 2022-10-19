@@ -21,8 +21,6 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
-import it.unimi.dsi.fastutil.objects.Object2FloatMap;
-import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -31,10 +29,12 @@ import java.io.PrintWriter;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -48,7 +48,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.gui.components.ChatComponent;
-import net.minecraft.client.multiplayer.chat.ChatPreviewStatus;
 import net.minecraft.client.renderer.GpuWarnlistManager;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundEngine;
@@ -117,6 +116,7 @@ public class Options {
     private final OptionInstance<Double> chatOpacity;
     private final OptionInstance<Double> chatLineSpacing;
     private final OptionInstance<Double> textBackgroundOpacity;
+    private final OptionInstance<Double> panoramaSpeed;
     @Nullable
     public String fullscreenVideoModeString;
     public boolean hideServerAddress;
@@ -133,7 +133,6 @@ public class Options {
     private final OptionInstance<Double> chatHeightFocused;
     private final OptionInstance<Double> chatDelay;
     private final OptionInstance<Integer> mipmapLevels;
-    private final Object2FloatMap<SoundSource> sourceVolumes;
     public boolean useNativeTransport;
     private final OptionInstance<AttackIndicatorStatus> attackIndicator;
     public TutorialSteps tutorialStep;
@@ -157,6 +156,7 @@ public class Options {
     private static final Component ALLOW_SERVER_LISTING_TOOLTIP;
     private final OptionInstance<Boolean> allowServerListing;
     private final OptionInstance<Boolean> reducedDebugInfo;
+    private final Map<SoundSource, OptionInstance<Double>> soundSourceVolumes;
     private final OptionInstance<Boolean> showSubtitles;
     private static final Component DIRECTIONAL_AUDIO_TOOLTIP_ON;
     private static final Component DIRECTIONAL_AUDIO_TOOLTIP_OFF;
@@ -174,10 +174,6 @@ public class Options {
     private static final Component CHAT_TOOLTIP_HIDE_MATCHED_NAMES;
     private final OptionInstance<Boolean> hideMatchedNames;
     private final OptionInstance<Boolean> showAutosaveIndicator;
-    private static final Component CHAT_PREVIEW_OFF_TOOLTIP;
-    private static final Component CHAT_PREVIEW_LIVE_TOOLTIP;
-    private static final Component CHAT_PREVIEW_CONFIRM_TOOLTIP;
-    private final OptionInstance<ChatPreviewStatus> chatPreview;
     private static final Component CHAT_TOOLTIP_ONLY_SHOW_SECURE;
     private final OptionInstance<Boolean> onlyShowSecureChat;
     public final KeyMapping keyUp;
@@ -291,6 +287,10 @@ public class Options {
         return this.textBackgroundOpacity;
     }
 
+    public OptionInstance<Double> panoramaSpeed() {
+        return this.panoramaSpeed;
+    }
+
     public OptionInstance<HumanoidArm> mainHand() {
         return this.mainHand;
     }
@@ -395,6 +395,22 @@ public class Options {
         return this.reducedDebugInfo;
     }
 
+    public final float getSoundSourceVolume(SoundSource soundSource) {
+        return ((Double)this.getSoundSourceOptionInstance(soundSource).get()).floatValue();
+    }
+
+    public final OptionInstance<Double> getSoundSourceOptionInstance(SoundSource soundSource) {
+        return (OptionInstance)Objects.requireNonNull((OptionInstance)this.soundSourceVolumes.get(soundSource));
+    }
+
+    private OptionInstance<Double> createSoundSliderOptionInstance(String string, SoundSource soundSource) {
+        return new OptionInstance(string, OptionInstance.noTooltip(), (component, double_) -> {
+            return double_ == 0.0 ? genericValueLabel(component, CommonComponents.OPTION_OFF) : percentValueLabel(component, double_);
+        }, OptionInstance.UnitDouble.INSTANCE, 1.0, (double_) -> {
+            Minecraft.getInstance().getSoundManager().updateSourceVolume(soundSource, double_.floatValue());
+        });
+    }
+
     public OptionInstance<Boolean> showSubtitles() {
         return this.showSubtitles;
     }
@@ -433,10 +449,6 @@ public class Options {
 
     public OptionInstance<Boolean> showAutosaveIndicator() {
         return this.showAutosaveIndicator;
-    }
-
-    public OptionInstance<ChatPreviewStatus> chatPreview() {
-        return this.chatPreview;
     }
 
     public OptionInstance<Boolean> onlyShowSecureChat() {
@@ -641,6 +653,8 @@ public class Options {
         this.textBackgroundOpacity = new OptionInstance("options.accessibility.text_background_opacity", OptionInstance.noTooltip(), Options::percentValueLabel, OptionInstance.UnitDouble.INSTANCE, 0.5, (double_) -> {
             Minecraft.getInstance().gui.getChat().rescaleChat();
         });
+        this.panoramaSpeed = new OptionInstance("options.accessibility.panorama_speed", OptionInstance.noTooltip(), Options::percentValueLabel, OptionInstance.UnitDouble.INSTANCE, 1.0, (double_) -> {
+        });
         this.pauseOnLostFocus = true;
         this.modelParts = EnumSet.allOf(PlayerModelPart.class);
         this.mainHand = new OptionInstance("options.mainHand", OptionInstance.noTooltip(), OptionInstance.forOptionEnum(), new OptionInstance.Enum(Arrays.asList(HumanoidArm.values()), Codec.STRING.xmap((string) -> {
@@ -683,9 +697,6 @@ public class Options {
         this.mipmapLevels = new OptionInstance("options.mipmapLevels", OptionInstance.noTooltip(), (component, integer) -> {
             return (Component)(integer == 0 ? CommonComponents.optionStatus(component, false) : genericValueLabel(component, integer));
         }, new OptionInstance.IntRange(0, 4), 4, (integer) -> {
-        });
-        this.sourceVolumes = (Object2FloatMap)Util.make(new Object2FloatOpenHashMap(), (object2FloatOpenHashMap) -> {
-            object2FloatOpenHashMap.defaultReturnValue(1.0F);
         });
         this.useNativeTransport = true;
         this.attackIndicator = new OptionInstance("options.attackIndicator", OptionInstance.noTooltip(), OptionInstance.forOptionEnum(), new OptionInstance.Enum(Arrays.asList(AttackIndicatorStatus.values()), Codec.INT.xmap(AttackIndicatorStatus::byId, AttackIndicatorStatus::getId)), AttackIndicatorStatus.CROSSHAIR, (attackIndicatorStatus) -> {
@@ -738,6 +749,16 @@ public class Options {
             this.broadcastOptions();
         });
         this.reducedDebugInfo = OptionInstance.createBoolean("options.reducedDebugInfo", false);
+        this.soundSourceVolumes = (Map)Util.make(new EnumMap(SoundSource.class), (enumMap) -> {
+            SoundSource[] var2 = SoundSource.values();
+            int var3 = var2.length;
+
+            for(int var4 = 0; var4 < var3; ++var4) {
+                SoundSource soundSource = var2[var4];
+                enumMap.put(soundSource, this.createSoundSliderOptionInstance("soundCategory." + soundSource.getName(), soundSource));
+            }
+
+        });
         this.showSubtitles = OptionInstance.createBoolean("options.showSubtitles", false);
         this.directionalAudio = OptionInstance.createBoolean("options.directionalAudio", (minecraftx) -> {
             List<FormattedCharSequence> list = OptionInstance.splitTooltip(minecraftx, DIRECTIONAL_AUDIO_TOOLTIP_ON);
@@ -774,27 +795,6 @@ public class Options {
         });
         this.hideMatchedNames = OptionInstance.createBoolean("options.hideMatchedNames", OptionInstance.cachedConstantTooltip(CHAT_TOOLTIP_HIDE_MATCHED_NAMES), true);
         this.showAutosaveIndicator = OptionInstance.createBoolean("options.autosaveIndicator", true);
-        this.chatPreview = new OptionInstance("options.chatPreview", (minecraftx) -> {
-            return (chatPreviewStatus) -> {
-                List var10000;
-                switch (chatPreviewStatus) {
-                    case OFF:
-                        var10000 = OptionInstance.splitTooltip(minecraftx, CHAT_PREVIEW_OFF_TOOLTIP);
-                        break;
-                    case LIVE:
-                        var10000 = OptionInstance.splitTooltip(minecraftx, CHAT_PREVIEW_LIVE_TOOLTIP);
-                        break;
-                    case CONFIRM:
-                        var10000 = OptionInstance.splitTooltip(minecraftx, CHAT_PREVIEW_CONFIRM_TOOLTIP);
-                        break;
-                    default:
-                        throw new IncompatibleClassChangeError();
-                }
-
-                return var10000;
-            };
-        }, OptionInstance.forOptionEnum(), new OptionInstance.Enum(Arrays.asList(ChatPreviewStatus.values()), Codec.INT.xmap(ChatPreviewStatus::byId, ChatPreviewStatus::getId)), ChatPreviewStatus.LIVE, (chatPreviewStatus) -> {
-        });
         this.onlyShowSecureChat = OptionInstance.createBoolean("options.onlyShowSecureChat", OptionInstance.cachedConstantTooltip(CHAT_TOOLTIP_ONLY_SHOW_SECURE), false);
         this.keyUp = new KeyMapping("key.forward", 87, "key.categories.movement");
         this.keyLeft = new KeyMapping("key.left", 65, "key.categories.movement");
@@ -1022,7 +1022,6 @@ public class Options {
         this.syncWrites = fieldAccess.process("syncChunkWrites", this.syncWrites);
         fieldAccess.process("showAutosaveIndicator", this.showAutosaveIndicator);
         fieldAccess.process("allowServerListing", this.allowServerListing);
-        fieldAccess.process("chatPreview", this.chatPreview);
         fieldAccess.process("onlyShowSecureChat", this.onlyShowSecureChat);
         KeyMapping[] var2 = this.keyMappings;
         int var3 = var2.length;
@@ -1042,9 +1041,7 @@ public class Options {
 
         for(var4 = 0; var4 < var3; ++var4) {
             SoundSource soundSource = var8[var4];
-            this.sourceVolumes.computeFloat(soundSource, (soundSourcex, float_) -> {
-                return fieldAccess.process("soundCategory_" + soundSourcex.getName(), float_ != null ? float_ : 1.0F);
-            });
+            fieldAccess.process("soundCategory_" + soundSource.getName(), (OptionInstance)this.soundSourceVolumes.get(soundSource));
         }
 
         PlayerModelPart[] var9 = PlayerModelPart.values();
@@ -1067,7 +1064,6 @@ public class Options {
                 return;
             }
 
-            this.sourceVolumes.clear();
             CompoundTag compoundTag = new CompoundTag();
             BufferedReader bufferedReader = Files.newReader(this.optionsFile, Charsets.UTF_8);
 
@@ -1284,15 +1280,6 @@ public class Options {
         this.broadcastOptions();
     }
 
-    public float getSoundSourceVolume(SoundSource soundSource) {
-        return this.sourceVolumes.getFloat(soundSource);
-    }
-
-    public void setSoundCategoryVolume(SoundSource soundSource, float f) {
-        this.sourceVolumes.put(soundSource, f);
-        this.minecraft.getSoundManager().updateSourceVolume(soundSource, f);
-    }
-
     public void broadcastOptions() {
         if (this.minecraft.player != null) {
             int i = 0;
@@ -1425,9 +1412,6 @@ public class Options {
         MOVEMENT_TOGGLE = Component.translatable("options.key.toggle");
         MOVEMENT_HOLD = Component.translatable("options.key.hold");
         CHAT_TOOLTIP_HIDE_MATCHED_NAMES = Component.translatable("options.hideMatchedNames.tooltip");
-        CHAT_PREVIEW_OFF_TOOLTIP = Component.translatable("options.chatPreview.tooltip.off");
-        CHAT_PREVIEW_LIVE_TOOLTIP = Component.translatable("options.chatPreview.tooltip.live");
-        CHAT_PREVIEW_CONFIRM_TOOLTIP = Component.translatable("options.chatPreview.tooltip.confirm");
         CHAT_TOOLTIP_ONLY_SHOW_SECURE = Component.translatable("options.onlyShowSecureChat.tooltip");
         ACCESSIBILITY_TOOLTIP_SCREEN_EFFECT = Component.translatable("options.screenEffectScale.tooltip");
         ACCESSIBILITY_TOOLTIP_FOV_EFFECT = Component.translatable("options.fovEffectScale.tooltip");

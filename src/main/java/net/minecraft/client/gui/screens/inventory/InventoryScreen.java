@@ -41,7 +41,7 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
 
     public void containerTick() {
         if (this.minecraft.gameMode.hasInfiniteItems()) {
-            this.minecraft.setScreen(new CreativeModeInventoryScreen(this.minecraft.player));
+            this.minecraft.setScreen(new CreativeModeInventoryScreen(this.minecraft.player, this.minecraft.player.connection.enabledFeatures()));
         } else {
             this.recipeBookComponent.tick();
         }
@@ -49,7 +49,7 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
 
     protected void init() {
         if (this.minecraft.gameMode.hasInfiniteItems()) {
-            this.minecraft.setScreen(new CreativeModeInventoryScreen(this.minecraft.player));
+            this.minecraft.setScreen(new CreativeModeInventoryScreen(this.minecraft.player, this.minecraft.player.connection.enabledFeatures()));
         } else {
             super.init();
             this.widthTooNarrow = this.width < 379;
@@ -178,14 +178,6 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
 
     public void recipesUpdated() {
         this.recipeBookComponent.recipesUpdated();
-    }
-
-    public void removed() {
-        if (this.recipeBookComponentInitialized) {
-            this.recipeBookComponent.removed();
-        }
-
-        super.removed();
     }
 
     public RecipeBookComponent getRecipeBookComponent() {

@@ -52,22 +52,22 @@ public class ProfiledReloadInstance extends SimpleReloadInstance<State> {
 
     private List<State> finish(List<State> list) {
         this.total.stop();
-        int i = 0;
+        long l = 0L;
         LOGGER.info((String)"Resource reload finished after {} ms", (Object)this.total.elapsed(TimeUnit.MILLISECONDS));
 
-        int k;
-        for(Iterator var3 = list.iterator(); var3.hasNext(); i += k) {
-            State state = (State)var3.next();
+        long n;
+        for(Iterator var4 = list.iterator(); var4.hasNext(); l += n) {
+            State state = (State)var4.next();
             ProfileResults profileResults = state.preparationResult;
             ProfileResults profileResults2 = state.reloadResult;
-            int j = (int)((double)state.preparationNanos.get() / 1000000.0);
-            k = (int)((double)state.reloadNanos.get() / 1000000.0);
-            int l = j + k;
+            long m = TimeUnit.NANOSECONDS.toMillis(state.preparationNanos.get());
+            n = TimeUnit.NANOSECONDS.toMillis(state.reloadNanos.get());
+            long o = m + n;
             String string = state.name;
-            LOGGER.info("{} took approximately {} ms ({} ms preparing, {} ms applying)", string, l, j, k);
+            LOGGER.info("{} took approximately {} ms ({} ms preparing, {} ms applying)", string, o, m, n);
         }
 
-        LOGGER.info((String)"Total blocking time: {} ms", (Object)i);
+        LOGGER.info((String)"Total blocking time: {} ms", (Object)l);
         return list;
     }
 

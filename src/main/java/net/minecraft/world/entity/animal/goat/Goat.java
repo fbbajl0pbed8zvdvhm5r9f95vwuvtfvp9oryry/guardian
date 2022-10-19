@@ -130,12 +130,33 @@ public class Goat extends Animal {
         return this.isScreamingGoat() ? SoundEvents.GOAT_SCREAMING_MILK : SoundEvents.GOAT_MILK;
     }
 
+    @Nullable
     public Goat getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         Goat goat = (Goat)EntityType.GOAT.create(serverLevel);
         if (goat != null) {
-            GoatAi.initMemories(goat, serverLevel.getRandom());
-            boolean bl = ageableMob instanceof Goat && ((Goat)ageableMob).isScreamingGoat();
-            goat.setScreamingGoat(bl || serverLevel.getRandom().nextDouble() < 0.02);
+            boolean var10000;
+            label22: {
+                label21: {
+                    GoatAi.initMemories(goat, serverLevel.getRandom());
+                    AgeableMob ageableMob2 = serverLevel.getRandom().nextBoolean() ? this : ageableMob;
+                    if (ageableMob2 instanceof Goat) {
+                        Goat goat2 = (Goat)ageableMob2;
+                        if (goat2.isScreamingGoat()) {
+                            break label21;
+                        }
+                    }
+
+                    if (!(serverLevel.getRandom().nextDouble() < 0.02)) {
+                        var10000 = false;
+                        break label22;
+                    }
+                }
+
+                var10000 = true;
+            }
+
+            boolean bl = var10000;
+            goat.setScreamingGoat(bl);
         }
 
         return goat;

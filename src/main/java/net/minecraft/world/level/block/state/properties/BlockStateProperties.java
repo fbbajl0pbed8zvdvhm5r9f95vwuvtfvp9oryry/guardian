@@ -109,7 +109,6 @@ public class BlockStateProperties {
     public static final int MIN_RESPAWN_ANCHOR_CHARGES = 0;
     public static final int MAX_RESPAWN_ANCHOR_CHARGES = 4;
     public static final IntegerProperty RESPAWN_ANCHOR_CHARGES;
-    public static final int MAX_ROTATIONS_16 = 15;
     public static final IntegerProperty ROTATION_16;
     public static final EnumProperty<BedPart> BED_PART;
     public static final EnumProperty<ChestType> CHEST_TYPE;
@@ -125,6 +124,8 @@ public class BlockStateProperties {
     public static final DirectionProperty VERTICAL_DIRECTION;
     public static final EnumProperty<DripstoneThickness> DRIPSTONE_THICKNESS;
     public static final EnumProperty<SculkSensorPhase> SCULK_SENSOR_PHASE;
+    public static final IntegerProperty BOOKS_STORED;
+    public static final IntegerProperty LAST_INTERACTION_BOOK_SLOT;
 
     static {
         HORIZONTAL_AXIS = EnumProperty.create("axis", Direction.Axis.class, (Enum[])(Direction.Axis.X, Direction.Axis.Z));
@@ -184,7 +185,7 @@ public class BlockStateProperties {
         STAGE = IntegerProperty.create("stage", 0, 1);
         STABILITY_DISTANCE = IntegerProperty.create("distance", 0, 7);
         RESPAWN_ANCHOR_CHARGES = IntegerProperty.create("charges", 0, 4);
-        ROTATION_16 = IntegerProperty.create("rotation", 0, 15);
+        ROTATION_16 = IntegerProperty.create("rotation", 0, RotationSegment.getMaxSegmentIndex());
         BED_PART = EnumProperty.create("part", BedPart.class);
         CHEST_TYPE = EnumProperty.create("type", ChestType.class);
         MODE_COMPARATOR = EnumProperty.create("mode", ComparatorMode.class);
@@ -199,6 +200,8 @@ public class BlockStateProperties {
         VERTICAL_DIRECTION = DirectionProperty.create("vertical_direction", Direction.UP, Direction.DOWN);
         DRIPSTONE_THICKNESS = EnumProperty.create("thickness", DripstoneThickness.class);
         SCULK_SENSOR_PHASE = EnumProperty.create("sculk_sensor_phase", SculkSensorPhase.class);
+        BOOKS_STORED = IntegerProperty.create("books_stored", 0, 6);
+        LAST_INTERACTION_BOOK_SLOT = IntegerProperty.create("last_interaction_book_slot", 0, 6);
     }
 }
 

@@ -4,20 +4,27 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Optional;
 import javax.annotation.Nullable;
+import net.minecraft.world.flag.FeatureFlag;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.block.Block;
 import org.apache.commons.lang3.StringUtils;
 
 public class BlockFamily {
     private final Block baseBlock;
     final Map<Variant, Block> variants = Maps.newHashMap();
-    boolean generateModel = true;
-    boolean generateRecipe = true;
+    FeatureFlagSet requiredFeatures;
+    boolean generateModel;
+    boolean generateRecipe;
     @Nullable
     String recipeGroupPrefix;
     @Nullable
     String recipeUnlockedBy;
 
     BlockFamily(Block block) {
+        this.requiredFeatures = FeatureFlags.VANILLA_SET;
+        this.generateModel = true;
+        this.generateRecipe = true;
         this.baseBlock = block;
     }
 
@@ -37,8 +44,8 @@ public class BlockFamily {
         return this.generateModel;
     }
 
-    public boolean shouldGenerateRecipe() {
-        return this.generateRecipe;
+    public boolean shouldGenerateRecipe(FeatureFlagSet featureFlagSet) {
+        return this.generateRecipe && this.requiredFeatures.isSubsetOf(featureFlagSet);
     }
 
     public Optional<String> getRecipeGroupPrefix() {
@@ -70,6 +77,11 @@ public class BlockFamily {
             return this;
         }
 
+        public Builder mosaic(Block block) {
+            this.family.variants.put(BlockFamily.Variant.MOSAIC, block);
+            return this;
+        }
+
         public Builder cracked(Block block) {
             this.family.variants.put(BlockFamily.Variant.CRACKED, block);
             return this;
@@ -85,8 +97,18 @@ public class BlockFamily {
             return this;
         }
 
+        public Builder customFence(Block block) {
+            this.family.variants.put(BlockFamily.Variant.CUSTOM_FENCE, block);
+            return this;
+        }
+
         public Builder fence(Block block) {
             this.family.variants.put(BlockFamily.Variant.FENCE, block);
+            return this;
+        }
+
+        public Builder customFenceGate(Block block) {
+            this.family.variants.put(BlockFamily.Variant.CUSTOM_FENCE_GATE, block);
             return this;
         }
 
@@ -141,6 +163,11 @@ public class BlockFamily {
             return this;
         }
 
+        public Builder featureLockedBehind(FeatureFlag... featureFlags) {
+            this.family.requiredFeatures = FeatureFlags.REGISTRY.subset(featureFlags);
+            return this;
+        }
+
         public Builder recipeGroupPrefix(String string) {
             this.family.recipeGroupPrefix = string;
             return this;
@@ -158,8 +185,11 @@ public class BlockFamily {
         CRACKED("cracked"),
         CUT("cut"),
         DOOR("door"),
+        CUSTOM_FENCE("custom_fence"),
         FENCE("fence"),
+        CUSTOM_FENCE_GATE("custom_fence_gate"),
         FENCE_GATE("fence_gate"),
+        MOSAIC("mosaic"),
         SIGN("sign"),
         SLAB("slab"),
         STAIRS("stairs"),

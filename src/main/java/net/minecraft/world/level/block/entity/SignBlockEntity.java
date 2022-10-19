@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec2;
@@ -25,6 +26,8 @@ import net.minecraft.world.phys.Vec3;
 
 public class SignBlockEntity extends BlockEntity {
     public static final int LINES = 4;
+    private static final int MAX_TEXT_LINE_WIDTH = 90;
+    private static final int TEXT_LINE_HEIGHT = 10;
     private static final String[] RAW_TEXT_FIELD_NAMES = new String[]{"Text1", "Text2", "Text3", "Text4"};
     private static final String[] FILTERED_TEXT_FIELD_NAMES = new String[]{"FilteredText1", "FilteredText2", "FilteredText3", "FilteredText4"};
     private final Component[] messages;
@@ -44,6 +47,22 @@ public class SignBlockEntity extends BlockEntity {
         this.filteredMessages = new Component[]{CommonComponents.EMPTY, CommonComponents.EMPTY, CommonComponents.EMPTY, CommonComponents.EMPTY};
         this.isEditable = true;
         this.color = DyeColor.BLACK;
+    }
+
+    public SignBlockEntity(BlockEntityType blockEntityType, BlockPos blockPos, BlockState blockState) {
+        super(blockEntityType, blockPos, blockState);
+        this.messages = new Component[]{CommonComponents.EMPTY, CommonComponents.EMPTY, CommonComponents.EMPTY, CommonComponents.EMPTY};
+        this.filteredMessages = new Component[]{CommonComponents.EMPTY, CommonComponents.EMPTY, CommonComponents.EMPTY, CommonComponents.EMPTY};
+        this.isEditable = true;
+        this.color = DyeColor.BLACK;
+    }
+
+    public int getTextLineHeight() {
+        return 10;
+    }
+
+    public int getMaxTextLineWidth() {
+        return 90;
     }
 
     protected void saveAdditional(CompoundTag compoundTag) {
@@ -170,6 +189,22 @@ public class SignBlockEntity extends BlockEntity {
     @Nullable
     public UUID getPlayerWhoMayEdit() {
         return this.playerWhoMayEdit;
+    }
+
+    public boolean hasAnyClickCommands(Player player) {
+        Component[] var2 = this.getMessages(player.isTextFilteringEnabled());
+        int var3 = var2.length;
+
+        for(int var4 = 0; var4 < var3; ++var4) {
+            Component component = var2[var4];
+            Style style = component.getStyle();
+            ClickEvent clickEvent = style.getClickEvent();
+            if (clickEvent != null && clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public boolean executeClickCommands(ServerPlayer serverPlayer) {

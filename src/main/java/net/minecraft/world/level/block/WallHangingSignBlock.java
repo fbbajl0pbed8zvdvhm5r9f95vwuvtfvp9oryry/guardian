@@ -1,0 +1,141 @@
+package net.minecraft.world.level.block;
+
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Maps;
+import java.util.Map;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.HangingSignBlockEntity;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.WoodType;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+public class WallHangingSignBlock extends SignBlock {
+    public static final DirectionProperty FACING;
+    public static final VoxelShape PLANK_NORTHSOUTH;
+    public static final VoxelShape PLANK_EASTWEST;
+    public static final VoxelShape SHAPE_NORTHSOUTH;
+    public static final VoxelShape SHAPE_EASTWEST;
+    private static final Map<Direction, VoxelShape> AABBS;
+
+    public WallHangingSignBlock(BlockBehaviour.Properties properties, WoodType woodType) {
+        super(properties, woodType);
+        this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(WATERLOGGED, false));
+    }
+
+    public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
+        BlockEntity var8 = level.getBlockEntity(blockPos);
+        if (var8 instanceof SignBlockEntity signBlockEntity) {
+            ItemStack itemStack = player.getItemInHand(interactionHand);
+            if (!signBlockEntity.hasAnyClickCommands(player) && itemStack.getItem() instanceof BlockItem) {
+                return InteractionResult.PASS;
+            }
+        }
+
+        return super.use(blockState, level, blockPos, player, interactionHand, blockHitResult);
+    }
+
+    public String getDescriptionId() {
+        return this.asItem().getDescriptionId();
+    }
+
+    public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+        return (VoxelShape)AABBS.get(blockState.getValue(FACING));
+    }
+
+    public VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+        switch ((Direction)blockState.getValue(FACING)) {
+            case EAST:
+            case WEST:
+                return PLANK_EASTWEST;
+            default:
+                return PLANK_NORTHSOUTH;
+        }
+    }
+
+    public boolean canPlace(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
+        Direction direction = ((Direction)blockState.getValue(FACING)).getClockWise();
+        Direction direction2 = ((Direction)blockState.getValue(FACING)).getCounterClockWise();
+        return this.canAttachTo(levelReader, blockState, blockPos.relative(direction), direction2) || this.canAttachTo(levelReader, blockState, blockPos.relative(direction2), direction);
+    }
+
+    public boolean canAttachTo(LevelReader levelReader, BlockState blockState, BlockPos blockPos, Direction direction) {
+        BlockState blockState2 = levelReader.getBlockState(blockPos);
+        return blockState2.is(BlockTags.WALL_HANGING_SIGNS) ? ((Direction)blockState2.getValue(FACING)).getAxis().test((Direction)blockState.getValue(FACING)) : blockState2.isFaceSturdy(levelReader, blockPos, direction, SupportType.FULL);
+    }
+
+    @Nullable
+    public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
+        BlockState blockState = this.defaultBlockState();
+        FluidState fluidState = blockPlaceContext.getLevel().getFluidState(blockPlaceContext.getClickedPos());
+        LevelReader levelReader = blockPlaceContext.getLevel();
+        BlockPos blockPos = blockPlaceContext.getClickedPos();
+        Direction[] var6 = blockPlaceContext.getNearestLookingDirections();
+        int var7 = var6.length;
+
+        for(int var8 = 0; var8 < var7; ++var8) {
+            Direction direction = var6[var8];
+            if (direction.getAxis().isHorizontal() && !direction.getAxis().test(blockPlaceContext.getClickedFace())) {
+                Direction direction2 = direction.getOpposite();
+                blockState = (BlockState)blockState.setValue(FACING, direction2);
+                if (blockState.canSurvive(levelReader, blockPos) && this.canPlace(blockState, levelReader, blockPos)) {
+                    return (BlockState)blockState.setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
+                }
+            }
+        }
+
+        return null;
+    }
+
+    public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
+        return direction.getAxis() == ((Direction)blockState.getValue(FACING)).getClockWise().getAxis() && !blockState.canSurvive(levelAccessor, blockPos) ? Blocks.AIR.defaultBlockState() : super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
+    }
+
+    public BlockState rotate(BlockState blockState, Rotation rotation) {
+        return (BlockState)blockState.setValue(FACING, rotation.rotate((Direction)blockState.getValue(FACING)));
+    }
+
+    public BlockState mirror(BlockState blockState, Mirror mirror) {
+        return blockState.rotate(mirror.getRotation((Direction)blockState.getValue(FACING)));
+    }
+
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, WATERLOGGED);
+    }
+
+    public BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+        return new HangingSignBlockEntity(blockPos, blockState);
+    }
+
+    static {
+        FACING = HorizontalDirectionalBlock.FACING;
+        PLANK_NORTHSOUTH = Block.box(0.0, 14.0, 6.0, 16.0, 16.0, 10.0);
+        PLANK_EASTWEST = Block.box(6.0, 14.0, 0.0, 10.0, 16.0, 16.0);
+        SHAPE_NORTHSOUTH = Shapes.or(PLANK_NORTHSOUTH, Block.box(1.0, 0.0, 7.0, 15.0, 10.0, 9.0));
+        SHAPE_EASTWEST = Shapes.or(PLANK_EASTWEST, Block.box(7.0, 0.0, 1.0, 9.0, 10.0, 15.0));
+        AABBS = Maps.newEnumMap((Map)ImmutableMap.of(Direction.NORTH, SHAPE_NORTHSOUTH, Direction.SOUTH, SHAPE_NORTHSOUTH, Direction.EAST, SHAPE_EASTWEST, Direction.WEST, SHAPE_EASTWEST));
+    }
+}
+

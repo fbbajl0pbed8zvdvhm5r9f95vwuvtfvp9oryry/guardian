@@ -77,7 +77,7 @@ public class PrepareRamNearestTarget<E extends PathfinderMob> extends Behavior<E
     }
 
     protected void tick(ServerLevel serverLevel, E pathfinderMob, long l) {
-        if (this.ramCandidate.isPresent()) {
+        if (!this.ramCandidate.isEmpty()) {
             pathfinderMob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(((RamCandidate)this.ramCandidate.get()).getStartPosition(), this.walkSpeed, 0)));
             pathfinderMob.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityTracker(((RamCandidate)this.ramCandidate.get()).getTarget(), true)));
             boolean bl = !((RamCandidate)this.ramCandidate.get()).getTarget().blockPosition().equals(((RamCandidate)this.ramCandidate.get()).getTargetPosition());
@@ -89,7 +89,7 @@ public class PrepareRamNearestTarget<E extends PathfinderMob> extends Behavior<E
                 BlockPos blockPos = pathfinderMob.blockPosition();
                 if (blockPos.equals(((RamCandidate)this.ramCandidate.get()).getStartPosition())) {
                     serverLevel.broadcastEntityEvent(pathfinderMob, (byte)58);
-                    if (!this.reachedRamPositionTimestamp.isPresent()) {
+                    if (this.reachedRamPositionTimestamp.isEmpty()) {
                         this.reachedRamPositionTimestamp = Optional.of(l);
                     }
 

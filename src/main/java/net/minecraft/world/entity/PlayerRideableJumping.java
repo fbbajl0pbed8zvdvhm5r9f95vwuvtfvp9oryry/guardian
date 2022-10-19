@@ -8,5 +8,9 @@ public interface PlayerRideableJumping extends PlayerRideable {
     void handleStartJump(int var1);
 
     void handleStopJump();
+
+    default int getJumpCooldown() {
+        return 0;
+    }
 }
 

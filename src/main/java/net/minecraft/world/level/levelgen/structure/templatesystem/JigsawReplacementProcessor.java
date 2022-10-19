@@ -28,7 +28,7 @@ public class JigsawReplacementProcessor extends StructureProcessor {
 
             BlockState blockState3;
             try {
-                BlockStateParser.BlockResult blockResult = BlockStateParser.parseForBlock((Registry)Registry.BLOCK, (String)string, true);
+                BlockStateParser.BlockResult blockResult = BlockStateParser.parseForBlock(levelReader.holderLookup(Registry.BLOCK_REGISTRY), string, true);
                 blockState3 = blockResult.blockState();
             } catch (CommandSyntaxException var11) {
                 throw new RuntimeException(var11);

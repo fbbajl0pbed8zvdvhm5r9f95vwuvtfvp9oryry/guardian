@@ -3,6 +3,8 @@ package net.minecraft.world.level.block;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -44,10 +46,14 @@ public class DoorBlock extends Block {
     protected static final VoxelShape NORTH_AABB;
     protected static final VoxelShape WEST_AABB;
     protected static final VoxelShape EAST_AABB;
+    private final SoundEvent closeSound;
+    private final SoundEvent openSound;
 
-    protected DoorBlock(BlockBehaviour.Properties properties) {
+    protected DoorBlock(BlockBehaviour.Properties properties, SoundEvent soundEvent, SoundEvent soundEvent2) {
         super(properties);
         this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(OPEN, false)).setValue(HINGE, DoorHingeSide.LEFT)).setValue(POWERED, false)).setValue(HALF, DoubleBlockHalf.LOWER));
+        this.closeSound = soundEvent;
+        this.openSound = soundEvent2;
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
@@ -95,14 +101,6 @@ public class DoorBlock extends Block {
             default:
                 return false;
         }
-    }
-
-    private int getCloseSound() {
-        return this.material == Material.METAL ? 1011 : 1012;
-    }
-
-    private int getOpenSound() {
-        return this.material == Material.METAL ? 1005 : 1006;
     }
 
     @Nullable
@@ -161,7 +159,7 @@ public class DoorBlock extends Block {
         } else {
             blockState = (BlockState)blockState.cycle(OPEN);
             level.setBlock(blockPos, blockState, 10);
-            level.levelEvent(player, (Boolean)blockState.getValue(OPEN) ? this.getOpenSound() : this.getCloseSound(), blockPos, 0);
+            this.playSound(player, level, blockPos, (Boolean)blockState.getValue(OPEN));
             level.gameEvent(player, this.isOpen(blockState) ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, blockPos);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -174,7 +172,7 @@ public class DoorBlock extends Block {
     public void setOpen(@Nullable Entity entity, Level level, BlockState blockState, BlockPos blockPos, boolean bl) {
         if (blockState.is(this) && (Boolean)blockState.getValue(OPEN) != bl) {
             level.setBlock(blockPos, (BlockState)blockState.setValue(OPEN, bl), 10);
-            this.playSound(level, blockPos, bl);
+            this.playSound(entity, level, blockPos, bl);
             level.gameEvent(entity, bl ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, blockPos);
         }
     }
@@ -183,7 +181,7 @@ public class DoorBlock extends Block {
         boolean bl2 = level.hasNeighborSignal(blockPos) || level.hasNeighborSignal(blockPos.relative(blockState.getValue(HALF) == DoubleBlockHalf.LOWER ? Direction.UP : Direction.DOWN));
         if (!this.defaultBlockState().is(block) && bl2 != (Boolean)blockState.getValue(POWERED)) {
             if (bl2 != (Boolean)blockState.getValue(OPEN)) {
-                this.playSound(level, blockPos, bl2);
+                this.playSound((Entity)null, level, blockPos, bl2);
                 level.gameEvent((Entity)null, bl2 ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, blockPos);
             }
 
@@ -198,8 +196,8 @@ public class DoorBlock extends Block {
         return blockState.getValue(HALF) == DoubleBlockHalf.LOWER ? blockState2.isFaceSturdy(levelReader, blockPos2, Direction.UP) : blockState2.is(this);
     }
 
-    private void playSound(Level level, BlockPos blockPos, boolean bl) {
-        level.levelEvent((Player)null, bl ? this.getOpenSound() : this.getCloseSound(), blockPos, 0);
+    private void playSound(@Nullable Entity entity, Level level, BlockPos blockPos, boolean bl) {
+        level.playSound(entity, blockPos, bl ? this.openSound : this.closeSound, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);
     }
 
     public PushReaction getPistonPushReaction(BlockState blockState) {

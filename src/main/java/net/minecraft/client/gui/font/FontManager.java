@@ -22,6 +22,7 @@ import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.font.providers.GlyphProviderBuilderType;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
@@ -36,6 +37,7 @@ public class FontManager implements AutoCloseable {
     static final Logger LOGGER = LogUtils.getLogger();
     private static final String FONTS_PATH = "fonts.json";
     public static final ResourceLocation MISSING_FONT = new ResourceLocation("minecraft", "missing");
+    static final FileToIdConverter FONT_DEFINITIONS = FileToIdConverter.json("font");
     private final FontSet missingFontSet;
     final Map<ResourceLocation, FontSet> fontSets = Maps.newHashMap();
     final TextureManager textureManager;
@@ -45,23 +47,20 @@ public class FontManager implements AutoCloseable {
             profilerFiller.startTick();
             Gson gson = (new GsonBuilder()).setPrettyPrinting().disableHtmlEscaping().create();
             Map<ResourceLocation, List<GlyphProvider>> map = Maps.newHashMap();
-            Iterator var5 = resourceManager.listResourceStacks("font", (resourceLocationx) -> {
-                return resourceLocationx.getPath().endsWith(".json");
-            }).entrySet().iterator();
+            Iterator var5 = FontManager.FONT_DEFINITIONS.listMatchingResourceStacks(resourceManager).entrySet().iterator();
 
             while(var5.hasNext()) {
                 Map.Entry<ResourceLocation, List<Resource>> entry = (Map.Entry)var5.next();
                 ResourceLocation resourceLocation = (ResourceLocation)entry.getKey();
-                String string = resourceLocation.getPath();
-                ResourceLocation resourceLocation2 = new ResourceLocation(resourceLocation.getNamespace(), string.substring("font/".length(), string.length() - ".json".length()));
+                ResourceLocation resourceLocation2 = FontManager.FONT_DEFINITIONS.fileToId(resourceLocation);
                 List<GlyphProvider> list = (List)map.computeIfAbsent(resourceLocation2, (resourceLocationx) -> {
                     return Lists.newArrayList((Object[])(new AllMissingGlyphProvider()));
                 });
                 Objects.requireNonNull(resourceLocation2);
                 profilerFiller.push(resourceLocation2::toString);
 
-                for(Iterator var11 = ((List)entry.getValue()).iterator(); var11.hasNext(); profilerFiller.pop()) {
-                    Resource resource = (Resource)var11.next();
+                for(Iterator var10 = ((List)entry.getValue()).iterator(); var10.hasNext(); profilerFiller.pop()) {
+                    Resource resource = (Resource)var10.next();
                     profilerFiller.push(resource.sourcePackId());
 
                     try {
@@ -75,11 +74,11 @@ public class FontManager implements AutoCloseable {
 
                                 for(int i = jsonArray.size() - 1; i >= 0; --i) {
                                     JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonArray.get(i), "providers[" + i + "]");
-                                    String string2 = GsonHelper.getAsString(jsonObject, "type");
-                                    GlyphProviderBuilderType glyphProviderBuilderType = GlyphProviderBuilderType.byName(string2);
+                                    String string = GsonHelper.getAsString(jsonObject, "type");
+                                    GlyphProviderBuilderType glyphProviderBuilderType = GlyphProviderBuilderType.byName(string);
 
                                     try {
-                                        profilerFiller.push(string2);
+                                        profilerFiller.push(string);
                                         GlyphProvider glyphProvider = glyphProviderBuilderType.create(jsonObject).create(resourceManager);
                                         if (glyphProvider != null) {
                                             list.add(glyphProvider);
@@ -91,32 +90,32 @@ public class FontManager implements AutoCloseable {
                             } finally {
                                 profilerFiller.pop();
                             }
-                        } catch (Throwable var35) {
+                        } catch (Throwable var34) {
                             if (reader != null) {
                                 try {
                                     reader.close();
-                                } catch (Throwable var32) {
-                                    var35.addSuppressed(var32);
+                                } catch (Throwable var31) {
+                                    var34.addSuppressed(var31);
                                 }
                             }
 
-                            throw var35;
+                            throw var34;
                         }
 
                         if (reader != null) {
                             reader.close();
                         }
-                    } catch (Exception var36) {
-                        FontManager.LOGGER.warn("Unable to load font '{}' in {} in resourcepack: '{}'", resourceLocation2, "fonts.json", resource.sourcePackId(), var36);
+                    } catch (Exception var35) {
+                        FontManager.LOGGER.warn("Unable to load font '{}' in {} in resourcepack: '{}'", resourceLocation2, "fonts.json", resource.sourcePackId(), var35);
                     }
                 }
 
                 profilerFiller.push("caching");
                 IntSet intSet = new IntOpenHashSet();
-                Iterator var38 = list.iterator();
+                Iterator var37 = list.iterator();
 
-                while(var38.hasNext()) {
-                    GlyphProvider glyphProvider2 = (GlyphProvider)var38.next();
+                while(var37.hasNext()) {
+                    GlyphProvider glyphProvider2 = (GlyphProvider)var37.next();
                     intSet.addAll(glyphProvider2.getSupportedGlyphs());
                 }
 

@@ -22,16 +22,12 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo:bar", "012");
-    private static final DynamicCommandExceptionType ERROR_UNKNOWN_ATTRIBUTE = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("attribute.unknown", object);
-    });
     private static final DynamicCommandExceptionType ERROR_INVALID_FEATURE = new DynamicCommandExceptionType((object) -> {
         return Component.translatable("commands.place.feature.invalid", object);
     });
@@ -51,7 +47,7 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
         return new ResourceKeyArgument(resourceKey);
     }
 
-    private static <T> ResourceKey<T> getRegistryType(CommandContext<CommandSourceStack> commandContext, String string, ResourceKey<Registry<T>> resourceKey, DynamicCommandExceptionType dynamicCommandExceptionType) throws CommandSyntaxException {
+    private static <T> ResourceKey<T> getRegistryKey(CommandContext<CommandSourceStack> commandContext, String string, ResourceKey<Registry<T>> resourceKey, DynamicCommandExceptionType dynamicCommandExceptionType) throws CommandSyntaxException {
         ResourceKey<?> resourceKey2 = (ResourceKey)commandContext.getArgument(string, ResourceKey.class);
         Optional<ResourceKey<T>> optional = resourceKey2.cast(resourceKey);
         return (ResourceKey)optional.orElseThrow(() -> {
@@ -63,30 +59,23 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
         return ((CommandSourceStack)commandContext.getSource()).getServer().registryAccess().registryOrThrow(resourceKey);
     }
 
-    private static <T> Holder<T> getRegistryKeyType(CommandContext<CommandSourceStack> commandContext, String string, ResourceKey<Registry<T>> resourceKey, DynamicCommandExceptionType dynamicCommandExceptionType) throws CommandSyntaxException {
-        ResourceKey<T> resourceKey2 = getRegistryType(commandContext, string, resourceKey, dynamicCommandExceptionType);
-        return (Holder)getRegistry(commandContext, resourceKey).getHolder(resourceKey2).orElseThrow(() -> {
+    private static <T> Holder.Reference<T> resolveKey(CommandContext<CommandSourceStack> commandContext, String string, ResourceKey<Registry<T>> resourceKey, DynamicCommandExceptionType dynamicCommandExceptionType) throws CommandSyntaxException {
+        ResourceKey<T> resourceKey2 = getRegistryKey(commandContext, string, resourceKey, dynamicCommandExceptionType);
+        return (Holder.Reference)getRegistry(commandContext, resourceKey).getHolder(resourceKey2).orElseThrow(() -> {
             return dynamicCommandExceptionType.create(resourceKey2.location());
         });
     }
 
-    public static Attribute getAttribute(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        ResourceKey<Attribute> resourceKey = getRegistryType(commandContext, string, Registry.ATTRIBUTE_REGISTRY, ERROR_UNKNOWN_ATTRIBUTE);
-        return (Attribute)getRegistry(commandContext, Registry.ATTRIBUTE_REGISTRY).getOptional(resourceKey).orElseThrow(() -> {
-            return ERROR_UNKNOWN_ATTRIBUTE.create(resourceKey.location());
-        });
+    public static Holder.Reference<ConfiguredFeature<?, ?>> getConfiguredFeature(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        return resolveKey(commandContext, string, Registry.CONFIGURED_FEATURE_REGISTRY, ERROR_INVALID_FEATURE);
     }
 
-    public static Holder<ConfiguredFeature<?, ?>> getConfiguredFeature(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        return getRegistryKeyType(commandContext, string, Registry.CONFIGURED_FEATURE_REGISTRY, ERROR_INVALID_FEATURE);
+    public static Holder.Reference<Structure> getStructure(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        return resolveKey(commandContext, string, Registry.STRUCTURE_REGISTRY, ERROR_INVALID_STRUCTURE);
     }
 
-    public static Holder<Structure> getStructure(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        return getRegistryKeyType(commandContext, string, Registry.STRUCTURE_REGISTRY, ERROR_INVALID_STRUCTURE);
-    }
-
-    public static Holder<StructureTemplatePool> getStructureTemplatePool(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        return getRegistryKeyType(commandContext, string, Registry.TEMPLATE_POOL_REGISTRY, ERROR_INVALID_TEMPLATE_POOL);
+    public static Holder.Reference<StructureTemplatePool> getStructureTemplatePool(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+        return resolveKey(commandContext, string, Registry.TEMPLATE_POOL_REGISTRY, ERROR_INVALID_TEMPLATE_POOL);
     }
 
     public ResourceKey<T> parse(StringReader stringReader) throws CommandSyntaxException {
@@ -108,7 +97,7 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
     }
 
     public static class Info<T> implements ArgumentTypeInfo<ResourceKeyArgument<T>, Info<T>.Template> {
-        public void serializeToNetwork(Template template, FriendlyByteBuf friendlyByteBuf) {
+        public void serializeToNetwork(Info<T>.Template template, FriendlyByteBuf friendlyByteBuf) {
             friendlyByteBuf.writeResourceLocation(template.registryKey.location());
         }
 
@@ -117,7 +106,7 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
             return new Template(ResourceKey.createRegistryKey(resourceLocation));
         }
 
-        public void serializeToJson(Template template, JsonObject jsonObject) {
+        public void serializeToJson(Info<T>.Template template, JsonObject jsonObject) {
             jsonObject.addProperty("registry", template.registryKey.location().toString());
         }
 

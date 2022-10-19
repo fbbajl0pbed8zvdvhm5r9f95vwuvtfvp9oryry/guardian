@@ -29,7 +29,7 @@ public class DisconnectedRealmsScreen extends RealmsScreen {
     public void init() {
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.setConnectedToRealms(false);
-        minecraft.getClientPackSource().clearServerPack();
+        minecraft.getDownloadedPackSource().clearServerPack();
         this.message = MultiLineLabel.create(this.font, this.reason, this.width - 50);
         int var10001 = this.message.getLineCount();
         Objects.requireNonNull(this.font);

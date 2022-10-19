@@ -1,13 +1,13 @@
 package net.minecraft.commands.arguments;
 
-import com.mojang.brigadier.context.ParsedArgument;
-import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
+import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.MessageSignature;
-import net.minecraft.network.chat.PreviewableCommand;
+import net.minecraft.network.chat.SignableCommand;
 
 public record ArgumentSignatures(List<Entry> entries) {
     public static final ArgumentSignatures EMPTY = new ArgumentSignatures(List.of());
@@ -22,13 +22,14 @@ public record ArgumentSignatures(List<Entry> entries) {
         this.entries = list;
     }
 
+    @Nullable
     public MessageSignature get(String string) {
         Iterator var2 = this.entries.iterator();
 
         Entry entry;
         do {
             if (!var2.hasNext()) {
-                return MessageSignature.EMPTY;
+                return null;
             }
 
             entry = (Entry)var2.next();
@@ -43,38 +44,12 @@ public record ArgumentSignatures(List<Entry> entries) {
         });
     }
 
-    public static boolean hasSignableArguments(PreviewableCommand<?> previewableCommand) {
-        return previewableCommand.arguments().stream().anyMatch((argument) -> {
-            return argument.previewType() instanceof SignedArgument;
-        });
-    }
-
-    public static ArgumentSignatures signCommand(PreviewableCommand<?> previewableCommand, Signer signer) {
-        List<Entry> list = collectPlainSignableArguments(previewableCommand).stream().map((pair) -> {
-            MessageSignature messageSignature = signer.sign((String)pair.getFirst(), (String)pair.getSecond());
-            return new Entry((String)pair.getFirst(), messageSignature);
-        }).toList();
+    public static ArgumentSignatures signCommand(SignableCommand<?> signableCommand, Signer signer) {
+        List<Entry> list = signableCommand.arguments().stream().map((argument) -> {
+            MessageSignature messageSignature = signer.sign(argument.value());
+            return messageSignature != null ? new Entry(argument.name(), messageSignature) : null;
+        }).filter(Objects::nonNull).toList();
         return new ArgumentSignatures(list);
-    }
-
-    public static List<Pair<String, String>> collectPlainSignableArguments(PreviewableCommand<?> previewableCommand) {
-        List<Pair<String, String>> list = new ArrayList();
-        Iterator var2 = previewableCommand.arguments().iterator();
-
-        while(var2.hasNext()) {
-            PreviewableCommand.Argument<?> argument = (PreviewableCommand.Argument)var2.next();
-            PreviewedArgument var5 = argument.previewType();
-            if (var5 instanceof SignedArgument<?> signedArgument) {
-                String string = getSignableText(signedArgument, argument.parsedValue());
-                list.add(Pair.of(argument.name(), string));
-            }
-        }
-
-        return list;
-    }
-
-    private static <T> String getSignableText(SignedArgument<T> signedArgument, ParsedArgument<?, ?> parsedArgument) {
-        return signedArgument.getSignableText(parsedArgument.getResult());
     }
 
     public List<Entry> entries() {
@@ -83,7 +58,7 @@ public record ArgumentSignatures(List<Entry> entries) {
 
     public static record Entry(String name, MessageSignature signature) {
         public Entry(FriendlyByteBuf friendlyByteBuf) {
-            this(friendlyByteBuf.readUtf(16), new MessageSignature(friendlyByteBuf));
+            this(friendlyByteBuf.readUtf(16), MessageSignature.read(friendlyByteBuf));
         }
 
         public Entry(String string, MessageSignature messageSignature) {
@@ -93,7 +68,7 @@ public record ArgumentSignatures(List<Entry> entries) {
 
         public void write(FriendlyByteBuf friendlyByteBuf) {
             friendlyByteBuf.writeUtf(this.name, 16);
-            this.signature.write(friendlyByteBuf);
+            MessageSignature.write(friendlyByteBuf, this.signature);
         }
 
         public String name() {
@@ -107,7 +82,8 @@ public record ArgumentSignatures(List<Entry> entries) {
 
     @FunctionalInterface
     public interface Signer {
-        MessageSignature sign(String var1, String var2);
+        @Nullable
+        MessageSignature sign(String var1);
     }
 }
 

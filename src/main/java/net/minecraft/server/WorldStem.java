@@ -1,21 +1,15 @@
 package net.minecraft.server;
 
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.server.packs.resources.CloseableResourceManager;
 import net.minecraft.world.level.storage.WorldData;
 
-public record WorldStem(CloseableResourceManager resourceManager, ReloadableServerResources dataPackResources, RegistryAccess.Frozen registryAccess, WorldData worldData) implements AutoCloseable {
-    public WorldStem(CloseableResourceManager closeableResourceManager, ReloadableServerResources reloadableServerResources, RegistryAccess.Frozen frozen, WorldData worldData) {
+public record WorldStem(CloseableResourceManager resourceManager, ReloadableServerResources dataPackResources, LayeredRegistryAccess<RegistryLayer> registries, WorldData worldData) implements AutoCloseable {
+    public WorldStem(CloseableResourceManager closeableResourceManager, ReloadableServerResources reloadableServerResources, LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess, WorldData worldData) {
         this.resourceManager = closeableResourceManager;
         this.dataPackResources = reloadableServerResources;
-        this.registryAccess = frozen;
+        this.registries = layeredRegistryAccess;
         this.worldData = worldData;
-    }
-
-    public static CompletableFuture<WorldStem> load(WorldLoader.InitConfig initConfig, WorldLoader.WorldDataSupplier<WorldData> worldDataSupplier, Executor executor, Executor executor2) {
-        return WorldLoader.load(initConfig, worldDataSupplier, WorldStem::new, executor, executor2);
     }
 
     public void close() {
@@ -30,8 +24,8 @@ public record WorldStem(CloseableResourceManager resourceManager, ReloadableServ
         return this.dataPackResources;
     }
 
-    public RegistryAccess.Frozen registryAccess() {
-        return this.registryAccess;
+    public LayeredRegistryAccess<RegistryLayer> registries() {
+        return this.registries;
     }
 
     public WorldData worldData() {

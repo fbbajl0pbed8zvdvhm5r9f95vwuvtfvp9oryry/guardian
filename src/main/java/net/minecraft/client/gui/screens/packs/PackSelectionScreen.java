@@ -5,8 +5,6 @@ import com.google.common.hash.Hashing;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
-import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.DirectoryStream;
@@ -42,6 +40,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.packs.resources.IoSupplier;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.slf4j.Logger;
 
@@ -60,16 +59,16 @@ public class PackSelectionScreen extends Screen {
     private long ticksToReload;
     private TransferableSelectionList availablePackList;
     private TransferableSelectionList selectedPackList;
-    private final File packDir;
+    private final Path packDir;
     private Button doneButton;
     private final Map<String, ResourceLocation> packIcons = Maps.newHashMap();
 
-    public PackSelectionScreen(Screen screen, PackRepository packRepository, Consumer<PackRepository> consumer, File file, Component component) {
+    public PackSelectionScreen(Screen screen, PackRepository packRepository, Consumer<PackRepository> consumer, Path path, Component component) {
         super(component);
         this.lastScreen = screen;
         this.model = new PackSelectionModel(this::populateLists, this::getPackIcon, packRepository, consumer);
-        this.packDir = file;
-        this.watcher = PackSelectionScreen.Watcher.create(file);
+        this.packDir = path;
+        this.watcher = PackSelectionScreen.Watcher.create(path);
     }
 
     public void onClose() {
@@ -94,7 +93,7 @@ public class PackSelectionScreen extends Screen {
             this.onClose();
         }));
         this.addRenderableWidget(new Button(this.width / 2 - 154, this.height - 48, 150, 20, Component.translatable("pack.openFolder"), (button) -> {
-            Util.getPlatform().openFile(this.packDir);
+            Util.getPlatform().openUri(this.packDir.toUri());
         }, new Button.OnTooltip() {
             public void onTooltip(Button button, PoseStack poseStack, int i, int j) {
                 PackSelectionScreen.this.renderTooltip(poseStack, PackSelectionScreen.DIRECTORY_BUTTON_TOOLTIP, i, j);
@@ -207,7 +206,7 @@ public class PackSelectionScreen extends Screen {
         String string = (String)list.stream().map(Path::getFileName).map(Path::toString).collect(Collectors.joining(", "));
         this.minecraft.setScreen(new ConfirmScreen((bl) -> {
             if (bl) {
-                copyPacks(this.minecraft, list, this.packDir.toPath());
+                copyPacks(this.minecraft, list, this.packDir);
                 this.reload();
             }
 
@@ -219,76 +218,68 @@ public class PackSelectionScreen extends Screen {
         try {
             PackResources packResources = pack.open();
 
-            ResourceLocation var5;
-            label84: {
-                ResourceLocation var8;
+            ResourceLocation var15;
+            label70: {
+                ResourceLocation var9;
                 try {
-                    InputStream inputStream = packResources.getRootResource("pack.png");
+                    IoSupplier<InputStream> ioSupplier = packResources.getRootResource("pack.png");
+                    if (ioSupplier == null) {
+                        var15 = DEFAULT_ICON;
+                        break label70;
+                    }
 
-                    label86: {
-                        try {
-                            if (inputStream != null) {
-                                String string = pack.getId();
-                                String var10003 = Util.sanitizeName(string, ResourceLocation::validPathChar);
-                                ResourceLocation resourceLocation = new ResourceLocation("minecraft", "pack/" + var10003 + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon");
-                                NativeImage nativeImage = NativeImage.read(inputStream);
-                                textureManager.register((ResourceLocation)resourceLocation, (AbstractTexture)(new DynamicTexture(nativeImage)));
-                                var8 = resourceLocation;
-                                break label86;
-                            }
+                    String string = pack.getId();
+                    String var10003 = Util.sanitizeName(string, ResourceLocation::validPathChar);
+                    ResourceLocation resourceLocation = new ResourceLocation("minecraft", "pack/" + var10003 + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon");
+                    InputStream inputStream = (InputStream)ioSupplier.get();
 
-                            var5 = DEFAULT_ICON;
-                        } catch (Throwable var11) {
-                            if (inputStream != null) {
-                                try {
-                                    inputStream.close();
-                                } catch (Throwable var10) {
-                                    var11.addSuppressed(var10);
-                                }
-                            }
-
-                            throw var11;
-                        }
-
+                    try {
+                        NativeImage nativeImage = NativeImage.read(inputStream);
+                        textureManager.register((ResourceLocation)resourceLocation, (AbstractTexture)(new DynamicTexture(nativeImage)));
+                        var9 = resourceLocation;
+                    } catch (Throwable var12) {
                         if (inputStream != null) {
-                            inputStream.close();
+                            try {
+                                inputStream.close();
+                            } catch (Throwable var11) {
+                                var12.addSuppressed(var11);
+                            }
                         }
-                        break label84;
+
+                        throw var12;
                     }
 
                     if (inputStream != null) {
                         inputStream.close();
                     }
-                } catch (Throwable var12) {
+                } catch (Throwable var13) {
                     if (packResources != null) {
                         try {
                             packResources.close();
-                        } catch (Throwable var9) {
-                            var12.addSuppressed(var9);
+                        } catch (Throwable var10) {
+                            var13.addSuppressed(var10);
                         }
                     }
 
-                    throw var12;
+                    throw var13;
                 }
 
                 if (packResources != null) {
                     packResources.close();
                 }
 
-                return var8;
+                return var9;
             }
 
             if (packResources != null) {
                 packResources.close();
             }
 
-            return var5;
-        } catch (FileNotFoundException var13) {
+            return var15;
         } catch (Exception var14) {
             LOGGER.warn((String)"Failed to load icon from pack {}", (Object)pack.getId(), (Object)var14);
+            return DEFAULT_ICON;
         }
-
-        return DEFAULT_ICON;
     }
 
     private ResourceLocation getPackIcon(Pack pack) {
@@ -308,21 +299,21 @@ public class PackSelectionScreen extends Screen {
         private final WatchService watcher;
         private final Path packPath;
 
-        public Watcher(File file) throws IOException {
-            this.packPath = file.toPath();
-            this.watcher = this.packPath.getFileSystem().newWatchService();
+        public Watcher(Path path) throws IOException {
+            this.packPath = path;
+            this.watcher = path.getFileSystem().newWatchService();
 
             try {
-                this.watchDir(this.packPath);
-                DirectoryStream<Path> directoryStream = Files.newDirectoryStream(this.packPath);
+                this.watchDir(path);
+                DirectoryStream<Path> directoryStream = Files.newDirectoryStream(path);
 
                 try {
                     Iterator var3 = directoryStream.iterator();
 
                     while(var3.hasNext()) {
-                        Path path = (Path)var3.next();
-                        if (Files.isDirectory(path, new LinkOption[]{LinkOption.NOFOLLOW_LINKS})) {
-                            this.watchDir(path);
+                        Path path2 = (Path)var3.next();
+                        if (Files.isDirectory(path2, new LinkOption[]{LinkOption.NOFOLLOW_LINKS})) {
+                            this.watchDir(path2);
                         }
                     }
                 } catch (Throwable var6) {
@@ -348,11 +339,11 @@ public class PackSelectionScreen extends Screen {
         }
 
         @Nullable
-        public static Watcher create(File file) {
+        public static Watcher create(Path path) {
             try {
-                return new Watcher(file);
+                return new Watcher(path);
             } catch (IOException var2) {
-                PackSelectionScreen.LOGGER.warn((String)"Failed to initialize pack directory {} monitoring", (Object)file, (Object)var2);
+                PackSelectionScreen.LOGGER.warn((String)"Failed to initialize pack directory {} monitoring", (Object)path, (Object)var2);
                 return null;
             }
         }

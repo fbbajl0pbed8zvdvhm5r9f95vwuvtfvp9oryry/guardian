@@ -49,7 +49,7 @@ public class ChatSelectionScreen extends Screen {
     private ChatSelectionList chatSelectionList;
     final ChatReportBuilder report;
     private final Consumer<ChatReportBuilder> onSelected;
-    private ChatSelectionLogFiller<LoggedChatMessage.Player> chatLogFiller;
+    private ChatSelectionLogFiller chatLogFiller;
     @Nullable
     private List<FormattedCharSequence> tooltip;
 
@@ -62,7 +62,7 @@ public class ChatSelectionScreen extends Screen {
     }
 
     protected void init() {
-        this.chatLogFiller = new ChatSelectionLogFiller(this.reportingContext.chatLog(), this::canReport, LoggedChatMessage.Player.class);
+        this.chatLogFiller = new ChatSelectionLogFiller(this.reportingContext, this::canReport);
         this.contextInfoLabel = MultiLineLabel.create(this.font, CONTEXT_INFO, this.width - 16);
         Minecraft var10004 = this.minecraft;
         int var10005 = this.contextInfoLabel.getLineCount() + 1;
@@ -137,7 +137,7 @@ public class ChatSelectionScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    public class ChatSelectionList extends ObjectSelectionList<Entry> implements ChatSelectionLogFiller.Output<LoggedChatMessage.Player> {
+    public class ChatSelectionList extends ObjectSelectionList<Entry> implements ChatSelectionLogFiller.Output {
         @Nullable
         private Heading previousHeading;
 
@@ -249,7 +249,7 @@ public class ChatSelectionScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         public class MessageEntry extends Entry {
-            private static final ResourceLocation CHECKMARK_TEXTURE = new ResourceLocation("realms", "textures/gui/realms/checkmark.png");
+            private static final ResourceLocation CHECKMARK_TEXTURE = new ResourceLocation("minecraft", "textures/gui/checkmark.png");
             private static final int CHECKMARK_WIDTH = 9;
             private static final int CHECKMARK_HEIGHT = 8;
             private static final int INDENT_AMOUNT = 11;

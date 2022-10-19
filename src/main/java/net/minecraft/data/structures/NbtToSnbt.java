@@ -9,26 +9,29 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.Iterator;
 import javax.annotation.Nullable;
 import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
 import org.slf4j.Logger;
 
 public class NbtToSnbt implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final DataGenerator generator;
+    private final Iterable<Path> inputFolders;
+    private final PackOutput output;
 
-    public NbtToSnbt(DataGenerator dataGenerator) {
-        this.generator = dataGenerator;
+    public NbtToSnbt(PackOutput packOutput, Collection<Path> collection) {
+        this.inputFolders = collection;
+        this.output = packOutput;
     }
 
     public void run(CachedOutput cachedOutput) throws IOException {
-        Path path = this.generator.getOutputFolder();
-        Iterator var3 = this.generator.getInputFolders().iterator();
+        Path path = this.output.getOutputFolder();
+        Iterator var3 = this.inputFolders.iterator();
 
         while(var3.hasNext()) {
             Path path2 = (Path)var3.next();

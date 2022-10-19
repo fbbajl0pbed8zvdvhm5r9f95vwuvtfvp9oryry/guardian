@@ -43,7 +43,7 @@ public interface AbuseReportSender {
 
         public CompletableFuture<Unit> send(UUID uUID, AbuseReport abuseReport) {
             return CompletableFuture.supplyAsync(() -> {
-                AbuseReportRequest abuseReportRequest = new AbuseReportRequest(uUID, abuseReport, this.environment.clientInfo(), this.environment.thirdPartyServerInfo(), this.environment.realmInfo());
+                AbuseReportRequest abuseReportRequest = new AbuseReportRequest(1, uUID, abuseReport, this.environment.clientInfo(), this.environment.thirdPartyServerInfo(), this.environment.realmInfo());
 
                 Component component2;
                 try {

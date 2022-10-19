@@ -18,8 +18,8 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
@@ -30,11 +30,13 @@ public class SnbtToNbt implements DataProvider {
     @Nullable
     private static final Path DUMP_SNBT_TO = null;
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final DataGenerator generator;
+    private final PackOutput output;
+    private final Iterable<Path> inputFolders;
     private final List<Filter> filters = Lists.newArrayList();
 
-    public SnbtToNbt(DataGenerator dataGenerator) {
-        this.generator = dataGenerator;
+    public SnbtToNbt(PackOutput packOutput, Iterable<Path> iterable) {
+        this.output = packOutput;
+        this.inputFolders = iterable;
     }
 
     public SnbtToNbt addFilter(Filter filter) {
@@ -54,9 +56,9 @@ public class SnbtToNbt implements DataProvider {
     }
 
     public void run(CachedOutput cachedOutput) throws IOException {
-        Path path = this.generator.getOutputFolder();
+        Path path = this.output.getOutputFolder();
         List<CompletableFuture<TaskResult>> list = Lists.newArrayList();
-        Iterator var4 = this.generator.getInputFolders().iterator();
+        Iterator var4 = this.inputFolders.iterator();
 
         while(var4.hasNext()) {
             Path path2 = (Path)var4.next();

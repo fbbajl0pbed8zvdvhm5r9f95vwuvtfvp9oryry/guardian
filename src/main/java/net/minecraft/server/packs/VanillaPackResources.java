@@ -1,262 +1,132 @@
 package net.minecraft.server.packs;
 
-import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
-import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.net.URL;
-import java.nio.file.FileSystemAlreadyExistsException;
-import java.nio.file.FileSystemNotFoundException;
-import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
-import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Enumeration;
-import java.util.Locale;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.Predicate;
-import java.util.stream.Stream;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
+import net.minecraft.FileUtil;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
-import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
+import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import org.slf4j.Logger;
 
 public class VanillaPackResources implements PackResources {
-    @Nullable
-    public static Path generatedDir;
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static Class<?> clientObject;
-    private static final Map<PackType, Path> ROOT_DIR_BY_TYPE = (Map)Util.make(() -> {
-        Class var0 = VanillaPackResources.class;
-        synchronized(VanillaPackResources.class) {
-            ImmutableMap.Builder<PackType, Path> builder = ImmutableMap.builder();
-            PackType[] var2 = PackType.values();
-            int var3 = var2.length;
+    private final BuiltInMetadata metadata;
+    private final Set<String> namespaces;
+    private final List<Path> rootPaths;
+    private final Map<PackType, List<Path>> pathsForType;
 
-            for(int var4 = 0; var4 < var3; ++var4) {
-                PackType packType = var2[var4];
-                String string = "/" + packType.getDirectory() + "/.mcassetsroot";
-                URL uRL = VanillaPackResources.class.getResource(string);
-                if (uRL == null) {
-                    LOGGER.error((String)"File {} does not exist in classpath", (Object)string);
+    VanillaPackResources(BuiltInMetadata builtInMetadata, Set<String> set, List<Path> list, Map<PackType, List<Path>> map) {
+        this.metadata = builtInMetadata;
+        this.namespaces = set;
+        this.rootPaths = list;
+        this.pathsForType = map;
+    }
+
+    @Nullable
+    public IoSupplier<InputStream> getRootResource(String... strings) {
+        FileUtil.validatePath(strings);
+        List<String> list = List.of(strings);
+        Iterator var3 = this.rootPaths.iterator();
+
+        Path path2;
+        do {
+            if (!var3.hasNext()) {
+                return null;
+            }
+
+            Path path = (Path)var3.next();
+            path2 = FileUtil.resolvePath(path, list);
+        } while(!Files.exists(path2, new LinkOption[0]) || !PathPackResources.validatePath(path2));
+
+        return IoSupplier.create(path2);
+    }
+
+    public void listRawPaths(PackType packType, ResourceLocation resourceLocation, Consumer<Path> consumer) {
+        FileUtil.decomposePath(resourceLocation.getPath()).get().ifLeft((list) -> {
+            String string = resourceLocation.getNamespace();
+            Iterator var6 = ((List)this.pathsForType.get(packType)).iterator();
+
+            while(var6.hasNext()) {
+                Path path = (Path)var6.next();
+                Path path2 = path.resolve(string);
+                consumer.accept(FileUtil.resolvePath(path2, list));
+            }
+
+        }).ifRight((partialResult) -> {
+            LOGGER.error((String)"Invalid path {}: {}", (Object)resourceLocation, (Object)partialResult.message());
+        });
+    }
+
+    public void listResources(PackType packType, String string, String string2, PackResources.ResourceOutput resourceOutput) {
+        FileUtil.decomposePath(string2).get().ifLeft((list) -> {
+            List<Path> list2 = (List)this.pathsForType.get(packType);
+            int i = list2.size();
+            if (i == 1) {
+                getResources(resourceOutput, string, (Path)list2.get(0), list);
+            } else if (i > 1) {
+                Map<ResourceLocation, IoSupplier<InputStream>> map = new HashMap();
+
+                for(int j = 0; j < i - 1; ++j) {
+                    Objects.requireNonNull(map);
+                    getResources(map::putIfAbsent, string, (Path)list2.get(j), list);
+                }
+
+                Path path = (Path)list2.get(i - 1);
+                if (map.isEmpty()) {
+                    getResources(resourceOutput, string, path, list);
                 } else {
-                    try {
-                        URI uRI = uRL.toURI();
-                        String string2 = uRI.getScheme();
-                        if (!"jar".equals(string2) && !"file".equals(string2)) {
-                            LOGGER.warn((String)"Assets URL '{}' uses unexpected schema", (Object)uRI);
-                        }
-
-                        Path path = safeGetPath(uRI);
-                        builder.put(packType, path.getParent());
-                    } catch (Exception var12) {
-                        LOGGER.error((String)"Couldn't resolve path to vanilla assets", (Throwable)var12);
-                    }
+                    Objects.requireNonNull(map);
+                    getResources(map::putIfAbsent, string, path, list);
+                    map.forEach(resourceOutput);
                 }
             }
 
-            return builder.build();
-        }
-    });
-    public final PackMetadataSection packMetadata;
-    public final Set<String> namespaces;
-
-    private static Path safeGetPath(URI uRI) throws IOException {
-        try {
-            return Paths.get(uRI);
-        } catch (FileSystemNotFoundException var3) {
-        } catch (Throwable var4) {
-            LOGGER.warn((String)"Unable to get path for: {}", (Object)uRI, (Object)var4);
-        }
-
-        try {
-            FileSystems.newFileSystem(uRI, Collections.emptyMap());
-        } catch (FileSystemAlreadyExistsException var2) {
-        }
-
-        return Paths.get(uRI);
+        }).ifRight((partialResult) -> {
+            LOGGER.error((String)"Invalid path {}: {}", (Object)string2, (Object)partialResult.message());
+        });
     }
 
-    public VanillaPackResources(PackMetadataSection packMetadataSection, String... strings) {
-        this.packMetadata = packMetadataSection;
-        this.namespaces = ImmutableSet.copyOf((Object[])strings);
-    }
-
-    public InputStream getRootResource(String string) throws IOException {
-        if (!string.contains("/") && !string.contains("\\")) {
-            if (generatedDir != null) {
-                Path path = generatedDir.resolve(string);
-                if (Files.exists(path, new LinkOption[0])) {
-                    return Files.newInputStream(path);
-                }
-            }
-
-            return this.getResourceAsStream(string);
-        } else {
-            throw new IllegalArgumentException("Root resources can only be filenames, not paths (no / allowed!)");
-        }
-    }
-
-    public InputStream getResource(PackType packType, ResourceLocation resourceLocation) throws IOException {
-        InputStream inputStream = this.getResourceAsStream(packType, resourceLocation);
-        if (inputStream != null) {
-            return inputStream;
-        } else {
-            throw new FileNotFoundException(resourceLocation.getPath());
-        }
-    }
-
-    public Collection<ResourceLocation> getResources(PackType packType, String string, String string2, Predicate<ResourceLocation> predicate) {
-        Set<ResourceLocation> set = Sets.newHashSet();
-        if (generatedDir != null) {
-            try {
-                getResources(set, string, generatedDir.resolve(packType.getDirectory()), string2, predicate);
-            } catch (IOException var12) {
-            }
-
-            if (packType == PackType.CLIENT_RESOURCES) {
-                Enumeration<URL> enumeration = null;
-
-                try {
-                    enumeration = clientObject.getClassLoader().getResources(packType.getDirectory() + "/");
-                } catch (IOException var11) {
-                }
-
-                while(enumeration != null && enumeration.hasMoreElements()) {
-                    try {
-                        URI uRI = ((URL)enumeration.nextElement()).toURI();
-                        if ("file".equals(uRI.getScheme())) {
-                            getResources(set, string, Paths.get(uRI), string2, predicate);
-                        }
-                    } catch (IOException | URISyntaxException var10) {
-                    }
-                }
-            }
-        }
-
-        try {
-            Path path = (Path)ROOT_DIR_BY_TYPE.get(packType);
-            if (path != null) {
-                getResources(set, string, path, string2, predicate);
-            } else {
-                LOGGER.error((String)"Can't access assets root for type: {}", (Object)packType);
-            }
-        } catch (NoSuchFileException | FileNotFoundException var8) {
-        } catch (IOException var9) {
-            LOGGER.error((String)"Couldn't get a list of all vanilla resources", (Throwable)var9);
-        }
-
-        return set;
-    }
-
-    private static void getResources(Collection<ResourceLocation> collection, String string, Path path, String string2, Predicate<ResourceLocation> predicate) throws IOException {
+    private static void getResources(PackResources.ResourceOutput resourceOutput, String string, Path path, List<String> list) {
         Path path2 = path.resolve(string);
-        Stream<Path> stream = Files.walk(path2.resolve(string2));
-
-        try {
-            Stream var10000 = stream.filter((pathx) -> {
-                return !pathx.endsWith(".mcmeta") && Files.isRegularFile(pathx, new LinkOption[0]);
-            }).mapMulti((path2x, consumer) -> {
-                String string2 = path2.relativize(path2x).toString().replaceAll("\\\\", "/");
-                ResourceLocation resourceLocation = ResourceLocation.tryBuild(string, string2);
-                if (resourceLocation == null) {
-                    Util.logAndPauseIfInIde(String.format(Locale.ROOT, "Invalid path in datapack: %s:%s, ignoring", string, string2));
-                } else {
-                    consumer.accept(resourceLocation);
-                }
-
-            }).filter(predicate);
-            Objects.requireNonNull(collection);
-            var10000.forEach(collection::add);
-        } catch (Throwable var10) {
-            if (stream != null) {
-                try {
-                    stream.close();
-                } catch (Throwable var9) {
-                    var10.addSuppressed(var9);
-                }
-            }
-
-            throw var10;
-        }
-
-        if (stream != null) {
-            stream.close();
-        }
-
+        PathPackResources.listPath(string, path2, list, resourceOutput);
     }
 
     @Nullable
-    protected InputStream getResourceAsStream(PackType packType, ResourceLocation resourceLocation) {
-        String string = createPath(packType, resourceLocation);
-        if (generatedDir != null) {
-            Path var10000 = generatedDir;
-            String var10001 = packType.getDirectory();
-            Path path = var10000.resolve(var10001 + "/" + resourceLocation.getNamespace() + "/" + resourceLocation.getPath());
-            if (Files.exists(path, new LinkOption[0])) {
-                try {
-                    return Files.newInputStream(path);
-                } catch (IOException var7) {
+    public IoSupplier<InputStream> getResource(PackType packType, ResourceLocation resourceLocation) {
+        return (IoSupplier)FileUtil.decomposePath(resourceLocation.getPath()).get().map((list) -> {
+            String string = resourceLocation.getNamespace();
+            Iterator var5 = ((List)this.pathsForType.get(packType)).iterator();
+
+            Path path2;
+            do {
+                if (!var5.hasNext()) {
+                    return null;
                 }
-            }
-        }
 
-        try {
-            URL uRL = VanillaPackResources.class.getResource(string);
-            return isResourceUrlValid(string, uRL) ? uRL.openStream() : null;
-        } catch (IOException var6) {
-            return VanillaPackResources.class.getResourceAsStream(string);
-        }
-    }
+                Path path = (Path)var5.next();
+                path2 = FileUtil.resolvePath(path.resolve(string), list);
+            } while(!Files.exists(path2, new LinkOption[0]) || !PathPackResources.validatePath(path2));
 
-    private static String createPath(PackType packType, ResourceLocation resourceLocation) {
-        String var10000 = packType.getDirectory();
-        return "/" + var10000 + "/" + resourceLocation.getNamespace() + "/" + resourceLocation.getPath();
-    }
-
-    private static boolean isResourceUrlValid(String string, @Nullable URL uRL) throws IOException {
-        return uRL != null && (uRL.getProtocol().equals("jar") || FolderPackResources.validatePath(new File(uRL.getFile()), string));
-    }
-
-    @Nullable
-    protected InputStream getResourceAsStream(String string) {
-        return VanillaPackResources.class.getResourceAsStream("/" + string);
-    }
-
-    public boolean hasResource(PackType packType, ResourceLocation resourceLocation) {
-        String string = createPath(packType, resourceLocation);
-        if (generatedDir != null) {
-            Path var10000 = generatedDir;
-            String var10001 = packType.getDirectory();
-            Path path = var10000.resolve(var10001 + "/" + resourceLocation.getNamespace() + "/" + resourceLocation.getPath());
-            if (Files.exists(path, new LinkOption[0])) {
-                return true;
-            }
-        }
-
-        try {
-            URL uRL = VanillaPackResources.class.getResource(string);
-            return isResourceUrlValid(string, uRL);
-        } catch (IOException var5) {
-            return false;
-        }
+            return IoSupplier.create(path2);
+        }, (partialResult) -> {
+            LOGGER.error((String)"Invalid path {}: {}", (Object)resourceLocation, (Object)partialResult.message());
+            return null;
+        });
     }
 
     public Set<String> getNamespaces(PackType packType) {
@@ -264,53 +134,57 @@ public class VanillaPackResources implements PackResources {
     }
 
     @Nullable
-    public <T> T getMetadataSection(MetadataSectionSerializer<T> metadataSectionSerializer) throws IOException {
-        try {
-            InputStream inputStream = this.getRootResource("pack.mcmeta");
+    public <T> T getMetadataSection(MetadataSectionSerializer<T> metadataSectionSerializer) {
+        IoSupplier<InputStream> ioSupplier = this.getRootResource("pack.mcmeta");
+        if (ioSupplier != null) {
+            try {
+                InputStream inputStream = (InputStream)ioSupplier.get();
 
-            label51: {
-                Object var4;
-                try {
-                    if (inputStream == null) {
-                        break label51;
-                    }
-
-                    T object = AbstractPackResources.getMetadataFromStream(metadataSectionSerializer, inputStream);
-                    if (object == null) {
-                        break label51;
-                    }
-
-                    var4 = object;
-                } catch (Throwable var6) {
-                    if (inputStream != null) {
-                        try {
-                            inputStream.close();
-                        } catch (Throwable var5) {
-                            var6.addSuppressed(var5);
+                Object var5;
+                label54: {
+                    try {
+                        T object = AbstractPackResources.getMetadataFromStream(metadataSectionSerializer, inputStream);
+                        if (object != null) {
+                            var5 = object;
+                            break label54;
                         }
+                    } catch (Throwable var7) {
+                        if (inputStream != null) {
+                            try {
+                                inputStream.close();
+                            } catch (Throwable var6) {
+                                var7.addSuppressed(var6);
+                            }
+                        }
+
+                        throw var7;
                     }
 
-                    throw var6;
+                    if (inputStream != null) {
+                        inputStream.close();
+                    }
+
+                    return this.metadata.get(metadataSectionSerializer);
                 }
 
                 if (inputStream != null) {
                     inputStream.close();
                 }
 
-                return var4;
+                return var5;
+            } catch (IOException var8) {
             }
-
-            if (inputStream != null) {
-                inputStream.close();
-            }
-        } catch (FileNotFoundException | RuntimeException var7) {
         }
 
-        return metadataSectionSerializer == PackMetadataSection.SERIALIZER ? this.packMetadata : null;
+        return this.metadata.get(metadataSectionSerializer);
     }
 
-    public String getName() {
-        return "Default";
+    public String packId() {
+        return "vanilla";
+    }
+
+    public boolean isBuiltin() {
+        return true;
     }
 
     public void close() {
@@ -318,9 +192,9 @@ public class VanillaPackResources implements PackResources {
 
     public ResourceProvider asProvider() {
         return (resourceLocation) -> {
-            return Optional.of(new Resource(this.getName(), () -> {
-                return this.getResource(PackType.CLIENT_RESOURCES, resourceLocation);
-            }));
+            return Optional.ofNullable(this.getResource(PackType.CLIENT_RESOURCES, resourceLocation)).map((ioSupplier) -> {
+                return new Resource(this, ioSupplier);
+            });
         };
     }
 }

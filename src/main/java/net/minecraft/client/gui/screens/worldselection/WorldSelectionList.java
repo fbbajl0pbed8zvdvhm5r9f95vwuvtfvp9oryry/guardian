@@ -5,6 +5,7 @@ import com.google.common.hash.Hashing;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStream;
@@ -54,9 +55,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.WorldStem;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageException;
 import net.minecraft.world.level.storage.LevelStorageSource;
@@ -548,50 +548,34 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
                 LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess(this.summary.getLevelId());
 
                 try {
-                    WorldStem worldStem = this.minecraft.createWorldOpenFlows().loadWorldStem(levelStorageAccess, false);
-
-                    try {
-                        WorldGenSettings worldGenSettings = worldStem.worldData().worldGenSettings();
-                        Path path = CreateWorldScreen.createTempDataPackDirFromExistingWorld(levelStorageAccess.getLevelPath(LevelResource.DATAPACK_DIR), this.minecraft);
-                        if (worldGenSettings.isOldCustomizedWorld()) {
-                            this.minecraft.setScreen(new ConfirmScreen((bl) -> {
-                                this.minecraft.setScreen((Screen)(bl ? CreateWorldScreen.createFromExisting(this.screen, worldStem, path) : this.screen));
-                            }, Component.translatable("selectWorld.recreate.customized.title"), Component.translatable("selectWorld.recreate.customized.text"), CommonComponents.GUI_PROCEED, CommonComponents.GUI_CANCEL));
-                        } else {
-                            this.minecraft.setScreen(CreateWorldScreen.createFromExisting(this.screen, worldStem, path));
-                        }
-                    } catch (Throwable var7) {
-                        if (worldStem != null) {
-                            try {
-                                worldStem.close();
-                            } catch (Throwable var6) {
-                                var7.addSuppressed(var6);
-                            }
-                        }
-
-                        throw var7;
+                    Pair<LevelSettings, WorldCreationContext> pair = this.minecraft.createWorldOpenFlows().recreateWorldData(levelStorageAccess);
+                    LevelSettings levelSettings = (LevelSettings)pair.getFirst();
+                    WorldCreationContext worldCreationContext = (WorldCreationContext)pair.getSecond();
+                    Path path = CreateWorldScreen.createTempDataPackDirFromExistingWorld(levelStorageAccess.getLevelPath(LevelResource.DATAPACK_DIR), this.minecraft);
+                    if (worldCreationContext.options().isOldCustomizedWorld()) {
+                        this.minecraft.setScreen(new ConfirmScreen((bl) -> {
+                            this.minecraft.setScreen((Screen)(bl ? CreateWorldScreen.createFromExisting(this.screen, levelSettings, worldCreationContext, path) : this.screen));
+                        }, Component.translatable("selectWorld.recreate.customized.title"), Component.translatable("selectWorld.recreate.customized.text"), CommonComponents.GUI_PROCEED, CommonComponents.GUI_CANCEL));
+                    } else {
+                        this.minecraft.setScreen(CreateWorldScreen.createFromExisting(this.screen, levelSettings, worldCreationContext, path));
                     }
-
-                    if (worldStem != null) {
-                        worldStem.close();
-                    }
-                } catch (Throwable var8) {
+                } catch (Throwable var7) {
                     if (levelStorageAccess != null) {
                         try {
                             levelStorageAccess.close();
-                        } catch (Throwable var5) {
-                            var8.addSuppressed(var5);
+                        } catch (Throwable var6) {
+                            var7.addSuppressed(var6);
                         }
                     }
 
-                    throw var8;
+                    throw var7;
                 }
 
                 if (levelStorageAccess != null) {
                     levelStorageAccess.close();
                 }
-            } catch (Exception var9) {
-                WorldSelectionList.LOGGER.error((String)"Unable to recreate world", (Throwable)var9);
+            } catch (Exception var8) {
+                WorldSelectionList.LOGGER.error((String)"Unable to recreate world", (Throwable)var8);
                 this.minecraft.setScreen(new AlertScreen(() -> {
                     this.minecraft.setScreen(this.screen);
                 }, Component.translatable("selectWorld.recreate.error.title"), Component.translatable("selectWorld.recreate.error.text")));

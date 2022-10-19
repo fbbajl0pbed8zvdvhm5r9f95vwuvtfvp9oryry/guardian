@@ -8,11 +8,11 @@ import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
-public record GuiMessage(int addedTime, Component content, @Nullable MessageSignature headerSignature, @Nullable GuiMessageTag tag) {
+public record GuiMessage(int addedTime, Component content, @Nullable MessageSignature signature, @Nullable GuiMessageTag tag) {
     public GuiMessage(int i, Component component, @Nullable MessageSignature messageSignature, @Nullable GuiMessageTag guiMessageTag) {
         this.addedTime = i;
         this.content = component;
-        this.headerSignature = messageSignature;
+        this.signature = messageSignature;
         this.tag = guiMessageTag;
     }
 
@@ -25,8 +25,8 @@ public record GuiMessage(int addedTime, Component content, @Nullable MessageSign
     }
 
     @Nullable
-    public MessageSignature headerSignature() {
-        return this.headerSignature;
+    public MessageSignature signature() {
+        return this.signature;
     }
 
     @Nullable

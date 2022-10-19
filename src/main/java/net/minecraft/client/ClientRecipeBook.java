@@ -18,9 +18,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
 import net.minecraft.core.Registry;
 import net.minecraft.stats.RecipeBook;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+import net.minecraft.world.item.crafting.CookingBookCategory;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import org.slf4j.Logger;
@@ -82,41 +82,76 @@ public class ClientRecipeBook extends RecipeBook {
     }
 
     private static RecipeBookCategories getCategory(Recipe<?> recipe) {
-        RecipeType<?> recipeType = recipe.getType();
-        if (recipeType == RecipeType.CRAFTING) {
-            ItemStack itemStack = recipe.getResultItem();
-            CreativeModeTab creativeModeTab = itemStack.getItem().getItemCategory();
-            if (creativeModeTab == CreativeModeTab.TAB_BUILDING_BLOCKS) {
-                return RecipeBookCategories.CRAFTING_BUILDING_BLOCKS;
-            } else if (creativeModeTab != CreativeModeTab.TAB_TOOLS && creativeModeTab != CreativeModeTab.TAB_COMBAT) {
-                return creativeModeTab == CreativeModeTab.TAB_REDSTONE ? RecipeBookCategories.CRAFTING_REDSTONE : RecipeBookCategories.CRAFTING_MISC;
-            } else {
-                return RecipeBookCategories.CRAFTING_EQUIPMENT;
+        RecipeBookCategories var4;
+        if (recipe instanceof CraftingRecipe) {
+            CraftingRecipe craftingRecipe = (CraftingRecipe)recipe;
+            switch (craftingRecipe.category()) {
+                case BUILDING:
+                    var4 = RecipeBookCategories.CRAFTING_BUILDING_BLOCKS;
+                    break;
+                case EQUIPMENT:
+                    var4 = RecipeBookCategories.CRAFTING_EQUIPMENT;
+                    break;
+                case REDSTONE:
+                    var4 = RecipeBookCategories.CRAFTING_REDSTONE;
+                    break;
+                case MISC:
+                    var4 = RecipeBookCategories.CRAFTING_MISC;
+                    break;
+                default:
+                    throw new IncompatibleClassChangeError();
             }
-        } else if (recipeType == RecipeType.SMELTING) {
-            if (recipe.getResultItem().getItem().isEdible()) {
-                return RecipeBookCategories.FURNACE_FOOD;
-            } else {
-                return recipe.getResultItem().getItem() instanceof BlockItem ? RecipeBookCategories.FURNACE_BLOCKS : RecipeBookCategories.FURNACE_MISC;
-            }
-        } else if (recipeType == RecipeType.BLASTING) {
-            return recipe.getResultItem().getItem() instanceof BlockItem ? RecipeBookCategories.BLAST_FURNACE_BLOCKS : RecipeBookCategories.BLAST_FURNACE_MISC;
-        } else if (recipeType == RecipeType.SMOKING) {
-            return RecipeBookCategories.SMOKER_FOOD;
-        } else if (recipeType == RecipeType.STONECUTTING) {
-            return RecipeBookCategories.STONECUTTER;
-        } else if (recipeType == RecipeType.CAMPFIRE_COOKING) {
-            return RecipeBookCategories.CAMPFIRE;
-        } else if (recipeType == RecipeType.SMITHING) {
-            return RecipeBookCategories.SMITHING;
+
+            return var4;
         } else {
-            Logger var10000 = LOGGER;
-            Object var10002 = LogUtils.defer(() -> {
-                return Registry.RECIPE_TYPE.getKey(recipe.getType());
-            });
-            Objects.requireNonNull(recipe);
-            var10000.warn("Unknown recipe category: {}/{}", var10002, LogUtils.defer(recipe::getId));
-            return RecipeBookCategories.UNKNOWN;
+            RecipeType<?> recipeType = recipe.getType();
+            if (recipe instanceof AbstractCookingRecipe) {
+                AbstractCookingRecipe abstractCookingRecipe = (AbstractCookingRecipe)recipe;
+                CookingBookCategory cookingBookCategory = abstractCookingRecipe.category();
+                if (recipeType == RecipeType.SMELTING) {
+                    switch (cookingBookCategory) {
+                        case BLOCKS:
+                            var4 = RecipeBookCategories.FURNACE_BLOCKS;
+                            break;
+                        case FOOD:
+                            var4 = RecipeBookCategories.FURNACE_FOOD;
+                            break;
+                        case MISC:
+                            var4 = RecipeBookCategories.FURNACE_MISC;
+                            break;
+                        default:
+                            throw new IncompatibleClassChangeError();
+                    }
+
+                    return var4;
+                }
+
+                if (recipeType == RecipeType.BLASTING) {
+                    return cookingBookCategory == CookingBookCategory.BLOCKS ? RecipeBookCategories.BLAST_FURNACE_BLOCKS : RecipeBookCategories.BLAST_FURNACE_MISC;
+                }
+
+                if (recipeType == RecipeType.SMOKING) {
+                    return RecipeBookCategories.SMOKER_FOOD;
+                }
+
+                if (recipeType == RecipeType.CAMPFIRE_COOKING) {
+                    return RecipeBookCategories.CAMPFIRE;
+                }
+            }
+
+            if (recipeType == RecipeType.STONECUTTING) {
+                return RecipeBookCategories.STONECUTTER;
+            } else if (recipeType == RecipeType.SMITHING) {
+                return RecipeBookCategories.SMITHING;
+            } else {
+                Logger var10000 = LOGGER;
+                Object var10002 = LogUtils.defer(() -> {
+                    return Registry.RECIPE_TYPE.getKey(recipe.getType());
+                });
+                Objects.requireNonNull(recipe);
+                var10000.warn("Unknown recipe category: {}/{}", var10002, LogUtils.defer(recipe::getId));
+                return RecipeBookCategories.UNKNOWN;
+            }
         }
     }
 

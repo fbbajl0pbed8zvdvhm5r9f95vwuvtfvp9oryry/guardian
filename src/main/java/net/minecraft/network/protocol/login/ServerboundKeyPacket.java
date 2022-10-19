@@ -10,7 +10,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
-import net.minecraft.world.entity.player.ProfilePublicKey;
+import net.minecraft.util.SignatureValidator;
 
 public class ServerboundKeyPacket implements Packet<ServerLoginPacketListener> {
     private final byte[] keybytes;
@@ -44,11 +44,11 @@ public class ServerboundKeyPacket implements Packet<ServerLoginPacketListener> {
         return Crypt.decryptByteToSecretKey(privateKey, this.keybytes);
     }
 
-    public boolean isChallengeSignatureValid(byte[] bs, ProfilePublicKey profilePublicKey) {
+    public boolean isChallengeSignatureValid(byte[] bs, SignatureValidator signatureValidator) {
         return (Boolean)this.nonceOrSaltSignature.map((bsx) -> {
             return false;
         }, (saltSignaturePair) -> {
-            return profilePublicKey.createSignatureValidator().validate((output) -> {
+            return signatureValidator.validate((output) -> {
                 output.update(bs);
                 output.update(saltSignaturePair.saltAsBytes());
             }, saltSignaturePair.signature());

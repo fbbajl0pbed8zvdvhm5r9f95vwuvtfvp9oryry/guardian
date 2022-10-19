@@ -15,8 +15,8 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.core.Registry;
 import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
 import net.minecraft.data.models.blockstates.BlockStateGenerator;
 import net.minecraft.data.models.model.DelegatedModel;
 import net.minecraft.data.models.model.ModelLocationUtils;
@@ -27,12 +27,12 @@ import org.slf4j.Logger;
 
 public class ModelProvider implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final DataGenerator.PathProvider blockStatePathProvider;
-    private final DataGenerator.PathProvider modelPathProvider;
+    private final PackOutput.PathProvider blockStatePathProvider;
+    private final PackOutput.PathProvider modelPathProvider;
 
-    public ModelProvider(DataGenerator dataGenerator) {
-        this.blockStatePathProvider = dataGenerator.createPathProvider(DataGenerator.Target.RESOURCE_PACK, "blockstates");
-        this.modelPathProvider = dataGenerator.createPathProvider(DataGenerator.Target.RESOURCE_PACK, "models");
+    public ModelProvider(PackOutput packOutput) {
+        this.blockStatePathProvider = packOutput.createPathProvider(PackOutput.Target.RESOURCE_PACK, "blockstates");
+        this.modelPathProvider = packOutput.createPathProvider(PackOutput.Target.RESOURCE_PACK, "models");
     }
 
     public void run(CachedOutput cachedOutput) {
@@ -79,7 +79,7 @@ public class ModelProvider implements DataProvider {
             this.saveCollection(cachedOutput, map, (block) -> {
                 return this.blockStatePathProvider.json(block.builtInRegistryHolder().key().location());
             });
-            DataGenerator.PathProvider var10003 = this.modelPathProvider;
+            PackOutput.PathProvider var10003 = this.modelPathProvider;
             Objects.requireNonNull(var10003);
             this.saveCollection(cachedOutput, map2, var10003::json);
         }

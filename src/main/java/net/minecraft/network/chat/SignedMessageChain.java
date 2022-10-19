@@ -1,70 +1,97 @@
 package net.minecraft.network.chat;
 
-import java.util.Optional;
+import com.mojang.logging.LogUtils;
+import java.time.Instant;
+import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.util.SignatureValidator;
 import net.minecraft.util.Signer;
+import net.minecraft.world.entity.player.ProfilePublicKey;
+import org.slf4j.Logger;
 
 public class SignedMessageChain {
+    private static final Logger LOGGER = LogUtils.getLogger();
     @Nullable
-    private MessageSignature previousSignature;
+    private SignedMessageLink nextLink;
 
-    private Link pack(Signer signer, MessageSigner messageSigner, ChatMessageContent chatMessageContent, LastSeenMessages lastSeenMessages) {
-        MessageSignature messageSignature = pack(signer, messageSigner, this.previousSignature, chatMessageContent, lastSeenMessages);
-        this.previousSignature = messageSignature;
-        return new Link(messageSignature);
+    public SignedMessageChain(UUID uUID, UUID uUID2) {
+        this.nextLink = SignedMessageLink.root(uUID, uUID2);
     }
 
-    private static MessageSignature pack(Signer signer, MessageSigner messageSigner, @Nullable MessageSignature messageSignature, ChatMessageContent chatMessageContent, LastSeenMessages lastSeenMessages) {
-        SignedMessageHeader signedMessageHeader = new SignedMessageHeader(messageSignature, messageSigner.profileId());
-        SignedMessageBody signedMessageBody = new SignedMessageBody(chatMessageContent, messageSigner.timeStamp(), messageSigner.salt(), lastSeenMessages);
-        byte[] bs = signedMessageBody.hash().asBytes();
-        return new MessageSignature(signer.sign((output) -> {
-            signedMessageHeader.updateSignature(output, bs);
-        }));
-    }
-
-    private PlayerChatMessage unpack(Link link, MessageSigner messageSigner, ChatMessageContent chatMessageContent, LastSeenMessages lastSeenMessages) {
-        PlayerChatMessage playerChatMessage = unpack(link, this.previousSignature, messageSigner, chatMessageContent, lastSeenMessages);
-        this.previousSignature = link.signature;
-        return playerChatMessage;
-    }
-
-    private static PlayerChatMessage unpack(Link link, @Nullable MessageSignature messageSignature, MessageSigner messageSigner, ChatMessageContent chatMessageContent, LastSeenMessages lastSeenMessages) {
-        SignedMessageHeader signedMessageHeader = new SignedMessageHeader(messageSignature, messageSigner.profileId());
-        SignedMessageBody signedMessageBody = new SignedMessageBody(chatMessageContent, messageSigner.timeStamp(), messageSigner.salt(), lastSeenMessages);
-        return new PlayerChatMessage(signedMessageHeader, link.signature, signedMessageBody, Optional.empty(), FilterMask.PASS_THROUGH);
-    }
-
-    public Decoder decoder() {
-        return this::unpack;
-    }
-
-    public Encoder encoder() {
-        return this::pack;
-    }
-
-    public static record Link(MessageSignature signature) {
-        public Link(MessageSignature messageSignature) {
-            this.signature = messageSignature;
-        }
-
-        public MessageSignature signature() {
-            return this.signature;
-        }
-    }
-
-    @FunctionalInterface
-    public interface Decoder {
-        Decoder UNSIGNED = (link, messageSigner, chatMessageContent, lastSeenMessages) -> {
-            return PlayerChatMessage.unsigned(messageSigner, chatMessageContent);
+    public Encoder encoder(Signer signer) {
+        return (signedMessageBody) -> {
+            SignedMessageLink signedMessageLink = this.advanceLink();
+            return signedMessageLink == null ? null : new MessageSignature(signer.sign((output) -> {
+                PlayerChatMessage.updateSignature(output, signedMessageLink, signedMessageBody);
+            }));
         };
+    }
 
-        PlayerChatMessage unpack(Link var1, MessageSigner var2, ChatMessageContent var3, LastSeenMessages var4);
+    public Decoder decoder(ProfilePublicKey profilePublicKey) {
+        SignatureValidator signatureValidator = profilePublicKey.createSignatureValidator();
+        return (messageSignature, signedMessageBody) -> {
+            SignedMessageLink signedMessageLink = this.advanceLink();
+            if (signedMessageLink == null) {
+                throw new DecodeException(Component.translatable("chat.disabled.chain_broken"), false);
+            } else if (profilePublicKey.data().hasExpired()) {
+                throw new DecodeException(Component.translatable("chat.disabled.expiredProfileKey"), false);
+            } else {
+                PlayerChatMessage playerChatMessage = new PlayerChatMessage(signedMessageLink, messageSignature, signedMessageBody, (Component)null, FilterMask.PASS_THROUGH);
+                if (!playerChatMessage.verify(signatureValidator)) {
+                    throw new DecodeException(Component.translatable("multiplayer.disconnect.unsigned_chat"), true);
+                } else {
+                    if (playerChatMessage.hasExpiredServer(Instant.now())) {
+                        LOGGER.warn((String)"Received expired chat: '{}'. Is the client/server system time unsynchronized?", (Object)signedMessageBody.content());
+                    }
+
+                    return playerChatMessage;
+                }
+            }
+        };
+    }
+
+    @Nullable
+    private SignedMessageLink advanceLink() {
+        SignedMessageLink signedMessageLink = this.nextLink;
+        if (signedMessageLink != null) {
+            this.nextLink = signedMessageLink.advance();
+        }
+
+        return signedMessageLink;
     }
 
     @FunctionalInterface
     public interface Encoder {
-        Link pack(Signer var1, MessageSigner var2, ChatMessageContent var3, LastSeenMessages var4);
+        Encoder UNSIGNED = (signedMessageBody) -> {
+            return null;
+        };
+
+        @Nullable
+        MessageSignature pack(SignedMessageBody var1);
+    }
+
+    @FunctionalInterface
+    public interface Decoder {
+        static Decoder unsigned(UUID uUID) {
+            return (messageSignature, signedMessageBody) -> {
+                return PlayerChatMessage.unsigned(uUID, signedMessageBody.content());
+            };
+        }
+
+        PlayerChatMessage unpack(@Nullable MessageSignature var1, SignedMessageBody var2) throws DecodeException;
+    }
+
+    public static class DecodeException extends ThrowingComponent {
+        private final boolean shouldDisconnect;
+
+        public DecodeException(Component component, boolean bl) {
+            super(component);
+            this.shouldDisconnect = bl;
+        }
+
+        public boolean shouldDisconnect() {
+            return this.shouldDisconnect;
+        }
     }
 }
 

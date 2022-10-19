@@ -93,6 +93,7 @@ public abstract class ChunkGenerator {
     protected final BiomeSource biomeSource;
     private final Supplier<List<FeatureSorter.StepFeatureData>> featuresPerStep;
     protected final Optional<HolderSet<StructureSet>> structureOverrides;
+    private final Supplier<List<Holder<StructureSet>>> possibleStructureSets;
     private final Function<Holder<Biome>, BiomeGenerationSettings> generationSettingsGetter;
     private final Map<Structure, List<StructurePlacement>> placementsForStructure;
     private final Map<ConcentricRingsStructurePlacement, CompletableFuture<List<ChunkPos>>> ringPositions;
@@ -117,6 +118,13 @@ public abstract class ChunkGenerator {
         this.biomeSource = biomeSource;
         this.generationSettingsGetter = function;
         this.structureOverrides = optional;
+        this.possibleStructureSets = Suppliers.memoize(() -> {
+            return ((Stream)optional.map(HolderSet::stream).orElseGet(() -> {
+                return registry.holders().map(Holder::hackyErase);
+            })).filter((holder) -> {
+                return this.hasBiomesForStructureSet((StructureSet)holder.value());
+            }).toList();
+        });
         this.featuresPerStep = Suppliers.memoize(() -> {
             return FeatureSorter.buildFeaturesPerStep(List.copyOf(biomeSource.possibleBiomes()), (holder) -> {
                 return ((BiomeGenerationSettings)function.apply(holder)).features();
@@ -124,8 +132,18 @@ public abstract class ChunkGenerator {
         });
     }
 
-    public Stream<Holder<StructureSet>> possibleStructureSets() {
-        return this.structureOverrides.isPresent() ? ((HolderSet)this.structureOverrides.get()).stream() : this.structureSets.holders().map(Holder::hackyErase);
+    private boolean hasBiomesForStructureSet(StructureSet structureSet) {
+        Stream<Holder<Biome>> stream = structureSet.structures().stream().flatMap((structureSelectionEntry) -> {
+            Structure structure = (Structure)structureSelectionEntry.structure().value();
+            return structure.biomes().stream();
+        });
+        Set var10001 = this.biomeSource.possibleBiomes();
+        Objects.requireNonNull(var10001);
+        return stream.anyMatch(var10001::contains);
+    }
+
+    public List<Holder<StructureSet>> possibleStructureSets() {
+        return (List)this.possibleStructureSets.get();
     }
 
     private void generatePositions(RandomState randomState) {
@@ -160,11 +178,13 @@ public abstract class ChunkGenerator {
     }
 
     private CompletableFuture<List<ChunkPos>> generateRingPositions(Holder<StructureSet> holder, RandomState randomState, ConcentricRingsStructurePlacement concentricRingsStructurePlacement) {
-        return concentricRingsStructurePlacement.count() == 0 ? CompletableFuture.completedFuture(List.of()) : CompletableFuture.supplyAsync(Util.wrapThreadWithTaskName("placement calculation", () -> {
+        if (concentricRingsStructurePlacement.count() == 0) {
+            return CompletableFuture.completedFuture(List.of());
+        } else {
             Stopwatch stopwatch = Stopwatch.createStarted(Util.TICKER);
-            List<ChunkPos> list = new ArrayList();
             int i = concentricRingsStructurePlacement.distance();
             int j = concentricRingsStructurePlacement.count();
+            List<CompletableFuture<ChunkPos>> list = new ArrayList(j);
             int k = concentricRingsStructurePlacement.spread();
             HolderSet<Biome> holderSet = concentricRingsStructurePlacement.preferredBiomes();
             RandomSource randomSource = RandomSource.create();
@@ -177,18 +197,20 @@ public abstract class ChunkGenerator {
                 double e = (double)(4 * i + i * m * 6) + (randomSource.nextDouble() - 0.5) * (double)i * 2.5;
                 int o = (int)Math.round(Math.cos(d) * e);
                 int p = (int)Math.round(Math.sin(d) * e);
-                BiomeSource var10000 = this.biomeSource;
-                int var10001 = SectionPos.sectionToBlockCoord(o, 8);
-                int var10003 = SectionPos.sectionToBlockCoord(p, 8);
-                Objects.requireNonNull(holderSet);
-                Pair<BlockPos, Holder<Biome>> pair = var10000.findBiomeHorizontal(var10001, 0, var10003, 112, holderSet::contains, randomSource, randomState.sampler());
-                if (pair != null) {
-                    BlockPos blockPos = (BlockPos)pair.getFirst();
-                    o = SectionPos.blockToSectionCoord(blockPos.getX());
-                    p = SectionPos.blockToSectionCoord(blockPos.getZ());
-                }
-
-                list.add(new ChunkPos(o, p));
+                RandomSource randomSource2 = randomSource.fork();
+                list.add(CompletableFuture.supplyAsync(() -> {
+                    BiomeSource var10000 = this.biomeSource;
+                    int var10001 = SectionPos.sectionToBlockCoord(o, 8);
+                    int var10003 = SectionPos.sectionToBlockCoord(p, 8);
+                    Objects.requireNonNull(holderSet);
+                    Pair<BlockPos, Holder<Biome>> pair = var10000.findBiomeHorizontal(var10001, 0, var10003, 112, holderSet::contains, randomSource2, randomState.sampler());
+                    if (pair != null) {
+                        BlockPos blockPos = (BlockPos)pair.getFirst();
+                        return new ChunkPos(SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ()));
+                    } else {
+                        return new ChunkPos(o, p);
+                    }
+                }, Util.backgroundExecutor()));
                 d += 6.283185307179586 / (double)k;
                 ++l;
                 if (l == k) {
@@ -200,10 +222,12 @@ public abstract class ChunkGenerator {
                 }
             }
 
-            double f = (double)stopwatch.stop().elapsed(TimeUnit.MILLISECONDS) / 1000.0;
-            LOGGER.debug((String)"Calculation for {} took {}s", (Object)holder, (Object)f);
-            return list;
-        }), Util.backgroundExecutor());
+            return Util.sequence(list).thenApply((listx) -> {
+                double d = (double)stopwatch.stop().elapsed(TimeUnit.MILLISECONDS) / 1000.0;
+                LOGGER.debug((String)"Calculation for {} took {}s", (Object)holder, (Object)d);
+                return listx;
+            });
+        }
     }
 
     protected abstract Codec<? extends ChunkGenerator> codec();

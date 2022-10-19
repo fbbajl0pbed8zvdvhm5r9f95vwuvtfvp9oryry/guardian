@@ -1,42 +1,24 @@
 package net.minecraft.server.packs.resources;
 
-import com.google.gson.JsonObject;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
+import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.util.ExtraCodecs;
-import org.slf4j.Logger;
 
 public class ResourceFilterSection {
-    static final Logger LOGGER = LogUtils.getLogger();
-    static final Codec<ResourceFilterSection> CODEC = RecordCodecBuilder.create((instance) -> {
+    private static final Codec<ResourceFilterSection> CODEC = RecordCodecBuilder.create((instance) -> {
         return instance.group(Codec.list(ResourceFilterSection.ResourceLocationPattern.CODEC).fieldOf("block").forGetter((resourceFilterSection) -> {
             return resourceFilterSection.blockList;
         })).apply(instance, (Function)(ResourceFilterSection::new));
     });
-    public static final MetadataSectionSerializer<ResourceFilterSection> SERIALIZER = new MetadataSectionSerializer<ResourceFilterSection>() {
-        public String getMetadataSectionName() {
-            return "filter";
-        }
-
-        public ResourceFilterSection fromJson(JsonObject jsonObject) {
-            DataResult var10000 = ResourceFilterSection.CODEC.parse(JsonOps.INSTANCE, jsonObject);
-            Logger var10002 = ResourceFilterSection.LOGGER;
-            Objects.requireNonNull(var10002);
-            return (ResourceFilterSection)var10000.getOrThrow(false, var10002::error);
-        }
-    };
+    public static final MetadataSectionType<ResourceFilterSection> TYPE;
     private final List<ResourceLocationPattern> blockList;
 
     public ResourceFilterSection(List<ResourceLocationPattern> list) {
@@ -53,6 +35,10 @@ public class ResourceFilterSection {
         return this.blockList.stream().anyMatch((resourceLocationPattern) -> {
             return resourceLocationPattern.pathPredicate.test(string);
         });
+    }
+
+    static {
+        TYPE = MetadataSectionType.fromCodec("filter", CODEC);
     }
 
     static class ResourceLocationPattern implements Predicate<ResourceLocation> {

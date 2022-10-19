@@ -22,8 +22,7 @@ public class BannerPattern {
 
     public static ResourceLocation location(ResourceKey<BannerPattern> resourceKey, boolean bl) {
         String string = bl ? "banner" : "shield";
-        ResourceLocation resourceLocation = resourceKey.location();
-        return new ResourceLocation(resourceLocation.getNamespace(), "entity/" + string + "/" + resourceLocation.getPath());
+        return resourceKey.location().withPrefix("entity/" + string + "/");
     }
 
     public String getHashname() {
@@ -41,7 +40,7 @@ public class BannerPattern {
         private final List<Pair<Holder<BannerPattern>, DyeColor>> patterns = Lists.newArrayList();
 
         public Builder addPattern(ResourceKey<BannerPattern> resourceKey, DyeColor dyeColor) {
-            return this.addPattern(Registry.BANNER_PATTERN.getHolderOrThrow(resourceKey), dyeColor);
+            return this.addPattern((Holder)Registry.BANNER_PATTERN.getHolderOrThrow(resourceKey), dyeColor);
         }
 
         public Builder addPattern(Holder<BannerPattern> holder, DyeColor dyeColor) {

@@ -41,7 +41,7 @@ public class PaintingRenderer extends EntityRenderer<Painting> {
     }
 
     public ResourceLocation getTextureLocation(Painting painting) {
-        return Minecraft.getInstance().getPaintingTextures().getBackSprite().atlas().location();
+        return Minecraft.getInstance().getPaintingTextures().getBackSprite().atlasLocation();
     }
 
     private void renderPainting(PoseStack poseStack, VertexConsumer vertexConsumer, Painting painting, int i, int j, TextureAtlasSprite textureAtlasSprite, TextureAtlasSprite textureAtlasSprite2) {

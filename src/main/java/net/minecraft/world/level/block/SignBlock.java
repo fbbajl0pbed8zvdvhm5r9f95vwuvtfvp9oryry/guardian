@@ -72,11 +72,11 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
         if (level.isClientSide) {
             return bl4 ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
         } else {
-            BlockEntity blockEntity = level.getBlockEntity(blockPos);
-            if (!(blockEntity instanceof SignBlockEntity)) {
+            BlockEntity var14 = level.getBlockEntity(blockPos);
+            if (!(var14 instanceof SignBlockEntity)) {
                 return InteractionResult.PASS;
             } else {
-                SignBlockEntity signBlockEntity = (SignBlockEntity)blockEntity;
+                SignBlockEntity signBlockEntity = (SignBlockEntity)var14;
                 boolean bl5 = signBlockEntity.hasGlowingText();
                 if (bl2 && bl5 || bl3 && !bl5) {
                     return InteractionResult.PASS;
@@ -118,6 +118,17 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
 
     public WoodType type() {
         return this.type;
+    }
+
+    public static WoodType getWoodType(Block block) {
+        WoodType woodType2;
+        if (block instanceof SignBlock) {
+            woodType2 = ((SignBlock)block).type();
+        } else {
+            woodType2 = WoodType.OAK;
+        }
+
+        return woodType2;
     }
 
     static {

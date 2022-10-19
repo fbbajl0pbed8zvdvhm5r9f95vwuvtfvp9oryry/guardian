@@ -1,12 +1,12 @@
 package net.minecraft.client.gui.screens.worldselection;
 
-import com.google.common.collect.UnmodifiableIterator;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
+import java.util.Iterator;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -16,6 +16,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -25,7 +27,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.worldupdate.WorldUpgrader;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
-import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.WorldData;
 import org.slf4j.Logger;
@@ -47,38 +49,39 @@ public class OptimizeWorldScreen extends Screen {
         try {
             WorldStem worldStem = minecraft.createWorldOpenFlows().loadWorldStem(levelStorageAccess, false);
 
-            OptimizeWorldScreen var7;
+            OptimizeWorldScreen var8;
             try {
                 WorldData worldData = worldStem.worldData();
-                levelStorageAccess.saveDataTag(worldStem.registryAccess(), worldData);
-                var7 = new OptimizeWorldScreen(booleanConsumer, dataFixer, levelStorageAccess, worldData.getLevelSettings(), bl, worldData.worldGenSettings());
-            } catch (Throwable var9) {
+                RegistryAccess.Frozen frozen = worldStem.registries().compositeAccess();
+                levelStorageAccess.saveDataTag(frozen, worldData);
+                var8 = new OptimizeWorldScreen(booleanConsumer, dataFixer, levelStorageAccess, worldData.getLevelSettings(), bl, frozen.registryOrThrow(Registry.LEVEL_STEM_REGISTRY));
+            } catch (Throwable var10) {
                 if (worldStem != null) {
                     try {
                         worldStem.close();
-                    } catch (Throwable var8) {
-                        var9.addSuppressed(var8);
+                    } catch (Throwable var9) {
+                        var10.addSuppressed(var9);
                     }
                 }
 
-                throw var9;
+                throw var10;
             }
 
             if (worldStem != null) {
                 worldStem.close();
             }
 
-            return var7;
-        } catch (Exception var10) {
-            LOGGER.warn((String)"Failed to load datapacks, can't optimize world", (Throwable)var10);
+            return var8;
+        } catch (Exception var11) {
+            LOGGER.warn((String)"Failed to load datapacks, can't optimize world", (Throwable)var11);
             return null;
         }
     }
 
-    private OptimizeWorldScreen(BooleanConsumer booleanConsumer, DataFixer dataFixer, LevelStorageSource.LevelStorageAccess levelStorageAccess, LevelSettings levelSettings, boolean bl, WorldGenSettings worldGenSettings) {
+    private OptimizeWorldScreen(BooleanConsumer booleanConsumer, DataFixer dataFixer, LevelStorageSource.LevelStorageAccess levelStorageAccess, LevelSettings levelSettings, boolean bl, Registry<LevelStem> registry) {
         super(Component.translatable("optimizeWorld.title", levelSettings.levelName()));
         this.callback = booleanConsumer;
-        this.upgrader = new WorldUpgrader(levelStorageAccess, dataFixer, worldGenSettings, bl);
+        this.upgrader = new WorldUpgrader(levelStorageAccess, dataFixer, registry, bl);
     }
 
     protected void init() {
@@ -130,7 +133,7 @@ public class OptimizeWorldScreen extends Screen {
             int o = 0;
 
             int p;
-            for(UnmodifiableIterator var10 = this.upgrader.levels().iterator(); var10.hasNext(); o += p) {
+            for(Iterator var10 = this.upgrader.levels().iterator(); var10.hasNext(); o += p) {
                 ResourceKey<Level> resourceKey = (ResourceKey)var10.next();
                 p = Mth.floor(this.upgrader.dimensionProgress(resourceKey) * (float)(l - k));
                 fill(poseStack, k + o, m, k + o + p, n, DIMENSION_COLORS.getInt(resourceKey));

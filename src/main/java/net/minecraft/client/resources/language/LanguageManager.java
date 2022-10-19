@@ -49,7 +49,7 @@ public class LanguageManager implements ResourceManagerReloadListener {
                     }
                 }
             } catch (IOException | RuntimeException var5) {
-                LOGGER.warn((String)"Unable to parse language metadata section of resourcepack: {}", (Object)packResources.getName(), (Object)var5);
+                LOGGER.warn((String)"Unable to parse language metadata section of resourcepack: {}", (Object)packResources.packId(), (Object)var5);
             }
 
         });

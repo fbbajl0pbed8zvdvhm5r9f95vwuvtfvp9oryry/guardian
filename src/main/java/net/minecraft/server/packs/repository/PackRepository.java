@@ -15,25 +15,15 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.server.packs.PackResources;
-import net.minecraft.server.packs.PackType;
+import net.minecraft.world.flag.FeatureFlagSet;
 
 public class PackRepository {
     private final Set<RepositorySource> sources;
-    private Map<String, Pack> available;
-    private List<Pack> selected;
-    private final Pack.PackConstructor constructor;
+    private Map<String, Pack> available = ImmutableMap.of();
+    private List<Pack> selected = ImmutableList.of();
 
-    public PackRepository(Pack.PackConstructor packConstructor, RepositorySource... repositorySources) {
-        this.available = ImmutableMap.of();
-        this.selected = ImmutableList.of();
-        this.constructor = packConstructor;
+    public PackRepository(RepositorySource... repositorySources) {
         this.sources = ImmutableSet.copyOf((Object[])repositorySources);
-    }
-
-    public PackRepository(PackType packType, RepositorySource... repositorySources) {
-        this((string, component, bl, supplier, packMetadataSection, position, packSource) -> {
-            return new Pack(string, component, bl, supplier, packMetadataSection, packType, position, packSource);
-        }, repositorySources);
     }
 
     public void reload() {
@@ -50,7 +40,7 @@ public class PackRepository {
             RepositorySource repositorySource = (RepositorySource)var2.next();
             repositorySource.loadPacks((pack) -> {
                 map.put(pack.getId(), pack);
-            }, this.constructor);
+            });
         }
 
         return ImmutableMap.copyOf((Map)map);
@@ -91,6 +81,10 @@ public class PackRepository {
 
     public Collection<String> getSelectedIds() {
         return (Collection)this.selected.stream().map(Pack::getId).collect(ImmutableSet.toImmutableSet());
+    }
+
+    public FeatureFlagSet getRequestedFeatureFlags() {
+        return (FeatureFlagSet)this.getSelectedPacks().stream().map(Pack::getRequestedFeatures).reduce(FeatureFlagSet::join).orElse(FeatureFlagSet.of());
     }
 
     public Collection<Pack> getSelectedPacks() {

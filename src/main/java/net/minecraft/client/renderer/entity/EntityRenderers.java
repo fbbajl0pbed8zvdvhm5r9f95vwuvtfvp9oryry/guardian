@@ -84,6 +84,9 @@ public class EntityRenderers {
             return new BoatRenderer(context, false);
         });
         register(EntityType.CAT, CatRenderer::new);
+        register(EntityType.CAMEL, (context) -> {
+            return new CamelRenderer(context, ModelLayers.CAMEL);
+        });
         register(EntityType.CAVE_SPIDER, CaveSpiderRenderer::new);
         register(EntityType.CHEST_BOAT, (context) -> {
             return new BoatRenderer(context, true);

@@ -3,9 +3,10 @@ package net.minecraft.data;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Lifecycle;
+import java.util.Iterator;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
@@ -46,7 +47,7 @@ import org.slf4j.Logger;
 public class BuiltinRegistries {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<ResourceLocation, Supplier<? extends Holder<?>>> LOADERS = Maps.newLinkedHashMap();
-    private static final WritableRegistry<WritableRegistry<?>> WRITABLE_REGISTRY = new MappedRegistry(ResourceKey.createRegistryKey(new ResourceLocation("root")), Lifecycle.experimental(), (Function)null);
+    private static final WritableRegistry<WritableRegistry<?>> WRITABLE_REGISTRY = new MappedRegistry(ResourceKey.createRegistryKey(new ResourceLocation("root")), Lifecycle.experimental());
     public static final Registry<? extends Registry<?>> REGISTRY;
     public static final Registry<DimensionType> DIMENSION_TYPE;
     public static final Registry<ConfiguredWorldCarver<?>> CONFIGURED_CARVER;
@@ -63,14 +64,13 @@ public class BuiltinRegistries {
     public static final Registry<WorldPreset> WORLD_PRESET;
     public static final Registry<FlatLevelGeneratorPreset> FLAT_LEVEL_GENERATOR_PRESET;
     public static final Registry<ChatType> CHAT_TYPE;
-    public static final RegistryAccess ACCESS;
 
     private static <T> Registry<T> registerSimple(ResourceKey<? extends Registry<T>> resourceKey, RegistryBootstrap<T> registryBootstrap) {
         return registerSimple(resourceKey, Lifecycle.stable(), registryBootstrap);
     }
 
     private static <T> Registry<T> registerSimple(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, RegistryBootstrap<T> registryBootstrap) {
-        return internalRegister(resourceKey, new MappedRegistry(resourceKey, lifecycle, (Function)null), registryBootstrap, lifecycle);
+        return internalRegister(resourceKey, new MappedRegistry(resourceKey, lifecycle), registryBootstrap, lifecycle);
     }
 
     private static <T, R extends WritableRegistry<T>> R internalRegister(ResourceKey<? extends Registry<T>> resourceKey, R writableRegistry, RegistryBootstrap<T> registryBootstrap, Lifecycle lifecycle) {
@@ -80,6 +80,12 @@ public class BuiltinRegistries {
         });
         WRITABLE_REGISTRY.register(resourceKey, writableRegistry, lifecycle);
         return writableRegistry;
+    }
+
+    public static RegistryAccess.Frozen createAccess() {
+        RegistryAccess.Frozen frozen = RegistryAccess.fromRegistryOfRegistries(Registry.REGISTRY);
+        RegistryAccess.Frozen frozen2 = RegistryAccess.fromRegistryOfRegistries(REGISTRY);
+        return (new RegistryAccess.ImmutableRegistryAccess(Stream.concat(frozen.registries(), frozen2.registries()))).freeze();
     }
 
     public static <V extends T, T> Holder<V> registerExact(Registry<T> registry, String string, V object) {
@@ -105,14 +111,14 @@ public class BuiltinRegistries {
     static {
         REGISTRY = WRITABLE_REGISTRY;
         DIMENSION_TYPE = registerSimple(Registry.DIMENSION_TYPE_REGISTRY, DimensionTypes::bootstrap);
-        CONFIGURED_CARVER = registerSimple(Registry.CONFIGURED_CARVER_REGISTRY, (registry) -> {
+        CONFIGURED_CARVER = registerSimple(Registry.CONFIGURED_CARVER_REGISTRY, (registryx) -> {
             return Carvers.CAVE;
         });
         CONFIGURED_FEATURE = registerSimple(Registry.CONFIGURED_FEATURE_REGISTRY, FeatureUtils::bootstrap);
         PLACED_FEATURE = registerSimple(Registry.PLACED_FEATURE_REGISTRY, PlacementUtils::bootstrap);
         STRUCTURES = registerSimple(Registry.STRUCTURE_REGISTRY, Structures::bootstrap);
         STRUCTURE_SETS = registerSimple(Registry.STRUCTURE_SET_REGISTRY, StructureSets::bootstrap);
-        PROCESSOR_LIST = registerSimple(Registry.PROCESSOR_LIST_REGISTRY, (registry) -> {
+        PROCESSOR_LIST = registerSimple(Registry.PROCESSOR_LIST_REGISTRY, (registryx) -> {
             return ProcessorLists.ZOMBIE_PLAINS;
         });
         TEMPLATE_POOL = registerSimple(Registry.TEMPLATE_POOL_REGISTRY, Pools::bootstrap);
@@ -124,13 +130,20 @@ public class BuiltinRegistries {
         FLAT_LEVEL_GENERATOR_PRESET = registerSimple(Registry.FLAT_LEVEL_GENERATOR_PRESET_REGISTRY, FlatLevelGeneratorPresets::bootstrap);
         CHAT_TYPE = registerSimple(Registry.CHAT_TYPE_REGISTRY, ChatType::bootstrap);
         LOADERS.forEach((resourceLocation, supplier) -> {
-            if (!((Holder)supplier.get()).isBound()) {
+            if (supplier.get() == null) {
                 LOGGER.error((String)"Unable to bootstrap registry '{}'", (Object)resourceLocation);
             }
 
         });
-        Registry.checkRegistry(WRITABLE_REGISTRY);
-        ACCESS = RegistryAccess.fromRegistryOfRegistries(REGISTRY);
+        REGISTRY.freeze();
+        Iterator var0 = REGISTRY.iterator();
+
+        while(var0.hasNext()) {
+            Registry<?> registry = (Registry)var0.next();
+            registry.freeze();
+        }
+
+        Registry.checkRegistry(REGISTRY);
     }
 
     @FunctionalInterface

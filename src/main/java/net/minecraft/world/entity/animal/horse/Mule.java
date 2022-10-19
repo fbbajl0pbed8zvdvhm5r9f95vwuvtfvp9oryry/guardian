@@ -15,17 +15,14 @@ public class Mule extends AbstractChestedHorse {
     }
 
     protected SoundEvent getAmbientSound() {
-        super.getAmbientSound();
         return SoundEvents.MULE_AMBIENT;
     }
 
     protected SoundEvent getAngrySound() {
-        super.getAngrySound();
         return SoundEvents.MULE_ANGRY;
     }
 
     protected SoundEvent getDeathSound() {
-        super.getDeathSound();
         return SoundEvents.MULE_DEATH;
     }
 
@@ -35,7 +32,6 @@ public class Mule extends AbstractChestedHorse {
     }
 
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        super.getHurtSound(damageSource);
         return SoundEvents.MULE_HURT;
     }
 
@@ -43,6 +39,7 @@ public class Mule extends AbstractChestedHorse {
         this.playSound(SoundEvents.MULE_CHEST, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
     }
 
+    @Nullable
     public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return (AgeableMob)EntityType.MULE.create(serverLevel);
     }

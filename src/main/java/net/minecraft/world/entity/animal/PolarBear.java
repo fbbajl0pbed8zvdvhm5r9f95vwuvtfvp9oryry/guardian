@@ -67,6 +67,7 @@ public class PolarBear extends Animal implements NeutralMob {
         super(entityType, level);
     }
 
+    @Nullable
     public AgeableMob getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
         return (AgeableMob)EntityType.POLAR_BEAR.create(serverLevel);
     }

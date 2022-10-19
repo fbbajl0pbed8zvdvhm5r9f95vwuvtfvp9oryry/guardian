@@ -26,7 +26,7 @@ public class ResourceLoadStateTracker {
             LOGGER.warn("Reload already ongoing, replacing");
         }
 
-        this.reloadState = new ReloadState(reloadReason, (List)list.stream().map(PackResources::getName).collect(ImmutableList.toImmutableList()));
+        this.reloadState = new ReloadState(reloadReason, (List)list.stream().map(PackResources::packId).collect(ImmutableList.toImmutableList()));
     }
 
     public void startRecovery(Throwable throwable) {

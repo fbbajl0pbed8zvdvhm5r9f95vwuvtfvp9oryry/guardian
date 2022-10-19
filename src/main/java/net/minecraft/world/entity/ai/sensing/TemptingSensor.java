@@ -32,7 +32,9 @@ public class TemptingSensor extends Sensor<PathfinderMob> {
             return TEMPT_TARGETING.test(pathfinderMob, serverPlayer);
         }).filter((serverPlayer) -> {
             return pathfinderMob.closerThan(serverPlayer, 10.0);
-        }).filter(this::playerHoldingTemptation);
+        }).filter(this::playerHoldingTemptation).filter((serverPlayer) -> {
+            return !pathfinderMob.hasPassenger(serverPlayer);
+        });
         Objects.requireNonNull(pathfinderMob);
         List<Player> list = (List)var10000.sorted(Comparator.comparingDouble(pathfinderMob::distanceToSqr)).collect(Collectors.toList());
         if (!list.isEmpty()) {

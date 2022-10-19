@@ -26,9 +26,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
+import net.minecraft.network.chat.LocalChatSession;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
-import net.minecraft.util.Signer;
 import net.minecraft.world.entity.player.ProfileKeyPair;
 import net.minecraft.world.entity.player.ProfilePublicKey;
 import org.slf4j.Logger;
@@ -39,7 +39,7 @@ public class ProfileKeyPairManager {
     private static final Path PROFILE_KEY_PAIR_DIR = Path.of("profilekeys");
     private final UserApiService userApiService;
     private final Path profileKeyPairPath;
-    private CompletableFuture<Optional<Result>> keyPair;
+    private CompletableFuture<Optional<ProfileKeyPair>> keyPair;
 
     public ProfileKeyPairManager(UserApiService userApiService, UUID uUID, Path path) {
         this.userApiService = userApiService;
@@ -51,19 +51,14 @@ public class ProfileKeyPairManager {
         }, Util.backgroundExecutor()).thenCompose(this::readOrFetchProfileKeyPair);
     }
 
-    public CompletableFuture<Optional<ProfilePublicKey.Data>> preparePublicKey() {
-        this.keyPair = this.keyPair.thenCompose((optional) -> {
-            Optional<ProfileKeyPair> optional2 = optional.map(Result::keyPair);
-            return this.readOrFetchProfileKeyPair(optional2);
-        });
+    public CompletableFuture<LocalChatSession> prepareChatSession() {
+        this.keyPair = this.keyPair.thenCompose(this::readOrFetchProfileKeyPair);
         return this.keyPair.thenApply((optional) -> {
-            return optional.map((result) -> {
-                return result.keyPair().publicKey().data();
-            });
+            return LocalChatSession.create((ProfileKeyPair)optional.orElse((Object)null));
         });
     }
 
-    private CompletableFuture<Optional<Result>> readOrFetchProfileKeyPair(Optional<ProfileKeyPair> optional) {
+    private CompletableFuture<Optional<ProfileKeyPair>> readOrFetchProfileKeyPair(Optional<ProfileKeyPair> optional) {
         return CompletableFuture.supplyAsync(() -> {
             if (optional.isPresent() && !((ProfileKeyPair)optional.get()).dueRefresh()) {
                 if (SharedConstants.IS_RUNNING_IN_IDE) {
@@ -82,9 +77,7 @@ public class ProfileKeyPairManager {
                 this.writeProfileKeyPair((ProfileKeyPair)null);
                 return optional;
             }
-        }, Util.backgroundExecutor()).thenApply((optionalx) -> {
-            return optionalx.map(Result::new);
-        });
+        }, Util.backgroundExecutor());
     }
 
     private Optional<ProfileKeyPair> readProfileKeyPair() {
@@ -165,37 +158,6 @@ public class ProfileKeyPairManager {
             }
         } else {
             throw new CryptException(new InsecurePublicKeyException.MissingException());
-        }
-    }
-
-    @Nullable
-    public Signer signer() {
-        return (Signer)((Optional)this.keyPair.join()).map(Result::signer).orElse((Object)null);
-    }
-
-    public Optional<ProfilePublicKey> profilePublicKey() {
-        return ((Optional)this.keyPair.join()).map((result) -> {
-            return result.keyPair().publicKey();
-        });
-    }
-
-    @Environment(EnvType.CLIENT)
-    static record Result(ProfileKeyPair keyPair, Signer signer) {
-        public Result(ProfileKeyPair profileKeyPair) {
-            this(profileKeyPair, Signer.from(profileKeyPair.privateKey(), "SHA256withRSA"));
-        }
-
-        private Result(ProfileKeyPair profileKeyPair, Signer signer) {
-            this.keyPair = profileKeyPair;
-            this.signer = signer;
-        }
-
-        public ProfileKeyPair keyPair() {
-            return this.keyPair;
-        }
-
-        public Signer signer() {
-            return this.signer;
         }
     }
 }

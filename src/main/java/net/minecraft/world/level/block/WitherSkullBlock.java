@@ -49,35 +49,24 @@ public class WitherSkullBlock extends SkullBlock {
             BlockState blockState = skullBlockEntity.getBlockState();
             boolean bl = blockState.is(Blocks.WITHER_SKELETON_SKULL) || blockState.is(Blocks.WITHER_SKELETON_WALL_SKULL);
             if (bl && blockPos.getY() >= level.getMinBuildHeight() && level.getDifficulty() != Difficulty.PEACEFUL) {
-                BlockPattern blockPattern = getOrCreateWitherFull();
-                BlockPattern.BlockPatternMatch blockPatternMatch = blockPattern.find(level, blockPos);
+                BlockPattern.BlockPatternMatch blockPatternMatch = getOrCreateWitherFull().find(level, blockPos);
                 if (blockPatternMatch != null) {
-                    for(int i = 0; i < blockPattern.getWidth(); ++i) {
-                        for(int j = 0; j < blockPattern.getHeight(); ++j) {
-                            BlockInWorld blockInWorld = blockPatternMatch.getBlock(i, j, 0);
-                            level.setBlock(blockInWorld.getPos(), Blocks.AIR.defaultBlockState(), 2);
-                            level.levelEvent(2001, blockInWorld.getPos(), Block.getId(blockInWorld.getState()));
-                        }
-                    }
-
                     WitherBoss witherBoss = (WitherBoss)EntityType.WITHER.create(level);
-                    BlockPos blockPos2 = blockPatternMatch.getBlock(1, 2, 0).getPos();
-                    witherBoss.moveTo((double)blockPos2.getX() + 0.5, (double)blockPos2.getY() + 0.55, (double)blockPos2.getZ() + 0.5, blockPatternMatch.getForwards().getAxis() == Direction.Axis.X ? 0.0F : 90.0F, 0.0F);
-                    witherBoss.yBodyRot = blockPatternMatch.getForwards().getAxis() == Direction.Axis.X ? 0.0F : 90.0F;
-                    witherBoss.makeInvulnerable();
-                    Iterator var13 = level.getEntitiesOfClass(ServerPlayer.class, witherBoss.getBoundingBox().inflate(50.0)).iterator();
+                    if (witherBoss != null) {
+                        CarvedPumpkinBlock.clearPatternBlocks(level, blockPatternMatch);
+                        BlockPos blockPos2 = blockPatternMatch.getBlock(1, 2, 0).getPos();
+                        witherBoss.moveTo((double)blockPos2.getX() + 0.5, (double)blockPos2.getY() + 0.55, (double)blockPos2.getZ() + 0.5, blockPatternMatch.getForwards().getAxis() == Direction.Axis.X ? 0.0F : 90.0F, 0.0F);
+                        witherBoss.yBodyRot = blockPatternMatch.getForwards().getAxis() == Direction.Axis.X ? 0.0F : 90.0F;
+                        witherBoss.makeInvulnerable();
+                        Iterator var8 = level.getEntitiesOfClass(ServerPlayer.class, witherBoss.getBoundingBox().inflate(50.0)).iterator();
 
-                    while(var13.hasNext()) {
-                        ServerPlayer serverPlayer = (ServerPlayer)var13.next();
-                        CriteriaTriggers.SUMMONED_ENTITY.trigger(serverPlayer, witherBoss);
-                    }
-
-                    level.addFreshEntity(witherBoss);
-
-                    for(int k = 0; k < blockPattern.getWidth(); ++k) {
-                        for(int l = 0; l < blockPattern.getHeight(); ++l) {
-                            level.blockUpdated(blockPatternMatch.getBlock(k, l, 0).getPos(), Blocks.AIR);
+                        while(var8.hasNext()) {
+                            ServerPlayer serverPlayer = (ServerPlayer)var8.next();
+                            CriteriaTriggers.SUMMONED_ENTITY.trigger(serverPlayer, witherBoss);
                         }
+
+                        level.addFreshEntity(witherBoss);
+                        CarvedPumpkinBlock.updatePatternBlocks(level, blockPatternMatch);
                     }
 
                 }

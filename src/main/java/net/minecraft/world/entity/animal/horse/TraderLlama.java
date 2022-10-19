@@ -30,7 +30,8 @@ public class TraderLlama extends Llama {
         return true;
     }
 
-    protected Llama makeBabyLlama() {
+    @Nullable
+    protected Llama makeNewLlama() {
         return (Llama)EntityType.TRADER_LLAMA.create(this.level);
     }
 

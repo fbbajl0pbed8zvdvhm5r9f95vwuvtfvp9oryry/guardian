@@ -91,6 +91,9 @@ public class SoundType {
     public static final SoundType MUD;
     public static final SoundType MUD_BRICKS;
     public static final SoundType PACKED_MUD;
+    public static final SoundType HANGING_SIGN;
+    public static final SoundType BAMBOO_WOOD;
+    public static final SoundType NETHER_WOOD;
     public final float volume;
     public final float pitch;
     private final SoundEvent breakSound;
@@ -225,6 +228,9 @@ public class SoundType {
         MUD = new SoundType(1.0F, 1.0F, SoundEvents.MUD_BREAK, SoundEvents.MUD_STEP, SoundEvents.MUD_PLACE, SoundEvents.MUD_HIT, SoundEvents.MUD_FALL);
         MUD_BRICKS = new SoundType(1.0F, 1.0F, SoundEvents.MUD_BRICKS_BREAK, SoundEvents.MUD_BRICKS_STEP, SoundEvents.MUD_BRICKS_PLACE, SoundEvents.MUD_BRICKS_HIT, SoundEvents.MUD_BRICKS_FALL);
         PACKED_MUD = new SoundType(1.0F, 1.0F, SoundEvents.PACKED_MUD_BREAK, SoundEvents.PACKED_MUD_STEP, SoundEvents.PACKED_MUD_PLACE, SoundEvents.PACKED_MUD_HIT, SoundEvents.PACKED_MUD_FALL);
+        HANGING_SIGN = new SoundType(1.0F, 1.0F, SoundEvents.HANGING_SIGN_BREAK, SoundEvents.HANGING_SIGN_STEP, SoundEvents.HANGING_SIGN_PLACE, SoundEvents.HANGING_SIGN_HIT, SoundEvents.HANGING_SIGN_FALL);
+        BAMBOO_WOOD = new SoundType(1.0F, 1.0F, SoundEvents.BAMBOO_WOOD_BREAK, SoundEvents.BAMBOO_WOOD_STEP, SoundEvents.BAMBOO_WOOD_PLACE, SoundEvents.BAMBOO_WOOD_HIT, SoundEvents.BAMBOO_WOOD_FALL);
+        NETHER_WOOD = new SoundType(1.0F, 1.0F, SoundEvents.NETHER_WOOD_BREAK, SoundEvents.NETHER_WOOD_STEP, SoundEvents.NETHER_WOOD_PLACE, SoundEvents.NETHER_WOOD_HIT, SoundEvents.NETHER_WOOD_FALL);
     }
 }
 

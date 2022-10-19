@@ -26,6 +26,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -101,8 +102,9 @@ public class EditWorldScreen extends Screen {
                 WorldStem worldStem = this.minecraft.createWorldOpenFlows().loadWorldStem(this.levelAccess, false);
 
                 try {
-                    DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, worldStem.registryAccess());
-                    DataResult<JsonElement> dataResult = WorldGenSettings.CODEC.encodeStart(dynamicOps, worldStem.worldData().worldGenSettings());
+                    RegistryAccess.Frozen frozen = worldStem.registries().compositeAccess();
+                    DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, frozen);
+                    DataResult<JsonElement> dataResult = WorldGenSettings.encode(dynamicOps, worldStem.worldData().worldGenOptions(), (RegistryAccess)frozen);
                     dataResult2 = dataResult.flatMap((jsonElement) -> {
                         Path path = this.levelAccess.getLevelPath(LevelResource.ROOT).resolve("worldgen_settings_export.json");
 
@@ -132,24 +134,24 @@ public class EditWorldScreen extends Screen {
 
                         return DataResult.success(path.toString());
                     });
-                } catch (Throwable var7) {
+                } catch (Throwable var8) {
                     if (worldStem != null) {
                         try {
                             worldStem.close();
-                        } catch (Throwable var6) {
-                            var7.addSuppressed(var6);
+                        } catch (Throwable var7) {
+                            var8.addSuppressed(var7);
                         }
                     }
 
-                    throw var7;
+                    throw var8;
                 }
 
                 if (worldStem != null) {
                     worldStem.close();
                 }
-            } catch (Exception var8) {
-                LOGGER.warn((String)"Could not parse level data", (Throwable)var8);
-                dataResult2 = DataResult.error("Could not parse level data: " + var8.getMessage());
+            } catch (Exception var9) {
+                LOGGER.warn((String)"Could not parse level data", (Throwable)var9);
+                dataResult2 = DataResult.error("Could not parse level data: " + var9.getMessage());
             }
 
             Component component = Component.literal((String)dataResult2.get().map(Function.identity(), DataResult.PartialResult::message));

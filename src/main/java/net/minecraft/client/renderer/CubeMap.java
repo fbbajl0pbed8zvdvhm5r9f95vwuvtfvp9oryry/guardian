@@ -24,9 +24,8 @@ public class CubeMap {
     public CubeMap(ResourceLocation resourceLocation) {
         for(int i = 0; i < 6; ++i) {
             ResourceLocation[] var10000 = this.images;
-            String var10004 = resourceLocation.getNamespace();
-            String var10005 = resourceLocation.getPath();
-            var10000[i] = new ResourceLocation(var10004, var10005 + "_" + i + ".png");
+            String var10003 = resourceLocation.getPath();
+            var10000[i] = resourceLocation.withPath(var10003 + "_" + i + ".png");
         }
 
     }
