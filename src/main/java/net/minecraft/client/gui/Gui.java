@@ -12,7 +12,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.datafixers.util.Pair;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -258,7 +258,7 @@ public class Gui extends GuiComponent {
 
                 if (n > 8) {
                     poseStack.pushPose();
-                    poseStack.translate(this.screenWidth / 2, this.screenHeight - 68, 0.0);
+                    poseStack.translate(this.screenWidth / 2, this.screenHeight - 68, 0.0F);
                     RenderSystem.enableBlend();
                     RenderSystem.defaultBlendFunc();
                     int o = 16777215;
@@ -293,7 +293,7 @@ public class Gui extends GuiComponent {
                 s = Mth.clamp(s, 0, 255);
                 if (s > 8) {
                     poseStack.pushPose();
-                    poseStack.translate(this.screenWidth / 2, this.screenHeight / 2, 0.0);
+                    poseStack.translate(this.screenWidth / 2, this.screenHeight / 2, 0.0F);
                     RenderSystem.enableBlend();
                     RenderSystem.defaultBlendFunc();
                     poseStack.pushPose();
@@ -374,8 +374,8 @@ public class Gui extends GuiComponent {
                     PoseStack poseStack2 = RenderSystem.getModelViewStack();
                     poseStack2.pushPose();
                     poseStack2.translate(this.screenWidth / 2, this.screenHeight / 2, this.getBlitOffset());
-                    poseStack2.mulPose(Vector3f.XN.rotationDegrees(camera.getXRot()));
-                    poseStack2.mulPose(Vector3f.YP.rotationDegrees(camera.getYRot()));
+                    poseStack2.mulPose(Axis.XN.rotationDegrees(camera.getXRot()));
+                    poseStack2.mulPose(Axis.YP.rotationDegrees(camera.getYRot()));
                     poseStack2.scale(-1.0F, -1.0F, -1.0F);
                     RenderSystem.applyModelViewMatrix();
                     RenderSystem.renderCrosshair(10);
@@ -1095,9 +1095,9 @@ public class Gui extends GuiComponent {
             if (g > 0.0F) {
                 float h = 1.0F + g / 5.0F;
                 poseStack.pushPose();
-                poseStack.translate(i + 8, j + 12, 0.0);
+                poseStack.translate(i + 8, j + 12, 0.0F);
                 poseStack.scale(1.0F / h, (h + 1.0F) / 2.0F, 1.0F);
-                poseStack.translate(-(i + 8), -(j + 12), 0.0);
+                poseStack.translate(-(i + 8), -(j + 12), 0.0F);
                 RenderSystem.applyModelViewMatrix();
             }
 

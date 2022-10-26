@@ -12,6 +12,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.data.CachedOutput;
@@ -52,36 +54,28 @@ public class SnbtToNbt implements DataProvider {
     }
 
     @Override
-    public void run(CachedOutput cachedOutput) throws IOException {
+    public CompletableFuture<?> run(CachedOutput cachedOutput) {
         Path path = this.output.getOutputFolder();
-        List<CompletableFuture<SnbtToNbt.TaskResult>> list = Lists.newArrayList();
+        List<CompletableFuture<?>> list = Lists.newArrayList();
 
         for (Path path2 : this.inputFolders) {
-            Files.walk(path2)
-                .filter(pathx -> pathx.toString().endsWith(".snbt"))
-                .forEach(
-                    path2x -> list.add(CompletableFuture.supplyAsync(() -> this.readStructure(path2x, this.getName(path2, path2x)), Util.backgroundExecutor()))
-                );
+            list.add(CompletableFuture.<CompletableFuture<Void>>supplyAsync(() -> {
+                try (Stream<Path> stream = Files.walk(path2)) {
+                    return CompletableFuture.allOf(stream.filter(pathxx -> pathxx.toString().endsWith(".snbt")).map(path3 -> CompletableFuture.runAsync(() -> {
+                        SnbtToNbt.TaskResult taskResult = this.readStructure(path3, this.getName(path2, path3));
+                        this.storeStructureIfChanged(cachedOutput, taskResult, path);
+                    }, Util.backgroundExecutor())).toArray(CompletableFuture[]::new));
+                } catch (Exception exception) {
+                    throw new RuntimeException("Failed to read structure input directory, aborting", exception);
+                }
+            }, Util.backgroundExecutor()).thenCompose(completableFuture -> (CompletionStage<Void>)completableFuture));
         }
 
-        boolean bl = false;
-
-        for (CompletableFuture<SnbtToNbt.TaskResult> completableFuture : list) {
-            try {
-                this.storeStructureIfChanged(cachedOutput, completableFuture.get(), path);
-            } catch (Exception exception) {
-                LOGGER.error("Failed to process structure", exception);
-                bl = true;
-            }
-        }
-
-        if (bl) {
-            throw new IllegalStateException("Failed to convert all structures, aborting");
-        }
+        return Util.sequenceFailFast(list);
     }
 
     @Override
-    public String getName() {
+    public final String getName() {
         return "SNBT -> NBT";
     }
 

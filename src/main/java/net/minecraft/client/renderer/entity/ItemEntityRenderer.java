@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -62,9 +62,9 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
         float h = 0.25F;
         float l = Mth.sin((itemEntity.getAge() + g) / 10.0F + itemEntity.bobOffs) * 0.1F + 0.1F;
         float m = bakedModel.getTransforms().getTransform(ItemTransforms.TransformType.GROUND).scale.y();
-        poseStack.translate(0.0, l + 0.25F * m, 0.0);
+        poseStack.translate(0.0F, l + 0.25F * m, 0.0F);
         float n = itemEntity.getSpin(g);
-        poseStack.mulPose(Vector3f.YP.rotation(n));
+        poseStack.mulPose(Axis.YP.rotation(n));
         float o = bakedModel.getTransforms().ground.scale.x();
         float p = bakedModel.getTransforms().ground.scale.y();
         float q = bakedModel.getTransforms().ground.scale.z();
@@ -86,7 +86,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
                 } else {
                     float y = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
                     float z = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
-                    poseStack.translate(y, z, 0.0);
+                    poseStack.translate(y, z, 0.0F);
                 }
             }
 

@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public abstract class AbstractScrollWidget extends AbstractWidget implements Widget, GuiEventListener {
+public abstract class AbstractScrollWidget extends AbstractWidget implements Renderable, GuiEventListener {
     private static final int BORDER_COLOR_FOCUSED = -1;
     private static final int BORDER_COLOR = -6250336;
     private static final int BACKGROUND_COLOR = -16777216;
@@ -32,7 +32,11 @@ public abstract class AbstractScrollWidget extends AbstractWidget implements Wid
             return false;
         } else {
             boolean bl = this.withinContentAreaPoint(d, e);
-            boolean bl2 = this.scrollbarVisible() && d >= this.x + this.width && d <= this.x + this.width + 8 && e >= this.y && e < this.y + this.height;
+            boolean bl2 = this.scrollbarVisible()
+                && d >= this.getX() + this.width
+                && d <= this.getX() + this.width + 8
+                && e >= this.getY()
+                && e < this.getY() + this.height;
             this.setFocused(bl || bl2);
             if (bl2 && i == 0) {
                 this.scrolling = true;
@@ -55,9 +59,9 @@ public abstract class AbstractScrollWidget extends AbstractWidget implements Wid
     @Override
     public boolean mouseDragged(double d, double e, int i, double f, double g) {
         if (this.visible && this.isFocused() && this.scrolling) {
-            if (e < this.y) {
+            if (e < this.getY()) {
                 this.setScrollAmount(0.0);
-            } else if (e > this.y + this.height) {
+            } else if (e > this.getY() + this.height) {
                 this.setScrollAmount(this.getMaxScrollAmount());
             } else {
                 int j = this.getScrollBarHeight();
@@ -85,7 +89,7 @@ public abstract class AbstractScrollWidget extends AbstractWidget implements Wid
     public void renderButton(PoseStack poseStack, int i, int j, float f) {
         if (this.visible) {
             this.renderBackground(poseStack);
-            enableScissor(this.x + 1, this.y + 1, this.x + this.width - 1, this.y + this.height - 1);
+            enableScissor(this.getX() + 1, this.getY() + 1, this.getX() + this.width - 1, this.getY() + this.height - 1);
             poseStack.pushPose();
             poseStack.translate(0.0, -this.scrollAmount, 0.0);
             this.renderContents(poseStack, i, j, f);
@@ -131,15 +135,15 @@ public abstract class AbstractScrollWidget extends AbstractWidget implements Wid
 
     private void renderBackground(PoseStack poseStack) {
         int i = this.isFocused() ? -1 : -6250336;
-        fill(poseStack, this.x, this.y, this.x + this.width, this.y + this.height, i);
-        fill(poseStack, this.x + 1, this.y + 1, this.x + this.width - 1, this.y + this.height - 1, -16777216);
+        fill(poseStack, this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, i);
+        fill(poseStack, this.getX() + 1, this.getY() + 1, this.getX() + this.width - 1, this.getY() + this.height - 1, -16777216);
     }
 
     private void renderScrollBar() {
         int i = this.getScrollBarHeight();
-        int j = this.x + this.width;
-        int k = this.x + this.width + 8;
-        int l = Math.max(this.y, (int)this.scrollAmount * (this.height - i) / this.getMaxScrollAmount() + this.y);
+        int j = this.getX() + this.width;
+        int k = this.getX() + this.width + 8;
+        int l = Math.max(this.getY(), (int)this.scrollAmount * (this.height - i) / this.getMaxScrollAmount() + this.getY());
         int m = l + i;
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         Tesselator tesselator = Tesselator.getInstance();
@@ -157,11 +161,11 @@ public abstract class AbstractScrollWidget extends AbstractWidget implements Wid
     }
 
     protected boolean withinContentAreaTopBottom(int i, int j) {
-        return j - this.scrollAmount >= this.y && i - this.scrollAmount <= this.y + this.height;
+        return j - this.scrollAmount >= this.getY() && i - this.scrollAmount <= this.getY() + this.height;
     }
 
     protected boolean withinContentAreaPoint(double d, double e) {
-        return d >= this.x && d < this.x + this.width && e >= this.y && e < this.y + this.height;
+        return d >= this.getX() && d < this.getX() + this.width && e >= this.getY() && e < this.getY() + this.height;
     }
 
     protected abstract int getInnerHeight();

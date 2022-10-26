@@ -9,8 +9,14 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
@@ -29,22 +35,44 @@ public class NbtToSnbt implements DataProvider {
     }
 
     @Override
-    public void run(CachedOutput cachedOutput) throws IOException {
+    public CompletableFuture<?> run(CachedOutput cachedOutput) {
         Path path = this.output.getOutputFolder();
+        List<CompletableFuture<?>> list = new ArrayList<>();
 
         for (Path path2 : this.inputFolders) {
-            Files.walk(path2)
-                .filter(pathx -> pathx.toString().endsWith(".nbt"))
-                .forEach(path3 -> convertStructure(cachedOutput, path3, this.getName(path2, path3), path));
+            list.add(
+                CompletableFuture.<CompletableFuture<Void>>supplyAsync(
+                        () -> {
+                            try (Stream<Path> stream = Files.walk(path2)) {
+                                return CompletableFuture.allOf(
+                                    stream.filter(pathxx -> pathxx.toString().endsWith(".nbt"))
+                                        .map(
+                                            path3 -> CompletableFuture.runAsync(
+                                                () -> convertStructure(cachedOutput, path3, getName(path2, path3), path), Util.ioPool()
+                                            )
+                                        )
+                                        .toArray(CompletableFuture[]::new)
+                                );
+                            } catch (IOException iOException) {
+                                LOGGER.error("Failed to read structure input directory", iOException);
+                                return CompletableFuture.completedFuture(null);
+                            }
+                        },
+                        Util.backgroundExecutor()
+                    )
+                    .thenCompose(completableFuture -> (CompletionStage<Void>)completableFuture)
+            );
         }
+
+        return CompletableFuture.allOf(list.toArray(CompletableFuture[]::new));
     }
 
     @Override
-    public String getName() {
-        return "NBT to SNBT";
+    public final String getName() {
+        return "NBT -> SNBT";
     }
 
-    private String getName(Path path, Path path2) {
+    private static String getName(Path path, Path path2) {
         String string = path.relativize(path2).toString().replaceAll("\\\\", "/");
         return string.substring(0, string.length() - ".nbt".length());
     }
