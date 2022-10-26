@@ -54,7 +54,7 @@ public class OptionsScreen extends Screen {
             this.difficultyButton = (CycleButton)this.addRenderableWidget(createDifficultyButton(i, this.width, this.height, "options.difficulty", this.minecraft));
             if (!this.minecraft.level.getLevelData().isHardcore()) {
                 this.difficultyButton.setWidth(this.difficultyButton.getWidth() - 20);
-                this.lockButton = (LockIconButton)this.addRenderableWidget(new LockIconButton(this.difficultyButton.x + this.difficultyButton.getWidth(), this.difficultyButton.y, (button) -> {
+                this.lockButton = (LockIconButton)this.addRenderableWidget(new LockIconButton(this.difficultyButton.getX() + this.difficultyButton.getWidth(), this.difficultyButton.getY(), (button) -> {
                     this.minecraft.setScreen(new ConfirmScreen(this::lockCallback, Component.translatable("difficulty.lock.title"), Component.translatable("difficulty.lock.question", this.minecraft.level.getLevelData().getDifficulty().getDisplayName())));
                 }));
                 this.lockButton.setLocked(this.minecraft.level.getLevelData().isDifficultyLocked());
@@ -64,38 +64,38 @@ public class OptionsScreen extends Screen {
                 this.difficultyButton.active = false;
             }
         } else {
-            this.addRenderableWidget(new Button(this.width / 2 + 5, this.height / 6 - 12 + 24 * (i >> 1), 150, 20, Component.translatable("options.online"), (button) -> {
+            this.addRenderableWidget(Button.builder(Component.translatable("options.online"), (button) -> {
                 this.minecraft.setScreen(new OnlineOptionsScreen(this, this.options));
-            }));
+            }).bounds(this.width / 2 + 5, this.height / 6 - 12 + 24 * (i >> 1), 150, 20).build());
         }
 
-        this.addRenderableWidget(new Button(this.width / 2 - 155, this.height / 6 + 48 - 6, 150, 20, Component.translatable("options.skinCustomisation"), (button) -> {
+        this.addRenderableWidget(Button.builder(Component.translatable("options.skinCustomisation"), (button) -> {
             this.minecraft.setScreen(new SkinCustomizationScreen(this, this.options));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height / 6 + 48 - 6, 150, 20, Component.translatable("options.sounds"), (button) -> {
+        }).bounds(this.width / 2 - 155, this.height / 6 + 48 - 6, 150, 20).build());
+        this.addRenderableWidget(Button.builder(Component.translatable("options.sounds"), (button) -> {
             this.minecraft.setScreen(new SoundOptionsScreen(this, this.options));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 155, this.height / 6 + 72 - 6, 150, 20, Component.translatable("options.video"), (button) -> {
+        }).bounds(this.width / 2 + 5, this.height / 6 + 48 - 6, 150, 20).build());
+        this.addRenderableWidget(Button.builder(Component.translatable("options.video"), (button) -> {
             this.minecraft.setScreen(new VideoSettingsScreen(this, this.options));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height / 6 + 72 - 6, 150, 20, Component.translatable("options.controls"), (button) -> {
+        }).bounds(this.width / 2 - 155, this.height / 6 + 72 - 6, 150, 20).build());
+        this.addRenderableWidget(Button.builder(Component.translatable("options.controls"), (button) -> {
             this.minecraft.setScreen(new ControlsScreen(this, this.options));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 155, this.height / 6 + 96 - 6, 150, 20, Component.translatable("options.language"), (button) -> {
+        }).bounds(this.width / 2 + 5, this.height / 6 + 72 - 6, 150, 20).build());
+        this.addRenderableWidget(Button.builder(Component.translatable("options.language"), (button) -> {
             this.minecraft.setScreen(new LanguageSelectScreen(this, this.options, this.minecraft.getLanguageManager()));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height / 6 + 96 - 6, 150, 20, Component.translatable("options.chat.title"), (button) -> {
+        }).bounds(this.width / 2 - 155, this.height / 6 + 96 - 6, 150, 20).build());
+        this.addRenderableWidget(Button.builder(Component.translatable("options.chat.title"), (button) -> {
             this.minecraft.setScreen(new ChatOptionsScreen(this, this.options));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 155, this.height / 6 + 120 - 6, 150, 20, Component.translatable("options.resourcepack"), (button) -> {
+        }).bounds(this.width / 2 + 5, this.height / 6 + 96 - 6, 150, 20).build());
+        this.addRenderableWidget(Button.builder(Component.translatable("options.resourcepack"), (button) -> {
             this.minecraft.setScreen(new PackSelectionScreen(this, this.minecraft.getResourcePackRepository(), this::updatePackList, this.minecraft.getResourcePackDirectory(), Component.translatable("resourcePack.title")));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height / 6 + 120 - 6, 150, 20, Component.translatable("options.accessibility.title"), (button) -> {
+        }).bounds(this.width / 2 - 155, this.height / 6 + 120 - 6, 150, 20).build());
+        this.addRenderableWidget(Button.builder(Component.translatable("options.accessibility.title"), (button) -> {
             this.minecraft.setScreen(new AccessibilityOptionsScreen(this, this.options));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 6 + 168, 200, 20, CommonComponents.GUI_DONE, (button) -> {
+        }).bounds(this.width / 2 + 5, this.height / 6 + 120 - 6, 150, 20).build());
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, (button) -> {
             this.minecraft.setScreen(this.lastScreen);
-        }));
+        }).bounds(this.width / 2 - 100, this.height / 6 + 168, 200, 20).build());
     }
 
     public static CycleButton<Difficulty> createDifficultyButton(int i, int j, int k, String string, Minecraft minecraft) {

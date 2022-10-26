@@ -1,7 +1,5 @@
 package net.minecraft.client;
 
-import com.mojang.math.Quaternion;
-import com.mojang.math.Vector3f;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
@@ -21,6 +19,8 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class Camera {
@@ -34,7 +34,7 @@ public class Camera {
     private final Vector3f left;
     private float xRot;
     private float yRot;
-    private final Quaternion rotation;
+    private final Quaternionf rotation;
     private boolean detached;
     private float eyeHeight;
     private float eyeHeightOld;
@@ -46,7 +46,7 @@ public class Camera {
         this.forwards = new Vector3f(0.0F, 0.0F, 1.0F);
         this.up = new Vector3f(0.0F, 1.0F, 0.0F);
         this.left = new Vector3f(1.0F, 0.0F, 0.0F);
-        this.rotation = new Quaternion(0.0F, 0.0F, 0.0F, 1.0F);
+        this.rotation = new Quaternionf(0.0F, 0.0F, 0.0F, 1.0F);
     }
 
     public void setup(BlockGetter blockGetter, Entity entity, boolean bl, boolean bl2, float f) {
@@ -110,15 +110,10 @@ public class Camera {
     protected void setRotation(float f, float g) {
         this.xRot = g;
         this.yRot = f;
-        this.rotation.set(0.0F, 0.0F, 0.0F, 1.0F);
-        this.rotation.mul(Vector3f.YP.rotationDegrees(-f));
-        this.rotation.mul(Vector3f.XP.rotationDegrees(g));
-        this.forwards.set(0.0F, 0.0F, 1.0F);
-        this.forwards.transform(this.rotation);
-        this.up.set(0.0F, 1.0F, 0.0F);
-        this.up.transform(this.rotation);
-        this.left.set(1.0F, 0.0F, 0.0F);
-        this.left.transform(this.rotation);
+        this.rotation.rotationYXZ(-f * 0.017453292F, g * 0.017453292F, 0.0F);
+        this.forwards.set(0.0F, 0.0F, 1.0F).rotate(this.rotation);
+        this.up.set(0.0F, 1.0F, 0.0F).rotate(this.rotation);
+        this.left.set(1.0F, 0.0F, 0.0F).rotate(this.rotation);
     }
 
     protected void setPosition(double d, double e, double f) {
@@ -146,7 +141,7 @@ public class Camera {
         return this.yRot;
     }
 
-    public Quaternion rotation() {
+    public Quaternionf rotation() {
         return this.rotation;
     }
 

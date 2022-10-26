@@ -146,6 +146,10 @@ public class GameTestServer extends MinecraftServer {
 
     }
 
+    public void waitUntilNextTick() {
+        this.runAllTasks();
+    }
+
     public SystemReport fillServerSystemReport(SystemReport systemReport) {
         systemReport.setDetail("Type", "Game test server");
         return systemReport;

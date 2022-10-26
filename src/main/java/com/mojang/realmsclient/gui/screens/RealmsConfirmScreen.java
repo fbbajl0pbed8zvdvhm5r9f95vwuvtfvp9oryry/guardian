@@ -24,12 +24,12 @@ public class RealmsConfirmScreen extends RealmsScreen {
     }
 
     public void init() {
-        this.addRenderableWidget(new Button(this.width / 2 - 105, row(9), 100, 20, CommonComponents.GUI_YES, (button) -> {
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_YES, (button) -> {
             this.callback.accept(true);
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 5, row(9), 100, 20, CommonComponents.GUI_NO, (button) -> {
+        }).bounds(this.width / 2 - 105, row(9), 100, 20).build());
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_NO, (button) -> {
             this.callback.accept(false);
-        }));
+        }).bounds(this.width / 2 + 5, row(9), 100, 20).build());
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {

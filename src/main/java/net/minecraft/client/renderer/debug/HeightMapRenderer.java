@@ -6,7 +6,6 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.math.Vector3f;
 import java.util.Iterator;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
@@ -21,6 +20,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.levelgen.Heightmap;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {

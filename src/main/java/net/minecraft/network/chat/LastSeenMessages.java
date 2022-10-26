@@ -1,6 +1,7 @@
 package net.minecraft.network.chat;
 
 import com.google.common.primitives.Ints;
+import com.mojang.serialization.Codec;
 import java.security.SignatureException;
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -11,7 +12,8 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.SignatureUpdater;
 
 public record LastSeenMessages(List<MessageSignature> entries) {
-    public static LastSeenMessages EMPTY = new LastSeenMessages(List.of());
+    public static final Codec<LastSeenMessages> CODEC;
+    public static LastSeenMessages EMPTY;
     public static final int LAST_SEEN_MESSAGES_MAX_LENGTH = 20;
 
     public LastSeenMessages(List<MessageSignature> list) {
@@ -29,14 +31,19 @@ public record LastSeenMessages(List<MessageSignature> entries) {
 
     }
 
-    public Packed pack(MessageSignature.Packer packer) {
+    public Packed pack(MessageSignatureCache messageSignatureCache) {
         return new Packed(this.entries.stream().map((messageSignature) -> {
-            return messageSignature.pack(packer);
+            return messageSignature.pack(messageSignatureCache);
         }).toList());
     }
 
     public List<MessageSignature> entries() {
         return this.entries;
+    }
+
+    static {
+        CODEC = MessageSignature.CODEC.listOf().xmap(LastSeenMessages::new, LastSeenMessages::entries);
+        EMPTY = new LastSeenMessages(List.of());
     }
 
     public static record Packed(List<MessageSignature.Packed> entries) {
@@ -54,13 +61,13 @@ public record LastSeenMessages(List<MessageSignature> entries) {
             friendlyByteBuf.writeCollection(this.entries, MessageSignature.Packed::write);
         }
 
-        public Optional<LastSeenMessages> unpack(MessageSignature.Unpacker unpacker) {
+        public Optional<LastSeenMessages> unpack(MessageSignatureCache messageSignatureCache) {
             List<MessageSignature> list = new ArrayList(this.entries.size());
             Iterator var3 = this.entries.iterator();
 
             while(var3.hasNext()) {
                 MessageSignature.Packed packed = (MessageSignature.Packed)var3.next();
-                Optional<MessageSignature> optional = packed.unpack(unpacker);
+                Optional<MessageSignature> optional = packed.unpack(messageSignatureCache);
                 if (optional.isEmpty()) {
                     return Optional.empty();
                 }

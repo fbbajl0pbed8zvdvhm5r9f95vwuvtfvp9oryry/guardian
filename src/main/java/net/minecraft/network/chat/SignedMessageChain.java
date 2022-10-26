@@ -72,6 +72,10 @@ public class SignedMessageChain {
 
     @FunctionalInterface
     public interface Decoder {
+        Decoder REJECT_ALL = (messageSignature, signedMessageBody) -> {
+            throw new DecodeException(Component.translatable("chat.disabled.missingProfileKey"), false);
+        };
+
         static Decoder unsigned(UUID uUID) {
             return (messageSignature, signedMessageBody) -> {
                 return PlayerChatMessage.unsigned(uUID, signedMessageBody.content());

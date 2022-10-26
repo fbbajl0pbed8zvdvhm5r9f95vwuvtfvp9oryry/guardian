@@ -8,11 +8,11 @@ import net.minecraft.world.item.ItemStack;
 
 public class IndirectEntityDamageSource extends EntityDamageSource {
     @Nullable
-    private final Entity owner;
+    private final Entity cause;
 
     public IndirectEntityDamageSource(String string, Entity entity, @Nullable Entity entity2) {
         super(string, entity);
-        this.owner = entity2;
+        this.cause = entity2;
     }
 
     @Nullable
@@ -22,15 +22,27 @@ public class IndirectEntityDamageSource extends EntityDamageSource {
 
     @Nullable
     public Entity getEntity() {
-        return this.owner;
+        return this.cause;
     }
 
     public Component getLocalizedDeathMessage(LivingEntity livingEntity) {
-        Component component = this.owner == null ? this.entity.getDisplayName() : this.owner.getDisplayName();
-        ItemStack itemStack = this.owner instanceof LivingEntity ? ((LivingEntity)this.owner).getMainHandItem() : ItemStack.EMPTY;
+        Component component = this.cause == null ? this.entity.getDisplayName() : this.cause.getDisplayName();
+        Entity var5 = this.cause;
+        ItemStack var10000;
+        if (var5 instanceof LivingEntity livingEntity2) {
+            var10000 = livingEntity2.getMainHandItem();
+        } else {
+            var10000 = ItemStack.EMPTY;
+        }
+
+        ItemStack itemStack = var10000;
         String string = "death.attack." + this.msgId;
-        String string2 = string + ".item";
-        return !itemStack.isEmpty() && itemStack.hasCustomHoverName() ? Component.translatable(string2, livingEntity.getDisplayName(), component, itemStack.getDisplayName()) : Component.translatable(string, livingEntity.getDisplayName(), component);
+        if (!itemStack.isEmpty() && itemStack.hasCustomHoverName()) {
+            String string2 = string + ".item";
+            return Component.translatable(string2, livingEntity.getDisplayName(), component, itemStack.getDisplayName());
+        } else {
+            return Component.translatable(string, livingEntity.getDisplayName(), component);
+        }
     }
 }
 

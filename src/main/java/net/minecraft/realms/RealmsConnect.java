@@ -5,7 +5,6 @@ import com.mojang.realmsclient.dto.RealmsServer;
 import java.net.InetSocketAddress;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,7 +17,6 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.LocalChatSession;
 import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 import org.slf4j.Logger;
@@ -40,14 +38,12 @@ public class RealmsConnect {
         minecraft.setConnectedToRealms(true);
         minecraft.prepareForMultiplayer();
         minecraft.getNarrator().sayNow((Component)Component.translatable("mco.connect.success"));
-        final CompletableFuture<LocalChatSession> completableFuture = minecraft.getProfileKeyPairManager().prepareChatSession();
         final String string = serverAddress.getHost();
         final int i = serverAddress.getPort();
         (new Thread("Realms-connect-task") {
             public void run() {
                 InetSocketAddress inetSocketAddress = null;
 
-                String stringx;
                 try {
                     inetSocketAddress = new InetSocketAddress(string, i);
                     if (RealmsConnect.this.aborted) {
@@ -59,8 +55,7 @@ public class RealmsConnect {
                         return;
                     }
 
-                    LocalChatSession localChatSession = (LocalChatSession)completableFuture.join();
-                    RealmsConnect.this.connection.setListener(new ClientHandshakePacketListenerImpl(RealmsConnect.this.connection, minecraft, localChatSession, realmsServer.toServerData(string), RealmsConnect.this.onlineScreen, (component) -> {
+                    RealmsConnect.this.connection.setListener(new ClientHandshakePacketListenerImpl(RealmsConnect.this.connection, minecraft, realmsServer.toServerData(string), RealmsConnect.this.onlineScreen, (component) -> {
                     }));
                     if (RealmsConnect.this.aborted) {
                         return;
@@ -71,9 +66,9 @@ public class RealmsConnect {
                         return;
                     }
 
-                    stringx = minecraft.getUser().getName();
+                    String stringx = minecraft.getUser().getName();
                     UUID uUID = minecraft.getUser().getProfileId();
-                    RealmsConnect.this.connection.send(new ServerboundHelloPacket(stringx, localChatSession.asRemote().asData(), Optional.ofNullable(uUID)));
+                    RealmsConnect.this.connection.send(new ServerboundHelloPacket(stringx, Optional.ofNullable(uUID)));
                     minecraft.updateReportEnvironment(ReportEnvironment.realm(realmsServer));
                 } catch (Exception var5) {
                     minecraft.getDownloadedPackSource().clearServerPack();
@@ -82,13 +77,13 @@ public class RealmsConnect {
                     }
 
                     RealmsConnect.LOGGER.error((String)"Couldn't connect to world", (Throwable)var5);
-                    stringx = var5.toString();
+                    String string2 = var5.toString();
                     if (inetSocketAddress != null) {
                         String string3 = "" + inetSocketAddress + ":" + i;
-                        stringx = stringx.replaceAll(string3, "");
+                        string2 = string2.replaceAll(string3, "");
                     }
 
-                    DisconnectedRealmsScreen disconnectedRealmsScreen = new DisconnectedRealmsScreen(RealmsConnect.this.onlineScreen, CommonComponents.CONNECT_FAILED, Component.translatable("disconnect.genericReason", stringx));
+                    DisconnectedRealmsScreen disconnectedRealmsScreen = new DisconnectedRealmsScreen(RealmsConnect.this.onlineScreen, CommonComponents.CONNECT_FAILED, Component.translatable("disconnect.genericReason", string2));
                     minecraft.execute(() -> {
                         minecraft.setScreen(disconnectedRealmsScreen);
                     });

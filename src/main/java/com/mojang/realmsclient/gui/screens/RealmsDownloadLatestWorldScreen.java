@@ -76,10 +76,10 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
 
     public void init() {
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.cancelButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 100, this.height - 42, 200, 20, CommonComponents.GUI_CANCEL, (button) -> {
+        this.cancelButton = (Button)this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, (button) -> {
             this.cancelled = true;
             this.backButtonClicked();
-        }));
+        }).bounds(this.width / 2 - 100, this.height - 42, 200, 20).build());
         this.checkDownloadSize();
     }
 

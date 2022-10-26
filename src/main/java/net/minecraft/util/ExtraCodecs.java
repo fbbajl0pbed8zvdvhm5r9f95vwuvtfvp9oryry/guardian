@@ -1,14 +1,23 @@
 package net.minecraft.util;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
+import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.Property;
+import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.datafixers.util.Either;
+import com.mojang.datafixers.util.Function3;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Decoder;
+import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Encoder;
+import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.MapLike;
@@ -17,7 +26,9 @@ import com.mojang.serialization.codecs.PrimitiveCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 import java.util.Base64;
+import java.util.BitSet;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
@@ -36,11 +47,15 @@ import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.joml.Vector3f;
 
 public class ExtraCodecs {
-    public static final Codec<UUID> UUID;
+    public static final Codec<JsonElement> JSON;
+    public static final Codec<Component> COMPONENT;
+    public static final Codec<Vector3f> VECTOR3F;
     public static final Codec<Integer> NON_NEGATIVE_INT;
     public static final Codec<Integer> POSITIVE_INT;
     public static final Codec<Float> POSITIVE_FLOAT;
@@ -50,6 +65,11 @@ public class ExtraCodecs {
     public static final Codec<TagOrElementLocation> TAG_OR_ELEMENT_ID;
     public static final Function<Optional<Long>, OptionalLong> toOptionalLong;
     public static final Function<OptionalLong, Optional<Long>> fromOptionalLong;
+    public static final Codec<BitSet> BIT_SET;
+    private static final Codec<Property> PROPERTY;
+    @VisibleForTesting
+    public static final Codec<PropertyMap> PROPERTY_MAP;
+    public static final Codec<GameProfile> GAME_PROFILE;
 
     public static <F, S> Codec<Either<F, S>> xor(Codec<F> codec, Codec<S> codec2) {
         return new XorCodec(codec, codec2);
@@ -282,8 +302,44 @@ public class ExtraCodecs {
         return mapCodec.xmap(toOptionalLong, fromOptionalLong);
     }
 
+    private static DataResult<GameProfile> mapIdNameToGameProfile(Pair<Optional<UUID>, Optional<String>> pair) {
+        try {
+            return DataResult.success(new GameProfile((UUID)((Optional)pair.getFirst()).orElse((Object)null), (String)((Optional)pair.getSecond()).orElse((Object)null)));
+        } catch (Throwable var2) {
+            return DataResult.error(var2.getMessage());
+        }
+    }
+
+    private static DataResult<Pair<Optional<UUID>, Optional<String>>> mapGameProfileToIdName(GameProfile gameProfile) {
+        return DataResult.success(Pair.of(Optional.ofNullable(gameProfile.getId()), Optional.ofNullable(gameProfile.getName())));
+    }
+
     static {
-        UUID = UUIDUtil.CODEC;
+        JSON = Codec.PASSTHROUGH.xmap((dynamic) -> {
+            return (JsonElement)dynamic.convert(JsonOps.INSTANCE).getValue();
+        }, (jsonElement) -> {
+            return new Dynamic(JsonOps.INSTANCE, jsonElement);
+        });
+        COMPONENT = JSON.flatXmap((jsonElement) -> {
+            try {
+                return DataResult.success(Component.Serializer.fromJson(jsonElement));
+            } catch (JsonParseException var2) {
+                return DataResult.error(var2.getMessage());
+            }
+        }, (component) -> {
+            try {
+                return DataResult.success(Component.Serializer.toJsonTree(component));
+            } catch (IllegalArgumentException var2) {
+                return DataResult.error(var2.getMessage());
+            }
+        });
+        VECTOR3F = Codec.FLOAT.listOf().comapFlatMap((list) -> {
+            return Util.fixedSize((List)list, 3).map((listx) -> {
+                return new Vector3f((Float)listx.get(0), (Float)listx.get(1), (Float)listx.get(2));
+            });
+        }, (vector3f) -> {
+            return ImmutableList.of(vector3f.x(), vector3f.y(), vector3f.z());
+        });
         NON_NEGATIVE_INT = intRangeWithMessage(0, Integer.MAX_VALUE, (integer) -> {
             return "Value must be non-negative: " + integer;
         });
@@ -323,6 +379,55 @@ public class ExtraCodecs {
         fromOptionalLong = (optionalLong) -> {
             return optionalLong.isPresent() ? Optional.of(optionalLong.getAsLong()) : Optional.empty();
         };
+        BIT_SET = Codec.LONG_STREAM.xmap((longStream) -> {
+            return BitSet.valueOf(longStream.toArray());
+        }, (bitSet) -> {
+            return Arrays.stream(bitSet.toLongArray());
+        });
+        PROPERTY = RecordCodecBuilder.create((instance) -> {
+            return instance.group(Codec.STRING.fieldOf("name").forGetter(Property::getName), Codec.STRING.fieldOf("value").forGetter(Property::getValue), Codec.STRING.optionalFieldOf("signature").forGetter((property) -> {
+                return Optional.ofNullable(property.getSignature());
+            })).apply(instance, (Function3)((string, string2, optional) -> {
+                return new Property(string, string2, (String)optional.orElse((Object)null));
+            }));
+        });
+        PROPERTY_MAP = Codec.either(Codec.unboundedMap(Codec.STRING, Codec.STRING.listOf()), PROPERTY.listOf()).xmap((either) -> {
+            PropertyMap propertyMap = new PropertyMap();
+            either.ifLeft((map) -> {
+                map.forEach((string, list) -> {
+                    Iterator var3 = list.iterator();
+
+                    while(var3.hasNext()) {
+                        String string2 = (String)var3.next();
+                        propertyMap.put(string, new Property(string, string2));
+                    }
+
+                });
+            }).ifRight((list) -> {
+                Iterator var2 = list.iterator();
+
+                while(var2.hasNext()) {
+                    Property property = (Property)var2.next();
+                    propertyMap.put(property.getName(), property);
+                }
+
+            });
+            return propertyMap;
+        }, (propertyMap) -> {
+            return Either.right(propertyMap.values().stream().toList());
+        });
+        GAME_PROFILE = RecordCodecBuilder.create((instance) -> {
+            return instance.group(Codec.mapPair(UUIDUtil.AUTHLIB_CODEC.xmap(Optional::of, (optional) -> {
+                return (UUID)optional.orElse((Object)null);
+            }).optionalFieldOf("id", Optional.empty()), Codec.STRING.xmap(Optional::of, (optional) -> {
+                return (String)optional.orElse((Object)null);
+            }).optionalFieldOf("name", Optional.empty())).flatXmap(ExtraCodecs::mapIdNameToGameProfile, ExtraCodecs::mapGameProfileToIdName).forGetter(Function.identity()), PROPERTY_MAP.optionalFieldOf("properties", new PropertyMap()).forGetter(GameProfile::getProperties)).apply(instance, (BiFunction)((gameProfile, propertyMap) -> {
+                propertyMap.forEach((string, property) -> {
+                    gameProfile.getProperties().put(string, property);
+                });
+                return gameProfile;
+            }));
+        });
     }
 
     private static final class XorCodec<F, S> implements Codec<Either<F, S>> {

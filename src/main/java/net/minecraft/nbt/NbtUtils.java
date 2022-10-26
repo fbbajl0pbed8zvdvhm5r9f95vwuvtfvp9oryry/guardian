@@ -584,7 +584,7 @@ public final class NbtUtils {
             compoundTag.put("palettes", listTag8);
         }
 
-        if (compoundTag.contains("entities", 10)) {
+        if (compoundTag.contains("entities", 9)) {
             listTag8 = compoundTag.getList("entities", 10);
             var10000 = listTag8.stream();
             Objects.requireNonNull(CompoundTag.class);

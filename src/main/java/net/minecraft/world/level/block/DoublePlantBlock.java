@@ -18,6 +18,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 
 public class DoublePlantBlock extends BushBlock {
     public static final EnumProperty<DoubleBlockHalf> HALF;
@@ -89,7 +91,7 @@ public class DoublePlantBlock extends BushBlock {
             BlockPos blockPos2 = blockPos.below();
             BlockState blockState2 = level.getBlockState(blockPos2);
             if (blockState2.is(blockState.getBlock()) && blockState2.getValue(HALF) == DoubleBlockHalf.LOWER) {
-                BlockState blockState3 = blockState2.hasProperty(BlockStateProperties.WATERLOGGED) && (Boolean)blockState2.getValue(BlockStateProperties.WATERLOGGED) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
+                BlockState blockState3 = blockState2.getFluidState().is((Fluid)Fluids.WATER) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
                 level.setBlock(blockPos2, blockState3, 35);
                 level.levelEvent(player, 2001, blockPos2, Block.getId(blockState2));
             }

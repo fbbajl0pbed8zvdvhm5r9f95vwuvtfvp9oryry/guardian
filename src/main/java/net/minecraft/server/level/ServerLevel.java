@@ -1247,8 +1247,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer != null) {
                 try {
                     writer.close();
-                } catch (Throwable var13) {
-                    var22.addSuppressed(var13);
+                } catch (Throwable var14) {
+                    var22.addSuppressed(var14);
                 }
             }
 
@@ -1269,8 +1269,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer2 != null) {
                 try {
                     writer2.close();
-                } catch (Throwable var14) {
-                    var19.addSuppressed(var14);
+                } catch (Throwable var12) {
+                    var19.addSuppressed(var12);
                 }
             }
 
@@ -1311,8 +1311,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer4 != null) {
                 try {
                     writer4.close();
-                } catch (Throwable var15) {
-                    var20.addSuppressed(var15);
+                } catch (Throwable var13) {
+                    var20.addSuppressed(var13);
                 }
             }
 
@@ -1328,16 +1328,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var21) {
+        } catch (Throwable var17) {
             if (writer5 != null) {
                 try {
                     writer5.close();
-                } catch (Throwable var16) {
-                    var21.addSuppressed(var16);
+                } catch (Throwable var15) {
+                    var17.addSuppressed(var15);
                 }
             }
 
-            throw var21;
+            throw var17;
         }
 
         if (writer5 != null) {
@@ -1349,16 +1349,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var17) {
+        } catch (Throwable var21) {
             if (writer6 != null) {
                 try {
                     writer6.close();
-                } catch (Throwable var12) {
-                    var17.addSuppressed(var12);
+                } catch (Throwable var16) {
+                    var21.addSuppressed(var16);
                 }
             }
 
-            throw var17;
+            throw var21;
         }
 
         if (writer6 != null) {

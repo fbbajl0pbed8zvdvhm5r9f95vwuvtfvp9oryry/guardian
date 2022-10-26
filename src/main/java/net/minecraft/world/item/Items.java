@@ -1448,7 +1448,7 @@ public class Items {
         MOSS_CARPET = registerBlock(Blocks.MOSS_CARPET);
         MOSS_BLOCK = registerBlock(Blocks.MOSS_BLOCK);
         HANGING_ROOTS = registerBlock(Blocks.HANGING_ROOTS);
-        BIG_DRIPLEAF = registerBlock(Blocks.BIG_DRIPLEAF);
+        BIG_DRIPLEAF = registerBlock(Blocks.BIG_DRIPLEAF, Blocks.BIG_DRIPLEAF_STEM);
         SMALL_DRIPLEAF = registerBlock((BlockItem)(new DoubleHighBlockItem(Blocks.SMALL_DRIPLEAF, new Item.Properties())));
         BAMBOO = registerBlock(Blocks.BAMBOO);
         OAK_SLAB = registerBlock(Blocks.OAK_SLAB);
@@ -2179,7 +2179,7 @@ public class Items {
         BEE_SPAWN_EGG = registerItem((String)"bee_spawn_egg", new SpawnEggItem(EntityType.BEE, 15582019, 4400155, new Item.Properties()));
         BLAZE_SPAWN_EGG = registerItem((String)"blaze_spawn_egg", new SpawnEggItem(EntityType.BLAZE, 16167425, 16775294, new Item.Properties()));
         CAT_SPAWN_EGG = registerItem((String)"cat_spawn_egg", new SpawnEggItem(EntityType.CAT, 15714446, 9794134, new Item.Properties()));
-        CAMEL_SPAWN_EGG = registerItem((String)"camel_spawn_egg", new SpawnEggItem(EntityType.CAMEL, 10250778, 14923633, new Item.Properties()));
+        CAMEL_SPAWN_EGG = registerItem((String)"camel_spawn_egg", new SpawnEggItem(EntityType.CAMEL, 16565097, 13341495, new Item.Properties()));
         CAVE_SPIDER_SPAWN_EGG = registerItem((String)"cave_spider_spawn_egg", new SpawnEggItem(EntityType.CAVE_SPIDER, 803406, 11013646, new Item.Properties()));
         CHICKEN_SPAWN_EGG = registerItem((String)"chicken_spawn_egg", new SpawnEggItem(EntityType.CHICKEN, 10592673, 16711680, new Item.Properties()));
         COD_SPAWN_EGG = registerItem((String)"cod_spawn_egg", new SpawnEggItem(EntityType.COD, 12691306, 15058059, new Item.Properties()));

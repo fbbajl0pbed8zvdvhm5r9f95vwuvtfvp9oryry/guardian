@@ -135,28 +135,28 @@ public class BookEditScreen extends Screen {
     protected void init() {
         this.clearDisplayCache();
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.signButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 100, 196, 98, 20, Component.translatable("book.signButton"), (button) -> {
+        this.signButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("book.signButton"), (button) -> {
             this.isSigning = true;
             this.updateButtonVisibility();
-        }));
-        this.doneButton = (Button)this.addRenderableWidget(new Button(this.width / 2 + 2, 196, 98, 20, CommonComponents.GUI_DONE, (button) -> {
+        }).bounds(this.width / 2 - 100, 196, 98, 20).build());
+        this.doneButton = (Button)this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, (button) -> {
             this.minecraft.setScreen((Screen)null);
             this.saveChanges(false);
-        }));
-        this.finalizeButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 100, 196, 98, 20, Component.translatable("book.finalizeButton"), (button) -> {
+        }).bounds(this.width / 2 + 2, 196, 98, 20).build());
+        this.finalizeButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("book.finalizeButton"), (button) -> {
             if (this.isSigning) {
                 this.saveChanges(true);
                 this.minecraft.setScreen((Screen)null);
             }
 
-        }));
-        this.cancelButton = (Button)this.addRenderableWidget(new Button(this.width / 2 + 2, 196, 98, 20, CommonComponents.GUI_CANCEL, (button) -> {
+        }).bounds(this.width / 2 - 100, 196, 98, 20).build());
+        this.cancelButton = (Button)this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, (button) -> {
             if (this.isSigning) {
                 this.isSigning = false;
             }
 
             this.updateButtonVisibility();
-        }));
+        }).bounds(this.width / 2 + 2, 196, 98, 20).build());
         int i = (this.width - 192) / 2;
         int j = true;
         this.forwardButton = (PageButton)this.addRenderableWidget(new PageButton(i + 116, 159, true, (button) -> {

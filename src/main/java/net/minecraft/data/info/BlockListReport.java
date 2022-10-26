@@ -4,9 +4,9 @@ import com.google.common.collect.UnmodifiableIterator;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Iterator;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
 import net.minecraft.data.CachedOutput;
@@ -25,7 +25,7 @@ public class BlockListReport implements DataProvider {
         this.output = packOutput;
     }
 
-    public void run(CachedOutput cachedOutput) throws IOException {
+    public CompletableFuture<?> run(CachedOutput cachedOutput) {
         JsonObject jsonObject = new JsonObject();
         Iterator var3 = Registry.BLOCK.iterator();
 
@@ -86,10 +86,10 @@ public class BlockListReport implements DataProvider {
         }
 
         Path path = this.output.getOutputFolder(PackOutput.Target.REPORTS).resolve("blocks.json");
-        DataProvider.saveStable(cachedOutput, jsonObject, path);
+        return DataProvider.saveStable(cachedOutput, jsonObject, path);
     }
 
-    public String getName() {
+    public final String getName() {
         return "Block List";
     }
 }

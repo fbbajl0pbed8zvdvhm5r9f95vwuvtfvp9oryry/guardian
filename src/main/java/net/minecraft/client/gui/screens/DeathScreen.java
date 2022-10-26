@@ -33,11 +33,12 @@ public class DeathScreen extends Screen {
     protected void init() {
         this.delayTicker = 0;
         this.exitButtons.clear();
-        this.exitButtons.add((Button)this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 72, 200, 20, this.hardcore ? Component.translatable("deathScreen.spectate") : Component.translatable("deathScreen.respawn"), (buttonx) -> {
+        Component component = this.hardcore ? Component.translatable("deathScreen.spectate") : Component.translatable("deathScreen.respawn");
+        this.exitButtons.add((Button)this.addRenderableWidget(Button.builder(component, (buttonx) -> {
             this.minecraft.player.respawn();
             this.minecraft.setScreen((Screen)null);
-        })));
-        this.exitButtons.add((Button)this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 96, 200, 20, Component.translatable("deathScreen.titleScreen"), (buttonx) -> {
+        }).bounds(this.width / 2 - 100, this.height / 4 + 72, 200, 20).build()));
+        this.exitButtons.add((Button)this.addRenderableWidget(Button.builder(Component.translatable("deathScreen.titleScreen"), (buttonx) -> {
             if (this.hardcore) {
                 this.exitToTitleScreen();
             } else {
@@ -45,11 +46,11 @@ public class DeathScreen extends Screen {
                 this.minecraft.setScreen(confirmScreen);
                 confirmScreen.setDelay(20);
             }
-        })));
+        }).bounds(this.width / 2 - 100, this.height / 4 + 96, 200, 20).build()));
 
         Button button;
-        for(Iterator var1 = this.exitButtons.iterator(); var1.hasNext(); button.active = false) {
-            button = (Button)var1.next();
+        for(Iterator var2 = this.exitButtons.iterator(); var2.hasNext(); button.active = false) {
+            button = (Button)var2.next();
         }
 
         this.deathScore = Component.translatable("deathScreen.score").append(": ").append((Component)Component.literal(Integer.toString(this.minecraft.player.getScore())).withStyle(ChatFormatting.YELLOW));

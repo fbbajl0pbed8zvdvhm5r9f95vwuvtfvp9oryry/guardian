@@ -4,13 +4,12 @@ import com.google.common.collect.BiMap;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonObject;
-import com.mojang.logging.LogUtils;
-import java.io.IOException;
-import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
@@ -40,10 +39,8 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import org.slf4j.Logger;
 
 public abstract class RecipeProvider implements DataProvider {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private final PackOutput.PathProvider recipePathProvider;
     private final PackOutput.PathProvider advancementPathProvider;
     private static final Map<BlockFamily.Variant, BiFunction<ItemLike, ItemLike, RecipeBuilder>> SHAPE_BUILDERS;
@@ -53,42 +50,28 @@ public abstract class RecipeProvider implements DataProvider {
         this.advancementPathProvider = packOutput.createPathProvider(PackOutput.Target.DATA_PACK, "advancements");
     }
 
-    public void run(CachedOutput cachedOutput) {
+    public CompletableFuture<?> run(CachedOutput cachedOutput) {
         Set<ResourceLocation> set = Sets.newHashSet();
+        List<CompletableFuture<?>> list = new ArrayList();
         this.buildRecipes((finishedRecipe) -> {
             if (!set.add(finishedRecipe.getId())) {
                 throw new IllegalStateException("Duplicate recipe " + finishedRecipe.getId());
             } else {
-                saveRecipe(cachedOutput, finishedRecipe.serializeRecipe(), this.recipePathProvider.json(finishedRecipe.getId()));
+                list.add(DataProvider.saveStable(cachedOutput, finishedRecipe.serializeRecipe(), this.recipePathProvider.json(finishedRecipe.getId())));
                 JsonObject jsonObject = finishedRecipe.serializeAdvancement();
                 if (jsonObject != null) {
-                    saveAdvancement(cachedOutput, jsonObject, this.advancementPathProvider.json(finishedRecipe.getAdvancementId()));
+                    list.add(DataProvider.saveStable(cachedOutput, jsonObject, this.advancementPathProvider.json(finishedRecipe.getAdvancementId())));
                 }
 
             }
         });
+        return CompletableFuture.allOf((CompletableFuture[])list.toArray((i) -> {
+            return new CompletableFuture[i];
+        }));
     }
 
-    protected void buildAdvancement(CachedOutput cachedOutput, ResourceLocation resourceLocation, Advancement.Builder builder) {
-        saveAdvancement(cachedOutput, builder.serializeToJson(), this.advancementPathProvider.json(resourceLocation));
-    }
-
-    private static void saveRecipe(CachedOutput cachedOutput, JsonObject jsonObject, Path path) {
-        try {
-            DataProvider.saveStable(cachedOutput, jsonObject, path);
-        } catch (IOException var4) {
-            LOGGER.error((String)"Couldn't save recipe {}", (Object)path, (Object)var4);
-        }
-
-    }
-
-    private static void saveAdvancement(CachedOutput cachedOutput, JsonObject jsonObject, Path path) {
-        try {
-            DataProvider.saveStable(cachedOutput, jsonObject, path);
-        } catch (IOException var4) {
-            LOGGER.error((String)"Couldn't save recipe advancement {}", (Object)path, (Object)var4);
-        }
-
+    protected CompletableFuture<?> buildAdvancement(CachedOutput cachedOutput, ResourceLocation resourceLocation, Advancement.Builder builder) {
+        return DataProvider.saveStable(cachedOutput, builder.serializeToJson(), this.advancementPathProvider.json(resourceLocation));
     }
 
     protected abstract void buildRecipes(Consumer<FinishedRecipe> var1);
@@ -425,6 +408,10 @@ public abstract class RecipeProvider implements DataProvider {
 
     protected static String getBlastingRecipeName(ItemLike itemLike) {
         return getItemName(itemLike) + "_from_blasting";
+    }
+
+    public final String getName() {
+        return "Recipes";
     }
 
     static {

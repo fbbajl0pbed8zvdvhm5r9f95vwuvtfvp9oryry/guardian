@@ -25,7 +25,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultiLineLabel;
-import net.minecraft.client.gui.components.Widget;
+import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -46,7 +46,7 @@ import org.lwjgl.util.tinyfd.TinyFileDialogs;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class WorldGenSettingsComponent implements Widget {
+public class WorldGenSettingsComponent implements Renderable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component CUSTOM_WORLD_DESCRIPTION = Component.translatable("generator.custom");
     private static final Component AMPLIFIED_HELP_TEXT = Component.translatable("generator.minecraft.amplified.info");
@@ -117,17 +117,17 @@ public class WorldGenSettingsComponent implements Widget {
         Objects.requireNonNull(var10001);
         var10000.ifPresent(var10001::setValue);
         this.typeButton.visible = false;
-        this.customWorldDummyButton = (Button)createWorldScreen.addRenderableWidget(new Button(j, 100, 150, 20, CommonComponents.optionNameValue(Component.translatable("selectWorld.mapType"), CUSTOM_WORLD_DESCRIPTION), (button) -> {
-        }));
+        this.customWorldDummyButton = (Button)createWorldScreen.addRenderableWidget(Button.builder(CommonComponents.optionNameValue(Component.translatable("selectWorld.mapType"), CUSTOM_WORLD_DESCRIPTION), (button) -> {
+        }).bounds(j, 100, 150, 20).build());
         this.customWorldDummyButton.active = false;
         this.customWorldDummyButton.visible = false;
-        this.customizeTypeButton = (Button)createWorldScreen.addRenderableWidget(new Button(j, 120, 150, 20, Component.translatable("selectWorld.customizeType"), (button) -> {
+        this.customizeTypeButton = (Button)createWorldScreen.addRenderableWidget(Button.builder(Component.translatable("selectWorld.customizeType"), (button) -> {
             PresetEditor presetEditor = (PresetEditor)PresetEditor.EDITORS.get(this.preset.flatMap(Holder::unwrapKey));
             if (presetEditor != null) {
                 minecraft.setScreen(presetEditor.createEditScreen(createWorldScreen, this.settings));
             }
 
-        }));
+        }).bounds(j, 120, 150, 20).build());
         this.customizeTypeButton.visible = false;
         this.bonusItemsButton = (CycleButton)createWorldScreen.addRenderableWidget(CycleButton.onOffBuilder(this.settings.options().generateBonusChest() && !createWorldScreen.hardCore).create(i, 151, 150, 20, Component.translatable("selectWorld.bonusItems"), (cycleButton, boolean_) -> {
             this.updateSettings((worldOptions) -> {
@@ -135,7 +135,7 @@ public class WorldGenSettingsComponent implements Widget {
             });
         }));
         this.bonusItemsButton.visible = false;
-        this.importSettingsButton = (Button)createWorldScreen.addRenderableWidget(new Button(i, 185, 150, 20, Component.translatable("selectWorld.import_worldgen_settings"), (button) -> {
+        this.importSettingsButton = (Button)createWorldScreen.addRenderableWidget(Button.builder(Component.translatable("selectWorld.import_worldgen_settings"), (button) -> {
             String string = TinyFileDialogs.tinyfd_openFileDialog((CharSequence)SELECT_FILE_PROMPT.getString(), (CharSequence)null, (PointerBuffer)null, (CharSequence)null, false);
             if (string != null) {
                 DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, this.settings.worldgenLoadContext());
@@ -183,7 +183,7 @@ public class WorldGenSettingsComponent implements Widget {
                     });
                 }
             }
-        }));
+        }).bounds(i, 185, 150, 20).build());
         this.importSettingsButton.visible = false;
         this.amplifiedWorldInfo = MultiLineLabel.create(font, AMPLIFIED_HELP_TEXT, this.typeButton.getWidth());
     }
@@ -228,8 +228,8 @@ public class WorldGenSettingsComponent implements Widget {
         this.seedEdit.render(poseStack, i, j, f);
         if (this.preset.filter(WorldGenSettingsComponent::isAmplified).isPresent()) {
             MultiLineLabel var10000 = this.amplifiedWorldInfo;
-            int var10002 = this.typeButton.x + 2;
-            int var10003 = this.typeButton.y + 22;
+            int var10002 = this.typeButton.getX() + 2;
+            int var10003 = this.typeButton.getY() + 22;
             Objects.requireNonNull(this.font);
             var10000.renderLeftAligned(poseStack, var10002, var10003, 9, 10526880);
         }

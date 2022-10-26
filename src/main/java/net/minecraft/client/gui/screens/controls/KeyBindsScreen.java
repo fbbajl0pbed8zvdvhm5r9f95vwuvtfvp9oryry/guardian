@@ -29,7 +29,7 @@ public class KeyBindsScreen extends OptionsSubScreen {
     protected void init() {
         this.keyBindsList = new KeyBindsList(this, this.minecraft);
         this.addWidget(this.keyBindsList);
-        this.resetButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 29, 150, 20, Component.translatable("controls.resetAll"), (button) -> {
+        this.resetButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("controls.resetAll"), (button) -> {
             KeyMapping[] var2 = this.options.keyMappings;
             int var3 = var2.length;
 
@@ -39,10 +39,10 @@ public class KeyBindsScreen extends OptionsSubScreen {
             }
 
             KeyMapping.resetMapping();
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 155 + 160, this.height - 29, 150, 20, CommonComponents.GUI_DONE, (button) -> {
+        }).bounds(this.width / 2 - 155, this.height - 29, 150, 20).build());
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, (button) -> {
             this.minecraft.setScreen(this.lastScreen);
-        }));
+        }).bounds(this.width / 2 - 155 + 160, this.height - 29, 150, 20).build());
     }
 
     public boolean mouseClicked(double d, double e, int i) {

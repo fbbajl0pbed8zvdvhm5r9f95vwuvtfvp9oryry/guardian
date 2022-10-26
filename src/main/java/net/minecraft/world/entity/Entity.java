@@ -725,6 +725,14 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         this.playSound(SoundEvents.GENERIC_EXTINGUISH_FIRE, 0.7F, 1.6F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
     }
 
+    public void extinguishFire() {
+        if (!this.level.isClientSide && this.wasOnFire) {
+            this.playEntityOnFireExtinguishedSound();
+        }
+
+        this.clearFire();
+    }
+
     protected void processFlappingMovement() {
         if (this.isFlapping()) {
             this.onFlap();
@@ -1101,9 +1109,15 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     void updateInWaterStateAndDoWaterCurrentPushing() {
-        if (this.getVehicle() instanceof Boat) {
-            this.wasTouchingWater = false;
-        } else if (this.updateFluidHeightAndDoFluidPushing(FluidTags.WATER, 0.014)) {
+        Entity var2 = this.getVehicle();
+        if (var2 instanceof Boat boat) {
+            if (!boat.isUnderWater()) {
+                this.wasTouchingWater = false;
+                return;
+            }
+        }
+
+        if (this.updateFluidHeightAndDoFluidPushing(FluidTags.WATER, 0.014)) {
             if (!this.wasTouchingWater && !this.firstTick) {
                 this.doWaterSplashEffect();
             }
@@ -2541,6 +2555,15 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
             this.refreshDimensions();
         }
 
+    }
+
+    /** @deprecated */
+    @Deprecated
+    protected void fixupDimensions() {
+        Pose pose = this.getPose();
+        EntityDimensions entityDimensions = this.getDimensions(pose);
+        this.dimensions = entityDimensions;
+        this.eyeHeight = this.getEyeHeight(pose, entityDimensions);
     }
 
     public void refreshDimensions() {

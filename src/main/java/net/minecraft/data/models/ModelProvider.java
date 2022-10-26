@@ -3,12 +3,12 @@ package net.minecraft.data.models;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gson.JsonElement;
-import com.mojang.logging.LogUtils;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -23,10 +23,8 @@ import net.minecraft.data.models.model.ModelLocationUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import org.slf4j.Logger;
 
 public class ModelProvider implements DataProvider {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private final PackOutput.PathProvider blockStatePathProvider;
     private final PackOutput.PathProvider modelPathProvider;
 
@@ -35,7 +33,7 @@ public class ModelProvider implements DataProvider {
         this.modelPathProvider = packOutput.createPathProvider(PackOutput.Target.RESOURCE_PACK, "models");
     }
 
-    public void run(CachedOutput cachedOutput) {
+    public CompletableFuture<?> run(CachedOutput cachedOutput) {
         Map<Block, BlockStateGenerator> map = Maps.newHashMap();
         Consumer<BlockStateGenerator> consumer = (blockStateGenerator) -> {
             Block block = blockStateGenerator.getBlock();
@@ -76,30 +74,28 @@ public class ModelProvider implements DataProvider {
                 }
 
             });
-            this.saveCollection(cachedOutput, map, (block) -> {
+            CompletableFuture[] var10000 = new CompletableFuture[]{this.saveCollection(cachedOutput, map, (block) -> {
                 return this.blockStatePathProvider.json(block.builtInRegistryHolder().key().location());
-            });
-            PackOutput.PathProvider var10003 = this.modelPathProvider;
-            Objects.requireNonNull(var10003);
-            this.saveCollection(cachedOutput, map2, var10003::json);
+            }), null};
+            PackOutput.PathProvider var10006 = this.modelPathProvider;
+            Objects.requireNonNull(var10006);
+            var10000[1] = this.saveCollection(cachedOutput, map2, var10006::json);
+            return CompletableFuture.allOf(var10000);
         }
     }
 
-    private <T> void saveCollection(CachedOutput cachedOutput, Map<T, ? extends Supplier<JsonElement>> map, Function<T, Path> function) {
-        map.forEach((object, supplier) -> {
-            Path path = (Path)function.apply(object);
-
-            try {
-                DataProvider.saveStable(cachedOutput, (JsonElement)supplier.get(), path);
-            } catch (Exception var6) {
-                LOGGER.error((String)"Couldn't save {}", (Object)path, (Object)var6);
-            }
-
-        });
+    private <T> CompletableFuture<?> saveCollection(CachedOutput cachedOutput, Map<T, ? extends Supplier<JsonElement>> map, Function<T, Path> function) {
+        return CompletableFuture.allOf((CompletableFuture[])map.entrySet().stream().map((entry) -> {
+            Path path = (Path)function.apply(entry.getKey());
+            JsonElement jsonElement = (JsonElement)((Supplier)entry.getValue()).get();
+            return DataProvider.saveStable(cachedOutput, jsonElement, path);
+        }).toArray((i) -> {
+            return new CompletableFuture[i];
+        }));
     }
 
-    public String getName() {
-        return "Block State Definitions";
+    public final String getName() {
+        return "Model Definitions";
     }
 }
 

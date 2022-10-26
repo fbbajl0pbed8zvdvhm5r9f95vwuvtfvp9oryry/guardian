@@ -225,10 +225,10 @@ public class FallingBlockEntity extends Entity {
                 if (this.blockState.getBlock() instanceof Fallable) {
                     Fallable fallable = (Fallable)this.blockState.getBlock();
                     predicate2 = fallable.getHurtsEntitySelector();
-                    damageSource3 = fallable.getFallDamageSource();
+                    damageSource3 = fallable.getFallDamageSource(this);
                 } else {
                     predicate2 = EntitySelector.NO_SPECTATORS;
-                    damageSource3 = DamageSource.FALLING_BLOCK;
+                    damageSource3 = DamageSource.fallingBlock(this);
                 }
 
                 float h = (float)Math.min(Mth.floor((float)i * this.fallDamagePerDistance), this.fallDamageMax);

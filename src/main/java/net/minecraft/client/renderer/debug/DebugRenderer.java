@@ -6,7 +6,6 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.math.Matrix4f;
 import com.mojang.math.Transformation;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -25,6 +24,8 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Quaternionfc;
 
 @Environment(EnvType.CLIENT)
 public class DebugRenderer {
@@ -176,8 +177,8 @@ public class DebugRenderer {
             double l = camera.getPosition().z;
             PoseStack poseStack = RenderSystem.getModelViewStack();
             poseStack.pushPose();
-            poseStack.translate((double)((float)(d - j)), (double)((float)(e - k) + 0.07F), (double)((float)(f - l)));
-            poseStack.mulPoseMatrix(new Matrix4f(camera.rotation()));
+            poseStack.translate((float)(d - j), (float)(e - k) + 0.07F, (float)(f - l));
+            poseStack.mulPoseMatrix((new Matrix4f()).rotation((Quaternionfc)camera.rotation()));
             poseStack.scale(g, -g, g);
             RenderSystem.enableTexture();
             if (bl2) {

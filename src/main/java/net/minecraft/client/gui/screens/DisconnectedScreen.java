@@ -32,12 +32,13 @@ public class DisconnectedScreen extends Screen {
         int var10001 = this.message.getLineCount();
         Objects.requireNonNull(this.font);
         this.textHeight = var10001 * 9;
-        int var10003 = this.width / 2 - 100;
-        int var10004 = this.height / 2 + this.textHeight / 2;
-        Objects.requireNonNull(this.font);
-        this.addRenderableWidget(new Button(var10003, Math.min(var10004 + 9, this.height - 30), 200, 20, Component.translatable("gui.toMenu"), (button) -> {
+        Button.Builder var1 = Button.builder(Component.translatable("gui.toMenu"), (button) -> {
             this.minecraft.setScreen(this.parent);
-        }));
+        });
+        int var10002 = this.width / 2 - 100;
+        int var10003 = this.height / 2 + this.textHeight / 2;
+        Objects.requireNonNull(this.font);
+        this.addRenderableWidget(var1.bounds(var10002, Math.min(var10003 + 9, this.height - 30), 200, 20).build());
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {

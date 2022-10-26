@@ -5,9 +5,9 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Encoder;
 import com.mojang.serialization.JsonOps;
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.data.BuiltinRegistries;
@@ -28,35 +28,30 @@ public class BiomeParametersDumpReport implements DataProvider {
         this.topPath = packOutput.getOutputFolder(PackOutput.Target.REPORTS).resolve("biome_parameters");
     }
 
-    public void run(CachedOutput cachedOutput) {
+    public CompletableFuture<?> run(CachedOutput cachedOutput) {
         RegistryAccess registryAccess = BuiltinRegistries.createAccess();
         DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, registryAccess);
         Registry<Biome> registry = registryAccess.registryOrThrow(Registry.BIOME_REGISTRY);
-        MultiNoiseBiomeSource.Preset.getPresets().forEach((pair) -> {
+        return CompletableFuture.allOf((CompletableFuture[])MultiNoiseBiomeSource.Preset.getPresets().map((pair) -> {
             MultiNoiseBiomeSource multiNoiseBiomeSource = ((MultiNoiseBiomeSource.Preset)pair.getSecond()).biomeSource(registry, false);
-            dumpValue(this.createPath((ResourceLocation)pair.getFirst()), cachedOutput, dynamicOps, MultiNoiseBiomeSource.CODEC, multiNoiseBiomeSource);
-        });
+            return dumpValue(this.createPath((ResourceLocation)pair.getFirst()), cachedOutput, dynamicOps, MultiNoiseBiomeSource.CODEC, multiNoiseBiomeSource);
+        }).toArray((i) -> {
+            return new CompletableFuture[i];
+        }));
     }
 
-    private static <E> void dumpValue(Path path, CachedOutput cachedOutput, DynamicOps<JsonElement> dynamicOps, Encoder<E> encoder, E object) {
-        try {
-            Optional<JsonElement> optional = encoder.encodeStart(dynamicOps, object).resultOrPartial((string) -> {
-                LOGGER.error((String)"Couldn't serialize element {}: {}", (Object)path, (Object)string);
-            });
-            if (optional.isPresent()) {
-                DataProvider.saveStable(cachedOutput, (JsonElement)optional.get(), path);
-            }
-        } catch (IOException var6) {
-            LOGGER.error((String)"Couldn't save element {}", (Object)path, (Object)var6);
-        }
-
+    private static <E> CompletableFuture<?> dumpValue(Path path, CachedOutput cachedOutput, DynamicOps<JsonElement> dynamicOps, Encoder<E> encoder, E object) {
+        Optional<JsonElement> optional = encoder.encodeStart(dynamicOps, object).resultOrPartial((string) -> {
+            LOGGER.error((String)"Couldn't serialize element {}: {}", (Object)path, (Object)string);
+        });
+        return optional.isPresent() ? DataProvider.saveStable(cachedOutput, (JsonElement)optional.get(), path) : CompletableFuture.completedFuture((Object)null);
     }
 
     private Path createPath(ResourceLocation resourceLocation) {
         return this.topPath.resolve(resourceLocation.getNamespace()).resolve(resourceLocation.getPath() + ".json");
     }
 
-    public String getName() {
+    public final String getName() {
         return "Biome Parameters";
     }
 }

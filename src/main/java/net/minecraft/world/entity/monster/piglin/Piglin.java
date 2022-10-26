@@ -89,17 +89,14 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
             compoundTag.putBoolean("CannotHunt", true);
         }
 
-        compoundTag.put("Inventory", this.inventory.createTag());
+        this.writeInventoryToTag(compoundTag);
     }
 
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         this.setBaby(compoundTag.getBoolean("IsBaby"));
         this.setCannotHunt(compoundTag.getBoolean("CannotHunt"));
-        if (compoundTag.contains("Inventory", 10)) {
-            this.inventory.fromTag(compoundTag.getList("Inventory", 10));
-        }
-
+        this.readInventoryFromTag(compoundTag);
     }
 
     @VisibleForDebug

@@ -2,9 +2,7 @@ package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Matrix3f;
-import com.mojang.math.Matrix4f;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.GuardianModel;
@@ -21,6 +19,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
@@ -69,7 +69,7 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
             float k = j * 0.5F % 1.0F;
             float l = guardian.getEyeHeight();
             poseStack.pushPose();
-            poseStack.translate(0.0, (double)l, 0.0);
+            poseStack.translate(0.0F, l, 0.0F);
             Vec3 vec3 = this.getPosition(livingEntity, (double)livingEntity.getBbHeight() * 0.5, g);
             Vec3 vec32 = this.getPosition(guardian, (double)l, g);
             Vec3 vec33 = vec3.subtract(vec32);
@@ -77,8 +77,8 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
             vec33 = vec33.normalize();
             float n = (float)Math.acos(vec33.y);
             float o = (float)Math.atan2(vec33.z, vec33.x);
-            poseStack.mulPose(Vector3f.YP.rotationDegrees((1.5707964F - o) * 57.295776F));
-            poseStack.mulPose(Vector3f.XP.rotationDegrees(n * 57.295776F));
+            poseStack.mulPose(Axis.YP.rotationDegrees((1.5707964F - o) * 57.295776F));
+            poseStack.mulPose(Axis.XP.rotationDegrees(n * 57.295776F));
             int p = true;
             float q = j * 0.05F * -1.5F;
             float r = h * h;

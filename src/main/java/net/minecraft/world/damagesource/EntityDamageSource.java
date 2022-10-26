@@ -31,7 +31,15 @@ public class EntityDamageSource extends DamageSource {
     }
 
     public Component getLocalizedDeathMessage(LivingEntity livingEntity) {
-        ItemStack itemStack = this.entity instanceof LivingEntity ? ((LivingEntity)this.entity).getMainHandItem() : ItemStack.EMPTY;
+        Entity var4 = this.entity;
+        ItemStack var10000;
+        if (var4 instanceof LivingEntity livingEntity2) {
+            var10000 = livingEntity2.getMainHandItem();
+        } else {
+            var10000 = ItemStack.EMPTY;
+        }
+
+        ItemStack itemStack = var10000;
         String string = "death.attack." + this.msgId;
         return !itemStack.isEmpty() && itemStack.hasCustomHoverName() ? Component.translatable(string + ".item", livingEntity.getDisplayName(), this.entity.getDisplayName(), itemStack.getDisplayName()) : Component.translatable(string, livingEntity.getDisplayName(), this.entity.getDisplayName());
     }

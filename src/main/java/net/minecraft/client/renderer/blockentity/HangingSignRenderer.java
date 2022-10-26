@@ -3,7 +3,7 @@ package net.minecraft.client.renderer.blockentity;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -62,12 +62,12 @@ public class HangingSignRenderer extends SignRenderer {
         float h;
         if (bl2) {
             h = -RotationSegment.convertToDegrees((Integer)blockState.getValue(CeilingHangingSignBlock.ROTATION));
-            poseStack.mulPose(Vector3f.YP.rotationDegrees(h));
+            poseStack.mulPose(Axis.YP.rotationDegrees(h));
         } else {
-            poseStack.mulPose(Vector3f.YP.rotationDegrees(this.getSignAngle(blockState, bl)));
+            poseStack.mulPose(Axis.YP.rotationDegrees(this.getSignAngle(blockState, bl)));
         }
 
-        poseStack.translate(0.0, -0.3125, 0.0);
+        poseStack.translate(0.0F, -0.3125F, 0.0F);
         hangingSignModel.evaluateVisibleParts(blockState);
         h = 1.0F;
         this.renderSign(poseStack, multiBufferSource, i, j, 1.0F, woodType, hangingSignModel);

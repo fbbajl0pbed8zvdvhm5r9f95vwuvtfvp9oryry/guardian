@@ -1,8 +1,12 @@
 package net.minecraft.core;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.Lifecycle;
+import com.mojang.util.UUIDTypeAdapter;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
@@ -13,6 +17,7 @@ import net.minecraft.Util;
 
 public final class UUIDUtil {
     public static final Codec<UUID> CODEC;
+    public static Codec<UUID> AUTHLIB_CODEC;
     public static final int UUID_BYTES = 16;
     private static final String UUID_PREFIX_OFFLINE_PLAYER = "OfflinePlayer:";
 
@@ -67,6 +72,19 @@ public final class UUIDUtil {
         }, (uUID) -> {
             return Arrays.stream(uuidToIntArray(uUID));
         });
+        AUTHLIB_CODEC = Codec.either(CODEC, Codec.STRING.comapFlatMap((string) -> {
+            try {
+                return DataResult.success(UUIDTypeAdapter.fromString(string), Lifecycle.stable());
+            } catch (IllegalArgumentException var2) {
+                return DataResult.error("Invalid UUID " + string + ": " + var2.getMessage());
+            }
+        }, UUIDTypeAdapter::fromUUID)).xmap((either) -> {
+            return (UUID)either.map((uUID) -> {
+                return uUID;
+            }, (uUID) -> {
+                return uUID;
+            });
+        }, Either::right);
     }
 }
 

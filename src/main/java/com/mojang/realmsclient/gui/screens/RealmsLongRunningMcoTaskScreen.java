@@ -63,9 +63,9 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen implements Erro
 
     public void init() {
         this.task.init();
-        this.cancelOrBackButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 106, row(12), 212, 20, CommonComponents.GUI_CANCEL, (button) -> {
+        this.cancelOrBackButton = (Button)this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, (button) -> {
             this.cancelOrBackButtonClicked();
-        }));
+        }).bounds(this.width / 2 - 106, row(12), 212, 20).build());
     }
 
     private void cancelOrBackButtonClicked() {
@@ -92,9 +92,9 @@ public class RealmsLongRunningMcoTaskScreen extends RealmsScreen implements Erro
         this.minecraft.getNarrator().sayNow(component);
         this.minecraft.execute(() -> {
             this.removeWidget(this.cancelOrBackButton);
-            this.cancelOrBackButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 106, this.height / 4 + 120 + 12, 200, 20, CommonComponents.GUI_BACK, (button) -> {
+            this.cancelOrBackButton = (Button)this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, (button) -> {
                 this.cancelOrBackButtonClicked();
-            }));
+            }).bounds(this.width / 2 - 106, this.height / 4 + 120 + 12, 200, 20).build());
         });
     }
 

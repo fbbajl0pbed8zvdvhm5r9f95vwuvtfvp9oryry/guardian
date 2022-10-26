@@ -2,14 +2,23 @@ package net.minecraft.network.chat;
 
 import com.google.common.primitives.Ints;
 import com.google.common.primitives.Longs;
+import com.mojang.datafixers.util.Function4;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
 import java.time.Instant;
 import java.util.Optional;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.SignatureUpdater;
 
 public record SignedMessageBody(String content, Instant timeStamp, long salt, LastSeenMessages lastSeen) {
+    public static final MapCodec<SignedMessageBody> MAP_CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(Codec.STRING.fieldOf("content").forGetter(SignedMessageBody::content), ExtraCodecs.INSTANT_ISO8601.fieldOf("time_stamp").forGetter(SignedMessageBody::timeStamp), Codec.LONG.fieldOf("salt").forGetter(SignedMessageBody::salt), LastSeenMessages.CODEC.optionalFieldOf("last_seen", LastSeenMessages.EMPTY).forGetter(SignedMessageBody::lastSeen)).apply(instance, (Function4)(SignedMessageBody::new));
+    });
+
     public SignedMessageBody(String string, Instant instant, long l, LastSeenMessages lastSeenMessages) {
         this.content = string;
         this.timeStamp = instant;
@@ -30,8 +39,8 @@ public record SignedMessageBody(String content, Instant timeStamp, long salt, La
         this.lastSeen.updateSignature(output);
     }
 
-    public Packed pack(MessageSignature.Packer packer) {
-        return new Packed(this.content, this.timeStamp, this.salt, this.lastSeen.pack(packer));
+    public Packed pack(MessageSignatureCache messageSignatureCache) {
+        return new Packed(this.content, this.timeStamp, this.salt, this.lastSeen.pack(messageSignatureCache));
     }
 
     public String content() {
@@ -69,8 +78,8 @@ public record SignedMessageBody(String content, Instant timeStamp, long salt, La
             this.lastSeen.write(friendlyByteBuf);
         }
 
-        public Optional<SignedMessageBody> unpack(MessageSignature.Unpacker unpacker) {
-            return this.lastSeen.unpack(unpacker).map((lastSeenMessages) -> {
+        public Optional<SignedMessageBody> unpack(MessageSignatureCache messageSignatureCache) {
+            return this.lastSeen.unpack(messageSignatureCache).map((lastSeenMessages) -> {
                 return new SignedMessageBody(this.content, this.timeStamp, this.salt, lastSeenMessages);
             });
         }

@@ -59,15 +59,15 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
         super.init();
         this.multilineMessage = MultiLineLabel.create(this.font, MESSAGE, this.width - 50);
         int i = Mth.clamp(this.titleTop() + 20 + this.messageHeight() + 20, this.height / 6 + 96, this.height - 24);
-        this.addRenderableWidget(new Button(this.width / 2 - 50 - 105, i, 100, 20, CommonComponents.GUI_PROCEED, (button) -> {
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_PROCEED, (button) -> {
             this.callback.accept(true);
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 50, i, 100, 20, DETAILS_BUTTON, (button) -> {
+        }).bounds(this.width / 2 - 50 - 105, i, 100, 20).build());
+        this.addRenderableWidget(Button.builder(DETAILS_BUTTON, (button) -> {
             this.minecraft.setScreen(new DetailsScreen());
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 50 + 105, i, 100, 20, CommonComponents.GUI_BACK, (button) -> {
+        }).bounds(this.width / 2 - 50, i, 100, 20).build());
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, (button) -> {
             this.callback.accept(false);
-        }));
+        }).bounds(this.width / 2 - 50 + 105, i, 100, 20).build());
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {
@@ -95,9 +95,9 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
 
         protected void init() {
             super.init();
-            this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 120 + 24, 200, 20, CommonComponents.GUI_BACK, (button) -> {
+            this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, (button) -> {
                 this.onClose();
-            }));
+            }).bounds(this.width / 2 - 100, this.height / 4 + 120 + 24, 200, 20).build());
             this.packList = new PackList(this.minecraft, ConfirmExperimentalFeaturesScreen.this.enabledPacks);
             this.addWidget(this.packList);
         }

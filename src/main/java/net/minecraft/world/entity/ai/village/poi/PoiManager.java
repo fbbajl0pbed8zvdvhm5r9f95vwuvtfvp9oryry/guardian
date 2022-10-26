@@ -11,7 +11,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
@@ -228,9 +227,7 @@ public class PoiManager extends SectionStorage<PoiSection> {
     }
 
     private static boolean mayHavePoi(LevelChunkSection levelChunkSection) {
-        Set var10001 = PoiTypes.ALL_STATES;
-        Objects.requireNonNull(var10001);
-        return levelChunkSection.maybeHas(var10001::contains);
+        return levelChunkSection.maybeHas(PoiTypes::hasPoi);
     }
 
     private void updateFromSection(LevelChunkSection levelChunkSection, SectionPos sectionPos, BiConsumer<BlockPos, Holder<PoiType>> biConsumer) {

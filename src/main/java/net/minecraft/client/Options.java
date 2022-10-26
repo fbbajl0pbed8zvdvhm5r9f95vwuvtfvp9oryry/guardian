@@ -1023,6 +1023,7 @@ public class Options {
         fieldAccess.process("showAutosaveIndicator", this.showAutosaveIndicator);
         fieldAccess.process("allowServerListing", this.allowServerListing);
         fieldAccess.process("onlyShowSecureChat", this.onlyShowSecureChat);
+        fieldAccess.process("panoramaScrollSpeed", this.panoramaSpeed);
         KeyMapping[] var2 = this.keyMappings;
         int var3 = var2.length;
 

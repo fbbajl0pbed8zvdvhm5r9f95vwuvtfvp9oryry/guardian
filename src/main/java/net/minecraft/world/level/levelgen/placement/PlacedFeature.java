@@ -86,15 +86,5 @@ public record PlacedFeature(Holder<ConfiguredFeature<?, ?>> feature, List<Placem
         LIST_CODEC = RegistryCodecs.homogeneousList(Registry.PLACED_FEATURE_REGISTRY, DIRECT_CODEC);
         LIST_OF_LISTS_CODEC = RegistryCodecs.homogeneousList(Registry.PLACED_FEATURE_REGISTRY, DIRECT_CODEC, true).listOf();
     }
-
-    static record test(int a) {
-        private test(int i) {
-            this.a = i;
-        }
-
-        public int a() {
-            return this.a;
-        }
-    }
 }
 

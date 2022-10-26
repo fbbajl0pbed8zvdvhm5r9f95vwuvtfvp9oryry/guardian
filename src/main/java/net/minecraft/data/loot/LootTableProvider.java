@@ -4,13 +4,13 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.data.CachedOutput;
@@ -26,19 +26,17 @@ import org.slf4j.Logger;
 
 public class LootTableProvider implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final String name;
     private final PackOutput.PathProvider pathProvider;
     private final Set<ResourceLocation> requiredTables;
     private final List<SubProviderEntry> subProviders;
 
-    public LootTableProvider(String string, PackOutput packOutput, Set<ResourceLocation> set, List<SubProviderEntry> list) {
-        this.name = string;
+    public LootTableProvider(PackOutput packOutput, Set<ResourceLocation> set, List<SubProviderEntry> list) {
         this.pathProvider = packOutput.createPathProvider(PackOutput.Target.DATA_PACK, "loot_tables");
         this.subProviders = list;
         this.requiredTables = set;
     }
 
-    public void run(CachedOutput cachedOutput) {
+    public CompletableFuture<?> run(CachedOutput cachedOutput) {
         Map<ResourceLocation, LootTable> map = Maps.newHashMap();
         this.subProviders.forEach((subProviderEntry) -> {
             ((LootTableSubProvider)subProviderEntry.provider().get()).generate((resourceLocation, builder) -> {
@@ -71,21 +69,19 @@ public class LootTableProvider implements DataProvider {
             });
             throw new IllegalStateException("Failed to validate loot tables, see logs");
         } else {
-            map.forEach((resourceLocationx, lootTable) -> {
-                Path path = this.pathProvider.json(resourceLocationx);
-
-                try {
-                    DataProvider.saveStable(cachedOutput, LootTables.serialize(lootTable), path);
-                } catch (IOException var6) {
-                    LOGGER.error((String)"Couldn't save loot table {}", (Object)path, (Object)var6);
-                }
-
-            });
+            return CompletableFuture.allOf((CompletableFuture[])map.entrySet().stream().map((entry) -> {
+                ResourceLocation resourceLocation = (ResourceLocation)entry.getKey();
+                LootTable lootTable = (LootTable)entry.getValue();
+                Path path = this.pathProvider.json(resourceLocation);
+                return DataProvider.saveStable(cachedOutput, LootTables.serialize(lootTable), path);
+            }).toArray((i) -> {
+                return new CompletableFuture[i];
+            }));
         }
     }
 
-    public String getName() {
-        return this.name;
+    public final String getName() {
+        return "Loot Tables";
     }
 
     public static record SubProviderEntry(Supplier<LootTableSubProvider> provider, LootContextParamSet paramSet) {

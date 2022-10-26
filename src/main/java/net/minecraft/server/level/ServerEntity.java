@@ -217,8 +217,13 @@ public class ServerEntity {
         Packet<ClientGamePacketListener> packet = this.entity.getAddEntityPacket();
         this.yHeadRotp = Mth.floor(this.entity.getYHeadRot() * 256.0F / 360.0F);
         consumer.accept(packet);
-        if (!this.entity.getEntityData().isEmpty()) {
-            consumer.accept(new ClientboundSetEntityDataPacket(this.entity.getId(), this.entity.getEntityData(), true));
+        SynchedEntityData synchedEntityData = this.entity.getEntityData();
+        if (!synchedEntityData.isEmpty()) {
+            List<SynchedEntityData.DataValue<?>> list = synchedEntityData.getNonDefaultValues();
+            synchedEntityData.clearDirty();
+            if (list != null) {
+                consumer.accept(new ClientboundSetEntityDataPacket(this.entity.getId(), list));
+            }
         }
 
         boolean bl = this.trackDelta;
@@ -239,29 +244,29 @@ public class ServerEntity {
         }
 
         if (this.entity instanceof LivingEntity) {
-            List<Pair<EquipmentSlot, ItemStack>> list = Lists.newArrayList();
-            EquipmentSlot[] var5 = EquipmentSlot.values();
-            int var6 = var5.length;
+            List<Pair<EquipmentSlot, ItemStack>> list2 = Lists.newArrayList();
+            EquipmentSlot[] var6 = EquipmentSlot.values();
+            int var7 = var6.length;
 
-            for(int var7 = 0; var7 < var6; ++var7) {
-                EquipmentSlot equipmentSlot = var5[var7];
+            for(int var8 = 0; var8 < var7; ++var8) {
+                EquipmentSlot equipmentSlot = var6[var8];
                 ItemStack itemStack = ((LivingEntity)this.entity).getItemBySlot(equipmentSlot);
                 if (!itemStack.isEmpty()) {
-                    list.add(Pair.of(equipmentSlot, itemStack.copy()));
+                    list2.add(Pair.of(equipmentSlot, itemStack.copy()));
                 }
             }
 
-            if (!list.isEmpty()) {
-                consumer.accept(new ClientboundSetEquipmentPacket(this.entity.getId(), list));
+            if (!list2.isEmpty()) {
+                consumer.accept(new ClientboundSetEquipmentPacket(this.entity.getId(), list2));
             }
         }
 
         if (this.entity instanceof LivingEntity) {
             LivingEntity livingEntity = (LivingEntity)this.entity;
-            Iterator var13 = livingEntity.getActiveEffects().iterator();
+            Iterator var15 = livingEntity.getActiveEffects().iterator();
 
-            while(var13.hasNext()) {
-                MobEffectInstance mobEffectInstance = (MobEffectInstance)var13.next();
+            while(var15.hasNext()) {
+                MobEffectInstance mobEffectInstance = (MobEffectInstance)var15.next();
                 consumer.accept(new ClientboundUpdateMobEffectPacket(this.entity.getId(), mobEffectInstance));
             }
         }
@@ -285,8 +290,9 @@ public class ServerEntity {
 
     private void sendDirtyEntityData() {
         SynchedEntityData synchedEntityData = this.entity.getEntityData();
-        if (synchedEntityData.isDirty()) {
-            this.broadcastAndSend(new ClientboundSetEntityDataPacket(this.entity.getId(), synchedEntityData, false));
+        List<SynchedEntityData.DataValue<?>> list = synchedEntityData.packDirty();
+        if (list != null) {
+            this.broadcastAndSend(new ClientboundSetEntityDataPacket(this.entity.getId(), list));
         }
 
         if (this.entity instanceof LivingEntity) {

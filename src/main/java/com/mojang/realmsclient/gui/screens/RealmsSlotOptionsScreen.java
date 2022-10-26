@@ -181,12 +181,12 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
             cycleButton3.active = false;
         }
 
-        this.addRenderableWidget(new Button(this.column1X, row(13), this.columnWidth, 20, Component.translatable("mco.configure.world.buttons.done"), (button) -> {
+        this.addRenderableWidget(Button.builder(Component.translatable("mco.configure.world.buttons.done"), (button) -> {
             this.saveSettings();
-        }));
-        this.addRenderableWidget(new Button(i, row(13), this.columnWidth, 20, CommonComponents.GUI_CANCEL, (button) -> {
+        }).bounds(this.column1X, row(13), this.columnWidth, 20).build());
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, (button) -> {
             this.minecraft.setScreen(this.parent);
-        }));
+        }).bounds(i, row(13), this.columnWidth, 20).build());
         this.addWidget(this.nameEdit);
     }
 

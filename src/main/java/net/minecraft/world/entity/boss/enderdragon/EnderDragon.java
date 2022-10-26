@@ -825,7 +825,7 @@ public class EnderDragon extends Mob implements Enemy {
         }
 
         if (endCrystal == this.nearestCrystal) {
-            this.hurt(this.head, DamageSource.explosion((LivingEntity)player2), 10.0F);
+            this.hurt(this.head, DamageSource.explosion(endCrystal, player2), 10.0F);
         }
 
         this.phaseManager.getCurrentPhase().onCrystalDestroyed(endCrystal, blockPos, damageSource, player2);

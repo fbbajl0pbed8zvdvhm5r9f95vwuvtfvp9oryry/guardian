@@ -35,7 +35,7 @@ public class ImageButton extends Button {
     }
 
     public ImageButton(int i, int j, int k, int l, int m, int n, int o, ResourceLocation resourceLocation, int p, int q, Button.OnPress onPress, Button.OnTooltip onTooltip, Component component) {
-        super(i, j, k, l, component, onPress, onTooltip);
+        super(i, j, k, l, component, onPress, onTooltip, DEFAULT_NARRATION);
         this.textureWidth = p;
         this.textureHeight = q;
         this.xTexStart = m;
@@ -45,8 +45,8 @@ public class ImageButton extends Button {
     }
 
     public void setPosition(int i, int j) {
-        this.x = i;
-        this.y = j;
+        this.setX(i);
+        this.setY(j);
     }
 
     public void renderButton(PoseStack poseStack, int i, int j, float f) {
@@ -60,7 +60,7 @@ public class ImageButton extends Button {
         }
 
         RenderSystem.enableDepthTest();
-        blit(poseStack, this.x, this.y, (float)this.xTexStart, (float)k, this.width, this.height, this.textureWidth, this.textureHeight);
+        blit(poseStack, this.getX(), this.getY(), (float)this.xTexStart, (float)k, this.width, this.height, this.textureWidth, this.textureHeight);
         if (this.isHovered) {
             this.renderToolTip(poseStack, i, j);
         }

@@ -80,31 +80,31 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         this.leftX = this.width / 2 - 187;
         this.rightX = this.width / 2 + 190;
         this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        this.playersButton = (Button)this.addRenderableWidget(new Button(this.centerButton(0, 3), row(0), 100, 20, Component.translatable("mco.configure.world.buttons.players"), (button) -> {
+        this.playersButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("mco.configure.world.buttons.players"), (button) -> {
             this.minecraft.setScreen(new RealmsPlayerScreen(this, this.serverData));
-        }));
-        this.settingsButton = (Button)this.addRenderableWidget(new Button(this.centerButton(1, 3), row(0), 100, 20, Component.translatable("mco.configure.world.buttons.settings"), (button) -> {
+        }).bounds(this.centerButton(0, 3), row(0), 100, 20).build());
+        this.settingsButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("mco.configure.world.buttons.settings"), (button) -> {
             this.minecraft.setScreen(new RealmsSettingsScreen(this, this.serverData.clone()));
-        }));
-        this.subscriptionButton = (Button)this.addRenderableWidget(new Button(this.centerButton(2, 3), row(0), 100, 20, Component.translatable("mco.configure.world.buttons.subscription"), (button) -> {
+        }).bounds(this.centerButton(1, 3), row(0), 100, 20).build());
+        this.subscriptionButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("mco.configure.world.buttons.subscription"), (button) -> {
             this.minecraft.setScreen(new RealmsSubscriptionInfoScreen(this, this.serverData.clone(), this.lastScreen));
-        }));
+        }).bounds(this.centerButton(2, 3), row(0), 100, 20).build());
         this.slotButtonList.clear();
 
         for(int i = 1; i < 5; ++i) {
             this.slotButtonList.add(this.addSlotButton(i));
         }
 
-        this.switchMinigameButton = (Button)this.addRenderableWidget(new Button(this.leftButton(0), row(13) - 5, 100, 20, Component.translatable("mco.configure.world.buttons.switchminigame"), (button) -> {
+        this.switchMinigameButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("mco.configure.world.buttons.switchminigame"), (button) -> {
             this.minecraft.setScreen(new RealmsSelectWorldTemplateScreen(Component.translatable("mco.template.title.minigame"), this::templateSelectionCallback, RealmsServer.WorldType.MINIGAME));
-        }));
-        this.optionsButton = (Button)this.addRenderableWidget(new Button(this.leftButton(0), row(13) - 5, 90, 20, Component.translatable("mco.configure.world.buttons.options"), (button) -> {
+        }).bounds(this.leftButton(0), row(13) - 5, 100, 20).build());
+        this.optionsButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("mco.configure.world.buttons.options"), (button) -> {
             this.minecraft.setScreen(new RealmsSlotOptionsScreen(this, ((RealmsWorldOptions)this.serverData.slots.get(this.serverData.activeSlot)).clone(), this.serverData.worldType, this.serverData.activeSlot));
-        }));
-        this.backupButton = (Button)this.addRenderableWidget(new Button(this.leftButton(1), row(13) - 5, 90, 20, Component.translatable("mco.configure.world.backup"), (button) -> {
+        }).bounds(this.leftButton(0), row(13) - 5, 90, 20).build());
+        this.backupButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("mco.configure.world.backup"), (button) -> {
             this.minecraft.setScreen(new RealmsBackupScreen(this, this.serverData.clone(), this.serverData.activeSlot));
-        }));
-        this.resetWorldButton = (Button)this.addRenderableWidget(new Button(this.leftButton(2), row(13) - 5, 90, 20, Component.translatable("mco.configure.world.buttons.resetworld"), (button) -> {
+        }).bounds(this.leftButton(1), row(13) - 5, 90, 20).build());
+        this.resetWorldButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("mco.configure.world.buttons.resetworld"), (button) -> {
             this.minecraft.setScreen(new RealmsResetWorldScreen(this, this.serverData.clone(), () -> {
                 this.minecraft.execute(() -> {
                     this.minecraft.setScreen(this.getNewScreen());
@@ -112,10 +112,10 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             }, () -> {
                 this.minecraft.setScreen(this.getNewScreen());
             }));
-        }));
-        this.addRenderableWidget(new Button(this.rightX - 80 + 8, row(13) - 5, 70, 20, CommonComponents.GUI_BACK, (button) -> {
+        }).bounds(this.leftButton(2), row(13) - 5, 90, 20).build());
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, (button) -> {
             this.backButtonClicked();
-        }));
+        }).bounds(this.rightX - 80 + 8, row(13) - 5, 70, 20).build());
         this.backupButton.active = true;
         if (this.serverData == null) {
             this.hideMinigameButtons();

@@ -1,17 +1,31 @@
 package net.minecraft.network.chat;
 
 import com.google.common.primitives.Ints;
+import com.mojang.datafixers.util.Function5;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.security.SignatureException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.SignatureUpdater;
 import net.minecraft.util.SignatureValidator;
 
 public record PlayerChatMessage(SignedMessageLink link, @Nullable MessageSignature signature, SignedMessageBody signedBody, @Nullable Component unsignedContent, FilterMask filterMask) {
+    public static final MapCodec<PlayerChatMessage> MAP_CODEC = RecordCodecBuilder.mapCodec((instance) -> {
+        return instance.group(SignedMessageLink.CODEC.fieldOf("link").forGetter(PlayerChatMessage::link), MessageSignature.CODEC.optionalFieldOf("signature").forGetter((playerChatMessage) -> {
+            return Optional.ofNullable(playerChatMessage.signature);
+        }), SignedMessageBody.MAP_CODEC.forGetter(PlayerChatMessage::signedBody), ExtraCodecs.COMPONENT.optionalFieldOf("unsigned_content").forGetter((playerChatMessage) -> {
+            return Optional.ofNullable(playerChatMessage.unsignedContent);
+        }), FilterMask.CODEC.optionalFieldOf("filter_mask", FilterMask.PASS_THROUGH).forGetter(PlayerChatMessage::filterMask)).apply(instance, (Function5)((signedMessageLink, optional, signedMessageBody, optional2, filterMask) -> {
+            return new PlayerChatMessage(signedMessageLink, (MessageSignature)optional.orElse((Object)null), signedMessageBody, (Component)optional2.orElse((Object)null), filterMask);
+        }));
+    });
     private static final UUID SYSTEM_SENDER;
     public static final Duration MESSAGE_EXPIRES_AFTER_SERVER;
     public static final Duration MESSAGE_EXPIRES_AFTER_CLIENT;

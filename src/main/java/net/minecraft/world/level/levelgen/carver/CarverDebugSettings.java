@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public class CarverDebugSettings {
     public static final CarverDebugSettings DEFAULT;
     public static final Codec<CarverDebugSettings> CODEC;
-    private boolean debugMode;
+    private final boolean debugMode;
     private final BlockState airState;
     private final BlockState waterState;
     private final BlockState lavaState;

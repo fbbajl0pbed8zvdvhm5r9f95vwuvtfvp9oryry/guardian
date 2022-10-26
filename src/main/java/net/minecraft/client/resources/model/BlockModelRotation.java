@@ -1,15 +1,15 @@
 package net.minecraft.client.resources.model;
 
 import com.mojang.math.OctahedralGroup;
-import com.mojang.math.Quaternion;
 import com.mojang.math.Transformation;
-import com.mojang.math.Vector3f;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Mth;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public enum BlockModelRotation implements ModelState {
@@ -46,8 +46,7 @@ public enum BlockModelRotation implements ModelState {
 
     private BlockModelRotation(int i, int j) {
         this.index = getIndex(i, j);
-        Quaternion quaternion = Vector3f.YP.rotationDegrees((float)(-j));
-        quaternion.mul(Vector3f.XP.rotationDegrees((float)(-i)));
+        Quaternionf quaternionf = (new Quaternionf()).rotateYXZ((float)(-j) * 0.017453292F, (float)(-i) * 0.017453292F, 0.0F);
         OctahedralGroup octahedralGroup = OctahedralGroup.IDENTITY;
 
         int l;
@@ -59,7 +58,7 @@ public enum BlockModelRotation implements ModelState {
             octahedralGroup = octahedralGroup.compose(OctahedralGroup.ROT_90_X_NEG);
         }
 
-        this.transformation = new Transformation((Vector3f)null, quaternion, (Vector3f)null, (Quaternion)null);
+        this.transformation = new Transformation((Vector3f)null, quaternionf, (Vector3f)null, (Quaternionf)null);
         this.actualRotation = octahedralGroup;
     }
 

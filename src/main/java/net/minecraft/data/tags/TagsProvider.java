@@ -5,12 +5,12 @@ import com.google.gson.JsonElement;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -38,16 +38,18 @@ public abstract class TagsProvider<T> implements DataProvider {
         this.registry = registry;
     }
 
-    public String getName() {
+    public final String getName() {
         return "Tags for " + this.registry.key().location();
     }
 
     protected abstract void addTags();
 
-    public void run(CachedOutput cachedOutput) {
+    public CompletableFuture<?> run(CachedOutput cachedOutput) {
         this.builders.clear();
         this.addTags();
-        this.builders.forEach((resourceLocation, tagBuilder) -> {
+        return CompletableFuture.allOf((CompletableFuture[])this.builders.entrySet().stream().map((entry) -> {
+            ResourceLocation resourceLocation = (ResourceLocation)entry.getKey();
+            TagBuilder tagBuilder = (TagBuilder)entry.getValue();
             List<TagEntry> list = tagBuilder.build();
             List<TagEntry> list2 = list.stream().filter((tagEntry) -> {
                 Registry var10001 = this.registry;
@@ -65,15 +67,11 @@ public abstract class TagsProvider<T> implements DataProvider {
                 Objects.requireNonNull(var10002);
                 JsonElement jsonElement = (JsonElement)var10000.getOrThrow(false, var10002::error);
                 Path path = this.pathProvider.json(resourceLocation);
-
-                try {
-                    DataProvider.saveStable(cachedOutput, jsonElement, path);
-                } catch (IOException var9) {
-                    LOGGER.error((String)"Couldn't save tags to {}", (Object)path, (Object)var9);
-                }
-
+                return DataProvider.saveStable(cachedOutput, jsonElement, path);
             }
-        });
+        }).toArray((i) -> {
+            return new CompletableFuture[i];
+        }));
     }
 
     protected TagAppender<T> tag(TagKey<T> tagKey) {

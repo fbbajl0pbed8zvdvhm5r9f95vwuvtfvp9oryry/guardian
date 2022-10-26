@@ -44,6 +44,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     private boolean hasRecentMessages;
     private final boolean reportingEnabled;
     private final boolean playerReportable;
+    private final boolean hasDraftReport;
     @Nullable
     private Button hideButton;
     @Nullable
@@ -83,6 +84,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         ReportingContext reportingContext = minecraft.getReportingContext();
         this.reportingEnabled = reportingContext.sender().isEnabled();
         this.playerReportable = bl;
+        this.hasDraftReport = reportingContext.hasDraftReportFor(uUID);
         final Component component = Component.translatable("gui.socialInteractions.narration.hide", string);
         final Component component2 = Component.translatable("gui.socialInteractions.narration.show", string);
         this.hideTooltip = minecraft.font.split(HIDE_TEXT_TOOLTIP, 150);
@@ -93,7 +95,10 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         boolean bl3 = !minecraft.player.getUUID().equals(uUID);
         if (bl3 && bl2 && !playerSocialManager.isBlocked(uUID)) {
             this.reportButton = new ImageButton(0, 0, 20, 20, 0, 0, 20, REPORT_BUTTON_LOCATION, 64, 64, (button) -> {
-                minecraft.setScreen(new ChatReportScreen(minecraft.screen, reportingContext, uUID));
+                if (reportingContext.draftReportHandled(minecraft, socialInteractionsScreen, false)) {
+                    minecraft.setScreen(new ChatReportScreen(socialInteractionsScreen, reportingContext, uUID));
+                }
+
             }, new Button.OnTooltip() {
                 public void onTooltip(Button button, PoseStack poseStack, int i, int j) {
                     PlayerEntry var10000 = PlayerEntry.this;
@@ -209,18 +214,24 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
 
         if (this.hideButton != null && this.showButton != null && this.reportButton != null) {
             float g = this.tooltipHoverTime;
-            this.hideButton.x = k + (l - this.hideButton.getWidth() - 4) - 20 - 4;
-            this.hideButton.y = j + (m - this.hideButton.getHeight()) / 2;
+            this.hideButton.setX(k + (l - this.hideButton.getWidth() - 4) - 20 - 4);
+            this.hideButton.setY(j + (m - this.hideButton.getHeight()) / 2);
             this.hideButton.render(poseStack, n, o, f);
-            this.showButton.x = k + (l - this.showButton.getWidth() - 4) - 20 - 4;
-            this.showButton.y = j + (m - this.showButton.getHeight()) / 2;
+            this.showButton.setX(k + (l - this.showButton.getWidth() - 4) - 20 - 4);
+            this.showButton.setY(j + (m - this.showButton.getHeight()) / 2);
             this.showButton.render(poseStack, n, o, f);
-            this.reportButton.x = k + (l - this.showButton.getWidth() - 4);
-            this.reportButton.y = j + (m - this.showButton.getHeight()) / 2;
+            this.reportButton.setX(k + (l - this.showButton.getWidth() - 4));
+            this.reportButton.setY(j + (m - this.showButton.getHeight()) / 2);
             this.reportButton.render(poseStack, n, o, f);
             if (g == this.tooltipHoverTime) {
                 this.tooltipHoverTime = 0.0F;
             }
+        }
+
+        if (this.hasDraftReport && this.reportButton != null) {
+            RenderSystem.setShaderTexture(0, AbstractWidget.WIDGETS_LOCATION);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            GuiComponent.blit(poseStack, this.reportButton.getX() + 5, this.reportButton.getY() + 1, 182.0F, 24.0F, 15, 15, 256, 256);
         }
 
     }

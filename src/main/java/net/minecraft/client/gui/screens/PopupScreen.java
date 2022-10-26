@@ -59,7 +59,7 @@ public class PopupScreen extends Screen {
 
         for(UnmodifiableIterator var6 = this.buttonOptions.iterator(); var6.hasNext(); m += i) {
             ButtonOption buttonOption2 = (ButtonOption)var6.next();
-            this.addRenderableWidget(new Button(m, l, this.buttonWidth, 20, buttonOption2.message, buttonOption2.onPress));
+            this.addRenderableWidget(Button.builder(buttonOption2.message, buttonOption2.onPress).bounds(m, l, this.buttonWidth, 20).build());
         }
 
     }

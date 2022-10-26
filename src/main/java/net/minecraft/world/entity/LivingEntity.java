@@ -381,11 +381,7 @@ public abstract class LivingEntity extends Entity {
         }
 
         if (this.isAlive() && (this.isInWaterRainOrBubble() || this.isInPowderSnow)) {
-            if (!this.level.isClientSide && this.wasOnFire) {
-                this.playEntityOnFireExtinguishedSound();
-            }
-
-            this.clearFire();
+            this.extinguishFire();
         }
 
         if (this.hurtTime > 0) {
@@ -538,7 +534,7 @@ public abstract class LivingEntity extends Entity {
 
     protected void tickDeath() {
         ++this.deathTime;
-        if (this.deathTime == 20 && !this.level.isClientSide()) {
+        if (this.deathTime >= 20 && !this.level.isClientSide()) {
             this.level.broadcastEntityEvent(this, (byte)60);
             this.remove(Entity.RemovalReason.KILLED);
         }
@@ -1047,7 +1043,8 @@ public abstract class LivingEntity extends Entity {
                 if (!damageSource.isProjectile()) {
                     Entity entity = damageSource.getDirectEntity();
                     if (entity instanceof LivingEntity) {
-                        this.blockUsingShield((LivingEntity)entity);
+                        LivingEntity livingEntity = (LivingEntity)entity;
+                        this.blockUsingShield(livingEntity);
                     }
                 }
 
@@ -1091,9 +1088,9 @@ public abstract class LivingEntity extends Entity {
                     Wolf wolf = (Wolf)entity2;
                     if (wolf.isTame()) {
                         this.lastHurtByPlayerTime = 100;
-                        LivingEntity livingEntity = wolf.getOwner();
-                        if (livingEntity != null && livingEntity.getType() == EntityType.PLAYER) {
-                            this.lastHurtByPlayer = (Player)livingEntity;
+                        LivingEntity livingEntity2 = wolf.getOwner();
+                        if (livingEntity2 != null && livingEntity2.getType() == EntityType.PLAYER) {
+                            this.lastHurtByPlayer = (Player)livingEntity2;
                         } else {
                             this.lastHurtByPlayer = null;
                         }

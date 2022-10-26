@@ -39,9 +39,9 @@ public abstract class SimpleOptionsSubScreen extends OptionsSubScreen {
     }
 
     protected void createFooter() {
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height - 27, 200, 20, CommonComponents.GUI_DONE, (button) -> {
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, (button) -> {
             this.minecraft.setScreen(this.lastScreen);
-        }));
+        }).bounds(this.width / 2 - 100, this.height - 27, 200, 20).build());
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {

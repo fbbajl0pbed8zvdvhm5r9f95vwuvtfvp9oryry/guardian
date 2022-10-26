@@ -33,7 +33,7 @@ public class ShareToLanScreen extends Screen {
         this.addRenderableWidget(CycleButton.onOffBuilder(this.commands).create(this.width / 2 + 5, 100, 150, 20, ALLOW_COMMANDS_LABEL, (cycleButton, boolean_) -> {
             this.commands = boolean_;
         }));
-        this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 28, 150, 20, Component.translatable("lanServer.start"), (button) -> {
+        this.addRenderableWidget(Button.builder(Component.translatable("lanServer.start"), (button) -> {
             this.minecraft.setScreen((Screen)null);
             int i = HttpUtil.getAvailablePort();
             MutableComponent component2;
@@ -45,10 +45,10 @@ public class ShareToLanScreen extends Screen {
 
             this.minecraft.gui.getChat().addMessage(component2);
             this.minecraft.updateTitle();
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 5, this.height - 28, 150, 20, CommonComponents.GUI_CANCEL, (button) -> {
+        }).bounds(this.width / 2 - 155, this.height - 28, 150, 20).build());
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, (button) -> {
             this.minecraft.setScreen(this.lastScreen);
-        }));
+        }).bounds(this.width / 2 + 5, this.height - 28, 150, 20).build());
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {

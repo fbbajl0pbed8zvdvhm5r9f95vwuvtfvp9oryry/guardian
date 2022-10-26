@@ -84,43 +84,57 @@ public class Main {
 
     public static DataGenerator createStandardGenerator(Path path, Collection<Path> collection, boolean bl, boolean bl2, boolean bl3, boolean bl4, boolean bl5, WorldVersion worldVersion, boolean bl6) {
         DataGenerator dataGenerator = new DataGenerator(path, worldVersion, bl6);
-        PackOutput packOutput = dataGenerator.getVanillaPackOutput();
-        dataGenerator.addProvider(bl || bl2, (new SnbtToNbt(packOutput, collection)).addFilter(new StructureUpdater()));
-        dataGenerator.addProvider(bl, new ModelProvider(packOutput));
-        dataGenerator.addProvider(bl2, new BuiltinRegistriesDatapackGenerator(packOutput));
-        dataGenerator.addProvider(bl2, VanillaAdvancementProvider.create(packOutput));
-        dataGenerator.addProvider(bl2, VanillaLootTableProvider.create(packOutput));
-        dataGenerator.addProvider(bl2, new VanillaRecipeProvider(packOutput));
-        TagsProvider<Block> tagsProvider = new VanillaBlockTagsProvider(packOutput);
-        dataGenerator.addProvider(bl2, tagsProvider);
-        dataGenerator.addProvider(bl2, new VanillaItemTagsProvider(packOutput, tagsProvider));
-        dataGenerator.addProvider(bl2, new BannerPatternTagsProvider(packOutput));
-        dataGenerator.addProvider(bl2, new BiomeTagsProvider(packOutput));
-        dataGenerator.addProvider(bl2, new CatVariantTagsProvider(packOutput));
-        dataGenerator.addProvider(bl2, new EntityTypeTagsProvider(packOutput));
-        dataGenerator.addProvider(bl2, new FlatLevelGeneratorPresetTagsProvider(packOutput));
-        dataGenerator.addProvider(bl2, new FluidTagsProvider(packOutput));
-        dataGenerator.addProvider(bl2, new GameEventTagsProvider(packOutput));
-        dataGenerator.addProvider(bl2, new InstrumentTagsProvider(packOutput));
-        dataGenerator.addProvider(bl2, new PaintingVariantTagsProvider(packOutput));
-        dataGenerator.addProvider(bl2, new PoiTypeTagsProvider(packOutput));
-        dataGenerator.addProvider(bl2, new StructureTagsProvider(packOutput));
-        dataGenerator.addProvider(bl2, new WorldPresetTagsProvider(packOutput));
-        dataGenerator.addProvider(bl3, new NbtToSnbt(packOutput, collection));
-        dataGenerator.addProvider(bl4, new BiomeParametersDumpReport(packOutput));
-        dataGenerator.addProvider(bl4, new BlockListReport(packOutput));
-        dataGenerator.addProvider(bl4, new CommandsReport(packOutput));
-        dataGenerator.addProvider(bl4, new RegistryDumpReport(packOutput));
-        PackOutput packOutput2 = dataGenerator.createBuiltinDatapackOutput("bundle");
-        dataGenerator.addProvider(bl2, new BundleRecipeProvider(packOutput2));
-        dataGenerator.addProvider(bl2, PackMetadataGenerator.forFeaturePack(packOutput2, "bundle", Component.translatable("dataPack.bundle.description"), FeatureFlagSet.of(FeatureFlags.BUNDLE)));
-        PackOutput packOutput3 = dataGenerator.createBuiltinDatapackOutput("update_1_20");
-        dataGenerator.addProvider(bl2, new UpdateOneTwentyRecipeProvider(packOutput3));
-        UpdateOneTwentyBlockTagsProvider updateOneTwentyBlockTagsProvider = new UpdateOneTwentyBlockTagsProvider(packOutput3);
-        dataGenerator.addProvider(bl2, updateOneTwentyBlockTagsProvider);
-        dataGenerator.addProvider(bl2, new UpdateOneTwentyItemTagsProvider(packOutput3, updateOneTwentyBlockTagsProvider));
-        dataGenerator.addProvider(bl2, UpdateOneTwentyLootTableProvider.create(packOutput3));
-        dataGenerator.addProvider(bl2, PackMetadataGenerator.forFeaturePack(packOutput3, "update_1_20", Component.translatable("dataPack.update_1_20.description"), FeatureFlagSet.of(FeatureFlags.UPDATE_1_20)));
+        DataGenerator.PackGenerator packGenerator7 = dataGenerator.getVanillaPack(bl || bl2);
+        packGenerator7.addProvider((packOutput) -> {
+            return (new SnbtToNbt(packOutput, collection)).addFilter(new StructureUpdater());
+        });
+        packGenerator7 = dataGenerator.getVanillaPack(bl);
+        packGenerator7.addProvider(ModelProvider::new);
+        packGenerator7 = dataGenerator.getVanillaPack(bl2);
+        packGenerator7.addProvider(BuiltinRegistriesDatapackGenerator::new);
+        packGenerator7.addProvider(VanillaAdvancementProvider::create);
+        packGenerator7.addProvider(VanillaLootTableProvider::create);
+        packGenerator7.addProvider(VanillaRecipeProvider::new);
+        TagsProvider<Block> tagsProvider2 = (TagsProvider)packGenerator7.addProvider(VanillaBlockTagsProvider::new);
+        packGenerator7.addProvider((packOutput) -> {
+            return new VanillaItemTagsProvider(packOutput, tagsProvider2);
+        });
+        packGenerator7.addProvider(BannerPatternTagsProvider::new);
+        packGenerator7.addProvider(BiomeTagsProvider::new);
+        packGenerator7.addProvider(CatVariantTagsProvider::new);
+        packGenerator7.addProvider(EntityTypeTagsProvider::new);
+        packGenerator7.addProvider(FlatLevelGeneratorPresetTagsProvider::new);
+        packGenerator7.addProvider(FluidTagsProvider::new);
+        packGenerator7.addProvider(GameEventTagsProvider::new);
+        packGenerator7.addProvider(InstrumentTagsProvider::new);
+        packGenerator7.addProvider(PaintingVariantTagsProvider::new);
+        packGenerator7.addProvider(PoiTypeTagsProvider::new);
+        packGenerator7.addProvider(StructureTagsProvider::new);
+        packGenerator7.addProvider(WorldPresetTagsProvider::new);
+        packGenerator7 = dataGenerator.getVanillaPack(bl3);
+        packGenerator7.addProvider((packOutput) -> {
+            return new NbtToSnbt(packOutput, collection);
+        });
+        packGenerator7 = dataGenerator.getVanillaPack(bl4);
+        packGenerator7.addProvider(BiomeParametersDumpReport::new);
+        packGenerator7.addProvider(BlockListReport::new);
+        packGenerator7.addProvider(CommandsReport::new);
+        packGenerator7.addProvider(RegistryDumpReport::new);
+        packGenerator7 = dataGenerator.getBuiltinDatapack(bl2, "bundle");
+        packGenerator7.addProvider(BundleRecipeProvider::new);
+        packGenerator7.addProvider((packOutput) -> {
+            return PackMetadataGenerator.forFeaturePack(packOutput, Component.translatable("dataPack.bundle.description"), FeatureFlagSet.of(FeatureFlags.BUNDLE));
+        });
+        packGenerator7 = dataGenerator.getBuiltinDatapack(bl2, "update_1_20");
+        packGenerator7.addProvider(UpdateOneTwentyRecipeProvider::new);
+        tagsProvider2 = (TagsProvider)packGenerator7.addProvider(UpdateOneTwentyBlockTagsProvider::new);
+        packGenerator7.addProvider((packOutput) -> {
+            return new UpdateOneTwentyItemTagsProvider(packOutput, tagsProvider2);
+        });
+        packGenerator7.addProvider(UpdateOneTwentyLootTableProvider::create);
+        packGenerator7.addProvider((packOutput) -> {
+            return PackMetadataGenerator.forFeaturePack(packOutput, Component.translatable("dataPack.update_1_20.description"), FeatureFlagSet.of(FeatureFlags.UPDATE_1_20));
+        });
         return dataGenerator;
     }
 }

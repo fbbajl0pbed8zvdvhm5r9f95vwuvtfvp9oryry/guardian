@@ -32,9 +32,5 @@ public class UpdateOneTwentyItemTagsProvider extends ItemTagsProvider {
         this.tag(ItemTags.BOATS).add((Object)Items.BAMBOO_RAFT);
         this.tag(ItemTags.BOOKSHELF_BOOKS).add((Object[])(Items.BOOK, Items.WRITTEN_BOOK, Items.ENCHANTED_BOOK, Items.WRITABLE_BOOK));
     }
-
-    public String getName() {
-        return super.getName() + "@1.20";
-    }
 }
 

@@ -759,9 +759,10 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         int k;
         if (bl) {
             for(k = 0; k < Inventory.getSelectionSize(); ++k) {
-                ItemStack itemStack = ((ItemStack)hotbar.get(k)).copy();
-                localPlayer.getInventory().setItem(k, itemStack);
-                minecraft.gameMode.handleCreativeModeItemAdd(itemStack, 36 + k);
+                ItemStack itemStack = (ItemStack)hotbar.get(k);
+                ItemStack itemStack2 = itemStack.isItemEnabled(localPlayer.level.enabledFeatures()) ? itemStack.copy() : ItemStack.EMPTY;
+                localPlayer.getInventory().setItem(k, itemStack2);
+                minecraft.gameMode.handleCreativeModeItemAdd(itemStack2, 36 + k);
             }
 
             localPlayer.inventoryMenu.broadcastChanges();
@@ -930,10 +931,11 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         }
 
         public boolean mayPickup(Player player) {
-            if (super.mayPickup(player) && this.hasItem()) {
-                return this.getItem().getTagElement("CustomCreativeLock") == null;
+            ItemStack itemStack = this.getItem();
+            if (super.mayPickup(player) && !itemStack.isEmpty()) {
+                return itemStack.isItemEnabled(player.level.enabledFeatures()) && itemStack.getTagElement("CustomCreativeLock") == null;
             } else {
-                return !this.hasItem();
+                return itemStack.isEmpty();
             }
         }
     }

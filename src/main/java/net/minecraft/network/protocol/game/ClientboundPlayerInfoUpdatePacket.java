@@ -8,6 +8,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.RemoteChatSession;
@@ -83,12 +84,12 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
         return MoreObjects.toStringHelper((Object)this).add("actions", this.actions).add("entries", this.entries).toString();
     }
 
-    public static record Entry(UUID profileId, GameProfile profile, boolean listed, int latency, GameType gameMode, @Nullable Component displayName, RemoteChatSession.Data chatSession) {
+    public static record Entry(UUID profileId, GameProfile profile, boolean listed, int latency, GameType gameMode, @Nullable Component displayName, @Nullable RemoteChatSession.Data chatSession) {
         Entry(ServerPlayer serverPlayer) {
-            this(serverPlayer.getUUID(), serverPlayer.getGameProfile(), true, serverPlayer.latency, serverPlayer.gameMode.getGameModeForPlayer(), serverPlayer.getTabListDisplayName(), serverPlayer.getChatSession().asData());
+            this(serverPlayer.getUUID(), serverPlayer.getGameProfile(), true, serverPlayer.latency, serverPlayer.gameMode.getGameModeForPlayer(), serverPlayer.getTabListDisplayName(), (RemoteChatSession.Data)Util.mapNullable(serverPlayer.getChatSession(), RemoteChatSession::asData));
         }
 
-        public Entry(UUID uUID, GameProfile gameProfile, boolean bl, int i, GameType gameType, @Nullable Component component, RemoteChatSession.Data data) {
+        public Entry(UUID uUID, GameProfile gameProfile, boolean bl, int i, GameType gameType, @Nullable Component component, @Nullable RemoteChatSession.Data data) {
             this.profileId = uUID;
             this.profile = gameProfile;
             this.listed = bl;
@@ -123,6 +124,7 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
             return this.displayName;
         }
 
+        @Nullable
         public RemoteChatSession.Data chatSession() {
             return this.chatSession;
         }
@@ -138,9 +140,9 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
             friendlyByteBuf.writeGameProfileProperties(entry.profile().getProperties());
         }),
         INITIALIZE_CHAT((entryBuilder, friendlyByteBuf) -> {
-            entryBuilder.chatSession = RemoteChatSession.Data.read(friendlyByteBuf);
+            entryBuilder.chatSession = (RemoteChatSession.Data)friendlyByteBuf.readNullable(RemoteChatSession.Data::read);
         }, (friendlyByteBuf, entry) -> {
-            RemoteChatSession.Data.write(friendlyByteBuf, entry.chatSession());
+            friendlyByteBuf.writeNullable(entry.chatSession, RemoteChatSession.Data::write);
         }),
         UPDATE_GAME_MODE((entryBuilder, friendlyByteBuf) -> {
             entryBuilder.gameMode = GameType.byId(friendlyByteBuf.readVarInt());
@@ -188,6 +190,7 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
         GameType gameMode;
         @Nullable
         Component displayName;
+        @Nullable
         RemoteChatSession.Data chatSession;
 
         EntryBuilder(UUID uUID) {

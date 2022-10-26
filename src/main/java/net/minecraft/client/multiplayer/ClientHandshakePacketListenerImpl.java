@@ -1,6 +1,5 @@
 package net.minecraft.client.multiplayer;
 
-import com.google.common.primitives.Longs;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.exceptions.AuthenticationException;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
@@ -26,7 +25,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.LocalChatSession;
 import net.minecraft.network.protocol.login.ClientLoginPacketListener;
 import net.minecraft.network.protocol.login.ClientboundCustomQueryPacket;
 import net.minecraft.network.protocol.login.ClientboundGameProfilePacket;
@@ -39,14 +37,12 @@ import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.HttpUtil;
-import net.minecraft.util.Signer;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListener {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final Minecraft minecraft;
-    private final LocalChatSession chatSession;
     @Nullable
     private final ServerData serverData;
     @Nullable
@@ -55,10 +51,9 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     private final Connection connection;
     private GameProfile localGameProfile;
 
-    public ClientHandshakePacketListenerImpl(Connection connection, Minecraft minecraft, LocalChatSession localChatSession, @Nullable ServerData serverData, @Nullable Screen screen, Consumer<Component> consumer) {
+    public ClientHandshakePacketListenerImpl(Connection connection, Minecraft minecraft, @Nullable ServerData serverData, @Nullable Screen screen, Consumer<Component> consumer) {
         this.connection = connection;
         this.minecraft = minecraft;
-        this.chatSession = localChatSession;
         this.serverData = serverData;
         this.parent = screen;
         this.updateStatus = consumer;
@@ -68,27 +63,17 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         Cipher cipher3;
         Cipher cipher4;
         String string2;
-        ServerboundKeyPacket serverboundKeyPacket3;
+        ServerboundKeyPacket serverboundKeyPacket2;
         try {
             SecretKey secretKey = Crypt.generateSecretKey();
             PublicKey publicKey = clientboundHelloPacket.getPublicKey();
             string2 = (new BigInteger(Crypt.digestData(clientboundHelloPacket.getServerId(), publicKey, secretKey))).toString(16);
             cipher3 = Crypt.getCipher(2, secretKey);
             cipher4 = Crypt.getCipher(1, secretKey);
-            byte[] bs = clientboundHelloPacket.getNonce();
-            Signer signer = this.chatSession.createSigner();
-            if (signer == null) {
-                serverboundKeyPacket3 = new ServerboundKeyPacket(secretKey, publicKey, bs);
-            } else {
-                long l = Crypt.SaltSupplier.getLong();
-                byte[] cs = signer.sign((output) -> {
-                    output.update(bs);
-                    output.update(Longs.toByteArray(l));
-                });
-                serverboundKeyPacket3 = new ServerboundKeyPacket(secretKey, publicKey, l, cs);
-            }
-        } catch (Exception var13) {
-            throw new IllegalStateException("Protocol error", var13);
+            byte[] bs = clientboundHelloPacket.getChallenge();
+            serverboundKeyPacket2 = new ServerboundKeyPacket(secretKey, publicKey, bs);
+        } catch (Exception var9) {
+            throw new IllegalStateException("Protocol error", var9);
         }
 
         this.updateStatus.accept(Component.translatable("connect.authorizing"));
@@ -104,7 +89,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
             }
 
             this.updateStatus.accept(Component.translatable("connect.encrypting"));
-            this.connection.send(serverboundKeyPacket3, PacketSendListener.thenRun(() -> {
+            this.connection.send(serverboundKeyPacket2, PacketSendListener.thenRun(() -> {
                 this.connection.setEncryptionKey(cipher3, cipher4);
             }));
         });
@@ -136,7 +121,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         this.updateStatus.accept(Component.translatable("connect.joining"));
         this.localGameProfile = clientboundGameProfilePacket.getGameProfile();
         this.connection.setProtocol(ConnectionProtocol.PLAY);
-        this.connection.setListener(new ClientPacketListener(this.minecraft, this.parent, this.connection, this.chatSession, this.serverData, this.localGameProfile, this.minecraft.createTelemetryManager()));
+        this.connection.setListener(new ClientPacketListener(this.minecraft, this.parent, this.connection, this.serverData, this.localGameProfile, this.minecraft.createTelemetryManager()));
     }
 
     public void onDisconnect(Component component) {

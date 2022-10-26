@@ -45,16 +45,16 @@ public class ConfirmLinkScreen extends ConfirmScreen {
     }
 
     protected void addButtons(int i) {
-        this.addRenderableWidget(new Button(this.width / 2 - 50 - 105, i, 100, 20, this.yesButton, (button) -> {
+        this.addRenderableWidget(Button.builder(this.yesButton, (button) -> {
             this.callback.accept(true);
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 50, i, 100, 20, COPY_BUTTON_TEXT, (button) -> {
+        }).bounds(this.width / 2 - 50 - 105, i, 100, 20).build());
+        this.addRenderableWidget(Button.builder(COPY_BUTTON_TEXT, (button) -> {
             this.copyToClipboard();
             this.callback.accept(false);
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 - 50 + 105, i, 100, 20, this.noButton, (button) -> {
+        }).bounds(this.width / 2 - 50, i, 100, 20).build());
+        this.addRenderableWidget(Button.builder(this.noButton, (button) -> {
             this.callback.accept(false);
-        }));
+        }).bounds(this.width / 2 - 50 + 105, i, 100, 20).build());
     }
 
     public void copyToClipboard() {

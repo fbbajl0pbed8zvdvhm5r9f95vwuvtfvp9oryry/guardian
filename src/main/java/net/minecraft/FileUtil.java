@@ -20,7 +20,7 @@ public class FileUtil {
     private static final Pattern COPY_COUNTER_PATTERN = Pattern.compile("(<name>.*) \\((<count>\\d*)\\)", 66);
     private static final int MAX_FILE_NAME = 255;
     private static final Pattern RESERVED_WINDOWS_FILENAMES = Pattern.compile(".*\\.|(?:COM|CLOCK\\$|CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\\..*)?", 2);
-    private static final Pattern STRICT_PATH_SEGMENT_CHECK = Pattern.compile("[._a-z0-9]+");
+    private static final Pattern STRICT_PATH_SEGMENT_CHECK = Pattern.compile("[-._a-z0-9]+");
 
     public static String findAvailableName(Path path, String string, String string2) throws IOException {
         char[] var3 = SharedConstants.ILLEGAL_FILE_CHARACTERS;
@@ -121,7 +121,7 @@ public class FileUtil {
                     var10000 = DataResult.error("Invalid path '" + string + "'");
                     break;
                 default:
-                    var10000 = DataResult.success(List.of(string));
+                    var10000 = !isValidStrictPathSegment(string) ? DataResult.error("Invalid path '" + string + "'") : DataResult.success(List.of(string));
             }
 
             return var10000;

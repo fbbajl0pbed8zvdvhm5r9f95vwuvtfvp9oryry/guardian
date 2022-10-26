@@ -103,8 +103,8 @@ public class FileDownload {
                 FileOutputStream outputStream4;
                 DownloadCountingOutputStream downloadCountingOutputStream4;
                 ResourcePackProgressListener resourcePackProgressListener3;
-                label1398: {
-                    label1399: {
+                label1399: {
+                    label1400: {
                         try {
                             var90 = true;
                             this.tempFile = File.createTempFile("backup", ".tar.gz");
@@ -119,7 +119,7 @@ public class FileDownload {
                                 downloadCountingOutputStream4.setListener(progressListener);
                                 IOUtils.copy((InputStream)httpResponse4.getEntity().getContent(), (OutputStream)downloadCountingOutputStream4);
                                 var90 = false;
-                                break label1399;
+                                break label1400;
                             }
 
                             this.error = true;
@@ -129,7 +129,7 @@ public class FileDownload {
                             LOGGER.error((String)"Caught exception while downloading: {}", (Object)var103.getMessage());
                             this.error = true;
                             var90 = false;
-                            break label1398;
+                            break label1399;
                         } finally {
                             if (var90) {
                                 this.request.releaseConnection();
@@ -237,7 +237,7 @@ public class FileDownload {
 
                     if (!this.error) {
                         if (!worldDownload.resourcePackUrl.isEmpty() && !worldDownload.resourcePackHash.isEmpty()) {
-                            label1343: {
+                            label1344: {
                                 try {
                                     this.tempFile = File.createTempFile("resources", ".tar.gz");
                                     this.request = new HttpGet(worldDownload.resourcePackUrl);
@@ -249,7 +249,7 @@ public class FileDownload {
                                         downloadCountingOutputStream4 = new DownloadCountingOutputStream(outputStream4);
                                         downloadCountingOutputStream4.setListener(resourcePackProgressListener3);
                                         IOUtils.copy((InputStream)httpResponse4.getEntity().getContent(), (OutputStream)downloadCountingOutputStream4);
-                                        break label1343;
+                                        break label1344;
                                     }
 
                                     this.error = true;
@@ -257,7 +257,7 @@ public class FileDownload {
                                 } catch (Exception var101) {
                                     LOGGER.error((String)"Caught exception while downloading: {}", (Object)var101.getMessage());
                                     this.error = true;
-                                    break label1343;
+                                    break label1344;
                                 } finally {
                                     this.request.releaseConnection();
                                     if (this.tempFile != null) {

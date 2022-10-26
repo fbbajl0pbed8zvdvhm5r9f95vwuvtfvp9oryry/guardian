@@ -1,48 +1,61 @@
 package net.minecraft.network.protocol.game;
 
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.syncher.SynchedEntityData;
 
-public class ClientboundSetEntityDataPacket implements Packet<ClientGamePacketListener> {
-    private final int id;
-    @Nullable
-    private final List<SynchedEntityData.DataItem<?>> packedItems;
-
-    public ClientboundSetEntityDataPacket(int i, SynchedEntityData synchedEntityData, boolean bl) {
-        this.id = i;
-        if (bl) {
-            this.packedItems = synchedEntityData.getAll();
-            synchedEntityData.clearDirty();
-        } else {
-            this.packedItems = synchedEntityData.packDirty();
-        }
-
-    }
+public record ClientboundSetEntityDataPacket(int id, List<SynchedEntityData.DataValue<?>> packedItems) implements Packet<ClientGamePacketListener> {
+    public static final int EOF_MARKER = 255;
 
     public ClientboundSetEntityDataPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.id = friendlyByteBuf.readVarInt();
-        this.packedItems = SynchedEntityData.unpack(friendlyByteBuf);
+        this(friendlyByteBuf.readVarInt(), unpack(friendlyByteBuf));
+    }
+
+    public ClientboundSetEntityDataPacket(int i, List<SynchedEntityData.DataValue<?>> list) {
+        this.id = i;
+        this.packedItems = list;
+    }
+
+    private static void pack(List<SynchedEntityData.DataValue<?>> list, FriendlyByteBuf friendlyByteBuf) {
+        Iterator var2 = list.iterator();
+
+        while(var2.hasNext()) {
+            SynchedEntityData.DataValue<?> dataValue = (SynchedEntityData.DataValue)var2.next();
+            dataValue.write(friendlyByteBuf);
+        }
+
+        friendlyByteBuf.writeByte(255);
+    }
+
+    private static List<SynchedEntityData.DataValue<?>> unpack(FriendlyByteBuf friendlyByteBuf) {
+        List<SynchedEntityData.DataValue<?>> list = new ArrayList();
+
+        short i;
+        while((i = friendlyByteBuf.readUnsignedByte()) != 255) {
+            list.add(SynchedEntityData.DataValue.read(friendlyByteBuf, i));
+        }
+
+        return list;
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeVarInt(this.id);
-        SynchedEntityData.pack(this.packedItems, friendlyByteBuf);
+        pack(this.packedItems, friendlyByteBuf);
     }
 
     public void handle(ClientGamePacketListener clientGamePacketListener) {
         clientGamePacketListener.handleSetEntityData(this);
     }
 
-    @Nullable
-    public List<SynchedEntityData.DataItem<?>> getUnpackedData() {
-        return this.packedItems;
+    public int id() {
+        return this.id;
     }
 
-    public int getId() {
-        return this.id;
+    public List<SynchedEntityData.DataValue<?>> packedItems() {
+        return this.packedItems;
     }
 }
 

@@ -22,7 +22,7 @@ public class BlockRotProcessor extends StructureProcessor {
             return blockRotProcessor.integrity;
         })).apply(instance, (BiFunction)(BlockRotProcessor::new));
     });
-    private Optional<HolderSet<Block>> rottableBlocks;
+    private final Optional<HolderSet<Block>> rottableBlocks;
     private final float integrity;
 
     public BlockRotProcessor(TagKey<Block> tagKey, float f) {

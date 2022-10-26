@@ -39,6 +39,10 @@ public class AreaEffectCloud extends Entity {
     private static final EntityDataAccessor<Boolean> DATA_WAITING;
     private static final EntityDataAccessor<ParticleOptions> DATA_PARTICLE;
     private static final float MAX_RADIUS = 32.0F;
+    private static final float MINIMAL_RADIUS = 0.5F;
+    private static final float DEFAULT_RADIUS = 3.0F;
+    public static final float DEFAULT_WIDTH = 6.0F;
+    public static final float HEIGHT = 0.5F;
     private Potion potion;
     private final List<MobEffectInstance> effects;
     private final Map<Entity, Integer> victims;
@@ -63,7 +67,6 @@ public class AreaEffectCloud extends Entity {
         this.waitTime = 20;
         this.reapplicationDelay = 20;
         this.noPhysics = true;
-        this.setRadius(3.0F);
     }
 
     public AreaEffectCloud(Level level, double d, double e, double f) {
@@ -73,7 +76,7 @@ public class AreaEffectCloud extends Entity {
 
     protected void defineSynchedData() {
         this.getEntityData().define(DATA_COLOR, 0);
-        this.getEntityData().define(DATA_RADIUS, 0.5F);
+        this.getEntityData().define(DATA_RADIUS, 3.0F);
         this.getEntityData().define(DATA_WAITING, false);
         this.getEntityData().define(DATA_PARTICLE, ParticleTypes.ENTITY_EFFECT);
     }

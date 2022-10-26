@@ -22,9 +22,9 @@ public class RealmsClientOutdatedScreen extends RealmsScreen {
     }
 
     public void init() {
-        this.addRenderableWidget(new Button(this.width / 2 - 100, row(12), 200, 20, CommonComponents.GUI_BACK, (button) -> {
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, (button) -> {
             this.minecraft.setScreen(this.lastScreen);
-        }));
+        }).bounds(this.width / 2 - 100, row(12), 200, 20).build());
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {

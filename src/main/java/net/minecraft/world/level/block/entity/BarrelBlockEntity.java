@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class BarrelBlockEntity extends RandomizableContainerBlockEntity {
     private NonNullList<ItemStack> items;
-    private ContainerOpenersCounter openersCounter;
+    private final ContainerOpenersCounter openersCounter;
 
     public BarrelBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(BlockEntityType.BARREL, blockPos, blockState);

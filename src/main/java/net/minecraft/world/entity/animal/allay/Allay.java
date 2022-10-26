@@ -435,7 +435,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        compoundTag.put("Inventory", this.inventory.createTag());
+        this.writeInventoryToTag(compoundTag);
         DataResult var10000 = VibrationListener.codec(this.vibrationListenerConfig).encodeStart(NbtOps.INSTANCE, (VibrationListener)this.dynamicVibrationListener.getListener());
         Logger var10001 = LOGGER;
         Objects.requireNonNull(var10001);
@@ -448,10 +448,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
 
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        if (compoundTag.contains("Inventory", 10)) {
-            this.inventory.fromTag(compoundTag.getList("Inventory", 10));
-        }
-
+        this.readInventoryFromTag(compoundTag);
         if (compoundTag.contains("listener", 10)) {
             DataResult var10000 = VibrationListener.codec(this.vibrationListenerConfig).parse(new Dynamic(NbtOps.INSTANCE, compoundTag.getCompound("listener")));
             Logger var10001 = LOGGER;

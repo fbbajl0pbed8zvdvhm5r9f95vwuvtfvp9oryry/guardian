@@ -8,8 +8,8 @@ import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -17,9 +17,9 @@ import net.minecraft.world.phys.Vec3;
 
 public record VibrationInfo(GameEvent gameEvent, float distance, Vec3 pos, @Nullable UUID uuid, @Nullable UUID projectileOwnerUuid, @Nullable Entity entity) {
     public static final Codec<VibrationInfo> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Registry.GAME_EVENT.byNameCodec().fieldOf("game_event").forGetter(VibrationInfo::gameEvent), Codec.floatRange(0.0F, Float.MAX_VALUE).fieldOf("distance").forGetter(VibrationInfo::distance), Vec3.CODEC.fieldOf("pos").forGetter(VibrationInfo::pos), ExtraCodecs.UUID.optionalFieldOf("source").forGetter((vibrationInfo) -> {
+        return instance.group(Registry.GAME_EVENT.byNameCodec().fieldOf("game_event").forGetter(VibrationInfo::gameEvent), Codec.floatRange(0.0F, Float.MAX_VALUE).fieldOf("distance").forGetter(VibrationInfo::distance), Vec3.CODEC.fieldOf("pos").forGetter(VibrationInfo::pos), UUIDUtil.CODEC.optionalFieldOf("source").forGetter((vibrationInfo) -> {
             return Optional.ofNullable(vibrationInfo.uuid());
-        }), ExtraCodecs.UUID.optionalFieldOf("projectile_owner").forGetter((vibrationInfo) -> {
+        }), UUIDUtil.CODEC.optionalFieldOf("projectile_owner").forGetter((vibrationInfo) -> {
             return Optional.ofNullable(vibrationInfo.projectileOwnerUuid());
         })).apply(instance, (Function5)((gameEvent, float_, vec3, optional, optional2) -> {
             return new VibrationInfo(gameEvent, float_, vec3, (UUID)optional.orElse((Object)null), (UUID)optional2.orElse((Object)null));

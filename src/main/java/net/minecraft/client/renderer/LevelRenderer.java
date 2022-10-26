@@ -21,11 +21,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexMultiConsumer;
 import com.mojang.logging.LogUtils;
-import com.mojang.math.Matrix3f;
-import com.mojang.math.Matrix4f;
-import com.mojang.math.Vector3d;
-import com.mojang.math.Vector3f;
-import com.mojang.math.Vector4f;
+import com.mojang.math.Axis;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
@@ -137,6 +133,11 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
+import org.joml.Vector3d;
+import org.joml.Vector4f;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 
@@ -1097,8 +1098,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     private void captureFrustum(Matrix4f matrix4f, Matrix4f matrix4f2, double d, double e, double f, Frustum frustum) {
         this.capturedFrustum = frustum;
-        Matrix4f matrix4f3 = matrix4f2.copy();
-        matrix4f3.multiply(matrix4f);
+        Matrix4f matrix4f3 = new Matrix4f(matrix4f2);
+        matrix4f3.mul((Matrix4fc)matrix4f);
         matrix4f3.invert();
         this.frustumPos.x = d;
         this.frustumPos.y = e;
@@ -1113,8 +1114,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         this.frustumPoints[7] = new Vector4f(-1.0F, 1.0F, 1.0F, 1.0F);
 
         for(int i = 0; i < 8; ++i) {
-            this.frustumPoints[i].transform(matrix4f3);
-            this.frustumPoints[i].perspectiveDivide();
+            matrix4f3.transform(this.frustumPoints[i]);
+            this.frustumPoints[i].div(this.frustumPoints[i].w());
         }
 
     }
@@ -1569,7 +1570,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
 
         if (uniform != null) {
-            uniform.set(Vector3f.ZERO);
+            uniform.set(0.0F, 0.0F, 0.0F);
         }
 
         shaderInstance.clear();
@@ -1709,7 +1710,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
             PoseStack poseStack2 = RenderSystem.getModelViewStack();
             poseStack2.pushPose();
-            poseStack2.translate((double)((float)(this.frustumPos.x - camera.getPosition().x)), (double)((float)(this.frustumPos.y - camera.getPosition().y)), (double)((float)(this.frustumPos.z - camera.getPosition().z)));
+            poseStack2.translate((float)(this.frustumPos.x - camera.getPosition().x), (float)(this.frustumPos.y - camera.getPosition().y), (float)(this.frustumPos.z - camera.getPosition().z));
             RenderSystem.applyModelViewMatrix();
             RenderSystem.depthMask(true);
             bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
@@ -1819,23 +1820,23 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         for(int i = 0; i < 6; ++i) {
             poseStack.pushPose();
             if (i == 1) {
-                poseStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+                poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
             }
 
             if (i == 2) {
-                poseStack.mulPose(Vector3f.XP.rotationDegrees(-90.0F));
+                poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
             }
 
             if (i == 3) {
-                poseStack.mulPose(Vector3f.XP.rotationDegrees(180.0F));
+                poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
             }
 
             if (i == 4) {
-                poseStack.mulPose(Vector3f.ZP.rotationDegrees(90.0F));
+                poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
             }
 
             if (i == 5) {
-                poseStack.mulPose(Vector3f.ZP.rotationDegrees(-90.0F));
+                poseStack.mulPose(Axis.ZP.rotationDegrees(-90.0F));
             }
 
             Matrix4f matrix4f = poseStack.last().pose();
@@ -1887,10 +1888,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         RenderSystem.disableTexture();
                         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                         poseStack.pushPose();
-                        poseStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+                        poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
                         s = Mth.sin(this.level.getSunAngle(f)) < 0.0F ? 180.0F : 0.0F;
-                        poseStack.mulPose(Vector3f.ZP.rotationDegrees(s));
-                        poseStack.mulPose(Vector3f.ZP.rotationDegrees(90.0F));
+                        poseStack.mulPose(Axis.ZP.rotationDegrees(s));
+                        poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
                         float k = fs[0];
                         t = fs[1];
                         float m = fs[2];
@@ -1915,8 +1916,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     poseStack.pushPose();
                     s = 1.0F - this.level.getRainLevel(f);
                     RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, s);
-                    poseStack.mulPose(Vector3f.YP.rotationDegrees(-90.0F));
-                    poseStack.mulPose(Vector3f.XP.rotationDegrees(this.level.getTimeOfDay(f) * 360.0F));
+                    poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
+                    poseStack.mulPose(Axis.XP.rotationDegrees(this.level.getTimeOfDay(f) * 360.0F));
                     Matrix4f matrix4f3 = poseStack.last().pose();
                     t = 30.0F;
                     RenderSystem.setShader(GameRenderer::getPositionTexShader);
@@ -1961,7 +1962,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     double d = this.minecraft.player.getEyePosition(f).y - this.level.getLevelData().getHorizonHeight(this.level);
                     if (d < 0.0) {
                         poseStack.pushPose();
-                        poseStack.translate(0.0, 12.0, 0.0);
+                        poseStack.translate(0.0F, 12.0F, 0.0F);
                         this.darkBuffer.bind();
                         this.darkBuffer.drawWithShader(poseStack.last().pose(), matrix4f, shaderInstance);
                         VertexBuffer.unbind();
@@ -2042,7 +2043,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             FogRenderer.levelFogColor();
             poseStack.pushPose();
             poseStack.scale(12.0F, 1.0F, 12.0F);
-            poseStack.translate((double)(-p), (double)q, (double)(-r));
+            poseStack.translate(-p, q, -r);
             if (this.cloudBuffer != null) {
                 this.cloudBuffer.bind();
                 int v = this.prevCloudsType == CloudStatus.FANCY ? 0 : 1;

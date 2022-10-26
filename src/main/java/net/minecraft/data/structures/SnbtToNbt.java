@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.data.CachedOutput;
@@ -55,42 +56,58 @@ public class SnbtToNbt implements DataProvider {
         return compoundTag2;
     }
 
-    public void run(CachedOutput cachedOutput) throws IOException {
+    public CompletableFuture<?> run(CachedOutput cachedOutput) {
         Path path = this.output.getOutputFolder();
-        List<CompletableFuture<TaskResult>> list = Lists.newArrayList();
+        List<CompletableFuture<?>> list = Lists.newArrayList();
         Iterator var4 = this.inputFolders.iterator();
 
         while(var4.hasNext()) {
             Path path2 = (Path)var4.next();
-            Files.walk(path2).filter((pathx) -> {
-                return pathx.toString().endsWith(".snbt");
-            }).forEach((path2x) -> {
-                list.add(CompletableFuture.supplyAsync(() -> {
-                    return this.readStructure(path2x, this.getName(path2, path2x));
-                }, Util.backgroundExecutor()));
-            });
+            list.add(CompletableFuture.supplyAsync(() -> {
+                try {
+                    Stream<Path> stream = Files.walk(path2);
+
+                    CompletableFuture var5;
+                    try {
+                        var5 = CompletableFuture.allOf((CompletableFuture[])stream.filter((pathx) -> {
+                            return pathx.toString().endsWith(".snbt");
+                        }).map((path3) -> {
+                            return CompletableFuture.runAsync(() -> {
+                                TaskResult taskResult = this.readStructure(path3, this.getName(path2, path3));
+                                this.storeStructureIfChanged(cachedOutput, taskResult, path);
+                            }, Util.backgroundExecutor());
+                        }).toArray((i) -> {
+                            return new CompletableFuture[i];
+                        }));
+                    } catch (Throwable var8) {
+                        if (stream != null) {
+                            try {
+                                stream.close();
+                            } catch (Throwable var7) {
+                                var8.addSuppressed(var7);
+                            }
+                        }
+
+                        throw var8;
+                    }
+
+                    if (stream != null) {
+                        stream.close();
+                    }
+
+                    return var5;
+                } catch (Exception var9) {
+                    throw new RuntimeException("Failed to read structure input directory, aborting", var9);
+                }
+            }, Util.backgroundExecutor()).thenCompose((completableFuture) -> {
+                return completableFuture;
+            }));
         }
 
-        boolean bl = false;
-        Iterator var10 = list.iterator();
-
-        while(var10.hasNext()) {
-            CompletableFuture<TaskResult> completableFuture = (CompletableFuture)var10.next();
-
-            try {
-                this.storeStructureIfChanged(cachedOutput, (TaskResult)completableFuture.get(), path);
-            } catch (Exception var8) {
-                LOGGER.error((String)"Failed to process structure", (Throwable)var8);
-                bl = true;
-            }
-        }
-
-        if (bl) {
-            throw new IllegalStateException("Failed to convert all structures, aborting");
-        }
+        return Util.sequenceFailFast(list);
     }
 
-    public String getName() {
+    public final String getName() {
         return "SNBT -> NBT";
     }
 

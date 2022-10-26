@@ -54,9 +54,9 @@ public class GenericWaitingScreen extends Screen {
         Objects.requireNonNull(this.font);
         int l = var10000 * 9;
         int m = Math.min(120 + l, this.height - 40);
-        this.button = (Button)this.addRenderableWidget(new Button((this.width - 150) / 2, m, 150, 20, this.buttonLabel, (button) -> {
+        this.button = (Button)this.addRenderableWidget(Button.builder(this.buttonLabel, (button) -> {
             this.onClose();
-        }));
+        }).bounds((this.width - 150) / 2, m, 150, 20).build());
     }
 
     public void tick() {

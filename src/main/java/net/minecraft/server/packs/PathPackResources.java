@@ -149,8 +149,9 @@ public class PathPackResources extends AbstractPackResources {
             if (directoryStream != null) {
                 directoryStream.close();
             }
-        } catch (IOException var10) {
-            LOGGER.error((String)"Failed to list path {}", (Object)path, (Object)var10);
+        } catch (NoSuchFileException var10) {
+        } catch (IOException var11) {
+            LOGGER.error((String)"Failed to list path {}", (Object)path, (Object)var11);
         }
 
         return set;

@@ -122,7 +122,8 @@ public class RespawnAnchorBlock extends Block {
                 return blockPosx.equals(blockPos) && bl2 ? Optional.of(Blocks.WATER.getExplosionResistance()) : super.getBlockExplosionResistance(explosion, blockGetter, blockPosx, blockState, fluidState);
             }
         };
-        level.explode((Entity)null, DamageSource.badRespawnPointExplosion(), explosionDamageCalculator, (double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5, 5.0F, true, Explosion.BlockInteraction.DESTROY);
+        Vec3 vec3 = blockPos.getCenter();
+        level.explode((Entity)null, DamageSource.badRespawnPointExplosion(vec3), explosionDamageCalculator, vec3, 5.0F, true, Explosion.BlockInteraction.DESTROY);
     }
 
     public static boolean canSetSpawn(Level level) {

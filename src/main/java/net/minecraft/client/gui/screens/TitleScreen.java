@@ -6,7 +6,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import com.mojang.realmsclient.RealmsMainScreen;
 import com.mojang.realmsclient.gui.screens.RealmsNotificationsScreen;
 import java.io.IOException;
@@ -125,12 +125,12 @@ public class TitleScreen extends Screen {
         this.addRenderableWidget(new ImageButton(this.width / 2 - 124, l + 72 + 12, 20, 20, 0, 106, 20, Button.WIDGETS_LOCATION, 256, 256, (button) -> {
             this.minecraft.setScreen(new LanguageSelectScreen(this, this.minecraft.options, this.minecraft.getLanguageManager()));
         }, Component.translatable("narrator.button.language")));
-        this.addRenderableWidget(new Button(this.width / 2 - 100, l + 72 + 12, 98, 20, Component.translatable("menu.options"), (button) -> {
+        this.addRenderableWidget(Button.builder(Component.translatable("menu.options"), (button) -> {
             this.minecraft.setScreen(new OptionsScreen(this, this.minecraft.options));
-        }));
-        this.addRenderableWidget(new Button(this.width / 2 + 2, l + 72 + 12, 98, 20, Component.translatable("menu.quit"), (button) -> {
+        }).bounds(this.width / 2 - 100, l + 72 + 12, 98, 20).build());
+        this.addRenderableWidget(Button.builder(Component.translatable("menu.quit"), (button) -> {
             this.minecraft.stop();
-        }));
+        }).bounds(this.width / 2 + 2, l + 72 + 12, 98, 20).build());
         this.addRenderableWidget(new ImageButton(this.width / 2 + 104, l + 72 + 12, 20, 20, 0, 0, 20, ACCESSIBILITY_TEXTURE, 32, 64, (button) -> {
             this.minecraft.setScreen(new AccessibilityOptionsScreen(this, this.minecraft.options));
         }, Component.translatable("narrator.button.accessibility")));
@@ -153,9 +153,9 @@ public class TitleScreen extends Screen {
     }
 
     private void createNormalMenuOptions(int i, int j) {
-        this.addRenderableWidget(new Button(this.width / 2 - 100, i, 200, 20, Component.translatable("menu.singleplayer"), (button) -> {
+        this.addRenderableWidget(Button.builder(Component.translatable("menu.singleplayer"), (button) -> {
             this.minecraft.setScreen(new SelectWorldScreen(this));
-        }));
+        }).bounds(this.width / 2 - 100, i, 200, 20).build());
         final Component component = this.getMultiplayerDisabledReason();
         boolean bl = component == null;
         Button.OnTooltip onTooltip = component == null ? Button.NO_TOOLTIP : new Button.OnTooltip() {
@@ -167,13 +167,13 @@ public class TitleScreen extends Screen {
                 consumer.accept(component);
             }
         };
-        ((Button)this.addRenderableWidget(new Button(this.width / 2 - 100, i + j * 1, 200, 20, Component.translatable("menu.multiplayer"), (button) -> {
+        ((Button)this.addRenderableWidget(Button.builder(Component.translatable("menu.multiplayer"), (button) -> {
             Screen screen = this.minecraft.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(this) : new SafetyScreen(this);
             this.minecraft.setScreen((Screen)screen);
-        }, onTooltip))).active = bl;
-        ((Button)this.addRenderableWidget(new Button(this.width / 2 - 100, i + j * 2, 200, 20, Component.translatable("menu.online"), (button) -> {
+        }).bounds(this.width / 2 - 100, i + j * 1, 200, 20).tooltip(onTooltip).build())).active = bl;
+        ((Button)this.addRenderableWidget(Button.builder(Component.translatable("menu.online"), (button) -> {
             this.realmsButtonClicked();
-        }, onTooltip))).active = bl;
+        }).bounds(this.width / 2 - 100, i + j * 2, 200, 20).tooltip(onTooltip).build())).active = bl;
     }
 
     @Nullable
@@ -192,15 +192,15 @@ public class TitleScreen extends Screen {
 
     private void createDemoMenuOptions(int i, int j) {
         boolean bl = this.checkDemoWorldPresence();
-        this.addRenderableWidget(new Button(this.width / 2 - 100, i, 200, 20, Component.translatable("menu.playdemo"), (button) -> {
+        this.addRenderableWidget(Button.builder(Component.translatable("menu.playdemo"), (button) -> {
             if (bl) {
                 this.minecraft.createWorldOpenFlows().loadLevel(this, "Demo_World");
             } else {
                 this.minecraft.createWorldOpenFlows().createFreshLevel("Demo_World", MinecraftServer.DEMO_SETTINGS, WorldOptions.DEMO_OPTIONS, WorldPresets::createNormalWorldDimensions);
             }
 
-        }));
-        this.resetDemoButton = (Button)this.addRenderableWidget(new Button(this.width / 2 - 100, i + j * 1, 200, 20, Component.translatable("menu.resetdemo"), (button) -> {
+        }).bounds(this.width / 2 - 100, i, 200, 20).build());
+        this.resetDemoButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("menu.resetdemo"), (button) -> {
             LevelStorageSource levelStorageSource = this.minecraft.getLevelSource();
 
             try {
@@ -231,7 +231,7 @@ public class TitleScreen extends Screen {
                 LOGGER.warn((String)"Failed to access demo world", (Throwable)var8);
             }
 
-        }));
+        }).bounds(this.width / 2 - 100, i + j * 1, 200, 20).build());
         this.resetDemoButton.active = bl;
     }
 
@@ -315,8 +315,8 @@ public class TitleScreen extends Screen {
 
             if (this.splash != null) {
                 poseStack.pushPose();
-                poseStack.translate((double)(this.width / 2 + 90), 70.0, 0.0);
-                poseStack.mulPose(Vector3f.ZP.rotationDegrees(-20.0F));
+                poseStack.translate((float)(this.width / 2 + 90), 70.0F, 0.0F);
+                poseStack.mulPose(Axis.ZP.rotationDegrees(-20.0F));
                 float o = 1.8F - Mth.abs(Mth.sin((float)(Util.getMillis() % 1000L) / 1000.0F * 6.2831855F) * 0.1F);
                 o = o * 100.0F / (float)(this.font.width(this.splash) + 32);
                 poseStack.scale(o, o, o);

@@ -93,6 +93,10 @@ public class CeilingHangingSignBlock extends SignBlock {
         return voxelShape == null ? SHAPE : voxelShape;
     }
 
+    public VoxelShape getBlockSupportShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+        return this.getShape(blockState, blockGetter, blockPos, CollisionContext.empty());
+    }
+
     public BlockState updateShape(BlockState blockState, Direction direction, BlockState blockState2, LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2) {
         return direction == Direction.UP && !this.canSurvive(blockState, levelAccessor, blockPos) ? Blocks.AIR.defaultBlockState() : super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
     }

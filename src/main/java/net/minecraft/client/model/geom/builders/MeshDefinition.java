@@ -7,7 +7,7 @@ import net.minecraft.client.model.geom.PartPose;
 
 @Environment(EnvType.CLIENT)
 public class MeshDefinition {
-    private PartDefinition root;
+    private final PartDefinition root;
 
     public MeshDefinition() {
         this.root = new PartDefinition(ImmutableList.of(), PartPose.ZERO);
