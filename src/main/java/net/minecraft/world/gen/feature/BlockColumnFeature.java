@@ -48,7 +48,7 @@ public class BlockColumnFeature extends Feature<BlockColumnFeatureConfig> {
                 BlockColumnFeatureConfig.Layer layer = blockColumnFeatureConfig.layers().get(m);
 
                 for (int o = 0; o < n; o++) {
-                    structureWorldAccess.setBlockState(mutable, layer.state().getBlockState(random, mutable), Block.NOTIFY_LISTENERS);
+                    structureWorldAccess.setBlockState(mutable, layer.state().get(random, mutable), Block.NOTIFY_LISTENERS);
                     mutable.move(blockColumnFeatureConfig.direction());
                 }
             }

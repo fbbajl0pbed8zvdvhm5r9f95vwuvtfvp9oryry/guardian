@@ -12,6 +12,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.data.dev.NbtProvider;
 import net.minecraft.nbt.NbtCompound;
@@ -25,13 +27,13 @@ public class SnbtProvider implements DataProvider {
     @Nullable
     private static final Path DEBUG_OUTPUT_DIRECTORY = null;
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final DataOutput field_40662;
-    private final Iterable<Path> field_40663;
+    private final DataOutput output;
+    private final Iterable<Path> paths;
     private final List<SnbtProvider.Tweaker> write = Lists.newArrayList();
 
-    public SnbtProvider(DataOutput generator, Iterable<Path> iterable) {
-        this.field_40662 = generator;
-        this.field_40663 = iterable;
+    public SnbtProvider(DataOutput output, Iterable<Path> paths) {
+        this.output = output;
+        this.paths = paths;
     }
 
     public SnbtProvider addWriter(SnbtProvider.Tweaker tweaker) {
@@ -50,38 +52,30 @@ public class SnbtProvider implements DataProvider {
     }
 
     @Override
-    public void run(DataWriter writer) throws IOException {
-        Path path = this.field_40662.getPath();
-        List<CompletableFuture<SnbtProvider.CompressedData>> list = Lists.newArrayList();
+    public CompletableFuture<?> run(DataWriter writer) {
+        Path path = this.output.getPath();
+        List<CompletableFuture<?>> list = Lists.newArrayList();
 
-        for (Path path2 : this.field_40663) {
-            Files.walk(path2)
-                .filter(pathx -> pathx.toString().endsWith(".snbt"))
-                .forEach(
-                    pathx -> list.add(
-                        CompletableFuture.supplyAsync(() -> this.toCompressedNbt(pathx, this.getFileName(path2, pathx)), Util.getMainWorkerExecutor())
-                    )
-                );
+        for (Path path2 : this.paths) {
+            list.add(CompletableFuture.<CompletableFuture<Void>>supplyAsync(() -> {
+                try (Stream<Path> stream = Files.walk(path2)) {
+                    return CompletableFuture.allOf(
+                        stream.filter(pathxx -> pathxx.toString().endsWith(".snbt")).map(pathxx -> CompletableFuture.runAsync(() -> {
+                            SnbtProvider.CompressedData compressedData = this.toCompressedNbt(pathxx, this.getFileName(path2, pathxx));
+                            this.write(writer, compressedData, path);
+                        }, Util.getMainWorkerExecutor())).toArray(CompletableFuture[]::new)
+                    );
+                } catch (Exception exception) {
+                    throw new RuntimeException("Failed to read structure input directory, aborting", exception);
+                }
+            }, Util.getMainWorkerExecutor()).thenCompose(future -> (CompletionStage<Void>)future));
         }
 
-        boolean bl = false;
-
-        for (CompletableFuture<SnbtProvider.CompressedData> completableFuture : list) {
-            try {
-                this.write(writer, completableFuture.get(), path);
-            } catch (Exception exception) {
-                LOGGER.error("Failed to process structure", exception);
-                bl = true;
-            }
-        }
-
-        if (bl) {
-            throw new IllegalStateException("Failed to convert all structures, aborting");
-        }
+        return Util.combine(list);
     }
 
     @Override
-    public String getName() {
+    public final String getName() {
         return "SNBT -> NBT";
     }
 

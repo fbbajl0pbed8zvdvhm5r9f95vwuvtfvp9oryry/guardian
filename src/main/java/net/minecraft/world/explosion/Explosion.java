@@ -351,24 +351,20 @@ public class Explosion {
     public LivingEntity getCausingEntity() {
         if (this.entity == null) {
             return null;
+        } else if (this.entity instanceof TntEntity tntEntity) {
+            return tntEntity.getCausingEntity();
+        } else if (this.entity instanceof LivingEntity livingEntity) {
+            return livingEntity;
+        } else {
+            return this.entity instanceof ProjectileEntity projectileEntity && projectileEntity.getOwner() instanceof LivingEntity livingEntity2
+                ? livingEntity2
+                : null;
         }
+    }
 
-        if (this.entity instanceof TntEntity) {
-            return ((TntEntity)this.entity).getCausingEntity();
-        }
-
-        if (this.entity instanceof LivingEntity) {
-            return (LivingEntity)this.entity;
-        }
-
-        if (this.entity instanceof ProjectileEntity) {
-            Entity entity = ((ProjectileEntity)this.entity).getOwner();
-            if (entity instanceof LivingEntity) {
-                return (LivingEntity)entity;
-            }
-        }
-
-        return null;
+    @Nullable
+    public Entity getEntity() {
+        return this.entity;
     }
 
     public void clearAffectedBlocks() {

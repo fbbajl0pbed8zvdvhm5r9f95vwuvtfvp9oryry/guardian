@@ -19,7 +19,7 @@ import net.minecraft.client.render.VertexFormat;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
-import net.minecraft.util.math.Matrix4f;
+import org.joml.Matrix4f;
 
 /**
  * A widget of {@link EditBox}, a multiline edit box with support for
@@ -142,20 +142,23 @@ public class EditBoxWidget extends ScrollableWidget {
         String string = this.editBox.getText();
         if (string.isEmpty() && !this.isFocused()) {
             this.textRenderer
-                .drawTrimmed(this.placeholder, this.x + this.getPadding(), this.y + this.getPadding(), this.width - this.getPaddingDoubled(), -857677600);
+                .drawTrimmed(
+                    this.placeholder, this.getX() + this.getPadding(), this.getY() + this.getPadding(), this.width - this.getPaddingDoubled(), -857677600
+                );
         } else {
             int i = this.editBox.getCursor();
             boolean bl = this.isFocused() && this.tick / 6 % 2 == 0;
             boolean bl2 = i < string.length();
             int j = 0;
             int k = 0;
-            int l = this.y + this.getPadding();
+            int l = this.getY() + this.getPadding();
 
             for (EditBox.Substring substring : this.editBox.getLines()) {
                 boolean bl3 = this.isVisible(l, l + 9);
                 if (bl && bl2 && i >= substring.beginIndex() && i <= substring.endIndex()) {
                     if (bl3) {
-                        j = this.textRenderer.drawWithShadow(matrices, string.substring(substring.beginIndex(), i), this.x + this.getPadding(), l, -2039584)
+                        j = this.textRenderer
+                                .drawWithShadow(matrices, string.substring(substring.beginIndex(), i), this.getX() + this.getPadding(), l, -2039584)
                             - 1;
                         DrawableHelper.fill(matrices, j, l - 1, j + 1, l + 1 + 9, -3092272);
                         this.textRenderer.drawWithShadow(matrices, string.substring(i, substring.endIndex()), j, l, -2039584);
@@ -164,7 +167,7 @@ public class EditBoxWidget extends ScrollableWidget {
                     if (bl3) {
                         j = this.textRenderer
                                 .drawWithShadow(
-                                    matrices, string.substring(substring.beginIndex(), substring.endIndex()), this.x + this.getPadding(), l, -2039584
+                                    matrices, string.substring(substring.beginIndex(), substring.endIndex()), this.getX() + this.getPadding(), l, -2039584
                                 )
                             - 1;
                     }
@@ -181,8 +184,8 @@ public class EditBoxWidget extends ScrollableWidget {
 
             if (this.editBox.hasSelection()) {
                 EditBox.Substring substring2 = this.editBox.getSelection();
-                int m = this.x + this.getPadding();
-                l = this.y + this.getPadding();
+                int m = this.getX() + this.getPadding();
+                l = this.getY() + this.getPadding();
 
                 for (EditBox.Substring substring3 : this.editBox.getLines()) {
                     if (substring2.beginIndex() > substring3.endIndex()) {
@@ -218,7 +221,9 @@ public class EditBoxWidget extends ScrollableWidget {
         if (this.editBox.hasMaxLength()) {
             int i = this.editBox.getMaxLength();
             Text text = Text.translatable("gui.multiLineEditBox.character_limit", this.editBox.getText().length(), i);
-            drawTextWithShadow(matrices, this.textRenderer, text, this.x + this.width - this.textRenderer.getWidth(text), this.y + this.height + 4, 10526880);
+            drawTextWithShadow(
+                matrices, this.textRenderer, text, this.getX() + this.width - this.textRenderer.getWidth(text), this.getY() + this.height + 4, 10526880
+            );
         }
     }
 
@@ -280,8 +285,8 @@ public class EditBoxWidget extends ScrollableWidget {
     }
 
     private void moveCursor(double mouseX, double mouseY) {
-        double d = mouseX - this.x - this.getPadding();
-        double e = mouseY - this.y - this.getPadding() + this.getScrollY();
+        double d = mouseX - this.getX() - this.getPadding();
+        double e = mouseY - this.getY() - this.getPadding() + this.getScrollY();
         this.editBox.moveCursor(d, e);
     }
 }

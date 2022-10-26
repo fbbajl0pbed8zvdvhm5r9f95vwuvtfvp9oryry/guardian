@@ -650,7 +650,7 @@ public abstract class ScreenHandler {
                 ItemStack itemStack6 = slot4.getStack();
                 ItemStack itemStack7 = this.getCursorStack();
                 player.onPickupSlotClick(itemStack7, slot4.getStack(), clickType);
-                if (!this.method_45409(player, clickType, slot4, itemStack6, itemStack7)) {
+                if (!this.handleSlotClick(player, clickType, slot4, itemStack6, itemStack7)) {
                     if (itemStack6.isEmpty()) {
                         if (!itemStack7.isEmpty()) {
                             int n = clickType == ClickType.LEFT ? itemStack7.getCount() : 1;
@@ -761,11 +761,11 @@ public abstract class ScreenHandler {
         }
     }
 
-    private boolean method_45409(PlayerEntity playerEntity, ClickType clickType, Slot slot, ItemStack itemStack, ItemStack itemStack2) {
-        FeatureSet featureSet = playerEntity.getWorld().getEnabledFeatures();
-        return itemStack2.isItemEnabled(featureSet) && itemStack2.onStackClicked(slot, clickType, playerEntity)
+    private boolean handleSlotClick(PlayerEntity player, ClickType clickType, Slot slot, ItemStack stack, ItemStack cursorStack) {
+        FeatureSet featureSet = player.getWorld().getEnabledFeatures();
+        return cursorStack.isItemEnabled(featureSet) && cursorStack.onStackClicked(slot, clickType, player)
             ? true
-            : itemStack.isItemEnabled(featureSet) && itemStack.onClicked(itemStack2, slot, clickType, playerEntity, this.getCursorStackReference());
+            : stack.isItemEnabled(featureSet) && stack.onClicked(cursorStack, slot, clickType, player, this.getCursorStackReference());
     }
 
     /**

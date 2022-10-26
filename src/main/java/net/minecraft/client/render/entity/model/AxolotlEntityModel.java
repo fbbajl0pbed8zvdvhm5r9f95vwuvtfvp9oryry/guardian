@@ -14,7 +14,7 @@ import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.entity.AngledModelEntity;
 import net.minecraft.entity.passive.AxolotlEntity;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3f;
+import org.joml.Vector3f;
 
 /**
  * Represents the model of an {@linkplain AxolotlEntity}.
@@ -165,7 +165,7 @@ public class AxolotlEntityModel<T extends AxolotlEntity & AngledModelEntity> ext
     }
 
     private void updateAnglesCache(T axolotl) {
-        Map<String, Vec3f> map = axolotl.getModelAngles();
+        Map<String, Vector3f> map = axolotl.getModelAngles();
         map.put("body", this.getAngles(this.body));
         map.put("head", this.getAngles(this.head));
         map.put("right_hind_leg", this.getAngles(this.rightHindLeg));
@@ -178,12 +178,12 @@ public class AxolotlEntityModel<T extends AxolotlEntity & AngledModelEntity> ext
         map.put("right_gills", this.getAngles(this.rightGills));
     }
 
-    private Vec3f getAngles(ModelPart part) {
-        return new Vec3f(part.pitch, part.yaw, part.roll);
+    private Vector3f getAngles(ModelPart part) {
+        return new Vector3f(part.pitch, part.yaw, part.roll);
     }
 
-    private void setAngles(ModelPart part, Vec3f angles) {
-        part.setAngles(angles.getX(), angles.getY(), angles.getZ());
+    private void setAngles(ModelPart part, Vector3f angles) {
+        part.setAngles(angles.x(), angles.y(), angles.z());
     }
 
     /**
@@ -193,7 +193,7 @@ public class AxolotlEntityModel<T extends AxolotlEntity & AngledModelEntity> ext
         this.body.pivotX = 0.0F;
         this.head.pivotY = 0.0F;
         this.body.pivotY = 20.0F;
-        Map<String, Vec3f> map = axolotl.getModelAngles();
+        Map<String, Vector3f> map = axolotl.getModelAngles();
         if (map.isEmpty()) {
             this.body.setAngles(headPitch * (float) (Math.PI / 180.0), headYaw * (float) (Math.PI / 180.0), 0.0F);
             this.head.setAngles(0.0F, 0.0F, 0.0F);

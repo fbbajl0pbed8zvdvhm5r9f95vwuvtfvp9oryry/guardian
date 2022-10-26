@@ -15,8 +15,8 @@ import net.minecraft.item.map.MapState;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Matrix4f;
-import net.minecraft.util.math.Vec3f;
+import net.minecraft.util.math.RotationAxis;
+import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class MapRenderer implements AutoCloseable {
@@ -119,9 +119,9 @@ public class MapRenderer implements AutoCloseable {
                 if (!hidePlayerIcons || mapIcon.isAlwaysRendered()) {
                     matrices.push();
                     matrices.translate(0.0F + mapIcon.getX() / 2.0F + 64.0F, 0.0F + mapIcon.getZ() / 2.0F + 64.0F, -0.02F);
-                    matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(mapIcon.getRotation() * 360 / 16.0F));
+                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(mapIcon.getRotation() * 360 / 16.0F));
                     matrices.scale(4.0F, 4.0F, 3.0F);
-                    matrices.translate(-0.125, 0.125, 0.0);
+                    matrices.translate(-0.125F, 0.125F, 0.0F);
                     byte b = mapIcon.getTypeId();
                     float g = (b % 16 + 0) / 16.0F;
                     float h = (b / 16 + 0) / 16.0F;
@@ -143,7 +143,7 @@ public class MapRenderer implements AutoCloseable {
                         matrices.push();
                         matrices.translate(0.0F + mapIcon.getX() / 2.0F + 64.0F - o * p / 2.0F, 0.0F + mapIcon.getZ() / 2.0F + 64.0F + 4.0F, -0.025F);
                         matrices.scale(p, p, 1.0F);
-                        matrices.translate(0.0, 0.0, -0.1F);
+                        matrices.translate(0.0F, 0.0F, -0.1F);
                         textRenderer.draw(text, 0.0F, 0.0F, -1, false, matrices.peek().getPositionMatrix(), vertexConsumers, false, Integer.MIN_VALUE, light);
                         matrices.pop();
                     }

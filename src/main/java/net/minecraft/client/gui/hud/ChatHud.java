@@ -69,7 +69,7 @@ public class ChatHud extends DrawableHelper {
                 int k = MathHelper.ceil(this.getWidth() / f);
                 int l = this.client.getWindow().getScaledHeight();
                 matrices.push();
-                matrices.translate(4.0, 0.0, 0.0);
+                matrices.translate(4.0F, 0.0F, 0.0F);
                 matrices.scale(f, f, 1.0F);
                 int m = MathHelper.floor((l - 40) / f);
                 int n = this.getMessageIndex(this.toChatLineX(mouseX), this.toChatLineY(mouseY));
@@ -95,7 +95,7 @@ public class ChatHud extends DrawableHelper {
                                 int x = m - q * o;
                                 int y = (int)(x + h);
                                 matrices.push();
-                                matrices.translate(0.0, 0.0, 50.0);
+                                matrices.translate(0.0F, 0.0F, 50.0F);
                                 fill(matrices, -4, x - o, 0 + k + 4 + 4, x, v << 24);
                                 MessageIndicator messageIndicator = visible.indicator();
                                 if (messageIndicator != null) {
@@ -109,7 +109,7 @@ public class ChatHud extends DrawableHelper {
                                 }
 
                                 RenderSystem.enableBlend();
-                                matrices.translate(0.0, 0.0, 50.0);
+                                matrices.translate(0.0F, 0.0F, 50.0F);
                                 this.client.textRenderer.drawWithShadow(matrices, visible.content(), 0.0F, y, 16777215 + (u << 24));
                                 RenderSystem.disableBlend();
                                 matrices.pop();
@@ -123,10 +123,10 @@ public class ChatHud extends DrawableHelper {
                     int db = (int)(128.0 * d);
                     int eb = (int)(255.0 * e);
                     matrices.push();
-                    matrices.translate(0.0, m, 50.0);
+                    matrices.translate(0.0F, m, 50.0F);
                     fill(matrices, -2, 0, k + 4, 9, eb << 24);
                     RenderSystem.enableBlend();
-                    matrices.translate(0.0, 0.0, 50.0);
+                    matrices.translate(0.0F, 0.0F, 50.0F);
                     this.client.textRenderer.drawWithShadow(matrices, Text.translatable("chat.queue", cb), 0.0F, 1.0F, 16777215 + (db << 24));
                     matrices.pop();
                     RenderSystem.disableBlend();

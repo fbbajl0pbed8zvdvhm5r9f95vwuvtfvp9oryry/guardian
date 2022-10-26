@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import java.net.InetSocketAddress;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -17,7 +16,6 @@ import net.minecraft.client.realms.gui.screen.DisconnectedRealmsScreen;
 import net.minecraft.client.report.ReporterEnvironment;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkState;
-import net.minecraft.network.encryption.ClientPlayerSession;
 import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
 import net.minecraft.network.packet.c2s.login.LoginHelloC2SPacket;
 import net.minecraft.screen.ScreenTexts;
@@ -41,7 +39,6 @@ public class RealmsConnection {
         minecraftClient.setConnectedToRealms(true);
         minecraftClient.loadBlockList();
         minecraftClient.getNarratorManager().narrate(Text.translatable("mco.connect.success"));
-        final CompletableFuture<ClientPlayerSession> completableFuture = minecraftClient.getProfileKeys().getClientSession();
         final String string = address.getAddress();
         final int i = address.getPort();
         (new Thread("Realms-connect-task") {
@@ -60,13 +57,11 @@ public class RealmsConnection {
                             return;
                         }
 
-                        ClientPlayerSession clientPlayerSession = completableFuture.join();
                         RealmsConnection.this.connection
                             .setPacketListener(
                                 new ClientLoginNetworkHandler(
                                     RealmsConnection.this.connection,
                                     minecraftClient,
-                                    clientPlayerSession,
                                     server.createServerInfo(string),
                                     RealmsConnection.this.onlineScreen,
                                     status -> {}
@@ -83,8 +78,7 @@ public class RealmsConnection {
 
                         String stringx = minecraftClient.getSession().getUsername();
                         UUID uUID = minecraftClient.getSession().getUuidOrNull();
-                        RealmsConnection.this.connection
-                            .send(new LoginHelloC2SPacket(stringx, clientPlayerSession.toPublicSession().toSerialized(), Optional.ofNullable(uUID)));
+                        RealmsConnection.this.connection.send(new LoginHelloC2SPacket(stringx, Optional.ofNullable(uUID)));
                         minecraftClient.ensureAbuseReportContext(ReporterEnvironment.ofRealm(server));
                     } catch (Exception exception) {
                         minecraftClient.getServerResourcePackProvider().clear();

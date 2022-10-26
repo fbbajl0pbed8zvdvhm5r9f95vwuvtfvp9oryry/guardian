@@ -26,8 +26,8 @@ import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Matrix4f;
-import net.minecraft.util.math.Vec3f;
+import net.minecraft.util.math.RotationAxis;
+import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class HeldItemRenderer {
@@ -157,9 +157,9 @@ public class HeldItemRenderer {
             .<AbstractClientPlayerEntity>getRenderer(this.client.player);
         matrices.push();
         float f = arm == Arm.RIGHT ? 1.0F : -1.0F;
-        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(92.0F));
-        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(45.0F));
-        matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(f * -41.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(92.0F));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(45.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(f * -41.0F));
         matrices.translate(f * 0.3F, -1.1F, 0.45F);
         if (arm == Arm.RIGHT) {
             playerEntityRenderer.renderRightArm(matrices, vertexConsumers, light, this.client.player);
@@ -174,24 +174,24 @@ public class HeldItemRenderer {
         MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, float equipProgress, Arm arm, float swingProgress, ItemStack stack
     ) {
         float f = arm == Arm.RIGHT ? 1.0F : -1.0F;
-        matrices.translate(f * 0.125F, -0.125, 0.0);
+        matrices.translate(f * 0.125F, -0.125F, 0.0F);
         if (!this.client.player.isInvisible()) {
             matrices.push();
-            matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(f * 10.0F));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(f * 10.0F));
             this.renderArmHoldingItem(matrices, vertexConsumers, light, equipProgress, swingProgress, arm);
             matrices.pop();
         }
 
         matrices.push();
-        matrices.translate(f * 0.51F, -0.08F + equipProgress * -1.2F, -0.75);
+        matrices.translate(f * 0.51F, -0.08F + equipProgress * -1.2F, -0.75F);
         float g = MathHelper.sqrt(swingProgress);
         float h = MathHelper.sin(g * (float) Math.PI);
         float i = -0.5F * h;
         float j = 0.4F * MathHelper.sin(g * (float) (Math.PI * 2));
         float k = -0.3F * MathHelper.sin(swingProgress * (float) Math.PI);
         matrices.translate(f * i, j - 0.3F * h, k);
-        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(h * -45.0F));
-        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(f * h * -30.0F));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(h * -45.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(f * h * -30.0F));
         this.renderFirstPersonMap(matrices, vertexConsumers, light, stack);
         matrices.pop();
     }
@@ -202,29 +202,29 @@ public class HeldItemRenderer {
         float f = MathHelper.sqrt(swingProgress);
         float g = -0.2F * MathHelper.sin(swingProgress * (float) Math.PI);
         float h = -0.4F * MathHelper.sin(f * (float) Math.PI);
-        matrices.translate(0.0, -g / 2.0F, h);
+        matrices.translate(0.0F, -g / 2.0F, h);
         float i = this.getMapAngle(pitch);
-        matrices.translate(0.0, 0.04F + equipProgress * -1.2F + i * -0.5F, -0.72F);
-        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(i * -85.0F));
+        matrices.translate(0.0F, 0.04F + equipProgress * -1.2F + i * -0.5F, -0.72F);
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(i * -85.0F));
         if (!this.client.player.isInvisible()) {
             matrices.push();
-            matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(90.0F));
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F));
             this.renderArm(matrices, vertexConsumers, light, Arm.RIGHT);
             this.renderArm(matrices, vertexConsumers, light, Arm.LEFT);
             matrices.pop();
         }
 
         float j = MathHelper.sin(f * (float) Math.PI);
-        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(j * 20.0F));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(j * 20.0F));
         matrices.scale(2.0F, 2.0F, 2.0F);
         this.renderFirstPersonMap(matrices, vertexConsumers, light, this.mainHand);
     }
 
     private void renderFirstPersonMap(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int swingProgress, ItemStack stack) {
-        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(180.0F));
-        matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(180.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F));
         matrices.scale(0.38F, 0.38F, 0.38F);
-        matrices.translate(-0.5, -0.5, 0.0);
+        matrices.translate(-0.5F, -0.5F, 0.0F);
         matrices.scale(0.0078125F, 0.0078125F, 0.0078125F);
         Integer integer = FilledMapItem.getMapId(stack);
         MapState mapState = FilledMapItem.getMapState(integer, this.client.world);
@@ -249,18 +249,18 @@ public class HeldItemRenderer {
         float i = 0.4F * MathHelper.sin(g * (float) (Math.PI * 2));
         float j = -0.4F * MathHelper.sin(swingProgress * (float) Math.PI);
         matrices.translate(f * (h + 0.64000005F), i + -0.6F + equipProgress * -0.6F, j + -0.71999997F);
-        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(f * 45.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(f * 45.0F));
         float k = MathHelper.sin(swingProgress * swingProgress * (float) Math.PI);
         float l = MathHelper.sin(g * (float) Math.PI);
-        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(f * l * 70.0F));
-        matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(f * k * -20.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(f * l * 70.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(f * k * -20.0F));
         AbstractClientPlayerEntity abstractClientPlayerEntity = this.client.player;
         RenderSystem.setShaderTexture(0, abstractClientPlayerEntity.getSkinTexture());
-        matrices.translate(f * -1.0F, 3.6F, 3.5);
-        matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(f * 120.0F));
-        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(200.0F));
-        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(f * -135.0F));
-        matrices.translate(f * 5.6F, 0.0, 0.0);
+        matrices.translate(f * -1.0F, 3.6F, 3.5F);
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(f * 120.0F));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(200.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(f * -135.0F));
+        matrices.translate(f * 5.6F, 0.0F, 0.0F);
         PlayerEntityRenderer playerEntityRenderer = (PlayerEntityRenderer)this.entityRenderDispatcher
             .<AbstractClientPlayerEntity>getRenderer(abstractClientPlayerEntity);
         if (bl) {
@@ -275,25 +275,25 @@ public class HeldItemRenderer {
         float g = f / stack.getMaxUseTime();
         if (g < 0.8F) {
             float h = MathHelper.abs(MathHelper.cos(f / 4.0F * (float) Math.PI) * 0.1F);
-            matrices.translate(0.0, h, 0.0);
+            matrices.translate(0.0F, h, 0.0F);
         }
 
         float i = 1.0F - (float)Math.pow(g, 27.0);
         int j = arm == Arm.RIGHT ? 1 : -1;
         matrices.translate(i * 0.6F * j, i * -0.5F, i * 0.0F);
-        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(j * i * 90.0F));
-        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(i * 10.0F));
-        matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(j * i * 30.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(j * i * 90.0F));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(i * 10.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(j * i * 30.0F));
     }
 
     private void applySwingOffset(MatrixStack matrices, Arm arm, float swingProgress) {
         int i = arm == Arm.RIGHT ? 1 : -1;
         float f = MathHelper.sin(swingProgress * swingProgress * (float) Math.PI);
-        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(i * (45.0F + f * -20.0F)));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(i * (45.0F + f * -20.0F)));
         float g = MathHelper.sin(MathHelper.sqrt(swingProgress) * (float) Math.PI);
-        matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(i * g * -20.0F));
-        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(g * -80.0F));
-        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(i * -45.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(i * g * -20.0F));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(g * -80.0F));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(i * -45.0F));
     }
 
     private void applyEquipOffset(MatrixStack matrices, Arm arm, float equipProgress) {
@@ -308,8 +308,8 @@ public class HeldItemRenderer {
         HeldItemRenderer.HandRenderType handRenderType = getHandRenderType(player);
         float h = MathHelper.lerp(tickDelta, player.lastRenderPitch, player.renderPitch);
         float i = MathHelper.lerp(tickDelta, player.lastRenderYaw, player.renderYaw);
-        matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion((player.getPitch(tickDelta) - h) * 0.1F));
-        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion((player.getYaw(tickDelta) - i) * 0.1F));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((player.getPitch(tickDelta) - h) * 0.1F));
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((player.getYaw(tickDelta) - i) * 0.1F));
         if (handRenderType.renderMainHand) {
             float j = hand == Hand.MAIN_HAND ? f : 0.0F;
             float k = 1.0F - MathHelper.lerp(tickDelta, this.prevEquipProgressMainHand, this.equipProgressMainHand);
@@ -389,9 +389,9 @@ public class HeldItemRenderer {
                 if (player.isUsingItem() && player.getItemUseTimeLeft() > 0 && player.getActiveHand() == hand) {
                     this.applyEquipOffset(matrices, arm, equipProgress);
                     matrices.translate(i * -0.4785682F, -0.094387F, 0.05731531F);
-                    matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-11.935F));
-                    matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(i * 65.3F));
-                    matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(i * -9.785F));
+                    matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-11.935F));
+                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(i * 65.3F));
+                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(i * -9.785F));
                     float f = item.getMaxUseTime() - (this.client.player.getItemUseTimeLeft() - tickDelta + 1.0F);
                     float g = f / CrossbowItem.getPullTime(item);
                     if (g > 1.0F) {
@@ -407,7 +407,7 @@ public class HeldItemRenderer {
 
                     matrices.translate(g * 0.0F, g * 0.0F, g * 0.04F);
                     matrices.scale(1.0F, 1.0F, 1.0F + g * 0.2F);
-                    matrices.multiply(Vec3f.NEGATIVE_Y.getDegreesQuaternion(i * 45.0F));
+                    matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(i * 45.0F));
                 } else {
                     float l = -0.4F * MathHelper.sin(MathHelper.sqrt(swingProgress) * (float) Math.PI);
                     float m = 0.2F * MathHelper.sin(MathHelper.sqrt(swingProgress) * (float) (Math.PI * 2));
@@ -416,8 +416,8 @@ public class HeldItemRenderer {
                     this.applyEquipOffset(matrices, arm, equipProgress);
                     this.applySwingOffset(matrices, arm, swingProgress);
                     if (bl2 && swingProgress < 0.001F && bl) {
-                        matrices.translate(i * -0.641864F, 0.0, 0.0);
-                        matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(i * 10.0F));
+                        matrices.translate(i * -0.641864F, 0.0F, 0.0F);
+                        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(i * 10.0F));
                     }
                 }
 
@@ -449,9 +449,9 @@ public class HeldItemRenderer {
                         case BOW:
                             this.applyEquipOffset(matrices, arm, equipProgress);
                             matrices.translate(o * -0.2785682F, 0.18344387F, 0.15731531F);
-                            matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-13.935F));
-                            matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(o * 35.3F));
-                            matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(o * -9.785F));
+                            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-13.935F));
+                            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(o * 35.3F));
+                            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(o * -9.785F));
                             float p = item.getMaxUseTime() - (this.client.player.getItemUseTimeLeft() - tickDelta + 1.0F);
                             float q = p / 20.0F;
                             q = (q * q + q * 2.0F) / 3.0F;
@@ -468,14 +468,14 @@ public class HeldItemRenderer {
 
                             matrices.translate(q * 0.0F, q * 0.0F, q * 0.04F);
                             matrices.scale(1.0F, 1.0F, 1.0F + q * 0.2F);
-                            matrices.multiply(Vec3f.NEGATIVE_Y.getDegreesQuaternion(o * 45.0F));
+                            matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(o * 45.0F));
                             break;
                         case SPEAR:
                             this.applyEquipOffset(matrices, arm, equipProgress);
                             matrices.translate(o * -0.5F, 0.7F, 0.1F);
-                            matrices.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(-55.0F));
-                            matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(o * 35.3F));
-                            matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(o * -9.785F));
+                            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-55.0F));
+                            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(o * 35.3F));
+                            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(o * -9.785F));
                             float u = item.getMaxUseTime() - (this.client.player.getItemUseTimeLeft() - tickDelta + 1.0F);
                             float v = u / 10.0F;
                             if (v > 1.0F) {
@@ -489,16 +489,16 @@ public class HeldItemRenderer {
                                 matrices.translate(y * 0.0F, y * 0.004F, y * 0.0F);
                             }
 
-                            matrices.translate(0.0, 0.0, v * 0.2F);
+                            matrices.translate(0.0F, 0.0F, v * 0.2F);
                             matrices.scale(1.0F, 1.0F, 1.0F + v * 0.2F);
-                            matrices.multiply(Vec3f.NEGATIVE_Y.getDegreesQuaternion(o * 45.0F));
+                            matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(o * 45.0F));
                     }
                 } else if (player.isUsingRiptide()) {
                     this.applyEquipOffset(matrices, arm, equipProgress);
                     int z = bl4 ? 1 : -1;
                     matrices.translate(z * -0.4F, 0.8F, 0.3F);
-                    matrices.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(z * 65.0F));
-                    matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(z * -85.0F));
+                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(z * 65.0F));
+                    matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(z * -85.0F));
                 } else {
                     float ab = -0.4F * MathHelper.sin(MathHelper.sqrt(swingProgress) * (float) Math.PI);
                     float bb = 0.2F * MathHelper.sin(MathHelper.sqrt(swingProgress) * (float) (Math.PI * 2));

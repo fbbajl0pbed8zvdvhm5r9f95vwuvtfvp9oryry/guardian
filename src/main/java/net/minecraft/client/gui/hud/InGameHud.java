@@ -63,7 +63,7 @@ import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3f;
+import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
@@ -260,7 +260,7 @@ public class InGameHud extends DrawableHelper {
 
                 if (m > 8) {
                     matrices.push();
-                    matrices.translate(this.scaledWidth / 2, this.scaledHeight - 68, 0.0);
+                    matrices.translate(this.scaledWidth / 2, this.scaledHeight - 68, 0.0F);
                     RenderSystem.enableBlend();
                     RenderSystem.defaultBlendFunc();
                     int n = 16777215;
@@ -295,7 +295,7 @@ public class InGameHud extends DrawableHelper {
                 r = MathHelper.clamp(r, 0, 255);
                 if (r > 8) {
                     matrices.push();
-                    matrices.translate(this.scaledWidth / 2, this.scaledHeight / 2, 0.0);
+                    matrices.translate(this.scaledWidth / 2, this.scaledHeight / 2, 0.0F);
                     RenderSystem.enableBlend();
                     RenderSystem.defaultBlendFunc();
                     matrices.push();
@@ -381,8 +381,8 @@ public class InGameHud extends DrawableHelper {
                     MatrixStack matrixStack = RenderSystem.getModelViewStack();
                     matrixStack.push();
                     matrixStack.translate(this.scaledWidth / 2, this.scaledHeight / 2, this.getZOffset());
-                    matrixStack.multiply(Vec3f.NEGATIVE_X.getDegreesQuaternion(camera.getPitch()));
-                    matrixStack.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(camera.getYaw()));
+                    matrixStack.multiply(RotationAxis.NEGATIVE_X.rotationDegrees(camera.getPitch()));
+                    matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(camera.getYaw()));
                     matrixStack.scale(-1.0F, -1.0F, -1.0F);
                     RenderSystem.applyModelViewMatrix();
                     RenderSystem.renderCrosshair(10);
@@ -566,7 +566,7 @@ public class InGameHud extends DrawableHelper {
         int j = (int)(f * 183.0F);
         int k = this.scaledHeight - 32 + 3;
         this.drawTexture(matrices, x, k, 0, 84, 182, 5);
-        if (mount.getDashCooldown() > 0) {
+        if (mount.getJumpCooldown() > 0) {
             this.drawTexture(matrices, x, k, 0, 74, 182, 5);
         } else if (j > 0) {
             this.drawTexture(matrices, x, k, 0, 89, j, 5);
@@ -1114,9 +1114,9 @@ public class InGameHud extends DrawableHelper {
             if (f > 0.0F) {
                 float g = 1.0F + f / 5.0F;
                 matrixStack.push();
-                matrixStack.translate(x + 8, y + 12, 0.0);
+                matrixStack.translate(x + 8, y + 12, 0.0F);
                 matrixStack.scale(1.0F / g, (g + 1.0F) / 2.0F, 1.0F);
-                matrixStack.translate(-(x + 8), -(y + 12), 0.0);
+                matrixStack.translate(-(x + 8), -(y + 12), 0.0F);
                 RenderSystem.applyModelViewMatrix();
             }
 

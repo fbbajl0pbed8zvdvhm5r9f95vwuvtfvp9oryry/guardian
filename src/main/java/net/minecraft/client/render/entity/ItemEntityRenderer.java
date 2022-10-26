@@ -14,7 +14,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3f;
+import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
@@ -62,13 +62,13 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
         int k = this.getRenderedAmount(itemStack);
         float h = 0.25F;
         float l = MathHelper.sin((itemEntity.getItemAge() + g) / 10.0F + itemEntity.uniqueOffset) * 0.1F + 0.1F;
-        float m = bakedModel.getTransformation().getTransformation(ModelTransformation.Mode.GROUND).scale.getY();
-        matrixStack.translate(0.0, l + 0.25F * m, 0.0);
+        float m = bakedModel.getTransformation().getTransformation(ModelTransformation.Mode.GROUND).scale.y();
+        matrixStack.translate(0.0F, l + 0.25F * m, 0.0F);
         float n = itemEntity.getRotation(g);
-        matrixStack.multiply(Vec3f.POSITIVE_Y.getRadialQuaternion(n));
-        float o = bakedModel.getTransformation().ground.scale.getX();
-        float p = bakedModel.getTransformation().ground.scale.getY();
-        float q = bakedModel.getTransformation().ground.scale.getZ();
+        matrixStack.multiply(RotationAxis.POSITIVE_Y.rotation(n));
+        float o = bakedModel.getTransformation().ground.scale.x();
+        float p = bakedModel.getTransformation().ground.scale.y();
+        float q = bakedModel.getTransformation().ground.scale.z();
         if (!bl) {
             float r = -0.0F * (k - 1) * 0.5F * o;
             float s = -0.0F * (k - 1) * 0.5F * p;
@@ -87,7 +87,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
                 } else {
                     float y = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
                     float z = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
-                    matrixStack.translate(y, z, 0.0);
+                    matrixStack.translate(y, z, 0.0F);
                 }
             }
 

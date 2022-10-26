@@ -486,7 +486,7 @@ public class ChunkBuilder {
                         ChunkBuilder.ChunkData chunkData = new ChunkBuilder.ChunkData();
                         chunkData.occlusionGraph = renderData.chunkOcclusionData;
                         chunkData.blockEntities.addAll(renderData.blockEntities);
-                        chunkData.bufferState = renderData.translucencySortingData;
+                        chunkData.transparentSortingData = renderData.translucencySortingData;
                         List<CompletableFuture<Void>> list = Lists.newArrayList();
                         renderData.field_39081.forEach((renderLayer, builtBuffer) -> {
                             list.add(ChunkBuilder.this.scheduleUpload(builtBuffer, BuiltChunk.this.getBuffer(renderLayer)));
@@ -570,7 +570,7 @@ public class ChunkBuilder {
                         BufferBuilder bufferBuilder3 = blockBufferBuilderStorage.get(RenderLayer.getTranslucent());
                         if (!bufferBuilder3.isBatchEmpty()) {
                             bufferBuilder3.sortFrom(cameraX - blockPos.getX(), cameraY - blockPos.getY(), cameraZ - blockPos.getZ());
-                            renderData.translucencySortingData = bufferBuilder3.popState();
+                            renderData.translucencySortingData = bufferBuilder3.getSortingData();
                         }
                     }
 
@@ -613,7 +613,7 @@ public class ChunkBuilder {
                 public final Map<RenderLayer, BufferBuilder.BuiltBuffer> field_39081 = new Reference2ObjectArrayMap<>();
                 public ChunkOcclusionData chunkOcclusionData = new ChunkOcclusionData();
                 @Nullable
-                public BufferBuilder.State translucencySortingData;
+                public BufferBuilder.TransparentSortingData translucencySortingData;
             }
         }
 
@@ -650,13 +650,13 @@ public class ChunkBuilder {
                 float f = (float)vec3d.x;
                 float g = (float)vec3d.y;
                 float h = (float)vec3d.z;
-                BufferBuilder.State state = this.data.bufferState;
-                if (state != null && !this.data.isEmpty(RenderLayer.getTranslucent())) {
+                BufferBuilder.TransparentSortingData transparentSortingData = this.data.transparentSortingData;
+                if (transparentSortingData != null && !this.data.isEmpty(RenderLayer.getTranslucent())) {
                     BufferBuilder bufferBuilder = buffers.get(RenderLayer.getTranslucent());
                     BuiltChunk.this.beginBufferBuilding(bufferBuilder);
-                    bufferBuilder.restoreState(state);
+                    bufferBuilder.beginSortedIndexBuffer(transparentSortingData);
                     bufferBuilder.sortFrom(f - BuiltChunk.this.origin.getX(), g - BuiltChunk.this.origin.getY(), h - BuiltChunk.this.origin.getZ());
-                    this.data.bufferState = bufferBuilder.popState();
+                    this.data.transparentSortingData = bufferBuilder.getSortingData();
                     BufferBuilder.BuiltBuffer builtBuffer = bufferBuilder.end();
                     if (this.cancelled.get()) {
                         builtBuffer.release();
@@ -720,7 +720,7 @@ public class ChunkBuilder {
         final List<BlockEntity> blockEntities = Lists.newArrayList();
         ChunkOcclusionData occlusionGraph = new ChunkOcclusionData();
         @Nullable
-        BufferBuilder.State bufferState;
+        BufferBuilder.TransparentSortingData transparentSortingData;
 
         public boolean isEmpty() {
             return this.nonEmptyLayers.isEmpty();

@@ -37,10 +37,10 @@ public abstract class ScrollableWidget extends ClickableWidget implements Drawab
         } else {
             boolean bl = this.isWithinBounds(mouseX, mouseY);
             boolean bl2 = this.overflows()
-                && mouseX >= this.x + this.width
-                && mouseX <= this.x + this.width + 8
-                && mouseY >= this.y
-                && mouseY < this.y + this.height;
+                && mouseX >= this.getX() + this.width
+                && mouseX <= this.getX() + this.width + 8
+                && mouseY >= this.getY()
+                && mouseY < this.getY() + this.height;
             this.setFocused(bl || bl2);
             if (bl2 && button == 0) {
                 this.scrollbarDragged = true;
@@ -63,9 +63,9 @@ public abstract class ScrollableWidget extends ClickableWidget implements Drawab
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
         if (this.visible && this.isFocused() && this.scrollbarDragged) {
-            if (mouseY < this.y) {
+            if (mouseY < this.getY()) {
                 this.setScrollY(0.0);
-            } else if (mouseY > this.y + this.height) {
+            } else if (mouseY > this.getY() + this.height) {
                 this.setScrollY(this.getMaxScrollY());
             } else {
                 int i = this.getScrollbarThumbHeight();
@@ -93,7 +93,7 @@ public abstract class ScrollableWidget extends ClickableWidget implements Drawab
     public void renderButton(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         if (this.visible) {
             this.drawBox(matrices);
-            enableScissor(this.x + 1, this.y + 1, this.x + this.width - 1, this.y + this.height - 1);
+            enableScissor(this.getX() + 1, this.getY() + 1, this.getX() + this.width - 1, this.getY() + this.height - 1);
             matrices.push();
             matrices.translate(0.0, -this.scrollY, 0.0);
             this.renderContents(matrices, mouseX, mouseY, delta);
@@ -149,15 +149,15 @@ public abstract class ScrollableWidget extends ClickableWidget implements Drawab
      */
     private void drawBox(MatrixStack matrices) {
         int i = this.isFocused() ? -1 : -6250336;
-        fill(matrices, this.x, this.y, this.x + this.width, this.y + this.height, i);
-        fill(matrices, this.x + 1, this.y + 1, this.x + this.width - 1, this.y + this.height - 1, -16777216);
+        fill(matrices, this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, i);
+        fill(matrices, this.getX() + 1, this.getY() + 1, this.getX() + this.width - 1, this.getY() + this.height - 1, -16777216);
     }
 
     private void drawScrollbar() {
         int i = this.getScrollbarThumbHeight();
-        int j = this.x + this.width;
-        int k = this.x + this.width + 8;
-        int l = Math.max(this.y, (int)this.scrollY * (this.height - i) / this.getMaxScrollY() + this.y);
+        int j = this.getX() + this.width;
+        int k = this.getX() + this.width + 8;
+        int l = Math.max(this.getY(), (int)this.scrollY * (this.height - i) / this.getMaxScrollY() + this.getY());
         int m = l + i;
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         Tessellator tessellator = Tessellator.getInstance();
@@ -175,11 +175,11 @@ public abstract class ScrollableWidget extends ClickableWidget implements Drawab
     }
 
     protected boolean isVisible(int top, int bottom) {
-        return bottom - this.scrollY >= this.y && top - this.scrollY <= this.y + this.height;
+        return bottom - this.scrollY >= this.getY() && top - this.scrollY <= this.getY() + this.height;
     }
 
     protected boolean isWithinBounds(double mouseX, double mouseY) {
-        return mouseX >= this.x && mouseX < this.x + this.width && mouseY >= this.y && mouseY < this.y + this.height;
+        return mouseX >= this.getX() && mouseX < this.getX() + this.width && mouseY >= this.getY() && mouseY < this.getY() + this.height;
     }
 
     /**

@@ -703,7 +703,7 @@ public final class NbtHelper {
             compound.put("palettes", nbtList4);
         }
 
-        if (compound.contains("entities", NbtElement.COMPOUND_TYPE)) {
+        if (compound.contains("entities", NbtElement.LIST_TYPE)) {
             NbtList nbtList6 = compound.getList("entities", NbtElement.COMPOUND_TYPE);
             NbtList nbtList7 = nbtList6.stream()
                 .map(NbtCompound.class::cast)

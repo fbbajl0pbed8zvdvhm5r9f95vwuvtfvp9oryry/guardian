@@ -113,9 +113,9 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
         if (this.bannerPatterns != null && !this.hasTooManyPatterns) {
             VertexConsumerProvider.Immediate immediate = this.client.getBufferBuilders().getEntityVertexConsumers();
             matrices.push();
-            matrices.translate(i + 139, j + 52, 0.0);
+            matrices.translate(i + 139, j + 52, 0.0F);
             matrices.scale(24.0F, -24.0F, 1.0F);
-            matrices.translate(0.5, 0.5, 0.5);
+            matrices.translate(0.5F, 0.5F, 0.5F);
             float f = 0.6666667F;
             matrices.scale(0.6666667F, -0.6666667F, -0.6666667F);
             this.bannerField.pitch = 0.0F;
@@ -173,10 +173,10 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
         BlockItem.setBlockEntityNbt(itemStack, BlockEntityType.BANNER, nbtCompound);
         MatrixStack matrixStack = new MatrixStack();
         matrixStack.push();
-        matrixStack.translate(x + 0.5F, y + 16, 0.0);
+        matrixStack.translate(x + 0.5F, y + 16, 0.0F);
         matrixStack.scale(6.0F, -6.0F, 1.0F);
-        matrixStack.translate(0.5, 0.5, 0.0);
-        matrixStack.translate(0.5, 0.5, 0.5);
+        matrixStack.translate(0.5F, 0.5F, 0.0F);
+        matrixStack.translate(0.5F, 0.5F, 0.5F);
         float f = 0.6666667F;
         matrixStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
         VertexConsumerProvider.Immediate immediate = this.client.getBufferBuilders().getEntityVertexConsumers();

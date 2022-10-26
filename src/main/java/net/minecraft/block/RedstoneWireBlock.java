@@ -24,7 +24,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.Vec3f;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
@@ -447,7 +446,7 @@ public class RedstoneWireBlock extends Block {
             double d = 0.5 + 0.4375F * direction.getOffsetX() + j * direction2.getOffsetX();
             double e = 0.5 + 0.4375F * direction.getOffsetY() + j * direction2.getOffsetY();
             double k = 0.5 + 0.4375F * direction.getOffsetZ() + j * direction2.getOffsetZ();
-            world.addParticle(new DustParticleEffect(new Vec3f(color), 1.0F), pos.getX() + d, pos.getY() + e, pos.getZ() + k, 0.0, 0.0, 0.0);
+            world.addParticle(new DustParticleEffect(color.toVector3f(), 1.0F), pos.getX() + d, pos.getY() + e, pos.getZ() + k, 0.0, 0.0, 0.0);
         }
     }
 
