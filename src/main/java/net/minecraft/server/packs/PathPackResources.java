@@ -105,6 +105,7 @@ public class PathPackResources extends AbstractPackResources {
                     LOGGER.warn("Ignored non-lowercase namespace: {} in {}", string, this.root);
                 }
             }
+        } catch (NoSuchFileException var10) {
         } catch (IOException iOException) {
             LOGGER.error("Failed to list path {}", path, iOException);
         }

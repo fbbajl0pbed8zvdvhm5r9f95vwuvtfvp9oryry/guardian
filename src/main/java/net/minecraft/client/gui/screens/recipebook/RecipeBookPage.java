@@ -167,8 +167,8 @@ public class RecipeBookPage {
                             .init(
                                 this.minecraft,
                                 recipeButton.getCollection(),
-                                recipeButton.x,
-                                recipeButton.y,
+                                recipeButton.getX(),
+                                recipeButton.getY(),
                                 j + l / 2,
                                 k + 13 + m / 2,
                                 recipeButton.getWidth()

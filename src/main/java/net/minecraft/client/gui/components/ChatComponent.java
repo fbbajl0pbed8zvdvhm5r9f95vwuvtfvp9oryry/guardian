@@ -64,7 +64,7 @@ public class ChatComponent extends GuiComponent {
                 int n = Mth.ceil(this.getWidth() / f);
                 int o = this.minecraft.getWindow().getGuiScaledHeight();
                 poseStack.pushPose();
-                poseStack.translate(4.0, 0.0, 0.0);
+                poseStack.translate(4.0F, 0.0F, 0.0F);
                 poseStack.scale(f, f, 1.0F);
                 int p = Mth.floor((o - 40) / f);
                 int q = this.getMessageEndIndexAt(this.screenToChatX(j), this.screenToChatY(k));
@@ -90,7 +90,7 @@ public class ChatComponent extends GuiComponent {
                                 int ab = p - t * r;
                                 int bb = (int)(ab + h);
                                 poseStack.pushPose();
-                                poseStack.translate(0.0, 0.0, 50.0);
+                                poseStack.translate(0.0F, 0.0F, 50.0F);
                                 fill(poseStack, -4, ab - r, 0 + n + 4 + 4, ab, y << 24);
                                 GuiMessageTag guiMessageTag = line.tag();
                                 if (guiMessageTag != null) {
@@ -104,7 +104,7 @@ public class ChatComponent extends GuiComponent {
                                 }
 
                                 RenderSystem.enableBlend();
-                                poseStack.translate(0.0, 0.0, 50.0);
+                                poseStack.translate(0.0F, 0.0F, 50.0F);
                                 this.minecraft.font.drawShadow(poseStack, line.content(), 0.0F, bb, 16777215 + (x << 24));
                                 RenderSystem.disableBlend();
                                 poseStack.popPose();
@@ -118,10 +118,10 @@ public class ChatComponent extends GuiComponent {
                     int gb = (int)(128.0 * d);
                     int hb = (int)(255.0 * e);
                     poseStack.pushPose();
-                    poseStack.translate(0.0, p, 50.0);
+                    poseStack.translate(0.0F, p, 50.0F);
                     fill(poseStack, -2, 0, n + 4, 9, hb << 24);
                     RenderSystem.enableBlend();
-                    poseStack.translate(0.0, 0.0, 50.0);
+                    poseStack.translate(0.0F, 0.0F, 50.0F);
                     this.minecraft.font.drawShadow(poseStack, Component.translatable("chat.queue", fb), 0.0F, 1.0F, 16777215 + (gb << 24));
                     poseStack.popPose();
                     RenderSystem.disableBlend();

@@ -553,7 +553,7 @@ public final class NbtUtils {
             compoundTag.put("palettes", listTag4);
         }
 
-        if (compoundTag.contains("entities", 10)) {
+        if (compoundTag.contains("entities", 9)) {
             ListTag listTag6 = compoundTag.getList("entities", 10);
             ListTag listTag7 = listTag6.stream()
                 .map(CompoundTag.class::cast)

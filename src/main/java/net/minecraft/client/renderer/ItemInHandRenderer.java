@@ -5,8 +5,7 @@ import com.google.common.base.MoreObjects;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Matrix4f;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -27,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class ItemInHandRenderer {
@@ -155,9 +155,9 @@ public class ItemInHandRenderer {
         PlayerRenderer playerRenderer = (PlayerRenderer)this.entityRenderDispatcher.<AbstractClientPlayer>getRenderer(this.minecraft.player);
         poseStack.pushPose();
         float f = humanoidArm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
-        poseStack.mulPose(Vector3f.YP.rotationDegrees(92.0F));
-        poseStack.mulPose(Vector3f.XP.rotationDegrees(45.0F));
-        poseStack.mulPose(Vector3f.ZP.rotationDegrees(f * -41.0F));
+        poseStack.mulPose(Axis.YP.rotationDegrees(92.0F));
+        poseStack.mulPose(Axis.XP.rotationDegrees(45.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(f * -41.0F));
         poseStack.translate(f * 0.3F, -1.1F, 0.45F);
         if (humanoidArm == HumanoidArm.RIGHT) {
             playerRenderer.renderRightHand(poseStack, multiBufferSource, i, this.minecraft.player);
@@ -172,24 +172,24 @@ public class ItemInHandRenderer {
         PoseStack poseStack, MultiBufferSource multiBufferSource, int i, float f, HumanoidArm humanoidArm, float g, ItemStack itemStack
     ) {
         float h = humanoidArm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
-        poseStack.translate(h * 0.125F, -0.125, 0.0);
+        poseStack.translate(h * 0.125F, -0.125F, 0.0F);
         if (!this.minecraft.player.isInvisible()) {
             poseStack.pushPose();
-            poseStack.mulPose(Vector3f.ZP.rotationDegrees(h * 10.0F));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(h * 10.0F));
             this.renderPlayerArm(poseStack, multiBufferSource, i, f, g, humanoidArm);
             poseStack.popPose();
         }
 
         poseStack.pushPose();
-        poseStack.translate(h * 0.51F, -0.08F + f * -1.2F, -0.75);
+        poseStack.translate(h * 0.51F, -0.08F + f * -1.2F, -0.75F);
         float j = Mth.sqrt(g);
         float k = Mth.sin(j * (float) Math.PI);
         float l = -0.5F * k;
         float m = 0.4F * Mth.sin(j * (float) (Math.PI * 2));
         float n = -0.3F * Mth.sin(g * (float) Math.PI);
         poseStack.translate(h * l, m - 0.3F * k, n);
-        poseStack.mulPose(Vector3f.XP.rotationDegrees(k * -45.0F));
-        poseStack.mulPose(Vector3f.YP.rotationDegrees(h * k * -30.0F));
+        poseStack.mulPose(Axis.XP.rotationDegrees(k * -45.0F));
+        poseStack.mulPose(Axis.YP.rotationDegrees(h * k * -30.0F));
         this.renderMap(poseStack, multiBufferSource, i, itemStack);
         poseStack.popPose();
     }
@@ -198,29 +198,29 @@ public class ItemInHandRenderer {
         float j = Mth.sqrt(h);
         float k = -0.2F * Mth.sin(h * (float) Math.PI);
         float l = -0.4F * Mth.sin(j * (float) Math.PI);
-        poseStack.translate(0.0, -k / 2.0F, l);
+        poseStack.translate(0.0F, -k / 2.0F, l);
         float m = this.calculateMapTilt(f);
-        poseStack.translate(0.0, 0.04F + g * -1.2F + m * -0.5F, -0.72F);
-        poseStack.mulPose(Vector3f.XP.rotationDegrees(m * -85.0F));
+        poseStack.translate(0.0F, 0.04F + g * -1.2F + m * -0.5F, -0.72F);
+        poseStack.mulPose(Axis.XP.rotationDegrees(m * -85.0F));
         if (!this.minecraft.player.isInvisible()) {
             poseStack.pushPose();
-            poseStack.mulPose(Vector3f.YP.rotationDegrees(90.0F));
+            poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
             this.renderMapHand(poseStack, multiBufferSource, i, HumanoidArm.RIGHT);
             this.renderMapHand(poseStack, multiBufferSource, i, HumanoidArm.LEFT);
             poseStack.popPose();
         }
 
         float n = Mth.sin(j * (float) Math.PI);
-        poseStack.mulPose(Vector3f.XP.rotationDegrees(n * 20.0F));
+        poseStack.mulPose(Axis.XP.rotationDegrees(n * 20.0F));
         poseStack.scale(2.0F, 2.0F, 2.0F);
         this.renderMap(poseStack, multiBufferSource, i, this.mainHandItem);
     }
 
     private void renderMap(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, ItemStack itemStack) {
-        poseStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
-        poseStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
         poseStack.scale(0.38F, 0.38F, 0.38F);
-        poseStack.translate(-0.5, -0.5, 0.0);
+        poseStack.translate(-0.5F, -0.5F, 0.0F);
         poseStack.scale(0.0078125F, 0.0078125F, 0.0078125F);
         Integer integer = MapItem.getMapId(itemStack);
         MapItemSavedData mapItemSavedData = MapItem.getSavedData(integer, this.minecraft.level);
@@ -243,18 +243,18 @@ public class ItemInHandRenderer {
         float l = 0.4F * Mth.sin(j * (float) (Math.PI * 2));
         float m = -0.4F * Mth.sin(g * (float) Math.PI);
         poseStack.translate(h * (k + 0.64000005F), l + -0.6F + f * -0.6F, m + -0.71999997F);
-        poseStack.mulPose(Vector3f.YP.rotationDegrees(h * 45.0F));
+        poseStack.mulPose(Axis.YP.rotationDegrees(h * 45.0F));
         float n = Mth.sin(g * g * (float) Math.PI);
         float o = Mth.sin(j * (float) Math.PI);
-        poseStack.mulPose(Vector3f.YP.rotationDegrees(h * o * 70.0F));
-        poseStack.mulPose(Vector3f.ZP.rotationDegrees(h * n * -20.0F));
+        poseStack.mulPose(Axis.YP.rotationDegrees(h * o * 70.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(h * n * -20.0F));
         AbstractClientPlayer abstractClientPlayer = this.minecraft.player;
         RenderSystem.setShaderTexture(0, abstractClientPlayer.getSkinTextureLocation());
-        poseStack.translate(h * -1.0F, 3.6F, 3.5);
-        poseStack.mulPose(Vector3f.ZP.rotationDegrees(h * 120.0F));
-        poseStack.mulPose(Vector3f.XP.rotationDegrees(200.0F));
-        poseStack.mulPose(Vector3f.YP.rotationDegrees(h * -135.0F));
-        poseStack.translate(h * 5.6F, 0.0, 0.0);
+        poseStack.translate(h * -1.0F, 3.6F, 3.5F);
+        poseStack.mulPose(Axis.ZP.rotationDegrees(h * 120.0F));
+        poseStack.mulPose(Axis.XP.rotationDegrees(200.0F));
+        poseStack.mulPose(Axis.YP.rotationDegrees(h * -135.0F));
+        poseStack.translate(h * 5.6F, 0.0F, 0.0F);
         PlayerRenderer playerRenderer = (PlayerRenderer)this.entityRenderDispatcher.<AbstractClientPlayer>getRenderer(abstractClientPlayer);
         if (bl) {
             playerRenderer.renderRightHand(poseStack, multiBufferSource, i, abstractClientPlayer);
@@ -268,25 +268,25 @@ public class ItemInHandRenderer {
         float h = g / itemStack.getUseDuration();
         if (h < 0.8F) {
             float i = Mth.abs(Mth.cos(g / 4.0F * (float) Math.PI) * 0.1F);
-            poseStack.translate(0.0, i, 0.0);
+            poseStack.translate(0.0F, i, 0.0F);
         }
 
         float j = 1.0F - (float)Math.pow(h, 27.0);
         int k = humanoidArm == HumanoidArm.RIGHT ? 1 : -1;
         poseStack.translate(j * 0.6F * k, j * -0.5F, j * 0.0F);
-        poseStack.mulPose(Vector3f.YP.rotationDegrees(k * j * 90.0F));
-        poseStack.mulPose(Vector3f.XP.rotationDegrees(j * 10.0F));
-        poseStack.mulPose(Vector3f.ZP.rotationDegrees(k * j * 30.0F));
+        poseStack.mulPose(Axis.YP.rotationDegrees(k * j * 90.0F));
+        poseStack.mulPose(Axis.XP.rotationDegrees(j * 10.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(k * j * 30.0F));
     }
 
     private void applyItemArmAttackTransform(PoseStack poseStack, HumanoidArm humanoidArm, float f) {
         int i = humanoidArm == HumanoidArm.RIGHT ? 1 : -1;
         float g = Mth.sin(f * f * (float) Math.PI);
-        poseStack.mulPose(Vector3f.YP.rotationDegrees(i * (45.0F + g * -20.0F)));
+        poseStack.mulPose(Axis.YP.rotationDegrees(i * (45.0F + g * -20.0F)));
         float h = Mth.sin(Mth.sqrt(f) * (float) Math.PI);
-        poseStack.mulPose(Vector3f.ZP.rotationDegrees(i * h * -20.0F));
-        poseStack.mulPose(Vector3f.XP.rotationDegrees(h * -80.0F));
-        poseStack.mulPose(Vector3f.YP.rotationDegrees(i * -45.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(i * h * -20.0F));
+        poseStack.mulPose(Axis.XP.rotationDegrees(h * -80.0F));
+        poseStack.mulPose(Axis.YP.rotationDegrees(i * -45.0F));
     }
 
     private void applyItemArmTransform(PoseStack poseStack, HumanoidArm humanoidArm, float f) {
@@ -301,8 +301,8 @@ public class ItemInHandRenderer {
         ItemInHandRenderer.HandRenderSelection handRenderSelection = evaluateWhichHandsToRender(localPlayer);
         float j = Mth.lerp(f, localPlayer.xBobO, localPlayer.xBob);
         float k = Mth.lerp(f, localPlayer.yBobO, localPlayer.yBob);
-        poseStack.mulPose(Vector3f.XP.rotationDegrees((localPlayer.getViewXRot(f) - j) * 0.1F));
-        poseStack.mulPose(Vector3f.YP.rotationDegrees((localPlayer.getViewYRot(f) - k) * 0.1F));
+        poseStack.mulPose(Axis.XP.rotationDegrees((localPlayer.getViewXRot(f) - j) * 0.1F));
+        poseStack.mulPose(Axis.YP.rotationDegrees((localPlayer.getViewYRot(f) - k) * 0.1F));
         if (handRenderSelection.renderMainHand) {
             float l = interactionHand == InteractionHand.MAIN_HAND ? g : 0.0F;
             float m = 1.0F - Mth.lerp(f, this.oMainHandHeight, this.mainHandHeight);
@@ -386,9 +386,9 @@ public class ItemInHandRenderer {
                     && abstractClientPlayer.getUsedItemHand() == interactionHand) {
                     this.applyItemArmTransform(poseStack, humanoidArm, i);
                     poseStack.translate(k * -0.4785682F, -0.094387F, 0.05731531F);
-                    poseStack.mulPose(Vector3f.XP.rotationDegrees(-11.935F));
-                    poseStack.mulPose(Vector3f.YP.rotationDegrees(k * 65.3F));
-                    poseStack.mulPose(Vector3f.ZP.rotationDegrees(k * -9.785F));
+                    poseStack.mulPose(Axis.XP.rotationDegrees(-11.935F));
+                    poseStack.mulPose(Axis.YP.rotationDegrees(k * 65.3F));
+                    poseStack.mulPose(Axis.ZP.rotationDegrees(k * -9.785F));
                     float l = itemStack.getUseDuration() - (this.minecraft.player.getUseItemRemainingTicks() - f + 1.0F);
                     float m = l / CrossbowItem.getChargeDuration(itemStack);
                     if (m > 1.0F) {
@@ -404,7 +404,7 @@ public class ItemInHandRenderer {
 
                     poseStack.translate(m * 0.0F, m * 0.0F, m * 0.04F);
                     poseStack.scale(1.0F, 1.0F, 1.0F + m * 0.2F);
-                    poseStack.mulPose(Vector3f.YN.rotationDegrees(k * 45.0F));
+                    poseStack.mulPose(Axis.YN.rotationDegrees(k * 45.0F));
                 } else {
                     float q = -0.4F * Mth.sin(Mth.sqrt(h) * (float) Math.PI);
                     float r = 0.2F * Mth.sin(Mth.sqrt(h) * (float) (Math.PI * 2));
@@ -413,8 +413,8 @@ public class ItemInHandRenderer {
                     this.applyItemArmTransform(poseStack, humanoidArm, i);
                     this.applyItemArmAttackTransform(poseStack, humanoidArm, h);
                     if (bl2 && h < 0.001F && bl) {
-                        poseStack.translate(k * -0.641864F, 0.0, 0.0);
-                        poseStack.mulPose(Vector3f.YP.rotationDegrees(k * 10.0F));
+                        poseStack.translate(k * -0.641864F, 0.0F, 0.0F);
+                        poseStack.mulPose(Axis.YP.rotationDegrees(k * 10.0F));
                     }
                 }
 
@@ -448,9 +448,9 @@ public class ItemInHandRenderer {
                         case BOW:
                             this.applyItemArmTransform(poseStack, humanoidArm, i);
                             poseStack.translate(t * -0.2785682F, 0.18344387F, 0.15731531F);
-                            poseStack.mulPose(Vector3f.XP.rotationDegrees(-13.935F));
-                            poseStack.mulPose(Vector3f.YP.rotationDegrees(t * 35.3F));
-                            poseStack.mulPose(Vector3f.ZP.rotationDegrees(t * -9.785F));
+                            poseStack.mulPose(Axis.XP.rotationDegrees(-13.935F));
+                            poseStack.mulPose(Axis.YP.rotationDegrees(t * 35.3F));
+                            poseStack.mulPose(Axis.ZP.rotationDegrees(t * -9.785F));
                             float u = itemStack.getUseDuration() - (this.minecraft.player.getUseItemRemainingTicks() - f + 1.0F);
                             float v = u / 20.0F;
                             v = (v * v + v * 2.0F) / 3.0F;
@@ -467,14 +467,14 @@ public class ItemInHandRenderer {
 
                             poseStack.translate(v * 0.0F, v * 0.0F, v * 0.04F);
                             poseStack.scale(1.0F, 1.0F, 1.0F + v * 0.2F);
-                            poseStack.mulPose(Vector3f.YN.rotationDegrees(t * 45.0F));
+                            poseStack.mulPose(Axis.YN.rotationDegrees(t * 45.0F));
                             break;
                         case SPEAR:
                             this.applyItemArmTransform(poseStack, humanoidArm, i);
                             poseStack.translate(t * -0.5F, 0.7F, 0.1F);
-                            poseStack.mulPose(Vector3f.XP.rotationDegrees(-55.0F));
-                            poseStack.mulPose(Vector3f.YP.rotationDegrees(t * 35.3F));
-                            poseStack.mulPose(Vector3f.ZP.rotationDegrees(t * -9.785F));
+                            poseStack.mulPose(Axis.XP.rotationDegrees(-55.0F));
+                            poseStack.mulPose(Axis.YP.rotationDegrees(t * 35.3F));
+                            poseStack.mulPose(Axis.ZP.rotationDegrees(t * -9.785F));
                             float z = itemStack.getUseDuration() - (this.minecraft.player.getUseItemRemainingTicks() - f + 1.0F);
                             float ab = z / 10.0F;
                             if (ab > 1.0F) {
@@ -488,16 +488,16 @@ public class ItemInHandRenderer {
                                 poseStack.translate(db * 0.0F, db * 0.004F, db * 0.0F);
                             }
 
-                            poseStack.translate(0.0, 0.0, ab * 0.2F);
+                            poseStack.translate(0.0F, 0.0F, ab * 0.2F);
                             poseStack.scale(1.0F, 1.0F, 1.0F + ab * 0.2F);
-                            poseStack.mulPose(Vector3f.YN.rotationDegrees(t * 45.0F));
+                            poseStack.mulPose(Axis.YN.rotationDegrees(t * 45.0F));
                     }
                 } else if (abstractClientPlayer.isAutoSpinAttack()) {
                     this.applyItemArmTransform(poseStack, humanoidArm, i);
                     int eb = bl4 ? 1 : -1;
                     poseStack.translate(eb * -0.4F, 0.8F, 0.3F);
-                    poseStack.mulPose(Vector3f.YP.rotationDegrees(eb * 65.0F));
-                    poseStack.mulPose(Vector3f.ZP.rotationDegrees(eb * -85.0F));
+                    poseStack.mulPose(Axis.YP.rotationDegrees(eb * 65.0F));
+                    poseStack.mulPose(Axis.ZP.rotationDegrees(eb * -85.0F));
                 } else {
                     float fb = -0.4F * Mth.sin(Mth.sqrt(h) * (float) Math.PI);
                     float gb = 0.2F * Mth.sin(Mth.sqrt(h) * (float) (Math.PI * 2));

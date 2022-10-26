@@ -104,7 +104,7 @@ public class PrepareRamNearestTarget<E extends PathfinderMob> extends Behavior<E
                         pathfinderMob.getBrain()
                             .setMemory(MemoryModuleType.RAM_TARGET, this.getEdgeOfBlock(blockPos, this.ramCandidate.get().getTargetPosition()));
                         serverLevel.playSound(
-                            null, pathfinderMob, this.getPrepareRamSound.apply(pathfinderMob), SoundSource.HOSTILE, 1.0F, pathfinderMob.getVoicePitch()
+                            null, pathfinderMob, this.getPrepareRamSound.apply(pathfinderMob), SoundSource.NEUTRAL, 1.0F, pathfinderMob.getVoicePitch()
                         );
                         this.ramCandidate = Optional.empty();
                     }
