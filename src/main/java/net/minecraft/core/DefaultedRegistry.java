@@ -10,20 +10,20 @@ import net.minecraft.util.RandomSource;
 
 public class DefaultedRegistry<T> extends MappedRegistry<T> {
     private final ResourceLocation defaultKey;
-    private Holder<T> defaultValue;
+    private Holder.Reference<T> defaultValue;
 
     public DefaultedRegistry(String string, ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, boolean bl) {
         super(resourceKey, lifecycle, bl);
         this.defaultKey = new ResourceLocation(string);
     }
 
-    public Holder<T> registerMapping(int i, ResourceKey<T> resourceKey, T object, Lifecycle lifecycle) {
-        Holder<T> holder = super.registerMapping(i, resourceKey, object, lifecycle);
+    public Holder.Reference<T> registerMapping(int i, ResourceKey<T> resourceKey, T object, Lifecycle lifecycle) {
+        Holder.Reference<T> reference = super.registerMapping(i, resourceKey, object, lifecycle);
         if (this.defaultKey.equals(resourceKey.location())) {
-            this.defaultValue = holder;
+            this.defaultValue = reference;
         }
 
-        return holder;
+        return reference;
     }
 
     public int getId(@Nullable T object) {
@@ -53,7 +53,7 @@ public class DefaultedRegistry<T> extends MappedRegistry<T> {
         return object == null ? this.defaultValue.value() : object;
     }
 
-    public Optional<Holder<T>> getRandom(RandomSource randomSource) {
+    public Optional<Holder.Reference<T>> getRandom(RandomSource randomSource) {
         return super.getRandom(randomSource).or(() -> {
             return Optional.of(this.defaultValue);
         });

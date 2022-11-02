@@ -24,6 +24,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
@@ -118,7 +119,7 @@ public class SectionStorage<R> implements AutoCloseable {
 
     private void readColumn(ChunkPos chunkPos) {
         Optional<CompoundTag> optional = (Optional)this.tryRead(chunkPos).join();
-        RegistryOps<Tag> registryOps = RegistryOps.create(NbtOps.INSTANCE, this.registryAccess);
+        RegistryOps<Tag> registryOps = RegistryOps.create(NbtOps.INSTANCE, (HolderLookup.Provider)this.registryAccess);
         this.readColumn(chunkPos, registryOps, (Tag)optional.orElse((Object)null));
     }
 
@@ -170,7 +171,7 @@ public class SectionStorage<R> implements AutoCloseable {
     }
 
     private void writeColumn(ChunkPos chunkPos) {
-        RegistryOps<Tag> registryOps = RegistryOps.create(NbtOps.INSTANCE, this.registryAccess);
+        RegistryOps<Tag> registryOps = RegistryOps.create(NbtOps.INSTANCE, (HolderLookup.Provider)this.registryAccess);
         Dynamic<Tag> dynamic = this.writeColumn(chunkPos, registryOps);
         Tag tag = (Tag)dynamic.getValue();
         if (tag instanceof CompoundTag) {

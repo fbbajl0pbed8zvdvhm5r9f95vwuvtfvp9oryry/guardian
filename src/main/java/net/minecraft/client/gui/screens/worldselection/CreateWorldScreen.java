@@ -17,7 +17,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.OptionalLong;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -40,6 +39,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -125,11 +125,11 @@ public class CreateWorldScreen extends Screen {
         }, Util.backgroundExecutor(), minecraft);
         Objects.requireNonNull(completableFuture);
         minecraft.managedBlock(completableFuture::isDone);
-        minecraft.setScreen(new CreateWorldScreen(screen, WorldDataConfiguration.DEFAULT, new WorldGenSettingsComponent((WorldCreationContext)completableFuture.join(), Optional.of(WorldPresets.NORMAL), OptionalLong.empty())));
+        minecraft.setScreen(new CreateWorldScreen(screen, WorldDataConfiguration.DEFAULT, new WorldGenSettingsComponent((WorldCreationContext)completableFuture.join(), Optional.of(WorldPresets.NORMAL))));
     }
 
     public static CreateWorldScreen createFromExisting(@Nullable Screen screen, LevelSettings levelSettings, WorldCreationContext worldCreationContext, @Nullable Path path) {
-        CreateWorldScreen createWorldScreen = new CreateWorldScreen(screen, worldCreationContext.dataConfiguration(), new WorldGenSettingsComponent(worldCreationContext, WorldPresets.fromSettings(worldCreationContext.selectedDimensions().dimensions()), OptionalLong.of(worldCreationContext.options().seed())));
+        CreateWorldScreen createWorldScreen = new CreateWorldScreen(screen, worldCreationContext.dataConfiguration(), new WorldGenSettingsComponent(worldCreationContext, WorldPresets.fromSettings(worldCreationContext.selectedDimensions().dimensions()), worldCreationContext.options().seed()));
         createWorldScreen.initName = levelSettings.levelName();
         createWorldScreen.commands = levelSettings.allowCommands();
         createWorldScreen.commandsChanged = true;
@@ -480,9 +480,9 @@ public class CreateWorldScreen extends Screen {
                 throw new IllegalStateException("Needs at least one biome continue");
             } else {
                 WorldCreationContext worldCreationContext = this.worldGenSettingsComponent.settings();
-                DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, worldCreationContext.worldgenLoadContext());
+                DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, (HolderLookup.Provider)worldCreationContext.worldgenLoadContext());
                 DataResult<JsonElement> dataResult = WorldGenSettings.encode(dynamicOps, worldCreationContext.options(), (WorldDimensions)worldCreationContext.selectedDimensions()).setLifecycle(Lifecycle.stable());
-                DynamicOps<JsonElement> dynamicOps2 = RegistryOps.create(JsonOps.INSTANCE, dataLoadContext.datapackWorldgen());
+                DynamicOps<JsonElement> dynamicOps2 = RegistryOps.create(JsonOps.INSTANCE, (HolderLookup.Provider)dataLoadContext.datapackWorldgen());
                 DataResult var10000 = dataResult.flatMap((jsonElement) -> {
                     return WorldGenSettings.CODEC.parse(dynamicOps2, jsonElement);
                 });

@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
 import net.minecraft.data.worldgen.features.EndFeatures;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -202,15 +203,19 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         LevelChunk levelChunk = getChunk(serverLevel, vec3);
         BlockPos blockPos2 = findValidSpawnInChunk(levelChunk);
         if (blockPos2 == null) {
-            blockPos2 = new BlockPos(vec3.x + 0.5, 75.0, vec3.z + 0.5);
-            LOGGER.debug((String)"Failed to find a suitable block to teleport to, spawning an island on {}", (Object)blockPos2);
-            ((ConfiguredFeature)EndFeatures.END_ISLAND.value()).place(serverLevel, serverLevel.getChunkSource().getGenerator(), RandomSource.create(blockPos2.asLong()), blockPos2);
+            BlockPos blockPos3 = new BlockPos(vec3.x + 0.5, 75.0, vec3.z + 0.5);
+            LOGGER.debug((String)"Failed to find a suitable block to teleport to, spawning an island on {}", (Object)blockPos3);
+            serverLevel.registryAccess().registry(Registry.CONFIGURED_FEATURE_REGISTRY).flatMap((registry) -> {
+                return registry.getHolder(EndFeatures.END_ISLAND);
+            }).ifPresent((reference) -> {
+                ((ConfiguredFeature)reference.value()).place(serverLevel, serverLevel.getChunkSource().getGenerator(), RandomSource.create(blockPos3.asLong()), blockPos3);
+            });
+            blockPos2 = blockPos3;
         } else {
             LOGGER.debug((String)"Found suitable block to teleport to: {}", (Object)blockPos2);
         }
 
-        blockPos2 = findTallestBlock(serverLevel, blockPos2, 16, true);
-        return blockPos2;
+        return findTallestBlock(serverLevel, blockPos2, 16, true);
     }
 
     private static Vec3 findExitPortalXZPosTentative(ServerLevel serverLevel, BlockPos blockPos) {

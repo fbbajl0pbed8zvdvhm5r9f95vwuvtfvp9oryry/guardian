@@ -188,7 +188,7 @@ public class ChunkStatus {
         STRUCTURE_STARTS = register("structure_starts", EMPTY, 0, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, executor, serverLevel, chunkGenerator, structureTemplateManager, threadedLevelLightEngine, function, list, chunkAccess, bl) -> {
             if (!chunkAccess.getStatus().isOrAfter(chunkStatus)) {
                 if (serverLevel.getServer().getWorldData().worldGenOptions().generateStructures()) {
-                    chunkGenerator.createStructures(serverLevel.registryAccess(), serverLevel.getChunkSource().randomState(), serverLevel.structureManager(), chunkAccess, structureTemplateManager, serverLevel.getSeed());
+                    chunkGenerator.createStructures(serverLevel.registryAccess(), serverLevel.getChunkSource().getGeneratorState(), serverLevel.structureManager(), chunkAccess, structureTemplateManager);
                 }
 
                 if (chunkAccess instanceof ProtoChunk) {
@@ -221,7 +221,7 @@ public class ChunkStatus {
                 return CompletableFuture.completedFuture(Either.left(chunkAccess));
             } else {
                 WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, -1);
-                return chunkGenerator.createBiomes(serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), executor, serverLevel.getChunkSource().randomState(), Blender.of(worldGenRegion), serverLevel.structureManager().forWorldGenRegion(worldGenRegion), chunkAccess).thenApply((chunkAccessx) -> {
+                return chunkGenerator.createBiomes(executor, serverLevel.getChunkSource().randomState(), Blender.of(worldGenRegion), serverLevel.structureManager().forWorldGenRegion(worldGenRegion), chunkAccess).thenApply((chunkAccessx) -> {
                     if (chunkAccessx instanceof ProtoChunk) {
                         ((ProtoChunk)chunkAccessx).setStatus(chunkStatus);
                     }

@@ -11,7 +11,6 @@ import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.VisibleForTesting;
 
@@ -28,15 +27,15 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
 
     boolean contains(Holder<T> var1);
 
-    boolean isValidInRegistry(Registry<T> var1);
+    boolean canSerializeIn(HolderOwner<T> var1);
 
     Optional<TagKey<T>> unwrapKey();
 
     /** @deprecated */
     @Deprecated
     @VisibleForTesting
-    static <T> Named<T> emptyNamed(Registry<T> registry, TagKey<T> tagKey) {
-        return new Named(registry, tagKey);
+    static <T> Named<T> emptyNamed(HolderOwner<T> holderOwner, TagKey<T> tagKey) {
+        return new Named(holderOwner, tagKey);
     }
 
     @SafeVarargs
@@ -58,12 +57,12 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
     }
 
     public static class Named<T> extends ListBacked<T> {
-        private final Registry<T> registry;
+        private final HolderOwner<T> owner;
         private final TagKey<T> key;
         private List<Holder<T>> contents = List.of();
 
-        Named(Registry<T> registry, TagKey<T> tagKey) {
-            this.registry = registry;
+        Named(HolderOwner<T> holderOwner, TagKey<T> tagKey) {
+            this.owner = holderOwner;
             this.key = tagKey;
         }
 
@@ -95,8 +94,8 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
             return "NamedSet(" + this.key + ")[" + this.contents + "]";
         }
 
-        public boolean isValidInRegistry(Registry<T> registry) {
-            return this.registry == registry;
+        public boolean canSerializeIn(HolderOwner<T> holderOwner) {
+            return this.owner.canSerializeIn(holderOwner);
         }
     }
 
@@ -144,7 +143,7 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
             return this.contents().spliterator();
         }
 
-        public @NotNull Iterator<Holder<T>> iterator() {
+        public Iterator<Holder<T>> iterator() {
             return this.contents().iterator();
         }
 
@@ -160,7 +159,7 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
             return (Holder)this.contents().get(i);
         }
 
-        public boolean isValidInRegistry(Registry<T> registry) {
+        public boolean canSerializeIn(HolderOwner<T> holderOwner) {
             return true;
         }
     }

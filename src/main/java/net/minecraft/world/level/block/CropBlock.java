@@ -151,7 +151,7 @@ public class CropBlock extends BushBlock implements BonemealableBlock {
         return new ItemStack(this.getBaseSeedId());
     }
 
-    public boolean isValidBonemealTarget(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
         return !this.isMaxAge(blockState);
     }
 

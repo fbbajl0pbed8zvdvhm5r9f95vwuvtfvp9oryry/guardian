@@ -73,7 +73,7 @@ public abstract class BuiltInPackSource implements RepositorySource {
     protected void discoverPacksInPath(@Nullable Path path, BiConsumer<String, Function<String, Pack>> biConsumer) {
         if (path != null && Files.isDirectory(path, new LinkOption[0])) {
             try {
-                FolderRepositorySource.discoverPacks(path, (pathx, resourcesSupplier) -> {
+                FolderRepositorySource.discoverPacks(path, true, (pathx, resourcesSupplier) -> {
                     biConsumer.accept(pathToId(pathx), (string) -> {
                         return this.createBuiltinPack(string, resourcesSupplier, this.getPackTitle(string));
                     });

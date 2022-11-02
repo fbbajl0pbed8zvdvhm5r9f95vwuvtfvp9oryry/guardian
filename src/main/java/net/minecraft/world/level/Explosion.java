@@ -58,12 +58,8 @@ public class Explosion {
     private final ObjectArrayList<BlockPos> toBlow;
     private final Map<Player, Vec3> hitPlayers;
 
-    public Explosion(Level level, @Nullable Entity entity, double d, double e, double f, float g) {
-        this(level, entity, d, e, f, g, false, Explosion.BlockInteraction.DESTROY);
-    }
-
     public Explosion(Level level, @Nullable Entity entity, double d, double e, double f, float g, List<BlockPos> list) {
-        this(level, entity, d, e, f, g, false, Explosion.BlockInteraction.DESTROY, list);
+        this(level, entity, d, e, f, g, false, Explosion.BlockInteraction.DESTROY_WITH_DECAY, list);
     }
 
     public Explosion(Level level, @Nullable Entity entity, double d, double e, double f, float g, boolean bl, BlockInteraction blockInteraction, List<BlockPos> list) {
@@ -228,7 +224,7 @@ public class Explosion {
             this.level.playLocalSound(this.x, this.y, this.z, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 4.0F, (1.0F + (this.level.random.nextFloat() - this.level.random.nextFloat()) * 0.2F) * 0.7F, false);
         }
 
-        boolean bl2 = this.blockInteraction != Explosion.BlockInteraction.NONE;
+        boolean bl2 = this.interactsWithBlocks();
         if (bl) {
             if (!(this.radius < 2.0F) && bl2) {
                 this.level.addParticle(ParticleTypes.EXPLOSION_EMITTER, this.x, this.y, this.z, 1.0, 0.0, 0.0);
@@ -256,7 +252,7 @@ public class Explosion {
                             ServerLevel serverLevel = (ServerLevel)var11;
                             BlockEntity blockEntity = blockState.hasBlockEntity() ? this.level.getBlockEntity(blockPos) : null;
                             LootContext.Builder builder = (new LootContext.Builder(serverLevel)).withRandom(this.level.random).withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockPos)).withParameter(LootContextParams.TOOL, ItemStack.EMPTY).withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity).withOptionalParameter(LootContextParams.THIS_ENTITY, this.source);
-                            if (this.blockInteraction == Explosion.BlockInteraction.DESTROY) {
+                            if (this.blockInteraction == Explosion.BlockInteraction.DESTROY_WITH_DECAY) {
                                 builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);
                             }
 
@@ -292,6 +288,10 @@ public class Explosion {
             }
         }
 
+    }
+
+    public boolean interactsWithBlocks() {
+        return this.blockInteraction != Explosion.BlockInteraction.KEEP;
     }
 
     private static void addBlockDrops(ObjectArrayList<Pair<ItemStack, BlockPos>> objectArrayList, ItemStack itemStack, BlockPos blockPos) {
@@ -365,9 +365,9 @@ public class Explosion {
     }
 
     public static enum BlockInteraction {
-        NONE,
-        BREAK,
-        DESTROY;
+        KEEP,
+        DESTROY,
+        DESTROY_WITH_DECAY;
     }
 }
 

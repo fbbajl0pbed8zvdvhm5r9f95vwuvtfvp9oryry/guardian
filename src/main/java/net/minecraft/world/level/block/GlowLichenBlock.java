@@ -10,6 +10,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -51,9 +52,9 @@ public class GlowLichenBlock extends MultifaceBlock implements BonemealableBlock
         return !blockPlaceContext.getItemInHand().is(Items.GLOW_LICHEN) || super.canBeReplaced(blockState, blockPlaceContext);
     }
 
-    public boolean isValidBonemealTarget(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, boolean bl) {
+    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
         return Direction.stream().anyMatch((direction) -> {
-            return this.spreader.canSpreadInAnyDirection(blockState, blockGetter, blockPos, direction.getOpposite());
+            return this.spreader.canSpreadInAnyDirection(blockState, levelReader, blockPos, direction.getOpposite());
         });
     }
 

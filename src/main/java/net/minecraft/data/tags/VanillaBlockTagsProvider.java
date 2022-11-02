@@ -1,17 +1,21 @@
 package net.minecraft.data.tags;
 
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
-public class VanillaBlockTagsProvider extends TagsProvider<Block> {
-    public VanillaBlockTagsProvider(PackOutput packOutput) {
-        super(packOutput, Registry.BLOCK);
+public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block> {
+    public VanillaBlockTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
+        super(packOutput, Registry.BLOCK_REGISTRY, completableFuture, (block) -> {
+            return block.builtInRegistryHolder().key();
+        });
     }
 
-    protected void addTags() {
+    protected void addTags(HolderLookup.Provider provider) {
         this.tag(BlockTags.WOOL).add((Object[])(Blocks.WHITE_WOOL, Blocks.ORANGE_WOOL, Blocks.MAGENTA_WOOL, Blocks.LIGHT_BLUE_WOOL, Blocks.YELLOW_WOOL, Blocks.LIME_WOOL, Blocks.PINK_WOOL, Blocks.GRAY_WOOL, Blocks.LIGHT_GRAY_WOOL, Blocks.CYAN_WOOL, Blocks.PURPLE_WOOL, Blocks.BLUE_WOOL, Blocks.BROWN_WOOL, Blocks.GREEN_WOOL, Blocks.RED_WOOL, Blocks.BLACK_WOOL));
         this.tag(BlockTags.PLANKS).add((Object[])(Blocks.OAK_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.BIRCH_PLANKS, Blocks.JUNGLE_PLANKS, Blocks.ACACIA_PLANKS, Blocks.DARK_OAK_PLANKS, Blocks.CRIMSON_PLANKS, Blocks.WARPED_PLANKS, Blocks.MANGROVE_PLANKS));
         this.tag(BlockTags.STRIPPED_LOGS).add((Object[])(Blocks.STRIPPED_OAK_LOG, Blocks.STRIPPED_SPRUCE_LOG, Blocks.STRIPPED_BIRCH_LOG, Blocks.STRIPPED_JUNGLE_LOG, Blocks.STRIPPED_ACACIA_LOG, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.STRIPPED_CRIMSON_STEM, Blocks.STRIPPED_WARPED_STEM, Blocks.STRIPPED_MANGROVE_LOG));
@@ -98,7 +102,6 @@ public class VanillaBlockTagsProvider extends TagsProvider<Block> {
         this.tag(BlockTags.COPPER_ORES).add((Object[])(Blocks.COPPER_ORE, Blocks.DEEPSLATE_COPPER_ORE));
         this.tag(BlockTags.LAPIS_ORES).add((Object[])(Blocks.LAPIS_ORE, Blocks.DEEPSLATE_LAPIS_ORE));
         this.tag(BlockTags.SOUL_FIRE_BASE_BLOCKS).add((Object[])(Blocks.SOUL_SAND, Blocks.SOUL_SOIL));
-        this.tag(BlockTags.NON_FLAMMABLE_WOOD).add((Object[])(Blocks.WARPED_STEM, Blocks.STRIPPED_WARPED_STEM, Blocks.WARPED_HYPHAE, Blocks.STRIPPED_WARPED_HYPHAE, Blocks.CRIMSON_STEM, Blocks.STRIPPED_CRIMSON_STEM, Blocks.CRIMSON_HYPHAE, Blocks.STRIPPED_CRIMSON_HYPHAE, Blocks.CRIMSON_PLANKS, Blocks.WARPED_PLANKS, Blocks.CRIMSON_SLAB, Blocks.WARPED_SLAB, Blocks.CRIMSON_PRESSURE_PLATE, Blocks.WARPED_PRESSURE_PLATE, Blocks.CRIMSON_FENCE, Blocks.WARPED_FENCE, Blocks.CRIMSON_TRAPDOOR, Blocks.WARPED_TRAPDOOR, Blocks.CRIMSON_FENCE_GATE, Blocks.WARPED_FENCE_GATE, Blocks.CRIMSON_STAIRS, Blocks.WARPED_STAIRS, Blocks.CRIMSON_BUTTON, Blocks.WARPED_BUTTON, Blocks.CRIMSON_DOOR, Blocks.WARPED_DOOR, Blocks.CRIMSON_SIGN, Blocks.WARPED_SIGN, Blocks.CRIMSON_WALL_SIGN, Blocks.WARPED_WALL_SIGN));
         this.tag(BlockTags.STRIDER_WARM_BLOCKS).add((Object)Blocks.LAVA);
         this.tag(BlockTags.CAMPFIRES).add((Object[])(Blocks.CAMPFIRE, Blocks.SOUL_CAMPFIRE));
         this.tag(BlockTags.GUARDED_BY_PIGLINS).add((Object[])(Blocks.GOLD_BLOCK, Blocks.BARREL, Blocks.CHEST, Blocks.ENDER_CHEST, Blocks.GILDED_BLACKSTONE, Blocks.TRAPPED_CHEST, Blocks.RAW_GOLD_BLOCK)).addTag(BlockTags.SHULKER_BOXES).addTag(BlockTags.GOLD_ORES);
@@ -119,7 +122,7 @@ public class VanillaBlockTagsProvider extends TagsProvider<Block> {
         this.tag(BlockTags.CANDLE_CAKES).add((Object[])(Blocks.CANDLE_CAKE, Blocks.WHITE_CANDLE_CAKE, Blocks.ORANGE_CANDLE_CAKE, Blocks.MAGENTA_CANDLE_CAKE, Blocks.LIGHT_BLUE_CANDLE_CAKE, Blocks.YELLOW_CANDLE_CAKE, Blocks.LIME_CANDLE_CAKE, Blocks.PINK_CANDLE_CAKE, Blocks.GRAY_CANDLE_CAKE, Blocks.LIGHT_GRAY_CANDLE_CAKE, Blocks.CYAN_CANDLE_CAKE, Blocks.PURPLE_CANDLE_CAKE, Blocks.BLUE_CANDLE_CAKE, Blocks.BROWN_CANDLE_CAKE, Blocks.GREEN_CANDLE_CAKE, Blocks.RED_CANDLE_CAKE, Blocks.BLACK_CANDLE_CAKE));
         this.tag(BlockTags.CRYSTAL_SOUND_BLOCKS).add((Object[])(Blocks.AMETHYST_BLOCK, Blocks.BUDDING_AMETHYST));
         this.tag(BlockTags.CAULDRONS).add((Object[])(Blocks.CAULDRON, Blocks.WATER_CAULDRON, Blocks.LAVA_CAULDRON, Blocks.POWDER_SNOW_CAULDRON));
-        this.tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS).add((Object[])(Blocks.SNOW, Blocks.POWDER_SNOW, Blocks.SCULK_VEIN));
+        this.tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS).add((Object[])(Blocks.SNOW, Blocks.POWDER_SNOW, Blocks.SCULK_VEIN, Blocks.LILY_PAD, Blocks.NETHER_SPROUTS, Blocks.WARPED_ROOTS, Blocks.CRIMSON_ROOTS, Blocks.GLOW_LICHEN, Blocks.SMALL_AMETHYST_BUD, Blocks.MOSS_CARPET)).addTag(BlockTags.WOOL_CARPETS);
         this.tag(BlockTags.DRIPSTONE_REPLACEABLE).addTag(BlockTags.BASE_STONE_OVERWORLD);
         this.tag(BlockTags.CAVE_VINES).add((Object)Blocks.CAVE_VINES_PLANT).add((Object)Blocks.CAVE_VINES);
         this.tag(BlockTags.MOSS_REPLACEABLE).addTag(BlockTags.BASE_STONE_OVERWORLD).addTag(BlockTags.CAVE_VINES).addTag(BlockTags.DIRT);

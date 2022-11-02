@@ -41,7 +41,7 @@ public class FolderRepositorySource implements RepositorySource {
     public void loadPacks(Consumer<Pack> consumer) {
         try {
             Files.createDirectories(this.folder);
-            discoverPacks(this.folder, (path, resourcesSupplier) -> {
+            discoverPacks(this.folder, false, (path, resourcesSupplier) -> {
                 String string = nameFromPath(path);
                 Pack pack = Pack.readMetaAndCreate("file/" + string, Component.literal(string), false, resourcesSupplier, this.packType, Pack.Position.TOP, this.packSource);
                 if (pack != null) {
@@ -55,29 +55,29 @@ public class FolderRepositorySource implements RepositorySource {
 
     }
 
-    public static void discoverPacks(Path path, BiConsumer<Path, Pack.ResourcesSupplier> biConsumer) throws IOException {
+    public static void discoverPacks(Path path, boolean bl, BiConsumer<Path, Pack.ResourcesSupplier> biConsumer) throws IOException {
         DirectoryStream<Path> directoryStream = Files.newDirectoryStream(path);
 
         try {
-            Iterator var3 = directoryStream.iterator();
+            Iterator var4 = directoryStream.iterator();
 
-            while(var3.hasNext()) {
-                Path path2 = (Path)var3.next();
-                Pack.ResourcesSupplier resourcesSupplier = detectPackResources(path2);
+            while(var4.hasNext()) {
+                Path path2 = (Path)var4.next();
+                Pack.ResourcesSupplier resourcesSupplier = detectPackResources(path2, bl);
                 if (resourcesSupplier != null) {
                     biConsumer.accept(path2, resourcesSupplier);
                 }
             }
-        } catch (Throwable var7) {
+        } catch (Throwable var8) {
             if (directoryStream != null) {
                 try {
                     directoryStream.close();
-                } catch (Throwable var6) {
-                    var7.addSuppressed(var6);
+                } catch (Throwable var7) {
+                    var8.addSuppressed(var7);
                 }
             }
 
-            throw var7;
+            throw var8;
         }
 
         if (directoryStream != null) {
@@ -87,20 +87,20 @@ public class FolderRepositorySource implements RepositorySource {
     }
 
     @Nullable
-    public static Pack.ResourcesSupplier detectPackResources(Path path) {
+    public static Pack.ResourcesSupplier detectPackResources(Path path, boolean bl) {
         BasicFileAttributes basicFileAttributes2;
         try {
             basicFileAttributes2 = Files.readAttributes(path, BasicFileAttributes.class);
-        } catch (NoSuchFileException var4) {
+        } catch (NoSuchFileException var5) {
             return null;
-        } catch (IOException var5) {
-            LOGGER.warn((String)"Failed to read properties of '{}', ignoring", (Object)path, (Object)var5);
+        } catch (IOException var6) {
+            LOGGER.warn((String)"Failed to read properties of '{}', ignoring", (Object)path, (Object)var6);
             return null;
         }
 
         if (basicFileAttributes2.isDirectory() && Files.isRegularFile(path.resolve("pack.mcmeta"), new LinkOption[0])) {
             return (string) -> {
-                return new PathPackResources(string, path);
+                return new PathPackResources(string, path, bl);
             };
         } else {
             if (basicFileAttributes2.isRegularFile() && path.getFileName().toString().endsWith(".zip")) {
@@ -108,7 +108,7 @@ public class FolderRepositorySource implements RepositorySource {
                 if (fileSystem == FileSystems.getDefault() || fileSystem instanceof LinkFileSystem) {
                     File file = path.toFile();
                     return (string) -> {
-                        return new FilePackResources(string, file);
+                        return new FilePackResources(string, file, bl);
                     };
                 }
             }

@@ -5,8 +5,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -15,8 +15,8 @@ public class NetherrackBlock extends Block implements BonemealableBlock {
         super(properties);
     }
 
-    public boolean isValidBonemealTarget(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, boolean bl) {
-        if (!blockGetter.getBlockState(blockPos.above()).propagatesSkylightDown(blockGetter, blockPos)) {
+    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+        if (!levelReader.getBlockState(blockPos.above()).propagatesSkylightDown(levelReader, blockPos)) {
             return false;
         } else {
             Iterator var5 = BlockPos.betweenClosed(blockPos.offset(-1, -1, -1), blockPos.offset(1, 1, 1)).iterator();
@@ -28,7 +28,7 @@ public class NetherrackBlock extends Block implements BonemealableBlock {
                 }
 
                 blockPos2 = (BlockPos)var5.next();
-            } while(!blockGetter.getBlockState(blockPos2).is(BlockTags.NYLIUM));
+            } while(!levelReader.getBlockState(blockPos2).is(BlockTags.NYLIUM));
 
             return true;
         }

@@ -16,7 +16,7 @@ import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.IdMapper;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
@@ -665,7 +665,7 @@ public class StructureTemplate {
         return compoundTag;
     }
 
-    public void load(HolderLookup<Block> holderLookup, CompoundTag compoundTag) {
+    public void load(HolderGetter<Block> holderGetter, CompoundTag compoundTag) {
         this.palettes.clear();
         this.entityInfoList.clear();
         ListTag listTag = compoundTag.getList("size", 3);
@@ -677,10 +677,10 @@ public class StructureTemplate {
             listTag4 = compoundTag.getList("palettes", 9);
 
             for(j = 0; j < listTag4.size(); ++j) {
-                this.loadPalette(holderLookup, listTag4.getList(j), listTag2);
+                this.loadPalette(holderGetter, listTag4.getList(j), listTag2);
             }
         } else {
-            this.loadPalette(holderLookup, compoundTag.getList("palette", 10), listTag2);
+            this.loadPalette(holderGetter, compoundTag.getList("palette", 10), listTag2);
         }
 
         listTag4 = compoundTag.getList("entities", 10);
@@ -699,11 +699,11 @@ public class StructureTemplate {
 
     }
 
-    private void loadPalette(HolderLookup<Block> holderLookup, ListTag listTag, ListTag listTag2) {
+    private void loadPalette(HolderGetter<Block> holderGetter, ListTag listTag, ListTag listTag2) {
         SimplePalette simplePalette = new SimplePalette();
 
         for(int i = 0; i < listTag.size(); ++i) {
-            simplePalette.addMapping(NbtUtils.readBlockState(holderLookup, listTag.getCompound(i)), i);
+            simplePalette.addMapping(NbtUtils.readBlockState(holderGetter, listTag.getCompound(i)), i);
         }
 
         List<StructureBlockInfo> list = Lists.newArrayList();

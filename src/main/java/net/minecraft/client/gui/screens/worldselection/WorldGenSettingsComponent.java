@@ -15,7 +15,6 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.OptionalLong;
 import java.util.stream.Collectors;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -28,6 +27,7 @@ import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
@@ -64,13 +64,20 @@ public class WorldGenSettingsComponent implements Renderable {
     private Button importSettingsButton;
     private WorldCreationContext settings;
     private Optional<Holder<WorldPreset>> preset;
-    private OptionalLong seed;
+    private long seed;
 
-    public WorldGenSettingsComponent(WorldCreationContext worldCreationContext, Optional<ResourceKey<WorldPreset>> optional, OptionalLong optionalLong) {
+    public WorldGenSettingsComponent(WorldCreationContext worldCreationContext, Optional<ResourceKey<WorldPreset>> optional, long l) {
         this.amplifiedWorldInfo = MultiLineLabel.EMPTY;
         this.settings = worldCreationContext;
         this.preset = findPreset(worldCreationContext, optional);
-        this.seed = optionalLong;
+        this.seed = l;
+    }
+
+    public WorldGenSettingsComponent(WorldCreationContext worldCreationContext, Optional<ResourceKey<WorldPreset>> optional) {
+        this.amplifiedWorldInfo = MultiLineLabel.EMPTY;
+        this.settings = worldCreationContext;
+        this.preset = findPreset(worldCreationContext, optional);
+        this.seed = WorldOptions.randomSeed();
     }
 
     private static Optional<Holder<WorldPreset>> findPreset(WorldCreationContext worldCreationContext, Optional<ResourceKey<WorldPreset>> optional) {
@@ -83,9 +90,9 @@ public class WorldGenSettingsComponent implements Renderable {
         this.font = font;
         this.width = createWorldScreen.width;
         this.seedEdit = new EditBox(this.font, this.width / 2 - 100, 60, 200, 20, Component.translatable("selectWorld.enterSeed"));
-        this.seedEdit.setValue(toString(this.seed));
+        this.seedEdit.setValue(Long.toString(this.seed));
         this.seedEdit.setResponder((string) -> {
-            this.seed = WorldOptions.parseSeed(this.seedEdit.getValue());
+            this.seed = WorldOptions.parseSeedOrElseRandom(this.seedEdit.getValue());
         });
         createWorldScreen.addWidget(this.seedEdit);
         int i = this.width / 2 - 155;
@@ -138,7 +145,7 @@ public class WorldGenSettingsComponent implements Renderable {
         this.importSettingsButton = (Button)createWorldScreen.addRenderableWidget(Button.builder(Component.translatable("selectWorld.import_worldgen_settings"), (button) -> {
             String string = TinyFileDialogs.tinyfd_openFileDialog((CharSequence)SELECT_FILE_PROMPT.getString(), (CharSequence)null, (PointerBuffer)null, (CharSequence)null, false);
             if (string != null) {
-                DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, this.settings.worldgenLoadContext());
+                DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, (HolderLookup.Provider)this.settings.worldgenLoadContext());
 
                 DataResult dataResult3;
                 try {
@@ -212,8 +219,8 @@ public class WorldGenSettingsComponent implements Renderable {
         this.settings = this.settings.withSettings(worldOptions, worldDimensions);
         this.preset = findPreset(this.settings, WorldPresets.fromSettings(worldDimensions.dimensions()));
         this.selectWorldTypeButton(true);
-        this.seed = OptionalLong.of(worldOptions.seed());
-        this.seedEdit.setValue(toString(this.seed));
+        this.seed = worldOptions.seed();
+        this.seedEdit.setValue(Long.toString(this.seed));
     }
 
     public void tick() {
@@ -248,12 +255,8 @@ public class WorldGenSettingsComponent implements Renderable {
         this.settings = worldCreationContext;
     }
 
-    private static String toString(OptionalLong optionalLong) {
-        return optionalLong.isPresent() ? Long.toString(optionalLong.getAsLong()) : "";
-    }
-
     public WorldOptions createFinalOptions(boolean bl, boolean bl2) {
-        OptionalLong optionalLong = WorldOptions.parseSeed(this.seedEdit.getValue());
+        long l = WorldOptions.parseSeedOrElseRandom(this.seedEdit.getValue());
         WorldOptions worldOptions = this.settings.options();
         if (bl || bl2) {
             worldOptions = worldOptions.withBonusChest(false);
@@ -263,7 +266,7 @@ public class WorldGenSettingsComponent implements Renderable {
             worldOptions = worldOptions.withStructures(false);
         }
 
-        return worldOptions.withSeed(optionalLong);
+        return worldOptions.withSeed(l);
     }
 
     public boolean isDebug() {

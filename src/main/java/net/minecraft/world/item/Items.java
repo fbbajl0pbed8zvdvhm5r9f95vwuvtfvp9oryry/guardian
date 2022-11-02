@@ -971,6 +971,7 @@ public class Items {
     public static final Item DONKEY_SPAWN_EGG;
     public static final Item DROWNED_SPAWN_EGG;
     public static final Item ELDER_GUARDIAN_SPAWN_EGG;
+    public static final Item ENDER_DRAGON_SPAWN_EGG;
     public static final Item ENDERMAN_SPAWN_EGG;
     public static final Item ENDERMITE_SPAWN_EGG;
     public static final Item EVOKER_SPAWN_EGG;
@@ -983,6 +984,7 @@ public class Items {
     public static final Item HOGLIN_SPAWN_EGG;
     public static final Item HORSE_SPAWN_EGG;
     public static final Item HUSK_SPAWN_EGG;
+    public static final Item IRON_GOLEM_SPAWN_EGG;
     public static final Item LLAMA_SPAWN_EGG;
     public static final Item MAGMA_CUBE_SPAWN_EGG;
     public static final Item MOOSHROOM_SPAWN_EGG;
@@ -1006,6 +1008,7 @@ public class Items {
     public static final Item SKELETON_SPAWN_EGG;
     public static final Item SKELETON_HORSE_SPAWN_EGG;
     public static final Item SLIME_SPAWN_EGG;
+    public static final Item SNOW_GOLEM_SPAWN_EGG;
     public static final Item SPIDER_SPAWN_EGG;
     public static final Item SQUID_SPAWN_EGG;
     public static final Item STRAY_SPAWN_EGG;
@@ -1020,6 +1023,7 @@ public class Items {
     public static final Item WANDERING_TRADER_SPAWN_EGG;
     public static final Item WARDEN_SPAWN_EGG;
     public static final Item WITCH_SPAWN_EGG;
+    public static final Item WITHER_SPAWN_EGG;
     public static final Item WITHER_SKELETON_SPAWN_EGG;
     public static final Item WOLF_SPAWN_EGG;
     public static final Item ZOGLIN_SPAWN_EGG;
@@ -1495,7 +1499,7 @@ public class Items {
         PURPUR_BLOCK = registerBlock(Blocks.PURPUR_BLOCK);
         PURPUR_PILLAR = registerBlock(Blocks.PURPUR_PILLAR);
         PURPUR_STAIRS = registerBlock(Blocks.PURPUR_STAIRS);
-        SPAWNER = registerBlock(new BlockItem(Blocks.SPAWNER, (new Item.Properties()).rarity(Rarity.EPIC)));
+        SPAWNER = registerBlock(Blocks.SPAWNER);
         CHEST = registerBlock(Blocks.CHEST);
         CRAFTING_TABLE = registerBlock(Blocks.CRAFTING_TABLE);
         FARMLAND = registerBlock(Blocks.FARMLAND);
@@ -2189,6 +2193,7 @@ public class Items {
         DONKEY_SPAWN_EGG = registerItem((String)"donkey_spawn_egg", new SpawnEggItem(EntityType.DONKEY, 5457209, 8811878, new Item.Properties()));
         DROWNED_SPAWN_EGG = registerItem((String)"drowned_spawn_egg", new SpawnEggItem(EntityType.DROWNED, 9433559, 7969893, new Item.Properties()));
         ELDER_GUARDIAN_SPAWN_EGG = registerItem((String)"elder_guardian_spawn_egg", new SpawnEggItem(EntityType.ELDER_GUARDIAN, 13552826, 7632531, new Item.Properties()));
+        ENDER_DRAGON_SPAWN_EGG = registerItem((String)"ender_dragon_spawn_egg", new SpawnEggItem(EntityType.ENDER_DRAGON, 1842204, 14711290, new Item.Properties()));
         ENDERMAN_SPAWN_EGG = registerItem((String)"enderman_spawn_egg", new SpawnEggItem(EntityType.ENDERMAN, 1447446, 0, new Item.Properties()));
         ENDERMITE_SPAWN_EGG = registerItem((String)"endermite_spawn_egg", new SpawnEggItem(EntityType.ENDERMITE, 1447446, 7237230, new Item.Properties()));
         EVOKER_SPAWN_EGG = registerItem((String)"evoker_spawn_egg", new SpawnEggItem(EntityType.EVOKER, 9804699, 1973274, new Item.Properties()));
@@ -2201,6 +2206,7 @@ public class Items {
         HOGLIN_SPAWN_EGG = registerItem((String)"hoglin_spawn_egg", new SpawnEggItem(EntityType.HOGLIN, 13004373, 6251620, new Item.Properties()));
         HORSE_SPAWN_EGG = registerItem((String)"horse_spawn_egg", new SpawnEggItem(EntityType.HORSE, 12623485, 15656192, new Item.Properties()));
         HUSK_SPAWN_EGG = registerItem((String)"husk_spawn_egg", new SpawnEggItem(EntityType.HUSK, 7958625, 15125652, new Item.Properties()));
+        IRON_GOLEM_SPAWN_EGG = registerItem((String)"iron_golem_spawn_egg", new SpawnEggItem(EntityType.IRON_GOLEM, 14405058, 7643954, new Item.Properties()));
         LLAMA_SPAWN_EGG = registerItem((String)"llama_spawn_egg", new SpawnEggItem(EntityType.LLAMA, 12623485, 10051392, new Item.Properties()));
         MAGMA_CUBE_SPAWN_EGG = registerItem((String)"magma_cube_spawn_egg", new SpawnEggItem(EntityType.MAGMA_CUBE, 3407872, 16579584, new Item.Properties()));
         MOOSHROOM_SPAWN_EGG = registerItem((String)"mooshroom_spawn_egg", new SpawnEggItem(EntityType.MOOSHROOM, 10489616, 12040119, new Item.Properties()));
@@ -2213,7 +2219,7 @@ public class Items {
         PIGLIN_SPAWN_EGG = registerItem((String)"piglin_spawn_egg", new SpawnEggItem(EntityType.PIGLIN, 10051392, 16380836, new Item.Properties()));
         PIGLIN_BRUTE_SPAWN_EGG = registerItem((String)"piglin_brute_spawn_egg", new SpawnEggItem(EntityType.PIGLIN_BRUTE, 5843472, 16380836, new Item.Properties()));
         PILLAGER_SPAWN_EGG = registerItem((String)"pillager_spawn_egg", new SpawnEggItem(EntityType.PILLAGER, 5451574, 9804699, new Item.Properties()));
-        POLAR_BEAR_SPAWN_EGG = registerItem((String)"polar_bear_spawn_egg", new SpawnEggItem(EntityType.POLAR_BEAR, 15921906, 9803152, new Item.Properties()));
+        POLAR_BEAR_SPAWN_EGG = registerItem((String)"polar_bear_spawn_egg", new SpawnEggItem(EntityType.POLAR_BEAR, 15658718, 14014157, new Item.Properties()));
         PUFFERFISH_SPAWN_EGG = registerItem((String)"pufferfish_spawn_egg", new SpawnEggItem(EntityType.PUFFERFISH, 16167425, 3654642, new Item.Properties()));
         RABBIT_SPAWN_EGG = registerItem((String)"rabbit_spawn_egg", new SpawnEggItem(EntityType.RABBIT, 10051392, 7555121, new Item.Properties()));
         RAVAGER_SPAWN_EGG = registerItem((String)"ravager_spawn_egg", new SpawnEggItem(EntityType.RAVAGER, 7697520, 5984329, new Item.Properties()));
@@ -2224,6 +2230,7 @@ public class Items {
         SKELETON_SPAWN_EGG = registerItem((String)"skeleton_spawn_egg", new SpawnEggItem(EntityType.SKELETON, 12698049, 4802889, new Item.Properties()));
         SKELETON_HORSE_SPAWN_EGG = registerItem((String)"skeleton_horse_spawn_egg", new SpawnEggItem(EntityType.SKELETON_HORSE, 6842447, 15066584, new Item.Properties()));
         SLIME_SPAWN_EGG = registerItem((String)"slime_spawn_egg", new SpawnEggItem(EntityType.SLIME, 5349438, 8306542, new Item.Properties()));
+        SNOW_GOLEM_SPAWN_EGG = registerItem((String)"snow_golem_spawn_egg", new SpawnEggItem(EntityType.SNOW_GOLEM, 14283506, 8496292, new Item.Properties()));
         SPIDER_SPAWN_EGG = registerItem((String)"spider_spawn_egg", new SpawnEggItem(EntityType.SPIDER, 3419431, 11013646, new Item.Properties()));
         SQUID_SPAWN_EGG = registerItem((String)"squid_spawn_egg", new SpawnEggItem(EntityType.SQUID, 2243405, 7375001, new Item.Properties()));
         STRAY_SPAWN_EGG = registerItem((String)"stray_spawn_egg", new SpawnEggItem(EntityType.STRAY, 6387319, 14543594, new Item.Properties()));
@@ -2238,6 +2245,7 @@ public class Items {
         WANDERING_TRADER_SPAWN_EGG = registerItem((String)"wandering_trader_spawn_egg", new SpawnEggItem(EntityType.WANDERING_TRADER, 4547222, 15377456, new Item.Properties()));
         WARDEN_SPAWN_EGG = registerItem((String)"warden_spawn_egg", new SpawnEggItem(EntityType.WARDEN, 1001033, 3790560, new Item.Properties()));
         WITCH_SPAWN_EGG = registerItem((String)"witch_spawn_egg", new SpawnEggItem(EntityType.WITCH, 3407872, 5349438, new Item.Properties()));
+        WITHER_SPAWN_EGG = registerItem((String)"wither_spawn_egg", new SpawnEggItem(EntityType.WITHER, 1315860, 5075616, new Item.Properties()));
         WITHER_SKELETON_SPAWN_EGG = registerItem((String)"wither_skeleton_spawn_egg", new SpawnEggItem(EntityType.WITHER_SKELETON, 1315860, 4672845, new Item.Properties()));
         WOLF_SPAWN_EGG = registerItem((String)"wolf_spawn_egg", new SpawnEggItem(EntityType.WOLF, 14144467, 13545366, new Item.Properties()));
         ZOGLIN_SPAWN_EGG = registerItem((String)"zoglin_spawn_egg", new SpawnEggItem(EntityType.ZOGLIN, 13004373, 15132390, new Item.Properties()));

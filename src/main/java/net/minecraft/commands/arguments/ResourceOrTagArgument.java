@@ -90,8 +90,8 @@ public class ResourceOrTagArgument<T> implements ArgumentType<Result<T>> {
     }
 
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        SharedSuggestionProvider.suggestResource(this.registryLookup.listTags().map(TagKey::location), suggestionsBuilder, "#");
-        return SharedSuggestionProvider.suggestResource(this.registryLookup.listElements().map(ResourceKey::location), suggestionsBuilder);
+        SharedSuggestionProvider.suggestResource(this.registryLookup.listTagIds().map(TagKey::location), suggestionsBuilder, "#");
+        return SharedSuggestionProvider.suggestResource(this.registryLookup.listElementIds().map(ResourceKey::location), suggestionsBuilder);
     }
 
     public Collection<String> getExamples() {

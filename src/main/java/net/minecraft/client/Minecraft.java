@@ -467,8 +467,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             } else {
                 this.window.setIcon(this.getIconFile("icons", "icon_16x16.png"), this.getIconFile("icons", "icon_32x32.png"));
             }
-        } catch (IOException var11) {
-            LOGGER.error((String)"Couldn't set icon", (Throwable)var11);
+        } catch (IOException var12) {
+            LOGGER.error((String)"Couldn't set icon", (Throwable)var12);
         }
 
         this.window.setFramerateLimit((Integer)this.options.framerateLimit().get());
@@ -582,8 +582,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             });
         }, false));
         if (string2 != null) {
+            ServerAddress serverAddress = new ServerAddress(string2, j);
             reloadInstance.done().thenRunAsync(() -> {
-                ConnectScreen.startConnecting(new TitleScreen(), this, new ServerAddress(string2, j), (ServerData)null);
+                ConnectScreen.startConnecting(new TitleScreen(), this, serverAddress, new ServerData(I18n.get("selectServer.defaultName"), serverAddress.toString(), false));
             }, this);
         } else if (this.shouldShowBanNotice()) {
             this.setScreen(BanNoticeScreen.create((bl) -> {
@@ -767,6 +768,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 });
             }, list);
         });
+        CreativeModeTabs.TAB_SEARCH.setSearchTreeRebuilder((list) -> {
+            this.populateSearchTree(SearchRegistry.CREATIVE_NAMES, list);
+            this.populateSearchTree(SearchRegistry.CREATIVE_TAGS, list);
+        });
     }
 
     private void onFullscreenError(int i, long l) {
@@ -905,7 +910,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             }
         }
 
-        ObjectListIterator var12 = CreativeModeTabs.TAB_SEARCH.getDisplayItems(FeatureFlags.REGISTRY.allFlags()).iterator();
+        ObjectListIterator var12 = CreativeModeTabs.TAB_SEARCH.getDisplayItems(FeatureFlags.REGISTRY.allFlags(), true).iterator();
 
         while(var12.hasNext()) {
             ItemStack itemStack = (ItemStack)var12.next();

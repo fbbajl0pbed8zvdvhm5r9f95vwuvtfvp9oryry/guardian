@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import net.minecraft.advancements.Advancement;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
@@ -17,33 +18,37 @@ import net.minecraft.resources.ResourceLocation;
 public class AdvancementProvider implements DataProvider {
     private final PackOutput.PathProvider pathProvider;
     private final List<AdvancementSubProvider> subProviders;
+    private final CompletableFuture<HolderLookup.Provider> registries;
 
-    public AdvancementProvider(PackOutput packOutput, List<AdvancementSubProvider> list) {
+    public AdvancementProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture, List<AdvancementSubProvider> list) {
         this.pathProvider = packOutput.createPathProvider(PackOutput.Target.DATA_PACK, "advancements");
         this.subProviders = list;
+        this.registries = completableFuture;
     }
 
     public CompletableFuture<?> run(CachedOutput cachedOutput) {
-        Set<ResourceLocation> set = new HashSet();
-        List<CompletableFuture<?>> list = new ArrayList();
-        Consumer<Advancement> consumer = (advancement) -> {
-            if (!set.add(advancement.getId())) {
-                throw new IllegalStateException("Duplicate advancement " + advancement.getId());
-            } else {
-                Path path = this.pathProvider.json(advancement.getId());
-                list.add(DataProvider.saveStable(cachedOutput, advancement.deconstruct().serializeToJson(), path));
+        return this.registries.thenCompose((provider) -> {
+            Set<ResourceLocation> set = new HashSet();
+            List<CompletableFuture<?>> list = new ArrayList();
+            Consumer<Advancement> consumer = (advancement) -> {
+                if (!set.add(advancement.getId())) {
+                    throw new IllegalStateException("Duplicate advancement " + advancement.getId());
+                } else {
+                    Path path = this.pathProvider.json(advancement.getId());
+                    list.add(DataProvider.saveStable(cachedOutput, advancement.deconstruct().serializeToJson(), path));
+                }
+            };
+            Iterator var6 = this.subProviders.iterator();
+
+            while(var6.hasNext()) {
+                AdvancementSubProvider advancementSubProvider = (AdvancementSubProvider)var6.next();
+                advancementSubProvider.generate(provider, consumer);
             }
-        };
-        Iterator var5 = this.subProviders.iterator();
 
-        while(var5.hasNext()) {
-            AdvancementSubProvider advancementSubProvider = (AdvancementSubProvider)var5.next();
-            advancementSubProvider.generate(consumer);
-        }
-
-        return CompletableFuture.allOf((CompletableFuture[])list.toArray((i) -> {
-            return new CompletableFuture[i];
-        }));
+            return CompletableFuture.allOf((CompletableFuture[])list.toArray((i) -> {
+                return new CompletableFuture[i];
+            }));
+        });
     }
 
     public final String getName() {

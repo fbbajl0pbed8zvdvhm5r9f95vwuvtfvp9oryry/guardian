@@ -159,8 +159,8 @@ public abstract class LavaFluid extends FlowingFluid {
         levelAccessor.levelEvent(1501, blockPos, 0);
     }
 
-    protected boolean canConvertToSource() {
-        return false;
+    protected boolean canConvertToSource(Level level) {
+        return level.getGameRules().getBoolean(GameRules.RULE_LAVA_SOURCE_CONVERSION);
     }
 
     protected void spreadTo(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, Direction direction, FluidState fluidState) {

@@ -15,6 +15,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.Vec3i;
 import net.minecraft.data.worldgen.Pools;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -188,169 +189,175 @@ public class JigsawPlacement {
             Iterator var15 = structurePoolElement.getShuffledJigsawBlocks(this.structureTemplateManager, blockPos, rotation, this.random).iterator();
 
             while(true) {
-                while(true) {
-                    while(true) {
-                        label93:
-                        while(var15.hasNext()) {
-                            StructureTemplate.StructureBlockInfo structureBlockInfo = (StructureTemplate.StructureBlockInfo)var15.next();
-                            Direction direction = JigsawBlock.getFrontFacing(structureBlockInfo.state);
-                            BlockPos blockPos2 = structureBlockInfo.pos;
-                            BlockPos blockPos3 = blockPos2.relative(direction);
-                            int k = blockPos2.getY() - j;
-                            int l = -1;
-                            ResourceLocation resourceLocation = new ResourceLocation(structureBlockInfo.nbt.getString("pool"));
-                            Optional<StructureTemplatePool> optional = this.pools.getOptional(resourceLocation);
-                            if (optional.isPresent() && (((StructureTemplatePool)optional.get()).size() != 0 || Objects.equals(resourceLocation, Pools.EMPTY.location()))) {
-                                ResourceLocation resourceLocation2 = ((StructureTemplatePool)optional.get()).getFallback();
-                                Optional<StructureTemplatePool> optional2 = this.pools.getOptional(resourceLocation2);
-                                if (optional2.isPresent() && (((StructureTemplatePool)optional2.get()).size() != 0 || Objects.equals(resourceLocation2, Pools.EMPTY.location()))) {
-                                    boolean bl3 = boundingBox.isInside(blockPos3);
-                                    MutableObject mutableObject4;
-                                    if (bl3) {
-                                        mutableObject4 = mutableObject2;
-                                        if (mutableObject2.getValue() == null) {
-                                            mutableObject2.setValue(Shapes.create(AABB.of(boundingBox)));
-                                        }
-                                    } else {
-                                        mutableObject4 = mutableObject;
+                label129:
+                while(var15.hasNext()) {
+                    StructureTemplate.StructureBlockInfo structureBlockInfo = (StructureTemplate.StructureBlockInfo)var15.next();
+                    Direction direction = JigsawBlock.getFrontFacing(structureBlockInfo.state);
+                    BlockPos blockPos2 = structureBlockInfo.pos;
+                    BlockPos blockPos3 = blockPos2.relative(direction);
+                    int k = blockPos2.getY() - j;
+                    int l = -1;
+                    ResourceKey<StructureTemplatePool> resourceKey = readPoolName(structureBlockInfo);
+                    Optional<? extends Holder<StructureTemplatePool>> optional = this.pools.getHolder(resourceKey);
+                    if (optional.isEmpty()) {
+                        JigsawPlacement.LOGGER.warn((String)"Empty or non-existent pool: {}", (Object)resourceKey.location());
+                    } else {
+                        Holder<StructureTemplatePool> holder = (Holder)optional.get();
+                        if (((StructureTemplatePool)holder.value()).size() == 0 && !holder.is(Pools.EMPTY)) {
+                            JigsawPlacement.LOGGER.warn((String)"Empty or non-existent pool: {}", (Object)resourceKey.location());
+                        } else {
+                            Holder<StructureTemplatePool> holder2 = ((StructureTemplatePool)holder.value()).getFallback();
+                            if (((StructureTemplatePool)holder2.value()).size() == 0 && !holder2.is(Pools.EMPTY)) {
+                                JigsawPlacement.LOGGER.warn("Empty or non-existent fallback pool: {}", holder2.unwrapKey().map((resourceKeyx) -> {
+                                    return resourceKeyx.location().toString();
+                                }).orElse("<unregistered>"));
+                            } else {
+                                boolean bl3 = boundingBox.isInside(blockPos3);
+                                MutableObject mutableObject4;
+                                if (bl3) {
+                                    mutableObject4 = mutableObject2;
+                                    if (mutableObject2.getValue() == null) {
+                                        mutableObject2.setValue(Shapes.create(AABB.of(boundingBox)));
+                                    }
+                                } else {
+                                    mutableObject4 = mutableObject;
+                                }
+
+                                List<StructurePoolElement> list = Lists.newArrayList();
+                                if (i != this.maxDepth) {
+                                    list.addAll(((StructureTemplatePool)holder.value()).getShuffledTemplates(this.random));
+                                }
+
+                                list.addAll(((StructureTemplatePool)holder2.value()).getShuffledTemplates(this.random));
+                                Iterator var29 = list.iterator();
+
+                                while(var29.hasNext()) {
+                                    StructurePoolElement structurePoolElement2 = (StructurePoolElement)var29.next();
+                                    if (structurePoolElement2 == EmptyPoolElement.INSTANCE) {
+                                        break;
                                     }
 
-                                    List<StructurePoolElement> list = Lists.newArrayList();
-                                    if (i != this.maxDepth) {
-                                        list.addAll(((StructureTemplatePool)optional.get()).getShuffledTemplates(this.random));
-                                    }
+                                    Iterator var31 = Rotation.getShuffled(this.random).iterator();
 
-                                    list.addAll(((StructureTemplatePool)optional2.get()).getShuffledTemplates(this.random));
-                                    Iterator var29 = list.iterator();
-
-                                    while(var29.hasNext()) {
-                                        StructurePoolElement structurePoolElement2 = (StructurePoolElement)var29.next();
-                                        if (structurePoolElement2 == EmptyPoolElement.INSTANCE) {
-                                            break;
-                                        }
-
-                                        Iterator var31 = Rotation.getShuffled(this.random).iterator();
-
-                                        label133:
-                                        while(var31.hasNext()) {
-                                            Rotation rotation2 = (Rotation)var31.next();
-                                            List<StructureTemplate.StructureBlockInfo> list2 = structurePoolElement2.getShuffledJigsawBlocks(this.structureTemplateManager, BlockPos.ZERO, rotation2, this.random);
-                                            BoundingBox boundingBox2 = structurePoolElement2.getBoundingBox(this.structureTemplateManager, BlockPos.ZERO, rotation2);
-                                            int n;
-                                            if (bl && boundingBox2.getYSpan() <= 16) {
-                                                n = list2.stream().mapToInt((structureBlockInfox) -> {
-                                                    if (!boundingBox2.isInside(structureBlockInfox.pos.relative(JigsawBlock.getFrontFacing(structureBlockInfox.state)))) {
-                                                        return 0;
-                                                    } else {
-                                                        ResourceLocation resourceLocation = new ResourceLocation(structureBlockInfox.nbt.getString("pool"));
-                                                        Optional<StructureTemplatePool> optional = this.pools.getOptional(resourceLocation);
-                                                        Optional<StructureTemplatePool> optional2 = optional.flatMap((structureTemplatePool) -> {
-                                                            return this.pools.getOptional(structureTemplatePool.getFallback());
-                                                        });
-                                                        int i = (Integer)optional.map((structureTemplatePool) -> {
-                                                            return structureTemplatePool.getMaxSize(this.structureTemplateManager);
-                                                        }).orElse(0);
-                                                        int j = (Integer)optional2.map((structureTemplatePool) -> {
-                                                            return structureTemplatePool.getMaxSize(this.structureTemplateManager);
-                                                        }).orElse(0);
-                                                        return Math.max(i, j);
-                                                    }
-                                                }).max().orElse(0);
-                                            } else {
-                                                n = 0;
-                                            }
-
-                                            Iterator var36 = list2.iterator();
-
-                                            StructureTemplatePool.Projection projection2;
-                                            boolean bl4;
-                                            int p;
-                                            int q;
-                                            int s;
-                                            BoundingBox boundingBox4;
-                                            BlockPos blockPos6;
-                                            int v;
-                                            do {
-                                                StructureTemplate.StructureBlockInfo structureBlockInfo2;
-                                                do {
-                                                    if (!var36.hasNext()) {
-                                                        continue label133;
-                                                    }
-
-                                                    structureBlockInfo2 = (StructureTemplate.StructureBlockInfo)var36.next();
-                                                } while(!JigsawBlock.canAttach(structureBlockInfo, structureBlockInfo2));
-
-                                                BlockPos blockPos4 = structureBlockInfo2.pos;
-                                                BlockPos blockPos5 = blockPos3.subtract(blockPos4);
-                                                BoundingBox boundingBox3 = structurePoolElement2.getBoundingBox(this.structureTemplateManager, blockPos5, rotation2);
-                                                int o = boundingBox3.minY();
-                                                projection2 = structurePoolElement2.getProjection();
-                                                bl4 = projection2 == StructureTemplatePool.Projection.RIGID;
-                                                p = blockPos4.getY();
-                                                q = k - p + JigsawBlock.getFrontFacing(structureBlockInfo.state).getStepY();
-                                                if (bl2 && bl4) {
-                                                    s = j + q;
+                                    label125:
+                                    while(var31.hasNext()) {
+                                        Rotation rotation2 = (Rotation)var31.next();
+                                        List<StructureTemplate.StructureBlockInfo> list2 = structurePoolElement2.getShuffledJigsawBlocks(this.structureTemplateManager, BlockPos.ZERO, rotation2, this.random);
+                                        BoundingBox boundingBox2 = structurePoolElement2.getBoundingBox(this.structureTemplateManager, BlockPos.ZERO, rotation2);
+                                        int n;
+                                        if (bl && boundingBox2.getYSpan() <= 16) {
+                                            n = list2.stream().mapToInt((structureBlockInfox) -> {
+                                                if (!boundingBox2.isInside(structureBlockInfox.pos.relative(JigsawBlock.getFrontFacing(structureBlockInfox.state)))) {
+                                                    return 0;
                                                 } else {
-                                                    if (l == -1) {
-                                                        l = this.chunkGenerator.getFirstFreeHeight(blockPos2.getX(), blockPos2.getZ(), Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor, randomState);
-                                                    }
+                                                    ResourceKey<StructureTemplatePool> resourceKey = readPoolName(structureBlockInfox);
+                                                    Optional<? extends Holder<StructureTemplatePool>> optional = this.pools.getHolder(resourceKey);
+                                                    Optional<Holder<StructureTemplatePool>> optional2 = optional.map((holder) -> {
+                                                        return ((StructureTemplatePool)holder.value()).getFallback();
+                                                    });
+                                                    int i = (Integer)optional.map((holder) -> {
+                                                        return ((StructureTemplatePool)holder.value()).getMaxSize(this.structureTemplateManager);
+                                                    }).orElse(0);
+                                                    int j = (Integer)optional2.map((holder) -> {
+                                                        return ((StructureTemplatePool)holder.value()).getMaxSize(this.structureTemplateManager);
+                                                    }).orElse(0);
+                                                    return Math.max(i, j);
+                                                }
+                                            }).max().orElse(0);
+                                        } else {
+                                            n = 0;
+                                        }
 
-                                                    s = l - p;
+                                        Iterator var36 = list2.iterator();
+
+                                        StructureTemplatePool.Projection projection2;
+                                        boolean bl4;
+                                        int p;
+                                        int q;
+                                        int s;
+                                        BoundingBox boundingBox4;
+                                        BlockPos blockPos6;
+                                        int v;
+                                        do {
+                                            StructureTemplate.StructureBlockInfo structureBlockInfo2;
+                                            do {
+                                                if (!var36.hasNext()) {
+                                                    continue label125;
                                                 }
 
-                                                int t = s - o;
-                                                boundingBox4 = boundingBox3.moved(0, t, 0);
-                                                blockPos6 = blockPos5.offset(0, t, 0);
-                                                if (n > 0) {
-                                                    v = Math.max(n + 1, boundingBox4.maxY() - boundingBox4.minY());
-                                                    boundingBox4.encapsulate(new BlockPos(boundingBox4.minX(), boundingBox4.minY() + v, boundingBox4.minZ()));
-                                                }
-                                            } while(Shapes.joinIsNotEmpty((VoxelShape)mutableObject4.getValue(), Shapes.create(AABB.of(boundingBox4).deflate(0.25)), BooleanOp.ONLY_SECOND));
+                                                structureBlockInfo2 = (StructureTemplate.StructureBlockInfo)var36.next();
+                                            } while(!JigsawBlock.canAttach(structureBlockInfo, structureBlockInfo2));
 
-                                            mutableObject4.setValue(Shapes.joinUnoptimized((VoxelShape)mutableObject4.getValue(), Shapes.create(AABB.of(boundingBox4)), BooleanOp.ONLY_FIRST));
-                                            v = poolElementStructurePiece.getGroundLevelDelta();
-                                            int x;
-                                            if (bl4) {
-                                                x = v - q;
-                                            } else {
-                                                x = structurePoolElement2.getGroundLevelDelta();
-                                            }
-
-                                            PoolElementStructurePiece poolElementStructurePiece2 = new PoolElementStructurePiece(this.structureTemplateManager, structurePoolElement2, blockPos6, x, rotation2, boundingBox4);
-                                            int ab;
-                                            if (bl2) {
-                                                ab = j + k;
-                                            } else if (bl4) {
-                                                ab = s + p;
+                                            BlockPos blockPos4 = structureBlockInfo2.pos;
+                                            BlockPos blockPos5 = blockPos3.subtract(blockPos4);
+                                            BoundingBox boundingBox3 = structurePoolElement2.getBoundingBox(this.structureTemplateManager, blockPos5, rotation2);
+                                            int o = boundingBox3.minY();
+                                            projection2 = structurePoolElement2.getProjection();
+                                            bl4 = projection2 == StructureTemplatePool.Projection.RIGID;
+                                            p = blockPos4.getY();
+                                            q = k - p + JigsawBlock.getFrontFacing(structureBlockInfo.state).getStepY();
+                                            if (bl2 && bl4) {
+                                                s = j + q;
                                             } else {
                                                 if (l == -1) {
                                                     l = this.chunkGenerator.getFirstFreeHeight(blockPos2.getX(), blockPos2.getZ(), Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor, randomState);
                                                 }
 
-                                                ab = l + q / 2;
+                                                s = l - p;
                                             }
 
-                                            poolElementStructurePiece.addJunction(new JigsawJunction(blockPos3.getX(), ab - k + v, blockPos3.getZ(), q, projection2));
-                                            poolElementStructurePiece2.addJunction(new JigsawJunction(blockPos2.getX(), ab - p + x, blockPos2.getZ(), -q, projection));
-                                            this.pieces.add(poolElementStructurePiece2);
-                                            if (i + 1 <= this.maxDepth) {
-                                                this.placing.addLast(new PieceState(poolElementStructurePiece2, mutableObject4, i + 1));
+                                            int t = s - o;
+                                            boundingBox4 = boundingBox3.moved(0, t, 0);
+                                            blockPos6 = blockPos5.offset(0, t, 0);
+                                            if (n > 0) {
+                                                v = Math.max(n + 1, boundingBox4.maxY() - boundingBox4.minY());
+                                                boundingBox4.encapsulate(new BlockPos(boundingBox4.minX(), boundingBox4.minY() + v, boundingBox4.minZ()));
                                             }
-                                            continue label93;
+                                        } while(Shapes.joinIsNotEmpty((VoxelShape)mutableObject4.getValue(), Shapes.create(AABB.of(boundingBox4).deflate(0.25)), BooleanOp.ONLY_SECOND));
+
+                                        mutableObject4.setValue(Shapes.joinUnoptimized((VoxelShape)mutableObject4.getValue(), Shapes.create(AABB.of(boundingBox4)), BooleanOp.ONLY_FIRST));
+                                        v = poolElementStructurePiece.getGroundLevelDelta();
+                                        int x;
+                                        if (bl4) {
+                                            x = v - q;
+                                        } else {
+                                            x = structurePoolElement2.getGroundLevelDelta();
                                         }
+
+                                        PoolElementStructurePiece poolElementStructurePiece2 = new PoolElementStructurePiece(this.structureTemplateManager, structurePoolElement2, blockPos6, x, rotation2, boundingBox4);
+                                        int ab;
+                                        if (bl2) {
+                                            ab = j + k;
+                                        } else if (bl4) {
+                                            ab = s + p;
+                                        } else {
+                                            if (l == -1) {
+                                                l = this.chunkGenerator.getFirstFreeHeight(blockPos2.getX(), blockPos2.getZ(), Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor, randomState);
+                                            }
+
+                                            ab = l + q / 2;
+                                        }
+
+                                        poolElementStructurePiece.addJunction(new JigsawJunction(blockPos3.getX(), ab - k + v, blockPos3.getZ(), q, projection2));
+                                        poolElementStructurePiece2.addJunction(new JigsawJunction(blockPos2.getX(), ab - p + x, blockPos2.getZ(), -q, projection));
+                                        this.pieces.add(poolElementStructurePiece2);
+                                        if (i + 1 <= this.maxDepth) {
+                                            this.placing.addLast(new PieceState(poolElementStructurePiece2, mutableObject4, i + 1));
+                                        }
+                                        continue label129;
                                     }
-                                } else {
-                                    JigsawPlacement.LOGGER.warn((String)"Empty or non-existent fallback pool: {}", (Object)resourceLocation2);
                                 }
-                            } else {
-                                JigsawPlacement.LOGGER.warn((String)"Empty or non-existent pool: {}", (Object)resourceLocation);
                             }
                         }
-
-                        return;
                     }
                 }
+
+                return;
             }
+        }
+
+        private static ResourceKey<StructureTemplatePool> readPoolName(StructureTemplate.StructureBlockInfo structureBlockInfo) {
+            return ResourceKey.create(Registry.TEMPLATE_POOL_REGISTRY, new ResourceLocation(structureBlockInfo.nbt.getString("pool")));
         }
     }
 

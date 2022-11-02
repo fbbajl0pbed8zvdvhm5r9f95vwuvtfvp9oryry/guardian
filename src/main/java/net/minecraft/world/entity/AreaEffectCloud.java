@@ -371,7 +371,7 @@ public class AreaEffectCloud extends Entity {
 
         if (compoundTag.contains("Particle", 8)) {
             try {
-                this.setParticle(ParticleArgument.readParticle(new StringReader(compoundTag.getString("Particle")), (HolderLookup)HolderLookup.forRegistry(Registry.PARTICLE_TYPE)));
+                this.setParticle(ParticleArgument.readParticle(new StringReader(compoundTag.getString("Particle")), (HolderLookup)Registry.PARTICLE_TYPE.asLookup()));
             } catch (CommandSyntaxException var5) {
                 LOGGER.warn((String)"Couldn't load custom particle {}", (Object)compoundTag.getString("Particle"), (Object)var5);
             }

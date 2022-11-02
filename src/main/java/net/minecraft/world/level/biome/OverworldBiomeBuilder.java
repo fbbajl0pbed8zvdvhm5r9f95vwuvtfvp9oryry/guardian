@@ -4,7 +4,10 @@ import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.SharedConstants;
-import net.minecraft.data.BuiltinRegistries;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
+import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.data.worldgen.TerrainProvider;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.CubicSpline;
@@ -76,46 +79,50 @@ public final class OverworldBiomeBuilder {
     }
 
     protected void addBiomes(Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> consumer) {
-        if (!SharedConstants.debugGenerateSquareTerrainWithoutNoise) {
+        if (SharedConstants.debugGenerateSquareTerrainWithoutNoise) {
+            this.addDebugBiomes(consumer);
+        } else {
             this.addOffCoastBiomes(consumer);
             this.addInlandBiomes(consumer);
             this.addUndergroundBiomes(consumer);
-        } else {
-            DensityFunctions.Spline.Coordinate coordinate = new DensityFunctions.Spline.Coordinate(BuiltinRegistries.DENSITY_FUNCTION.getHolderOrThrow(NoiseRouterData.CONTINENTS));
-            DensityFunctions.Spline.Coordinate coordinate2 = new DensityFunctions.Spline.Coordinate(BuiltinRegistries.DENSITY_FUNCTION.getHolderOrThrow(NoiseRouterData.EROSION));
-            DensityFunctions.Spline.Coordinate coordinate3 = new DensityFunctions.Spline.Coordinate(BuiltinRegistries.DENSITY_FUNCTION.getHolderOrThrow(NoiseRouterData.RIDGES_FOLDED));
-            consumer.accept(Pair.of(Climate.parameters(this.FULL_RANGE, this.FULL_RANGE, this.FULL_RANGE, this.FULL_RANGE, Climate.Parameter.point(0.0F), this.FULL_RANGE, 0.01F), Biomes.PLAINS));
-            CubicSpline<?, ?> cubicSpline = TerrainProvider.buildErosionOffsetSpline(coordinate2, coordinate3, -0.15F, 0.0F, 0.0F, 0.1F, 0.0F, -0.03F, false, false, ToFloatFunction.IDENTITY);
-            float[] var8;
-            int var9;
-            int var10;
-            float g;
-            if (cubicSpline instanceof CubicSpline.Multipoint) {
-                CubicSpline.Multipoint<?, ?> multipoint = (CubicSpline.Multipoint)cubicSpline;
-                ResourceKey<Biome> resourceKey = Biomes.DESERT;
-                var8 = multipoint.locations();
-                var9 = var8.length;
-
-                for(var10 = 0; var10 < var9; ++var10) {
-                    g = var8[var10];
-                    consumer.accept(Pair.of(Climate.parameters(this.FULL_RANGE, this.FULL_RANGE, this.FULL_RANGE, Climate.Parameter.point(g), Climate.Parameter.point(0.0F), this.FULL_RANGE, 0.0F), resourceKey));
-                    resourceKey = resourceKey == Biomes.DESERT ? Biomes.BADLANDS : Biomes.DESERT;
-                }
-            }
-
-            CubicSpline<?, ?> cubicSpline2 = TerrainProvider.overworldOffset(coordinate, coordinate2, coordinate3, false);
-            if (cubicSpline2 instanceof CubicSpline.Multipoint) {
-                CubicSpline.Multipoint<?, ?> multipoint2 = (CubicSpline.Multipoint)cubicSpline2;
-                var8 = multipoint2.locations();
-                var9 = var8.length;
-
-                for(var10 = 0; var10 < var9; ++var10) {
-                    g = var8[var10];
-                    consumer.accept(Pair.of(Climate.parameters(this.FULL_RANGE, this.FULL_RANGE, Climate.Parameter.point(g), this.FULL_RANGE, Climate.Parameter.point(0.0F), this.FULL_RANGE, 0.0F), Biomes.SNOWY_TAIGA));
-                }
-            }
-
         }
+    }
+
+    private void addDebugBiomes(Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> consumer) {
+        HolderLookup.Provider provider = VanillaRegistries.createLookup();
+        HolderGetter<DensityFunction> holderGetter = provider.lookupOrThrow(Registry.DENSITY_FUNCTION_REGISTRY);
+        DensityFunctions.Spline.Coordinate coordinate = new DensityFunctions.Spline.Coordinate(holderGetter.getOrThrow(NoiseRouterData.CONTINENTS));
+        DensityFunctions.Spline.Coordinate coordinate2 = new DensityFunctions.Spline.Coordinate(holderGetter.getOrThrow(NoiseRouterData.EROSION));
+        DensityFunctions.Spline.Coordinate coordinate3 = new DensityFunctions.Spline.Coordinate(holderGetter.getOrThrow(NoiseRouterData.RIDGES_FOLDED));
+        consumer.accept(Pair.of(Climate.parameters(this.FULL_RANGE, this.FULL_RANGE, this.FULL_RANGE, this.FULL_RANGE, Climate.Parameter.point(0.0F), this.FULL_RANGE, 0.01F), Biomes.PLAINS));
+        CubicSpline<?, ?> cubicSpline = TerrainProvider.buildErosionOffsetSpline(coordinate2, coordinate3, -0.15F, 0.0F, 0.0F, 0.1F, 0.0F, -0.03F, false, false, ToFloatFunction.IDENTITY);
+        float[] var10;
+        int var11;
+        int var12;
+        float g;
+        if (cubicSpline instanceof CubicSpline.Multipoint<?, ?> multipoint) {
+            ResourceKey<Biome> resourceKey = Biomes.DESERT;
+            var10 = multipoint.locations();
+            var11 = var10.length;
+
+            for(var12 = 0; var12 < var11; ++var12) {
+                g = var10[var12];
+                consumer.accept(Pair.of(Climate.parameters(this.FULL_RANGE, this.FULL_RANGE, this.FULL_RANGE, Climate.Parameter.point(g), Climate.Parameter.point(0.0F), this.FULL_RANGE, 0.0F), resourceKey));
+                resourceKey = resourceKey == Biomes.DESERT ? Biomes.BADLANDS : Biomes.DESERT;
+            }
+        }
+
+        CubicSpline<?, ?> cubicSpline2 = TerrainProvider.overworldOffset(coordinate, coordinate2, coordinate3, false);
+        if (cubicSpline2 instanceof CubicSpline.Multipoint<?, ?> multipoint2) {
+            var10 = multipoint2.locations();
+            var11 = var10.length;
+
+            for(var12 = 0; var12 < var11; ++var12) {
+                g = var10[var12];
+                consumer.accept(Pair.of(Climate.parameters(this.FULL_RANGE, this.FULL_RANGE, Climate.Parameter.point(g), this.FULL_RANGE, Climate.Parameter.point(0.0F), this.FULL_RANGE, 0.0F), Biomes.SNOWY_TAIGA));
+            }
+        }
+
     }
 
     private void addOffCoastBiomes(Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> consumer) {

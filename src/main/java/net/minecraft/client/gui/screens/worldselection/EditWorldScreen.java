@@ -26,6 +26,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -103,7 +104,7 @@ public class EditWorldScreen extends Screen {
 
                 try {
                     RegistryAccess.Frozen frozen = worldStem.registries().compositeAccess();
-                    DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, frozen);
+                    DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, (HolderLookup.Provider)frozen);
                     DataResult<JsonElement> dataResult = WorldGenSettings.encode(dynamicOps, worldStem.worldData().worldGenOptions(), (RegistryAccess)frozen);
                     dataResult2 = dataResult.flatMap((jsonElement) -> {
                         Path path = this.levelAccess.getLevelPath(LevelResource.ROOT).resolve("worldgen_settings_export.json");

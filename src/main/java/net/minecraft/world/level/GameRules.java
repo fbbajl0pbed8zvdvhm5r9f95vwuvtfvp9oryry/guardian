@@ -69,6 +69,13 @@ public class GameRules {
     public static final Key<BooleanValue> RULE_FORGIVE_DEAD_PLAYERS;
     public static final Key<BooleanValue> RULE_UNIVERSAL_ANGER;
     public static final Key<IntegerValue> RULE_PLAYERS_SLEEPING_PERCENTAGE;
+    public static final Key<BooleanValue> RULE_BLOCK_EXPLOSION_DROP_DECAY;
+    public static final Key<BooleanValue> RULE_MOB_EXPLOSION_DROP_DECAY;
+    public static final Key<BooleanValue> RULE_TNT_EXPLOSION_DROP_DECAY;
+    public static final Key<IntegerValue> RULE_SNOW_ACCUMULATION_HEIGHT;
+    public static final Key<BooleanValue> RULE_WATER_SOURCE_CONVERSION;
+    public static final Key<BooleanValue> RULE_LAVA_SOURCE_CONVERSION;
+    public static final Key<BooleanValue> RULE_GLOBAL_SOUND_EVENTS;
     private final Map<Key<?>, Value<?>> rules;
 
     private static <T extends Value<T>> Key<T> register(String string, Category category, Type<T> type) {
@@ -206,6 +213,13 @@ public class GameRules {
         RULE_FORGIVE_DEAD_PLAYERS = register("forgiveDeadPlayers", GameRules.Category.MOBS, GameRules.BooleanValue.create(true));
         RULE_UNIVERSAL_ANGER = register("universalAnger", GameRules.Category.MOBS, GameRules.BooleanValue.create(false));
         RULE_PLAYERS_SLEEPING_PERCENTAGE = register("playersSleepingPercentage", GameRules.Category.PLAYER, GameRules.IntegerValue.create(100));
+        RULE_BLOCK_EXPLOSION_DROP_DECAY = register("blockExplosionDropDecay", GameRules.Category.DROPS, GameRules.BooleanValue.create(true));
+        RULE_MOB_EXPLOSION_DROP_DECAY = register("mobExplosionDropDecay", GameRules.Category.DROPS, GameRules.BooleanValue.create(true));
+        RULE_TNT_EXPLOSION_DROP_DECAY = register("tntExplosionDropDecay", GameRules.Category.DROPS, GameRules.BooleanValue.create(false));
+        RULE_SNOW_ACCUMULATION_HEIGHT = register("snowAccumulationHeight", GameRules.Category.UPDATES, GameRules.IntegerValue.create(1));
+        RULE_WATER_SOURCE_CONVERSION = register("waterSourceConversion", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true));
+        RULE_LAVA_SOURCE_CONVERSION = register("lavaSourceConversion", GameRules.Category.UPDATES, GameRules.BooleanValue.create(false));
+        RULE_GLOBAL_SOUND_EVENTS = register("globalSoundEvents", GameRules.Category.MISC, GameRules.BooleanValue.create(true));
     }
 
     public static final class Key<T extends Value<T>> {

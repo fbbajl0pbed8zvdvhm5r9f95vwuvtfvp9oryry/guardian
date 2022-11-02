@@ -1,59 +1,66 @@
 package net.minecraft.commands;
 
-import java.util.Optional;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.flag.FeatureFlagSet;
 
-public final class CommandBuildContext {
-    private final RegistryAccess registryAccess;
-    private final FeatureFlagSet enabledFeatures;
-    MissingTagAccessPolicy missingTagAccessPolicy;
+public interface CommandBuildContext {
+    <T> HolderLookup<T> holderLookup(ResourceKey<? extends Registry<T>> var1);
 
-    public CommandBuildContext(RegistryAccess registryAccess, FeatureFlagSet featureFlagSet) {
-        this.missingTagAccessPolicy = CommandBuildContext.MissingTagAccessPolicy.FAIL;
-        this.registryAccess = registryAccess;
-        this.enabledFeatures = featureFlagSet;
-    }
-
-    public void missingTagAccessPolicy(MissingTagAccessPolicy missingTagAccessPolicy) {
-        this.missingTagAccessPolicy = missingTagAccessPolicy;
-    }
-
-    public <T> HolderLookup<T> holderLookup(ResourceKey<? extends Registry<T>> resourceKey) {
-        HolderLookup.RegistryLookup<T> registryLookup = new HolderLookup.RegistryLookup<T>(this.registryAccess.registryOrThrow(resourceKey)) {
-            public Optional<HolderSet.Named<T>> get(TagKey<T> tagKey) {
-                Optional var10000;
-                switch (CommandBuildContext.this.missingTagAccessPolicy) {
-                    case FAIL:
-                        var10000 = this.registry.getTag(tagKey);
-                        break;
-                    case CREATE_NEW:
-                        var10000 = Optional.of(this.registry.getOrCreateTag(tagKey));
-                        break;
-                    case RETURN_EMPTY:
-                        Optional<HolderSet.Named<T>> optional = this.registry.getTag(tagKey);
-                        var10000 = Optional.of((HolderSet.Named)optional.orElseGet(() -> {
-                            return HolderSet.emptyNamed(this.registry, tagKey);
-                        }));
-                        break;
-                    default:
-                        throw new IncompatibleClassChangeError();
-                }
-
-                return var10000;
+    static CommandBuildContext simple(final HolderLookup.Provider provider, final FeatureFlagSet featureFlagSet) {
+        return new CommandBuildContext() {
+            public <T> HolderLookup<T> holderLookup(ResourceKey<? extends Registry<T>> resourceKey) {
+                return provider.lookupOrThrow(resourceKey).filterFeatures(featureFlagSet);
             }
         };
-        return registryLookup.filterFeatures(this.enabledFeatures);
+    }
+
+    static Configurable configurable(final RegistryAccess registryAccess, final FeatureFlagSet featureFlagSet) {
+        return new Configurable() {
+            MissingTagAccessPolicy missingTagAccessPolicy;
+
+            {
+                this.missingTagAccessPolicy = CommandBuildContext.MissingTagAccessPolicy.FAIL;
+            }
+
+            public void missingTagAccessPolicy(MissingTagAccessPolicy missingTagAccessPolicy) {
+                this.missingTagAccessPolicy = missingTagAccessPolicy;
+            }
+
+            public <T> HolderLookup<T> holderLookup(ResourceKey<? extends Registry<T>> resourceKey) {
+                Registry<T> registry = registryAccess.registryOrThrow(resourceKey);
+                final HolderLookup.RegistryLookup<T> registryLookup = registry.asLookup();
+                final HolderLookup.RegistryLookup<T> registryLookup2 = registry.asTagAddingLookup();
+                HolderLookup.RegistryLookup<T> registryLookup3 = new HolderLookup.RegistryLookup.Delegate<T>() {
+                    protected HolderLookup.RegistryLookup<T> parent() {
+                        HolderLookup.RegistryLookup var10000;
+                        switch (missingTagAccessPolicy) {
+                            case FAIL:
+                                var10000 = registryLookup;
+                                break;
+                            case CREATE_NEW:
+                                var10000 = registryLookup2;
+                                break;
+                            default:
+                                throw new IncompatibleClassChangeError();
+                        }
+
+                        return var10000;
+                    }
+                };
+                return registryLookup3.filterFeatures(featureFlagSet);
+            }
+        };
+    }
+
+    public interface Configurable extends CommandBuildContext {
+        void missingTagAccessPolicy(MissingTagAccessPolicy var1);
     }
 
     public static enum MissingTagAccessPolicy {
         CREATE_NEW,
-        RETURN_EMPTY,
         FAIL;
     }
 }

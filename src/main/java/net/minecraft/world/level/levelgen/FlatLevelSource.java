@@ -5,12 +5,14 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
@@ -21,22 +23,31 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 
 public class FlatLevelSource extends ChunkGenerator {
     public static final Codec<FlatLevelSource> CODEC = RecordCodecBuilder.create((instance) -> {
-        return commonCodec(instance).and((App)FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(FlatLevelSource::settings)).apply(instance, (App)instance.stable(FlatLevelSource::new));
+        return instance.group(FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(FlatLevelSource::settings)).apply(instance, (App)instance.stable(FlatLevelSource::new));
     });
     private final FlatLevelGeneratorSettings settings;
 
-    public FlatLevelSource(Registry<StructureSet> registry, FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
-        Optional var10002 = flatLevelGeneratorSettings.structureOverrides();
-        FixedBiomeSource var10003 = new FixedBiomeSource(flatLevelGeneratorSettings.getBiome());
+    public FlatLevelSource(FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
+        FixedBiomeSource var10001 = new FixedBiomeSource(flatLevelGeneratorSettings.getBiome());
         Objects.requireNonNull(flatLevelGeneratorSettings);
-        super(registry, var10002, var10003, Util.memoize(flatLevelGeneratorSettings::adjustGenerationSettings));
+        super(var10001, Util.memoize(flatLevelGeneratorSettings::adjustGenerationSettings));
         this.settings = flatLevelGeneratorSettings;
+    }
+
+    public ChunkGeneratorStructureState createState(HolderLookup<StructureSet> holderLookup, RandomState randomState, long l) {
+        Stream<Holder<StructureSet>> stream = (Stream)this.settings.structureOverrides().map(HolderSet::stream).orElseGet(() -> {
+            return holderLookup.listElements().map((reference) -> {
+                return reference;
+            });
+        });
+        return ChunkGeneratorStructureState.createForFlat(randomState, l, this.biomeSource, stream);
     }
 
     protected Codec<? extends ChunkGenerator> codec() {

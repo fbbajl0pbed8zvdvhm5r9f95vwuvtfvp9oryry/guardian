@@ -18,9 +18,9 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.Registry;
-import net.minecraft.data.BuiltinRegistries;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -97,7 +97,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         }).codec();
     }
 
-    static record PresetInstance(Preset preset, Registry<Biome> biomes) {
+    static record PresetInstance(Preset preset, HolderGetter<Biome> biomes) {
         public static final MapCodec<PresetInstance> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
             return instance.group(ResourceLocation.CODEC.flatXmap((resourceLocation) -> {
                 return (DataResult)Optional.ofNullable((Preset)MultiNoiseBiomeSource.Preset.BY_NAME.get(resourceLocation)).map(DataResult::success).orElseGet(() -> {
@@ -105,12 +105,12 @@ public class MultiNoiseBiomeSource extends BiomeSource {
                 });
             }, (preset) -> {
                 return DataResult.success(preset.name);
-            }).fieldOf("preset").stable().forGetter(PresetInstance::preset), RegistryOps.retrieveRegistry(Registry.BIOME_REGISTRY).forGetter(PresetInstance::biomes)).apply(instance, (App)instance.stable(PresetInstance::new));
+            }).fieldOf("preset").stable().forGetter(PresetInstance::preset), RegistryOps.retrieveGetter(Registry.BIOME_REGISTRY)).apply(instance, (App)instance.stable(PresetInstance::new));
         });
 
-        PresetInstance(Preset preset, Registry<Biome> registry) {
+        PresetInstance(Preset preset, HolderGetter<Biome> holderGetter) {
             this.preset = preset;
-            this.biomes = registry;
+            this.biomes = holderGetter;
         }
 
         public MultiNoiseBiomeSource biomeSource() {
@@ -121,28 +121,28 @@ public class MultiNoiseBiomeSource extends BiomeSource {
             return this.preset;
         }
 
-        public Registry<Biome> biomes() {
+        public HolderGetter<Biome> biomes() {
             return this.biomes;
         }
     }
 
     public static class Preset {
         static final Map<ResourceLocation, Preset> BY_NAME = Maps.newHashMap();
-        public static final Preset NETHER = new Preset(new ResourceLocation("nether"), (registry) -> {
-            return new Climate.ParameterList(ImmutableList.of(Pair.of(Climate.parameters(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), registry.getOrCreateHolderOrThrow(Biomes.NETHER_WASTES)), Pair.of(Climate.parameters(0.0F, -0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), registry.getOrCreateHolderOrThrow(Biomes.SOUL_SAND_VALLEY)), Pair.of(Climate.parameters(0.4F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), registry.getOrCreateHolderOrThrow(Biomes.CRIMSON_FOREST)), Pair.of(Climate.parameters(0.0F, 0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.375F), registry.getOrCreateHolderOrThrow(Biomes.WARPED_FOREST)), Pair.of(Climate.parameters(-0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.175F), registry.getOrCreateHolderOrThrow(Biomes.BASALT_DELTAS))));
+        public static final Preset NETHER = new Preset(new ResourceLocation("nether"), (holderGetter) -> {
+            return new Climate.ParameterList(ImmutableList.of(Pair.of(Climate.parameters(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), holderGetter.getOrThrow(Biomes.NETHER_WASTES)), Pair.of(Climate.parameters(0.0F, -0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), holderGetter.getOrThrow(Biomes.SOUL_SAND_VALLEY)), Pair.of(Climate.parameters(0.4F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), holderGetter.getOrThrow(Biomes.CRIMSON_FOREST)), Pair.of(Climate.parameters(0.0F, 0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.375F), holderGetter.getOrThrow(Biomes.WARPED_FOREST)), Pair.of(Climate.parameters(-0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.175F), holderGetter.getOrThrow(Biomes.BASALT_DELTAS))));
         });
-        public static final Preset OVERWORLD = new Preset(new ResourceLocation("overworld"), (registry) -> {
+        public static final Preset OVERWORLD = new Preset(new ResourceLocation("overworld"), (holderGetter) -> {
             ImmutableList.Builder<Pair<Climate.ParameterPoint, Holder<Biome>>> builder = ImmutableList.builder();
             (new OverworldBiomeBuilder()).addBiomes((pair) -> {
-                Objects.requireNonNull(registry);
-                builder.add((Object)pair.mapSecond(registry::getOrCreateHolderOrThrow));
+                Objects.requireNonNull(holderGetter);
+                builder.add((Object)pair.mapSecond(holderGetter::getOrThrow));
             });
             return new Climate.ParameterList(builder.build());
         });
         final ResourceLocation name;
-        private final Function<Registry<Biome>, Climate.ParameterList<Holder<Biome>>> parameterSource;
+        private final Function<HolderGetter<Biome>, Climate.ParameterList<Holder<Biome>>> parameterSource;
 
-        public Preset(ResourceLocation resourceLocation, Function<Registry<Biome>, Climate.ParameterList<Holder<Biome>>> function) {
+        public Preset(ResourceLocation resourceLocation, Function<HolderGetter<Biome>, Climate.ParameterList<Holder<Biome>>> function) {
             this.name = resourceLocation;
             this.parameterSource = function;
             BY_NAME.put(resourceLocation, this);
@@ -160,16 +160,16 @@ public class MultiNoiseBiomeSource extends BiomeSource {
             return new MultiNoiseBiomeSource(parameterList, bl ? Optional.of(presetInstance) : Optional.empty());
         }
 
-        public MultiNoiseBiomeSource biomeSource(Registry<Biome> registry, boolean bl) {
-            return this.biomeSource(new PresetInstance(this, registry), bl);
+        public MultiNoiseBiomeSource biomeSource(HolderGetter<Biome> holderGetter, boolean bl) {
+            return this.biomeSource(new PresetInstance(this, holderGetter), bl);
         }
 
-        public MultiNoiseBiomeSource biomeSource(Registry<Biome> registry) {
-            return this.biomeSource(registry, true);
+        public MultiNoiseBiomeSource biomeSource(HolderGetter<Biome> holderGetter) {
+            return this.biomeSource(holderGetter, true);
         }
 
-        public Stream<ResourceKey<Biome>> possibleBiomes() {
-            return this.biomeSource(BuiltinRegistries.BIOME).possibleBiomes().stream().flatMap((holder) -> {
+        public Stream<ResourceKey<Biome>> possibleBiomes(HolderGetter<Biome> holderGetter) {
+            return this.biomeSource(holderGetter).possibleBiomes().stream().flatMap((holder) -> {
                 return holder.unwrapKey().stream();
             });
         }

@@ -5,13 +5,13 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.function.BiFunction;
-import net.minecraft.Util;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.InclusiveRange;
 import net.minecraft.util.random.SimpleWeightedRandomList;
 
 public record SpawnData(CompoundTag entityToSpawn, Optional<CustomSpawnRules> customSpawnRules) {
+    public static final String ENTITY_TAG = "entity";
     public static final Codec<SpawnData> CODEC = RecordCodecBuilder.create((instance) -> {
         return instance.group(CompoundTag.CODEC.fieldOf("entity").forGetter((spawnData) -> {
             return spawnData.entityToSpawn;
@@ -20,17 +20,21 @@ public record SpawnData(CompoundTag entityToSpawn, Optional<CustomSpawnRules> cu
         })).apply(instance, (BiFunction)(SpawnData::new));
     });
     public static final Codec<SimpleWeightedRandomList<SpawnData>> LIST_CODEC;
-    public static final String DEFAULT_TYPE = "minecraft:pig";
 
     public SpawnData() {
-        this((CompoundTag)Util.make(new CompoundTag(), (compoundTag) -> {
-            compoundTag.putString("id", "minecraft:pig");
-        }), Optional.empty());
+        this(new CompoundTag(), Optional.empty());
     }
 
     public SpawnData(CompoundTag compoundTag, Optional<CustomSpawnRules> optional) {
-        ResourceLocation resourceLocation = ResourceLocation.tryParse(compoundTag.getString("id"));
-        compoundTag.putString("id", resourceLocation != null ? resourceLocation.toString() : "minecraft:pig");
+        if (compoundTag.contains("id")) {
+            ResourceLocation resourceLocation = ResourceLocation.tryParse(compoundTag.getString("id"));
+            if (resourceLocation != null) {
+                compoundTag.putString("id", resourceLocation.toString());
+            } else {
+                compoundTag.remove("id");
+            }
+        }
+
         this.entityToSpawn = compoundTag;
         this.customSpawnRules = optional;
     }

@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -43,19 +44,17 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
                 return InteractionResult.SUCCESS;
             } else {
                 ItemStack itemStack = player.getItemInHand(interactionHand);
-                return itemStack.is(ItemTags.BOOKSHELF_BOOKS) ? tryAddBook(blockState, level, blockPos, player, chiseledBookShelfBlockEntity2, itemStack) : tryRemoveBook(blockState, level, blockPos, player, chiseledBookShelfBlockEntity2);
+                return itemStack.is(ItemTags.BOOKSHELF_BOOKS) ? tryAddBook(level, blockPos, player, chiseledBookShelfBlockEntity2, itemStack) : tryRemoveBook(level, blockPos, player, chiseledBookShelfBlockEntity2);
             }
         } else {
             return InteractionResult.PASS;
         }
     }
 
-    private static InteractionResult tryRemoveBook(BlockState blockState, Level level, BlockPos blockPos, Player player, ChiseledBookShelfBlockEntity chiseledBookShelfBlockEntity) {
+    private static InteractionResult tryRemoveBook(Level level, BlockPos blockPos, Player player, ChiseledBookShelfBlockEntity chiseledBookShelfBlockEntity) {
         if (!chiseledBookShelfBlockEntity.isEmpty()) {
             ItemStack itemStack = chiseledBookShelfBlockEntity.removeBook();
             level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
-            int i = chiseledBookShelfBlockEntity.bookCount();
-            level.setBlock(blockPos, (BlockState)((BlockState)blockState.setValue(BOOKS_STORED, i)).setValue(LAST_INTERACTION_BOOK_SLOT, i + 1), 3);
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
             if (!player.getInventory().add(itemStack)) {
                 player.drop(itemStack, false);
@@ -65,17 +64,16 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
         return InteractionResult.CONSUME;
     }
 
-    private static InteractionResult tryAddBook(BlockState blockState, Level level, BlockPos blockPos, Player player, ChiseledBookShelfBlockEntity chiseledBookShelfBlockEntity, ItemStack itemStack) {
-        if (!chiseledBookShelfBlockEntity.isFull()) {
-            chiseledBookShelfBlockEntity.addBook(itemStack.split(1));
+    private static InteractionResult tryAddBook(Level level, BlockPos blockPos, Player player, ChiseledBookShelfBlockEntity chiseledBookShelfBlockEntity, ItemStack itemStack) {
+        if (chiseledBookShelfBlockEntity.addBook(itemStack.split(1))) {
             level.playSound((Player)null, (BlockPos)blockPos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
             if (player.isCreative()) {
                 itemStack.grow(1);
             }
 
-            int i = chiseledBookShelfBlockEntity.bookCount();
-            level.setBlock(blockPos, (BlockState)((BlockState)blockState.setValue(BOOKS_STORED, i)).setValue(LAST_INTERACTION_BOOK_SLOT, i), 3);
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
+        } else {
+            itemStack.grow(1);
         }
 
         return InteractionResult.CONSUME;
@@ -94,11 +92,10 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
             BlockEntity blockEntity = level.getBlockEntity(blockPos);
             if (blockEntity instanceof ChiseledBookShelfBlockEntity) {
                 ChiseledBookShelfBlockEntity chiseledBookShelfBlockEntity = (ChiseledBookShelfBlockEntity)blockEntity;
-
-                for(ItemStack itemStack = chiseledBookShelfBlockEntity.removeBook(); !itemStack.isEmpty(); itemStack = chiseledBookShelfBlockEntity.removeBook()) {
+                List<ItemStack> list = chiseledBookShelfBlockEntity.removeAllBooksWithoutBlockStateUpdate();
+                list.forEach((itemStack) -> {
                     Containers.dropItemStack(level, (double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ(), itemStack);
-                }
-
+                });
                 level.updateNeighbourForOutputSignal(blockPos, this);
             }
 

@@ -21,7 +21,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.CollisionGetter;
-import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -92,7 +91,7 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
                 }
 
                 Vec3 vec3 = blockPos.getCenter();
-                level.explode((Entity)null, DamageSource.badRespawnPointExplosion(vec3), (ExplosionDamageCalculator)null, vec3, 5.0F, true, Explosion.BlockInteraction.DESTROY);
+                level.explode((Entity)null, DamageSource.badRespawnPointExplosion(vec3), (ExplosionDamageCalculator)null, vec3, 5.0F, true, Level.ExplosionInteraction.BLOCK);
                 return InteractionResult.SUCCESS;
             } else if ((Boolean)blockState.getValue(OCCUPIED)) {
                 if (!this.kickVillagerOutOfBed(level, blockPos)) {

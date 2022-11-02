@@ -15,6 +15,7 @@ import com.mojang.brigadier.tree.RootCommandNode;
 import com.mojang.logging.LogUtils;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
@@ -26,7 +27,10 @@ import net.minecraft.Util;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.commands.synchronization.ArgumentUtils;
 import net.minecraft.commands.synchronization.SuggestionProviders;
-import net.minecraft.data.BuiltinRegistries;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
+import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.gametest.framework.TestCommand;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
@@ -35,6 +39,7 @@ import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.commands.AdvancementCommands;
 import net.minecraft.server.commands.AttributeCommand;
 import net.minecraft.server.commands.BanIpCommands;
@@ -107,8 +112,8 @@ import net.minecraft.server.commands.WhitelistCommand;
 import net.minecraft.server.commands.WorldBorderCommand;
 import net.minecraft.server.commands.data.DataCommands;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
-import net.minecraft.world.flag.FeatureFlags;
 import org.slf4j.Logger;
 
 public class Commands {
@@ -227,7 +232,6 @@ public class Commands {
             return "/" + string;
         });
 
-        byte var19;
         try {
             byte var18;
             try {
@@ -261,32 +265,30 @@ public class Commands {
                 var18 = 0;
                 return var18;
             } catch (Exception var15) {
-            }
+                MutableComponent mutableComponent2 = Component.literal(var15.getMessage() == null ? var15.getClass().getName() : var15.getMessage());
+                if (LOGGER.isDebugEnabled()) {
+                    LOGGER.error((String)"Command exception: /{}", (Object)string, (Object)var15);
+                    StackTraceElement[] stackTraceElements = var15.getStackTrace();
 
-            MutableComponent mutableComponent2 = Component.literal(var15.getMessage() == null ? var15.getClass().getName() : var15.getMessage());
-            if (LOGGER.isDebugEnabled()) {
-                LOGGER.error((String)"Command exception: /{}", (Object)string, (Object)var15);
-                StackTraceElement[] stackTraceElements = var15.getStackTrace();
-
-                for(int j = 0; j < Math.min(stackTraceElements.length, 3); ++j) {
-                    mutableComponent2.append("\n\n").append(stackTraceElements[j].getMethodName()).append("\n ").append(stackTraceElements[j].getFileName()).append(":").append(String.valueOf(stackTraceElements[j].getLineNumber()));
+                    for(int j = 0; j < Math.min(stackTraceElements.length, 3); ++j) {
+                        mutableComponent2.append("\n\n").append(stackTraceElements[j].getMethodName()).append("\n ").append(stackTraceElements[j].getFileName()).append(":").append(String.valueOf(stackTraceElements[j].getLineNumber()));
+                    }
                 }
-            }
 
-            commandSourceStack.sendFailure(Component.translatable("command.failed").withStyle((style) -> {
-                return style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, mutableComponent2));
-            }));
-            if (SharedConstants.IS_RUNNING_IN_IDE) {
-                commandSourceStack.sendFailure(Component.literal(Util.describeError(var15)));
-                LOGGER.error((String)"'/{}' threw an exception", (Object)string, (Object)var15);
-            }
+                commandSourceStack.sendFailure(Component.translatable("command.failed").withStyle((style) -> {
+                    return style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, mutableComponent2));
+                }));
+                if (SharedConstants.IS_RUNNING_IN_IDE) {
+                    commandSourceStack.sendFailure(Component.literal(Util.describeError(var15)));
+                    LOGGER.error((String)"'/{}' threw an exception", (Object)string, (Object)var15);
+                }
 
-            var19 = 0;
+                byte var19 = 0;
+                return var19;
+            }
         } finally {
             commandSourceStack.getServer().getProfiler().pop();
         }
-
-        return var19;
     }
 
     public void sendCommands(ServerPlayer serverPlayer) {
@@ -369,9 +371,28 @@ public class Commands {
         }
     }
 
+    public static CommandBuildContext createValidationContext(final HolderLookup.Provider provider) {
+        return new CommandBuildContext() {
+            public <T> HolderLookup<T> holderLookup(ResourceKey<? extends Registry<T>> resourceKey) {
+                final HolderLookup.RegistryLookup<T> registryLookup = provider.lookupOrThrow(resourceKey);
+                return new HolderLookup.Delegate<T>(registryLookup) {
+                    public Optional<HolderSet.Named<T>> get(TagKey<T> tagKey) {
+                        return Optional.of(this.getOrThrow(tagKey));
+                    }
+
+                    public HolderSet.Named<T> getOrThrow(TagKey<T> tagKey) {
+                        Optional<HolderSet.Named<T>> optional = registryLookup.get(tagKey);
+                        return (HolderSet.Named)optional.orElseGet(() -> {
+                            return HolderSet.emptyNamed(registryLookup, tagKey);
+                        });
+                    }
+                };
+            }
+        };
+    }
+
     public static void validate() {
-        CommandBuildContext commandBuildContext = new CommandBuildContext(BuiltinRegistries.createAccess(), FeatureFlags.REGISTRY.allFlags());
-        commandBuildContext.missingTagAccessPolicy(CommandBuildContext.MissingTagAccessPolicy.RETURN_EMPTY);
+        CommandBuildContext commandBuildContext = createValidationContext(VanillaRegistries.createLookup());
         CommandDispatcher<CommandSourceStack> commandDispatcher = (new Commands(Commands.CommandSelection.ALL, commandBuildContext)).getDispatcher();
         RootCommandNode<CommandSourceStack> rootCommandNode = commandDispatcher.getRoot();
         commandDispatcher.findAmbiguities((commandNode, commandNode2, commandNode3, collection) -> {

@@ -11,11 +11,15 @@ import java.util.stream.Stream;
 import net.minecraft.resources.ResourceKey;
 import org.slf4j.Logger;
 
-public interface RegistryAccess {
+public interface RegistryAccess extends HolderLookup.Provider {
     Logger LOGGER = LogUtils.getLogger();
     Frozen EMPTY = (new ImmutableRegistryAccess(Map.of())).freeze();
 
     <E> Optional<Registry<E>> registry(ResourceKey<? extends Registry<? extends E>> var1);
+
+    default <T> Optional<HolderLookup.RegistryLookup<T>> lookup(ResourceKey<? extends Registry<? extends T>> resourceKey) {
+        return this.registry(resourceKey).map(Registry::asLookup);
+    }
 
     default <E> Registry<E> registryOrThrow(ResourceKey<? extends Registry<? extends E>> resourceKey) {
         return (Registry)this.registry(resourceKey).orElseThrow(() -> {

@@ -14,7 +14,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
@@ -89,7 +88,7 @@ public class EndCrystal extends Entity {
                 this.remove(Entity.RemovalReason.KILLED);
                 if (!damageSource.isExplosion()) {
                     DamageSource damageSource2 = damageSource.getEntity() != null ? DamageSource.explosion(this, damageSource.getEntity()) : null;
-                    this.level.explode(this, damageSource2, (ExplosionDamageCalculator)null, this.getX(), this.getY(), this.getZ(), 6.0F, false, Explosion.BlockInteraction.DESTROY);
+                    this.level.explode(this, damageSource2, (ExplosionDamageCalculator)null, this.getX(), this.getY(), this.getZ(), 6.0F, false, Level.ExplosionInteraction.BLOCK);
                 }
 
                 this.onDestroyedBy(damageSource);

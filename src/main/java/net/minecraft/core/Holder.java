@@ -32,14 +32,10 @@ public interface Holder<T> {
 
     Kind kind();
 
-    boolean isValidInRegistry(Registry<T> var1);
+    boolean canSerializeIn(HolderOwner<T> var1);
 
     static <T> Holder<T> direct(T object) {
         return new Direct(object);
-    }
-
-    static <T> Holder<T> hackyErase(Holder<? extends T> holder) {
-        return holder;
     }
 
     public static record Direct<T>(T value) implements Holder<T> {
@@ -83,7 +79,7 @@ public interface Holder<T> {
             return "Direct{" + this.value + "}";
         }
 
-        public boolean isValidInRegistry(Registry<T> registry) {
+        public boolean canSerializeIn(HolderOwner<T> holderOwner) {
             return true;
         }
 
@@ -97,7 +93,7 @@ public interface Holder<T> {
     }
 
     public static class Reference<T> implements Holder<T> {
-        private final Registry<T> registry;
+        private final HolderOwner<T> owner;
         private Set<TagKey<T>> tags = Set.of();
         private final Type type;
         @Nullable
@@ -105,26 +101,26 @@ public interface Holder<T> {
         @Nullable
         private T value;
 
-        private Reference(Type type, Registry<T> registry, @Nullable ResourceKey<T> resourceKey, @Nullable T object) {
-            this.registry = registry;
+        private Reference(Type type, HolderOwner<T> holderOwner, @Nullable ResourceKey<T> resourceKey, @Nullable T object) {
+            this.owner = holderOwner;
             this.type = type;
             this.key = resourceKey;
             this.value = object;
         }
 
-        public static <T> Reference<T> createStandAlone(Registry<T> registry, ResourceKey<T> resourceKey) {
-            return new Reference(Holder.Reference.Type.STAND_ALONE, registry, resourceKey, (Object)null);
+        public static <T> Reference<T> createStandAlone(HolderOwner<T> holderOwner, ResourceKey<T> resourceKey) {
+            return new Reference(Holder.Reference.Type.STAND_ALONE, holderOwner, resourceKey, (Object)null);
         }
 
         /** @deprecated */
         @Deprecated
-        public static <T> Reference<T> createIntrusive(Registry<T> registry, @Nullable T object) {
-            return new Reference(Holder.Reference.Type.INTRUSIVE, registry, (ResourceKey)null, object);
+        public static <T> Reference<T> createIntrusive(HolderOwner<T> holderOwner, @Nullable T object) {
+            return new Reference(Holder.Reference.Type.INTRUSIVE, holderOwner, (ResourceKey)null, object);
         }
 
         public ResourceKey<T> key() {
             if (this.key == null) {
-                throw new IllegalStateException("Trying to access unbound value '" + this.value + "' from registry " + this.registry);
+                throw new IllegalStateException("Trying to access unbound value '" + this.value + "' from registry " + this.owner);
             } else {
                 return this.key;
             }
@@ -132,7 +128,7 @@ public interface Holder<T> {
 
         public T value() {
             if (this.value == null) {
-                throw new IllegalStateException("Trying to access unbound value '" + this.key + "' from registry " + this.registry);
+                throw new IllegalStateException("Trying to access unbound value '" + this.key + "' from registry " + this.owner);
             } else {
                 return this.value;
             }
@@ -154,8 +150,8 @@ public interface Holder<T> {
             return predicate.test(this.key());
         }
 
-        public boolean isValidInRegistry(Registry<T> registry) {
-            return this.registry == registry;
+        public boolean canSerializeIn(HolderOwner<T> holderOwner) {
+            return this.owner.canSerializeIn(holderOwner);
         }
 
         public Either<ResourceKey<T>, T> unwrap() {
@@ -172,17 +168,6 @@ public interface Holder<T> {
 
         public boolean isBound() {
             return this.key != null && this.value != null;
-        }
-
-        void bind(ResourceKey<T> resourceKey, T object) {
-            if (this.key != null && resourceKey != this.key) {
-                throw new IllegalStateException("Can't change holder key: existing=" + this.key + ", new=" + resourceKey);
-            } else if (this.type == Holder.Reference.Type.INTRUSIVE && this.value != object) {
-                throw new IllegalStateException("Can't change holder " + resourceKey + " value: existing=" + this.value + ", new=" + object);
-            } else {
-                this.key = resourceKey;
-                this.value = object;
-            }
         }
 
         void bindKey(ResourceKey<T> resourceKey) {

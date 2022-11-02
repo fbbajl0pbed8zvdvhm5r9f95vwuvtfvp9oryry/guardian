@@ -40,6 +40,10 @@ public enum EquipmentSlot {
         return this.name;
     }
 
+    public boolean isArmor() {
+        return this.type == EquipmentSlot.Type.ARMOR;
+    }
+
     public static EquipmentSlot byName(String string) {
         EquipmentSlot[] var1 = values();
         int var2 = var1.length;

@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
@@ -96,7 +97,7 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
                 while(var4.hasNext()) {
                     Map.Entry<ResourceLocation, TextureAtlasSprite> entry = (Map.Entry)var4.next();
                     TextureAtlasSprite textureAtlasSprite = (TextureAtlasSprite)entry.getValue();
-                    writer.write(String.format("%s\tx=%d\ty=%d\tw=%d\th=%d%n", entry.getKey(), textureAtlasSprite.getX(), textureAtlasSprite.getY(), textureAtlasSprite.contents().width(), textureAtlasSprite.contents().height()));
+                    writer.write(String.format(Locale.ROOT, "%s\tx=%d\ty=%d\tw=%d\th=%d%n", entry.getKey(), textureAtlasSprite.getX(), textureAtlasSprite.getY(), textureAtlasSprite.contents().width(), textureAtlasSprite.contents().height()));
                 }
             } catch (Throwable var8) {
                 if (writer != null) {

@@ -20,6 +20,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
@@ -29,7 +30,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
@@ -42,7 +42,6 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
-import net.minecraft.world.level.levelgen.structure.StructureSet;
 import org.slf4j.Logger;
 
 public class DedicatedServerProperties extends Settings<DedicatedServerProperties> {
@@ -147,7 +146,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         this.enforceSecureProfile = this.get("enforce-secure-profile", true);
         String string = this.get("level-seed", "");
         boolean bl = this.get("generate-structures", true);
-        long l = WorldOptions.parseSeed(string).orElse(RandomSource.create().nextLong());
+        long l = WorldOptions.parseSeedOrElseRandom(string);
         this.worldOptions = new WorldOptions(l, bl, false);
         this.worldDimensionData = new WorldDimensionData((JsonObject)this.get("generator-settings", (stringx) -> {
             return GsonHelper.parse(!stringx.isEmpty() ? stringx : "{}");
@@ -256,14 +255,13 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
             });
             WorldDimensions worldDimensions = ((WorldPreset)holder.value()).createWorldDimensions();
             if (holder.is(WorldPresets.FLAT)) {
-                RegistryOps<JsonElement> registryOps = RegistryOps.create(JsonOps.INSTANCE, registryAccess);
-                DataResult var9 = FlatLevelGeneratorSettings.CODEC.parse(new Dynamic(registryOps, this.generatorSettings()));
+                RegistryOps<JsonElement> registryOps = RegistryOps.create(JsonOps.INSTANCE, (HolderLookup.Provider)registryAccess);
+                DataResult var8 = FlatLevelGeneratorSettings.CODEC.parse(new Dynamic(registryOps, this.generatorSettings()));
                 Logger var10001 = DedicatedServerProperties.LOGGER;
                 Objects.requireNonNull(var10001);
-                Optional<FlatLevelGeneratorSettings> optional = var9.resultOrPartial(var10001::error);
+                Optional<FlatLevelGeneratorSettings> optional = var8.resultOrPartial(var10001::error);
                 if (optional.isPresent()) {
-                    Registry<StructureSet> registry2 = registryAccess.registryOrThrow(Registry.STRUCTURE_SET_REGISTRY);
-                    return worldDimensions.replaceOverworldGenerator(registryAccess, new FlatLevelSource(registry2, (FlatLevelGeneratorSettings)optional.get()));
+                    return worldDimensions.replaceOverworldGenerator(registryAccess, new FlatLevelSource((FlatLevelGeneratorSettings)optional.get()));
                 }
             }
 

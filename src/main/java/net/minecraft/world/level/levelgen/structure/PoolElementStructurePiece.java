@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
@@ -51,7 +52,7 @@ public class PoolElementStructurePiece extends StructurePiece {
         this.structureTemplateManager = structurePieceSerializationContext.structureTemplateManager();
         this.position = new BlockPos(compoundTag.getInt("PosX"), compoundTag.getInt("PosY"), compoundTag.getInt("PosZ"));
         this.groundLevelDelta = compoundTag.getInt("ground_level_delta");
-        DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, structurePieceSerializationContext.registryAccess());
+        DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, (HolderLookup.Provider)structurePieceSerializationContext.registryAccess());
         DataResult var10001 = StructurePoolElement.CODEC.parse(dynamicOps, compoundTag.getCompound("pool_element"));
         Logger var10002 = LOGGER;
         Objects.requireNonNull(var10002);
@@ -72,7 +73,7 @@ public class PoolElementStructurePiece extends StructurePiece {
         compoundTag.putInt("PosY", this.position.getY());
         compoundTag.putInt("PosZ", this.position.getZ());
         compoundTag.putInt("ground_level_delta", this.groundLevelDelta);
-        DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, structurePieceSerializationContext.registryAccess());
+        DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, (HolderLookup.Provider)structurePieceSerializationContext.registryAccess());
         DataResult var10000 = StructurePoolElement.CODEC.encodeStart(dynamicOps, this.element);
         Logger var10001 = LOGGER;
         Objects.requireNonNull(var10001);

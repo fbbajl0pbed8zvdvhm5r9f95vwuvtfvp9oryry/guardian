@@ -5,7 +5,6 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Lifecycle;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenCustomHashMap;
@@ -91,7 +90,7 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         }
     }
 
-    public Holder<T> registerMapping(int i, ResourceKey<T> resourceKey, T object, Lifecycle lifecycle) {
+    public Holder.Reference<T> registerMapping(int i, ResourceKey<T> resourceKey, T object, Lifecycle lifecycle) {
         this.validateWrite(resourceKey);
         Validate.notNull(resourceKey);
         Validate.notNull(object);
@@ -113,7 +112,7 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
             reference2.bindKey(resourceKey);
         } else {
             reference2 = (Holder.Reference)this.byKey.computeIfAbsent(resourceKey, (resourceKeyx) -> {
-                return Holder.Reference.createStandAlone(this, resourceKeyx);
+                return Holder.Reference.createStandAlone(this.holderOwner(), resourceKeyx);
             });
         }
 
@@ -133,7 +132,7 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return reference2;
     }
 
-    public Holder<T> register(ResourceKey<T> resourceKey, T object, Lifecycle lifecycle) {
+    public Holder.Reference<T> register(ResourceKey<T> resourceKey, T object, Lifecycle lifecycle) {
         return this.registerMapping(this.nextId, resourceKey, object, lifecycle);
     }
 
@@ -169,33 +168,15 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return Optional.ofNullable((Holder.Reference)this.byKey.get(resourceKey));
     }
 
-    public Holder.Reference<T> getOrCreateHolderOrThrow(ResourceKey<T> resourceKey) {
+    Holder.Reference<T> getOrCreateHolderOrThrow(ResourceKey<T> resourceKey) {
         return (Holder.Reference)this.byKey.computeIfAbsent(resourceKey, (resourceKeyx) -> {
             if (this.unregisteredIntrusiveHolders != null) {
                 throw new IllegalStateException("This registry can't create new holders without value");
             } else {
                 this.validateWrite(resourceKeyx);
-                return Holder.Reference.createStandAlone(this, resourceKeyx);
+                return Holder.Reference.createStandAlone(this.holderOwner(), resourceKeyx);
             }
         });
-    }
-
-    public DataResult<Holder.Reference<T>> getOrCreateHolder(ResourceKey<T> resourceKey) {
-        Holder.Reference<T> reference = (Holder.Reference)this.byKey.get(resourceKey);
-        if (reference == null) {
-            if (this.unregisteredIntrusiveHolders != null) {
-                return DataResult.error("This registry can't create new holders without value (requested key: " + resourceKey + ")");
-            }
-
-            if (this.frozen) {
-                return DataResult.error("Registry is already frozen (requested key: " + resourceKey + ")");
-            }
-
-            reference = Holder.Reference.createStandAlone(this, resourceKey);
-            this.byKey.put(resourceKey, reference);
-        }
-
-        return DataResult.success(reference);
     }
 
     public int size() {
@@ -264,7 +245,7 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     }
 
     private HolderSet.Named<T> createTag(TagKey<T> tagKey) {
-        return new HolderSet.Named(this, tagKey);
+        return new HolderSet.Named(this.holderOwner(), tagKey);
     }
 
     public Stream<TagKey<T>> getTagNames() {
@@ -275,8 +256,8 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return this.byKey.isEmpty();
     }
 
-    public Optional<Holder<T>> getRandom(RandomSource randomSource) {
-        return Util.getRandomSafe(this.holdersInOrder(), randomSource).map(Holder::hackyErase);
+    public Optional<Holder.Reference<T>> getRandom(RandomSource randomSource) {
+        return Util.getRandomSafe(this.holdersInOrder(), randomSource);
     }
 
     public boolean containsKey(ResourceLocation resourceLocation) {
@@ -323,7 +304,7 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         } else {
             this.validateWrite();
             return (Holder.Reference)this.unregisteredIntrusiveHolders.computeIfAbsent(object, (objectx) -> {
-                return Holder.Reference.createIntrusive(this, objectx);
+                return Holder.Reference.createIntrusive(this.asLookup(), objectx);
             });
         }
     }
@@ -342,7 +323,7 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
 
             while(var4.hasNext()) {
                 Holder<T> holder = (Holder)var4.next();
-                if (!holder.isValidInRegistry(this)) {
+                if (!holder.canSerializeIn(this.asLookup())) {
                     throw new IllegalStateException("Can't create named set " + tagKey + " containing value " + holder + " from outside registry " + this);
                 }
 
@@ -377,6 +358,27 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         this.byKey.values().forEach((reference) -> {
             reference.bindTags(Set.of());
         });
+    }
+
+    public HolderGetter<T> createRegistrationLookup() {
+        this.validateWrite();
+        return new HolderGetter<T>() {
+            public Optional<Holder.Reference<T>> get(ResourceKey<T> resourceKey) {
+                return Optional.of(this.getOrThrow(resourceKey));
+            }
+
+            public Holder.Reference<T> getOrThrow(ResourceKey<T> resourceKey) {
+                return MappedRegistry.this.getOrCreateHolderOrThrow(resourceKey);
+            }
+
+            public Optional<HolderSet.Named<T>> get(TagKey<T> tagKey) {
+                return Optional.of(this.getOrThrow(tagKey));
+            }
+
+            public HolderSet.Named<T> getOrThrow(TagKey<T> tagKey) {
+                return MappedRegistry.this.getOrCreateTag(tagKey);
+            }
+        };
     }
 }
 

@@ -11,7 +11,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
-import net.minecraft.data.worldgen.ProcessorLists;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
@@ -27,6 +26,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 public abstract class StructurePoolElement {
     public static final Codec<StructurePoolElement> CODEC;
+    private static final Holder<StructureProcessorList> EMPTY;
     @Nullable
     private volatile StructureTemplatePool.Projection projection;
 
@@ -77,7 +77,7 @@ public abstract class StructurePoolElement {
 
     public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String string) {
         return (projection) -> {
-            return new LegacySinglePoolElement(Either.left(new ResourceLocation(string)), ProcessorLists.EMPTY, projection);
+            return new LegacySinglePoolElement(Either.left(new ResourceLocation(string)), EMPTY, projection);
         };
     }
 
@@ -89,7 +89,7 @@ public abstract class StructurePoolElement {
 
     public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String string) {
         return (projection) -> {
-            return new SinglePoolElement(Either.left(new ResourceLocation(string)), ProcessorLists.EMPTY, projection);
+            return new SinglePoolElement(Either.left(new ResourceLocation(string)), EMPTY, projection);
         };
     }
 
@@ -115,6 +115,7 @@ public abstract class StructurePoolElement {
 
     static {
         CODEC = Registry.STRUCTURE_POOL_ELEMENT.byNameCodec().dispatch("element_type", StructurePoolElement::getType, StructurePoolElementType::codec);
+        EMPTY = Holder.direct(new StructureProcessorList(List.of()));
     }
 }
 

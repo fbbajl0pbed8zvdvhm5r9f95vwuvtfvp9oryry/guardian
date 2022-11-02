@@ -13,7 +13,7 @@ import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
@@ -30,53 +30,58 @@ import org.slf4j.Logger;
 public abstract class TagsProvider<T> implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
     protected final PackOutput.PathProvider pathProvider;
-    protected final Registry<T> registry;
+    protected final CompletableFuture<HolderLookup.Provider> lookupProvider;
+    protected final ResourceKey<? extends Registry<T>> registryKey;
     private final Map<ResourceLocation, TagBuilder> builders = Maps.newLinkedHashMap();
 
-    protected TagsProvider(PackOutput packOutput, Registry<T> registry) {
-        this.pathProvider = packOutput.createPathProvider(PackOutput.Target.DATA_PACK, TagManager.getTagDir(registry.key()));
-        this.registry = registry;
+    protected TagsProvider(PackOutput packOutput, ResourceKey<? extends Registry<T>> resourceKey, CompletableFuture<HolderLookup.Provider> completableFuture) {
+        this.pathProvider = packOutput.createPathProvider(PackOutput.Target.DATA_PACK, TagManager.getTagDir(resourceKey));
+        this.lookupProvider = completableFuture;
+        this.registryKey = resourceKey;
     }
 
     public final String getName() {
-        return "Tags for " + this.registry.key().location();
+        return "Tags for " + this.registryKey.location();
     }
 
-    protected abstract void addTags();
+    protected abstract void addTags(HolderLookup.Provider var1);
 
     public CompletableFuture<?> run(CachedOutput cachedOutput) {
-        this.builders.clear();
-        this.addTags();
-        return CompletableFuture.allOf((CompletableFuture[])this.builders.entrySet().stream().map((entry) -> {
-            ResourceLocation resourceLocation = (ResourceLocation)entry.getKey();
-            TagBuilder tagBuilder = (TagBuilder)entry.getValue();
-            List<TagEntry> list = tagBuilder.build();
-            List<TagEntry> list2 = list.stream().filter((tagEntry) -> {
-                Registry var10001 = this.registry;
-                Objects.requireNonNull(var10001);
-                Predicate var2 = var10001::containsKey;
-                Map var10002 = this.builders;
-                Objects.requireNonNull(var10002);
-                return !tagEntry.verifyIfPresent(var2, var10002::containsKey);
-            }).toList();
-            if (!list2.isEmpty()) {
-                throw new IllegalArgumentException(String.format(Locale.ROOT, "Couldn't define tag %s as it is missing following references: %s", resourceLocation, list2.stream().map(Objects::toString).collect(Collectors.joining(","))));
-            } else {
-                DataResult var10000 = TagFile.CODEC.encodeStart(JsonOps.INSTANCE, new TagFile(list, false));
-                Logger var10002 = LOGGER;
-                Objects.requireNonNull(var10002);
-                JsonElement jsonElement = (JsonElement)var10000.getOrThrow(false, var10002::error);
-                Path path = this.pathProvider.json(resourceLocation);
-                return DataProvider.saveStable(cachedOutput, jsonElement, path);
-            }
-        }).toArray((i) -> {
-            return new CompletableFuture[i];
-        }));
+        return this.lookupProvider.thenCompose((provider) -> {
+            this.builders.clear();
+            this.addTags(provider);
+            HolderLookup.RegistryLookup<T> registryLookup = provider.lookupOrThrow(this.registryKey);
+            Predicate<ResourceLocation> predicate = (resourceLocation) -> {
+                return registryLookup.get(ResourceKey.create(this.registryKey, resourceLocation)).isPresent();
+            };
+            return CompletableFuture.allOf((CompletableFuture[])this.builders.entrySet().stream().map((entry) -> {
+                ResourceLocation resourceLocation = (ResourceLocation)entry.getKey();
+                TagBuilder tagBuilder = (TagBuilder)entry.getValue();
+                List<TagEntry> list = tagBuilder.build();
+                List<TagEntry> list2 = list.stream().filter((tagEntry) -> {
+                    Map var10002 = this.builders;
+                    Objects.requireNonNull(var10002);
+                    return !tagEntry.verifyIfPresent(predicate, var10002::containsKey);
+                }).toList();
+                if (!list2.isEmpty()) {
+                    throw new IllegalArgumentException(String.format(Locale.ROOT, "Couldn't define tag %s as it is missing following references: %s", resourceLocation, list2.stream().map(Objects::toString).collect(Collectors.joining(","))));
+                } else {
+                    DataResult var10000 = TagFile.CODEC.encodeStart(JsonOps.INSTANCE, new TagFile(list, false));
+                    Logger var10002 = LOGGER;
+                    Objects.requireNonNull(var10002);
+                    JsonElement jsonElement = (JsonElement)var10000.getOrThrow(false, var10002::error);
+                    Path path = this.pathProvider.json(resourceLocation);
+                    return DataProvider.saveStable(cachedOutput, jsonElement, path);
+                }
+            }).toArray((i) -> {
+                return new CompletableFuture[i];
+            }));
+        });
     }
 
     protected TagAppender<T> tag(TagKey<T> tagKey) {
         TagBuilder tagBuilder = this.getOrCreateRawBuilder(tagKey);
-        return new TagAppender(tagBuilder, this.registry);
+        return new TagAppender(tagBuilder);
     }
 
     protected TagBuilder getOrCreateRawBuilder(TagKey<T> tagKey) {
@@ -87,15 +92,13 @@ public abstract class TagsProvider<T> implements DataProvider {
 
     protected static class TagAppender<T> {
         private final TagBuilder builder;
-        private final Registry<T> registry;
 
-        TagAppender(TagBuilder tagBuilder, Registry<T> registry) {
+        protected TagAppender(TagBuilder tagBuilder) {
             this.builder = tagBuilder;
-            this.registry = registry;
         }
 
-        public TagAppender<T> add(T object) {
-            this.builder.addElement(this.registry.getKey(object));
+        public final TagAppender<T> add(ResourceKey<T> resourceKey) {
+            this.builder.addElement(resourceKey.location());
             return this;
         }
 
@@ -124,17 +127,6 @@ public abstract class TagsProvider<T> implements DataProvider {
 
         public TagAppender<T> addOptionalTag(ResourceLocation resourceLocation) {
             this.builder.addOptionalTag(resourceLocation);
-            return this;
-        }
-
-        @SafeVarargs
-        public final TagAppender<T> add(T... objects) {
-            Stream var10000 = Stream.of(objects);
-            Registry var10001 = this.registry;
-            Objects.requireNonNull(var10001);
-            var10000.map(var10001::getKey).forEach((resourceLocation) -> {
-                this.builder.addElement(resourceLocation);
-            });
             return this;
         }
     }
