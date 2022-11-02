@@ -42,6 +42,7 @@ public class FolderRepositorySource implements RepositorySource {
             Files.createDirectories(this.folder);
             discoverPacks(
                 this.folder,
+                false,
                 (path, resourcesSupplier) -> {
                     String string = nameFromPath(path);
                     Pack pack = Pack.readMetaAndCreate(
@@ -57,10 +58,10 @@ public class FolderRepositorySource implements RepositorySource {
         }
     }
 
-    public static void discoverPacks(Path path, BiConsumer<Path, Pack.ResourcesSupplier> biConsumer) throws IOException {
+    public static void discoverPacks(Path path, boolean bl, BiConsumer<Path, Pack.ResourcesSupplier> biConsumer) throws IOException {
         try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(path)) {
             for (Path path2 : directoryStream) {
-                Pack.ResourcesSupplier resourcesSupplier = detectPackResources(path2);
+                Pack.ResourcesSupplier resourcesSupplier = detectPackResources(path2, bl);
                 if (resourcesSupplier != null) {
                     biConsumer.accept(path2, resourcesSupplier);
                 }
@@ -69,7 +70,7 @@ public class FolderRepositorySource implements RepositorySource {
     }
 
     @Nullable
-    public static Pack.ResourcesSupplier detectPackResources(Path path) {
+    public static Pack.ResourcesSupplier detectPackResources(Path path, boolean bl) {
         BasicFileAttributes basicFileAttributes;
         try {
             basicFileAttributes = Files.readAttributes(path, BasicFileAttributes.class);
@@ -81,14 +82,14 @@ public class FolderRepositorySource implements RepositorySource {
         }
 
         if (basicFileAttributes.isDirectory() && Files.isRegularFile(path.resolve("pack.mcmeta"))) {
-            return string -> new PathPackResources(string, path);
+            return string -> new PathPackResources(string, path, bl);
         }
 
         if (basicFileAttributes.isRegularFile() && path.getFileName().toString().endsWith(".zip")) {
             FileSystem fileSystem = path.getFileSystem();
             if (fileSystem == FileSystems.getDefault() || fileSystem instanceof LinkFileSystem) {
                 File file = path.toFile();
-                return string -> new FilePackResources(string, file);
+                return string -> new FilePackResources(string, file, bl);
             }
         }
 

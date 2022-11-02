@@ -574,7 +574,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.reloadStateTracker.finishReload();
         }), false));
         if (string != null) {
-            reloadInstance.done().thenRunAsync(() -> ConnectScreen.startConnecting(new TitleScreen(), this, new ServerAddress(string, i), null), this);
+            ServerAddress serverAddress = new ServerAddress(string, i);
+            reloadInstance.done()
+                .thenRunAsync(
+                    () -> ConnectScreen.startConnecting(
+                        new TitleScreen(), this, serverAddress, new ServerData(I18n.get("selectServer.defaultName"), serverAddress.toString(), false)
+                    ),
+                    this
+                );
         } else if (this.shouldShowBanNotice()) {
             this.setScreen(BanNoticeScreen.create(bl -> {
                 if (bl) {
@@ -749,6 +756,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                     list
                 )
             );
+        CreativeModeTabs.TAB_SEARCH.setSearchTreeRebuilder(list -> {
+            this.populateSearchTree(SearchRegistry.CREATIVE_NAMES, list);
+            this.populateSearchTree(SearchRegistry.CREATIVE_TAGS, list);
+        });
     }
 
     private void onFullscreenError(int i, long l) {
@@ -874,7 +885,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             }
         }
 
-        for (ItemStack itemStack : CreativeModeTabs.TAB_SEARCH.getDisplayItems(FeatureFlags.REGISTRY.allFlags())) {
+        for (ItemStack itemStack : CreativeModeTabs.TAB_SEARCH.getDisplayItems(FeatureFlags.REGISTRY.allFlags(), true)) {
             String string = itemStack.getDescriptionId();
             String string2 = Component.translatable(string).getString();
             if (string2.toLowerCase(Locale.ROOT).equals(itemStack.getItem().getDescriptionId())) {

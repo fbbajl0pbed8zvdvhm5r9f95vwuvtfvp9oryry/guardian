@@ -54,11 +54,10 @@ public class ChunkStatus {
                 if (serverLevel.getServer().getWorldData().worldGenOptions().generateStructures()) {
                     chunkGenerator.createStructures(
                         serverLevel.registryAccess(),
-                        serverLevel.getChunkSource().randomState(),
+                        serverLevel.getChunkSource().getGeneratorState(),
                         serverLevel.structureManager(),
                         chunkAccess,
-                        structureTemplateManager,
-                        serverLevel.getSeed()
+                        structureTemplateManager
                     );
                 }
 
@@ -107,7 +106,6 @@ public class ChunkStatus {
 
             WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, -1);
             return chunkGenerator.createBiomes(
-                    serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY),
                     executor,
                     serverLevel.getChunkSource().randomState(),
                     Blender.of(worldGenRegion),

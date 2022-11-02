@@ -1,29 +1,30 @@
 package net.minecraft.data.tags;
 
-import net.minecraft.data.BuiltinRegistries;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.FlatLevelGeneratorPresetTags;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorPreset;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorPresets;
 
 public class FlatLevelGeneratorPresetTagsProvider extends TagsProvider<FlatLevelGeneratorPreset> {
-    public FlatLevelGeneratorPresetTagsProvider(PackOutput packOutput) {
-        super(packOutput, BuiltinRegistries.FLAT_LEVEL_GENERATOR_PRESET);
+    public FlatLevelGeneratorPresetTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
+        super(packOutput, Registry.FLAT_LEVEL_GENERATOR_PRESET_REGISTRY, completableFuture);
     }
 
     @Override
-    protected void addTags() {
+    protected void addTags(HolderLookup.Provider provider) {
         this.tag(FlatLevelGeneratorPresetTags.VISIBLE)
-            .add(new ResourceKey[]{FlatLevelGeneratorPresets.CLASSIC_FLAT})
-            .add(new ResourceKey[]{FlatLevelGeneratorPresets.TUNNELERS_DREAM})
-            .add(new ResourceKey[]{FlatLevelGeneratorPresets.WATER_WORLD})
-            .add(new ResourceKey[]{FlatLevelGeneratorPresets.OVERWORLD})
-            .add(new ResourceKey[]{FlatLevelGeneratorPresets.SNOWY_KINGDOM})
-            .add(new ResourceKey[]{FlatLevelGeneratorPresets.BOTTOMLESS_PIT})
-            .add(new ResourceKey[]{FlatLevelGeneratorPresets.DESERT})
-            .add(new ResourceKey[]{FlatLevelGeneratorPresets.REDSTONE_READY})
-            .add(new ResourceKey[]{FlatLevelGeneratorPresets.THE_VOID});
+            .add(FlatLevelGeneratorPresets.CLASSIC_FLAT)
+            .add(FlatLevelGeneratorPresets.TUNNELERS_DREAM)
+            .add(FlatLevelGeneratorPresets.WATER_WORLD)
+            .add(FlatLevelGeneratorPresets.OVERWORLD)
+            .add(FlatLevelGeneratorPresets.SNOWY_KINGDOM)
+            .add(FlatLevelGeneratorPresets.BOTTOMLESS_PIT)
+            .add(FlatLevelGeneratorPresets.DESERT)
+            .add(FlatLevelGeneratorPresets.REDSTONE_READY)
+            .add(FlatLevelGeneratorPresets.THE_VOID);
     }
 }
 

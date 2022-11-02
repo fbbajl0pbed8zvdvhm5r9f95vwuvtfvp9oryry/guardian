@@ -67,7 +67,9 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
 
     public ZombieVillager(EntityType<? extends ZombieVillager> entityType, Level level) {
         super(entityType, level);
-        Registry.VILLAGER_PROFESSION.getRandom(this.random).ifPresent(holder -> this.setVillagerData(this.getVillagerData().setProfession(holder.value())));
+        Registry.VILLAGER_PROFESSION
+            .getRandom(this.random)
+            .ifPresent(reference -> this.setVillagerData(this.getVillagerData().setProfession(reference.value())));
     }
 
     @Override

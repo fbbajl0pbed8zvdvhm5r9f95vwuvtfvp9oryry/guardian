@@ -109,6 +109,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.entity.TickingBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
@@ -228,7 +229,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
             this.entityManager::updateChunkStatus,
             () -> minecraftServer.overworld().getDataStorage()
         );
-        chunkGenerator.ensureStructuresGenerated(this.chunkSource.randomState());
+        this.chunkSource.getGeneratorState().ensureStructuresGenerated();
         this.portalForcer = new PortalForcer(this);
         this.updateSkyBrightness();
         this.prepareWeather();
@@ -447,17 +448,26 @@ public class ServerLevel extends Level implements WorldGenLevel {
             }
 
             if (bl) {
-                if (biome.shouldSnow(this, blockPos2)) {
-                    this.setBlockAndUpdate(blockPos2, Blocks.SNOW.defaultBlockState());
+                int l = this.getGameRules().getInt(GameRules.RULE_SNOW_ACCUMULATION_HEIGHT);
+                if (biome.shouldSnow(this, blockPos2) && l > 0) {
+                    BlockState blockState = this.getBlockState(blockPos2);
+                    if (blockState.is(Blocks.SNOW)) {
+                        int m = blockState.getValue(SnowLayerBlock.LAYERS);
+                        if (m < Math.min(l, 8)) {
+                            this.setBlockAndUpdate(blockPos2, blockState.setValue(SnowLayerBlock.LAYERS, m + 1));
+                        }
+                    } else {
+                        this.setBlockAndUpdate(blockPos2, Blocks.SNOW.defaultBlockState());
+                    }
                 }
 
-                BlockState blockState = this.getBlockState(blockPos3);
+                BlockState blockState2 = this.getBlockState(blockPos3);
                 Biome.Precipitation precipitation = biome.getPrecipitation();
                 if (precipitation == Biome.Precipitation.RAIN && biome.coldEnoughToSnow(blockPos3)) {
                     precipitation = Biome.Precipitation.SNOW;
                 }
 
-                blockState.getBlock().handlePrecipitation(blockState, this, blockPos3, precipitation);
+                blockState2.getBlock().handlePrecipitation(blockState2, this, blockPos3, precipitation);
             }
         }
 
@@ -465,17 +475,17 @@ public class ServerLevel extends Level implements WorldGenLevel {
         if (i > 0) {
             for (LevelChunkSection levelChunkSection : levelChunk.getSections()) {
                 if (levelChunkSection.isRandomlyTicking()) {
-                    int l = levelChunkSection.bottomBlockY();
+                    int n = levelChunkSection.bottomBlockY();
 
-                    for (int m = 0; m < i; m++) {
-                        BlockPos blockPos4 = this.getBlockRandomPos(j, l, k, 15);
+                    for (int o = 0; o < i; o++) {
+                        BlockPos blockPos4 = this.getBlockRandomPos(j, n, k, 15);
                         profilerFiller.push("randomTick");
-                        BlockState blockState2 = levelChunkSection.getBlockState(blockPos4.getX() - j, blockPos4.getY() - l, blockPos4.getZ() - k);
-                        if (blockState2.isRandomlyTicking()) {
-                            blockState2.randomTick(this, blockPos4, this.random);
+                        BlockState blockState3 = levelChunkSection.getBlockState(blockPos4.getX() - j, blockPos4.getY() - n, blockPos4.getZ() - k);
+                        if (blockState3.isRandomlyTicking()) {
+                            blockState3.randomTick(this, blockPos4, this.random);
                         }
 
-                        FluidState fluidState = blockState2.getFluidState();
+                        FluidState fluidState = blockState3.getFluidState();
                         if (fluidState.isRandomlyTicking()) {
                             fluidState.randomTick(this, blockPos4, this.random);
                         }
@@ -873,7 +883,11 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     @Override
     public void globalLevelEvent(int i, BlockPos blockPos, int j) {
-        this.server.getPlayerList().broadcastAll(new ClientboundLevelEventPacket(i, blockPos, j, true));
+        if (this.getGameRules().getBoolean(GameRules.RULE_GLOBAL_SOUND_EVENTS)) {
+            this.server.getPlayerList().broadcastAll(new ClientboundLevelEventPacket(i, blockPos, j, true));
+        } else {
+            this.levelEvent(null, i, blockPos, j);
+        }
     }
 
     @Override
@@ -965,12 +979,10 @@ public class ServerLevel extends Level implements WorldGenLevel {
         double f,
         float g,
         boolean bl,
-        Explosion.BlockInteraction blockInteraction
+        Level.ExplosionInteraction explosionInteraction
     ) {
-        Explosion explosion = new Explosion(this, entity, damageSource, explosionDamageCalculator, d, e, f, g, bl, blockInteraction);
-        explosion.explode();
-        explosion.finalizeExplosion(false);
-        if (blockInteraction == Explosion.BlockInteraction.NONE) {
+        Explosion explosion = this.explode(entity, damageSource, explosionDamageCalculator, d, e, f, g, bl, explosionInteraction, false);
+        if (!explosion.interactsWithBlocks()) {
             explosion.clearToBlow();
         }
 
