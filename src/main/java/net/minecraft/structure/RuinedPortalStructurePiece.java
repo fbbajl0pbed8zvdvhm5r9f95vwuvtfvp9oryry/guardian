@@ -338,7 +338,7 @@ public class RuinedPortalStructurePiece extends SimpleStructurePiece {
         UNDERGROUND("underground"),
         IN_NETHER("in_nether");
 
-        public static final StringIdentifiable.Codec<RuinedPortalStructurePiece.VerticalPlacement> field_37811 = StringIdentifiable.createCodec(
+        public static final StringIdentifiable.Codec<RuinedPortalStructurePiece.VerticalPlacement> CODEC = StringIdentifiable.createCodec(
             RuinedPortalStructurePiece.VerticalPlacement::values
         );
         private final String id;
@@ -352,7 +352,7 @@ public class RuinedPortalStructurePiece extends SimpleStructurePiece {
         }
 
         public static RuinedPortalStructurePiece.VerticalPlacement getFromId(String id) {
-            return field_37811.byId(id);
+            return CODEC.byId(id);
         }
 
         @Override

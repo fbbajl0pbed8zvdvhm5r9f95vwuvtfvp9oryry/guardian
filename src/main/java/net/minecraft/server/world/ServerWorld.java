@@ -37,6 +37,7 @@ import javax.annotation.Nullable;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.SnowBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityInteraction;
 import net.minecraft.entity.EntityType;
@@ -230,7 +231,7 @@ public class ServerWorld extends World implements StructureWorldAccess {
             this.entityManager::updateTrackingStatus,
             () -> server.getOverworld().getPersistentStateManager()
         );
-        chunkGenerator.computeStructurePlacementsIfNeeded(this.chunkManager.getNoiseConfig());
+        this.chunkManager.getStructurePlacementCalculator().tryCalculate();
         this.portalForcer = new PortalForcer(this);
         this.calculateAmbientDarkness();
         this.initWeatherGradients();
@@ -477,17 +478,26 @@ public class ServerWorld extends World implements StructureWorldAccess {
             }
 
             if (bl) {
-                if (biome.canSetSnow(this, blockPos2)) {
-                    this.setBlockState(blockPos2, Blocks.SNOW.getDefaultState());
+                int k = this.getGameRules().getInt(GameRules.SNOW_ACCUMULATION_HEIGHT);
+                if (biome.canSetSnow(this, blockPos2) && k > 0) {
+                    BlockState blockState = this.getBlockState(blockPos2);
+                    if (blockState.isOf(Blocks.SNOW)) {
+                        int l = blockState.get(SnowBlock.LAYERS);
+                        if (l < Math.min(k, 8)) {
+                            this.setBlockState(blockPos2, blockState.with(SnowBlock.LAYERS, l + 1));
+                        }
+                    } else {
+                        this.setBlockState(blockPos2, Blocks.SNOW.getDefaultState());
+                    }
                 }
 
-                BlockState blockState = this.getBlockState(blockPos3);
+                BlockState blockState2 = this.getBlockState(blockPos3);
                 Biome.Precipitation precipitation = biome.getPrecipitation();
                 if (precipitation == Biome.Precipitation.RAIN && biome.isCold(blockPos3)) {
                     precipitation = Biome.Precipitation.SNOW;
                 }
 
-                blockState.getBlock().precipitationTick(blockState, this, blockPos3, precipitation);
+                blockState2.getBlock().precipitationTick(blockState2, this, blockPos3, precipitation);
             }
         }
 
@@ -495,17 +505,17 @@ public class ServerWorld extends World implements StructureWorldAccess {
         if (randomTickSpeed > 0) {
             for (ChunkSection chunkSection : chunk.getSectionArray()) {
                 if (chunkSection.hasRandomTicks()) {
-                    int k = chunkSection.getYOffset();
+                    int m = chunkSection.getYOffset();
 
-                    for (int l = 0; l < randomTickSpeed; l++) {
-                        BlockPos blockPos4 = this.getRandomPosInChunk(i, k, j, 15);
+                    for (int n = 0; n < randomTickSpeed; n++) {
+                        BlockPos blockPos4 = this.getRandomPosInChunk(i, m, j, 15);
                         profiler.push("randomTick");
-                        BlockState blockState2 = chunkSection.getBlockState(blockPos4.getX() - i, blockPos4.getY() - k, blockPos4.getZ() - j);
-                        if (blockState2.hasRandomTicks()) {
-                            blockState2.randomTick(this, blockPos4, this.random);
+                        BlockState blockState3 = chunkSection.getBlockState(blockPos4.getX() - i, blockPos4.getY() - m, blockPos4.getZ() - j);
+                        if (blockState3.hasRandomTicks()) {
+                            blockState3.randomTick(this, blockPos4, this.random);
                         }
 
-                        FluidState fluidState = blockState2.getFluidState();
+                        FluidState fluidState = blockState3.getFluidState();
                         if (fluidState.hasRandomTicks()) {
                             fluidState.onRandomTick(this, blockPos4, this.random);
                         }
@@ -992,7 +1002,11 @@ public class ServerWorld extends World implements StructureWorldAccess {
 
     @Override
     public void syncGlobalEvent(int eventId, BlockPos pos, int data) {
-        this.server.getPlayerManager().sendToAll(new WorldEventS2CPacket(eventId, pos, data, true));
+        if (this.getGameRules().getBoolean(GameRules.GLOBAL_SOUND_EVENTS)) {
+            this.server.getPlayerManager().sendToAll(new WorldEventS2CPacket(eventId, pos, data, true));
+        } else {
+            this.syncWorldEvent(null, eventId, pos, data);
+        }
     }
 
     @Override
@@ -1082,12 +1096,10 @@ public class ServerWorld extends World implements StructureWorldAccess {
         double z,
         float power,
         boolean createFire,
-        Explosion.DestructionType destructionType
+        World.ExplosionSourceType explosionSourceType
     ) {
-        Explosion explosion = new Explosion(this, entity, damageSource, behavior, x, y, z, power, createFire, destructionType);
-        explosion.collectBlocksAndDamageEntities();
-        explosion.affectWorld(false);
-        if (destructionType == Explosion.DestructionType.NONE) {
+        Explosion explosion = this.createExplosion(entity, damageSource, behavior, x, y, z, power, createFire, explosionSourceType, false);
+        if (!explosion.shouldDestroy()) {
             explosion.clearAffectedBlocks();
         }
 

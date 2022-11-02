@@ -39,6 +39,7 @@ public class FileResourcePackProvider implements ResourcePackProvider {
             Files.createDirectories(this.packsDir);
             forEachProfile(
                 this.packsDir,
+                false,
                 (path, packFactory) -> {
                     String string = getFileName(path);
                     ResourcePackProfile resourcePackProfile = ResourcePackProfile.create(
@@ -54,10 +55,10 @@ public class FileResourcePackProvider implements ResourcePackProvider {
         }
     }
 
-    public static void forEachProfile(Path packsDir, BiConsumer<Path, ResourcePackProfile.PackFactory> consumer) throws IOException {
+    public static void forEachProfile(Path packsDir, boolean alwaysStable, BiConsumer<Path, ResourcePackProfile.PackFactory> consumer) throws IOException {
         try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(packsDir)) {
             for (Path path : directoryStream) {
-                ResourcePackProfile.PackFactory packFactory = getFactory(path);
+                ResourcePackProfile.PackFactory packFactory = getFactory(path, alwaysStable);
                 if (packFactory != null) {
                     consumer.accept(path, packFactory);
                 }
@@ -66,7 +67,7 @@ public class FileResourcePackProvider implements ResourcePackProvider {
     }
 
     @Nullable
-    public static ResourcePackProfile.PackFactory getFactory(Path path) {
+    public static ResourcePackProfile.PackFactory getFactory(Path path, boolean alwaysStable) {
         BasicFileAttributes basicFileAttributes;
         try {
             basicFileAttributes = Files.readAttributes(path, BasicFileAttributes.class);
@@ -78,14 +79,14 @@ public class FileResourcePackProvider implements ResourcePackProvider {
         }
 
         if (basicFileAttributes.isDirectory() && Files.isRegularFile(path.resolve("pack.mcmeta"))) {
-            return name -> new DirectoryResourcePack(name, path);
+            return name -> new DirectoryResourcePack(name, path, alwaysStable);
         }
 
         if (basicFileAttributes.isRegularFile() && path.getFileName().toString().endsWith(".zip")) {
             FileSystem fileSystem = path.getFileSystem();
             if (fileSystem == FileSystems.getDefault() || fileSystem instanceof ResourceFileSystem) {
                 File file = path.toFile();
-                return name -> new ZipResourcePack(name, file);
+                return name -> new ZipResourcePack(name, file, alwaysStable);
             }
         }
 

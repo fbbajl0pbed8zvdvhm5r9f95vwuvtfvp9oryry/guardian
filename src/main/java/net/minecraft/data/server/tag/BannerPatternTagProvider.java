@@ -1,19 +1,20 @@
 package net.minecraft.data.server.tag;
 
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.block.entity.BannerPattern;
 import net.minecraft.block.entity.BannerPatterns;
 import net.minecraft.data.DataOutput;
 import net.minecraft.tag.BannerPatternTags;
 import net.minecraft.util.registry.Registry;
-import net.minecraft.util.registry.RegistryKey;
+import net.minecraft.util.registry.RegistryWrapper;
 
 public class BannerPatternTagProvider extends AbstractTagProvider<BannerPattern> {
-    public BannerPatternTagProvider(DataOutput dataGenerator) {
-        super(dataGenerator, Registry.BANNER_PATTERN);
+    public BannerPatternTagProvider(DataOutput dataGenerator, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookupFuture) {
+        super(dataGenerator, Registry.BANNER_PATTERN_KEY, registryLookupFuture);
     }
 
     @Override
-    protected void configure() {
+    protected void configure(RegistryWrapper.WrapperLookup lookup) {
         this.getOrCreateTagBuilder(BannerPatternTags.NO_ITEM_REQUIRED)
             .add(
                 BannerPatterns.SQUARE_BOTTOM_LEFT,
@@ -51,12 +52,12 @@ public class BannerPatternTagProvider extends AbstractTagProvider<BannerPattern>
                 BannerPatterns.GRADIENT_UP,
                 BannerPatterns.BRICKS
             );
-        this.getOrCreateTagBuilder(BannerPatternTags.FLOWER_PATTERN_ITEM).add(new RegistryKey[]{BannerPatterns.FLOWER});
-        this.getOrCreateTagBuilder(BannerPatternTags.CREEPER_PATTERN_ITEM).add(new RegistryKey[]{BannerPatterns.CREEPER});
-        this.getOrCreateTagBuilder(BannerPatternTags.SKULL_PATTERN_ITEM).add(new RegistryKey[]{BannerPatterns.SKULL});
-        this.getOrCreateTagBuilder(BannerPatternTags.MOJANG_PATTERN_ITEM).add(new RegistryKey[]{BannerPatterns.MOJANG});
-        this.getOrCreateTagBuilder(BannerPatternTags.GLOBE_PATTERN_ITEM).add(new RegistryKey[]{BannerPatterns.GLOBE});
-        this.getOrCreateTagBuilder(BannerPatternTags.PIGLIN_PATTERN_ITEM).add(new RegistryKey[]{BannerPatterns.PIGLIN});
+        this.getOrCreateTagBuilder(BannerPatternTags.FLOWER_PATTERN_ITEM).add(BannerPatterns.FLOWER);
+        this.getOrCreateTagBuilder(BannerPatternTags.CREEPER_PATTERN_ITEM).add(BannerPatterns.CREEPER);
+        this.getOrCreateTagBuilder(BannerPatternTags.SKULL_PATTERN_ITEM).add(BannerPatterns.SKULL);
+        this.getOrCreateTagBuilder(BannerPatternTags.MOJANG_PATTERN_ITEM).add(BannerPatterns.MOJANG);
+        this.getOrCreateTagBuilder(BannerPatternTags.GLOBE_PATTERN_ITEM).add(BannerPatterns.GLOBE);
+        this.getOrCreateTagBuilder(BannerPatternTags.PIGLIN_PATTERN_ITEM).add(BannerPatterns.PIGLIN);
     }
 }
 

@@ -57,11 +57,10 @@ public class ChunkStatus {
                 if (world.getServer().getSaveProperties().getGeneratorOptions().shouldGenerateStructures()) {
                     generator.setStructureStarts(
                         world.getRegistryManager(),
-                        world.getChunkManager().getNoiseConfig(),
+                        world.getChunkManager().getStructurePlacementCalculator(),
                         world.getStructureAccessor(),
                         chunk,
-                        structureTemplateManager,
-                        world.getSeed()
+                        structureTemplateManager
                     );
                 }
 
@@ -110,7 +109,6 @@ public class ChunkStatus {
 
             ChunkRegion chunkRegion = new ChunkRegion(world, chunks, targetStatus, -1);
             return generator.populateBiomes(
-                    world.getRegistryManager().get(Registry.BIOME_KEY),
                     executor,
                     world.getChunkManager().getNoiseConfig(),
                     Blender.getBlender(chunkRegion),

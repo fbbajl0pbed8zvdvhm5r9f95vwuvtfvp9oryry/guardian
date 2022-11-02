@@ -661,7 +661,14 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.resourceReloadLogger.finish();
         }), false));
         if (string != null) {
-            resourceReload.whenComplete().thenRunAsync(() -> ConnectScreen.connect(new TitleScreen(), this, new ServerAddress(string, i), null), this);
+            ServerAddress serverAddress = new ServerAddress(string, i);
+            resourceReload.whenComplete()
+                .thenRunAsync(
+                    () -> ConnectScreen.connect(
+                        new TitleScreen(), this, serverAddress, new ServerInfo(I18n.translate("selectServer.defaultName"), serverAddress.toString(), false)
+                    ),
+                    this
+                );
         } else if (this.isMultiplayerBanned()) {
             this.setScreen(Bans.createBanScreen(confirmed -> {
                 if (confirmed) {
@@ -836,6 +843,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                     resultCollections
                 )
             );
+        ItemGroups.SEARCH.setSearchProviderReloader(list -> {
+            this.reloadSearchProvider(SearchManager.ITEM_TOOLTIP, list);
+            this.reloadSearchProvider(SearchManager.ITEM_TAG, list);
+        });
     }
 
     private void handleGlErrorByDisableVsync(int error, long description) {
@@ -961,7 +972,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             }
         }
 
-        for (ItemStack itemStack : ItemGroups.SEARCH.getDisplayStacks(FeatureFlags.FEATURE_MANAGER.getFeatureSet())) {
+        for (ItemStack itemStack : ItemGroups.SEARCH.getDisplayStacks(FeatureFlags.FEATURE_MANAGER.getFeatureSet(), true)) {
             String string = itemStack.getTranslationKey();
             String string2 = Text.translatable(string).getString();
             if (string2.toLowerCase(Locale.ROOT).equals(itemStack.getItem().getTranslationKey())) {
