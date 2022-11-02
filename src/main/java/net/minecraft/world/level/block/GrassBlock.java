@@ -1,13 +1,15 @@
 package net.minecraft.world.level.block;
 
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.data.worldgen.placement.VegetationPlacements;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
@@ -20,8 +22,8 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements BonemealableB
     }
 
     @Override
-    public boolean isValidBonemealTarget(BlockGetter blockGetter, BlockPos blockPos, BlockState blockState, boolean bl) {
-        return blockGetter.getBlockState(blockPos.above()).isAir();
+    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState, boolean bl) {
+        return levelReader.getBlockState(blockPos.above()).isAir();
     }
 
     @Override
@@ -33,8 +35,11 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements BonemealableB
     public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
         BlockPos blockPos2 = blockPos.above();
         BlockState blockState2 = Blocks.GRASS.defaultBlockState();
+        Optional<Holder.Reference<PlacedFeature>> optional = serverLevel.registryAccess()
+            .registryOrThrow(Registry.PLACED_FEATURE_REGISTRY)
+            .getHolder(VegetationPlacements.GRASS_BONEMEAL);
 
-        label46:
+        label49:
         for (int i = 0; i < 128; i++) {
             BlockPos blockPos3 = blockPos2;
 
@@ -44,7 +49,7 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements BonemealableB
                 );
                 if (!serverLevel.getBlockState(blockPos3.below()).is(this)
                     || serverLevel.getBlockState(blockPos3).isCollisionShapeFullBlock(serverLevel, blockPos3)) {
-                    continue label46;
+                    continue label49;
                 }
             }
 
@@ -63,7 +68,11 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements BonemealableB
 
                     holder = ((RandomPatchConfiguration)list.get(0).config()).feature();
                 } else {
-                    holder = VegetationPlacements.GRASS_BONEMEAL;
+                    if (!optional.isPresent()) {
+                        continue;
+                    }
+
+                    holder = optional.get();
                 }
 
                 holder.value().place(serverLevel, serverLevel.getChunkSource().getGenerator(), randomSource, blockPos3);

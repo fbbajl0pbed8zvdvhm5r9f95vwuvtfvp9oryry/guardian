@@ -328,7 +328,7 @@ public class PiglinAi {
         } else if (isFood(itemStack) && !hasEatenRecently(piglin)) {
             eat(piglin);
         } else {
-            boolean bl = piglin.equipItemIfPossible(itemStack);
+            boolean bl = !piglin.equipItemIfPossible(itemStack).equals(ItemStack.EMPTY);
             if (!bl) {
                 putInInventory(piglin, itemStack);
             }
@@ -363,13 +363,13 @@ public class PiglinAi {
             if (bl && bl2) {
                 throwItems(piglin, getBarterResponseItems(piglin));
             } else if (!bl2) {
-                boolean bl3 = piglin.equipItemIfPossible(itemStack);
+                boolean bl3 = !piglin.equipItemIfPossible(itemStack).isEmpty();
                 if (!bl3) {
                     putInInventory(piglin, itemStack);
                 }
             }
         } else {
-            boolean bl4 = piglin.equipItemIfPossible(itemStack);
+            boolean bl4 = !piglin.equipItemIfPossible(itemStack).isEmpty();
             if (!bl4) {
                 ItemStack itemStack2 = piglin.getMainHandItem();
                 if (isLovedItem(itemStack2)) {

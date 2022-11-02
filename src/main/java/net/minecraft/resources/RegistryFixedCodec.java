@@ -7,6 +7,8 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
 import java.util.Optional;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderOwner;
 import net.minecraft.core.Registry;
 
 public final class RegistryFixedCodec<E> implements Codec<Holder<E>> {
@@ -22,9 +24,9 @@ public final class RegistryFixedCodec<E> implements Codec<Holder<E>> {
 
     public <T> DataResult<T> encode(Holder<E> holder, DynamicOps<T> dynamicOps, T object) {
         if (dynamicOps instanceof RegistryOps<?> registryOps) {
-            Optional<? extends Registry<E>> optional = registryOps.registry(this.registryKey);
+            Optional<HolderOwner<E>> optional = registryOps.owner(this.registryKey);
             if (optional.isPresent()) {
-                if (!holder.isValidInRegistry((Registry<E>)optional.get())) {
+                if (!holder.canSerializeIn(optional.get())) {
                     return DataResult.error("Element " + holder + " is not valid in current registry set");
                 }
 
@@ -42,13 +44,21 @@ public final class RegistryFixedCodec<E> implements Codec<Holder<E>> {
     @Override
     public <T> DataResult<Pair<Holder<E>, T>> decode(DynamicOps<T> dynamicOps, T object) {
         if (dynamicOps instanceof RegistryOps<?> registryOps) {
-            Optional<? extends Registry<E>> optional = registryOps.registry(this.registryKey);
+            Optional<HolderGetter<E>> optional = registryOps.getter(this.registryKey);
             if (optional.isPresent()) {
-                return ResourceLocation.CODEC.decode(dynamicOps, object).flatMap(pair -> {
-                    ResourceLocation resourceLocation = pair.getFirst();
-                    DataResult<? extends Holder<E>> dataResult = optional.get().getOrCreateHolder(ResourceKey.create(this.registryKey, resourceLocation));
-                    return dataResult.<Pair<Holder<E>, T>>map(holder -> Pair.of((Holder<E>)holder, (T)pair.getSecond())).setLifecycle(Lifecycle.stable());
-                });
+                return ResourceLocation.CODEC
+                    .decode(dynamicOps, object)
+                    .flatMap(
+                        pair -> {
+                            ResourceLocation resourceLocation = pair.getFirst();
+                            return optional.get()
+                                .get(ResourceKey.create(this.registryKey, resourceLocation))
+                                .map(DataResult::success)
+                                .orElseGet(() -> DataResult.error("Failed to get element " + resourceLocation))
+                                .<Pair<Holder<E>, T>>map(reference -> Pair.of(reference, (T)pair.getSecond()))
+                                .setLifecycle(Lifecycle.stable());
+                        }
+                    );
             }
         }
 
