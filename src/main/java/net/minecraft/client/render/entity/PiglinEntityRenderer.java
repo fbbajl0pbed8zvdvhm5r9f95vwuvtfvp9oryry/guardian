@@ -44,7 +44,6 @@ public class PiglinEntityRenderer extends BipedEntityRenderer<MobEntity, PiglinE
         return piglinEntityModel;
     }
 
-    @Override
     public Identifier getTexture(MobEntity mobEntity) {
         Identifier identifier = TEXTURES.get(mobEntity.getType());
         if (identifier == null) {

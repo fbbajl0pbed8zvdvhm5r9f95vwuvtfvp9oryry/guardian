@@ -232,7 +232,7 @@ public class CrossbowItem extends RangedWeaponItem implements Vanishable {
                 crossbowUser.shoot(crossbowUser.getTarget(), crossbow, projectileEntity, simulated);
             } else {
                 Vec3d vec3d = shooter.getOppositeRotationVector(1.0F);
-                Quaternionf quaternionf = new Quaternionf().setAngleAxis(simulated, vec3d.x, vec3d.y, vec3d.z);
+                Quaternionf quaternionf = new Quaternionf().setAngleAxis(simulated * (float) (Math.PI / 180.0), vec3d.x, vec3d.y, vec3d.z);
                 Vec3d vec3d2 = shooter.getRotationVec(1.0F);
                 Vector3f vector3f = vec3d2.toVector3f().rotate(quaternionf);
                 projectileEntity.setVelocity(vector3f.x(), vector3f.y(), vector3f.z(), speed, divergence);

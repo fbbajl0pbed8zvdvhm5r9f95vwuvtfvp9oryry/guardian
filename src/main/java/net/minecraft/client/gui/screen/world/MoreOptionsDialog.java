@@ -25,16 +25,17 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.toast.SystemToast;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.GeneratorOptionsHolder;
+import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryOps;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.TagKey;
+import net.minecraft.registry.tag.WorldPresetTags;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.integrated.IntegratedServerLoader;
-import net.minecraft.tag.TagKey;
-import net.minecraft.tag.WorldPresetTags;
 import net.minecraft.text.Text;
-import net.minecraft.util.dynamic.RegistryOps;
-import net.minecraft.util.registry.DynamicRegistryManager;
-import net.minecraft.util.registry.Registry;
-import net.minecraft.util.registry.RegistryEntry;
-import net.minecraft.util.registry.RegistryKey;
 import net.minecraft.world.dimension.DimensionOptionsRegistryHolder;
 import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.gen.WorldPreset;
@@ -80,7 +81,7 @@ public class MoreOptionsDialog implements Drawable {
         GeneratorOptionsHolder generatorOptionsHolder, Optional<RegistryKey<WorldPreset>> presetKey
     ) {
         return presetKey.flatMap(
-            key -> generatorOptionsHolder.getCombinedRegistryManager().get(Registry.WORLD_PRESET_KEY).getEntry((RegistryKey<WorldPreset>)key)
+            key -> generatorOptionsHolder.getCombinedRegistryManager().get(RegistryKeys.WORLD_PRESET_WORLDGEN).getEntry((RegistryKey<WorldPreset>)key)
         );
     }
 
@@ -106,7 +107,7 @@ public class MoreOptionsDialog implements Drawable {
                 )
         );
         this.mapFeaturesButton.visible = false;
-        Registry<WorldPreset> registry = this.generatorOptionsHolder.getCombinedRegistryManager().get(Registry.WORLD_PRESET_KEY);
+        Registry<WorldPreset> registry = this.generatorOptionsHolder.getCombinedRegistryManager().get(RegistryKeys.WORLD_PRESET_WORLDGEN);
         List<RegistryEntry<WorldPreset>> list = collectPresets(registry, WorldPresetTags.NORMAL)
             .orElseGet(() -> registry.streamEntries().collect(Collectors.toUnmodifiableList()));
         List<RegistryEntry<WorldPreset>> list2 = collectPresets(registry, WorldPresetTags.EXTENDED).orElse(list);

@@ -230,5 +230,12 @@ public class PathUtil {
             }
         }
     }
+
+    /**
+     * A symbolic-link safe version of {@link java.nio.file.Files#createDirectories}.
+     */
+    public static void createDirectories(Path path) throws IOException {
+        Files.createDirectories(Files.exists(path) ? path.toRealPath() : path);
+    }
 }
 

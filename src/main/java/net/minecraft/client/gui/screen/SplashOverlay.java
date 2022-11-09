@@ -111,7 +111,7 @@ public class SplashOverlay extends Overlay {
         RenderSystem.enableBlend();
         RenderSystem.blendEquation(32774);
         RenderSystem.blendFunc(770, 1);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        RenderSystem.setShader(GameRenderer::getPositionTexProgram);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, h);
         drawTexture(matrices, t - w, u - v, w, (int)d, -0.0625F, 0.0F, 120, 60, 120, 120);
         drawTexture(matrices, t, u - v, w, (int)d, 0.0625F, 60.0F, 120, 60, 120, 120);

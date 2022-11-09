@@ -171,6 +171,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SkullItem;
@@ -183,6 +184,10 @@ import net.minecraft.network.encryption.SignatureVerifier;
 import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
 import net.minecraft.network.packet.c2s.login.LoginHelloC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.BiomeTags;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.resource.DefaultResourcePack;
 import net.minecraft.resource.FileResourcePackProvider;
 import net.minecraft.resource.InputSupplier;
@@ -194,7 +199,6 @@ import net.minecraft.resource.ResourcePackProvider;
 import net.minecraft.resource.ResourcePackSource;
 import net.minecraft.resource.ResourceReload;
 import net.minecraft.resource.ResourceType;
-import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.QueueingWorldGenerationProgressListener;
@@ -202,8 +206,6 @@ import net.minecraft.server.SaveLoader;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.server.integrated.IntegratedServerLoader;
 import net.minecraft.sound.MusicSound;
-import net.minecraft.tag.BiomeTags;
-import net.minecraft.tag.TagKey;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.KeybindTranslations;
 import net.minecraft.text.Text;
@@ -242,8 +244,6 @@ import net.minecraft.util.profiler.ProfilerTiming;
 import net.minecraft.util.profiler.RecordDumper;
 import net.minecraft.util.profiler.Recorder;
 import net.minecraft.util.profiler.TickTimeTracker;
-import net.minecraft.util.registry.Registry;
-import net.minecraft.util.registry.RegistryEntry;
 import net.minecraft.util.thread.ReentrantThreadExecutor;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
@@ -601,7 +601,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         );
         this.resourceManager.registerReloader(this.entityRenderDispatcher);
         this.gameRenderer = new GameRenderer(this, this.entityRenderDispatcher.getHeldItemRenderer(), this.resourceManager, this.bufferBuilders);
-        this.resourceManager.registerReloader(this.gameRenderer.createShaderReloader());
+        this.resourceManager.registerReloader(this.gameRenderer.createProgramReloader());
         this.worldRenderer = new WorldRenderer(this, this.entityRenderDispatcher, this.blockEntityRenderDispatcher, this.bufferBuilders);
         this.resourceManager.registerReloader(this.worldRenderer);
         this.initializeSearchProviders();
@@ -642,7 +642,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.window.setRawMouseMotion(this.options.getRawMouseInput().getValue());
         this.window.logOnGlError();
         this.onResolutionChanged();
-        this.gameRenderer.preloadShaders(this.defaultResourcePack.getFactory());
+        this.gameRenderer.preloadPrograms(this.defaultResourcePack.getFactory());
         this.profileKeys = ProfileKeys.create(this.userApiService, this.session, this.runDirectory.toPath());
         this.realms32BitWarningChecker = new Realms32BitWarningChecker(this);
         this.narratorManager = new NarratorManager(this);
@@ -821,11 +821,11 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             .put(
                 SearchManager.ITEM_TOOLTIP,
                 stacks -> new TextSearchProvider<>(
-                    stack -> stack.getTooltip(null, TooltipContext.Default.NORMAL)
+                    stack -> stack.getTooltip(null, TooltipContext.Default.BASIC.withCreative())
                         .stream()
                         .map(tooltip -> Formatting.strip(tooltip.getString()).trim())
                         .filter(string -> !string.isEmpty()),
-                    stack -> Stream.of(Registry.ITEM.getId(stack.getItem())),
+                    stack -> Stream.of(Registries.ITEM.getId(stack.getItem())),
                     stacks
                 )
             );
@@ -836,16 +836,16 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 resultCollections -> new TextSearchProvider<>(
                     resultCollection -> resultCollection.getAllRecipes()
                         .stream()
-                        .flatMap(recipe -> recipe.getOutput().getTooltip(null, TooltipContext.Default.NORMAL).stream())
+                        .flatMap(recipe -> recipe.getOutput().getTooltip(null, TooltipContext.Default.BASIC).stream())
                         .map(text -> Formatting.strip(text.getString()).trim())
                         .filter(text -> !text.isEmpty()),
-                    resultCollection -> resultCollection.getAllRecipes().stream().map(recipe -> Registry.ITEM.getId(recipe.getOutput().getItem())),
+                    resultCollection -> resultCollection.getAllRecipes().stream().map(recipe -> Registries.ITEM.getId(recipe.getOutput().getItem())),
                     resultCollections
                 )
             );
-        ItemGroups.SEARCH.setSearchProviderReloader(list -> {
-            this.reloadSearchProvider(SearchManager.ITEM_TOOLTIP, list);
-            this.reloadSearchProvider(SearchManager.ITEM_TAG, list);
+        ItemGroups.getSearchGroup().setSearchProviderReloader(stacks -> {
+            this.reloadSearchProvider(SearchManager.ITEM_TOOLTIP, stacks);
+            this.reloadSearchProvider(SearchManager.ITEM_TAG, stacks);
         });
     }
 
@@ -948,7 +948,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         BlockModels blockModels = this.getBlockRenderManager().getModels();
         BakedModel bakedModel = blockModels.getModelManager().getMissingModel();
 
-        for (Block block : Registry.BLOCK) {
+        for (Block block : Registries.BLOCK) {
             for (BlockState blockState : block.getStateManager().getStates()) {
                 if (blockState.getRenderType() == BlockRenderType.MODEL) {
                     BakedModel bakedModel2 = blockModels.getModel(blockState);
@@ -962,7 +962,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
         Sprite sprite = bakedModel.getParticleSprite();
 
-        for (Block block2 : Registry.BLOCK) {
+        for (Block block2 : Registries.BLOCK) {
             for (BlockState blockState2 : block2.getStateManager().getStates()) {
                 Sprite sprite2 = blockModels.getModelParticleSprite(blockState2);
                 if (!blockState2.isAir() && sprite2 == sprite) {
@@ -972,11 +972,12 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             }
         }
 
-        for (ItemStack itemStack : ItemGroups.SEARCH.getDisplayStacks(FeatureFlags.FEATURE_MANAGER.getFeatureSet(), true)) {
+        for (Item item : Registries.ITEM) {
+            ItemStack itemStack = item.getDefaultStack();
             String string = itemStack.getTranslationKey();
             String string2 = Text.translatable(string).getString();
-            if (string2.toLowerCase(Locale.ROOT).equals(itemStack.getItem().getTranslationKey())) {
-                LOGGER.debug("Missing translation for: {} {} {}", itemStack, string, itemStack.getItem());
+            if (string2.toLowerCase(Locale.ROOT).equals(item.getTranslationKey())) {
+                LOGGER.debug("Missing translation for: {} {} {}", itemStack, string, item);
             }
         }
 
@@ -1498,7 +1499,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         List<ProfilerTiming> list = profileResult.getTimings(this.openProfilerSection);
         ProfilerTiming profilerTiming = list.remove(0);
         RenderSystem.clear(GlConst.GL_DEPTH_BUFFER_BIT, IS_SYSTEM_MAC);
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
         Matrix4f matrix4f = new Matrix4f().setOrtho(0.0F, this.window.getFramebufferWidth(), this.window.getFramebufferHeight(), 0.0F, 1000.0F, 3000.0F);
         RenderSystem.setProjectionMatrix(matrix4f);
         MatrixStack matrixStack = RenderSystem.getModelViewStack();
@@ -1833,8 +1834,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
                 this.world.tickEntities();
             }
-        } else if (this.gameRenderer.getShader() != null) {
-            this.gameRenderer.disableShader();
+        } else if (this.gameRenderer.getPostProcessor() != null) {
+            this.gameRenderer.disablePostProcessor();
         }
 
         if (!this.paused) {
@@ -2266,9 +2267,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             if (itemStack.isEmpty()) {
                 String string = "";
                 if (type == HitResult.Type.BLOCK) {
-                    string = Registry.BLOCK.getId(this.world.getBlockState(((BlockHitResult)this.crosshairTarget).getBlockPos()).getBlock()).toString();
+                    string = Registries.BLOCK.getId(this.world.getBlockState(((BlockHitResult)this.crosshairTarget).getBlockPos()).getBlock()).toString();
                 } else if (type == HitResult.Type.ENTITY) {
-                    string = Registry.ENTITY_TYPE.getId(((EntityHitResult)this.crosshairTarget).getEntity().getType()).toString();
+                    string = Registries.ENTITY_TYPE.getId(((EntityHitResult)this.crosshairTarget).getEntity().getType()).toString();
                 }
 
                 LOGGER.warn("Picking on: [{}] {} gave null item", type, string);
@@ -2420,6 +2421,11 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     @Nullable
     public IntegratedServer getServer() {
         return this.server;
+    }
+
+    public boolean method_47392() {
+        IntegratedServer integratedServer = this.getServer();
+        return integratedServer != null && !integratedServer.isRemote();
     }
 
     public Session getSession() {
@@ -2661,7 +2667,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
         try {
             this.gameRenderer.setRenderingPanorama(true);
-            this.worldRenderer.reloadTransparencyShader();
+            this.worldRenderer.reloadTransparencyPostProcessor();
             this.window.setFramebufferWidth(width);
             this.window.setFramebufferHeight(height);
 
@@ -2723,7 +2729,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.window.setFramebufferHeight(j);
             framebuffer.delete();
             this.gameRenderer.setRenderingPanorama(false);
-            this.worldRenderer.reloadTransparencyShader();
+            this.worldRenderer.reloadTransparencyPostProcessor();
             this.getFramebuffer().beginWrite(true);
         }
     }

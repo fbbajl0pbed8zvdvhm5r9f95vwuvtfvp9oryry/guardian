@@ -276,7 +276,7 @@ public class ChunkHolder {
     private void sendPacketToPlayersWatching(Packet<?> packet, boolean onlyOnWatchDistanceEdge) {
         this.playersWatchingChunkProvider
             .getPlayersWatchingChunk(this.pos, onlyOnWatchDistanceEdge)
-            .forEach(serverPlayerEntity -> serverPlayerEntity.networkHandler.sendPacket(packet));
+            .forEach(player -> player.networkHandler.sendPacket(packet));
     }
 
     public CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> getChunkAt(ChunkStatus targetStatus, ThreadedAnvilChunkStorage chunkStorage) {

@@ -1,36 +1,31 @@
 package net.minecraft.entity.ai.brain.task;
 
-import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.ai.brain.MemoryModuleState;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.mob.PiglinEntity;
-import net.minecraft.server.world.ServerWorld;
 
-public class WantNewItemTask<E extends PiglinEntity> extends Task<E> {
-    private final int range;
+public class WantNewItemTask<E extends PiglinEntity> {
+    public static Task<LivingEntity> create(int range) {
+        return TaskTriggerer.task(
+            context -> context.group(
+                    context.queryMemoryValue(MemoryModuleType.ADMIRING_ITEM), context.queryMemoryOptional(MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM)
+                )
+                .apply(context, (admiringItem, nearestVisibleWantedItem) -> (world, entity, time) -> {
+                    if (!entity.getOffHandStack().isEmpty()) {
+                        return false;
+                    }
 
-    public WantNewItemTask(int range) {
-        super(
-            ImmutableMap.of(
-                MemoryModuleType.ADMIRING_ITEM, MemoryModuleState.VALUE_PRESENT, MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM, MemoryModuleState.REGISTERED
-            )
+                    Optional<ItemEntity> optional = context.getOptionalValue(nearestVisibleWantedItem);
+                    if (optional.isPresent() && optional.get().isInRange(entity, range)) {
+                        return false;
+                    }
+
+                    admiringItem.forget();
+                    return true;
+                })
         );
-        this.range = range;
-    }
-
-    protected boolean shouldRun(ServerWorld serverWorld, E piglinEntity) {
-        if (!piglinEntity.getOffHandStack().isEmpty()) {
-            return false;
-        }
-
-        Optional<ItemEntity> optional = piglinEntity.getBrain().getOptionalMemory(MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM);
-        return !optional.isPresent() ? true : !optional.get().isInRange(piglinEntity, this.range);
-    }
-
-    protected void run(ServerWorld serverWorld, E piglinEntity, long l) {
-        piglinEntity.getBrain().forget(MemoryModuleType.ADMIRING_ITEM);
     }
 }
 

@@ -165,5 +165,17 @@ public class NetworkUtils {
             return 25564;
         }
     }
+
+    public static boolean isPortAvailable(int port) {
+        if (port >= 0 && port <= 65535) {
+            try (ServerSocket serverSocket = new ServerSocket(port)) {
+                return serverSocket.getLocalPort() == port;
+            } catch (IOException iOException) {
+                return false;
+            }
+        } else {
+            return false;
+        }
+    }
 }
 

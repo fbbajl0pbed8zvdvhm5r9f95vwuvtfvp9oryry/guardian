@@ -14,9 +14,9 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.predicate.NumberRange;
+import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
-import net.minecraft.util.registry.Registry;
 
 public class EntityEffectPredicate {
     public static final EntityEffectPredicate EMPTY = new EntityEffectPredicate(Collections.emptyMap());
@@ -74,7 +74,7 @@ public class EntityEffectPredicate {
 
             for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
                 Identifier identifier = new Identifier(entry.getKey());
-                StatusEffect statusEffect = Registry.STATUS_EFFECT
+                StatusEffect statusEffect = Registries.STATUS_EFFECT
                     .getOrEmpty(identifier)
                     .orElseThrow(() -> new JsonSyntaxException("Unknown effect '" + identifier + "'"));
                 EntityEffectPredicate.EffectData effectData = EntityEffectPredicate.EffectData.fromJson(JsonHelper.asObject(entry.getValue(), entry.getKey()));
@@ -95,7 +95,7 @@ public class EntityEffectPredicate {
         JsonObject jsonObject = new JsonObject();
 
         for (Entry<StatusEffect, EntityEffectPredicate.EffectData> entry : this.effects.entrySet()) {
-            jsonObject.add(Registry.STATUS_EFFECT.getId(entry.getKey()).toString(), entry.getValue().toJson());
+            jsonObject.add(Registries.STATUS_EFFECT.getId(entry.getKey()).toString(), entry.getValue().toJson());
         }
 
         return jsonObject;

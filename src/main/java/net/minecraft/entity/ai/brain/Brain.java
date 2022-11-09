@@ -28,10 +28,11 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.brain.sensor.Sensor;
 import net.minecraft.entity.ai.brain.sensor.SensorType;
+import net.minecraft.entity.ai.brain.task.MultiTickTask;
 import net.minecraft.entity.ai.brain.task.Task;
+import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.annotation.Debug;
-import net.minecraft.util.registry.Registry;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.slf4j.Logger;
 
@@ -82,27 +83,25 @@ public class Brain<E extends LivingEntity> {
         mutableObject.setValue(
             (new MapCodec<Brain<E>>() {
                     @Override
-                    public <T> Stream<T> keys(DynamicOps<T> dynamicOps) {
+                    public <T> Stream<T> keys(DynamicOps<T> ops) {
                         return memoryModules.stream()
                             .flatMap(
-                                memoryModuleType -> memoryModuleType.getCodec()
-                                    .map(codec -> Registry.MEMORY_MODULE_TYPE.getId((MemoryModuleType<?>)memoryModuleType))
-                                    .stream()
+                                memoryType -> memoryType.getCodec().map(codec -> Registries.MEMORY_MODULE_TYPE.getId((MemoryModuleType<?>)memoryType)).stream()
                             )
-                            .map(identifier -> dynamicOps.createString(identifier.toString()));
+                            .map(id -> ops.createString(id.toString()));
                     }
 
                     @Override
-                    public <T> DataResult<Brain<E>> decode(DynamicOps<T> dynamicOps, MapLike<T> mapLike) {
+                    public <T> DataResult<Brain<E>> decode(DynamicOps<T> ops, MapLike<T> map) {
                         MutableObject<DataResult<Builder<Brain.MemoryEntry<?>>>> mutableObjectx = new MutableObject<>(
                             DataResult.success(ImmutableList.builder())
                         );
-                        mapLike.entries()
+                        map.entries()
                             .forEach(
                                 pair -> {
-                                    DataResult<MemoryModuleType<?>> dataResult = Registry.MEMORY_MODULE_TYPE.getCodec().parse(dynamicOps, pair.getFirst());
+                                    DataResult<MemoryModuleType<?>> dataResult = Registries.MEMORY_MODULE_TYPE.getCodec().parse(ops, pair.getFirst());
                                     DataResult<? extends Brain.MemoryEntry<?>> dataResult2 = dataResult.flatMap(
-                                        memoryModuleType -> this.method_28320((MemoryModuleType<T>)memoryModuleType, dynamicOps, (T)pair.getSecond())
+                                        memoryType -> this.parse((MemoryModuleType<T>)memoryType, ops, (T)pair.getSecond())
                                     );
                                     mutableObject.setValue(mutableObject.getValue().apply2(Builder::add, dataResult2));
                                 }
@@ -114,16 +113,16 @@ public class Brain<E extends LivingEntity> {
                         return DataResult.success(new Brain<>(memoryModules, sensors, immutableList, mutableObject::getValue));
                     }
 
-                    private <T, U> DataResult<Brain.MemoryEntry<U>> method_28320(MemoryModuleType<U> memoryModuleType, DynamicOps<T> dynamicOps, T object) {
-                        return memoryModuleType.getCodec()
+                    private <T, U> DataResult<Brain.MemoryEntry<U>> parse(MemoryModuleType<U> memoryType, DynamicOps<T> ops, T value) {
+                        return memoryType.getCodec()
                             .map(DataResult::success)
-                            .orElseGet(() -> DataResult.error("No codec for memory: " + memoryModuleType))
-                            .<Memory<U>>flatMap(codec -> codec.parse(dynamicOps, object))
-                            .map(memory -> new Brain.MemoryEntry<>(memoryModuleType, Optional.of(memory)));
+                            .orElseGet(() -> DataResult.error("No codec for memory: " + memoryType))
+                            .<Memory<U>>flatMap(codec -> codec.parse(ops, value))
+                            .map(data -> new Brain.MemoryEntry<>(memoryType, Optional.of(data)));
                     }
 
                     public <T> RecordBuilder<T> encode(Brain<E> brain, DynamicOps<T> dynamicOps, RecordBuilder<T> recordBuilder) {
-                        brain.streamMemories().forEach(memoryEntry -> memoryEntry.serialize(dynamicOps, recordBuilder));
+                        brain.streamMemories().forEach(entry -> entry.serialize(dynamicOps, recordBuilder));
                         return recordBuilder;
                     }
                 })
@@ -180,8 +179,8 @@ public class Brain<E extends LivingEntity> {
         this.remember(type, Optional.ofNullable(value));
     }
 
-    public <U> void remember(MemoryModuleType<U> type, U value, long startTime) {
-        this.setMemory(type, Optional.of(Memory.timed(value, startTime)));
+    public <U> void remember(MemoryModuleType<U> type, U value, long expiry) {
+        this.setMemory(type, Optional.of(Memory.timed(value, expiry)));
     }
 
     public <U> void remember(MemoryModuleType<U> type, Optional<? extends U> value) {
@@ -198,7 +197,7 @@ public class Brain<E extends LivingEntity> {
         }
     }
 
-    public <U> Optional<U> getOptionalMemory(MemoryModuleType<U> type) {
+    public <U> Optional<U> getOptionalRegisteredMemory(MemoryModuleType<U> type) {
         Optional<? extends Memory<?>> optional = this.memories.get(type);
         if (optional == null) {
             throw new IllegalStateException("Unregistered memory fetched: " + type);
@@ -207,7 +206,13 @@ public class Brain<E extends LivingEntity> {
         }
     }
 
-    public <U> long getMemory(MemoryModuleType<U> type) {
+    @Nullable
+    public <U> Optional<U> getOptionalMemory(MemoryModuleType<U> type) {
+        Optional<? extends Memory<?>> optional = this.memories.get(type);
+        return optional == null ? null : optional.map(Memory::getValue);
+    }
+
+    public <U> long getMemoryExpiry(MemoryModuleType<U> type) {
         Optional<? extends Memory<?>> optional = this.memories.get(type);
         return optional.map(Memory::getExpiry).orElse(0L);
     }
@@ -219,7 +224,7 @@ public class Brain<E extends LivingEntity> {
     }
 
     public <U> boolean hasMemoryModuleWithValue(MemoryModuleType<U> type, U value) {
-        return !this.hasMemoryModule(type) ? false : this.getOptionalMemory(type).filter(object2 -> object2.equals(value)).isPresent();
+        return !this.hasMemoryModule(type) ? false : this.getOptionalRegisteredMemory(type).filter(memoryValue -> memoryValue.equals(value)).isPresent();
     }
 
     public boolean isMemoryInState(MemoryModuleType<?> type, MemoryModuleState state) {
@@ -257,7 +262,7 @@ public class Brain<E extends LivingEntity> {
         for (Map<Activity, Set<Task<? super E>>> map : this.tasks.values()) {
             for (Set<Task<? super E>> set : map.values()) {
                 for (Task<? super E> task : set) {
-                    if (task.getStatus() == Task.Status.RUNNING) {
+                    if (task.getStatus() == MultiTickTask.Status.RUNNING) {
                         list.add(task);
                     }
                 }
@@ -369,8 +374,8 @@ public class Brain<E extends LivingEntity> {
 
         for (Pair<Integer, ? extends Task<? super E>> pair : indexedTasks) {
             this.tasks
-                .computeIfAbsent(pair.getFirst(), integer -> Maps.newHashMap())
-                .computeIfAbsent(activity, activityx -> Sets.newLinkedHashSet())
+                .computeIfAbsent(pair.getFirst(), index -> Maps.newHashMap())
+                .computeIfAbsent(activity, activity2 -> Sets.newLinkedHashSet())
                 .add((Task<? super E>)pair.getSecond());
         }
     }
@@ -439,7 +444,7 @@ public class Brain<E extends LivingEntity> {
                 Activity activity = entry.getKey();
                 if (this.possibleActivities.contains(activity)) {
                     for (Task<? super E> task : entry.getValue()) {
-                        if (task.getStatus() == Task.Status.STOPPED) {
+                        if (task.getStatus() == MultiTickTask.Status.STOPPED) {
                             task.tryStarting(world, entity, l);
                         }
                     }
@@ -513,7 +518,7 @@ public class Brain<E extends LivingEntity> {
                 .ifPresent(
                     codec -> this.data
                         .ifPresent(
-                            memory -> builder.add(Registry.MEMORY_MODULE_TYPE.getCodec().encodeStart(ops, this.type), codec.encodeStart(ops, (Memory<U>)memory))
+                            data -> builder.add(Registries.MEMORY_MODULE_TYPE.getCodec().encodeStart(ops, this.type), codec.encodeStart(ops, (Memory<U>)data))
                         )
                 );
         }

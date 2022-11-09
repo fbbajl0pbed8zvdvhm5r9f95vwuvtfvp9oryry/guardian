@@ -69,31 +69,31 @@ public class ChatHud extends DrawableHelper {
                 int k = MathHelper.ceil(this.getWidth() / f);
                 int l = this.client.getWindow().getScaledHeight();
                 matrices.push();
-                matrices.translate(4.0F, 0.0F, 0.0F);
                 matrices.scale(f, f, 1.0F);
+                matrices.translate(4.0F, 0.0F, 0.0F);
                 int m = MathHelper.floor((l - 40) / f);
                 int n = this.getMessageIndex(this.toChatLineX(mouseX), this.toChatLineY(mouseY));
                 double d = this.client.options.getChatOpacity().getValue() * 0.9F + 0.1F;
                 double e = this.client.options.getTextBackgroundOpacity().getValue();
                 double g = this.client.options.getChatLineSpacing().getValue();
                 int o = this.getLineHeight();
-                double h = -8.0 * (g + 1.0) + 4.0 * g;
-                int p = 0;
+                int p = (int)Math.round(-8.0 * (g + 1.0) + 4.0 * g);
+                int q = 0;
 
-                for (int q = 0; q + this.scrolledLines < this.visibleMessages.size() && q < i; q++) {
-                    int r = q + this.scrolledLines;
-                    ChatHudLine.Visible visible = this.visibleMessages.get(r);
+                for (int r = 0; r + this.scrolledLines < this.visibleMessages.size() && r < i; r++) {
+                    int s = r + this.scrolledLines;
+                    ChatHudLine.Visible visible = this.visibleMessages.get(s);
                     if (visible != null) {
-                        int s = currentTick - visible.addedTime();
-                        if (s < 200 || bl) {
-                            double t = bl ? 1.0 : getMessageOpacityMultiplier(s);
-                            int u = (int)(255.0 * t * d);
-                            int v = (int)(255.0 * t * e);
-                            p++;
+                        int t = currentTick - visible.addedTime();
+                        if (t < 200 || bl) {
+                            double h = bl ? 1.0 : getMessageOpacityMultiplier(t);
+                            int u = (int)(255.0 * h * d);
+                            int v = (int)(255.0 * h * e);
+                            q++;
                             if (u > 3) {
                                 int w = 0;
-                                int x = m - q * o;
-                                int y = (int)(x + h);
+                                int x = m - r * o;
+                                int y = x + p;
                                 matrices.push();
                                 matrices.translate(0.0F, 0.0F, 50.0F);
                                 fill(matrices, -4, x - o, 0 + k + 4 + 4, x, v << 24);
@@ -101,7 +101,7 @@ public class ChatHud extends DrawableHelper {
                                 if (messageIndicator != null) {
                                     int z = messageIndicator.indicatorColor() | u << 24;
                                     fill(matrices, -4, x - o, -2, x, z);
-                                    if (r == n && messageIndicator.icon() != null) {
+                                    if (s == n && messageIndicator.icon() != null) {
                                         int ab = this.getIndicatorX(visible);
                                         int bb = y + 9;
                                         this.drawIndicatorIcon(matrices, ab, bb, messageIndicator.icon());
@@ -135,7 +135,7 @@ public class ChatHud extends DrawableHelper {
                 if (bl) {
                     int fb = this.getLineHeight();
                     int gb = j * fb;
-                    int hb = p * fb;
+                    int hb = q * fb;
                     int ib = this.scrolledLines * hb / j - m;
                     int jb = hb * hb / gb;
                     if (gb != hb) {
@@ -184,7 +184,7 @@ public class ChatHud extends DrawableHelper {
     }
 
     public void addMessage(Text message) {
-        this.addMessage(message, null, MessageIndicator.system());
+        this.addMessage(message, null, this.client.method_47392() ? MessageIndicator.method_47391() : MessageIndicator.system());
     }
 
     public void addMessage(Text message, @Nullable MessageSignatureData signature, @Nullable MessageIndicator indicator) {
@@ -380,12 +380,12 @@ public class ChatHud extends DrawableHelper {
     }
 
     private double toChatLineX(double x) {
-        return (x - 4.0) / this.getChatScale();
+        return x / this.getChatScale() - 4.0;
     }
 
     private double toChatLineY(double y) {
         double d = this.client.getWindow().getScaledHeight() - y - 40.0;
-        return d / (this.getChatScale() * (this.client.options.getChatLineSpacing().getValue() + 1.0));
+        return d / (this.getChatScale() * this.getLineHeight());
     }
 
     private int getMessageIndex(double chatLineX, double chatLineY) {
@@ -409,8 +409,8 @@ public class ChatHud extends DrawableHelper {
         if (this.isChatFocused() && !this.client.options.hudHidden && !this.isChatHidden()) {
             if (!(chatLineX < -4.0) && !(chatLineX > MathHelper.floor(this.getWidth() / this.getChatScale()))) {
                 int i = Math.min(this.getVisibleLineCount(), this.visibleMessages.size());
-                if (chatLineY >= 0.0 && chatLineY < 9 * i + i) {
-                    int j = MathHelper.floor(chatLineY / 9.0 + this.scrolledLines);
+                if (chatLineY >= 0.0 && chatLineY < i) {
+                    int j = MathHelper.floor(chatLineY + this.scrolledLines);
                     if (j >= 0 && j < this.visibleMessages.size()) {
                         return j;
                     }

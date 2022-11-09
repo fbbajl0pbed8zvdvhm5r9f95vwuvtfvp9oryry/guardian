@@ -6,7 +6,6 @@ import com.google.gson.JsonObject;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import java.io.IOException;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,6 +35,7 @@ import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.ModelIdentifier;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.fluid.FluidState;
+import net.minecraft.registry.Registries;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceReloader;
@@ -43,7 +43,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
 import net.minecraft.util.Util;
 import net.minecraft.util.profiler.Profiler;
-import net.minecraft.util.registry.Registry;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -155,8 +154,8 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
                         list.add(CompletableFuture.supplyAsync(() -> {
                             try (Reader reader = entry.getValue().getReader()) {
                                 return Pair.of(entry.getKey(), JsonUnbakedModel.deserialize(reader));
-                            } catch (IOException iOException) {
-                                LOGGER.error("Failed to load model {}", entry.getKey(), iOException);
+                            } catch (Exception exception) {
+                                LOGGER.error("Failed to load model {}", entry.getKey(), exception);
                                 return null;
                             }
                         }, executor));
@@ -183,8 +182,8 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
                                 try (Reader reader = resource.getReader()) {
                                     JsonObject jsonObject = JsonHelper.deserialize(reader);
                                     list2.add(new ModelLoader.SourceTrackedData(resource.getResourcePackName(), jsonObject));
-                                } catch (IOException iOException) {
-                                    LOGGER.error("Failed to load blockstate {} from pack {}", entry.getKey(), resource.getResourcePackName(), iOException);
+                                } catch (Exception exception) {
+                                    LOGGER.error("Failed to load blockstate {} from pack {}", entry.getKey(), resource.getResourcePackName(), exception);
                                 }
                             }
 
@@ -232,7 +231,7 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
         BakedModel bakedModel = map.get(ModelLoader.MISSING_ID);
         Map<BlockState, BakedModel> map2 = new IdentityHashMap<>();
 
-        for (Block block : Registry.BLOCK) {
+        for (Block block : Registries.BLOCK) {
             block.getStateManager().getStates().forEach(state -> {
                 Identifier identifier = state.getBlock().getRegistryEntry().registryKey().getValue();
                 BakedModel bakedModel2 = map.getOrDefault(BlockModels.getModelId(identifier, state), bakedModel);

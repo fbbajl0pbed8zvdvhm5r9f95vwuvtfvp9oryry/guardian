@@ -33,11 +33,10 @@ public interface CrossbowUser extends RangedAttackMob {
     }
 
     default void shoot(LivingEntity entity, LivingEntity target, ProjectileEntity projectile, float multishotSpray, float speed) {
-        Entity entity2 = projectile;
         double d = target.getX() - entity.getX();
         double e = target.getZ() - entity.getZ();
         double f = Math.sqrt(d * d + e * e);
-        double g = target.getBodyY(0.3333333333333333) - entity2.getY() + f * 0.2F;
+        double g = target.getBodyY(0.3333333333333333) - projectile.getY() + f * 0.2F;
         Vector3f vector3f = this.getProjectileLaunchVelocity(entity, new Vec3d(d, g, e), multishotSpray);
         projectile.setVelocity(vector3f.x(), vector3f.y(), vector3f.z(), speed, 14 - entity.world.getDifficulty().getId() * 4);
         entity.playSound(SoundEvents.ITEM_CROSSBOW_SHOOT, 1.0F, 1.0F / (entity.getRandom().nextFloat() * 0.4F + 0.8F));
@@ -45,10 +44,10 @@ public interface CrossbowUser extends RangedAttackMob {
 
     default Vector3f getProjectileLaunchVelocity(LivingEntity entity, Vec3d positionDelta, float multishotSpray) {
         Vector3f vector3f = positionDelta.toVector3f().normalize();
-        Vector3f vector3f2 = vector3f.cross(new Vector3f(0.0F, 1.0F, 0.0F));
+        Vector3f vector3f2 = new Vector3f(vector3f).cross(new Vector3f(0.0F, 1.0F, 0.0F));
         if (vector3f2.lengthSquared() <= 1.0E-7) {
             Vec3d vec3d = entity.getOppositeRotationVector(1.0F);
-            vector3f2 = vector3f.cross(vec3d.toVector3f());
+            vector3f2 = new Vector3f(vector3f).cross(vec3d.toVector3f());
         }
 
         Vector3f vector3f3 = new Vector3f(vector3f).rotateAxis((float) (Math.PI / 2), vector3f2.x, vector3f2.y, vector3f2.z);

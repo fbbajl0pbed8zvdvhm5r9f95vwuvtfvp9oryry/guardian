@@ -1,40 +1,30 @@
 package net.minecraft.entity.ai.brain.task;
 
-import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.brain.MemoryModuleState;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.mob.WardenEntity;
-import net.minecraft.server.world.ServerWorld;
 
-public class FindRoarTargetTask<E extends WardenEntity> extends Task<E> {
-    private final Function<E, Optional<? extends LivingEntity>> targetFinder;
+public class FindRoarTargetTask {
+    public static <E extends WardenEntity> Task<E> create(Function<E, Optional<? extends LivingEntity>> targetFinder) {
+        return TaskTriggerer.task(
+            context -> context.group(
+                    context.queryMemoryAbsent(MemoryModuleType.ROAR_TARGET),
+                    context.queryMemoryAbsent(MemoryModuleType.ATTACK_TARGET),
+                    context.queryMemoryOptional(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE)
+                )
+                .apply(context, (roarTarget, attackTarget, cantReachWalkTargetSince) -> (world, entity, time) -> {
+                    Optional<? extends LivingEntity> optional = targetFinder.apply(entity);
+                    if (optional.filter(entity::isValidTarget).isEmpty()) {
+                        return false;
+                    }
 
-    public FindRoarTargetTask(Function<E, Optional<? extends LivingEntity>> targetFinder) {
-        super(
-            ImmutableMap.of(
-                MemoryModuleType.ROAR_TARGET,
-                MemoryModuleState.VALUE_ABSENT,
-                MemoryModuleType.ATTACK_TARGET,
-                MemoryModuleState.VALUE_ABSENT,
-                MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
-                MemoryModuleState.REGISTERED
-            )
+                    roarTarget.remember(optional.get());
+                    cantReachWalkTargetSince.forget();
+                    return true;
+                })
         );
-        this.targetFinder = targetFinder;
-    }
-
-    protected boolean shouldRun(ServerWorld serverWorld, E wardenEntity) {
-        return this.targetFinder.apply(wardenEntity).filter(wardenEntity::isValidTarget).isPresent();
-    }
-
-    protected void run(ServerWorld serverWorld, E wardenEntity, long l) {
-        this.targetFinder.apply(wardenEntity).ifPresent(target -> {
-            wardenEntity.getBrain().remember(MemoryModuleType.ROAR_TARGET, target);
-            wardenEntity.getBrain().forget(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
-        });
     }
 }
 
