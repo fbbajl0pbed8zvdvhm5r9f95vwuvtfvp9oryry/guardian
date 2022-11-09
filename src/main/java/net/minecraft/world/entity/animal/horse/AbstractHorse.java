@@ -915,7 +915,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     @Override
-    public boolean canJump() {
+    public boolean canJump(Player player) {
         return this.isSaddled();
     }
 

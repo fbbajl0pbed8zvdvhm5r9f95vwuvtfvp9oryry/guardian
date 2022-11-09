@@ -2361,14 +2361,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
                         }
 
                         return PortalShape.createPortalInfo(
-                            serverLevel,
-                            foundRectangle,
-                            axis,
-                            vec3,
-                            this.getDimensions(this.getPose()),
-                            this.getDeltaMovement(),
-                            this.getYRot(),
-                            this.getXRot()
+                            serverLevel, foundRectangle, axis, vec3, this, this.getDeltaMovement(), this.getYRot(), this.getXRot()
                         );
                     }
                 )

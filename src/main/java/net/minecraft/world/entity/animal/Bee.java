@@ -482,6 +482,10 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
             return false;
         }
 
+        if (this.isTooFarAway(this.hivePos)) {
+            return false;
+        }
+
         BlockEntity blockEntity = this.level.getBlockEntity(this.hivePos);
         return blockEntity != null && blockEntity.getType() == BlockEntityType.BEEHIVE;
     }

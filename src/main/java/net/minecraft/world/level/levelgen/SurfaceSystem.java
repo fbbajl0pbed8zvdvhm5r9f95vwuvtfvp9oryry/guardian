@@ -6,6 +6,7 @@ import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -193,7 +194,7 @@ public class SurfaceSystem {
             chunkAccess,
             noiseChunk,
             function,
-            carvingContext.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY),
+            carvingContext.registryAccess().registryOrThrow(Registries.BIOME),
             carvingContext
         );
         SurfaceRules.SurfaceRule surfaceRule = ruleSource.apply(context);

@@ -48,7 +48,7 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -149,13 +149,13 @@ public class ModelBakery {
         );
         profilerFiller.popPush("blocks");
 
-        for (Block block : Registry.BLOCK) {
+        for (Block block : BuiltInRegistries.BLOCK) {
             block.getStateDefinition().getPossibleStates().forEach(blockState -> this.loadTopLevel(BlockModelShaper.stateToModelLocation(blockState)));
         }
 
         profilerFiller.popPush("items");
 
-        for (ResourceLocation resourceLocation : Registry.ITEM.keySet()) {
+        for (ResourceLocation resourceLocation : BuiltInRegistries.ITEM.keySet()) {
             this.loadTopLevel(new ModelResourceLocation(resourceLocation, "inventory"));
         }
 
@@ -272,7 +272,7 @@ public class ModelBakery {
             } else {
                 ResourceLocation resourceLocation3 = new ResourceLocation(resourceLocation.getNamespace(), resourceLocation.getPath());
                 StateDefinition<Block, BlockState> stateDefinition = Optional.ofNullable(STATIC_DEFINITIONS.get(resourceLocation3))
-                    .orElseGet(() -> Registry.BLOCK.get(resourceLocation3).getStateDefinition());
+                    .orElseGet(() -> BuiltInRegistries.BLOCK.get(resourceLocation3).getStateDefinition());
                 this.context.setDefinition(stateDefinition);
                 List<Property<?>> list = ImmutableList.copyOf(this.blockColors.getColoringProperties(stateDefinition.getOwner()));
                 ImmutableList<BlockState> immutableList = stateDefinition.getPossibleStates();

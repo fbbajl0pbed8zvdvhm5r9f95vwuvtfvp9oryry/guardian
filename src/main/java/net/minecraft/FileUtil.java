@@ -173,5 +173,9 @@ public class FileUtil {
             }
         }
     }
+
+    public static void createDirectoriesSafe(Path path) throws IOException {
+        Files.createDirectories(Files.exists(path) ? path.toRealPath() : path);
+    }
 }
 

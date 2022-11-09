@@ -64,31 +64,31 @@ public class ChatComponent extends GuiComponent {
                 int n = Mth.ceil(this.getWidth() / f);
                 int o = this.minecraft.getWindow().getGuiScaledHeight();
                 poseStack.pushPose();
-                poseStack.translate(4.0F, 0.0F, 0.0F);
                 poseStack.scale(f, f, 1.0F);
+                poseStack.translate(4.0F, 0.0F, 0.0F);
                 int p = Mth.floor((o - 40) / f);
                 int q = this.getMessageEndIndexAt(this.screenToChatX(j), this.screenToChatY(k));
                 double d = this.minecraft.options.chatOpacity().get() * 0.9F + 0.1F;
                 double e = this.minecraft.options.textBackgroundOpacity().get();
                 double g = this.minecraft.options.chatLineSpacing().get();
                 int r = this.getLineHeight();
-                double h = -8.0 * (g + 1.0) + 4.0 * g;
-                int s = 0;
+                int s = (int)Math.round(-8.0 * (g + 1.0) + 4.0 * g);
+                int t = 0;
 
-                for (int t = 0; t + this.chatScrollbarPos < this.trimmedMessages.size() && t < l; t++) {
-                    int u = t + this.chatScrollbarPos;
-                    GuiMessage.Line line = this.trimmedMessages.get(u);
+                for (int u = 0; u + this.chatScrollbarPos < this.trimmedMessages.size() && u < l; u++) {
+                    int v = u + this.chatScrollbarPos;
+                    GuiMessage.Line line = this.trimmedMessages.get(v);
                     if (line != null) {
-                        int v = i - line.addedTime();
-                        if (v < 200 || bl) {
-                            double w = bl ? 1.0 : getTimeFactor(v);
-                            int x = (int)(255.0 * w * d);
-                            int y = (int)(255.0 * w * e);
-                            s++;
+                        int w = i - line.addedTime();
+                        if (w < 200 || bl) {
+                            double h = bl ? 1.0 : getTimeFactor(w);
+                            int x = (int)(255.0 * h * d);
+                            int y = (int)(255.0 * h * e);
+                            t++;
                             if (x > 3) {
                                 int z = 0;
-                                int ab = p - t * r;
-                                int bb = (int)(ab + h);
+                                int ab = p - u * r;
+                                int bb = ab + s;
                                 poseStack.pushPose();
                                 poseStack.translate(0.0F, 0.0F, 50.0F);
                                 fill(poseStack, -4, ab - r, 0 + n + 4 + 4, ab, y << 24);
@@ -96,7 +96,7 @@ public class ChatComponent extends GuiComponent {
                                 if (guiMessageTag != null) {
                                     int cb = guiMessageTag.indicatorColor() | x << 24;
                                     fill(poseStack, -4, ab - r, -2, ab, cb);
-                                    if (u == q && guiMessageTag.icon() != null) {
+                                    if (v == q && guiMessageTag.icon() != null) {
                                         int db = this.getTagIconLeft(line);
                                         int eb = bb + 9;
                                         this.drawTagIcon(poseStack, db, eb, guiMessageTag.icon());
@@ -130,7 +130,7 @@ public class ChatComponent extends GuiComponent {
                 if (bl) {
                     int ib = this.getLineHeight();
                     int jb = m * ib;
-                    int kb = s * ib;
+                    int kb = t * ib;
                     int lb = this.chatScrollbarPos * kb / m - p;
                     int mb = kb * kb / jb;
                     if (jb != kb) {
@@ -179,7 +179,7 @@ public class ChatComponent extends GuiComponent {
     }
 
     public void addMessage(Component component) {
-        this.addMessage(component, null, GuiMessageTag.system());
+        this.addMessage(component, null, this.minecraft.isSingleplayer() ? GuiMessageTag.systemSinglePlayer() : GuiMessageTag.system());
     }
 
     public void addMessage(Component component, @Nullable MessageSignature messageSignature, @Nullable GuiMessageTag guiMessageTag) {
@@ -380,12 +380,12 @@ public class ChatComponent extends GuiComponent {
     }
 
     private double screenToChatX(double d) {
-        return (d - 4.0) / this.getScale();
+        return d / this.getScale() - 4.0;
     }
 
     private double screenToChatY(double d) {
         double e = this.minecraft.getWindow().getGuiScaledHeight() - d - 40.0;
-        return e / (this.getScale() * (this.minecraft.options.chatLineSpacing().get() + 1.0));
+        return e / (this.getScale() * this.getLineHeight());
     }
 
     private int getMessageEndIndexAt(double d, double e) {
@@ -409,8 +409,8 @@ public class ChatComponent extends GuiComponent {
         if (this.isChatFocused() && !this.minecraft.options.hideGui && !this.isChatHidden()) {
             if (!(d < -4.0) && !(d > Mth.floor(this.getWidth() / this.getScale()))) {
                 int i = Math.min(this.getLinesPerPage(), this.trimmedMessages.size());
-                if (e >= 0.0 && e < 9 * i + i) {
-                    int j = Mth.floor(e / 9.0 + this.chatScrollbarPos);
+                if (e >= 0.0 && e < i) {
+                    int j = Mth.floor(e + this.chatScrollbarPos);
                     if (j >= 0 && j < this.trimmedMessages.size()) {
                         return j;
                     }

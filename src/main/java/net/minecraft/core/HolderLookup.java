@@ -98,7 +98,7 @@ public interface HolderLookup<T> extends HolderGetter<T> {
     interface RegistryLookup<T> extends HolderLookup<T>, HolderOwner<T> {
         ResourceKey<? extends Registry<? extends T>> key();
 
-        Lifecycle elementsLifecycle();
+        Lifecycle registryLifecycle();
 
         default HolderLookup<T> filterFeatures(FeatureFlagSet featureFlagSet) {
             return FeatureElement.FILTERED_REGISTRIES.contains(this.key())
@@ -115,8 +115,8 @@ public interface HolderLookup<T> extends HolderGetter<T> {
             }
 
             @Override
-            public Lifecycle elementsLifecycle() {
-                return this.parent().elementsLifecycle();
+            public Lifecycle registryLifecycle() {
+                return this.parent().registryLifecycle();
             }
 
             @Override
