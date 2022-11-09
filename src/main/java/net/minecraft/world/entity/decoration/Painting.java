@@ -10,7 +10,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -36,7 +37,7 @@ public class Painting extends HangingEntity {
     private static final ResourceKey<PaintingVariant> DEFAULT_VARIANT;
 
     private static Holder<PaintingVariant> getDefaultVariant() {
-        return Registry.PAINTING_VARIANT.getHolderOrThrow(DEFAULT_VARIANT);
+        return BuiltInRegistries.PAINTING_VARIANT.getHolderOrThrow(DEFAULT_VARIANT);
     }
 
     public Painting(EntityType<? extends Painting> entityType, Level level) {
@@ -65,7 +66,7 @@ public class Painting extends HangingEntity {
     public static Optional<Painting> create(Level level, BlockPos blockPos, Direction direction) {
         Painting painting = new Painting(level, blockPos);
         List<Holder<PaintingVariant>> list = new ArrayList();
-        Iterable var10000 = Registry.PAINTING_VARIANT.getTagOrEmpty(PaintingVariantTags.PLACEABLE);
+        Iterable var10000 = BuiltInRegistries.PAINTING_VARIANT.getTagOrEmpty(PaintingVariantTags.PLACEABLE);
         Objects.requireNonNull(list);
         var10000.forEach(list::add);
         if (list.isEmpty()) {
@@ -117,9 +118,9 @@ public class Painting extends HangingEntity {
 
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         Optional var10000 = Optional.ofNullable(ResourceLocation.tryParse(compoundTag.getString("variant"))).map((resourceLocation) -> {
-            return ResourceKey.create(Registry.PAINTING_VARIANT_REGISTRY, resourceLocation);
+            return ResourceKey.create(Registries.PAINTING_VARIANT, resourceLocation);
         });
-        DefaultedRegistry var10001 = Registry.PAINTING_VARIANT;
+        DefaultedRegistry var10001 = BuiltInRegistries.PAINTING_VARIANT;
         Objects.requireNonNull(var10001);
         Holder<PaintingVariant> holder = (Holder)var10000.flatMap(var10001::getHolder).map((reference) -> {
             return reference;

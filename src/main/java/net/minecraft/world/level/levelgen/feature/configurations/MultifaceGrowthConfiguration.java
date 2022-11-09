@@ -10,8 +10,9 @@ import java.util.Objects;
 import net.minecraft.Util;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -19,7 +20,7 @@ import net.minecraft.world.level.block.MultifaceBlock;
 
 public class MultifaceGrowthConfiguration implements FeatureConfiguration {
     public static final Codec<MultifaceGrowthConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Registry.BLOCK.byNameCodec().fieldOf("block").flatXmap(MultifaceGrowthConfiguration::apply, DataResult::success).orElse((MultifaceBlock)Blocks.GLOW_LICHEN).forGetter((multifaceGrowthConfiguration) -> {
+        return instance.group(BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").flatXmap(MultifaceGrowthConfiguration::apply, DataResult::success).orElse((MultifaceBlock)Blocks.GLOW_LICHEN).forGetter((multifaceGrowthConfiguration) -> {
             return multifaceGrowthConfiguration.placeBlock;
         }), Codec.intRange(1, 64).fieldOf("search_range").orElse(10).forGetter((multifaceGrowthConfiguration) -> {
             return multifaceGrowthConfiguration.searchRange;
@@ -31,7 +32,7 @@ public class MultifaceGrowthConfiguration implements FeatureConfiguration {
             return multifaceGrowthConfiguration.canPlaceOnWall;
         }), Codec.floatRange(0.0F, 1.0F).fieldOf("chance_of_spreading").orElse(0.5F).forGetter((multifaceGrowthConfiguration) -> {
             return multifaceGrowthConfiguration.chanceOfSpreading;
-        }), RegistryCodecs.homogeneousList(Registry.BLOCK_REGISTRY).fieldOf("can_be_placed_on").forGetter((multifaceGrowthConfiguration) -> {
+        }), RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("can_be_placed_on").forGetter((multifaceGrowthConfiguration) -> {
             return multifaceGrowthConfiguration.canBePlacedOn;
         })).apply(instance, (Function7)(MultifaceGrowthConfiguration::new));
     });

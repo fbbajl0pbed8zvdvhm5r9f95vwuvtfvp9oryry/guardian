@@ -28,6 +28,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -49,7 +50,7 @@ public class PackSelectionScreen extends Screen {
     static final Logger LOGGER = LogUtils.getLogger();
     private static final int LIST_WIDTH = 200;
     private static final Component DRAG_AND_DROP;
-    static final Component DIRECTORY_BUTTON_TOOLTIP;
+    private static final Component DIRECTORY_BUTTON_TOOLTIP;
     private static final int RELOAD_COOLDOWN = 20;
     private static final ResourceLocation DEFAULT_ICON;
     private final PackSelectionModel model;
@@ -94,15 +95,7 @@ public class PackSelectionScreen extends Screen {
         }).bounds(this.width / 2 + 4, this.height - 48, 150, 20).build());
         this.addRenderableWidget(Button.builder(Component.translatable("pack.openFolder"), (button) -> {
             Util.getPlatform().openUri(this.packDir.toUri());
-        }).bounds(this.width / 2 - 154, this.height - 48, 150, 20).tooltip(new Button.OnTooltip() {
-            public void onTooltip(Button button, PoseStack poseStack, int i, int j) {
-                PackSelectionScreen.this.renderTooltip(poseStack, PackSelectionScreen.DIRECTORY_BUTTON_TOOLTIP, i, j);
-            }
-
-            public void narrateTooltip(Consumer<Component> consumer) {
-                consumer.accept(PackSelectionScreen.DIRECTORY_BUTTON_TOOLTIP);
-            }
-        }).build());
+        }).bounds(this.width / 2 - 154, this.height - 48, 150, 20).tooltip(Tooltip.create(DIRECTORY_BUTTON_TOOLTIP)).build());
         this.availablePackList = new TransferableSelectionList(this.minecraft, 200, this.height, Component.translatable("pack.available.title"));
         this.availablePackList.setLeftPos(this.width / 2 - 4 - 200);
         this.addWidget(this.availablePackList);

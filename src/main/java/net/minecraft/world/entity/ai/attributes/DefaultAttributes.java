@@ -7,7 +7,7 @@ import java.util.Objects;
 import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.core.DefaultedRegistry;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.GlowSquid;
 import net.minecraft.world.entity.LivingEntity;
@@ -93,12 +93,12 @@ public class DefaultAttributes {
     }
 
     public static void validate() {
-        Stream var10000 = Registry.ENTITY_TYPE.stream().filter((entityType) -> {
+        Stream var10000 = BuiltInRegistries.ENTITY_TYPE.stream().filter((entityType) -> {
             return entityType.getCategory() != MobCategory.MISC;
         }).filter((entityType) -> {
             return !hasSupplier(entityType);
         });
-        DefaultedRegistry var10001 = Registry.ENTITY_TYPE;
+        DefaultedRegistry var10001 = BuiltInRegistries.ENTITY_TYPE;
         Objects.requireNonNull(var10001);
         var10000.map(var10001::getKey).forEach((resourceLocation) -> {
             Util.logAndPauseIfInIde("Entity " + resourceLocation + " has no attributes");

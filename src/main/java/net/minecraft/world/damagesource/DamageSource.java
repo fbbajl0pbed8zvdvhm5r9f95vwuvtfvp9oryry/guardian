@@ -117,7 +117,7 @@ public class DamageSource {
         if (entity2 != null && entity != null) {
             return (new IndirectEntityDamageSource("explosion.player", entity, entity2)).setScalesWithDifficulty().setExplosion();
         } else {
-            return entity != null ? (new EntityDamageSource("explosion.player", entity)).setScalesWithDifficulty().setExplosion() : (new DamageSource("explosion")).setScalesWithDifficulty().setExplosion();
+            return entity != null ? (new EntityDamageSource("explosion", entity)).setScalesWithDifficulty().setExplosion() : (new DamageSource("explosion")).setScalesWithDifficulty().setExplosion();
         }
     }
 

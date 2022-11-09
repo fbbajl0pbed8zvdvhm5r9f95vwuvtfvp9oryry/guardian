@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -300,19 +301,19 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     private final FeatureFlagSet requiredFeatures;
 
     private static <T extends Entity> EntityType<T> register(String string, Builder<T> builder) {
-        return (EntityType)Registry.register(Registry.ENTITY_TYPE, (String)string, builder.build(string));
+        return (EntityType)Registry.register(BuiltInRegistries.ENTITY_TYPE, (String)string, builder.build(string));
     }
 
     public static ResourceLocation getKey(EntityType<?> entityType) {
-        return Registry.ENTITY_TYPE.getKey(entityType);
+        return BuiltInRegistries.ENTITY_TYPE.getKey(entityType);
     }
 
     public static Optional<EntityType<?>> byString(String string) {
-        return Registry.ENTITY_TYPE.getOptional(ResourceLocation.tryParse(string));
+        return BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.tryParse(string));
     }
 
     public EntityType(EntityFactory<T> entityFactory, MobCategory mobCategory, boolean bl, boolean bl2, boolean bl3, boolean bl4, ImmutableSet<Block> immutableSet, EntityDimensions entityDimensions, int i, int j, FeatureFlagSet featureFlagSet) {
-        this.builtInRegistryHolder = Registry.ENTITY_TYPE.createIntrusiveHolder(this);
+        this.builtInRegistryHolder = BuiltInRegistries.ENTITY_TYPE.createIntrusiveHolder(this);
         this.factory = entityFactory;
         this.category = mobCategory;
         this.canSpawnFarFromPlayer = bl4;
@@ -420,7 +421,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
 
     public String getDescriptionId() {
         if (this.descriptionId == null) {
-            this.descriptionId = Util.makeDescriptionId("entity", Registry.ENTITY_TYPE.getKey(this));
+            this.descriptionId = Util.makeDescriptionId("entity", BuiltInRegistries.ENTITY_TYPE.getKey(this));
         }
 
         return this.descriptionId;
@@ -445,7 +446,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
 
     public ResourceLocation getDefaultLootTable() {
         if (this.lootTable == null) {
-            ResourceLocation resourceLocation = Registry.ENTITY_TYPE.getKey(this);
+            ResourceLocation resourceLocation = BuiltInRegistries.ENTITY_TYPE.getKey(this);
             this.lootTable = resourceLocation.withPrefix("entities/");
         }
 
@@ -499,7 +500,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     }
 
     public static Optional<EntityType<?>> by(CompoundTag compoundTag) {
-        return Registry.ENTITY_TYPE.getOptional(new ResourceLocation(compoundTag.getString("id")));
+        return BuiltInRegistries.ENTITY_TYPE.getOptional(new ResourceLocation(compoundTag.getString("id")));
     }
 
     @Nullable

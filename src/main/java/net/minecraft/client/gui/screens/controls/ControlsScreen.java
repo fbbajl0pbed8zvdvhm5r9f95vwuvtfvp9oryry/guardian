@@ -35,6 +35,7 @@ public class ControlsScreen extends OptionsSubScreen {
         this.addRenderableWidget(this.options.toggleSprint().createButton(this.options, j, k, 150));
         k += 24;
         this.addRenderableWidget(this.options.autoJump().createButton(this.options, i, k, 150));
+        this.addRenderableWidget(this.options.operatorItemsTab().createButton(this.options, j, k, 150));
         k += 24;
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, (button) -> {
             this.minecraft.setScreen(this.lastScreen);

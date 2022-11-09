@@ -6,7 +6,7 @@ import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceKey;
@@ -31,7 +31,7 @@ public class BannerPattern {
 
     @Nullable
     public static Holder<BannerPattern> byHash(String string) {
-        return (Holder)Registry.BANNER_PATTERN.holders().filter((reference) -> {
+        return (Holder)BuiltInRegistries.BANNER_PATTERN.holders().filter((reference) -> {
             return ((BannerPattern)reference.value()).hashname.equals(string);
         }).findAny().orElse((Object)null);
     }
@@ -40,7 +40,7 @@ public class BannerPattern {
         private final List<Pair<Holder<BannerPattern>, DyeColor>> patterns = Lists.newArrayList();
 
         public Builder addPattern(ResourceKey<BannerPattern> resourceKey, DyeColor dyeColor) {
-            return this.addPattern((Holder)Registry.BANNER_PATTERN.getHolderOrThrow(resourceKey), dyeColor);
+            return this.addPattern((Holder)BuiltInRegistries.BANNER_PATTERN.getHolderOrThrow(resourceKey), dyeColor);
         }
 
         public Builder addPattern(Holder<BannerPattern> holder, DyeColor dyeColor) {

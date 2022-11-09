@@ -16,6 +16,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.CubicSpline;
 import net.minecraft.util.KeyDispatchDataCodec;
@@ -247,7 +248,7 @@ public final class DensityFunctions {
     }
 
     static {
-        CODEC = Registry.DENSITY_FUNCTION_TYPES.byNameCodec().dispatch((densityFunction) -> {
+        CODEC = BuiltInRegistries.DENSITY_FUNCTION_TYPE.byNameCodec().dispatch((densityFunction) -> {
             return densityFunction.codec().codec();
         }, Function.identity());
         NOISE_VALUE_CODEC = Codec.doubleRange(-1000000.0, 1000000.0);

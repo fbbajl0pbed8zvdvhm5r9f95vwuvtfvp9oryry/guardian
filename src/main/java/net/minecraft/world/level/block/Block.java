@@ -17,7 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.IdMapper;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -176,7 +176,7 @@ public class Block extends BlockBehaviour implements ItemLike {
 
     public Block(BlockBehaviour.Properties properties) {
         super(properties);
-        this.builtInRegistryHolder = Registry.BLOCK.createIntrusiveHolder(this);
+        this.builtInRegistryHolder = BuiltInRegistries.BLOCK.createIntrusiveHolder(this);
         StateDefinition.Builder<Block, BlockState> builder = new StateDefinition.Builder(this);
         this.createBlockStateDefinition(builder);
         this.stateDefinition = builder.create(Block::defaultBlockState, BlockState::new);
@@ -381,7 +381,7 @@ public class Block extends BlockBehaviour implements ItemLike {
 
     public String getDescriptionId() {
         if (this.descriptionId == null) {
-            this.descriptionId = Util.makeDescriptionId("block", Registry.BLOCK.getKey(this));
+            this.descriptionId = Util.makeDescriptionId("block", BuiltInRegistries.BLOCK.getKey(this));
         }
 
         return this.descriptionId;
@@ -481,7 +481,7 @@ public class Block extends BlockBehaviour implements ItemLike {
     }
 
     public String toString() {
-        return "Block{" + Registry.BLOCK.getKey(this) + "}";
+        return "Block{" + BuiltInRegistries.BLOCK.getKey(this) + "}";
     }
 
     public void appendHoverText(ItemStack itemStack, @Nullable BlockGetter blockGetter, List<Component> list, TooltipFlag tooltipFlag) {

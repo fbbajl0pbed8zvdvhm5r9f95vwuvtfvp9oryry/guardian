@@ -13,7 +13,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
@@ -71,11 +71,11 @@ public class Item implements FeatureElement, ItemLike {
     private final FeatureFlagSet requiredFeatures;
 
     public static int getId(Item item) {
-        return item == null ? 0 : Registry.ITEM.getId(item);
+        return item == null ? 0 : BuiltInRegistries.ITEM.getId(item);
     }
 
     public static Item byId(int i) {
-        return (Item)Registry.ITEM.byId(i);
+        return (Item)BuiltInRegistries.ITEM.byId(i);
     }
 
     /** @deprecated */
@@ -85,7 +85,7 @@ public class Item implements FeatureElement, ItemLike {
     }
 
     public Item(Properties properties) {
-        this.builtInRegistryHolder = Registry.ITEM.createIntrusiveHolder(this);
+        this.builtInRegistryHolder = BuiltInRegistries.ITEM.createIntrusiveHolder(this);
         this.rarity = properties.rarity;
         this.craftingRemainingItem = properties.craftingRemainingItem;
         this.maxDamage = properties.maxDamage;
@@ -205,12 +205,12 @@ public class Item implements FeatureElement, ItemLike {
     }
 
     public String toString() {
-        return Registry.ITEM.getKey(this).getPath();
+        return BuiltInRegistries.ITEM.getKey(this).getPath();
     }
 
     protected String getOrCreateDescriptionId() {
         if (this.descriptionId == null) {
-            this.descriptionId = Util.makeDescriptionId("item", Registry.ITEM.getKey(this));
+            this.descriptionId = Util.makeDescriptionId("item", BuiltInRegistries.ITEM.getKey(this));
         }
 
         return this.descriptionId;

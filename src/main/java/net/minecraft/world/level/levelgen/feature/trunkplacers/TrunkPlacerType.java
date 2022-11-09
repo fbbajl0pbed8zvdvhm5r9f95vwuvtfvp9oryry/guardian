@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.feature.trunkplacers;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class TrunkPlacerType<P extends TrunkPlacer> {
     public static final TrunkPlacerType<StraightTrunkPlacer> STRAIGHT_TRUNK_PLACER;
@@ -15,7 +16,7 @@ public class TrunkPlacerType<P extends TrunkPlacer> {
     private final Codec<P> codec;
 
     private static <P extends TrunkPlacer> TrunkPlacerType<P> register(String string, Codec<P> codec) {
-        return (TrunkPlacerType)Registry.register(Registry.TRUNK_PLACER_TYPES, (String)string, new TrunkPlacerType(codec));
+        return (TrunkPlacerType)Registry.register(BuiltInRegistries.TRUNK_PLACER_TYPE, (String)string, new TrunkPlacerType(codec));
     }
 
     private TrunkPlacerType(Codec<P> codec) {

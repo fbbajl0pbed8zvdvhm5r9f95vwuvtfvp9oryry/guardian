@@ -17,7 +17,7 @@ import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -258,7 +258,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
     public void generate(BiConsumer<ResourceLocation, LootTable.Builder> biConsumer) {
         this.generate();
         Set<ResourceLocation> set = new HashSet();
-        Iterator var3 = Registry.BLOCK.iterator();
+        Iterator var3 = BuiltInRegistries.BLOCK.iterator();
 
         while(var3.hasNext()) {
             Block block = (Block)var3.next();
@@ -267,7 +267,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                 if (resourceLocation != BuiltInLootTables.EMPTY && set.add(resourceLocation)) {
                     LootTable.Builder builder = (LootTable.Builder)this.map.remove(resourceLocation);
                     if (builder == null) {
-                        throw new IllegalStateException(String.format(Locale.ROOT, "Missing loottable '%s' for '%s'", resourceLocation, Registry.BLOCK.getKey(block)));
+                        throw new IllegalStateException(String.format(Locale.ROOT, "Missing loottable '%s' for '%s'", resourceLocation, BuiltInRegistries.BLOCK.getKey(block)));
                     }
 
                     biConsumer.accept(resourceLocation, builder);

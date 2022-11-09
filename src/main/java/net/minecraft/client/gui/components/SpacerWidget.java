@@ -15,7 +15,7 @@ public class SpacerWidget extends AbstractWidget {
         super(i, j, k, l, Component.empty());
     }
 
-    public void updateNarration(NarrationElementOutput narrationElementOutput) {
+    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
     }
 
     public static AbstractWidget width(int i) {

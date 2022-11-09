@@ -3,14 +3,14 @@ package net.minecraft.world.level.levelgen.structure.templatesystem;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.BiFunction;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class RandomBlockMatchTest extends RuleTest {
     public static final Codec<RandomBlockMatchTest> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Registry.BLOCK.byNameCodec().fieldOf("block").forGetter((randomBlockMatchTest) -> {
+        return instance.group(BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").forGetter((randomBlockMatchTest) -> {
             return randomBlockMatchTest.block;
         }), Codec.FLOAT.fieldOf("probability").forGetter((randomBlockMatchTest) -> {
             return randomBlockMatchTest.probability;

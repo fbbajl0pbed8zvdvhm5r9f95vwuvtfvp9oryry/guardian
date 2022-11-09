@@ -11,7 +11,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
@@ -58,7 +58,7 @@ public class EnchantmentHelper {
 
     @Nullable
     public static ResourceLocation getEnchantmentId(Enchantment enchantment) {
-        return Registry.ENCHANTMENT.getKey(enchantment);
+        return BuiltInRegistries.ENCHANTMENT.getKey(enchantment);
     }
 
     public static int getItemEnchantmentLevel(Enchantment enchantment, ItemStack itemStack) {
@@ -90,7 +90,7 @@ public class EnchantmentHelper {
 
         for(int i = 0; i < listTag.size(); ++i) {
             CompoundTag compoundTag = listTag.getCompound(i);
-            Registry.ENCHANTMENT.getOptional(getEnchantmentId(compoundTag)).ifPresent((enchantment) -> {
+            BuiltInRegistries.ENCHANTMENT.getOptional(getEnchantmentId(compoundTag)).ifPresent((enchantment) -> {
                 map.put(enchantment, getEnchantmentLevel(compoundTag));
             });
         }
@@ -128,7 +128,7 @@ public class EnchantmentHelper {
 
             for(int i = 0; i < listTag.size(); ++i) {
                 CompoundTag compoundTag = listTag.getCompound(i);
-                Registry.ENCHANTMENT.getOptional(getEnchantmentId(compoundTag)).ifPresent((enchantment) -> {
+                BuiltInRegistries.ENCHANTMENT.getOptional(getEnchantmentId(compoundTag)).ifPresent((enchantment) -> {
                     enchantmentVisitor.accept(enchantment, getEnchantmentLevel(compoundTag));
                 });
             }
@@ -417,7 +417,7 @@ public class EnchantmentHelper {
         List<EnchantmentInstance> list = Lists.newArrayList();
         Item item = itemStack.getItem();
         boolean bl2 = itemStack.is(Items.BOOK);
-        Iterator var6 = Registry.ENCHANTMENT.iterator();
+        Iterator var6 = BuiltInRegistries.ENCHANTMENT.iterator();
 
         while(true) {
             while(true) {

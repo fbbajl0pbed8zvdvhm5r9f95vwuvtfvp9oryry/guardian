@@ -40,7 +40,7 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
 
     public void containerTick() {
         if (this.minecraft.gameMode.hasInfiniteItems()) {
-            this.minecraft.setScreen(new CreativeModeInventoryScreen(this.minecraft.player, this.minecraft.player.connection.enabledFeatures()));
+            this.minecraft.setScreen(new CreativeModeInventoryScreen(this.minecraft.player, this.minecraft.player.connection.enabledFeatures(), (Boolean)this.minecraft.options.operatorItemsTab().get()));
         } else {
             this.recipeBookComponent.tick();
         }
@@ -48,7 +48,7 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
 
     protected void init() {
         if (this.minecraft.gameMode.hasInfiniteItems()) {
-            this.minecraft.setScreen(new CreativeModeInventoryScreen(this.minecraft.player, this.minecraft.player.connection.enabledFeatures()));
+            this.minecraft.setScreen(new CreativeModeInventoryScreen(this.minecraft.player, this.minecraft.player.connection.enabledFeatures(), (Boolean)this.minecraft.options.operatorItemsTab().get()));
         } else {
             super.init();
             this.widthTooNarrow = this.width < 379;

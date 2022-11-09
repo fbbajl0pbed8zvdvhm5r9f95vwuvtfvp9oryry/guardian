@@ -4,7 +4,7 @@ import com.mojang.datafixers.util.Function10;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.block.Block;
@@ -14,7 +14,7 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 public class VegetationPatchConfiguration implements FeatureConfiguration {
     public static final Codec<VegetationPatchConfiguration> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(TagKey.hashedCodec(Registry.BLOCK_REGISTRY).fieldOf("replaceable").forGetter((vegetationPatchConfiguration) -> {
+        return instance.group(TagKey.hashedCodec(Registries.BLOCK).fieldOf("replaceable").forGetter((vegetationPatchConfiguration) -> {
             return vegetationPatchConfiguration.replaceable;
         }), BlockStateProvider.CODEC.fieldOf("ground_state").forGetter((vegetationPatchConfiguration) -> {
             return vegetationPatchConfiguration.groundState;

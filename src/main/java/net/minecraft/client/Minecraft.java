@@ -33,7 +33,6 @@ import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.gui.RealmsDataFetcher;
-import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -158,7 +157,7 @@ import net.minecraft.client.tutorial.Tutorial;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -224,9 +223,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PlayerHeadItem;
 import net.minecraft.world.item.TooltipFlag;
@@ -739,13 +738,13 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private void createSearchTrees() {
         this.searchRegistry.register(SearchRegistry.CREATIVE_NAMES, (list) -> {
             return new FullTextSearchTree((itemStack) -> {
-                return itemStack.getTooltipLines((Player)null, TooltipFlag.Default.NORMAL).stream().map((component) -> {
+                return itemStack.getTooltipLines((Player)null, TooltipFlag.Default.NORMAL.asCreative()).stream().map((component) -> {
                     return ChatFormatting.stripFormatting(component.getString()).trim();
                 }).filter((string) -> {
                     return !string.isEmpty();
                 });
             }, (itemStack) -> {
-                return Stream.of(Registry.ITEM.getKey(itemStack.getItem()));
+                return Stream.of(BuiltInRegistries.ITEM.getKey(itemStack.getItem()));
             }, list);
         });
         this.searchRegistry.register(SearchRegistry.CREATIVE_TAGS, (list) -> {
@@ -764,11 +763,11 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 });
             }, (recipeCollection) -> {
                 return recipeCollection.getRecipes().stream().map((recipe) -> {
-                    return Registry.ITEM.getKey(recipe.getResultItem().getItem());
+                    return BuiltInRegistries.ITEM.getKey(recipe.getResultItem().getItem());
                 });
             }, list);
         });
-        CreativeModeTabs.TAB_SEARCH.setSearchTreeRebuilder((list) -> {
+        CreativeModeTabs.searchTab().setSearchTreeBuilder((list) -> {
             this.populateSearchTree(SearchRegistry.CREATIVE_NAMES, list);
             this.populateSearchTree(SearchRegistry.CREATIVE_TAGS, list);
         });
@@ -875,7 +874,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         boolean bl = false;
         BlockModelShaper blockModelShaper = this.getBlockRenderer().getBlockModelShaper();
         BakedModel bakedModel = blockModelShaper.getModelManager().getMissingModel();
-        Iterator var4 = Registry.BLOCK.iterator();
+        Iterator var4 = BuiltInRegistries.BLOCK.iterator();
 
         while(var4.hasNext()) {
             Block block = (Block)var4.next();
@@ -894,14 +893,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         TextureAtlasSprite textureAtlasSprite = bakedModel.getParticleIcon();
-        Iterator var11 = Registry.BLOCK.iterator();
+        Iterator var11 = BuiltInRegistries.BLOCK.iterator();
 
         while(var11.hasNext()) {
             Block block2 = (Block)var11.next();
-            UnmodifiableIterator var15 = block2.getStateDefinition().getPossibleStates().iterator();
+            UnmodifiableIterator var14 = block2.getStateDefinition().getPossibleStates().iterator();
 
-            while(var15.hasNext()) {
-                BlockState blockState2 = (BlockState)var15.next();
+            while(var14.hasNext()) {
+                BlockState blockState2 = (BlockState)var14.next();
                 TextureAtlasSprite textureAtlasSprite2 = blockModelShaper.getParticleIcon(blockState2);
                 if (!blockState2.isAir() && textureAtlasSprite2 == textureAtlasSprite) {
                     LOGGER.debug((String)"Missing particle icon for: {}", (Object)blockState2);
@@ -910,14 +909,15 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             }
         }
 
-        ObjectListIterator var12 = CreativeModeTabs.TAB_SEARCH.getDisplayItems(FeatureFlags.REGISTRY.allFlags(), true).iterator();
+        var11 = BuiltInRegistries.ITEM.iterator();
 
-        while(var12.hasNext()) {
-            ItemStack itemStack = (ItemStack)var12.next();
+        while(var11.hasNext()) {
+            Item item = (Item)var11.next();
+            ItemStack itemStack = item.getDefaultInstance();
             String string = itemStack.getDescriptionId();
             String string2 = Component.translatable(string).getString();
-            if (string2.toLowerCase(Locale.ROOT).equals(itemStack.getItem().getDescriptionId())) {
-                LOGGER.debug("Missing translation for: {} {} {}", itemStack, string, itemStack.getItem());
+            if (string2.toLowerCase(Locale.ROOT).equals(item.getDescriptionId())) {
+                LOGGER.debug("Missing translation for: {} {} {}", itemStack, string, item);
             }
         }
 
@@ -2256,9 +2256,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             if (itemStack3.isEmpty()) {
                 String string = "";
                 if (type == HitResult.Type.BLOCK) {
-                    string = Registry.BLOCK.getKey(this.level.getBlockState(((BlockHitResult)this.hitResult).getBlockPos()).getBlock()).toString();
+                    string = BuiltInRegistries.BLOCK.getKey(this.level.getBlockState(((BlockHitResult)this.hitResult).getBlockPos()).getBlock()).toString();
                 } else if (type == HitResult.Type.ENTITY) {
-                    string = Registry.ENTITY_TYPE.getKey(((EntityHitResult)this.hitResult).getEntity().getType()).toString();
+                    string = BuiltInRegistries.ENTITY_TYPE.getKey(((EntityHitResult)this.hitResult).getEntity().getType()).toString();
                 }
 
                 LOGGER.warn((String)"Picking on: [{}] {} gave null item", (Object)type, (Object)string);
@@ -2414,6 +2414,11 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     @Nullable
     public IntegratedServer getSingleplayerServer() {
         return this.singleplayerServer;
+    }
+
+    public boolean isSingleplayer() {
+        IntegratedServer integratedServer = this.getSingleplayerServer();
+        return integratedServer != null && !integratedServer.isPublished();
     }
 
     public User getUser() {

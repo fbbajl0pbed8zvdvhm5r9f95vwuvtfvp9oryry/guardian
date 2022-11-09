@@ -26,11 +26,12 @@ import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.Behavior;
+import net.minecraft.world.entity.ai.behavior.BehaviorControl;
 import net.minecraft.world.entity.ai.memory.ExpirableValue;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
@@ -47,7 +48,7 @@ public class Brain<E extends LivingEntity> {
     private static final int SCHEDULE_UPDATE_DELAY = 20;
     private final Map<MemoryModuleType<?>, Optional<? extends ExpirableValue<?>>> memories = Maps.newHashMap();
     private final Map<SensorType<? extends Sensor<? super E>>, Sensor<? super E>> sensors = Maps.newLinkedHashMap();
-    private final Map<Integer, Map<Activity, Set<Behavior<? super E>>>> availableBehaviorsByPriority = Maps.newTreeMap();
+    private final Map<Integer, Map<Activity, Set<BehaviorControl<? super E>>>> availableBehaviorsByPriority = Maps.newTreeMap();
     private Schedule schedule;
     private final Map<Activity, Set<Pair<MemoryModuleType<?>, MemoryStatus>>> activityRequirements;
     private final Map<Activity, Set<MemoryModuleType<?>>> activityMemoriesToEraseWhenStopped;
@@ -66,7 +67,7 @@ public class Brain<E extends LivingEntity> {
             public <T> Stream<T> keys(DynamicOps<T> dynamicOps) {
                 return collection.stream().flatMap((memoryModuleType) -> {
                     return memoryModuleType.getCodec().map((codec) -> {
-                        return Registry.MEMORY_MODULE_TYPE.getKey(memoryModuleType);
+                        return BuiltInRegistries.MEMORY_MODULE_TYPE.getKey(memoryModuleType);
                     }).stream();
                 }).map((resourceLocation) -> {
                     return dynamicOps.createString(resourceLocation.toString());
@@ -76,7 +77,7 @@ public class Brain<E extends LivingEntity> {
             public <T> DataResult<Brain<E>> decode(DynamicOps<T> dynamicOps, MapLike<T> mapLike) {
                 MutableObject<DataResult<ImmutableList.Builder<MemoryValue<?>>>> mutableObjectx = new MutableObject(DataResult.success(ImmutableList.builder()));
                 mapLike.entries().forEach((pair) -> {
-                    DataResult<MemoryModuleType<?>> dataResult = Registry.MEMORY_MODULE_TYPE.byNameCodec().parse(dynamicOps, pair.getFirst());
+                    DataResult<MemoryModuleType<?>> dataResult = BuiltInRegistries.MEMORY_MODULE_TYPE.byNameCodec().parse(dynamicOps, pair.getFirst());
                     DataResult<? extends MemoryValue<?>> dataResult2 = dataResult.flatMap((memoryModuleType) -> {
                         return this.captureRead(memoryModuleType, dynamicOps, pair.getSecond());
                     });
@@ -207,6 +208,12 @@ public class Brain<E extends LivingEntity> {
         }
     }
 
+    @Nullable
+    public <U> Optional<U> getMemoryInternal(MemoryModuleType<U> memoryModuleType) {
+        Optional<? extends ExpirableValue<?>> optional = (Optional)this.memories.get(memoryModuleType);
+        return optional == null ? null : optional.map(ExpirableValue::getValue);
+    }
+
     public <U> long getTimeUntilExpiry(MemoryModuleType<U> memoryModuleType) {
         Optional<? extends ExpirableValue<?>> optional = (Optional)this.memories.get(memoryModuleType);
         return (Long)optional.map(ExpirableValue::getTimeToLive).orElse(0L);
@@ -256,22 +263,22 @@ public class Brain<E extends LivingEntity> {
     /** @deprecated */
     @Deprecated
     @VisibleForDebug
-    public List<Behavior<? super E>> getRunningBehaviors() {
-        List<Behavior<? super E>> list = new ObjectArrayList();
+    public List<BehaviorControl<? super E>> getRunningBehaviors() {
+        List<BehaviorControl<? super E>> list = new ObjectArrayList();
         Iterator var2 = this.availableBehaviorsByPriority.values().iterator();
 
         while(var2.hasNext()) {
-            Map<Activity, Set<Behavior<? super E>>> map = (Map)var2.next();
+            Map<Activity, Set<BehaviorControl<? super E>>> map = (Map)var2.next();
             Iterator var4 = map.values().iterator();
 
             while(var4.hasNext()) {
-                Set<Behavior<? super E>> set = (Set)var4.next();
+                Set<BehaviorControl<? super E>> set = (Set)var4.next();
                 Iterator var6 = set.iterator();
 
                 while(var6.hasNext()) {
-                    Behavior<? super E> behavior = (Behavior)var6.next();
-                    if (behavior.getStatus() == Behavior.Status.RUNNING) {
-                        list.add(behavior);
+                    BehaviorControl<? super E> behaviorControl = (BehaviorControl)var6.next();
+                    if (behaviorControl.getStatus() == Behavior.Status.RUNNING) {
+                        list.add(behaviorControl);
                     }
                 }
             }
@@ -372,25 +379,25 @@ public class Brain<E extends LivingEntity> {
         this.defaultActivity = activity;
     }
 
-    public void addActivity(Activity activity, int i, ImmutableList<? extends Behavior<? super E>> immutableList) {
+    public void addActivity(Activity activity, int i, ImmutableList<? extends BehaviorControl<? super E>> immutableList) {
         this.addActivity(activity, this.createPriorityPairs(i, immutableList));
     }
 
-    public void addActivityAndRemoveMemoryWhenStopped(Activity activity, int i, ImmutableList<? extends Behavior<? super E>> immutableList, MemoryModuleType<?> memoryModuleType) {
+    public void addActivityAndRemoveMemoryWhenStopped(Activity activity, int i, ImmutableList<? extends BehaviorControl<? super E>> immutableList, MemoryModuleType<?> memoryModuleType) {
         Set<Pair<MemoryModuleType<?>, MemoryStatus>> set = ImmutableSet.of(Pair.of(memoryModuleType, MemoryStatus.VALUE_PRESENT));
         Set<MemoryModuleType<?>> set2 = ImmutableSet.of(memoryModuleType);
         this.addActivityAndRemoveMemoriesWhenStopped(activity, this.createPriorityPairs(i, immutableList), set, set2);
     }
 
-    public void addActivity(Activity activity, ImmutableList<? extends Pair<Integer, ? extends Behavior<? super E>>> immutableList) {
+    public void addActivity(Activity activity, ImmutableList<? extends Pair<Integer, ? extends BehaviorControl<? super E>>> immutableList) {
         this.addActivityAndRemoveMemoriesWhenStopped(activity, immutableList, ImmutableSet.of(), Sets.newHashSet());
     }
 
-    public void addActivityWithConditions(Activity activity, ImmutableList<? extends Pair<Integer, ? extends Behavior<? super E>>> immutableList, Set<Pair<MemoryModuleType<?>, MemoryStatus>> set) {
+    public void addActivityWithConditions(Activity activity, ImmutableList<? extends Pair<Integer, ? extends BehaviorControl<? super E>>> immutableList, Set<Pair<MemoryModuleType<?>, MemoryStatus>> set) {
         this.addActivityAndRemoveMemoriesWhenStopped(activity, immutableList, set, Sets.newHashSet());
     }
 
-    public void addActivityAndRemoveMemoriesWhenStopped(Activity activity, ImmutableList<? extends Pair<Integer, ? extends Behavior<? super E>>> immutableList, Set<Pair<MemoryModuleType<?>, MemoryStatus>> set, Set<MemoryModuleType<?>> set2) {
+    public void addActivityAndRemoveMemoriesWhenStopped(Activity activity, ImmutableList<? extends Pair<Integer, ? extends BehaviorControl<? super E>>> immutableList, Set<Pair<MemoryModuleType<?>, MemoryStatus>> set, Set<MemoryModuleType<?>> set2) {
         this.activityRequirements.put(activity, set);
         if (!set2.isEmpty()) {
             this.activityMemoriesToEraseWhenStopped.put(activity, set2);
@@ -399,12 +406,12 @@ public class Brain<E extends LivingEntity> {
         UnmodifiableIterator var5 = immutableList.iterator();
 
         while(var5.hasNext()) {
-            Pair<Integer, ? extends Behavior<? super E>> pair = (Pair)var5.next();
+            Pair<Integer, ? extends BehaviorControl<? super E>> pair = (Pair)var5.next();
             ((Set)((Map)this.availableBehaviorsByPriority.computeIfAbsent((Integer)pair.getFirst(), (integer) -> {
                 return Maps.newHashMap();
             })).computeIfAbsent(activity, (activityx) -> {
                 return Sets.newLinkedHashSet();
-            })).add((Behavior)pair.getSecond());
+            })).add((BehaviorControl)pair.getSecond());
         }
 
     }
@@ -472,8 +479,8 @@ public class Brain<E extends LivingEntity> {
         Iterator var5 = this.getRunningBehaviors().iterator();
 
         while(var5.hasNext()) {
-            Behavior<? super E> behavior = (Behavior)var5.next();
-            behavior.doStop(serverLevel, livingEntity, l);
+            BehaviorControl<? super E> behaviorControl = (BehaviorControl)var5.next();
+            behaviorControl.doStop(serverLevel, livingEntity, l);
         }
 
     }
@@ -484,7 +491,7 @@ public class Brain<E extends LivingEntity> {
 
         label34:
         while(var5.hasNext()) {
-            Map<Activity, Set<Behavior<? super E>>> map = (Map)var5.next();
+            Map<Activity, Set<BehaviorControl<? super E>>> map = (Map)var5.next();
             Iterator var7 = map.entrySet().iterator();
 
             while(true) {
@@ -499,13 +506,13 @@ public class Brain<E extends LivingEntity> {
                     activity = (Activity)entry.getKey();
                 } while(!this.activeActivities.contains(activity));
 
-                Set<Behavior<? super E>> set = (Set)entry.getValue();
+                Set<BehaviorControl<? super E>> set = (Set)entry.getValue();
                 Iterator var11 = set.iterator();
 
                 while(var11.hasNext()) {
-                    Behavior<? super E> behavior = (Behavior)var11.next();
-                    if (behavior.getStatus() == Behavior.Status.STOPPED) {
-                        behavior.tryStart(serverLevel, livingEntity, l);
+                    BehaviorControl<? super E> behaviorControl = (BehaviorControl)var11.next();
+                    if (behaviorControl.getStatus() == Behavior.Status.STOPPED) {
+                        behaviorControl.tryStart(serverLevel, livingEntity, l);
                     }
                 }
             }
@@ -518,8 +525,8 @@ public class Brain<E extends LivingEntity> {
         Iterator var5 = this.getRunningBehaviors().iterator();
 
         while(var5.hasNext()) {
-            Behavior<? super E> behavior = (Behavior)var5.next();
-            behavior.tickOrStop(serverLevel, livingEntity, l);
+            BehaviorControl<? super E> behaviorControl = (BehaviorControl)var5.next();
+            behaviorControl.tickOrStop(serverLevel, livingEntity, l);
         }
 
     }
@@ -550,14 +557,14 @@ public class Brain<E extends LivingEntity> {
         return object instanceof Collection && ((Collection)object).isEmpty();
     }
 
-    ImmutableList<? extends Pair<Integer, ? extends Behavior<? super E>>> createPriorityPairs(int i, ImmutableList<? extends Behavior<? super E>> immutableList) {
+    ImmutableList<? extends Pair<Integer, ? extends BehaviorControl<? super E>>> createPriorityPairs(int i, ImmutableList<? extends BehaviorControl<? super E>> immutableList) {
         int j = i;
-        ImmutableList.Builder<Pair<Integer, ? extends Behavior<? super E>>> builder = ImmutableList.builder();
+        ImmutableList.Builder<Pair<Integer, ? extends BehaviorControl<? super E>>> builder = ImmutableList.builder();
         UnmodifiableIterator var5 = immutableList.iterator();
 
         while(var5.hasNext()) {
-            Behavior<? super E> behavior = (Behavior)var5.next();
-            builder.add((Object)Pair.of(j++, behavior));
+            BehaviorControl<? super E> behaviorControl = (BehaviorControl)var5.next();
+            builder.add((Object)Pair.of(j++, behaviorControl));
         }
 
         return builder.build();
@@ -606,7 +613,7 @@ public class Brain<E extends LivingEntity> {
         public <T> void serialize(DynamicOps<T> dynamicOps, RecordBuilder<T> recordBuilder) {
             this.type.getCodec().ifPresent((codec) -> {
                 this.value.ifPresent((expirableValue) -> {
-                    recordBuilder.add(Registry.MEMORY_MODULE_TYPE.byNameCodec().encodeStart(dynamicOps, this.type), codec.encodeStart(dynamicOps, expirableValue));
+                    recordBuilder.add(BuiltInRegistries.MEMORY_MODULE_TYPE.byNameCodec().encodeStart(dynamicOps, this.type), codec.encodeStart(dynamicOps, expirableValue));
                 });
             });
         }

@@ -19,7 +19,6 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
@@ -31,7 +30,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class EditBox extends AbstractWidget implements Renderable, GuiEventListener {
+public class EditBox extends AbstractWidget implements Renderable {
     public static final int BACKWARDS = -1;
     public static final int FORWARDS = 1;
     private static final int CURSOR_INSERT_WIDTH = 1;
@@ -60,6 +59,8 @@ public class EditBox extends AbstractWidget implements Renderable, GuiEventListe
     private Consumer<String> responder;
     private Predicate<String> filter;
     private BiFunction<String, Integer, FormattedCharSequence> formatter;
+    @Nullable
+    private Component hint;
 
     public EditBox(Font font, int i, int j, int k, int l, Component component) {
         this(font, i, j, k, l, (EditBox)null, component);
@@ -425,6 +426,10 @@ public class EditBox extends AbstractWidget implements Renderable, GuiEventListe
                 this.font.drawShadow(poseStack, (FormattedCharSequence)this.formatter.apply(string.substring(m), this.cursorPos), (float)q, (float)p, l);
             }
 
+            if (this.hint != null && string.isEmpty() && !this.isFocused()) {
+                this.font.drawShadow(poseStack, this.hint, (float)q, (float)p, l);
+            }
+
             if (!bl3 && this.suggestion != null) {
                 this.font.drawShadow(poseStack, this.suggestion, (float)(r - 1), (float)p, -8355712);
             }
@@ -602,8 +607,12 @@ public class EditBox extends AbstractWidget implements Renderable, GuiEventListe
         return i > this.value.length() ? this.getX() : this.getX() + this.font.width(this.value.substring(0, i));
     }
 
-    public void updateNarration(NarrationElementOutput narrationElementOutput) {
-        narrationElementOutput.add(NarratedElementType.TITLE, (Component)Component.translatable("narration.edit_box", this.getValue()));
+    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
+        narrationElementOutput.add(NarratedElementType.TITLE, (Component)this.createNarrationMessage());
+    }
+
+    public void setHint(Component component) {
+        this.hint = component;
     }
 }
 

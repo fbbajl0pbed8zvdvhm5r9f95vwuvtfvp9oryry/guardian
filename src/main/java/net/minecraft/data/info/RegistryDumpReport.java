@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
@@ -20,7 +21,7 @@ public class RegistryDumpReport implements DataProvider {
 
     public CompletableFuture<?> run(CachedOutput cachedOutput) {
         JsonObject jsonObject = new JsonObject();
-        Registry.REGISTRY.holders().forEach((reference) -> {
+        BuiltInRegistries.REGISTRY.holders().forEach((reference) -> {
             jsonObject.add(reference.key().location().toString(), dumpRegistry((Registry)reference.value()));
         });
         Path path = this.output.getOutputFolder(PackOutput.Target.REPORTS).resolve("registries.json");
@@ -34,7 +35,7 @@ public class RegistryDumpReport implements DataProvider {
             jsonObject.addProperty("default", resourceLocation.toString());
         }
 
-        int i = Registry.REGISTRY.getId(registry);
+        int i = BuiltInRegistries.REGISTRY.getId(registry);
         jsonObject.addProperty("protocol_id", (Number)i);
         JsonObject jsonObject2 = new JsonObject();
         registry.holders().forEach((reference) -> {

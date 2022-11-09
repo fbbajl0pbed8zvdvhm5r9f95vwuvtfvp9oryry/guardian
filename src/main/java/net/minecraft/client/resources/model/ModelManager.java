@@ -6,7 +6,6 @@ import com.google.gson.JsonObject;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import java.io.IOException;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -32,7 +31,7 @@ import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
@@ -133,7 +132,7 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
                         }
 
                         return var2;
-                    } catch (IOException var6) {
+                    } catch (Exception var6) {
                         LOGGER.error((String)"Failed to load model {}", (Object)entry.getKey(), (Object)var6);
                         return null;
                     }
@@ -184,7 +183,7 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
                             if (reader != null) {
                                 reader.close();
                             }
-                        } catch (IOException var10) {
+                        } catch (Exception var10) {
                             LOGGER.error("Failed to load blockstate {} from pack {}", entry.getKey(), resource.sourcePackId(), var10);
                         }
                     }
@@ -223,7 +222,7 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
         Map<ResourceLocation, BakedModel> map2 = modelBakery.getBakedTopLevelModels();
         BakedModel bakedModel = (BakedModel)map2.get(ModelBakery.MISSING_MODEL_LOCATION);
         Map<BlockState, BakedModel> map3 = new IdentityHashMap();
-        Iterator var8 = Registry.BLOCK.iterator();
+        Iterator var8 = BuiltInRegistries.BLOCK.iterator();
 
         while(var8.hasNext()) {
             Block block = (Block)var8.next();

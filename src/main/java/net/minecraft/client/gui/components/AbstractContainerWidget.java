@@ -113,7 +113,7 @@ public abstract class AbstractContainerWidget extends AbstractWidget implements 
         this.focused = guiEventListener;
     }
 
-    public void updateNarration(NarrationElementOutput narrationElementOutput) {
+    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
         GuiEventListener guiEventListener = this.getHovered();
         if (guiEventListener != null) {
             if (guiEventListener instanceof NarrationSupplier) {

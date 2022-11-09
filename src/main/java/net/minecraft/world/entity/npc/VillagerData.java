@@ -3,18 +3,18 @@ package net.minecraft.world.entity.npc;
 import com.mojang.datafixers.util.Function3;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class VillagerData {
     public static final int MIN_VILLAGER_LEVEL = 1;
     public static final int MAX_VILLAGER_LEVEL = 5;
     private static final int[] NEXT_LEVEL_XP_THRESHOLDS = new int[]{0, 10, 70, 150, 250};
     public static final Codec<VillagerData> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Registry.VILLAGER_TYPE.byNameCodec().fieldOf("type").orElseGet(() -> {
+        return instance.group(BuiltInRegistries.VILLAGER_TYPE.byNameCodec().fieldOf("type").orElseGet(() -> {
             return VillagerType.PLAINS;
         }).forGetter((villagerData) -> {
             return villagerData.type;
-        }), Registry.VILLAGER_PROFESSION.byNameCodec().fieldOf("profession").orElseGet(() -> {
+        }), BuiltInRegistries.VILLAGER_PROFESSION.byNameCodec().fieldOf("profession").orElseGet(() -> {
             return VillagerProfession.NONE;
         }).forGetter((villagerData) -> {
             return villagerData.profession;

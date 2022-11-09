@@ -16,7 +16,7 @@ import java.util.function.BiFunction;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.random.Weight;
@@ -41,7 +41,7 @@ public class MobSpawnSettings {
         Objects.requireNonNull(var10005);
         return instance.group(var10001, Codec.simpleMap(var10002, var10003.promotePartial(Util.prefix("Spawn data: ", var10005::error)), StringRepresentable.keys(MobCategory.values())).fieldOf("spawners").forGetter((mobSpawnSettings) -> {
             return mobSpawnSettings.spawners;
-        }), Codec.simpleMap(Registry.ENTITY_TYPE.byNameCodec(), MobSpawnSettings.MobSpawnCost.CODEC, Registry.ENTITY_TYPE).fieldOf("spawn_costs").forGetter((mobSpawnSettings) -> {
+        }), Codec.simpleMap(BuiltInRegistries.ENTITY_TYPE.byNameCodec(), MobSpawnSettings.MobSpawnCost.CODEC, BuiltInRegistries.ENTITY_TYPE).fieldOf("spawn_costs").forGetter((mobSpawnSettings) -> {
             return mobSpawnSettings.mobSpawnCosts;
         })).apply(instance, (Function3)(MobSpawnSettings::new));
     });
@@ -95,7 +95,7 @@ public class MobSpawnSettings {
 
     public static class SpawnerData extends WeightedEntry.IntrusiveBase {
         public static final Codec<SpawnerData> CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(Registry.ENTITY_TYPE.byNameCodec().fieldOf("type").forGetter((spawnerData) -> {
+            return instance.group(BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("type").forGetter((spawnerData) -> {
                 return spawnerData.type;
             }), Weight.CODEC.fieldOf("weight").forGetter(WeightedEntry.IntrusiveBase::getWeight), Codec.INT.fieldOf("minCount").forGetter((spawnerData) -> {
                 return spawnerData.minCount;

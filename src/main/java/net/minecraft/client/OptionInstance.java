@@ -19,15 +19,15 @@ import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 import java.util.function.ToIntFunction;
 import java.util.stream.IntStream;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.AbstractOptionSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
-import net.minecraft.client.gui.components.TooltipAccessor;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.OptionEnum;
 import org.slf4j.Logger;
@@ -36,8 +36,7 @@ import org.slf4j.Logger;
 public final class OptionInstance<T> {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Enum<Boolean> BOOLEAN_VALUES;
-    private static final int TOOLTIP_WIDTH = 200;
-    private final TooltipSupplierFactory<T> tooltip;
+    private final TooltipSupplier<T> tooltip;
     final Function<T, Component> toString;
     private final ValueSet<T> values;
     private final Codec<T> codec;
@@ -55,24 +54,24 @@ public final class OptionInstance<T> {
         });
     }
 
-    public static OptionInstance<Boolean> createBoolean(String string, TooltipSupplierFactory<Boolean> tooltipSupplierFactory, boolean bl) {
-        return createBoolean(string, tooltipSupplierFactory, bl, (boolean_) -> {
+    public static OptionInstance<Boolean> createBoolean(String string, TooltipSupplier<Boolean> tooltipSupplier, boolean bl) {
+        return createBoolean(string, tooltipSupplier, bl, (boolean_) -> {
         });
     }
 
-    public static OptionInstance<Boolean> createBoolean(String string, TooltipSupplierFactory<Boolean> tooltipSupplierFactory, boolean bl, Consumer<Boolean> consumer) {
-        return new OptionInstance(string, tooltipSupplierFactory, (component, boolean_) -> {
+    public static OptionInstance<Boolean> createBoolean(String string, TooltipSupplier<Boolean> tooltipSupplier, boolean bl, Consumer<Boolean> consumer) {
+        return new OptionInstance(string, tooltipSupplier, (component, boolean_) -> {
             return boolean_ ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
         }, BOOLEAN_VALUES, bl, consumer);
     }
 
-    public OptionInstance(String string, TooltipSupplierFactory<T> tooltipSupplierFactory, CaptionBasedToString<T> captionBasedToString, ValueSet<T> valueSet, T object, Consumer<T> consumer) {
-        this(string, tooltipSupplierFactory, captionBasedToString, valueSet, valueSet.codec(), object, consumer);
+    public OptionInstance(String string, TooltipSupplier<T> tooltipSupplier, CaptionBasedToString<T> captionBasedToString, ValueSet<T> valueSet, T object, Consumer<T> consumer) {
+        this(string, tooltipSupplier, captionBasedToString, valueSet, valueSet.codec(), object, consumer);
     }
 
-    public OptionInstance(String string, TooltipSupplierFactory<T> tooltipSupplierFactory, CaptionBasedToString<T> captionBasedToString, ValueSet<T> valueSet, Codec<T> codec, T object, Consumer<T> consumer) {
+    public OptionInstance(String string, TooltipSupplier<T> tooltipSupplier, CaptionBasedToString<T> captionBasedToString, ValueSet<T> valueSet, Codec<T> codec, T object, Consumer<T> consumer) {
         this.caption = Component.translatable(string);
-        this.tooltip = tooltipSupplierFactory;
+        this.tooltip = tooltipSupplier;
         this.toString = (objectx) -> {
             return captionBasedToString.toString(this.caption, objectx);
         };
@@ -83,20 +82,15 @@ public final class OptionInstance<T> {
         this.value = this.initialValue;
     }
 
-    public static <T> TooltipSupplierFactory<T> noTooltip() {
-        return (minecraft) -> {
-            return (object) -> {
-                return ImmutableList.of();
-            };
+    public static <T> TooltipSupplier<T> noTooltip() {
+        return (object) -> {
+            return null;
         };
     }
 
-    public static <T> TooltipSupplierFactory<T> cachedConstantTooltip(Component component) {
-        return (minecraft) -> {
-            List<FormattedCharSequence> list = splitTooltip(minecraft, component);
-            return (object) -> {
-                return list;
-            };
+    public static <T> TooltipSupplier<T> cachedConstantTooltip(Component component) {
+        return (object) -> {
+            return Tooltip.create(component);
         };
     }
 
@@ -106,13 +100,8 @@ public final class OptionInstance<T> {
         };
     }
 
-    protected static List<FormattedCharSequence> splitTooltip(Minecraft minecraft, Component component) {
-        return minecraft.font.split(component, 200);
-    }
-
     public AbstractWidget createButton(Options options, int i, int j, int k) {
-        TooltipSupplier<T> tooltipSupplier = (TooltipSupplier)this.tooltip.apply(Minecraft.getInstance());
-        return (AbstractWidget)this.values.createButton(tooltipSupplier, options, i, j, k).apply(this);
+        return (AbstractWidget)this.values.createButton(this.tooltip, options, i, j, k).apply(this);
     }
 
     public T get() {
@@ -151,8 +140,11 @@ public final class OptionInstance<T> {
         BOOLEAN_VALUES = new Enum(ImmutableList.of(Boolean.TRUE, Boolean.FALSE), Codec.BOOL);
     }
 
+    @FunctionalInterface
     @Environment(EnvType.CLIENT)
-    public interface TooltipSupplierFactory<T> extends Function<Minecraft, TooltipSupplier<T>> {
+    public interface TooltipSupplier<T> {
+        @Nullable
+        Tooltip apply(T var1);
     }
 
     @Environment(EnvType.CLIENT)
@@ -191,11 +183,6 @@ public final class OptionInstance<T> {
         Optional<T> validateValue(T var1);
 
         Codec<T> codec();
-    }
-
-    @FunctionalInterface
-    @Environment(EnvType.CLIENT)
-    public interface TooltipSupplier<T> extends Function<T, List<FormattedCharSequence>> {
     }
 
     @Environment(EnvType.CLIENT)
@@ -363,30 +350,27 @@ public final class OptionInstance<T> {
     }
 
     @Environment(EnvType.CLIENT)
-    private static final class OptionInstanceSliderButton<N> extends AbstractOptionSliderButton implements TooltipAccessor {
+    private static final class OptionInstanceSliderButton<N> extends AbstractOptionSliderButton {
         private final OptionInstance<N> instance;
         private final SliderableValueSet<N> values;
-        private final TooltipSupplier<N> tooltip;
+        private final TooltipSupplier<N> tooltipSupplier;
 
         OptionInstanceSliderButton(Options options, int i, int j, int k, int l, OptionInstance<N> optionInstance, SliderableValueSet<N> sliderableValueSet, TooltipSupplier<N> tooltipSupplier) {
             super(options, i, j, k, l, sliderableValueSet.toSliderValue(optionInstance.get()));
             this.instance = optionInstance;
             this.values = sliderableValueSet;
-            this.tooltip = tooltipSupplier;
+            this.tooltipSupplier = tooltipSupplier;
             this.updateMessage();
         }
 
         protected void updateMessage() {
             this.setMessage((Component)this.instance.toString.apply(this.instance.get()));
+            this.setTooltip(this.tooltipSupplier.apply(this.values.fromSliderValue(this.value)));
         }
 
         protected void applyValue() {
             this.instance.set(this.values.fromSliderValue(this.value));
             this.options.save();
-        }
-
-        public List<FormattedCharSequence> getTooltip() {
-            return (List)this.tooltip.apply(this.values.fromSliderValue(this.value));
         }
     }
 

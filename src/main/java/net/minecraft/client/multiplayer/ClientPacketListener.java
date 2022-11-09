@@ -85,6 +85,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.FriendlyByteBuf;
@@ -386,7 +388,7 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
         Collections.shuffle(list);
         this.levels = Sets.newLinkedHashSet(list);
         ResourceKey<Level> resourceKey = clientboundLoginPacket.dimension();
-        Holder<DimensionType> holder = this.registryAccess.compositeAccess().registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY).getHolderOrThrow(clientboundLoginPacket.dimensionType());
+        Holder<DimensionType> holder = this.registryAccess.compositeAccess().registryOrThrow(Registries.DIMENSION_TYPE).getHolderOrThrow(clientboundLoginPacket.dimensionType());
         this.serverChunkRadius = clientboundLoginPacket.chunkRadius();
         this.serverSimulationDistance = clientboundLoginPacket.simulationDistance();
         boolean bl = clientboundLoginPacket.isDebug();
@@ -425,11 +427,14 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
         this.connection.send(new ServerboundCustomPayloadPacket(ServerboundCustomPayloadPacket.BRAND, (new FriendlyByteBuf(Unpooled.buffer())).writeUtf(ClientBrandRetriever.getClientModName())));
         this.lastSeenMessages = new LastSeenMessagesTracker(20);
         this.messageSignatureCache = MessageSignatureCache.createDefault();
-        this.minecraft.getProfileKeyPairManager().prepareKeyPair().thenAcceptAsync((optional) -> {
-            optional.ifPresent((profileKeyPair) -> {
-                this.setChatSession(LocalChatSession.create(profileKeyPair));
-            });
-        }, this.minecraft);
+        if (this.connection.isEncrypted()) {
+            this.minecraft.getProfileKeyPairManager().prepareKeyPair().thenAcceptAsync((optional) -> {
+                optional.ifPresent((profileKeyPair) -> {
+                    this.setChatSession(LocalChatSession.create(profileKeyPair));
+                });
+            }, this.minecraft);
+        }
+
         this.minecraft.getGame().onStartGameSession();
         this.telemetryManager.onPlayerInfoReceived(clientboundLoginPacket.gameType(), clientboundLoginPacket.hardcore());
     }
@@ -978,7 +983,7 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
     public void handleRespawn(ClientboundRespawnPacket clientboundRespawnPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundRespawnPacket, this, (BlockableEventLoop)this.minecraft);
         ResourceKey<Level> resourceKey = clientboundRespawnPacket.getDimension();
-        Holder<DimensionType> holder = this.registryAccess.compositeAccess().registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY).getHolderOrThrow(clientboundRespawnPacket.getDimensionType());
+        Holder<DimensionType> holder = this.registryAccess.compositeAccess().registryOrThrow(Registries.DIMENSION_TYPE).getHolderOrThrow(clientboundRespawnPacket.getDimensionType());
         LocalPlayer localPlayer = this.minecraft.player;
         int i = localPlayer.getId();
         if (resourceKey != localPlayer.level.dimension()) {
@@ -1074,9 +1079,10 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
             player.getInventory().setItem(i, itemStack);
         } else {
             boolean bl = false;
-            if (this.minecraft.screen instanceof CreativeModeInventoryScreen) {
-                CreativeModeInventoryScreen creativeModeInventoryScreen = (CreativeModeInventoryScreen)this.minecraft.screen;
-                bl = creativeModeInventoryScreen.getSelectedTab() != CreativeModeTabs.TAB_INVENTORY.getId();
+            Screen var7 = this.minecraft.screen;
+            if (var7 instanceof CreativeModeInventoryScreen) {
+                CreativeModeInventoryScreen creativeModeInventoryScreen = (CreativeModeInventoryScreen)var7;
+                bl = !creativeModeInventoryScreen.isInventoryOpen();
             }
 
             if (clientboundContainerSetSlotPacket.getContainerId() == 0 && InventoryMenu.isHotbarSlot(i)) {
@@ -1235,7 +1241,7 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
         MapItemSavedData mapItemSavedData = this.minecraft.level.getMapData(string);
         if (mapItemSavedData == null) {
             mapItemSavedData = MapItemSavedData.createForClient(clientboundMapItemDataPacket.getScale(), clientboundMapItemDataPacket.isLocked(), this.minecraft.level.dimension());
-            this.minecraft.level.setMapData(string, mapItemSavedData);
+            this.minecraft.level.overrideMapData(string, mapItemSavedData);
         }
 
         clientboundMapItemDataPacket.applyToMap(mapItemSavedData);
@@ -1414,7 +1420,7 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
             Blocks.rebuildCache();
         }
 
-        CreativeModeTabs.TAB_SEARCH.invalidateSearchTree();
+        CreativeModeTabs.searchTab().rebuildSearchTree();
     }
 
     public void handleEnabledFeatures(ClientboundUpdateEnabledFeaturesPacket clientboundUpdateEnabledFeaturesPacket) {
@@ -1846,7 +1852,7 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
                     int v;
                     int bc;
                     if (ClientboundCustomPayloadPacket.DEBUG_STRUCTURES_PACKET.equals(resourceLocation)) {
-                        DimensionType dimensionType = (DimensionType)this.registryAccess.compositeAccess().registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY).get(friendlyByteBuf.readResourceLocation());
+                        DimensionType dimensionType = (DimensionType)this.registryAccess.compositeAccess().registryOrThrow(Registries.DIMENSION_TYPE).get(friendlyByteBuf.readResourceLocation());
                         BoundingBox boundingBox = new BoundingBox(friendlyByteBuf.readInt(), friendlyByteBuf.readInt(), friendlyByteBuf.readInt(), friendlyByteBuf.readInt(), friendlyByteBuf.readInt(), friendlyByteBuf.readInt());
                         bc = friendlyByteBuf.readInt();
                         list3 = Lists.newArrayList();
@@ -2033,12 +2039,12 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
                                         ac = friendlyByteBuf.readInt();
                                         this.minecraft.debugRenderer.gameTestDebugRenderer.addMarker(blockPos12, zb, string13, ac);
                                     } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_EVENT.equals(resourceLocation)) {
-                                        GameEvent gameEvent = (GameEvent)Registry.GAME_EVENT.get(new ResourceLocation(friendlyByteBuf.readUtf()));
+                                        GameEvent gameEvent = (GameEvent)BuiltInRegistries.GAME_EVENT.get(new ResourceLocation(friendlyByteBuf.readUtf()));
                                         Vec3 vec3 = new Vec3(friendlyByteBuf.readDouble(), friendlyByteBuf.readDouble(), friendlyByteBuf.readDouble());
                                         this.minecraft.debugRenderer.gameEventListenerRenderer.trackGameEvent(gameEvent, vec3);
                                     } else if (ClientboundCustomPayloadPacket.DEBUG_GAME_EVENT_LISTENER.equals(resourceLocation)) {
                                         ResourceLocation resourceLocation2 = friendlyByteBuf.readResourceLocation();
-                                        PositionSource positionSource = ((PositionSourceType)Registry.POSITION_SOURCE_TYPE.getOptional(resourceLocation2).orElseThrow(() -> {
+                                        PositionSource positionSource = ((PositionSourceType)BuiltInRegistries.POSITION_SOURCE_TYPE.getOptional(resourceLocation2).orElseThrow(() -> {
                                             return new IllegalArgumentException("Unknown position source type " + resourceLocation2);
                                         })).read(friendlyByteBuf);
                                         bc = friendlyByteBuf.readVarInt();
@@ -2213,7 +2219,7 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
                         ClientboundUpdateAttributesPacket.AttributeSnapshot attributeSnapshot = (ClientboundUpdateAttributesPacket.AttributeSnapshot)var4.next();
                         AttributeInstance attributeInstance = attributeMap.getInstance(attributeSnapshot.getAttribute());
                         if (attributeInstance == null) {
-                            LOGGER.warn((String)"Entity {} does not have attribute {}", (Object)entity, (Object)Registry.ATTRIBUTE.getKey(attributeSnapshot.getAttribute()));
+                            LOGGER.warn((String)"Entity {} does not have attribute {}", (Object)entity, (Object)BuiltInRegistries.ATTRIBUTE.getKey(attributeSnapshot.getAttribute()));
                         } else {
                             attributeInstance.setBaseValue(attributeSnapshot.getBase());
                             attributeInstance.removeModifiers();
@@ -2437,11 +2443,13 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
     }
 
     public void tick() {
-        ProfileKeyPairManager profileKeyPairManager = this.minecraft.getProfileKeyPairManager();
-        if (profileKeyPairManager.shouldRefreshKeyPair()) {
-            profileKeyPairManager.prepareKeyPair().thenAcceptAsync((optional) -> {
-                optional.ifPresent(this::refreshKeyPair);
-            }, this.minecraft);
+        if (this.connection.isEncrypted()) {
+            ProfileKeyPairManager profileKeyPairManager = this.minecraft.getProfileKeyPairManager();
+            if (profileKeyPairManager.shouldRefreshKeyPair()) {
+                profileKeyPairManager.prepareKeyPair().thenAcceptAsync((optional) -> {
+                    optional.ifPresent(this::refreshKeyPair);
+                }, this.minecraft);
+            }
         }
 
     }

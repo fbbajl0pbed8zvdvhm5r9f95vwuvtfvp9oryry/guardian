@@ -74,13 +74,13 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SculkChargeParticleOptions;
 import net.minecraft.core.particles.ShriekParticleOption;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.BlockDestructionProgress;
@@ -1277,7 +1277,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                                                         poseStack.pushPose();
                                                         poseStack.translate((double)blockPos4.getX() - d, (double)blockPos4.getY() - e, (double)blockPos4.getZ() - g);
                                                         PoseStack.Pose pose2 = poseStack.last();
-                                                        VertexConsumer vertexConsumer2 = new SheetedDecalTextureGenerator(this.renderBuffers.crumblingBufferSource().getBuffer((RenderType)ModelBakery.DESTROY_TYPES.get(s)), pose2.pose(), pose2.normal());
+                                                        VertexConsumer vertexConsumer2 = new SheetedDecalTextureGenerator(this.renderBuffers.crumblingBufferSource().getBuffer((RenderType)ModelBakery.DESTROY_TYPES.get(s)), pose2.pose(), pose2.normal(), 1.0F);
                                                         this.minecraft.getBlockRenderer().renderBreakingTexture(this.level.getBlockState(blockPos4), blockPos4, this.level, poseStack, vertexConsumer2);
                                                         poseStack.popPose();
                                                     }
@@ -1404,7 +1404,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                                             o = ((BlockDestructionProgress)sortedSet.last()).getProgress();
                                             if (o >= 0) {
                                                 PoseStack.Pose pose = poseStack.last();
-                                                VertexConsumer vertexConsumer = new SheetedDecalTextureGenerator(this.renderBuffers.crumblingBufferSource().getBuffer((RenderType)ModelBakery.DESTROY_TYPES.get(o)), pose.pose(), pose.normal());
+                                                VertexConsumer vertexConsumer = new SheetedDecalTextureGenerator(this.renderBuffers.crumblingBufferSource().getBuffer((RenderType)ModelBakery.DESTROY_TYPES.get(o)), pose.pose(), pose.normal(), 1.0F);
                                                 multiBufferSource3 = (renderType) -> {
                                                     VertexConsumer vertexConsumer2 = bufferSource.getBuffer(renderType);
                                                     return renderType.affectsCrumbling() ? VertexMultiConsumer.create(vertexConsumer, vertexConsumer2) : vertexConsumer2;
@@ -2538,7 +2538,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         } catch (Throwable var19) {
             CrashReport crashReport = CrashReport.forThrowable(var19, "Exception while adding particle");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being added");
-            crashReportCategory.setDetail("ID", (Object)Registry.PARTICLE_TYPE.getKey(particleOptions.getType()));
+            crashReportCategory.setDetail("ID", (Object)BuiltInRegistries.PARTICLE_TYPE.getKey(particleOptions.getType()));
             crashReportCategory.setDetail("Parameters", (Object)particleOptions.writeToString());
             crashReportCategory.setDetail("Position", () -> {
                 return CrashReportCategory.formatLocation(this.level, d, e, f);

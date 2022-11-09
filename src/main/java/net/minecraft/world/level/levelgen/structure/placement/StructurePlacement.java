@@ -7,8 +7,9 @@ import java.util.Optional;
 import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
@@ -105,7 +106,7 @@ public abstract class StructurePlacement {
     }
 
     static {
-        CODEC = Registry.STRUCTURE_PLACEMENT_TYPE.byNameCodec().dispatch(StructurePlacement::type, StructurePlacementType::codec);
+        CODEC = BuiltInRegistries.STRUCTURE_PLACEMENT.byNameCodec().dispatch(StructurePlacement::type, StructurePlacementType::codec);
     }
 
     public static enum FrequencyReductionMethod implements StringRepresentable {
@@ -136,7 +137,7 @@ public abstract class StructurePlacement {
     @Deprecated
     public static record ExclusionZone(Holder<StructureSet> otherSet, int chunkCount) {
         public static final Codec<ExclusionZone> CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(RegistryFileCodec.create(Registry.STRUCTURE_SET_REGISTRY, StructureSet.DIRECT_CODEC, false).fieldOf("other_set").forGetter(ExclusionZone::otherSet), Codec.intRange(1, 16).fieldOf("chunk_count").forGetter(ExclusionZone::chunkCount)).apply(instance, (BiFunction)(ExclusionZone::new));
+            return instance.group(RegistryFileCodec.create(Registries.STRUCTURE_SET, StructureSet.DIRECT_CODEC, false).fieldOf("other_set").forGetter(ExclusionZone::otherSet), Codec.intRange(1, 16).fieldOf("chunk_count").forGetter(ExclusionZone::chunkCount)).apply(instance, (BiFunction)(ExclusionZone::new));
         });
 
         public ExclusionZone(Holder<StructureSet> holder, int i) {

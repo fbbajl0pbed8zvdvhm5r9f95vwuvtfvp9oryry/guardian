@@ -6,8 +6,9 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -43,11 +44,11 @@ public record ConfiguredWorldCarver<WC extends CarverConfiguration>(WorldCarver<
     }
 
     static {
-        DIRECT_CODEC = Registry.CARVER.byNameCodec().dispatch((configuredWorldCarver) -> {
+        DIRECT_CODEC = BuiltInRegistries.CARVER.byNameCodec().dispatch((configuredWorldCarver) -> {
             return configuredWorldCarver.worldCarver;
         }, WorldCarver::configuredCodec);
-        CODEC = RegistryFileCodec.create(Registry.CONFIGURED_CARVER_REGISTRY, DIRECT_CODEC);
-        LIST_CODEC = RegistryCodecs.homogeneousList(Registry.CONFIGURED_CARVER_REGISTRY, DIRECT_CODEC);
+        CODEC = RegistryFileCodec.create(Registries.CONFIGURED_CARVER, DIRECT_CODEC);
+        LIST_CODEC = RegistryCodecs.homogeneousList(Registries.CONFIGURED_CARVER, DIRECT_CODEC);
     }
 }
 

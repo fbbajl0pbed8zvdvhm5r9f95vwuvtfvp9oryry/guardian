@@ -4,7 +4,7 @@ import com.mojang.datafixers.util.Function13;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
@@ -19,7 +19,7 @@ public class RootSystemConfiguration implements FeatureConfiguration {
             return rootSystemConfiguration.requiredVerticalSpaceForTree;
         }), Codec.intRange(1, 64).fieldOf("root_radius").forGetter((rootSystemConfiguration) -> {
             return rootSystemConfiguration.rootRadius;
-        }), TagKey.hashedCodec(Registry.BLOCK_REGISTRY).fieldOf("root_replaceable").forGetter((rootSystemConfiguration) -> {
+        }), TagKey.hashedCodec(Registries.BLOCK).fieldOf("root_replaceable").forGetter((rootSystemConfiguration) -> {
             return rootSystemConfiguration.rootReplaceable;
         }), BlockStateProvider.CODEC.fieldOf("root_state_provider").forGetter((rootSystemConfiguration) -> {
             return rootSystemConfiguration.rootStateProvider;

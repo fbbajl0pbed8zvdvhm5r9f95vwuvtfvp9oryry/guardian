@@ -6,7 +6,8 @@ import com.google.gson.JsonSerializationContext;
 import java.util.Iterator;
 import java.util.function.Consumer;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
@@ -31,7 +32,7 @@ public class TagEntry extends LootPoolSingletonContainer {
     }
 
     public void createItemStack(Consumer<ItemStack> consumer, LootContext lootContext) {
-        Registry.ITEM.getTagOrEmpty(this.tag).forEach((holder) -> {
+        BuiltInRegistries.ITEM.getTagOrEmpty(this.tag).forEach((holder) -> {
             consumer.accept(new ItemStack(holder));
         });
     }
@@ -40,7 +41,7 @@ public class TagEntry extends LootPoolSingletonContainer {
         if (!this.canRun(lootContext)) {
             return false;
         } else {
-            Iterator var3 = Registry.ITEM.getTagOrEmpty(this.tag).iterator();
+            Iterator var3 = BuiltInRegistries.ITEM.getTagOrEmpty(this.tag).iterator();
 
             while(var3.hasNext()) {
                 final Holder<Item> holder = (Holder)var3.next();
@@ -80,7 +81,7 @@ public class TagEntry extends LootPoolSingletonContainer {
 
         protected TagEntry deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, int i, int j, LootItemCondition[] lootItemConditions, LootItemFunction[] lootItemFunctions) {
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "name"));
-            TagKey<Item> tagKey = TagKey.create(Registry.ITEM_REGISTRY, resourceLocation);
+            TagKey<Item> tagKey = TagKey.create(Registries.ITEM, resourceLocation);
             boolean bl = GsonHelper.getAsBoolean(jsonObject, "expand");
             return new TagEntry(tagKey, bl, i, j, lootItemConditions, lootItemFunctions);
         }

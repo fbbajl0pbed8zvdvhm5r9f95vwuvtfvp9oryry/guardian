@@ -61,6 +61,7 @@ import net.minecraft.core.HolderGetter;
 import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.MiscOverworldFeatures;
 import net.minecraft.gametest.framework.GameTestTicker;
 import net.minecraft.network.chat.ChatDecorator;
@@ -283,7 +284,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         this.frameTimer = new FrameTimer();
         this.registries = worldStem.registries();
         this.worldData = worldStem.worldData();
-        if (!this.registries.compositeAccess().registryOrThrow(Registry.LEVEL_STEM_REGISTRY).containsKey(LevelStem.OVERWORLD)) {
+        if (!this.registries.compositeAccess().registryOrThrow(Registries.LEVEL_STEM).containsKey(LevelStem.OVERWORLD)) {
             throw new IllegalStateException("Missing Overworld dimension data");
         } else {
             this.proxy = proxy;
@@ -300,7 +301,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             this.playerDataStorage = levelStorageAccess.createPlayerStorage();
             this.fixerUpper = dataFixer;
             this.functionManager = new ServerFunctionManager(this, this.resources.managers.getFunctionLibrary());
-            HolderGetter<Block> holderGetter = this.registries.compositeAccess().registryOrThrow(Registry.BLOCK_REGISTRY).asLookup().filterFeatures(this.worldData.enabledFeatures());
+            HolderGetter<Block> holderGetter = this.registries.compositeAccess().registryOrThrow(Registries.BLOCK).asLookup().filterFeatures(this.worldData.enabledFeatures());
             this.structureTemplateManager = new StructureTemplateManager(worldStem.resourceManager(), levelStorageAccess, dataFixer, holderGetter);
             this.serverThread = thread;
             this.executor = Util.backgroundExecutor();
@@ -349,7 +350,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     protected void createLevels(ChunkProgressListener chunkProgressListener) {
         ServerLevelData serverLevelData = this.worldData.overworldData();
         boolean bl = this.worldData.isDebugWorld();
-        Registry<LevelStem> registry = this.registries.compositeAccess().registryOrThrow(Registry.LEVEL_STEM_REGISTRY);
+        Registry<LevelStem> registry = this.registries.compositeAccess().registryOrThrow(Registries.LEVEL_STEM);
         WorldOptions worldOptions = this.worldData.worldGenOptions();
         long l = worldOptions.seed();
         long m = BiomeManager.obfuscateSeed(l);
@@ -393,7 +394,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             Map.Entry<ResourceKey<LevelStem>, LevelStem> entry = (Map.Entry)var15.next();
             ResourceKey<LevelStem> resourceKey = (ResourceKey)entry.getKey();
             if (resourceKey != LevelStem.OVERWORLD) {
-                ResourceKey<Level> resourceKey2 = ResourceKey.create(Registry.DIMENSION_REGISTRY, resourceKey.location());
+                ResourceKey<Level> resourceKey2 = ResourceKey.create(Registries.DIMENSION, resourceKey.location());
                 DerivedLevelData derivedLevelData = new DerivedLevelData(this.worldData, serverLevelData);
                 ServerLevel serverLevel2 = new ServerLevel(this, this.executor, this.storageSource, derivedLevelData, resourceKey2, (LevelStem)entry.getValue(), chunkProgressListener, bl, m, ImmutableList.of(), false);
                 worldBorder.addListener(new BorderChangeListener.DelegateBorderChangeListener(serverLevel2.getWorldBorder()));
@@ -443,7 +444,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
             }
 
             if (bl) {
-                serverLevel.registryAccess().registry(Registry.CONFIGURED_FEATURE_REGISTRY).flatMap((registry) -> {
+                serverLevel.registryAccess().registry(Registries.CONFIGURED_FEATURE).flatMap((registry) -> {
                     return registry.getHolder(MiscOverworldFeatures.BONUS_CHEST);
                 }).ifPresent((reference) -> {
                     ((ConfiguredFeature)reference.value()).place(serverLevel, serverChunkCache.getGenerator(), serverLevel.random, new BlockPos(serverLevelData.getXSpawn(), serverLevelData.getYSpawn(), serverLevelData.getZSpawn()));

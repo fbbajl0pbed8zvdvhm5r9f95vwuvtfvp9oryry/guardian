@@ -3,6 +3,7 @@ package net.minecraft.world.level.gameevent;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -61,7 +62,7 @@ public class GameEvent {
     private final Holder.Reference<GameEvent> builtInRegistryHolder;
 
     public GameEvent(String string, int i) {
-        this.builtInRegistryHolder = Registry.GAME_EVENT.createIntrusiveHolder(this);
+        this.builtInRegistryHolder = BuiltInRegistries.GAME_EVENT.createIntrusiveHolder(this);
         this.name = string;
         this.notificationRadius = i;
     }
@@ -79,7 +80,7 @@ public class GameEvent {
     }
 
     private static GameEvent register(String string, int i) {
-        return (GameEvent)Registry.register(Registry.GAME_EVENT, (String)string, new GameEvent(string, i));
+        return (GameEvent)Registry.register(BuiltInRegistries.GAME_EVENT, (String)string, new GameEvent(string, i));
     }
 
     public String toString() {

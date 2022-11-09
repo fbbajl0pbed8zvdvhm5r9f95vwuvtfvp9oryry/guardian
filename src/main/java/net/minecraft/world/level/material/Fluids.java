@@ -3,6 +3,7 @@ package net.minecraft.world.level.material;
 import com.google.common.collect.UnmodifiableIterator;
 import java.util.Iterator;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class Fluids {
     public static final Fluid EMPTY = register("empty", new EmptyFluid());
@@ -12,11 +13,11 @@ public class Fluids {
     public static final FlowingFluid LAVA = (FlowingFluid)register("lava", new LavaFluid.Source());
 
     private static <T extends Fluid> T register(String string, T fluid) {
-        return (Fluid)Registry.register(Registry.FLUID, (String)string, fluid);
+        return (Fluid)Registry.register(BuiltInRegistries.FLUID, (String)string, fluid);
     }
 
     static {
-        Iterator var0 = Registry.FLUID.iterator();
+        Iterator var0 = BuiltInRegistries.FLUID.iterator();
 
         while(var0.hasNext()) {
             Fluid fluid = (Fluid)var0.next();

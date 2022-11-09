@@ -1,20 +1,37 @@
 package net.minecraft.world.item;
 
 public interface TooltipFlag {
+    Default NORMAL = new Default(false, false);
+    Default ADVANCED = new Default(true, false);
+
     boolean isAdvanced();
 
-    public static enum Default implements TooltipFlag {
-        NORMAL(false),
-        ADVANCED(true);
+    boolean isCreative();
 
-        private final boolean advanced;
-
-        private Default(boolean bl) {
+    public static record Default(boolean advanced, boolean creative) implements TooltipFlag {
+        public Default(boolean bl, boolean bl2) {
             this.advanced = bl;
+            this.creative = bl2;
         }
 
         public boolean isAdvanced() {
             return this.advanced;
+        }
+
+        public boolean isCreative() {
+            return this.creative;
+        }
+
+        public Default asCreative() {
+            return new Default(this.advanced, true);
+        }
+
+        public boolean advanced() {
+            return this.advanced;
+        }
+
+        public boolean creative() {
+            return this.creative;
         }
     }
 }

@@ -18,8 +18,8 @@ import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction8;
-import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -89,12 +89,12 @@ public class UpgradeData {
         }
 
         loadTicks(compoundTag, "neighbor_block_ticks", (stringx) -> {
-            return Registry.BLOCK.getOptional(ResourceLocation.tryParse(stringx)).or(() -> {
+            return BuiltInRegistries.BLOCK.getOptional(ResourceLocation.tryParse(stringx)).or(() -> {
                 return Optional.of(Blocks.AIR);
             });
         }, this.neighborBlockTicks);
         loadTicks(compoundTag, "neighbor_fluid_ticks", (stringx) -> {
-            return Registry.FLUID.getOptional(ResourceLocation.tryParse(stringx)).or(() -> {
+            return BuiltInRegistries.FLUID.getOptional(ResourceLocation.tryParse(stringx)).or(() -> {
                 return Optional.of(Fluids.EMPTY);
             });
         }, this.neighborFluidTicks);
@@ -154,7 +154,7 @@ public class UpgradeData {
             int k = chunkPos.getMinBlockX() + (bl5 && (bl4 || bl3) ? 1 : (bl2 ? 0 : 15));
             int l = chunkPos.getMinBlockX() + (!bl5 || !bl4 && !bl3 ? (bl2 ? 0 : 15) : 14);
             int m = chunkPos.getMinBlockZ() + (!bl5 || !bl && !bl2 ? (bl4 ? 0 : 15) : 1);
-            int n = chunkPos.getMinBlockZ() + (!bl5 || !bl && !bl2 ? (bl4 ? 0 : 15) : 14);
+            int n = chunkPos.getMinBlockZ() + (bl5 && (bl || bl2) ? 14 : (bl4 ? 0 : 15));
             Direction[] directions = Direction.values();
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
             Iterator var18 = BlockPos.betweenClosed(k, level.getMinBuildHeight(), m, l, level.getMaxBuildHeight() - 1, n).iterator();
@@ -276,7 +276,7 @@ public class UpgradeData {
             listTag2 = new ListTag();
             this.neighborBlockTicks.forEach((savedTick) -> {
                 listTag2.add(savedTick.save((block) -> {
-                    return Registry.BLOCK.getKey(block).toString();
+                    return BuiltInRegistries.BLOCK.getKey(block).toString();
                 }));
             });
             compoundTag.put("neighbor_block_ticks", listTag2);
@@ -286,7 +286,7 @@ public class UpgradeData {
             listTag2 = new ListTag();
             this.neighborFluidTicks.forEach((savedTick) -> {
                 listTag2.add(savedTick.save((fluid) -> {
-                    return Registry.FLUID.getKey(fluid).toString();
+                    return BuiltInRegistries.FLUID.getKey(fluid).toString();
                 }));
             });
             compoundTag.put("neighbor_fluid_ticks", listTag2);

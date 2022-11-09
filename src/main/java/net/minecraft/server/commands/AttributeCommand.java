@@ -17,7 +17,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -43,7 +43,7 @@ public class AttributeCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("attribute").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
-        })).then(Commands.argument("target", EntityArgument.entity()).then(((RequiredArgumentBuilder)((RequiredArgumentBuilder)Commands.argument("attribute", ResourceArgument.resource(commandBuildContext, Registry.ATTRIBUTE_REGISTRY)).then(((LiteralArgumentBuilder)Commands.literal("get").executes((commandContext) -> {
+        })).then(Commands.argument("target", EntityArgument.entity()).then(((RequiredArgumentBuilder)((RequiredArgumentBuilder)Commands.argument("attribute", ResourceArgument.resource(commandBuildContext, Registries.ATTRIBUTE)).then(((LiteralArgumentBuilder)Commands.literal("get").executes((commandContext) -> {
             return getAttributeValue((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceArgument.getAttribute(commandContext, "attribute"), 1.0);
         })).then(Commands.argument("scale", DoubleArgumentType.doubleArg()).executes((commandContext) -> {
             return getAttributeValue((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntity(commandContext, "target"), ResourceArgument.getAttribute(commandContext, "attribute"), DoubleArgumentType.getDouble(commandContext, "scale"));

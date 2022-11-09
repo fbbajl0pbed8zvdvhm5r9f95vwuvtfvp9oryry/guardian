@@ -231,7 +231,7 @@ public class OverlayRecipeComponent extends GuiComponent implements Renderable, 
             this.placeRecipe(3, 3, -1, recipe, recipe.getIngredients().iterator(), 0);
         }
 
-        public void updateNarration(NarrationElementOutput narrationElementOutput) {
+        public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
             this.defaultButtonNarrationText(narrationElementOutput);
         }
 

@@ -15,6 +15,7 @@ import java.util.Iterator;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
+import net.minecraft.FileUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.FilePackResources;
 import net.minecraft.server.packs.PackType;
@@ -40,7 +41,7 @@ public class FolderRepositorySource implements RepositorySource {
 
     public void loadPacks(Consumer<Pack> consumer) {
         try {
-            Files.createDirectories(this.folder);
+            FileUtil.createDirectoriesSafe(this.folder);
             discoverPacks(this.folder, false, (path, resourcesSupplier) -> {
                 String string = nameFromPath(path);
                 Pack pack = Pack.readMetaAndCreate("file/" + string, Component.literal(string), false, resourcesSupplier, this.packType, Pack.Position.TOP, this.packSource);

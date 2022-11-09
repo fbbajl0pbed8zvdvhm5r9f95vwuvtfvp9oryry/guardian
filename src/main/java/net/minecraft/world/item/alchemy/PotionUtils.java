@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.CommonComponents;
@@ -128,7 +128,7 @@ public class PotionUtils {
     }
 
     public static ItemStack setPotion(ItemStack itemStack, Potion potion) {
-        ResourceLocation resourceLocation = Registry.POTION.getKey(potion);
+        ResourceLocation resourceLocation = BuiltInRegistries.POTION.getKey(potion);
         if (potion == Potions.EMPTY) {
             itemStack.removeTagKey("Potion");
         } else {
@@ -157,24 +157,27 @@ public class PotionUtils {
     }
 
     public static void addPotionTooltip(ItemStack itemStack, List<Component> list, float f) {
-        List<MobEffectInstance> list2 = getMobEffects(itemStack);
+        addPotionTooltip(getMobEffects(itemStack), list, f);
+    }
+
+    public static void addPotionTooltip(List<MobEffectInstance> list, List<Component> list2, float f) {
         List<Pair<Attribute, AttributeModifier>> list3 = Lists.newArrayList();
-        Iterator var5;
+        Iterator var4;
         MutableComponent mutableComponent;
         MobEffect mobEffect;
-        if (list2.isEmpty()) {
-            list.add(NO_EFFECT);
+        if (list.isEmpty()) {
+            list2.add(NO_EFFECT);
         } else {
-            for(var5 = list2.iterator(); var5.hasNext(); list.add(mutableComponent.withStyle(mobEffect.getCategory().getTooltipFormatting()))) {
-                MobEffectInstance mobEffectInstance = (MobEffectInstance)var5.next();
+            for(var4 = list.iterator(); var4.hasNext(); list2.add(mutableComponent.withStyle(mobEffect.getCategory().getTooltipFormatting()))) {
+                MobEffectInstance mobEffectInstance = (MobEffectInstance)var4.next();
                 mutableComponent = Component.translatable(mobEffectInstance.getDescriptionId());
                 mobEffect = mobEffectInstance.getEffect();
                 Map<Attribute, AttributeModifier> map = mobEffect.getAttributeModifiers();
                 if (!map.isEmpty()) {
-                    Iterator var10 = map.entrySet().iterator();
+                    Iterator var9 = map.entrySet().iterator();
 
-                    while(var10.hasNext()) {
-                        Map.Entry<Attribute, AttributeModifier> entry = (Map.Entry)var10.next();
+                    while(var9.hasNext()) {
+                        Map.Entry<Attribute, AttributeModifier> entry = (Map.Entry)var9.next();
                         AttributeModifier attributeModifier = (AttributeModifier)entry.getValue();
                         AttributeModifier attributeModifier2 = new AttributeModifier(attributeModifier.getName(), mobEffect.getAttributeModifierValue(mobEffectInstance.getAmplifier(), attributeModifier), attributeModifier.getOperation());
                         list3.add(new Pair((Attribute)entry.getKey(), attributeModifier2));
@@ -192,12 +195,12 @@ public class PotionUtils {
         }
 
         if (!list3.isEmpty()) {
-            list.add(CommonComponents.EMPTY);
-            list.add(Component.translatable("potion.whenDrank").withStyle(ChatFormatting.DARK_PURPLE));
-            var5 = list3.iterator();
+            list2.add(CommonComponents.EMPTY);
+            list2.add(Component.translatable("potion.whenDrank").withStyle(ChatFormatting.DARK_PURPLE));
+            var4 = list3.iterator();
 
-            while(var5.hasNext()) {
-                Pair<Attribute, AttributeModifier> pair = (Pair)var5.next();
+            while(var4.hasNext()) {
+                Pair<Attribute, AttributeModifier> pair = (Pair)var4.next();
                 AttributeModifier attributeModifier3 = (AttributeModifier)pair.getSecond();
                 double d = attributeModifier3.getAmount();
                 double g;
@@ -208,10 +211,10 @@ public class PotionUtils {
                 }
 
                 if (d > 0.0) {
-                    list.add(Component.translatable("attribute.modifier.plus." + attributeModifier3.getOperation().toValue(), ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(g), Component.translatable(((Attribute)pair.getFirst()).getDescriptionId())).withStyle(ChatFormatting.BLUE));
+                    list2.add(Component.translatable("attribute.modifier.plus." + attributeModifier3.getOperation().toValue(), ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(g), Component.translatable(((Attribute)pair.getFirst()).getDescriptionId())).withStyle(ChatFormatting.BLUE));
                 } else if (d < 0.0) {
                     g *= -1.0;
-                    list.add(Component.translatable("attribute.modifier.take." + attributeModifier3.getOperation().toValue(), ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(g), Component.translatable(((Attribute)pair.getFirst()).getDescriptionId())).withStyle(ChatFormatting.RED));
+                    list2.add(Component.translatable("attribute.modifier.take." + attributeModifier3.getOperation().toValue(), ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(g), Component.translatable(((Attribute)pair.getFirst()).getDescriptionId())).withStyle(ChatFormatting.RED));
                 }
             }
         }

@@ -19,6 +19,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.OutgoingChatMessage;
@@ -318,7 +319,7 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     }
 
     public Collection<ResourceLocation> getAvailableSoundEvents() {
-        return Registry.SOUND_EVENT.keySet();
+        return BuiltInRegistries.SOUND_EVENT.keySet();
     }
 
     public Stream<ResourceLocation> getRecipeNames() {

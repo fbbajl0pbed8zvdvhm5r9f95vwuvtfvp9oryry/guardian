@@ -4,7 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
@@ -32,7 +32,7 @@ public class ClientboundUpdateAttributesPacket implements Packet<ClientGamePacke
         this.entityId = friendlyByteBuf.readVarInt();
         this.attributes = friendlyByteBuf.readList((friendlyByteBufx) -> {
             ResourceLocation resourceLocation = friendlyByteBufx.readResourceLocation();
-            Attribute attribute = (Attribute)Registry.ATTRIBUTE.get(resourceLocation);
+            Attribute attribute = (Attribute)BuiltInRegistries.ATTRIBUTE.get(resourceLocation);
             double d = friendlyByteBufx.readDouble();
             List<AttributeModifier> list = friendlyByteBufx.readList((friendlyByteBuf) -> {
                 return new AttributeModifier(friendlyByteBuf.readUUID(), "Unknown synced attribute modifier", friendlyByteBuf.readDouble(), AttributeModifier.Operation.fromValue(friendlyByteBuf.readByte()));
@@ -44,7 +44,7 @@ public class ClientboundUpdateAttributesPacket implements Packet<ClientGamePacke
     public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeVarInt(this.entityId);
         friendlyByteBuf.writeCollection(this.attributes, (friendlyByteBufx, attributeSnapshot) -> {
-            friendlyByteBufx.writeResourceLocation(Registry.ATTRIBUTE.getKey(attributeSnapshot.getAttribute()));
+            friendlyByteBufx.writeResourceLocation(BuiltInRegistries.ATTRIBUTE.getKey(attributeSnapshot.getAttribute()));
             friendlyByteBufx.writeDouble(attributeSnapshot.getBase());
             friendlyByteBufx.writeCollection(attributeSnapshot.getModifiers(), (friendlyByteBuf, attributeModifier) -> {
                 friendlyByteBuf.writeUUID(attributeModifier.getId());

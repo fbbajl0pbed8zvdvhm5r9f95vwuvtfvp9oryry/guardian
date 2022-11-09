@@ -3,7 +3,7 @@ package net.minecraft.world.level.levelgen.structure.templatesystem;
 import com.mojang.serialization.Codec;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -27,7 +27,7 @@ public class ProtectedBlockProcessor extends StructureProcessor {
     }
 
     static {
-        CODEC = TagKey.hashedCodec(Registry.BLOCK_REGISTRY).xmap(ProtectedBlockProcessor::new, (protectedBlockProcessor) -> {
+        CODEC = TagKey.hashedCodec(Registries.BLOCK).xmap(ProtectedBlockProcessor::new, (protectedBlockProcessor) -> {
             return protectedBlockProcessor.cannotReplace;
         });
     }

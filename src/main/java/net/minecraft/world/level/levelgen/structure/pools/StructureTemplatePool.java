@@ -14,7 +14,7 @@ import java.util.function.Function;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
@@ -106,7 +106,7 @@ public class StructureTemplatePool {
     }
 
     static {
-        RegistryFileCodec var10000 = RegistryFileCodec.create(Registry.TEMPLATE_POOL_REGISTRY, DIRECT_CODEC);
+        RegistryFileCodec var10000 = RegistryFileCodec.create(Registries.TEMPLATE_POOL, DIRECT_CODEC);
         MutableObject var10001 = CODEC_REFERENCE;
         Objects.requireNonNull(var10001);
         CODEC = (Codec)Util.make(var10000, var10001::setValue);

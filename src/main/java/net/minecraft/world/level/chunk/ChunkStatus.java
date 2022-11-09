@@ -14,6 +14,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerLevel;
@@ -74,7 +75,7 @@ public class ChunkStatus {
     }
 
     private static ChunkStatus register(String string, @Nullable ChunkStatus chunkStatus, int i, EnumSet<Heightmap.Types> enumSet, ChunkType chunkType, GenerationTask generationTask, LoadingTask loadingTask) {
-        return (ChunkStatus)Registry.register(Registry.CHUNK_STATUS, (String)string, new ChunkStatus(string, chunkStatus, i, enumSet, chunkType, generationTask, loadingTask));
+        return (ChunkStatus)Registry.register(BuiltInRegistries.CHUNK_STATUS, (String)string, new ChunkStatus(string, chunkStatus, i, enumSet, chunkType, generationTask, loadingTask));
     }
 
     public static List<ChunkStatus> getStatusList() {
@@ -156,7 +157,7 @@ public class ChunkStatus {
     }
 
     public static ChunkStatus byName(String string) {
-        return (ChunkStatus)Registry.CHUNK_STATUS.get(ResourceLocation.tryParse(string));
+        return (ChunkStatus)BuiltInRegistries.CHUNK_STATUS.get(ResourceLocation.tryParse(string));
     }
 
     public EnumSet<Heightmap.Types> heightmapsAfter() {
@@ -168,7 +169,7 @@ public class ChunkStatus {
     }
 
     public String toString() {
-        return Registry.CHUNK_STATUS.getKey(this).toString();
+        return BuiltInRegistries.CHUNK_STATUS.getKey(this).toString();
     }
 
     static {

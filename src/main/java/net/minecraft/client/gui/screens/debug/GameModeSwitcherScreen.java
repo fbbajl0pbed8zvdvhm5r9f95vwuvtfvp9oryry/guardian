@@ -231,7 +231,7 @@ public class GameModeSwitcherScreen extends Screen {
 
         }
 
-        public void updateNarration(NarrationElementOutput narrationElementOutput) {
+        public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
             this.defaultButtonNarrationText(narrationElementOutput);
         }
 

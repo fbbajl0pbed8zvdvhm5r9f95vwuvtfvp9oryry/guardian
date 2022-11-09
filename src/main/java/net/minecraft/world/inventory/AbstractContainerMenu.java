@@ -20,7 +20,7 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
@@ -315,7 +315,7 @@ public abstract class AbstractContainerMenu {
             CrashReport crashReport = CrashReport.forThrowable(var8, "Container click");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Click info");
             crashReportCategory.setDetail("Menu Type", () -> {
-                return this.menuType != null ? Registry.MENU.getKey(this.menuType).toString() : "<no type>";
+                return this.menuType != null ? BuiltInRegistries.MENU.getKey(this.menuType).toString() : "<no type>";
             });
             crashReportCategory.setDetail("Menu Class", () -> {
                 return this.getClass().getCanonicalName();

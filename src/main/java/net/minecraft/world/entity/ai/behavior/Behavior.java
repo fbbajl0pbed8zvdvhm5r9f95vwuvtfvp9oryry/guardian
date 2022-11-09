@@ -7,7 +7,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 
-public abstract class Behavior<E extends LivingEntity> {
+public abstract class Behavior<E extends LivingEntity> implements BehaviorControl<E> {
     public static final int DEFAULT_DURATION = 60;
     protected final Map<MemoryModuleType<?>, MemoryStatus> entryCondition;
     private Status status;
@@ -81,11 +81,11 @@ public abstract class Behavior<E extends LivingEntity> {
         return true;
     }
 
-    public String toString() {
+    public String debugString() {
         return this.getClass().getSimpleName();
     }
 
-    private boolean hasRequiredMemories(E livingEntity) {
+    protected boolean hasRequiredMemories(E livingEntity) {
         Iterator var2 = this.entryCondition.entrySet().iterator();
 
         MemoryModuleType memoryModuleType;

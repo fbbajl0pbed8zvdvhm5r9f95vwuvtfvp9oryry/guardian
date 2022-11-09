@@ -7,7 +7,7 @@ import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.EndFeatures;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -205,7 +205,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         if (blockPos2 == null) {
             BlockPos blockPos3 = new BlockPos(vec3.x + 0.5, 75.0, vec3.z + 0.5);
             LOGGER.debug((String)"Failed to find a suitable block to teleport to, spawning an island on {}", (Object)blockPos3);
-            serverLevel.registryAccess().registry(Registry.CONFIGURED_FEATURE_REGISTRY).flatMap((registry) -> {
+            serverLevel.registryAccess().registry(Registries.CONFIGURED_FEATURE).flatMap((registry) -> {
                 return registry.getHolder(EndFeatures.END_ISLAND);
             }).ifPresent((reference) -> {
                 ((ConfiguredFeature)reference.value()).place(serverLevel, serverLevel.getChunkSource().getGenerator(), RandomSource.create(blockPos3.asLong()), blockPos3);

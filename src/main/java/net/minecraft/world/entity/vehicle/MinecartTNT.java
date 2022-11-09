@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.vehicle;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -15,6 +16,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -62,7 +64,8 @@ public class MinecartTNT extends AbstractMinecart {
         Entity entity = damageSource.getDirectEntity();
         if (entity instanceof AbstractArrow abstractArrow) {
             if (abstractArrow.isOnFire()) {
-                this.explode(abstractArrow.getDeltaMovement().lengthSqr());
+                DamageSource damageSource2 = DamageSource.explosion(this, damageSource.getEntity());
+                this.explode(damageSource2, abstractArrow.getDeltaMovement().lengthSqr());
             }
         }
 
@@ -87,13 +90,17 @@ public class MinecartTNT extends AbstractMinecart {
     }
 
     protected void explode(double d) {
+        this.explode((DamageSource)null, d);
+    }
+
+    protected void explode(@Nullable DamageSource damageSource, double d) {
         if (!this.level.isClientSide) {
             double e = Math.sqrt(d);
             if (e > 5.0) {
                 e = 5.0;
             }
 
-            this.level.explode(this, this.getX(), this.getY(), this.getZ(), (float)(4.0 + this.random.nextDouble() * 1.5 * e), Level.ExplosionInteraction.TNT);
+            this.level.explode(this, damageSource, (ExplosionDamageCalculator)null, this.getX(), this.getY(), this.getZ(), (float)(4.0 + this.random.nextDouble() * 1.5 * e), false, Level.ExplosionInteraction.TNT);
             this.discard();
         }
 

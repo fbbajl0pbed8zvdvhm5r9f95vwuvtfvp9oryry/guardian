@@ -19,7 +19,8 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -44,11 +45,6 @@ public final class Ingredient implements Predicate<ItemStack> {
     }
 
     public ItemStack[] getItems() {
-        this.dissolve();
-        return this.itemStacks;
-    }
-
-    private void dissolve() {
         if (this.itemStacks == null) {
             this.itemStacks = (ItemStack[])Arrays.stream(this.values).flatMap((value) -> {
                 return value.getItems().stream();
@@ -57,40 +53,38 @@ public final class Ingredient implements Predicate<ItemStack> {
             });
         }
 
+        return this.itemStacks;
     }
 
     public boolean test(@Nullable ItemStack itemStack) {
         if (itemStack == null) {
             return false;
+        } else if (this.isEmpty()) {
+            return itemStack.isEmpty();
         } else {
-            this.dissolve();
-            if (this.itemStacks.length == 0) {
-                return itemStack.isEmpty();
-            } else {
-                ItemStack[] var2 = this.itemStacks;
-                int var3 = var2.length;
+            ItemStack[] var2 = this.getItems();
+            int var3 = var2.length;
 
-                for(int var4 = 0; var4 < var3; ++var4) {
-                    ItemStack itemStack2 = var2[var4];
-                    if (itemStack2.is(itemStack.getItem())) {
-                        return true;
-                    }
+            for(int var4 = 0; var4 < var3; ++var4) {
+                ItemStack itemStack2 = var2[var4];
+                if (itemStack2.is(itemStack.getItem())) {
+                    return true;
                 }
-
-                return false;
             }
+
+            return false;
         }
     }
 
     public IntList getStackingIds() {
         if (this.stackingIds == null) {
-            this.dissolve();
-            this.stackingIds = new IntArrayList(this.itemStacks.length);
-            ItemStack[] var1 = this.itemStacks;
-            int var2 = var1.length;
+            ItemStack[] itemStacks = this.getItems();
+            this.stackingIds = new IntArrayList(itemStacks.length);
+            ItemStack[] var2 = itemStacks;
+            int var3 = itemStacks.length;
 
-            for(int var3 = 0; var3 < var2; ++var3) {
-                ItemStack itemStack = var1[var3];
+            for(int var4 = 0; var4 < var3; ++var4) {
+                ItemStack itemStack = var2[var4];
                 this.stackingIds.add(StackedContents.getStackingIndex(itemStack));
             }
 
@@ -101,8 +95,7 @@ public final class Ingredient implements Predicate<ItemStack> {
     }
 
     public void toNetwork(FriendlyByteBuf friendlyByteBuf) {
-        this.dissolve();
-        friendlyByteBuf.writeCollection(Arrays.asList(this.itemStacks), FriendlyByteBuf::writeItem);
+        friendlyByteBuf.writeCollection(Arrays.asList(this.getItems()), FriendlyByteBuf::writeItem);
     }
 
     public JsonElement toJson() {
@@ -123,12 +116,12 @@ public final class Ingredient implements Predicate<ItemStack> {
     }
 
     public boolean isEmpty() {
-        return this.values.length == 0 && (this.itemStacks == null || this.itemStacks.length == 0) && (this.stackingIds == null || this.stackingIds.isEmpty());
+        return this.values.length == 0;
     }
 
     private static Ingredient fromValues(Stream<? extends Value> stream) {
         Ingredient ingredient = new Ingredient(stream);
-        return ingredient.values.length == 0 ? EMPTY : ingredient;
+        return ingredient.isEmpty() ? EMPTY : ingredient;
     }
 
     public static Ingredient of() {
@@ -186,7 +179,7 @@ public final class Ingredient implements Predicate<ItemStack> {
             return new ItemValue(new ItemStack(item));
         } else if (jsonObject.has("tag")) {
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "tag"));
-            TagKey<Item> tagKey = TagKey.create(Registry.ITEM_REGISTRY, resourceLocation);
+            TagKey<Item> tagKey = TagKey.create(Registries.ITEM, resourceLocation);
             return new TagValue(tagKey);
         } else {
             throw new JsonParseException("An ingredient entry needs either a tag or an item");
@@ -208,7 +201,7 @@ public final class Ingredient implements Predicate<ItemStack> {
 
         public Collection<ItemStack> getItems() {
             List<ItemStack> list = Lists.newArrayList();
-            Iterator var2 = Registry.ITEM.getTagOrEmpty(this.tag).iterator();
+            Iterator var2 = BuiltInRegistries.ITEM.getTagOrEmpty(this.tag).iterator();
 
             while(var2.hasNext()) {
                 Holder<Item> holder = (Holder)var2.next();
@@ -238,7 +231,7 @@ public final class Ingredient implements Predicate<ItemStack> {
 
         public JsonObject serialize() {
             JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("item", Registry.ITEM.getKey(this.item.getItem()).toString());
+            jsonObject.addProperty("item", BuiltInRegistries.ITEM.getKey(this.item.getItem()).toString());
             return jsonObject;
         }
     }

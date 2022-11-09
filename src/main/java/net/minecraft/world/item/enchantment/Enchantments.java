@@ -1,6 +1,7 @@
 package net.minecraft.world.item.enchantment;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EquipmentSlot;
 
 public class Enchantments {
@@ -46,7 +47,7 @@ public class Enchantments {
     public static final Enchantment VANISHING_CURSE;
 
     private static Enchantment register(String string, Enchantment enchantment) {
-        return (Enchantment)Registry.register(Registry.ENCHANTMENT, (String)string, enchantment);
+        return (Enchantment)Registry.register(BuiltInRegistries.ENCHANTMENT, (String)string, enchantment);
     }
 
     static {

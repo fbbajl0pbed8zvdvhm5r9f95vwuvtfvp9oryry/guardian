@@ -530,7 +530,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         Entity var2 = this.getVehicle();
         PlayerRideableJumping var10000;
         if (var2 instanceof PlayerRideableJumping playerRideableJumping) {
-            if (playerRideableJumping.canJump()) {
+            if (playerRideableJumping.canJump(this)) {
                 var10000 = playerRideableJumping;
                 return var10000;
             }

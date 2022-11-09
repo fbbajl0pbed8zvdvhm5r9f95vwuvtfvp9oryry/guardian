@@ -21,8 +21,8 @@ import net.minecraft.commands.arguments.TemplateRotationArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -58,15 +58,15 @@ public class PlaceCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("place").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
-        })).then(Commands.literal("feature").then(((RequiredArgumentBuilder)Commands.argument("feature", ResourceKeyArgument.key(Registry.CONFIGURED_FEATURE_REGISTRY)).executes((commandContext) -> {
+        })).then(Commands.literal("feature").then(((RequiredArgumentBuilder)Commands.argument("feature", ResourceKeyArgument.key(Registries.CONFIGURED_FEATURE)).executes((commandContext) -> {
             return placeFeature((CommandSourceStack)commandContext.getSource(), ResourceKeyArgument.getConfiguredFeature(commandContext, "feature"), new BlockPos(((CommandSourceStack)commandContext.getSource()).getPosition()));
         })).then(Commands.argument("pos", BlockPosArgument.blockPos()).executes((commandContext) -> {
             return placeFeature((CommandSourceStack)commandContext.getSource(), ResourceKeyArgument.getConfiguredFeature(commandContext, "feature"), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"));
-        }))))).then(Commands.literal("jigsaw").then(Commands.argument("pool", ResourceKeyArgument.key(Registry.TEMPLATE_POOL_REGISTRY)).then(Commands.argument("target", ResourceLocationArgument.id()).then(((RequiredArgumentBuilder)Commands.argument("max_depth", IntegerArgumentType.integer(1, 7)).executes((commandContext) -> {
+        }))))).then(Commands.literal("jigsaw").then(Commands.argument("pool", ResourceKeyArgument.key(Registries.TEMPLATE_POOL)).then(Commands.argument("target", ResourceLocationArgument.id()).then(((RequiredArgumentBuilder)Commands.argument("max_depth", IntegerArgumentType.integer(1, 7)).executes((commandContext) -> {
             return placeJigsaw((CommandSourceStack)commandContext.getSource(), ResourceKeyArgument.getStructureTemplatePool(commandContext, "pool"), ResourceLocationArgument.getId(commandContext, "target"), IntegerArgumentType.getInteger(commandContext, "max_depth"), new BlockPos(((CommandSourceStack)commandContext.getSource()).getPosition()));
         })).then(Commands.argument("position", BlockPosArgument.blockPos()).executes((commandContext) -> {
             return placeJigsaw((CommandSourceStack)commandContext.getSource(), ResourceKeyArgument.getStructureTemplatePool(commandContext, "pool"), ResourceLocationArgument.getId(commandContext, "target"), IntegerArgumentType.getInteger(commandContext, "max_depth"), BlockPosArgument.getLoadedBlockPos(commandContext, "position"));
-        }))))))).then(Commands.literal("structure").then(((RequiredArgumentBuilder)Commands.argument("structure", ResourceKeyArgument.key(Registry.STRUCTURE_REGISTRY)).executes((commandContext) -> {
+        }))))))).then(Commands.literal("structure").then(((RequiredArgumentBuilder)Commands.argument("structure", ResourceKeyArgument.key(Registries.STRUCTURE)).executes((commandContext) -> {
             return placeStructure((CommandSourceStack)commandContext.getSource(), ResourceKeyArgument.getStructure(commandContext, "structure"), new BlockPos(((CommandSourceStack)commandContext.getSource()).getPosition()));
         })).then(Commands.argument("pos", BlockPosArgument.blockPos()).executes((commandContext) -> {
             return placeStructure((CommandSourceStack)commandContext.getSource(), ResourceKeyArgument.getStructure(commandContext, "structure"), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"));

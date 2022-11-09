@@ -19,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -53,12 +54,12 @@ public class LocateCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("locate").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
-        })).then(Commands.literal("structure").then(Commands.argument("structure", ResourceOrTagKeyArgument.resourceOrTagKey(Registry.STRUCTURE_REGISTRY)).executes((commandContext) -> {
-            return locateStructure((CommandSourceStack)commandContext.getSource(), ResourceOrTagKeyArgument.getResourceOrTagKey(commandContext, "structure", Registry.STRUCTURE_REGISTRY, ERROR_STRUCTURE_INVALID));
-        })))).then(Commands.literal("biome").then(Commands.argument("biome", ResourceOrTagArgument.resourceOrTag(commandBuildContext, Registry.BIOME_REGISTRY)).executes((commandContext) -> {
-            return locateBiome((CommandSourceStack)commandContext.getSource(), ResourceOrTagArgument.getResourceOrTag(commandContext, "biome", Registry.BIOME_REGISTRY));
-        })))).then(Commands.literal("poi").then(Commands.argument("poi", ResourceOrTagArgument.resourceOrTag(commandBuildContext, Registry.POINT_OF_INTEREST_TYPE_REGISTRY)).executes((commandContext) -> {
-            return locatePoi((CommandSourceStack)commandContext.getSource(), ResourceOrTagArgument.getResourceOrTag(commandContext, "poi", Registry.POINT_OF_INTEREST_TYPE_REGISTRY));
+        })).then(Commands.literal("structure").then(Commands.argument("structure", ResourceOrTagKeyArgument.resourceOrTagKey(Registries.STRUCTURE)).executes((commandContext) -> {
+            return locateStructure((CommandSourceStack)commandContext.getSource(), ResourceOrTagKeyArgument.getResourceOrTagKey(commandContext, "structure", Registries.STRUCTURE, ERROR_STRUCTURE_INVALID));
+        })))).then(Commands.literal("biome").then(Commands.argument("biome", ResourceOrTagArgument.resourceOrTag(commandBuildContext, Registries.BIOME)).executes((commandContext) -> {
+            return locateBiome((CommandSourceStack)commandContext.getSource(), ResourceOrTagArgument.getResourceOrTag(commandContext, "biome", Registries.BIOME));
+        })))).then(Commands.literal("poi").then(Commands.argument("poi", ResourceOrTagArgument.resourceOrTag(commandBuildContext, Registries.POINT_OF_INTEREST_TYPE)).executes((commandContext) -> {
+            return locatePoi((CommandSourceStack)commandContext.getSource(), ResourceOrTagArgument.getResourceOrTag(commandContext, "poi", Registries.POINT_OF_INTEREST_TYPE));
         }))));
     }
 
@@ -74,7 +75,7 @@ public class LocateCommand {
     }
 
     private static int locateStructure(CommandSourceStack commandSourceStack, ResourceOrTagKeyArgument.Result<Structure> result) throws CommandSyntaxException {
-        Registry<Structure> registry = commandSourceStack.getLevel().registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY);
+        Registry<Structure> registry = commandSourceStack.getLevel().registryAccess().registryOrThrow(Registries.STRUCTURE);
         HolderSet<Structure> holderSet = (HolderSet)getHolders(result, registry).orElseThrow(() -> {
             return ERROR_STRUCTURE_INVALID.create(result.asPrintable());
         });

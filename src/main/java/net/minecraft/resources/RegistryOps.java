@@ -35,7 +35,7 @@ public class RegistryOps<T> extends DelegatingOps<T> {
         return create(dynamicOps, memoizeLookup(new RegistryInfoLookup() {
             public <E> Optional<RegistryInfo<E>> lookup(ResourceKey<? extends Registry<? extends E>> resourceKey) {
                 return provider.lookup(resourceKey).map((registryLookup) -> {
-                    return new RegistryInfo(registryLookup, registryLookup, registryLookup.elementsLifecycle());
+                    return new RegistryInfo(registryLookup, registryLookup, registryLookup.registryLifecycle());
                 });
             }
         }));

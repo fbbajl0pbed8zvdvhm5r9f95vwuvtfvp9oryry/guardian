@@ -24,6 +24,7 @@ import java.util.Set;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.ClientboundAwardStatsPacket;
@@ -102,7 +103,7 @@ public class ServerStatsCounter extends StatsCounter {
                         while(var7.hasNext()) {
                             String string2 = (String)var7.next();
                             if (compoundTag2.contains(string2, 10)) {
-                                Util.ifElse(Registry.STAT_TYPE.getOptional(new ResourceLocation(string2)), (statType) -> {
+                                Util.ifElse(BuiltInRegistries.STAT_TYPE.getOptional(new ResourceLocation(string2)), (statType) -> {
                                     CompoundTag compoundTag2x = compoundTag2.getCompound(string2);
                                     Iterator var5 = compoundTag2x.getAllKeys().iterator();
 
@@ -191,7 +192,7 @@ public class ServerStatsCounter extends StatsCounter {
 
         while(var6.hasNext()) {
             Map.Entry<StatType<?>, JsonObject> entry2 = (Map.Entry)var6.next();
-            jsonObject.add(Registry.STAT_TYPE.getKey((StatType)entry2.getKey()).toString(), (JsonElement)entry2.getValue());
+            jsonObject.add(BuiltInRegistries.STAT_TYPE.getKey((StatType)entry2.getKey()).toString(), (JsonElement)entry2.getValue());
         }
 
         JsonObject jsonObject2 = new JsonObject();

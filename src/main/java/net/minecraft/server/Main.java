@@ -27,6 +27,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -142,9 +143,9 @@ public class Main {
                 WorldLoader.InitConfig initConfig = loadOrCreateConfig(dedicatedServerSettings.getProperties(), levelStorageAccess, bl, packRepository);
                 worldStem2 = (WorldStem)Util.blockUntilDone((executor) -> {
                     return WorldLoader.load(initConfig, (dataLoadContext) -> {
-                        Registry<LevelStem> registry = dataLoadContext.datapackDimensions().registryOrThrow(Registry.LEVEL_STEM_REGISTRY);
+                        Registry<LevelStem> registry = dataLoadContext.datapackDimensions().registryOrThrow(Registries.LEVEL_STEM);
                         DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, (HolderLookup.Provider)dataLoadContext.datapackWorldgen());
-                        Pair<WorldData, WorldDimensions.Complete> pair = levelStorageAccess.getDataTag(dynamicOps, dataLoadContext.dataConfiguration(), registry, dataLoadContext.datapackWorldgen().allElementsLifecycle());
+                        Pair<WorldData, WorldDimensions.Complete> pair = levelStorageAccess.getDataTag(dynamicOps, dataLoadContext.dataConfiguration(), registry, dataLoadContext.datapackWorldgen().allRegistriesLifecycle());
                         if (pair != null) {
                             return new WorldLoader.DataLoadOutput((WorldData)pair.getFirst(), ((WorldDimensions.Complete)pair.getSecond()).dimensionsRegistryAccess());
                         } else {
@@ -163,7 +164,7 @@ public class Main {
                             }
 
                             WorldDimensions.Complete complete = worldDimensions2.bake(registry);
-                            Lifecycle lifecycle = complete.lifecycle().add(dataLoadContext.datapackWorldgen().allElementsLifecycle());
+                            Lifecycle lifecycle = complete.lifecycle().add(dataLoadContext.datapackWorldgen().allRegistriesLifecycle());
                             return new WorldLoader.DataLoadOutput(new PrimaryLevelData(levelSettings2, worldOptions2, complete.specialWorldProperty(), lifecycle), complete.dimensionsRegistryAccess());
                         }
                     }, WorldStem::new, Util.backgroundExecutor(), executor);
@@ -177,7 +178,7 @@ public class Main {
             if (optionSet.has((OptionSpec)optionSpec5)) {
                 forceUpgrade(levelStorageAccess, DataFixers.getDataFixer(), optionSet.has((OptionSpec)optionSpec6), () -> {
                     return true;
-                }, frozen.registryOrThrow(Registry.LEVEL_STEM_REGISTRY));
+                }, frozen.registryOrThrow(Registries.LEVEL_STEM));
             }
 
             WorldData worldData = worldStem2.worldData();

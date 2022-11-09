@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.attributes;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class Attributes {
     public static final Attribute MAX_HEALTH = register("generic.max_health", (new RangedAttribute("attribute.name.generic.max_health", 20.0, 1.0, 1024.0)).setSyncable(true));
@@ -18,7 +19,7 @@ public class Attributes {
     public static final Attribute JUMP_STRENGTH = register("horse.jump_strength", (new RangedAttribute("attribute.name.horse.jump_strength", 0.7, 0.0, 2.0)).setSyncable(true));
 
     private static Attribute register(String string, Attribute attribute) {
-        return (Attribute)Registry.register(Registry.ATTRIBUTE, (String)string, attribute);
+        return (Attribute)Registry.register(BuiltInRegistries.ATTRIBUTE, (String)string, attribute);
     }
 }
 

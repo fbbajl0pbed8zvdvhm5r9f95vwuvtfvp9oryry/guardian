@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.schedule;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class Activity {
     public static final Activity CORE = register("core");
@@ -42,7 +43,7 @@ public class Activity {
     }
 
     private static Activity register(String string) {
-        return (Activity)Registry.register(Registry.ACTIVITY, (String)string, new Activity(string));
+        return (Activity)Registry.register(BuiltInRegistries.ACTIVITY, (String)string, new Activity(string));
     }
 
     public boolean equals(Object object) {

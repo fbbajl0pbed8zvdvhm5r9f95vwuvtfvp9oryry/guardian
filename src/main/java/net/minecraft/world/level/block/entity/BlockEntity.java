@@ -4,7 +4,7 @@ import com.mojang.logging.LogUtils;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -103,7 +103,7 @@ public abstract class BlockEntity {
             LOGGER.error((String)"Block entity has invalid type: {}", (Object)string);
             return null;
         } else {
-            return (BlockEntity)Registry.BLOCK_ENTITY_TYPE.getOptional(resourceLocation).map((blockEntityType) -> {
+            return (BlockEntity)BuiltInRegistries.BLOCK_ENTITY_TYPE.getOptional(resourceLocation).map((blockEntityType) -> {
                 try {
                     return blockEntityType.create(blockPos, blockState);
                 } catch (Throwable var5) {
@@ -175,7 +175,7 @@ public abstract class BlockEntity {
 
     public void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
         crashReportCategory.setDetail("Name", () -> {
-            ResourceLocation var10000 = Registry.BLOCK_ENTITY_TYPE.getKey(this.getType());
+            ResourceLocation var10000 = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(this.getType());
             return "" + var10000 + " // " + this.getClass().getCanonicalName();
         });
         if (this.level != null) {

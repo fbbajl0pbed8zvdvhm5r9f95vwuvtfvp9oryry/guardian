@@ -1,22 +1,23 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import com.google.common.collect.ImmutableMap;
-import net.minecraft.server.level.ServerLevel;
+import com.mojang.datafixers.kinds.App;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
 
-public class BecomePassiveIfMemoryPresent extends Behavior<LivingEntity> {
-    private final int pacifyDuration;
-
-    public BecomePassiveIfMemoryPresent(MemoryModuleType<?> memoryModuleType, int i) {
-        super(ImmutableMap.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.PACIFIED, MemoryStatus.VALUE_ABSENT, memoryModuleType, MemoryStatus.VALUE_PRESENT));
-        this.pacifyDuration = i;
-    }
-
-    protected void start(ServerLevel serverLevel, LivingEntity livingEntity, long l) {
-        livingEntity.getBrain().setMemoryWithExpiry(MemoryModuleType.PACIFIED, true, (long)this.pacifyDuration);
-        livingEntity.getBrain().eraseMemory(MemoryModuleType.ATTACK_TARGET);
+public class BecomePassiveIfMemoryPresent {
+    public static BehaviorControl<LivingEntity> create(MemoryModuleType<?> memoryModuleType, int i) {
+        return BehaviorBuilder.create((instance) -> {
+            return instance.group(instance.registered(MemoryModuleType.ATTACK_TARGET), instance.absent(MemoryModuleType.PACIFIED), instance.present(memoryModuleType)).apply(instance, (App)instance.point(() -> {
+                return "[BecomePassive if " + memoryModuleType + " present]";
+            }, (memoryAccessor, memoryAccessor2, memoryAccessor3) -> {
+                return (serverLevel, livingEntity, l) -> {
+                    memoryAccessor2.setWithExpiry(true, (long)i);
+                    memoryAccessor.erase();
+                    return true;
+                };
+            }));
+        });
     }
 }
 

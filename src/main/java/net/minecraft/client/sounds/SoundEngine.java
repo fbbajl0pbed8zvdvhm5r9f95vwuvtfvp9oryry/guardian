@@ -26,7 +26,7 @@ import net.minecraft.client.Options;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.resources.sounds.TickableSoundInstance;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.sounds.SoundEvent;
@@ -92,13 +92,13 @@ public class SoundEngine {
 
     public void reload() {
         ONLY_WARN_ONCE.clear();
-        Iterator var1 = Registry.SOUND_EVENT.iterator();
+        Iterator var1 = BuiltInRegistries.SOUND_EVENT.iterator();
 
         while(var1.hasNext()) {
             SoundEvent soundEvent = (SoundEvent)var1.next();
             ResourceLocation resourceLocation = soundEvent.getLocation();
             if (this.soundManager.getSoundEvent(resourceLocation) == null) {
-                LOGGER.warn((String)"Missing sound for event: {}", (Object)Registry.SOUND_EVENT.getKey(soundEvent));
+                LOGGER.warn((String)"Missing sound for event: {}", (Object)BuiltInRegistries.SOUND_EVENT.getKey(soundEvent));
                 ONLY_WARN_ONCE.add(resourceLocation);
             }
         }

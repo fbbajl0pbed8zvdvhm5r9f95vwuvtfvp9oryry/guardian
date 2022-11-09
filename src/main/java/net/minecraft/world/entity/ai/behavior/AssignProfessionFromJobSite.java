@@ -1,45 +1,47 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
-import net.minecraft.core.BlockPos;
+import java.util.function.BiFunction;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 
-public class AssignProfessionFromJobSite extends Behavior<Villager> {
-    public AssignProfessionFromJobSite() {
-        super(ImmutableMap.of(MemoryModuleType.POTENTIAL_JOB_SITE, MemoryStatus.VALUE_PRESENT));
-    }
-
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, Villager villager) {
-        BlockPos blockPos = ((GlobalPos)villager.getBrain().getMemory(MemoryModuleType.POTENTIAL_JOB_SITE).get()).pos();
-        return blockPos.closerToCenterThan(villager.position(), 2.0) || villager.assignProfessionWhenSpawned();
-    }
-
-    protected void start(ServerLevel serverLevel, Villager villager, long l) {
-        GlobalPos globalPos = (GlobalPos)villager.getBrain().getMemory(MemoryModuleType.POTENTIAL_JOB_SITE).get();
-        villager.getBrain().eraseMemory(MemoryModuleType.POTENTIAL_JOB_SITE);
-        villager.getBrain().setMemory(MemoryModuleType.JOB_SITE, (Object)globalPos);
-        serverLevel.broadcastEntityEvent(villager, (byte)14);
-        if (villager.getVillagerData().getProfession() == VillagerProfession.NONE) {
-            MinecraftServer minecraftServer = serverLevel.getServer();
-            Optional.ofNullable(minecraftServer.getLevel(globalPos.dimension())).flatMap((serverLevelx) -> {
-                return serverLevelx.getPoiManager().getType(globalPos.pos());
-            }).flatMap((holder) -> {
-                return Registry.VILLAGER_PROFESSION.stream().filter((villagerProfession) -> {
-                    return villagerProfession.heldJobSite().test(holder);
-                }).findFirst();
-            }).ifPresent((villagerProfession) -> {
-                villager.setVillagerData(villager.getVillagerData().setProfession(villagerProfession));
-                villager.refreshBrain(serverLevel);
-            });
-        }
+public class AssignProfessionFromJobSite {
+    public static BehaviorControl<Villager> create() {
+        return BehaviorBuilder.create((instance) -> {
+            return instance.group(instance.present(MemoryModuleType.POTENTIAL_JOB_SITE), instance.registered(MemoryModuleType.JOB_SITE)).apply(instance, (BiFunction)((memoryAccessor, memoryAccessor2) -> {
+                return (serverLevel, villager, l) -> {
+                    GlobalPos globalPos = (GlobalPos)instance.get(memoryAccessor);
+                    if (!globalPos.pos().closerToCenterThan(villager.position(), 2.0) && !villager.assignProfessionWhenSpawned()) {
+                        return false;
+                    } else {
+                        memoryAccessor.erase();
+                        memoryAccessor2.set(globalPos);
+                        serverLevel.broadcastEntityEvent(villager, (byte)14);
+                        if (villager.getVillagerData().getProfession() != VillagerProfession.NONE) {
+                            return true;
+                        } else {
+                            MinecraftServer minecraftServer = serverLevel.getServer();
+                            Optional.ofNullable(minecraftServer.getLevel(globalPos.dimension())).flatMap((serverLevelx) -> {
+                                return serverLevelx.getPoiManager().getType(globalPos.pos());
+                            }).flatMap((holder) -> {
+                                return BuiltInRegistries.VILLAGER_PROFESSION.stream().filter((villagerProfession) -> {
+                                    return villagerProfession.heldJobSite().test(holder);
+                                }).findFirst();
+                            }).ifPresent((villagerProfession) -> {
+                                villager.setVillagerData(villager.getVillagerData().setProfession(villagerProfession));
+                                villager.refreshBrain(serverLevel);
+                            });
+                            return true;
+                        }
+                    }
+                };
+            }));
+        });
     }
 }
 

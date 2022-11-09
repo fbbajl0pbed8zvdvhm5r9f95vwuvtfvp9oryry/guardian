@@ -23,6 +23,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
@@ -237,14 +238,14 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         }
 
         public WorldDimensions create(RegistryAccess registryAccess) {
-            Registry<WorldPreset> registry = registryAccess.registryOrThrow(Registry.WORLD_PRESET_REGISTRY);
+            Registry<WorldPreset> registry = registryAccess.registryOrThrow(Registries.WORLD_PRESET);
             Holder.Reference<WorldPreset> reference = (Holder.Reference)registry.getHolder(WorldPresets.NORMAL).or(() -> {
                 return registry.holders().findAny();
             }).orElseThrow(() -> {
                 return new IllegalStateException("Invalid datapack contents: can't find default preset");
             });
             Optional var10000 = Optional.ofNullable(ResourceLocation.tryParse(this.levelType)).map((resourceLocation) -> {
-                return ResourceKey.create(Registry.WORLD_PRESET_REGISTRY, resourceLocation);
+                return ResourceKey.create(Registries.WORLD_PRESET, resourceLocation);
             }).or(() -> {
                 return Optional.ofNullable((ResourceKey)LEGACY_PRESET_NAMES.get(this.levelType));
             });

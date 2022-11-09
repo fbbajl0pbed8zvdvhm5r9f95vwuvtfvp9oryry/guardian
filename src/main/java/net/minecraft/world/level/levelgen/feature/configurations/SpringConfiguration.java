@@ -4,8 +4,8 @@ import com.mojang.datafixers.util.Function5;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.FluidState;
 
@@ -19,7 +19,7 @@ public class SpringConfiguration implements FeatureConfiguration {
             return springConfiguration.rockCount;
         }), Codec.INT.fieldOf("hole_count").orElse(1).forGetter((springConfiguration) -> {
             return springConfiguration.holeCount;
-        }), RegistryCodecs.homogeneousList(Registry.BLOCK_REGISTRY).fieldOf("valid_blocks").forGetter((springConfiguration) -> {
+        }), RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("valid_blocks").forGetter((springConfiguration) -> {
             return springConfiguration.validBlocks;
         })).apply(instance, (Function5)(SpringConfiguration::new));
     });

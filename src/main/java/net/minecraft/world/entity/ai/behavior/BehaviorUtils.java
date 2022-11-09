@@ -21,7 +21,6 @@ import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
@@ -109,9 +108,9 @@ public class BehaviorUtils {
     }
 
     public static boolean isWithinAttackRange(Mob mob, LivingEntity livingEntity, int i) {
-        Item item = mob.getMainHandItem().getItem();
-        if (item instanceof ProjectileWeaponItem projectileWeaponItem) {
-            if (mob.canFireProjectileWeapon((ProjectileWeaponItem)item)) {
+        Item var4 = mob.getMainHandItem().getItem();
+        if (var4 instanceof ProjectileWeaponItem projectileWeaponItem) {
+            if (mob.canFireProjectileWeapon(projectileWeaponItem)) {
                 int j = projectileWeaponItem.getDefaultProjectileRange() - i;
                 return mob.closerThan(livingEntity, (double)j);
             }
@@ -160,16 +159,6 @@ public class BehaviorUtils {
 
             return var10000;
         });
-    }
-
-    public static Stream<Villager> getNearbyVillagersWithCondition(Villager villager, Predicate<Villager> predicate) {
-        return (Stream)villager.getBrain().getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES).map((list) -> {
-            return list.stream().filter((livingEntity) -> {
-                return livingEntity instanceof Villager && livingEntity != villager;
-            }).map((livingEntity) -> {
-                return (Villager)livingEntity;
-            }).filter(LivingEntity::isAlive).filter(predicate);
-        }).orElseGet(Stream::empty);
     }
 
     @Nullable

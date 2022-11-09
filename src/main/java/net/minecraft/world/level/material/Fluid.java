@@ -6,8 +6,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.IdMapper;
-import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -27,7 +27,7 @@ public abstract class Fluid {
     private final Holder.Reference<Fluid> builtInRegistryHolder;
 
     protected Fluid() {
-        this.builtInRegistryHolder = Registry.FLUID.createIntrusiveHolder(this);
+        this.builtInRegistryHolder = BuiltInRegistries.FLUID.createIntrusiveHolder(this);
         StateDefinition.Builder<Fluid, FluidState> builder = new StateDefinition.Builder(this);
         this.createFluidStateDefinition(builder);
         this.stateDefinition = builder.create(Fluid::defaultFluidState, FluidState::new);

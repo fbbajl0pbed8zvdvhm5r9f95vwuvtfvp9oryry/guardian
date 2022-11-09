@@ -18,6 +18,7 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.CriterionProgress;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.ServerAdvancementManager;
@@ -100,23 +101,16 @@ public class PlayerPredicate implements EntitySubPredicate {
             }
 
             if (!this.advancements.isEmpty()) {
-                label88: {
-                    PlayerAdvancements playerAdvancements = serverPlayer.getAdvancements();
-                    ServerAdvancementManager serverAdvancementManager = serverPlayer.getServer().getAdvancements();
-                    Iterator var9 = this.advancements.entrySet().iterator();
+                PlayerAdvancements playerAdvancements = serverPlayer.getAdvancements();
+                ServerAdvancementManager serverAdvancementManager = serverPlayer.getServer().getAdvancements();
+                Iterator var9 = this.advancements.entrySet().iterator();
 
-                    Map.Entry entry3;
-                    Advancement advancement;
-                    do {
-                        if (!var9.hasNext()) {
-                            break label88;
-                        }
-
-                        entry3 = (Map.Entry)var9.next();
-                        advancement = serverAdvancementManager.getAdvancement((ResourceLocation)entry3.getKey());
-                    } while(advancement != null && ((AdvancementPredicate)entry3.getValue()).test(playerAdvancements.getOrStartProgress(advancement)));
-
-                    return false;
+                while(var9.hasNext()) {
+                    Map.Entry<ResourceLocation, AdvancementPredicate> entry3 = (Map.Entry)var9.next();
+                    Advancement advancement = serverAdvancementManager.getAdvancement((ResourceLocation)entry3.getKey());
+                    if (advancement == null || !((AdvancementPredicate)entry3.getValue()).test(playerAdvancements.getOrStartProgress(advancement))) {
+                        return false;
+                    }
                 }
             }
 
@@ -156,7 +150,7 @@ public class PlayerPredicate implements EntitySubPredicate {
                 JsonElement jsonElement = (JsonElement)var6.next();
                 JsonObject jsonObject2 = GsonHelper.convertToJsonObject(jsonElement, "stats entry");
                 ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject2, "type"));
-                StatType<?> statType = (StatType)Registry.STAT_TYPE.get(resourceLocation);
+                StatType<?> statType = (StatType)BuiltInRegistries.STAT_TYPE.get(resourceLocation);
                 if (statType == null) {
                     throw new JsonParseException("Invalid stat type: " + resourceLocation);
                 }
@@ -198,7 +192,7 @@ public class PlayerPredicate implements EntitySubPredicate {
         Registry<T> registry = statType.getRegistry();
         T object = registry.get(resourceLocation);
         if (object == null) {
-            throw new JsonParseException("Unknown object " + resourceLocation + " for stat type " + Registry.STAT_TYPE.getKey(statType));
+            throw new JsonParseException("Unknown object " + resourceLocation + " for stat type " + BuiltInRegistries.STAT_TYPE.getKey(statType));
         } else {
             return statType.get(object);
         }
@@ -219,7 +213,7 @@ public class PlayerPredicate implements EntitySubPredicate {
             JsonArray jsonArray = new JsonArray();
             this.stats.forEach((stat, ints) -> {
                 JsonObject jsonObject = new JsonObject();
-                jsonObject.addProperty("type", Registry.STAT_TYPE.getKey(stat.getType()).toString());
+                jsonObject.addProperty("type", BuiltInRegistries.STAT_TYPE.getKey(stat.getType()).toString());
                 jsonObject.addProperty("stat", getStatValueId(stat).toString());
                 jsonObject.add("value", ints.serializeToJson());
                 jsonArray.add((JsonElement)jsonObject);

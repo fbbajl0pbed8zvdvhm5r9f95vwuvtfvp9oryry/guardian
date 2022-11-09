@@ -8,7 +8,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import java.util.Optional;
 import javax.annotation.Nullable;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.entity.Entity;
@@ -90,7 +90,7 @@ public interface EntitySubPredicate {
         public static final BiMap<String, Type> TYPES;
 
         static {
-            CAT = EntityVariantPredicate.create(Registry.CAT_VARIANT, (entity) -> {
+            CAT = EntityVariantPredicate.create(BuiltInRegistries.CAT_VARIANT, (entity) -> {
                 Optional var10000;
                 if (entity instanceof Cat cat) {
                     var10000 = Optional.of(cat.getCatVariant());
@@ -100,7 +100,7 @@ public interface EntitySubPredicate {
 
                 return var10000;
             });
-            FROG = EntityVariantPredicate.create(Registry.FROG_VARIANT, (entity) -> {
+            FROG = EntityVariantPredicate.create(BuiltInRegistries.FROG_VARIANT, (entity) -> {
                 Optional var10000;
                 if (entity instanceof Frog frog) {
                     var10000 = Optional.of(frog.getVariant());

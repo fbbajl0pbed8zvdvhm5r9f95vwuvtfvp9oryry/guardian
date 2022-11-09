@@ -1,6 +1,7 @@
 package net.minecraft.stats;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
@@ -94,25 +95,25 @@ public class Stats {
 
     private static ResourceLocation makeCustomStat(String string, StatFormatter statFormatter) {
         ResourceLocation resourceLocation = new ResourceLocation(string);
-        Registry.register(Registry.CUSTOM_STAT, (String)string, resourceLocation);
+        Registry.register(BuiltInRegistries.CUSTOM_STAT, (String)string, resourceLocation);
         CUSTOM.get(resourceLocation, statFormatter);
         return resourceLocation;
     }
 
     private static <T> StatType<T> makeRegistryStatType(String string, Registry<T> registry) {
-        return (StatType)Registry.register(Registry.STAT_TYPE, (String)string, new StatType(registry));
+        return (StatType)Registry.register(BuiltInRegistries.STAT_TYPE, (String)string, new StatType(registry));
     }
 
     static {
-        BLOCK_MINED = makeRegistryStatType("mined", Registry.BLOCK);
-        ITEM_CRAFTED = makeRegistryStatType("crafted", Registry.ITEM);
-        ITEM_USED = makeRegistryStatType("used", Registry.ITEM);
-        ITEM_BROKEN = makeRegistryStatType("broken", Registry.ITEM);
-        ITEM_PICKED_UP = makeRegistryStatType("picked_up", Registry.ITEM);
-        ITEM_DROPPED = makeRegistryStatType("dropped", Registry.ITEM);
-        ENTITY_KILLED = makeRegistryStatType("killed", Registry.ENTITY_TYPE);
-        ENTITY_KILLED_BY = makeRegistryStatType("killed_by", Registry.ENTITY_TYPE);
-        CUSTOM = makeRegistryStatType("custom", Registry.CUSTOM_STAT);
+        BLOCK_MINED = makeRegistryStatType("mined", BuiltInRegistries.BLOCK);
+        ITEM_CRAFTED = makeRegistryStatType("crafted", BuiltInRegistries.ITEM);
+        ITEM_USED = makeRegistryStatType("used", BuiltInRegistries.ITEM);
+        ITEM_BROKEN = makeRegistryStatType("broken", BuiltInRegistries.ITEM);
+        ITEM_PICKED_UP = makeRegistryStatType("picked_up", BuiltInRegistries.ITEM);
+        ITEM_DROPPED = makeRegistryStatType("dropped", BuiltInRegistries.ITEM);
+        ENTITY_KILLED = makeRegistryStatType("killed", BuiltInRegistries.ENTITY_TYPE);
+        ENTITY_KILLED_BY = makeRegistryStatType("killed_by", BuiltInRegistries.ENTITY_TYPE);
+        CUSTOM = makeRegistryStatType("custom", BuiltInRegistries.CUSTOM_STAT);
         LEAVE_GAME = makeCustomStat("leave_game", StatFormatter.DEFAULT);
         PLAY_TIME = makeCustomStat("play_time", StatFormatter.TIME);
         TOTAL_WORLD_TIME = makeCustomStat("total_world_time", StatFormatter.TIME);

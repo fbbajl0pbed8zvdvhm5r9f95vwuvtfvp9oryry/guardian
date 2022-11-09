@@ -4,7 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,7 +38,7 @@ public class PlacedBlockTrigger extends SimpleCriterionTrigger<TriggerInstance> 
     private static Block deserializeBlock(JsonObject jsonObject) {
         if (jsonObject.has("block")) {
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "block"));
-            return (Block)Registry.BLOCK.getOptional(resourceLocation).orElseThrow(() -> {
+            return (Block)BuiltInRegistries.BLOCK.getOptional(resourceLocation).orElseThrow(() -> {
                 return new JsonSyntaxException("Unknown block type '" + resourceLocation + "'");
             });
         } else {
@@ -87,7 +87,7 @@ public class PlacedBlockTrigger extends SimpleCriterionTrigger<TriggerInstance> 
         public JsonObject serializeToJson(SerializationContext serializationContext) {
             JsonObject jsonObject = super.serializeToJson(serializationContext);
             if (this.block != null) {
-                jsonObject.addProperty("block", Registry.BLOCK.getKey(this.block).toString());
+                jsonObject.addProperty("block", BuiltInRegistries.BLOCK.getKey(this.block).toString());
             }
 
             jsonObject.add("state", this.state.serializeToJson());

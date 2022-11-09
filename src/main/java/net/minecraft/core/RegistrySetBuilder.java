@@ -261,7 +261,7 @@ public class RegistrySetBuilder {
                     return RegistryContents.this.stub.key();
                 }
 
-                public Lifecycle elementsLifecycle() {
+                public Lifecycle registryLifecycle() {
                     return RegistryContents.this.stub.lifecycle();
                 }
 

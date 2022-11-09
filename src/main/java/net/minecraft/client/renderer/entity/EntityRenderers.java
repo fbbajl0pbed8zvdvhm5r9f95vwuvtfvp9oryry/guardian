@@ -11,7 +11,7 @@ import net.minecraft.client.model.SquidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -38,7 +38,7 @@ public class EntityRenderers {
             try {
                 builder.put(entityType, entityRendererProvider.create(context));
             } catch (Exception var5) {
-                throw new IllegalArgumentException("Failed to create model for " + Registry.ENTITY_TYPE.getKey(entityType), var5);
+                throw new IllegalArgumentException("Failed to create model for " + BuiltInRegistries.ENTITY_TYPE.getKey(entityType), var5);
             }
         });
         return builder.build();
@@ -58,12 +58,12 @@ public class EntityRenderers {
 
     public static boolean validateRegistrations() {
         boolean bl = true;
-        Iterator var1 = Registry.ENTITY_TYPE.iterator();
+        Iterator var1 = BuiltInRegistries.ENTITY_TYPE.iterator();
 
         while(var1.hasNext()) {
             EntityType<?> entityType = (EntityType)var1.next();
             if (entityType != EntityType.PLAYER && !PROVIDERS.containsKey(entityType)) {
-                LOGGER.warn((String)"No renderer registered for {}", (Object)Registry.ENTITY_TYPE.getKey(entityType));
+                LOGGER.warn((String)"No renderer registered for {}", (Object)BuiltInRegistries.ENTITY_TYPE.getKey(entityType));
                 bl = false;
             }
         }

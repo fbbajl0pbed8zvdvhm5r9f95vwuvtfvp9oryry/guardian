@@ -2,7 +2,7 @@ package net.minecraft.stats;
 
 import java.util.Objects;
 import javax.annotation.Nullable;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
@@ -19,7 +19,7 @@ public class Stat<T> extends ObjectiveCriteria {
     }
 
     public static <T> String buildName(StatType<T> statType, T object) {
-        String var10000 = locationToKey(Registry.STAT_TYPE.getKey(statType));
+        String var10000 = locationToKey(BuiltInRegistries.STAT_TYPE.getKey(statType));
         return var10000 + ":" + locationToKey(statType.getRegistry().getKey(object));
     }
 

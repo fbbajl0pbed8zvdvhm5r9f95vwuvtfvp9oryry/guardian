@@ -9,7 +9,7 @@ import com.mojang.serialization.JsonOps;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -151,7 +151,7 @@ public class LocationPredicate {
                 var10001 = LOGGER;
                 Objects.requireNonNull(var10001);
                 var14 = (ResourceKey)var10000.resultOrPartial(var10001::error).map((resourceLocationx) -> {
-                    return ResourceKey.create(Registry.DIMENSION_REGISTRY, resourceLocationx);
+                    return ResourceKey.create(Registries.DIMENSION, resourceLocationx);
                 }).orElse((Object)null);
             } else {
                 var14 = null;
@@ -163,7 +163,7 @@ public class LocationPredicate {
                 var10001 = LOGGER;
                 Objects.requireNonNull(var10001);
                 var14 = (ResourceKey)var10000.resultOrPartial(var10001::error).map((resourceLocationx) -> {
-                    return ResourceKey.create(Registry.STRUCTURE_REGISTRY, resourceLocationx);
+                    return ResourceKey.create(Registries.STRUCTURE, resourceLocationx);
                 }).orElse((Object)null);
             } else {
                 var14 = null;
@@ -173,7 +173,7 @@ public class LocationPredicate {
             ResourceKey<Biome> resourceKey3 = null;
             if (jsonObject.has("biome")) {
                 ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "biome"));
-                resourceKey3 = ResourceKey.create(Registry.BIOME_REGISTRY, resourceLocation);
+                resourceKey3 = ResourceKey.create(Registries.BIOME, resourceLocation);
             }
 
             Boolean boolean_ = jsonObject.has("smokey") ? jsonObject.get("smokey").getAsBoolean() : null;

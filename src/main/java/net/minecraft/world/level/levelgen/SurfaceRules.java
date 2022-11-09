@@ -20,6 +20,8 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.KeyDispatchDataCodec;
@@ -215,7 +217,7 @@ public class SurfaceRules {
     }
 
     public interface ConditionSource extends Function<Context, Condition> {
-        Codec<ConditionSource> CODEC = Registry.CONDITION.byNameCodec().dispatch((conditionSource) -> {
+        Codec<ConditionSource> CODEC = BuiltInRegistries.MATERIAL_CONDITION.byNameCodec().dispatch((conditionSource) -> {
             return conditionSource.codec().codec();
         }, Function.identity());
 
@@ -370,7 +372,7 @@ public class SurfaceRules {
         }
 
         static {
-            CODEC = KeyDispatchDataCodec.of(ResourceKey.codec(Registry.BIOME_REGISTRY).listOf().fieldOf("biome_is").xmap(SurfaceRules::isBiome, (biomeConditionSource) -> {
+            CODEC = KeyDispatchDataCodec.of(ResourceKey.codec(Registries.BIOME).listOf().fieldOf("biome_is").xmap(SurfaceRules::isBiome, (biomeConditionSource) -> {
                 return biomeConditionSource.biomes;
             }));
         }
@@ -378,7 +380,7 @@ public class SurfaceRules {
 
     private static record NoiseThresholdConditionSource(ResourceKey<NormalNoise.NoiseParameters> noise, double minThreshold, double maxThreshold) implements ConditionSource {
         static final KeyDispatchDataCodec<NoiseThresholdConditionSource> CODEC = KeyDispatchDataCodec.of(RecordCodecBuilder.mapCodec((instance) -> {
-            return instance.group(ResourceKey.codec(Registry.NOISE_REGISTRY).fieldOf("noise").forGetter(NoiseThresholdConditionSource::noise), Codec.DOUBLE.fieldOf("min_threshold").forGetter(NoiseThresholdConditionSource::minThreshold), Codec.DOUBLE.fieldOf("max_threshold").forGetter(NoiseThresholdConditionSource::maxThreshold)).apply(instance, (Function3)(NoiseThresholdConditionSource::new));
+            return instance.group(ResourceKey.codec(Registries.NOISE).fieldOf("noise").forGetter(NoiseThresholdConditionSource::noise), Codec.DOUBLE.fieldOf("min_threshold").forGetter(NoiseThresholdConditionSource::minThreshold), Codec.DOUBLE.fieldOf("max_threshold").forGetter(NoiseThresholdConditionSource::maxThreshold)).apply(instance, (Function3)(NoiseThresholdConditionSource::new));
         }));
 
         NoiseThresholdConditionSource(ResourceKey<NormalNoise.NoiseParameters> resourceKey, double d, double e) {
@@ -560,7 +562,7 @@ public class SurfaceRules {
     }
 
     public interface RuleSource extends Function<Context, SurfaceRule> {
-        Codec<RuleSource> CODEC = Registry.RULE.byNameCodec().dispatch((ruleSource) -> {
+        Codec<RuleSource> CODEC = BuiltInRegistries.MATERIAL_RULE.byNameCodec().dispatch((ruleSource) -> {
             return ruleSource.codec().codec();
         }, Function.identity());
 

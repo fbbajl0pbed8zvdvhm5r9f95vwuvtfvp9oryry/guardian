@@ -37,6 +37,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -105,7 +107,7 @@ public abstract class ChunkGenerator {
     }
 
     public Optional<ResourceKey<Codec<? extends ChunkGenerator>>> getTypeNameForDataFixer() {
-        return Registry.CHUNK_GENERATOR.getResourceKey(this.codec());
+        return BuiltInRegistries.CHUNK_GENERATOR.getResourceKey(this.codec());
     }
 
     public CompletableFuture<ChunkAccess> createBiomes(Executor executor, RandomState randomState, Blender blender, StructureManager structureManager, ChunkAccess chunkAccess) {
@@ -294,7 +296,7 @@ public abstract class ChunkGenerator {
         if (!SharedConstants.debugVoidTerrain(chunkPos)) {
             SectionPos sectionPos = SectionPos.of(chunkPos, worldGenLevel.getMinSection());
             BlockPos blockPos = sectionPos.origin();
-            Registry<Structure> registry = worldGenLevel.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY);
+            Registry<Structure> registry = worldGenLevel.registryAccess().registryOrThrow(Registries.STRUCTURE);
             Map<Integer, List<Structure>> map = (Map)registry.stream().collect(Collectors.groupingBy((structurex) -> {
                 return structurex.step().ordinal();
             }));
@@ -319,7 +321,7 @@ public abstract class ChunkGenerator {
             int i = list.size();
 
             try {
-                Registry<PlacedFeature> registry2 = worldGenLevel.registryAccess().registryOrThrow(Registry.PLACED_FEATURE_REGISTRY);
+                Registry<PlacedFeature> registry2 = worldGenLevel.registryAccess().registryOrThrow(Registries.PLACED_FEATURE);
                 int j = Math.max(GenerationStep.Decoration.values().length, i);
 
                 for(int k = 0; k < j; ++k) {
@@ -564,14 +566,14 @@ public abstract class ChunkGenerator {
                     } catch (Exception var21) {
                         CrashReport crashReport = CrashReport.forThrowable(var21, "Generating structure reference");
                         CrashReportCategory crashReportCategory = crashReport.addCategory("Structure");
-                        Optional<? extends Registry<Structure>> optional = worldGenLevel.registryAccess().registry(Registry.STRUCTURE_REGISTRY);
+                        Optional<? extends Registry<Structure>> optional = worldGenLevel.registryAccess().registry(Registries.STRUCTURE);
                         crashReportCategory.setDetail("Id", () -> {
                             return (String)optional.map((registry) -> {
                                 return registry.getKey(structureStart.getStructure()).toString();
                             }).orElse("UNKNOWN");
                         });
                         crashReportCategory.setDetail("Name", () -> {
-                            return Registry.STRUCTURE_TYPES.getKey(structureStart.getStructure().type()).toString();
+                            return BuiltInRegistries.STRUCTURE_TYPE.getKey(structureStart.getStructure().type()).toString();
                         });
                         crashReportCategory.setDetail("Class", () -> {
                             return structureStart.getStructure().getClass().getCanonicalName();
@@ -611,7 +613,7 @@ public abstract class ChunkGenerator {
     }
 
     static {
-        CODEC = Registry.CHUNK_GENERATOR.byNameCodec().dispatchStable(ChunkGenerator::codec, Function.identity());
+        CODEC = BuiltInRegistries.CHUNK_GENERATOR.byNameCodec().dispatchStable(ChunkGenerator::codec, Function.identity());
     }
 }
 

@@ -226,8 +226,8 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Saddl
         return this.refuseToMove() || super.mountIgnoresControllerInput(livingEntity);
     }
 
-    public boolean canJump() {
-        return !this.refuseToMove() && super.canJump();
+    public boolean canJump(Player player) {
+        return !this.refuseToMove() && this.getControllingPassenger() == player && super.canJump(player);
     }
 
     public void onPlayerJump(int i) {

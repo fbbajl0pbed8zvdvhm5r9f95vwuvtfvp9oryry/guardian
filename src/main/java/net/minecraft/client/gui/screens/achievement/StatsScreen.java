@@ -25,7 +25,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -241,7 +241,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
             this.itemColumns = Lists.newArrayList((Object[])(Stats.ITEM_BROKEN, Stats.ITEM_CRAFTED, Stats.ITEM_USED, Stats.ITEM_PICKED_UP, Stats.ITEM_DROPPED));
             this.setRenderHeader(true, 20);
             Set<Item> set = Sets.newIdentityHashSet();
-            Iterator var4 = Registry.ITEM.iterator();
+            Iterator var4 = BuiltInRegistries.ITEM.iterator();
 
             Item item2;
             boolean bl2;
@@ -264,7 +264,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                 }
             }
 
-            var4 = Registry.BLOCK.iterator();
+            var4 = BuiltInRegistries.BLOCK.iterator();
 
             while(var4.hasNext()) {
                 Block block = (Block)var4.next();
@@ -503,7 +503,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
             int var10005 = StatsScreen.this.height - 64;
             Objects.requireNonNull(StatsScreen.this.font);
             super(minecraft, var10002, var10003, 32, var10005, 9 * 4);
-            Iterator var3 = Registry.ENTITY_TYPE.iterator();
+            Iterator var3 = BuiltInRegistries.ENTITY_TYPE.iterator();
 
             while(true) {
                 EntityType entityType;

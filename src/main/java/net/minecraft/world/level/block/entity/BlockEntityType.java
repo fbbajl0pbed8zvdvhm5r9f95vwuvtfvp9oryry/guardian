@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.level.BlockGetter;
@@ -63,7 +64,7 @@ public class BlockEntityType<T extends BlockEntity> {
 
     @Nullable
     public static ResourceLocation getKey(BlockEntityType<?> blockEntityType) {
-        return Registry.BLOCK_ENTITY_TYPE.getKey(blockEntityType);
+        return BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntityType);
     }
 
     private static <T extends BlockEntity> BlockEntityType<T> register(String string, Builder<T> builder) {
@@ -72,7 +73,7 @@ public class BlockEntityType<T extends BlockEntity> {
         }
 
         Type<?> type = Util.fetchChoiceType(References.BLOCK_ENTITY, string);
-        return (BlockEntityType)Registry.register(Registry.BLOCK_ENTITY_TYPE, (String)string, builder.build(type));
+        return (BlockEntityType)Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, (String)string, builder.build(type));
     }
 
     public BlockEntityType(BlockEntitySupplier<? extends T> blockEntitySupplier, Set<Block> set, Type<?> type) {

@@ -1,7 +1,7 @@
 package net.minecraft.network.protocol.game;
 
 import java.util.Optional;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.effect.MobEffect;
@@ -17,19 +17,19 @@ public class ServerboundSetBeaconPacket implements Packet<ServerGamePacketListen
 
     public ServerboundSetBeaconPacket(FriendlyByteBuf friendlyByteBuf) {
         this.primary = friendlyByteBuf.readOptional((friendlyByteBufx) -> {
-            return (MobEffect)friendlyByteBufx.readById(Registry.MOB_EFFECT);
+            return (MobEffect)friendlyByteBufx.readById(BuiltInRegistries.MOB_EFFECT);
         });
         this.secondary = friendlyByteBuf.readOptional((friendlyByteBufx) -> {
-            return (MobEffect)friendlyByteBufx.readById(Registry.MOB_EFFECT);
+            return (MobEffect)friendlyByteBufx.readById(BuiltInRegistries.MOB_EFFECT);
         });
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeOptional(this.primary, (friendlyByteBufx, mobEffect) -> {
-            friendlyByteBufx.writeId(Registry.MOB_EFFECT, mobEffect);
+            friendlyByteBufx.writeId(BuiltInRegistries.MOB_EFFECT, mobEffect);
         });
         friendlyByteBuf.writeOptional(this.secondary, (friendlyByteBufx, mobEffect) -> {
-            friendlyByteBufx.writeId(Registry.MOB_EFFECT, mobEffect);
+            friendlyByteBufx.writeId(BuiltInRegistries.MOB_EFFECT, mobEffect);
         });
     }
 

@@ -1,6 +1,6 @@
 package net.minecraft.network.protocol.game;
 
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.sounds.SoundEvent;
@@ -31,7 +31,7 @@ public class ClientboundSoundPacket implements Packet<ClientGamePacketListener> 
     }
 
     public ClientboundSoundPacket(FriendlyByteBuf friendlyByteBuf) {
-        this.sound = (SoundEvent)friendlyByteBuf.readById(Registry.SOUND_EVENT);
+        this.sound = (SoundEvent)friendlyByteBuf.readById(BuiltInRegistries.SOUND_EVENT);
         this.source = (SoundSource)friendlyByteBuf.readEnum(SoundSource.class);
         this.x = friendlyByteBuf.readInt();
         this.y = friendlyByteBuf.readInt();
@@ -42,7 +42,7 @@ public class ClientboundSoundPacket implements Packet<ClientGamePacketListener> 
     }
 
     public void write(FriendlyByteBuf friendlyByteBuf) {
-        friendlyByteBuf.writeId(Registry.SOUND_EVENT, this.sound);
+        friendlyByteBuf.writeId(BuiltInRegistries.SOUND_EVENT, this.sound);
         friendlyByteBuf.writeEnum(this.source);
         friendlyByteBuf.writeInt(this.x);
         friendlyByteBuf.writeInt(this.y);

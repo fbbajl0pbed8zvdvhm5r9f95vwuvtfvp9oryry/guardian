@@ -16,9 +16,9 @@ import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceKey;
@@ -942,10 +942,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     static {
-        RESOURCE_KEY_CODEC = ResourceKey.codec(Registry.DIMENSION_REGISTRY);
-        OVERWORLD = ResourceKey.create(Registry.DIMENSION_REGISTRY, new ResourceLocation("overworld"));
-        NETHER = ResourceKey.create(Registry.DIMENSION_REGISTRY, new ResourceLocation("the_nether"));
-        END = ResourceKey.create(Registry.DIMENSION_REGISTRY, new ResourceLocation("the_end"));
+        RESOURCE_KEY_CODEC = ResourceKey.codec(Registries.DIMENSION);
+        OVERWORLD = ResourceKey.create(Registries.DIMENSION, new ResourceLocation("overworld"));
+        NETHER = ResourceKey.create(Registries.DIMENSION, new ResourceLocation("the_nether"));
+        END = ResourceKey.create(Registries.DIMENSION, new ResourceLocation("the_end"));
         DIRECTIONS = Direction.values();
     }
 

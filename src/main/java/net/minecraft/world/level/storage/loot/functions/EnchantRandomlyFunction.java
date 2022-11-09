@@ -16,7 +16,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
@@ -48,7 +48,7 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
         Enchantment enchantment2;
         if (this.enchantments.isEmpty()) {
             boolean bl = itemStack.is(Items.BOOK);
-            List<Enchantment> list = (List)Registry.ENCHANTMENT.stream().filter(Enchantment::isDiscoverable).filter((enchantment) -> {
+            List<Enchantment> list = (List)BuiltInRegistries.ENCHANTMENT.stream().filter(Enchantment::isDiscoverable).filter((enchantment) -> {
                 return bl || enchantment.canEnchant(itemStack);
             }).collect(Collectors.toList());
             if (list.isEmpty()) {
@@ -112,7 +112,7 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
 
                 while(var5.hasNext()) {
                     Enchantment enchantment = (Enchantment)var5.next();
-                    ResourceLocation resourceLocation = Registry.ENCHANTMENT.getKey(enchantment);
+                    ResourceLocation resourceLocation = BuiltInRegistries.ENCHANTMENT.getKey(enchantment);
                     if (resourceLocation == null) {
                         throw new IllegalArgumentException("Don't know how to serialize enchantment " + enchantment);
                     }
@@ -134,7 +134,7 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
                 while(var6.hasNext()) {
                     JsonElement jsonElement = (JsonElement)var6.next();
                     String string = GsonHelper.convertToString(jsonElement, "enchantment");
-                    Enchantment enchantment = (Enchantment)Registry.ENCHANTMENT.getOptional(new ResourceLocation(string)).orElseThrow(() -> {
+                    Enchantment enchantment = (Enchantment)BuiltInRegistries.ENCHANTMENT.getOptional(new ResourceLocation(string)).orElseThrow(() -> {
                         return new JsonSyntaxException("Unknown enchantment '" + string + "'");
                     });
                     list.add(enchantment);

@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.stats.Stat;
 import net.minecraft.stats.StatType;
@@ -54,7 +54,7 @@ public class ObjectiveCriteriaArgument implements ArgumentType<ObjectiveCriteria
 
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
         List<String> list = Lists.newArrayList((Iterable)ObjectiveCriteria.getCustomCriteriaNames());
-        Iterator var4 = Registry.STAT_TYPE.iterator();
+        Iterator var4 = BuiltInRegistries.STAT_TYPE.iterator();
 
         while(var4.hasNext()) {
             StatType<?> statType = (StatType)var4.next();

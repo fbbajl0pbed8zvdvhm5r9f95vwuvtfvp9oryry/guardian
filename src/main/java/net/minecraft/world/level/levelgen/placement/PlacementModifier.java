@@ -3,7 +3,7 @@ package net.minecraft.world.level.levelgen.placement;
 import com.mojang.serialization.Codec;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
 
 public abstract class PlacementModifier {
@@ -14,7 +14,7 @@ public abstract class PlacementModifier {
     public abstract PlacementModifierType<?> type();
 
     static {
-        CODEC = Registry.PLACEMENT_MODIFIERS.byNameCodec().dispatch(PlacementModifier::type, PlacementModifierType::codec);
+        CODEC = BuiltInRegistries.PLACEMENT_MODIFIER_TYPE.byNameCodec().dispatch(PlacementModifier::type, PlacementModifierType::codec);
     }
 }
 

@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.function.BiFunction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
@@ -42,7 +42,7 @@ public record StructureSet(List<StructureSelectionEntry> structures, StructurePl
     }
 
     static {
-        CODEC = RegistryFileCodec.create(Registry.STRUCTURE_SET_REGISTRY, DIRECT_CODEC);
+        CODEC = RegistryFileCodec.create(Registries.STRUCTURE_SET, DIRECT_CODEC);
     }
 
     public static record StructureSelectionEntry(Holder<Structure> structure, int weight) {

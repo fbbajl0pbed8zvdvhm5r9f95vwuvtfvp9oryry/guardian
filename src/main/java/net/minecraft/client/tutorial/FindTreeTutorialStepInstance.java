@@ -7,7 +7,7 @@ import net.minecraft.client.gui.components.toasts.TutorialToast;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
@@ -84,7 +84,7 @@ public class FindTreeTutorialStepInstance implements TutorialStepInstance {
     }
 
     public static boolean hasPunchedTreesPreviously(LocalPlayer localPlayer) {
-        Iterator var1 = Registry.BLOCK.getTagOrEmpty(BlockTags.COMPLETES_FIND_TREE_TUTORIAL).iterator();
+        Iterator var1 = BuiltInRegistries.BLOCK.getTagOrEmpty(BlockTags.COMPLETES_FIND_TREE_TUTORIAL).iterator();
 
         Block block;
         do {

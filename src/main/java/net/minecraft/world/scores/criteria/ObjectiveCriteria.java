@@ -9,7 +9,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.stats.StatType;
 
@@ -64,7 +64,7 @@ public class ObjectiveCriteria {
             return Optional.of(objectiveCriteria);
         } else {
             int i = string.indexOf(58);
-            return i < 0 ? Optional.empty() : Registry.STAT_TYPE.getOptional(ResourceLocation.of(string.substring(0, i), '.')).flatMap((statType) -> {
+            return i < 0 ? Optional.empty() : BuiltInRegistries.STAT_TYPE.getOptional(ResourceLocation.of(string.substring(0, i), '.')).flatMap((statType) -> {
                 return getStat(statType, ResourceLocation.of(string.substring(i + 1), '.'));
             });
         }

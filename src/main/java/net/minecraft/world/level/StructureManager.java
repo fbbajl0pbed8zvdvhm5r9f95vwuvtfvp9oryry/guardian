@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
@@ -120,12 +121,12 @@ public class StructureManager {
     }
 
     public StructureStart getStructureWithPieceAt(BlockPos blockPos, ResourceKey<Structure> resourceKey) {
-        Structure structure = (Structure)this.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY).get(resourceKey);
+        Structure structure = (Structure)this.registryAccess().registryOrThrow(Registries.STRUCTURE).get(resourceKey);
         return structure == null ? StructureStart.INVALID_START : this.getStructureWithPieceAt(blockPos, structure);
     }
 
     public StructureStart getStructureWithPieceAt(BlockPos blockPos, TagKey<Structure> tagKey) {
-        Registry<Structure> registry = this.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY);
+        Registry<Structure> registry = this.registryAccess().registryOrThrow(Registries.STRUCTURE);
         Iterator var4 = this.startsForStructure(new ChunkPos(blockPos), (structure) -> {
             return (Boolean)registry.getHolder(registry.getId(structure)).map((reference) -> {
                 return reference.is(tagKey);

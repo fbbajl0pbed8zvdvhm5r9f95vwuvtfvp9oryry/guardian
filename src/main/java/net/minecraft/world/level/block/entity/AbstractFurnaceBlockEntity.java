@@ -15,7 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -121,6 +121,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         add(map, (ItemLike)Items.COAL, 1600);
         add(map, (ItemLike)Items.CHARCOAL, 1600);
         add(map, (TagKey)ItemTags.LOGS, 300);
+        add(map, (TagKey)ItemTags.BAMBOO_BLOCKS, 300);
         add(map, (TagKey)ItemTags.PLANKS, 300);
         add(map, (ItemLike)Blocks.BAMBOO_MOSAIC, 300);
         add(map, (TagKey)ItemTags.WOODEN_STAIRS, 300);
@@ -181,7 +182,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     }
 
     private static void add(Map<Item, Integer> map, TagKey<Item> tagKey, int i) {
-        Iterator var3 = Registry.ITEM.getTagOrEmpty(tagKey).iterator();
+        Iterator var3 = BuiltInRegistries.ITEM.getTagOrEmpty(tagKey).iterator();
 
         while(var3.hasNext()) {
             Holder<Item> holder = (Holder)var3.next();

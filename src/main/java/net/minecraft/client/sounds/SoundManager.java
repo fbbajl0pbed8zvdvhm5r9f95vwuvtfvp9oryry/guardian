@@ -23,7 +23,7 @@ import net.minecraft.client.resources.sounds.SoundEventRegistration;
 import net.minecraft.client.resources.sounds.SoundEventRegistrationSerializer;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.resources.sounds.TickableSoundInstance;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.resources.ResourceLocation;
@@ -128,7 +128,7 @@ public class SoundManager extends SimplePreparableReloadListener<Preparations> {
             while(var4.hasNext()) {
                 resourceLocation2 = (ResourceLocation)var4.next();
                 WeighedSoundEvents weighedSoundEvents = (WeighedSoundEvents)this.registry.get(resourceLocation2);
-                if (!ComponentUtils.isTranslationResolvable(weighedSoundEvents.getSubtitle()) && Registry.SOUND_EVENT.containsKey(resourceLocation2)) {
+                if (!ComponentUtils.isTranslationResolvable(weighedSoundEvents.getSubtitle()) && BuiltInRegistries.SOUND_EVENT.containsKey(resourceLocation2)) {
                     LOGGER.error((String)"Missing subtitle {} for sound event: {}", (Object)weighedSoundEvents.getSubtitle(), (Object)resourceLocation2);
                 }
             }
@@ -139,7 +139,7 @@ public class SoundManager extends SimplePreparableReloadListener<Preparations> {
 
             while(var4.hasNext()) {
                 resourceLocation2 = (ResourceLocation)var4.next();
-                if (!Registry.SOUND_EVENT.containsKey(resourceLocation2)) {
+                if (!BuiltInRegistries.SOUND_EVENT.containsKey(resourceLocation2)) {
                     LOGGER.debug((String)"Not having sound event for: {}", (Object)resourceLocation2);
                 }
             }

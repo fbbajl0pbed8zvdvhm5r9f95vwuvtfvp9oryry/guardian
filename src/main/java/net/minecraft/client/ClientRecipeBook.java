@@ -16,7 +16,7 @@ import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.stats.RecipeBook;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.CookingBookCategory;
@@ -146,7 +146,7 @@ public class ClientRecipeBook extends RecipeBook {
             } else {
                 Logger var10000 = LOGGER;
                 Object var10002 = LogUtils.defer(() -> {
-                    return Registry.RECIPE_TYPE.getKey(recipe.getType());
+                    return BuiltInRegistries.RECIPE_TYPE.getKey(recipe.getType());
                 });
                 Objects.requireNonNull(recipe);
                 var10000.warn("Unknown recipe category: {}/{}", var10002, LogUtils.defer(recipe::getId));

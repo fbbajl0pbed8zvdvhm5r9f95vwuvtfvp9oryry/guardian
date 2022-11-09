@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens.inventory;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
@@ -12,6 +11,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -115,16 +115,6 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     protected void renderLabels(PoseStack poseStack, int i, int j) {
         drawCenteredString(poseStack, this.font, PRIMARY_EFFECT_LABEL, 62, 10, 14737632);
         drawCenteredString(poseStack, this.font, SECONDARY_EFFECT_LABEL, 169, 10, 14737632);
-        Iterator var4 = this.beaconButtons.iterator();
-
-        while(var4.hasNext()) {
-            BeaconButton beaconButton = (BeaconButton)var4.next();
-            if (beaconButton.isShowingTooltip()) {
-                beaconButton.renderToolTip(poseStack, i - this.leftPos, j - this.topPos);
-                break;
-            }
-        }
-
     }
 
     protected void renderBg(PoseStack poseStack, float f, int i, int j) {
@@ -151,10 +141,6 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
 
     @Environment(EnvType.CLIENT)
     interface BeaconButton {
-        boolean isShowingTooltip();
-
-        void renderToolTip(PoseStack var1, int var2, int var3);
-
         void updateStatus(int var1);
     }
 
@@ -194,7 +180,6 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         protected final int tier;
         private MobEffect effect;
         private TextureAtlasSprite sprite;
-        private Component tooltip;
 
         public BeaconPowerButton(int i, int j, MobEffect mobEffect, boolean bl, int k) {
             super(i, j);
@@ -206,7 +191,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         protected void setEffect(MobEffect mobEffect) {
             this.effect = mobEffect;
             this.sprite = Minecraft.getInstance().getMobEffectTextures().get(mobEffect);
-            this.tooltip = this.createEffectDescription(mobEffect);
+            this.setTooltip(Tooltip.create(this.createEffectDescription(mobEffect), (Component)null));
         }
 
         protected MutableComponent createEffectDescription(MobEffect mobEffect) {
@@ -223,10 +208,6 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
 
                 BeaconScreen.this.updateButtons();
             }
-        }
-
-        public void renderToolTip(PoseStack poseStack, int i, int j) {
-            BeaconScreen.this.renderTooltip(poseStack, this.tooltip, i, j);
         }
 
         protected void renderIcon(PoseStack poseStack) {
@@ -267,7 +248,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     }
 
     @Environment(EnvType.CLIENT)
-    private abstract class BeaconSpriteScreenButton extends BeaconScreenButton {
+    private abstract static class BeaconSpriteScreenButton extends BeaconScreenButton {
         private final int iconX;
         private final int iconY;
 
@@ -279,10 +260,6 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
 
         protected void renderIcon(PoseStack poseStack) {
             this.blit(poseStack, this.getX() + 2, this.getY() + 2, this.iconX, this.iconY, 18, 18);
-        }
-
-        public void renderToolTip(PoseStack poseStack, int i, int j) {
-            BeaconScreen.this.renderTooltip(poseStack, BeaconScreen.this.title, i, j);
         }
     }
 
@@ -326,11 +303,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
             this.selected = bl;
         }
 
-        public boolean isShowingTooltip() {
-            return this.isHovered;
-        }
-
-        public void updateNarration(NarrationElementOutput narrationElementOutput) {
+        public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
             this.defaultButtonNarrationText(narrationElementOutput);
         }
     }

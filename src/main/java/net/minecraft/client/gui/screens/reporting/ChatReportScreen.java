@@ -18,6 +18,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.components.MultiLineLabel;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.GenericWaitingScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.WarningScreen;
@@ -59,7 +60,7 @@ public class ChatReportScreen extends Screen {
     private Button sendButton;
     private ChatReportBuilder reportBuilder;
     @Nullable
-    ChatReportBuilder.CannotBuildReason cannotBuildReason;
+    private ChatReportBuilder.CannotBuildReason cannotBuildReason;
 
     private ChatReportScreen(@Nullable Screen screen, ReportingContext reportingContext, ChatReportBuilder chatReportBuilder) {
         super(Component.translatable("gui.chatReport.title"));
@@ -120,13 +121,16 @@ public class ChatReportScreen extends Screen {
         }).bounds(i - 120, this.completeButtonTop(), 120, 20).build());
         this.sendButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("gui.chatReport.send"), (button) -> {
             this.sendReport();
-        }).bounds(i + 10, this.completeButtonTop(), 120, 20).tooltip(new SubmitButtonTooltip()).build());
+        }).bounds(i + 10, this.completeButtonTop(), 120, 20).build());
         this.onReportChanged();
     }
 
     private void onReportChanged() {
         this.cannotBuildReason = this.reportBuilder.checkBuildable();
         this.sendButton.active = this.cannotBuildReason == null;
+        this.sendButton.setTooltip((Tooltip)Util.mapNullable(this.cannotBuildReason, (cannotBuildReason) -> {
+            return Tooltip.create(cannotBuildReason.message());
+        }));
     }
 
     private void sendReport() {
@@ -293,20 +297,6 @@ public class ChatReportScreen extends Screen {
         REPORT_ERROR_TITLE = Component.translatable("gui.abuseReport.error.title").withStyle(ChatFormatting.BOLD);
         REPORT_SEND_GENERIC_ERROR = Component.translatable("gui.abuseReport.send.generic_error");
         LOGGER = LogUtils.getLogger();
-    }
-
-    @Environment(EnvType.CLIENT)
-    private class SubmitButtonTooltip implements Button.OnTooltip {
-        SubmitButtonTooltip() {
-        }
-
-        public void onTooltip(Button button, PoseStack poseStack, int i, int j) {
-            if (ChatReportScreen.this.cannotBuildReason != null) {
-                Component component = ChatReportScreen.this.cannotBuildReason.message();
-                ChatReportScreen.this.renderTooltip(poseStack, ChatReportScreen.this.font.split(component, Math.max(ChatReportScreen.this.width / 2 - 43, 170)), i, j);
-            }
-
-        }
     }
 
     @Environment(EnvType.CLIENT)

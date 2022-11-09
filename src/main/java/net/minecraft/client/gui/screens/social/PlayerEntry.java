@@ -6,7 +6,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -19,6 +18,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.reporting.ChatReportScreen;
@@ -28,13 +28,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
-import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
 public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry> {
     private static final ResourceLocation REPORT_BUTTON_LOCATION = new ResourceLocation("textures/gui/report_button.png");
     private static final int TOOLTIP_DELAY = 10;
-    private static final int TOOLTIP_MAX_WIDTH = 150;
     private final Minecraft minecraft;
     private final List<AbstractWidget> children;
     private final UUID id;
@@ -51,10 +49,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     private Button showButton;
     @Nullable
     private Button reportButton;
-    final List<FormattedCharSequence> hideTooltip;
-    final List<FormattedCharSequence> showTooltip;
-    List<FormattedCharSequence> reportTooltip;
-    float tooltipHoverTime;
+    private float tooltipHoverTime;
     private static final Component HIDDEN;
     private static final Component BLOCKED;
     private static final Component OFFLINE;
@@ -76,7 +71,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     public static final int PLAYERNAME_COLOR;
     public static final int PLAYER_STATUS_COLOR;
 
-    public PlayerEntry(final Minecraft minecraft, final SocialInteractionsScreen socialInteractionsScreen, UUID uUID, String string, Supplier<ResourceLocation> supplier, boolean bl) {
+    public PlayerEntry(Minecraft minecraft, SocialInteractionsScreen socialInteractionsScreen, UUID uUID, String string, Supplier<ResourceLocation> supplier, boolean bl) {
         this.minecraft = minecraft;
         this.id = uUID;
         this.playerName = string;
@@ -85,11 +80,8 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         this.reportingEnabled = reportingContext.sender().isEnabled();
         this.playerReportable = bl;
         this.hasDraftReport = reportingContext.hasDraftReportFor(uUID);
-        final Component component = Component.translatable("gui.socialInteractions.narration.hide", string);
-        final Component component2 = Component.translatable("gui.socialInteractions.narration.show", string);
-        this.hideTooltip = minecraft.font.split(HIDE_TEXT_TOOLTIP, 150);
-        this.showTooltip = minecraft.font.split(SHOW_TEXT_TOOLTIP, 150);
-        this.reportTooltip = minecraft.font.split(this.getReportButtonText(false), 150);
+        Component component = Component.translatable("gui.socialInteractions.narration.hide", string);
+        Component component2 = Component.translatable("gui.socialInteractions.narration.show", string);
         PlayerSocialManager playerSocialManager = minecraft.getPlayerSocialManager();
         boolean bl2 = minecraft.getChatStatus().isChatAllowed(minecraft.isLocalServer());
         boolean bl3 = !minecraft.player.getUUID().equals(uUID);
@@ -99,72 +91,33 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
                     minecraft.setScreen(new ChatReportScreen(socialInteractionsScreen, reportingContext, uUID));
                 }
 
-            }, new Button.OnTooltip() {
-                public void onTooltip(Button button, PoseStack poseStack, int i, int j) {
-                    PlayerEntry var10000 = PlayerEntry.this;
-                    var10000.tooltipHoverTime += minecraft.getDeltaFrameTime();
-                    if (PlayerEntry.this.tooltipHoverTime >= 10.0F) {
-                        socialInteractionsScreen.setPostRenderRunnable(() -> {
-                            PlayerEntry.postRenderTooltip(socialInteractionsScreen, poseStack, PlayerEntry.this.reportTooltip, i, j);
-                        });
-                    }
-
-                }
-
-                public void narrateTooltip(Consumer<Component> consumer) {
-                    consumer.accept(PlayerEntry.this.getReportButtonText(true));
-                }
             }, Component.translatable("gui.socialInteractions.report")) {
                 protected MutableComponent createNarrationMessage() {
                     return PlayerEntry.this.getEntryNarationMessage(super.createNarrationMessage());
                 }
             };
+            this.reportButton.setTooltip(Tooltip.create(this.getReportButtonText(false), this.getReportButtonText(true)));
+            this.reportButton.setTooltipDelay(10);
             this.hideButton = new ImageButton(0, 0, 20, 20, 0, 38, 20, SocialInteractionsScreen.SOCIAL_INTERACTIONS_LOCATION, 256, 256, (button) -> {
                 playerSocialManager.hidePlayer(uUID);
                 this.onHiddenOrShown(true, Component.translatable("gui.socialInteractions.hidden_in_chat", string));
-            }, new Button.OnTooltip() {
-                public void onTooltip(Button button, PoseStack poseStack, int i, int j) {
-                    PlayerEntry var10000 = PlayerEntry.this;
-                    var10000.tooltipHoverTime += minecraft.getDeltaFrameTime();
-                    if (PlayerEntry.this.tooltipHoverTime >= 10.0F) {
-                        socialInteractionsScreen.setPostRenderRunnable(() -> {
-                            PlayerEntry.postRenderTooltip(socialInteractionsScreen, poseStack, PlayerEntry.this.hideTooltip, i, j);
-                        });
-                    }
-
-                }
-
-                public void narrateTooltip(Consumer<Component> consumer) {
-                    consumer.accept(component);
-                }
             }, Component.translatable("gui.socialInteractions.hide")) {
                 protected MutableComponent createNarrationMessage() {
                     return PlayerEntry.this.getEntryNarationMessage(super.createNarrationMessage());
                 }
             };
+            this.hideButton.setTooltip(Tooltip.create(HIDE_TEXT_TOOLTIP, component));
+            this.hideButton.setTooltipDelay(10);
             this.showButton = new ImageButton(0, 0, 20, 20, 20, 38, 20, SocialInteractionsScreen.SOCIAL_INTERACTIONS_LOCATION, 256, 256, (button) -> {
                 playerSocialManager.showPlayer(uUID);
                 this.onHiddenOrShown(false, Component.translatable("gui.socialInteractions.shown_in_chat", string));
-            }, new Button.OnTooltip() {
-                public void onTooltip(Button button, PoseStack poseStack, int i, int j) {
-                    PlayerEntry var10000 = PlayerEntry.this;
-                    var10000.tooltipHoverTime += minecraft.getDeltaFrameTime();
-                    if (PlayerEntry.this.tooltipHoverTime >= 10.0F) {
-                        socialInteractionsScreen.setPostRenderRunnable(() -> {
-                            PlayerEntry.postRenderTooltip(socialInteractionsScreen, poseStack, PlayerEntry.this.showTooltip, i, j);
-                        });
-                    }
-
-                }
-
-                public void narrateTooltip(Consumer<Component> consumer) {
-                    consumer.accept(component2);
-                }
             }, Component.translatable("gui.socialInteractions.show")) {
                 protected MutableComponent createNarrationMessage() {
                     return PlayerEntry.this.getEntryNarationMessage(super.createNarrationMessage());
                 }
             };
+            this.showButton.setTooltip(Tooltip.create(SHOW_TEXT_TOOLTIP, component2));
+            this.showButton.setTooltipDelay(10);
             this.showButton.visible = playerSocialManager.isHidden(uUID);
             this.hideButton.visible = !this.showButton.visible;
             this.reportButton.active = false;
@@ -175,7 +128,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
 
     }
 
-    Component getReportButtonText(boolean bl) {
+    private Component getReportButtonText(boolean bl) {
         if (!this.playerReportable) {
             return NOT_REPORTABLE_TOOLTIP;
         } else if (!this.reportingEnabled) {
@@ -266,7 +219,6 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
             this.reportButton.active = this.reportingEnabled && this.playerReportable && bl;
         }
 
-        this.reportTooltip = this.minecraft.font.split(this.getReportButtonText(false), 150);
     }
 
     public boolean hasRecentMessages() {
@@ -299,11 +251,6 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         } else {
             return this.isRemoved ? OFFLINE : CommonComponents.EMPTY;
         }
-    }
-
-    static void postRenderTooltip(SocialInteractionsScreen socialInteractionsScreen, PoseStack poseStack, List<FormattedCharSequence> list, int i, int j) {
-        socialInteractionsScreen.renderTooltip(poseStack, list, i, j);
-        socialInteractionsScreen.setPostRenderRunnable((Runnable)null);
     }
 
     static {

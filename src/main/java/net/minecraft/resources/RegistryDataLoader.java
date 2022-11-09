@@ -24,6 +24,7 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.WritableRegistry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -92,11 +93,11 @@ public class RegistryDataLoader {
     }
 
     private static <T> RegistryOps.RegistryInfo<T> createInfoForNewRegistry(WritableRegistry<T> writableRegistry) {
-        return new RegistryOps.RegistryInfo(writableRegistry.asLookup(), writableRegistry.createRegistrationLookup(), writableRegistry.elementsLifecycle());
+        return new RegistryOps.RegistryInfo(writableRegistry.asLookup(), writableRegistry.createRegistrationLookup(), writableRegistry.registryLifecycle());
     }
 
     private static <T> RegistryOps.RegistryInfo<T> createInfoForContextRegistry(Registry<T> registry) {
-        return new RegistryOps.RegistryInfo(registry.asLookup(), registry.asTagAddingLookup(), registry.elementsLifecycle());
+        return new RegistryOps.RegistryInfo(registry.asLookup(), registry.asTagAddingLookup(), registry.registryLifecycle());
     }
 
     private static void logErrors(Map<ResourceKey<?>, Exception> map) {
@@ -166,8 +167,8 @@ public class RegistryDataLoader {
     }
 
     static {
-        WORLDGEN_REGISTRIES = List.of(new RegistryData(Registry.DIMENSION_TYPE_REGISTRY, DimensionType.DIRECT_CODEC), new RegistryData(Registry.BIOME_REGISTRY, Biome.DIRECT_CODEC), new RegistryData(Registry.CHAT_TYPE_REGISTRY, ChatType.CODEC), new RegistryData(Registry.CONFIGURED_CARVER_REGISTRY, ConfiguredWorldCarver.DIRECT_CODEC), new RegistryData(Registry.CONFIGURED_FEATURE_REGISTRY, ConfiguredFeature.DIRECT_CODEC), new RegistryData(Registry.PLACED_FEATURE_REGISTRY, PlacedFeature.DIRECT_CODEC), new RegistryData(Registry.STRUCTURE_REGISTRY, Structure.DIRECT_CODEC), new RegistryData(Registry.STRUCTURE_SET_REGISTRY, StructureSet.DIRECT_CODEC), new RegistryData(Registry.PROCESSOR_LIST_REGISTRY, StructureProcessorType.DIRECT_CODEC), new RegistryData(Registry.TEMPLATE_POOL_REGISTRY, StructureTemplatePool.DIRECT_CODEC), new RegistryData(Registry.NOISE_GENERATOR_SETTINGS_REGISTRY, NoiseGeneratorSettings.DIRECT_CODEC), new RegistryData(Registry.NOISE_REGISTRY, NormalNoise.NoiseParameters.DIRECT_CODEC), new RegistryData(Registry.DENSITY_FUNCTION_REGISTRY, DensityFunction.DIRECT_CODEC), new RegistryData(Registry.WORLD_PRESET_REGISTRY, WorldPreset.DIRECT_CODEC), new RegistryData(Registry.FLAT_LEVEL_GENERATOR_PRESET_REGISTRY, FlatLevelGeneratorPreset.DIRECT_CODEC));
-        DIMENSION_REGISTRIES = List.of(new RegistryData(Registry.LEVEL_STEM_REGISTRY, LevelStem.CODEC));
+        WORLDGEN_REGISTRIES = List.of(new RegistryData(Registries.DIMENSION_TYPE, DimensionType.DIRECT_CODEC), new RegistryData(Registries.BIOME, Biome.DIRECT_CODEC), new RegistryData(Registries.CHAT_TYPE, ChatType.CODEC), new RegistryData(Registries.CONFIGURED_CARVER, ConfiguredWorldCarver.DIRECT_CODEC), new RegistryData(Registries.CONFIGURED_FEATURE, ConfiguredFeature.DIRECT_CODEC), new RegistryData(Registries.PLACED_FEATURE, PlacedFeature.DIRECT_CODEC), new RegistryData(Registries.STRUCTURE, Structure.DIRECT_CODEC), new RegistryData(Registries.STRUCTURE_SET, StructureSet.DIRECT_CODEC), new RegistryData(Registries.PROCESSOR_LIST, StructureProcessorType.DIRECT_CODEC), new RegistryData(Registries.TEMPLATE_POOL, StructureTemplatePool.DIRECT_CODEC), new RegistryData(Registries.NOISE_SETTINGS, NoiseGeneratorSettings.DIRECT_CODEC), new RegistryData(Registries.NOISE, NormalNoise.NoiseParameters.DIRECT_CODEC), new RegistryData(Registries.DENSITY_FUNCTION, DensityFunction.DIRECT_CODEC), new RegistryData(Registries.WORLD_PRESET, WorldPreset.DIRECT_CODEC), new RegistryData(Registries.FLAT_LEVEL_GENERATOR_PRESET, FlatLevelGeneratorPreset.DIRECT_CODEC));
+        DIMENSION_REGISTRIES = List.of(new RegistryData(Registries.LEVEL_STEM, LevelStem.CODEC));
     }
 
     private interface Loader {

@@ -18,6 +18,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.WritableRegistry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.BiomeSource;
@@ -31,7 +32,7 @@ import net.minecraft.world.level.storage.PrimaryLevelData;
 
 public record WorldDimensions(Registry<LevelStem> dimensions) {
     public static final MapCodec<WorldDimensions> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
-        return instance.group(RegistryCodecs.fullCodec(Registry.LEVEL_STEM_REGISTRY, Lifecycle.stable(), LevelStem.CODEC).fieldOf("dimensions").forGetter(WorldDimensions::dimensions)).apply(instance, (App)instance.stable(WorldDimensions::new));
+        return instance.group(RegistryCodecs.fullCodec(Registries.LEVEL_STEM, Lifecycle.stable(), LevelStem.CODEC).fieldOf("dimensions").forGetter(WorldDimensions::dimensions)).apply(instance, (App)instance.stable(WorldDimensions::new));
     });
     private static final Set<ResourceKey<LevelStem>> BUILTIN_ORDER;
     private static final int VANILLA_DIMENSION_COUNT;
@@ -52,7 +53,7 @@ public record WorldDimensions(Registry<LevelStem> dimensions) {
     }
 
     public WorldDimensions replaceOverworldGenerator(RegistryAccess registryAccess, ChunkGenerator chunkGenerator) {
-        Registry<DimensionType> registry = registryAccess.registryOrThrow(Registry.DIMENSION_TYPE_REGISTRY);
+        Registry<DimensionType> registry = registryAccess.registryOrThrow(Registries.DIMENSION_TYPE);
         Registry<LevelStem> registry2 = withOverworld(registry, this.dimensions, chunkGenerator);
         return new WorldDimensions(registry2);
     }
@@ -64,7 +65,7 @@ public record WorldDimensions(Registry<LevelStem> dimensions) {
     }
 
     public static Registry<LevelStem> withOverworld(Registry<LevelStem> registry, Holder<DimensionType> holder, ChunkGenerator chunkGenerator) {
-        WritableRegistry<LevelStem> writableRegistry = new MappedRegistry(Registry.LEVEL_STEM_REGISTRY, Lifecycle.experimental());
+        WritableRegistry<LevelStem> writableRegistry = new MappedRegistry(Registries.LEVEL_STEM, Lifecycle.experimental());
         writableRegistry.register(LevelStem.OVERWORLD, new LevelStem(holder, chunkGenerator), Lifecycle.stable());
         Iterator var4 = registry.entrySet().iterator();
 
@@ -93,7 +94,7 @@ public record WorldDimensions(Registry<LevelStem> dimensions) {
     }
 
     public ImmutableSet<ResourceKey<Level>> levels() {
-        return (ImmutableSet)this.dimensions().entrySet().stream().map(Map.Entry::getKey).map(Registry::levelStemToLevel).collect(ImmutableSet.toImmutableSet());
+        return (ImmutableSet)this.dimensions().entrySet().stream().map(Map.Entry::getKey).map(Registries::levelStemToLevel).collect(ImmutableSet.toImmutableSet());
     }
 
     public boolean isDebug() {
@@ -212,7 +213,7 @@ public record WorldDimensions(Registry<LevelStem> dimensions) {
             });
         });
         Lifecycle lifecycle = list.size() == VANILLA_DIMENSION_COUNT ? Lifecycle.stable() : Lifecycle.experimental();
-        WritableRegistry<LevelStem> writableRegistry = new MappedRegistry(Registry.LEVEL_STEM_REGISTRY, lifecycle);
+        WritableRegistry<LevelStem> writableRegistry = new MappedRegistry(Registries.LEVEL_STEM, lifecycle);
         list.forEach((lvt1) -> {
             writableRegistry.register(lvt1.key, lvt1.value, lvt1.lifecycle());
         });
@@ -237,7 +238,7 @@ public record WorldDimensions(Registry<LevelStem> dimensions) {
         }
 
         public Lifecycle lifecycle() {
-            return this.dimensions.elementsLifecycle();
+            return this.dimensions.registryLifecycle();
         }
 
         public RegistryAccess.Frozen dimensionsRegistryAccess() {

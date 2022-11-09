@@ -1,35 +1,26 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import com.google.common.collect.ImmutableMap;
+import java.util.function.BiFunction;
 import java.util.function.Predicate;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.valueproviders.UniformInt;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
 
-public class CopyMemoryWithExpiry<E extends Mob, T> extends Behavior<E> {
-    private final Predicate<E> predicate;
-    private final MemoryModuleType<? extends T> sourceMemory;
-    private final MemoryModuleType<T> targetMemory;
-    private final UniformInt durationOfCopy;
-
-    public CopyMemoryWithExpiry(Predicate<E> predicate, MemoryModuleType<? extends T> memoryModuleType, MemoryModuleType<T> memoryModuleType2, UniformInt uniformInt) {
-        super(ImmutableMap.of(memoryModuleType, MemoryStatus.VALUE_PRESENT, memoryModuleType2, MemoryStatus.VALUE_ABSENT));
-        this.predicate = predicate;
-        this.sourceMemory = memoryModuleType;
-        this.targetMemory = memoryModuleType2;
-        this.durationOfCopy = uniformInt;
-    }
-
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, E mob) {
-        return this.predicate.test(mob);
-    }
-
-    protected void start(ServerLevel serverLevel, E mob, long l) {
-        Brain<?> brain = mob.getBrain();
-        brain.setMemoryWithExpiry(this.targetMemory, brain.getMemory(this.sourceMemory).get(), (long)this.durationOfCopy.sample(serverLevel.random));
+public class CopyMemoryWithExpiry {
+    public static <E extends LivingEntity, T> BehaviorControl<E> create(Predicate<E> predicate, MemoryModuleType<? extends T> memoryModuleType, MemoryModuleType<T> memoryModuleType2, UniformInt uniformInt) {
+        return BehaviorBuilder.create((instance) -> {
+            return instance.group(instance.present(memoryModuleType), instance.absent(memoryModuleType2)).apply(instance, (BiFunction)((memoryAccessor, memoryAccessor2) -> {
+                return (serverLevel, livingEntity, l) -> {
+                    if (!predicate.test(livingEntity)) {
+                        return false;
+                    } else {
+                        memoryAccessor2.setWithExpiry(instance.get(memoryAccessor), (long)uniformInt.sample(serverLevel.random));
+                        return true;
+                    }
+                };
+            }));
+        });
     }
 }
 

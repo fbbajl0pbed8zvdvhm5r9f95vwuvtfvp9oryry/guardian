@@ -34,7 +34,7 @@ public class CenteredStringWidget extends AbstractWidget {
         return this;
     }
 
-    public void updateNarration(NarrationElementOutput narrationElementOutput) {
+    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
     }
 
     public boolean changeFocus(boolean bl) {

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class Schedule {
     public static final int WORK_START_TIME = 2000;
@@ -17,7 +18,7 @@ public class Schedule {
     private final Map<Activity, Timeline> timelines = Maps.newHashMap();
 
     protected static ScheduleBuilder register(String string) {
-        Schedule schedule = (Schedule)Registry.register(Registry.SCHEDULE, (String)string, new Schedule());
+        Schedule schedule = (Schedule)Registry.register(BuiltInRegistries.SCHEDULE, (String)string, new Schedule());
         return new ScheduleBuilder(schedule);
     }
 

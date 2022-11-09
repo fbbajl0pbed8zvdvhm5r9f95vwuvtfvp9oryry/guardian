@@ -39,7 +39,7 @@ public class StateSwitchingButton extends AbstractWidget {
         return this.isStateTriggered;
     }
 
-    public void updateNarration(NarrationElementOutput narrationElementOutput) {
+    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
         this.defaultButtonNarrationText(narrationElementOutput);
     }
 

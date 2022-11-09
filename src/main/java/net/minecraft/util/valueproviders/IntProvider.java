@@ -4,7 +4,7 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import java.util.function.Function;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
 
 public abstract class IntProvider {
@@ -33,7 +33,7 @@ public abstract class IntProvider {
     public abstract IntProviderType<?> getType();
 
     static {
-        CONSTANT_OR_DISPATCH_CODEC = Codec.either(Codec.INT, Registry.INT_PROVIDER_TYPES.byNameCodec().dispatch(IntProvider::getType, IntProviderType::codec));
+        CONSTANT_OR_DISPATCH_CODEC = Codec.either(Codec.INT, BuiltInRegistries.INT_PROVIDER_TYPE.byNameCodec().dispatch(IntProvider::getType, IntProviderType::codec));
         CODEC = CONSTANT_OR_DISPATCH_CODEC.xmap((either) -> {
             return (IntProvider)either.map(ConstantInt::of, (intProvider) -> {
                 return intProvider;

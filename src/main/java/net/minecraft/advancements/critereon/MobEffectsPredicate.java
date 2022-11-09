@@ -9,7 +9,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.Map;
 import javax.annotation.Nullable;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.effect.MobEffect;
@@ -81,7 +81,7 @@ public class MobEffectsPredicate {
             while(var3.hasNext()) {
                 Map.Entry<String, JsonElement> entry = (Map.Entry)var3.next();
                 ResourceLocation resourceLocation = new ResourceLocation((String)entry.getKey());
-                MobEffect mobEffect = (MobEffect)Registry.MOB_EFFECT.getOptional(resourceLocation).orElseThrow(() -> {
+                MobEffect mobEffect = (MobEffect)BuiltInRegistries.MOB_EFFECT.getOptional(resourceLocation).orElseThrow(() -> {
                     return new JsonSyntaxException("Unknown effect '" + resourceLocation + "'");
                 });
                 MobEffectInstancePredicate mobEffectInstancePredicate = MobEffectsPredicate.MobEffectInstancePredicate.fromJson(GsonHelper.convertToJsonObject((JsonElement)entry.getValue(), (String)entry.getKey()));
@@ -103,7 +103,7 @@ public class MobEffectsPredicate {
 
             while(var2.hasNext()) {
                 Map.Entry<MobEffect, MobEffectInstancePredicate> entry = (Map.Entry)var2.next();
-                jsonObject.add(Registry.MOB_EFFECT.getKey((MobEffect)entry.getKey()).toString(), ((MobEffectInstancePredicate)entry.getValue()).serializeToJson());
+                jsonObject.add(BuiltInRegistries.MOB_EFFECT.getKey((MobEffect)entry.getKey()).toString(), ((MobEffectInstancePredicate)entry.getValue()).serializeToJson());
             }
 
             return jsonObject;

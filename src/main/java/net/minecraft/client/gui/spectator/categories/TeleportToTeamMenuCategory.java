@@ -1,10 +1,12 @@
 package net.minecraft.client.gui.spectator.categories;
 
-import com.google.common.collect.Lists;
+import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -15,29 +17,29 @@ import net.minecraft.client.gui.spectator.SpectatorMenu;
 import net.minecraft.client.gui.spectator.SpectatorMenuCategory;
 import net.minecraft.client.gui.spectator.SpectatorMenuItem;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Scoreboard;
 
 @Environment(EnvType.CLIENT)
 public class TeleportToTeamMenuCategory implements SpectatorMenuCategory, SpectatorMenuItem {
     private static final Component TELEPORT_TEXT = Component.translatable("spectatorMenu.team_teleport");
     private static final Component TELEPORT_PROMPT = Component.translatable("spectatorMenu.team_teleport.prompt");
-    private final List<SpectatorMenuItem> items = Lists.newArrayList();
+    private final List<SpectatorMenuItem> items;
 
     public TeleportToTeamMenuCategory() {
         Minecraft minecraft = Minecraft.getInstance();
-        Iterator var2 = minecraft.level.getScoreboard().getPlayerTeams().iterator();
+        this.items = createTeamEntries(minecraft, minecraft.level.getScoreboard());
+    }
 
-        while(var2.hasNext()) {
-            PlayerTeam playerTeam = (PlayerTeam)var2.next();
-            this.items.add(new TeamSelectionItem(playerTeam));
-        }
-
+    private static List<SpectatorMenuItem> createTeamEntries(Minecraft minecraft, Scoreboard scoreboard) {
+        return scoreboard.getPlayerTeams().stream().flatMap((playerTeam) -> {
+            return TeleportToTeamMenuCategory.TeamSelectionItem.create(minecraft, playerTeam).stream();
+        }).toList();
     }
 
     public List<SpectatorMenuItem> getItems() {
@@ -62,47 +64,40 @@ public class TeleportToTeamMenuCategory implements SpectatorMenuCategory, Specta
     }
 
     public boolean isEnabled() {
-        Iterator var1 = this.items.iterator();
-
-        SpectatorMenuItem spectatorMenuItem;
-        do {
-            if (!var1.hasNext()) {
-                return false;
-            }
-
-            spectatorMenuItem = (SpectatorMenuItem)var1.next();
-        } while(!spectatorMenuItem.isEnabled());
-
-        return true;
+        return !this.items.isEmpty();
     }
 
     @Environment(EnvType.CLIENT)
     static class TeamSelectionItem implements SpectatorMenuItem {
         private final PlayerTeam team;
-        private final ResourceLocation location;
+        private final ResourceLocation iconSkin;
         private final List<PlayerInfo> players;
 
-        public TeamSelectionItem(PlayerTeam playerTeam) {
+        private TeamSelectionItem(PlayerTeam playerTeam, List<PlayerInfo> list, ResourceLocation resourceLocation) {
             this.team = playerTeam;
-            this.players = Lists.newArrayList();
-            Iterator var2 = playerTeam.getPlayers().iterator();
+            this.players = list;
+            this.iconSkin = resourceLocation;
+        }
 
-            while(var2.hasNext()) {
-                String string = (String)var2.next();
-                PlayerInfo playerInfo = Minecraft.getInstance().getConnection().getPlayerInfo(string);
-                if (playerInfo != null) {
-                    this.players.add(playerInfo);
+        public static Optional<SpectatorMenuItem> create(Minecraft minecraft, PlayerTeam playerTeam) {
+            List<PlayerInfo> list = new ArrayList();
+            Iterator var3 = playerTeam.getPlayers().iterator();
+
+            while(var3.hasNext()) {
+                String string = (String)var3.next();
+                PlayerInfo playerInfo = minecraft.getConnection().getPlayerInfo(string);
+                if (playerInfo != null && playerInfo.getGameMode() != GameType.SPECTATOR) {
+                    list.add(playerInfo);
                 }
             }
 
-            if (this.players.isEmpty()) {
-                this.location = DefaultPlayerSkin.getDefaultSkin();
+            if (list.isEmpty()) {
+                return Optional.empty();
             } else {
-                String string2 = ((PlayerInfo)this.players.get(RandomSource.create().nextInt(this.players.size()))).getProfile().getName();
-                this.location = AbstractClientPlayer.getSkinLocation(string2);
-                AbstractClientPlayer.registerSkinTexture(this.location, string2);
+                GameProfile gameProfile = ((PlayerInfo)list.get(RandomSource.create().nextInt(list.size()))).getProfile();
+                ResourceLocation resourceLocation = minecraft.getSkinManager().getInsecureSkinLocation(gameProfile);
+                return Optional.of(new TeamSelectionItem(playerTeam, list, resourceLocation));
             }
-
         }
 
         public void selectItem(SpectatorMenu spectatorMenu) {
@@ -122,13 +117,13 @@ public class TeleportToTeamMenuCategory implements SpectatorMenuCategory, Specta
                 GuiComponent.fill(poseStack, 1, 1, 15, 15, Mth.color(g * f, h * f, j * f) | i << 24);
             }
 
-            RenderSystem.setShaderTexture(0, this.location);
+            RenderSystem.setShaderTexture(0, this.iconSkin);
             RenderSystem.setShaderColor(f, f, f, (float)i / 255.0F);
             PlayerFaceRenderer.draw(poseStack, 2, 2, 12);
         }
 
         public boolean isEnabled() {
-            return !this.players.isEmpty();
+            return true;
         }
     }
 }

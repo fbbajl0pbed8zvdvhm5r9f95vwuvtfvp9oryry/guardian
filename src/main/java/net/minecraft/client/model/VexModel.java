@@ -1,7 +1,7 @@
 package net.minecraft.client.model;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Iterables;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
@@ -11,62 +11,93 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Vex;
 
 @Environment(EnvType.CLIENT)
-public class VexModel extends HumanoidModel<Vex> {
-    private final ModelPart leftWing;
+public class VexModel extends HierarchicalModel<Vex> implements ArmedModel {
+    private final ModelPart root;
+    private final ModelPart body;
+    private final ModelPart rightArm;
+    private final ModelPart leftArm;
     private final ModelPart rightWing;
+    private final ModelPart leftWing;
 
     public VexModel(ModelPart modelPart) {
-        super(modelPart);
-        this.leftLeg.visible = false;
-        this.hat.visible = false;
-        this.rightWing = modelPart.getChild("right_wing");
-        this.leftWing = modelPart.getChild("left_wing");
+        super(RenderType::entityTranslucent);
+        this.root = modelPart.getChild("root");
+        this.body = this.root.getChild("body");
+        this.rightArm = this.body.getChild("right_arm");
+        this.leftArm = this.body.getChild("left_arm");
+        this.rightWing = this.body.getChild("right_wing");
+        this.leftWing = this.body.getChild("left_wing");
     }
 
     public static LayerDefinition createBodyLayer() {
-        MeshDefinition meshDefinition = HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F);
+        MeshDefinition meshDefinition = new MeshDefinition();
         PartDefinition partDefinition = meshDefinition.getRoot();
-        partDefinition.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(32, 0).addBox(-1.0F, -1.0F, -2.0F, 6.0F, 10.0F, 4.0F), PartPose.offset(-1.9F, 12.0F, 0.0F));
-        partDefinition.addOrReplaceChild("right_wing", CubeListBuilder.create().texOffs(0, 32).addBox(-20.0F, 0.0F, 0.0F, 20.0F, 12.0F, 1.0F), PartPose.ZERO);
-        partDefinition.addOrReplaceChild("left_wing", CubeListBuilder.create().texOffs(0, 32).mirror().addBox(0.0F, 0.0F, 0.0F, 20.0F, 12.0F, 1.0F), PartPose.ZERO);
-        return LayerDefinition.create(meshDefinition, 64, 64);
-    }
-
-    protected Iterable<ModelPart> bodyParts() {
-        return Iterables.concat(super.bodyParts(), ImmutableList.of(this.rightWing, this.leftWing));
+        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
+        partDefinition2.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-2.5F, -5.0F, -2.5F, 5.0F, 5.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 20.0F, 0.0F));
+        PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 10).addBox(-1.5F, 0.0F, -1.0F, 3.0F, 4.0F, 2.0F, new CubeDeformation(0.0F)).texOffs(0, 16).addBox(-1.5F, 1.0F, -1.0F, 3.0F, 5.0F, 2.0F, new CubeDeformation(-0.2F)), PartPose.offset(0.0F, 20.0F, 0.0F));
+        partDefinition3.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(23, 0).addBox(-1.25F, -0.5F, -1.0F, 2.0F, 4.0F, 2.0F, new CubeDeformation(-0.1F)), PartPose.offset(-1.75F, 0.25F, 0.0F));
+        partDefinition3.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(23, 6).addBox(-0.75F, -0.5F, -1.0F, 2.0F, 4.0F, 2.0F, new CubeDeformation(-0.1F)), PartPose.offset(1.75F, 0.25F, 0.0F));
+        partDefinition3.addOrReplaceChild("left_wing", CubeListBuilder.create().texOffs(16, 14).mirror().addBox(0.0F, 0.0F, 0.0F, 0.0F, 5.0F, 8.0F, new CubeDeformation(0.0F)).mirror(false), PartPose.offset(0.5F, 1.0F, 1.0F));
+        partDefinition3.addOrReplaceChild("right_wing", CubeListBuilder.create().texOffs(16, 14).addBox(0.0F, 0.0F, 0.0F, 0.0F, 5.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offset(-0.5F, 1.0F, 1.0F));
+        return LayerDefinition.create(meshDefinition, 32, 32);
     }
 
     public void setupAnim(Vex vex, float f, float g, float h, float i, float j) {
-        super.setupAnim((LivingEntity)vex, f, g, h, i, j);
+        this.root().getAllParts().forEach(ModelPart::resetPose);
+        this.body.xRot = 6.440265F;
+        float k = 0.62831855F + Mth.cos(h * 5.5F * 0.017453292F) * 0.1F;
         if (vex.isCharging()) {
-            if (vex.getMainHandItem().isEmpty()) {
-                this.rightArm.xRot = 4.712389F;
-                this.leftArm.xRot = 4.712389F;
-            } else if (vex.getMainArm() == HumanoidArm.RIGHT) {
-                this.rightArm.xRot = 3.7699115F;
-            } else {
-                this.leftArm.xRot = 3.7699115F;
-            }
+            this.body.xRot = 0.0F;
+            this.rightArm.xRot = 3.6651914F;
+            this.rightArm.yRot = 0.2617994F;
+            this.rightArm.zRot = -0.47123888F;
+        } else {
+            this.body.xRot = 0.15707964F;
+            this.rightArm.xRot = 0.0F;
+            this.rightArm.yRot = 0.0F;
+            this.rightArm.zRot = k;
         }
 
-        ModelPart var10000 = this.rightLeg;
-        var10000.xRot += 0.62831855F;
-        this.rightWing.z = 2.0F;
-        this.leftWing.z = 2.0F;
+        this.leftArm.zRot = -k;
         this.rightWing.y = 1.0F;
         this.leftWing.y = 1.0F;
-        this.rightWing.yRot = 0.47123894F + Mth.cos(h * 45.836624F * 0.017453292F) * 3.1415927F * 0.05F;
-        this.leftWing.yRot = -this.rightWing.yRot;
-        this.leftWing.zRot = -0.47123894F;
-        this.leftWing.xRot = 0.47123894F;
-        this.rightWing.xRot = 0.47123894F;
-        this.rightWing.zRot = 0.47123894F;
+        this.leftWing.yRot = 1.0995574F + Mth.cos(h * 45.836624F * 0.017453292F) * 0.017453292F * 16.2F;
+        this.rightWing.yRot = -this.leftWing.yRot;
+        this.leftWing.xRot = 0.47123888F;
+        this.leftWing.zRot = -0.47123888F;
+        this.rightWing.xRot = 0.47123888F;
+        this.rightWing.zRot = 0.47123888F;
+    }
+
+    public ModelPart root() {
+        return this.root;
+    }
+
+    public void translateToHand(HumanoidArm humanoidArm, PoseStack poseStack) {
+        this.offsetSwordPivot(poseStack);
+        this.rotateSwordWithArm(poseStack);
+        poseStack.scale(0.55F, 0.55F, 0.55F);
+        this.offsetSwordPosition(poseStack);
+    }
+
+    private void offsetSwordPivot(PoseStack poseStack) {
+        poseStack.translate((this.body.x + this.rightArm.x) / 16.0F, (this.body.y + this.rightArm.y) / 16.0F, (this.body.z + this.rightArm.z) / 16.0F);
+    }
+
+    private void rotateSwordWithArm(PoseStack poseStack) {
+        poseStack.mulPose(Axis.ZP.rotation(this.rightArm.zRot));
+        poseStack.mulPose(Axis.YP.rotation(this.rightArm.yRot));
+        poseStack.mulPose(Axis.XP.rotation(this.rightArm.xRot));
+    }
+
+    private void offsetSwordPosition(PoseStack poseStack) {
+        poseStack.translate(0.046875, -0.15625, 0.078125);
     }
 }
 

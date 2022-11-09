@@ -15,11 +15,10 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
+public class CycleButton<T> extends AbstractButton {
     static final BooleanSupplier DEFAULT_ALT_LIST_SELECTOR = Screen::hasAltDown;
     private static final List<Boolean> BOOLEAN_OPTIONS;
     private final Component name;
@@ -29,8 +28,8 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
     private final Function<T, Component> valueStringifier;
     private final Function<CycleButton<T>, MutableComponent> narrationProvider;
     private final OnValueChange<T> onValueChange;
-    private final OptionInstance.TooltipSupplier<T> tooltipSupplier;
     private final boolean displayOnlyValue;
+    private final OptionInstance.TooltipSupplier<T> tooltipSupplier;
 
     CycleButton(int i, int j, int k, int l, Component component, Component component2, int m, T object, ValueListSupplier<T> valueListSupplier, Function<T, Component> function, Function<CycleButton<T>, MutableComponent> function2, OnValueChange<T> onValueChange, OptionInstance.TooltipSupplier<T> tooltipSupplier, boolean bl) {
         super(i, j, k, l, component);
@@ -41,8 +40,13 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
         this.valueStringifier = function;
         this.narrationProvider = function2;
         this.onValueChange = onValueChange;
-        this.tooltipSupplier = tooltipSupplier;
         this.displayOnlyValue = bl;
+        this.tooltipSupplier = tooltipSupplier;
+        this.updateTooltip();
+    }
+
+    private void updateTooltip() {
+        this.setTooltip(this.tooltipSupplier.apply(this.value));
     }
 
     public void onPress() {
@@ -91,6 +95,7 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
         Component component = this.createLabelForValue(object);
         this.setMessage(component);
         this.value = object;
+        this.updateTooltip();
     }
 
     private Component createLabelForValue(T object) {
@@ -109,7 +114,7 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
         return (MutableComponent)this.narrationProvider.apply(this);
     }
 
-    public void updateNarration(NarrationElementOutput narrationElementOutput) {
+    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
         narrationElementOutput.add(NarratedElementType.TITLE, (Component)this.createNarrationMessage());
         if (this.active) {
             T object = this.getCycledValue(1);
@@ -125,10 +130,6 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
 
     public MutableComponent createDefaultNarrationMessage() {
         return wrapDefaultNarrationMessage((Component)(this.displayOnlyValue ? this.createFullName(this.value) : this.getMessage()));
-    }
-
-    public List<FormattedCharSequence> getTooltip() {
-        return (List)this.tooltipSupplier.apply(this.value);
     }
 
     public static <T> Builder<T> builder(Function<T, Component> function) {
@@ -201,7 +202,7 @@ public class CycleButton<T> extends AbstractButton implements TooltipAccessor {
         private T initialValue;
         private final Function<T, Component> valueStringifier;
         private OptionInstance.TooltipSupplier<T> tooltipSupplier = (object) -> {
-            return ImmutableList.of();
+            return null;
         };
         private Function<CycleButton<T>, MutableComponent> narrationProvider = CycleButton::createDefaultNarrationMessage;
         private ValueListSupplier<T> values = CycleButton.ValueListSupplier.create(ImmutableList.of());

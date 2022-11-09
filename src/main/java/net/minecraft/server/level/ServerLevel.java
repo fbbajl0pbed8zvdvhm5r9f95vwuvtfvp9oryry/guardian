@@ -42,10 +42,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.Packet;
@@ -443,7 +444,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (bl) {
                 int l = this.getGameRules().getInt(GameRules.RULE_SNOW_ACCUMULATION_HEIGHT);
                 BlockState blockState;
-                if (biome.shouldSnow(this, blockPos2) && l > 0) {
+                if (l > 0 && biome.shouldSnow(this, blockPos2)) {
                     blockState = this.getBlockState(blockPos2);
                     if (blockState.is(Blocks.SNOW)) {
                         m = (Integer)blockState.getValue(SnowLayerBlock.LAYERS);
@@ -688,7 +689,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         ProfilerFiller profilerFiller = this.getProfiler();
         ++entity.tickCount;
         this.getProfiler().push(() -> {
-            return Registry.ENTITY_TYPE.getKey(entity.getType()).toString();
+            return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
         });
         profilerFiller.incrementCounter("tickNonPassenger");
         entity.tick();
@@ -709,7 +710,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
                 ++entity2.tickCount;
                 ProfilerFiller profilerFiller = this.getProfiler();
                 profilerFiller.push(() -> {
-                    return Registry.ENTITY_TYPE.getKey(entity2.getType()).toString();
+                    return BuiltInRegistries.ENTITY_TYPE.getKey(entity2.getType()).toString();
                 });
                 profilerFiller.incrementCounter("tickPassenger");
                 entity2.rideTick();
@@ -1092,7 +1093,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
         if (!this.server.getWorldData().worldGenOptions().generateStructures()) {
             return null;
         } else {
-            Optional<HolderSet.Named<Structure>> optional = this.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY).getTag(tagKey);
+            Optional<HolderSet.Named<Structure>> optional = this.registryAccess().registryOrThrow(Registries.STRUCTURE).getTag(tagKey);
             if (optional.isEmpty()) {
                 return null;
             } else {
@@ -1262,8 +1263,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer != null) {
                 try {
                     writer.close();
-                } catch (Throwable var16) {
-                    var22.addSuppressed(var16);
+                } catch (Throwable var13) {
+                    var22.addSuppressed(var13);
                 }
             }
 
@@ -1280,16 +1281,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             writer2.write(crashReport.getFriendlyReport());
-        } catch (Throwable var20) {
+        } catch (Throwable var17) {
             if (writer2 != null) {
                 try {
                     writer2.close();
-                } catch (Throwable var13) {
-                    var20.addSuppressed(var13);
+                } catch (Throwable var12) {
+                    var17.addSuppressed(var12);
                 }
             }
 
-            throw var20;
+            throw var17;
         }
 
         if (writer2 != null) {
@@ -1305,8 +1306,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer3 != null) {
                 try {
                     writer3.close();
-                } catch (Throwable var15) {
-                    var21.addSuppressed(var15);
+                } catch (Throwable var16) {
+                    var21.addSuppressed(var16);
                 }
             }
 
@@ -1343,16 +1344,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var19) {
+        } catch (Throwable var20) {
             if (writer5 != null) {
                 try {
                     writer5.close();
-                } catch (Throwable var14) {
-                    var19.addSuppressed(var14);
+                } catch (Throwable var15) {
+                    var20.addSuppressed(var15);
                 }
             }
 
-            throw var19;
+            throw var20;
         }
 
         if (writer5 != null) {
@@ -1364,16 +1365,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var17) {
+        } catch (Throwable var19) {
             if (writer6 != null) {
                 try {
                     writer6.close();
-                } catch (Throwable var12) {
-                    var17.addSuppressed(var12);
+                } catch (Throwable var14) {
+                    var19.addSuppressed(var14);
                 }
             }
 
-            throw var17;
+            throw var19;
         }
 
         if (writer6 != null) {
@@ -1390,7 +1391,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
             Entity entity = (Entity)var3.next();
             Component component = entity.getCustomName();
             Component component2 = entity.getDisplayName();
-            csvOutput.writeRow(entity.getX(), entity.getY(), entity.getZ(), entity.getUUID(), Registry.ENTITY_TYPE.getKey(entity.getType()), entity.isAlive(), component2.getString(), component != null ? component.getString() : null);
+            csvOutput.writeRow(entity.getX(), entity.getY(), entity.getZ(), entity.getUUID(), BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()), entity.isAlive(), component2.getString(), component != null ? component.getString() : null);
         }
 
     }
@@ -1453,7 +1454,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
     @VisibleForTesting
     public String getWatchdogStats() {
         return String.format(Locale.ROOT, "players: %s, entities: %s [%s], block_entities: %d [%s], block_ticks: %d, fluid_ticks: %d, chunk_source: %s", this.players.size(), this.entityManager.gatherStats(), getTypeCount(this.entityManager.getEntityGetter().getAll(), (entity) -> {
-            return Registry.ENTITY_TYPE.getKey(entity.getType()).toString();
+            return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
         }), this.blockEntityTickers.size(), getTypeCount(this.blockEntityTickers, TickingBlockEntity::getType), this.getBlockTicks().count(), this.getFluidTicks().count(), this.gatherChunkSourceStats());
     }
 

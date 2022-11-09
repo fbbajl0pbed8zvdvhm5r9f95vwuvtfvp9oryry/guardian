@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
@@ -79,7 +79,7 @@ public abstract class StructurePiece {
 
     public final CompoundTag createTag(StructurePieceSerializationContext structurePieceSerializationContext) {
         CompoundTag compoundTag = new CompoundTag();
-        compoundTag.putString("id", Registry.STRUCTURE_PIECE.getKey(this.getType()).toString());
+        compoundTag.putString("id", BuiltInRegistries.STRUCTURE_PIECE.getKey(this.getType()).toString());
         DataResult var10000 = BoundingBox.CODEC.encodeStart(NbtOps.INSTANCE, this.boundingBox);
         Logger var10001 = LOGGER;
         Objects.requireNonNull(var10001);

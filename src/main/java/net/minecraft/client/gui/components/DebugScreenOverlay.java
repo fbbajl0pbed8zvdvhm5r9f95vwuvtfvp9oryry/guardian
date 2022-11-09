@@ -45,8 +45,8 @@ import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.Connection;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerChunkCache;
@@ -425,7 +425,7 @@ public class DebugScreenOverlay extends GuiComponent {
                 list.add("");
                 var10001 = ChatFormatting.UNDERLINE;
                 list.add("" + var10001 + "Targeted Block: " + blockPos2.getX() + ", " + blockPos2.getY() + ", " + blockPos2.getZ());
-                list.add(String.valueOf(Registry.BLOCK.getKey(blockState.getBlock())));
+                list.add(String.valueOf(BuiltInRegistries.BLOCK.getKey(blockState.getBlock())));
                 var12 = blockState.getValues().entrySet().iterator();
 
                 while(var12.hasNext()) {
@@ -446,7 +446,7 @@ public class DebugScreenOverlay extends GuiComponent {
                 list.add("");
                 var10001 = ChatFormatting.UNDERLINE;
                 list.add("" + var10001 + "Targeted Fluid: " + blockPos2.getX() + ", " + blockPos2.getY() + ", " + blockPos2.getZ());
-                list.add(String.valueOf(Registry.FLUID.getKey(fluidState.getType())));
+                list.add(String.valueOf(BuiltInRegistries.FLUID.getKey(fluidState.getType())));
                 var12 = fluidState.getValues().entrySet().iterator();
 
                 while(var12.hasNext()) {
@@ -465,7 +465,7 @@ public class DebugScreenOverlay extends GuiComponent {
             if (entity != null) {
                 list.add("");
                 list.add(ChatFormatting.UNDERLINE + "Targeted Entity");
-                list.add(String.valueOf(Registry.ENTITY_TYPE.getKey(entity.getType())));
+                list.add(String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType())));
             }
 
             return list;

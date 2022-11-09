@@ -63,8 +63,8 @@ public class MultiLineEditBox extends AbstractScrollWidget {
         ++this.frame;
     }
 
-    public void updateNarration(NarrationElementOutput narrationElementOutput) {
-        narrationElementOutput.add(NarratedElementType.TITLE, (Component)Component.translatable("narration.edit_box", this.getValue()));
+    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
+        narrationElementOutput.add(NarratedElementType.TITLE, (Component)Component.translatable("gui.narrate.editBox", this.getMessage(), this.getValue()));
     }
 
     public boolean mouseClicked(double d, double e, int i) {

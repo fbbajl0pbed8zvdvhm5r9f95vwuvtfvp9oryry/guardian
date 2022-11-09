@@ -2391,7 +2391,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
                         vec32 = new Vec3(0.5, 0.0, 0.0);
                     }
 
-                    return PortalShape.createPortalInfo(serverLevel, foundRectangle, axis2, vec32, this.getDimensions(this.getPose()), this.getDeltaMovement(), this.getYRot(), this.getXRot());
+                    return PortalShape.createPortalInfo(serverLevel, foundRectangle, axis2, vec32, this, this.getDeltaMovement(), this.getYRot(), this.getXRot());
                 }).orElse((Object)null);
             }
         } else {

@@ -11,7 +11,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -102,14 +102,14 @@ public class SetContainerContents extends LootItemConditionalFunction {
     public static class Serializer extends LootItemConditionalFunction.Serializer<SetContainerContents> {
         public void serialize(JsonObject jsonObject, SetContainerContents setContainerContents, JsonSerializationContext jsonSerializationContext) {
             super.serialize(jsonObject, (LootItemConditionalFunction)setContainerContents, jsonSerializationContext);
-            jsonObject.addProperty("type", Registry.BLOCK_ENTITY_TYPE.getKey(setContainerContents.type).toString());
+            jsonObject.addProperty("type", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(setContainerContents.type).toString());
             jsonObject.add("entries", jsonSerializationContext.serialize(setContainerContents.entries));
         }
 
         public SetContainerContents deserialize(JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, LootItemCondition[] lootItemConditions) {
             LootPoolEntryContainer[] lootPoolEntryContainers = (LootPoolEntryContainer[])GsonHelper.getAsObject(jsonObject, "entries", jsonDeserializationContext, LootPoolEntryContainer[].class);
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "type"));
-            BlockEntityType<?> blockEntityType = (BlockEntityType)Registry.BLOCK_ENTITY_TYPE.getOptional(resourceLocation).orElseThrow(() -> {
+            BlockEntityType<?> blockEntityType = (BlockEntityType)BuiltInRegistries.BLOCK_ENTITY_TYPE.getOptional(resourceLocation).orElseThrow(() -> {
                 return new JsonSyntaxException("Unknown block entity type id '" + resourceLocation + "'");
             });
             return new SetContainerContents(lootItemConditions, blockEntityType, Arrays.asList(lootPoolEntryContainers));

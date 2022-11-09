@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.function.BiFunction;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.util.RandomSource;
 
@@ -125,7 +125,7 @@ public class NormalNoise {
         }
 
         static {
-            CODEC = RegistryFileCodec.create(Registry.NOISE_REGISTRY, DIRECT_CODEC);
+            CODEC = RegistryFileCodec.create(Registries.NOISE, DIRECT_CODEC);
         }
     }
 }

@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.toasts.TutorialToast;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.ItemTags;
@@ -71,7 +71,7 @@ public class CraftPlanksTutorialStep implements TutorialStepInstance {
     }
 
     public static boolean hasCraftedPlanksPreviously(LocalPlayer localPlayer, TagKey<Item> tagKey) {
-        Iterator var2 = Registry.ITEM.getTagOrEmpty(tagKey).iterator();
+        Iterator var2 = BuiltInRegistries.ITEM.getTagOrEmpty(tagKey).iterator();
 
         Holder holder;
         do {

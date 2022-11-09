@@ -22,6 +22,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongArrayTag;
@@ -93,7 +95,7 @@ public class ChunkSerializer {
         boolean bl2 = serverLevel.dimensionType().hasSkyLight();
         ChunkSource chunkSource = serverLevel.getChunkSource();
         LevelLightEngine levelLightEngine = chunkSource.getLightEngine();
-        Registry<Biome> registry = serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
+        Registry<Biome> registry = serverLevel.registryAccess().registryOrThrow(Registries.BIOME);
         Codec<PalettedContainerRO<Holder<Biome>>> codec = makeBiomeCodec(registry);
         boolean bl3 = false;
 
@@ -167,18 +169,18 @@ public class ChunkSerializer {
         Object chunkAccess2;
         if (chunkType == ChunkStatus.ChunkType.LEVELCHUNK) {
             LevelChunkTicks<Block> levelChunkTicks = LevelChunkTicks.load(compoundTag.getList("block_ticks", 10), (stringx) -> {
-                return Registry.BLOCK.getOptional(ResourceLocation.tryParse(stringx));
+                return BuiltInRegistries.BLOCK.getOptional(ResourceLocation.tryParse(stringx));
             }, chunkPos);
             LevelChunkTicks<Fluid> levelChunkTicks2 = LevelChunkTicks.load(compoundTag.getList("fluid_ticks", 10), (stringx) -> {
-                return Registry.FLUID.getOptional(ResourceLocation.tryParse(stringx));
+                return BuiltInRegistries.FLUID.getOptional(ResourceLocation.tryParse(stringx));
             }, chunkPos);
             chunkAccess2 = new LevelChunk(serverLevel.getLevel(), chunkPos, upgradeData, levelChunkTicks, levelChunkTicks2, m, levelChunkSections, postLoadChunk(serverLevel, compoundTag), blendingData2);
         } else {
             ProtoChunkTicks<Block> protoChunkTicks = ProtoChunkTicks.load(compoundTag.getList("block_ticks", 10), (stringx) -> {
-                return Registry.BLOCK.getOptional(ResourceLocation.tryParse(stringx));
+                return BuiltInRegistries.BLOCK.getOptional(ResourceLocation.tryParse(stringx));
             }, chunkPos);
             ProtoChunkTicks<Fluid> protoChunkTicks2 = ProtoChunkTicks.load(compoundTag.getList("fluid_ticks", 10), (stringx) -> {
-                return Registry.FLUID.getOptional(ResourceLocation.tryParse(stringx));
+                return BuiltInRegistries.FLUID.getOptional(ResourceLocation.tryParse(stringx));
             }, chunkPos);
             ProtoChunk protoChunk = new ProtoChunk(chunkPos, upgradeData, levelChunkSections, protoChunkTicks, protoChunkTicks2, serverLevel, registry, blendingData2);
             chunkAccess2 = protoChunk;
@@ -336,7 +338,7 @@ public class ChunkSerializer {
         LevelChunkSection[] levelChunkSections = chunkAccess.getSections();
         ListTag listTag = new ListTag();
         LevelLightEngine levelLightEngine = serverLevel.getChunkSource().getLightEngine();
-        Registry<Biome> registry = serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
+        Registry<Biome> registry = serverLevel.registryAccess().registryOrThrow(Registries.BIOME);
         Codec<PalettedContainerRO<Holder<Biome>>> codec = makeBiomeCodec(registry);
         boolean bl = chunkAccess.isLightCorrect();
 
@@ -433,10 +435,10 @@ public class ChunkSerializer {
     private static void saveTicks(ServerLevel serverLevel, CompoundTag compoundTag, ChunkAccess.TicksToSave ticksToSave) {
         long l = serverLevel.getLevelData().getGameTime();
         compoundTag.put("block_ticks", ticksToSave.blocks().save(l, (block) -> {
-            return Registry.BLOCK.getKey(block).toString();
+            return BuiltInRegistries.BLOCK.getKey(block).toString();
         }));
         compoundTag.put("fluid_ticks", ticksToSave.fluids().save(l, (fluid) -> {
-            return Registry.FLUID.getKey(fluid).toString();
+            return BuiltInRegistries.FLUID.getKey(fluid).toString();
         }));
     }
 
@@ -481,7 +483,7 @@ public class ChunkSerializer {
     private static CompoundTag packStructureData(StructurePieceSerializationContext structurePieceSerializationContext, ChunkPos chunkPos, Map<Structure, StructureStart> map, Map<Structure, LongSet> map2) {
         CompoundTag compoundTag = new CompoundTag();
         CompoundTag compoundTag2 = new CompoundTag();
-        Registry<Structure> registry = structurePieceSerializationContext.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY);
+        Registry<Structure> registry = structurePieceSerializationContext.registryAccess().registryOrThrow(Registries.STRUCTURE);
         Iterator var7 = map.entrySet().iterator();
 
         while(var7.hasNext()) {
@@ -508,7 +510,7 @@ public class ChunkSerializer {
 
     private static Map<Structure, StructureStart> unpackStructureStart(StructurePieceSerializationContext structurePieceSerializationContext, CompoundTag compoundTag, long l) {
         Map<Structure, StructureStart> map = Maps.newHashMap();
-        Registry<Structure> registry = structurePieceSerializationContext.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY);
+        Registry<Structure> registry = structurePieceSerializationContext.registryAccess().registryOrThrow(Registries.STRUCTURE);
         CompoundTag compoundTag2 = compoundTag.getCompound("starts");
         Iterator var7 = compoundTag2.getAllKeys().iterator();
 
@@ -531,7 +533,7 @@ public class ChunkSerializer {
 
     private static Map<Structure, LongSet> unpackStructureReferences(RegistryAccess registryAccess, ChunkPos chunkPos, CompoundTag compoundTag) {
         Map<Structure, LongSet> map = Maps.newHashMap();
-        Registry<Structure> registry = registryAccess.registryOrThrow(Registry.STRUCTURE_REGISTRY);
+        Registry<Structure> registry = registryAccess.registryOrThrow(Registries.STRUCTURE);
         CompoundTag compoundTag2 = compoundTag.getCompound("References");
         Iterator var6 = compoundTag2.getAllKeys().iterator();
 

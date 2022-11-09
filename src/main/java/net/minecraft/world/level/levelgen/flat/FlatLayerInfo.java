@@ -3,7 +3,7 @@ package net.minecraft.world.level.levelgen.flat;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.BiFunction;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -11,7 +11,7 @@ import net.minecraft.world.level.dimension.DimensionType;
 
 public class FlatLayerInfo {
     public static final Codec<FlatLayerInfo> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Codec.intRange(0, DimensionType.Y_SIZE).fieldOf("height").forGetter(FlatLayerInfo::getHeight), Registry.BLOCK.byNameCodec().fieldOf("block").orElse(Blocks.AIR).forGetter((flatLayerInfo) -> {
+        return instance.group(Codec.intRange(0, DimensionType.Y_SIZE).fieldOf("height").forGetter(FlatLayerInfo::getHeight), BuiltInRegistries.BLOCK.byNameCodec().fieldOf("block").orElse(Blocks.AIR).forGetter((flatLayerInfo) -> {
             return flatLayerInfo.getBlockState().getBlock();
         })).apply(instance, (BiFunction)(FlatLayerInfo::new));
     });
@@ -33,7 +33,7 @@ public class FlatLayerInfo {
 
     public String toString() {
         String var10000 = this.height != 1 ? this.height + "*" : "";
-        return var10000 + Registry.BLOCK.getKey(this.block);
+        return var10000 + BuiltInRegistries.BLOCK.getKey(this.block);
     }
 }
 

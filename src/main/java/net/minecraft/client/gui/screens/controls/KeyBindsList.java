@@ -115,13 +115,13 @@ public class KeyBindsList extends ContainerObjectSelectionList<Entry> {
             this.name = component;
             this.changeButton = Button.builder(component, (button) -> {
                 KeyBindsList.this.keyBindsScreen.selectedKey = keyMapping;
-            }).bounds(0, 0, 75, 20).tooltip(Button.NO_TOOLTIP).createNarration((supplier) -> {
+            }).bounds(0, 0, 75, 20).createNarration((supplier) -> {
                 return keyMapping.isUnbound() ? Component.translatable("narrator.controls.unbound", component) : Component.translatable("narrator.controls.bound", component, supplier.get());
             }).build();
             this.resetButton = Button.builder(Component.translatable("controls.reset"), (button) -> {
                 KeyBindsList.this.minecraft.options.setKey(keyMapping, keyMapping.getDefaultKey());
                 KeyMapping.resetMapping();
-            }).bounds(0, 0, 50, 20).tooltip(Button.NO_TOOLTIP).createNarration((supplier) -> {
+            }).bounds(0, 0, 50, 20).createNarration((supplier) -> {
                 return Component.translatable("narrator.controls.reset", component);
             }).build();
         }

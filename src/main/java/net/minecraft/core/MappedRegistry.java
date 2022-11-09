@@ -26,20 +26,22 @@ import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 
-public class MappedRegistry<T> extends WritableRegistry<T> {
+public class MappedRegistry<T> implements WritableRegistry<T> {
     private static final Logger LOGGER = LogUtils.getLogger();
+    final ResourceKey<? extends Registry<T>> key;
     private final ObjectList<Holder.Reference<T>> byId;
     private final Object2IntMap<T> toId;
     private final Map<ResourceLocation, Holder.Reference<T>> byLocation;
     private final Map<ResourceKey<T>, Holder.Reference<T>> byKey;
     private final Map<T, Holder.Reference<T>> byValue;
     private final Map<T, Lifecycle> lifecycles;
-    private Lifecycle elementsLifecycle;
+    private Lifecycle registryLifecycle;
     private volatile Map<TagKey<T>, HolderSet.Named<T>> tags;
     private boolean frozen;
     @Nullable
@@ -47,13 +49,13 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
     @Nullable
     private List<Holder.Reference<T>> holdersInOrder;
     private int nextId;
+    private final HolderLookup.RegistryLookup<T> lookup;
 
     public MappedRegistry(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle) {
         this(resourceKey, lifecycle, false);
     }
 
     public MappedRegistry(ResourceKey<? extends Registry<T>> resourceKey, Lifecycle lifecycle, boolean bl) {
-        super(resourceKey, lifecycle);
         this.byId = new ObjectArrayList(256);
         this.toId = (Object2IntMap)Util.make(new Object2IntOpenCustomHashMap(Util.identityStrategy()), (object2IntOpenCustomHashMap) -> {
             object2IntOpenCustomHashMap.defaultReturnValue(-1);
@@ -63,11 +65,48 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         this.byValue = new IdentityHashMap();
         this.lifecycles = new IdentityHashMap();
         this.tags = new IdentityHashMap();
-        this.elementsLifecycle = lifecycle;
+        this.lookup = new HolderLookup.RegistryLookup<T>() {
+            public ResourceKey<? extends Registry<? extends T>> key() {
+                return MappedRegistry.this.key;
+            }
+
+            public Lifecycle registryLifecycle() {
+                return MappedRegistry.this.registryLifecycle();
+            }
+
+            public Optional<Holder.Reference<T>> get(ResourceKey<T> resourceKey) {
+                return MappedRegistry.this.getHolder(resourceKey);
+            }
+
+            public Stream<Holder.Reference<T>> listElements() {
+                return MappedRegistry.this.holders();
+            }
+
+            public Optional<HolderSet.Named<T>> get(TagKey<T> tagKey) {
+                return MappedRegistry.this.getTag(tagKey);
+            }
+
+            public Stream<HolderSet.Named<T>> listTags() {
+                return MappedRegistry.this.getTags().map(Pair::getSecond);
+            }
+        };
+        Bootstrap.checkBootstrapCalled(() -> {
+            return "registry " + resourceKey;
+        });
+        this.key = resourceKey;
+        this.registryLifecycle = lifecycle;
         if (bl) {
             this.unregisteredIntrusiveHolders = new IdentityHashMap();
         }
 
+    }
+
+    public ResourceKey<? extends Registry<T>> key() {
+        return this.key;
+    }
+
+    public String toString() {
+        return "Registry[" + this.key + " (" + this.registryLifecycle + ")]";
     }
 
     private List<Holder.Reference<T>> holdersInOrder() {
@@ -127,7 +166,7 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         }
 
         this.lifecycles.put(object, lifecycle);
-        this.elementsLifecycle = this.elementsLifecycle.add(lifecycle);
+        this.registryLifecycle = this.registryLifecycle.add(lifecycle);
         this.holdersInOrder = null;
         return reference2;
     }
@@ -187,8 +226,8 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
         return (Lifecycle)this.lifecycles.get(object);
     }
 
-    public Lifecycle elementsLifecycle() {
-        return this.elementsLifecycle;
+    public Lifecycle registryLifecycle() {
+        return this.registryLifecycle;
     }
 
     public Iterator<T> iterator() {
@@ -220,10 +259,6 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
 
     public Stream<Holder.Reference<T>> holders() {
         return this.holdersInOrder().stream();
-    }
-
-    public boolean isKnownTagName(TagKey<T> tagKey) {
-        return this.tags.containsKey(tagKey);
     }
 
     public Stream<Pair<TagKey<T>, HolderSet.Named<T>>> getTags() {
@@ -379,6 +414,14 @@ public class MappedRegistry<T> extends WritableRegistry<T> {
                 return MappedRegistry.this.getOrCreateTag(tagKey);
             }
         };
+    }
+
+    public HolderOwner<T> holderOwner() {
+        return this.lookup;
+    }
+
+    public HolderLookup.RegistryLookup<T> asLookup() {
+        return this.lookup;
     }
 }
 

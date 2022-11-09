@@ -5,6 +5,7 @@ import java.util.Iterator;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 
 public class StatType<T> implements Iterable<Stat<T>> {
@@ -40,7 +41,7 @@ public class StatType<T> implements Iterable<Stat<T>> {
     }
 
     public String getTranslationKey() {
-        String var10000 = Registry.STAT_TYPE.getKey(this).toString();
+        String var10000 = BuiltInRegistries.STAT_TYPE.getKey(this).toString();
         return "stat_type." + var10000.replace(':', '.');
     }
 

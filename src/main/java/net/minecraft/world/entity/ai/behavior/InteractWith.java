@@ -1,81 +1,49 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import com.google.common.collect.ImmutableMap;
+import com.mojang.datafixers.util.Function4;
 import java.util.Optional;
 import java.util.function.Predicate;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 
-public class InteractWith<E extends LivingEntity, T extends LivingEntity> extends Behavior<E> {
-    private final int maxDist;
-    private final float speedModifier;
-    private final EntityType<? extends T> type;
-    private final int interactionRangeSqr;
-    private final Predicate<T> targetFilter;
-    private final Predicate<E> selfFilter;
-    private final MemoryModuleType<T> memory;
-
-    public InteractWith(EntityType<? extends T> entityType, int i, Predicate<E> predicate, Predicate<T> predicate2, MemoryModuleType<T> memoryModuleType, float f, int j) {
-        super(ImmutableMap.of(MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED, MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryStatus.VALUE_PRESENT));
-        this.type = entityType;
-        this.speedModifier = f;
-        this.interactionRangeSqr = i * i;
-        this.maxDist = j;
-        this.targetFilter = predicate2;
-        this.selfFilter = predicate;
-        this.memory = memoryModuleType;
-    }
-
-    public static <T extends LivingEntity> InteractWith<LivingEntity, T> of(EntityType<? extends T> entityType, int i, MemoryModuleType<T> memoryModuleType, float f, int j) {
-        return new InteractWith(entityType, i, (livingEntity) -> {
+public class InteractWith {
+    public static <T extends LivingEntity> BehaviorControl<LivingEntity> of(EntityType<? extends T> entityType, int i, MemoryModuleType<T> memoryModuleType, float f, int j) {
+        return of(entityType, i, (livingEntity) -> {
             return true;
         }, (livingEntity) -> {
             return true;
         }, memoryModuleType, f, j);
     }
 
-    public static <T extends LivingEntity> InteractWith<LivingEntity, T> of(EntityType<? extends T> entityType, int i, Predicate<T> predicate, MemoryModuleType<T> memoryModuleType, float f, int j) {
-        return new InteractWith(entityType, i, (livingEntity) -> {
-            return true;
-        }, predicate, memoryModuleType, f, j);
-    }
-
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, E livingEntity) {
-        return this.selfFilter.test(livingEntity) && this.seesAtLeastOneValidTarget(livingEntity);
-    }
-
-    private boolean seesAtLeastOneValidTarget(E livingEntity) {
-        NearestVisibleLivingEntities nearestVisibleLivingEntities = (NearestVisibleLivingEntities)livingEntity.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get();
-        return nearestVisibleLivingEntities.contains(this::isTargetValid);
-    }
-
-    private boolean isTargetValid(LivingEntity livingEntity) {
-        return this.type.equals(livingEntity.getType()) && this.targetFilter.test(livingEntity);
-    }
-
-    protected void start(ServerLevel serverLevel, E livingEntity, long l) {
-        Brain<?> brain = livingEntity.getBrain();
-        Optional<NearestVisibleLivingEntities> optional = brain.getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
-        if (!optional.isEmpty()) {
-            NearestVisibleLivingEntities nearestVisibleLivingEntities = (NearestVisibleLivingEntities)optional.get();
-            nearestVisibleLivingEntities.findClosest((livingEntity2) -> {
-                return this.canInteract(livingEntity, livingEntity2);
-            }).ifPresent((livingEntityx) -> {
-                brain.setMemory(this.memory, (Object)livingEntityx);
-                brain.setMemory(MemoryModuleType.LOOK_TARGET, (Object)(new EntityTracker(livingEntityx, true)));
-                brain.setMemory(MemoryModuleType.WALK_TARGET, (Object)(new WalkTarget(new EntityTracker(livingEntityx, false), this.speedModifier, this.maxDist)));
-            });
-        }
-    }
-
-    private boolean canInteract(E livingEntity, LivingEntity livingEntity2) {
-        return this.type.equals(livingEntity2.getType()) && livingEntity2.distanceToSqr(livingEntity) <= (double)this.interactionRangeSqr && this.targetFilter.test(livingEntity2);
+    public static <E extends LivingEntity, T extends LivingEntity> BehaviorControl<E> of(EntityType<? extends T> entityType, int i, Predicate<E> predicate, Predicate<T> predicate2, MemoryModuleType<T> memoryModuleType, float f, int j) {
+        int k = i * i;
+        Predicate<LivingEntity> predicate3 = (livingEntity) -> {
+            return entityType.equals(livingEntity.getType()) && predicate2.test(livingEntity);
+        };
+        return BehaviorBuilder.create((instance) -> {
+            return instance.group(instance.registered(memoryModuleType), instance.registered(MemoryModuleType.LOOK_TARGET), instance.absent(MemoryModuleType.WALK_TARGET), instance.present(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)).apply(instance, (Function4)((memoryAccessor, memoryAccessor2, memoryAccessor3, memoryAccessor4) -> {
+                return (serverLevel, livingEntity, l) -> {
+                    NearestVisibleLivingEntities nearestVisibleLivingEntities = (NearestVisibleLivingEntities)instance.get(memoryAccessor4);
+                    if (predicate.test(livingEntity) && nearestVisibleLivingEntities.contains(predicate3)) {
+                        Optional<LivingEntity> optional = nearestVisibleLivingEntities.findClosest((livingEntity2) -> {
+                            return livingEntity2.distanceToSqr(livingEntity) <= (double)k && predicate3.test(livingEntity2);
+                        });
+                        optional.ifPresent((livingEntityx) -> {
+                            memoryAccessor.set(livingEntityx);
+                            memoryAccessor2.set(new EntityTracker(livingEntityx, true));
+                            memoryAccessor3.set(new WalkTarget(new EntityTracker(livingEntityx, false), f, j));
+                        });
+                        return true;
+                    } else {
+                        return false;
+                    }
+                };
+            }));
+        });
     }
 }
 

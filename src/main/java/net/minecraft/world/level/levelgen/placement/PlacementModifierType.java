@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.placement;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public interface PlacementModifierType<P extends PlacementModifier> {
     PlacementModifierType<BlockPredicateFilter> BLOCK_PREDICATE_FILTER = register("block_predicate_filter", BlockPredicateFilter.CODEC);
@@ -23,7 +24,7 @@ public interface PlacementModifierType<P extends PlacementModifier> {
     Codec<P> codec();
 
     private static <P extends PlacementModifier> PlacementModifierType<P> register(String string, Codec<P> codec) {
-        return (PlacementModifierType)Registry.register(Registry.PLACEMENT_MODIFIERS, (String)string, () -> {
+        return (PlacementModifierType)Registry.register(BuiltInRegistries.PLACEMENT_MODIFIER_TYPE, (String)string, () -> {
             return codec;
         });
     }

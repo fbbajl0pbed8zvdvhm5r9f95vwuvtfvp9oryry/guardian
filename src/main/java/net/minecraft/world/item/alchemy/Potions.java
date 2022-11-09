@@ -1,6 +1,7 @@
 package net.minecraft.world.item.alchemy;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 
@@ -50,7 +51,7 @@ public class Potions {
     public static final Potion LONG_SLOW_FALLING;
 
     private static Potion register(String string, Potion potion) {
-        return (Potion)Registry.register(Registry.POTION, (String)string, potion);
+        return (Potion)Registry.register(BuiltInRegistries.POTION, (String)string, potion);
     }
 
     static {

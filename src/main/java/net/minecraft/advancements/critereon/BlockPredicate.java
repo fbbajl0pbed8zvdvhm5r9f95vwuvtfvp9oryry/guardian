@@ -10,7 +10,8 @@ import java.util.Iterator;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
@@ -76,7 +77,7 @@ public class BlockPredicate {
                 while(var6.hasNext()) {
                     JsonElement jsonElement2 = (JsonElement)var6.next();
                     ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.convertToString(jsonElement2, "block"));
-                    builder.add((Object)((Block)Registry.BLOCK.getOptional(resourceLocation).orElseThrow(() -> {
+                    builder.add((Object)((Block)BuiltInRegistries.BLOCK.getOptional(resourceLocation).orElseThrow(() -> {
                         return new JsonSyntaxException("Unknown block id '" + resourceLocation + "'");
                     })));
                 }
@@ -87,7 +88,7 @@ public class BlockPredicate {
             TagKey<Block> tagKey = null;
             if (jsonObject.has("tag")) {
                 ResourceLocation resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(jsonObject, "tag"));
-                tagKey = TagKey.create(Registry.BLOCK_REGISTRY, resourceLocation2);
+                tagKey = TagKey.create(Registries.BLOCK, resourceLocation2);
             }
 
             StatePropertiesPredicate statePropertiesPredicate = StatePropertiesPredicate.fromJson(jsonObject.get("state"));
@@ -108,7 +109,7 @@ public class BlockPredicate {
 
                 while(var3.hasNext()) {
                     Block block = (Block)var3.next();
-                    jsonArray.add(Registry.BLOCK.getKey(block).toString());
+                    jsonArray.add(BuiltInRegistries.BLOCK.getKey(block).toString());
                 }
 
                 jsonObject.add("blocks", jsonArray);

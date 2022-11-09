@@ -30,6 +30,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
@@ -82,7 +83,7 @@ public class WorldGenSettingsComponent implements Renderable {
 
     private static Optional<Holder<WorldPreset>> findPreset(WorldCreationContext worldCreationContext, Optional<ResourceKey<WorldPreset>> optional) {
         return optional.flatMap((resourceKey) -> {
-            return worldCreationContext.worldgenLoadContext().registryOrThrow(Registry.WORLD_PRESET_REGISTRY).getHolder(resourceKey);
+            return worldCreationContext.worldgenLoadContext().registryOrThrow(Registries.WORLD_PRESET).getHolder(resourceKey);
         });
     }
 
@@ -105,7 +106,7 @@ public class WorldGenSettingsComponent implements Renderable {
             });
         }));
         this.featuresButton.visible = false;
-        Registry<WorldPreset> registry = this.settings.worldgenLoadContext().registryOrThrow(Registry.WORLD_PRESET_REGISTRY);
+        Registry<WorldPreset> registry = this.settings.worldgenLoadContext().registryOrThrow(Registries.WORLD_PRESET);
         List<Holder<WorldPreset>> list = (List)getNonEmptyList(registry, WorldPresetTags.NORMAL).orElseGet(() -> {
             return (List)registry.holders().collect(Collectors.toUnmodifiableList());
         });

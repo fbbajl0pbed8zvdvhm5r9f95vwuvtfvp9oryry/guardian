@@ -20,7 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.QuartPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -105,7 +105,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
                 });
             }, (preset) -> {
                 return DataResult.success(preset.name);
-            }).fieldOf("preset").stable().forGetter(PresetInstance::preset), RegistryOps.retrieveGetter(Registry.BIOME_REGISTRY)).apply(instance, (App)instance.stable(PresetInstance::new));
+            }).fieldOf("preset").stable().forGetter(PresetInstance::preset), RegistryOps.retrieveGetter(Registries.BIOME)).apply(instance, (App)instance.stable(PresetInstance::new));
         });
 
         PresetInstance(Preset preset, HolderGetter<Biome> holderGetter) {

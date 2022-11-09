@@ -13,7 +13,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.EnchantedBookItem;
@@ -89,7 +89,7 @@ public class SetEnchantmentsFunction extends LootItemConditionalFunction {
             super.serialize(jsonObject, (LootItemConditionalFunction)setEnchantmentsFunction, jsonSerializationContext);
             JsonObject jsonObject2 = new JsonObject();
             setEnchantmentsFunction.enchantments.forEach((enchantment, numberProvider) -> {
-                ResourceLocation resourceLocation = Registry.ENCHANTMENT.getKey(enchantment);
+                ResourceLocation resourceLocation = BuiltInRegistries.ENCHANTMENT.getKey(enchantment);
                 if (resourceLocation == null) {
                     throw new IllegalArgumentException("Don't know how to serialize enchantment " + enchantment);
                 } else {
@@ -110,7 +110,7 @@ public class SetEnchantmentsFunction extends LootItemConditionalFunction {
                     Map.Entry<String, JsonElement> entry = (Map.Entry)var6.next();
                     String string = (String)entry.getKey();
                     JsonElement jsonElement = (JsonElement)entry.getValue();
-                    Enchantment enchantment = (Enchantment)Registry.ENCHANTMENT.getOptional(new ResourceLocation(string)).orElseThrow(() -> {
+                    Enchantment enchantment = (Enchantment)BuiltInRegistries.ENCHANTMENT.getOptional(new ResourceLocation(string)).orElseThrow(() -> {
                         return new JsonSyntaxException("Unknown enchantment '" + string + "'");
                     });
                     NumberProvider numberProvider = (NumberProvider)jsonDeserializationContext.deserialize(jsonElement, NumberProvider.class);

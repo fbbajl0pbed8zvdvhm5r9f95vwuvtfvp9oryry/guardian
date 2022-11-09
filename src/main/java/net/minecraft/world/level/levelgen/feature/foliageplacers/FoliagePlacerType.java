@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.feature.foliageplacers;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class FoliagePlacerType<P extends FoliagePlacer> {
     public static final FoliagePlacerType<BlobFoliagePlacer> BLOB_FOLIAGE_PLACER;
@@ -17,7 +18,7 @@ public class FoliagePlacerType<P extends FoliagePlacer> {
     private final Codec<P> codec;
 
     private static <P extends FoliagePlacer> FoliagePlacerType<P> register(String string, Codec<P> codec) {
-        return (FoliagePlacerType)Registry.register(Registry.FOLIAGE_PLACER_TYPES, (String)string, new FoliagePlacerType(codec));
+        return (FoliagePlacerType)Registry.register(BuiltInRegistries.FOLIAGE_PLACER_TYPE, (String)string, new FoliagePlacerType(codec));
     }
 
     private FoliagePlacerType(Codec<P> codec) {

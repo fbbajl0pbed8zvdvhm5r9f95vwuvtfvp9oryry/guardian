@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.structure.pieces;
 
 import java.util.Locale;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
@@ -83,7 +84,7 @@ public interface StructurePieceType {
     StructurePiece load(StructurePieceSerializationContext var1, CompoundTag var2);
 
     private static StructurePieceType setFullContextPieceId(StructurePieceType structurePieceType, String string) {
-        return (StructurePieceType)Registry.register(Registry.STRUCTURE_PIECE, (String)string.toLowerCase(Locale.ROOT), structurePieceType);
+        return (StructurePieceType)Registry.register(BuiltInRegistries.STRUCTURE_PIECE, (String)string.toLowerCase(Locale.ROOT), structurePieceType);
     }
 
     private static StructurePieceType setPieceId(ContextlessType contextlessType, String string) {

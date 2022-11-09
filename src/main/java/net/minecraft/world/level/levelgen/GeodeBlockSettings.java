@@ -4,7 +4,7 @@ import com.mojang.datafixers.util.Function8;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.block.Block;
@@ -33,9 +33,9 @@ public class GeodeBlockSettings {
             return geodeBlockSettings.outerLayerProvider;
         }), ExtraCodecs.nonEmptyList(BlockState.CODEC.listOf()).fieldOf("inner_placements").forGetter((geodeBlockSettings) -> {
             return geodeBlockSettings.innerPlacements;
-        }), TagKey.hashedCodec(Registry.BLOCK_REGISTRY).fieldOf("cannot_replace").forGetter((geodeBlockSettings) -> {
+        }), TagKey.hashedCodec(Registries.BLOCK).fieldOf("cannot_replace").forGetter((geodeBlockSettings) -> {
             return geodeBlockSettings.cannotReplace;
-        }), TagKey.hashedCodec(Registry.BLOCK_REGISTRY).fieldOf("invalid_blocks").forGetter((geodeBlockSettings) -> {
+        }), TagKey.hashedCodec(Registries.BLOCK).fieldOf("invalid_blocks").forGetter((geodeBlockSettings) -> {
             return geodeBlockSettings.invalidBlocks;
         })).apply(instance, (Function8)(GeodeBlockSettings::new));
     });

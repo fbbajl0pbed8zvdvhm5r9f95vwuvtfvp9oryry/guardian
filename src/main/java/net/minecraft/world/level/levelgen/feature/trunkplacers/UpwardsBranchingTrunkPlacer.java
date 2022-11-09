@@ -9,8 +9,8 @@ import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.LevelSimulatedReader;
@@ -27,7 +27,7 @@ public class UpwardsBranchingTrunkPlacer extends TrunkPlacer {
             return upwardsBranchingTrunkPlacer.placeBranchPerLogProbability;
         }), IntProvider.NON_NEGATIVE_CODEC.fieldOf("extra_branch_length").forGetter((upwardsBranchingTrunkPlacer) -> {
             return upwardsBranchingTrunkPlacer.extraBranchLength;
-        }), RegistryCodecs.homogeneousList(Registry.BLOCK_REGISTRY).fieldOf("can_grow_through").forGetter((upwardsBranchingTrunkPlacer) -> {
+        }), RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("can_grow_through").forGetter((upwardsBranchingTrunkPlacer) -> {
             return upwardsBranchingTrunkPlacer.canGrowThrough;
         }))).apply(instance, (Function7)(UpwardsBranchingTrunkPlacer::new));
     });

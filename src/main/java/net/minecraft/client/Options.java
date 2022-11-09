@@ -48,6 +48,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.renderer.GpuWarnlistManager;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundEngine;
@@ -64,7 +65,6 @@ import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -143,6 +143,7 @@ public class Options {
     private final OptionInstance<Boolean> rawMouseInput;
     public int glDebugVerbosity;
     private final OptionInstance<Boolean> autoJump;
+    private final OptionInstance<Boolean> operatorItemsTab;
     private final OptionInstance<Boolean> autoSuggestions;
     private final OptionInstance<Boolean> chatColors;
     private final OptionInstance<Boolean> chatLinks;
@@ -345,6 +346,10 @@ public class Options {
 
     public OptionInstance<Boolean> autoJump() {
         return this.autoJump;
+    }
+
+    public OptionInstance<Boolean> operatorItemsTab() {
+        return this.operatorItemsTab;
     }
 
     public OptionInstance<Boolean> autoSuggestions() {
@@ -562,28 +567,23 @@ public class Options {
             }
 
         });
-        this.graphicsMode = new OptionInstance("options.graphics", (minecraftx) -> {
-            List<FormattedCharSequence> list = OptionInstance.splitTooltip(minecraftx, GRAPHICS_TOOLTIP_FAST);
-            List<FormattedCharSequence> list2 = OptionInstance.splitTooltip(minecraftx, GRAPHICS_TOOLTIP_FANCY);
-            List<FormattedCharSequence> list3 = OptionInstance.splitTooltip(minecraftx, GRAPHICS_TOOLTIP_FABULOUS);
-            return (graphicsStatus) -> {
-                List var10000;
-                switch (graphicsStatus) {
-                    case FANCY:
-                        var10000 = list2;
-                        break;
-                    case FAST:
-                        var10000 = list;
-                        break;
-                    case FABULOUS:
-                        var10000 = list3;
-                        break;
-                    default:
-                        throw new IncompatibleClassChangeError();
-                }
+        this.graphicsMode = new OptionInstance("options.graphics", (graphicsStatus) -> {
+            Tooltip var10000;
+            switch (graphicsStatus) {
+                case FANCY:
+                    var10000 = Tooltip.create(GRAPHICS_TOOLTIP_FANCY);
+                    break;
+                case FAST:
+                    var10000 = Tooltip.create(GRAPHICS_TOOLTIP_FAST);
+                    break;
+                case FABULOUS:
+                    var10000 = Tooltip.create(GRAPHICS_TOOLTIP_FABULOUS);
+                    break;
+                default:
+                    throw new IncompatibleClassChangeError();
+            }
 
-                return var10000;
-            };
+            return var10000;
         }, (component, graphicsStatus) -> {
             MutableComponent mutableComponent = Component.translatable(graphicsStatus.getKey());
             return graphicsStatus == GraphicsStatus.FABULOUS ? mutableComponent.withStyle(ChatFormatting.ITALIC) : mutableComponent;
@@ -615,28 +615,23 @@ public class Options {
         }, Either::right).xmap(AmbientOcclusionStatus::byId, AmbientOcclusionStatus::getId)), AmbientOcclusionStatus.MAX, (ambientOcclusionStatus) -> {
             Minecraft.getInstance().levelRenderer.allChanged();
         });
-        this.prioritizeChunkUpdates = new OptionInstance("options.prioritizeChunkUpdates", (minecraftx) -> {
-            List<FormattedCharSequence> list = OptionInstance.splitTooltip(minecraftx, PRIORITIZE_CHUNK_TOOLTIP_NONE);
-            List<FormattedCharSequence> list2 = OptionInstance.splitTooltip(minecraftx, PRIORITIZE_CHUNK_TOOLTIP_PLAYER_AFFECTED);
-            List<FormattedCharSequence> list3 = OptionInstance.splitTooltip(minecraftx, PRIORITIZE_CHUNK_TOOLTIP_NEARBY);
-            return (prioritizeChunkUpdates) -> {
-                List var10000;
-                switch (prioritizeChunkUpdates) {
-                    case NONE:
-                        var10000 = list;
-                        break;
-                    case PLAYER_AFFECTED:
-                        var10000 = list2;
-                        break;
-                    case NEARBY:
-                        var10000 = list3;
-                        break;
-                    default:
-                        throw new IncompatibleClassChangeError();
-                }
+        this.prioritizeChunkUpdates = new OptionInstance("options.prioritizeChunkUpdates", (prioritizeChunkUpdates) -> {
+            Tooltip var10000;
+            switch (prioritizeChunkUpdates) {
+                case NONE:
+                    var10000 = Tooltip.create(PRIORITIZE_CHUNK_TOOLTIP_NONE);
+                    break;
+                case PLAYER_AFFECTED:
+                    var10000 = Tooltip.create(PRIORITIZE_CHUNK_TOOLTIP_PLAYER_AFFECTED);
+                    break;
+                case NEARBY:
+                    var10000 = Tooltip.create(PRIORITIZE_CHUNK_TOOLTIP_NEARBY);
+                    break;
+                default:
+                    throw new IncompatibleClassChangeError();
+            }
 
-                return var10000;
-            };
+            return var10000;
         }, OptionInstance.forOptionEnum(), new OptionInstance.Enum(Arrays.asList(PrioritizeChunkUpdates.values()), Codec.INT.xmap(PrioritizeChunkUpdates::byId, PrioritizeChunkUpdates::getId)), PrioritizeChunkUpdates.NONE, (prioritizeChunkUpdates) -> {
         });
         this.resourcePacks = Lists.newArrayList();
@@ -723,6 +718,7 @@ public class Options {
         });
         this.glDebugVerbosity = 1;
         this.autoJump = OptionInstance.createBoolean("options.autoJump", true);
+        this.operatorItemsTab = OptionInstance.createBoolean("options.operatorItemsTab", false);
         this.autoSuggestions = OptionInstance.createBoolean("options.autoSuggestCommands", true);
         this.chatColors = OptionInstance.createBoolean("options.chat.color", true);
         this.chatLinks = OptionInstance.createBoolean("options.chat.links", true);
@@ -760,12 +756,8 @@ public class Options {
 
         });
         this.showSubtitles = OptionInstance.createBoolean("options.showSubtitles", false);
-        this.directionalAudio = OptionInstance.createBoolean("options.directionalAudio", (minecraftx) -> {
-            List<FormattedCharSequence> list = OptionInstance.splitTooltip(minecraftx, DIRECTIONAL_AUDIO_TOOLTIP_ON);
-            List<FormattedCharSequence> list2 = OptionInstance.splitTooltip(minecraftx, DIRECTIONAL_AUDIO_TOOLTIP_OFF);
-            return (boolean_) -> {
-                return boolean_ ? list : list2;
-            };
+        this.directionalAudio = OptionInstance.createBoolean("options.directionalAudio", (boolean_) -> {
+            return boolean_ ? Tooltip.create(DIRECTIONAL_AUDIO_TOOLTIP_ON) : Tooltip.create(DIRECTIONAL_AUDIO_TOOLTIP_OFF);
         }, false, (boolean_) -> {
             SoundManager soundManager = Minecraft.getInstance().getSoundManager();
             soundManager.reload();
@@ -939,6 +931,7 @@ public class Options {
 
     private void processOptions(FieldAccess fieldAccess) {
         fieldAccess.process("autoJump", this.autoJump);
+        fieldAccess.process("operatorItemsTab", this.operatorItemsTab);
         fieldAccess.process("autoSuggestions", this.autoSuggestions);
         fieldAccess.process("chatColors", this.chatColors);
         fieldAccess.process("chatLinks", this.chatLinks);

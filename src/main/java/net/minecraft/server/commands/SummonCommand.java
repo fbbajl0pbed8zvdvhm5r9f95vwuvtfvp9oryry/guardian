@@ -14,7 +14,7 @@ import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -34,7 +34,7 @@ public class SummonCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("summon").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
-        })).then(((RequiredArgumentBuilder)Commands.argument("entity", ResourceArgument.resource(commandBuildContext, Registry.ENTITY_TYPE_REGISTRY)).suggests(SuggestionProviders.SUMMONABLE_ENTITIES).executes((commandContext) -> {
+        })).then(((RequiredArgumentBuilder)Commands.argument("entity", ResourceArgument.resource(commandBuildContext, Registries.ENTITY_TYPE)).suggests(SuggestionProviders.SUMMONABLE_ENTITIES).executes((commandContext) -> {
             return spawnEntity((CommandSourceStack)commandContext.getSource(), ResourceArgument.getSummonableEntityType(commandContext, "entity"), ((CommandSourceStack)commandContext.getSource()).getPosition(), new CompoundTag(), true);
         })).then(((RequiredArgumentBuilder)Commands.argument("pos", Vec3Argument.vec3()).executes((commandContext) -> {
             return spawnEntity((CommandSourceStack)commandContext.getSource(), ResourceArgument.getSummonableEntityType(commandContext, "entity"), Vec3Argument.getVec3(commandContext, "pos"), new CompoundTag(), true);

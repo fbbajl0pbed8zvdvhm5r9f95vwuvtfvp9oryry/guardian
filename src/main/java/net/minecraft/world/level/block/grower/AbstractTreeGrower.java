@@ -4,7 +4,7 @@ import java.util.Iterator;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -23,7 +23,7 @@ public abstract class AbstractTreeGrower {
         if (resourceKey == null) {
             return false;
         } else {
-            Holder<ConfiguredFeature<?, ?>> holder = (Holder)serverLevel.registryAccess().registryOrThrow(Registry.CONFIGURED_FEATURE_REGISTRY).getHolder(resourceKey).orElse((Object)null);
+            Holder<ConfiguredFeature<?, ?>> holder = (Holder)serverLevel.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).getHolder(resourceKey).orElse((Object)null);
             if (holder == null) {
                 return false;
             } else {
