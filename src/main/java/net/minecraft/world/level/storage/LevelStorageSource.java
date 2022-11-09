@@ -94,7 +94,7 @@ public class LevelStorageSource {
         this.fixerUpper = dataFixer;
 
         try {
-            Files.createDirectories(Files.exists(path) ? path.toRealPath() : path);
+            FileUtil.createDirectoriesSafe(path);
         } catch (IOException iOException) {
             throw new RuntimeException(iOException);
         }
@@ -524,7 +524,7 @@ public class LevelStorageSource {
             Path path = LevelStorageSource.this.getBackupPath();
 
             try {
-                Files.createDirectories(Files.exists(path) ? path.toRealPath() : path);
+                FileUtil.createDirectoriesSafe(path);
             } catch (IOException iOException) {
                 throw new RuntimeException(iOException);
             }

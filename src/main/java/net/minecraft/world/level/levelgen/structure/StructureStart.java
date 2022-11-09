@@ -5,6 +5,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
@@ -43,7 +44,7 @@ public final class StructureStart {
             return INVALID_START;
         }
 
-        Registry<Structure> registry = structurePieceSerializationContext.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY);
+        Registry<Structure> registry = structurePieceSerializationContext.registryAccess().registryOrThrow(Registries.STRUCTURE);
         Structure structure = registry.get(new ResourceLocation(string));
         if (structure == null) {
             LOGGER.error("Unknown stucture id: {}", string);
@@ -105,7 +106,7 @@ public final class StructureStart {
         CompoundTag compoundTag = new CompoundTag();
         if (this.isValid()) {
             compoundTag.putString(
-                "id", structurePieceSerializationContext.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY).getKey(this.structure).toString()
+                "id", structurePieceSerializationContext.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(this.structure).toString()
             );
             compoundTag.putInt("ChunkX", chunkPos.x);
             compoundTag.putInt("ChunkZ", chunkPos.z);

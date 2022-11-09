@@ -6,7 +6,7 @@ import com.google.common.collect.ImmutableMap.Builder;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
@@ -28,7 +28,7 @@ public class BlockEntityRenderers {
                     builder.put((BlockEntityType<?>)blockEntityType, blockEntityRendererProvider.create(context));
                 } catch (Exception exception) {
                     throw new IllegalStateException(
-                        "Failed to create model for " + Registry.BLOCK_ENTITY_TYPE.getKey((BlockEntityType<?>)blockEntityType), exception
+                        "Failed to create model for " + BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey((BlockEntityType<?>)blockEntityType), exception
                     );
                 }
             }

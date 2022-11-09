@@ -48,7 +48,6 @@ public class PiglinRenderer extends HumanoidMobRenderer<Mob, PiglinModel<Mob>> {
         return piglinModel;
     }
 
-    @Override
     public ResourceLocation getTextureLocation(Mob mob) {
         ResourceLocation resourceLocation = TEXTURES.get(mob.getType());
         if (resourceLocation == null) {

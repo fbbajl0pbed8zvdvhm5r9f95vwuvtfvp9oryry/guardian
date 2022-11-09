@@ -551,7 +551,7 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     @Nullable
     public PlayerRideableJumping jumpableVehicle() {
-        return this.getVehicle() instanceof PlayerRideableJumping playerRideableJumping && playerRideableJumping.canJump() ? playerRideableJumping : null;
+        return this.getVehicle() instanceof PlayerRideableJumping playerRideableJumping && playerRideableJumping.canJump(this) ? playerRideableJumping : null;
     }
 
     public float getJumpRidingScale() {

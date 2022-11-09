@@ -1,6 +1,7 @@
 package net.minecraft.world.item.alchemy;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 
@@ -77,7 +78,7 @@ public class Potions {
     );
 
     private static Potion register(String string, Potion potion) {
-        return Registry.register(Registry.POTION, string, potion);
+        return Registry.register(BuiltInRegistries.POTION, string, potion);
     }
 }
 
