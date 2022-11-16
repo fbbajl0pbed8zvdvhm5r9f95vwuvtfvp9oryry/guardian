@@ -35,7 +35,7 @@ public interface StructureProcessorType<P extends StructureProcessor> {
             ),
             Either::left
         );
-    Codec<RegistryEntry<StructureProcessorList>> REGISTRY_CODEC = RegistryElementCodec.of(RegistryKeys.PROCESSOR_LIST_WORLDGEN, PROCESSORS_CODEC);
+    Codec<RegistryEntry<StructureProcessorList>> REGISTRY_CODEC = RegistryElementCodec.of(RegistryKeys.PROCESSOR_LIST, PROCESSORS_CODEC);
 
     Codec<P> codec();
 

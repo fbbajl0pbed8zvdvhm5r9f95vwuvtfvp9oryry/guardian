@@ -12,10 +12,6 @@ import net.minecraft.util.math.Vec3d;
 
 public final class StatusEffectUtil {
     public static String durationToString(StatusEffectInstance effect, float multiplier) {
-        if (effect.isPermanent()) {
-            return "**:**";
-        }
-
         int i = MathHelper.floor(effect.getDuration() * multiplier);
         return StringHelper.formatTicks(i);
     }

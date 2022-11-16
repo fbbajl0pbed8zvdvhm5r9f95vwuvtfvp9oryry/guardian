@@ -6,6 +6,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.stat.Stats;
 import net.minecraft.state.StateManager;
@@ -32,18 +33,30 @@ public class NoteBlock extends Block {
         this.setDefaultState(this.stateManager.getDefaultState().with(INSTRUMENT, Instrument.HARP).with(NOTE, 0).with(POWERED, false));
     }
 
+    private static boolean areMobHeadSoundsEnabled(WorldAccess world) {
+        return world.getEnabledFeatures().contains(FeatureFlags.UPDATE_1_20);
+    }
+
+    private BlockState getStateWithInstrument(WorldAccess world, BlockPos pos, BlockState state) {
+        if (areMobHeadSoundsEnabled(world)) {
+            BlockState blockState = world.getBlockState(pos.up());
+            return state.with(INSTRUMENT, Instrument.fromAboveState(blockState).orElseGet(() -> Instrument.fromBelowState(world.getBlockState(pos.down()))));
+        } else {
+            return state.with(INSTRUMENT, Instrument.fromBelowState(world.getBlockState(pos.down())));
+        }
+    }
+
     @Override
     public BlockState getPlacementState(ItemPlacementContext ctx) {
-        return this.getDefaultState().with(INSTRUMENT, Instrument.fromBlockState(ctx.getWorld().getBlockState(ctx.getBlockPos().down())));
+        return this.getStateWithInstrument(ctx.getWorld(), ctx.getBlockPos(), this.getDefaultState());
     }
 
     @Override
     public BlockState getStateForNeighborUpdate(
         BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos
     ) {
-        return direction == Direction.DOWN
-            ? state.with(INSTRUMENT, Instrument.fromBlockState(neighborState))
-            : super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
+        boolean bl = areMobHeadSoundsEnabled(world) ? direction.getAxis() == Direction.Axis.Y : direction == Direction.DOWN;
+        return bl ? this.getStateWithInstrument(world, pos, state) : super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
     }
 
     @Override
@@ -51,15 +64,15 @@ public class NoteBlock extends Block {
         boolean bl = world.isReceivingRedstonePower(pos);
         if (bl != state.get(POWERED)) {
             if (bl) {
-                this.playNote(null, world, pos);
+                this.playNote(null, state, world, pos);
             }
 
             world.setBlockState(pos, state.with(POWERED, bl), Block.NOTIFY_ALL);
         }
     }
 
-    private void playNote(@Nullable Entity entity, World world, BlockPos pos) {
-        if (world.getBlockState(pos.up()).isAir()) {
+    private void playNote(@Nullable Entity entity, BlockState state, World world, BlockPos pos) {
+        if (this.isInstrumentMobHead(state) || world.getBlockState(pos.up()).isAir()) {
             world.addSyncedBlockEvent(pos, this, 0, 0);
             world.emitGameEvent(entity, GameEvent.NOTE_BLOCK_PLAY, pos);
         }
@@ -73,7 +86,7 @@ public class NoteBlock extends Block {
 
         state = state.cycle(NOTE);
         world.setBlockState(pos, state, Block.NOTIFY_ALL);
-        this.playNote(player, world, pos);
+        this.playNote(player, state, world, pos);
         player.incrementStat(Stats.TUNE_NOTEBLOCK);
         return ActionResult.CONSUME;
     }
@@ -81,17 +94,27 @@ public class NoteBlock extends Block {
     @Override
     public void onBlockBreakStart(BlockState state, World world, BlockPos pos, PlayerEntity player) {
         if (!world.isClient) {
-            this.playNote(player, world, pos);
+            this.playNote(player, state, world, pos);
             player.incrementStat(Stats.PLAY_NOTEBLOCK);
         }
     }
 
+    private boolean isInstrumentMobHead(BlockState state) {
+        return state.get(INSTRUMENT).isMobHead();
+    }
+
     @Override
     public boolean onSyncedBlockEvent(BlockState state, World world, BlockPos pos, int type, int data) {
-        int i = state.get(NOTE);
-        float f = (float)Math.pow(2.0, (i - 12) / 12.0);
+        float f;
+        if (!this.isInstrumentMobHead(state)) {
+            int i = state.get(NOTE);
+            f = (float)Math.pow(2.0, (i - 12) / 12.0);
+            world.addParticle(ParticleTypes.NOTE, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, i / 24.0, 0.0, 0.0);
+        } else {
+            f = 1.0F;
+        }
+
         world.playSound((PlayerEntity)null, pos, state.get(INSTRUMENT).getSound(), SoundCategory.RECORDS, 3.0F, f);
-        world.addParticle(ParticleTypes.NOTE, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, i / 24.0, 0.0, 0.0);
         return true;
     }
 

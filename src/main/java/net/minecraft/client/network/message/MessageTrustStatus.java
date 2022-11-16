@@ -17,11 +17,11 @@ public enum MessageTrustStatus implements StringIdentifiable {
     MODIFIED("modified"),
     NOT_SECURE("not_secure");
 
-    public static final com.mojang.serialization.Codec<MessageTrustStatus> field_40801 = StringIdentifiable.createCodec(MessageTrustStatus::values);
-    private final String field_40802;
+    public static final com.mojang.serialization.Codec<MessageTrustStatus> CODEC = StringIdentifiable.createCodec(MessageTrustStatus::values);
+    private final String id;
 
-    MessageTrustStatus(String string) {
-        this.field_40802 = string;
+    MessageTrustStatus(String id) {
+        this.id = id;
     }
 
     public static MessageTrustStatus getStatus(SignedMessage message, Text decorated, Instant receptionTimestamp) {
@@ -64,7 +64,7 @@ public enum MessageTrustStatus implements StringIdentifiable {
 
     @Override
     public String asString() {
-        return this.field_40802;
+        return this.id;
     }
 }
 

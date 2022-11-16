@@ -74,7 +74,7 @@ public class BiomeTags {
     }
 
     private static TagKey<Biome> of(String id) {
-        return TagKey.of(RegistryKeys.BIOME_WORLDGEN, new Identifier(id));
+        return TagKey.of(RegistryKeys.BIOME, new Identifier(id));
     }
 }
 

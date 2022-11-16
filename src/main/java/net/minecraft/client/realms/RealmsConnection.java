@@ -64,6 +64,8 @@ public class RealmsConnection {
                                     minecraftClient,
                                     server.createServerInfo(string),
                                     RealmsConnection.this.onlineScreen,
+                                    false,
+                                    null,
                                     status -> {}
                                 )
                             );

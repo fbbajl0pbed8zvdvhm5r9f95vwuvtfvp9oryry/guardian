@@ -38,7 +38,7 @@ public abstract class LargeTreeSaplingGenerator extends SaplingGenerator {
         }
 
         RegistryEntry<ConfiguredFeature<?, ?>> registryEntry = world.getRegistryManager()
-            .get(RegistryKeys.CONFIGURED_FEATURE_WORLDGEN)
+            .get(RegistryKeys.CONFIGURED_FEATURE)
             .getEntry(registryKey)
             .orElse(null);
         if (registryEntry == null) {

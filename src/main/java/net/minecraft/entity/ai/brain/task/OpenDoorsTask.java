@@ -41,17 +41,10 @@ public class OpenDoorsTask {
                     Path pathx = context.getValue(path);
                     Optional<Set<GlobalPos>> optional = context.getOptionalValue(doorsToClose);
                     if (!pathx.isStart() && !pathx.isFinished()) {
-                        if (!Objects.equals(mutableObject.getValue(), pathx.getCurrentNode())) {
+                        if (Objects.equals(mutableObject.getValue(), pathx.getCurrentNode())) {
                             mutableInt.setValue(20);
-                            return true;
-                        }
-
-                        if (mutableInt.getValue() > 0) {
-                            mutableInt.decrement();
-                        }
-
-                        if (mutableInt.getValue() == 0) {
-                            return true;
+                        } else if (mutableInt.decrementAndGet() > 0) {
+                            return false;
                         }
 
                         mutableObject.setValue(pathx.getCurrentNode());
@@ -65,7 +58,7 @@ public class OpenDoorsTask {
                                 doorBlock.setOpen(entity, world, blockState, blockPos, true);
                             }
 
-                            storePos(doorsToClose, optional, world, entity, blockPos);
+                            optional = storePos(doorsToClose, optional, world, blockPos);
                         }
 
                         BlockPos blockPos2 = pathNode2.getBlockPos();
@@ -74,12 +67,12 @@ public class OpenDoorsTask {
                             DoorBlock doorBlock2 = (DoorBlock)blockState2.getBlock();
                             if (!doorBlock2.isOpen(blockState2)) {
                                 doorBlock2.setOpen(entity, world, blockState2, blockPos2, true);
-                                storePos(doorsToClose, optional, world, entity, blockPos2);
+                                optional = storePos(doorsToClose, optional, world, blockPos2);
                             }
                         }
 
                         optional.ifPresent(doors -> pathToDoor(world, entity, pathNode, pathNode2, (Set<GlobalPos>)doors, context.getOptionalValue(mobs)));
-                        return false;
+                        return true;
                     } else {
                         return false;
                     }
@@ -156,11 +149,18 @@ public class OpenDoorsTask {
         return doorPos.getDimension() != world.getRegistryKey() || !doorPos.getPos().isWithinDistance(entity.getPos(), 2.0);
     }
 
-    private static void storePos(
-        MemoryQueryResult<Mu, Set<GlobalPos>> queryResult, Optional<Set<GlobalPos>> doors, ServerWorld world, LivingEntity entity, BlockPos pos
+    private static Optional<Set<GlobalPos>> storePos(
+        MemoryQueryResult<Mu, Set<GlobalPos>> queryResult, Optional<Set<GlobalPos>> doors, ServerWorld world, BlockPos pos
     ) {
         GlobalPos globalPos = GlobalPos.create(world.getRegistryKey(), pos);
-        doors.ifPresentOrElse(doorSet -> doorSet.add(globalPos), () -> queryResult.remember(Sets.newHashSet(globalPos)));
+        return Optional.of(doors.<Set<GlobalPos>>map(doorSet -> {
+            doorSet.add(globalPos);
+            return doorSet;
+        }).orElseGet(() -> {
+            Set<GlobalPos> set = Sets.newHashSet(globalPos);
+            queryResult.remember(set);
+            return set;
+        }));
     }
 }
 
