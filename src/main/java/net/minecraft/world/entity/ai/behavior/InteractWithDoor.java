@@ -44,17 +44,10 @@ public class InteractWithDoor {
                         Path path = instance.get(memoryAccessor);
                         Optional<Set<GlobalPos>> optional = instance.tryGet(memoryAccessor2);
                         if (!path.notStarted() && !path.isDone()) {
-                            if (!Objects.equals(mutableObject.getValue(), path.getNextNode())) {
+                            if (Objects.equals(mutableObject.getValue(), path.getNextNode())) {
                                 mutableInt.setValue(20);
-                                return true;
-                            }
-
-                            if (mutableInt.getValue() > 0) {
-                                mutableInt.decrement();
-                            }
-
-                            if (mutableInt.getValue() == 0) {
-                                return true;
+                            } else if (mutableInt.decrementAndGet() > 0) {
+                                return false;
                             }
 
                             mutableObject.setValue(path.getNextNode());
@@ -68,7 +61,7 @@ public class InteractWithDoor {
                                     doorBlock.setOpen(livingEntity, serverLevel, blockState, blockPos, true);
                                 }
 
-                                rememberDoorToClose(memoryAccessor2, optional, serverLevel, livingEntity, blockPos);
+                                optional = rememberDoorToClose(memoryAccessor2, optional, serverLevel, blockPos);
                             }
 
                             BlockPos blockPos2 = node2.asBlockPos();
@@ -77,7 +70,7 @@ public class InteractWithDoor {
                                 DoorBlock doorBlock2 = (DoorBlock)blockState2.getBlock();
                                 if (!doorBlock2.isOpen(blockState2)) {
                                     doorBlock2.setOpen(livingEntity, serverLevel, blockState2, blockPos2, true);
-                                    rememberDoorToClose(memoryAccessor2, optional, serverLevel, livingEntity, blockPos2);
+                                    optional = rememberDoorToClose(memoryAccessor2, optional, serverLevel, blockPos2);
                                 }
                             }
 
@@ -86,7 +79,7 @@ public class InteractWithDoor {
                                     serverLevel, livingEntity, node, node2, (Set<GlobalPos>)set, instance.tryGet(memoryAccessor3)
                                 )
                             );
-                            return false;
+                            return true;
                         } else {
                             return false;
                         }
@@ -164,15 +157,18 @@ public class InteractWithDoor {
         return globalPos.dimension() != serverLevel.dimension() || !globalPos.pos().closerToCenterThan(livingEntity.position(), 2.0);
     }
 
-    private static void rememberDoorToClose(
-        MemoryAccessor<Mu, Set<GlobalPos>> memoryAccessor,
-        Optional<Set<GlobalPos>> optional,
-        ServerLevel serverLevel,
-        LivingEntity livingEntity,
-        BlockPos blockPos
+    private static Optional<Set<GlobalPos>> rememberDoorToClose(
+        MemoryAccessor<Mu, Set<GlobalPos>> memoryAccessor, Optional<Set<GlobalPos>> optional, ServerLevel serverLevel, BlockPos blockPos
     ) {
         GlobalPos globalPos = GlobalPos.of(serverLevel.dimension(), blockPos);
-        optional.ifPresentOrElse(set -> set.add(globalPos), () -> memoryAccessor.set(Sets.newHashSet(globalPos)));
+        return Optional.of(optional.<Set<GlobalPos>>map(set -> {
+            set.add(globalPos);
+            return set;
+        }).orElseGet(() -> {
+            Set<GlobalPos> set = Sets.newHashSet(globalPos);
+            memoryAccessor.set(set);
+            return set;
+        }));
     }
 }
 

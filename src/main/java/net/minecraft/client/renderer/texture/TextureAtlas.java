@@ -77,14 +77,21 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
 
     private void dumpContents(int i, int j, int k) {
         String string = this.location.toDebugFileName();
-        TextureUtil.writeAsPNG(string, this.getId(), i, j, k);
-        dumpSpriteNames(string, this.texturesByName);
+        Path path = TextureUtil.getDebugTexturePath();
+
+        try {
+            Files.createDirectories(path);
+            TextureUtil.writeAsPNG(path, string, this.getId(), i, j, k);
+            dumpSpriteNames(path, string, this.texturesByName);
+        } catch (IOException iOException) {
+            LOGGER.warn("Failed to dump atlas contents to {}", path);
+        }
     }
 
-    private static void dumpSpriteNames(String string, Map<ResourceLocation, TextureAtlasSprite> map) {
-        Path path = Path.of(string + ".txt");
+    private static void dumpSpriteNames(Path path, String string, Map<ResourceLocation, TextureAtlasSprite> map) {
+        Path path2 = path.resolve(string + ".txt");
 
-        try (Writer writer = Files.newBufferedWriter(path)) {
+        try (Writer writer = Files.newBufferedWriter(path2)) {
             for (Entry<ResourceLocation, TextureAtlasSprite> entry : map.entrySet().stream().sorted(Entry.comparingByKey()).toList()) {
                 TextureAtlasSprite textureAtlasSprite = entry.getValue();
                 writer.write(
@@ -100,7 +107,7 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
                 );
             }
         } catch (IOException iOException) {
-            LOGGER.warn("Failed to write file {}", path, iOException);
+            LOGGER.warn("Failed to write file {}", path2, iOException);
         }
     }
 

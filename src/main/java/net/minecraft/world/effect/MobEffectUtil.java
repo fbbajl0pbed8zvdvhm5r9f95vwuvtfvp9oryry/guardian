@@ -12,10 +12,6 @@ import net.minecraft.world.phys.Vec3;
 
 public final class MobEffectUtil {
     public static String formatDuration(MobEffectInstance mobEffectInstance, float f) {
-        if (mobEffectInstance.isNoCounter()) {
-            return "**:**";
-        }
-
         int i = Mth.floor(mobEffectInstance.getDuration() * f);
         return StringUtil.formatTickDuration(i);
     }

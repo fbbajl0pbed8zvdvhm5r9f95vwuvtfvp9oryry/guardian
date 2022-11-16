@@ -63,6 +63,8 @@ public class RealmsConnect {
                                     minecraft,
                                     realmsServer.toServerData(string),
                                     RealmsConnect.this.onlineScreen,
+                                    false,
+                                    null,
                                     component -> {}
                                 )
                             );
