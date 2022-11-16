@@ -41,7 +41,6 @@ public class RealmsTermsScreen extends RealmsScreen {
     }
 
     public void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         int i = this.width / 4 - 2;
         this.addRenderableWidget(Button.builder(Component.translatable("mco.terms.buttons.agree"), (button) -> {
             this.agreedToTos();
@@ -49,10 +48,6 @@ public class RealmsTermsScreen extends RealmsScreen {
         this.addRenderableWidget(Button.builder(Component.translatable("mco.terms.buttons.disagree"), (button) -> {
             this.minecraft.setScreen(this.lastScreen);
         }).bounds(this.width / 2 + 4, row(12), i, 20).build());
-    }
-
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     public boolean keyPressed(int i, int j, int k) {

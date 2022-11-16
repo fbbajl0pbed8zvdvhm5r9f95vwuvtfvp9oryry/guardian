@@ -40,7 +40,6 @@ public class RealmsCreateRealmScreen extends RealmsScreen {
     }
 
     public void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.createButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("mco.create.world"), (button) -> {
             this.createWorld();
         }).bounds(this.width / 2 - 100, this.height / 4 + 120 + 17, 97, 20).build());
@@ -53,10 +52,6 @@ public class RealmsCreateRealmScreen extends RealmsScreen {
         this.setInitialFocus(this.nameBox);
         this.descriptionBox = new EditBox(this.minecraft.font, this.width / 2 - 100, 115, 200, 20, (EditBox)null, Component.translatable("mco.configure.world.description"));
         this.addWidget(this.descriptionBox);
-    }
-
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     public boolean charTyped(char c, int i) {

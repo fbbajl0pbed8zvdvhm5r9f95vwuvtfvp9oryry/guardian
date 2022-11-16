@@ -800,6 +800,15 @@ public class Util {
         return object2IntMap;
     }
 
+    public static <T, E extends Exception> T getOrThrow(DataResult<T> dataResult, Function<String, E> function) throws E {
+        Optional<DataResult.PartialResult<T>> optional = dataResult.error();
+        if (optional.isPresent()) {
+            throw (Exception)function.apply(((DataResult.PartialResult)optional.get()).message());
+        } else {
+            return dataResult.result().orElseThrow();
+        }
+    }
+
     static {
         FILENAME_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss", Locale.ROOT);
         timeSource = System::nanoTime;

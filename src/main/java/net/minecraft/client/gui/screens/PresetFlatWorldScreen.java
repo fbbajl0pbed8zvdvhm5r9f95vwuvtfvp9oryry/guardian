@@ -175,7 +175,6 @@ public class PresetFlatWorldScreen extends Screen {
     }
 
     protected void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.shareText = Component.translatable("createWorld.customize.presets.share");
         this.listText = Component.translatable("createWorld.customize.presets.list");
         this.export = new EditBox(this.font, 50, 40, this.width - 100, 20, this.shareText);
@@ -215,10 +214,6 @@ public class PresetFlatWorldScreen extends Screen {
 
     public void onClose() {
         this.minecraft.setScreen(this.parent);
-    }
-
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {

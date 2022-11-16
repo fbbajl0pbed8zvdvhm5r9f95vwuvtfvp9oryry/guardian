@@ -8,7 +8,6 @@ import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.io.Reader;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -25,9 +24,6 @@ import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.renderer.blockentity.BellRenderer;
-import net.minecraft.client.renderer.blockentity.EnchantTableRenderer;
-import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -46,7 +42,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class ModelManager implements PreparableReloadListener, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Map<ResourceLocation, AtlasSet.ResourceLister> VANILLA_ATLASES;
+    private static final Map<ResourceLocation, ResourceLocation> VANILLA_ATLASES;
     private Map<ResourceLocation, BakedModel> bakedRegistry;
     private final AtlasSet atlases;
     private final BlockModelShaper blockModelShaper;
@@ -286,51 +282,7 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
     }
 
     static {
-        VANILLA_ATLASES = Map.of(Sheets.BANNER_SHEET, (resourceManager) -> {
-            Map<ResourceLocation, Resource> map = new HashMap();
-            ResourceLocation var10001 = ModelBakery.BANNER_BASE.texture();
-            Objects.requireNonNull(map);
-            SpriteLoader.addSprite(resourceManager, var10001, map::put);
-            Objects.requireNonNull(map);
-            SpriteLoader.listSprites(resourceManager, "entity/banner", map::put);
-            return map;
-        }, Sheets.BED_SHEET, (resourceManager) -> {
-            return SpriteLoader.listSprites(resourceManager, "entity/bed");
-        }, Sheets.CHEST_SHEET, (resourceManager) -> {
-            return SpriteLoader.listSprites(resourceManager, "entity/chest");
-        }, Sheets.SHIELD_SHEET, (resourceManager) -> {
-            Map<ResourceLocation, Resource> map = new HashMap();
-            ResourceLocation var10001 = ModelBakery.SHIELD_BASE.texture();
-            Objects.requireNonNull(map);
-            SpriteLoader.addSprite(resourceManager, var10001, map::put);
-            var10001 = ModelBakery.NO_PATTERN_SHIELD.texture();
-            Objects.requireNonNull(map);
-            SpriteLoader.addSprite(resourceManager, var10001, map::put);
-            Objects.requireNonNull(map);
-            SpriteLoader.listSprites(resourceManager, "entity/shield", map::put);
-            return map;
-        }, Sheets.SIGN_SHEET, (resourceManager) -> {
-            return SpriteLoader.listSprites(resourceManager, "entity/signs");
-        }, Sheets.SHULKER_SHEET, (resourceManager) -> {
-            return SpriteLoader.listSprites(resourceManager, "entity/shulker");
-        }, TextureAtlas.LOCATION_BLOCKS, (resourceManager) -> {
-            Map<ResourceLocation, Resource> map = new HashMap();
-            Objects.requireNonNull(map);
-            SpriteLoader.listSprites(resourceManager, "block", map::put);
-            Objects.requireNonNull(map);
-            SpriteLoader.listSprites(resourceManager, "item", map::put);
-            Objects.requireNonNull(map);
-            SpriteLoader.listSprites(resourceManager, "entity/conduit", map::put);
-            ResourceLocation var10001 = BellRenderer.BELL_RESOURCE_LOCATION.texture();
-            Objects.requireNonNull(map);
-            SpriteLoader.addSprite(resourceManager, var10001, map::put);
-            var10001 = EnchantTableRenderer.BOOK_LOCATION.texture();
-            Objects.requireNonNull(map);
-            SpriteLoader.addSprite(resourceManager, var10001, map::put);
-            return map;
-        }, Sheets.HANGING_SIGN_SHEET, (resourceManager) -> {
-            return SpriteLoader.listSprites(resourceManager, "entity/signs/hanging");
-        });
+        VANILLA_ATLASES = Map.of(Sheets.BANNER_SHEET, new ResourceLocation("banner_patterns"), Sheets.BED_SHEET, new ResourceLocation("beds"), Sheets.CHEST_SHEET, new ResourceLocation("chests"), Sheets.SHIELD_SHEET, new ResourceLocation("shield_patterns"), Sheets.SIGN_SHEET, new ResourceLocation("signs"), Sheets.SHULKER_SHEET, new ResourceLocation("shulker_boxes"), TextureAtlas.LOCATION_BLOCKS, new ResourceLocation("blocks"));
     }
 
     @Environment(EnvType.CLIENT)

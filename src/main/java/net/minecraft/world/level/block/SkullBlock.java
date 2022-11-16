@@ -18,6 +18,7 @@ public class SkullBlock extends AbstractSkullBlock {
     private static final int ROTATIONS;
     public static final IntegerProperty ROTATION;
     protected static final VoxelShape SHAPE;
+    protected static final VoxelShape PIGLIN_SHAPE;
 
     protected SkullBlock(Type type, BlockBehaviour.Properties properties) {
         super(type, properties);
@@ -25,7 +26,7 @@ public class SkullBlock extends AbstractSkullBlock {
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
-        return SHAPE;
+        return this.getType() == SkullBlock.Types.PIGLIN ? PIGLIN_SHAPE : SHAPE;
     }
 
     public VoxelShape getOcclusionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
@@ -33,7 +34,7 @@ public class SkullBlock extends AbstractSkullBlock {
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
-        return (BlockState)this.defaultBlockState().setValue(ROTATION, RotationSegment.convertToSegment(blockPlaceContext.getRotation()));
+        return (BlockState)this.defaultBlockState().setValue(ROTATION, RotationSegment.convertToSegment(blockPlaceContext.getRotation() + 180.0F));
     }
 
     public BlockState rotate(BlockState blockState, Rotation rotation) {
@@ -52,6 +53,7 @@ public class SkullBlock extends AbstractSkullBlock {
         ROTATIONS = MAX + 1;
         ROTATION = BlockStateProperties.ROTATION_16;
         SHAPE = Block.box(4.0, 0.0, 4.0, 12.0, 8.0, 12.0);
+        PIGLIN_SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 8.0, 13.0);
     }
 
     public interface Type {
@@ -63,6 +65,7 @@ public class SkullBlock extends AbstractSkullBlock {
         PLAYER,
         ZOMBIE,
         CREEPER,
+        PIGLIN,
         DRAGON;
     }
 }

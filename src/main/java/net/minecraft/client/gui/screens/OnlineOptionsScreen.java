@@ -1,26 +1,63 @@
 package net.minecraft.client.gui.screens;
 
+import com.mojang.datafixers.util.Unit;
+import com.mojang.serialization.Codec;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Difficulty;
+import org.apache.commons.compress.utils.Lists;
 
 @Environment(EnvType.CLIENT)
 public class OnlineOptionsScreen extends SimpleOptionsSubScreen {
-    public OnlineOptionsScreen(Screen screen, Options options) {
-        super(screen, options, Component.translatable("options.online.title"), new OptionInstance[]{options.realmsNotifications(), options.allowServerListing()});
-    }
+    @Nullable
+    private final OptionInstance<Unit> difficultyDisplay;
 
-    protected void createFooter() {
-        if (this.minecraft.level != null) {
-            CycleButton<Difficulty> cycleButton = (CycleButton)this.addRenderableWidget(OptionsScreen.createDifficultyButton(this.smallOptions.length, this.width, this.height, "options.difficulty.online", this.minecraft));
-            cycleButton.active = false;
+    public static OnlineOptionsScreen createOnlineOptionsScreen(Minecraft minecraft, Screen screen, Options options) {
+        List<OptionInstance<?>> list = Lists.newArrayList();
+        list.add(options.realmsNotifications());
+        list.add(options.allowServerListing());
+        OptionInstance<Unit> optionInstance = (OptionInstance)Util.mapNullable(minecraft.level, (clientLevel) -> {
+            Difficulty difficulty = clientLevel.getDifficulty();
+            return new OptionInstance("options.difficulty.online", OptionInstance.noTooltip(), (component, unit) -> {
+                return difficulty.getDisplayName();
+            }, new OptionInstance.Enum(List.of(Unit.INSTANCE), Codec.EMPTY.codec()), Unit.INSTANCE, (unit) -> {
+            });
+        });
+        if (optionInstance != null) {
+            list.add(optionInstance);
         }
 
-        super.createFooter();
+        return new OnlineOptionsScreen(screen, options, (OptionInstance[])list.toArray(new OptionInstance[0]), optionInstance);
+    }
+
+    private OnlineOptionsScreen(Screen screen, Options options, OptionInstance<?>[] optionInstances, @Nullable OptionInstance<Unit> optionInstance) {
+        super(screen, options, Component.translatable("options.online.title"), optionInstances);
+        this.difficultyDisplay = optionInstance;
+    }
+
+    protected void init() {
+        super.init();
+        AbstractWidget abstractWidget2;
+        if (this.difficultyDisplay != null) {
+            abstractWidget2 = this.list.findOption(this.difficultyDisplay);
+            if (abstractWidget2 != null) {
+                abstractWidget2.active = false;
+            }
+        }
+
+        abstractWidget2 = this.list.findOption(this.options.telemetryOptInExtra());
+        if (abstractWidget2 != null) {
+            abstractWidget2.active = this.minecraft.extraTelemetryAvailable();
+        }
+
     }
 }
 

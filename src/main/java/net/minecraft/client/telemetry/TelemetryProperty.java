@@ -1,0 +1,200 @@
+package net.minecraft.client.telemetry;
+
+import com.mojang.authlib.minecraft.TelemetryPropertyContainer;
+import com.mojang.serialization.Codec;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongList;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.StringRepresentable;
+
+@Environment(EnvType.CLIENT)
+public record TelemetryProperty<T>(String id, String exportKey, Codec<T> codec, Exporter<T> exporter) {
+    private static final DateTimeFormatter TIMESTAMP_FORMATTER;
+    public static final TelemetryProperty<String> USER_ID;
+    public static final TelemetryProperty<String> CLIENT_ID;
+    public static final TelemetryProperty<UUID> MINECRAFT_SESSION_ID;
+    public static final TelemetryProperty<String> GAME_VERSION;
+    public static final TelemetryProperty<String> OPERATING_SYSTEM;
+    public static final TelemetryProperty<String> PLATFORM;
+    public static final TelemetryProperty<Boolean> CLIENT_MODDED;
+    public static final TelemetryProperty<UUID> WORLD_SESSION_ID;
+    public static final TelemetryProperty<Boolean> SERVER_MODDED;
+    public static final TelemetryProperty<ServerType> SERVER_TYPE;
+    public static final TelemetryProperty<Boolean> OPT_IN;
+    public static final TelemetryProperty<Instant> EVENT_TIMESTAMP_UTC;
+    public static final TelemetryProperty<GameMode> GAME_MODE;
+    public static final TelemetryProperty<Integer> SECONDS_SINCE_LOAD;
+    public static final TelemetryProperty<Integer> TICKS_SINCE_LOAD;
+    public static final TelemetryProperty<LongList> FRAME_RATE_SAMPLES;
+    public static final TelemetryProperty<LongList> RENDER_TIME_SAMPLES;
+    public static final TelemetryProperty<LongList> USED_MEMORY_SAMPLES;
+    public static final TelemetryProperty<Integer> NUMBER_OF_SAMPLES;
+    public static final TelemetryProperty<Integer> RENDER_DISTANCE;
+    public static final TelemetryProperty<Integer> DEDICATED_MEMORY_KB;
+    public static final TelemetryProperty<Integer> WORLD_LOAD_TIME_MS;
+    public static final TelemetryProperty<Boolean> NEW_WORLD;
+
+    public TelemetryProperty(String string, String string2, Codec<T> codec, Exporter<T> exporter) {
+        this.id = string;
+        this.exportKey = string2;
+        this.codec = codec;
+        this.exporter = exporter;
+    }
+
+    public static <T> TelemetryProperty<T> create(String string, String string2, Codec<T> codec, Exporter<T> exporter) {
+        return new TelemetryProperty(string, string2, codec, exporter);
+    }
+
+    public static TelemetryProperty<Boolean> bool(String string, String string2) {
+        return create(string, string2, Codec.BOOL, TelemetryPropertyContainer::addProperty);
+    }
+
+    public static TelemetryProperty<String> string(String string, String string2) {
+        return create(string, string2, Codec.STRING, TelemetryPropertyContainer::addProperty);
+    }
+
+    public static TelemetryProperty<Integer> integer(String string, String string2) {
+        return create(string, string2, Codec.INT, TelemetryPropertyContainer::addProperty);
+    }
+
+    public static TelemetryProperty<UUID> uuid(String string, String string2) {
+        return create(string, string2, UUIDUtil.STRING_CODEC, (telemetryPropertyContainer, stringx, uUID) -> {
+            telemetryPropertyContainer.addProperty(stringx, uUID.toString());
+        });
+    }
+
+    public static TelemetryProperty<LongList> longSamples(String string, String string2) {
+        return create(string, string2, Codec.LONG.listOf().xmap(LongArrayList::new, Function.identity()), (telemetryPropertyContainer, stringx, longList) -> {
+            telemetryPropertyContainer.addProperty(stringx, (String)longList.longStream().mapToObj(String::valueOf).collect(Collectors.joining(";")));
+        });
+    }
+
+    public void export(TelemetryPropertyMap telemetryPropertyMap, TelemetryPropertyContainer telemetryPropertyContainer) {
+        T object = telemetryPropertyMap.get(this);
+        if (object != null) {
+            this.exporter.apply(telemetryPropertyContainer, this.exportKey, object);
+        } else {
+            telemetryPropertyContainer.addNullProperty(this.exportKey);
+        }
+
+    }
+
+    public MutableComponent title() {
+        return Component.translatable("telemetry.property." + this.id + ".title");
+    }
+
+    public String toString() {
+        return "TelemetryProperty[" + this.id + "]";
+    }
+
+    public String id() {
+        return this.id;
+    }
+
+    public String exportKey() {
+        return this.exportKey;
+    }
+
+    public Codec<T> codec() {
+        return this.codec;
+    }
+
+    public Exporter<T> exporter() {
+        return this.exporter;
+    }
+
+    static {
+        TIMESTAMP_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME.withZone(ZoneId.from(ZoneOffset.UTC));
+        USER_ID = string("user_id", "userId");
+        CLIENT_ID = string("client_id", "clientId");
+        MINECRAFT_SESSION_ID = uuid("minecraft_session_id", "deviceSessionId");
+        GAME_VERSION = string("game_version", "buildDisplayName");
+        OPERATING_SYSTEM = string("operating_system", "buildPlatform");
+        PLATFORM = string("platform", "platform");
+        CLIENT_MODDED = bool("client_modded", "clientModded");
+        WORLD_SESSION_ID = uuid("world_session_id", "worldSessionId");
+        SERVER_MODDED = bool("server_modded", "serverModded");
+        SERVER_TYPE = create("server_type", "serverType", TelemetryProperty.ServerType.CODEC, (telemetryPropertyContainer, string, serverType) -> {
+            telemetryPropertyContainer.addProperty(string, serverType.getSerializedName());
+        });
+        OPT_IN = bool("opt_in", "isOptional");
+        EVENT_TIMESTAMP_UTC = create("event_timestamp_utc", "eventTimestampUtc", ExtraCodecs.INSTANT_ISO8601, (telemetryPropertyContainer, string, instant) -> {
+            telemetryPropertyContainer.addProperty(string, TIMESTAMP_FORMATTER.format(instant));
+        });
+        GAME_MODE = create("game_mode", "playerGameMode", TelemetryProperty.GameMode.CODEC, (telemetryPropertyContainer, string, gameMode) -> {
+            telemetryPropertyContainer.addProperty(string, gameMode.id());
+        });
+        SECONDS_SINCE_LOAD = integer("seconds_since_load", "secondsSinceLoad");
+        TICKS_SINCE_LOAD = integer("ticks_since_load", "ticksSinceLoad");
+        FRAME_RATE_SAMPLES = longSamples("frame_rate_samples", "serializedFpsSamples");
+        RENDER_TIME_SAMPLES = longSamples("render_time_samples", "serializedRenderTimeSamples");
+        USED_MEMORY_SAMPLES = longSamples("used_memory_samples", "serializedUsedMemoryKbSamples");
+        NUMBER_OF_SAMPLES = integer("number_of_samples", "numSamples");
+        RENDER_DISTANCE = integer("render_distance", "renderDistance");
+        DEDICATED_MEMORY_KB = integer("dedicated_memory_kb", "dedicatedMemoryKb");
+        WORLD_LOAD_TIME_MS = integer("world_load_time_ms", "worldLoadTimeMs");
+        NEW_WORLD = bool("new_world", "newWorld");
+    }
+
+    @Environment(EnvType.CLIENT)
+    public interface Exporter<T> {
+        void apply(TelemetryPropertyContainer var1, String var2, T var3);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static enum GameMode implements StringRepresentable {
+        SURVIVAL("survival", 0),
+        CREATIVE("creative", 1),
+        ADVENTURE("adventure", 2),
+        SPECTATOR("spectator", 6),
+        HARDCORE("hardcore", 99);
+
+        public static final Codec<GameMode> CODEC = StringRepresentable.fromEnum(GameMode::values);
+        private final String key;
+        private final int id;
+
+        private GameMode(String string, int i) {
+            this.key = string;
+            this.id = i;
+        }
+
+        public int id() {
+            return this.id;
+        }
+
+        public String getSerializedName() {
+            return this.key;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static enum ServerType implements StringRepresentable {
+        REALM("realm"),
+        LOCAL("local"),
+        OTHER("server");
+
+        public static final Codec<ServerType> CODEC = StringRepresentable.fromEnum(ServerType::values);
+        private final String key;
+
+        private ServerType(String string) {
+            this.key = string;
+        }
+
+        public String getSerializedName() {
+            return this.key;
+        }
+    }
+}
+

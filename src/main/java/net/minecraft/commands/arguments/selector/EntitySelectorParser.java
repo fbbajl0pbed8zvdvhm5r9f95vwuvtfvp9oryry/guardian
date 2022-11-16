@@ -52,8 +52,6 @@ public class EntitySelectorParser {
     public static final DynamicCommandExceptionType ERROR_EXPECTED_OPTION_VALUE = new DynamicCommandExceptionType((object) -> {
         return Component.translatable("argument.entity.options.valueless", object);
     });
-    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_ARBITRARY = (vec3, list) -> {
-    };
     public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_NEAREST = (vec3, list) -> {
         list.sort((entity, entity2) -> {
             return Doubles.compare(entity.distanceToSqr(vec3), entity2.distanceToSqr(vec3));
@@ -127,7 +125,7 @@ public class EntitySelectorParser {
         this.predicate = (entity) -> {
             return true;
         };
-        this.order = ORDER_ARBITRARY;
+        this.order = EntitySelector.ORDER_ARBITRARY;
         this.suggestions = SUGGEST_NOTHING;
         this.reader = stringReader;
         this.allowSelectors = bl;
@@ -219,7 +217,7 @@ public class EntitySelectorParser {
             } else if (c == 'a') {
                 this.maxResults = Integer.MAX_VALUE;
                 this.includesEntities = false;
-                this.order = ORDER_ARBITRARY;
+                this.order = EntitySelector.ORDER_ARBITRARY;
                 this.limitToType(EntityType.PLAYER);
             } else if (c == 'r') {
                 this.maxResults = 1;
@@ -238,7 +236,7 @@ public class EntitySelectorParser {
 
                 this.maxResults = Integer.MAX_VALUE;
                 this.includesEntities = true;
-                this.order = ORDER_ARBITRARY;
+                this.order = EntitySelector.ORDER_ARBITRARY;
                 this.predicate = Entity::isAlive;
             }
 

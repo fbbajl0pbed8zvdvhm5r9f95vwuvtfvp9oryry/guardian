@@ -147,7 +147,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         this.enforceSecureProfile = this.get("enforce-secure-profile", true);
         String string = this.get("level-seed", "");
         boolean bl = this.get("generate-structures", true);
-        long l = WorldOptions.parseSeedOrElseRandom(string);
+        long l = WorldOptions.parseSeed(string).orElse(WorldOptions.randomSeed());
         this.worldOptions = new WorldOptions(l, bl, false);
         this.worldDimensionData = new WorldDimensionData((JsonObject)this.get("generator-settings", (stringx) -> {
             return GsonHelper.parse(!stringx.isEmpty() ? stringx : "{}");

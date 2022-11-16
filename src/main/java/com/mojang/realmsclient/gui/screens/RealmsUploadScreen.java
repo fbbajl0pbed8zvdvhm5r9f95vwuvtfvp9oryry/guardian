@@ -89,7 +89,6 @@ public class RealmsUploadScreen extends RealmsScreen {
     }
 
     public void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.backButton = (Button)this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, (button) -> {
             this.onBack();
         }).bounds(this.width / 2 - 100, this.height - 42, 200, 20).build());
@@ -112,10 +111,6 @@ public class RealmsUploadScreen extends RealmsScreen {
             }
         }
 
-    }
-
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     private void onBack() {
@@ -286,12 +281,12 @@ public class RealmsUploadScreen extends RealmsScreen {
                 }
 
                 UploadTokenCache.put(l, uploadInfo.getToken());
-                if (uploadInfo.isWorldClosed()) {
-                    if (this.cancelled) {
-                        this.uploadCancelled();
-                        return;
-                    }
+                if (!uploadInfo.isWorldClosed()) {
+                    this.status = Component.translatable("mco.upload.close.failure");
+                    return;
+                }
 
+                if (!this.cancelled) {
                     File file2 = new File(this.minecraft.gameDirectory.getAbsolutePath(), "saves");
                     file = this.tarGzipArchive(new File(file2, this.selectedLevel.getLevelId()));
                     if (this.cancelled) {
@@ -346,7 +341,7 @@ public class RealmsUploadScreen extends RealmsScreen {
                     return;
                 }
 
-                this.status = Component.translatable("mco.upload.close.failure");
+                this.uploadCancelled();
             } catch (IOException var21) {
                 this.setErrorMessage(Component.translatable("mco.upload.failed", var21.getMessage()));
                 return;

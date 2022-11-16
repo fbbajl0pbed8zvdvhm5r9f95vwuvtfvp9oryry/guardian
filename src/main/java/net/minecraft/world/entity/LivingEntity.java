@@ -831,7 +831,7 @@ public abstract class LivingEntity extends Entity {
         if (entity != null) {
             ItemStack itemStack = this.getItemBySlot(EquipmentSlot.HEAD);
             EntityType<?> entityType = entity.getType();
-            if (entityType == EntityType.SKELETON && itemStack.is(Items.SKELETON_SKULL) || entityType == EntityType.ZOMBIE && itemStack.is(Items.ZOMBIE_HEAD) || entityType == EntityType.CREEPER && itemStack.is(Items.CREEPER_HEAD)) {
+            if (entityType == EntityType.SKELETON && itemStack.is(Items.SKELETON_SKULL) || entityType == EntityType.ZOMBIE && itemStack.is(Items.ZOMBIE_HEAD) || entityType == EntityType.PIGLIN && itemStack.is(Items.PIGLIN_HEAD) || entityType == EntityType.PIGLIN_BRUTE && itemStack.is(Items.PIGLIN_HEAD) || entityType == EntityType.CREEPER && itemStack.is(Items.CREEPER_HEAD)) {
                 d *= 0.5;
             }
         }
@@ -1124,7 +1124,7 @@ public abstract class LivingEntity extends Entity {
                     this.markHurt();
                 }
 
-                if (entity2 != null) {
+                if (entity2 != null && !damageSource.isExplosion()) {
                     double j = entity2.getX() - this.getX();
 
                     double k;
@@ -3174,8 +3174,9 @@ public abstract class LivingEntity extends Entity {
         var10000.filter(var10001::hasChunkAt).ifPresent((blockPos) -> {
             BlockState blockState = this.level.getBlockState(blockPos);
             if (blockState.getBlock() instanceof BedBlock) {
+                Direction direction = (Direction)blockState.getValue(BedBlock.FACING);
                 this.level.setBlock(blockPos, (BlockState)blockState.setValue(BedBlock.OCCUPIED, false), 3);
-                Vec3 vec3 = (Vec3)BedBlock.findStandUpPosition(this.getType(), this.level, blockPos, this.getYRot()).orElseGet(() -> {
+                Vec3 vec3 = (Vec3)BedBlock.findStandUpPosition(this.getType(), this.level, blockPos, direction, this.getYRot()).orElseGet(() -> {
                     BlockPos blockPos2 = blockPos.above();
                     return new Vec3((double)blockPos2.getX() + 0.5, (double)blockPos2.getY() + 0.1, (double)blockPos2.getZ() + 0.5);
                 });

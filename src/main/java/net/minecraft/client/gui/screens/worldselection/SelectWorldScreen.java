@@ -38,7 +38,6 @@ public class SelectWorldScreen extends Screen {
     }
 
     protected void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.searchBox = new EditBox(this.font, this.width / 2 - 100, 22, 200, 20, this.searchBox, Component.translatable("selectWorld.search"));
         this.searchBox.setResponder((string) -> {
             this.list.updateFilter(string);

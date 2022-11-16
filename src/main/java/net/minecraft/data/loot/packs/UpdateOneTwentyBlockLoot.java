@@ -44,6 +44,7 @@ public class UpdateOneTwentyBlockLoot extends BlockLootSubProvider {
             return this.createDoorTable(block);
         });
         this.dropWhenSilkTouch(Blocks.CHISELED_BOOKSHELF);
+        this.dropSelf(Blocks.PIGLIN_HEAD);
     }
 }
 

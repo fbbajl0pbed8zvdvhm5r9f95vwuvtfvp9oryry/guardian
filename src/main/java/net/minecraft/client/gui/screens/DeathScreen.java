@@ -40,7 +40,7 @@ public class DeathScreen extends Screen {
         }).bounds(this.width / 2 - 100, this.height / 4 + 72, 200, 20).build()));
         this.exitButtons.add((Button)this.addRenderableWidget(Button.builder(Component.translatable("deathScreen.titleScreen"), (buttonx) -> {
             if (this.hardcore) {
-                this.exitToTitleScreen();
+                this.minecraft.getReportingContext().draftReportHandled(this.minecraft, this, this::exitToTitleScreen, true);
             } else {
                 ConfirmScreen confirmScreen = new ConfirmScreen(this::confirmResult, Component.translatable("deathScreen.quit.confirm"), CommonComponents.EMPTY, Component.translatable("deathScreen.titleScreen"), Component.translatable("deathScreen.respawn"));
                 this.minecraft.setScreen(confirmScreen);
@@ -62,7 +62,7 @@ public class DeathScreen extends Screen {
 
     private void confirmResult(boolean bl) {
         if (bl) {
-            this.exitToTitleScreen();
+            this.minecraft.getReportingContext().draftReportHandled(this.minecraft, this, this::exitToTitleScreen, true);
         } else {
             this.minecraft.player.respawn();
             this.minecraft.setScreen((Screen)null);

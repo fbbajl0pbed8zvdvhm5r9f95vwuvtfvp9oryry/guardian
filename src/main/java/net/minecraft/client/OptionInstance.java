@@ -36,6 +36,7 @@ import org.slf4j.Logger;
 public final class OptionInstance<T> {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Enum<Boolean> BOOLEAN_VALUES;
+    public static final CaptionBasedToString<Boolean> BOOLEAN_TO_STRING;
     private final TooltipSupplier<T> tooltip;
     final Function<T, Component> toString;
     private final ValueSet<T> values;
@@ -60,9 +61,11 @@ public final class OptionInstance<T> {
     }
 
     public static OptionInstance<Boolean> createBoolean(String string, TooltipSupplier<Boolean> tooltipSupplier, boolean bl, Consumer<Boolean> consumer) {
-        return new OptionInstance(string, tooltipSupplier, (component, boolean_) -> {
-            return boolean_ ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
-        }, BOOLEAN_VALUES, bl, consumer);
+        return createBoolean(string, tooltipSupplier, BOOLEAN_TO_STRING, bl, consumer);
+    }
+
+    public static OptionInstance<Boolean> createBoolean(String string, TooltipSupplier<Boolean> tooltipSupplier, CaptionBasedToString<Boolean> captionBasedToString, boolean bl, Consumer<Boolean> consumer) {
+        return new OptionInstance(string, tooltipSupplier, captionBasedToString, BOOLEAN_VALUES, bl, consumer);
     }
 
     public OptionInstance(String string, TooltipSupplier<T> tooltipSupplier, CaptionBasedToString<T> captionBasedToString, ValueSet<T> valueSet, T object, Consumer<T> consumer) {
@@ -101,7 +104,12 @@ public final class OptionInstance<T> {
     }
 
     public AbstractWidget createButton(Options options, int i, int j, int k) {
-        return (AbstractWidget)this.values.createButton(this.tooltip, options, i, j, k).apply(this);
+        return this.createButton(options, i, j, k, (object) -> {
+        });
+    }
+
+    public AbstractWidget createButton(Options options, int i, int j, int k, Consumer<T> consumer) {
+        return (AbstractWidget)this.values.createButton(this.tooltip, options, i, j, k, consumer).apply(this);
     }
 
     public T get() {
@@ -138,6 +146,9 @@ public final class OptionInstance<T> {
 
     static {
         BOOLEAN_VALUES = new Enum(ImmutableList.of(Boolean.TRUE, Boolean.FALSE), Codec.BOOL);
+        BOOLEAN_TO_STRING = (component, boolean_) -> {
+            return boolean_ ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF;
+        };
     }
 
     @FunctionalInterface
@@ -178,7 +189,7 @@ public final class OptionInstance<T> {
 
     @Environment(EnvType.CLIENT)
     interface ValueSet<T> {
-        Function<OptionInstance<T>, AbstractWidget> createButton(TooltipSupplier<T> var1, Options var2, int var3, int var4, int var5);
+        Function<OptionInstance<T>, AbstractWidget> createButton(TooltipSupplier<T> var1, Options var2, int var3, int var4, int var5, Consumer<T> var6);
 
         Optional<T> validateValue(T var1);
 
@@ -354,12 +365,14 @@ public final class OptionInstance<T> {
         private final OptionInstance<N> instance;
         private final SliderableValueSet<N> values;
         private final TooltipSupplier<N> tooltipSupplier;
+        private final Consumer<N> onValueChanged;
 
-        OptionInstanceSliderButton(Options options, int i, int j, int k, int l, OptionInstance<N> optionInstance, SliderableValueSet<N> sliderableValueSet, TooltipSupplier<N> tooltipSupplier) {
+        OptionInstanceSliderButton(Options options, int i, int j, int k, int l, OptionInstance<N> optionInstance, SliderableValueSet<N> sliderableValueSet, TooltipSupplier<N> tooltipSupplier, Consumer<N> consumer) {
             super(options, i, j, k, l, sliderableValueSet.toSliderValue(optionInstance.get()));
             this.instance = optionInstance;
             this.values = sliderableValueSet;
             this.tooltipSupplier = tooltipSupplier;
+            this.onValueChanged = consumer;
             this.updateMessage();
         }
 
@@ -371,6 +384,7 @@ public final class OptionInstance<T> {
         protected void applyValue() {
             this.instance.set(this.values.fromSliderValue(this.value));
             this.options.save();
+            this.onValueChanged.accept(this.instance.get());
         }
     }
 
@@ -446,8 +460,8 @@ public final class OptionInstance<T> {
     interface SliderableOrCyclableValueSet<T> extends CycleableValueSet<T>, SliderableValueSet<T> {
         boolean createCycleButton();
 
-        default Function<OptionInstance<T>, AbstractWidget> createButton(TooltipSupplier<T> tooltipSupplier, Options options, int i, int j, int k) {
-            return this.createCycleButton() ? OptionInstance.CycleableValueSet.super.createButton(tooltipSupplier, options, i, j, k) : OptionInstance.SliderableValueSet.super.createButton(tooltipSupplier, options, i, j, k);
+        default Function<OptionInstance<T>, AbstractWidget> createButton(TooltipSupplier<T> tooltipSupplier, Options options, int i, int j, int k, Consumer<T> consumer) {
+            return this.createCycleButton() ? OptionInstance.CycleableValueSet.super.createButton(tooltipSupplier, options, i, j, k, consumer) : OptionInstance.SliderableValueSet.super.createButton(tooltipSupplier, options, i, j, k, consumer);
         }
     }
 
@@ -459,11 +473,12 @@ public final class OptionInstance<T> {
             return OptionInstance::set;
         }
 
-        default Function<OptionInstance<T>, AbstractWidget> createButton(TooltipSupplier<T> tooltipSupplier, Options options, int i, int j, int k) {
+        default Function<OptionInstance<T>, AbstractWidget> createButton(TooltipSupplier<T> tooltipSupplier, Options options, int i, int j, int k, Consumer<T> consumer) {
             return (optionInstance) -> {
                 return CycleButton.builder(optionInstance.toString).withValues(this.valueListSupplier()).withTooltip(tooltipSupplier).withInitialValue(optionInstance.value).create(i, j, k, 20, optionInstance.caption, (cycleButton, object) -> {
                     this.valueSetter().set(optionInstance, object);
                     options.save();
+                    consumer.accept(object);
                 });
             };
         }
@@ -480,9 +495,9 @@ public final class OptionInstance<T> {
 
         T fromSliderValue(double var1);
 
-        default Function<OptionInstance<T>, AbstractWidget> createButton(TooltipSupplier<T> tooltipSupplier, Options options, int i, int j, int k) {
+        default Function<OptionInstance<T>, AbstractWidget> createButton(TooltipSupplier<T> tooltipSupplier, Options options, int i, int j, int k, Consumer<T> consumer) {
             return (optionInstance) -> {
-                return new OptionInstanceSliderButton(options, i, j, k, 20, optionInstance, this, tooltipSupplier);
+                return new OptionInstanceSliderButton(options, i, j, k, 20, optionInstance, this, tooltipSupplier, consumer);
             };
         }
     }

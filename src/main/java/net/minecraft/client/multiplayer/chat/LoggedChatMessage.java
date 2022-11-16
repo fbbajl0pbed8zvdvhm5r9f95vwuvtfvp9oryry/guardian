@@ -1,7 +1,7 @@
 package net.minecraft.client.multiplayer.chat;
 
 import com.mojang.authlib.GameProfile;
-import com.mojang.datafixers.util.Function4;
+import com.mojang.datafixers.util.Function3;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.time.Instant;
@@ -20,8 +20,8 @@ import net.minecraft.util.ExtraCodecs;
 
 @Environment(EnvType.CLIENT)
 public interface LoggedChatMessage extends LoggedChatEvent {
-    static Player player(GameProfile gameProfile, Component component, PlayerChatMessage playerChatMessage, ChatTrustLevel chatTrustLevel) {
-        return new Player(gameProfile, component, playerChatMessage, chatTrustLevel);
+    static Player player(GameProfile gameProfile, PlayerChatMessage playerChatMessage, ChatTrustLevel chatTrustLevel) {
+        return new Player(gameProfile, playerChatMessage, chatTrustLevel);
     }
 
     static System system(Component component, Instant instant) {
@@ -37,15 +37,14 @@ public interface LoggedChatMessage extends LoggedChatEvent {
     boolean canReport(UUID var1);
 
     @Environment(EnvType.CLIENT)
-    public static record Player(GameProfile profile, Component displayName, PlayerChatMessage message, ChatTrustLevel trustLevel) implements LoggedChatMessage {
+    public static record Player(GameProfile profile, PlayerChatMessage message, ChatTrustLevel trustLevel) implements LoggedChatMessage {
         public static final Codec<Player> CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(ExtraCodecs.GAME_PROFILE.fieldOf("profile").forGetter(Player::profile), ExtraCodecs.COMPONENT.fieldOf("display_name").forGetter(Player::displayName), PlayerChatMessage.MAP_CODEC.forGetter(Player::message), ChatTrustLevel.CODEC.optionalFieldOf("trust_level", ChatTrustLevel.SECURE).forGetter(Player::trustLevel)).apply(instance, (Function4)(Player::new));
+            return instance.group(ExtraCodecs.GAME_PROFILE.fieldOf("profile").forGetter(Player::profile), PlayerChatMessage.MAP_CODEC.forGetter(Player::message), ChatTrustLevel.CODEC.optionalFieldOf("trust_level", ChatTrustLevel.SECURE).forGetter(Player::trustLevel)).apply(instance, (Function3)(Player::new));
         });
         private static final DateTimeFormatter TIME_FORMATTER;
 
-        public Player(GameProfile gameProfile, Component component, PlayerChatMessage playerChatMessage, ChatTrustLevel chatTrustLevel) {
+        public Player(GameProfile gameProfile, PlayerChatMessage playerChatMessage, ChatTrustLevel chatTrustLevel) {
             this.profile = gameProfile;
-            this.displayName = component;
             this.message = playerChatMessage;
             this.trustLevel = chatTrustLevel;
         }
@@ -62,12 +61,12 @@ public interface LoggedChatMessage extends LoggedChatEvent {
         public Component toNarrationComponent() {
             Component component = this.toContentComponent();
             Component component2 = this.getTimeComponent();
-            return Component.translatable("gui.chatSelection.message.narrate", this.displayName, component, component2);
+            return Component.translatable("gui.chatSelection.message.narrate", this.profile.getName(), component, component2);
         }
 
         public Component toHeadingComponent() {
             Component component = this.getTimeComponent();
-            return Component.translatable("gui.chatSelection.heading", this.displayName, component);
+            return Component.translatable("gui.chatSelection.heading", this.profile.getName(), component);
         }
 
         private Component getTimeComponent() {
@@ -89,10 +88,6 @@ public interface LoggedChatMessage extends LoggedChatEvent {
 
         public GameProfile profile() {
             return this.profile;
-        }
-
-        public Component displayName() {
-            return this.displayName;
         }
 
         public PlayerChatMessage message() {

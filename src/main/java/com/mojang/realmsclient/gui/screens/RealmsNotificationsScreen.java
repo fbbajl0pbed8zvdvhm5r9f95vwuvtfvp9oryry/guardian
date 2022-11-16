@@ -35,7 +35,6 @@ public class RealmsNotificationsScreen extends RealmsScreen {
 
     public void init() {
         this.checkIfMcoEnabled();
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         if (this.realmsDataSubscription != null) {
             this.realmsDataSubscription.forceUpdate();
         }

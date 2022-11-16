@@ -82,10 +82,6 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
 
     }
 
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
-    }
-
     public void tick() {
         this.nameEdit.tick();
     }

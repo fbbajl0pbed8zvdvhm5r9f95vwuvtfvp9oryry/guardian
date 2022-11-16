@@ -123,17 +123,17 @@ public class CreativeModeTabs {
 
     private static void generateSuspiciousStews(CreativeModeTab.Output output, CreativeModeTab.TabVisibility tabVisibility) {
         List<SuspiciousEffectHolder> list = SuspiciousEffectHolder.getAllEffectHolders();
-        ItemStackLinkedSet itemStackLinkedSet = new ItemStackLinkedSet();
+        Set<ItemStack> set = ItemStackLinkedSet.createTypeAndTagSet();
         Iterator var4 = list.iterator();
 
         while(var4.hasNext()) {
             SuspiciousEffectHolder suspiciousEffectHolder = (SuspiciousEffectHolder)var4.next();
             ItemStack itemStack = new ItemStack(Items.SUSPICIOUS_STEW);
             SuspiciousStewItem.saveMobEffect(itemStack, suspiciousEffectHolder.getSuspiciousEffect(), suspiciousEffectHolder.getEffectDuration());
-            itemStackLinkedSet.add(itemStack);
+            set.add(itemStack);
         }
 
-        output.acceptAll(itemStackLinkedSet, tabVisibility);
+        output.acceptAll(set, tabVisibility);
     }
 
     private static void generateFireworksAllDurations(CreativeModeTab.Output output, CreativeModeTab.TabVisibility tabVisibility) {
@@ -1108,6 +1108,7 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.PLAYER_HEAD);
             output.accept((ItemLike)Items.ZOMBIE_HEAD);
             output.accept((ItemLike)Items.CREEPER_HEAD);
+            output.accept((ItemLike)Items.PIGLIN_HEAD);
             output.accept((ItemLike)Items.DRAGON_HEAD);
             output.accept((ItemLike)Items.DRAGON_EGG);
             output.accept((ItemLike)Items.END_PORTAL_FRAME);
@@ -1125,63 +1126,62 @@ public class CreativeModeTabs {
         }).displayItems((featureFlagSet, output, bl) -> {
             output.accept((ItemLike)Items.REDSTONE);
             output.accept((ItemLike)Items.REDSTONE_TORCH);
+            output.accept((ItemLike)Items.REDSTONE_BLOCK);
             output.accept((ItemLike)Items.REPEATER);
             output.accept((ItemLike)Items.COMPARATOR);
-            output.accept((ItemLike)Items.REDSTONE_BLOCK);
-            output.accept((ItemLike)Items.PISTON);
-            output.accept((ItemLike)Items.STICKY_PISTON);
-            output.accept((ItemLike)Items.SLIME_BLOCK);
-            output.accept((ItemLike)Items.HONEY_BLOCK);
-            output.accept((ItemLike)Items.OBSERVER);
-            output.accept((ItemLike)Items.HOPPER);
-            output.accept((ItemLike)Items.DISPENSER);
-            output.accept((ItemLike)Items.DROPPER);
-            output.accept((ItemLike)Items.CHEST);
-            output.accept((ItemLike)Items.BARREL);
-            output.accept((ItemLike)Items.CHISELED_BOOKSHELF);
-            output.accept((ItemLike)Items.ARMOR_STAND);
-            output.accept((ItemLike)Items.CAULDRON);
-            output.accept((ItemLike)Items.FURNACE);
-            output.accept((ItemLike)Items.RAIL);
-            output.accept((ItemLike)Items.POWERED_RAIL);
-            output.accept((ItemLike)Items.DETECTOR_RAIL);
-            output.accept((ItemLike)Items.ACTIVATOR_RAIL);
-            output.accept((ItemLike)Items.MINECART);
-            output.accept((ItemLike)Items.CHEST_MINECART);
-            output.accept((ItemLike)Items.FURNACE_MINECART);
-            output.accept((ItemLike)Items.TNT_MINECART);
-            output.accept((ItemLike)Items.HOPPER_MINECART);
-            output.accept((ItemLike)Items.OAK_CHEST_BOAT);
-            output.accept((ItemLike)Items.BAMBOO_CHEST_RAFT);
+            output.accept((ItemLike)Items.TARGET);
+            output.accept((ItemLike)Items.LEVER);
             output.accept((ItemLike)Items.OAK_BUTTON);
             output.accept((ItemLike)Items.STONE_BUTTON);
             output.accept((ItemLike)Items.OAK_PRESSURE_PLATE);
             output.accept((ItemLike)Items.STONE_PRESSURE_PLATE);
             output.accept((ItemLike)Items.LIGHT_WEIGHTED_PRESSURE_PLATE);
             output.accept((ItemLike)Items.HEAVY_WEIGHTED_PRESSURE_PLATE);
-            output.accept((ItemLike)Items.OAK_DOOR);
-            output.accept((ItemLike)Items.OAK_TRAPDOOR);
-            output.accept((ItemLike)Items.OAK_FENCE_GATE);
-            output.accept((ItemLike)Items.IRON_DOOR);
-            output.accept((ItemLike)Items.IRON_TRAPDOOR);
-            output.accept((ItemLike)Items.COMPOSTER);
-            output.accept((ItemLike)Items.LECTERN);
-            output.accept((ItemLike)Items.NOTE_BLOCK);
-            output.accept((ItemLike)Items.TARGET);
-            output.accept((ItemLike)Items.LEVER);
-            output.accept((ItemLike)Items.LIGHTNING_ROD);
-            output.accept((ItemLike)Items.DAYLIGHT_DETECTOR);
             output.accept((ItemLike)Items.SCULK_SENSOR);
             output.accept((ItemLike)Items.WHITE_WOOL);
             output.accept((ItemLike)Items.TRIPWIRE_HOOK);
             output.accept((ItemLike)Items.STRING);
+            output.accept((ItemLike)Items.LECTERN);
+            output.accept((ItemLike)Items.DAYLIGHT_DETECTOR);
+            output.accept((ItemLike)Items.LIGHTNING_ROD);
+            output.accept((ItemLike)Items.PISTON);
+            output.accept((ItemLike)Items.STICKY_PISTON);
+            output.accept((ItemLike)Items.SLIME_BLOCK);
+            output.accept((ItemLike)Items.HONEY_BLOCK);
+            output.accept((ItemLike)Items.DISPENSER);
+            output.accept((ItemLike)Items.DROPPER);
+            output.accept((ItemLike)Items.HOPPER);
+            output.accept((ItemLike)Items.CHEST);
+            output.accept((ItemLike)Items.BARREL);
+            output.accept((ItemLike)Items.CHISELED_BOOKSHELF);
+            output.accept((ItemLike)Items.FURNACE);
             output.accept((ItemLike)Items.TRAPPED_CHEST);
+            output.accept((ItemLike)Items.OBSERVER);
+            output.accept((ItemLike)Items.NOTE_BLOCK);
+            output.accept((ItemLike)Items.COMPOSTER);
+            output.accept((ItemLike)Items.CAULDRON);
+            output.accept((ItemLike)Items.RAIL);
+            output.accept((ItemLike)Items.POWERED_RAIL);
+            output.accept((ItemLike)Items.DETECTOR_RAIL);
+            output.accept((ItemLike)Items.ACTIVATOR_RAIL);
+            output.accept((ItemLike)Items.MINECART);
+            output.accept((ItemLike)Items.HOPPER_MINECART);
+            output.accept((ItemLike)Items.CHEST_MINECART);
+            output.accept((ItemLike)Items.FURNACE_MINECART);
+            output.accept((ItemLike)Items.TNT_MINECART);
+            output.accept((ItemLike)Items.OAK_CHEST_BOAT);
+            output.accept((ItemLike)Items.BAMBOO_CHEST_RAFT);
+            output.accept((ItemLike)Items.OAK_DOOR);
+            output.accept((ItemLike)Items.IRON_DOOR);
+            output.accept((ItemLike)Items.OAK_FENCE_GATE);
+            output.accept((ItemLike)Items.OAK_TRAPDOOR);
+            output.accept((ItemLike)Items.IRON_TRAPDOOR);
             output.accept((ItemLike)Items.TNT);
             output.accept((ItemLike)Items.REDSTONE_LAMP);
-            output.accept((ItemLike)Items.BIG_DRIPLEAF);
             output.accept((ItemLike)Items.BELL);
+            output.accept((ItemLike)Items.BIG_DRIPLEAF);
+            output.accept((ItemLike)Items.ARMOR_STAND);
             output.accept((ItemLike)Items.REDSTONE_ORE);
-            output.accept((ItemLike)Items.DEEPSLATE_REDSTONE_ORE);
         }).build();
         HOTBAR = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 5).title(Component.translatable("itemGroup.hotbar")).icon(() -> {
             return new ItemStack(Blocks.BOOKSHELF);
@@ -1189,7 +1189,7 @@ public class CreativeModeTabs {
         SEARCH = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 6).title(Component.translatable("itemGroup.search")).icon(() -> {
             return new ItemStack(Items.COMPASS);
         }).displayItems((featureFlagSet, output, bl) -> {
-            Set<ItemStack> set = new ItemStackLinkedSet();
+            Set<ItemStack> set = ItemStackLinkedSet.createTypeAndTagSet();
             Iterator var4 = TABS.iterator();
 
             while(var4.hasNext()) {
@@ -1279,11 +1279,15 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.MANGROVE_CHEST_BOAT);
             output.accept((ItemLike)Items.BAMBOO_RAFT);
             output.accept((ItemLike)Items.BAMBOO_CHEST_RAFT);
+            output.accept((ItemLike)Items.RAIL);
+            output.accept((ItemLike)Items.POWERED_RAIL);
+            output.accept((ItemLike)Items.DETECTOR_RAIL);
+            output.accept((ItemLike)Items.ACTIVATOR_RAIL);
             output.accept((ItemLike)Items.MINECART);
+            output.accept((ItemLike)Items.HOPPER_MINECART);
             output.accept((ItemLike)Items.CHEST_MINECART);
             output.accept((ItemLike)Items.FURNACE_MINECART);
             output.accept((ItemLike)Items.TNT_MINECART);
-            output.accept((ItemLike)Items.HOPPER_MINECART);
             generateInstrumentTypes(output, Items.GOAT_HORN, InstrumentTags.GOAT_HORNS, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             output.accept((ItemLike)Items.MUSIC_DISC_13);
             output.accept((ItemLike)Items.MUSIC_DISC_CAT);

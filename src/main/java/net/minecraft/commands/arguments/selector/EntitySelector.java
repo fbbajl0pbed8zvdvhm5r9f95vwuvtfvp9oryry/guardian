@@ -25,6 +25,8 @@ import net.minecraft.world.phys.Vec3;
 
 public class EntitySelector {
     public static final int INFINITE = Integer.MAX_VALUE;
+    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_ARBITRARY = (vec3, list) -> {
+    };
     private static final EntityTypeTest<Entity, ?> ANY_TYPE = new EntityTypeTest<Entity, Entity>() {
         public Entity tryCast(Entity entity) {
             return entity;
@@ -156,12 +158,19 @@ public class EntitySelector {
     }
 
     private void addEntities(List<Entity> list, ServerLevel serverLevel, Vec3 vec3, Predicate<Entity> predicate) {
-        if (this.aabb != null) {
-            list.addAll(serverLevel.getEntities(this.type, this.aabb.move(vec3), predicate));
-        } else {
-            list.addAll(serverLevel.getEntities(this.type, predicate));
-        }
+        int i = this.getResultLimit();
+        if (list.size() < i) {
+            if (this.aabb != null) {
+                serverLevel.getEntities(this.type, this.aabb.move(vec3), predicate, list, i);
+            } else {
+                serverLevel.getEntities(this.type, predicate, list, i);
+            }
 
+        }
+    }
+
+    private int getResultLimit() {
+        return this.order == ORDER_ARBITRARY ? this.maxResults : Integer.MAX_VALUE;
     }
 
     public ServerPlayer findSinglePlayer(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
@@ -196,17 +205,21 @@ public class EntitySelector {
 
                 return Collections.emptyList();
             } else {
+                int i = this.getResultLimit();
                 Object list2;
                 if (this.isWorldLimited()) {
-                    list2 = commandSourceStack.getLevel().getPlayers(predicate);
+                    list2 = commandSourceStack.getLevel().getPlayers(predicate, i);
                 } else {
                     list2 = Lists.newArrayList();
-                    Iterator var5 = commandSourceStack.getServer().getPlayerList().getPlayers().iterator();
+                    Iterator var6 = commandSourceStack.getServer().getPlayerList().getPlayers().iterator();
 
-                    while(var5.hasNext()) {
-                        ServerPlayer serverPlayer4 = (ServerPlayer)var5.next();
+                    while(var6.hasNext()) {
+                        ServerPlayer serverPlayer4 = (ServerPlayer)var6.next();
                         if (predicate.test(serverPlayer4)) {
                             ((List)list2).add(serverPlayer4);
+                            if (((List)list2).size() >= i) {
+                                return (List)list2;
+                            }
                         }
                     }
                 }

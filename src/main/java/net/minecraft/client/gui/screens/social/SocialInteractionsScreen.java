@@ -98,7 +98,6 @@ public class SocialInteractionsScreen extends Screen {
     }
 
     protected void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         if (this.initialized) {
             this.socialInteractionsPlayerList.updateSize(this.width, this.height, 88, this.listEnd());
         } else {
@@ -187,10 +186,6 @@ public class SocialInteractionsScreen extends Screen {
             }
         }
 
-    }
-
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     public void renderBackground(PoseStack poseStack) {

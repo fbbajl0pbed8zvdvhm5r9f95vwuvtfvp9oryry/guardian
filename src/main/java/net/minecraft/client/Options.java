@@ -214,6 +214,8 @@ public class Options {
     public String lastMpIp;
     public boolean smoothCamera;
     private final OptionInstance<Integer> fov;
+    private static final MutableComponent TELEMETRY_TOOLTIP;
+    private final OptionInstance<Boolean> telemetryOptInExtra;
     private static final Component ACCESSIBILITY_TOOLTIP_SCREEN_EFFECT;
     private final OptionInstance<Double> screenEffectScale;
     private static final Component ACCESSIBILITY_TOOLTIP_FOV_EFFECT;
@@ -462,6 +464,10 @@ public class Options {
 
     public OptionInstance<Integer> fov() {
         return this.fov;
+    }
+
+    public OptionInstance<Boolean> telemetryOptInExtra() {
+        return this.telemetryOptInExtra;
     }
 
     public OptionInstance<Double> screenEffectScale() {
@@ -842,6 +848,15 @@ public class Options {
         }), 70, (integer) -> {
             Minecraft.getInstance().levelRenderer.needsUpdate();
         });
+        this.telemetryOptInExtra = OptionInstance.createBoolean("options.telemetry.button", OptionInstance.cachedConstantTooltip(TELEMETRY_TOOLTIP), (component, boolean_) -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            if (!minecraft.allowsTelemetry()) {
+                return Component.translatable("options.telemetry.state.none");
+            } else {
+                return boolean_ && minecraft.extraTelemetryAvailable() ? Component.translatable("options.telemetry.state.all") : Component.translatable("options.telemetry.state.minimal");
+            }
+        }, false, (boolean_) -> {
+        });
         this.screenEffectScale = new OptionInstance("options.screenEffectScale", OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_SCREEN_EFFECT), (component, double_) -> {
             return double_ == 0.0 ? genericValueLabel(component, CommonComponents.OPTION_OFF) : percentValueLabel(component, double_);
         }, OptionInstance.UnitDouble.INSTANCE, 1.0, (double_) -> {
@@ -1017,6 +1032,7 @@ public class Options {
         fieldAccess.process("allowServerListing", this.allowServerListing);
         fieldAccess.process("onlyShowSecureChat", this.onlyShowSecureChat);
         fieldAccess.process("panoramaScrollSpeed", this.panoramaSpeed);
+        fieldAccess.process("telemetryOptInExtra", this.telemetryOptInExtra);
         KeyMapping[] var2 = this.keyMappings;
         int var3 = var2.length;
 
@@ -1407,6 +1423,7 @@ public class Options {
         MOVEMENT_HOLD = Component.translatable("options.key.hold");
         CHAT_TOOLTIP_HIDE_MATCHED_NAMES = Component.translatable("options.hideMatchedNames.tooltip");
         CHAT_TOOLTIP_ONLY_SHOW_SECURE = Component.translatable("options.onlyShowSecureChat.tooltip");
+        TELEMETRY_TOOLTIP = Component.translatable("options.telemetry.button.tooltip", Component.translatable("options.telemetry.state.minimal"), Component.translatable("options.telemetry.state.all"));
         ACCESSIBILITY_TOOLTIP_SCREEN_EFFECT = Component.translatable("options.screenEffectScale.tooltip");
         ACCESSIBILITY_TOOLTIP_FOV_EFFECT = Component.translatable("options.fovEffectScale.tooltip");
         ACCESSIBILITY_TOOLTIP_DARKNESS_EFFECT = Component.translatable("options.darknessEffectScale.tooltip");

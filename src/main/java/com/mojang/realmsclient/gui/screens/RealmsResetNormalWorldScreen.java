@@ -36,7 +36,6 @@ public class RealmsResetNormalWorldScreen extends RealmsScreen {
     }
 
     public void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.seedEdit = new EditBox(this.minecraft.font, this.width / 2 - 100, row(2), 200, 20, (EditBox)null, Component.translatable("mco.reset.world.seed"));
         this.seedEdit.setMaxLength(32);
         this.addWidget(this.seedEdit);
@@ -53,10 +52,6 @@ public class RealmsResetNormalWorldScreen extends RealmsScreen {
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_BACK, (button) -> {
             this.onClose();
         }).bounds(this.width / 2 + 8, row(12), 97, 20).build());
-    }
-
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     public void onClose() {

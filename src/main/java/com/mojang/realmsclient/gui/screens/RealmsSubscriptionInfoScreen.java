@@ -57,7 +57,6 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
 
     public void init() {
         this.getSubscription(this.serverData.id);
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.addRenderableWidget(Button.builder(Component.translatable("mco.configure.world.subscription.extend"), (button) -> {
             String var10000 = this.serverData.remoteSubscriptionId;
             String string = "https://aka.ms/ExtendJavaRealms?subscriptionId=" + var10000 + "&profileId=" + this.minecraft.getUser().getUuid();
@@ -121,10 +120,6 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
         Calendar calendar = new GregorianCalendar(TimeZone.getDefault());
         calendar.setTimeInMillis(l);
         return Component.literal(DateFormat.getDateTimeInstance().format(calendar.getTime()));
-    }
-
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     public boolean keyPressed(int i, int j, int k) {

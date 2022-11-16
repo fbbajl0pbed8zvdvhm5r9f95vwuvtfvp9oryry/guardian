@@ -11,12 +11,12 @@ import it.unimi.dsi.fastutil.longs.LongSortedSet;
 import java.util.Objects;
 import java.util.PrimitiveIterator;
 import java.util.Spliterators;
-import java.util.function.Consumer;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
 import net.minecraft.core.SectionPos;
+import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.AABB;
@@ -32,7 +32,7 @@ public class EntitySectionStorage<T extends EntityAccess> {
         this.intialSectionVisibility = long2ObjectFunction;
     }
 
-    public void forEachAccessibleNonEmptySection(AABB aABB, Consumer<EntitySection<T>> consumer) {
+    public void forEachAccessibleNonEmptySection(AABB aABB, AbortableIterationConsumer<EntitySection<T>> abortableIterationConsumer) {
         int i = true;
         int j = SectionPos.posToSectionCoord(aABB.minX - 2.0);
         int k = SectionPos.posToSectionCoord(aABB.minY - 4.0);
@@ -52,8 +52,8 @@ public class EntitySectionStorage<T extends EntityAccess> {
                 int u = SectionPos.z(s);
                 if (t >= k && t <= n && u >= l && u <= o) {
                     EntitySection<T> entitySection = (EntitySection)this.sections.get(s);
-                    if (entitySection != null && !entitySection.isEmpty() && entitySection.getStatus().isAccessible()) {
-                        consumer.accept(entitySection);
+                    if (entitySection != null && !entitySection.isEmpty() && entitySection.getStatus().isAccessible() && abortableIterationConsumer.accept(entitySection).shouldAbort()) {
+                        return;
                     }
                 }
             }
@@ -114,15 +114,15 @@ public class EntitySectionStorage<T extends EntityAccess> {
         return longSet;
     }
 
-    public void getEntities(AABB aABB, Consumer<T> consumer) {
+    public void getEntities(AABB aABB, AbortableIterationConsumer<T> abortableIterationConsumer) {
         this.forEachAccessibleNonEmptySection(aABB, (entitySection) -> {
-            entitySection.getEntities(aABB, consumer);
+            return entitySection.getEntities(aABB, abortableIterationConsumer);
         });
     }
 
-    public <U extends T> void getEntities(EntityTypeTest<T, U> entityTypeTest, AABB aABB, Consumer<U> consumer) {
+    public <U extends T> void getEntities(EntityTypeTest<T, U> entityTypeTest, AABB aABB, AbortableIterationConsumer<U> abortableIterationConsumer) {
         this.forEachAccessibleNonEmptySection(aABB, (entitySection) -> {
-            entitySection.getEntities(entityTypeTest, aABB, consumer);
+            return entitySection.getEntities(entityTypeTest, aABB, abortableIterationConsumer);
         });
     }
 

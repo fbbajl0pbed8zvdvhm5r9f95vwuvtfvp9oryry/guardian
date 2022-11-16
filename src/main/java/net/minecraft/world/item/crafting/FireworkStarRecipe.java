@@ -112,7 +112,7 @@ public class FireworkStarRecipe extends CustomRecipe {
     }
 
     static {
-        SHAPE_INGREDIENT = Ingredient.of(Items.FIRE_CHARGE, Items.FEATHER, Items.GOLD_NUGGET, Items.SKELETON_SKULL, Items.WITHER_SKELETON_SKULL, Items.CREEPER_HEAD, Items.PLAYER_HEAD, Items.DRAGON_HEAD, Items.ZOMBIE_HEAD);
+        SHAPE_INGREDIENT = Ingredient.of(Items.FIRE_CHARGE, Items.FEATHER, Items.GOLD_NUGGET, Items.SKELETON_SKULL, Items.WITHER_SKELETON_SKULL, Items.CREEPER_HEAD, Items.PLAYER_HEAD, Items.DRAGON_HEAD, Items.ZOMBIE_HEAD, Items.PIGLIN_HEAD);
         TRAIL_INGREDIENT = Ingredient.of(Items.DIAMOND);
         FLICKER_INGREDIENT = Ingredient.of(Items.GLOWSTONE_DUST);
         SHAPE_BY_ITEM = (Map)Util.make(Maps.newHashMap(), (hashMap) -> {
@@ -125,6 +125,7 @@ public class FireworkStarRecipe extends CustomRecipe {
             hashMap.put(Items.PLAYER_HEAD, FireworkRocketItem.Shape.CREEPER);
             hashMap.put(Items.DRAGON_HEAD, FireworkRocketItem.Shape.CREEPER);
             hashMap.put(Items.ZOMBIE_HEAD, FireworkRocketItem.Shape.CREEPER);
+            hashMap.put(Items.PIGLIN_HEAD, FireworkRocketItem.Shape.CREEPER);
         });
         GUNPOWDER_INGREDIENT = Ingredient.of(Items.GUNPOWDER);
     }

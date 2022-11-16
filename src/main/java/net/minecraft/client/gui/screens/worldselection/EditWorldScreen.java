@@ -63,7 +63,6 @@ public class EditWorldScreen extends Screen {
     }
 
     protected void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         Button button = (Button)this.addRenderableWidget(Button.builder(Component.translatable("selectWorld.edit.resetIcon"), (buttonx) -> {
             this.levelAccess.getIconFile().ifPresent((path) -> {
                 FileUtils.deleteQuietly(path.toFile());
@@ -191,10 +190,6 @@ public class EditWorldScreen extends Screen {
 
     public void onClose() {
         this.callback.accept(false);
-    }
-
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     private void onRename() {

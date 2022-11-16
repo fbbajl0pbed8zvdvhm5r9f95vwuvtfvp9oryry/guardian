@@ -17,6 +17,7 @@ import net.minecraft.Util;
 
 public final class UUIDUtil {
     public static final Codec<UUID> CODEC;
+    public static final Codec<UUID> STRING_CODEC;
     public static Codec<UUID> AUTHLIB_CODEC;
     public static final int UUID_BYTES = 16;
     private static final String UUID_PREFIX_OFFLINE_PLAYER = "OfflinePlayer:";
@@ -72,6 +73,13 @@ public final class UUIDUtil {
         }, (uUID) -> {
             return Arrays.stream(uuidToIntArray(uUID));
         });
+        STRING_CODEC = Codec.STRING.comapFlatMap((string) -> {
+            try {
+                return DataResult.success(UUID.fromString(string), Lifecycle.stable());
+            } catch (IllegalArgumentException var2) {
+                return DataResult.error("Invalid UUID " + string + ": " + var2.getMessage());
+            }
+        }, UUID::toString);
         AUTHLIB_CODEC = Codec.either(CODEC, Codec.STRING.comapFlatMap((string) -> {
             try {
                 return DataResult.success(UUIDTypeAdapter.fromString(string), Lifecycle.stable());

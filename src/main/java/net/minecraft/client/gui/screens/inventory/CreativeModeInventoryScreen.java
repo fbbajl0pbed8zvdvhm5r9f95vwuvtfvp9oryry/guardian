@@ -48,7 +48,6 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackLinkedSet;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 
@@ -101,33 +100,33 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             while(true) {
                 while(true) {
                     CreativeModeTab creativeModeTab;
-                    ItemStackLinkedSet itemStackLinkedSet;
+                    Collection collection;
                     do {
                         if (!var3.hasNext()) {
                             return;
                         }
 
                         creativeModeTab = (CreativeModeTab)var3.next();
-                        itemStackLinkedSet = creativeModeTab.getDisplayItems();
+                        collection = creativeModeTab.getDisplayItems();
                     } while(creativeModeTab != selectedTab);
 
-                    if (creativeModeTab.getType() == CreativeModeTab.Type.CATEGORY && itemStackLinkedSet.isEmpty()) {
+                    if (creativeModeTab.getType() == CreativeModeTab.Type.CATEGORY && collection.isEmpty()) {
                         this.selectTab(CreativeModeTabs.getDefaultTab());
                     } else {
-                        this.refreshCurrentTabContents(itemStackLinkedSet);
+                        this.refreshCurrentTabContents(collection);
                     }
                 }
             }
         }
     }
 
-    private void refreshCurrentTabContents(ItemStackLinkedSet itemStackLinkedSet) {
+    private void refreshCurrentTabContents(Collection<ItemStack> collection) {
         int i = ((ItemPickerMenu)this.menu).getRowIndexForScroll(this.scrollOffs);
         ((ItemPickerMenu)this.menu).items.clear();
         if (selectedTab.getType() == CreativeModeTab.Type.SEARCH) {
             this.refreshSearchResults();
         } else {
-            ((ItemPickerMenu)this.menu).items.addAll(itemStackLinkedSet);
+            ((ItemPickerMenu)this.menu).items.addAll(collection);
         }
 
         this.scrollOffs = ((ItemPickerMenu)this.menu).getScrollForRowIndex(i);
@@ -729,7 +728,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         int j = true;
         int k = 27 * i;
         if (creativeModeTab.isAlignedRight()) {
-            k = this.imageWidth - 27 * (7 - i);
+            k = this.imageWidth - 27 * (7 - i) + 1;
         }
 
         return k;

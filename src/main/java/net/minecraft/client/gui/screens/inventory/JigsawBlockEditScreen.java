@@ -75,7 +75,6 @@ public class JigsawBlockEditScreen extends Screen {
     }
 
     protected void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.poolEdit = new EditBox(this.font, this.width / 2 - 152, 20, 300, 20, Component.translatable("jigsaw_block.pool"));
         this.poolEdit.setMaxLength(128);
         this.poolEdit.setValue(this.jigsawEntity.getPool().location().toString());
@@ -160,10 +159,6 @@ public class JigsawBlockEditScreen extends Screen {
         this.levels = k;
         this.joint = jointType;
         this.jointButton.setValue(jointType);
-    }
-
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     public boolean keyPressed(int i, int j, int k) {

@@ -77,7 +77,7 @@ public class WorldOpenFlows {
                     WorldDimensions.Complete complete = ((WorldDimensions)function.apply(dataLoadContext.datapackWorldgen())).bake(dataLoadContext.datapackDimensions().registryOrThrow(Registries.LEVEL_STEM));
                     return new WorldLoader.DataLoadOutput(new PrimaryLevelData(levelSettings, worldOptions, complete.specialWorldProperty(), complete.lifecycle()), complete.dimensionsRegistryAccess());
                 }, WorldStem::new);
-                this.minecraft.doWorldLoad(string, levelStorageAccess, packRepository, worldStem);
+                this.minecraft.doWorldLoad(string, levelStorageAccess, packRepository, worldStem, true);
             } catch (Exception var10) {
                 LOGGER.warn((String)"Failed to load datapacks, can't proceed with server load", (Throwable)var10);
                 safeCloseAccess(levelStorageAccess, string);
@@ -101,7 +101,7 @@ public class WorldOpenFlows {
     public void createLevelFromExistingSettings(LevelStorageSource.LevelStorageAccess levelStorageAccess, ReloadableServerResources reloadableServerResources, LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess, WorldData worldData) {
         PackRepository packRepository = ServerPacksSource.createPackRepository(levelStorageAccess);
         CloseableResourceManager closeableResourceManager = (CloseableResourceManager)(new WorldLoader.PackConfig(packRepository, worldData.getDataConfiguration(), false, false)).createResourceManager().getSecond();
-        this.minecraft.doWorldLoad(levelStorageAccess.getLevelId(), levelStorageAccess, packRepository, new WorldStem(closeableResourceManager, reloadableServerResources, layeredRegistryAccess, worldData));
+        this.minecraft.doWorldLoad(levelStorageAccess.getLevelId(), levelStorageAccess, packRepository, new WorldStem(closeableResourceManager, reloadableServerResources, layeredRegistryAccess, worldData), true);
     }
 
     private WorldStem loadWorldStem(LevelStorageSource.LevelStorageAccess levelStorageAccess, boolean bl, PackRepository packRepository) throws Exception {
@@ -208,7 +208,7 @@ public class WorldOpenFlows {
                     return this.promptBundledPackLoadFailure();
                 }, this.minecraft).thenAcceptAsync((boolean_) -> {
                     if (boolean_) {
-                        this.minecraft.doWorldLoad(string, levelStorageAccess, packRepository, worldStem2);
+                        this.minecraft.doWorldLoad(string, levelStorageAccess, packRepository, worldStem2, false);
                     } else {
                         worldStem2.close();
                         safeCloseAccess(levelStorageAccess, string);

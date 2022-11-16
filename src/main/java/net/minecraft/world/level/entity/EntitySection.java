@@ -3,8 +3,8 @@ package net.minecraft.world.level.entity;
 import com.mojang.logging.LogUtils;
 import java.util.Collection;
 import java.util.Iterator;
-import java.util.function.Consumer;
 import java.util.stream.Stream;
+import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.util.ClassInstanceMultiMap;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.phys.AABB;
@@ -28,31 +28,40 @@ public class EntitySection<T extends EntityAccess> {
         return this.storage.remove(entityAccess);
     }
 
-    public void getEntities(AABB aABB, Consumer<T> consumer) {
+    public AbortableIterationConsumer.Continuation getEntities(AABB aABB, AbortableIterationConsumer<T> abortableIterationConsumer) {
         Iterator var3 = this.storage.iterator();
 
-        while(var3.hasNext()) {
-            T entityAccess = (EntityAccess)var3.next();
-            if (entityAccess.getBoundingBox().intersects(aABB)) {
-                consumer.accept(entityAccess);
+        EntityAccess entityAccess;
+        do {
+            if (!var3.hasNext()) {
+                return AbortableIterationConsumer.Continuation.CONTINUE;
             }
-        }
 
+            entityAccess = (EntityAccess)var3.next();
+        } while(!entityAccess.getBoundingBox().intersects(aABB) || !abortableIterationConsumer.accept(entityAccess).shouldAbort());
+
+        return AbortableIterationConsumer.Continuation.ABORT;
     }
 
-    public <U extends T> void getEntities(EntityTypeTest<T, U> entityTypeTest, AABB aABB, Consumer<? super U> consumer) {
+    public <U extends T> AbortableIterationConsumer.Continuation getEntities(EntityTypeTest<T, U> entityTypeTest, AABB aABB, AbortableIterationConsumer<? super U> abortableIterationConsumer) {
         Collection<? extends T> collection = this.storage.find(entityTypeTest.getBaseClass());
-        if (!collection.isEmpty()) {
+        if (collection.isEmpty()) {
+            return AbortableIterationConsumer.Continuation.CONTINUE;
+        } else {
             Iterator var5 = collection.iterator();
 
-            while(var5.hasNext()) {
-                T entityAccess = (EntityAccess)var5.next();
-                U entityAccess2 = (EntityAccess)entityTypeTest.tryCast(entityAccess);
-                if (entityAccess2 != null && entityAccess.getBoundingBox().intersects(aABB)) {
-                    consumer.accept(entityAccess2);
+            EntityAccess entityAccess;
+            EntityAccess entityAccess2;
+            do {
+                if (!var5.hasNext()) {
+                    return AbortableIterationConsumer.Continuation.CONTINUE;
                 }
-            }
 
+                entityAccess = (EntityAccess)var5.next();
+                entityAccess2 = (EntityAccess)entityTypeTest.tryCast(entityAccess);
+            } while(entityAccess2 == null || !entityAccess.getBoundingBox().intersects(aABB) || !abortableIterationConsumer.accept(entityAccess2).shouldAbort());
+
+            return AbortableIterationConsumer.Continuation.ABORT;
         }
     }
 

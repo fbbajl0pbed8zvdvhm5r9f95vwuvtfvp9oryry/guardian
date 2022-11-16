@@ -1267,6 +1267,27 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
     }
 
+    public void resendChunk(ChunkAccess chunkAccess) {
+        ChunkPos chunkPos = chunkAccess.getPos();
+        LevelChunk levelChunk3;
+        if (chunkAccess instanceof LevelChunk levelChunk) {
+            levelChunk3 = levelChunk;
+        } else {
+            levelChunk3 = this.level.getChunk(chunkPos.x, chunkPos.z);
+        }
+
+        MutableObject<ClientboundLevelChunkWithLightPacket> mutableObject = new MutableObject();
+
+        ServerPlayer serverPlayer;
+        for(Iterator var5 = this.getPlayers(chunkPos, false).iterator(); var5.hasNext(); serverPlayer.trackChunk(chunkPos, (Packet)mutableObject.getValue())) {
+            serverPlayer = (ServerPlayer)var5.next();
+            if (mutableObject.getValue() == null) {
+                mutableObject.setValue(new ClientboundLevelChunkWithLightPacket(levelChunk3, this.lightEngine, (BitSet)null, (BitSet)null, true));
+            }
+        }
+
+    }
+
     private void playerLoadedChunk(ServerPlayer serverPlayer, MutableObject<ClientboundLevelChunkWithLightPacket> mutableObject, LevelChunk levelChunk) {
         if (mutableObject.getValue() == null) {
             mutableObject.setValue(new ClientboundLevelChunkWithLightPacket(levelChunk, this.lightEngine, (BitSet)null, (BitSet)null, true));

@@ -68,7 +68,6 @@ public class RealmsPlayerScreen extends RealmsScreen {
         this.column1X = this.width / 2 - 160;
         this.columnWidth = 150;
         this.column2X = this.width / 2 + 12;
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.invitedObjectSelectionList = new InvitedObjectSelectionList();
         this.invitedObjectSelectionList.setLeftPos(this.column1X);
         this.addWidget(this.invitedObjectSelectionList);
@@ -106,10 +105,6 @@ public class RealmsPlayerScreen extends RealmsScreen {
 
     private boolean shouldRemoveAndOpdeopButtonBeVisible(int i) {
         return i != -1;
-    }
-
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     public boolean keyPressed(int i, int j, int k) {

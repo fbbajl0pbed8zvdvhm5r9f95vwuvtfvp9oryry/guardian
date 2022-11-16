@@ -8,8 +8,8 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import java.util.Map;
 import java.util.UUID;
-import java.util.function.Consumer;
 import javax.annotation.Nullable;
+import net.minecraft.util.AbortableIterationConsumer;
 import org.slf4j.Logger;
 
 public class EntityLookup<T extends EntityAccess> {
@@ -17,16 +17,18 @@ public class EntityLookup<T extends EntityAccess> {
     private final Int2ObjectMap<T> byId = new Int2ObjectLinkedOpenHashMap();
     private final Map<UUID, T> byUuid = Maps.newHashMap();
 
-    public <U extends T> void getEntities(EntityTypeTest<T, U> entityTypeTest, Consumer<U> consumer) {
+    public <U extends T> void getEntities(EntityTypeTest<T, U> entityTypeTest, AbortableIterationConsumer<U> abortableIterationConsumer) {
         ObjectIterator var3 = this.byId.values().iterator();
 
-        while(var3.hasNext()) {
-            T entityAccess = (EntityAccess)var3.next();
-            U entityAccess2 = (EntityAccess)entityTypeTest.tryCast(entityAccess);
-            if (entityAccess2 != null) {
-                consumer.accept(entityAccess2);
+        EntityAccess entityAccess2;
+        do {
+            if (!var3.hasNext()) {
+                return;
             }
-        }
+
+            T entityAccess = (EntityAccess)var3.next();
+            entityAccess2 = (EntityAccess)entityTypeTest.tryCast(entityAccess);
+        } while(entityAccess2 == null || !abortableIterationConsumer.accept(entityAccess2).shouldAbort());
 
     }
 

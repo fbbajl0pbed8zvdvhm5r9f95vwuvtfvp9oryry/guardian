@@ -49,7 +49,6 @@ public class CreateBuffetWorldScreen extends Screen {
     }
 
     protected void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.list = new BiomeList();
         this.addWidget(this.list);
         this.doneButton = (Button)this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, (button) -> {

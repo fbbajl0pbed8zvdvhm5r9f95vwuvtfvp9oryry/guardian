@@ -63,7 +63,6 @@ public class RealmsBackupScreen extends RealmsScreen {
     }
 
     public void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.backupObjectSelectionList = new BackupObjectSelectionList();
         if (lastScrollPosition != -1) {
             this.backupObjectSelectionList.setScrollAmount((double)lastScrollPosition);

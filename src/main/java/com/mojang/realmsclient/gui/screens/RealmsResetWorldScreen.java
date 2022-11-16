@@ -132,10 +132,6 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         return CommonComponents.joinForNarration(this.getTitle(), this.createLabelNarration());
     }
 
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
-    }
-
     public boolean keyPressed(int i, int j, int k) {
         if (i == 256) {
             this.minecraft.setScreen(this.lastScreen);

@@ -42,7 +42,6 @@ public class DirectJoinServerScreen extends Screen {
     }
 
     protected void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.selectButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("selectServer.select"), (button) -> {
             this.onSelect();
         }).bounds(this.width / 2 - 100, this.height / 4 + 96 + 12, 200, 20).build());
@@ -51,7 +50,6 @@ public class DirectJoinServerScreen extends Screen {
         }).bounds(this.width / 2 - 100, this.height / 4 + 120 + 12, 200, 20).build());
         this.ipEdit = new EditBox(this.font, this.width / 2 - 100, 116, 200, 20, Component.translatable("addServer.enterIp"));
         this.ipEdit.setMaxLength(128);
-        this.ipEdit.setFocus(true);
         this.ipEdit.setValue(this.minecraft.options.lastMpIp);
         this.ipEdit.setResponder((string) -> {
             this.updateSelectButtonStatus();
@@ -77,7 +75,6 @@ public class DirectJoinServerScreen extends Screen {
     }
 
     public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
         this.minecraft.options.lastMpIp = this.ipEdit.getValue();
         this.minecraft.options.save();
     }

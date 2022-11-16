@@ -69,6 +69,7 @@ import net.minecraft.server.players.SleepStatus;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.util.CsvOutput;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProgressListener;
@@ -449,7 +450,9 @@ public class ServerLevel extends Level implements WorldGenLevel {
                     if (blockState.is(Blocks.SNOW)) {
                         m = (Integer)blockState.getValue(SnowLayerBlock.LAYERS);
                         if (m < Math.min(l, 8)) {
-                            this.setBlockAndUpdate(blockPos2, (BlockState)blockState.setValue(SnowLayerBlock.LAYERS, m + 1));
+                            BlockState blockState2 = (BlockState)blockState.setValue(SnowLayerBlock.LAYERS, m + 1);
+                            Block.pushEntitiesUp(blockState, blockState2, this, blockPos2);
+                            this.setBlockAndUpdate(blockPos2, blockState2);
                         }
                     } else {
                         this.setBlockAndUpdate(blockPos2, Blocks.SNOW.defaultBlockState());
@@ -479,12 +482,12 @@ public class ServerLevel extends Level implements WorldGenLevel {
                     for(m = 0; m < i; ++m) {
                         BlockPos blockPos4 = this.getBlockRandomPos(j, n, k, 15);
                         profilerFiller.push("randomTick");
-                        BlockState blockState3 = levelChunkSection.getBlockState(blockPos4.getX() - j, blockPos4.getY() - n, blockPos4.getZ() - k);
-                        if (blockState3.isRandomlyTicking()) {
-                            blockState3.randomTick(this, blockPos4, this.random);
+                        BlockState blockState4 = levelChunkSection.getBlockState(blockPos4.getX() - j, blockPos4.getY() - n, blockPos4.getZ() - k);
+                        if (blockState4.isRandomlyTicking()) {
+                            blockState4.randomTick(this, blockPos4, this.random);
                         }
 
-                        FluidState fluidState = blockState3.getFluidState();
+                        FluidState fluidState = blockState4.getFluidState();
                         if (fluidState.isRandomlyTicking()) {
                             fluidState.randomTick(this, blockPos4, this.random);
                         }
@@ -764,13 +767,25 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     public <T extends Entity> List<? extends T> getEntities(EntityTypeTest<Entity, T> entityTypeTest, Predicate<? super T> predicate) {
         List<T> list = Lists.newArrayList();
+        this.getEntities(entityTypeTest, predicate, list);
+        return list;
+    }
+
+    public <T extends Entity> void getEntities(EntityTypeTest<Entity, T> entityTypeTest, Predicate<? super T> predicate, List<? super T> list) {
+        this.getEntities(entityTypeTest, predicate, list, Integer.MAX_VALUE);
+    }
+
+    public <T extends Entity> void getEntities(EntityTypeTest<Entity, T> entityTypeTest, Predicate<? super T> predicate, List<? super T> list, int i) {
         this.getEntities().get(entityTypeTest, (entity) -> {
             if (predicate.test(entity)) {
                 list.add(entity);
+                if (list.size() >= i) {
+                    return AbortableIterationConsumer.Continuation.ABORT;
+                }
             }
 
+            return AbortableIterationConsumer.Continuation.CONTINUE;
         });
-        return list;
     }
 
     public List<? extends EnderDragon> getDragons() {
@@ -778,13 +793,20 @@ public class ServerLevel extends Level implements WorldGenLevel {
     }
 
     public List<ServerPlayer> getPlayers(Predicate<? super ServerPlayer> predicate) {
-        List<ServerPlayer> list = Lists.newArrayList();
-        Iterator var3 = this.players.iterator();
+        return this.getPlayers(predicate, Integer.MAX_VALUE);
+    }
 
-        while(var3.hasNext()) {
-            ServerPlayer serverPlayer = (ServerPlayer)var3.next();
+    public List<ServerPlayer> getPlayers(Predicate<? super ServerPlayer> predicate, int i) {
+        List<ServerPlayer> list = Lists.newArrayList();
+        Iterator var4 = this.players.iterator();
+
+        while(var4.hasNext()) {
+            ServerPlayer serverPlayer = (ServerPlayer)var4.next();
             if (predicate.test(serverPlayer)) {
                 list.add(serverPlayer);
+                if (list.size() >= i) {
+                    return list;
+                }
             }
         }
 
@@ -1263,8 +1285,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer != null) {
                 try {
                     writer.close();
-                } catch (Throwable var13) {
-                    var22.addSuppressed(var13);
+                } catch (Throwable var12) {
+                    var22.addSuppressed(var12);
                 }
             }
 
@@ -1281,16 +1303,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             writer2.write(crashReport.getFriendlyReport());
-        } catch (Throwable var17) {
+        } catch (Throwable var18) {
             if (writer2 != null) {
                 try {
                     writer2.close();
-                } catch (Throwable var12) {
-                    var17.addSuppressed(var12);
+                } catch (Throwable var13) {
+                    var18.addSuppressed(var13);
                 }
             }
 
-            throw var17;
+            throw var18;
         }
 
         if (writer2 != null) {
@@ -1323,16 +1345,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.entityManager.dumpSections(writer4);
-        } catch (Throwable var18) {
+        } catch (Throwable var19) {
             if (writer4 != null) {
                 try {
                     writer4.close();
-                } catch (Throwable var11) {
-                    var18.addSuppressed(var11);
+                } catch (Throwable var14) {
+                    var19.addSuppressed(var14);
                 }
             }
 
-            throw var18;
+            throw var19;
         }
 
         if (writer4 != null) {
@@ -1344,16 +1366,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var20) {
+        } catch (Throwable var17) {
             if (writer5 != null) {
                 try {
                     writer5.close();
-                } catch (Throwable var15) {
-                    var20.addSuppressed(var15);
+                } catch (Throwable var11) {
+                    var17.addSuppressed(var11);
                 }
             }
 
-            throw var20;
+            throw var17;
         }
 
         if (writer5 != null) {
@@ -1365,16 +1387,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var19) {
+        } catch (Throwable var20) {
             if (writer6 != null) {
                 try {
                     writer6.close();
-                } catch (Throwable var14) {
-                    var19.addSuppressed(var14);
+                } catch (Throwable var15) {
+                    var20.addSuppressed(var15);
                 }
             }
 
-            throw var19;
+            throw var20;
         }
 
         if (writer6 != null) {

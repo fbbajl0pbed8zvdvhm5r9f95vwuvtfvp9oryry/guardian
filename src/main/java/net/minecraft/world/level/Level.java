@@ -27,6 +27,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -597,28 +598,43 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public <T extends Entity> List<T> getEntities(EntityTypeTest<Entity, T> entityTypeTest, AABB aABB, Predicate<? super T> predicate) {
-        this.getProfiler().incrementCounter("getEntities");
         List<T> list = Lists.newArrayList();
+        this.getEntities(entityTypeTest, aABB, predicate, list);
+        return list;
+    }
+
+    public <T extends Entity> void getEntities(EntityTypeTest<Entity, T> entityTypeTest, AABB aABB, Predicate<? super T> predicate, List<? super T> list) {
+        this.getEntities(entityTypeTest, aABB, predicate, list, Integer.MAX_VALUE);
+    }
+
+    public <T extends Entity> void getEntities(EntityTypeTest<Entity, T> entityTypeTest, AABB aABB, Predicate<? super T> predicate, List<? super T> list, int i) {
+        this.getProfiler().incrementCounter("getEntities");
         this.getEntities().get(entityTypeTest, aABB, (entity) -> {
             if (predicate.test(entity)) {
                 list.add(entity);
+                if (list.size() >= i) {
+                    return AbortableIterationConsumer.Continuation.ABORT;
+                }
             }
 
             if (entity instanceof EnderDragon enderDragon) {
-                EnderDragonPart[] var5 = enderDragon.getSubEntities();
-                int var6 = var5.length;
+                EnderDragonPart[] var6 = enderDragon.getSubEntities();
+                int var7 = var6.length;
 
-                for(int var7 = 0; var7 < var6; ++var7) {
-                    EnderDragonPart enderDragonPart = var5[var7];
+                for(int var8 = 0; var8 < var7; ++var8) {
+                    EnderDragonPart enderDragonPart = var6[var8];
                     T entity2 = (Entity)entityTypeTest.tryCast(enderDragonPart);
                     if (entity2 != null && predicate.test(entity2)) {
                         list.add(entity2);
+                        if (list.size() >= i) {
+                            return AbortableIterationConsumer.Continuation.ABORT;
+                        }
                     }
                 }
             }
 
+            return AbortableIterationConsumer.Continuation.CONTINUE;
         });
-        return list;
     }
 
     @Nullable

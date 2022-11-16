@@ -63,7 +63,6 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     }
 
     public void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.worldSelectionList = new WorldSelectionList();
 
         try {
@@ -91,10 +90,6 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
 
     public Component getNarrationMessage() {
         return CommonComponents.joinForNarration(this.getTitle(), this.createLabelNarration());
-    }
-
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     private void upload() {

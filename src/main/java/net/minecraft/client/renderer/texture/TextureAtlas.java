@@ -81,41 +81,49 @@ public class TextureAtlas extends AbstractTexture implements Tickable {
 
     private void dumpContents(int i, int j, int k) {
         String string = this.location.toDebugFileName();
-        TextureUtil.writeAsPNG(string, this.getId(), i, j, k);
-        dumpSpriteNames(string, this.texturesByName);
-    }
-
-    private static void dumpSpriteNames(String string, Map<ResourceLocation, TextureAtlasSprite> map) {
-        Path path = Path.of(string + ".txt");
+        Path path = TextureUtil.getDebugTexturePath();
 
         try {
-            Writer writer = Files.newBufferedWriter(path);
+            Files.createDirectories(path);
+            TextureUtil.writeAsPNG(path, string, this.getId(), i, j, k);
+            dumpSpriteNames(path, string, this.texturesByName);
+        } catch (IOException var7) {
+            LOGGER.warn((String)"Failed to dump atlas contents to {}", (Object)path);
+        }
+
+    }
+
+    private static void dumpSpriteNames(Path path, String string, Map<ResourceLocation, TextureAtlasSprite> map) {
+        Path path2 = path.resolve(string + ".txt");
+
+        try {
+            Writer writer = Files.newBufferedWriter(path2);
 
             try {
-                Iterator var4 = map.entrySet().stream().sorted(Entry.comparingByKey()).toList().iterator();
+                Iterator var5 = map.entrySet().stream().sorted(Entry.comparingByKey()).toList().iterator();
 
-                while(var4.hasNext()) {
-                    Map.Entry<ResourceLocation, TextureAtlasSprite> entry = (Map.Entry)var4.next();
+                while(var5.hasNext()) {
+                    Map.Entry<ResourceLocation, TextureAtlasSprite> entry = (Map.Entry)var5.next();
                     TextureAtlasSprite textureAtlasSprite = (TextureAtlasSprite)entry.getValue();
                     writer.write(String.format(Locale.ROOT, "%s\tx=%d\ty=%d\tw=%d\th=%d%n", entry.getKey(), textureAtlasSprite.getX(), textureAtlasSprite.getY(), textureAtlasSprite.contents().width(), textureAtlasSprite.contents().height()));
                 }
-            } catch (Throwable var8) {
+            } catch (Throwable var9) {
                 if (writer != null) {
                     try {
                         writer.close();
-                    } catch (Throwable var7) {
-                        var8.addSuppressed(var7);
+                    } catch (Throwable var8) {
+                        var9.addSuppressed(var8);
                     }
                 }
 
-                throw var8;
+                throw var9;
             }
 
             if (writer != null) {
                 writer.close();
             }
-        } catch (IOException var9) {
-            LOGGER.warn((String)"Failed to write file {}", (Object)path, (Object)var9);
+        } catch (IOException var10) {
+            LOGGER.warn((String)"Failed to write file {}", (Object)path2, (Object)var10);
         }
 
     }

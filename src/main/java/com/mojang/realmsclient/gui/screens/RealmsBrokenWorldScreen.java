@@ -67,7 +67,6 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
             this.addButtons();
         }
 
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
     }
 
     public Component getNarrationMessage() {
@@ -166,10 +165,6 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
 
     private int getFramePositionX(int i) {
         return this.leftX + (i - 1) * 110;
-    }
-
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     public boolean keyPressed(int i, int j, int k) {

@@ -109,7 +109,6 @@ public class StructureBlockEditScreen extends Screen {
     }
 
     protected void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, (button) -> {
             this.onDone();
         }).bounds(this.width / 2 - 4 - 150, 210, 150, 20).build());
@@ -250,10 +249,6 @@ public class StructureBlockEditScreen extends Screen {
         this.integrityEdit.setValue(string8);
         this.seedEdit.setValue(string9);
         this.dataEdit.setValue(string10);
-    }
-
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     private void updateDirectionButtons() {

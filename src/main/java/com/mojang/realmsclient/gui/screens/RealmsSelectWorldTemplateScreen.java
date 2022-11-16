@@ -99,7 +99,6 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
     }
 
     public void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.worldTemplateObjectSelectionList = new WorldTemplateObjectSelectionList(this.worldTemplateObjectSelectionList.getTemplates());
         this.trailerButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("mco.template.button.trailer"), (buttonx) -> {
             this.onTrailer();

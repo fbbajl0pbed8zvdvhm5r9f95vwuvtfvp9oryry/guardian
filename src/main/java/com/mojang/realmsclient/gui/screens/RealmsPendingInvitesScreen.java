@@ -52,7 +52,6 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
     }
 
     public void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.pendingInvitationSelectionList = new PendingInvitationSelectionList();
         (new Thread("Realms-pending-invitations-fetcher") {
             public void run() {

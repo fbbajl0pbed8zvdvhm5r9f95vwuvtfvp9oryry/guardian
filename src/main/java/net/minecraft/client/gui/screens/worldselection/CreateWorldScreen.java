@@ -17,6 +17,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -125,11 +126,11 @@ public class CreateWorldScreen extends Screen {
         }, Util.backgroundExecutor(), minecraft);
         Objects.requireNonNull(completableFuture);
         minecraft.managedBlock(completableFuture::isDone);
-        minecraft.setScreen(new CreateWorldScreen(screen, WorldDataConfiguration.DEFAULT, new WorldGenSettingsComponent((WorldCreationContext)completableFuture.join(), Optional.of(WorldPresets.NORMAL))));
+        minecraft.setScreen(new CreateWorldScreen(screen, WorldDataConfiguration.DEFAULT, new WorldGenSettingsComponent((WorldCreationContext)completableFuture.join(), Optional.of(WorldPresets.NORMAL), OptionalLong.empty())));
     }
 
     public static CreateWorldScreen createFromExisting(@Nullable Screen screen, LevelSettings levelSettings, WorldCreationContext worldCreationContext, @Nullable Path path) {
-        CreateWorldScreen createWorldScreen = new CreateWorldScreen(screen, worldCreationContext.dataConfiguration(), new WorldGenSettingsComponent(worldCreationContext, WorldPresets.fromSettings(worldCreationContext.selectedDimensions().dimensions()), worldCreationContext.options().seed()));
+        CreateWorldScreen createWorldScreen = new CreateWorldScreen(screen, worldCreationContext.dataConfiguration(), new WorldGenSettingsComponent(worldCreationContext, WorldPresets.fromSettings(worldCreationContext.selectedDimensions().dimensions()), OptionalLong.of(worldCreationContext.options().seed())));
         createWorldScreen.initName = levelSettings.levelName();
         createWorldScreen.commands = levelSettings.allowCommands();
         createWorldScreen.commandsChanged = true;
@@ -164,7 +165,6 @@ public class CreateWorldScreen extends Screen {
     }
 
     protected void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.nameEdit = new EditBox(this.font, this.width / 2 - 100, 60, 200, 20, Component.translatable("selectWorld.enterName")) {
             protected MutableComponent createNarrationMessage() {
                 return CommonComponents.joinForNarration(super.createNarrationMessage(), Component.translatable("selectWorld.resultFolder")).append(" ").append(CreateWorldScreen.this.resultFolder);
@@ -248,10 +248,6 @@ public class CreateWorldScreen extends Screen {
             }
         }
 
-    }
-
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     private static void queueLoadScreen(Minecraft minecraft, Component component) {

@@ -34,7 +34,6 @@ public class RealmsSettingsScreen extends RealmsScreen {
     }
 
     public void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         int i = this.width / 2 - 106;
         this.doneButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("mco.configure.world.buttons.done"), (buttonx) -> {
             this.save();
@@ -70,10 +69,6 @@ public class RealmsSettingsScreen extends RealmsScreen {
         this.descEdit.setMaxLength(32);
         this.descEdit.setValue(this.serverData.getDescription());
         this.addWidget(this.descEdit);
-    }
-
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     public boolean keyPressed(int i, int j, int k) {

@@ -218,7 +218,6 @@ public class RealmsMainScreen extends RealmsScreen {
                 this.minecraft.setConnectedToRealms(false);
             }
 
-            this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
             this.showingPopup = false;
             this.addButtons();
             this.realmSelectionList = new RealmSelectionList();
@@ -495,10 +494,6 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         return list;
-    }
-
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     public void setCreatedTrial(boolean bl) {

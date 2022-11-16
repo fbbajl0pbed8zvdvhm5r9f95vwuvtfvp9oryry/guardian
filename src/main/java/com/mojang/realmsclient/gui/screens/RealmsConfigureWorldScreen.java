@@ -79,7 +79,6 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
 
         this.leftX = this.width / 2 - 187;
         this.rightX = this.width / 2 + 190;
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.playersButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("mco.configure.world.buttons.players"), (button) -> {
             this.minecraft.setScreen(new RealmsPlayerScreen(this, this.serverData));
         }).bounds(this.centerButton(0, 3), row(0), 100, 20).build());
@@ -216,10 +215,6 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
 
     private int frame(int i) {
         return this.leftX + (i - 1) * 98;
-    }
-
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     public boolean keyPressed(int i, int j, int k) {

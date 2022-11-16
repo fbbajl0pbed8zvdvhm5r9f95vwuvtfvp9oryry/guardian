@@ -52,8 +52,6 @@ public class EditGameRulesScreen extends Screen {
     }
 
     protected void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        super.init();
         this.rules = new RuleList(this.gameRules);
         this.addWidget(this.rules);
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, (button) -> {
@@ -62,10 +60,6 @@ public class EditGameRulesScreen extends Screen {
         this.doneButton = (Button)this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, (button) -> {
             this.exitCallback.accept(Optional.of(this.gameRules));
         }).bounds(this.width / 2 - 155, this.height - 29, 150, 20).build());
-    }
-
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     public void onClose() {

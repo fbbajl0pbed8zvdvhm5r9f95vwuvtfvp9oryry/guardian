@@ -72,6 +72,7 @@ import org.slf4j.Logger;
 public class ParticleEngine implements PreparableReloadListener {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final FileToIdConverter PARTICLE_LISTER = FileToIdConverter.json("particles");
+    private static final ResourceLocation PARTICLES_ATLAS_INFO = new ResourceLocation("particles");
     private static final int MAX_PARTICLES_PER_LAYER = 16384;
     private static final List<ParticleRenderType> RENDER_ORDER;
     protected ClientLevel level;
@@ -228,11 +229,7 @@ public class ParticleEngine implements PreparableReloadListener {
             });
             return Util.sequence(list);
         });
-        CompletableFuture<SpriteLoader.Preparations> completableFuture2 = CompletableFuture.supplyAsync(() -> {
-            return SpriteLoader.listSprites(resourceManager, "particle");
-        }, executor).thenCompose((map) -> {
-            return SpriteLoader.create(this.textureAtlas).stitch(map, 0, executor);
-        }).thenCompose(SpriteLoader.Preparations::waitForUpload);
+        CompletableFuture<SpriteLoader.Preparations> completableFuture2 = SpriteLoader.create(this.textureAtlas).loadAndStitch(resourceManager, PARTICLES_ATLAS_INFO, 0, executor).thenCompose(SpriteLoader.Preparations::waitForUpload);
         CompletableFuture var10000 = CompletableFuture.allOf(completableFuture2, completableFuture);
         Objects.requireNonNull(preparationBarrier);
         return var10000.thenCompose(preparationBarrier::wait).thenAcceptAsync((void_) -> {
@@ -304,9 +301,7 @@ public class ParticleEngine implements PreparableReloadListener {
                         throw new IllegalStateException("Redundant texture list for particle " + resourceLocation);
                     }
 
-                    var7 = Optional.of((List)list.stream().map((resourceLocationx) -> {
-                        return resourceLocationx.withPrefix("particle/");
-                    }).collect(Collectors.toList()));
+                    var7 = Optional.of(list);
                 } catch (Throwable var9) {
                     if (reader != null) {
                         try {

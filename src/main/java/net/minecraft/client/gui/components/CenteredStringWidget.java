@@ -27,6 +27,7 @@ public class CenteredStringWidget extends AbstractWidget {
         super(i, j, k, l, component);
         this.color = 16777215;
         this.font = font;
+        this.active = false;
     }
 
     public CenteredStringWidget color(int i) {
@@ -35,10 +36,6 @@ public class CenteredStringWidget extends AbstractWidget {
     }
 
     public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-    }
-
-    public boolean changeFocus(boolean bl) {
-        return false;
     }
 
     public void renderButton(PoseStack poseStack, int i, int j, float f) {
