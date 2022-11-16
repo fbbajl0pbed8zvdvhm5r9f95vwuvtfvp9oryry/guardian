@@ -8,7 +8,6 @@ import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.io.Reader;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,9 +24,6 @@ import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.renderer.blockentity.BellRenderer;
-import net.minecraft.client.renderer.blockentity.EnchantTableRenderer;
-import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -46,42 +42,21 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class ModelManager implements PreparableReloadListener, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Map<ResourceLocation, AtlasSet.ResourceLister> VANILLA_ATLASES = Map.of(
+    private static final Map<ResourceLocation, ResourceLocation> VANILLA_ATLASES = Map.of(
         Sheets.BANNER_SHEET,
-        resourceManager -> {
-            Map<ResourceLocation, Resource> map = new HashMap<>();
-            SpriteLoader.addSprite(resourceManager, ModelBakery.BANNER_BASE.texture(), map::put);
-            SpriteLoader.listSprites(resourceManager, "entity/banner", map::put);
-            return map;
-        },
+        new ResourceLocation("banner_patterns"),
         Sheets.BED_SHEET,
-        resourceManager -> SpriteLoader.listSprites(resourceManager, "entity/bed"),
+        new ResourceLocation("beds"),
         Sheets.CHEST_SHEET,
-        resourceManager -> SpriteLoader.listSprites(resourceManager, "entity/chest"),
+        new ResourceLocation("chests"),
         Sheets.SHIELD_SHEET,
-        resourceManager -> {
-            Map<ResourceLocation, Resource> map = new HashMap<>();
-            SpriteLoader.addSprite(resourceManager, ModelBakery.SHIELD_BASE.texture(), map::put);
-            SpriteLoader.addSprite(resourceManager, ModelBakery.NO_PATTERN_SHIELD.texture(), map::put);
-            SpriteLoader.listSprites(resourceManager, "entity/shield", map::put);
-            return map;
-        },
+        new ResourceLocation("shield_patterns"),
         Sheets.SIGN_SHEET,
-        resourceManager -> SpriteLoader.listSprites(resourceManager, "entity/signs"),
+        new ResourceLocation("signs"),
         Sheets.SHULKER_SHEET,
-        resourceManager -> SpriteLoader.listSprites(resourceManager, "entity/shulker"),
+        new ResourceLocation("shulker_boxes"),
         TextureAtlas.LOCATION_BLOCKS,
-        resourceManager -> {
-            Map<ResourceLocation, Resource> map = new HashMap<>();
-            SpriteLoader.listSprites(resourceManager, "block", map::put);
-            SpriteLoader.listSprites(resourceManager, "item", map::put);
-            SpriteLoader.listSprites(resourceManager, "entity/conduit", map::put);
-            SpriteLoader.addSprite(resourceManager, BellRenderer.BELL_RESOURCE_LOCATION.texture(), map::put);
-            SpriteLoader.addSprite(resourceManager, EnchantTableRenderer.BOOK_LOCATION.texture(), map::put);
-            return map;
-        },
-        Sheets.HANGING_SIGN_SHEET,
-        resourceManager -> SpriteLoader.listSprites(resourceManager, "entity/signs/hanging")
+        new ResourceLocation("blocks")
     );
     private Map<ResourceLocation, BakedModel> bakedRegistry;
     private final AtlasSet atlases;

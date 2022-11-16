@@ -87,7 +87,7 @@ public class ConnectScreen extends Screen {
                     ConnectScreen.this.connection
                         .setListener(
                             new ClientHandshakePacketListenerImpl(
-                                ConnectScreen.this.connection, minecraft, serverData, ConnectScreen.this.parent, ConnectScreen.this::updateStatus
+                                ConnectScreen.this.connection, minecraft, serverData, ConnectScreen.this.parent, false, null, ConnectScreen.this::updateStatus
                             )
                         );
                     ConnectScreen.this.connection
