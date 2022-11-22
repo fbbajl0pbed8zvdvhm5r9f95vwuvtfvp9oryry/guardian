@@ -31,6 +31,7 @@ public enum DyeColor implements StringRepresentable {
     private static final Int2ObjectOpenHashMap<DyeColor> BY_FIREWORK_COLOR = new Int2ObjectOpenHashMap<>(
         Arrays.stream(values()).collect(Collectors.toMap(dyeColor -> dyeColor.fireworkColor, dyeColor -> (DyeColor)dyeColor))
     );
+    public static final StringRepresentable.EnumCodec<DyeColor> CODEC = StringRepresentable.fromEnum(DyeColor::values);
     private final int id;
     private final String name;
     private final MaterialColor color;
@@ -85,13 +86,8 @@ public enum DyeColor implements StringRepresentable {
     @Nullable
     @Contract("_,!null->!null;_,null->_")
     public static DyeColor byName(String string, @Nullable DyeColor dyeColor) {
-        for (DyeColor dyeColor2 : values()) {
-            if (dyeColor2.name.equals(string)) {
-                return dyeColor2;
-            }
-        }
-
-        return dyeColor;
+        DyeColor dyeColor2 = CODEC.byName(string);
+        return dyeColor2 != null ? dyeColor2 : dyeColor;
     }
 
     @Nullable

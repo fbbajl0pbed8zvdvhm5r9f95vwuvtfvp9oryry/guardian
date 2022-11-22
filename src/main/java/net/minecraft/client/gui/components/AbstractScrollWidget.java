@@ -77,12 +77,12 @@ public abstract class AbstractScrollWidget extends AbstractWidget implements Ren
 
     @Override
     public boolean mouseScrolled(double d, double e, double f) {
-        if (this.visible && this.isFocused()) {
-            this.setScrollAmount(this.scrollAmount - f * this.scrollRate());
-            return true;
-        } else {
+        if (!this.visible) {
             return false;
         }
+
+        this.setScrollAmount(this.scrollAmount - f * this.scrollRate());
+        return true;
     }
 
     @Override
