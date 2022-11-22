@@ -24,7 +24,7 @@ public class MushroomCowRenderer extends MobRenderer<MushroomCow, CowModel<Mushr
     }
 
     public ResourceLocation getTextureLocation(MushroomCow mushroomCow) {
-        return TEXTURES.get(mushroomCow.getMushroomType());
+        return TEXTURES.get(mushroomCow.getVariant());
     }
 }
 

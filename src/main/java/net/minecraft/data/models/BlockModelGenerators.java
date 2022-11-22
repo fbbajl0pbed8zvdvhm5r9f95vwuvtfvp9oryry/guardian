@@ -4017,7 +4017,11 @@ public class BlockModelGenerators {
                 (direction, rotation) -> {
                     Condition.TerminalCondition terminalCondition = Condition.condition().term(BlockStateProperties.HORIZONTAL_FACING, direction);
                     multiPartGenerator.with(
-                        terminalCondition, Variant.variant().with(VariantProperties.MODEL, resourceLocation).with(VariantProperties.Y_ROT, rotation)
+                        terminalCondition,
+                        Variant.variant()
+                            .with(VariantProperties.MODEL, resourceLocation)
+                            .with(VariantProperties.Y_ROT, rotation)
+                            .with(VariantProperties.UV_LOCK, true)
                     );
                     this.addSlotStateAndRotationVariants(multiPartGenerator, terminalCondition, rotation);
                 }
