@@ -92,8 +92,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
         }
 
         BlockPos blockPos2 = this.entity.getBlockPos();
-        PathNodeType pathNodeType = this.getNodeType(this.entity, blockPos2.getX(), i, blockPos2.getZ());
-        if (this.entity.getPathfindingPenalty(pathNodeType) < 0.0F) {
+        if (!this.canPathThrough(mutable.set(blockPos2.getX(), i, blockPos2.getZ()))) {
             Box box = this.entity.getBoundingBox();
             if (this.canPathThrough(mutable.set(box.minX, i, box.minZ))
                 || this.canPathThrough(mutable.set(box.minX, i, box.maxZ))
@@ -117,9 +116,9 @@ public class LandPathNodeMaker extends PathNodeMaker {
         return pathNode;
     }
 
-    private boolean canPathThrough(BlockPos pos) {
+    protected boolean canPathThrough(BlockPos pos) {
         PathNodeType pathNodeType = this.getNodeType(this.entity, pos);
-        return this.entity.getPathfindingPenalty(pathNodeType) >= 0.0F;
+        return pathNodeType != PathNodeType.OPEN && this.entity.getPathfindingPenalty(pathNodeType) >= 0.0F;
     }
 
     @Nullable
@@ -228,7 +227,9 @@ public class LandPathNodeMaker extends PathNodeMaker {
     }
 
     protected double getFeetY(BlockPos pos) {
-        return getFeetY(this.cachedWorld, pos);
+        return (this.canSwim() || this.isAmphibious()) && this.cachedWorld.getFluidState(pos).isIn(FluidTags.WATER)
+            ? pos.getY() + 0.5
+            : getFeetY(this.cachedWorld, pos);
     }
 
     public static double getFeetY(BlockView world, BlockPos pos) {
@@ -274,10 +275,10 @@ public class LandPathNodeMaker extends PathNodeMaker {
                     double h = z - direction.getOffsetZ() + 0.5;
                     Box box = new Box(
                         g - e,
-                        getFeetY(this.cachedWorld, mutable.set(g, y + 1, h)) + 0.001,
+                        this.getFeetY(mutable.set(g, y + 1, h)) + 0.001,
                         h - e,
                         g + e,
-                        this.entity.getHeight() + getFeetY(this.cachedWorld, mutable.set((double)pathNode.x, (double)pathNode.y, (double)pathNode.z)) - 0.002,
+                        this.entity.getHeight() + this.getFeetY(mutable.set((double)pathNode.x, (double)pathNode.y, (double)pathNode.z)) - 0.002,
                         h + e
                     );
                     if (this.checkBoxCollision(box)) {
@@ -463,7 +464,7 @@ public class LandPathNodeMaker extends PathNodeMaker {
         return type;
     }
 
-    private PathNodeType getNodeType(MobEntity entity, BlockPos pos) {
+    protected PathNodeType getNodeType(MobEntity entity, BlockPos pos) {
         return this.getNodeType(entity, pos.getX(), pos.getY(), pos.getZ());
     }
 

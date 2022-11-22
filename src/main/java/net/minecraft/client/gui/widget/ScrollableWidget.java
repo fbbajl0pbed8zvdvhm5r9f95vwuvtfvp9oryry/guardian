@@ -81,12 +81,12 @@ public abstract class ScrollableWidget extends ClickableWidget implements Drawab
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
-        if (this.visible && this.isFocused()) {
-            this.setScrollY(this.scrollY - amount * this.getDeltaYPerScroll());
-            return true;
-        } else {
+        if (!this.visible) {
             return false;
         }
+
+        this.setScrollY(this.scrollY - amount * this.getDeltaYPerScroll());
+        return true;
     }
 
     @Override

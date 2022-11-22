@@ -2,21 +2,25 @@ package net.minecraft.entity.passive;
 
 import java.util.Arrays;
 import java.util.Comparator;
+import net.minecraft.util.StringIdentifiable;
 
-public enum HorseColor {
-    WHITE(0),
-    CREAMY(1),
-    CHESTNUT(2),
-    BROWN(3),
-    BLACK(4),
-    GRAY(5),
-    DARKBROWN(6);
+public enum HorseColor implements StringIdentifiable {
+    WHITE(0, "white"),
+    CREAMY(1, "creamy"),
+    CHESTNUT(2, "chestnut"),
+    BROWN(3, "brown"),
+    BLACK(4, "black"),
+    GRAY(5, "gray"),
+    DARK_BROWN(6, "dark_brown");
 
+    public static final com.mojang.serialization.Codec<HorseColor> CODEC = StringIdentifiable.createCodec(HorseColor::values);
     private static final HorseColor[] VALUES = Arrays.stream(values()).sorted(Comparator.comparingInt(HorseColor::getIndex)).toArray(HorseColor[]::new);
     private final int index;
+    private final String name;
 
-    HorseColor(int index) {
+    HorseColor(int index, String name) {
         this.index = index;
+        this.name = name;
     }
 
     public int getIndex() {
@@ -25,6 +29,11 @@ public enum HorseColor {
 
     public static HorseColor byIndex(int index) {
         return VALUES[index % VALUES.length];
+    }
+
+    @Override
+    public String asString() {
+        return this.name;
     }
 }
 

@@ -38,7 +38,7 @@ public class ArmorStandItem extends Item {
         if (world.isSpaceEmpty(null, box) && world.getOtherEntities(null, box).isEmpty()) {
             if (world instanceof ServerWorld serverWorld) {
                 ArmorStandEntity armorStandEntity = EntityType.ARMOR_STAND
-                    .create(serverWorld, itemStack.getNbt(), null, context.getPlayer(), blockPos, SpawnReason.SPAWN_EGG, true, true);
+                    .create(serverWorld, itemStack.getNbt(), null, blockPos, SpawnReason.SPAWN_EGG, true, true);
                 if (armorStandEntity == null) {
                     return ActionResult.FAIL;
                 }

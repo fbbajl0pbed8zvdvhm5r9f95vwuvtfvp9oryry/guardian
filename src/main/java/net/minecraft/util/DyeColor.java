@@ -31,8 +31,9 @@ public enum DyeColor implements StringIdentifiable {
 
     private static final DyeColor[] VALUES = Arrays.stream(values()).sorted(Comparator.comparingInt(DyeColor::getId)).toArray(DyeColor[]::new);
     private static final Int2ObjectOpenHashMap<DyeColor> BY_FIREWORK_COLOR = new Int2ObjectOpenHashMap<>(
-        Arrays.stream(values()).collect(Collectors.toMap(dyeColor -> dyeColor.fireworkColor, dyeColor -> (DyeColor)dyeColor))
+        Arrays.stream(values()).collect(Collectors.toMap(color -> color.fireworkColor, color -> (DyeColor)color))
     );
+    public static final StringIdentifiable.Codec<DyeColor> CODEC = StringIdentifiable.createCodec(DyeColor::values);
     private final int id;
     private final String name;
     private final MapColor mapColor;
@@ -122,13 +123,8 @@ public enum DyeColor implements StringIdentifiable {
     @Nullable
     @Contract("_,!null->!null;_,null->_")
     public static DyeColor byName(String name, @Nullable DyeColor defaultColor) {
-        for (DyeColor dyeColor : values()) {
-            if (dyeColor.name.equals(name)) {
-                return dyeColor;
-            }
-        }
-
-        return defaultColor;
+        DyeColor dyeColor = CODEC.byId(name);
+        return dyeColor != null ? dyeColor : defaultColor;
     }
 
     /**

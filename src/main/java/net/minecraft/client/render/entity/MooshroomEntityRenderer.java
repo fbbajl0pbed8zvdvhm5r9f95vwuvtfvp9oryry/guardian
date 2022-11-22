@@ -24,7 +24,7 @@ public class MooshroomEntityRenderer extends MobEntityRenderer<MooshroomEntity, 
     }
 
     public Identifier getTexture(MooshroomEntity mooshroomEntity) {
-        return TEXTURES.get(mooshroomEntity.getMooshroomType());
+        return TEXTURES.get(mooshroomEntity.getVariant());
     }
 }
 

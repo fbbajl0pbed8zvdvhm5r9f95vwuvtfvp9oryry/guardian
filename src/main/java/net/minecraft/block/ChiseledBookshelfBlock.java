@@ -12,6 +12,7 @@ import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.stat.Stats;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.Properties;
@@ -41,10 +42,7 @@ public class ChiseledBookshelfBlock extends BlockWithEntity {
 
     public ChiseledBookshelfBlock(AbstractBlock.Settings settings) {
         super(settings);
-        BlockState blockState = this.stateManager
-            .getDefaultState()
-            .with(HorizontalFacingBlock.FACING, Direction.NORTH)
-            .with(Properties.LAST_INTERACTION_BOOK_SLOT, 0);
+        BlockState blockState = this.stateManager.getDefaultState().with(HorizontalFacingBlock.FACING, Direction.NORTH);
 
         for (BooleanProperty booleanProperty : SLOT_OCCUPIED_PROPERTIES) {
             blockState = blockState.with(booleanProperty, false);
@@ -64,17 +62,21 @@ public class ChiseledBookshelfBlock extends BlockWithEntity {
             Optional<Vec2f> optional = getHitPos(hit, state.get(HorizontalFacingBlock.FACING));
             if (optional.isEmpty()) {
                 return ActionResult.PASS;
+            } else {
+                int i = getSlotForHitPos(optional.get());
+                if (state.get(SLOT_OCCUPIED_PROPERTIES.get(i))) {
+                    tryRemoveBook(world, pos, player, chiseledBookshelfBlockEntity, i);
+                    return ActionResult.success(world.isClient);
+                } else {
+                    ItemStack itemStack = player.getStackInHand(hand);
+                    if (itemStack.isIn(ItemTags.BOOKSHELF_BOOKS)) {
+                        tryAddBook(world, pos, player, chiseledBookshelfBlockEntity, itemStack, i);
+                        return ActionResult.success(world.isClient);
+                    } else {
+                        return ActionResult.CONSUME;
+                    }
+                }
             }
-
-            if (world.isClient()) {
-                return ActionResult.SUCCESS;
-            }
-
-            int i = getSlotForHitPos(optional.get());
-            ItemStack itemStack = player.getStackInHand(hand);
-            return itemStack.isIn(ItemTags.BOOKSHELF_BOOKS)
-                ? tryAddBook(world, pos, player, chiseledBookshelfBlockEntity, itemStack, i)
-                : tryRemoveBook(world, pos, player, chiseledBookshelfBlockEntity, i);
         } else {
             return ActionResult.PASS;
         }
@@ -118,41 +120,35 @@ public class ChiseledBookshelfBlock extends BlockWithEntity {
         return x < 0.6875F ? 1 : 2;
     }
 
-    private static ActionResult tryAddBook(World world, BlockPos pos, PlayerEntity player, ChiseledBookshelfBlockEntity blockEntity, ItemStack stack, int slot) {
-        ActionResult actionResult = ActionResult.CONSUME;
-        if (!blockEntity.getStack(slot).isEmpty()) {
-            return actionResult;
-        }
+    private static void tryAddBook(World world, BlockPos pos, PlayerEntity player, ChiseledBookshelfBlockEntity blockEntity, ItemStack stack, int slot) {
+        if (!world.isClient) {
+            player.incrementStat(Stats.USED.getOrCreateStat(stack.getItem()));
+            SoundEvent soundEvent = stack.isOf(Items.ENCHANTED_BOOK)
+                ? SoundEvents.BLOCK_CHISELED_BOOKSHELF_INSERT_ENCHANTED
+                : SoundEvents.BLOCK_CHISELED_BOOKSHELF_INSERT;
+            blockEntity.setStack(slot, stack.split(1));
+            world.playSound((PlayerEntity)null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            if (player.isCreative()) {
+                stack.increment(1);
+            }
 
-        SoundEvent soundEvent = stack.isOf(Items.ENCHANTED_BOOK)
-            ? SoundEvents.BLOCK_CHISELED_BOOKSHELF_INSERT_ENCHANTED
-            : SoundEvents.BLOCK_CHISELED_BOOKSHELF_INSERT;
-        blockEntity.setStack(slot, stack.split(1));
-        world.playSound((PlayerEntity)null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
-        if (player.isCreative()) {
-            stack.increment(1);
+            world.emitGameEvent(player, GameEvent.BLOCK_CHANGE, pos);
         }
-
-        world.emitGameEvent(player, GameEvent.BLOCK_CHANGE, pos);
-        return actionResult;
     }
 
-    private static ActionResult tryRemoveBook(World world, BlockPos pos, PlayerEntity player, ChiseledBookshelfBlockEntity blockEntity, int slot) {
-        ActionResult actionResult = ActionResult.CONSUME;
-        ItemStack itemStack = blockEntity.removeStack(slot, 1);
-        if (itemStack.isEmpty()) {
-            return actionResult;
-        }
+    private static void tryRemoveBook(World world, BlockPos pos, PlayerEntity player, ChiseledBookshelfBlockEntity blockEntity, int slot) {
+        if (!world.isClient) {
+            ItemStack itemStack = blockEntity.removeStack(slot, 1);
+            SoundEvent soundEvent = itemStack.isOf(Items.ENCHANTED_BOOK)
+                ? SoundEvents.BLOCK_CHISELED_BOOKSHELF_PICKUP_ENCHANTED
+                : SoundEvents.BLOCK_CHISELED_BOOKSHELF_PICKUP;
+            world.playSound((PlayerEntity)null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
+            if (!player.getInventory().insertStack(itemStack)) {
+                player.dropItem(itemStack, false);
+            }
 
-        SoundEvent soundEvent = itemStack.isOf(Items.ENCHANTED_BOOK)
-            ? SoundEvents.BLOCK_CHISELED_BOOKSHELF_PICKUP_ENCHANTED
-            : SoundEvents.BLOCK_CHISELED_BOOKSHELF_PICKUP;
-        world.playSound((PlayerEntity)null, pos, soundEvent, SoundCategory.BLOCKS, 1.0F, 1.0F);
-        if (!player.getInventory().insertStack(itemStack)) {
-            player.dropItem(itemStack, false);
+            world.emitGameEvent(player, GameEvent.BLOCK_CHANGE, pos);
         }
-
-        return actionResult;
     }
 
     @Nullable
@@ -163,7 +159,7 @@ public class ChiseledBookshelfBlock extends BlockWithEntity {
 
     @Override
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(Properties.LAST_INTERACTION_BOOK_SLOT).add(HorizontalFacingBlock.FACING);
+        builder.add(HorizontalFacingBlock.FACING);
         SLOT_OCCUPIED_PROPERTIES.forEach(property -> builder.add(property));
     }
 
@@ -198,7 +194,13 @@ public class ChiseledBookshelfBlock extends BlockWithEntity {
 
     @Override
     public int getComparatorOutput(BlockState state, World world, BlockPos pos) {
-        return state.get(Properties.LAST_INTERACTION_BOOK_SLOT);
+        if (world.isClient()) {
+            return 0;
+        } else {
+            return world.getBlockEntity(pos) instanceof ChiseledBookshelfBlockEntity chiseledBookshelfBlockEntity
+                ? chiseledBookshelfBlockEntity.getLastInteractedSlot() + 1
+                : 0;
+        }
     }
 }
 

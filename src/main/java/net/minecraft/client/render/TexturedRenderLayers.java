@@ -61,7 +61,7 @@ public class TexturedRenderLayers {
             "red",
             "black"
         )
-        .map(string -> new SpriteIdentifier(SHULKER_BOXES_ATLAS_TEXTURE, new Identifier("entity/shulker/shulker_" + string)))
+        .map(colorName -> new SpriteIdentifier(SHULKER_BOXES_ATLAS_TEXTURE, new Identifier("entity/shulker/shulker_" + colorName)))
         .collect(ImmutableList.toImmutableList());
     public static final Map<SignType, SpriteIdentifier> SIGN_TYPE_TEXTURES = SignType.stream()
         .collect(Collectors.toMap(Function.identity(), TexturedRenderLayers::createSignTextureId));
@@ -77,7 +77,7 @@ public class TexturedRenderLayers {
         .collect(Collectors.toMap(Function.identity(), TexturedRenderLayers::createShieldPatternTextureId));
     public static final SpriteIdentifier[] BED_TEXTURES = Arrays.stream(DyeColor.values())
         .sorted(Comparator.comparingInt(DyeColor::getId))
-        .map(dyeColor -> new SpriteIdentifier(BEDS_ATLAS_TEXTURE, new Identifier("entity/bed/" + dyeColor.getName())))
+        .map(color -> new SpriteIdentifier(BEDS_ATLAS_TEXTURE, new Identifier("entity/bed/" + color.getName())))
         .toArray(SpriteIdentifier[]::new);
     public static final SpriteIdentifier TRAPPED = getChestTextureId("trapped");
     public static final SpriteIdentifier TRAPPED_LEFT = getChestTextureId("trapped_left");

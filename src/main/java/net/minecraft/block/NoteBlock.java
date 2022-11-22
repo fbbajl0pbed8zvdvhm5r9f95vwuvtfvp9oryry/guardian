@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import javax.annotation.Nullable;
+import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.enums.Instrument;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -8,6 +9,7 @@ import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.stat.Stats;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
@@ -16,6 +18,7 @@ import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -72,7 +75,7 @@ public class NoteBlock extends Block {
     }
 
     private void playNote(@Nullable Entity entity, BlockState state, World world, BlockPos pos) {
-        if (this.isInstrumentMobHead(state) || world.getBlockState(pos.up()).isAir()) {
+        if (!state.get(INSTRUMENT).shouldRequireAirAbove() || world.getBlockState(pos.up()).isAir()) {
             world.addSyncedBlockEvent(pos, this, 0, 0);
             world.emitGameEvent(entity, GameEvent.NOTE_BLOCK_PLAY, pos);
         }
@@ -99,14 +102,11 @@ public class NoteBlock extends Block {
         }
     }
 
-    private boolean isInstrumentMobHead(BlockState state) {
-        return state.get(INSTRUMENT).isMobHead();
-    }
-
     @Override
     public boolean onSyncedBlockEvent(BlockState state, World world, BlockPos pos, int type, int data) {
+        Instrument instrument = state.get(INSTRUMENT);
         float f;
-        if (!this.isInstrumentMobHead(state)) {
+        if (instrument.shouldSpawnNoteParticles()) {
             int i = state.get(NOTE);
             f = (float)Math.pow(2.0, (i - 12) / 12.0);
             world.addParticle(ParticleTypes.NOTE, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, i / 24.0, 0.0, 0.0);
@@ -114,8 +114,30 @@ public class NoteBlock extends Block {
             f = 1.0F;
         }
 
-        world.playSound((PlayerEntity)null, pos, state.get(INSTRUMENT).getSound(), SoundCategory.RECORDS, 3.0F, f);
+        SoundEvent soundEvent;
+        if (instrument.hasCustomSound()) {
+            soundEvent = this.getCustomSound(instrument, world, pos);
+            if (soundEvent == null) {
+                return false;
+            }
+        } else {
+            soundEvent = instrument.getSound();
+        }
+
+        world.playSound((PlayerEntity)null, pos, soundEvent, SoundCategory.RECORDS, 3.0F, f);
         return true;
+    }
+
+    @Nullable
+    private SoundEvent getCustomSound(Instrument instrument, World world, BlockPos pos) {
+        if (world.getBlockEntity(pos.up()) instanceof SkullBlockEntity skullBlockEntity) {
+            Identifier identifier = skullBlockEntity.getNoteBlockSound();
+            if (identifier != null) {
+                return new SoundEvent(identifier);
+            }
+        }
+
+        return null;
     }
 
     @Override
