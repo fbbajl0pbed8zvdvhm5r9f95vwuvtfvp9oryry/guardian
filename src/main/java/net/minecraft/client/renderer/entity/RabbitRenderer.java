@@ -25,26 +25,37 @@ public class RabbitRenderer extends MobRenderer<Rabbit, RabbitModel<Rabbit>> {
 
     public ResourceLocation getTextureLocation(Rabbit rabbit) {
         String string = ChatFormatting.stripFormatting(rabbit.getName().getString());
-        if (string != null && "Toast".equals(string)) {
+        if ("Toast".equals(string)) {
             return RABBIT_TOAST_LOCATION;
         } else {
-            switch (rabbit.getRabbitType()) {
-                case 0:
+            ResourceLocation var10000;
+            switch (rabbit.getVariant()) {
+                case BROWN:
+                    var10000 = RABBIT_BROWN_LOCATION;
+                    break;
+                case WHITE:
+                    var10000 = RABBIT_WHITE_LOCATION;
+                    break;
+                case BLACK:
+                    var10000 = RABBIT_BLACK_LOCATION;
+                    break;
+                case GOLD:
+                    var10000 = RABBIT_GOLD_LOCATION;
+                    break;
+                case SALT:
+                    var10000 = RABBIT_SALT_LOCATION;
+                    break;
+                case WHITE_SPLOTCHED:
+                    var10000 = RABBIT_WHITE_SPLOTCHED_LOCATION;
+                    break;
+                case EVIL:
+                    var10000 = RABBIT_EVIL_LOCATION;
+                    break;
                 default:
-                    return RABBIT_BROWN_LOCATION;
-                case 1:
-                    return RABBIT_WHITE_LOCATION;
-                case 2:
-                    return RABBIT_BLACK_LOCATION;
-                case 3:
-                    return RABBIT_WHITE_SPLOTCHED_LOCATION;
-                case 4:
-                    return RABBIT_GOLD_LOCATION;
-                case 5:
-                    return RABBIT_SALT_LOCATION;
-                case 99:
-                    return RABBIT_EVIL_LOCATION;
+                    throw new IncompatibleClassChangeError();
             }
+
+            return var10000;
         }
     }
 }

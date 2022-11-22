@@ -1,7 +1,11 @@
 package net.minecraft.world.entity.animal.horse;
 
+import com.mojang.serialization.Codec;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Iterator;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -14,6 +18,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.Container;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -23,6 +28,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
@@ -55,9 +61,8 @@ import net.minecraft.world.level.block.WoolCarpetBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-public class Llama extends AbstractChestedHorse implements RangedAttackMob {
+public class Llama extends AbstractChestedHorse implements VariantHolder<Variant>, RangedAttackMob {
     private static final int MAX_STRENGTH = 5;
-    private static final int VARIANTS = 4;
     private static final Ingredient FOOD_ITEMS;
     private static final EntityDataAccessor<Integer> DATA_STRENGTH_ID;
     private static final EntityDataAccessor<Integer> DATA_SWAG_ID;
@@ -91,7 +96,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-        compoundTag.putInt("Variant", this.getVariant());
+        compoundTag.putInt("Variant", this.getVariant().id);
         compoundTag.putInt("Strength", this.getStrength());
         if (!this.inventory.getItem(1).isEmpty()) {
             compoundTag.put("DecorItem", this.inventory.getItem(1).save(new CompoundTag()));
@@ -102,7 +107,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         this.setStrength(compoundTag.getInt("Strength"));
         super.readAdditionalSaveData(compoundTag);
-        this.setVariant(compoundTag.getInt("Variant"));
+        this.setVariant(Llama.Variant.byId(compoundTag.getInt("Variant")));
         if (compoundTag.contains("DecorItem", 10)) {
             this.inventory.setItem(1, ItemStack.of(compoundTag.getCompound("DecorItem")));
         }
@@ -137,12 +142,12 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         this.entityData.define(DATA_VARIANT_ID, 0);
     }
 
-    public int getVariant() {
-        return Mth.clamp((int)(Integer)this.entityData.get(DATA_VARIANT_ID), (int)0, (int)3);
+    public Variant getVariant() {
+        return Llama.Variant.byId((Integer)this.entityData.get(DATA_VARIANT_ID));
     }
 
-    public void setVariant(int i) {
-        this.entityData.set(DATA_VARIANT_ID, i);
+    public void setVariant(Variant variant) {
+        this.entityData.set(DATA_VARIANT_ID, variant.id);
     }
 
     protected int getInventorySize() {
@@ -229,15 +234,15 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag compoundTag) {
         RandomSource randomSource = serverLevelAccessor.getRandom();
         this.setRandomStrength(randomSource);
-        int j;
+        Variant variant2;
         if (spawnGroupData instanceof LlamaGroupData) {
-            j = ((LlamaGroupData)spawnGroupData).variant;
+            variant2 = ((LlamaGroupData)spawnGroupData).variant;
         } else {
-            j = randomSource.nextInt(4);
-            spawnGroupData = new LlamaGroupData(j);
+            variant2 = (Variant)Util.getRandom((Object[])Llama.Variant.values(), randomSource);
+            spawnGroupData = new LlamaGroupData(variant2);
         }
 
-        this.setVariant(j);
+        this.setVariant(variant2);
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, mobSpawnType, (SpawnGroupData)spawnGroupData, compoundTag);
     }
 
@@ -455,6 +460,37 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         DATA_VARIANT_ID = SynchedEntityData.defineId(Llama.class, EntityDataSerializers.INT);
     }
 
+    public static enum Variant implements StringRepresentable {
+        CREAMY(0, "creamy"),
+        WHITE(1, "white"),
+        BROWN(2, "brown"),
+        GRAY(3, "gray");
+
+        public static final Codec<Variant> CODEC = StringRepresentable.fromEnum(Variant::values);
+        private static final Variant[] BY_ID = (Variant[])Arrays.stream(values()).sorted(Comparator.comparingInt(Variant::getId)).toArray((i) -> {
+            return new Variant[i];
+        });
+        final int id;
+        private final String name;
+
+        private Variant(int i, String string) {
+            this.id = i;
+            this.name = string;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        public static Variant byId(int i) {
+            return BY_ID[Mth.clamp((int)i, (int)0, (int)(BY_ID.length - 1))];
+        }
+
+        public String getSerializedName() {
+            return this.name;
+        }
+    }
+
     static class LlamaHurtByTargetGoal extends HurtByTargetGoal {
         public LlamaHurtByTargetGoal(Llama llama) {
             super(llama);
@@ -486,11 +522,11 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     }
 
     private static class LlamaGroupData extends AgeableMob.AgeableMobGroupData {
-        public final int variant;
+        public final Variant variant;
 
-        LlamaGroupData(int i) {
+        LlamaGroupData(Variant variant) {
             super(true);
-            this.variant = i;
+            this.variant = variant;
         }
     }
 }

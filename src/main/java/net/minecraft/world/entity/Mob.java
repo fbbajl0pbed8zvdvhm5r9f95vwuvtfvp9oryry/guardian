@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
@@ -1438,8 +1439,14 @@ public abstract class Mob extends LivingEntity {
     }
 
     public void removeFreeWill() {
-        this.goalSelector.removeAllGoals();
+        this.removeAllGoals((goal) -> {
+            return true;
+        });
         this.getBrain().removeAllBehaviors();
+    }
+
+    public void removeAllGoals(Predicate<Goal> predicate) {
+        this.goalSelector.removeAllGoals(predicate);
     }
 
     protected void removeAfterChangingDimensions() {

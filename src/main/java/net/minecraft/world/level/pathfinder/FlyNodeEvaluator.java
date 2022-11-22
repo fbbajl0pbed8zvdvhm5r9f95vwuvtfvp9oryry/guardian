@@ -30,34 +30,37 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
 
     @Nullable
     public Node getStart() {
-        int j;
+        int i;
         if (this.canFloat() && this.mob.isInWater()) {
-            j = this.mob.getBlockY();
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(this.mob.getX(), (double)j, this.mob.getZ());
+            i = this.mob.getBlockY();
+            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos(this.mob.getX(), (double)i, this.mob.getZ());
 
             for(BlockState blockState = this.level.getBlockState(mutableBlockPos); blockState.is(Blocks.WATER); blockState = this.level.getBlockState(mutableBlockPos)) {
-                ++j;
-                mutableBlockPos.set(this.mob.getX(), (double)j, this.mob.getZ());
+                ++i;
+                mutableBlockPos.set(this.mob.getX(), (double)i, this.mob.getZ());
             }
         } else {
-            j = Mth.floor(this.mob.getY() + 0.5);
+            i = Mth.floor(this.mob.getY() + 0.5);
         }
 
-        BlockPos blockPos = this.mob.blockPosition();
-        BlockPathTypes blockPathTypes = this.getCachedBlockPathType(blockPos.getX(), j, blockPos.getZ());
-        if (this.mob.getPathfindingMalus(blockPathTypes) < 0.0F) {
-            Iterator var4 = this.mob.iteratePathfindingStartNodeCandidatePositions().iterator();
+        BlockPos blockPos = new BlockPos(this.mob.getX(), (double)i, this.mob.getZ());
+        if (!this.canStartAt(blockPos)) {
+            Iterator var6 = this.mob.iteratePathfindingStartNodeCandidatePositions().iterator();
 
-            while(var4.hasNext()) {
-                BlockPos blockPos2 = (BlockPos)var4.next();
-                BlockPathTypes blockPathTypes2 = this.getCachedBlockPathType(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
-                if (this.mob.getPathfindingMalus(blockPathTypes2) >= 0.0F) {
+            while(var6.hasNext()) {
+                BlockPos blockPos2 = (BlockPos)var6.next();
+                if (this.canStartAt(blockPos2)) {
                     return super.getStartNode(blockPos2);
                 }
             }
         }
 
-        return super.getStartNode(new BlockPos(blockPos.getX(), j, blockPos.getZ()));
+        return super.getStartNode(blockPos);
+    }
+
+    protected boolean canStartAt(BlockPos blockPos) {
+        BlockPathTypes blockPathTypes = this.getBlockPathType(this.mob, blockPos);
+        return this.mob.getPathfindingMalus(blockPathTypes) >= 0.0F;
     }
 
     public Target getGoal(double d, double e, double f) {

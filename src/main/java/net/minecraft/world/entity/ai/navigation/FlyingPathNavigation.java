@@ -22,6 +22,10 @@ public class FlyingPathNavigation extends PathNavigation {
         return new PathFinder(this.nodeEvaluator, i);
     }
 
+    protected boolean canMoveDirectly(Vec3 vec3, Vec3 vec32) {
+        return isClearForMovementBetween(this.mob, vec3, vec32, true);
+    }
+
     protected boolean canUpdatePath() {
         return this.canFloat() && this.isInLiquid() || !this.mob.isPassenger();
     }

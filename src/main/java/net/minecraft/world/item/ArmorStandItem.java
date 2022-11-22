@@ -1,9 +1,9 @@
 package net.minecraft.world.item;
 
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Rotations;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -41,7 +41,7 @@ public class ArmorStandItem extends Item {
             if (level.noCollision((Entity)null, aABB) && level.getEntities((Entity)null, aABB).isEmpty()) {
                 if (level instanceof ServerLevel) {
                     ServerLevel serverLevel = (ServerLevel)level;
-                    ArmorStand armorStand = (ArmorStand)EntityType.ARMOR_STAND.create(serverLevel, itemStack.getTag(), (Component)null, useOnContext.getPlayer(), blockPos, MobSpawnType.SPAWN_EGG, true, true);
+                    ArmorStand armorStand = (ArmorStand)EntityType.ARMOR_STAND.create(serverLevel, itemStack.getTag(), (Consumer)null, blockPos, MobSpawnType.SPAWN_EGG, true, true);
                     if (armorStand == null) {
                         return InteractionResult.FAIL;
                     }

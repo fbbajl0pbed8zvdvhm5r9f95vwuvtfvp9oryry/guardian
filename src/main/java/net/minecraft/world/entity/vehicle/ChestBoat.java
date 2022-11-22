@@ -90,7 +90,7 @@ public class ChestBoat extends Boat implements HasCustomInventoryScreen, Contain
 
     public Item getDropItem() {
         Item var10000;
-        switch (this.getBoatType()) {
+        switch (this.getVariant()) {
             case SPRUCE:
                 var10000 = Items.SPRUCE_CHEST_BOAT;
                 break;

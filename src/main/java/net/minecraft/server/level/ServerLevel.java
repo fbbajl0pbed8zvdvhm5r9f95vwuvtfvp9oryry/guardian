@@ -1285,8 +1285,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer != null) {
                 try {
                     writer.close();
-                } catch (Throwable var12) {
-                    var22.addSuppressed(var12);
+                } catch (Throwable var14) {
+                    var22.addSuppressed(var14);
                 }
             }
 
@@ -1345,16 +1345,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.entityManager.dumpSections(writer4);
-        } catch (Throwable var19) {
+        } catch (Throwable var20) {
             if (writer4 != null) {
                 try {
                     writer4.close();
-                } catch (Throwable var14) {
-                    var19.addSuppressed(var14);
+                } catch (Throwable var15) {
+                    var20.addSuppressed(var15);
                 }
             }
 
-            throw var19;
+            throw var20;
         }
 
         if (writer4 != null) {
@@ -1370,8 +1370,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer5 != null) {
                 try {
                     writer5.close();
-                } catch (Throwable var11) {
-                    var17.addSuppressed(var11);
+                } catch (Throwable var12) {
+                    var17.addSuppressed(var12);
                 }
             }
 
@@ -1387,16 +1387,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var20) {
+        } catch (Throwable var19) {
             if (writer6 != null) {
                 try {
                     writer6.close();
-                } catch (Throwable var15) {
-                    var20.addSuppressed(var15);
+                } catch (Throwable var11) {
+                    var19.addSuppressed(var11);
                 }
             }
 
-            throw var20;
+            throw var19;
         }
 
         if (writer6 != null) {

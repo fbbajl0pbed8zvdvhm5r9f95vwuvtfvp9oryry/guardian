@@ -182,7 +182,7 @@ public interface DispenseItemBehavior {
                 EntityType<?> entityType = ((SpawnEggItem)itemStack.getItem()).getType(itemStack.getTag());
 
                 try {
-                    entityType.spawn(blockSource.getLevel(), itemStack, (Player)null, blockSource.getPos().relative(direction), MobSpawnType.DISPENSER, direction != Direction.UP, false);
+                    entityType.spawn(blockSource.getLevel(), (ItemStack)itemStack, (Player)null, blockSource.getPos().relative(direction), MobSpawnType.DISPENSER, direction != Direction.UP, false);
                 } catch (Exception var6) {
                     LOGGER.error((String)"Error while dispensing spawn egg from dispenser at {}", (Object)blockSource.getPos(), (Object)var6);
                     return ItemStack.EMPTY;

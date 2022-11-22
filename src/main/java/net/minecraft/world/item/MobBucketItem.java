@@ -44,7 +44,7 @@ public class MobBucketItem extends BucketItem {
     }
 
     private void spawn(ServerLevel serverLevel, ItemStack itemStack, BlockPos blockPos) {
-        Entity entity = this.type.spawn(serverLevel, itemStack, (Player)null, blockPos, MobSpawnType.BUCKET, true, false);
+        Entity entity = this.type.spawn(serverLevel, (ItemStack)itemStack, (Player)null, blockPos, MobSpawnType.BUCKET, true, false);
         if (entity instanceof Bucketable bucketable) {
             bucketable.loadFromBucketTag(itemStack.getOrCreateTag());
             bucketable.setFromBucket(true);
@@ -61,14 +61,14 @@ public class MobBucketItem extends BucketItem {
                 String string = "color.minecraft." + TropicalFish.getBaseColor(i);
                 String string2 = "color.minecraft." + TropicalFish.getPatternColor(i);
 
-                for(int j = 0; j < TropicalFish.COMMON_VARIANTS.length; ++j) {
-                    if (i == TropicalFish.COMMON_VARIANTS[j]) {
+                for(int j = 0; j < TropicalFish.COMMON_VARIANTS.size(); ++j) {
+                    if (i == ((TropicalFish.Variant)TropicalFish.COMMON_VARIANTS.get(j)).getPackedId()) {
                         list.add(Component.translatable(TropicalFish.getPredefinedName(j)).withStyle(chatFormattings));
                         return;
                     }
                 }
 
-                list.add(Component.translatable(TropicalFish.getFishTypeName(i)).withStyle(chatFormattings));
+                list.add(TropicalFish.getPattern(i).displayName().plainCopy().withStyle(chatFormattings));
                 MutableComponent mutableComponent = Component.translatable(string);
                 if (!string.equals(string2)) {
                     mutableComponent.append(", ").append((Component)Component.translatable(string2));

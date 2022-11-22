@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.UnmodifiableIterator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.BlockUtil;
 import net.minecraft.core.BlockPos;
@@ -18,6 +19,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -28,6 +30,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
@@ -48,7 +51,7 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class Boat extends Entity {
+public class Boat extends Entity implements VariantHolder<Type> {
     private static final EntityDataAccessor<Integer> DATA_ID_HURT;
     private static final EntityDataAccessor<Integer> DATA_ID_HURTDIR;
     private static final EntityDataAccessor<Float> DATA_ID_DAMAGE;
@@ -140,7 +143,7 @@ public class Boat extends Entity {
     }
 
     public double getPassengersRidingOffset() {
-        return this.getBoatType() == Boat.Type.BAMBOO ? 0.3 : -0.1;
+        return this.getVariant() == Boat.Type.BAMBOO ? 0.3 : -0.1;
     }
 
     public boolean hurt(DamageSource damageSource, float f) {
@@ -201,7 +204,7 @@ public class Boat extends Entity {
 
     public Item getDropItem() {
         Item var10000;
-        switch (this.getBoatType()) {
+        switch (this.getVariant()) {
             case SPRUCE:
                 var10000 = Items.SPRUCE_BOAT;
                 break;
@@ -723,12 +726,12 @@ public class Boat extends Entity {
     }
 
     protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.putString("Type", this.getBoatType().getName());
+        compoundTag.putString("Type", this.getVariant().getSerializedName());
     }
 
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
         if (compoundTag.contains("Type", 8)) {
-            this.setType(Boat.Type.byName(compoundTag.getString("Type")));
+            this.setVariant(Boat.Type.byName(compoundTag.getString("Type")));
         }
 
     }
@@ -763,7 +766,7 @@ public class Boat extends Entity {
                         if (this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
                             int j;
                             for(j = 0; j < 3; ++j) {
-                                this.spawnAtLocation(this.getBoatType().getPlanks());
+                                this.spawnAtLocation(this.getVariant().getPlanks());
                             }
 
                             for(j = 0; j < 2; ++j) {
@@ -821,11 +824,11 @@ public class Boat extends Entity {
         return (Integer)this.entityData.get(DATA_ID_HURTDIR);
     }
 
-    public void setType(Type type) {
+    public void setVariant(Type type) {
         this.entityData.set(DATA_ID_TYPE, type.ordinal());
     }
 
-    public Type getBoatType() {
+    public Type getVariant() {
         return Boat.Type.byId((Integer)this.entityData.get(DATA_ID_TYPE));
     }
 
@@ -867,7 +870,7 @@ public class Boat extends Entity {
         DATA_ID_BUBBLE_TIME = SynchedEntityData.defineId(Boat.class, EntityDataSerializers.INT);
     }
 
-    public static enum Type {
+    public static enum Type implements StringRepresentable {
         OAK(Blocks.OAK_PLANKS, "oak"),
         SPRUCE(Blocks.SPRUCE_PLANKS, "spruce"),
         BIRCH(Blocks.BIRCH_PLANKS, "birch"),
@@ -879,10 +882,15 @@ public class Boat extends Entity {
 
         private final String name;
         private final Block planks;
+        public static final StringRepresentable.EnumCodec<Type> CODEC = StringRepresentable.fromEnum(Type::values);
 
         private Type(Block block, String string) {
             this.name = string;
             this.planks = block;
+        }
+
+        public String getSerializedName() {
+            return this.name;
         }
 
         public String getName() {
@@ -907,15 +915,7 @@ public class Boat extends Entity {
         }
 
         public static Type byName(String string) {
-            Type[] types = values();
-
-            for(int i = 0; i < types.length; ++i) {
-                if (types[i].getName().equals(string)) {
-                    return types[i];
-                }
-            }
-
-            return types[0];
+            return (Type)Objects.requireNonNullElse((Type)CODEC.byName(string), OAK);
         }
     }
 

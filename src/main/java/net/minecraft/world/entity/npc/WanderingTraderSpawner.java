@@ -4,8 +4,6 @@ import java.util.Iterator;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.Mth;
@@ -107,7 +105,7 @@ public class WanderingTraderSpawner implements CustomSpawner {
                     return false;
                 }
 
-                WanderingTrader wanderingTrader = (WanderingTrader)EntityType.WANDERING_TRADER.spawn(serverLevel, (CompoundTag)null, (Component)null, (Player)null, blockPos3, MobSpawnType.EVENT, false, false);
+                WanderingTrader wanderingTrader = (WanderingTrader)EntityType.WANDERING_TRADER.spawn(serverLevel, blockPos3, MobSpawnType.EVENT);
                 if (wanderingTrader != null) {
                     for(int j = 0; j < 2; ++j) {
                         this.tryToSpawnLlamaFor(serverLevel, wanderingTrader, 4);
@@ -128,7 +126,7 @@ public class WanderingTraderSpawner implements CustomSpawner {
     private void tryToSpawnLlamaFor(ServerLevel serverLevel, WanderingTrader wanderingTrader, int i) {
         BlockPos blockPos = this.findSpawnPositionNear(serverLevel, wanderingTrader.blockPosition(), i);
         if (blockPos != null) {
-            TraderLlama traderLlama = (TraderLlama)EntityType.TRADER_LLAMA.spawn(serverLevel, (CompoundTag)null, (Component)null, (Player)null, blockPos, MobSpawnType.EVENT, false, false);
+            TraderLlama traderLlama = (TraderLlama)EntityType.TRADER_LLAMA.spawn(serverLevel, blockPos, MobSpawnType.EVENT);
             if (traderLlama != null) {
                 traderLlama.setLeashedTo(wanderingTrader, true);
             }

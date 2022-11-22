@@ -130,7 +130,6 @@ public class BlockStateProperties {
     public static final BooleanProperty CHISELED_BOOKSHELF_SLOT_3_OCCUPIED;
     public static final BooleanProperty CHISELED_BOOKSHELF_SLOT_4_OCCUPIED;
     public static final BooleanProperty CHISELED_BOOKSHELF_SLOT_5_OCCUPIED;
-    public static final IntegerProperty CHISELED_BOOKSHELF_LAST_INTERACTION_BOOK_SLOT;
 
     static {
         HORIZONTAL_AXIS = EnumProperty.create("axis", Direction.Axis.class, (Enum[])(Direction.Axis.X, Direction.Axis.Z));
@@ -211,7 +210,6 @@ public class BlockStateProperties {
         CHISELED_BOOKSHELF_SLOT_3_OCCUPIED = BooleanProperty.create("slot_3_occupied");
         CHISELED_BOOKSHELF_SLOT_4_OCCUPIED = BooleanProperty.create("slot_4_occupied");
         CHISELED_BOOKSHELF_SLOT_5_OCCUPIED = BooleanProperty.create("slot_5_occupied");
-        CHISELED_BOOKSHELF_LAST_INTERACTION_BOOK_SLOT = IntegerProperty.create("last_interaction_book_slot", 0, 6);
     }
 }
 

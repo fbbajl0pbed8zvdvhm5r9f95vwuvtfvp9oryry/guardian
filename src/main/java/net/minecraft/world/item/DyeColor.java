@@ -36,6 +36,7 @@ public enum DyeColor implements StringRepresentable {
     }, (dyeColor) -> {
         return dyeColor;
     })));
+    public static final StringRepresentable.EnumCodec<DyeColor> CODEC = StringRepresentable.fromEnum(DyeColor::values);
     private final int id;
     private final String name;
     private final MaterialColor color;
@@ -90,17 +91,8 @@ public enum DyeColor implements StringRepresentable {
     @Nullable
     @Contract("_,!null->!null;_,null->_")
     public static DyeColor byName(String string, @Nullable DyeColor dyeColor) {
-        DyeColor[] var2 = values();
-        int var3 = var2.length;
-
-        for(int var4 = 0; var4 < var3; ++var4) {
-            DyeColor dyeColor2 = var2[var4];
-            if (dyeColor2.name.equals(string)) {
-                return dyeColor2;
-            }
-        }
-
-        return dyeColor;
+        DyeColor dyeColor2 = (DyeColor)CODEC.byName(string);
+        return dyeColor2 != null ? dyeColor2 : dyeColor;
     }
 
     @Nullable

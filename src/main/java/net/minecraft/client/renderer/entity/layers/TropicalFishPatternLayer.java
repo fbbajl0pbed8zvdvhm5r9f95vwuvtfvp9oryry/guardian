@@ -11,10 +11,23 @@ import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.animal.TropicalFish;
 
 @Environment(EnvType.CLIENT)
 public class TropicalFishPatternLayer extends RenderLayer<TropicalFish, ColorableHierarchicalModel<TropicalFish>> {
+    private static final ResourceLocation KOB_TEXTURE = new ResourceLocation("textures/entity/fish/tropical_a_pattern_1.png");
+    private static final ResourceLocation SUNSTREAK_TEXTURE = new ResourceLocation("textures/entity/fish/tropical_a_pattern_2.png");
+    private static final ResourceLocation SNOOPER_TEXTURE = new ResourceLocation("textures/entity/fish/tropical_a_pattern_3.png");
+    private static final ResourceLocation DASHER_TEXTURE = new ResourceLocation("textures/entity/fish/tropical_a_pattern_4.png");
+    private static final ResourceLocation BRINELY_TEXTURE = new ResourceLocation("textures/entity/fish/tropical_a_pattern_5.png");
+    private static final ResourceLocation SPOTTY_TEXTURE = new ResourceLocation("textures/entity/fish/tropical_a_pattern_6.png");
+    private static final ResourceLocation FLOPPER_TEXTURE = new ResourceLocation("textures/entity/fish/tropical_b_pattern_1.png");
+    private static final ResourceLocation STRIPEY_TEXTURE = new ResourceLocation("textures/entity/fish/tropical_b_pattern_2.png");
+    private static final ResourceLocation GLITTER_TEXTURE = new ResourceLocation("textures/entity/fish/tropical_b_pattern_3.png");
+    private static final ResourceLocation BLOCKFISH_TEXTURE = new ResourceLocation("textures/entity/fish/tropical_b_pattern_4.png");
+    private static final ResourceLocation BETTY_TEXTURE = new ResourceLocation("textures/entity/fish/tropical_b_pattern_5.png");
+    private static final ResourceLocation CLAYFISH_TEXTURE = new ResourceLocation("textures/entity/fish/tropical_b_pattern_6.png");
     private final TropicalFishModelA<TropicalFish> modelA;
     private final TropicalFishModelB<TropicalFish> modelB;
 
@@ -25,9 +38,65 @@ public class TropicalFishPatternLayer extends RenderLayer<TropicalFish, Colorabl
     }
 
     public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, TropicalFish tropicalFish, float f, float g, float h, float j, float k, float l) {
-        EntityModel<TropicalFish> entityModel = tropicalFish.getBaseVariant() == 0 ? this.modelA : this.modelB;
-        float[] fs = tropicalFish.getPatternColor();
-        coloredCutoutModelCopyLayerRender(this.getParentModel(), (EntityModel)entityModel, tropicalFish.getPatternTextureLocation(), poseStack, multiBufferSource, i, tropicalFish, f, g, j, k, l, h, fs[0], fs[1], fs[2]);
+        TropicalFish.Pattern pattern = tropicalFish.getVariant();
+        Object var10000;
+        switch (pattern.base()) {
+            case SMALL:
+                var10000 = this.modelA;
+                break;
+            case LARGE:
+                var10000 = this.modelB;
+                break;
+            default:
+                throw new IncompatibleClassChangeError();
+        }
+
+        EntityModel<TropicalFish> entityModel = var10000;
+        ResourceLocation var15;
+        switch (pattern) {
+            case KOB:
+                var15 = KOB_TEXTURE;
+                break;
+            case SUNSTREAK:
+                var15 = SUNSTREAK_TEXTURE;
+                break;
+            case SNOOPER:
+                var15 = SNOOPER_TEXTURE;
+                break;
+            case DASHER:
+                var15 = DASHER_TEXTURE;
+                break;
+            case BRINELY:
+                var15 = BRINELY_TEXTURE;
+                break;
+            case SPOTTY:
+                var15 = SPOTTY_TEXTURE;
+                break;
+            case FLOPPER:
+                var15 = FLOPPER_TEXTURE;
+                break;
+            case STRIPEY:
+                var15 = STRIPEY_TEXTURE;
+                break;
+            case GLITTER:
+                var15 = GLITTER_TEXTURE;
+                break;
+            case BLOCKFISH:
+                var15 = BLOCKFISH_TEXTURE;
+                break;
+            case BETTY:
+                var15 = BETTY_TEXTURE;
+                break;
+            case CLAYFISH:
+                var15 = CLAYFISH_TEXTURE;
+                break;
+            default:
+                throw new IncompatibleClassChangeError();
+        }
+
+        ResourceLocation resourceLocation = var15;
+        float[] fs = tropicalFish.getPatternColor().getTextureDiffuseColors();
+        coloredCutoutModelCopyLayerRender(this.getParentModel(), (EntityModel)entityModel, resourceLocation, poseStack, multiBufferSource, i, tropicalFish, f, g, j, k, l, h, fs[0], fs[1], fs[2]);
     }
 }
 

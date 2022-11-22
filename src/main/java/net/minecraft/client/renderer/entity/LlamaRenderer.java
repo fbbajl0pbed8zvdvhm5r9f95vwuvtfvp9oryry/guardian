@@ -10,7 +10,10 @@ import net.minecraft.world.entity.animal.horse.Llama;
 
 @Environment(EnvType.CLIENT)
 public class LlamaRenderer extends MobRenderer<Llama, LlamaModel<Llama>> {
-    private static final ResourceLocation[] LLAMA_LOCATIONS = new ResourceLocation[]{new ResourceLocation("textures/entity/llama/creamy.png"), new ResourceLocation("textures/entity/llama/white.png"), new ResourceLocation("textures/entity/llama/brown.png"), new ResourceLocation("textures/entity/llama/gray.png")};
+    private static final ResourceLocation CREAMY = new ResourceLocation("textures/entity/llama/creamy.png");
+    private static final ResourceLocation WHITE = new ResourceLocation("textures/entity/llama/white.png");
+    private static final ResourceLocation BROWN = new ResourceLocation("textures/entity/llama/brown.png");
+    private static final ResourceLocation GRAY = new ResourceLocation("textures/entity/llama/gray.png");
 
     public LlamaRenderer(EntityRendererProvider.Context context, ModelLayerLocation modelLayerLocation) {
         super(context, new LlamaModel(context.bakeLayer(modelLayerLocation)), 0.7F);
@@ -18,7 +21,25 @@ public class LlamaRenderer extends MobRenderer<Llama, LlamaModel<Llama>> {
     }
 
     public ResourceLocation getTextureLocation(Llama llama) {
-        return LLAMA_LOCATIONS[llama.getVariant()];
+        ResourceLocation var10000;
+        switch (llama.getVariant()) {
+            case CREAMY:
+                var10000 = CREAMY;
+                break;
+            case WHITE:
+                var10000 = WHITE;
+                break;
+            case BROWN:
+                var10000 = BROWN;
+                break;
+            case GRAY:
+                var10000 = GRAY;
+                break;
+            default:
+                throw new IncompatibleClassChangeError();
+        }
+
+        return var10000;
     }
 }
 

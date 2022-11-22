@@ -3,6 +3,7 @@ package net.minecraft.world.entity.animal.axolotl;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -23,6 +24,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -41,6 +43,7 @@ import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -64,7 +67,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import org.slf4j.Logger;
 
-public class Axolotl extends Animal implements LerpingModel, Bucketable {
+public class Axolotl extends Animal implements LerpingModel, VariantHolder<Variant>, Bucketable {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final int TOTAL_PLAYDEAD_TIME = 200;
     protected static final ImmutableList<? extends SensorType<? extends Sensor<? super Axolotl>>> SENSOR_TYPES;
@@ -180,7 +183,7 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
         return Axolotl.Variant.BY_ID[(Integer)this.entityData.get(DATA_VARIANT)];
     }
 
-    private void setVariant(Variant variant) {
+    public void setVariant(Variant variant) {
         this.entityData.set(DATA_VARIANT, variant.getId());
     }
 
@@ -487,7 +490,7 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
         }
     }
 
-    public static enum Variant {
+    public static enum Variant implements StringRepresentable {
         LUCY(0, "lucy", true),
         WILD(1, "wild", true),
         GOLD(2, "gold", true),
@@ -497,6 +500,7 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
         public static final Variant[] BY_ID = (Variant[])Arrays.stream(values()).sorted(Comparator.comparingInt(Variant::getId)).toArray((i) -> {
             return new Variant[i];
         });
+        public static final Codec<Variant> CODEC = StringRepresentable.fromEnum(Variant::values);
         private final int id;
         private final String name;
         private final boolean common;
@@ -512,6 +516,10 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
         }
 
         public String getName() {
+            return this.name;
+        }
+
+        public String getSerializedName() {
             return this.name;
         }
 

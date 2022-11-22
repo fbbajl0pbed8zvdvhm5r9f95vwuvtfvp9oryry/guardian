@@ -34,7 +34,7 @@ public class WaterBoundPathNavigation extends PathNavigation {
     }
 
     protected boolean canMoveDirectly(Vec3 vec3, Vec3 vec32) {
-        return isClearForMovementBetween(this.mob, vec3, vec32);
+        return isClearForMovementBetween(this.mob, vec3, vec32, false);
     }
 
     public boolean isStableDestination(BlockPos blockPos) {

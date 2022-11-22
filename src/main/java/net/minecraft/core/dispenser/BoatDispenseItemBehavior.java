@@ -45,7 +45,7 @@ public class BoatDispenseItemBehavior extends DefaultDispenseItemBehavior {
         }
 
         Boat boat = this.isChestBoat ? new ChestBoat(level, d, e + i, f) : new Boat(level, d, e + i, f);
-        ((Boat)boat).setType(this.type);
+        ((Boat)boat).setVariant(this.type);
         ((Boat)boat).setYRot(direction.toYRot());
         level.addFreshEntity((Entity)boat);
         itemStack.shrink(1);

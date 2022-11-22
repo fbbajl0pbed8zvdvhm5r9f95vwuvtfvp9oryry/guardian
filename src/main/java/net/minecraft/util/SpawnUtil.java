@@ -1,15 +1,14 @@
 package net.minecraft.util;
 
 import java.util.Optional;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -22,7 +21,7 @@ public class SpawnUtil {
             int n = Mth.randomBetweenInclusive(serverLevel.random, -j, j);
             mutableBlockPos.setWithOffset(blockPos, m, k, n);
             if (serverLevel.getWorldBorder().isWithinBounds((BlockPos)mutableBlockPos) && moveToPossibleSpawnPosition(serverLevel, k, mutableBlockPos, strategy)) {
-                T mob = (Mob)entityType.create(serverLevel, (CompoundTag)null, (Component)null, (Player)null, mutableBlockPos, mobSpawnType, false, false);
+                T mob = (Mob)entityType.create(serverLevel, (CompoundTag)null, (Consumer)null, mutableBlockPos, mobSpawnType, false, false);
                 if (mob != null) {
                     if (mob.checkSpawnRules(serverLevel, mobSpawnType) && mob.checkSpawnObstruction(serverLevel)) {
                         serverLevel.addFreshEntityWithPassengers(mob);

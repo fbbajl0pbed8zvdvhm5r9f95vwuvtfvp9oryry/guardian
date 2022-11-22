@@ -46,6 +46,7 @@ public class Vex extends Monster {
     public static final int TICKS_PER_FLAP = Mth.ceil(3.9269907F);
     protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID;
     private static final int FLAG_IS_CHARGING = 1;
+    private static final double RIDING_OFFSET = 0.4;
     @Nullable
     Mob owner;
     @Nullable
@@ -205,6 +206,10 @@ public class Vex extends Monster {
     protected void populateDefaultEquipmentSlots(RandomSource randomSource, DifficultyInstance difficultyInstance) {
         this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
         this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+    }
+
+    public double getMyRidingOffset() {
+        return 0.4;
     }
 
     static {

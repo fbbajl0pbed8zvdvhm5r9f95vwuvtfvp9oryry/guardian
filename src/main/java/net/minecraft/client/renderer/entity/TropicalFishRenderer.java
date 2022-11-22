@@ -19,6 +19,8 @@ import net.minecraft.world.entity.animal.TropicalFish;
 public class TropicalFishRenderer extends MobRenderer<TropicalFish, ColorableHierarchicalModel<TropicalFish>> {
     private final ColorableHierarchicalModel<TropicalFish> modelA = (ColorableHierarchicalModel)this.getModel();
     private final ColorableHierarchicalModel<TropicalFish> modelB;
+    private static final ResourceLocation MODEL_A_TEXTURE = new ResourceLocation("textures/entity/fish/tropical_a.png");
+    private static final ResourceLocation MODEL_B_TEXTURE = new ResourceLocation("textures/entity/fish/tropical_b.png");
 
     public TropicalFishRenderer(EntityRendererProvider.Context context) {
         super(context, new TropicalFishModelA(context.bakeLayer(ModelLayers.TROPICAL_FISH_SMALL)), 0.15F);
@@ -27,13 +29,37 @@ public class TropicalFishRenderer extends MobRenderer<TropicalFish, ColorableHie
     }
 
     public ResourceLocation getTextureLocation(TropicalFish tropicalFish) {
-        return tropicalFish.getBaseTextureLocation();
+        ResourceLocation var10000;
+        switch (tropicalFish.getVariant().base()) {
+            case SMALL:
+                var10000 = MODEL_A_TEXTURE;
+                break;
+            case LARGE:
+                var10000 = MODEL_B_TEXTURE;
+                break;
+            default:
+                throw new IncompatibleClassChangeError();
+        }
+
+        return var10000;
     }
 
     public void render(TropicalFish tropicalFish, float f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
-        ColorableHierarchicalModel<TropicalFish> colorableHierarchicalModel = tropicalFish.getBaseVariant() == 0 ? this.modelA : this.modelB;
+        ColorableHierarchicalModel var10000;
+        switch (tropicalFish.getVariant().base()) {
+            case SMALL:
+                var10000 = this.modelA;
+                break;
+            case LARGE:
+                var10000 = this.modelB;
+                break;
+            default:
+                throw new IncompatibleClassChangeError();
+        }
+
+        ColorableHierarchicalModel<TropicalFish> colorableHierarchicalModel = var10000;
         this.model = colorableHierarchicalModel;
-        float[] fs = tropicalFish.getBaseColor();
+        float[] fs = tropicalFish.getBaseColor().getTextureDiffuseColors();
         colorableHierarchicalModel.setColor(fs[0], fs[1], fs[2]);
         super.render((Mob)tropicalFish, f, g, poseStack, multiBufferSource, i);
         colorableHierarchicalModel.setColor(1.0F, 1.0F, 1.0F);
