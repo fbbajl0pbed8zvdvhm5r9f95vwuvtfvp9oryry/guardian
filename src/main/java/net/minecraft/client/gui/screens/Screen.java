@@ -33,6 +33,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.Tooltip;
@@ -43,6 +44,9 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.narration.ScreenNarrationCollector;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
+import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
@@ -55,6 +59,7 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import org.joml.Matrix4f;
+import org.joml.Vector2ic;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -87,7 +92,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     @Nullable
     private NarratableEntry lastNarratable;
     @Nullable
-    private List<FormattedCharSequence> tooltip;
+    private Screen.DeferredTooltipRendering deferredTooltipRendering;
 
     protected Screen(Component component) {
         this.title = component;
@@ -103,9 +108,9 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
 
     public final void renderWithTooltip(PoseStack poseStack, int i, int j, float f) {
         this.render(poseStack, i, j, f);
-        if (this.tooltip != null) {
-            this.renderTooltip(poseStack, this.tooltip, i, j);
-            this.tooltip = null;
+        if (this.deferredTooltipRendering != null) {
+            this.renderTooltip(poseStack, this.deferredTooltipRendering, i, j);
+            this.deferredTooltipRendering = null;
         }
     }
 
@@ -184,7 +189,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     public void renderTooltip(PoseStack poseStack, List<Component> list, Optional<TooltipComponent> optional, int i, int j) {
         List<ClientTooltipComponent> list2 = list.stream().map(Component::getVisualOrderText).map(ClientTooltipComponent::create).collect(Collectors.toList());
         optional.ifPresent(tooltipComponent -> list2.add(1, ClientTooltipComponent.create(tooltipComponent)));
-        this.renderTooltipInternal(poseStack, list2, i, j);
+        this.renderTooltipInternal(poseStack, list2, i, j, DefaultTooltipPositioner.INSTANCE);
     }
 
     public List<Component> getTooltipFromItem(ItemStack itemStack) {
@@ -202,10 +207,22 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     public void renderTooltip(PoseStack poseStack, List<? extends FormattedCharSequence> list, int i, int j) {
-        this.renderTooltipInternal(poseStack, list.stream().map(ClientTooltipComponent::create).collect(Collectors.toList()), i, j);
+        this.renderTooltipInternal(
+            poseStack, list.stream().map(ClientTooltipComponent::create).collect(Collectors.toList()), i, j, DefaultTooltipPositioner.INSTANCE
+        );
     }
 
-    private void renderTooltipInternal(PoseStack poseStack, List<ClientTooltipComponent> list, int i, int j) {
+    private void renderTooltip(PoseStack poseStack, Screen.DeferredTooltipRendering deferredTooltipRendering, int i, int j) {
+        this.renderTooltipInternal(
+            poseStack,
+            deferredTooltipRendering.tooltip().stream().map(ClientTooltipComponent::create).collect(Collectors.toList()),
+            i,
+            j,
+            deferredTooltipRendering.positioner()
+        );
+    }
+
+    private void renderTooltipInternal(PoseStack poseStack, List<ClientTooltipComponent> list, int i, int j, ClientTooltipPositioner clientTooltipPositioner) {
         if (!list.isEmpty()) {
             int k = 0;
             int l = list.size() == 1 ? -2 : 0;
@@ -223,19 +240,11 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
             int o = j - 12;
             int p = k;
             int q = l;
-            if (n + k > this.width) {
-                n = Math.max(n - 24 - 4 - k, 4);
-            }
-
-            if (o + q + 6 > this.height) {
-                o = this.height - q - 6;
-            }
-
+            Vector2ic vector2ic = clientTooltipPositioner.positionTooltip(this, n, o, p, q);
+            n = vector2ic.x();
+            o = vector2ic.y();
             poseStack.pushPose();
-            int r = -267386864;
-            int s = 1347420415;
-            int t = 1344798847;
-            int u = 400;
+            int r = 400;
             float f = this.itemRenderer.blitOffset;
             this.itemRenderer.blitOffset = 400.0F;
             Tesselator tesselator = Tesselator.getInstance();
@@ -243,15 +252,16 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
             bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             Matrix4f matrix4f = poseStack.last().pose();
-            fillGradient(matrix4f, bufferBuilder, n - 3, o - 4, n + p + 3, o - 3, 400, -267386864, -267386864);
-            fillGradient(matrix4f, bufferBuilder, n - 3, o + q + 3, n + p + 3, o + q + 4, 400, -267386864, -267386864);
-            fillGradient(matrix4f, bufferBuilder, n - 3, o - 3, n + p + 3, o + q + 3, 400, -267386864, -267386864);
-            fillGradient(matrix4f, bufferBuilder, n - 4, o - 3, n - 3, o + q + 3, 400, -267386864, -267386864);
-            fillGradient(matrix4f, bufferBuilder, n + p + 3, o - 3, n + p + 4, o + q + 3, 400, -267386864, -267386864);
-            fillGradient(matrix4f, bufferBuilder, n - 3, o - 3 + 1, n - 3 + 1, o + q + 3 - 1, 400, 1347420415, 1344798847);
-            fillGradient(matrix4f, bufferBuilder, n + p + 2, o - 3 + 1, n + p + 3, o + q + 3 - 1, 400, 1347420415, 1344798847);
-            fillGradient(matrix4f, bufferBuilder, n - 3, o - 3, n + p + 3, o - 3 + 1, 400, 1347420415, 1347420415);
-            fillGradient(matrix4f, bufferBuilder, n - 3, o + q + 2, n + p + 3, o + q + 3, 400, 1344798847, 1344798847);
+            TooltipRenderUtil.renderTooltipBackground(
+                (matrix4fx, bufferBuilderx, ix, jx, kx, lx, m, nx, ox) -> GuiComponent.fillGradient(matrix4fx, bufferBuilderx, ix, jx, kx, lx, m, nx, ox),
+                matrix4f,
+                bufferBuilder,
+                n,
+                o,
+                p,
+                q,
+                400
+            );
             RenderSystem.enableDepthTest();
             RenderSystem.disableTexture();
             RenderSystem.enableBlend();
@@ -261,22 +271,22 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
             RenderSystem.enableTexture();
             MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
             poseStack.translate(0.0F, 0.0F, 400.0F);
-            int v = o;
+            int s = o;
 
-            for (int w = 0; w < list.size(); w++) {
-                ClientTooltipComponent clientTooltipComponent2 = list.get(w);
-                clientTooltipComponent2.renderText(this.font, n, v, matrix4f, bufferSource);
-                v += clientTooltipComponent2.getHeight() + (w == 0 ? 2 : 0);
+            for (int t = 0; t < list.size(); t++) {
+                ClientTooltipComponent clientTooltipComponent2 = list.get(t);
+                clientTooltipComponent2.renderText(this.font, n, s, matrix4f, bufferSource);
+                s += clientTooltipComponent2.getHeight() + (t == 0 ? 2 : 0);
             }
 
             bufferSource.endBatch();
             poseStack.popPose();
-            v = o;
+            s = o;
 
-            for (int x = 0; x < list.size(); x++) {
-                ClientTooltipComponent clientTooltipComponent3 = list.get(x);
-                clientTooltipComponent3.renderImage(this.font, n, v, poseStack, this.itemRenderer, 400);
-                v += clientTooltipComponent3.getHeight() + (x == 0 ? 2 : 0);
+            for (int u = 0; u < list.size(); u++) {
+                ClientTooltipComponent clientTooltipComponent3 = list.get(u);
+                clientTooltipComponent3.renderImage(this.font, n, s, poseStack, this.itemRenderer, 400);
+                s += clientTooltipComponent3.getHeight() + (u == 0 ? 2 : 0);
             }
 
             this.itemRenderer.blitOffset = f;
@@ -619,21 +629,31 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     public void setTooltipForNextRenderPass(List<FormattedCharSequence> list) {
-        this.tooltip = list;
+        this.setTooltipForNextRenderPass(list, DefaultTooltipPositioner.INSTANCE, true);
+    }
+
+    public void setTooltipForNextRenderPass(List<FormattedCharSequence> list, ClientTooltipPositioner clientTooltipPositioner, boolean bl) {
+        if (this.deferredTooltipRendering == null || bl) {
+            this.deferredTooltipRendering = new Screen.DeferredTooltipRendering(list, clientTooltipPositioner);
+        }
     }
 
     protected void setTooltipForNextRenderPass(Component component) {
         this.setTooltipForNextRenderPass(Tooltip.splitTooltip(this.minecraft, component));
     }
 
-    public void setTooltipForNextRenderPass(Tooltip tooltip) {
-        this.setTooltipForNextRenderPass(tooltip.toCharSequence(this.minecraft));
+    public void setTooltipForNextRenderPass(Tooltip tooltip, ClientTooltipPositioner clientTooltipPositioner, boolean bl) {
+        this.setTooltipForNextRenderPass(tooltip.toCharSequence(this.minecraft), clientTooltipPositioner, bl);
     }
 
     protected static void hideWidgets(AbstractWidget... abstractWidgets) {
         for (AbstractWidget abstractWidget : abstractWidgets) {
             abstractWidget.visible = false;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    record DeferredTooltipRendering(List<FormattedCharSequence> tooltip, ClientTooltipPositioner positioner) {
     }
 
     @Environment(EnvType.CLIENT)

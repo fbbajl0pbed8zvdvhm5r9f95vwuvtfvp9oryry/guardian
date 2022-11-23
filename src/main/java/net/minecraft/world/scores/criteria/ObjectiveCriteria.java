@@ -1,9 +1,7 @@
 package net.minecraft.world.scores.criteria;
 
-import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
-import com.google.common.collect.ImmutableMap.Builder;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -11,6 +9,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.stats.StatType;
+import net.minecraft.util.StringRepresentable;
 
 public class ObjectiveCriteria {
     private static final Map<String, ObjectiveCriteria> CUSTOM_CRITERIA = Maps.newHashMap();
@@ -121,12 +120,14 @@ public class ObjectiveCriteria {
         return this.renderType;
     }
 
-    public enum RenderType {
+    public enum RenderType implements StringRepresentable {
         INTEGER("integer"),
         HEARTS("hearts");
 
         private final String id;
-        private static final Map<String, ObjectiveCriteria.RenderType> BY_ID;
+        public static final StringRepresentable.EnumCodec<ObjectiveCriteria.RenderType> CODEC = StringRepresentable.fromEnum(
+            ObjectiveCriteria.RenderType::values
+        );
 
         RenderType(String string) {
             this.id = string;
@@ -136,18 +137,13 @@ public class ObjectiveCriteria {
             return this.id;
         }
 
-        public static ObjectiveCriteria.RenderType byId(String string) {
-            return BY_ID.getOrDefault(string, INTEGER);
+        @Override
+        public String getSerializedName() {
+            return this.id;
         }
 
-        static {
-            Builder<String, ObjectiveCriteria.RenderType> builder = ImmutableMap.builder();
-
-            for (ObjectiveCriteria.RenderType renderType : values()) {
-                builder.put(renderType.id, renderType);
-            }
-
-            BY_ID = builder.build();
+        public static ObjectiveCriteria.RenderType byId(String string) {
+            return CODEC.byName(string, INTEGER);
         }
     }
 }
