@@ -24,12 +24,17 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.AbstractParentElement;
 import net.minecraft.client.gui.Drawable;
+import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.Selectable;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.gui.screen.narration.ScreenNarrator;
+import net.minecraft.client.gui.tooltip.HoveredTooltipPositioner;
+import net.minecraft.client.gui.tooltip.Tooltip;
+import net.minecraft.client.gui.tooltip.TooltipBackgroundRenderer;
 import net.minecraft.client.gui.tooltip.TooltipComponent;
+import net.minecraft.client.gui.tooltip.TooltipPositioner;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.client.item.TooltipData;
@@ -54,6 +59,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import org.joml.Matrix4f;
+import org.joml.Vector2ic;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 
@@ -87,7 +93,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     @Nullable
     private Selectable selected;
     @Nullable
-    private List<OrderedText> tooltip;
+    private Screen.PositionedTooltip tooltip;
 
     protected Screen(Text title) {
         this.title = title;
@@ -104,7 +110,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     public final void renderWithTooltip(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         this.render(matrices, mouseX, mouseY, delta);
         if (this.tooltip != null) {
-            this.renderOrderedTooltip(matrices, this.tooltip, mouseX, mouseY);
+            this.renderPositionedTooltip(matrices, this.tooltip, mouseX, mouseY);
             this.tooltip = null;
         }
     }
@@ -187,7 +193,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     public void renderTooltip(MatrixStack matrices, List<Text> lines, Optional<TooltipData> data, int x, int y) {
         List<TooltipComponent> list = lines.stream().map(Text::asOrderedText).map(TooltipComponent::of).collect(Collectors.toList());
         data.ifPresent(datax -> list.add(1, TooltipComponent.of(datax)));
-        this.renderTooltipFromComponents(matrices, list, x, y);
+        this.renderTooltipFromComponents(matrices, list, x, y, HoveredTooltipPositioner.INSTANCE);
     }
 
     public List<Text> getTooltipFromItem(ItemStack stack) {
@@ -203,10 +209,18 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     }
 
     public void renderOrderedTooltip(MatrixStack matrices, List<? extends OrderedText> lines, int x, int y) {
-        this.renderTooltipFromComponents(matrices, lines.stream().map(TooltipComponent::of).collect(Collectors.toList()), x, y);
+        this.renderTooltipFromComponents(
+            matrices, lines.stream().map(TooltipComponent::of).collect(Collectors.toList()), x, y, HoveredTooltipPositioner.INSTANCE
+        );
     }
 
-    private void renderTooltipFromComponents(MatrixStack matrices, List<TooltipComponent> components, int x, int y) {
+    private void renderPositionedTooltip(MatrixStack matrices, Screen.PositionedTooltip tooltip, int x, int y) {
+        this.renderTooltipFromComponents(
+            matrices, tooltip.tooltip().stream().map(TooltipComponent::of).collect(Collectors.toList()), x, y, tooltip.positioner()
+        );
+    }
+
+    private void renderTooltipFromComponents(MatrixStack matrices, List<TooltipComponent> components, int x, int y, TooltipPositioner positioner) {
         if (!components.isEmpty()) {
             int i = 0;
             int j = components.size() == 1 ? -2 : 0;
@@ -224,19 +238,11 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
             int m = y - 12;
             int n = i;
             int o = j;
-            if (l + i > this.width) {
-                l = Math.max(l - 24 - 4 - i, 4);
-            }
-
-            if (m + o + 6 > this.height) {
-                m = this.height - o - 6;
-            }
-
+            Vector2ic vector2ic = positioner.getPosition(this, l, m, n, o);
+            l = vector2ic.x();
+            m = vector2ic.y();
             matrices.push();
-            int p = -267386864;
-            int q = 1347420415;
-            int r = 1344798847;
-            int s = 400;
+            int p = 400;
             float f = this.itemRenderer.zOffset;
             this.itemRenderer.zOffset = 400.0F;
             Tessellator tessellator = Tessellator.getInstance();
@@ -244,15 +250,18 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
             RenderSystem.setShader(GameRenderer::getPositionColorProgram);
             bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
             Matrix4f matrix4f = matrices.peek().getPositionMatrix();
-            fillGradient(matrix4f, bufferBuilder, l - 3, m - 4, l + n + 3, m - 3, 400, -267386864, -267386864);
-            fillGradient(matrix4f, bufferBuilder, l - 3, m + o + 3, l + n + 3, m + o + 4, 400, -267386864, -267386864);
-            fillGradient(matrix4f, bufferBuilder, l - 3, m - 3, l + n + 3, m + o + 3, 400, -267386864, -267386864);
-            fillGradient(matrix4f, bufferBuilder, l - 4, m - 3, l - 3, m + o + 3, 400, -267386864, -267386864);
-            fillGradient(matrix4f, bufferBuilder, l + n + 3, m - 3, l + n + 4, m + o + 3, 400, -267386864, -267386864);
-            fillGradient(matrix4f, bufferBuilder, l - 3, m - 3 + 1, l - 3 + 1, m + o + 3 - 1, 400, 1347420415, 1344798847);
-            fillGradient(matrix4f, bufferBuilder, l + n + 2, m - 3 + 1, l + n + 3, m + o + 3 - 1, 400, 1347420415, 1344798847);
-            fillGradient(matrix4f, bufferBuilder, l - 3, m - 3, l + n + 3, m - 3 + 1, 400, 1347420415, 1347420415);
-            fillGradient(matrix4f, bufferBuilder, l - 3, m + o + 2, l + n + 3, m + o + 3, 400, 1344798847, 1344798847);
+            TooltipBackgroundRenderer.render(
+                (matrix, builder, startX, startY, endX, endY, z, colorStart, colorEnd) -> DrawableHelper.fillGradient(
+                    matrix, builder, startX, startY, endX, endY, z, colorStart, colorEnd
+                ),
+                matrix4f,
+                bufferBuilder,
+                l,
+                m,
+                n,
+                o,
+                400
+            );
             RenderSystem.enableDepthTest();
             RenderSystem.disableTexture();
             RenderSystem.enableBlend();
@@ -262,22 +271,22 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
             RenderSystem.enableTexture();
             VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tessellator.getInstance().getBuffer());
             matrices.translate(0.0F, 0.0F, 400.0F);
-            int t = m;
+            int q = m;
 
-            for (int u = 0; u < components.size(); u++) {
-                TooltipComponent tooltipComponent2 = components.get(u);
-                tooltipComponent2.drawText(this.textRenderer, l, t, matrix4f, immediate);
-                t += tooltipComponent2.getHeight() + (u == 0 ? 2 : 0);
+            for (int r = 0; r < components.size(); r++) {
+                TooltipComponent tooltipComponent2 = components.get(r);
+                tooltipComponent2.drawText(this.textRenderer, l, q, matrix4f, immediate);
+                q += tooltipComponent2.getHeight() + (r == 0 ? 2 : 0);
             }
 
             immediate.draw();
             matrices.pop();
-            t = m;
+            q = m;
 
-            for (int v = 0; v < components.size(); v++) {
-                TooltipComponent tooltipComponent3 = components.get(v);
-                tooltipComponent3.drawItems(this.textRenderer, l, t, matrices, this.itemRenderer, 400);
-                t += tooltipComponent3.getHeight() + (v == 0 ? 2 : 0);
+            for (int s = 0; s < components.size(); s++) {
+                TooltipComponent tooltipComponent3 = components.get(s);
+                tooltipComponent3.drawItems(this.textRenderer, l, q, matrices, this.itemRenderer, 400);
+                q += tooltipComponent3.getHeight() + (s == 0 ? 2 : 0);
             }
 
             this.itemRenderer.zOffset = f;
@@ -650,21 +659,31 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     }
 
     public void setTooltip(List<OrderedText> tooltip) {
-        this.tooltip = tooltip;
+        this.setTooltip(tooltip, HoveredTooltipPositioner.INSTANCE, true);
+    }
+
+    public void setTooltip(List<OrderedText> tooltip, TooltipPositioner positioner, boolean focused) {
+        if (this.tooltip == null || focused) {
+            this.tooltip = new Screen.PositionedTooltip(tooltip, positioner);
+        }
     }
 
     protected void setTooltip(Text tooltip) {
         this.setTooltip(Tooltip.wrapLines(this.client, tooltip));
     }
 
-    public void setTooltip(Tooltip tooltip) {
-        this.setTooltip(tooltip.getLines(this.client));
+    public void setTooltip(Tooltip tooltip, TooltipPositioner positioner, boolean focused) {
+        this.setTooltip(tooltip.getLines(this.client), positioner, focused);
     }
 
     protected static void hide(ClickableWidget... widgets) {
         for (ClickableWidget clickableWidget : widgets) {
             clickableWidget.visible = false;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    record PositionedTooltip(List<OrderedText> tooltip, TooltipPositioner positioner) {
     }
 
     @Environment(EnvType.CLIENT)

@@ -16,46 +16,46 @@ import org.slf4j.Logger;
 
 public class Schema99 extends Schema {
     private static final Logger LOGGER = LogUtils.getLogger();
-    static final Map<String, String> field_5748 = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
-        hashMap.put("minecraft:furnace", "Furnace");
-        hashMap.put("minecraft:lit_furnace", "Furnace");
-        hashMap.put("minecraft:chest", "Chest");
-        hashMap.put("minecraft:trapped_chest", "Chest");
-        hashMap.put("minecraft:ender_chest", "EnderChest");
-        hashMap.put("minecraft:jukebox", "RecordPlayer");
-        hashMap.put("minecraft:dispenser", "Trap");
-        hashMap.put("minecraft:dropper", "Dropper");
-        hashMap.put("minecraft:sign", "Sign");
-        hashMap.put("minecraft:mob_spawner", "MobSpawner");
-        hashMap.put("minecraft:noteblock", "Music");
-        hashMap.put("minecraft:brewing_stand", "Cauldron");
-        hashMap.put("minecraft:enhanting_table", "EnchantTable");
-        hashMap.put("minecraft:command_block", "CommandBlock");
-        hashMap.put("minecraft:beacon", "Beacon");
-        hashMap.put("minecraft:skull", "Skull");
-        hashMap.put("minecraft:daylight_detector", "DLDetector");
-        hashMap.put("minecraft:hopper", "Hopper");
-        hashMap.put("minecraft:banner", "Banner");
-        hashMap.put("minecraft:flower_pot", "FlowerPot");
-        hashMap.put("minecraft:repeating_command_block", "CommandBlock");
-        hashMap.put("minecraft:chain_command_block", "CommandBlock");
-        hashMap.put("minecraft:standing_sign", "Sign");
-        hashMap.put("minecraft:wall_sign", "Sign");
-        hashMap.put("minecraft:piston_head", "Piston");
-        hashMap.put("minecraft:daylight_detector_inverted", "DLDetector");
-        hashMap.put("minecraft:unpowered_comparator", "Comparator");
-        hashMap.put("minecraft:powered_comparator", "Comparator");
-        hashMap.put("minecraft:wall_banner", "Banner");
-        hashMap.put("minecraft:standing_banner", "Banner");
-        hashMap.put("minecraft:structure_block", "Structure");
-        hashMap.put("minecraft:end_portal", "Airportal");
-        hashMap.put("minecraft:end_gateway", "EndGateway");
-        hashMap.put("minecraft:shield", "Banner");
+    static final Map<String, String> field_5748 = DataFixUtils.make(Maps.newHashMap(), map -> {
+        map.put("minecraft:furnace", "Furnace");
+        map.put("minecraft:lit_furnace", "Furnace");
+        map.put("minecraft:chest", "Chest");
+        map.put("minecraft:trapped_chest", "Chest");
+        map.put("minecraft:ender_chest", "EnderChest");
+        map.put("minecraft:jukebox", "RecordPlayer");
+        map.put("minecraft:dispenser", "Trap");
+        map.put("minecraft:dropper", "Dropper");
+        map.put("minecraft:sign", "Sign");
+        map.put("minecraft:mob_spawner", "MobSpawner");
+        map.put("minecraft:noteblock", "Music");
+        map.put("minecraft:brewing_stand", "Cauldron");
+        map.put("minecraft:enhanting_table", "EnchantTable");
+        map.put("minecraft:command_block", "CommandBlock");
+        map.put("minecraft:beacon", "Beacon");
+        map.put("minecraft:skull", "Skull");
+        map.put("minecraft:daylight_detector", "DLDetector");
+        map.put("minecraft:hopper", "Hopper");
+        map.put("minecraft:banner", "Banner");
+        map.put("minecraft:flower_pot", "FlowerPot");
+        map.put("minecraft:repeating_command_block", "CommandBlock");
+        map.put("minecraft:chain_command_block", "CommandBlock");
+        map.put("minecraft:standing_sign", "Sign");
+        map.put("minecraft:wall_sign", "Sign");
+        map.put("minecraft:piston_head", "Piston");
+        map.put("minecraft:daylight_detector_inverted", "DLDetector");
+        map.put("minecraft:unpowered_comparator", "Comparator");
+        map.put("minecraft:powered_comparator", "Comparator");
+        map.put("minecraft:wall_banner", "Banner");
+        map.put("minecraft:standing_banner", "Banner");
+        map.put("minecraft:structure_block", "Structure");
+        map.put("minecraft:end_portal", "Airportal");
+        map.put("minecraft:end_gateway", "EndGateway");
+        map.put("minecraft:shield", "Banner");
     });
     protected static final HookFunction field_5747 = new HookFunction() {
         @Override
-        public <T> T apply(DynamicOps<T> dynamicOps, T object) {
-            return Schema99.method_5359(new Dynamic<>(dynamicOps, object), Schema99.field_5748, "ArmorStand");
+        public <T> T apply(DynamicOps<T> ops, T value) {
+            return Schema99.method_5359(new Dynamic<>(ops, value), Schema99.field_5748, "ArmorStand");
         }
     };
 
@@ -86,32 +86,32 @@ public class Schema99 extends Schema {
     @Override
     public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = Maps.newHashMap();
-        schema.register(map, "Item", string -> DSL.optionalFields("Item", TypeReferences.ITEM_STACK.in(schema)));
+        schema.register(map, "Item", name -> DSL.optionalFields("Item", TypeReferences.ITEM_STACK.in(schema)));
         schema.registerSimple(map, "XPOrb");
         targetInTile(schema, map, "ThrownEgg");
         schema.registerSimple(map, "LeashKnot");
         schema.registerSimple(map, "Painting");
-        schema.register(map, "Arrow", string -> DSL.optionalFields("inTile", TypeReferences.BLOCK_NAME.in(schema)));
-        schema.register(map, "TippedArrow", string -> DSL.optionalFields("inTile", TypeReferences.BLOCK_NAME.in(schema)));
-        schema.register(map, "SpectralArrow", string -> DSL.optionalFields("inTile", TypeReferences.BLOCK_NAME.in(schema)));
+        schema.register(map, "Arrow", name -> DSL.optionalFields("inTile", TypeReferences.BLOCK_NAME.in(schema)));
+        schema.register(map, "TippedArrow", name -> DSL.optionalFields("inTile", TypeReferences.BLOCK_NAME.in(schema)));
+        schema.register(map, "SpectralArrow", name -> DSL.optionalFields("inTile", TypeReferences.BLOCK_NAME.in(schema)));
         targetInTile(schema, map, "Snowball");
         targetInTile(schema, map, "Fireball");
         targetInTile(schema, map, "SmallFireball");
         targetInTile(schema, map, "ThrownEnderpearl");
         schema.registerSimple(map, "EyeOfEnderSignal");
         schema.register(
-            map, "ThrownPotion", string -> DSL.optionalFields("inTile", TypeReferences.BLOCK_NAME.in(schema), "Potion", TypeReferences.ITEM_STACK.in(schema))
+            map, "ThrownPotion", name -> DSL.optionalFields("inTile", TypeReferences.BLOCK_NAME.in(schema), "Potion", TypeReferences.ITEM_STACK.in(schema))
         );
         targetInTile(schema, map, "ThrownExpBottle");
-        schema.register(map, "ItemFrame", string -> DSL.optionalFields("Item", TypeReferences.ITEM_STACK.in(schema)));
+        schema.register(map, "ItemFrame", name -> DSL.optionalFields("Item", TypeReferences.ITEM_STACK.in(schema)));
         targetInTile(schema, map, "WitherSkull");
         schema.registerSimple(map, "PrimedTnt");
         schema.register(
             map,
             "FallingSand",
-            string -> DSL.optionalFields("Block", TypeReferences.BLOCK_NAME.in(schema), "TileEntityData", TypeReferences.BLOCK_ENTITY.in(schema))
+            name -> DSL.optionalFields("Block", TypeReferences.BLOCK_NAME.in(schema), "TileEntityData", TypeReferences.BLOCK_ENTITY.in(schema))
         );
-        schema.register(map, "FireworksRocketEntity", string -> DSL.optionalFields("FireworksItem", TypeReferences.ITEM_STACK.in(schema)));
+        schema.register(map, "FireworksRocketEntity", name -> DSL.optionalFields("FireworksItem", TypeReferences.ITEM_STACK.in(schema)));
         schema.registerSimple(map, "Boat");
         schema.register(
             map,
@@ -122,7 +122,7 @@ public class Schema99 extends Schema {
         schema.register(
             map,
             "MinecartChest",
-            string -> DSL.optionalFields("DisplayTile", TypeReferences.BLOCK_NAME.in(schema), "Items", DSL.list(TypeReferences.ITEM_STACK.in(schema)))
+            name -> DSL.optionalFields("DisplayTile", TypeReferences.BLOCK_NAME.in(schema), "Items", DSL.list(TypeReferences.ITEM_STACK.in(schema)))
         );
         targetDisplayTile(schema, map, "MinecartFurnace");
         targetDisplayTile(schema, map, "MinecartTNT");
@@ -132,7 +132,7 @@ public class Schema99 extends Schema {
         schema.register(
             map,
             "MinecartHopper",
-            string -> DSL.optionalFields("DisplayTile", TypeReferences.BLOCK_NAME.in(schema), "Items", DSL.list(TypeReferences.ITEM_STACK.in(schema)))
+            name -> DSL.optionalFields("DisplayTile", TypeReferences.BLOCK_NAME.in(schema), "Items", DSL.list(TypeReferences.ITEM_STACK.in(schema)))
         );
         targetDisplayTile(schema, map, "MinecartCommandBlock");
         targetEquipment(schema, map, "ArmorStand");
@@ -144,7 +144,7 @@ public class Schema99 extends Schema {
         targetEquipment(schema, map, "Slime");
         targetEquipment(schema, map, "Ghast");
         targetEquipment(schema, map, "PigZombie");
-        schema.register(map, "Enderman", string -> DSL.optionalFields("carried", TypeReferences.BLOCK_NAME.in(schema), targetEquipment(schema)));
+        schema.register(map, "Enderman", name -> DSL.optionalFields("carried", TypeReferences.BLOCK_NAME.in(schema), targetEquipment(schema)));
         targetEquipment(schema, map, "CaveSpider");
         targetEquipment(schema, map, "Silverfish");
         targetEquipment(schema, map, "Blaze");
@@ -168,7 +168,7 @@ public class Schema99 extends Schema {
         schema.register(
             map,
             "EntityHorse",
-            string -> DSL.optionalFields(
+            name -> DSL.optionalFields(
                 "Items",
                 DSL.list(TypeReferences.ITEM_STACK.in(schema)),
                 "ArmorItem",
@@ -182,7 +182,7 @@ public class Schema99 extends Schema {
         schema.register(
             map,
             "Villager",
-            string -> DSL.optionalFields(
+            name -> DSL.optionalFields(
                 "Inventory",
                 DSL.list(TypeReferences.ITEM_STACK.in(schema)),
                 "Offers",
@@ -215,11 +215,11 @@ public class Schema99 extends Schema {
         targetItems(schema, map, "Furnace");
         targetItems(schema, map, "Chest");
         schema.registerSimple(map, "EnderChest");
-        schema.register(map, "RecordPlayer", string -> DSL.optionalFields("RecordItem", TypeReferences.ITEM_STACK.in(schema)));
+        schema.register(map, "RecordPlayer", name -> DSL.optionalFields("RecordItem", TypeReferences.ITEM_STACK.in(schema)));
         targetItems(schema, map, "Trap");
         targetItems(schema, map, "Dropper");
         schema.registerSimple(map, "Sign");
-        schema.register(map, "MobSpawner", string -> TypeReferences.UNTAGGED_SPAWNER.in(schema));
+        schema.register(map, "MobSpawner", name -> TypeReferences.UNTAGGED_SPAWNER.in(schema));
         schema.registerSimple(map, "Music");
         schema.registerSimple(map, "Piston");
         targetItems(schema, map, "Cauldron");
@@ -231,7 +231,7 @@ public class Schema99 extends Schema {
         schema.registerSimple(map, "DLDetector");
         targetItems(schema, map, "Hopper");
         schema.registerSimple(map, "Comparator");
-        schema.register(map, "FlowerPot", string -> DSL.optionalFields("Item", DSL.or(DSL.constType(DSL.intType()), TypeReferences.ITEM_NAME.in(schema))));
+        schema.register(map, "FlowerPot", name -> DSL.optionalFields("Item", DSL.or(DSL.constType(DSL.intType()), TypeReferences.ITEM_NAME.in(schema))));
         schema.registerSimple(map, "Banner");
         schema.registerSimple(map, "Structure");
         schema.registerSimple(map, "EndGateway");
@@ -322,29 +322,29 @@ public class Schema99 extends Schema {
         schema.registerType(false, TypeReferences.ENTITY_CHUNK, () -> DSL.optionalFields("Entities", DSL.list(TypeReferences.ENTITY_TREE.in(schema))));
     }
 
-    protected static <T> T method_5359(Dynamic<T> dynamic, Map<String, String> map, String string) {
-        return dynamic.update(
+    protected static <T> T method_5359(Dynamic<T> stack, Map<String, String> renames, String newArmorStandId) {
+        return stack.update(
                 "tag",
-                dynamic2 -> dynamic2.update("BlockEntityTag", dynamic2x -> {
-                        String stringxx = dynamic.get("id").asString().result().map(IdentifierNormalizingSchema::normalize).orElse("minecraft:air");
-                        if (!"minecraft:air".equals(stringxx)) {
-                            String string2 = map.get(stringxx);
+                tag -> tag.update("BlockEntityTag", blockEntityTag -> {
+                        String string = stack.get("id").asString().result().map(IdentifierNormalizingSchema::normalize).orElse("minecraft:air");
+                        if (!"minecraft:air".equals(string)) {
+                            String string2 = renames.get(string);
                             if (string2 != null) {
-                                return dynamic2x.set("id", dynamic.createString(string2));
+                                return blockEntityTag.set("id", stack.createString(string2));
                             }
 
-                            LOGGER.warn("Unable to resolve BlockEntity for ItemStack: {}", stringxx);
+                            LOGGER.warn("Unable to resolve BlockEntity for ItemStack: {}", string);
                         }
 
-                        return dynamic2x;
+                        return blockEntityTag;
                     })
                     .update(
                         "EntityTag",
-                        dynamic2x -> {
-                            String string2 = dynamic.get("id").asString("");
+                        entityTag -> {
+                            String string2 = stack.get("id").asString("");
                             return "minecraft:armor_stand".equals(IdentifierNormalizingSchema.normalize(string2))
-                                ? dynamic2x.set("id", dynamic.createString(string))
-                                : dynamic2x;
+                                ? entityTag.set("id", stack.createString(newArmorStandId))
+                                : entityTag;
                         }
                     )
             )

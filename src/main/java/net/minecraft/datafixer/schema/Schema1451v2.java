@@ -15,7 +15,7 @@ public class Schema1451v2 extends IdentifierNormalizingSchema {
     @Override
     public Map<String, Supplier<TypeTemplate>> registerBlockEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerBlockEntities(schema);
-        schema.register(map, "minecraft:piston", string -> DSL.optionalFields("blockState", TypeReferences.BLOCK_STATE.in(schema)));
+        schema.register(map, "minecraft:piston", name -> DSL.optionalFields("blockState", TypeReferences.BLOCK_STATE.in(schema)));
         return map;
     }
 }

@@ -25,7 +25,7 @@ public interface DataProvider {
         map.defaultReturnValue(2);
     });
     Comparator<String> JSON_KEY_SORTING_COMPARATOR = Comparator.comparingInt(JSON_KEY_SORT_ORDER).thenComparing(key -> (String)key);
-    Logger field_40831 = LogUtils.getLogger();
+    Logger LOGGER = LogUtils.getLogger();
 
     CompletableFuture<?> run(DataWriter writer);
 
@@ -45,7 +45,7 @@ public interface DataProvider {
 
                 writer.write(path, byteArrayOutputStream.toByteArray(), hashingOutputStream.hash());
             } catch (IOException iOException) {
-                field_40831.error("Failed to save file to {}", path, iOException);
+                LOGGER.error("Failed to save file to {}", path, iOException);
             }
         }, Util.getMainWorkerExecutor());
     }

@@ -14,7 +14,7 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RestoreTask extends LongRunningTask {
-    private static final Logger field_36359 = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final Backup backup;
     private final long worldId;
     private final RealmsConfigureWorldScreen lastScreen;
@@ -57,7 +57,7 @@ public class RestoreTask extends LongRunningTask {
                     return;
                 }
 
-                field_36359.error("Couldn't restore backup", realmsServiceException);
+                LOGGER.error("Couldn't restore backup", realmsServiceException);
                 setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.lastScreen));
                 return;
             } catch (Exception exception) {
@@ -65,7 +65,7 @@ public class RestoreTask extends LongRunningTask {
                     return;
                 }
 
-                field_36359.error("Couldn't restore backup", exception);
+                LOGGER.error("Couldn't restore backup", exception);
                 this.error(exception.getLocalizedMessage());
                 return;
             }

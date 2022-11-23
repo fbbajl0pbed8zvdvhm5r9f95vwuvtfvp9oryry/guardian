@@ -1,6 +1,5 @@
 package net.minecraft.entity.passive;
 
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -286,7 +285,7 @@ public class MooshroomEntity extends CowEntity implements Shearable, VariantHold
         }
 
         static MooshroomEntity.Type fromName(String name) {
-            return Objects.requireNonNullElse(CODEC.byId(name), RED);
+            return CODEC.byId(name, RED);
         }
     }
 }

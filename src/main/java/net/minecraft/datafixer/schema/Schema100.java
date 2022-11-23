@@ -32,7 +32,7 @@ public class Schema100 extends Schema {
         targetEntityItems(schema, map, "Slime");
         targetEntityItems(schema, map, "Ghast");
         targetEntityItems(schema, map, "PigZombie");
-        schema.register(map, "Enderman", string -> DSL.optionalFields("carried", TypeReferences.BLOCK_NAME.in(schema), targetItems(schema)));
+        schema.register(map, "Enderman", name -> DSL.optionalFields("carried", TypeReferences.BLOCK_NAME.in(schema), targetItems(schema)));
         targetEntityItems(schema, map, "CaveSpider");
         targetEntityItems(schema, map, "Silverfish");
         targetEntityItems(schema, map, "Blaze");
@@ -56,7 +56,7 @@ public class Schema100 extends Schema {
         schema.register(
             map,
             "EntityHorse",
-            string -> DSL.optionalFields(
+            name -> DSL.optionalFields(
                 "Items",
                 DSL.list(TypeReferences.ITEM_STACK.in(schema)),
                 "ArmorItem",
@@ -70,7 +70,7 @@ public class Schema100 extends Schema {
         schema.register(
             map,
             "Villager",
-            string -> DSL.optionalFields(
+            name -> DSL.optionalFields(
                 "Inventory",
                 DSL.list(TypeReferences.ITEM_STACK.in(schema)),
                 "Offers",
