@@ -225,7 +225,7 @@ public class Climate {
     }
 
     protected static final class RTree<T> {
-        private static final int CHILDREN_PER_NODE = 10;
+        private static final int CHILDREN_PER_NODE = 6;
         private final Climate.RTree.Node<T> root;
         private final ThreadLocal<Climate.RTree.Leaf<T>> lastResult = new ThreadLocal<>();
 
@@ -258,7 +258,7 @@ public class Climate {
                 return (Climate.RTree.Node<T>)list.get(0);
             }
 
-            if (list.size() <= 10) {
+            if (list.size() <= 6) {
                 list.sort(Comparator.comparingLong(node -> {
                     long lx = 0L;
 
@@ -317,7 +317,7 @@ public class Climate {
         private static <T> List<Climate.RTree.SubTree<T>> bucketize(List<? extends Climate.RTree.Node<T>> list) {
             List<Climate.RTree.SubTree<T>> list2 = Lists.newArrayList();
             List<Climate.RTree.Node<T>> list3 = Lists.newArrayList();
-            int i = (int)Math.pow(10.0, Math.floor(Math.log(list.size() - 0.01) / Math.log(10.0)));
+            int i = (int)Math.pow(6.0, Math.floor(Math.log(list.size() - 0.01) / Math.log(6.0)));
 
             for (Climate.RTree.Node<T> node : list) {
                 list3.add(node);
