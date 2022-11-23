@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -265,7 +264,7 @@ public class MushroomCow extends Cow implements Shearable, VariantHolder<Mushroo
         }
 
         static MushroomType byType(String string) {
-            return (MushroomType)Objects.requireNonNullElse((MushroomType)CODEC.byName(string), RED);
+            return (MushroomType)CODEC.byName(string, RED);
         }
     }
 }

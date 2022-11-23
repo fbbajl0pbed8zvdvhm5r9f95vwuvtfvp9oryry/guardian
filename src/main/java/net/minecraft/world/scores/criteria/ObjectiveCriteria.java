@@ -1,6 +1,5 @@
 package net.minecraft.world.scores.criteria;
 
-import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import java.util.Collection;
@@ -12,6 +11,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.stats.StatType;
+import net.minecraft.util.StringRepresentable;
 
 public class ObjectiveCriteria {
     private static final Map<String, ObjectiveCriteria> CUSTOM_CRITERIA = Maps.newHashMap();
@@ -99,12 +99,12 @@ public class ObjectiveCriteria {
         KILLED_BY_TEAM = new ObjectiveCriteria[]{registerCustom("killedByTeam." + ChatFormatting.BLACK.getName()), registerCustom("killedByTeam." + ChatFormatting.DARK_BLUE.getName()), registerCustom("killedByTeam." + ChatFormatting.DARK_GREEN.getName()), registerCustom("killedByTeam." + ChatFormatting.DARK_AQUA.getName()), registerCustom("killedByTeam." + ChatFormatting.DARK_RED.getName()), registerCustom("killedByTeam." + ChatFormatting.DARK_PURPLE.getName()), registerCustom("killedByTeam." + ChatFormatting.GOLD.getName()), registerCustom("killedByTeam." + ChatFormatting.GRAY.getName()), registerCustom("killedByTeam." + ChatFormatting.DARK_GRAY.getName()), registerCustom("killedByTeam." + ChatFormatting.BLUE.getName()), registerCustom("killedByTeam." + ChatFormatting.GREEN.getName()), registerCustom("killedByTeam." + ChatFormatting.AQUA.getName()), registerCustom("killedByTeam." + ChatFormatting.RED.getName()), registerCustom("killedByTeam." + ChatFormatting.LIGHT_PURPLE.getName()), registerCustom("killedByTeam." + ChatFormatting.YELLOW.getName()), registerCustom("killedByTeam." + ChatFormatting.WHITE.getName())};
     }
 
-    public static enum RenderType {
+    public static enum RenderType implements StringRepresentable {
         INTEGER("integer"),
         HEARTS("hearts");
 
         private final String id;
-        private static final Map<String, RenderType> BY_ID;
+        public static final StringRepresentable.EnumCodec<RenderType> CODEC = StringRepresentable.fromEnum(RenderType::values);
 
         private RenderType(String string) {
             this.id = string;
@@ -114,21 +114,12 @@ public class ObjectiveCriteria {
             return this.id;
         }
 
-        public static RenderType byId(String string) {
-            return (RenderType)BY_ID.getOrDefault(string, INTEGER);
+        public String getSerializedName() {
+            return this.id;
         }
 
-        static {
-            ImmutableMap.Builder<String, RenderType> builder = ImmutableMap.builder();
-            RenderType[] var1 = values();
-            int var2 = var1.length;
-
-            for(int var3 = 0; var3 < var2; ++var3) {
-                RenderType renderType = var1[var3];
-                builder.put(renderType.id, renderType);
-            }
-
-            BY_ID = builder.build();
+        public static RenderType byId(String string) {
+            return (RenderType)CODEC.byName(string, INTEGER);
         }
     }
 }

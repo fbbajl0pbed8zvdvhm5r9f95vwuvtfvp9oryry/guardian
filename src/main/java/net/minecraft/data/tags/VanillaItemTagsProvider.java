@@ -91,6 +91,7 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
         this.tag(ItemTags.AXOLOTL_TEMPT_ITEMS).add((Object)Items.TROPICAL_FISH_BUCKET);
         this.tag(ItemTags.CLUSTER_MAX_HARVESTABLES).add((Object[])(Items.DIAMOND_PICKAXE, Items.GOLDEN_PICKAXE, Items.IRON_PICKAXE, Items.NETHERITE_PICKAXE, Items.STONE_PICKAXE, Items.WOODEN_PICKAXE));
         this.tag(ItemTags.COMPASSES).add((Object)Items.COMPASS).add((Object)Items.RECOVERY_COMPASS);
+        this.tag(ItemTags.CREEPER_IGNITERS).add((Object)Items.FLINT_AND_STEEL).add((Object)Items.FIRE_CHARGE);
     }
 }
 

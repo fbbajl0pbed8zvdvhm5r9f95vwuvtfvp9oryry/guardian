@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.OptionalInt;
 import javax.annotation.Nullable;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.StringRepresentable;
@@ -28,7 +29,7 @@ public class BiomeSpecialEffects {
             return biomeSpecialEffects.grassColorModifier;
         }), AmbientParticleSettings.CODEC.optionalFieldOf("particle").forGetter((biomeSpecialEffects) -> {
             return biomeSpecialEffects.ambientParticleSettings;
-        }), SoundEvent.CODEC.optionalFieldOf("ambient_sound").forGetter((biomeSpecialEffects) -> {
+        }), BuiltInRegistries.SOUND_EVENT.byNameCodec().optionalFieldOf("ambient_sound").forGetter((biomeSpecialEffects) -> {
             return biomeSpecialEffects.ambientLoopSoundEvent;
         }), AmbientMoodSettings.CODEC.optionalFieldOf("mood_sound").forGetter((biomeSpecialEffects) -> {
             return biomeSpecialEffects.ambientMoodSettings;

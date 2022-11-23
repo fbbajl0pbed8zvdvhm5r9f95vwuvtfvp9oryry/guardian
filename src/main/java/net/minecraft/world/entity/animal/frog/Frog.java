@@ -392,7 +392,6 @@ public class Frog extends Animal implements VariantHolder<FrogVariant> {
             super(bl);
         }
 
-        @Nullable
         public Node getStart() {
             return !this.mob.isInWater() ? super.getStart() : this.getStartNode(new BlockPos(Mth.floor(this.mob.getBoundingBox().minX), Mth.floor(this.mob.getBoundingBox().minY), Mth.floor(this.mob.getBoundingBox().minZ)));
         }

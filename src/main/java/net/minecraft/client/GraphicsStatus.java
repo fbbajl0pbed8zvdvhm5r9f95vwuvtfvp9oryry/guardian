@@ -1,10 +1,9 @@
 package net.minecraft.client;
 
-import java.util.Arrays;
-import java.util.Comparator;
+import java.util.function.IntFunction;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.Mth;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.OptionEnum;
 
 @Environment(EnvType.CLIENT)
@@ -13,9 +12,7 @@ public enum GraphicsStatus implements OptionEnum {
     FANCY(1, "options.graphics.fancy"),
     FABULOUS(2, "options.graphics.fabulous");
 
-    private static final GraphicsStatus[] BY_ID = (GraphicsStatus[])Arrays.stream(values()).sorted(Comparator.comparingInt(GraphicsStatus::getId)).toArray((i) -> {
-        return new GraphicsStatus[i];
-    });
+    private static final IntFunction<GraphicsStatus> BY_ID = ByIdMap.continuous(GraphicsStatus::getId, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
     private final int id;
     private final String key;
 
@@ -33,20 +30,26 @@ public enum GraphicsStatus implements OptionEnum {
     }
 
     public String toString() {
+        String var10000;
         switch (this) {
             case FAST:
-                return "fast";
+                var10000 = "fast";
+                break;
             case FANCY:
-                return "fancy";
+                var10000 = "fancy";
+                break;
             case FABULOUS:
-                return "fabulous";
+                var10000 = "fabulous";
+                break;
             default:
-                throw new IllegalArgumentException();
+                throw new IncompatibleClassChangeError();
         }
+
+        return var10000;
     }
 
     public static GraphicsStatus byId(int i) {
-        return BY_ID[Mth.positiveModulo(i, BY_ID.length)];
+        return (GraphicsStatus)BY_ID.apply(i);
     }
 }
 

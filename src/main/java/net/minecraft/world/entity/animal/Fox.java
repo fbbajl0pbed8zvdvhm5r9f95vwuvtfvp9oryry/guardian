@@ -1,14 +1,12 @@
 package net.minecraft.world.entity.animal;
 
 import com.google.common.collect.Lists;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -30,6 +28,7 @@ import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
@@ -1353,9 +1352,7 @@ public class Fox extends Animal implements VariantHolder<Type> {
         SNOW(1, "snow");
 
         public static final StringRepresentable.EnumCodec<Type> CODEC = StringRepresentable.fromEnum(Type::values);
-        private static final Type[] BY_ID = (Type[])Arrays.stream(values()).sorted(Comparator.comparingInt(Type::getId)).toArray((i) -> {
-            return new Type[i];
-        });
+        private static final IntFunction<Type> BY_ID = ByIdMap.continuous(Type::getId, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
         private final int id;
         private final String name;
 
@@ -1373,15 +1370,11 @@ public class Fox extends Animal implements VariantHolder<Type> {
         }
 
         public static Type byName(String string) {
-            return (Type)Objects.requireNonNullElse((Type)CODEC.byName(string), RED);
+            return (Type)CODEC.byName(string, RED);
         }
 
         public static Type byId(int i) {
-            if (i < 0 || i > BY_ID.length) {
-                i = 0;
-            }
-
-            return BY_ID[i];
+            return (Type)BY_ID.apply(i);
         }
 
         public static Type byBiome(Holder<Biome> holder) {

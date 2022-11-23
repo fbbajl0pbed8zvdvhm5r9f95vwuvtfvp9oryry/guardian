@@ -2,14 +2,13 @@ package net.minecraft.world.entity.animal.axolotl;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -23,6 +22,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.DifficultyInstance;
@@ -65,10 +65,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
-import org.slf4j.Logger;
 
 public class Axolotl extends Animal implements LerpingModel, VariantHolder<Variant>, Bucketable {
-    private static final Logger LOGGER = LogUtils.getLogger();
     public static final int TOTAL_PLAYDEAD_TIME = 200;
     protected static final ImmutableList<? extends SensorType<? extends Sensor<? super Axolotl>>> SENSOR_TYPES;
     protected static final ImmutableList<? extends MemoryModuleType<?>> MEMORY_TYPES;
@@ -115,7 +113,7 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Varia
 
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
-        this.setVariant(Axolotl.Variant.BY_ID[compoundTag.getInt("Variant")]);
+        this.setVariant(Axolotl.Variant.byId(compoundTag.getInt("Variant")));
         this.setFromBucket(compoundTag.getBoolean("FromBucket"));
     }
 
@@ -180,7 +178,7 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Varia
     }
 
     public Variant getVariant() {
-        return Axolotl.Variant.BY_ID[(Integer)this.entityData.get(DATA_VARIANT)];
+        return Axolotl.Variant.byId((Integer)this.entityData.get(DATA_VARIANT));
     }
 
     public void setVariant(Variant variant) {
@@ -324,13 +322,7 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Varia
 
     public void loadFromBucketTag(CompoundTag compoundTag) {
         Bucketable.loadDefaultDataFromBucketTag(this, compoundTag);
-        int i = compoundTag.getInt("Variant");
-        if (i >= 0 && i < Axolotl.Variant.BY_ID.length) {
-            this.setVariant(Axolotl.Variant.BY_ID[i]);
-        } else {
-            LOGGER.error((String)"Invalid variant: {}", (Object)i);
-        }
-
+        this.setVariant(Axolotl.Variant.byId(compoundTag.getInt("Variant")));
         if (compoundTag.contains("Age")) {
             this.setAge(compoundTag.getInt("Age"));
         }
@@ -497,9 +489,7 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Varia
         CYAN(3, "cyan", true),
         BLUE(4, "blue", false);
 
-        public static final Variant[] BY_ID = (Variant[])Arrays.stream(values()).sorted(Comparator.comparingInt(Variant::getId)).toArray((i) -> {
-            return new Variant[i];
-        });
+        private static final IntFunction<Variant> BY_ID = ByIdMap.continuous(Variant::getId, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
         public static final Codec<Variant> CODEC = StringRepresentable.fromEnum(Variant::values);
         private final int id;
         private final String name;
@@ -523,6 +513,10 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Varia
             return this.name;
         }
 
+        public static Variant byId(int i) {
+            return (Variant)BY_ID.apply(i);
+        }
+
         public static Variant getCommonSpawnVariant(RandomSource randomSource) {
             return getSpawnVariant(randomSource, true);
         }
@@ -532,7 +526,7 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Varia
         }
 
         private static Variant getSpawnVariant(RandomSource randomSource, boolean bl) {
-            Variant[] variants = (Variant[])Arrays.stream(BY_ID).filter((variant) -> {
+            Variant[] variants = (Variant[])Arrays.stream(values()).filter((variant) -> {
                 return variant.common == bl;
             }).toArray((i) -> {
                 return new Variant[i];

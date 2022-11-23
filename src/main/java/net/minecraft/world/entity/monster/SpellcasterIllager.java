@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.monster;
 
 import java.util.EnumSet;
+import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -8,6 +9,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -106,6 +108,9 @@ public abstract class SpellcasterIllager extends AbstractIllager {
         DISAPPEAR(4, 0.3, 0.3, 0.8),
         BLINDNESS(5, 0.1, 0.1, 0.2);
 
+        private static final IntFunction<IllagerSpell> BY_ID = ByIdMap.continuous((illagerSpell) -> {
+            return illagerSpell.id;
+        }, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
         final int id;
         final double[] spellColor;
 
@@ -115,17 +120,7 @@ public abstract class SpellcasterIllager extends AbstractIllager {
         }
 
         public static IllagerSpell byId(int i) {
-            IllagerSpell[] var1 = values();
-            int var2 = var1.length;
-
-            for(int var3 = 0; var3 < var2; ++var3) {
-                IllagerSpell illagerSpell = var1[var3];
-                if (i == illagerSpell.id) {
-                    return illagerSpell;
-                }
-            }
-
-            return NONE;
+            return (IllagerSpell)BY_ID.apply(i);
         }
     }
 

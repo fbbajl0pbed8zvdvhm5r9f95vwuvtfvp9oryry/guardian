@@ -102,7 +102,7 @@ public class StructureCheck {
         LevelHeightAccessor var10010 = this.heightAccessor;
         HolderSet var10011 = structure.biomes();
         Objects.requireNonNull(var10011);
-        return structure.findGenerationPoint(new Structure.GenerationContext(var10003, var10004, var10005, var10006, var10007, var10008, chunkPos, var10010, var10011::contains)).isPresent();
+        return structure.findValidGenerationPoint(new Structure.GenerationContext(var10003, var10004, var10005, var10006, var10007, var10008, chunkPos, var10010, var10011::contains)).isPresent();
     }
 
     @Nullable

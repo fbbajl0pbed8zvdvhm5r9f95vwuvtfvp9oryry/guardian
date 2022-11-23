@@ -1408,6 +1408,15 @@ public abstract class LivingEntity extends Entity {
         return this.skipDropExperience;
     }
 
+    protected Vec3 getMeleeAttackReferencePosition() {
+        Entity var2 = this.getVehicle();
+        if (var2 instanceof RiderShieldingMount riderShieldingMount) {
+            return this.position().add(0.0, riderShieldingMount.getRiderShieldingHeight(), 0.0);
+        } else {
+            return this.position();
+        }
+    }
+
     public Fallsounds getFallSounds() {
         return new Fallsounds(SoundEvents.GENERIC_SMALL_FALL, SoundEvents.GENERIC_BIG_FALL);
     }

@@ -4,7 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.UnmodifiableIterator;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Objects;
+import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.BlockUtil;
 import net.minecraft.core.BlockPos;
@@ -18,6 +18,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
@@ -883,6 +884,7 @@ public class Boat extends Entity implements VariantHolder<Type> {
         private final String name;
         private final Block planks;
         public static final StringRepresentable.EnumCodec<Type> CODEC = StringRepresentable.fromEnum(Type::values);
+        private static final IntFunction<Type> BY_ID = ByIdMap.continuous(Enum::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
 
         private Type(Block block, String string) {
             this.name = string;
@@ -906,16 +908,11 @@ public class Boat extends Entity implements VariantHolder<Type> {
         }
 
         public static Type byId(int i) {
-            Type[] types = values();
-            if (i < 0 || i >= types.length) {
-                i = 0;
-            }
-
-            return types[i];
+            return (Type)BY_ID.apply(i);
         }
 
         public static Type byName(String string) {
-            return (Type)Objects.requireNonNullElse((Type)CODEC.byName(string), OAK);
+            return (Type)CODEC.byName(string, OAK);
         }
     }
 

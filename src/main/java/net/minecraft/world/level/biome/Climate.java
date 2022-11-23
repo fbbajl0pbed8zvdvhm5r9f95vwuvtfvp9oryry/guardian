@@ -388,7 +388,7 @@ public class Climate {
     }
 
     protected static final class RTree<T> {
-        private static final int CHILDREN_PER_NODE = 10;
+        private static final int CHILDREN_PER_NODE = 6;
         private final Node<T> root;
         private final ThreadLocal<Leaf<T>> lastResult = new ThreadLocal();
 
@@ -417,7 +417,7 @@ public class Climate {
                 throw new IllegalStateException("Need at least one child to build a node");
             } else if (list.size() == 1) {
                 return (Node)list.get(0);
-            } else if (list.size() <= 10) {
+            } else if (list.size() <= 6) {
                 list.sort(Comparator.comparingLong((node) -> {
                     long l = 0L;
 
@@ -479,7 +479,7 @@ public class Climate {
         private static <T> List<SubTree<T>> bucketize(List<? extends Node<T>> list) {
             List<SubTree<T>> list2 = Lists.newArrayList();
             List<Node<T>> list3 = Lists.newArrayList();
-            int i = (int)Math.pow(10.0, Math.floor(Math.log((double)list.size() - 0.01) / Math.log(10.0)));
+            int i = (int)Math.pow(6.0, Math.floor(Math.log((double)list.size() - 0.01) / Math.log(6.0)));
             Iterator var4 = list.iterator();
 
             while(var4.hasNext()) {

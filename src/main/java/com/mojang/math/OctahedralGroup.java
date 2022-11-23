@@ -147,14 +147,15 @@ public enum OctahedralGroup implements StringRepresentable {
     public Direction rotate(Direction direction) {
         if (this.rotatedDirections == null) {
             this.rotatedDirections = Maps.newEnumMap(Direction.class);
-            Direction[] var2 = Direction.values();
-            int var3 = var2.length;
+            Direction.Axis[] axiss = Direction.Axis.values();
+            Direction[] var3 = Direction.values();
+            int var4 = var3.length;
 
-            for(int var4 = 0; var4 < var3; ++var4) {
-                Direction direction2 = var2[var4];
+            for(int var5 = 0; var5 < var4; ++var5) {
+                Direction direction2 = var3[var5];
                 Direction.Axis axis = direction2.getAxis();
                 Direction.AxisDirection axisDirection = direction2.getAxisDirection();
-                Direction.Axis axis2 = Direction.Axis.values()[this.permutation.permutation(axis.ordinal())];
+                Direction.Axis axis2 = axiss[this.permutation.permutation(axis.ordinal())];
                 Direction.AxisDirection axisDirection2 = this.inverts(axis2) ? axisDirection.opposite() : axisDirection;
                 Direction direction3 = Direction.fromAxisAndDirection(axis2, axisDirection2);
                 this.rotatedDirections.put(direction2, direction3);

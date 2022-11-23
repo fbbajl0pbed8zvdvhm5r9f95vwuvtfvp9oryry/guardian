@@ -3,12 +3,13 @@ package net.minecraft.world.level.biome;
 import com.mojang.datafixers.util.Function4;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 
 public class AmbientMoodSettings {
     public static final Codec<AmbientMoodSettings> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(SoundEvent.CODEC.fieldOf("sound").forGetter((ambientMoodSettings) -> {
+        return instance.group(BuiltInRegistries.SOUND_EVENT.byNameCodec().fieldOf("sound").forGetter((ambientMoodSettings) -> {
             return ambientMoodSettings.soundEvent;
         }), Codec.INT.fieldOf("tick_delay").forGetter((ambientMoodSettings) -> {
             return ambientMoodSettings.tickDelay;

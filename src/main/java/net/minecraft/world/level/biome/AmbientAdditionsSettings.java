@@ -3,11 +3,12 @@ package net.minecraft.world.level.biome;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.BiFunction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 
 public class AmbientAdditionsSettings {
     public static final Codec<AmbientAdditionsSettings> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(SoundEvent.CODEC.fieldOf("sound").forGetter((ambientAdditionsSettings) -> {
+        return instance.group(BuiltInRegistries.SOUND_EVENT.byNameCodec().fieldOf("sound").forGetter((ambientAdditionsSettings) -> {
             return ambientAdditionsSettings.soundEvent;
         }), Codec.DOUBLE.fieldOf("tick_chance").forGetter((ambientAdditionsSettings) -> {
             return ambientAdditionsSettings.tickChance;

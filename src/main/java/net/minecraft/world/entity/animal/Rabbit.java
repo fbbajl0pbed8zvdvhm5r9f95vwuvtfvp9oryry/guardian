@@ -1,8 +1,6 @@
 package net.minecraft.world.entity.animal;
 
 import com.mojang.serialization.Codec;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import java.util.Objects;
 import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
@@ -20,6 +18,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
@@ -571,16 +570,7 @@ public class Rabbit extends Animal implements VariantHolder<Variant> {
         SALT(5, "salt"),
         EVIL(99, "evil");
 
-        private static final IntFunction<Variant> BY_ID = (IntFunction)Util.make(new Int2ObjectOpenHashMap(), (int2ObjectOpenHashMap) -> {
-            Variant[] var1 = values();
-            int var2 = var1.length;
-
-            for(int var3 = 0; var3 < var2; ++var3) {
-                Variant variant = var1[var3];
-                int2ObjectOpenHashMap.put(variant.id, variant);
-            }
-
-        });
+        private static final IntFunction<Variant> BY_ID = ByIdMap.sparse(Variant::id, values(), BROWN);
         public static final Codec<Variant> CODEC = StringRepresentable.fromEnum(Variant::values);
         final int id;
         private final String name;
@@ -599,7 +589,7 @@ public class Rabbit extends Animal implements VariantHolder<Variant> {
         }
 
         public static Variant byId(int i) {
-            return (Variant)Objects.requireNonNullElse((Variant)BY_ID.apply(i), BROWN);
+            return (Variant)BY_ID.apply(i);
         }
     }
 

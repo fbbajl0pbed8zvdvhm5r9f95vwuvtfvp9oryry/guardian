@@ -28,11 +28,13 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 public class NoteBlock extends Block {
     public static final EnumProperty<NoteBlockInstrument> INSTRUMENT;
     public static final BooleanProperty POWERED;
     public static final IntegerProperty NOTE;
+    public static final int NOTE_VOLUME = 3;
 
     public NoteBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -113,31 +115,29 @@ public class NoteBlock extends Block {
             g = 1.0F;
         }
 
-        SoundEvent soundEvent;
         if (noteBlockInstrument.hasCustomSound()) {
-            soundEvent = this.getCustomSoundEvent(noteBlockInstrument, level, blockPos);
-            if (soundEvent == null) {
+            ResourceLocation resourceLocation = this.getCustomSoundId(level, blockPos);
+            if (resourceLocation == null) {
                 return false;
             }
+
+            level.playCustomSound((Player)null, Vec3.atCenterOf(blockPos), resourceLocation, SoundSource.RECORDS, 3.0F, g, (double)SoundEvent.legacySoundRange(3.0F));
         } else {
-            soundEvent = noteBlockInstrument.getSoundEvent();
+            SoundEvent soundEvent = noteBlockInstrument.getSoundEvent();
+            level.playSound((Player)null, (BlockPos)blockPos, soundEvent, SoundSource.RECORDS, 3.0F, g);
         }
 
-        level.playSound((Player)null, (BlockPos)blockPos, soundEvent, SoundSource.RECORDS, 3.0F, g);
         return true;
     }
 
     @Nullable
-    private SoundEvent getCustomSoundEvent(NoteBlockInstrument noteBlockInstrument, Level level, BlockPos blockPos) {
-        BlockEntity var5 = level.getBlockEntity(blockPos.above());
-        if (var5 instanceof SkullBlockEntity skullBlockEntity) {
-            ResourceLocation resourceLocation = skullBlockEntity.getNoteBlockSound();
-            if (resourceLocation != null) {
-                return new SoundEvent(resourceLocation);
-            }
+    private ResourceLocation getCustomSoundId(Level level, BlockPos blockPos) {
+        BlockEntity var4 = level.getBlockEntity(blockPos.above());
+        if (var4 instanceof SkullBlockEntity skullBlockEntity) {
+            return skullBlockEntity.getNoteBlockSound();
+        } else {
+            return null;
         }
-
-        return null;
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

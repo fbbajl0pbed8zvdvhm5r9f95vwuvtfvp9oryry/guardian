@@ -52,6 +52,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundBlockDestructionPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockEventPacket;
+import net.minecraft.network.protocol.game.ClientboundCustomSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
@@ -62,6 +63,7 @@ import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerScoreboard;
 import net.minecraft.server.level.progress.ChunkProgressListener;
@@ -913,6 +915,10 @@ public class ServerLevel extends Level implements WorldGenLevel {
         this.server.getPlayerList().broadcast(player, entity.getX(), entity.getY(), entity.getZ(), (double)soundEvent.getRange(f), this.dimension(), new ClientboundSoundEntityPacket(soundEvent, soundSource, entity, f, g, l));
     }
 
+    public void playCustomSound(@Nullable Player player, Vec3 vec3, ResourceLocation resourceLocation, SoundSource soundSource, float f, float g, double d, long l) {
+        this.server.getPlayerList().broadcast(player, vec3.x(), vec3.y(), vec3.z(), d, this.dimension(), new ClientboundCustomSoundPacket(resourceLocation, soundSource, vec3, f, g, l));
+    }
+
     public void globalLevelEvent(int i, BlockPos blockPos, int j) {
         if (this.getGameRules().getBoolean(GameRules.RULE_GLOBAL_SOUND_EVENTS)) {
             this.server.getPlayerList().broadcastAll(new ClientboundLevelEventPacket(i, blockPos, j, true));
@@ -1285,8 +1291,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer != null) {
                 try {
                     writer.close();
-                } catch (Throwable var14) {
-                    var22.addSuppressed(var14);
+                } catch (Throwable var11) {
+                    var22.addSuppressed(var11);
                 }
             }
 
@@ -1324,16 +1330,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             chunkMap.dumpChunks(writer3);
-        } catch (Throwable var21) {
+        } catch (Throwable var19) {
             if (writer3 != null) {
                 try {
                     writer3.close();
-                } catch (Throwable var16) {
-                    var21.addSuppressed(var16);
+                } catch (Throwable var14) {
+                    var19.addSuppressed(var14);
                 }
             }
 
-            throw var21;
+            throw var19;
         }
 
         if (writer3 != null) {
@@ -1366,16 +1372,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var17) {
+        } catch (Throwable var21) {
             if (writer5 != null) {
                 try {
                     writer5.close();
-                } catch (Throwable var12) {
-                    var17.addSuppressed(var12);
+                } catch (Throwable var16) {
+                    var21.addSuppressed(var16);
                 }
             }
 
-            throw var17;
+            throw var21;
         }
 
         if (writer5 != null) {
@@ -1387,16 +1393,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var19) {
+        } catch (Throwable var17) {
             if (writer6 != null) {
                 try {
                     writer6.close();
-                } catch (Throwable var11) {
-                    var19.addSuppressed(var11);
+                } catch (Throwable var12) {
+                    var17.addSuppressed(var12);
                 }
             }
 
-            throw var19;
+            throw var17;
         }
 
         if (writer6 != null) {

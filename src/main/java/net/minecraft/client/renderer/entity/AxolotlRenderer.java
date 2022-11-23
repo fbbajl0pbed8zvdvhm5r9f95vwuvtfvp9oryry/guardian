@@ -14,7 +14,7 @@ import net.minecraft.world.entity.animal.axolotl.Axolotl;
 @Environment(EnvType.CLIENT)
 public class AxolotlRenderer extends MobRenderer<Axolotl, AxolotlModel<Axolotl>> {
     private static final Map<Axolotl.Variant, ResourceLocation> TEXTURE_BY_TYPE = (Map)Util.make(Maps.newHashMap(), (hashMap) -> {
-        Axolotl.Variant[] var1 = Axolotl.Variant.BY_ID;
+        Axolotl.Variant[] var1 = Axolotl.Variant.values();
         int var2 = var1.length;
 
         for(int var3 = 0; var3 < var2; ++var3) {

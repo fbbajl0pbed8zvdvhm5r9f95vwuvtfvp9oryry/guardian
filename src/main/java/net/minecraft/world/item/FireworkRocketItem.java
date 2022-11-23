@@ -1,9 +1,8 @@
 package net.minecraft.world.item;
 
 import com.google.common.collect.Lists;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
+import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
@@ -11,6 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -113,11 +113,7 @@ public class FireworkRocketItem extends Item {
         CREEPER(3, "creeper"),
         BURST(4, "burst");
 
-        private static final Shape[] BY_ID = (Shape[])Arrays.stream(values()).sorted(Comparator.comparingInt((shape) -> {
-            return shape.id;
-        })).toArray((i) -> {
-            return new Shape[i];
-        });
+        private static final IntFunction<Shape> BY_ID = ByIdMap.continuous(Shape::getId, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
         private final int id;
         private final String name;
 
@@ -135,7 +131,7 @@ public class FireworkRocketItem extends Item {
         }
 
         public static Shape byId(int i) {
-            return i >= 0 && i < BY_ID.length ? BY_ID[i] : SMALL_BALL;
+            return (Shape)BY_ID.apply(i);
         }
     }
 }

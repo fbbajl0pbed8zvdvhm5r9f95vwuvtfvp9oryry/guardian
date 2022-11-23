@@ -86,6 +86,10 @@ public interface StringRepresentable {
         public E byName(@Nullable String string) {
             return (Enum)this.resolver.apply(string);
         }
+
+        public E byName(@Nullable String string, E enum_) {
+            return (Enum)Objects.requireNonNullElse(this.byName(string), enum_);
+        }
     }
 }
 
