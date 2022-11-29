@@ -189,8 +189,6 @@ public class DataTracker {
         } finally {
             this.lock.writeLock().unlock();
         }
-
-        this.dirty = true;
     }
 
     private <T> void copyToFrom(DataTracker.Entry<T> to, DataTracker.SerializedEntry<?> from) {
@@ -216,17 +214,6 @@ public class DataTracker {
         return this.entries.isEmpty();
     }
 
-    public void clearDirty() {
-        this.dirty = false;
-        this.lock.readLock().lock();
-
-        for (DataTracker.Entry<?> entry : this.entries.values()) {
-            entry.setDirty(false);
-        }
-
-        this.lock.readLock().unlock();
-    }
-
     public static class Entry<T> {
         final TrackedData<T> data;
         T value;
@@ -237,7 +224,6 @@ public class DataTracker {
             this.data = data;
             this.initialValue = value;
             this.value = value;
-            this.dirty = true;
         }
 
         public TrackedData<T> getData() {

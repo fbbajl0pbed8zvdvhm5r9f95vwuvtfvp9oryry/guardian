@@ -272,10 +272,13 @@ public class ChunkSerializer {
         NbtList nbtList6 = nbt.getList("Lights", NbtElement.LIST_TYPE);
 
         for (int r = 0; r < nbtList6.size(); r++) {
-            NbtList nbtList7 = nbtList6.getList(r);
+            ChunkSection chunkSection2 = chunkSections[r];
+            if (chunkSection2 != null && !chunkSection2.isEmpty()) {
+                NbtList nbtList7 = nbtList6.getList(r);
 
-            for (int s = 0; s < nbtList7.size(); s++) {
-                protoChunk2.addLightSource(nbtList7.getShort(s), r);
+                for (int s = 0; s < nbtList7.size(); s++) {
+                    protoChunk2.addLightSource(nbtList7.getShort(s), r);
+                }
             }
         }
 

@@ -110,7 +110,7 @@ public class LargeOakTrunkPlacer extends TrunkPlacer {
             BlockPos blockPos2 = startPos.add(0.5F + j * f, 0.5F + j * g, 0.5F + j * h);
             if (make) {
                 this.getAndSetState(
-                    testableWorld, biConsumer, random, blockPos2, config, state -> state.with(PillarBlock.AXIS, this.getLogAxis(startPos, blockPos2))
+                    testableWorld, biConsumer, random, blockPos2, config, state -> state.withIfExists(PillarBlock.AXIS, this.getLogAxis(startPos, blockPos2))
                 );
             } else if (!this.canReplaceOrIsLog(testableWorld, blockPos2)) {
                 return false;
