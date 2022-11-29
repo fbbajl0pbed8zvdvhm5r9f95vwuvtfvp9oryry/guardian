@@ -48,6 +48,10 @@ public class FloatTag extends NumericTag {
         dataOutput.writeFloat(this.data);
     }
 
+    public int sizeInBits() {
+        return 96;
+    }
+
     public byte getId() {
         return 5;
     }

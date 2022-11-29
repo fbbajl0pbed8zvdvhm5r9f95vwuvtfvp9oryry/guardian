@@ -48,6 +48,10 @@ public class DoubleTag extends NumericTag {
         dataOutput.writeDouble(this.data);
     }
 
+    public int sizeInBits() {
+        return 128;
+    }
+
     public byte getId() {
         return 6;
     }

@@ -9,7 +9,7 @@ import net.minecraft.client.telemetry.TelemetryEventType;
 import net.minecraft.client.telemetry.TelemetryProperty;
 
 @Environment(EnvType.CLIENT)
-public class WorldLoadTimesEvent implements TelemetryEventProducer {
+public class WorldLoadTimesEvent {
     private final boolean newWorld;
     @Nullable
     private final Duration worldLoadDuration;

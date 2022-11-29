@@ -54,6 +54,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.tutorial.TutorialSteps;
+import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.CommonComponents;
@@ -767,7 +768,7 @@ public class Options {
         }, false, (boolean_) -> {
             SoundManager soundManager = Minecraft.getInstance().getSoundManager();
             soundManager.reload();
-            soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            soundManager.play(SimpleSoundInstance.forUI((Holder)SoundEvents.UI_BUTTON_CLICK, 1.0F));
         });
         this.backgroundForChatOnly = new OptionInstance("options.accessibility.text_background", OptionInstance.noTooltip(), (component, boolean_) -> {
             return boolean_ ? Component.translatable("options.accessibility.text_background.chat") : Component.translatable("options.accessibility.text_background.everywhere");
@@ -908,7 +909,7 @@ public class Options {
         }, Codec.STRING), "", (string) -> {
             SoundManager soundManager = Minecraft.getInstance().getSoundManager();
             soundManager.reload();
-            soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            soundManager.play(SimpleSoundInstance.forUI((Holder)SoundEvents.UI_BUTTON_CLICK, 1.0F));
         });
         this.minecraft = minecraft;
         this.optionsFile = new File(file, "options.txt");

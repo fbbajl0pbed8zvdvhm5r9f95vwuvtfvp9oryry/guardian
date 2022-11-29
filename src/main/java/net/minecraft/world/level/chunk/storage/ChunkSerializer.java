@@ -270,10 +270,13 @@ public class ChunkSerializer {
             ListTag listTag6 = compoundTag.getList("Lights", 9);
 
             for(int r = 0; r < listTag6.size(); ++r) {
-                ListTag listTag7 = listTag6.getList(r);
+                LevelChunkSection levelChunkSection2 = levelChunkSections[r];
+                if (levelChunkSection2 != null && !levelChunkSection2.hasOnlyAir()) {
+                    ListTag listTag7 = listTag6.getList(r);
 
-                for(int s = 0; s < listTag7.size(); ++s) {
-                    protoChunk2.addLight(listTag7.getShort(s), r);
+                    for(int s = 0; s < listTag7.size(); ++s) {
+                        protoChunk2.addLight(listTag7.getShort(s), r);
+                    }
                 }
             }
 

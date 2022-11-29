@@ -16,10 +16,8 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.CompoundTagArgument;
@@ -27,7 +25,6 @@ import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.commands.arguments.NbtTagArgument;
 import net.minecraft.nbt.CollectionTag;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NumericTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
@@ -43,14 +40,8 @@ public class DataCommands {
         return Component.translatable("commands.data.get.unknown", object);
     });
     private static final SimpleCommandExceptionType ERROR_MULTIPLE_TAGS = new SimpleCommandExceptionType(Component.translatable("commands.data.get.multiple"));
-    private static final DynamicCommandExceptionType ERROR_EXPECTED_LIST = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("commands.data.modify.expected_list", object);
-    });
     private static final DynamicCommandExceptionType ERROR_EXPECTED_OBJECT = new DynamicCommandExceptionType((object) -> {
         return Component.translatable("commands.data.modify.expected_object", object);
-    });
-    private static final DynamicCommandExceptionType ERROR_INVALID_INDEX = new DynamicCommandExceptionType((object) -> {
-        return Component.translatable("commands.data.modify.invalid_index", object);
     });
     public static final List<Function<String, DataProvider>> ALL_PROVIDERS;
     public static final List<DataProvider> TARGET_PROVIDERS;
@@ -82,81 +73,57 @@ public class DataCommands {
                 }));
             }))).then(decorateModification((argumentBuilder, dataManipulatorDecorator) -> {
                 argumentBuilder.then(Commands.literal("insert").then(Commands.argument("index", IntegerArgumentType.integer()).then(dataManipulatorDecorator.create((commandContext, compoundTag, nbtPath, list) -> {
-                    int i = IntegerArgumentType.getInteger(commandContext, "index");
-                    return insertAtIndex(i, compoundTag, nbtPath, list);
+                    return nbtPath.insert(IntegerArgumentType.getInteger(commandContext, "index"), compoundTag, list);
                 })))).then(Commands.literal("prepend").then(dataManipulatorDecorator.create((commandContext, compoundTag, nbtPath, list) -> {
-                    return insertAtIndex(0, compoundTag, nbtPath, list);
+                    return nbtPath.insert(0, compoundTag, list);
                 }))).then(Commands.literal("append").then(dataManipulatorDecorator.create((commandContext, compoundTag, nbtPath, list) -> {
-                    return insertAtIndex(-1, compoundTag, nbtPath, list);
+                    return nbtPath.insert(-1, compoundTag, list);
                 }))).then(Commands.literal("set").then(dataManipulatorDecorator.create((commandContext, compoundTag, nbtPath, list) -> {
-                    Tag var10002 = (Tag)Iterables.getLast(list);
-                    Objects.requireNonNull(var10002);
-                    return nbtPath.set(compoundTag, (Supplier)(var10002::copy));
+                    return nbtPath.set(compoundTag, (Tag)Iterables.getLast(list));
                 }))).then(Commands.literal("merge").then(dataManipulatorDecorator.create((commandContext, compoundTag, nbtPath, list) -> {
-                    Collection<Tag> collection = nbtPath.getOrCreate(compoundTag, CompoundTag::new);
-                    int i = 0;
+                    CompoundTag compoundTag2 = new CompoundTag();
+                    Iterator var5 = list.iterator();
 
-                    CompoundTag compoundTag2;
-                    CompoundTag compoundTag3;
-                    for(Iterator var6 = collection.iterator(); var6.hasNext(); i += compoundTag3.equals(compoundTag2) ? 0 : 1) {
-                        Tag tag = (Tag)var6.next();
+                    while(var5.hasNext()) {
+                        Tag tag = (Tag)var5.next();
+                        if (NbtPathArgument.NbtPath.isTooDeep(tag, 0)) {
+                            throw NbtPathArgument.ERROR_DATA_TOO_DEEP.create();
+                        }
+
                         if (!(tag instanceof CompoundTag)) {
                             throw ERROR_EXPECTED_OBJECT.create(tag);
                         }
 
-                        compoundTag2 = (CompoundTag)tag;
-                        compoundTag3 = compoundTag2.copy();
-                        Iterator var10 = list.iterator();
+                        CompoundTag compoundTag3 = (CompoundTag)tag;
+                        compoundTag2.merge(compoundTag3);
+                    }
 
-                        while(var10.hasNext()) {
-                            Tag tag2 = (Tag)var10.next();
+                    Collection<Tag> collection = nbtPath.getOrCreate(compoundTag, CompoundTag::new);
+                    if (compoundTag.sizeInBytes() + compoundTag2.sizeInBytes() * collection.size() > 2097152) {
+                        throw NbtPathArgument.ERROR_DATA_TOO_LARGE.create();
+                    } else {
+                        int i = 0;
+
+                        CompoundTag compoundTag5;
+                        CompoundTag compoundTag6;
+                        for(Iterator var13 = collection.iterator(); var13.hasNext(); i += compoundTag6.equals(compoundTag5) ? 0 : 1) {
+                            Tag tag2 = (Tag)var13.next();
                             if (!(tag2 instanceof CompoundTag)) {
                                 throw ERROR_EXPECTED_OBJECT.create(tag2);
                             }
 
-                            compoundTag2.merge((CompoundTag)tag2);
+                            compoundTag5 = (CompoundTag)tag2;
+                            compoundTag6 = compoundTag5.copy();
+                            compoundTag5.merge(compoundTag2);
                         }
-                    }
 
-                    return i;
+                        return i;
+                    }
                 })));
             }));
         }
 
         commandDispatcher.register(literalArgumentBuilder);
-    }
-
-    private static int insertAtIndex(int i, CompoundTag compoundTag, NbtPathArgument.NbtPath nbtPath, List<Tag> list) throws CommandSyntaxException {
-        Collection<Tag> collection = nbtPath.getOrCreate(compoundTag, ListTag::new);
-        int j = 0;
-
-        boolean bl;
-        for(Iterator var6 = collection.iterator(); var6.hasNext(); j += bl ? 1 : 0) {
-            Tag tag = (Tag)var6.next();
-            if (!(tag instanceof CollectionTag)) {
-                throw ERROR_EXPECTED_LIST.create(tag);
-            }
-
-            bl = false;
-            CollectionTag<?> collectionTag = (CollectionTag)tag;
-            int k = i < 0 ? collectionTag.size() + i + 1 : i;
-            Iterator var11 = list.iterator();
-
-            while(var11.hasNext()) {
-                Tag tag2 = (Tag)var11.next();
-
-                try {
-                    if (collectionTag.addTag(k, tag2.copy())) {
-                        ++k;
-                        bl = true;
-                    }
-                } catch (IndexOutOfBoundsException var14) {
-                    throw ERROR_INVALID_INDEX.create(k);
-                }
-            }
-        }
-
-        return j;
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> decorateModification(BiConsumer<ArgumentBuilder<CommandSourceStack, ?>, DataManipulatorDecorator> biConsumer) {
@@ -275,13 +242,19 @@ public class DataCommands {
 
     private static int mergeData(CommandSourceStack commandSourceStack, DataAccessor dataAccessor, CompoundTag compoundTag) throws CommandSyntaxException {
         CompoundTag compoundTag2 = dataAccessor.getData();
-        CompoundTag compoundTag3 = compoundTag2.copy().merge(compoundTag);
-        if (compoundTag2.equals(compoundTag3)) {
-            throw ERROR_MERGE_UNCHANGED.create();
+        if (NbtPathArgument.NbtPath.isTooDeep(compoundTag, 0)) {
+            throw NbtPathArgument.ERROR_DATA_TOO_DEEP.create();
+        } else if (compoundTag2.sizeInBytes() + compoundTag.sizeInBytes() > 2097152) {
+            throw NbtPathArgument.ERROR_DATA_TOO_LARGE.create();
         } else {
-            dataAccessor.setData(compoundTag3);
-            commandSourceStack.sendSuccess(dataAccessor.getModifiedSuccess(), true);
-            return 1;
+            CompoundTag compoundTag3 = compoundTag2.copy().merge(compoundTag);
+            if (compoundTag2.equals(compoundTag3)) {
+                throw ERROR_MERGE_UNCHANGED.create();
+            } else {
+                dataAccessor.setData(compoundTag3);
+                commandSourceStack.sendSuccess(dataAccessor.getModifiedSuccess(), true);
+                return 1;
+            }
         }
     }
 

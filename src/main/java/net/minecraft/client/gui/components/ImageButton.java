@@ -40,11 +40,6 @@ public class ImageButton extends Button {
         this.resourceLocation = resourceLocation;
     }
 
-    public void setPosition(int i, int j) {
-        this.setX(i);
-        this.setY(j);
-    }
-
     public void renderButton(PoseStack poseStack, int i, int j, float f) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, this.resourceLocation);

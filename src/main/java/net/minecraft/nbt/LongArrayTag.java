@@ -84,6 +84,10 @@ public class LongArrayTag extends CollectionTag<LongTag> {
 
     }
 
+    public int sizeInBits() {
+        return 192 + 64 * this.data.length;
+    }
+
     public byte getId() {
         return 12;
     }

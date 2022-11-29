@@ -131,6 +131,14 @@ public interface Registry<T> extends Keyable, IdMap<T> {
         return object;
     }
 
+    static <T> Holder.Reference<T> registerForHolder(Registry<T> registry, ResourceKey<T> resourceKey, T object) {
+        return ((WritableRegistry)registry).register(resourceKey, object, Lifecycle.stable());
+    }
+
+    static <T> Holder.Reference<T> registerForHolder(Registry<T> registry, ResourceLocation resourceLocation, T object) {
+        return registerForHolder(registry, ResourceKey.create(registry.key(), resourceLocation), object);
+    }
+
     static <V, T extends V> T registerMapping(Registry<V> registry, int i, String string, T object) {
         ((WritableRegistry)registry).registerMapping(i, ResourceKey.create(registry.key(), new ResourceLocation(string)), object, Lifecycle.stable());
         return object;
@@ -143,6 +151,8 @@ public interface Registry<T> extends Keyable, IdMap<T> {
     Optional<Holder.Reference<T>> getHolder(int var1);
 
     Optional<Holder.Reference<T>> getHolder(ResourceKey<T> var1);
+
+    Holder<T> wrapAsHolder(T var1);
 
     default Holder.Reference<T> getHolderOrThrow(ResourceKey<T> resourceKey) {
         return (Holder.Reference)this.getHolder(resourceKey).orElseThrow(() -> {

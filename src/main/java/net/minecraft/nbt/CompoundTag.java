@@ -46,6 +46,19 @@ public class CompoundTag implements Tag {
         dataOutput.writeByte(0);
     }
 
+    public int sizeInBits() {
+        int i = 384;
+
+        Map.Entry entry;
+        for(Iterator var2 = this.tags.entrySet().iterator(); var2.hasNext(); i += ((Tag)entry.getValue()).sizeInBits()) {
+            entry = (Map.Entry)var2.next();
+            i += 224 + 16 * ((String)entry.getKey()).length();
+            i += 288;
+        }
+
+        return i;
+    }
+
     public Set<String> getAllKeys() {
         return this.tags.keySet();
     }
@@ -464,7 +477,7 @@ public class CompoundTag implements Tag {
                         String string = CompoundTag.readNamedTagName(dataInput, nbtAccounter);
                         nbtAccounter.accountBits((long)(224 + 16 * string.length()));
                         Tag tag = CompoundTag.readNamedTagData(TagTypes.getType(b), string, dataInput, i + 1, nbtAccounter);
-                        if (map.put(string, tag) != null) {
+                        if (map.put(string, tag) == null) {
                             nbtAccounter.accountBits(288L);
                         }
                     }

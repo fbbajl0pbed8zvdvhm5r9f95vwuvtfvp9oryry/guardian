@@ -173,9 +173,7 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
     public static enum MergeStrategy {
         REPLACE("replace") {
             public void merge(Tag tag, NbtPathArgument.NbtPath nbtPath, List<Tag> list) throws CommandSyntaxException {
-                Tag var10002 = (Tag)Iterables.getLast(list);
-                Objects.requireNonNull(var10002);
-                nbtPath.set(tag, var10002::copy);
+                nbtPath.set(tag, (Tag)Iterables.getLast(list));
             }
         },
         APPEND("append") {

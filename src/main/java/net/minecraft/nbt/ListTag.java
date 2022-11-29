@@ -122,6 +122,18 @@ public class ListTag extends CollectionTag<Tag> {
 
     }
 
+    public int sizeInBits() {
+        int i = 296;
+        i += 32 * this.list.size();
+
+        Tag tag;
+        for(Iterator var2 = this.list.iterator(); var2.hasNext(); i += tag.sizeInBits()) {
+            tag = (Tag)var2.next();
+        }
+
+        return i;
+    }
+
     public byte getId() {
         return 9;
     }

@@ -1,7 +1,6 @@
 package net.minecraft.client.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
@@ -24,6 +23,7 @@ public class VexModel extends HierarchicalModel<Vex> implements ArmedModel {
     private final ModelPart leftArm;
     private final ModelPart rightWing;
     private final ModelPart leftWing;
+    private final ModelPart head;
 
     public VexModel(ModelPart modelPart) {
         super(RenderType::entityTranslucent);
@@ -33,12 +33,13 @@ public class VexModel extends HierarchicalModel<Vex> implements ArmedModel {
         this.leftArm = this.body.getChild("left_arm");
         this.rightWing = this.body.getChild("right_wing");
         this.leftWing = this.body.getChild("left_wing");
+        this.head = this.root.getChild("head");
     }
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition meshDefinition = new MeshDefinition();
         PartDefinition partDefinition = meshDefinition.getRoot();
-        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
+        PartDefinition partDefinition2 = partDefinition.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0.0F, -2.5F, 0.0F));
         partDefinition2.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-2.5F, -5.0F, -2.5F, 5.0F, 5.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 20.0F, 0.0F));
         PartDefinition partDefinition3 = partDefinition2.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 10).addBox(-1.5F, 0.0F, -1.0F, 3.0F, 4.0F, 2.0F, new CubeDeformation(0.0F)).texOffs(0, 16).addBox(-1.5F, 1.0F, -1.0F, 3.0F, 5.0F, 2.0F, new CubeDeformation(-0.2F)), PartPose.offset(0.0F, 20.0F, 0.0F));
         partDefinition3.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(23, 0).addBox(-1.25F, -0.5F, -1.0F, 2.0F, 4.0F, 2.0F, new CubeDeformation(-0.1F)), PartPose.offset(-1.75F, 0.25F, 0.0F));
@@ -51,6 +52,8 @@ public class VexModel extends HierarchicalModel<Vex> implements ArmedModel {
     public void setupAnim(Vex vex, float f, float g, float h, float i, float j) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
         this.body.xRot = 6.440265F;
+        this.head.yRot = i * 0.017453292F;
+        this.head.xRot = j * 0.017453292F;
         float k = 0.62831855F + Mth.cos(h * 5.5F * 0.017453292F) * 0.1F;
         if (vex.isCharging()) {
             this.body.xRot = 0.0F;
@@ -80,24 +83,22 @@ public class VexModel extends HierarchicalModel<Vex> implements ArmedModel {
     }
 
     public void translateToHand(HumanoidArm humanoidArm, PoseStack poseStack) {
-        this.offsetSwordPivot(poseStack);
-        this.rotateSwordWithArm(poseStack);
+        boolean bl = humanoidArm == HumanoidArm.RIGHT;
+        ModelPart modelPart = bl ? this.rightArm : this.leftArm;
+        this.root.translateAndRotate(poseStack);
+        this.body.translateAndRotate(poseStack);
+        modelPart.translateAndRotate(poseStack);
         poseStack.scale(0.55F, 0.55F, 0.55F);
-        this.offsetSwordPosition(poseStack);
+        this.offsetStackPosition(poseStack, bl);
     }
 
-    private void offsetSwordPivot(PoseStack poseStack) {
-        poseStack.translate((this.body.x + this.rightArm.x) / 16.0F, (this.body.y + this.rightArm.y) / 16.0F, (this.body.z + this.rightArm.z) / 16.0F);
-    }
+    private void offsetStackPosition(PoseStack poseStack, boolean bl) {
+        if (bl) {
+            poseStack.translate(0.046875, -0.15625, 0.078125);
+        } else {
+            poseStack.translate(-0.046875, -0.15625, 0.078125);
+        }
 
-    private void rotateSwordWithArm(PoseStack poseStack) {
-        poseStack.mulPose(Axis.ZP.rotation(this.rightArm.zRot));
-        poseStack.mulPose(Axis.YP.rotation(this.rightArm.yRot));
-        poseStack.mulPose(Axis.XP.rotation(this.rightArm.xRot));
-    }
-
-    private void offsetSwordPosition(PoseStack poseStack) {
-        poseStack.translate(0.046875, -0.15625, 0.078125);
     }
 }
 

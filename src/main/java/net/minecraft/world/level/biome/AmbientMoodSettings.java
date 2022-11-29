@@ -3,13 +3,13 @@ package net.minecraft.world.level.biome;
 import com.mojang.datafixers.util.Function4;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 
 public class AmbientMoodSettings {
     public static final Codec<AmbientMoodSettings> CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(BuiltInRegistries.SOUND_EVENT.byNameCodec().fieldOf("sound").forGetter((ambientMoodSettings) -> {
+        return instance.group(SoundEvent.CODEC.fieldOf("sound").forGetter((ambientMoodSettings) -> {
             return ambientMoodSettings.soundEvent;
         }), Codec.INT.fieldOf("tick_delay").forGetter((ambientMoodSettings) -> {
             return ambientMoodSettings.tickDelay;
@@ -20,19 +20,19 @@ public class AmbientMoodSettings {
         })).apply(instance, (Function4)(AmbientMoodSettings::new));
     });
     public static final AmbientMoodSettings LEGACY_CAVE_SETTINGS;
-    private final SoundEvent soundEvent;
+    private final Holder<SoundEvent> soundEvent;
     private final int tickDelay;
     private final int blockSearchExtent;
     private final double soundPositionOffset;
 
-    public AmbientMoodSettings(SoundEvent soundEvent, int i, int j, double d) {
-        this.soundEvent = soundEvent;
+    public AmbientMoodSettings(Holder<SoundEvent> holder, int i, int j, double d) {
+        this.soundEvent = holder;
         this.tickDelay = i;
         this.blockSearchExtent = j;
         this.soundPositionOffset = d;
     }
 
-    public SoundEvent getSoundEvent() {
+    public Holder<SoundEvent> getSoundEvent() {
         return this.soundEvent;
     }
 

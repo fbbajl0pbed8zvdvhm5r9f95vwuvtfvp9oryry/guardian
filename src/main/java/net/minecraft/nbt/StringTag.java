@@ -67,6 +67,10 @@ public class StringTag implements Tag {
 
     }
 
+    public int sizeInBits() {
+        return 288 + 16 * this.data.length();
+    }
+
     public byte getId() {
         return 8;
     }

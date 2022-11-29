@@ -1,18 +1,38 @@
 package net.minecraft.sounds;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Optional;
+import java.util.function.BiFunction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.ResourceLocation;
 
 public class SoundEvent {
+    public static final Codec<SoundEvent> DIRECT_CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(ResourceLocation.CODEC.fieldOf("sound_id").forGetter(SoundEvent::getLocation), Codec.FLOAT.optionalFieldOf("range").forGetter(SoundEvent::fixedRange)).apply(instance, (BiFunction)(SoundEvent::create));
+    });
+    public static final Codec<Holder<SoundEvent>> CODEC;
     private static final float DEFAULT_RANGE = 16.0F;
     private final ResourceLocation location;
     private final float range;
     private final boolean newSystem;
 
-    static SoundEvent createVariableRangeEvent(ResourceLocation resourceLocation) {
+    private static SoundEvent create(ResourceLocation resourceLocation, Optional<Float> optional) {
+        return (SoundEvent)optional.map((float_) -> {
+            return createFixedRangeEvent(resourceLocation, float_);
+        }).orElseGet(() -> {
+            return createVariableRangeEvent(resourceLocation);
+        });
+    }
+
+    public static SoundEvent createVariableRangeEvent(ResourceLocation resourceLocation) {
         return new SoundEvent(resourceLocation, 16.0F, false);
     }
 
-    static SoundEvent createFixedRangeEvent(ResourceLocation resourceLocation, float f) {
+    public static SoundEvent createFixedRangeEvent(ResourceLocation resourceLocation, float f) {
         return new SoundEvent(resourceLocation, f, true);
     }
 
@@ -27,11 +47,30 @@ public class SoundEvent {
     }
 
     public float getRange(float f) {
-        return this.newSystem ? this.range : legacySoundRange(f);
+        if (this.newSystem) {
+            return this.range;
+        } else {
+            return f > 1.0F ? 16.0F * f : 16.0F;
+        }
     }
 
-    public static float legacySoundRange(float f) {
-        return f > 1.0F ? 16.0F * f : 16.0F;
+    private Optional<Float> fixedRange() {
+        return this.newSystem ? Optional.of(this.range) : Optional.empty();
+    }
+
+    public void writeToNetwork(FriendlyByteBuf friendlyByteBuf) {
+        friendlyByteBuf.writeResourceLocation(this.location);
+        friendlyByteBuf.writeOptional(this.fixedRange(), FriendlyByteBuf::writeFloat);
+    }
+
+    public static SoundEvent readFromNetwork(FriendlyByteBuf friendlyByteBuf) {
+        ResourceLocation resourceLocation = friendlyByteBuf.readResourceLocation();
+        Optional<Float> optional = friendlyByteBuf.readOptional(FriendlyByteBuf::readFloat);
+        return create(resourceLocation, optional);
+    }
+
+    static {
+        CODEC = RegistryFileCodec.create(Registries.SOUND_EVENT, DIRECT_CODEC);
     }
 }
 

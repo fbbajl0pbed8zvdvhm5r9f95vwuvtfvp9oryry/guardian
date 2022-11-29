@@ -3,6 +3,7 @@ package net.minecraft.world.level.block;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -28,7 +29,6 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 
 public class NoteBlock extends Block {
     public static final EnumProperty<NoteBlockInstrument> INSTRUMENT;
@@ -115,18 +115,19 @@ public class NoteBlock extends Block {
             g = 1.0F;
         }
 
+        Holder holder2;
         if (noteBlockInstrument.hasCustomSound()) {
             ResourceLocation resourceLocation = this.getCustomSoundId(level, blockPos);
             if (resourceLocation == null) {
                 return false;
             }
 
-            level.playCustomSound((Player)null, Vec3.atCenterOf(blockPos), resourceLocation, SoundSource.RECORDS, 3.0F, g, (double)SoundEvent.legacySoundRange(3.0F));
+            holder2 = Holder.direct(SoundEvent.createVariableRangeEvent(resourceLocation));
         } else {
-            SoundEvent soundEvent = noteBlockInstrument.getSoundEvent();
-            level.playSound((Player)null, (BlockPos)blockPos, soundEvent, SoundSource.RECORDS, 3.0F, g);
+            holder2 = noteBlockInstrument.getSoundEvent();
         }
 
+        level.playSeededSound((Player)null, (double)blockPos.getX() + 0.5, (double)blockPos.getY() + 0.5, (double)blockPos.getZ() + 0.5, (Holder)holder2, SoundSource.RECORDS, 3.0F, g, level.random.nextLong());
         return true;
     }
 

@@ -52,6 +52,10 @@ public class ByteTag extends NumericTag {
         dataOutput.writeByte(this.data);
     }
 
+    public int sizeInBits() {
+        return 72;
+    }
+
     public byte getId() {
         return 1;
     }

@@ -52,7 +52,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundBlockDestructionPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockEventPacket;
-import net.minecraft.network.protocol.game.ClientboundCustomSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
@@ -63,7 +62,6 @@ import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerScoreboard;
 import net.minecraft.server.level.progress.ChunkProgressListener;
@@ -907,16 +905,12 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
     }
 
-    public void playSeededSound(@Nullable Player player, double d, double e, double f, SoundEvent soundEvent, SoundSource soundSource, float g, float h, long l) {
-        this.server.getPlayerList().broadcast(player, d, e, f, (double)soundEvent.getRange(g), this.dimension(), new ClientboundSoundPacket(soundEvent, soundSource, d, e, f, g, h, l));
+    public void playSeededSound(@Nullable Player player, double d, double e, double f, Holder<SoundEvent> holder, SoundSource soundSource, float g, float h, long l) {
+        this.server.getPlayerList().broadcast(player, d, e, f, (double)((SoundEvent)holder.value()).getRange(g), this.dimension(), new ClientboundSoundPacket(holder, soundSource, d, e, f, g, h, l));
     }
 
     public void playSeededSound(@Nullable Player player, Entity entity, SoundEvent soundEvent, SoundSource soundSource, float f, float g, long l) {
         this.server.getPlayerList().broadcast(player, entity.getX(), entity.getY(), entity.getZ(), (double)soundEvent.getRange(f), this.dimension(), new ClientboundSoundEntityPacket(soundEvent, soundSource, entity, f, g, l));
-    }
-
-    public void playCustomSound(@Nullable Player player, Vec3 vec3, ResourceLocation resourceLocation, SoundSource soundSource, float f, float g, double d, long l) {
-        this.server.getPlayerList().broadcast(player, vec3.x(), vec3.y(), vec3.z(), d, this.dimension(), new ClientboundCustomSoundPacket(resourceLocation, soundSource, vec3, f, g, l));
     }
 
     public void globalLevelEvent(int i, BlockPos blockPos, int j) {
@@ -1291,8 +1285,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer != null) {
                 try {
                     writer.close();
-                } catch (Throwable var11) {
-                    var22.addSuppressed(var11);
+                } catch (Throwable var15) {
+                    var22.addSuppressed(var15);
                 }
             }
 
@@ -1309,16 +1303,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             writer2.write(crashReport.getFriendlyReport());
-        } catch (Throwable var18) {
+        } catch (Throwable var19) {
             if (writer2 != null) {
                 try {
                     writer2.close();
                 } catch (Throwable var13) {
-                    var18.addSuppressed(var13);
+                    var19.addSuppressed(var13);
                 }
             }
 
-            throw var18;
+            throw var19;
         }
 
         if (writer2 != null) {
@@ -1330,16 +1324,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             chunkMap.dumpChunks(writer3);
-        } catch (Throwable var19) {
+        } catch (Throwable var20) {
             if (writer3 != null) {
                 try {
                     writer3.close();
                 } catch (Throwable var14) {
-                    var19.addSuppressed(var14);
+                    var20.addSuppressed(var14);
                 }
             }
 
-            throw var19;
+            throw var20;
         }
 
         if (writer3 != null) {
@@ -1351,16 +1345,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.entityManager.dumpSections(writer4);
-        } catch (Throwable var20) {
+        } catch (Throwable var21) {
             if (writer4 != null) {
                 try {
                     writer4.close();
-                } catch (Throwable var15) {
-                    var20.addSuppressed(var15);
+                } catch (Throwable var16) {
+                    var21.addSuppressed(var16);
                 }
             }
 
-            throw var20;
+            throw var21;
         }
 
         if (writer4 != null) {
@@ -1372,16 +1366,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var21) {
+        } catch (Throwable var18) {
             if (writer5 != null) {
                 try {
                     writer5.close();
-                } catch (Throwable var16) {
-                    var21.addSuppressed(var16);
+                } catch (Throwable var11) {
+                    var18.addSuppressed(var11);
                 }
             }
 
-            throw var21;
+            throw var18;
         }
 
         if (writer5 != null) {

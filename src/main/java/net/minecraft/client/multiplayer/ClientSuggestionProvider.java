@@ -79,8 +79,8 @@ public class ClientSuggestionProvider implements SharedSuggestionProvider {
         return this.connection.getLevel().getScoreboard().getTeamNames();
     }
 
-    public Collection<ResourceLocation> getAvailableSoundEvents() {
-        return this.minecraft.getSoundManager().getAvailableSounds();
+    public Stream<ResourceLocation> getAvailableSounds() {
+        return this.minecraft.getSoundManager().getAvailableSounds().stream();
     }
 
     public Stream<ResourceLocation> getRecipeNames() {

@@ -1405,8 +1405,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             } catch (Throwable var22) {
                 try {
                     fileZipper.close();
-                } catch (Throwable var19) {
-                    var22.addSuppressed(var19);
+                } catch (Throwable var20) {
+                    var22.addSuppressed(var20);
                 }
 
                 throw var22;
@@ -1423,8 +1423,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
                     try {
                         FileUtils.forceDelete(path4.toFile());
-                    } catch (IOException var20) {
-                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var20);
+                    } catch (IOException var19) {
+                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var19);
                     }
                 }
 
@@ -2313,21 +2313,25 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
     }
 
-    private ItemStack addCustomNbtData(ItemStack itemStack, BlockEntity blockEntity) {
+    private void addCustomNbtData(ItemStack itemStack, BlockEntity blockEntity) {
         CompoundTag compoundTag = blockEntity.saveWithFullMetadata();
-        CompoundTag compoundTag3;
+        BlockItem.setBlockEntityData(itemStack, blockEntity.getType(), compoundTag);
+        CompoundTag compoundTag5;
         if (itemStack.getItem() instanceof PlayerHeadItem && compoundTag.contains("SkullOwner")) {
-            compoundTag3 = compoundTag.getCompound("SkullOwner");
-            itemStack.getOrCreateTag().put("SkullOwner", compoundTag3);
-            return itemStack;
+            compoundTag5 = compoundTag.getCompound("SkullOwner");
+            CompoundTag compoundTag3 = itemStack.getOrCreateTag();
+            compoundTag3.put("SkullOwner", compoundTag5);
+            CompoundTag compoundTag4 = compoundTag3.getCompound("BlockEntityTag");
+            compoundTag4.remove("SkullOwner");
+            compoundTag4.remove("x");
+            compoundTag4.remove("y");
+            compoundTag4.remove("z");
         } else {
-            BlockItem.setBlockEntityData(itemStack, blockEntity.getType(), compoundTag);
-            compoundTag3 = new CompoundTag();
+            compoundTag5 = new CompoundTag();
             ListTag listTag = new ListTag();
             listTag.add(StringTag.valueOf("\"(+NBT)\""));
-            compoundTag3.put("Lore", listTag);
-            itemStack.addTagElement("display", compoundTag3);
-            return itemStack;
+            compoundTag5.put("Lore", listTag);
+            itemStack.addTagElement("display", compoundTag5);
         }
     }
 

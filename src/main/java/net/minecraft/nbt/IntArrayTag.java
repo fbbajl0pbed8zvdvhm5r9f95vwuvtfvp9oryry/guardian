@@ -79,6 +79,10 @@ public class IntArrayTag extends CollectionTag<IntTag> {
 
     }
 
+    public int sizeInBits() {
+        return 192 + 32 * this.data.length;
+    }
+
     public byte getId() {
         return 11;
     }

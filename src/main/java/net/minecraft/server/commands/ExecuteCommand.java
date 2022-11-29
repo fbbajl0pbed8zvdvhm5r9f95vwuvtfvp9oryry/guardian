@@ -24,7 +24,6 @@ import java.util.OptionalInt;
 import java.util.function.BiPredicate;
 import java.util.function.BinaryOperator;
 import java.util.function.IntFunction;
-import java.util.function.Supplier;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -243,9 +242,7 @@ public class ExecuteCommand {
             try {
                 CompoundTag compoundTag = dataAccessor.getData();
                 int j = bl ? i : (bl2 ? 1 : 0);
-                nbtPath.set(compoundTag, (Supplier)(() -> {
-                    return (Tag)intFunction.apply(j);
-                }));
+                nbtPath.set(compoundTag, (Tag)intFunction.apply(j));
                 dataAccessor.setData(compoundTag);
             } catch (CommandSyntaxException var9) {
             }

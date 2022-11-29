@@ -46,6 +46,10 @@ public class IntTag extends NumericTag {
         dataOutput.writeInt(this.data);
     }
 
+    public int sizeInBits() {
+        return 96;
+    }
+
     public byte getId() {
         return 3;
     }

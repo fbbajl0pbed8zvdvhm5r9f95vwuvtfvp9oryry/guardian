@@ -46,6 +46,10 @@ public class ShortTag extends NumericTag {
         dataOutput.writeShort(this.data);
     }
 
+    public int sizeInBits() {
+        return 80;
+    }
+
     public byte getId() {
         return 2;
     }

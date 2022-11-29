@@ -46,6 +46,10 @@ public class LongTag extends NumericTag {
         dataOutput.writeLong(this.data);
     }
 
+    public int sizeInBits() {
+        return 128;
+    }
+
     public byte getId() {
         return 4;
     }

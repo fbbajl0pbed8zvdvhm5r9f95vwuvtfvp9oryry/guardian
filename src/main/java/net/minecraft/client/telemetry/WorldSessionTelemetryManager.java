@@ -15,13 +15,12 @@ import net.minecraft.world.level.GameType;
 public class WorldSessionTelemetryManager {
     private final UUID worldSessionId = UUID.randomUUID();
     private final TelemetryEventSender eventSender;
-    private final WorldLoadEvent worldLoadEvent = new WorldLoadEvent(this::worldSessionStart);
+    private final WorldLoadEvent worldLoadEvent = new WorldLoadEvent();
     private final WorldUnloadEvent worldUnloadEvent = new WorldUnloadEvent();
-    private final PerformanceMetricsEvent performanceMetricsEvent;
+    private final PerformanceMetricsEvent performanceMetricsEvent = new PerformanceMetricsEvent();
     private final WorldLoadTimesEvent worldLoadTimesEvent;
 
     public WorldSessionTelemetryManager(TelemetryEventSender telemetryEventSender, boolean bl, @Nullable Duration duration) {
-        this.performanceMetricsEvent = new PerformanceMetricsEvent(telemetryEventSender);
         this.worldLoadTimesEvent = new WorldLoadTimesEvent(bl, duration);
         this.eventSender = telemetryEventSender.decorate((builder) -> {
             this.worldLoadEvent.addProperties(builder);
@@ -30,20 +29,18 @@ public class WorldSessionTelemetryManager {
     }
 
     public void tick() {
-        this.performanceMetricsEvent.tick();
+        this.performanceMetricsEvent.tick(this.eventSender);
     }
 
     public void onPlayerInfoReceived(GameType gameType, boolean bl) {
         this.worldLoadEvent.setGameMode(gameType, bl);
-        if (this.worldLoadEvent.getServerBrand() != null) {
-            this.worldLoadEvent.send(this.eventSender);
-        }
-
+        this.worldUnloadEvent.onPlayerInfoReceived();
+        this.worldSessionStart();
     }
 
     public void onServerBrandReceived(String string) {
         this.worldLoadEvent.setServerBrand(string);
-        this.worldLoadEvent.send(this.eventSender);
+        this.worldSessionStart();
     }
 
     public void setTime(long l) {
@@ -51,9 +48,11 @@ public class WorldSessionTelemetryManager {
     }
 
     public void worldSessionStart() {
-        this.worldLoadTimesEvent.send(this.eventSender);
-        this.worldUnloadEvent.loadedWorld();
-        this.performanceMetricsEvent.start();
+        if (this.worldLoadEvent.send(this.eventSender)) {
+            this.worldLoadTimesEvent.send(this.eventSender);
+            this.performanceMetricsEvent.start();
+        }
+
     }
 
     public void onDisconnect() {

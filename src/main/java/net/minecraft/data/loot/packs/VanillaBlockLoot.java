@@ -1,6 +1,7 @@
 package net.minecraft.data.loot.packs;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -1131,7 +1132,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
             return this.createBannerDrop(block);
         });
         this.add(Blocks.PLAYER_HEAD, (block) -> {
-            return LootTable.lootTable().withPool((LootPool.Builder)this.applyExplosionCondition(block, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(block).apply(CopyNbtFunction.copyData((NbtProvider)ContextNbtProvider.BLOCK_ENTITY).copy("SkullOwner", "SkullOwner")))));
+            return LootTable.lootTable().withPool((LootPool.Builder)this.applyExplosionCondition(block, LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(block).apply(CopyNbtFunction.copyData((NbtProvider)ContextNbtProvider.BLOCK_ENTITY).copy("SkullOwner", "SkullOwner").copy("note_block_sound", String.format(Locale.ROOT, "%s.%s", "BlockEntityTag", "note_block_sound"))))));
         });
         this.add(Blocks.BEE_NEST, (block) -> {
             return createBeeNestDrop(block);

@@ -53,7 +53,7 @@ public class SuggestionProviders {
             return SharedSuggestionProvider.suggestResource(((SharedSuggestionProvider)commandContext.getSource()).getRecipeNames(), suggestionsBuilder);
         });
         AVAILABLE_SOUNDS = register(new ResourceLocation("available_sounds"), (commandContext, suggestionsBuilder) -> {
-            return SharedSuggestionProvider.suggestResource((Iterable)((SharedSuggestionProvider)commandContext.getSource()).getAvailableSoundEvents(), suggestionsBuilder);
+            return SharedSuggestionProvider.suggestResource(((SharedSuggestionProvider)commandContext.getSource()).getAvailableSounds(), suggestionsBuilder);
         });
         SUMMONABLE_ENTITIES = register(new ResourceLocation("summonable_entities"), (commandContext, suggestionsBuilder) -> {
             return SharedSuggestionProvider.suggestResource(BuiltInRegistries.ENTITY_TYPE.stream().filter((entityType) -> {

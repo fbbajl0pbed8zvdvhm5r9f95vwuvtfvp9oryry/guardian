@@ -197,7 +197,6 @@ public class SynchedEntityData {
             this.lock.writeLock().unlock();
         }
 
-        this.isDirty = true;
     }
 
     private <T> void assignValue(DataItem<T> dataItem, DataValue<?> dataValue) {
@@ -212,19 +211,6 @@ public class SynchedEntityData {
         return this.itemsById.isEmpty();
     }
 
-    public void clearDirty() {
-        this.isDirty = false;
-        this.lock.readLock().lock();
-        ObjectIterator var1 = this.itemsById.values().iterator();
-
-        while(var1.hasNext()) {
-            DataItem<?> dataItem = (DataItem)var1.next();
-            dataItem.setDirty(false);
-        }
-
-        this.lock.readLock().unlock();
-    }
-
     public static class DataItem<T> {
         final EntityDataAccessor<T> accessor;
         T value;
@@ -235,7 +221,6 @@ public class SynchedEntityData {
             this.accessor = entityDataAccessor;
             this.initialValue = object;
             this.value = object;
-            this.dirty = true;
         }
 
         public EntityDataAccessor<T> getAccessor() {

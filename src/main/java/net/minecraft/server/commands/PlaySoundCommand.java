@@ -14,11 +14,14 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.commands.synchronization.SuggestionProviders;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundCustomSoundPacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 public class PlaySoundCommand {
@@ -54,17 +57,18 @@ public class PlaySoundCommand {
     }
 
     private static int playSound(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, ResourceLocation resourceLocation, SoundSource soundSource, Vec3 vec3, float f, float g, float h) throws CommandSyntaxException {
-        double d = Math.pow(f > 1.0F ? (double)(f * 16.0F) : 16.0, 2.0);
+        Holder<SoundEvent> holder = Holder.direct(SoundEvent.createVariableRangeEvent(resourceLocation));
+        double d = (double)Mth.square(((SoundEvent)holder.value()).getRange(f));
         int i = 0;
         long l = commandSourceStack.getLevel().getRandom().nextLong();
-        Iterator var13 = collection.iterator();
+        Iterator var14 = collection.iterator();
 
         while(true) {
             ServerPlayer serverPlayer;
             Vec3 vec32;
             float n;
             while(true) {
-                if (!var13.hasNext()) {
+                if (!var14.hasNext()) {
                     if (i == 0) {
                         throw ERROR_TOO_FAR.create();
                     }
@@ -78,7 +82,7 @@ public class PlaySoundCommand {
                     return i;
                 }
 
-                serverPlayer = (ServerPlayer)var13.next();
+                serverPlayer = (ServerPlayer)var14.next();
                 double e = vec3.x - serverPlayer.getX();
                 double j = vec3.y - serverPlayer.getY();
                 double k = vec3.z - serverPlayer.getZ();
@@ -97,7 +101,7 @@ public class PlaySoundCommand {
                 }
             }
 
-            serverPlayer.connection.send(new ClientboundCustomSoundPacket(resourceLocation, soundSource, vec32, n, g, l));
+            serverPlayer.connection.send(new ClientboundSoundPacket(holder, soundSource, vec32.x(), vec32.y(), vec32.z(), n, g, l));
             ++i;
         }
     }

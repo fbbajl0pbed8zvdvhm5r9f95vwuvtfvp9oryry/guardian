@@ -101,7 +101,7 @@ public class FancyTrunkPlacer extends TrunkPlacer {
                 BlockPos blockPos4 = blockPos.offset((double)(0.5F + (float)j * f), (double)(0.5F + (float)j * g), (double)(0.5F + (float)j * h));
                 if (bl) {
                     this.placeLog(levelSimulatedReader, biConsumer, randomSource, blockPos4, treeConfiguration, (blockState) -> {
-                        return (BlockState)blockState.setValue(RotatedPillarBlock.AXIS, this.getLogAxis(blockPos, blockPos4));
+                        return (BlockState)blockState.trySetValue(RotatedPillarBlock.AXIS, this.getLogAxis(blockPos, blockPos4));
                     });
                 } else if (!this.isFree(levelSimulatedReader, blockPos4)) {
                     return false;

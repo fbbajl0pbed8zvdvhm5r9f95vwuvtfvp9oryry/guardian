@@ -42,6 +42,10 @@ public class EndTag implements Tag {
     public void write(DataOutput dataOutput) throws IOException {
     }
 
+    public int sizeInBits() {
+        return 64;
+    }
+
     public byte getId() {
         return 0;
     }
