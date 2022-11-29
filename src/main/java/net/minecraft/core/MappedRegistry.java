@@ -211,6 +211,12 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
         return Optional.ofNullable(this.byKey.get(resourceKey));
     }
 
+    @Override
+    public Holder<T> wrapAsHolder(T object) {
+        Holder.Reference<T> reference = this.byValue.get(object);
+        return reference != null ? reference : Holder.direct(object);
+    }
+
     Holder.Reference<T> getOrCreateHolderOrThrow(ResourceKey<T> resourceKey) {
         return this.byKey.computeIfAbsent(resourceKey, resourceKeyx -> {
             if (this.unregisteredIntrusiveHolders != null) {

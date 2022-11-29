@@ -37,7 +37,7 @@ dependencies {
     implementation("com.google.guava:failureaccess:1.0.1")
     implementation("com.google.guava:guava:31.1-jre")
     implementation("com.ibm.icu:icu4j:71.1")
-    implementation("com.mojang:authlib:3.15.28")
+    implementation("com.mojang:authlib:3.16.29")
     implementation("com.mojang:blocklist:1.0.10")
     implementation("com.mojang:brigadier:1.0.18")
     implementation("com.mojang:datafixerupper:5.0.28")
