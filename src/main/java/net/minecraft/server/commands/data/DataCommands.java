@@ -99,26 +99,22 @@ public class DataCommands {
                     }
 
                     Collection<Tag> collection = nbtPath.getOrCreate(compoundTag, CompoundTag::new);
-                    if (compoundTag.sizeInBytes() + compoundTag2.sizeInBytes() * collection.size() > 2097152) {
-                        throw NbtPathArgument.ERROR_DATA_TOO_LARGE.create();
-                    } else {
-                        int i = 0;
+                    int i = 0;
 
-                        CompoundTag compoundTag5;
-                        CompoundTag compoundTag6;
-                        for(Iterator var13 = collection.iterator(); var13.hasNext(); i += compoundTag6.equals(compoundTag5) ? 0 : 1) {
-                            Tag tag2 = (Tag)var13.next();
-                            if (!(tag2 instanceof CompoundTag)) {
-                                throw ERROR_EXPECTED_OBJECT.create(tag2);
-                            }
-
-                            compoundTag5 = (CompoundTag)tag2;
-                            compoundTag6 = compoundTag5.copy();
-                            compoundTag5.merge(compoundTag2);
+                    CompoundTag compoundTag5;
+                    CompoundTag compoundTag6;
+                    for(Iterator var13 = collection.iterator(); var13.hasNext(); i += compoundTag6.equals(compoundTag5) ? 0 : 1) {
+                        Tag tag2 = (Tag)var13.next();
+                        if (!(tag2 instanceof CompoundTag)) {
+                            throw ERROR_EXPECTED_OBJECT.create(tag2);
                         }
 
-                        return i;
+                        compoundTag5 = (CompoundTag)tag2;
+                        compoundTag6 = compoundTag5.copy();
+                        compoundTag5.merge(compoundTag2);
                     }
+
+                    return i;
                 })));
             }));
         }
@@ -244,8 +240,6 @@ public class DataCommands {
         CompoundTag compoundTag2 = dataAccessor.getData();
         if (NbtPathArgument.NbtPath.isTooDeep(compoundTag, 0)) {
             throw NbtPathArgument.ERROR_DATA_TOO_DEEP.create();
-        } else if (compoundTag2.sizeInBytes() + compoundTag.sizeInBytes() > 2097152) {
-            throw NbtPathArgument.ERROR_DATA_TOO_LARGE.create();
         } else {
             CompoundTag compoundTag3 = compoundTag2.copy().merge(compoundTag);
             if (compoundTag2.equals(compoundTag3)) {

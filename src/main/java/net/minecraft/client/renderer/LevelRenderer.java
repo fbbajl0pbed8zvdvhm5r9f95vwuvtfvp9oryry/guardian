@@ -2250,70 +2250,71 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             RenderSystem.enablePolygonOffset();
             RenderSystem.disableCull();
             float m = (float)(Util.getMillis() % 3000L) / 3000.0F;
-            float n = 0.0F;
-            float o = 0.0F;
-            float p = (float)(h - Mth.frac(camera.getPosition().y));
+            float n = (float)(-Mth.frac(camera.getPosition().y * 0.5));
+            float o = n + (float)h;
             bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-            double q = Math.max((double)Mth.floor(g - d), worldBorder.getMinZ());
-            double r = Math.min((double)Mth.ceil(g + d), worldBorder.getMaxZ());
+            double p = Math.max((double)Mth.floor(g - d), worldBorder.getMinZ());
+            double q = Math.min((double)Mth.ceil(g + d), worldBorder.getMaxZ());
+            float r = (float)(Mth.floor(p) & 1) * 0.5F;
             float hb;
             float eb;
             double fb;
             double gb;
             if (f > worldBorder.getMaxX() - d) {
-                eb = 0.0F;
+                eb = r;
 
-                for(fb = q; fb < r; eb += 0.5F) {
-                    gb = Math.min(1.0, r - fb);
+                for(fb = p; fb < q; eb += 0.5F) {
+                    gb = Math.min(1.0, q - fb);
                     hb = (float)gb * 0.5F;
-                    bufferBuilder.vertex(worldBorder.getMaxX() - f, -h, fb - g).uv(m - eb, m + p).endVertex();
-                    bufferBuilder.vertex(worldBorder.getMaxX() - f, -h, fb + gb - g).uv(m - (hb + eb), m + p).endVertex();
-                    bufferBuilder.vertex(worldBorder.getMaxX() - f, h, fb + gb - g).uv(m - (hb + eb), m + 0.0F).endVertex();
-                    bufferBuilder.vertex(worldBorder.getMaxX() - f, h, fb - g).uv(m - eb, m + 0.0F).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMaxX() - f, -h, fb - g).uv(m - eb, m + o).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMaxX() - f, -h, fb + gb - g).uv(m - (hb + eb), m + o).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMaxX() - f, h, fb + gb - g).uv(m - (hb + eb), m + n).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMaxX() - f, h, fb - g).uv(m - eb, m + n).endVertex();
                     ++fb;
                 }
             }
 
             if (f < worldBorder.getMinX() + d) {
-                eb = 0.0F;
+                eb = r;
 
-                for(fb = q; fb < r; eb += 0.5F) {
-                    gb = Math.min(1.0, r - fb);
+                for(fb = p; fb < q; eb += 0.5F) {
+                    gb = Math.min(1.0, q - fb);
                     hb = (float)gb * 0.5F;
-                    bufferBuilder.vertex(worldBorder.getMinX() - f, -h, fb - g).uv(m + eb, m + p).endVertex();
-                    bufferBuilder.vertex(worldBorder.getMinX() - f, -h, fb + gb - g).uv(m + hb + eb, m + p).endVertex();
-                    bufferBuilder.vertex(worldBorder.getMinX() - f, h, fb + gb - g).uv(m + hb + eb, m + 0.0F).endVertex();
-                    bufferBuilder.vertex(worldBorder.getMinX() - f, h, fb - g).uv(m + eb, m + 0.0F).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMinX() - f, -h, fb - g).uv(m + eb, m + o).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMinX() - f, -h, fb + gb - g).uv(m + hb + eb, m + o).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMinX() - f, h, fb + gb - g).uv(m + hb + eb, m + n).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMinX() - f, h, fb - g).uv(m + eb, m + n).endVertex();
                     ++fb;
                 }
             }
 
-            q = Math.max((double)Mth.floor(f - d), worldBorder.getMinX());
-            r = Math.min((double)Mth.ceil(f + d), worldBorder.getMaxX());
+            p = Math.max((double)Mth.floor(f - d), worldBorder.getMinX());
+            q = Math.min((double)Mth.ceil(f + d), worldBorder.getMaxX());
+            r = (float)(Mth.floor(p) & 1) * 0.5F;
             if (g > worldBorder.getMaxZ() - d) {
-                eb = 0.0F;
+                eb = r;
 
-                for(fb = q; fb < r; eb += 0.5F) {
-                    gb = Math.min(1.0, r - fb);
+                for(fb = p; fb < q; eb += 0.5F) {
+                    gb = Math.min(1.0, q - fb);
                     hb = (float)gb * 0.5F;
-                    bufferBuilder.vertex(fb - f, -h, worldBorder.getMaxZ() - g).uv(m + eb, m + p).endVertex();
-                    bufferBuilder.vertex(fb + gb - f, -h, worldBorder.getMaxZ() - g).uv(m + hb + eb, m + p).endVertex();
-                    bufferBuilder.vertex(fb + gb - f, h, worldBorder.getMaxZ() - g).uv(m + hb + eb, m + 0.0F).endVertex();
-                    bufferBuilder.vertex(fb - f, h, worldBorder.getMaxZ() - g).uv(m + eb, m + 0.0F).endVertex();
+                    bufferBuilder.vertex(fb - f, -h, worldBorder.getMaxZ() - g).uv(m + eb, m + o).endVertex();
+                    bufferBuilder.vertex(fb + gb - f, -h, worldBorder.getMaxZ() - g).uv(m + hb + eb, m + o).endVertex();
+                    bufferBuilder.vertex(fb + gb - f, h, worldBorder.getMaxZ() - g).uv(m + hb + eb, m + n).endVertex();
+                    bufferBuilder.vertex(fb - f, h, worldBorder.getMaxZ() - g).uv(m + eb, m + n).endVertex();
                     ++fb;
                 }
             }
 
             if (g < worldBorder.getMinZ() + d) {
-                eb = 0.0F;
+                eb = r;
 
-                for(fb = q; fb < r; eb += 0.5F) {
-                    gb = Math.min(1.0, r - fb);
+                for(fb = p; fb < q; eb += 0.5F) {
+                    gb = Math.min(1.0, q - fb);
                     hb = (float)gb * 0.5F;
-                    bufferBuilder.vertex(fb - f, -h, worldBorder.getMinZ() - g).uv(m - eb, m + p).endVertex();
-                    bufferBuilder.vertex(fb + gb - f, -h, worldBorder.getMinZ() - g).uv(m - (hb + eb), m + p).endVertex();
-                    bufferBuilder.vertex(fb + gb - f, h, worldBorder.getMinZ() - g).uv(m - (hb + eb), m + 0.0F).endVertex();
-                    bufferBuilder.vertex(fb - f, h, worldBorder.getMinZ() - g).uv(m - eb, m + 0.0F).endVertex();
+                    bufferBuilder.vertex(fb - f, -h, worldBorder.getMinZ() - g).uv(m - eb, m + o).endVertex();
+                    bufferBuilder.vertex(fb + gb - f, -h, worldBorder.getMinZ() - g).uv(m - (hb + eb), m + o).endVertex();
+                    bufferBuilder.vertex(fb + gb - f, h, worldBorder.getMinZ() - g).uv(m - (hb + eb), m + n).endVertex();
+                    bufferBuilder.vertex(fb - f, h, worldBorder.getMinZ() - g).uv(m - eb, m + n).endVertex();
                     ++fb;
                 }
             }

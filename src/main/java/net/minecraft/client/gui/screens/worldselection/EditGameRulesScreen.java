@@ -54,12 +54,12 @@ public class EditGameRulesScreen extends Screen {
     protected void init() {
         this.rules = new RuleList(this.gameRules);
         this.addWidget(this.rules);
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, (button) -> {
-            this.exitCallback.accept(Optional.empty());
-        }).bounds(this.width / 2 - 155 + 160, this.height - 29, 150, 20).build());
         this.doneButton = (Button)this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, (button) -> {
             this.exitCallback.accept(Optional.of(this.gameRules));
         }).bounds(this.width / 2 - 155, this.height - 29, 150, 20).build());
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, (button) -> {
+            this.exitCallback.accept(Optional.empty());
+        }).bounds(this.width / 2 - 155 + 160, this.height - 29, 150, 20).build());
     }
 
     public void onClose() {

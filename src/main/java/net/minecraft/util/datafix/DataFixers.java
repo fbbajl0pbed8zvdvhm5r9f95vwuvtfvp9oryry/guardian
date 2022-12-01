@@ -132,6 +132,7 @@ import net.minecraft.util.datafix.fixes.ObjectiveRenderTypeFix;
 import net.minecraft.util.datafix.fixes.OminousBannerBlockEntityRenameFix;
 import net.minecraft.util.datafix.fixes.OminousBannerRenameFix;
 import net.minecraft.util.datafix.fixes.OptionsAddTextBackgroundFix;
+import net.minecraft.util.datafix.fixes.OptionsAmbientOcclusionFix;
 import net.minecraft.util.datafix.fixes.OptionsForceVBOFix;
 import net.minecraft.util.datafix.fixes.OptionsKeyLwjgl3Fix;
 import net.minecraft.util.datafix.fixes.OptionsKeyTranslationFix;
@@ -741,9 +742,9 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new CriteriaRenameFix(schema169, "Migrate cat variant advancement for british shorthair", "minecraft:husbandry/complete_catalogue", (string) -> {
             return (String)map.getOrDefault(string, string);
         }));
-        Set var182 = Set.of("minecraft:unemployed", "minecraft:nitwit");
-        Objects.requireNonNull(var182);
-        dataFixerBuilder.addFixer(new PoiTypeRemoveFix(schema169, "Remove unpopulated villager PoI types", var182::contains));
+        Set var183 = Set.of("minecraft:unemployed", "minecraft:nitwit");
+        Objects.requireNonNull(var183);
+        dataFixerBuilder.addFixer(new PoiTypeRemoveFix(schema169, "Remove unpopulated villager PoI types", var183::contains));
         Schema schema170 = dataFixerBuilder.addSchema(3108, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new BlendingDataRemoveFromNetherEndFix(schema170));
         Schema schema171 = dataFixerBuilder.addSchema(3201, SAME_NAMESPACED);
@@ -756,6 +757,8 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new AddNewChoices(schema174, "Added Chiseled Bookshelf", References.BLOCK_ENTITY));
         Schema schema175 = dataFixerBuilder.addSchema(3209, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new ItemStackSpawnEggFix(schema175, false, "minecraft:pig_spawn_egg"));
+        Schema schema176 = dataFixerBuilder.addSchema(3214, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new OptionsAmbientOcclusionFix(schema176));
     }
 
     private static UnaryOperator<String> createRenamer(Map<String, String> map) {

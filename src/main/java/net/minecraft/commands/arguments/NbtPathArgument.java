@@ -35,7 +35,6 @@ public class NbtPathArgument implements ArgumentType<NbtPath> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo.bar", "foo[0]", "[0]", "[]", "{foo=bar}");
     public static final SimpleCommandExceptionType ERROR_INVALID_NODE = new SimpleCommandExceptionType(Component.translatable("arguments.nbtpath.node.invalid"));
     public static final SimpleCommandExceptionType ERROR_DATA_TOO_DEEP = new SimpleCommandExceptionType(Component.translatable("arguments.nbtpath.too_deep"));
-    public static final SimpleCommandExceptionType ERROR_DATA_TOO_LARGE = new SimpleCommandExceptionType(Component.translatable("arguments.nbtpath.too_large"));
     public static final DynamicCommandExceptionType ERROR_NOTHING_FOUND = new DynamicCommandExceptionType((object) -> {
         return Component.translatable("arguments.nbtpath.nothing_found", object);
     });
@@ -267,24 +266,18 @@ public class NbtPathArgument implements ArgumentType<NbtPath> {
                 if (list.isEmpty()) {
                     return 0;
                 } else {
-                    int i = list.size();
-                    int j = tag.sizeInBits() + tag3.sizeInBits() * i;
-                    if (j > 2097152) {
-                        throw NbtPathArgument.ERROR_DATA_TOO_LARGE.create();
-                    } else {
-                        Node node = this.nodes[this.nodes.length - 1];
-                        MutableBoolean mutableBoolean = new MutableBoolean(false);
-                        return apply(list, (tag2x) -> {
-                            return node.setTag(tag2x, () -> {
-                                if (mutableBoolean.isFalse()) {
-                                    mutableBoolean.setTrue();
-                                    return tag3;
-                                } else {
-                                    return tag3.copy();
-                                }
-                            });
+                    Node node = this.nodes[this.nodes.length - 1];
+                    MutableBoolean mutableBoolean = new MutableBoolean(false);
+                    return apply(list, (tag2x) -> {
+                        return node.setTag(tag2x, () -> {
+                            if (mutableBoolean.isFalse()) {
+                                mutableBoolean.setTrue();
+                                return tag3;
+                            } else {
+                                return tag3.copy();
+                            }
                         });
-                    }
+                    });
                 }
             }
         }
@@ -295,12 +288,11 @@ public class NbtPathArgument implements ArgumentType<NbtPath> {
 
         public int insert(int i, CompoundTag compoundTag, List<Tag> list) throws CommandSyntaxException {
             List<Tag> list2 = new ArrayList(list.size());
-            int j = 0;
+            Iterator var5 = list.iterator();
 
-            Tag tag2;
-            for(Iterator var6 = list.iterator(); var6.hasNext(); j += tag2.sizeInBits()) {
-                Tag tag = (Tag)var6.next();
-                tag2 = tag.copy();
+            while(var5.hasNext()) {
+                Tag tag = (Tag)var5.next();
+                Tag tag2 = tag.copy();
                 list2.add(tag2);
                 if (isTooDeep(tag2, this.estimatePathDepth())) {
                     throw NbtPathArgument.ERROR_DATA_TOO_DEEP.create();
@@ -308,45 +300,38 @@ public class NbtPathArgument implements ArgumentType<NbtPath> {
             }
 
             Collection<Tag> collection = this.getOrCreate(compoundTag, ListTag::new);
-            int k = compoundTag.sizeInBits();
-            int l = collection.size();
-            int m = k + l * j;
-            if (m > 2097152) {
-                throw NbtPathArgument.ERROR_DATA_TOO_LARGE.create();
-            } else {
-                int n = 0;
-                boolean bl = false;
+            int j = 0;
+            boolean bl = false;
 
-                boolean bl2;
-                for(Iterator var12 = collection.iterator(); var12.hasNext(); n += bl2 ? 1 : 0) {
-                    Tag tag3 = (Tag)var12.next();
-                    if (!(tag3 instanceof CollectionTag)) {
-                        throw NbtPathArgument.ERROR_EXPECTED_LIST.create(tag3);
-                    }
-
-                    CollectionTag<?> collectionTag = (CollectionTag)tag3;
-                    bl2 = false;
-                    int o = i < 0 ? collectionTag.size() + i + 1 : i;
-                    Iterator var17 = list2.iterator();
-
-                    while(var17.hasNext()) {
-                        Tag tag4 = (Tag)var17.next();
-
-                        try {
-                            if (collectionTag.addTag(o, bl ? tag4.copy() : tag4)) {
-                                ++o;
-                                bl2 = true;
-                            }
-                        } catch (IndexOutOfBoundsException var20) {
-                            throw NbtPathArgument.ERROR_INVALID_INDEX.create(o);
-                        }
-                    }
-
-                    bl = true;
+            boolean bl2;
+            for(Iterator var8 = collection.iterator(); var8.hasNext(); j += bl2 ? 1 : 0) {
+                Tag tag3 = (Tag)var8.next();
+                if (!(tag3 instanceof CollectionTag)) {
+                    throw NbtPathArgument.ERROR_EXPECTED_LIST.create(tag3);
                 }
 
-                return n;
+                CollectionTag<?> collectionTag = (CollectionTag)tag3;
+                bl2 = false;
+                int k = i < 0 ? collectionTag.size() + i + 1 : i;
+                Iterator var13 = list2.iterator();
+
+                while(var13.hasNext()) {
+                    Tag tag4 = (Tag)var13.next();
+
+                    try {
+                        if (collectionTag.addTag(k, bl ? tag4.copy() : tag4)) {
+                            ++k;
+                            bl2 = true;
+                        }
+                    } catch (IndexOutOfBoundsException var16) {
+                        throw NbtPathArgument.ERROR_INVALID_INDEX.create(k);
+                    }
+                }
+
+                bl = true;
             }
+
+            return j;
         }
 
         public int remove(Tag tag) {

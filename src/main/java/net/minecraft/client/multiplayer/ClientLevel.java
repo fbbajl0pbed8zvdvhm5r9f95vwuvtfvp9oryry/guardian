@@ -463,9 +463,9 @@ public class ClientLevel extends Level {
 
     }
 
-    public void playSeededSound(@Nullable Player player, Entity entity, SoundEvent soundEvent, SoundSource soundSource, float f, float g, long l) {
+    public void playSeededSound(@Nullable Player player, Entity entity, Holder<SoundEvent> holder, SoundSource soundSource, float f, float g, long l) {
         if (player == this.minecraft.player) {
-            this.minecraft.getSoundManager().play(new EntityBoundSoundInstance(soundEvent, soundSource, f, g, entity, l));
+            this.minecraft.getSoundManager().play(new EntityBoundSoundInstance((SoundEvent)holder.value(), soundSource, f, g, entity, l));
         }
 
     }

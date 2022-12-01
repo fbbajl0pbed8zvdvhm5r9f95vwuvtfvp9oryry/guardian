@@ -106,7 +106,7 @@ public class Options {
     private static final Component GRAPHICS_TOOLTIP_FABULOUS;
     private static final Component GRAPHICS_TOOLTIP_FANCY;
     private final OptionInstance<GraphicsStatus> graphicsMode;
-    private final OptionInstance<AmbientOcclusionStatus> ambientOcclusion;
+    private final OptionInstance<Boolean> ambientOcclusion;
     private static final Component PRIORITIZE_CHUNK_TOOLTIP_NONE;
     private static final Component PRIORITIZE_CHUNK_TOOLTIP_PLAYER_AFFECTED;
     private static final Component PRIORITIZE_CHUNK_TOOLTIP_NEARBY;
@@ -267,7 +267,7 @@ public class Options {
         return this.graphicsMode;
     }
 
-    public OptionInstance<AmbientOcclusionStatus> ambientOcclusion() {
+    public OptionInstance<Boolean> ambientOcclusion() {
         return this.ambientOcclusion;
     }
 
@@ -609,17 +609,7 @@ public class Options {
             }
         }, Codec.INT.xmap(GraphicsStatus::byId, GraphicsStatus::getId)), GraphicsStatus.FANCY, (graphicsStatus) -> {
         });
-        this.ambientOcclusion = new OptionInstance("options.ao", OptionInstance.noTooltip(), OptionInstance.forOptionEnum(), new OptionInstance.Enum(Arrays.asList(AmbientOcclusionStatus.values()), Codec.either(Codec.BOOL.xmap((boolean_) -> {
-            return boolean_ ? AmbientOcclusionStatus.MAX.getId() : AmbientOcclusionStatus.OFF.getId();
-        }, (integer) -> {
-            return integer == AmbientOcclusionStatus.MAX.getId();
-        }), Codec.INT).xmap((either) -> {
-            return (Integer)either.map((integer) -> {
-                return integer;
-            }, (integer) -> {
-                return integer;
-            });
-        }, Either::right).xmap(AmbientOcclusionStatus::byId, AmbientOcclusionStatus::getId)), AmbientOcclusionStatus.MAX, (ambientOcclusionStatus) -> {
+        this.ambientOcclusion = OptionInstance.createBoolean("options.ao", true, (boolean_) -> {
             Minecraft.getInstance().levelRenderer.allChanged();
         });
         this.prioritizeChunkUpdates = new OptionInstance("options.prioritizeChunkUpdates", (prioritizeChunkUpdates) -> {
@@ -1371,7 +1361,7 @@ public class Options {
     }
 
     private static List<String> readPackList(String string) {
-        List<String> list = (List)GsonHelper.fromJson(GSON, string, RESOURCE_PACK_TYPE);
+        List<String> list = (List)GsonHelper.fromNullableJson(GSON, string, RESOURCE_PACK_TYPE);
         return (List)(list != null ? list : Lists.newArrayList());
     }
 

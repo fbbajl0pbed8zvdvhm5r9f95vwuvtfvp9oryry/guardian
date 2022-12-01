@@ -3,7 +3,6 @@ package net.minecraft;
 import com.google.common.base.Ticker;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFixUtils;
@@ -45,6 +44,7 @@ import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -687,7 +687,7 @@ public class Util {
 
     public static <T, R> Function<T, R> memoize(final Function<T, R> function) {
         return new Function<T, R>() {
-            private final Map<T, R> cache = Maps.newHashMap();
+            private final Map<T, R> cache = new ConcurrentHashMap();
 
             public R apply(T object) {
                 return this.cache.computeIfAbsent(object, function);
@@ -702,7 +702,7 @@ public class Util {
 
     public static <T, U, R> BiFunction<T, U, R> memoize(final BiFunction<T, U, R> biFunction) {
         return new BiFunction<T, U, R>() {
-            private final Map<Pair<T, U>, R> cache = Maps.newHashMap();
+            private final Map<Pair<T, U>, R> cache = new ConcurrentHashMap();
 
             public R apply(T object, U object2) {
                 return this.cache.computeIfAbsent(Pair.of(object, object2), (pair) -> {

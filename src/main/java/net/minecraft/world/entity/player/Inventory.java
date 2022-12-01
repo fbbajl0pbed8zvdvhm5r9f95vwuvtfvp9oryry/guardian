@@ -584,7 +584,7 @@ public class Inventory implements Container, Nameable {
 
             while(var4.hasNext()) {
                 ItemStack itemStack2 = (ItemStack)var4.next();
-                if (!itemStack2.isEmpty() && itemStack2.sameItem(itemStack)) {
+                if (!itemStack2.isEmpty() && ItemStack.isSameItemSameTags(itemStack2, itemStack)) {
                     return true;
                 }
             }

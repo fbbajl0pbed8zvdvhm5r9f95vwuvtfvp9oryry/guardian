@@ -21,8 +21,8 @@ import net.minecraft.ReportedException;
 
 public class CompoundTag implements Tag {
     public static final Codec<CompoundTag> CODEC;
-    private static final int SELF_SIZE_IN_BITS = 384;
-    private static final int MAP_ENTRY_SIZE_IN_BITS = 256;
+    private static final int SELF_SIZE_IN_BYTES = 48;
+    private static final int MAP_ENTRY_SIZE_IN_BYTES = 32;
     public static final TagType<CompoundTag> TYPE;
     private final Map<String, Tag> tags;
 
@@ -46,14 +46,14 @@ public class CompoundTag implements Tag {
         dataOutput.writeByte(0);
     }
 
-    public int sizeInBits() {
-        int i = 384;
+    public int sizeInBytes() {
+        int i = 48;
 
         Map.Entry entry;
-        for(Iterator var2 = this.tags.entrySet().iterator(); var2.hasNext(); i += ((Tag)entry.getValue()).sizeInBits()) {
+        for(Iterator var2 = this.tags.entrySet().iterator(); var2.hasNext(); i += ((Tag)entry.getValue()).sizeInBytes()) {
             entry = (Map.Entry)var2.next();
-            i += 224 + 16 * ((String)entry.getKey()).length();
-            i += 288;
+            i += 28 + 2 * ((String)entry.getKey()).length();
+            i += 36;
         }
 
         return i;
@@ -466,7 +466,7 @@ public class CompoundTag implements Tag {
         });
         TYPE = new TagType.VariableSize<CompoundTag>() {
             public CompoundTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
-                nbtAccounter.accountBits(384L);
+                nbtAccounter.accountBytes(48L);
                 if (i > 512) {
                     throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
                 } else {
@@ -475,10 +475,10 @@ public class CompoundTag implements Tag {
                     byte b;
                     while((b = CompoundTag.readNamedTagType(dataInput, nbtAccounter)) != 0) {
                         String string = CompoundTag.readNamedTagName(dataInput, nbtAccounter);
-                        nbtAccounter.accountBits((long)(224 + 16 * string.length()));
+                        nbtAccounter.accountBytes((long)(28 + 2 * string.length()));
                         Tag tag = CompoundTag.readNamedTagData(TagTypes.getType(b), string, dataInput, i + 1, nbtAccounter);
                         if (map.put(string, tag) == null) {
-                            nbtAccounter.accountBits(288L);
+                            nbtAccounter.accountBytes(36L);
                         }
                     }
 

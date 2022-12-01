@@ -40,13 +40,9 @@ public abstract class SimpleJsonResourceReloadListener extends SimplePreparableR
 
                 try {
                     JsonElement jsonElement = (JsonElement)GsonHelper.fromJson(this.gson, (Reader)reader, (Class)JsonElement.class);
-                    if (jsonElement != null) {
-                        JsonElement jsonElement2 = (JsonElement)map.put(resourceLocation2, jsonElement);
-                        if (jsonElement2 != null) {
-                            throw new IllegalStateException("Duplicate data file ignored with ID " + resourceLocation2);
-                        }
-                    } else {
-                        LOGGER.error((String)"Couldn't load data file {} from {} as it's null or empty", (Object)resourceLocation2, (Object)resourceLocation);
+                    JsonElement jsonElement2 = (JsonElement)map.put(resourceLocation2, jsonElement);
+                    if (jsonElement2 != null) {
+                        throw new IllegalStateException("Duplicate data file ignored with ID " + resourceLocation2);
                     }
                 } catch (Throwable var13) {
                     if (reader != null) {

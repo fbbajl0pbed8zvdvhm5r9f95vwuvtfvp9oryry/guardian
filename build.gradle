@@ -32,7 +32,7 @@ dependencies {
     implementation "com.mojang:javabridge:2.0.25"
     implementation "com.mojang:logging:1.1.1"
     implementation "com.mojang:patchy:2.2.10"
-    implementation "com.mojang:text2speech:1.16.7"
+    implementation "com.mojang:text2speech:1.13.9"
     implementation "commons-codec:commons-codec:1.15"
     implementation "commons-io:commons-io:2.11.0"
     implementation "commons-logging:commons-logging:1.2"
@@ -84,6 +84,7 @@ dependencies {
     }
 
     if (os_name == "linux") {
+        implementation "com.mojang:text2speech:1.13.9:natives-linux"
         implementation "io.netty:netty-transport-native-epoll:4.1.82.Final:linux-aarch_64"
         implementation "io.netty:netty-transport-native-epoll:4.1.82.Final:linux-x86_64"
         implementation "org.lwjgl:lwjgl-glfw:3.3.1:natives-linux"
@@ -96,26 +97,20 @@ dependencies {
     }
 
     if (os_name == "windows") {
+        implementation "com.mojang:text2speech:1.13.9:natives-windows"
         implementation "org.lwjgl:lwjgl-glfw:3.3.1:natives-windows"
-        implementation "org.lwjgl:lwjgl-glfw:3.3.1:natives-windows-arm64"
         implementation "org.lwjgl:lwjgl-glfw:3.3.1:natives-windows-x86"
         implementation "org.lwjgl:lwjgl-jemalloc:3.3.1:natives-windows"
-        implementation "org.lwjgl:lwjgl-jemalloc:3.3.1:natives-windows-arm64"
         implementation "org.lwjgl:lwjgl-jemalloc:3.3.1:natives-windows-x86"
         implementation "org.lwjgl:lwjgl-openal:3.3.1:natives-windows"
-        implementation "org.lwjgl:lwjgl-openal:3.3.1:natives-windows-arm64"
         implementation "org.lwjgl:lwjgl-openal:3.3.1:natives-windows-x86"
         implementation "org.lwjgl:lwjgl-opengl:3.3.1:natives-windows"
-        implementation "org.lwjgl:lwjgl-opengl:3.3.1:natives-windows-arm64"
         implementation "org.lwjgl:lwjgl-opengl:3.3.1:natives-windows-x86"
         implementation "org.lwjgl:lwjgl-stb:3.3.1:natives-windows"
-        implementation "org.lwjgl:lwjgl-stb:3.3.1:natives-windows-arm64"
         implementation "org.lwjgl:lwjgl-stb:3.3.1:natives-windows-x86"
         implementation "org.lwjgl:lwjgl-tinyfd:3.3.1:natives-windows"
-        implementation "org.lwjgl:lwjgl-tinyfd:3.3.1:natives-windows-arm64"
         implementation "org.lwjgl:lwjgl-tinyfd:3.3.1:natives-windows-x86"
         implementation "org.lwjgl:lwjgl:3.3.1:natives-windows"
-        implementation "org.lwjgl:lwjgl:3.3.1:natives-windows-arm64"
         implementation "org.lwjgl:lwjgl:3.3.1:natives-windows-x86"
     }
 }
