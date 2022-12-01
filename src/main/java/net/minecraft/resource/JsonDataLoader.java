@@ -38,13 +38,9 @@ public abstract class JsonDataLoader extends SinglePreparationResourceReloader<M
 
             try (Reader reader = entry.getValue().getReader()) {
                 JsonElement jsonElement = JsonHelper.deserialize(this.gson, reader, JsonElement.class);
-                if (jsonElement != null) {
-                    JsonElement jsonElement2 = map.put(identifier2, jsonElement);
-                    if (jsonElement2 != null) {
-                        throw new IllegalStateException("Duplicate data file ignored with ID " + identifier2);
-                    }
-                } else {
-                    LOGGER.error("Couldn't load data file {} from {} as it's null or empty", identifier2, identifier);
+                JsonElement jsonElement2 = map.put(identifier2, jsonElement);
+                if (jsonElement2 != null) {
+                    throw new IllegalStateException("Duplicate data file ignored with ID " + identifier2);
                 }
             } catch (JsonParseException | IllegalArgumentException | IOException exception) {
                 LOGGER.error("Couldn't parse data file {} from {}", identifier2, identifier, exception);

@@ -646,7 +646,7 @@ public abstract class ScreenHandler {
 
                 ItemStack itemStack5 = this.quickMove(player, slotIndex);
 
-                while (!itemStack5.isEmpty() && ItemStack.areItemsEqualIgnoreDamage(slot3.getStack(), itemStack5)) {
+                while (!itemStack5.isEmpty() && ItemStack.areItemsEqual(slot3.getStack(), itemStack5)) {
                     itemStack5 = this.quickMove(player, slotIndex);
                 }
             } else {

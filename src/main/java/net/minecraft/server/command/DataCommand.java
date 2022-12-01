@@ -152,10 +152,6 @@ public class DataCommand {
                                 }
 
                                 Collection<NbtElement> collection = path.getOrInit(element, NbtCompound::new);
-                                if (element.getSizeInBytes() + nbtCompound.getSizeInBytes() * collection.size() > 2097152) {
-                                    throw NbtPathArgumentType.TOO_LARGE_EXCEPTION.create();
-                                }
-
                                 int i = 0;
 
                                 for (NbtElement nbtElement2 : collection) {
@@ -299,10 +295,6 @@ public class DataCommand {
         NbtCompound nbtCompound = object.getNbt();
         if (NbtPathArgumentType.NbtPath.isTooDeep(nbt, 0)) {
             throw NbtPathArgumentType.TOO_DEEP_EXCEPTION.create();
-        }
-
-        if (nbtCompound.getSizeInBytes() + nbt.getSizeInBytes() > 2097152) {
-            throw NbtPathArgumentType.TOO_LARGE_EXCEPTION.create();
         }
 
         NbtCompound nbtCompound2 = nbtCompound.copy().copyFrom(nbt);

@@ -34,7 +34,6 @@ public class NbtPathArgumentType implements ArgumentType<NbtPathArgumentType.Nbt
         Text.translatable("arguments.nbtpath.node.invalid")
     );
     public static final SimpleCommandExceptionType TOO_DEEP_EXCEPTION = new SimpleCommandExceptionType(Text.translatable("arguments.nbtpath.too_deep"));
-    public static final SimpleCommandExceptionType TOO_LARGE_EXCEPTION = new SimpleCommandExceptionType(Text.translatable("arguments.nbtpath.too_large"));
     public static final DynamicCommandExceptionType NOTHING_FOUND_EXCEPTION = new DynamicCommandExceptionType(
         path -> Text.translatable("arguments.nbtpath.nothing_found", path)
     );
@@ -628,12 +627,6 @@ public class NbtPathArgumentType implements ArgumentType<NbtPathArgumentType.Nbt
                 return 0;
             }
 
-            int i = list.size();
-            int j = element.getSizeInBits() + nbtElement.getSizeInBits() * i;
-            if (j > 2097152) {
-                throw NbtPathArgumentType.TOO_LARGE_EXCEPTION.create();
-            }
-
             NbtPathArgumentType.PathNode pathNode = this.nodes[this.nodes.length - 1];
             MutableBoolean mutableBoolean = new MutableBoolean(false);
             return forEach(list, nbtElement2 -> pathNode.set(nbtElement2, () -> {
@@ -652,7 +645,6 @@ public class NbtPathArgumentType implements ArgumentType<NbtPathArgumentType.Nbt
 
         public int insert(int index, NbtCompound compound, List<NbtElement> elements) throws CommandSyntaxException {
             List<NbtElement> list = new ArrayList<>(elements.size());
-            int i = 0;
 
             for (NbtElement nbtElement : elements) {
                 NbtElement nbtElement2 = nbtElement.copy();
@@ -660,19 +652,10 @@ public class NbtPathArgumentType implements ArgumentType<NbtPathArgumentType.Nbt
                 if (isTooDeep(nbtElement2, this.getDepth())) {
                     throw NbtPathArgumentType.TOO_DEEP_EXCEPTION.create();
                 }
-
-                i += nbtElement2.getSizeInBits();
             }
 
             Collection<NbtElement> collection = this.getOrInit(compound, NbtList::new);
-            int j = compound.getSizeInBits();
-            int k = collection.size();
-            int l = j + k * i;
-            if (l > 2097152) {
-                throw NbtPathArgumentType.TOO_LARGE_EXCEPTION.create();
-            }
-
-            int m = 0;
+            int i = 0;
             boolean bl = false;
 
             for (NbtElement nbtElement3 : collection) {
@@ -681,24 +664,24 @@ public class NbtPathArgumentType implements ArgumentType<NbtPathArgumentType.Nbt
                 }
 
                 boolean bl2 = false;
-                int n = index < 0 ? abstractNbtList.size() + index + 1 : index;
+                int j = index < 0 ? abstractNbtList.size() + index + 1 : index;
 
                 for (NbtElement nbtElement4 : list) {
                     try {
-                        if (abstractNbtList.addElement(n, bl ? nbtElement4.copy() : nbtElement4)) {
-                            n++;
+                        if (abstractNbtList.addElement(j, bl ? nbtElement4.copy() : nbtElement4)) {
+                            j++;
                             bl2 = true;
                         }
                     } catch (IndexOutOfBoundsException indexOutOfBoundsException) {
-                        throw NbtPathArgumentType.INVALID_INDEX_EXCEPTION.create(n);
+                        throw NbtPathArgumentType.INVALID_INDEX_EXCEPTION.create(j);
                     }
                 }
 
                 bl = true;
-                m += bl2 ? 1 : 0;
+                i += bl2 ? 1 : 0;
             }
 
-            return m;
+            return i;
         }
 
         public int remove(NbtElement element) {

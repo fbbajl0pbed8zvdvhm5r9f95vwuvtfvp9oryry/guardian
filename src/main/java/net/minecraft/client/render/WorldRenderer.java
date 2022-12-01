@@ -2344,66 +2344,67 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             RenderSystem.enablePolygonOffset();
             RenderSystem.disableCull();
             float m = (float)(Util.getMeasuringTimeMs() % 3000L) / 3000.0F;
-            float n = 0.0F;
-            float o = 0.0F;
-            float p = (float)(h - MathHelper.fractionalPart(camera.getPos().y));
+            float n = (float)(-MathHelper.fractionalPart(camera.getPos().y * 0.5));
+            float o = n + (float)h;
             bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-            double q = Math.max(MathHelper.floor(g - d), worldBorder.getBoundNorth());
-            double r = Math.min(MathHelper.ceil(g + d), worldBorder.getBoundSouth());
+            double p = Math.max(MathHelper.floor(g - d), worldBorder.getBoundNorth());
+            double q = Math.min(MathHelper.ceil(g + d), worldBorder.getBoundSouth());
+            float r = (MathHelper.floor(p) & 1) * 0.5F;
             if (f > worldBorder.getBoundEast() - d) {
-                float s = 0.0F;
+                float s = r;
 
-                for (double t = q; t < r; s += 0.5F) {
-                    double u = Math.min(1.0, r - t);
+                for (double t = p; t < q; s += 0.5F) {
+                    double u = Math.min(1.0, q - t);
                     float v = (float)u * 0.5F;
-                    bufferBuilder.vertex(worldBorder.getBoundEast() - f, -h, t - g).texture(m - s, m + p).next();
-                    bufferBuilder.vertex(worldBorder.getBoundEast() - f, -h, t + u - g).texture(m - (v + s), m + p).next();
-                    bufferBuilder.vertex(worldBorder.getBoundEast() - f, h, t + u - g).texture(m - (v + s), m + 0.0F).next();
-                    bufferBuilder.vertex(worldBorder.getBoundEast() - f, h, t - g).texture(m - s, m + 0.0F).next();
+                    bufferBuilder.vertex(worldBorder.getBoundEast() - f, -h, t - g).texture(m - s, m + o).next();
+                    bufferBuilder.vertex(worldBorder.getBoundEast() - f, -h, t + u - g).texture(m - (v + s), m + o).next();
+                    bufferBuilder.vertex(worldBorder.getBoundEast() - f, h, t + u - g).texture(m - (v + s), m + n).next();
+                    bufferBuilder.vertex(worldBorder.getBoundEast() - f, h, t - g).texture(m - s, m + n).next();
                     t++;
                 }
             }
 
             if (f < worldBorder.getBoundWest() + d) {
-                float w = 0.0F;
+                float w = r;
 
-                for (double x = q; x < r; w += 0.5F) {
-                    double y = Math.min(1.0, r - x);
+                for (double x = p; x < q; w += 0.5F) {
+                    double y = Math.min(1.0, q - x);
                     float z = (float)y * 0.5F;
-                    bufferBuilder.vertex(worldBorder.getBoundWest() - f, -h, x - g).texture(m + w, m + p).next();
-                    bufferBuilder.vertex(worldBorder.getBoundWest() - f, -h, x + y - g).texture(m + z + w, m + p).next();
-                    bufferBuilder.vertex(worldBorder.getBoundWest() - f, h, x + y - g).texture(m + z + w, m + 0.0F).next();
-                    bufferBuilder.vertex(worldBorder.getBoundWest() - f, h, x - g).texture(m + w, m + 0.0F).next();
+                    bufferBuilder.vertex(worldBorder.getBoundWest() - f, -h, x - g).texture(m + w, m + o).next();
+                    bufferBuilder.vertex(worldBorder.getBoundWest() - f, -h, x + y - g).texture(m + z + w, m + o).next();
+                    bufferBuilder.vertex(worldBorder.getBoundWest() - f, h, x + y - g).texture(m + z + w, m + n).next();
+                    bufferBuilder.vertex(worldBorder.getBoundWest() - f, h, x - g).texture(m + w, m + n).next();
                     x++;
                 }
             }
 
-            q = Math.max(MathHelper.floor(f - d), worldBorder.getBoundWest());
-            r = Math.min(MathHelper.ceil(f + d), worldBorder.getBoundEast());
+            p = Math.max(MathHelper.floor(f - d), worldBorder.getBoundWest());
+            q = Math.min(MathHelper.ceil(f + d), worldBorder.getBoundEast());
+            r = (MathHelper.floor(p) & 1) * 0.5F;
             if (g > worldBorder.getBoundSouth() - d) {
-                float ab = 0.0F;
+                float ab = r;
 
-                for (double bb = q; bb < r; ab += 0.5F) {
-                    double cb = Math.min(1.0, r - bb);
+                for (double bb = p; bb < q; ab += 0.5F) {
+                    double cb = Math.min(1.0, q - bb);
                     float db = (float)cb * 0.5F;
-                    bufferBuilder.vertex(bb - f, -h, worldBorder.getBoundSouth() - g).texture(m + ab, m + p).next();
-                    bufferBuilder.vertex(bb + cb - f, -h, worldBorder.getBoundSouth() - g).texture(m + db + ab, m + p).next();
-                    bufferBuilder.vertex(bb + cb - f, h, worldBorder.getBoundSouth() - g).texture(m + db + ab, m + 0.0F).next();
-                    bufferBuilder.vertex(bb - f, h, worldBorder.getBoundSouth() - g).texture(m + ab, m + 0.0F).next();
+                    bufferBuilder.vertex(bb - f, -h, worldBorder.getBoundSouth() - g).texture(m + ab, m + o).next();
+                    bufferBuilder.vertex(bb + cb - f, -h, worldBorder.getBoundSouth() - g).texture(m + db + ab, m + o).next();
+                    bufferBuilder.vertex(bb + cb - f, h, worldBorder.getBoundSouth() - g).texture(m + db + ab, m + n).next();
+                    bufferBuilder.vertex(bb - f, h, worldBorder.getBoundSouth() - g).texture(m + ab, m + n).next();
                     bb++;
                 }
             }
 
             if (g < worldBorder.getBoundNorth() + d) {
-                float eb = 0.0F;
+                float eb = r;
 
-                for (double fb = q; fb < r; eb += 0.5F) {
-                    double gb = Math.min(1.0, r - fb);
+                for (double fb = p; fb < q; eb += 0.5F) {
+                    double gb = Math.min(1.0, q - fb);
                     float hb = (float)gb * 0.5F;
-                    bufferBuilder.vertex(fb - f, -h, worldBorder.getBoundNorth() - g).texture(m - eb, m + p).next();
-                    bufferBuilder.vertex(fb + gb - f, -h, worldBorder.getBoundNorth() - g).texture(m - (hb + eb), m + p).next();
-                    bufferBuilder.vertex(fb + gb - f, h, worldBorder.getBoundNorth() - g).texture(m - (hb + eb), m + 0.0F).next();
-                    bufferBuilder.vertex(fb - f, h, worldBorder.getBoundNorth() - g).texture(m - eb, m + 0.0F).next();
+                    bufferBuilder.vertex(fb - f, -h, worldBorder.getBoundNorth() - g).texture(m - eb, m + o).next();
+                    bufferBuilder.vertex(fb + gb - f, -h, worldBorder.getBoundNorth() - g).texture(m - (hb + eb), m + o).next();
+                    bufferBuilder.vertex(fb + gb - f, h, worldBorder.getBoundNorth() - g).texture(m - (hb + eb), m + n).next();
+                    bufferBuilder.vertex(fb - f, h, worldBorder.getBoundNorth() - g).texture(m - eb, m + n).next();
                     fb++;
                 }
             }
