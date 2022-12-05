@@ -1405,8 +1405,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             } catch (Throwable var22) {
                 try {
                     fileZipper.close();
-                } catch (Throwable var19) {
-                    var22.addSuppressed(var19);
+                } catch (Throwable var20) {
+                    var22.addSuppressed(var20);
                 }
 
                 throw var22;
@@ -1423,8 +1423,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
                     try {
                         FileUtils.forceDelete(path4.toFile());
-                    } catch (IOException var20) {
-                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var20);
+                    } catch (IOException var19) {
+                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var19);
                     }
                 }
 
@@ -2836,15 +2836,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public void prepareForMultiplayer() {
         this.playerSocialManager.startOnlineMode();
-        this.getProfileKeyPairManager().prepareKeyPair().thenAcceptAsync((optional) -> {
-            optional.ifPresent((profileKeyPair) -> {
-                ClientPacketListener clientPacketListener = this.getConnection();
-                if (clientPacketListener != null) {
-                    clientPacketListener.setKeyPair(profileKeyPair);
-                }
-
-            });
-        }, this);
+        this.getProfileKeyPairManager().prepareKeyPair();
     }
 
     public Realms32BitWarningStatus getRealms32BitWarningStatus() {
