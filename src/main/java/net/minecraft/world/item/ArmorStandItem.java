@@ -41,7 +41,9 @@ public class ArmorStandItem extends Item {
             if (level.noCollision((Entity)null, aABB) && level.getEntities((Entity)null, aABB).isEmpty()) {
                 if (level instanceof ServerLevel) {
                     ServerLevel serverLevel = (ServerLevel)level;
-                    ArmorStand armorStand = (ArmorStand)EntityType.ARMOR_STAND.create(serverLevel, itemStack.getTag(), (Consumer)null, blockPos, MobSpawnType.SPAWN_EGG, true, true);
+                    Consumer<ArmorStand> consumer = EntityType.appendCustomEntityStackConfig((armorStandx) -> {
+                    }, serverLevel, itemStack, useOnContext.getPlayer());
+                    ArmorStand armorStand = (ArmorStand)EntityType.ARMOR_STAND.create(serverLevel, itemStack.getTag(), consumer, blockPos, MobSpawnType.SPAWN_EGG, true, true);
                     if (armorStand == null) {
                         return InteractionResult.FAIL;
                     }
