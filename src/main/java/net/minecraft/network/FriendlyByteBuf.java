@@ -8,7 +8,6 @@ import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufAllocator;
 import io.netty.buffer.ByteBufInputStream;
@@ -30,9 +29,11 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.security.PublicKey;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.BitSet;
 import java.util.Collection;
 import java.util.Date;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -42,12 +43,16 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.IdMap;
 import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
@@ -58,6 +63,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
@@ -68,7 +74,7 @@ import net.minecraft.world.phys.Vec3;
 public class FriendlyByteBuf extends ByteBuf {
     private static final int MAX_VARINT_SIZE = 5;
     private static final int MAX_VARLONG_SIZE = 10;
-    private static final int DEFAULT_NBT_QUOTA = 2097152;
+    public static final int DEFAULT_NBT_QUOTA = 2097152;
     private final ByteBuf source;
     public static final short MAX_STRING_LENGTH = 32767;
     public static final int MAX_COMPONENT_STRING_LENGTH = 262144;
@@ -106,35 +112,28 @@ public class FriendlyByteBuf extends ByteBuf {
         return 10;
     }
 
-    /** @deprecated */
     /**
      * Read a value of type {@code T} from this buffer using the given Codec.
      * NBT is used under the hood to read the data.
      * 
      * @see #writeWithCodec
      */
+    @Deprecated
     public <T> T readWithCodec(Codec<T> codec) {
         CompoundTag compoundTag = this.readAnySizeNbt();
-        DataResult<T> dataResult = codec.parse(NbtOps.INSTANCE, compoundTag);
-        dataResult.error().ifPresent(partialResult -> {
-            throw new EncoderException("Failed to decode: " + partialResult.message() + " " + compoundTag);
-        });
-        return dataResult.result().get();
+        return Util.getOrThrow(codec.parse(NbtOps.INSTANCE, compoundTag), string -> new DecoderException("Failed to decode: " + string + " " + compoundTag));
     }
 
-    /** @deprecated */
     /**
      * Write a value of type {@code T} to this buffer using the given Codec.
      * NBT is used under the hood to write the data.
      * 
      * @see #readWithCodec
      */
+    @Deprecated
     public <T> void writeWithCodec(Codec<T> codec, T data) {
-        DataResult<Tag> dataResult = codec.encodeStart(NbtOps.INSTANCE, data);
-        dataResult.error().ifPresent(partialResult -> {
-            throw new EncoderException("Failed to encode: " + partialResult.message() + " " + data);
-        });
-        this.writeNbt((CompoundTag)dataResult.result().get());
+        Tag tag = Util.getOrThrow(codec.encodeStart(NbtOps.INSTANCE, data), string -> new EncoderException("Failed to encode: " + string + " " + data));
+        this.writeNbt((CompoundTag)tag);
     }
 
     public <T> void writeId(IdMap<T> idMap, T object) {
@@ -146,10 +145,40 @@ public class FriendlyByteBuf extends ByteBuf {
         this.writeVarInt(i);
     }
 
+    public <T> void writeId(IdMap<Holder<T>> idMap, Holder<T> holder, FriendlyByteBuf.Writer<T> writer) {
+        switch (holder.kind()) {
+            case REFERENCE:
+                int i = idMap.getId(holder);
+                if (i == -1) {
+                    throw new IllegalArgumentException("Can't find id for '" + holder.value() + "' in map " + idMap);
+                }
+
+                this.writeVarInt(i + 1);
+                break;
+            case DIRECT:
+                this.writeVarInt(0);
+                writer.accept(this, holder.value());
+        }
+    }
+
     @Nullable
     public <T> T readById(IdMap<T> idMap) {
         int i = this.readVarInt();
         return idMap.byId(i);
+    }
+
+    public <T> Holder<T> readById(IdMap<Holder<T>> idMap, FriendlyByteBuf.Reader<T> reader) {
+        int i = this.readVarInt();
+        if (i == 0) {
+            return Holder.direct(reader.apply(this));
+        } else {
+            Holder<T> holder = idMap.byId(i - 1);
+            if (holder == null) {
+                throw new IllegalArgumentException("Can't find element with id " + i);
+            } else {
+                return holder;
+            }
+        }
     }
 
     public static <T> IntFunction<T> limitValue(IntFunction<T> intFunction, int i) {
@@ -282,6 +311,31 @@ public class FriendlyByteBuf extends ByteBuf {
         }
     }
 
+    public <E extends Enum<E>> void writeEnumSet(EnumSet<E> enumSet, Class<E> class_) {
+        E[] enums = (E[])class_.getEnumConstants();
+        BitSet bitSet = new BitSet(enums.length);
+
+        for (int i = 0; i < enums.length; i++) {
+            bitSet.set(i, enumSet.contains(enums[i]));
+        }
+
+        this.writeFixedBitSet(bitSet, enums.length);
+    }
+
+    public <E extends Enum<E>> EnumSet<E> readEnumSet(Class<E> class_) {
+        E[] enums = (E[])class_.getEnumConstants();
+        BitSet bitSet = this.readFixedBitSet(enums.length);
+        EnumSet<E> enumSet = EnumSet.noneOf(class_);
+
+        for (int i = 0; i < enums.length; i++) {
+            if (bitSet.get(i)) {
+                enumSet.add(enums[i]);
+            }
+        }
+
+        return enumSet;
+    }
+
     public <T> void writeOptional(Optional<T> optional, FriendlyByteBuf.Writer<T> writer) {
         if (optional.isPresent()) {
             this.writeBoolean(true);
@@ -300,27 +354,27 @@ public class FriendlyByteBuf extends ByteBuf {
         return this.readBoolean() ? reader.apply(this) : null;
     }
 
-    public <T> void writeNullable(@Nullable T object, FriendlyByteBuf.Writer<T> writer) {
-        if (object != null) {
+    public <T> void writeNullable(@Nullable T value, FriendlyByteBuf.Writer<T> writer) {
+        if (value != null) {
             this.writeBoolean(true);
-            writer.accept(this, object);
+            writer.accept(this, value);
         } else {
             this.writeBoolean(false);
         }
     }
 
-    public <L, R> void writeEither(Either<L, R> either, FriendlyByteBuf.Writer<L> writer, FriendlyByteBuf.Writer<R> writer2) {
-        either.ifLeft(object -> {
+    public <L, R> void writeEither(Either<L, R> value, FriendlyByteBuf.Writer<L> leftWriter, FriendlyByteBuf.Writer<R> rightWriter) {
+        value.ifLeft(object -> {
             this.writeBoolean(true);
-            writer.accept(this, (L)object);
+            leftWriter.accept(this, (L)object);
         }).ifRight(object -> {
             this.writeBoolean(false);
-            writer2.accept(this, (R)object);
+            rightWriter.accept(this, (R)object);
         });
     }
 
-    public <L, R> Either<L, R> readEither(FriendlyByteBuf.Reader<L> reader, FriendlyByteBuf.Reader<R> reader2) {
-        return this.readBoolean() ? Either.left(reader.apply(this)) : Either.right(reader2.apply(this));
+    public <L, R> Either<L, R> readEither(FriendlyByteBuf.Reader<L> leftReader, FriendlyByteBuf.Reader<R> rightReader) {
+        return this.readBoolean() ? Either.left(leftReader.apply(this)) : Either.right(rightReader.apply(this));
     }
 
     public byte[] readByteArray() {
@@ -505,14 +559,14 @@ public class FriendlyByteBuf extends ByteBuf {
     }
 
     public GlobalPos readGlobalPos() {
-        ResourceKey<Level> resourceKey = this.readResourceKey(Registry.DIMENSION_REGISTRY);
+        ResourceKey<Level> resourceKey = this.readResourceKey(Registries.DIMENSION);
         BlockPos blockPos = this.readBlockPos();
         return GlobalPos.of(resourceKey, blockPos);
     }
 
-    public void writeGlobalPos(GlobalPos globalPos) {
-        this.writeResourceKey(globalPos.dimension());
-        this.writeBlockPos(globalPos.pos());
+    public void writeGlobalPos(GlobalPos pos) {
+        this.writeResourceKey(pos.dimension());
+        this.writeBlockPos(pos.pos());
     }
 
     /**
@@ -734,7 +788,7 @@ public class FriendlyByteBuf extends ByteBuf {
         } else {
             this.writeBoolean(true);
             Item item = stack.getItem();
-            this.writeId(Registry.ITEM, item);
+            this.writeId(BuiltInRegistries.ITEM, item);
             this.writeByte(stack.getCount());
             CompoundTag compoundTag = null;
             if (item.canBeDepleted() || item.shouldOverrideMultiplayerNbt()) {
@@ -757,7 +811,7 @@ public class FriendlyByteBuf extends ByteBuf {
             return ItemStack.EMPTY;
         }
 
-        Item item = this.readById(Registry.ITEM);
+        Item item = this.readById(BuiltInRegistries.ITEM);
         int i = this.readByte();
         ItemStack itemStack = new ItemStack(item, i);
         itemStack.setTag(this.readNbt());
@@ -948,22 +1002,46 @@ public class FriendlyByteBuf extends ByteBuf {
         this.writeLongArray(bitSet.toLongArray());
     }
 
+    public BitSet readFixedBitSet(int size) {
+        byte[] bs = new byte[Mth.positiveCeilDiv(size, 8)];
+        this.readBytes(bs);
+        return BitSet.valueOf(bs);
+    }
+
+    public void writeFixedBitSet(BitSet bitSet, int size) {
+        if (bitSet.length() > size) {
+            throw new EncoderException("BitSet is larger than expected size (" + bitSet.length() + ">" + size + ")");
+        }
+
+        byte[] bs = bitSet.toByteArray();
+        this.writeBytes(Arrays.copyOf(bs, Mth.positiveCeilDiv(size, 8)));
+    }
+
     public GameProfile readGameProfile() {
         UUID uUID = this.readUUID();
         String string = this.readUtf(16);
         GameProfile gameProfile = new GameProfile(uUID, string);
-        PropertyMap propertyMap = gameProfile.getProperties();
-        this.readWithCount(friendlyByteBuf -> {
-            Property property = this.readProperty();
-            propertyMap.put(property.getName(), property);
-        });
+        gameProfile.getProperties().putAll(this.readGameProfileProperties());
         return gameProfile;
     }
 
     public void writeGameProfile(GameProfile gameProfile) {
         this.writeUUID(gameProfile.getId());
         this.writeUtf(gameProfile.getName());
-        this.writeCollection(gameProfile.getProperties().values(), FriendlyByteBuf::writeProperty);
+        this.writeGameProfileProperties(gameProfile.getProperties());
+    }
+
+    public PropertyMap readGameProfileProperties() {
+        PropertyMap propertyMap = new PropertyMap();
+        this.readWithCount(friendlyByteBuf -> {
+            Property property = this.readProperty();
+            propertyMap.put(property.getName(), property);
+        });
+        return propertyMap;
+    }
+
+    public void writeGameProfileProperties(PropertyMap gameProfileProperties) {
+        this.writeCollection(gameProfileProperties.values(), FriendlyByteBuf::writeProperty);
     }
 
     public Property readProperty() {
@@ -1859,8 +1937,8 @@ public class FriendlyByteBuf extends ByteBuf {
     }
 
     @Override
-    public int compareTo(ByteBuf byteBuf) {
-        return this.source.compareTo(byteBuf);
+    public int compareTo(ByteBuf other) {
+        return this.source.compareTo(other);
     }
 
     @Override

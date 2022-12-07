@@ -2,83 +2,94 @@ package net.minecraft.server.packs.repository;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.logging.LogUtils;
-import java.io.IOException;
 import java.util.List;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.server.packs.FeatureFlagsMetadataSection;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
+import net.minecraft.world.flag.FeatureFlagSet;
 import org.slf4j.Logger;
 
 public class Pack {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final String id;
-    private final Supplier<PackResources> supplier;
+    private final Pack.ResourcesSupplier resources;
     private final Component title;
     private final Component description;
     private final PackCompatibility compatibility;
+    private final FeatureFlagSet requestedFeatures;
     private final Pack.Position defaultPosition;
     private final boolean required;
     private final boolean fixedPosition;
     private final PackSource packSource;
 
     @Nullable
-    public static Pack create(
-        String id, boolean required, Supplier<PackResources> supplier, Pack.PackConstructor factory, Pack.Position defaultPosition, PackSource packSource
+    public static Pack readMetaAndCreate(
+        String id, Component title, boolean required, Pack.ResourcesSupplier resources, PackType packType, Pack.Position defaultPosition, PackSource packSource
     ) {
-        try (PackResources packResources = supplier.get()) {
-            PackMetadataSection packMetadataSection = packResources.getMetadataSection(PackMetadataSection.SERIALIZER);
-            if (packMetadataSection != null) {
-                return factory.create(id, Component.literal(packResources.getName()), required, supplier, packMetadataSection, defaultPosition, packSource);
-            }
-
-            LOGGER.warn("Couldn't find pack meta for pack {}", id);
-        } catch (IOException iOException) {
-            LOGGER.warn("Couldn't get pack info for: {}", iOException.toString());
-        }
-
-        return null;
+        Pack.Info info = readPackInfo(id, resources);
+        return info != null ? create(id, title, required, resources, info, packType, defaultPosition, false, packSource) : null;
     }
 
-    public Pack(
+    public static Pack create(
+        String id,
+        Component title,
+        boolean required,
+        Pack.ResourcesSupplier resources,
+        Pack.Info info,
+        PackType packType,
+        Pack.Position defaultPosition,
+        boolean fixedPosition,
+        PackSource packSource
+    ) {
+        return new Pack(id, required, resources, title, info, info.compatibility(packType), defaultPosition, fixedPosition, packSource);
+    }
+
+    private Pack(
         String id,
         boolean required,
-        Supplier<PackResources> supplier,
+        Pack.ResourcesSupplier resources,
         Component title,
-        Component description,
+        Pack.Info info,
         PackCompatibility compatibility,
         Pack.Position defaultPosition,
         boolean fixedPosition,
         PackSource packSource
     ) {
         this.id = id;
-        this.supplier = supplier;
+        this.resources = resources;
         this.title = title;
-        this.description = description;
+        this.description = info.description();
         this.compatibility = compatibility;
+        this.requestedFeatures = info.requestedFeatures();
         this.required = required;
         this.defaultPosition = defaultPosition;
         this.fixedPosition = fixedPosition;
         this.packSource = packSource;
     }
 
-    public Pack(
-        String id,
-        Component title,
-        boolean required,
-        Supplier<PackResources> supplier,
-        PackMetadataSection metadata,
-        PackType type,
-        Pack.Position defaultPosition,
-        PackSource packSource
-    ) {
-        this(id, required, supplier, title, metadata.getDescription(), PackCompatibility.forMetadata(metadata, type), defaultPosition, false, packSource);
+    @Nullable
+    public static Pack.Info readPackInfo(String id, Pack.ResourcesSupplier resources) {
+        try (PackResources packResources = resources.open(id)) {
+            PackMetadataSection packMetadataSection = packResources.getMetadataSection(PackMetadataSection.TYPE);
+            if (packMetadataSection == null) {
+                LOGGER.warn("Missing metadata in pack {}", id);
+                return null;
+            } else {
+                FeatureFlagsMetadataSection featureFlagsMetadataSection = packResources.getMetadataSection(FeatureFlagsMetadataSection.TYPE);
+                FeatureFlagSet featureFlagSet = featureFlagsMetadataSection != null ? featureFlagsMetadataSection.flags() : FeatureFlagSet.of();
+                return new Pack.Info(packMetadataSection.getDescription(), packMetadataSection.getPackFormat(), featureFlagSet);
+            }
+        } catch (Exception exception) {
+            LOGGER.warn("Failed to read pack metadata", exception);
+            return null;
+        }
     }
 
     public Component getTitle() {
@@ -95,7 +106,7 @@ public class Pack {
     public Component getChatLink(boolean green) {
         return ComponentUtils.wrapInSquareBrackets(this.packSource.decorate(Component.literal(this.id)))
             .withStyle(
-                style -> style.withColor(green ? ChatFormatting.GREEN : ChatFormatting.RED)
+                styke -> styke.withColor(green ? ChatFormatting.GREEN : ChatFormatting.RED)
                     .withInsertion(StringArgumentType.escapeIfRequired(this.id))
                     .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.empty().append(this.title).append("\n").append(this.description)))
             );
@@ -105,8 +116,12 @@ public class Pack {
         return this.compatibility;
     }
 
+    public FeatureFlagSet getRequestedFeatures() {
+        return this.requestedFeatures;
+    }
+
     public PackResources open() {
-        return this.supplier.get();
+        return this.resources.open(this.id);
     }
 
     public String getId() {
@@ -143,47 +158,39 @@ public class Pack {
         return this.id.hashCode();
     }
 
-    @FunctionalInterface
-    public interface PackConstructor {
-        @Nullable
-        Pack create(
-            String id,
-            Component title,
-            boolean required,
-            Supplier<PackResources> supplier,
-            PackMetadataSection metadata,
-            Pack.Position defaultPosition,
-            PackSource packSource
-        );
+    public record Info(Component description, int format, FeatureFlagSet requestedFeatures) {
+        public PackCompatibility compatibility(PackType packType) {
+            return PackCompatibility.forFormat(this.format, packType);
+        }
     }
 
     public enum Position {
         TOP,
         BOTTOM;
 
-        public <T> int insert(List<T> list, T object, Function<T, Pack> function, boolean bl) {
-            Pack.Position position = bl ? this.opposite() : this;
+        public <T> int insert(List<T> list, T element, Function<T, Pack> packFactory, boolean flipPosition) {
+            Pack.Position position = flipPosition ? this.opposite() : this;
             if (position == BOTTOM) {
                 int i;
                 for (i = 0; i < list.size(); i++) {
-                    Pack pack = function.apply(list.get(i));
+                    Pack pack = packFactory.apply(list.get(i));
                     if (!pack.isFixedPosition() || pack.getDefaultPosition() != this) {
                         break;
                     }
                 }
 
-                list.add(i, object);
+                list.add(i, element);
                 return i;
             } else {
                 int j;
                 for (j = list.size() - 1; j >= 0; j--) {
-                    Pack pack2 = function.apply(list.get(j));
+                    Pack pack2 = packFactory.apply(list.get(j));
                     if (!pack2.isFixedPosition() || pack2.getDefaultPosition() != this) {
                         break;
                     }
                 }
 
-                list.add(j + 1, object);
+                list.add(j + 1, element);
                 return j + 1;
             }
         }
@@ -191,6 +198,11 @@ public class Pack {
         public Pack.Position opposite() {
             return this == TOP ? BOTTOM : TOP;
         }
+    }
+
+    @FunctionalInterface
+    public interface ResourcesSupplier {
+        PackResources open(String id);
     }
 }
 

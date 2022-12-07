@@ -2,28 +2,31 @@ package net.minecraft.data.info;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import java.io.IOException;
 import java.nio.file.Path;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 
 public class RegistryDumpReport implements DataProvider {
-    private final DataGenerator generator;
+    private final PackOutput output;
 
-    public RegistryDumpReport(DataGenerator generator) {
-        this.generator = generator;
+    public RegistryDumpReport(PackOutput output) {
+        this.output = output;
     }
 
     @Override
-    public void run(CachedOutput output) throws IOException {
+    public CompletableFuture<?> run(CachedOutput output) {
         JsonObject jsonObject = new JsonObject();
-        Registry.REGISTRY.holders().forEach(reference -> jsonObject.add(reference.key().location().toString(), dumpRegistry((Registry<?>)reference.value())));
-        Path path = this.generator.getOutputFolder(DataGenerator.Target.REPORTS).resolve("registries.json");
-        DataProvider.saveStable(output, jsonObject, path);
+        BuiltInRegistries.REGISTRY
+            .holders()
+            .forEach(reference -> jsonObject.add(reference.key().location().toString(), dumpRegistry((Registry<?>)reference.value())));
+        Path path = this.output.getOutputFolder(PackOutput.Target.REPORTS).resolve("registries.json");
+        return DataProvider.saveStable(output, jsonObject, path);
     }
 
     private static <T> JsonElement dumpRegistry(Registry<T> registry) {
@@ -33,7 +36,7 @@ public class RegistryDumpReport implements DataProvider {
             jsonObject.addProperty("default", resourceLocation.toString());
         }
 
-        int i = Registry.REGISTRY.getId(registry);
+        int i = BuiltInRegistries.REGISTRY.getId(registry);
         jsonObject.addProperty("protocol_id", i);
         JsonObject jsonObject2 = new JsonObject();
         registry.holders().forEach(reference -> {
@@ -51,7 +54,7 @@ public class RegistryDumpReport implements DataProvider {
      * Gets a name for this provider, to use in logging.
      */
     @Override
-    public String getName() {
+    public final String getName() {
         return "Registry Dump";
     }
 }

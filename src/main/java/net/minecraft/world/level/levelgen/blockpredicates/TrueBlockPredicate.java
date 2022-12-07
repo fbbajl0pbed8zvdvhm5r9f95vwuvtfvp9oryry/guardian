@@ -11,7 +11,7 @@ class TrueBlockPredicate implements BlockPredicate {
     private TrueBlockPredicate() {
     }
 
-    public boolean test(WorldGenLevel worldGenLevel, BlockPos blockPos) {
+    public boolean test(WorldGenLevel level, BlockPos pos) {
         return true;
     }
 

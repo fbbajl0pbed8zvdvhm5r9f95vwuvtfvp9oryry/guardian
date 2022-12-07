@@ -20,10 +20,10 @@ public class GoatHornIdFix extends ItemStackTagFix {
     }
 
     @Override
-    protected <T> Dynamic<T> fixItemStackTag(Dynamic<T> dynamic) {
-        int i = dynamic.get("SoundVariant").asInt(0);
+    protected <T> Dynamic<T> fixItemStackTag(Dynamic<T> itemStackTag) {
+        int i = itemStackTag.get("SoundVariant").asInt(0);
         String string = INSTRUMENTS[i >= 0 && i < INSTRUMENTS.length ? i : 0];
-        return dynamic.remove("SoundVariant").set("instrument", dynamic.createString(string));
+        return itemStackTag.remove("SoundVariant").set("instrument", itemStackTag.createString(string));
     }
 }
 

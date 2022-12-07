@@ -50,7 +50,7 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
         this.renderArmorPiece(matrixStack, buffer, livingEntity, EquipmentSlot.HEAD, packedLight, this.getArmorModel(EquipmentSlot.HEAD));
     }
 
-    private void renderArmorPiece(PoseStack poseStack, MultiBufferSource buffer, T livingEntity, EquipmentSlot slot, int i, A model) {
+    private void renderArmorPiece(PoseStack poseStack, MultiBufferSource buffer, T livingEntity, EquipmentSlot slot, int packedLight, A model) {
         ItemStack itemStack = livingEntity.getItemBySlot(slot);
         if (itemStack.getItem() instanceof ArmorItem) {
             ArmorItem armorItem = (ArmorItem)itemStack.getItem();
@@ -60,14 +60,14 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
                 boolean bl = this.usesInnerModel(slot);
                 boolean bl2 = itemStack.hasFoil();
                 if (armorItem instanceof DyeableArmorItem) {
-                    int j = ((DyeableArmorItem)armorItem).getColor(itemStack);
-                    float f = (j >> 16 & 0xFF) / 255.0F;
-                    float g = (j >> 8 & 0xFF) / 255.0F;
-                    float h = (j & 0xFF) / 255.0F;
-                    this.renderModel(poseStack, buffer, i, armorItem, bl2, model, bl, f, g, h, null);
-                    this.renderModel(poseStack, buffer, i, armorItem, bl2, model, bl, 1.0F, 1.0F, 1.0F, "overlay");
+                    int i = ((DyeableArmorItem)armorItem).getColor(itemStack);
+                    float f = (i >> 16 & 0xFF) / 255.0F;
+                    float g = (i >> 8 & 0xFF) / 255.0F;
+                    float h = (i & 0xFF) / 255.0F;
+                    this.renderModel(poseStack, buffer, packedLight, armorItem, bl2, model, bl, f, g, h, null);
+                    this.renderModel(poseStack, buffer, packedLight, armorItem, bl2, model, bl, 1.0F, 1.0F, 1.0F, "overlay");
                 } else {
-                    this.renderModel(poseStack, buffer, i, armorItem, bl2, model, bl, 1.0F, 1.0F, 1.0F, null);
+                    this.renderModel(poseStack, buffer, packedLight, armorItem, bl2, model, bl, 1.0F, 1.0F, 1.0F, null);
                 }
             }
         }
@@ -99,20 +99,20 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
     private void renderModel(
         PoseStack poseStack,
         MultiBufferSource buffer,
-        int i,
+        int packedLight,
         ArmorItem armorItem,
-        boolean bl,
+        boolean withGlint,
         A model,
-        boolean bl2,
-        float f,
-        float g,
-        float h,
-        @Nullable String string
+        boolean layer2,
+        float red,
+        float green,
+        float blue,
+        @Nullable String armorSuffix
     ) {
         VertexConsumer vertexConsumer = ItemRenderer.getArmorFoilBuffer(
-            buffer, RenderType.armorCutoutNoCull(this.getArmorLocation(armorItem, bl2, string)), false, bl
+            buffer, RenderType.armorCutoutNoCull(this.getArmorLocation(armorItem, layer2, armorSuffix)), false, withGlint
         );
-        model.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, f, g, h, 1.0F);
+        model.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, red, green, blue, 1.0F);
     }
 
     private A getArmorModel(EquipmentSlot slot) {
@@ -123,14 +123,14 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
         return slot == EquipmentSlot.LEGS;
     }
 
-    private ResourceLocation getArmorLocation(ArmorItem armorItem, boolean bl, @Nullable String string) {
-        String string2 = "textures/models/armor/"
+    private ResourceLocation getArmorLocation(ArmorItem armorItem, boolean layer2, @Nullable String suffix) {
+        String string = "textures/models/armor/"
             + armorItem.getMaterial().getName()
             + "_layer_"
-            + (bl ? 2 : 1)
-            + (string == null ? "" : "_" + string)
+            + (layer2 ? 2 : 1)
+            + (suffix == null ? "" : "_" + suffix)
             + ".png";
-        return ARMOR_LOCATION_CACHE.computeIfAbsent(string2, ResourceLocation::new);
+        return ARMOR_LOCATION_CACHE.computeIfAbsent(string, ResourceLocation::new);
     }
 }
 

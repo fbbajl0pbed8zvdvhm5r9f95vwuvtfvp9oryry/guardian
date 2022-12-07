@@ -47,20 +47,22 @@ public class LootTable {
     }
 
     /**
-     * Create a wrapped Consumer which will split stacks according to their maximum stack size before passing them on to the given stackConsumer.
+     * Create a wrapped {@link Consumer} which will split stacks according to their maximum stack size before passing them on to the given {@code stackConsumer}.
      */
-    public static Consumer<ItemStack> createStackSplitter(Consumer<ItemStack> stackConsumer) {
+    public static Consumer<ItemStack> createStackSplitter(LootContext context, Consumer<ItemStack> stackConsumer) {
         return itemStack -> {
-            if (itemStack.getCount() < itemStack.getMaxStackSize()) {
-                stackConsumer.accept(itemStack);
-            } else {
-                int i = itemStack.getCount();
+            if (itemStack.isItemEnabled(context.getLevel().enabledFeatures())) {
+                if (itemStack.getCount() < itemStack.getMaxStackSize()) {
+                    stackConsumer.accept(itemStack);
+                } else {
+                    int i = itemStack.getCount();
 
-                while (i > 0) {
-                    ItemStack itemStack2 = itemStack.copy();
-                    itemStack2.setCount(Math.min(itemStack.getMaxStackSize(), i));
-                    i -= itemStack2.getCount();
-                    stackConsumer.accept(itemStack2);
+                    while (i > 0) {
+                        ItemStack itemStack2 = itemStack.copy();
+                        itemStack2.setCount(Math.min(itemStack.getMaxStackSize(), i));
+                        i -= itemStack2.getCount();
+                        stackConsumer.accept(itemStack2);
+                    }
                 }
             }
         };
@@ -87,7 +89,7 @@ public class LootTable {
      * Generate random items to the given Consumer, ensuring they do not exceed their maximum stack size.
      */
     public void getRandomItems(LootContext contextData, Consumer<ItemStack> stacksOut) {
-        this.getRandomItemsRaw(contextData, createStackSplitter(stacksOut));
+        this.getRandomItemsRaw(contextData, createStackSplitter(contextData, stacksOut));
     }
 
     /**

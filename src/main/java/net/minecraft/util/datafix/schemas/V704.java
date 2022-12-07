@@ -138,8 +138,8 @@ public class V704 extends Schema {
     });
     protected static final HookFunction ADD_NAMES = new HookFunction() {
         @Override
-        public <T> T apply(DynamicOps<T> dynamicOps, T object) {
-            return V99.addNames(new Dynamic<>(dynamicOps, object), V704.ITEM_TO_BLOCKENTITY, "ArmorStand");
+        public <T> T apply(DynamicOps<T> ops, T value) {
+            return V99.addNames(new Dynamic<>(ops, value), V704.ITEM_TO_BLOCKENTITY, "ArmorStand");
         }
     };
 
@@ -152,10 +152,10 @@ public class V704 extends Schema {
     }
 
     @Override
-    public Type<?> getChoiceType(TypeReference typeReference, String string) {
-        return Objects.equals(typeReference.typeName(), References.BLOCK_ENTITY.typeName())
-            ? super.getChoiceType(typeReference, NamespacedSchema.ensureNamespaced(string))
-            : super.getChoiceType(typeReference, string);
+    public Type<?> getChoiceType(TypeReference type, String choiceName) {
+        return Objects.equals(type.typeName(), References.BLOCK_ENTITY.typeName())
+            ? super.getChoiceType(type, NamespacedSchema.ensureNamespaced(choiceName))
+            : super.getChoiceType(type, choiceName);
     }
 
     @Override

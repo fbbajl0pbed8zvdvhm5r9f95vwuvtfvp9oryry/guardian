@@ -13,6 +13,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -44,7 +45,6 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.behavior.StartAttacking;
 import net.minecraft.world.entity.ai.behavior.warden.SonicBoom;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
@@ -109,9 +109,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
 
     public Warden(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
-        this.dynamicGameEventListener = new DynamicGameEventListener<>(
-            new VibrationListener(new EntityPositionSource(this, this.getEyeHeight()), 16, this, null, 0.0F, 0)
-        );
+        this.dynamicGameEventListener = new DynamicGameEventListener<>(new VibrationListener(new EntityPositionSource(this, this.getEyeHeight()), 16, this));
         this.xpReward = 5;
         this.getNavigation().setCanFloat(true);
         this.setPathfindingMalus(BlockPathTypes.UNPASSABLE_RAIL, 0.0F);
@@ -123,7 +121,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
     }
 
     @Override
-    public Packet<?> getAddEntityPacket() {
+    public Packet<ClientGamePacketListener> getAddEntityPacket() {
         return new ClientboundAddEntityPacket(this, this.hasPose(Pose.EMERGING) ? 1 : 0);
     }
 
@@ -549,7 +547,8 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
 
     public void setAttackTarget(LivingEntity attackTarget) {
         this.getBrain().eraseMemory(MemoryModuleType.ROAR_TARGET);
-        StartAttacking.setAttackTarget(this, attackTarget);
+        this.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, attackTarget);
+        this.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
         SonicBoom.setCooldown(this, 200);
     }
 
@@ -585,8 +584,6 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
                 && !this.getBrain().hasMemoryValue(MemoryModuleType.VIBRATION_COOLDOWN)
                 && !this.isDiggingOrEmerging()
                 && level.getWorldBorder().isWithinBounds(pos)
-                && !this.isRemoved()
-                && this.level == level
             ? !(context.sourceEntity() instanceof LivingEntity livingEntity && !this.canTargetEntity(livingEntity))
             : false;
     }

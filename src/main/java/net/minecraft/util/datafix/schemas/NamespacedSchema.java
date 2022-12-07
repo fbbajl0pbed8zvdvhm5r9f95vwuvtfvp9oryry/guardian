@@ -12,12 +12,12 @@ import net.minecraft.resources.ResourceLocation;
 public class NamespacedSchema extends Schema {
     public static final PrimitiveCodec<String> NAMESPACED_STRING_CODEC = new PrimitiveCodec<String>() {
         @Override
-        public <T> DataResult<String> read(DynamicOps<T> dynamicOps, T object) {
-            return dynamicOps.getStringValue(object).map(NamespacedSchema::ensureNamespaced);
+        public <T> DataResult<String> read(DynamicOps<T> ops, T value) {
+            return ops.getStringValue(value).map(NamespacedSchema::ensureNamespaced);
         }
 
-        public <T> T write(DynamicOps<T> dynamicOps, String string) {
-            return dynamicOps.createString(string);
+        public <T> T write(DynamicOps<T> ops, String value) {
+            return ops.createString(value);
         }
 
         @Override

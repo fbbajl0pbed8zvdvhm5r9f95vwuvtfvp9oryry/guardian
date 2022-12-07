@@ -51,23 +51,18 @@ public class EditGameRulesScreen extends Screen {
 
     @Override
     protected void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
-        super.init();
         this.rules = new EditGameRulesScreen.RuleList(this.gameRules);
         this.addWidget(this.rules);
-        this.addRenderableWidget(
-            new Button(this.width / 2 - 155 + 160, this.height - 29, 150, 20, CommonComponents.GUI_CANCEL, button -> this.exitCallback.accept(Optional.empty()))
-        );
         this.doneButton = this.addRenderableWidget(
-            new Button(
-                this.width / 2 - 155, this.height - 29, 150, 20, CommonComponents.GUI_DONE, button -> this.exitCallback.accept(Optional.of(this.gameRules))
-            )
+            Button.builder(CommonComponents.GUI_DONE, button -> this.exitCallback.accept(Optional.of(this.gameRules)))
+                .bounds(this.width / 2 - 155, this.height - 29, 150, 20)
+                .build()
         );
-    }
-
-    @Override
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
+        this.addRenderableWidget(
+            Button.builder(CommonComponents.GUI_CANCEL, button -> this.exitCallback.accept(Optional.empty()))
+                .bounds(this.width / 2 - 155 + 160, this.height - 29, 150, 20)
+                .build()
+        );
     }
 
     @Override
@@ -81,13 +76,6 @@ public class EditGameRulesScreen extends Screen {
         this.rules.render(poseStack, mouseX, mouseY, partialTick);
         drawCenteredString(poseStack, this.font, this.title, this.width / 2, 20, 16777215);
         super.render(poseStack, mouseX, mouseY, partialTick);
-        if (this.tooltip != null) {
-            this.renderTooltip(poseStack, this.tooltip, mouseX, mouseY);
-        }
-    }
-
-    void setTooltip(@Nullable List<FormattedCharSequence> tooltip) {
-        this.tooltip = tooltip;
     }
 
     private void updateDoneButton() {
@@ -122,8 +110,8 @@ public class EditGameRulesScreen extends Screen {
             PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
         ) {
             this.renderLabel(poseStack, top, left);
-            this.checkbox.x = left + width - 45;
-            this.checkbox.y = top;
+            this.checkbox.setX(left + width - 45);
+            this.checkbox.setY(top);
             this.checkbox.render(poseStack, mouseX, mouseY, partialTick);
         }
     }
@@ -226,8 +214,8 @@ public class EditGameRulesScreen extends Screen {
             PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
         ) {
             this.renderLabel(poseStack, top, left);
-            this.input.x = left + width - 44;
-            this.input.y = top;
+            this.input.setX(left + width - 44);
+            this.input.setY(top);
             this.input.render(poseStack, mouseX, mouseY, partialTick);
         }
     }
@@ -319,8 +307,8 @@ public class EditGameRulesScreen extends Screen {
         public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
             super.render(poseStack, mouseX, mouseY, partialTick);
             EditGameRulesScreen.RuleEntry ruleEntry = this.getHovered();
-            if (ruleEntry != null) {
-                EditGameRulesScreen.this.setTooltip(ruleEntry.tooltip);
+            if (ruleEntry != null && ruleEntry.tooltip != null) {
+                EditGameRulesScreen.this.setTooltipForNextRenderPass(ruleEntry.tooltip);
             }
         }
     }

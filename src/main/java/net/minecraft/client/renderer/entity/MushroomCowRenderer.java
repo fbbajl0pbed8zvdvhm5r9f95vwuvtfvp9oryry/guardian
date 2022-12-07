@@ -27,7 +27,7 @@ public class MushroomCowRenderer extends MobRenderer<MushroomCow, CowModel<Mushr
      * Returns the location of an entity's texture.
      */
     public ResourceLocation getTextureLocation(MushroomCow entity) {
-        return TEXTURES.get(entity.getMushroomType());
+        return TEXTURES.get(entity.getVariant());
     }
 }
 

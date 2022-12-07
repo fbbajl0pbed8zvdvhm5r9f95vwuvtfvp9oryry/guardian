@@ -14,7 +14,6 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -74,17 +73,23 @@ public class WardenSpawnTracker {
             list.add(player);
         }
 
-        if (list.stream().anyMatch(serverPlayer -> serverPlayer.getWardenSpawnTracker().onCooldown())) {
+        if (list.stream().anyMatch(serverPlayer -> serverPlayer.getWardenSpawnTracker().map(WardenSpawnTracker::onCooldown).orElse(false))) {
             return OptionalInt.empty();
+        } else {
+            Optional<WardenSpawnTracker> optional = list.stream()
+                .flatMap(serverPlayer -> serverPlayer.getWardenSpawnTracker().stream())
+                .max(Comparator.comparingInt(WardenSpawnTracker::getWarningLevel));
+            if (optional.isPresent()) {
+                WardenSpawnTracker wardenSpawnTracker = optional.get();
+                wardenSpawnTracker.increaseWarningLevel();
+                list.forEach(
+                    serverPlayer -> serverPlayer.getWardenSpawnTracker().ifPresent(wardenSpawnTracker2 -> wardenSpawnTracker2.copyData(wardenSpawnTracker))
+                );
+                return OptionalInt.of(wardenSpawnTracker.warningLevel);
+            } else {
+                return OptionalInt.empty();
+            }
         }
-
-        Optional<WardenSpawnTracker> optional = list.stream()
-            .map(Player::getWardenSpawnTracker)
-            .max(Comparator.comparingInt(wardenSpawnTrackerx -> wardenSpawnTrackerx.warningLevel));
-        WardenSpawnTracker wardenSpawnTracker = optional.get();
-        wardenSpawnTracker.increaseWarningLevel();
-        list.forEach(serverPlayer -> serverPlayer.getWardenSpawnTracker().copyData(wardenSpawnTracker));
-        return OptionalInt.of(wardenSpawnTracker.warningLevel);
     }
 
     private boolean onCooldown() {

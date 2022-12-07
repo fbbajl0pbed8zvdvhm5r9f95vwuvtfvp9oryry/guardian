@@ -88,7 +88,7 @@ public class PrepareRamNearestTarget<E extends PathfinderMob> extends Behavior<E
     }
 
     protected void tick(ServerLevel level, E owner, long gameTime) {
-        if (this.ramCandidate.isPresent()) {
+        if (!this.ramCandidate.isEmpty()) {
             owner.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(this.ramCandidate.get().getStartPosition(), this.walkSpeed, 0));
             owner.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(this.ramCandidate.get().getTarget(), true));
             boolean bl = !this.ramCandidate.get().getTarget().blockPosition().equals(this.ramCandidate.get().getTargetPosition());
@@ -100,13 +100,13 @@ public class PrepareRamNearestTarget<E extends PathfinderMob> extends Behavior<E
                 BlockPos blockPos = owner.blockPosition();
                 if (blockPos.equals(this.ramCandidate.get().getStartPosition())) {
                     level.broadcastEntityEvent(owner, (byte)58);
-                    if (!this.reachedRamPositionTimestamp.isPresent()) {
+                    if (this.reachedRamPositionTimestamp.isEmpty()) {
                         this.reachedRamPositionTimestamp = Optional.of(gameTime);
                     }
 
                     if (gameTime - this.reachedRamPositionTimestamp.get() >= this.ramPrepareTime) {
                         owner.getBrain().setMemory(MemoryModuleType.RAM_TARGET, this.getEdgeOfBlock(blockPos, this.ramCandidate.get().getTargetPosition()));
-                        level.playSound(null, owner, this.getPrepareRamSound.apply(owner), SoundSource.HOSTILE, 1.0F, owner.getVoicePitch());
+                        level.playSound(null, owner, this.getPrepareRamSound.apply(owner), SoundSource.NEUTRAL, 1.0F, owner.getVoicePitch());
                         this.ramCandidate = Optional.empty();
                     }
                 }

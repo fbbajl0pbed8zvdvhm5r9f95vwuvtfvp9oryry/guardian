@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.DrownedModel;
@@ -38,7 +38,7 @@ public class DrownedRenderer extends AbstractZombieRenderer<Drowned, DrownedMode
         super.setupRotations(entityLiving, matrixStack, ageInTicks, rotationYaw, partialTicks);
         float f = entityLiving.getSwimAmount(partialTicks);
         if (f > 0.0F) {
-            matrixStack.mulPose(Vector3f.XP.rotationDegrees(Mth.lerp(f, entityLiving.getXRot(), -10.0F - entityLiving.getXRot())));
+            matrixStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(f, entityLiving.getXRot(), -10.0F - entityLiving.getXRot())));
         }
     }
 }

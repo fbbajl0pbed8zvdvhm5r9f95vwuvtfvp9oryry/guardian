@@ -29,12 +29,15 @@ import java.util.stream.Stream;
 import net.minecraft.FileUtil;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import org.apache.commons.io.IOUtils;
@@ -51,11 +54,16 @@ public class StructureTemplateManager {
     private ResourceManager resourceManager;
     private final Path generatedDir;
     private final List<StructureTemplateManager.Source> sources;
+    private final HolderGetter<Block> blockLookup;
+    private static final FileToIdConverter LISTER = new FileToIdConverter("structures", ".nbt");
 
-    public StructureTemplateManager(ResourceManager resourceManager, LevelStorageSource.LevelStorageAccess levelStorageAccess, DataFixer fixerUpper) {
+    public StructureTemplateManager(
+        ResourceManager resourceManager, LevelStorageSource.LevelStorageAccess levelStorageAccess, DataFixer fixerUpper, HolderGetter<Block> blockLookup
+    ) {
         this.resourceManager = resourceManager;
         this.fixerUpper = fixerUpper;
         this.generatedDir = levelStorageAccess.getLevelPath(LevelResource.GENERATED_DIR).normalize();
+        this.blockLookup = blockLookup;
         Builder<StructureTemplateManager.Source> builder = ImmutableList.builder();
         builder.add(new StructureTemplateManager.Source(this::loadFromGenerated, this::listGenerated));
         if (SharedConstants.IS_RUNNING_IN_IDE) {
@@ -105,21 +113,12 @@ public class StructureTemplateManager {
     }
 
     private Optional<StructureTemplate> loadFromResource(ResourceLocation id) {
-        ResourceLocation resourceLocation = new ResourceLocation(id.getNamespace(), "structures/" + id.getPath() + ".nbt");
+        ResourceLocation resourceLocation = LISTER.idToFile(id);
         return this.load(() -> this.resourceManager.open(resourceLocation), throwable -> LOGGER.error("Couldn't load structure {}", id, throwable));
     }
 
     private Stream<ResourceLocation> listResources() {
-        return this.resourceManager
-            .listResources("structures", resourceLocation -> true)
-            .keySet()
-            .stream()
-            .map(
-                resourceLocation -> new ResourceLocation(
-                    resourceLocation.getNamespace(),
-                    resourceLocation.getPath().substring("structures".length() + 1, resourceLocation.getPath().length() - ".nbt".length())
-                )
-            );
+        return LISTER.listMatchingResources(this.resourceManager).keySet().stream().map(LISTER::fileToId);
     }
 
     private Optional<StructureTemplate> loadFromTestStructures(ResourceLocation id) {
@@ -178,8 +177,8 @@ public class StructureTemplateManager {
         }
     }
 
-    private String relativize(Path path, Path path2) {
-        return path.relativize(path2).toString().replace(File.separator, "/");
+    private String relativize(Path root, Path path) {
+        return root.relativize(path).toString().replace(File.separator, "/");
     }
 
     private Optional<StructureTemplate> loadFromSnbt(ResourceLocation resourceLocation, Path path) {
@@ -222,7 +221,7 @@ public class StructureTemplateManager {
         }
 
         StructureTemplate structureTemplate = new StructureTemplate();
-        structureTemplate.load(NbtUtils.update(this.fixerUpper, DataFixTypes.STRUCTURE, nbt, nbt.getInt("DataVersion")));
+        structureTemplate.load(this.blockLookup, NbtUtils.update(this.fixerUpper, DataFixTypes.STRUCTURE, nbt, nbt.getInt("DataVersion")));
         return structureTemplate;
     }
 

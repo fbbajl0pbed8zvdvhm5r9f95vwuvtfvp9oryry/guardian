@@ -4,6 +4,7 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Ordering;
 import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -11,7 +12,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.datafixers.util.Pair;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -55,6 +56,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
@@ -174,8 +176,9 @@ public class Gui extends GuiComponent {
     }
 
     public void render(PoseStack poseStack, float partialTick) {
-        this.screenWidth = this.minecraft.getWindow().getGuiScaledWidth();
-        this.screenHeight = this.minecraft.getWindow().getGuiScaledHeight();
+        Window window = this.minecraft.getWindow();
+        this.screenWidth = window.getGuiScaledWidth();
+        this.screenHeight = window.getGuiScaledHeight();
         Font font = this.getFont();
         RenderSystem.enableBlend();
         if (Minecraft.useFancyGraphics()) {
@@ -235,8 +238,9 @@ public class Gui extends GuiComponent {
             this.renderVehicleHealth(poseStack);
             RenderSystem.disableBlend();
             int i = this.screenWidth / 2 - 91;
-            if (this.minecraft.player.isRidingJumpable()) {
-                this.renderJumpMeter(poseStack, i);
+            PlayerRideableJumping playerRideableJumping = this.minecraft.player.jumpableVehicle();
+            if (playerRideableJumping != null) {
+                this.renderJumpMeter(playerRideableJumping, poseStack, i);
             } else if (this.minecraft.gameMode.hasExperience()) {
                 this.renderExperienceBar(poseStack, i);
             }
@@ -284,7 +288,7 @@ public class Gui extends GuiComponent {
 
                 if (m > 8) {
                     poseStack.pushPose();
-                    poseStack.translate(this.screenWidth / 2, this.screenHeight - 68, 0.0);
+                    poseStack.translate(this.screenWidth / 2, this.screenHeight - 68, 0.0F);
                     RenderSystem.enableBlend();
                     RenderSystem.defaultBlendFunc();
                     int n = 16777215;
@@ -319,7 +323,7 @@ public class Gui extends GuiComponent {
                 r = Mth.clamp(r, 0, 255);
                 if (r > 8) {
                     poseStack.pushPose();
-                    poseStack.translate(this.screenWidth / 2, this.screenHeight / 2, 0.0);
+                    poseStack.translate(this.screenWidth / 2, this.screenHeight / 2, 0.0F);
                     RenderSystem.enableBlend();
                     RenderSystem.defaultBlendFunc();
                     poseStack.pushPose();
@@ -363,15 +367,14 @@ public class Gui extends GuiComponent {
 
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
-            poseStack.pushPose();
-            poseStack.translate(0.0, this.screenHeight - 48, 0.0);
+            int x = Mth.floor(this.minecraft.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth());
+            int y = Mth.floor(this.minecraft.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
             this.minecraft.getProfiler().push("chat");
-            this.chat.render(poseStack, this.tickCount);
+            this.chat.render(poseStack, this.tickCount, x, y);
             this.minecraft.getProfiler().pop();
-            poseStack.popPose();
             objective2 = scoreboard.getDisplayObjective(0);
             if (!this.minecraft.options.keyPlayerList.isDown()
-                || this.minecraft.isLocalServer() && this.minecraft.player.connection.getOnlinePlayers().size() <= 1 && objective2 == null) {
+                || this.minecraft.isLocalServer() && this.minecraft.player.connection.getListedOnlinePlayers().size() <= 1 && objective2 == null) {
                 this.tabList.setVisible(false);
             } else {
                 this.tabList.setVisible(true);
@@ -401,8 +404,8 @@ public class Gui extends GuiComponent {
                     PoseStack poseStack2 = RenderSystem.getModelViewStack();
                     poseStack2.pushPose();
                     poseStack2.translate(this.screenWidth / 2, this.screenHeight / 2, this.getBlitOffset());
-                    poseStack2.mulPose(Vector3f.XN.rotationDegrees(camera.getXRot()));
-                    poseStack2.mulPose(Vector3f.YP.rotationDegrees(camera.getYRot()));
+                    poseStack2.mulPose(Axis.XN.rotationDegrees(camera.getXRot()));
+                    poseStack2.mulPose(Axis.YP.rotationDegrees(camera.getYRot()));
                     poseStack2.scale(-1.0F, -1.0F, -1.0F);
                     RenderSystem.applyModelViewMatrix();
                     RenderSystem.renderCrosshair(10);
@@ -504,7 +507,7 @@ public class Gui extends GuiComponent {
                     int o = l;
                     float g = f;
                     list.add(() -> {
-                        RenderSystem.setShaderTexture(0, textureAtlasSprite.atlas().location());
+                        RenderSystem.setShaderTexture(0, textureAtlasSprite.atlasLocation());
                         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, g);
                         blit(poseStack, n + 3, o + 3, this.getBlitOffset(), 18, 18, textureAtlasSprite);
                     });
@@ -580,7 +583,7 @@ public class Gui extends GuiComponent {
         }
     }
 
-    public void renderJumpMeter(PoseStack poseStack, int x) {
+    public void renderJumpMeter(PlayerRideableJumping rideable, PoseStack poseStack, int x) {
         this.minecraft.getProfiler().push("jumpBar");
         RenderSystem.setShaderTexture(0, GuiComponent.GUI_ICONS_LOCATION);
         float f = this.minecraft.player.getJumpRidingScale();
@@ -588,7 +591,9 @@ public class Gui extends GuiComponent {
         int j = (int)(f * 183.0F);
         int k = this.screenHeight - 32 + 3;
         this.blit(poseStack, x, k, 0, 84, 182, 5);
-        if (j > 0) {
+        if (rideable.getJumpCooldown() > 0) {
+            this.blit(poseStack, x, k, 0, 74, 182, 5);
+        } else if (j > 0) {
             this.blit(poseStack, x, k, 0, 89, j, 5);
         }
 
@@ -875,51 +880,63 @@ public class Gui extends GuiComponent {
         }
     }
 
-    private void renderHearts(PoseStack poseStack, Player player, int x, int y, int height, int i, float f, int j, int k, int l, boolean bl) {
+    private void renderHearts(
+        PoseStack poseStack,
+        Player player,
+        int x,
+        int y,
+        int height,
+        int offsetHeartIndex,
+        float maxHealth,
+        int currentHealth,
+        int displayHealth,
+        int absorptionAmount,
+        boolean renderHighlight
+    ) {
         Gui.HeartType heartType = Gui.HeartType.forPlayer(player);
-        int m = 9 * (player.level.getLevelData().isHardcore() ? 5 : 0);
-        int n = Mth.ceil(f / 2.0);
-        int o = Mth.ceil(l / 2.0);
-        int p = n * 2;
+        int i = 9 * (player.level.getLevelData().isHardcore() ? 5 : 0);
+        int j = Mth.ceil(maxHealth / 2.0);
+        int k = Mth.ceil(absorptionAmount / 2.0);
+        int l = j * 2;
 
-        for (int q = n + o - 1; q >= 0; q--) {
-            int r = q / 10;
-            int s = q % 10;
-            int t = x + s * 8;
-            int u = y - r * height;
-            if (j + l <= 4) {
-                u += this.random.nextInt(2);
+        for (int m = j + k - 1; m >= 0; m--) {
+            int n = m / 10;
+            int o = m % 10;
+            int p = x + o * 8;
+            int q = y - n * height;
+            if (currentHealth + absorptionAmount <= 4) {
+                q += this.random.nextInt(2);
             }
 
-            if (q < n && q == i) {
-                u -= 2;
+            if (m < j && m == offsetHeartIndex) {
+                q -= 2;
             }
 
-            this.renderHeart(poseStack, Gui.HeartType.CONTAINER, t, u, m, bl, false);
-            int v = q * 2;
-            boolean bl2 = q >= n;
-            if (bl2) {
-                int w = v - p;
-                if (w < l) {
-                    boolean bl3 = w + 1 == l;
-                    this.renderHeart(poseStack, heartType == Gui.HeartType.WITHERED ? heartType : Gui.HeartType.ABSORBING, t, u, m, false, bl3);
+            this.renderHeart(poseStack, Gui.HeartType.CONTAINER, p, q, i, renderHighlight, false);
+            int r = m * 2;
+            boolean bl = m >= j;
+            if (bl) {
+                int s = r - l;
+                if (s < absorptionAmount) {
+                    boolean bl2 = s + 1 == absorptionAmount;
+                    this.renderHeart(poseStack, heartType == Gui.HeartType.WITHERED ? heartType : Gui.HeartType.ABSORBING, p, q, i, false, bl2);
                 }
             }
 
-            if (bl && v < k) {
-                boolean bl4 = v + 1 == k;
-                this.renderHeart(poseStack, heartType, t, u, m, true, bl4);
+            if (renderHighlight && r < displayHealth) {
+                boolean bl3 = r + 1 == displayHealth;
+                this.renderHeart(poseStack, heartType, p, q, i, true, bl3);
             }
 
-            if (v < j) {
-                boolean bl5 = v + 1 == j;
-                this.renderHeart(poseStack, heartType, t, u, m, false, bl5);
+            if (r < currentHealth) {
+                boolean bl4 = r + 1 == currentHealth;
+                this.renderHeart(poseStack, heartType, p, q, i, false, bl4);
             }
         }
     }
 
-    private void renderHeart(PoseStack poseStack, Gui.HeartType heartType, int x, int y, int i, boolean bl, boolean bl2) {
-        this.blit(poseStack, x, y, heartType.getX(bl2, bl), i, 9, 9);
+    private void renderHeart(PoseStack poseStack, Gui.HeartType heartType, int x, int y, int i, boolean renderHighlight, boolean halfHeart) {
+        this.blit(poseStack, x, y, heartType.getX(halfHeart, renderHighlight), i, 9, 9);
     }
 
     private void renderVehicleHealth(PoseStack poseStack) {
@@ -980,7 +997,7 @@ public class Gui extends GuiComponent {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    private void renderSpyglassOverlay(float f) {
+    private void renderSpyglassOverlay(float scopeScale) {
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.defaultBlendFunc();
@@ -988,40 +1005,40 @@ public class Gui extends GuiComponent {
         RenderSystem.setShaderTexture(0, SPYGLASS_SCOPE_LOCATION);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
-        float g = Math.min(this.screenWidth, this.screenHeight);
-        float h = g;
-        float i = Math.min(this.screenWidth / g, this.screenHeight / h) * f;
-        float j = g * i;
-        float k = h * i;
-        float l = (this.screenWidth - j) / 2.0F;
-        float m = (this.screenHeight - k) / 2.0F;
+        float f = Math.min(this.screenWidth, this.screenHeight);
+        float g = f;
+        float h = Math.min(this.screenWidth / f, this.screenHeight / g) * scopeScale;
+        float i = f * h;
+        float j = g * h;
+        float k = (this.screenWidth - i) / 2.0F;
+        float l = (this.screenHeight - j) / 2.0F;
+        float m = k + i;
         float n = l + j;
-        float o = m + k;
         bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        bufferBuilder.vertex(l, o, -90.0).uv(0.0F, 1.0F).endVertex();
-        bufferBuilder.vertex(n, o, -90.0).uv(1.0F, 1.0F).endVertex();
-        bufferBuilder.vertex(n, m, -90.0).uv(1.0F, 0.0F).endVertex();
-        bufferBuilder.vertex(l, m, -90.0).uv(0.0F, 0.0F).endVertex();
+        bufferBuilder.vertex(k, n, -90.0).uv(0.0F, 1.0F).endVertex();
+        bufferBuilder.vertex(m, n, -90.0).uv(1.0F, 1.0F).endVertex();
+        bufferBuilder.vertex(m, l, -90.0).uv(1.0F, 0.0F).endVertex();
+        bufferBuilder.vertex(k, l, -90.0).uv(0.0F, 0.0F).endVertex();
         tesselator.end();
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         RenderSystem.disableTexture();
         bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         bufferBuilder.vertex(0.0, this.screenHeight, -90.0).color(0, 0, 0, 255).endVertex();
         bufferBuilder.vertex(this.screenWidth, this.screenHeight, -90.0).color(0, 0, 0, 255).endVertex();
-        bufferBuilder.vertex(this.screenWidth, o, -90.0).color(0, 0, 0, 255).endVertex();
-        bufferBuilder.vertex(0.0, o, -90.0).color(0, 0, 0, 255).endVertex();
-        bufferBuilder.vertex(0.0, m, -90.0).color(0, 0, 0, 255).endVertex();
-        bufferBuilder.vertex(this.screenWidth, m, -90.0).color(0, 0, 0, 255).endVertex();
+        bufferBuilder.vertex(this.screenWidth, n, -90.0).color(0, 0, 0, 255).endVertex();
+        bufferBuilder.vertex(0.0, n, -90.0).color(0, 0, 0, 255).endVertex();
+        bufferBuilder.vertex(0.0, l, -90.0).color(0, 0, 0, 255).endVertex();
+        bufferBuilder.vertex(this.screenWidth, l, -90.0).color(0, 0, 0, 255).endVertex();
         bufferBuilder.vertex(this.screenWidth, 0.0, -90.0).color(0, 0, 0, 255).endVertex();
         bufferBuilder.vertex(0.0, 0.0, -90.0).color(0, 0, 0, 255).endVertex();
-        bufferBuilder.vertex(0.0, o, -90.0).color(0, 0, 0, 255).endVertex();
-        bufferBuilder.vertex(l, o, -90.0).color(0, 0, 0, 255).endVertex();
-        bufferBuilder.vertex(l, m, -90.0).color(0, 0, 0, 255).endVertex();
-        bufferBuilder.vertex(0.0, m, -90.0).color(0, 0, 0, 255).endVertex();
-        bufferBuilder.vertex(n, o, -90.0).color(0, 0, 0, 255).endVertex();
-        bufferBuilder.vertex(this.screenWidth, o, -90.0).color(0, 0, 0, 255).endVertex();
-        bufferBuilder.vertex(this.screenWidth, m, -90.0).color(0, 0, 0, 255).endVertex();
-        bufferBuilder.vertex(n, m, -90.0).color(0, 0, 0, 255).endVertex();
+        bufferBuilder.vertex(0.0, n, -90.0).color(0, 0, 0, 255).endVertex();
+        bufferBuilder.vertex(k, n, -90.0).color(0, 0, 0, 255).endVertex();
+        bufferBuilder.vertex(k, l, -90.0).color(0, 0, 0, 255).endVertex();
+        bufferBuilder.vertex(0.0, l, -90.0).color(0, 0, 0, 255).endVertex();
+        bufferBuilder.vertex(m, n, -90.0).color(0, 0, 0, 255).endVertex();
+        bufferBuilder.vertex(this.screenWidth, n, -90.0).color(0, 0, 0, 255).endVertex();
+        bufferBuilder.vertex(this.screenWidth, l, -90.0).color(0, 0, 0, 255).endVertex();
+        bufferBuilder.vertex(m, l, -90.0).color(0, 0, 0, 255).endVertex();
         tesselator.end();
         RenderSystem.enableTexture();
         RenderSystem.depthMask(true);
@@ -1120,9 +1137,9 @@ public class Gui extends GuiComponent {
             if (f > 0.0F) {
                 float g = 1.0F + f / 5.0F;
                 poseStack.pushPose();
-                poseStack.translate(x + 8, y + 12, 0.0);
+                poseStack.translate(x + 8, y + 12, 0.0F);
                 poseStack.scale(1.0F / g, (g + 1.0F) / 2.0F, 1.0F);
-                poseStack.translate(-(x + 8), -(y + 12), 0.0);
+                poseStack.translate(-(x + 8), -(y + 12), 0.0F);
                 RenderSystem.applyModelViewMatrix();
             }
 
@@ -1180,6 +1197,8 @@ public class Gui extends GuiComponent {
 
             this.lastToolHighlight = itemStack;
         }
+
+        this.chat.tick();
     }
 
     private void tickAutosaveIndicator() {
@@ -1202,8 +1221,8 @@ public class Gui extends GuiComponent {
         this.animateOverlayMessageColor = animateColor;
     }
 
-    public void setChatDisabledByPlayerShown(boolean bl) {
-        this.chatDisabledByPlayerShown = bl;
+    public void setChatDisabledByPlayerShown(boolean chatDisabledByPlayerShown) {
+        this.chatDisabledByPlayerShown = chatDisabledByPlayerShown;
     }
 
     public boolean isShowingChatDisabledByPlayer() {

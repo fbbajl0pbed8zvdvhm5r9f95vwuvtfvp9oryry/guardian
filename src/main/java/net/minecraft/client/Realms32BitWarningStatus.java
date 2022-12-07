@@ -25,9 +25,9 @@ public class Realms32BitWarningStatus {
         this.minecraft = minecraft;
     }
 
-    public void showRealms32BitWarningIfNeeded(Screen screen) {
+    public void showRealms32BitWarningIfNeeded(Screen lastScreen) {
         if (!this.minecraft.is64Bit() && !this.minecraft.options.skipRealms32bitWarning && !this.warningScreenShown && this.checkForRealmsSubscription()) {
-            this.minecraft.setScreen(new Realms32bitWarningScreen(screen));
+            this.minecraft.setScreen(new Realms32bitWarningScreen(lastScreen));
             this.warningScreenShown = true;
         }
     }

@@ -3,15 +3,16 @@ package net.minecraft.client.renderer.block.model;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Either;
-import com.mojang.math.Vector3f;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.Direction;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ItemModelGenerator {
@@ -31,8 +32,8 @@ public class ItemModelGenerator {
 
             Material material = model.getMaterial(string);
             map.put(string, Either.left(material));
-            TextureAtlasSprite textureAtlasSprite = spriteGetter.apply(material);
-            list.addAll(this.processFrames(i, string, textureAtlasSprite));
+            SpriteContents spriteContents = spriteGetter.apply(material).contents();
+            list.addAll(this.processFrames(i, string, spriteContents));
         }
 
         map.put("particle", model.hasTexture("particle") ? Either.left(model.getMaterial("particle")) : map.get("layer0"));
@@ -41,7 +42,7 @@ public class ItemModelGenerator {
         return blockModel;
     }
 
-    private List<BlockElement> processFrames(int tintIndex, String texture, TextureAtlasSprite sprite) {
+    private List<BlockElement> processFrames(int tintIndex, String texture, SpriteContents sprite) {
         Map<Direction, BlockElementFace> map = Maps.newHashMap();
         map.put(Direction.SOUTH, new BlockElementFace(null, tintIndex, texture, new BlockFaceUV(new float[]{0.0F, 0.0F, 16.0F, 16.0F}, 0)));
         map.put(Direction.NORTH, new BlockElementFace(null, tintIndex, texture, new BlockFaceUV(new float[]{16.0F, 0.0F, 0.0F, 16.0F}, 0)));
@@ -51,9 +52,9 @@ public class ItemModelGenerator {
         return list;
     }
 
-    private List<BlockElement> createSideElements(TextureAtlasSprite sprite, String texture, int tintIndex) {
-        float f = sprite.getWidth();
-        float g = sprite.getHeight();
+    private List<BlockElement> createSideElements(SpriteContents sprite, String texture, int tintIndex) {
+        float f = sprite.width();
+        float g = sprite.height();
         List<BlockElement> list = Lists.newArrayList();
 
         for (ItemModelGenerator.Span span : this.getSpans(sprite)) {
@@ -139,9 +140,9 @@ public class ItemModelGenerator {
         return list;
     }
 
-    private List<ItemModelGenerator.Span> getSpans(TextureAtlasSprite sprite) {
-        int i = sprite.getWidth();
-        int j = sprite.getHeight();
+    private List<ItemModelGenerator.Span> getSpans(SpriteContents sprite) {
+        int i = sprite.width();
+        int j = sprite.height();
         List<ItemModelGenerator.Span> list = Lists.newArrayList();
         sprite.getUniqueFrames().forEach(frame -> {
             for (int k = 0; k < j; k++) {
@@ -160,15 +161,15 @@ public class ItemModelGenerator {
     private void checkTransition(
         ItemModelGenerator.SpanFacing spanFacing,
         List<ItemModelGenerator.Span> listSpans,
-        TextureAtlasSprite sprite,
+        SpriteContents contents,
         int frameIndex,
         int pixelX,
         int pixelY,
-        int spiteWidth,
+        int spriteWidth,
         int spriteHeight,
         boolean transparent
     ) {
-        boolean bl = this.isTransparent(sprite, frameIndex, pixelX + spanFacing.getXOffset(), pixelY + spanFacing.getYOffset(), spiteWidth, spriteHeight)
+        boolean bl = this.isTransparent(contents, frameIndex, pixelX + spanFacing.getXOffset(), pixelY + spanFacing.getYOffset(), spriteWidth, spriteHeight)
             && transparent;
         if (bl) {
             this.createOrExpandSpan(listSpans, spanFacing, pixelX, pixelY);
@@ -197,8 +198,8 @@ public class ItemModelGenerator {
         }
     }
 
-    private boolean isTransparent(TextureAtlasSprite sprite, int frameIndex, int pixelX, int pixelY, int spiteWidth, int spriteHeight) {
-        return pixelX >= 0 && pixelY >= 0 && pixelX < spiteWidth && pixelY < spriteHeight ? sprite.isTransparent(frameIndex, pixelX, pixelY) : true;
+    private boolean isTransparent(SpriteContents sprite, int frameIndex, int pixelX, int pixelY, int spriteWidth, int spriteHeight) {
+        return pixelX >= 0 && pixelY >= 0 && pixelX < spriteWidth && pixelY < spriteHeight ? sprite.isTransparent(frameIndex, pixelX, pixelY) : true;
     }
 
     @Environment(EnvType.CLIENT)

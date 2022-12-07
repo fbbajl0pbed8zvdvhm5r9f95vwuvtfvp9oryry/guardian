@@ -7,6 +7,7 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Keyable;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -47,8 +48,8 @@ public interface StringRepresentable {
 
     @Deprecated
     class EnumCodec<E extends Enum<E> & StringRepresentable> implements Codec<E> {
-        private Codec<E> codec;
-        private Function<String, E> resolver;
+        private final Codec<E> codec;
+        private final Function<String, E> resolver;
 
         public EnumCodec(E[] values, Function<String, E> resolver) {
             this.codec = ExtraCodecs.orCompressed(
@@ -70,6 +71,10 @@ public interface StringRepresentable {
         @Nullable
         public E byName(@Nullable String name) {
             return this.resolver.apply(name);
+        }
+
+        public E byName(@Nullable String string, E enum_) {
+            return Objects.requireNonNullElse(this.byName(string), enum_);
         }
     }
 }

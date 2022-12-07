@@ -88,7 +88,9 @@ public class RealmsResetWorldScreen extends RealmsScreen {
 
     @Override
     public void init() {
-        this.addRenderableWidget(new Button(this.width / 2 - 40, row(14) - 10, 80, 20, this.buttonTitle, button -> this.minecraft.setScreen(this.lastScreen)));
+        this.addRenderableWidget(
+            Button.builder(this.buttonTitle, button -> this.minecraft.setScreen(this.lastScreen)).bounds(this.width / 2 - 40, row(14) - 10, 80, 20).build()
+        );
         (new Thread("Realms-reset-world-fetcher") {
             @Override
             public void run() {
@@ -205,11 +207,6 @@ public class RealmsResetWorldScreen extends RealmsScreen {
     }
 
     @Override
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
-    }
-
-    @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == 256) {
             this.minecraft.setScreen(this.lastScreen);
@@ -286,14 +283,14 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         private final ResourceLocation image;
 
         public FrameButton(int x, int y, Component message, ResourceLocation image, Button.OnPress onPress) {
-            super(x, y, 60, 72, message, onPress);
+            super(x, y, 60, 72, message, onPress, DEFAULT_NARRATION);
             this.image = image;
         }
 
         @Override
         public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
             RealmsResetWorldScreen.this.drawFrame(
-                poseStack, this.x, this.y, this.getMessage(), this.image, this.isHoveredOrFocused(), this.isMouseOver(mouseX, mouseY)
+                poseStack, this.getX(), this.getY(), this.getMessage(), this.image, this.isHoveredOrFocused(), this.isMouseOver(mouseX, mouseY)
             );
         }
     }

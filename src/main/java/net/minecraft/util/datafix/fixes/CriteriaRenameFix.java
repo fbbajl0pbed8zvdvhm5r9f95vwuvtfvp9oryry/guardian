@@ -27,15 +27,15 @@ public class CriteriaRenameFix extends DataFix {
         );
     }
 
-    private Dynamic<?> fixAdvancements(Dynamic<?> dynamic) {
-        return dynamic.update(
+    private Dynamic<?> fixAdvancements(Dynamic<?> advancementData) {
+        return advancementData.update(
             this.advancementId,
-            dynamicx -> dynamicx.update(
+            dynamic -> dynamic.update(
                 "criteria",
-                dynamicxx -> dynamicxx.updateMapValues(
+                dynamicx -> dynamicx.updateMapValues(
                     pair -> pair.mapFirst(
-                        dynamicxxx -> DataFixUtils.orElse(
-                            dynamicxxx.asString().map(string -> dynamicxxx.createString(this.conversions.apply(string))).result(), dynamicxxx
+                        dynamicxx -> DataFixUtils.orElse(
+                            dynamicxx.asString().map(string -> dynamicxx.createString(this.conversions.apply(string))).result(), dynamicxx
                         )
                     )
                 )

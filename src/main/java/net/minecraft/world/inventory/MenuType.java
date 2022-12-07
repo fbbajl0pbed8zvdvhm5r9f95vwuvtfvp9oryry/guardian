@@ -1,6 +1,7 @@
 package net.minecraft.world.inventory;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
 
 public class MenuType<T extends AbstractContainerMenu> {
@@ -31,7 +32,7 @@ public class MenuType<T extends AbstractContainerMenu> {
     private final MenuType.MenuSupplier<T> constructor;
 
     private static <T extends AbstractContainerMenu> MenuType<T> register(String key, MenuType.MenuSupplier<T> factory) {
-        return Registry.register(Registry.MENU, key, new MenuType<>(factory));
+        return Registry.register(BuiltInRegistries.MENU, key, new MenuType<>(factory));
     }
 
     private MenuType(MenuType.MenuSupplier<T> constructor) {

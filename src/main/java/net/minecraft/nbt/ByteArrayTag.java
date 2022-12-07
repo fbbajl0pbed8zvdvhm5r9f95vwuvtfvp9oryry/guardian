@@ -8,12 +8,12 @@ import java.util.List;
 import org.apache.commons.lang3.ArrayUtils;
 
 public class ByteArrayTag extends CollectionTag<ByteTag> {
-    private static final int SELF_SIZE_IN_BITS = 192;
+    private static final int SELF_SIZE_IN_BYTES = 24;
     public static final TagType<ByteArrayTag> TYPE = new TagType.VariableSize<ByteArrayTag>() {
         public ByteArrayTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBits(192L);
+            nbtAccounter.accountBytes(24L);
             int j = dataInput.readInt();
-            nbtAccounter.accountBits(8L * j);
+            nbtAccounter.accountBytes(1L * j);
             byte[] bs = new byte[j];
             dataInput.readFully(bs);
             return new ByteArrayTag(bs);
@@ -67,6 +67,11 @@ public class ByteArrayTag extends CollectionTag<ByteTag> {
     public void write(DataOutput output) throws IOException {
         output.writeInt(this.data.length);
         output.write(this.data);
+    }
+
+    @Override
+    public int sizeInBytes() {
+        return 24 + 1 * this.data.length;
     }
 
     @Override

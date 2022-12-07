@@ -6,7 +6,7 @@ import java.util.function.Function;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
@@ -102,7 +102,7 @@ public abstract class TemplateStructurePiece extends StructurePiece {
                     BlockState blockState = Blocks.AIR.defaultBlockState();
 
                     try {
-                        blockState = BlockStateParser.parseForBlock(Registry.BLOCK, string, true).blockState();
+                        blockState = BlockStateParser.parseForBlock(level.holderLookup(Registries.BLOCK), string, true).blockState();
                     } catch (CommandSyntaxException commandSyntaxException) {
                         LOGGER.error("Error while parsing blockstate {} in jigsaw block @ {}", string, structureBlockInfo2.pos);
                     }

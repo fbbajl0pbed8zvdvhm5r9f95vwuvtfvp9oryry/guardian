@@ -1,26 +1,25 @@
 package net.minecraft.client.multiplayer.chat;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
-import java.util.Objects;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.PlayerChatMessage;
-import net.minecraft.network.chat.SignedMessageHeader;
+import net.minecraft.util.ExtraCodecs;
 
 @Environment(EnvType.CLIENT)
 public interface LoggedChatMessage extends LoggedChatEvent {
-    static LoggedChatMessage.Player player(GameProfile profile, Component displayName, PlayerChatMessage message, ChatTrustLevel trustLevel) {
-        return new LoggedChatMessage.Player(profile, displayName, message, trustLevel);
+    static LoggedChatMessage.Player player(GameProfile profile, PlayerChatMessage message, ChatTrustLevel trustLevel) {
+        return new LoggedChatMessage.Player(profile, message, trustLevel);
     }
 
     static LoggedChatMessage.System system(Component message, Instant timestamp) {
@@ -36,18 +35,24 @@ public interface LoggedChatMessage extends LoggedChatEvent {
     boolean canReport(UUID uuid);
 
     @Environment(EnvType.CLIENT)
-    record Player(GameProfile profile, Component displayName, PlayerChatMessage message, ChatTrustLevel trustLevel)
-        implements LoggedChatMessage,
-        LoggedChatMessageLink {
+    record Player(GameProfile profile, PlayerChatMessage message, ChatTrustLevel trustLevel) implements LoggedChatMessage {
+        public static final Codec<LoggedChatMessage.Player> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    ExtraCodecs.GAME_PROFILE.fieldOf("profile").forGetter(LoggedChatMessage.Player::profile),
+                    PlayerChatMessage.MAP_CODEC.forGetter(LoggedChatMessage.Player::message),
+                    ChatTrustLevel.CODEC.optionalFieldOf("trust_level", ChatTrustLevel.SECURE).forGetter(LoggedChatMessage.Player::trustLevel)
+                )
+                .apply(instance, LoggedChatMessage.Player::new)
+        );
         private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT);
 
         @Override
         public Component toContentComponent() {
             if (!this.message.filterMask().isEmpty()) {
-                Component component = this.message.filterMask().apply(this.message.signedContent());
-                return Objects.requireNonNullElse(component, CommonComponents.EMPTY);
+                Component component = this.message.filterMask().applyWithFormatting(this.message.signedContent());
+                return component != null ? component : Component.empty();
             } else {
-                return this.message.serverContent();
+                return this.message.decoratedContent();
             }
         }
 
@@ -55,12 +60,12 @@ public interface LoggedChatMessage extends LoggedChatEvent {
         public Component toNarrationComponent() {
             Component component = this.toContentComponent();
             Component component2 = this.getTimeComponent();
-            return Component.translatable("gui.chatSelection.message.narrate", this.displayName, component, component2);
+            return Component.translatable("gui.chatSelection.message.narrate", this.profile.getName(), component, component2);
         }
 
         public Component toHeadingComponent() {
             Component component = this.getTimeComponent();
-            return Component.translatable("gui.chatSelection.heading", this.displayName, component);
+            return Component.translatable("gui.chatSelection.heading", this.profile.getName(), component);
         }
 
         private Component getTimeComponent() {
@@ -73,28 +78,26 @@ public interface LoggedChatMessage extends LoggedChatEvent {
             return this.message.hasSignatureFrom(uuid);
         }
 
-        @Override
-        public SignedMessageHeader header() {
-            return this.message.signedHeader();
-        }
-
-        @Override
-        public byte[] bodyDigest() {
-            return this.message.signedBody().hash().asBytes();
-        }
-
-        @Override
-        public MessageSignature headerSignature() {
-            return this.message.headerSignature();
-        }
-
         public UUID profileId() {
             return this.profile.getId();
+        }
+
+        @Override
+        public LoggedChatEvent.Type type() {
+            return LoggedChatEvent.Type.PLAYER;
         }
     }
 
     @Environment(EnvType.CLIENT)
     record System(Component message, Instant timeStamp) implements LoggedChatMessage {
+        public static final Codec<LoggedChatMessage.System> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    ExtraCodecs.COMPONENT.fieldOf("message").forGetter(LoggedChatMessage.System::message),
+                    ExtraCodecs.INSTANT_ISO8601.fieldOf("time_stamp").forGetter(LoggedChatMessage.System::timeStamp)
+                )
+                .apply(instance, LoggedChatMessage.System::new)
+        );
+
         @Override
         public Component toContentComponent() {
             return this.message;
@@ -103,6 +106,11 @@ public interface LoggedChatMessage extends LoggedChatEvent {
         @Override
         public boolean canReport(UUID uuid) {
             return false;
+        }
+
+        @Override
+        public LoggedChatEvent.Type type() {
+            return LoggedChatEvent.Type.SYSTEM;
         }
     }
 }

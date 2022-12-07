@@ -3,7 +3,6 @@ package net.minecraft.world.entity.ai.village.poi;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
-import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -11,6 +10,7 @@ import java.util.Set;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.BedBlock;
@@ -67,40 +67,41 @@ public class PoiTypes {
         .flatMap(block -> block.getStateDefinition().getPossibleStates().stream())
         .collect(ImmutableSet.toImmutableSet());
     private static final Map<BlockState, Holder<PoiType>> TYPE_BY_STATE = Maps.newHashMap();
-    protected static final Set<BlockState> ALL_STATES = new ObjectOpenHashSet<>(TYPE_BY_STATE.keySet());
 
     private static Set<BlockState> getBlockStates(Block block) {
         return ImmutableSet.copyOf(block.getStateDefinition().getPossibleStates());
     }
 
     private static ResourceKey<PoiType> createKey(String name) {
-        return ResourceKey.create(Registry.POINT_OF_INTEREST_TYPE_REGISTRY, new ResourceLocation(name));
+        return ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, new ResourceLocation(name));
     }
 
     private static PoiType register(Registry<PoiType> key, ResourceKey<PoiType> value, Set<BlockState> matchingStates, int maxTickets, int validRange) {
         PoiType poiType = new PoiType(matchingStates, maxTickets, validRange);
         Registry.register(key, value, poiType);
-        registerBlockStates(key.getHolderOrThrow(value));
+        registerBlockStates(key.getHolderOrThrow(value), matchingStates);
         return poiType;
     }
 
-    private static void registerBlockStates(Holder<PoiType> holder) {
-        holder.value()
-            .matchingStates()
-            .forEach(
-                blockState -> {
-                    Holder<PoiType> holder2 = TYPE_BY_STATE.put(blockState, holder);
-                    if (holder2 != null) {
-                        throw (IllegalStateException)Util.pauseInIde(
-                            new IllegalStateException(String.format(Locale.ROOT, "%s is defined in more than one PoI type", blockState))
-                        );
-                    }
+    private static void registerBlockStates(Holder<PoiType> poi, Set<BlockState> states) {
+        states.forEach(
+            state -> {
+                Holder<PoiType> holder2 = TYPE_BY_STATE.put(state, poi);
+                if (holder2 != null) {
+                    throw (IllegalStateException)Util.pauseInIde(
+                        new IllegalStateException(String.format(Locale.ROOT, "%s is defined in more than one PoI type", state))
+                    );
                 }
-            );
+            }
+        );
     }
 
     public static Optional<Holder<PoiType>> forState(BlockState state) {
         return Optional.ofNullable(TYPE_BY_STATE.get(state));
+    }
+
+    public static boolean hasPoi(BlockState state) {
+        return TYPE_BY_STATE.containsKey(state);
     }
 
     public static PoiType bootstrap(Registry<PoiType> registry) {

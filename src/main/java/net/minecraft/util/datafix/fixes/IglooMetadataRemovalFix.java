@@ -18,11 +18,9 @@ public class IglooMetadataRemovalFix extends DataFix {
         return this.writeFixAndRead("IglooMetadataRemovalFix", type, type2, IglooMetadataRemovalFix::fixTag);
     }
 
-    private static <T> Dynamic<T> fixTag(Dynamic<T> dynamic) {
-        boolean bl = dynamic.get("Children").asStreamOpt().map(stream -> stream.allMatch(IglooMetadataRemovalFix::isIglooPiece)).result().orElse(false);
-        return bl
-            ? dynamic.set("id", dynamic.createString("Igloo")).remove("Children")
-            : dynamic.update("Children", IglooMetadataRemovalFix::removeIglooPieces);
+    private static <T> Dynamic<T> fixTag(Dynamic<T> tag) {
+        boolean bl = tag.get("Children").asStreamOpt().map(stream -> stream.allMatch(IglooMetadataRemovalFix::isIglooPiece)).result().orElse(false);
+        return bl ? tag.set("id", tag.createString("Igloo")).remove("Children") : tag.update("Children", IglooMetadataRemovalFix::removeIglooPieces);
     }
 
     private static <T> Dynamic<T> removeIglooPieces(Dynamic<T> dynamic) {

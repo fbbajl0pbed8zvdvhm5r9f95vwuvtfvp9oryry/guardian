@@ -155,5 +155,9 @@ public class GroundPathNavigation extends PathNavigation {
     public void setAvoidSun(boolean avoidSun) {
         this.avoidSun = avoidSun;
     }
+
+    public void setCanWalkOverFences(boolean bl) {
+        this.nodeEvaluator.setCanWalkOverFences(bl);
+    }
 }
 

@@ -16,8 +16,6 @@ import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 public class SkeletonHorse extends AbstractHorse {
@@ -35,8 +33,8 @@ public class SkeletonHorse extends AbstractHorse {
     }
 
     @Override
-    protected void randomizeAttributes(RandomSource randomSource) {
-        this.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(this.generateRandomJumpStrength(randomSource));
+    protected void randomizeAttributes(RandomSource random) {
+        this.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(this.generateRandomJumpStrength(random));
     }
 
     @Override
@@ -45,19 +43,16 @@ public class SkeletonHorse extends AbstractHorse {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        super.getAmbientSound();
         return this.isEyeInFluid(FluidTags.WATER) ? SoundEvents.SKELETON_HORSE_AMBIENT_WATER : SoundEvents.SKELETON_HORSE_AMBIENT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        super.getDeathSound();
         return SoundEvents.SKELETON_HORSE_DEATH;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        super.getHurtSound(damageSource);
         return SoundEvents.SKELETON_HORSE_HURT;
     }
 
@@ -173,38 +168,7 @@ public class SkeletonHorse extends AbstractHorse {
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
-        ItemStack itemStack = player.getItemInHand(hand);
-        if (!this.isTamed()) {
-            return InteractionResult.PASS;
-        }
-
-        if (this.isBaby()) {
-            return super.mobInteract(player, hand);
-        }
-
-        if (player.isSecondaryUseActive()) {
-            this.openCustomInventoryScreen(player);
-            return InteractionResult.sidedSuccess(this.level.isClientSide);
-        }
-
-        if (this.isVehicle()) {
-            return super.mobInteract(player, hand);
-        }
-
-        if (!itemStack.isEmpty()) {
-            if (itemStack.is(Items.SADDLE) && !this.isSaddled()) {
-                this.openCustomInventoryScreen(player);
-                return InteractionResult.sidedSuccess(this.level.isClientSide);
-            }
-
-            InteractionResult interactionResult = itemStack.interactLivingEntity(player, this, hand);
-            if (interactionResult.consumesAction()) {
-                return interactionResult;
-            }
-        }
-
-        this.doPlayerRide(player);
-        return InteractionResult.sidedSuccess(this.level.isClientSide);
+        return !this.isTamed() ? InteractionResult.PASS : super.mobInteract(player, hand);
     }
 }
 

@@ -26,6 +26,8 @@ import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -55,6 +57,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
@@ -73,7 +76,7 @@ import org.slf4j.Logger;
 public final class ItemStack {
     public static final Codec<ItemStack> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                Registry.ITEM.byNameCodec().fieldOf("id").forGetter(stack -> stack.item),
+                BuiltInRegistries.ITEM.byNameCodec().fieldOf("id").forGetter(stack -> stack.item),
                 Codec.INT.fieldOf("Count").forGetter(stack -> stack.count),
                 CompoundTag.CODEC.optionalFieldOf("tag").forGetter(stack -> Optional.ofNullable(stack.tag))
             )
@@ -95,6 +98,7 @@ public final class ItemStack {
     private static final String TAG_CAN_DESTROY_BLOCK_LIST = "CanDestroy";
     private static final String TAG_CAN_PLACE_ON_BLOCK_LIST = "CanPlaceOn";
     private static final String TAG_HIDE_FLAGS = "HideFlags";
+    private static final Component DISABLED_ITEM_TOOLTIP = Component.translatable("item.disabled").withStyle(ChatFormatting.RED);
     private static final int DONT_HIDE_TOOLTIP = 0;
     private static final Style LORE_STYLE = Style.EMPTY.withColor(ChatFormatting.DARK_PURPLE).withItalic(true);
     private int count;
@@ -151,7 +155,7 @@ public final class ItemStack {
     }
 
     private ItemStack(CompoundTag compoundTag) {
-        this.item = Registry.ITEM.get(new ResourceLocation(compoundTag.getString("id")));
+        this.item = BuiltInRegistries.ITEM.get(new ResourceLocation(compoundTag.getString("id")));
         this.count = compoundTag.getByte("Count");
         if (compoundTag.contains("tag", 10)) {
             this.tag = compoundTag.getCompound("tag");
@@ -180,6 +184,10 @@ public final class ItemStack {
         } else {
             return this.getItem() == null || this.is(Items.AIR) ? true : this.count <= 0;
         }
+    }
+
+    public boolean isItemEnabled(FeatureFlagSet enabledFlags) {
+        return this.isEmpty() || this.getItem().isEnabled(enabledFlags);
     }
 
     /**
@@ -230,7 +238,7 @@ public final class ItemStack {
         BlockInWorld blockInWorld = new BlockInWorld(context.getLevel(), blockPos, false);
         if (player != null
             && !player.getAbilities().mayBuild
-            && !this.hasAdventureModePlaceTagForBlock(context.getLevel().registryAccess().registryOrThrow(Registry.BLOCK_REGISTRY), blockInWorld)) {
+            && !this.hasAdventureModePlaceTagForBlock(context.getLevel().registryAccess().registryOrThrow(Registries.BLOCK), blockInWorld)) {
             return InteractionResult.PASS;
         }
 
@@ -265,7 +273,7 @@ public final class ItemStack {
      * Write the stack fields to a NBT object. Return the new NBT object.
      */
     public CompoundTag save(CompoundTag compoundTag) {
-        ResourceLocation resourceLocation = Registry.ITEM.getKey(this.getItem());
+        ResourceLocation resourceLocation = BuiltInRegistries.ITEM.getKey(this.getItem());
         compoundTag.putString("id", resourceLocation == null ? "minecraft:air" : resourceLocation.toString());
         compoundTag.putByte("Count", (byte)this.count);
         if (this.tag != null) {
@@ -441,6 +449,12 @@ public final class ItemStack {
         return itemStack;
     }
 
+    public ItemStack copyWithCount(int count) {
+        ItemStack itemStack = this.copy();
+        itemStack.setCount(count);
+        return itemStack;
+    }
+
     public static boolean tagMatches(ItemStack stack, ItemStack other) {
         if (stack.isEmpty() && other.isEmpty()) {
             return true;
@@ -486,23 +500,11 @@ public final class ItemStack {
         }
     }
 
-    public static boolean isSameIgnoreDurability(ItemStack stack, ItemStack other) {
-        if (stack == other) {
-            return true;
-        } else {
-            return !stack.isEmpty() && !other.isEmpty() ? stack.sameItemStackIgnoreDurability(other) : false;
-        }
-    }
-
     /**
      * Compares the {@code ItemStack} argument to this {@code ItemStack}, returns {@code true} if the {@code Items} contained in both {@code ItemStacks} are equal.
      */
     public boolean sameItem(ItemStack other) {
         return !other.isEmpty() && this.is(other.getItem());
-    }
-
-    public boolean sameItemStackIgnoreDurability(ItemStack stack) {
-        return !this.isDamageableItem() ? this.sameItem(stack) : !stack.isEmpty() && this.is(stack.getItem());
     }
 
     public static boolean isSameItemSameTags(ItemStack stack, ItemStack other) {
@@ -838,10 +840,14 @@ public final class ItemStack {
                 list.add(Component.translatable("item.durability", this.getMaxDamage() - this.getDamageValue(), this.getMaxDamage()));
             }
 
-            list.add(Component.literal(Registry.ITEM.getKey(this.getItem()).toString()).withStyle(ChatFormatting.DARK_GRAY));
+            list.add(Component.literal(BuiltInRegistries.ITEM.getKey(this.getItem()).toString()).withStyle(ChatFormatting.DARK_GRAY));
             if (this.hasTag()) {
                 list.add(Component.translatable("item.nbt_tags", this.tag.getAllKeys().size()).withStyle(ChatFormatting.DARK_GRAY));
             }
+        }
+
+        if (player != null && !this.getItem().isEnabled(player.getLevel().enabledFeatures())) {
+            list.add(DISABLED_ITEM_TOOLTIP);
         }
 
         return list;
@@ -863,7 +869,7 @@ public final class ItemStack {
     public static void appendEnchantmentNames(List<Component> tooltipComponents, ListTag storedEnchantments) {
         for (int i = 0; i < storedEnchantments.size(); i++) {
             CompoundTag compoundTag = storedEnchantments.getCompound(i);
-            Registry.ENCHANTMENT
+            BuiltInRegistries.ENCHANTMENT
                 .getOptional(EnchantmentHelper.getEnchantmentId(compoundTag))
                 .ifPresent(enchantment -> tooltipComponents.add(enchantment.getFullname(EnchantmentHelper.getEnchantmentLevel(compoundTag))));
         }
@@ -871,7 +877,7 @@ public final class ItemStack {
 
     private static Collection<Component> expandBlockState(String stateString) {
         try {
-            return BlockStateParser.parseForTesting(Registry.BLOCK, stateString, true)
+            return BlockStateParser.parseForTesting(BuiltInRegistries.BLOCK.asLookup(), stateString, true)
                 .map(
                     blockResult -> Lists.newArrayList(blockResult.blockState().getBlock().getName().withStyle(ChatFormatting.DARK_GRAY)),
                     tagResult -> tagResult.tag()
@@ -977,7 +983,7 @@ public final class ItemStack {
             for (int i = 0; i < listTag.size(); i++) {
                 CompoundTag compoundTag = listTag.getCompound(i);
                 if (!compoundTag.contains("Slot", 8) || compoundTag.getString("Slot").equals(slot.getName())) {
-                    Optional<Attribute> optional = Registry.ATTRIBUTE.getOptional(ResourceLocation.tryParse(compoundTag.getString("AttributeName")));
+                    Optional<Attribute> optional = BuiltInRegistries.ATTRIBUTE.getOptional(ResourceLocation.tryParse(compoundTag.getString("AttributeName")));
                     if (optional.isPresent()) {
                         AttributeModifier attributeModifier = AttributeModifier.load(compoundTag);
                         if (attributeModifier != null
@@ -1003,7 +1009,7 @@ public final class ItemStack {
 
         ListTag listTag = this.tag.getList("AttributeModifiers", 10);
         CompoundTag compoundTag = modifier.save();
-        compoundTag.putString("AttributeName", Registry.ATTRIBUTE.getKey(attribute).toString());
+        compoundTag.putString("AttributeName", BuiltInRegistries.ATTRIBUTE.getKey(attribute).toString());
         if (slot != null) {
             compoundTag.putString("Slot", slot.getName());
         }

@@ -11,16 +11,16 @@ public class BlockEntityBannerColorFix extends NamedEntityFix {
         super(outputSchema, changesType, "BlockEntityBannerColorFix", References.BLOCK_ENTITY, "minecraft:banner");
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        dynamic = dynamic.update("Base", dynamicx -> dynamicx.createInt(15 - dynamicx.asInt(0)));
-        return dynamic.update(
+    public Dynamic<?> fixTag(Dynamic<?> tag) {
+        tag = tag.update("Base", dynamic -> dynamic.createInt(15 - dynamic.asInt(0)));
+        return tag.update(
             "Patterns",
-            dynamicx -> DataFixUtils.orElse(
-                dynamicx.asStreamOpt()
-                    .map(stream -> stream.map(dynamicxx -> dynamicxx.update("Color", dynamicxxx -> dynamicxxx.createInt(15 - dynamicxxx.asInt(0)))))
-                    .map(dynamicx::createList)
+            dynamic -> DataFixUtils.orElse(
+                dynamic.asStreamOpt()
+                    .map(stream -> stream.map(dynamicx -> dynamicx.update("Color", dynamicxx -> dynamicxx.createInt(15 - dynamicxx.asInt(0)))))
+                    .map(dynamic::createList)
                     .result(),
-                dynamicx
+                dynamic
             )
         );
     }

@@ -63,21 +63,21 @@ public class ProfiledReloadInstance extends SimpleReloadInstance<ProfiledReloadI
 
     private List<ProfiledReloadInstance.State> finish(List<ProfiledReloadInstance.State> datapoints) {
         this.total.stop();
-        int i = 0;
+        long l = 0L;
         LOGGER.info("Resource reload finished after {} ms", this.total.elapsed(TimeUnit.MILLISECONDS));
 
         for (ProfiledReloadInstance.State state : datapoints) {
             ProfileResults profileResults = state.preparationResult;
             ProfileResults profileResults2 = state.reloadResult;
-            int j = (int)(state.preparationNanos.get() / 1000000.0);
-            int k = (int)(state.reloadNanos.get() / 1000000.0);
-            int l = j + k;
+            long m = TimeUnit.NANOSECONDS.toMillis(state.preparationNanos.get());
+            long n = TimeUnit.NANOSECONDS.toMillis(state.reloadNanos.get());
+            long o = m + n;
             String string = state.name;
-            LOGGER.info("{} took approximately {} ms ({} ms preparing, {} ms applying)", string, l, j, k);
-            i += k;
+            LOGGER.info("{} took approximately {} ms ({} ms preparing, {} ms applying)", string, o, m, n);
+            l += n;
         }
 
-        LOGGER.info("Total blocking time: {} ms", i);
+        LOGGER.info("Total blocking time: {} ms", l);
         return datapoints;
     }
 

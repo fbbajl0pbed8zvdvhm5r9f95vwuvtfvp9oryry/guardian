@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -185,19 +186,19 @@ public class TripWireHookBlock extends Block {
         this.calculateState(level, pos, state, false, true, -1, null);
     }
 
-    private void emitState(Level level, BlockPos blockPos, boolean bl, boolean bl2, boolean bl3, boolean bl4) {
-        if (bl2 && !bl4) {
-            level.playSound(null, blockPos, SoundEvents.TRIPWIRE_CLICK_ON, SoundSource.BLOCKS, 0.4F, 0.6F);
-            level.gameEvent((Entity)null, GameEvent.BLOCK_ACTIVATE, blockPos);
-        } else if (!bl2 && bl4) {
-            level.playSound(null, blockPos, SoundEvents.TRIPWIRE_CLICK_OFF, SoundSource.BLOCKS, 0.4F, 0.5F);
-            level.gameEvent((Entity)null, GameEvent.BLOCK_DEACTIVATE, blockPos);
-        } else if (bl && !bl3) {
-            level.playSound(null, blockPos, SoundEvents.TRIPWIRE_ATTACH, SoundSource.BLOCKS, 0.4F, 0.7F);
-            level.gameEvent((Entity)null, GameEvent.BLOCK_ATTACH, blockPos);
-        } else if (!bl && bl3) {
-            level.playSound(null, blockPos, SoundEvents.TRIPWIRE_DETACH, SoundSource.BLOCKS, 0.4F, 1.2F / (level.random.nextFloat() * 0.2F + 0.9F));
-            level.gameEvent((Entity)null, GameEvent.BLOCK_DETACH, blockPos);
+    private void emitState(Level level, BlockPos pos, boolean attached, boolean powered, boolean wasAttached, boolean wasPowered) {
+        if (powered && !wasPowered) {
+            level.playSound((Player)null, pos, SoundEvents.TRIPWIRE_CLICK_ON, SoundSource.BLOCKS, 0.4F, 0.6F);
+            level.gameEvent((Entity)null, GameEvent.BLOCK_ACTIVATE, pos);
+        } else if (!powered && wasPowered) {
+            level.playSound((Player)null, pos, SoundEvents.TRIPWIRE_CLICK_OFF, SoundSource.BLOCKS, 0.4F, 0.5F);
+            level.gameEvent((Entity)null, GameEvent.BLOCK_DEACTIVATE, pos);
+        } else if (attached && !wasAttached) {
+            level.playSound((Player)null, pos, SoundEvents.TRIPWIRE_ATTACH, SoundSource.BLOCKS, 0.4F, 0.7F);
+            level.gameEvent((Entity)null, GameEvent.BLOCK_ATTACH, pos);
+        } else if (!attached && wasAttached) {
+            level.playSound((Player)null, pos, SoundEvents.TRIPWIRE_DETACH, SoundSource.BLOCKS, 0.4F, 1.2F / (level.random.nextFloat() * 0.2F + 0.9F));
+            level.gameEvent((Entity)null, GameEvent.BLOCK_DETACH, pos);
         }
     }
 
@@ -225,6 +226,12 @@ public class TripWireHookBlock extends Block {
     }
 
     /**
+     * Returns the signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -233,6 +240,12 @@ public class TripWireHookBlock extends Block {
     }
 
     /**
+     * Returns the direct signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -245,7 +258,8 @@ public class TripWireHookBlock extends Block {
     }
 
     /**
-     * Can this block provide power. Only wire currently seems to have this change based on its state.
+     * Returns whether this block is capable of emitting redstone signals.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override

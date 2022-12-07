@@ -13,13 +13,10 @@ import net.minecraft.util.RandomSource;
 @Environment(EnvType.CLIENT)
 public class WeighedSoundEvents implements Weighted<Sound> {
     private final List<Weighted<Sound>> list = Lists.newArrayList();
-    private final RandomSource random = RandomSource.create();
-    private final ResourceLocation location;
     @Nullable
     private final Component subtitle;
 
     public WeighedSoundEvents(ResourceLocation location, @Nullable String subtitleKey) {
-        this.location = location;
         this.subtitle = subtitleKey == null ? null : Component.translatable(subtitleKey);
     }
 
@@ -54,10 +51,6 @@ public class WeighedSoundEvents implements Weighted<Sound> {
 
     public void addSound(Weighted<Sound> accessor) {
         this.list.add(accessor);
-    }
-
-    public ResourceLocation getResourceLocation() {
-        return this.location;
     }
 
     @Nullable

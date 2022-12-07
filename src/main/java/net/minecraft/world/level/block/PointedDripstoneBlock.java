@@ -98,11 +98,9 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(
-        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
-    ) {
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         if (state.getValue(WATERLOGGED)) {
-            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
         if (direction != Direction.UP && direction != Direction.DOWN) {
@@ -110,21 +108,21 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
         }
 
         Direction direction2 = state.getValue(TIP_DIRECTION);
-        if (direction2 == Direction.DOWN && level.getBlockTicks().hasScheduledTick(currentPos, this)) {
+        if (direction2 == Direction.DOWN && level.getBlockTicks().hasScheduledTick(pos, this)) {
             return state;
         }
 
-        if (direction == direction2.getOpposite() && !this.canSurvive(state, level, currentPos)) {
+        if (direction == direction2.getOpposite() && !this.canSurvive(state, level, pos)) {
             if (direction2 == Direction.DOWN) {
-                level.scheduleTick(currentPos, this, 2);
+                level.scheduleTick(pos, this, 2);
             } else {
-                level.scheduleTick(currentPos, this, 1);
+                level.scheduleTick(pos, this, 1);
             }
 
             return state;
         } else {
             boolean bl = state.getValue(THICKNESS) == DripstoneThickness.TIP_MERGE;
-            DripstoneThickness dripstoneThickness = calculateDripstoneThickness(level, currentPos, direction2, bl);
+            DripstoneThickness dripstoneThickness = calculateDripstoneThickness(level, pos, direction2, bl);
             return state.setValue(THICKNESS, dripstoneThickness);
         }
     }
@@ -309,8 +307,8 @@ public class PointedDripstoneBlock extends Block implements Fallable, SimpleWate
     }
 
     @Override
-    public DamageSource getFallDamageSource() {
-        return DamageSource.FALLING_STALACTITE;
+    public DamageSource getFallDamageSource(Entity entity) {
+        return DamageSource.fallingStalactite(entity);
     }
 
     @Override

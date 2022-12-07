@@ -24,8 +24,8 @@ public class PlayerItemInHandLayer<T extends Player, M extends EntityModel<T> & 
     private static final float X_ROT_MIN = (float) (-Math.PI / 6);
     private static final float X_ROT_MAX = (float) (Math.PI / 2);
 
-    public PlayerItemInHandLayer(RenderLayerParent<T, M> renderLayerParent, ItemInHandRenderer itemInHandRenderer) {
-        super(renderLayerParent, itemInHandRenderer);
+    public PlayerItemInHandLayer(RenderLayerParent<T, M> renderer, ItemInHandRenderer itemInHandRenderer) {
+        super(renderer, itemInHandRenderer);
         this.itemInHandRenderer = itemInHandRenderer;
     }
 
@@ -46,9 +46,7 @@ public class PlayerItemInHandLayer<T extends Player, M extends EntityModel<T> & 
         }
     }
 
-    private void renderArmWithSpyglass(
-        LivingEntity livingEntity, ItemStack itemStack, HumanoidArm humanoidArm, PoseStack poseStack, MultiBufferSource buffer, int i
-    ) {
+    private void renderArmWithSpyglass(LivingEntity entity, ItemStack stack, HumanoidArm arm, PoseStack poseStack, MultiBufferSource buffer, int combinedLight) {
         poseStack.pushPose();
         ModelPart modelPart = this.getParentModel().getHead();
         float f = modelPart.xRot;
@@ -56,9 +54,9 @@ public class PlayerItemInHandLayer<T extends Player, M extends EntityModel<T> & 
         modelPart.translateAndRotate(poseStack);
         modelPart.xRot = f;
         CustomHeadLayer.translateToHead(poseStack, false);
-        boolean bl = humanoidArm == HumanoidArm.LEFT;
-        poseStack.translate((bl ? -2.5F : 2.5F) / 16.0F, -0.0625, 0.0);
-        this.itemInHandRenderer.renderItem(livingEntity, itemStack, ItemTransforms.TransformType.HEAD, false, poseStack, buffer, i);
+        boolean bl = arm == HumanoidArm.LEFT;
+        poseStack.translate((bl ? -2.5F : 2.5F) / 16.0F, -0.0625F, 0.0F);
+        this.itemInHandRenderer.renderItem(entity, stack, ItemTransforms.TransformType.HEAD, false, poseStack, buffer, combinedLight);
         poseStack.popPose();
     }
 }

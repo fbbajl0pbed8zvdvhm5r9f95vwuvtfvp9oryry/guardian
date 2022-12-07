@@ -3,8 +3,8 @@ package net.minecraft.world.entity.ai.behavior;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -13,7 +13,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
 
 public class LongJumpToPreferredBlock<E extends Mob> extends LongJumpToRandomPos<E> {
     private final TagKey<Block> preferredBlockTag;
@@ -25,13 +24,13 @@ public class LongJumpToPreferredBlock<E extends Mob> extends LongJumpToRandomPos
         UniformInt timeBetweenLongJumps,
         int maxLongJumpHeight,
         int maxLongJumpWidth,
-        float maxLongJumpVelocity,
+        float maxJumpVelocity,
         Function<E, SoundEvent> getJumpSound,
         TagKey<Block> preferredBlockTag,
         float preferredBlocksChance,
-        Predicate<BlockState> acceptableLandingSpot
+        BiPredicate<E, BlockPos> acceptableLandingSpot
     ) {
-        super(timeBetweenLongJumps, maxLongJumpHeight, maxLongJumpWidth, maxLongJumpVelocity, getJumpSound, acceptableLandingSpot);
+        super(timeBetweenLongJumps, maxLongJumpHeight, maxLongJumpWidth, maxJumpVelocity, getJumpSound, acceptableLandingSpot);
         this.preferredBlockTag = preferredBlockTag;
         this.preferredBlocksChance = preferredBlocksChance;
     }
@@ -64,15 +63,6 @@ public class LongJumpToPreferredBlock<E extends Mob> extends LongJumpToRandomPos
         }
 
         return !this.notPrefferedJumpCandidates.isEmpty() ? Optional.of(this.notPrefferedJumpCandidates.remove(0)) : Optional.empty();
-    }
-
-    @Override
-    protected boolean isAcceptableLandingPosition(ServerLevel level, E entity, BlockPos pos) {
-        return super.isAcceptableLandingPosition(level, entity, pos) && this.willNotLandInFluid(level, pos);
-    }
-
-    private boolean willNotLandInFluid(ServerLevel level, BlockPos pos) {
-        return level.getFluidState(pos).isEmpty() && level.getFluidState(pos.below()).isEmpty();
     }
 }
 

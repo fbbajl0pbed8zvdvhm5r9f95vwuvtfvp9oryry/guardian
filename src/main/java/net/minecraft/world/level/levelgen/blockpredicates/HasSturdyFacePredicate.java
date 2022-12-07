@@ -23,9 +23,9 @@ public class HasSturdyFacePredicate implements BlockPredicate {
         this.direction = direction;
     }
 
-    public boolean test(WorldGenLevel worldGenLevel, BlockPos blockPos) {
-        BlockPos blockPos2 = blockPos.offset(this.offset);
-        return worldGenLevel.getBlockState(blockPos2).isFaceSturdy(worldGenLevel, blockPos2, this.direction);
+    public boolean test(WorldGenLevel level, BlockPos pos) {
+        BlockPos blockPos = pos.offset(this.offset);
+        return level.getBlockState(blockPos).isFaceSturdy(level, blockPos, this.direction);
     }
 
     @Override

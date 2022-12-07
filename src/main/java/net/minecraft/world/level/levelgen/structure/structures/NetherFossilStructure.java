@@ -24,9 +24,9 @@ public class NetherFossilStructure extends Structure {
     );
     public final HeightProvider height;
 
-    public NetherFossilStructure(Structure.StructureSettings structureSettings, HeightProvider heightProvider) {
-        super(structureSettings);
-        this.height = heightProvider;
+    public NetherFossilStructure(Structure.StructureSettings settings, HeightProvider height) {
+        super(settings);
+        this.height = height;
     }
 
     @Override

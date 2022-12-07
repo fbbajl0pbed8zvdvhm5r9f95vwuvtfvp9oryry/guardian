@@ -149,9 +149,7 @@ public class FontSet implements AutoCloseable {
             }
         }
 
-        FontTexture fontTexture2 = new FontTexture(
-            new ResourceLocation(this.name.getNamespace(), this.name.getPath() + "/" + this.textures.size()), glyphInfo.isColored()
-        );
+        FontTexture fontTexture2 = new FontTexture(this.name.withPath(string -> string + "/" + this.textures.size()), glyphInfo.isColored());
         this.textures.add(fontTexture2);
         this.textureManager.register(fontTexture2.getName(), fontTexture2);
         BakedGlyph bakedGlyph2 = fontTexture2.add(glyphInfo);

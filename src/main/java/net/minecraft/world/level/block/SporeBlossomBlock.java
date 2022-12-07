@@ -30,12 +30,10 @@ public class SporeBlossomBlock extends Block {
     }
 
     @Override
-    public BlockState updateShape(
-        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
-    ) {
-        return direction == Direction.UP && !this.canSurvive(state, level, currentPos)
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        return direction == Direction.UP && !this.canSurvive(state, level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
+            : super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
 
     @Override

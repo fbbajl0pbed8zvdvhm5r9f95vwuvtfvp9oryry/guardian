@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.SalmonModel;
@@ -35,11 +35,11 @@ public class SalmonRenderer extends MobRenderer<Salmon, SalmonModel<Salmon>> {
         }
 
         float h = f * 4.3F * Mth.sin(g * 0.6F * ageInTicks);
-        matrixStack.mulPose(Vector3f.YP.rotationDegrees(h));
-        matrixStack.translate(0.0, 0.0, -0.4F);
+        matrixStack.mulPose(Axis.YP.rotationDegrees(h));
+        matrixStack.translate(0.0F, 0.0F, -0.4F);
         if (!entityLiving.isInWater()) {
-            matrixStack.translate(0.2F, 0.1F, 0.0);
-            matrixStack.mulPose(Vector3f.ZP.rotationDegrees(90.0F));
+            matrixStack.translate(0.2F, 0.1F, 0.0F);
+            matrixStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
         }
     }
 }

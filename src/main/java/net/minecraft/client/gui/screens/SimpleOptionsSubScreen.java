@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,14 +12,13 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.OptionsList;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
 public abstract class SimpleOptionsSubScreen extends OptionsSubScreen {
     protected final OptionInstance<?>[] smallOptions;
     @Nullable
     private AbstractWidget narratorButton;
-    private OptionsList list;
+    protected OptionsList list;
 
     public SimpleOptionsSubScreen(Screen lastScreen, Options options, Component title, OptionInstance<?>[] smallOptions) {
         super(lastScreen, options, title);
@@ -41,18 +39,15 @@ public abstract class SimpleOptionsSubScreen extends OptionsSubScreen {
 
     protected void createFooter() {
         this.addRenderableWidget(
-            new Button(this.width / 2 - 100, this.height - 27, 200, 20, CommonComponents.GUI_DONE, button -> this.minecraft.setScreen(this.lastScreen))
+            Button.builder(CommonComponents.GUI_DONE, button -> this.minecraft.setScreen(this.lastScreen))
+                .bounds(this.width / 2 - 100, this.height - 27, 200, 20)
+                .build()
         );
     }
 
     @Override
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        this.list.render(poseStack, mouseX, mouseY, partialTick);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 20, 16777215);
-        super.render(poseStack, mouseX, mouseY, partialTick);
-        List<FormattedCharSequence> list = tooltipAt(this.list, mouseX, mouseY);
-        this.renderTooltip(poseStack, list, mouseX, mouseY);
+        this.basicListRender(poseStack, this.list, mouseX, mouseY, partialTick);
     }
 
     public void updateNarratorButton() {

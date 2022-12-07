@@ -1,6 +1,5 @@
 package net.minecraft.client.multiplayer;
 
-import com.google.common.primitives.Longs;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.exceptions.AuthenticationException;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
@@ -11,6 +10,7 @@ import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.logging.LogUtils;
 import java.math.BigInteger;
 import java.security.PublicKey;
+import java.time.Duration;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import javax.crypto.Cipher;
@@ -37,7 +37,6 @@ import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.realms.RealmsScreen;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.HttpUtil;
-import net.minecraft.util.Signer;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -45,16 +44,32 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     private static final Logger LOGGER = LogUtils.getLogger();
     private final Minecraft minecraft;
     @Nullable
+    private final ServerData serverData;
+    @Nullable
     private final Screen parent;
     private final Consumer<Component> updateStatus;
     private final Connection connection;
     private GameProfile localGameProfile;
+    private final boolean newWorld;
+    @Nullable
+    private final Duration worldLoadDuration;
 
-    public ClientHandshakePacketListenerImpl(Connection connection, Minecraft minecraft, @Nullable Screen parent, Consumer<Component> updateStatus) {
+    public ClientHandshakePacketListenerImpl(
+        Connection connection,
+        Minecraft minecraft,
+        @Nullable ServerData serverData,
+        @Nullable Screen parent,
+        boolean newWorld,
+        @Nullable Duration worldLoadDuration,
+        Consumer<Component> updateStatus
+    ) {
         this.connection = connection;
         this.minecraft = minecraft;
+        this.serverData = serverData;
         this.parent = parent;
         this.updateStatus = updateStatus;
+        this.newWorld = newWorld;
+        this.worldLoadDuration = worldLoadDuration;
     }
 
     @Override
@@ -69,18 +84,8 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
             string = new BigInteger(Crypt.digestData(packet.getServerId(), publicKey, secretKey)).toString(16);
             cipher = Crypt.getCipher(2, secretKey);
             cipher2 = Crypt.getCipher(1, secretKey);
-            byte[] bs = packet.getNonce();
-            Signer signer = this.minecraft.getProfileKeyPairManager().signer();
-            if (signer == null) {
-                serverboundKeyPacket = new ServerboundKeyPacket(secretKey, publicKey, bs);
-            } else {
-                long l = Crypt.SaltSupplier.getLong();
-                byte[] cs = signer.sign(output -> {
-                    output.update(bs);
-                    output.update(Longs.toByteArray(l));
-                });
-                serverboundKeyPacket = new ServerboundKeyPacket(secretKey, publicKey, l, cs);
-            }
+            byte[] bs = packet.getChallenge();
+            serverboundKeyPacket = new ServerboundKeyPacket(secretKey, publicKey, bs);
         } catch (Exception exception) {
             throw new IllegalStateException("Protocol error", exception);
         }
@@ -89,7 +94,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         HttpUtil.DOWNLOAD_EXECUTOR.submit(() -> {
             Component component = this.authenticateServer(string);
             if (component != null) {
-                if (this.minecraft.getCurrentServer() == null || !this.minecraft.getCurrentServer().isLan()) {
+                if (this.serverData == null || !this.serverData.isLan()) {
                     this.connection.disconnect(component);
                     return;
                 }
@@ -130,7 +135,16 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         this.localGameProfile = packet.getGameProfile();
         this.connection.setProtocol(ConnectionProtocol.PLAY);
         this.connection
-            .setListener(new ClientPacketListener(this.minecraft, this.parent, this.connection, this.localGameProfile, this.minecraft.createTelemetryManager()));
+            .setListener(
+                new ClientPacketListener(
+                    this.minecraft,
+                    this.parent,
+                    this.connection,
+                    this.serverData,
+                    this.localGameProfile,
+                    this.minecraft.getTelemetryManager().createWorldSessionManager(this.newWorld, this.worldLoadDuration)
+                )
+            );
     }
 
     /**

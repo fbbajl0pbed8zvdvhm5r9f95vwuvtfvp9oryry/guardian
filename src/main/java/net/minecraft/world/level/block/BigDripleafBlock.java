@@ -16,6 +16,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -146,27 +147,25 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(
-        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
-    ) {
-        if (direction == Direction.DOWN && !state.canSurvive(level, currentPos)) {
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        if (direction == Direction.DOWN && !state.canSurvive(level, pos)) {
             return Blocks.AIR.defaultBlockState();
         }
 
         if (state.getValue(WATERLOGGED)) {
-            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
         return direction == Direction.UP && neighborState.is(this)
             ? Blocks.BIG_DRIPLEAF_STEM.withPropertiesOf(state)
-            : super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
+            : super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
 
     /**
      * @return whether bonemeal can be used on this block
      */
     @Override
-    public boolean isValidBonemealTarget(BlockGetter level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
         BlockState blockState = level.getBlockState(pos.above());
         return canReplace(blockState);
     }
@@ -213,7 +212,7 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
     }
 
     @Override
-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
         if (level.hasNeighborSignal(pos)) {
             resetTilt(state, level, pos);
         }
@@ -221,7 +220,7 @@ public class BigDripleafBlock extends HorizontalDirectionalBlock implements Bone
 
     private static void playTiltSound(Level level, BlockPos pos, SoundEvent sound) {
         float f = Mth.randomBetween(level.random, 0.8F, 1.2F);
-        level.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, f);
+        level.playSound((Player)null, pos, sound, SoundSource.BLOCKS, 1.0F, f);
     }
 
     private static boolean canEntityTilt(BlockPos pos, Entity entity) {

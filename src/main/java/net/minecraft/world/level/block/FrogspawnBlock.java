@@ -11,6 +11,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.frog.Tadpole;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -46,7 +47,7 @@ public class FrogspawnBlock extends Block {
     }
 
     @Override
-    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         level.scheduleTick(pos, this, getFrogspawnHatchDelay(level.getRandom()));
     }
 
@@ -60,12 +61,10 @@ public class FrogspawnBlock extends Block {
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(
-        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
-    ) {
-        return !this.canSurvive(state, level, currentPos)
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        return !this.canSurvive(state, level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
+            : super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
 
     @Override
@@ -92,7 +91,7 @@ public class FrogspawnBlock extends Block {
 
     private void hatchFrogspawn(ServerLevel level, BlockPos pos, RandomSource random) {
         this.destroyBlock(level, pos);
-        level.playSound(null, pos, SoundEvents.FROGSPAWN_HATCH, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound((Player)null, pos, SoundEvents.FROGSPAWN_HATCH, SoundSource.BLOCKS, 1.0F, 1.0F);
         this.spawnTadpoles(level, pos, random);
     }
 
@@ -105,12 +104,14 @@ public class FrogspawnBlock extends Block {
 
         for (int j = 1; j <= i; j++) {
             Tadpole tadpole = EntityType.TADPOLE.create(level);
-            double d = pos.getX() + this.getRandomTadpolePositionOffset(random);
-            double e = pos.getZ() + this.getRandomTadpolePositionOffset(random);
-            int k = random.nextInt(1, 361);
-            tadpole.moveTo(d, pos.getY() - 0.5, e, k, 0.0F);
-            tadpole.setPersistenceRequired();
-            level.addFreshEntity(tadpole);
+            if (tadpole != null) {
+                double d = pos.getX() + this.getRandomTadpolePositionOffset(random);
+                double e = pos.getZ() + this.getRandomTadpolePositionOffset(random);
+                int k = random.nextInt(1, 361);
+                tadpole.moveTo(d, pos.getY() - 0.5, e, k, 0.0F);
+                tadpole.setPersistenceRequired();
+                level.addFreshEntity(tadpole);
+            }
         }
     }
 

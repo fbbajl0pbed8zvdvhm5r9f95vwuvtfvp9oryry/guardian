@@ -1,23 +1,22 @@
 package net.minecraft.network.protocol.game;
 
-import net.minecraft.core.Registry;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import org.apache.commons.lang3.Validate;
 
 public class ClientboundSoundEntityPacket implements Packet<ClientGamePacketListener> {
-    private final SoundEvent sound;
+    private final Holder<SoundEvent> sound;
     private final SoundSource source;
     private final int id;
     private final float volume;
     private final float pitch;
     private final long seed;
 
-    public ClientboundSoundEntityPacket(SoundEvent sound, SoundSource source, Entity entity, float volume, float pitch, long seed) {
-        Validate.notNull(sound, "sound");
+    public ClientboundSoundEntityPacket(Holder<SoundEvent> sound, SoundSource source, Entity entity, float volume, float pitch, long seed) {
         this.sound = sound;
         this.source = source;
         this.id = entity.getId();
@@ -27,7 +26,7 @@ public class ClientboundSoundEntityPacket implements Packet<ClientGamePacketList
     }
 
     public ClientboundSoundEntityPacket(FriendlyByteBuf buffer) {
-        this.sound = buffer.readById(Registry.SOUND_EVENT);
+        this.sound = buffer.readById(BuiltInRegistries.SOUND_EVENT.asHolderIdMap(), SoundEvent::readFromNetwork);
         this.source = buffer.readEnum(SoundSource.class);
         this.id = buffer.readVarInt();
         this.volume = buffer.readFloat();
@@ -40,7 +39,7 @@ public class ClientboundSoundEntityPacket implements Packet<ClientGamePacketList
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeId(Registry.SOUND_EVENT, this.sound);
+        buffer.writeId(BuiltInRegistries.SOUND_EVENT.asHolderIdMap(), this.sound, (buf, soundEvent) -> soundEvent.writeToNetwork(buf));
         buffer.writeEnum(this.source);
         buffer.writeVarInt(this.id);
         buffer.writeFloat(this.volume);
@@ -48,7 +47,7 @@ public class ClientboundSoundEntityPacket implements Packet<ClientGamePacketList
         buffer.writeLong(this.seed);
     }
 
-    public SoundEvent getSound() {
+    public Holder<SoundEvent> getSound() {
         return this.sound;
     }
 

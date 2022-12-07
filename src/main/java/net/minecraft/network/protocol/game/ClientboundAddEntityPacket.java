@@ -2,13 +2,12 @@ package net.minecraft.network.protocol.game;
 
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 public class ClientboundAddEntityPacket implements Packet<ClientGamePacketListener> {
@@ -28,26 +27,6 @@ public class ClientboundAddEntityPacket implements Packet<ClientGamePacketListen
     private final byte yHeadRot;
     private final int data;
 
-    public ClientboundAddEntityPacket(LivingEntity livingEntity) {
-        this(livingEntity, 0);
-    }
-
-    public ClientboundAddEntityPacket(LivingEntity livingEntity, int data) {
-        this(
-            livingEntity.getId(),
-            livingEntity.getUUID(),
-            livingEntity.getX(),
-            livingEntity.getY(),
-            livingEntity.getZ(),
-            livingEntity.getXRot(),
-            livingEntity.getYRot(),
-            livingEntity.getType(),
-            data,
-            livingEntity.getDeltaMovement(),
-            livingEntity.yHeadRot
-        );
-    }
-
     public ClientboundAddEntityPacket(Entity entity) {
         this(entity, 0);
     }
@@ -64,7 +43,7 @@ public class ClientboundAddEntityPacket implements Packet<ClientGamePacketListen
             entity.getType(),
             data,
             entity.getDeltaMovement(),
-            0.0
+            entity.getYHeadRot()
         );
     }
 
@@ -80,7 +59,7 @@ public class ClientboundAddEntityPacket implements Packet<ClientGamePacketListen
             entity.getType(),
             data,
             entity.getDeltaMovement(),
-            0.0
+            entity.getYHeadRot()
         );
     }
 
@@ -105,7 +84,7 @@ public class ClientboundAddEntityPacket implements Packet<ClientGamePacketListen
     public ClientboundAddEntityPacket(FriendlyByteBuf buffer) {
         this.id = buffer.readVarInt();
         this.uuid = buffer.readUUID();
-        this.type = buffer.readById(Registry.ENTITY_TYPE);
+        this.type = buffer.readById(BuiltInRegistries.ENTITY_TYPE);
         this.x = buffer.readDouble();
         this.y = buffer.readDouble();
         this.z = buffer.readDouble();
@@ -125,7 +104,7 @@ public class ClientboundAddEntityPacket implements Packet<ClientGamePacketListen
     public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.id);
         buffer.writeUUID(this.uuid);
-        buffer.writeId(Registry.ENTITY_TYPE, this.type);
+        buffer.writeId(BuiltInRegistries.ENTITY_TYPE, this.type);
         buffer.writeDouble(this.x);
         buffer.writeDouble(this.y);
         buffer.writeDouble(this.z);

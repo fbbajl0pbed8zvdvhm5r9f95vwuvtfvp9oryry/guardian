@@ -67,11 +67,7 @@ public interface ClientGamePacketListener extends PacketListener {
 
     void handlePlayerChat(ClientboundPlayerChatPacket packet);
 
-    void handlePlayerChatHeader(ClientboundPlayerChatHeaderPacket packet);
-
-    void handleChatPreview(ClientboundChatPreviewPacket packet);
-
-    void handleSetDisplayChatPreview(ClientboundSetDisplayChatPreviewPacket packet);
+    void handleDisguisedChat(ClientboundDisguisedChatPacket packet);
 
     void handleDeleteChat(ClientboundDeleteChatPacket packet);
 
@@ -162,7 +158,9 @@ public interface ClientGamePacketListener extends PacketListener {
 
     void handlePlayerAbilities(ClientboundPlayerAbilitiesPacket packet);
 
-    void handlePlayerInfo(ClientboundPlayerInfoPacket packet);
+    void handlePlayerInfoRemove(ClientboundPlayerInfoRemovePacket packet);
+
+    void handlePlayerInfoUpdate(ClientboundPlayerInfoUpdatePacket packet);
 
     void handleRemoveEntities(ClientboundRemoveEntitiesPacket packet);
 
@@ -218,8 +216,6 @@ public interface ClientGamePacketListener extends PacketListener {
     void handleSoundEvent(ClientboundSoundPacket packet);
 
     void handleSoundEntityEvent(ClientboundSoundEntityPacket packet);
-
-    void handleCustomSoundEvent(ClientboundCustomSoundPacket packet);
 
     void handleTakeItemEntity(ClientboundTakeItemEntityPacket packet);
 
@@ -319,5 +315,7 @@ public interface ClientGamePacketListener extends PacketListener {
     void handleServerData(ClientboundServerDataPacket packet);
 
     void handleCustomChatCompletions(ClientboundCustomChatCompletionsPacket packet);
+
+    void handleEnabledFeatures(ClientboundUpdateEnabledFeaturesPacket packet);
 }
 

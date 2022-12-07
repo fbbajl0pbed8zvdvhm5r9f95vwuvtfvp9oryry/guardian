@@ -8,6 +8,7 @@ import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -118,7 +119,9 @@ public class BlockModelGenerators {
         .put(BlockFamily.Variant.DOOR, BlockModelGenerators.BlockFamilyProvider::door)
         .put(BlockFamily.Variant.CHISELED, BlockModelGenerators.BlockFamilyProvider::fullBlockVariant)
         .put(BlockFamily.Variant.CRACKED, BlockModelGenerators.BlockFamilyProvider::fullBlockVariant)
+        .put(BlockFamily.Variant.CUSTOM_FENCE, BlockModelGenerators.BlockFamilyProvider::customFence)
         .put(BlockFamily.Variant.FENCE, BlockModelGenerators.BlockFamilyProvider::fence)
+        .put(BlockFamily.Variant.CUSTOM_FENCE_GATE, BlockModelGenerators.BlockFamilyProvider::customFenceGate)
         .put(BlockFamily.Variant.FENCE_GATE, BlockModelGenerators.BlockFamilyProvider::fenceGate)
         .put(BlockFamily.Variant.SIGN, BlockModelGenerators.BlockFamilyProvider::sign)
         .put(BlockFamily.Variant.SLAB, BlockModelGenerators.BlockFamilyProvider::slab)
@@ -165,6 +168,7 @@ public class BlockModelGenerators {
                 .with(VariantProperties.UV_LOCK, true)
         )
     );
+    private static final Map<BlockModelGenerators.BookSlotModelCacheKey, ResourceLocation> CHISELED_BOOKSHELF_SLOT_MODEL_CACHE = new HashMap<>();
 
     private static BlockStateGenerator createMirroredCubeGenerator(
         Block cubeBlock, ResourceLocation location, TextureMapping textureMapping, BiConsumer<ResourceLocation, Supplier<JsonElement>> modelOutput
@@ -174,10 +178,10 @@ public class BlockModelGenerators {
     }
 
     private static BlockStateGenerator createNorthWestMirroredCubeGenerator(
-        Block block, ResourceLocation resourceLocation, TextureMapping textureMapping, BiConsumer<ResourceLocation, Supplier<JsonElement>> biConsumer
+        Block cubeBlock, ResourceLocation location, TextureMapping textureMapping, BiConsumer<ResourceLocation, Supplier<JsonElement>> modelOutput
     ) {
-        ResourceLocation resourceLocation2 = ModelTemplates.CUBE_NORTH_WEST_MIRRORED_ALL.create(block, textureMapping, biConsumer);
-        return createSimpleBlock(block, resourceLocation2);
+        ResourceLocation resourceLocation = ModelTemplates.CUBE_NORTH_WEST_MIRRORED_ALL.create(cubeBlock, textureMapping, modelOutput);
+        return createSimpleBlock(cubeBlock, resourceLocation);
     }
 
     private static BlockStateGenerator createMirroredColumnGenerator(
@@ -505,6 +509,34 @@ public class BlockModelGenerators {
             );
     }
 
+    static BlockStateGenerator createCustomFence(
+        Block block,
+        ResourceLocation resourceLocation,
+        ResourceLocation resourceLocation2,
+        ResourceLocation resourceLocation3,
+        ResourceLocation resourceLocation4,
+        ResourceLocation resourceLocation5
+    ) {
+        return MultiPartGenerator.multiPart(block)
+            .with(Variant.variant().with(VariantProperties.MODEL, resourceLocation))
+            .with(
+                Condition.condition().term(BlockStateProperties.NORTH, true),
+                Variant.variant().with(VariantProperties.MODEL, resourceLocation2).with(VariantProperties.UV_LOCK, false)
+            )
+            .with(
+                Condition.condition().term(BlockStateProperties.EAST, true),
+                Variant.variant().with(VariantProperties.MODEL, resourceLocation3).with(VariantProperties.UV_LOCK, false)
+            )
+            .with(
+                Condition.condition().term(BlockStateProperties.SOUTH, true),
+                Variant.variant().with(VariantProperties.MODEL, resourceLocation4).with(VariantProperties.UV_LOCK, false)
+            )
+            .with(
+                Condition.condition().term(BlockStateProperties.WEST, true),
+                Variant.variant().with(VariantProperties.MODEL, resourceLocation5).with(VariantProperties.UV_LOCK, false)
+            );
+    }
+
     static BlockStateGenerator createFence(Block fenceBlock, ResourceLocation fencePostModelLocation, ResourceLocation fenceSideModelLocation) {
         return MultiPartGenerator.multiPart(fenceBlock)
             .with(Variant.variant().with(VariantProperties.MODEL, fencePostModelLocation))
@@ -597,9 +629,10 @@ public class BlockModelGenerators {
         ResourceLocation openModelLocation,
         ResourceLocation closedModelLocation,
         ResourceLocation wallOpenModelLocation,
-        ResourceLocation wallClosedModelLocation
+        ResourceLocation wallClosedModelLocation,
+        boolean uvLock
     ) {
-        return MultiVariantGenerator.multiVariant(fenceGateBlock, Variant.variant().with(VariantProperties.UV_LOCK, true))
+        return MultiVariantGenerator.multiVariant(fenceGateBlock, Variant.variant().with(VariantProperties.UV_LOCK, uvLock))
             .with(createHorizontalFacingDispatchAlt())
             .with(
                 PropertyDispatch.properties(BlockStateProperties.IN_WALL, BlockStateProperties.OPEN)
@@ -1125,6 +1158,22 @@ public class BlockModelGenerators {
             );
     }
 
+    static BlockStateGenerator createPillarBlockUVLocked(
+        Block block, TextureMapping textureMapping, BiConsumer<ResourceLocation, Supplier<JsonElement>> modelOutput
+    ) {
+        ResourceLocation resourceLocation = ModelTemplates.CUBE_COLUMN_UV_LOCKED_X.create(block, textureMapping, modelOutput);
+        ResourceLocation resourceLocation2 = ModelTemplates.CUBE_COLUMN_UV_LOCKED_Y.create(block, textureMapping, modelOutput);
+        ResourceLocation resourceLocation3 = ModelTemplates.CUBE_COLUMN_UV_LOCKED_Z.create(block, textureMapping, modelOutput);
+        ResourceLocation resourceLocation4 = ModelTemplates.CUBE_COLUMN.create(block, textureMapping, modelOutput);
+        return MultiVariantGenerator.multiVariant(block, Variant.variant().with(VariantProperties.MODEL, resourceLocation4))
+            .with(
+                PropertyDispatch.property(BlockStateProperties.AXIS)
+                    .select(Direction.Axis.X, Variant.variant().with(VariantProperties.MODEL, resourceLocation))
+                    .select(Direction.Axis.Y, Variant.variant().with(VariantProperties.MODEL, resourceLocation2))
+                    .select(Direction.Axis.Z, Variant.variant().with(VariantProperties.MODEL, resourceLocation3))
+            );
+    }
+
     static BlockStateGenerator createAxisAlignedPillarBlock(Block axisAlignedPillarBlock, ResourceLocation modelLocation) {
         return MultiVariantGenerator.multiVariant(axisAlignedPillarBlock, Variant.variant().with(VariantProperties.MODEL, modelLocation))
             .with(createRotatedPillar());
@@ -1216,6 +1265,15 @@ public class BlockModelGenerators {
     private BlockModelGenerators.BlockFamilyProvider family(Block block) {
         TexturedModel texturedModel = this.texturedModels.getOrDefault(block, TexturedModel.CUBE.get(block));
         return new BlockModelGenerators.BlockFamilyProvider(texturedModel.getMapping()).fullBlock(block, texturedModel.getTemplate());
+    }
+
+    public void createHangingSign(Block particleBlock, Block hangingSignBlock, Block wallHangingSignBlock) {
+        TextureMapping textureMapping = TextureMapping.particle(particleBlock);
+        ResourceLocation resourceLocation = ModelTemplates.PARTICLE_ONLY.create(hangingSignBlock, textureMapping, this.modelOutput);
+        this.blockStateOutput.accept(createSimpleBlock(hangingSignBlock, resourceLocation));
+        this.blockStateOutput.accept(createSimpleBlock(wallHangingSignBlock, resourceLocation));
+        this.createSimpleFlatItemModel(hangingSignBlock.asItem());
+        this.skipAutoItemBlock(wallHangingSignBlock);
     }
 
     void createDoor(Block doorBlock) {
@@ -3975,6 +4033,82 @@ public class BlockModelGenerators {
         this.delegateItemModel(Items.SCULK_CATALYST, resourceLocation2);
     }
 
+    private void createChiseledBookshelf() {
+        Block block = Blocks.CHISELED_BOOKSHELF;
+        ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(block);
+        MultiPartGenerator multiPartGenerator = MultiPartGenerator.multiPart(block);
+        Map.of(
+                Direction.NORTH,
+                VariantProperties.Rotation.R0,
+                Direction.EAST,
+                VariantProperties.Rotation.R90,
+                Direction.SOUTH,
+                VariantProperties.Rotation.R180,
+                Direction.WEST,
+                VariantProperties.Rotation.R270
+            )
+            .forEach(
+                (direction, rotation) -> {
+                    Condition.TerminalCondition terminalCondition = Condition.condition().term(BlockStateProperties.HORIZONTAL_FACING, direction);
+                    multiPartGenerator.with(
+                        terminalCondition,
+                        Variant.variant()
+                            .with(VariantProperties.MODEL, resourceLocation)
+                            .with(VariantProperties.Y_ROT, rotation)
+                            .with(VariantProperties.UV_LOCK, true)
+                    );
+                    this.addSlotStateAndRotationVariants(multiPartGenerator, terminalCondition, rotation);
+                }
+            );
+        this.blockStateOutput.accept(multiPartGenerator);
+        this.delegateItemModel(block, ModelLocationUtils.getModelLocation(block, "_inventory"));
+        CHISELED_BOOKSHELF_SLOT_MODEL_CACHE.clear();
+    }
+
+    private void addSlotStateAndRotationVariants(
+        MultiPartGenerator multiPartGenerator, Condition.TerminalCondition terminalCondition, VariantProperties.Rotation rotation
+    ) {
+        Map.of(
+                BlockStateProperties.CHISELED_BOOKSHELF_SLOT_0_OCCUPIED,
+                ModelTemplates.CHISELED_BOOKSHELF_SLOT_TOP_LEFT,
+                BlockStateProperties.CHISELED_BOOKSHELF_SLOT_1_OCCUPIED,
+                ModelTemplates.CHISELED_BOOKSHELF_SLOT_TOP_MID,
+                BlockStateProperties.CHISELED_BOOKSHELF_SLOT_2_OCCUPIED,
+                ModelTemplates.CHISELED_BOOKSHELF_SLOT_TOP_RIGHT,
+                BlockStateProperties.CHISELED_BOOKSHELF_SLOT_3_OCCUPIED,
+                ModelTemplates.CHISELED_BOOKSHELF_SLOT_BOTTOM_LEFT,
+                BlockStateProperties.CHISELED_BOOKSHELF_SLOT_4_OCCUPIED,
+                ModelTemplates.CHISELED_BOOKSHELF_SLOT_BOTTOM_MID,
+                BlockStateProperties.CHISELED_BOOKSHELF_SLOT_5_OCCUPIED,
+                ModelTemplates.CHISELED_BOOKSHELF_SLOT_BOTTOM_RIGHT
+            )
+            .forEach((booleanProperty, modelTemplate) -> {
+                this.addBookSlotModel(multiPartGenerator, terminalCondition, rotation, booleanProperty, modelTemplate, true);
+                this.addBookSlotModel(multiPartGenerator, terminalCondition, rotation, booleanProperty, modelTemplate, false);
+            });
+    }
+
+    private void addBookSlotModel(
+        MultiPartGenerator multiPartGenerator,
+        Condition.TerminalCondition terminalCondition,
+        VariantProperties.Rotation rotation,
+        BooleanProperty booleanProperty,
+        ModelTemplate modelTemplate,
+        boolean bl
+    ) {
+        String string = bl ? "_occupied" : "_empty";
+        TextureMapping textureMapping = new TextureMapping().put(TextureSlot.TEXTURE, TextureMapping.getBlockTexture(Blocks.CHISELED_BOOKSHELF, string));
+        BlockModelGenerators.BookSlotModelCacheKey bookSlotModelCacheKey = new BlockModelGenerators.BookSlotModelCacheKey(modelTemplate, string);
+        ResourceLocation resourceLocation = CHISELED_BOOKSHELF_SLOT_MODEL_CACHE.computeIfAbsent(
+            bookSlotModelCacheKey,
+            bookSlotModelCacheKeyx -> modelTemplate.createWithSuffix(Blocks.CHISELED_BOOKSHELF, string, textureMapping, this.modelOutput)
+        );
+        multiPartGenerator.with(
+            Condition.and(terminalCondition, Condition.condition().term(booleanProperty, bl)),
+            Variant.variant().with(VariantProperties.MODEL, resourceLocation).with(VariantProperties.Y_ROT, rotation)
+        );
+    }
+
     private void createMagmaBlock() {
         this.blockStateOutput
             .accept(
@@ -4261,6 +4395,7 @@ public class BlockModelGenerators {
         this.createWeightedPressurePlate(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, Blocks.IRON_BLOCK);
         this.createAmethystClusters();
         this.createBookshelf();
+        this.createChiseledBookshelf();
         this.createBrewingStand();
         this.createCakeBlock();
         this.createCampfires(Blocks.CAMPFIRE, Blocks.SOUL_CAMPFIRE);
@@ -4434,7 +4569,8 @@ public class BlockModelGenerators {
                 Blocks.PLAYER_HEAD,
                 Blocks.ZOMBIE_HEAD,
                 Blocks.SKELETON_SKULL,
-                Blocks.WITHER_SKELETON_SKULL
+                Blocks.WITHER_SKELETON_SKULL,
+                Blocks.PIGLIN_HEAD
             )
             .create(Blocks.DRAGON_HEAD)
             .createWithoutBlockItem(
@@ -4443,7 +4579,8 @@ public class BlockModelGenerators {
                 Blocks.PLAYER_WALL_HEAD,
                 Blocks.ZOMBIE_WALL_HEAD,
                 Blocks.SKELETON_WALL_SKULL,
-                Blocks.WITHER_SKELETON_WALL_SKULL
+                Blocks.WITHER_SKELETON_WALL_SKULL,
+                Blocks.PIGLIN_WALL_HEAD
             );
         this.createShulkerBox(Blocks.SHULKER_BOX);
         this.createShulkerBox(Blocks.WHITE_SHULKER_BOX);
@@ -4680,39 +4817,51 @@ public class BlockModelGenerators {
         this.createStems(Blocks.PUMPKIN_STEM, Blocks.ATTACHED_PUMPKIN_STEM);
         this.woodProvider(Blocks.MANGROVE_LOG).logWithHorizontal(Blocks.MANGROVE_LOG).wood(Blocks.MANGROVE_WOOD);
         this.woodProvider(Blocks.STRIPPED_MANGROVE_LOG).logWithHorizontal(Blocks.STRIPPED_MANGROVE_LOG).wood(Blocks.STRIPPED_MANGROVE_WOOD);
+        this.createHangingSign(Blocks.STRIPPED_MANGROVE_LOG, Blocks.MANGROVE_HANGING_SIGN, Blocks.MANGROVE_WALL_HANGING_SIGN);
         this.createTrivialBlock(Blocks.MANGROVE_LEAVES, TexturedModel.LEAVES);
         this.woodProvider(Blocks.ACACIA_LOG).logWithHorizontal(Blocks.ACACIA_LOG).wood(Blocks.ACACIA_WOOD);
         this.woodProvider(Blocks.STRIPPED_ACACIA_LOG).logWithHorizontal(Blocks.STRIPPED_ACACIA_LOG).wood(Blocks.STRIPPED_ACACIA_WOOD);
+        this.createHangingSign(Blocks.STRIPPED_ACACIA_LOG, Blocks.ACACIA_HANGING_SIGN, Blocks.ACACIA_WALL_HANGING_SIGN);
         this.createPlant(Blocks.ACACIA_SAPLING, Blocks.POTTED_ACACIA_SAPLING, BlockModelGenerators.TintState.NOT_TINTED);
         this.createTrivialBlock(Blocks.ACACIA_LEAVES, TexturedModel.LEAVES);
         this.woodProvider(Blocks.BIRCH_LOG).logWithHorizontal(Blocks.BIRCH_LOG).wood(Blocks.BIRCH_WOOD);
         this.woodProvider(Blocks.STRIPPED_BIRCH_LOG).logWithHorizontal(Blocks.STRIPPED_BIRCH_LOG).wood(Blocks.STRIPPED_BIRCH_WOOD);
+        this.createHangingSign(Blocks.STRIPPED_BIRCH_LOG, Blocks.BIRCH_HANGING_SIGN, Blocks.BIRCH_WALL_HANGING_SIGN);
         this.createPlant(Blocks.BIRCH_SAPLING, Blocks.POTTED_BIRCH_SAPLING, BlockModelGenerators.TintState.NOT_TINTED);
         this.createTrivialBlock(Blocks.BIRCH_LEAVES, TexturedModel.LEAVES);
         this.woodProvider(Blocks.OAK_LOG).logWithHorizontal(Blocks.OAK_LOG).wood(Blocks.OAK_WOOD);
         this.woodProvider(Blocks.STRIPPED_OAK_LOG).logWithHorizontal(Blocks.STRIPPED_OAK_LOG).wood(Blocks.STRIPPED_OAK_WOOD);
+        this.createHangingSign(Blocks.STRIPPED_OAK_LOG, Blocks.OAK_HANGING_SIGN, Blocks.OAK_WALL_HANGING_SIGN);
         this.createPlant(Blocks.OAK_SAPLING, Blocks.POTTED_OAK_SAPLING, BlockModelGenerators.TintState.NOT_TINTED);
         this.createTrivialBlock(Blocks.OAK_LEAVES, TexturedModel.LEAVES);
         this.woodProvider(Blocks.SPRUCE_LOG).logWithHorizontal(Blocks.SPRUCE_LOG).wood(Blocks.SPRUCE_WOOD);
         this.woodProvider(Blocks.STRIPPED_SPRUCE_LOG).logWithHorizontal(Blocks.STRIPPED_SPRUCE_LOG).wood(Blocks.STRIPPED_SPRUCE_WOOD);
+        this.createHangingSign(Blocks.STRIPPED_SPRUCE_LOG, Blocks.SPRUCE_HANGING_SIGN, Blocks.SPRUCE_WALL_HANGING_SIGN);
         this.createPlant(Blocks.SPRUCE_SAPLING, Blocks.POTTED_SPRUCE_SAPLING, BlockModelGenerators.TintState.NOT_TINTED);
         this.createTrivialBlock(Blocks.SPRUCE_LEAVES, TexturedModel.LEAVES);
         this.woodProvider(Blocks.DARK_OAK_LOG).logWithHorizontal(Blocks.DARK_OAK_LOG).wood(Blocks.DARK_OAK_WOOD);
         this.woodProvider(Blocks.STRIPPED_DARK_OAK_LOG).logWithHorizontal(Blocks.STRIPPED_DARK_OAK_LOG).wood(Blocks.STRIPPED_DARK_OAK_WOOD);
+        this.createHangingSign(Blocks.STRIPPED_DARK_OAK_LOG, Blocks.DARK_OAK_HANGING_SIGN, Blocks.DARK_OAK_WALL_HANGING_SIGN);
         this.createPlant(Blocks.DARK_OAK_SAPLING, Blocks.POTTED_DARK_OAK_SAPLING, BlockModelGenerators.TintState.NOT_TINTED);
         this.createTrivialBlock(Blocks.DARK_OAK_LEAVES, TexturedModel.LEAVES);
         this.woodProvider(Blocks.JUNGLE_LOG).logWithHorizontal(Blocks.JUNGLE_LOG).wood(Blocks.JUNGLE_WOOD);
         this.woodProvider(Blocks.STRIPPED_JUNGLE_LOG).logWithHorizontal(Blocks.STRIPPED_JUNGLE_LOG).wood(Blocks.STRIPPED_JUNGLE_WOOD);
+        this.createHangingSign(Blocks.STRIPPED_JUNGLE_LOG, Blocks.JUNGLE_HANGING_SIGN, Blocks.JUNGLE_WALL_HANGING_SIGN);
         this.createPlant(Blocks.JUNGLE_SAPLING, Blocks.POTTED_JUNGLE_SAPLING, BlockModelGenerators.TintState.NOT_TINTED);
         this.createTrivialBlock(Blocks.JUNGLE_LEAVES, TexturedModel.LEAVES);
         this.woodProvider(Blocks.CRIMSON_STEM).log(Blocks.CRIMSON_STEM).wood(Blocks.CRIMSON_HYPHAE);
         this.woodProvider(Blocks.STRIPPED_CRIMSON_STEM).log(Blocks.STRIPPED_CRIMSON_STEM).wood(Blocks.STRIPPED_CRIMSON_HYPHAE);
+        this.createHangingSign(Blocks.STRIPPED_CRIMSON_STEM, Blocks.CRIMSON_HANGING_SIGN, Blocks.CRIMSON_WALL_HANGING_SIGN);
         this.createPlant(Blocks.CRIMSON_FUNGUS, Blocks.POTTED_CRIMSON_FUNGUS, BlockModelGenerators.TintState.NOT_TINTED);
         this.createNetherRoots(Blocks.CRIMSON_ROOTS, Blocks.POTTED_CRIMSON_ROOTS);
         this.woodProvider(Blocks.WARPED_STEM).log(Blocks.WARPED_STEM).wood(Blocks.WARPED_HYPHAE);
         this.woodProvider(Blocks.STRIPPED_WARPED_STEM).log(Blocks.STRIPPED_WARPED_STEM).wood(Blocks.STRIPPED_WARPED_HYPHAE);
+        this.createHangingSign(Blocks.STRIPPED_WARPED_STEM, Blocks.WARPED_HANGING_SIGN, Blocks.WARPED_WALL_HANGING_SIGN);
         this.createPlant(Blocks.WARPED_FUNGUS, Blocks.POTTED_WARPED_FUNGUS, BlockModelGenerators.TintState.NOT_TINTED);
         this.createNetherRoots(Blocks.WARPED_ROOTS, Blocks.POTTED_WARPED_ROOTS);
+        this.woodProvider(Blocks.BAMBOO_BLOCK).logUVLocked(Blocks.BAMBOO_BLOCK);
+        this.woodProvider(Blocks.STRIPPED_BAMBOO_BLOCK).logUVLocked(Blocks.STRIPPED_BAMBOO_BLOCK);
+        this.createHangingSign(Blocks.BAMBOO_PLANKS, Blocks.BAMBOO_HANGING_SIGN, Blocks.BAMBOO_WALL_HANGING_SIGN);
         this.createCrossBlock(Blocks.NETHER_SPROUTS, BlockModelGenerators.TintState.NOT_TINTED);
         this.createSimpleFlatItemModel(Items.NETHER_SPROUTS);
         this.createDoor(Blocks.IRON_DOOR);
@@ -4901,12 +5050,45 @@ public class BlockModelGenerators {
             return this;
         }
 
+        public BlockModelGenerators.BlockFamilyProvider customFence(Block block) {
+            TextureMapping textureMapping = TextureMapping.customParticle(block);
+            ResourceLocation resourceLocation = ModelTemplates.CUSTOM_FENCE_POST.create(block, textureMapping, BlockModelGenerators.this.modelOutput);
+            ResourceLocation resourceLocation2 = ModelTemplates.CUSTOM_FENCE_SIDE_NORTH.create(block, textureMapping, BlockModelGenerators.this.modelOutput);
+            ResourceLocation resourceLocation3 = ModelTemplates.CUSTOM_FENCE_SIDE_EAST.create(block, textureMapping, BlockModelGenerators.this.modelOutput);
+            ResourceLocation resourceLocation4 = ModelTemplates.CUSTOM_FENCE_SIDE_SOUTH.create(block, textureMapping, BlockModelGenerators.this.modelOutput);
+            ResourceLocation resourceLocation5 = ModelTemplates.CUSTOM_FENCE_SIDE_WEST.create(block, textureMapping, BlockModelGenerators.this.modelOutput);
+            BlockModelGenerators.this.blockStateOutput
+                .accept(
+                    BlockModelGenerators.createCustomFence(block, resourceLocation, resourceLocation2, resourceLocation3, resourceLocation4, resourceLocation5)
+                );
+            ResourceLocation resourceLocation6 = ModelTemplates.CUSTOM_FENCE_INVENTORY.create(block, textureMapping, BlockModelGenerators.this.modelOutput);
+            BlockModelGenerators.this.delegateItemModel(block, resourceLocation6);
+            return this;
+        }
+
         public BlockModelGenerators.BlockFamilyProvider fence(Block fenceBlock) {
             ResourceLocation resourceLocation = ModelTemplates.FENCE_POST.create(fenceBlock, this.mapping, BlockModelGenerators.this.modelOutput);
             ResourceLocation resourceLocation2 = ModelTemplates.FENCE_SIDE.create(fenceBlock, this.mapping, BlockModelGenerators.this.modelOutput);
             BlockModelGenerators.this.blockStateOutput.accept(BlockModelGenerators.createFence(fenceBlock, resourceLocation, resourceLocation2));
             ResourceLocation resourceLocation3 = ModelTemplates.FENCE_INVENTORY.create(fenceBlock, this.mapping, BlockModelGenerators.this.modelOutput);
             BlockModelGenerators.this.delegateItemModel(fenceBlock, resourceLocation3);
+            return this;
+        }
+
+        public BlockModelGenerators.BlockFamilyProvider customFenceGate(Block customFenceGateBlock) {
+            TextureMapping textureMapping = TextureMapping.customParticle(customFenceGateBlock);
+            ResourceLocation resourceLocation = ModelTemplates.CUSTOM_FENCE_GATE_OPEN
+                .create(customFenceGateBlock, textureMapping, BlockModelGenerators.this.modelOutput);
+            ResourceLocation resourceLocation2 = ModelTemplates.CUSTOM_FENCE_GATE_CLOSED
+                .create(customFenceGateBlock, textureMapping, BlockModelGenerators.this.modelOutput);
+            ResourceLocation resourceLocation3 = ModelTemplates.CUSTOM_FENCE_GATE_WALL_OPEN
+                .create(customFenceGateBlock, textureMapping, BlockModelGenerators.this.modelOutput);
+            ResourceLocation resourceLocation4 = ModelTemplates.CUSTOM_FENCE_GATE_WALL_CLOSED
+                .create(customFenceGateBlock, textureMapping, BlockModelGenerators.this.modelOutput);
+            BlockModelGenerators.this.blockStateOutput
+                .accept(
+                    BlockModelGenerators.createFenceGate(customFenceGateBlock, resourceLocation, resourceLocation2, resourceLocation3, resourceLocation4, false)
+                );
             return this;
         }
 
@@ -4918,7 +5100,7 @@ public class BlockModelGenerators {
             ResourceLocation resourceLocation4 = ModelTemplates.FENCE_GATE_WALL_CLOSED
                 .create(fenceGateBlock, this.mapping, BlockModelGenerators.this.modelOutput);
             BlockModelGenerators.this.blockStateOutput
-                .accept(BlockModelGenerators.createFenceGate(fenceGateBlock, resourceLocation, resourceLocation2, resourceLocation3, resourceLocation4));
+                .accept(BlockModelGenerators.createFenceGate(fenceGateBlock, resourceLocation, resourceLocation2, resourceLocation3, resourceLocation4, true));
             return this;
         }
 
@@ -5012,6 +5194,9 @@ public class BlockModelGenerators {
         );
     }
 
+    record BookSlotModelCacheKey(ModelTemplate template, String modelSuffix) {
+    }
+
     enum TintState {
         TINTED,
         NOT_TINTED;
@@ -5050,6 +5235,12 @@ public class BlockModelGenerators {
             ResourceLocation resourceLocation2 = ModelTemplates.CUBE_COLUMN_HORIZONTAL.create(logBlock, this.logMapping, BlockModelGenerators.this.modelOutput);
             BlockModelGenerators.this.blockStateOutput
                 .accept(BlockModelGenerators.createRotatedPillarWithHorizontalVariant(logBlock, resourceLocation, resourceLocation2));
+            return this;
+        }
+
+        public BlockModelGenerators.WoodProvider logUVLocked(Block block) {
+            BlockModelGenerators.this.blockStateOutput
+                .accept(BlockModelGenerators.createPillarBlockUVLocked(block, this.logMapping, BlockModelGenerators.this.modelOutput));
             return this;
         }
     }

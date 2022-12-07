@@ -46,6 +46,12 @@ public class DaylightDetectorBlock extends BaseEntityBlock {
     }
 
     /**
+     * Returns the signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -98,7 +104,8 @@ public class DaylightDetectorBlock extends BaseEntityBlock {
     }
 
     /**
-     * Can this block provide power. Only wire currently seems to have this change based on its state.
+     * Returns whether this block is capable of emitting redstone signals.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override

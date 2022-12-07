@@ -6,7 +6,6 @@ import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.Dynamic;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -20,14 +19,13 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.Registry;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.network.chat.ChatSender;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -148,7 +146,6 @@ public abstract class Player extends LivingEntity {
     public final InventoryMenu inventoryMenu;
     public AbstractContainerMenu containerMenu;
     protected FoodData foodData = new FoodData();
-    protected WardenSpawnTracker wardenSpawnTracker = new WardenSpawnTracker(0, 0, 0);
     protected int jumpTriggerTime;
     public float oBob;
     public float bob;
@@ -172,8 +169,6 @@ public abstract class Player extends LivingEntity {
      * The player's unique game profile
      */
     private final GameProfile gameProfile;
-    @Nullable
-    private final ProfilePublicKey profilePublicKey;
     private boolean reducedDebugInfo;
     private ItemStack lastItemInMainHand = ItemStack.EMPTY;
     private final ItemCooldowns cooldowns = this.createItemCooldowns();
@@ -181,11 +176,10 @@ public abstract class Player extends LivingEntity {
     @Nullable
     public FishingHook fishing;
 
-    public Player(Level level, BlockPos pos, float yRot, GameProfile gameProfile, @Nullable ProfilePublicKey profilePublicKey) {
+    public Player(Level level, BlockPos pos, float yRot, GameProfile gameProfile) {
         super(EntityType.PLAYER, level);
         this.setUUID(UUIDUtil.getOrCreatePlayerUUID(gameProfile));
         this.gameProfile = gameProfile;
-        this.profilePublicKey = profilePublicKey;
         this.inventoryMenu = new InventoryMenu(this.inventory, !level.isClientSide, this);
         this.containerMenu = this.inventoryMenu;
         this.moveTo(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, yRot, 0.0F);
@@ -207,7 +201,7 @@ public abstract class Player extends LivingEntity {
 
         ItemStack itemStack = this.getMainHandItem();
         return itemStack.isEmpty()
-            || !itemStack.hasAdventureModeBreakTagForBlock(level.registryAccess().registryOrThrow(Registry.BLOCK_REGISTRY), new BlockInWorld(level, pos, false));
+            || !itemStack.hasAdventureModeBreakTagForBlock(level.registryAccess().registryOrThrow(Registries.BLOCK), new BlockInWorld(level, pos, false));
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -269,7 +263,6 @@ public abstract class Player extends LivingEntity {
         this.moveCloak();
         if (!this.level.isClientSide) {
             this.foodData.tick(this);
-            this.wardenSpawnTracker.tick();
             this.awardStat(Stats.PLAY_TIME);
             this.awardStat(Stats.TOTAL_WORLD_TIME);
             if (this.isAlive()) {
@@ -295,7 +288,7 @@ public abstract class Player extends LivingEntity {
         this.attackStrengthTicker++;
         ItemStack itemStack = this.getMainHandItem();
         if (!ItemStack.matches(this.lastItemInMainHand, itemStack)) {
-            if (!ItemStack.isSameIgnoreDurability(this.lastItemInMainHand, itemStack)) {
+            if (!ItemStack.isSame(this.lastItemInMainHand, itemStack)) {
                 this.resetAttackStrengthTicker();
             }
 
@@ -489,6 +482,9 @@ public abstract class Player extends LivingEntity {
      */
     protected void closeContainer() {
         this.containerMenu = this.inventoryMenu;
+    }
+
+    protected void doCloseContainer() {
     }
 
     /**
@@ -813,13 +809,6 @@ public abstract class Player extends LivingEntity {
 
         this.setScore(compound.getInt("Score"));
         this.foodData.readAdditionalSaveData(compound);
-        if (compound.contains("warden_spawn_tracker", 10)) {
-            WardenSpawnTracker.CODEC
-                .parse(new Dynamic<>(NbtOps.INSTANCE, compound.get("warden_spawn_tracker")))
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(wardenSpawnTracker -> this.wardenSpawnTracker = wardenSpawnTracker);
-        }
-
         this.abilities.loadSaveData(compound);
         this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(this.abilities.getWalkingSpeed());
         if (compound.contains("EnderItems", 9)) {
@@ -852,10 +841,6 @@ public abstract class Player extends LivingEntity {
         compound.putInt("XpSeed", this.enchantmentSeed);
         compound.putInt("Score", this.getScore());
         this.foodData.addAdditionalSaveData(compound);
-        WardenSpawnTracker.CODEC
-            .encodeStart(NbtOps.INSTANCE, this.wardenSpawnTracker)
-            .resultOrPartial(LOGGER::error)
-            .ifPresent(tag -> compound.put("warden_spawn_tracker", tag));
         this.abilities.addSaveData(compound);
         compound.put("EnderItems", this.enderChestInventory.createTag());
         if (!this.getShoulderEntityLeft().isEmpty()) {
@@ -1017,6 +1002,10 @@ public abstract class Player extends LivingEntity {
     @Override
     protected boolean onSoulSpeedBlock() {
         return !this.abilities.flying && super.onSoulSpeedBlock();
+    }
+
+    public boolean isTextFilteringEnabled() {
+        return false;
     }
 
     public void openTextEdit(SignBlockEntity signBlockEntity) {
@@ -1392,8 +1381,8 @@ public abstract class Player extends LivingEntity {
     public void remove(Entity.RemovalReason reason) {
         super.remove(reason);
         this.inventoryMenu.removed(this);
-        if (this.containerMenu != null) {
-            this.containerMenu.removed(this);
+        if (this.containerMenu != null && this.hasContainerOpen()) {
+            this.doCloseContainer();
         }
     }
 
@@ -1409,11 +1398,6 @@ public abstract class Player extends LivingEntity {
      */
     public GameProfile getGameProfile() {
         return this.gameProfile;
-    }
-
-    @Nullable
-    public ProfilePublicKey getProfilePublicKey() {
-        return this.profilePublicKey;
     }
 
     public Inventory getInventory() {
@@ -1456,16 +1440,18 @@ public abstract class Player extends LivingEntity {
     ) {
         BlockState blockState = serverLevel.getBlockState(spawnBlockPos);
         Block block = blockState.getBlock();
-        if (block instanceof RespawnAnchorBlock && blockState.getValue(RespawnAnchorBlock.CHARGE) > 0 && RespawnAnchorBlock.canSetSpawn(serverLevel)) {
+        if (block instanceof RespawnAnchorBlock
+            && (isRespawnForced || blockState.getValue(RespawnAnchorBlock.CHARGE) > 0)
+            && RespawnAnchorBlock.canSetSpawn(serverLevel)) {
             Optional<Vec3> optional = RespawnAnchorBlock.findStandUpPosition(EntityType.PLAYER, serverLevel, spawnBlockPos);
-            if (!respawnAfterWinningTheGame && optional.isPresent()) {
+            if (!isRespawnForced && !respawnAfterWinningTheGame && optional.isPresent()) {
                 serverLevel.setBlock(spawnBlockPos, blockState.setValue(RespawnAnchorBlock.CHARGE, blockState.getValue(RespawnAnchorBlock.CHARGE) - 1), 3);
             }
 
             return optional;
         } else {
             if (block instanceof BedBlock && BedBlock.canSetSpawn(serverLevel)) {
-                return BedBlock.findStandUpPosition(EntityType.PLAYER, serverLevel, spawnBlockPos, playerOrientation);
+                return BedBlock.findStandUpPosition(EntityType.PLAYER, serverLevel, spawnBlockPos, blockState.getValue(BedBlock.FACING), playerOrientation);
             }
 
             if (!isRespawnForced) {
@@ -1684,11 +1670,6 @@ public abstract class Player extends LivingEntity {
         return super.causeFallDamage(fallDistance, multiplier, source);
     }
 
-    @Override
-    public ChatSender asChatSender() {
-        return new ChatSender(this.getGameProfile().getId(), this.getProfilePublicKey());
-    }
-
     public boolean tryToStartFallFlying() {
         if (!this.onGround && !this.isFallFlying() && !this.isInWater() && !this.hasEffect(MobEffects.LEVITATION)) {
             ItemStack itemStack = this.getItemBySlot(EquipmentSlot.CHEST);
@@ -1821,8 +1802,8 @@ public abstract class Player extends LivingEntity {
         }
     }
 
-    public WardenSpawnTracker getWardenSpawnTracker() {
-        return this.wardenSpawnTracker;
+    public Optional<WardenSpawnTracker> getWardenSpawnTracker() {
+        return Optional.empty();
     }
 
     /**
@@ -1864,7 +1845,7 @@ public abstract class Player extends LivingEntity {
 
         BlockPos blockPos = pos.relative(facing.getOpposite());
         BlockInWorld blockInWorld = new BlockInWorld(this.level, blockPos, false);
-        return stack.hasAdventureModePlaceTagForBlock(this.level.registryAccess().registryOrThrow(Registry.BLOCK_REGISTRY), blockInWorld);
+        return stack.hasAdventureModePlaceTagForBlock(this.level.registryAccess().registryOrThrow(Registries.BLOCK), blockInWorld);
     }
 
     @Override

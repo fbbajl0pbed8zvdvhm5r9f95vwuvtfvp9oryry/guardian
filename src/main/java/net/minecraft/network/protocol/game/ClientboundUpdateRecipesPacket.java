@@ -3,7 +3,7 @@ package net.minecraft.network.protocol.game;
 import com.google.common.collect.Lists;
 import java.util.Collection;
 import java.util.List;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
@@ -43,14 +43,14 @@ public class ClientboundUpdateRecipesPacket implements Packet<ClientGamePacketLi
     public static Recipe<?> fromNetwork(FriendlyByteBuf buffer) {
         ResourceLocation resourceLocation = buffer.readResourceLocation();
         ResourceLocation resourceLocation2 = buffer.readResourceLocation();
-        return Registry.RECIPE_SERIALIZER
+        return BuiltInRegistries.RECIPE_SERIALIZER
             .getOptional(resourceLocation)
             .orElseThrow(() -> new IllegalArgumentException("Unknown recipe serializer " + resourceLocation))
             .fromNetwork(resourceLocation2, buffer);
     }
 
     public static <T extends Recipe<?>> void toNetwork(FriendlyByteBuf buffer, T recipe) {
-        buffer.writeResourceLocation(Registry.RECIPE_SERIALIZER.getKey(recipe.getSerializer()));
+        buffer.writeResourceLocation(BuiltInRegistries.RECIPE_SERIALIZER.getKey(recipe.getSerializer()));
         buffer.writeResourceLocation(recipe.getId());
         ((RecipeSerializer<T>)recipe.getSerializer()).toNetwork(buffer, recipe);
     }

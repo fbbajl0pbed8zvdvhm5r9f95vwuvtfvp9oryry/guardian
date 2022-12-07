@@ -57,12 +57,8 @@ public class Explosion {
     private final ObjectArrayList<BlockPos> toBlow = new ObjectArrayList<>();
     private final Map<Player, Vec3> hitPlayers = Maps.newHashMap();
 
-    public Explosion(Level level, @Nullable Entity source, double toBlowX, double toBlowY, double toBlowZ, float radius) {
-        this(level, source, toBlowX, toBlowY, toBlowZ, radius, false, Explosion.BlockInteraction.DESTROY);
-    }
-
     public Explosion(Level level, @Nullable Entity source, double toBlowX, double toBlowY, double toBlowZ, float radius, List<BlockPos> positions) {
-        this(level, source, toBlowX, toBlowY, toBlowZ, radius, false, Explosion.BlockInteraction.DESTROY, positions);
+        this(level, source, toBlowX, toBlowY, toBlowZ, radius, false, Explosion.BlockInteraction.DESTROY_WITH_DECAY, positions);
     }
 
     public Explosion(
@@ -267,7 +263,7 @@ public class Explosion {
                 );
         }
 
-        boolean bl = this.blockInteraction != Explosion.BlockInteraction.NONE;
+        boolean bl = this.interactsWithBlocks();
         if (spawnParticles) {
             if (!(this.radius < 2.0F) && bl) {
                 this.level.addParticle(ParticleTypes.EXPLOSION_EMITTER, this.x, this.y, this.z, 1.0, 0.0, 0.0);
@@ -278,7 +274,7 @@ public class Explosion {
 
         if (bl) {
             ObjectArrayList<Pair<ItemStack, BlockPos>> objectArrayList = new ObjectArrayList<>();
-            boolean bl2 = this.getSourceMob() instanceof Player;
+            boolean bl2 = this.getIndirectSourceEntity() instanceof Player;
             Util.shuffle(this.toBlow, this.level.random);
 
             for (BlockPos blockPos : this.toBlow) {
@@ -295,7 +291,7 @@ public class Explosion {
                             .withParameter(LootContextParams.TOOL, ItemStack.EMPTY)
                             .withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity)
                             .withOptionalParameter(LootContextParams.THIS_ENTITY, this.source);
-                        if (this.blockInteraction == Explosion.BlockInteraction.DESTROY) {
+                        if (this.blockInteraction == Explosion.BlockInteraction.DESTROY_WITH_DECAY) {
                             builder.withParameter(LootContextParams.EXPLOSION_RADIUS, this.radius);
                         }
 
@@ -325,6 +321,10 @@ public class Explosion {
         }
     }
 
+    public boolean interactsWithBlocks() {
+        return this.blockInteraction != Explosion.BlockInteraction.KEEP;
+    }
+
     private static void addBlockDrops(ObjectArrayList<Pair<ItemStack, BlockPos>> dropPositionArray, ItemStack stack, BlockPos pos) {
         int i = dropPositionArray.size();
 
@@ -351,31 +351,25 @@ public class Explosion {
         return this.hitPlayers;
     }
 
+    @Nullable
+    public LivingEntity getIndirectSourceEntity() {
+        if (this.source == null) {
+            return null;
+        } else if (this.source instanceof PrimedTnt primedTnt) {
+            return primedTnt.getOwner();
+        } else if (this.source instanceof LivingEntity livingEntity) {
+            return livingEntity;
+        } else {
+            return this.source instanceof Projectile projectile && projectile.getOwner() instanceof LivingEntity livingEntity2 ? livingEntity2 : null;
+        }
+    }
+
     /**
      * Returns either the entity that placed the explosive block, the entity that caused the explosion or null.
      */
     @Nullable
-    public LivingEntity getSourceMob() {
-        if (this.source == null) {
-            return null;
-        }
-
-        if (this.source instanceof PrimedTnt) {
-            return ((PrimedTnt)this.source).getOwner();
-        }
-
-        if (this.source instanceof LivingEntity) {
-            return (LivingEntity)this.source;
-        }
-
-        if (this.source instanceof Projectile) {
-            Entity entity = ((Projectile)this.source).getOwner();
-            if (entity instanceof LivingEntity) {
-                return (LivingEntity)entity;
-            }
-        }
-
-        return null;
+    public Entity getDirectSourceEntity() {
+        return this.source;
     }
 
     public void clearToBlow() {
@@ -387,9 +381,9 @@ public class Explosion {
     }
 
     public enum BlockInteraction {
-        NONE,
-        BREAK,
-        DESTROY;
+        KEEP,
+        DESTROY,
+        DESTROY_WITH_DECAY;
     }
 }
 

@@ -7,6 +7,7 @@ import java.util.Collection;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.monster.warden.WardenSpawnTracker;
 import net.minecraft.world.entity.player.Player;
 
 public class WardenSpawnTrackerCommand {
@@ -38,7 +39,7 @@ public class WardenSpawnTrackerCommand {
 
     private static int setWarningLevel(CommandSourceStack source, Collection<? extends Player> targets, int warningLevel) {
         for (Player player : targets) {
-            player.getWardenSpawnTracker().setWarningLevel(warningLevel);
+            player.getWardenSpawnTracker().ifPresent(wardenSpawnTracker -> wardenSpawnTracker.setWarningLevel(warningLevel));
         }
 
         if (targets.size() == 1) {
@@ -52,7 +53,7 @@ public class WardenSpawnTrackerCommand {
 
     private static int resetTracker(CommandSourceStack source, Collection<? extends Player> targets) {
         for (Player player : targets) {
-            player.getWardenSpawnTracker().reset();
+            player.getWardenSpawnTracker().ifPresent(WardenSpawnTracker::reset);
         }
 
         if (targets.size() == 1) {

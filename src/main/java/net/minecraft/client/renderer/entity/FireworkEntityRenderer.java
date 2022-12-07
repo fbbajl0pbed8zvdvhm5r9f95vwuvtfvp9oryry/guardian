@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -23,11 +23,11 @@ public class FireworkEntityRenderer extends EntityRenderer<FireworkRocketEntity>
     public void render(FireworkRocketEntity entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
         matrixStack.pushPose();
         matrixStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        matrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
+        matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         if (entity.isShotAtAngle()) {
-            matrixStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
-            matrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
-            matrixStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+            matrixStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+            matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+            matrixStack.mulPose(Axis.XP.rotationDegrees(90.0F));
         }
 
         this.itemRenderer

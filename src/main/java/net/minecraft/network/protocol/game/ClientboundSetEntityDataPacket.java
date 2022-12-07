@@ -1,29 +1,35 @@
 package net.minecraft.network.protocol.game;
 
+import java.util.ArrayList;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.syncher.SynchedEntityData;
 
-public class ClientboundSetEntityDataPacket implements Packet<ClientGamePacketListener> {
-    private final int id;
-    @Nullable
-    private final List<SynchedEntityData.DataItem<?>> packedItems;
-
-    public ClientboundSetEntityDataPacket(int id, SynchedEntityData entityData, boolean sendAll) {
-        this.id = id;
-        if (sendAll) {
-            this.packedItems = entityData.getAll();
-            entityData.clearDirty();
-        } else {
-            this.packedItems = entityData.packDirty();
-        }
-    }
+public record ClientboundSetEntityDataPacket(int id, List<SynchedEntityData.DataValue<?>> packedItems) implements Packet<ClientGamePacketListener> {
+    public static final int EOF_MARKER = 255;
 
     public ClientboundSetEntityDataPacket(FriendlyByteBuf buffer) {
-        this.id = buffer.readVarInt();
-        this.packedItems = SynchedEntityData.unpack(buffer);
+        this(buffer.readVarInt(), unpack(buffer));
+    }
+
+    private static void pack(List<SynchedEntityData.DataValue<?>> values, FriendlyByteBuf buffer) {
+        for (SynchedEntityData.DataValue<?> dataValue : values) {
+            dataValue.write(buffer);
+        }
+
+        buffer.writeByte(255);
+    }
+
+    private static List<SynchedEntityData.DataValue<?>> unpack(FriendlyByteBuf buffer) {
+        List<SynchedEntityData.DataValue<?>> list = new ArrayList<>();
+
+        int i;
+        while ((i = buffer.readUnsignedByte()) != 255) {
+            list.add(SynchedEntityData.DataValue.read(buffer, i));
+        }
+
+        return list;
     }
 
     /**
@@ -32,7 +38,7 @@ public class ClientboundSetEntityDataPacket implements Packet<ClientGamePacketLi
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.id);
-        SynchedEntityData.pack(this.packedItems, buffer);
+        pack(this.packedItems, buffer);
     }
 
     /**
@@ -40,15 +46,6 @@ public class ClientboundSetEntityDataPacket implements Packet<ClientGamePacketLi
      */
     public void handle(ClientGamePacketListener handler) {
         handler.handleSetEntityData(this);
-    }
-
-    @Nullable
-    public List<SynchedEntityData.DataItem<?>> getUnpackedData() {
-        return this.packedItems;
-    }
-
-    public int getId() {
-        return this.id;
     }
 }
 

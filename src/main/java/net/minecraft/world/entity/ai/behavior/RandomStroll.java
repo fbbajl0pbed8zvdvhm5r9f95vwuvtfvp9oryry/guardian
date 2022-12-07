@@ -1,56 +1,84 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
+import net.minecraft.world.entity.ai.util.AirAndWaterRandomPos;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.phys.Vec3;
 
-public class RandomStroll extends Behavior<PathfinderMob> {
+public class RandomStroll {
     private static final int MAX_XZ_DIST = 10;
     private static final int MAX_Y_DIST = 7;
-    private final float speedModifier;
-    protected final int maxHorizontalDistance;
-    protected final int maxVerticalDistance;
-    private final boolean mayStrollFromWater;
+    private static final int[][] SWIM_XY_DISTANCE_TIERS = new int[][]{{1, 1}, {3, 3}, {5, 5}, {6, 5}, {7, 7}, {10, 7}};
 
-    public RandomStroll(float speedModifier) {
-        this(speedModifier, true);
+    public static OneShot<PathfinderMob> stroll(float speedModifier) {
+        return stroll(speedModifier, true);
     }
 
-    public RandomStroll(float speedModifier, boolean mayStrollFromWater) {
-        this(speedModifier, 10, 7, mayStrollFromWater);
+    public static OneShot<PathfinderMob> stroll(float speedModifier, boolean mayStrollFromWater) {
+        return strollFlyOrSwim(speedModifier, mob -> LandRandomPos.getPos(mob, 10, 7), mayStrollFromWater ? mob -> true : mob -> !mob.isInWaterOrBubble());
     }
 
-    public RandomStroll(float speedModifier, int maxHorizontalDistance, int maxVerticalDistance) {
-        this(speedModifier, maxHorizontalDistance, maxVerticalDistance, true);
+    public static BehaviorControl<PathfinderMob> stroll(float speedModifier, int maxHorizontalDistance, int maxVerticalDistance) {
+        return strollFlyOrSwim(speedModifier, mob -> LandRandomPos.getPos(mob, maxHorizontalDistance, maxVerticalDistance), mob -> true);
     }
 
-    public RandomStroll(float speedModifier, int maxHorizontalDistance, int maxVerticalDistance, boolean mayStrollFromWater) {
-        super(ImmutableMap.of(MemoryModuleType.WALK_TARGET, MemoryStatus.VALUE_ABSENT));
-        this.speedModifier = speedModifier;
-        this.maxHorizontalDistance = maxHorizontalDistance;
-        this.maxVerticalDistance = maxVerticalDistance;
-        this.mayStrollFromWater = mayStrollFromWater;
+    public static BehaviorControl<PathfinderMob> fly(float speedModifier) {
+        return strollFlyOrSwim(speedModifier, mob -> getTargetFlyPos(mob, 10, 7), mob -> true);
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel level, PathfinderMob owner) {
-        return this.mayStrollFromWater || !owner.isInWaterOrBubble();
+    public static BehaviorControl<PathfinderMob> swim(float speedModifier) {
+        return strollFlyOrSwim(speedModifier, RandomStroll::getTargetSwimPos, Entity::isInWaterOrBubble);
     }
 
-    protected void start(ServerLevel level, PathfinderMob entity, long gameTime) {
-        Optional<Vec3> optional = Optional.ofNullable(this.getTargetPos(entity));
-        entity.getBrain().setMemory(MemoryModuleType.WALK_TARGET, optional.map(pos -> new WalkTarget(pos, this.speedModifier, 0)));
+    private static OneShot<PathfinderMob> strollFlyOrSwim(float speedModifier, Function<PathfinderMob, Vec3> target, Predicate<PathfinderMob> canStroll) {
+        return BehaviorBuilder.create(
+            instance -> instance.group(instance.absent(MemoryModuleType.WALK_TARGET)).apply(instance, walkTarget -> (level, mob, gameTime) -> {
+                if (!canStroll.test(mob)) {
+                    return false;
+                }
+
+                Optional<Vec3> optional = Optional.ofNullable(target.apply(mob));
+                walkTarget.setOrErase(optional.map(targetPos -> new WalkTarget(targetPos, speedModifier, 0)));
+                return true;
+            })
+        );
     }
 
     @Nullable
-    protected Vec3 getTargetPos(PathfinderMob pathfinder) {
-        return LandRandomPos.getPos(pathfinder, this.maxHorizontalDistance, this.maxVerticalDistance);
+    private static Vec3 getTargetSwimPos(PathfinderMob mob) {
+        Vec3 vec3 = null;
+        Vec3 vec32 = null;
+
+        for (int[] is : SWIM_XY_DISTANCE_TIERS) {
+            if (vec3 == null) {
+                vec32 = BehaviorUtils.getRandomSwimmablePos(mob, is[0], is[1]);
+            } else {
+                vec32 = mob.position().add(mob.position().vectorTo(vec3).normalize().multiply(is[0], is[1], is[0]));
+            }
+
+            if (vec32 == null || mob.level.getFluidState(new BlockPos(vec32)).isEmpty()) {
+                return vec3;
+            }
+
+            vec3 = vec32;
+        }
+
+        return vec32;
+    }
+
+    @Nullable
+    private static Vec3 getTargetFlyPos(PathfinderMob mob, int maxDistance, int yRange) {
+        Vec3 vec3 = mob.getViewVector(0.0F);
+        return AirAndWaterRandomPos.getPos(mob, maxDistance, yRange, -2, vec3.x, vec3.z, (float) (Math.PI / 2));
     }
 }
 

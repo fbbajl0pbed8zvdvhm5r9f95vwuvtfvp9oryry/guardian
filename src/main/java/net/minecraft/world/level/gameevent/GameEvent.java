@@ -3,6 +3,7 @@ package net.minecraft.world.level.gameevent;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -154,7 +155,7 @@ public class GameEvent {
      * The radius around an event source to broadcast this event. Any listeners within this radius will be notified when the event happens.
      */
     private final int notificationRadius;
-    private final Holder.Reference<GameEvent> builtInRegistryHolder = Registry.GAME_EVENT.createIntrusiveHolder(this);
+    private final Holder.Reference<GameEvent> builtInRegistryHolder = BuiltInRegistries.GAME_EVENT.createIntrusiveHolder(this);
 
     public GameEvent(String name, int notificationRadius) {
         this.name = name;
@@ -196,7 +197,7 @@ public class GameEvent {
      * @param notificationRadius The radius around an event source to broadcast the event. Any valid listeners within this radius will be notified when the event happens.
      */
     private static GameEvent register(String name, int notificationRadius) {
-        return Registry.register(Registry.GAME_EVENT, name, new GameEvent(name, notificationRadius));
+        return Registry.register(BuiltInRegistries.GAME_EVENT, name, new GameEvent(name, notificationRadius));
     }
 
     @Override
@@ -227,14 +228,14 @@ public class GameEvent {
         }
     }
 
-    public static final class Message implements Comparable<GameEvent.Message> {
+    public static final class ListenerInfo implements Comparable<GameEvent.ListenerInfo> {
         private final GameEvent gameEvent;
         private final Vec3 source;
         private final GameEvent.Context context;
         private final GameEventListener recipient;
         private final double distanceToRecipient;
 
-        public Message(GameEvent gameEvent, Vec3 source, GameEvent.Context context, GameEventListener recipient, Vec3 recipientPosition) {
+        public ListenerInfo(GameEvent gameEvent, Vec3 source, GameEvent.Context context, GameEventListener recipient, Vec3 recipientPosition) {
             this.gameEvent = gameEvent;
             this.source = source;
             this.context = context;
@@ -242,7 +243,7 @@ public class GameEvent {
             this.distanceToRecipient = source.distanceToSqr(recipientPosition);
         }
 
-        public int compareTo(GameEvent.Message other) {
+        public int compareTo(GameEvent.ListenerInfo other) {
             return Double.compare(this.distanceToRecipient, other.distanceToRecipient);
         }
 

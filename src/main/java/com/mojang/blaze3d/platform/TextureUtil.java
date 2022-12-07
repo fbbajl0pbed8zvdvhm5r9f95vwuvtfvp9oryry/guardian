@@ -3,7 +3,6 @@ package com.mojang.blaze3d.platform;
 import com.mojang.blaze3d.DontObfuscate;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
-import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -12,6 +11,7 @@ import java.nio.IntBuffer;
 import java.nio.channels.Channels;
 import java.nio.channels.FileChannel;
 import java.nio.channels.ReadableByteChannel;
+import java.nio.file.Path;
 import java.util.concurrent.ThreadLocalRandom;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -99,19 +99,19 @@ public class TextureUtil {
         return byteBuffer;
     }
 
-    public static void writeAsPNG(String textureName, int textureId, int amount, int width, int height) {
+    public static void writeAsPNG(Path outputDir, String textureName, int textureId, int amount, int width, int height) {
         RenderSystem.assertOnRenderThread();
         bind(textureId);
 
         for (int i = 0; i <= amount; i++) {
-            String string = textureName + "_" + i + ".png";
             int j = width >> i;
             int k = height >> i;
 
             try (NativeImage nativeImage = new NativeImage(j, k, false)) {
                 nativeImage.downloadTexture(i, false);
-                nativeImage.writeToFile(string);
-                LOGGER.debug("Exported png to: {}", new File(string).getAbsolutePath());
+                Path path = outputDir.resolve(textureName + "_" + i + ".png");
+                nativeImage.writeToFile(path);
+                LOGGER.debug("Exported png to: {}", path.toAbsolutePath());
             } catch (IOException iOException) {
                 LOGGER.debug("Unable to write: ", iOException);
             }
@@ -129,6 +129,14 @@ public class TextureUtil {
         GL11.glTexImage2D(3553, 0, 6408, width, height, 0, 32993, 33639, buffer);
         GL11.glTexParameteri(3553, 10240, 9728);
         GL11.glTexParameteri(3553, 10241, 9729);
+    }
+
+    public static Path getDebugTexturePath(Path basePath) {
+        return basePath.resolve("screenshots").resolve("debug");
+    }
+
+    public static Path getDebugTexturePath() {
+        return getDebugTexturePath(Path.of("."));
     }
 }
 

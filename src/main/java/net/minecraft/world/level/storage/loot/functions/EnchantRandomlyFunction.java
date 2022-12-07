@@ -15,7 +15,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
@@ -55,7 +55,7 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
         Enchantment enchantment;
         if (this.enchantments.isEmpty()) {
             boolean bl = stack.is(Items.BOOK);
-            List<Enchantment> list = Registry.ENCHANTMENT
+            List<Enchantment> list = BuiltInRegistries.ENCHANTMENT
                 .stream()
                 .filter(Enchantment::isDiscoverable)
                 .filter(enchantmentx -> bl || enchantmentx.canEnchant(stack))
@@ -121,7 +121,7 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
                 JsonArray jsonArray = new JsonArray();
 
                 for (Enchantment enchantment : value.enchantments) {
-                    ResourceLocation resourceLocation = Registry.ENCHANTMENT.getKey(enchantment);
+                    ResourceLocation resourceLocation = BuiltInRegistries.ENCHANTMENT.getKey(enchantment);
                     if (resourceLocation == null) {
                         throw new IllegalArgumentException("Don't know how to serialize enchantment " + enchantment);
                     }
@@ -138,7 +138,7 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
             if (object.has("enchantments")) {
                 for (JsonElement jsonElement : GsonHelper.getAsJsonArray(object, "enchantments")) {
                     String string = GsonHelper.convertToString(jsonElement, "enchantment");
-                    Enchantment enchantment = Registry.ENCHANTMENT
+                    Enchantment enchantment = BuiltInRegistries.ENCHANTMENT
                         .getOptional(new ResourceLocation(string))
                         .orElseThrow(() -> new JsonSyntaxException("Unknown enchantment '" + string + "'"));
                     list.add(enchantment);

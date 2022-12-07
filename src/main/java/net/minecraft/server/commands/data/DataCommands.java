@@ -24,7 +24,6 @@ import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.commands.arguments.NbtTagArgument;
 import net.minecraft.nbt.CollectionTag;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NumericTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
@@ -40,14 +39,8 @@ public class DataCommands {
         object -> Component.translatable("commands.data.get.unknown", object)
     );
     private static final SimpleCommandExceptionType ERROR_MULTIPLE_TAGS = new SimpleCommandExceptionType(Component.translatable("commands.data.get.multiple"));
-    private static final DynamicCommandExceptionType ERROR_EXPECTED_LIST = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.data.modify.expected_list", object)
-    );
     private static final DynamicCommandExceptionType ERROR_EXPECTED_OBJECT = new DynamicCommandExceptionType(
         object -> Component.translatable("commands.data.modify.expected_object", object)
-    );
-    private static final DynamicCommandExceptionType ERROR_INVALID_INDEX = new DynamicCommandExceptionType(
-        object -> Component.translatable("commands.data.modify.invalid_index", object)
     );
     public static final List<Function<String, DataCommands.DataProvider>> ALL_PROVIDERS = ImmutableList.of(
         EntityDataAccessor.PROVIDER, BlockDataAccessor.PROVIDER, StorageDataAccessor.PROVIDER
@@ -123,56 +116,59 @@ public class DataCommands {
                                 Commands.literal("insert")
                                     .then(
                                         Commands.argument("index", IntegerArgumentType.integer())
-                                            .then(dataManipulatorDecorator.create((commandContext, compoundTag, nbtPath, list) -> {
-                                                int i = IntegerArgumentType.getInteger(commandContext, "index");
-                                                return insertAtIndex(i, compoundTag, nbtPath, list);
-                                            }))
+                                            .then(
+                                                dataManipulatorDecorator.create(
+                                                    (commandContext, compoundTag, nbtPath, list) -> nbtPath.insert(
+                                                        IntegerArgumentType.getInteger(commandContext, "index"), compoundTag, list
+                                                    )
+                                                )
+                                            )
                                     )
                             )
                             .then(
                                 Commands.literal("prepend")
-                                    .then(
-                                        dataManipulatorDecorator.create(
-                                            (commandContext, compoundTag, nbtPath, list) -> insertAtIndex(0, compoundTag, nbtPath, list)
-                                        )
-                                    )
+                                    .then(dataManipulatorDecorator.create((commandContext, compoundTag, nbtPath, list) -> nbtPath.insert(0, compoundTag, list)))
                             )
                             .then(
                                 Commands.literal("append")
                                     .then(
-                                        dataManipulatorDecorator.create(
-                                            (commandContext, compoundTag, nbtPath, list) -> insertAtIndex(-1, compoundTag, nbtPath, list)
-                                        )
+                                        dataManipulatorDecorator.create((commandContext, compoundTag, nbtPath, list) -> nbtPath.insert(-1, compoundTag, list))
                                     )
                             )
                             .then(
                                 Commands.literal("set")
                                     .then(
                                         dataManipulatorDecorator.create(
-                                            (commandContext, compoundTag, nbtPath, list) -> nbtPath.set(compoundTag, Iterables.getLast(list)::copy)
+                                            (commandContext, compoundTag, nbtPath, list) -> nbtPath.set(compoundTag, Iterables.getLast(list))
                                         )
                                     )
                             )
                             .then(Commands.literal("merge").then(dataManipulatorDecorator.create((commandContext, compoundTag, nbtPath, list) -> {
-                                Collection<Tag> collection = nbtPath.getOrCreate(compoundTag, CompoundTag::new);
-                                int i = 0;
+                                CompoundTag compoundTag2 = new CompoundTag();
 
-                                for (Tag tag : collection) {
-                                    if (!(tag instanceof CompoundTag compoundTag2)) {
+                                for (Tag tag : list) {
+                                    if (NbtPathArgument.NbtPath.isTooDeep(tag, 0)) {
+                                        throw NbtPathArgument.ERROR_DATA_TOO_DEEP.create();
+                                    }
+
+                                    if (!(tag instanceof CompoundTag compoundTag3)) {
                                         throw ERROR_EXPECTED_OBJECT.create(tag);
                                     }
 
-                                    CompoundTag compoundTag3 = compoundTag2.copy();
+                                    compoundTag2.merge(compoundTag3);
+                                }
 
-                                    for (Tag tag2 : list) {
-                                        if (!(tag2 instanceof CompoundTag)) {
-                                            throw ERROR_EXPECTED_OBJECT.create(tag2);
-                                        }
+                                Collection<Tag> collection = nbtPath.getOrCreate(compoundTag, CompoundTag::new);
+                                int i = 0;
 
-                                        compoundTag2.merge((CompoundTag)tag2);
+                                for (Tag tag2 : collection) {
+                                    if (!(tag2 instanceof CompoundTag compoundTag4)) {
+                                        throw ERROR_EXPECTED_OBJECT.create(tag2);
                                     }
 
-                                    i += compoundTag3.equals(compoundTag2) ? 0 : 1;
+                                    CompoundTag compoundTag6 = compoundTag4.copy();
+                                    compoundTag4.merge(compoundTag2);
+                                    i += compoundTag6.equals(compoundTag4) ? 0 : 1;
                                 }
 
                                 return i;
@@ -182,36 +178,6 @@ public class DataCommands {
         }
 
         dispatcher.register(literalArgumentBuilder);
-    }
-
-    private static int insertAtIndex(int index, CompoundTag compoundTag, NbtPathArgument.NbtPath path, List<Tag> list) throws CommandSyntaxException {
-        Collection<Tag> collection = path.getOrCreate(compoundTag, ListTag::new);
-        int i = 0;
-
-        for (Tag tag : collection) {
-            if (!(tag instanceof CollectionTag)) {
-                throw ERROR_EXPECTED_LIST.create(tag);
-            }
-
-            boolean bl = false;
-            CollectionTag<?> collectionTag = (CollectionTag<?>)tag;
-            int j = index < 0 ? collectionTag.size() + index + 1 : index;
-
-            for (Tag tag2 : list) {
-                try {
-                    if (collectionTag.addTag(j, tag2.copy())) {
-                        j++;
-                        bl = true;
-                    }
-                } catch (IndexOutOfBoundsException indexOutOfBoundsException) {
-                    throw ERROR_INVALID_INDEX.create(j);
-                }
-            }
-
-            i += bl ? 1 : 0;
-        }
-
-        return i;
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> decorateModification(
@@ -358,6 +324,10 @@ public class DataCommands {
      */
     private static int mergeData(CommandSourceStack source, DataAccessor accessor, CompoundTag nbt) throws CommandSyntaxException {
         CompoundTag compoundTag = accessor.getData();
+        if (NbtPathArgument.NbtPath.isTooDeep(nbt, 0)) {
+            throw NbtPathArgument.ERROR_DATA_TOO_DEEP.create();
+        }
+
         CompoundTag compoundTag2 = compoundTag.copy().merge(nbt);
         if (compoundTag.equals(compoundTag2)) {
             throw ERROR_MERGE_UNCHANGED.create();

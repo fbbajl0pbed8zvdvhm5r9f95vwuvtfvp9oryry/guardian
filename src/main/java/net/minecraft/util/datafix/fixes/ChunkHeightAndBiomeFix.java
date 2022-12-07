@@ -256,36 +256,36 @@ public class ChunkHeightAndBiomeFix extends DataFix {
     }
 
     private static Dynamic<?> updateChunkTag(
-        Dynamic<?> dynamic, boolean bl, boolean bl2, boolean bl3, Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer> supplier
+        Dynamic<?> chunkTag, boolean bl, boolean bl2, boolean bl3, Supplier<ChunkProtoTickListFix.PoorMansPalettedContainer> supplier
     ) {
-        dynamic = dynamic.remove("Biomes");
+        chunkTag = chunkTag.remove("Biomes");
         if (!bl) {
-            return updateCarvingMasks(dynamic, 16, 0);
+            return updateCarvingMasks(chunkTag, 16, 0);
         }
 
         if (bl2) {
-            return updateCarvingMasks(dynamic, 24, 0);
+            return updateCarvingMasks(chunkTag, 24, 0);
         }
 
-        dynamic = updateHeightmaps(dynamic);
-        dynamic = addPaddingEntries(dynamic, "Lights");
-        dynamic = addPaddingEntries(dynamic, "LiquidsToBeTicked");
-        dynamic = addPaddingEntries(dynamic, "PostProcessing");
-        dynamic = addPaddingEntries(dynamic, "ToBeTicked");
-        dynamic = updateCarvingMasks(dynamic, 24, 4);
-        dynamic = dynamic.update("UpgradeData", ChunkHeightAndBiomeFix::shiftUpgradeData);
+        chunkTag = updateHeightmaps(chunkTag);
+        chunkTag = addPaddingEntries(chunkTag, "Lights");
+        chunkTag = addPaddingEntries(chunkTag, "LiquidsToBeTicked");
+        chunkTag = addPaddingEntries(chunkTag, "PostProcessing");
+        chunkTag = addPaddingEntries(chunkTag, "ToBeTicked");
+        chunkTag = updateCarvingMasks(chunkTag, 24, 4);
+        chunkTag = chunkTag.update("UpgradeData", ChunkHeightAndBiomeFix::shiftUpgradeData);
         if (!bl3) {
-            return dynamic;
+            return chunkTag;
         }
 
-        Optional<? extends Dynamic<?>> optional = dynamic.get("Status").result();
+        Optional<? extends Dynamic<?>> optional = chunkTag.get("Status").result();
         if (optional.isPresent()) {
-            Dynamic<?> dynamic2 = (Dynamic<?>)optional.get();
-            String string = dynamic2.asString("");
+            Dynamic<?> dynamic = (Dynamic<?>)optional.get();
+            String string = dynamic.asString("");
             if (!"empty".equals(string)) {
-                dynamic = dynamic.set(
+                chunkTag = chunkTag.set(
                     "blending_data",
-                    dynamic.createMap(ImmutableMap.of(dynamic.createString("old_noise"), dynamic.createBoolean(STATUS_IS_OR_AFTER_NOISE.contains(string))))
+                    chunkTag.createMap(ImmutableMap.of(chunkTag.createString("old_noise"), chunkTag.createBoolean(STATUS_IS_OR_AFTER_NOISE.contains(string))))
                 );
                 ChunkProtoTickListFix.PoorMansPalettedContainer poorMansPalettedContainer = supplier.get();
                 if (poorMansPalettedContainer != null) {
@@ -294,9 +294,9 @@ public class ChunkHeightAndBiomeFix extends DataFix {
 
                     for (int i = 0; i < 16; i++) {
                         for (int j = 0; j < 16; j++) {
-                            Dynamic<?> dynamic3 = poorMansPalettedContainer.get(j, 0, i);
-                            boolean bl5 = dynamic3 != null && "minecraft:bedrock".equals(dynamic3.get("Name").asString(""));
-                            boolean bl6 = dynamic3 != null && "minecraft:air".equals(dynamic3.get("Name").asString(""));
+                            Dynamic<?> dynamic2 = poorMansPalettedContainer.get(j, 0, i);
+                            boolean bl5 = dynamic2 != null && "minecraft:bedrock".equals(dynamic2.get("Name").asString(""));
+                            boolean bl6 = dynamic2 != null && "minecraft:air".equals(dynamic2.get("Name").asString(""));
                             if (bl6) {
                                 bitSet.set(i * 16 + j);
                             }
@@ -306,27 +306,27 @@ public class ChunkHeightAndBiomeFix extends DataFix {
                     }
 
                     if (bl4 && bitSet.cardinality() != bitSet.size()) {
-                        Dynamic<?> dynamic4 = "full".equals(string) ? dynamic.createString("heightmaps") : dynamic2;
-                        dynamic = dynamic.set(
+                        Dynamic<?> dynamic3 = "full".equals(string) ? chunkTag.createString("heightmaps") : dynamic;
+                        chunkTag = chunkTag.set(
                             "below_zero_retrogen",
-                            dynamic.createMap(
+                            chunkTag.createMap(
                                 ImmutableMap.of(
-                                    dynamic.createString("target_status"),
-                                    dynamic4,
-                                    dynamic.createString("missing_bedrock"),
-                                    dynamic.createLongList(LongStream.of(bitSet.toLongArray()))
+                                    chunkTag.createString("target_status"),
+                                    dynamic3,
+                                    chunkTag.createString("missing_bedrock"),
+                                    chunkTag.createLongList(LongStream.of(bitSet.toLongArray()))
                                 )
                             )
                         );
-                        dynamic = dynamic.set("Status", dynamic.createString("empty"));
+                        chunkTag = chunkTag.set("Status", chunkTag.createString("empty"));
                     }
 
-                    dynamic = dynamic.set("isLightOn", dynamic.createBoolean(false));
+                    chunkTag = chunkTag.set("isLightOn", chunkTag.createBoolean(false));
                 }
             }
         }
 
-        return dynamic;
+        return chunkTag;
     }
 
     private static <T> Dynamic<T> shiftUpgradeData(Dynamic<T> dynamic) {

@@ -15,7 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -30,6 +30,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.flag.FeatureElement;
+import net.minecraft.world.flag.FeatureFlag;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -68,7 +72,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public abstract class BlockBehaviour {
+public abstract class BlockBehaviour implements FeatureElement {
     protected static final Direction[] UPDATE_SHAPE_ORDER = new Direction[]{
         Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH, Direction.DOWN, Direction.UP
     };
@@ -87,6 +91,7 @@ public abstract class BlockBehaviour {
     protected final float speedFactor;
     protected final float jumpFactor;
     protected final boolean dynamicShape;
+    protected final FeatureFlagSet requiredFeatures;
     protected final BlockBehaviour.Properties properties;
     @Nullable
     protected ResourceLocation drops;
@@ -102,12 +107,19 @@ public abstract class BlockBehaviour {
         this.speedFactor = properties.speedFactor;
         this.jumpFactor = properties.jumpFactor;
         this.dynamicShape = properties.dynamicShape;
+        this.requiredFeatures = properties.requiredFeatures;
         this.properties = properties;
     }
 
     /**
-     * Performs updates on diagonal neighbors of the target position and passes in the flags.
-     * The flags are equivalent to {@link net.minecraft.world.level.Level#setBlock}.
+     * Updates the shapes of indirect neighbors of this block. This method is analogous to
+     * {@link net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase#updateNeighbourShapes}
+     * but where that method affects the 6 direct neighbors of this block, this method affects
+     * the indirect neighbors, if any.
+     * 
+     * <p>
+     * Currently the only implementation of this method is {@link net.minecraft.world.level.block.RedStoneWireBlock#updateIndirectNeighbourShapes}
+     * where it is used to validate diagonal connections of redstone wire blocks.
      */
     @Deprecated
     public void updateIndirectNeighbourShapes(BlockState state, LevelAccessor level, BlockPos pos, int flags, int recursionLeft) {
@@ -133,28 +145,26 @@ public abstract class BlockBehaviour {
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Deprecated
-    public BlockState updateShape(
-        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
-    ) {
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         return state;
     }
 
     @Deprecated
-    public boolean skipRendering(BlockState state, BlockState adjacentBlockState, Direction direction) {
+    public boolean skipRendering(BlockState state, BlockState adjacentState, Direction direction) {
         return false;
     }
 
     @Deprecated
-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
         DebugPackets.sendNeighborsUpdatePacket(level, pos);
     }
 
     @Deprecated
-    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
     }
 
     @Deprecated
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (state.hasBlockEntity() && !state.is(newState.getBlock())) {
             level.removeBlockEntity(pos);
         }
@@ -189,7 +199,8 @@ public abstract class BlockBehaviour {
     }
 
     /**
-     * Can this block provide power. Only wire currently seems to have this change based on its state.
+     * Returns whether this block is capable of emitting redstone signals.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
@@ -224,6 +235,11 @@ public abstract class BlockBehaviour {
 
     public float getMaxVerticalOffset() {
         return 0.2F;
+    }
+
+    @Override
+    public FeatureFlagSet requiredFeatures() {
+        return this.requiredFeatures;
     }
 
     /**
@@ -281,8 +297,8 @@ public abstract class BlockBehaviour {
     }
 
     @Deprecated
-    public VoxelShape getBlockSupportShape(BlockState state, BlockGetter reader, BlockPos pos) {
-        return this.getCollisionShape(state, reader, pos, CollisionContext.empty());
+    public VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return this.getCollisionShape(state, level, pos, CollisionContext.empty());
     }
 
     @Deprecated
@@ -316,6 +332,8 @@ public abstract class BlockBehaviour {
     }
 
     /**
+     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
@@ -339,8 +357,8 @@ public abstract class BlockBehaviour {
     }
 
     @Deprecated
-    public boolean isOcclusionShapeFullBlock(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
-        return Block.isShapeFullBlock(blockState.getOcclusionShape(blockGetter, blockPos));
+    public boolean isOcclusionShapeFullBlock(BlockState state, BlockGetter level, BlockPos pos) {
+        return Block.isShapeFullBlock(state.getOcclusionShape(level, pos));
     }
 
     @Deprecated
@@ -387,6 +405,12 @@ public abstract class BlockBehaviour {
     }
 
     /**
+     * Returns the signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
@@ -399,6 +423,12 @@ public abstract class BlockBehaviour {
     }
 
     /**
+     * Returns the direct signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Deprecated
@@ -408,8 +438,8 @@ public abstract class BlockBehaviour {
 
     public final ResourceLocation getLootTable() {
         if (this.drops == null) {
-            ResourceLocation resourceLocation = Registry.BLOCK.getKey(this.asBlock());
-            this.drops = new ResourceLocation(resourceLocation.getNamespace(), "blocks/" + resourceLocation.getPath());
+            ResourceLocation resourceLocation = BuiltInRegistries.BLOCK.getKey(this.asBlock());
+            this.drops = resourceLocation.withPrefix("blocks/");
         }
 
         return this.drops;
@@ -446,8 +476,11 @@ public abstract class BlockBehaviour {
         private final BlockBehaviour.StatePredicate hasPostProcess;
         private final BlockBehaviour.StatePredicate emissiveRendering;
         private final BlockBehaviour.OffsetType offsetType;
+        private final boolean spawnParticlesOnBreak;
         @Nullable
         protected BlockBehaviour.BlockStateBase.Cache cache;
+        private FluidState fluidState = Fluids.EMPTY.defaultFluidState();
+        private boolean isRandomlyTicking;
 
         protected BlockStateBase(Block owner, ImmutableMap<Property<?>, Comparable<?>> values, MapCodec<BlockState> propertiesCodec) {
             super(owner, values, propertiesCodec);
@@ -466,9 +499,12 @@ public abstract class BlockBehaviour {
             this.hasPostProcess = properties.hasPostProcess;
             this.emissiveRendering = properties.emissiveRendering;
             this.offsetType = properties.offsetType.apply(this.asState());
+            this.spawnParticlesOnBreak = properties.spawnParticlesOnBreak;
         }
 
         public void initCache() {
+            this.fluidState = this.owner.getFluidState(this.asState());
+            this.isRandomlyTicking = this.owner.isRandomlyTicking(this.asState());
             if (!this.getBlock().hasDynamicShape()) {
                 this.cache = new BlockBehaviour.BlockStateBase.Cache(this.asState());
             }
@@ -665,27 +701,27 @@ public abstract class BlockBehaviour {
         }
 
         @Deprecated
-        public void neighborChanged(Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
-            this.getBlock().neighborChanged(this.asState(), level, pos, block, fromPos, isMoving);
+        public void neighborChanged(Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
+            this.getBlock().neighborChanged(this.asState(), level, pos, neighborBlock, neighborPos, movedByPiston);
         }
 
-        public final void updateNeighbourShapes(LevelAccessor level, BlockPos pos, int flag) {
-            this.updateNeighbourShapes(level, pos, flag, 512);
+        public final void updateNeighbourShapes(LevelAccessor level, BlockPos pos, int flags) {
+            this.updateNeighbourShapes(level, pos, flags, 512);
         }
 
-        public final void updateNeighbourShapes(LevelAccessor level, BlockPos pos, int flag, int recursionLeft) {
+        /**
+         * Updates the shapes of the 6 direct neighbors of this block.
+         */
+        public final void updateNeighbourShapes(LevelAccessor level, BlockPos pos, int flags, int recursionLeft) {
             this.getBlock();
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
             for (Direction direction : BlockBehaviour.UPDATE_SHAPE_ORDER) {
                 mutableBlockPos.setWithOffset(pos, direction);
-                level.neighborShapeChanged(direction.getOpposite(), this.asState(), mutableBlockPos, pos, flag, recursionLeft);
+                level.neighborShapeChanged(direction.getOpposite(), this.asState(), mutableBlockPos, pos, flags, recursionLeft);
             }
         }
 
-        /**
-         * Performs validations on the block state and possibly neighboring blocks to validate whether the incoming state is valid to stay in the world. Currently used only by redstone wire to update itself if neighboring blocks have changed and to possibly break itself.
-         */
         public final void updateIndirectNeighbourShapes(LevelAccessor level, BlockPos pos, int flags) {
             this.updateIndirectNeighbourShapes(level, pos, flags, 512);
         }
@@ -694,12 +730,12 @@ public abstract class BlockBehaviour {
             this.getBlock().updateIndirectNeighbourShapes(this.asState(), level, pos, flags, recursionLeft);
         }
 
-        public void onPlace(Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
-            this.getBlock().onPlace(this.asState(), level, pos, oldState, isMoving);
+        public void onPlace(Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
+            this.getBlock().onPlace(this.asState(), level, pos, oldState, movedByPiston);
         }
 
-        public void onRemove(Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-            this.getBlock().onRemove(this.asState(), level, pos, newState, isMoving);
+        public void onRemove(Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+            this.getBlock().onRemove(this.asState(), level, pos, newState, movedByPiston);
         }
 
         public void tick(ServerLevel level, BlockPos pos, RandomSource random) {
@@ -714,8 +750,8 @@ public abstract class BlockBehaviour {
             this.getBlock().entityInside(this.asState(), level, pos, entity);
         }
 
-        public void spawnAfterBreak(ServerLevel level, BlockPos pos, ItemStack stack, boolean bl) {
-            this.getBlock().spawnAfterBreak(this.asState(), level, pos, stack, bl);
+        public void spawnAfterBreak(ServerLevel level, BlockPos pos, ItemStack stack, boolean dropExperience) {
+            this.getBlock().spawnAfterBreak(this.asState(), level, pos, stack, dropExperience);
         }
 
         public List<ItemStack> getDrops(LootContext.Builder builder) {
@@ -752,6 +788,10 @@ public abstract class BlockBehaviour {
 
         public boolean canBeReplaced(Fluid fluid) {
             return this.getBlock().canBeReplaced(this.asState(), fluid);
+        }
+
+        public boolean canBeReplaced() {
+            return this.getMaterial().isReplaceable();
         }
 
         public boolean canSurvive(LevelReader level, BlockPos pos) {
@@ -797,11 +837,11 @@ public abstract class BlockBehaviour {
         }
 
         public FluidState getFluidState() {
-            return this.getBlock().getFluidState(this.asState());
+            return this.fluidState;
         }
 
         public boolean isRandomlyTicking() {
-            return this.getBlock().isRandomlyTicking(this.asState());
+            return this.isRandomlyTicking;
         }
 
         public long getSeed(BlockPos pos) {
@@ -841,6 +881,10 @@ public abstract class BlockBehaviour {
             return this.offsetType;
         }
 
+        public boolean shouldSpawnParticlesOnBreak() {
+            return this.spawnParticlesOnBreak;
+        }
+
         static final class Cache {
             private static final Direction[] DIRECTIONS = Direction.values();
             private static final int SUPPORT_TYPE_COUNT = SupportType.values().length;
@@ -876,7 +920,7 @@ public abstract class BlockBehaviour {
                         String.format(
                             Locale.ROOT,
                             "%s has a collision shape and an offset type, but is not marked as dynamicShape in its properties.",
-                            Registry.BLOCK.getKey(block)
+                            BuiltInRegistries.BLOCK.getKey(block)
                         )
                     );
                 }
@@ -931,6 +975,7 @@ public abstract class BlockBehaviour {
         ResourceLocation drops;
         boolean canOcclude = true;
         boolean isAir;
+        boolean spawnParticlesOnBreak = true;
         BlockBehaviour.StateArgumentPredicate<EntityType<?>> isValidSpawn = (state, level, pos, type) -> state.isFaceSturdy(level, pos, Direction.UP)
             && state.getLightEmission() < 14;
         BlockBehaviour.StatePredicate isRedstoneConductor = (state, level, pos) -> state.getMaterial().isSolidBlocking()
@@ -943,6 +988,7 @@ public abstract class BlockBehaviour {
         BlockBehaviour.StatePredicate hasPostProcess = (state, level, pos) -> false;
         BlockBehaviour.StatePredicate emissiveRendering = (state, level, pos) -> false;
         boolean dynamicShape;
+        FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
         Function<BlockState, BlockBehaviour.OffsetType> offsetType = state -> BlockBehaviour.OffsetType.NONE;
 
         private Properties(Material material, MaterialColor materialColor) {
@@ -987,6 +1033,8 @@ public abstract class BlockBehaviour {
             properties.isAir = blockBehaviour.properties.isAir;
             properties.requiresCorrectToolForDrops = blockBehaviour.properties.requiresCorrectToolForDrops;
             properties.offsetType = blockBehaviour.properties.offsetType;
+            properties.spawnParticlesOnBreak = blockBehaviour.properties.spawnParticlesOnBreak;
+            properties.requiredFeatures = blockBehaviour.properties.requiredFeatures;
             return properties;
         }
 
@@ -1123,6 +1171,16 @@ public abstract class BlockBehaviour {
 
         public BlockBehaviour.Properties offsetType(Function<BlockState, BlockBehaviour.OffsetType> offsetType) {
             this.offsetType = offsetType;
+            return this;
+        }
+
+        public BlockBehaviour.Properties noParticlesOnBreak() {
+            this.spawnParticlesOnBreak = false;
+            return this;
+        }
+
+        public BlockBehaviour.Properties requiredFeatures(FeatureFlag... requiredFeatures) {
+            this.requiredFeatures = FeatureFlags.REGISTRY.subset(requiredFeatures);
             return this;
         }
     }

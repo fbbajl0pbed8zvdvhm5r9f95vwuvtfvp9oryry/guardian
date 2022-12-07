@@ -12,13 +12,13 @@ public class EntityPaintingFieldsRenameFix extends NamedEntityFix {
         super(outputSchema, false, "EntityPaintingFieldsRenameFix", References.ENTITY, "minecraft:painting");
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        return this.renameField(this.renameField(dynamic, "Motive", "variant"), "Facing", "facing");
+    public Dynamic<?> fixTag(Dynamic<?> tag) {
+        return this.renameField(this.renameField(tag, "Motive", "variant"), "Facing", "facing");
     }
 
-    private Dynamic<?> renameField(Dynamic<?> dynamic, String string, String string2) {
-        Optional<? extends Dynamic<?>> optional = dynamic.get(string).result();
-        Optional<? extends Dynamic<?>> optional2 = optional.map(dynamic2 -> dynamic.remove(string).set(string2, (Dynamic<?>)dynamic2));
+    private Dynamic<?> renameField(Dynamic<?> dynamic, String oldName, String newName) {
+        Optional<? extends Dynamic<?>> optional = dynamic.get(oldName).result();
+        Optional<? extends Dynamic<?>> optional2 = optional.map(dynamic2 -> dynamic.remove(oldName).set(newName, (Dynamic<?>)dynamic2));
         return DataFixUtils.orElse(optional2, dynamic);
     }
 

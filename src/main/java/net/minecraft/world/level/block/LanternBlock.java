@@ -82,16 +82,14 @@ public class LanternBlock extends Block implements SimpleWaterloggedBlock {
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(
-        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
-    ) {
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         if (state.getValue(WATERLOGGED)) {
-            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return getConnectedDirection(state).getOpposite() == direction && !state.canSurvive(level, currentPos)
+        return getConnectedDirection(state).getOpposite() == direction && !state.canSurvive(level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
+            : super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
 
     @Override

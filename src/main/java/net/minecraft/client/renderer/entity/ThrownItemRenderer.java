@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -42,7 +42,7 @@ public class ThrownItemRenderer<T extends Entity & ItemSupplier> extends EntityR
             matrixStack.pushPose();
             matrixStack.scale(this.scale, this.scale, this.scale);
             matrixStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-            matrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
+            matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F));
             this.itemRenderer
                 .renderStatic(
                     entity.getItem(), ItemTransforms.TransformType.GROUND, packedLight, OverlayTexture.NO_OVERLAY, matrixStack, buffer, entity.getId()

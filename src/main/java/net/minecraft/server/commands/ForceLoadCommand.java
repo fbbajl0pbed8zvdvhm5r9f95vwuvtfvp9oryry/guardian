@@ -97,13 +97,13 @@ public class ForceLoadCommand {
         );
     }
 
-    private static int queryForceLoad(CommandSourceStack commandSourceStack, ColumnPos columnPos) throws CommandSyntaxException {
-        ChunkPos chunkPos = columnPos.toChunkPos();
-        ServerLevel serverLevel = commandSourceStack.getLevel();
+    private static int queryForceLoad(CommandSourceStack source, ColumnPos pos) throws CommandSyntaxException {
+        ChunkPos chunkPos = pos.toChunkPos();
+        ServerLevel serverLevel = source.getLevel();
         ResourceKey<Level> resourceKey = serverLevel.dimension();
         boolean bl = serverLevel.getForcedChunks().contains(chunkPos.toLong());
         if (bl) {
-            commandSourceStack.sendSuccess(Component.translatable("commands.forceload.query.success", chunkPos, resourceKey.location()), false);
+            source.sendSuccess(Component.translatable("commands.forceload.query.success", chunkPos, resourceKey.location()), false);
             return 1;
         } else {
             throw ERROR_NOT_TICKING.create(chunkPos, resourceKey.location());

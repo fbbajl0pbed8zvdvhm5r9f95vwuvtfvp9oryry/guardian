@@ -8,7 +8,7 @@ import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.CriterionTriggerInstance;
 import net.minecraft.advancements.RequirementsStrategy;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -16,6 +16,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.ItemLike;
 
 public class SingleItemRecipeBuilder implements RecipeBuilder {
+    private final RecipeCategory category;
     private final Item result;
     private final Ingredient ingredient;
     private final int count;
@@ -24,19 +25,20 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
     private String group;
     private final RecipeSerializer<?> type;
 
-    public SingleItemRecipeBuilder(RecipeSerializer<?> type, Ingredient ingredient, ItemLike result, int count) {
+    public SingleItemRecipeBuilder(RecipeCategory category, RecipeSerializer<?> type, Ingredient ingredient, ItemLike result, int count) {
+        this.category = category;
         this.type = type;
         this.result = result.asItem();
         this.ingredient = ingredient;
         this.count = count;
     }
 
-    public static SingleItemRecipeBuilder stonecutting(Ingredient ingredient, ItemLike result) {
-        return new SingleItemRecipeBuilder(RecipeSerializer.STONECUTTER, ingredient, result, 1);
+    public static SingleItemRecipeBuilder stonecutting(Ingredient ingredient, RecipeCategory category, ItemLike result) {
+        return new SingleItemRecipeBuilder(category, RecipeSerializer.STONECUTTER, ingredient, result, 1);
     }
 
-    public static SingleItemRecipeBuilder stonecutting(Ingredient ingredient, ItemLike result, int count) {
-        return new SingleItemRecipeBuilder(RecipeSerializer.STONECUTTER, ingredient, result, count);
+    public static SingleItemRecipeBuilder stonecutting(Ingredient ingredient, RecipeCategory category, ItemLike result, int count) {
+        return new SingleItemRecipeBuilder(category, RecipeSerializer.STONECUTTER, ingredient, result, count);
     }
 
     public SingleItemRecipeBuilder unlockedBy(String criterionName, CriterionTriggerInstance criterionTrigger) {
@@ -71,7 +73,7 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
                 this.result,
                 this.count,
                 this.advancement,
-                new ResourceLocation(recipeId.getNamespace(), "recipes/" + this.result.getItemCategory().getRecipeFolderName() + "/" + recipeId.getPath())
+                recipeId.withPrefix("recipes/" + this.category.getFolderName() + "/")
             )
         );
     }
@@ -119,7 +121,7 @@ public class SingleItemRecipeBuilder implements RecipeBuilder {
             }
 
             json.add("ingredient", this.ingredient.toJson());
-            json.addProperty("result", Registry.ITEM.getKey(this.result).toString());
+            json.addProperty("result", BuiltInRegistries.ITEM.getKey(this.result).toString());
             json.addProperty("count", this.count);
         }
 

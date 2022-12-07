@@ -1,7 +1,7 @@
 package net.minecraft.network.protocol.game;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.level.block.Block;
@@ -33,7 +33,7 @@ public class ClientboundBlockEventPacket implements Packet<ClientGamePacketListe
         this.pos = buffer.readBlockPos();
         this.b0 = buffer.readUnsignedByte();
         this.b1 = buffer.readUnsignedByte();
-        this.block = buffer.readById(Registry.BLOCK);
+        this.block = buffer.readById(BuiltInRegistries.BLOCK);
     }
 
     /**
@@ -44,7 +44,7 @@ public class ClientboundBlockEventPacket implements Packet<ClientGamePacketListe
         buffer.writeBlockPos(this.pos);
         buffer.writeByte(this.b0);
         buffer.writeByte(this.b1);
-        buffer.writeId(Registry.BLOCK, this.block);
+        buffer.writeId(BuiltInRegistries.BLOCK, this.block);
     }
 
     /**

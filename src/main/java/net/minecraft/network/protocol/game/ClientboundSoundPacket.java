@@ -1,15 +1,15 @@
 package net.minecraft.network.protocol.game;
 
-import net.minecraft.core.Registry;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import org.apache.commons.lang3.Validate;
 
 public class ClientboundSoundPacket implements Packet<ClientGamePacketListener> {
     public static final float LOCATION_ACCURACY = 8.0F;
-    private final SoundEvent sound;
+    private final Holder<SoundEvent> sound;
     private final SoundSource source;
     private final int x;
     private final int y;
@@ -18,8 +18,7 @@ public class ClientboundSoundPacket implements Packet<ClientGamePacketListener> 
     private final float pitch;
     private final long seed;
 
-    public ClientboundSoundPacket(SoundEvent sound, SoundSource source, double x, double y, double z, float volume, float pitch, long seed) {
-        Validate.notNull(sound, "sound");
+    public ClientboundSoundPacket(Holder<SoundEvent> sound, SoundSource source, double x, double y, double z, float volume, float pitch, long seed) {
         this.sound = sound;
         this.source = source;
         this.x = (int)(x * 8.0);
@@ -31,7 +30,7 @@ public class ClientboundSoundPacket implements Packet<ClientGamePacketListener> 
     }
 
     public ClientboundSoundPacket(FriendlyByteBuf buffer) {
-        this.sound = buffer.readById(Registry.SOUND_EVENT);
+        this.sound = buffer.readById(BuiltInRegistries.SOUND_EVENT.asHolderIdMap(), SoundEvent::readFromNetwork);
         this.source = buffer.readEnum(SoundSource.class);
         this.x = buffer.readInt();
         this.y = buffer.readInt();
@@ -46,7 +45,7 @@ public class ClientboundSoundPacket implements Packet<ClientGamePacketListener> 
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeId(Registry.SOUND_EVENT, this.sound);
+        buffer.writeId(BuiltInRegistries.SOUND_EVENT.asHolderIdMap(), this.sound, (buf, soundEvent) -> soundEvent.writeToNetwork(buf));
         buffer.writeEnum(this.source);
         buffer.writeInt(this.x);
         buffer.writeInt(this.y);
@@ -56,7 +55,7 @@ public class ClientboundSoundPacket implements Packet<ClientGamePacketListener> 
         buffer.writeLong(this.seed);
     }
 
-    public SoundEvent getSound() {
+    public Holder<SoundEvent> getSound() {
         return this.sound;
     }
 

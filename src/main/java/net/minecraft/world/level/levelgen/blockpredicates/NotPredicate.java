@@ -16,8 +16,8 @@ class NotPredicate implements BlockPredicate {
         this.predicate = predicate;
     }
 
-    public boolean test(WorldGenLevel worldGenLevel, BlockPos blockPos) {
-        return !this.predicate.test(worldGenLevel, blockPos);
+    public boolean test(WorldGenLevel level, BlockPos pos) {
+        return !this.predicate.test(level, pos);
     }
 
     @Override

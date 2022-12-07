@@ -8,10 +8,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
 import net.minecraft.core.Rotations;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -34,6 +34,7 @@ public class EntityDataSerializers {
         (friendlyByteBuf, byte_) -> friendlyByteBuf.writeByte(byte_), FriendlyByteBuf::readByte
     );
     public static final EntityDataSerializer<Integer> INT = EntityDataSerializer.simple(FriendlyByteBuf::writeVarInt, FriendlyByteBuf::readVarInt);
+    public static final EntityDataSerializer<Long> LONG = EntityDataSerializer.simple(FriendlyByteBuf::writeVarLong, FriendlyByteBuf::readVarLong);
     public static final EntityDataSerializer<Float> FLOAT = EntityDataSerializer.simple(FriendlyByteBuf::writeFloat, FriendlyByteBuf::readFloat);
     public static final EntityDataSerializer<String> STRING = EntityDataSerializer.simple(FriendlyByteBuf::writeUtf, FriendlyByteBuf::readUtf);
     public static final EntityDataSerializer<Component> COMPONENT = EntityDataSerializer.simple(FriendlyByteBuf::writeComponent, FriendlyByteBuf::readComponent);
@@ -70,12 +71,12 @@ public class EntityDataSerializers {
     public static final EntityDataSerializer<Boolean> BOOLEAN = EntityDataSerializer.simple(FriendlyByteBuf::writeBoolean, FriendlyByteBuf::readBoolean);
     public static final EntityDataSerializer<ParticleOptions> PARTICLE = new EntityDataSerializer.ForValueType<ParticleOptions>() {
         public void write(FriendlyByteBuf friendlyByteBuf, ParticleOptions particleOptions) {
-            friendlyByteBuf.writeId(Registry.PARTICLE_TYPE, particleOptions.getType());
+            friendlyByteBuf.writeId(BuiltInRegistries.PARTICLE_TYPE, particleOptions.getType());
             particleOptions.writeToNetwork(friendlyByteBuf);
         }
 
         public ParticleOptions read(FriendlyByteBuf friendlyByteBuf) {
-            return this.readParticle(friendlyByteBuf, friendlyByteBuf.readById(Registry.PARTICLE_TYPE));
+            return this.readParticle(friendlyByteBuf, friendlyByteBuf.readById(BuiltInRegistries.PARTICLE_TYPE));
         }
 
         private <T extends ParticleOptions> T readParticle(FriendlyByteBuf friendlyByteBuf, ParticleType<T> particleType) {
@@ -119,14 +120,16 @@ public class EntityDataSerializers {
     };
     public static final EntityDataSerializer<VillagerData> VILLAGER_DATA = new EntityDataSerializer.ForValueType<VillagerData>() {
         public void write(FriendlyByteBuf friendlyByteBuf, VillagerData villagerData) {
-            friendlyByteBuf.writeId(Registry.VILLAGER_TYPE, villagerData.getType());
-            friendlyByteBuf.writeId(Registry.VILLAGER_PROFESSION, villagerData.getProfession());
+            friendlyByteBuf.writeId(BuiltInRegistries.VILLAGER_TYPE, villagerData.getType());
+            friendlyByteBuf.writeId(BuiltInRegistries.VILLAGER_PROFESSION, villagerData.getProfession());
             friendlyByteBuf.writeVarInt(villagerData.getLevel());
         }
 
         public VillagerData read(FriendlyByteBuf friendlyByteBuf) {
             return new VillagerData(
-                friendlyByteBuf.readById(Registry.VILLAGER_TYPE), friendlyByteBuf.readById(Registry.VILLAGER_PROFESSION), friendlyByteBuf.readVarInt()
+                friendlyByteBuf.readById(BuiltInRegistries.VILLAGER_TYPE),
+                friendlyByteBuf.readById(BuiltInRegistries.VILLAGER_PROFESSION),
+                friendlyByteBuf.readVarInt()
             );
         }
     };
@@ -141,10 +144,10 @@ public class EntityDataSerializers {
         }
     };
     public static final EntityDataSerializer<Pose> POSE = EntityDataSerializer.simpleEnum(Pose.class);
-    public static final EntityDataSerializer<CatVariant> CAT_VARIANT = EntityDataSerializer.simpleId(Registry.CAT_VARIANT);
-    public static final EntityDataSerializer<FrogVariant> FROG_VARIANT = EntityDataSerializer.simpleId(Registry.FROG_VARIANT);
+    public static final EntityDataSerializer<CatVariant> CAT_VARIANT = EntityDataSerializer.simpleId(BuiltInRegistries.CAT_VARIANT);
+    public static final EntityDataSerializer<FrogVariant> FROG_VARIANT = EntityDataSerializer.simpleId(BuiltInRegistries.FROG_VARIANT);
     public static final EntityDataSerializer<Holder<PaintingVariant>> PAINTING_VARIANT = EntityDataSerializer.simpleId(
-        Registry.PAINTING_VARIANT.asHolderIdMap()
+        BuiltInRegistries.PAINTING_VARIANT.asHolderIdMap()
     );
 
     public static void registerSerializer(EntityDataSerializer<?> serializer) {
@@ -166,6 +169,7 @@ public class EntityDataSerializers {
     static {
         registerSerializer(BYTE);
         registerSerializer(INT);
+        registerSerializer(LONG);
         registerSerializer(FLOAT);
         registerSerializer(STRING);
         registerSerializer(COMPONENT);

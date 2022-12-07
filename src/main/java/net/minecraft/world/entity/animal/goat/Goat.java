@@ -5,7 +5,7 @@ import com.mojang.serialization.Dynamic;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -101,7 +101,7 @@ public class Goat extends Animal {
     public ItemStack createHorn() {
         RandomSource randomSource = RandomSource.create(this.getUUID().hashCode());
         TagKey<Instrument> tagKey = this.isScreamingGoat() ? InstrumentTags.SCREAMING_GOAT_HORNS : InstrumentTags.REGULAR_GOAT_HORNS;
-        HolderSet<Instrument> holderSet = Registry.INSTRUMENT.getOrCreateTag(tagKey);
+        HolderSet<Instrument> holderSet = BuiltInRegistries.INSTRUMENT.getOrCreateTag(tagKey);
         return InstrumentItem.create(Items.GOAT_HORN, holderSet.getRandomElement(randomSource).get());
     }
 
@@ -159,12 +159,14 @@ public class Goat extends Animal {
         return this.isScreamingGoat() ? SoundEvents.GOAT_SCREAMING_MILK : SoundEvents.GOAT_MILK;
     }
 
+    @Nullable
     public Goat getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         Goat goat = EntityType.GOAT.create(level);
         if (goat != null) {
             GoatAi.initMemories(goat, level.getRandom());
-            boolean bl = otherParent instanceof Goat && ((Goat)otherParent).isScreamingGoat();
-            goat.setScreamingGoat(bl || level.getRandom().nextDouble() < 0.02);
+            boolean bl = (level.getRandom().nextBoolean() ? this : otherParent) instanceof Goat goat2 && goat2.isScreamingGoat()
+                || level.getRandom().nextDouble() < 0.02;
+            goat.setScreamingGoat(bl);
         }
 
         return goat;

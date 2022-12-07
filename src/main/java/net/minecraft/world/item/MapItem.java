@@ -10,6 +10,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -22,7 +23,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
@@ -38,6 +38,8 @@ public class MapItem extends ComplexItem {
     public static final int IMAGE_HEIGHT = 128;
     private static final int DEFAULT_MAP_COLOR = -12173266;
     private static final String TAG_MAP = "map";
+    public static final String MAP_SCALE_TAG = "map_scale_direction";
+    public static final String MAP_LOCK_TAG = "map_to_lock";
 
     public MapItem(Item.Properties properties) {
         super(properties);
@@ -93,8 +95,8 @@ public class MapItem extends ComplexItem {
     public void update(Level level, Entity viewer, MapItemSavedData data) {
         if (level.dimension() == data.dimension && viewer instanceof Player) {
             int i = 1 << data.scale;
-            int j = data.x;
-            int k = data.z;
+            int j = data.centerX;
+            int k = data.centerZ;
             int l = Mth.floor(viewer.getX() - j) / i + 64;
             int m = Mth.floor(viewer.getZ() - k) / i + 64;
             int n = 128 / i;
@@ -104,6 +106,8 @@ public class MapItem extends ComplexItem {
 
             MapItemSavedData.HoldingPlayer holdingPlayer = data.getHoldingPlayer((Player)viewer);
             holdingPlayer.step++;
+            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+            BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
             boolean bl = false;
 
             for (int o = l - n + 1; o < l + n; o++) {
@@ -113,23 +117,19 @@ public class MapItem extends ComplexItem {
 
                     for (int p = m - n - 1; p < m + n; p++) {
                         if (o >= 0 && p >= -1 && o < 128 && p < 128) {
-                            int q = o - l;
-                            int r = p - m;
-                            boolean bl2 = q * q + r * r > (n - 2) * (n - 2);
-                            int s = (j / i + o - 64) * i;
-                            int t = (k / i + p - 64) * i;
+                            int q = Mth.square(o - l) + Mth.square(p - m);
+                            boolean bl2 = q > (n - 2) * (n - 2);
+                            int r = (j / i + o - 64) * i;
+                            int s = (k / i + p - 64) * i;
                             Multiset<MaterialColor> multiset = LinkedHashMultiset.create();
-                            LevelChunk levelChunk = level.getChunkAt(new BlockPos(s, 0, t));
+                            LevelChunk levelChunk = level.getChunk(SectionPos.blockToSectionCoord(r), SectionPos.blockToSectionCoord(s));
                             if (!levelChunk.isEmpty()) {
-                                ChunkPos chunkPos = levelChunk.getPos();
-                                int u = s & 15;
-                                int v = t & 15;
-                                int w = 0;
+                                int t = 0;
                                 double e = 0.0;
                                 if (level.dimensionType().hasCeiling()) {
-                                    int x = s + t * 231871;
-                                    x = x * x * 31287121 + x * 11;
-                                    if ((x >> 20 & 1) == 0) {
+                                    int u = r + s * 231871;
+                                    u = u * u * 31287121 + u * 11;
+                                    if ((u >> 20 & 1) == 0) {
                                         multiset.add(Blocks.DIRT.defaultBlockState().getMapColor(level, BlockPos.ZERO), 10);
                                     } else {
                                         multiset.add(Blocks.STONE.defaultBlockState().getMapColor(level, BlockPos.ZERO), 100);
@@ -137,50 +137,46 @@ public class MapItem extends ComplexItem {
 
                                     e = 100.0;
                                 } else {
-                                    BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-                                    BlockPos.MutableBlockPos mutableBlockPos2 = new BlockPos.MutableBlockPos();
-
-                                    for (int y = 0; y < i; y++) {
-                                        for (int z = 0; z < i; z++) {
-                                            int ab = levelChunk.getHeight(Heightmap.Types.WORLD_SURFACE, y + u, z + v) + 1;
+                                    for (int v = 0; v < i; v++) {
+                                        for (int w = 0; w < i; w++) {
+                                            mutableBlockPos.set(r + v, 0, s + w);
+                                            int x = levelChunk.getHeight(Heightmap.Types.WORLD_SURFACE, mutableBlockPos.getX(), mutableBlockPos.getZ()) + 1;
                                             BlockState blockState3;
-                                            if (ab <= level.getMinBuildHeight() + 1) {
+                                            if (x <= level.getMinBuildHeight() + 1) {
                                                 blockState3 = Blocks.BEDROCK.defaultBlockState();
                                             } else {
                                                 do {
-                                                    mutableBlockPos.set(chunkPos.getMinBlockX() + y + u, --ab, chunkPos.getMinBlockZ() + z + v);
+                                                    mutableBlockPos.setY(--x);
                                                     blockState3 = levelChunk.getBlockState(mutableBlockPos);
-                                                } while (
-                                                    blockState3.getMapColor(level, mutableBlockPos) == MaterialColor.NONE && ab > level.getMinBuildHeight()
-                                                );
+                                                } while (blockState3.getMapColor(level, mutableBlockPos) == MaterialColor.NONE && x > level.getMinBuildHeight());
 
-                                                if (ab > level.getMinBuildHeight() && !blockState3.getFluidState().isEmpty()) {
-                                                    int bb = ab - 1;
+                                                if (x > level.getMinBuildHeight() && !blockState3.getFluidState().isEmpty()) {
+                                                    int y = x - 1;
                                                     mutableBlockPos2.set(mutableBlockPos);
 
                                                     BlockState blockState2;
                                                     do {
-                                                        mutableBlockPos2.setY(bb--);
+                                                        mutableBlockPos2.setY(y--);
                                                         blockState2 = levelChunk.getBlockState(mutableBlockPos2);
-                                                        w++;
-                                                    } while (bb > level.getMinBuildHeight() && !blockState2.getFluidState().isEmpty());
+                                                        t++;
+                                                    } while (y > level.getMinBuildHeight() && !blockState2.getFluidState().isEmpty());
 
                                                     blockState3 = this.getCorrectStateForFluidBlock(level, blockState3, mutableBlockPos);
                                                 }
                                             }
 
-                                            data.checkBanners(level, chunkPos.getMinBlockX() + y + u, chunkPos.getMinBlockZ() + z + v);
-                                            e += (double)ab / (i * i);
+                                            data.checkBanners(level, mutableBlockPos.getX(), mutableBlockPos.getZ());
+                                            e += (double)x / (i * i);
                                             multiset.add(blockState3.getMapColor(level, mutableBlockPos));
                                         }
                                     }
                                 }
 
-                                w /= i * i;
+                                t /= i * i;
                                 MaterialColor materialColor = Iterables.getFirst(Multisets.copyHighestCountFirst(multiset), MaterialColor.NONE);
                                 MaterialColor.Brightness brightness;
                                 if (materialColor == MaterialColor.WATER) {
-                                    double f = w * 0.1 + (o + p & 1) * 0.2;
+                                    double f = t * 0.1 + (o + p & 1) * 0.2;
                                     if (f < 0.5) {
                                         brightness = MaterialColor.Brightness.HIGH;
                                     } else if (f > 0.9) {
@@ -200,7 +196,7 @@ public class MapItem extends ComplexItem {
                                 }
 
                                 d = e;
-                                if (p >= 0 && q * q + r * r < n * n && (!bl2 || (o + p & 1) != 0)) {
+                                if (p >= 0 && q < n * n && (!bl2 || (o + p & 1) != 0)) {
                                     bl |= data.updateColor(o, p, materialColor.getPackedId(brightness));
                                 }
                             }
@@ -225,8 +221,8 @@ public class MapItem extends ComplexItem {
         if (mapItemSavedData != null) {
             if (serverLevel.dimension() == mapItemSavedData.dimension) {
                 int i = 1 << mapItemSavedData.scale;
-                int j = mapItemSavedData.x;
-                int k = mapItemSavedData.z;
+                int j = mapItemSavedData.centerX;
+                int k = mapItemSavedData.centerZ;
                 boolean[] bls = new boolean[16384];
                 int l = j / i - 64;
                 int m = k / i - 64;
@@ -364,15 +360,30 @@ public class MapItem extends ComplexItem {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         Integer integer = getMapId(stack);
         MapItemSavedData mapItemSavedData = level == null ? null : getSavedData(integer, level);
-        if (mapItemSavedData != null && mapItemSavedData.locked) {
+        CompoundTag compoundTag = stack.getTag();
+        boolean bl;
+        byte b;
+        if (compoundTag != null) {
+            bl = compoundTag.getBoolean("map_to_lock");
+            b = compoundTag.getByte("map_scale_direction");
+        } else {
+            bl = false;
+            b = 0;
+        }
+
+        if (mapItemSavedData != null && (mapItemSavedData.locked || bl)) {
             tooltip.add(Component.translatable("filled_map.locked", integer).withStyle(ChatFormatting.GRAY));
         }
 
         if (flag.isAdvanced()) {
             if (mapItemSavedData != null) {
-                tooltip.add(Component.translatable("filled_map.id", integer).withStyle(ChatFormatting.GRAY));
-                tooltip.add(Component.translatable("filled_map.scale", 1 << mapItemSavedData.scale).withStyle(ChatFormatting.GRAY));
-                tooltip.add(Component.translatable("filled_map.level", mapItemSavedData.scale, 4).withStyle(ChatFormatting.GRAY));
+                if (!bl && b == 0) {
+                    tooltip.add(Component.translatable("filled_map.id", integer).withStyle(ChatFormatting.GRAY));
+                }
+
+                int i = Math.min(mapItemSavedData.scale + b, 4);
+                tooltip.add(Component.translatable("filled_map.scale", 1 << i).withStyle(ChatFormatting.GRAY));
+                tooltip.add(Component.translatable("filled_map.level", i, 4).withStyle(ChatFormatting.GRAY));
             } else {
                 tooltip.add(Component.translatable("filled_map.unknown").withStyle(ChatFormatting.GRAY));
             }

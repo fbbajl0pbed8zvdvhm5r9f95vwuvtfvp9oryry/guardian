@@ -89,14 +89,23 @@ public interface LevelAccessor extends CommonLevelAccessor, LevelTimeAccess {
     default void blockUpdated(BlockPos pos, Block block) {
     }
 
-    default void neighborShapeChanged(Direction direction, BlockState blockState, BlockPos blockPos, BlockPos blockPos2, int i, int j) {
-        NeighborUpdater.executeShapeUpdate(this, direction, blockState, blockPos, blockPos2, i, j - 1);
+    /**
+     * @param queried The block state of the current block
+     * @param pos The position of the neighbor block
+     * @param offsetPos The position of the current block
+     */
+    default void neighborShapeChanged(Direction direction, BlockState queried, BlockPos pos, BlockPos offsetPos, int flags, int recursionLevel) {
+        NeighborUpdater.executeShapeUpdate(this, direction, queried, pos, offsetPos, flags, recursionLevel - 1);
+    }
+
+    default void playSound(@Nullable Player player, BlockPos pos, SoundEvent sound, SoundSource source) {
+        this.playSound(player, pos, sound, source, 1.0F, 1.0F);
     }
 
     /**
      * Plays a sound. On the server, the sound is broadcast to all nearby <em>except</em> the given player. On the client, the sound only plays if the given player is the client player. Thus, this method is intended to be called from code running on both sides. The client plays it locally and the server plays it for everyone else.
      */
-    void playSound(@Nullable Player player, BlockPos pos, SoundEvent sound, SoundSource category, float volume, float pitch);
+    void playSound(@Nullable Player player, BlockPos pos, SoundEvent sound, SoundSource source, float volume, float pitch);
 
     void addParticle(ParticleOptions particleData, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed);
 

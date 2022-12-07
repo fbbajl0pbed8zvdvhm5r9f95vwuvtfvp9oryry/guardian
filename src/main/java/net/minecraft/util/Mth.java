@@ -44,6 +44,11 @@ public class Mth {
     private static final double[] ASIN_TAB = new double[257];
     private static final double[] COS_TAB = new double[257];
 
+    public static float truncate(float value, float decimalPlaces) {
+        float f = (float)Math.pow(10.0, decimalPlaces);
+        return (int)(value * f) / f;
+    }
+
     /**
      * sin looked up in a table
      */
@@ -287,6 +292,10 @@ public class Mth {
         return (numerator % denominator + denominator) % denominator;
     }
 
+    public static boolean isDivisionInteger(int numerator, int demoninator) {
+        return numerator / demoninator * demoninator == numerator;
+    }
+
     /**
      * Adjust the angle so that its value is in the range [-180;180)
      */
@@ -502,15 +511,15 @@ public class Mth {
         return number - lfloor(number);
     }
 
-    public static Vec3 catmullRomSplinePos(Vec3 vec3, Vec3 vec32, Vec3 vec33, Vec3 vec34, double d) {
-        double e = ((-d + 2.0) * d - 1.0) * d * 0.5;
-        double f = ((3.0 * d - 5.0) * d * d + 2.0) * 0.5;
-        double g = ((-3.0 * d + 4.0) * d + 1.0) * d * 0.5;
-        double h = (d - 1.0) * d * d * 0.5;
+    public static Vec3 catmullRomSplinePos(Vec3 controlPoint1, Vec3 controlPoint2, Vec3 controlPoint3, Vec3 controlPoint4, double splineParameter) {
+        double d = ((-splineParameter + 2.0) * splineParameter - 1.0) * splineParameter * 0.5;
+        double e = ((3.0 * splineParameter - 5.0) * splineParameter * splineParameter + 2.0) * 0.5;
+        double f = ((-3.0 * splineParameter + 4.0) * splineParameter + 1.0) * splineParameter * 0.5;
+        double g = (splineParameter - 1.0) * splineParameter * splineParameter * 0.5;
         return new Vec3(
-            vec3.x * e + vec32.x * f + vec33.x * g + vec34.x * h,
-            vec3.y * e + vec32.y * f + vec33.y * g + vec34.y * h,
-            vec3.z * e + vec32.z * f + vec33.z * g + vec34.z * h
+            controlPoint1.x * d + controlPoint2.x * e + controlPoint3.x * f + controlPoint4.x * g,
+            controlPoint1.y * d + controlPoint2.y * e + controlPoint3.y * f + controlPoint4.y * g,
+            controlPoint1.z * d + controlPoint2.z * e + controlPoint3.z * f + controlPoint4.z * g
         );
     }
 
@@ -710,20 +719,20 @@ public class Mth {
         return fb << 16 | gb << 8 | hb;
     }
 
-    public static int murmurHash3Mixer(int i) {
-        i ^= i >>> 16;
-        i *= -2048144789;
-        i ^= i >>> 13;
-        i *= -1028477387;
-        return i ^ i >>> 16;
+    public static int murmurHash3Mixer(int input) {
+        input ^= input >>> 16;
+        input *= -2048144789;
+        input ^= input >>> 13;
+        input *= -1028477387;
+        return input ^ input >>> 16;
     }
 
-    public static long murmurHash3Mixer(long l) {
-        l ^= l >>> 33;
-        l *= -49064778989728563L;
-        l ^= l >>> 33;
-        l *= -4265267296055464877L;
-        return l ^ l >>> 33;
+    public static long murmurHash3Mixer(long input) {
+        input ^= input >>> 33;
+        input *= -49064778989728563L;
+        input ^= input >>> 33;
+        input *= -4265267296055464877L;
+        return input ^ input >>> 33;
     }
 
     public static double[] cumulativeSum(double... values) {
@@ -744,49 +753,62 @@ public class Mth {
         return values;
     }
 
-    public static int getRandomForDistributionIntegral(RandomSource random, double[] ds) {
+    public static int getRandomForDistributionIntegral(RandomSource random, double[] distribution) {
         double d = random.nextDouble();
 
-        for (int i = 0; i < ds.length; i++) {
-            if (d < ds[i]) {
+        for (int i = 0; i < distribution.length; i++) {
+            if (d < distribution[i]) {
                 return i;
             }
         }
 
-        return ds.length;
+        return distribution.length;
     }
 
-    public static double[] binNormalDistribution(double d, double e, double f, int i, int j) {
-        double[] ds = new double[j - i + 1];
-        int k = 0;
+    public static double[] binNormalDistribution(double peakHeight, double standardDeviation, double mean, int lowerBound, int upperBound) {
+        double[] ds = new double[upperBound - lowerBound + 1];
+        int i = 0;
 
-        for (int l = i; l <= j; l++) {
-            ds[k] = Math.max(0.0, d * StrictMath.exp(-(l - f) * (l - f) / (2.0 * e * e)));
-            k++;
+        for (int j = lowerBound; j <= upperBound; j++) {
+            ds[i] = Math.max(0.0, peakHeight * StrictMath.exp(-(j - mean) * (j - mean) / (2.0 * standardDeviation * standardDeviation)));
+            i++;
         }
 
         return ds;
     }
 
-    public static double[] binBiModalNormalDistribution(double d, double e, double f, double g, double h, double i, int j, int k) {
-        double[] ds = new double[k - j + 1];
-        int l = 0;
+    public static double[] binBiModalNormalDistribution(
+        double firstPeakHeight,
+        double firstStandardDeviation,
+        double firstMean,
+        double secondPeakHeight,
+        double secondStandardDeviation,
+        double secondMean,
+        int lowerBound,
+        int upperBound
+    ) {
+        double[] ds = new double[upperBound - lowerBound + 1];
+        int i = 0;
 
-        for (int m = j; m <= k; m++) {
-            ds[l] = Math.max(0.0, d * StrictMath.exp(-(m - f) * (m - f) / (2.0 * e * e)) + g * StrictMath.exp(-(m - i) * (m - i) / (2.0 * h * h)));
-            l++;
+        for (int j = lowerBound; j <= upperBound; j++) {
+            ds[i] = Math.max(
+                0.0,
+                firstPeakHeight * StrictMath.exp(-(j - firstMean) * (j - firstMean) / (2.0 * firstStandardDeviation * firstStandardDeviation))
+                    + secondPeakHeight * StrictMath.exp(-(j - secondMean) * (j - secondMean) / (2.0 * secondStandardDeviation * secondStandardDeviation))
+            );
+            i++;
         }
 
         return ds;
     }
 
-    public static double[] binLogDistribution(double d, double e, int i, int j) {
-        double[] ds = new double[j - i + 1];
-        int k = 0;
+    public static double[] binLogDistribution(double slope, double d, int lowerBound, int upperBound) {
+        double[] ds = new double[upperBound - lowerBound + 1];
+        int i = 0;
 
-        for (int l = i; l <= j; l++) {
-            ds[k] = Math.max(d * StrictMath.log(l) + e, 0.0);
-            k++;
+        for (int j = lowerBound; j <= upperBound; j++) {
+            ds[i] = Math.max(slope * StrictMath.log(j) + d, 0.0);
+            i++;
         }
 
         return ds;
@@ -831,24 +853,47 @@ public class Mth {
         return start + delta * (end - start);
     }
 
-    public static double lerp2(double d, double e, double f, double g, double h, double i) {
-        return lerp(e, lerp(d, f, g), lerp(d, h, i));
+    /**
+     * 
+     * 
+     * @param delta1 
+     */
+    public static double lerp2(double delta1, double delta2, double start1, double end1, double start2, double end2) {
+        return lerp(delta2, lerp(delta1, start1, end1), lerp(delta1, start2, end2));
     }
 
-    public static double lerp3(double d, double e, double f, double g, double h, double i, double j, double k, double l, double m, double n) {
-        return lerp(f, lerp2(d, e, g, h, i, j), lerp2(d, e, k, l, m, n));
+    public static double lerp3(
+        double delta1,
+        double delta2,
+        double delta3,
+        double start1,
+        double end1,
+        double start2,
+        double end2,
+        double start3,
+        double end3,
+        double start4,
+        double end4
+    ) {
+        return lerp(delta3, lerp2(delta1, delta2, start1, end1, start2, end2), lerp2(delta1, delta2, start3, end3, start4, end4));
     }
 
-    public static float catmullrom(float f, float g, float h, float i, float j) {
-        return 0.5F * (2.0F * h + (i - g) * f + (2.0F * g - 5.0F * h + 4.0F * i - j) * f * f + (3.0F * h - g - 3.0F * i + j) * f * f * f);
+    public static float catmullrom(float delta, float controlPoint1, float controlPoint2, float controlPoint3, float controlPoint4) {
+        return 0.5F
+            * (
+                2.0F * controlPoint2
+                    + (controlPoint3 - controlPoint1) * delta
+                    + (2.0F * controlPoint1 - 5.0F * controlPoint2 + 4.0F * controlPoint3 - controlPoint4) * delta * delta
+                    + (3.0F * controlPoint2 - controlPoint1 - 3.0F * controlPoint3 + controlPoint4) * delta * delta * delta
+            );
     }
 
-    public static double smoothstep(double d) {
-        return d * d * d * (d * (d * 6.0 - 15.0) + 10.0);
+    public static double smoothstep(double input) {
+        return input * input * input * (input * (input * 6.0 - 15.0) + 10.0);
     }
 
-    public static double smoothstepDerivative(double d) {
-        return 30.0 * d * d * (d - 1.0) * (d - 1.0);
+    public static double smoothstepDerivative(double input) {
+        return 30.0 * input * input * (input - 1.0) * (input - 1.0);
     }
 
     public static int sign(double x) {
@@ -900,8 +945,8 @@ public class Mth {
         return (float)value;
     }
 
-    public static float triangleWave(float f, float g) {
-        return (Math.abs(f % g - g * 0.5F) - g * 0.25F) / (g * 0.25F);
+    public static float triangleWave(float input, float period) {
+        return (Math.abs(input % period - period * 0.5F) - period * 0.25F) / (period * 0.25F);
     }
 
     public static float square(float value) {
@@ -920,28 +965,28 @@ public class Mth {
         return value * value;
     }
 
-    public static float cube(float f) {
-        return f * f * f;
+    public static float cube(float value) {
+        return value * value * value;
     }
 
-    public static double clampedMap(double d, double e, double f, double g, double h) {
-        return clampedLerp(g, h, inverseLerp(d, e, f));
+    public static double clampedMap(double input, double inputMin, double inputMax, double ouputMin, double outputMax) {
+        return clampedLerp(ouputMin, outputMax, inverseLerp(input, inputMin, inputMax));
     }
 
-    public static float clampedMap(float f, float g, float h, float i, float j) {
-        return clampedLerp(i, j, inverseLerp(f, g, h));
+    public static float clampedMap(float input, float inputMin, float inputMax, float outputMin, float outputMax) {
+        return clampedLerp(outputMin, outputMax, inverseLerp(input, inputMin, inputMax));
     }
 
-    public static double map(double d, double e, double f, double g, double h) {
-        return lerp(inverseLerp(d, e, f), g, h);
+    public static double map(double input, double inputMin, double inputMax, double outputMin, double outputMax) {
+        return lerp(inverseLerp(input, inputMin, inputMax), outputMin, outputMax);
     }
 
-    public static float map(float f, float g, float h, float i, float j) {
-        return lerp(inverseLerp(f, g, h), i, j);
+    public static float map(float input, float inputMin, float inputMax, float outputMin, float outputMax) {
+        return lerp(inverseLerp(input, inputMin, inputMax), outputMin, outputMax);
     }
 
-    public static double wobble(double d) {
-        return d + (2.0 * RandomSource.create(floor(d * 3000.0)).nextDouble() - 1.0) * 1.0E-7 / 2.0;
+    public static double wobble(double input) {
+        return input + (2.0 * RandomSource.create(floor(input * 3000.0)).nextDouble() - 1.0) * 1.0E-7 / 2.0;
     }
 
     /**
@@ -998,31 +1043,31 @@ public class Mth {
         return floor(value / factor) * factor;
     }
 
-    public static IntStream outFromOrigin(int i, int j, int k) {
-        return outFromOrigin(i, j, k, 1);
+    public static IntStream outFromOrigin(int input, int lowerBound, int upperBound) {
+        return outFromOrigin(input, lowerBound, upperBound, 1);
     }
 
-    public static IntStream outFromOrigin(int i, int j, int k, int l) {
-        if (j > k) {
-            throw new IllegalArgumentException(String.format(Locale.ROOT, "upperbound %d expected to be > lowerBound %d", k, j));
-        } else if (l < 1) {
-            throw new IllegalArgumentException(String.format(Locale.ROOT, "steps expected to be >= 1, was %d", l));
+    public static IntStream outFromOrigin(int input, int lowerBound, int upperBound, int steps) {
+        if (lowerBound > upperBound) {
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "upperbound %d expected to be > lowerBound %d", upperBound, lowerBound));
+        } else if (steps < 1) {
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "steps expected to be >= 1, was %d", steps));
         } else {
-            return i >= j && i <= k ? IntStream.iterate(i, lx -> {
-                int m = Math.abs(i - lx);
-                return i - m >= j || i + m <= k;
+            return input >= lowerBound && input <= upperBound ? IntStream.iterate(input, l -> {
+                int m = Math.abs(input - l);
+                return input - m >= lowerBound || input + m <= upperBound;
             }, m -> {
-                boolean bl = m <= i;
-                int n = Math.abs(i - m);
-                boolean bl2 = i + n + l <= k;
+                boolean bl = m <= input;
+                int n = Math.abs(input - m);
+                boolean bl2 = input + n + steps <= upperBound;
                 if (!bl || !bl2) {
-                    int o = i - n - (bl ? l : 0);
-                    if (o >= j) {
+                    int o = input - n - (bl ? steps : 0);
+                    if (o >= lowerBound) {
                         return o;
                     }
                 }
 
-                return i + n + l;
+                return input + n + steps;
             }) : IntStream.empty();
         }
     }

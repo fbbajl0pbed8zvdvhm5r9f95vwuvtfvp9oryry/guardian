@@ -14,7 +14,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.StairBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -1072,9 +1071,8 @@ public class NetherFortressPieces {
                 if (box.isInside(blockPos)) {
                     this.hasPlacedSpawner = true;
                     level.setBlock(blockPos, Blocks.SPAWNER.defaultBlockState(), 2);
-                    BlockEntity blockEntity = level.getBlockEntity(blockPos);
-                    if (blockEntity instanceof SpawnerBlockEntity) {
-                        ((SpawnerBlockEntity)blockEntity).getSpawner().setEntityId(EntityType.BLAZE);
+                    if (level.getBlockEntity(blockPos) instanceof SpawnerBlockEntity spawnerBlockEntity) {
+                        spawnerBlockEntity.setEntityId(EntityType.BLAZE, random);
                     }
                 }
             }
@@ -1088,8 +1086,8 @@ public class NetherFortressPieces {
     }
 
     abstract static class NetherBridgePiece extends StructurePiece {
-        protected NetherBridgePiece(StructurePieceType type, int genDepth, BoundingBox box) {
-            super(type, genDepth, box);
+        protected NetherBridgePiece(StructurePieceType type, int genDepth, BoundingBox boundingBox) {
+            super(type, genDepth, boundingBox);
         }
 
         public NetherBridgePiece(StructurePieceType type, CompoundTag tag) {

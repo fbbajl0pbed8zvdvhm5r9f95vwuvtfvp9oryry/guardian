@@ -25,6 +25,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -32,28 +33,21 @@ import org.slf4j.Logger;
 
 public class TagLoader<T> {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final String PATH_SUFFIX = ".json";
-    private static final int PATH_SUFFIX_LENGTH = ".json".length();
-    final Function<ResourceLocation, Optional<T>> idToValue;
+    final Function<ResourceLocation, Optional<? extends T>> idToValue;
     private final String directory;
 
-    public TagLoader(Function<ResourceLocation, Optional<T>> idToValue, String directory) {
+    public TagLoader(Function<ResourceLocation, Optional<? extends T>> idToValue, String directory) {
         this.idToValue = idToValue;
         this.directory = directory;
     }
 
     public Map<ResourceLocation, List<TagLoader.EntryWithSource>> load(ResourceManager resourceManager) {
         Map<ResourceLocation, List<TagLoader.EntryWithSource>> map = Maps.newHashMap();
+        FileToIdConverter fileToIdConverter = FileToIdConverter.json(this.directory);
 
-        for (Entry<ResourceLocation, List<Resource>> entry : resourceManager.listResourceStacks(
-                this.directory, resourceLocationx -> resourceLocationx.getPath().endsWith(".json")
-            )
-            .entrySet()) {
+        for (Entry<ResourceLocation, List<Resource>> entry : fileToIdConverter.listMatchingResourceStacks(resourceManager).entrySet()) {
             ResourceLocation resourceLocation = entry.getKey();
-            String string = resourceLocation.getPath();
-            ResourceLocation resourceLocation2 = new ResourceLocation(
-                resourceLocation.getNamespace(), string.substring(this.directory.length() + 1, string.length() - PATH_SUFFIX_LENGTH)
-            );
+            ResourceLocation resourceLocation2 = fileToIdConverter.fileToId(resourceLocation);
 
             for (Resource resource : entry.getValue()) {
                 try (Reader reader = resource.openAsReader()) {
@@ -64,8 +58,8 @@ public class TagLoader<T> {
                         list.clear();
                     }
 
-                    String string2 = resource.sourcePackId();
-                    tagFile.entries().forEach(tagEntry -> list.add(new TagLoader.EntryWithSource(tagEntry, string2)));
+                    String string = resource.sourcePackId();
+                    tagFile.entries().forEach(tagEntry -> list.add(new TagLoader.EntryWithSource(tagEntry, string)));
                 } catch (Exception exception) {
                     LOGGER.error("Couldn't read tag list {} from {} in data pack {}", resourceLocation2, resourceLocation, resource.sourcePackId(), exception);
                 }
@@ -123,7 +117,7 @@ public class TagLoader<T> {
             @Nullable
             @Override
             public T element(ResourceLocation elementLocation) {
-                return TagLoader.this.idToValue.apply(elementLocation).orElse(null);
+                return (T)TagLoader.this.idToValue.apply(elementLocation).orElse(null);
             }
 
             @Nullable
@@ -136,7 +130,7 @@ public class TagLoader<T> {
         builders.forEach(
             (resourceLocation, list) -> list.forEach(
                 entryWithSource -> entryWithSource.entry
-                    .visitRequiredDependencies(dependencyName -> addDependencyIfNotCyclic(multimap, resourceLocation, dependencyName))
+                    .visitRequiredDependencies(resourceLocation2 -> addDependencyIfNotCyclic(multimap, resourceLocation, resourceLocation2))
             )
         );
         builders.forEach(

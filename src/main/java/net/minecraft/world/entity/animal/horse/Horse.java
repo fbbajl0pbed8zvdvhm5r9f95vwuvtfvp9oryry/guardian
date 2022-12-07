@@ -21,18 +21,18 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.HorseArmorItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.SoundType;
 
-public class Horse extends AbstractHorse {
+public class Horse extends AbstractHorse implements VariantHolder<Variant> {
     private static final UUID ARMOR_MODIFIER_UUID = UUID.fromString("556E1665-8B10-40C8-8F9D-CF9B1667F295");
     private static final EntityDataAccessor<Integer> DATA_ID_TYPE_VARIANT = SynchedEntityData.defineId(Horse.class, EntityDataSerializers.INT);
 
@@ -41,10 +41,10 @@ public class Horse extends AbstractHorse {
     }
 
     @Override
-    protected void randomizeAttributes(RandomSource randomSource) {
-        this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(this.generateRandomMaxHealth(randomSource));
-        this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(this.generateRandomSpeed(randomSource));
-        this.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(this.generateRandomJumpStrength(randomSource));
+    protected void randomizeAttributes(RandomSource random) {
+        this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(this.generateRandomMaxHealth(random));
+        this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(this.generateRandomSpeed(random));
+        this.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(this.generateRandomJumpStrength(random));
     }
 
     @Override
@@ -104,6 +104,10 @@ public class Horse extends AbstractHorse {
         return Variant.byId(this.getTypeVariant() & 0xFF);
     }
 
+    public void setVariant(Variant variant) {
+        this.setTypeVariant(variant.getId() & 0xFF | this.getTypeVariant() & -256);
+    }
+
     public Markings getMarkings() {
         return Markings.byId((this.getTypeVariant() & 0xFF00) >> 8);
     }
@@ -154,13 +158,11 @@ public class Horse extends AbstractHorse {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        super.getAmbientSound();
         return SoundEvents.HORSE_AMBIENT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        super.getDeathSound();
         return SoundEvents.HORSE_DEATH;
     }
 
@@ -172,58 +174,34 @@ public class Horse extends AbstractHorse {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        super.getHurtSound(damageSource);
         return SoundEvents.HORSE_HURT;
     }
 
     @Override
     protected SoundEvent getAngrySound() {
-        super.getAngrySound();
         return SoundEvents.HORSE_ANGRY;
     }
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
-        ItemStack itemStack = player.getItemInHand(hand);
-        if (!this.isBaby()) {
-            if (this.isTamed() && player.isSecondaryUseActive()) {
-                this.openCustomInventoryScreen(player);
-                return InteractionResult.sidedSuccess(this.level.isClientSide);
+        boolean bl = !this.isBaby() && this.isTamed() && player.isSecondaryUseActive();
+        if (!this.isVehicle() && !bl) {
+            ItemStack itemStack = player.getItemInHand(hand);
+            if (!itemStack.isEmpty()) {
+                if (this.isFood(itemStack)) {
+                    return this.fedFood(player, itemStack);
+                }
+
+                if (!this.isTamed()) {
+                    this.makeMad();
+                    return InteractionResult.sidedSuccess(this.level.isClientSide);
+                }
             }
 
-            if (this.isVehicle()) {
-                return super.mobInteract(player, hand);
-            }
-        }
-
-        if (!itemStack.isEmpty()) {
-            if (this.isFood(itemStack)) {
-                return this.fedFood(player, itemStack);
-            }
-
-            InteractionResult interactionResult = itemStack.interactLivingEntity(player, this, hand);
-            if (interactionResult.consumesAction()) {
-                return interactionResult;
-            }
-
-            if (!this.isTamed()) {
-                this.makeMad();
-                return InteractionResult.sidedSuccess(this.level.isClientSide);
-            }
-
-            boolean bl = !this.isBaby() && !this.isSaddled() && itemStack.is(Items.SADDLE);
-            if (this.isArmor(itemStack) || bl) {
-                this.openCustomInventoryScreen(player);
-                return InteractionResult.sidedSuccess(this.level.isClientSide);
-            }
-        }
-
-        if (this.isBaby()) {
+            return super.mobInteract(player, hand);
+        } else {
             return super.mobInteract(player, hand);
         }
-
-        this.doPlayerRide(player);
-        return InteractionResult.sidedSuccess(this.level.isClientSide);
     }
 
     /**
@@ -238,39 +216,46 @@ public class Horse extends AbstractHorse {
         }
     }
 
+    @Nullable
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        AbstractHorse abstractHorse;
         if (otherParent instanceof Donkey) {
-            abstractHorse = EntityType.MULE.create(level);
+            Mule mule = EntityType.MULE.create(level);
+            if (mule != null) {
+                this.setOffspringAttributes(otherParent, mule);
+            }
+
+            return mule;
         } else {
             Horse horse = (Horse)otherParent;
-            abstractHorse = EntityType.HORSE.create(level);
-            int i = this.random.nextInt(9);
-            Variant variant;
-            if (i < 4) {
-                variant = this.getVariant();
-            } else if (i < 8) {
-                variant = horse.getVariant();
-            } else {
-                variant = Util.getRandom(Variant.values(), this.random);
+            Horse horse2 = EntityType.HORSE.create(level);
+            if (horse2 != null) {
+                int i = this.random.nextInt(9);
+                Variant variant;
+                if (i < 4) {
+                    variant = this.getVariant();
+                } else if (i < 8) {
+                    variant = horse.getVariant();
+                } else {
+                    variant = Util.getRandom(Variant.values(), this.random);
+                }
+
+                int j = this.random.nextInt(5);
+                Markings markings;
+                if (j < 2) {
+                    markings = this.getMarkings();
+                } else if (j < 4) {
+                    markings = horse.getMarkings();
+                } else {
+                    markings = Util.getRandom(Markings.values(), this.random);
+                }
+
+                horse2.setVariantAndMarkings(variant, markings);
+                this.setOffspringAttributes(otherParent, horse2);
             }
 
-            int j = this.random.nextInt(5);
-            Markings markings;
-            if (j < 2) {
-                markings = this.getMarkings();
-            } else if (j < 4) {
-                markings = horse.getMarkings();
-            } else {
-                markings = Util.getRandom(Markings.values(), this.random);
-            }
-
-            ((Horse)abstractHorse).setVariantAndMarkings(variant, markings);
+            return horse2;
         }
-
-        this.setOffspringAttributes(otherParent, abstractHorse);
-        return abstractHorse;
     }
 
     @Override

@@ -58,28 +58,28 @@ public class WorldGenSettingsFix extends DataFix {
         );
     }
 
-    private static <T> Dynamic<T> noise(long l, DynamicLike<T> dynamicLike, Dynamic<T> dynamic, Dynamic<T> dynamic2) {
-        return dynamicLike.createMap(
+    private static <T> Dynamic<T> noise(long seed, DynamicLike<T> dynamic, Dynamic<T> settings, Dynamic<T> biomeNoise) {
+        return dynamic.createMap(
             ImmutableMap.of(
-                dynamicLike.createString("type"),
-                dynamicLike.createString("minecraft:noise"),
-                dynamicLike.createString("biome_source"),
-                dynamic2,
-                dynamicLike.createString("seed"),
-                dynamicLike.createLong(l),
-                dynamicLike.createString("settings"),
-                dynamic
+                dynamic.createString("type"),
+                dynamic.createString("minecraft:noise"),
+                dynamic.createString("biome_source"),
+                biomeNoise,
+                dynamic.createString("seed"),
+                dynamic.createLong(seed),
+                dynamic.createString("settings"),
+                settings
             )
         );
     }
 
-    private static <T> Dynamic<T> vanillaBiomeSource(Dynamic<T> dynamic, long l, boolean bl, boolean bl2) {
+    private static <T> Dynamic<T> vanillaBiomeSource(Dynamic<T> dynamic, long seed, boolean legacyBiomeInitLayer, boolean largeBiomes) {
         Builder<Dynamic<T>, Dynamic<T>> builder = ImmutableMap.<Dynamic<T>, Dynamic<T>>builder()
             .put(dynamic.createString("type"), dynamic.createString("minecraft:vanilla_layered"))
-            .put(dynamic.createString("seed"), dynamic.createLong(l))
-            .put(dynamic.createString("large_biomes"), dynamic.createBoolean(bl2));
-        if (bl) {
-            builder.put(dynamic.createString("legacy_biome_init_layer"), dynamic.createBoolean(bl));
+            .put(dynamic.createString("seed"), dynamic.createLong(seed))
+            .put(dynamic.createString("large_biomes"), dynamic.createBoolean(largeBiomes));
+        if (legacyBiomeInitLayer) {
+            builder.put(dynamic.createString("legacy_biome_init_layer"), dynamic.createBoolean(legacyBiomeInitLayer));
         }
 
         return dynamic.createMap(builder.build());
@@ -211,11 +211,11 @@ public class WorldGenSettingsFix extends DataFix {
         return new Dynamic<>(dynamicOps, dynamicOps.createMap(builder.build()));
     }
 
-    protected static <T> Dynamic<T> defaultOverworld(Dynamic<T> dynamic, long l) {
-        return noise(l, dynamic, dynamic.createString("minecraft:overworld"), vanillaBiomeSource(dynamic, l, false, false));
+    protected static <T> Dynamic<T> defaultOverworld(Dynamic<T> dynamic, long seed) {
+        return noise(seed, dynamic, dynamic.createString("minecraft:overworld"), vanillaBiomeSource(dynamic, seed, false, false));
     }
 
-    protected static <T> T vanillaLevels(Dynamic<T> dynamic, long l, Dynamic<T> dynamic2, boolean bl) {
+    protected static <T> T vanillaLevels(Dynamic<T> dynamic, long seed, Dynamic<T> dynamic2, boolean caves) {
         DynamicOps<T> dynamicOps = dynamic.getOps();
         return dynamicOps.createMap(
             ImmutableMap.of(
@@ -223,7 +223,7 @@ public class WorldGenSettingsFix extends DataFix {
                 dynamicOps.createMap(
                     ImmutableMap.of(
                         dynamicOps.createString("type"),
-                        dynamicOps.createString("minecraft:overworld" + (bl ? "_caves" : "")),
+                        dynamicOps.createString("minecraft:overworld" + (caves ? "_caves" : "")),
                         dynamicOps.createString("generator"),
                         dynamic2.getValue()
                     )
@@ -235,7 +235,7 @@ public class WorldGenSettingsFix extends DataFix {
                         dynamicOps.createString("minecraft:the_nether"),
                         dynamicOps.createString("generator"),
                         noise(
-                                l,
+                                seed,
                                 dynamic,
                                 dynamic.createString("minecraft:nether"),
                                 dynamic.createMap(
@@ -243,7 +243,7 @@ public class WorldGenSettingsFix extends DataFix {
                                         dynamic.createString("type"),
                                         dynamic.createString("minecraft:multi_noise"),
                                         dynamic.createString("seed"),
-                                        dynamic.createLong(l),
+                                        dynamic.createLong(seed),
                                         dynamic.createString("preset"),
                                         dynamic.createString("minecraft:nether")
                                     )
@@ -259,7 +259,7 @@ public class WorldGenSettingsFix extends DataFix {
                         dynamicOps.createString("minecraft:the_end"),
                         dynamicOps.createString("generator"),
                         noise(
-                                l,
+                                seed,
                                 dynamic,
                                 dynamic.createString("minecraft:end"),
                                 dynamic.createMap(
@@ -267,7 +267,7 @@ public class WorldGenSettingsFix extends DataFix {
                                         dynamic.createString("type"),
                                         dynamic.createString("minecraft:the_end"),
                                         dynamic.createString("seed"),
-                                        dynamic.createLong(l)
+                                        dynamic.createLong(seed)
                                     )
                                 )
                             )
@@ -278,7 +278,7 @@ public class WorldGenSettingsFix extends DataFix {
         );
     }
 
-    private static <T> Map<Dynamic<T>, Dynamic<T>> fixFlatStructures(DynamicOps<T> dynamicOps, OptionalDynamic<T> optionalDynamic) {
+    private static <T> Map<Dynamic<T>, Dynamic<T>> fixFlatStructures(DynamicOps<T> ops, OptionalDynamic<T> optionalDynamic) {
         MutableInt mutableInt = new MutableInt(32);
         MutableInt mutableInt2 = new MutableInt(3);
         MutableInt mutableInt3 = new MutableInt(128);
@@ -372,7 +372,7 @@ public class WorldGenSettingsFix extends DataFix {
             optionalDynamic.createMap(
                 map.entrySet()
                     .stream()
-                    .collect(Collectors.toMap(entry -> optionalDynamic.createString(entry.getKey()), entry -> entry.getValue().serialize(dynamicOps)))
+                    .collect(Collectors.toMap(entry -> optionalDynamic.createString(entry.getKey()), entry -> entry.getValue().serialize(ops)))
             )
         );
         if (mutableBoolean.isTrue()) {
@@ -394,12 +394,12 @@ public class WorldGenSettingsFix extends DataFix {
         return builder.build();
     }
 
-    private static int getInt(String string, int i) {
-        return NumberUtils.toInt(string, i);
+    private static int getInt(String string, int defaultValue) {
+        return NumberUtils.toInt(string, defaultValue);
     }
 
-    private static int getInt(String string, int i, int j) {
-        return Math.max(j, getInt(string, i));
+    private static int getInt(String string, int defaultValue, int minValue) {
+        return Math.max(minValue, getInt(string, defaultValue));
     }
 
     private static void setSpacing(Map<String, WorldGenSettingsFix.StructureFeatureConfiguration> map, String string, String string2, int i) {
@@ -421,14 +421,14 @@ public class WorldGenSettingsFix extends DataFix {
         final int separation;
         final int salt;
 
-        public StructureFeatureConfiguration(int i, int j, int k) {
-            this.spacing = i;
-            this.separation = j;
-            this.salt = k;
+        public StructureFeatureConfiguration(int sapcing, int separation, int salt) {
+            this.spacing = sapcing;
+            this.separation = separation;
+            this.salt = salt;
         }
 
-        public <T> Dynamic<T> serialize(DynamicOps<T> dynamicOps) {
-            return new Dynamic<>(dynamicOps, CODEC.encodeStart(dynamicOps, this).result().orElse(dynamicOps.emptyMap()));
+        public <T> Dynamic<T> serialize(DynamicOps<T> ops) {
+            return new Dynamic<>(ops, CODEC.encodeStart(ops, this).result().orElse(ops.emptyMap()));
         }
     }
 }

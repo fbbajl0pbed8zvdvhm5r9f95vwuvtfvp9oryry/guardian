@@ -2,7 +2,6 @@ package net.minecraft.world.level.pathfinder;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
@@ -19,6 +18,7 @@ public abstract class NodeEvaluator {
     protected boolean canPassDoors;
     protected boolean canOpenDoors;
     protected boolean canFloat;
+    protected boolean canWalkOverFences;
 
     public void prepare(PathNavigationRegion level, Mob mob) {
         this.level = level;
@@ -37,7 +37,6 @@ public abstract class NodeEvaluator {
         this.mob = null;
     }
 
-    @Nullable
     protected Node getNode(BlockPos pos) {
         return this.getNode(pos.getX(), pos.getY(), pos.getZ());
     }
@@ -45,20 +44,16 @@ public abstract class NodeEvaluator {
     /**
      * Returns a mapped point or creates and adds one
      */
-    @Nullable
     protected Node getNode(int x, int y, int z) {
         return this.nodes.computeIfAbsent(Node.createHash(x, y, z), l -> new Node(x, y, z));
     }
 
-    @Nullable
     public abstract Node getStart();
 
-    @Nullable
     public abstract Target getGoal(double x, double y, double z);
 
-    @Nullable
-    protected Target getTargetFromNode(@Nullable Node node) {
-        return node != null ? new Target(node) : null;
+    protected Target getTargetFromNode(Node node) {
+        return new Target(node);
     }
 
     public abstract int getNeighbors(Node[] nodes, Node node);
@@ -87,6 +82,10 @@ public abstract class NodeEvaluator {
         this.canFloat = canSwim;
     }
 
+    public void setCanWalkOverFences(boolean bl) {
+        this.canWalkOverFences = bl;
+    }
+
     public boolean canPassDoors() {
         return this.canPassDoors;
     }
@@ -97,6 +96,10 @@ public abstract class NodeEvaluator {
 
     public boolean canFloat() {
         return this.canFloat;
+    }
+
+    public boolean canWalkOverFences() {
+        return this.canWalkOverFences;
     }
 }
 

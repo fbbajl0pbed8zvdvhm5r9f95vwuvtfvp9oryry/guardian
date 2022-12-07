@@ -20,8 +20,6 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
-import it.unimi.dsi.fastutil.objects.Object2FloatMap;
-import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -30,10 +28,13 @@ import java.io.PrintWriter;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -46,7 +47,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.gui.components.ChatComponent;
-import net.minecraft.client.multiplayer.chat.ChatPreviewStatus;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.renderer.GpuWarnlistManager;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundEngine;
@@ -62,7 +63,6 @@ import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -171,16 +171,11 @@ public class Options {
     private static final Component GRAPHICS_TOOLTIP_FANCY = Component.translatable("options.graphics.fancy.tooltip");
     private final OptionInstance<GraphicsStatus> graphicsMode = new OptionInstance<>(
         "options.graphics",
-        minecraftx -> {
-            List<FormattedCharSequence> list = OptionInstance.splitTooltip(minecraftx, GRAPHICS_TOOLTIP_FAST);
-            List<FormattedCharSequence> list2 = OptionInstance.splitTooltip(minecraftx, GRAPHICS_TOOLTIP_FANCY);
-            List<FormattedCharSequence> list3 = OptionInstance.splitTooltip(minecraftx, GRAPHICS_TOOLTIP_FABULOUS);
-            return graphicsStatus -> {
-                return switch (graphicsStatus) {
-                    case FANCY -> list2;
-                    case FAST -> list;
-                    case FABULOUS -> list3;
-                };
+        graphicsStatus -> {
+            return switch (graphicsStatus) {
+                case FANCY -> Tooltip.create(GRAPHICS_TOOLTIP_FANCY);
+                case FAST -> Tooltip.create(GRAPHICS_TOOLTIP_FAST);
+                case FABULOUS -> Tooltip.create(GRAPHICS_TOOLTIP_FABULOUS);
             };
         },
         (component, graphicsStatus) -> {
@@ -206,41 +201,19 @@ public class Options {
         GraphicsStatus.FANCY,
         graphicsStatus -> {}
     );
-    private final OptionInstance<AmbientOcclusionStatus> ambientOcclusion = new OptionInstance<>(
-        "options.ao",
-        OptionInstance.noTooltip(),
-        OptionInstance.forOptionEnum(),
-        new OptionInstance.Enum<>(
-            Arrays.asList(AmbientOcclusionStatus.values()),
-            Codec.either(
-                    Codec.BOOL
-                        .xmap(
-                            boolean_ -> boolean_ ? AmbientOcclusionStatus.MAX.getId() : AmbientOcclusionStatus.OFF.getId(),
-                            integer -> integer == AmbientOcclusionStatus.MAX.getId()
-                        ),
-                    Codec.INT
-                )
-                .xmap(either -> either.map(integer -> (Integer)integer, integer -> (Integer)integer), Either::right)
-                .xmap(AmbientOcclusionStatus::byId, AmbientOcclusionStatus::getId)
-        ),
-        AmbientOcclusionStatus.MAX,
-        ambientOcclusionStatus -> Minecraft.getInstance().levelRenderer.allChanged()
+    private final OptionInstance<Boolean> ambientOcclusion = OptionInstance.createBoolean(
+        "options.ao", true, boolean_ -> Minecraft.getInstance().levelRenderer.allChanged()
     );
     private static final Component PRIORITIZE_CHUNK_TOOLTIP_NONE = Component.translatable("options.prioritizeChunkUpdates.none.tooltip");
     private static final Component PRIORITIZE_CHUNK_TOOLTIP_PLAYER_AFFECTED = Component.translatable("options.prioritizeChunkUpdates.byPlayer.tooltip");
     private static final Component PRIORITIZE_CHUNK_TOOLTIP_NEARBY = Component.translatable("options.prioritizeChunkUpdates.nearby.tooltip");
     private final OptionInstance<PrioritizeChunkUpdates> prioritizeChunkUpdates = new OptionInstance<>(
         "options.prioritizeChunkUpdates",
-        minecraftx -> {
-            List<FormattedCharSequence> list = OptionInstance.splitTooltip(minecraftx, PRIORITIZE_CHUNK_TOOLTIP_NONE);
-            List<FormattedCharSequence> list2 = OptionInstance.splitTooltip(minecraftx, PRIORITIZE_CHUNK_TOOLTIP_PLAYER_AFFECTED);
-            List<FormattedCharSequence> list3 = OptionInstance.splitTooltip(minecraftx, PRIORITIZE_CHUNK_TOOLTIP_NEARBY);
-            return prioritizeChunkUpdates -> {
-                return switch (prioritizeChunkUpdates) {
-                    case NONE -> list;
-                    case PLAYER_AFFECTED -> list2;
-                    case NEARBY -> list3;
-                };
+        prioritizeChunkUpdates -> {
+            return switch (prioritizeChunkUpdates) {
+                case NONE -> Tooltip.create(PRIORITIZE_CHUNK_TOOLTIP_NONE);
+                case PLAYER_AFFECTED -> Tooltip.create(PRIORITIZE_CHUNK_TOOLTIP_PLAYER_AFFECTED);
+                case NEARBY -> Tooltip.create(PRIORITIZE_CHUNK_TOOLTIP_NEARBY);
             };
         },
         OptionInstance.forOptionEnum(),
@@ -276,6 +249,9 @@ public class Options {
         OptionInstance.UnitDouble.INSTANCE,
         0.5,
         double_ -> Minecraft.getInstance().gui.getChat().rescaleChat()
+    );
+    private final OptionInstance<Double> panoramaSpeed = new OptionInstance<>(
+        "options.accessibility.panorama_speed", OptionInstance.noTooltip(), Options::percentValueLabel, OptionInstance.UnitDouble.INSTANCE, 1.0, double_ -> {}
     );
     @Nullable
     public String fullscreenVideoModeString;
@@ -349,9 +325,6 @@ public class Options {
         4,
         integer -> {}
     );
-    private final Object2FloatMap<SoundSource> sourceVolumes = Util.make(
-        new Object2FloatOpenHashMap<>(), object2FloatOpenHashMap -> object2FloatOpenHashMap.defaultReturnValue(1.0F)
-    );
     public boolean useNativeTransport = true;
     private final OptionInstance<AttackIndicatorStatus> attackIndicator = new OptionInstance<>(
         "options.attackIndicator",
@@ -387,6 +360,7 @@ public class Options {
     });
     public int glDebugVerbosity = 1;
     private final OptionInstance<Boolean> autoJump = OptionInstance.createBoolean("options.autoJump", true);
+    private final OptionInstance<Boolean> operatorItemsTab = OptionInstance.createBoolean("options.operatorItemsTab", false);
     private final OptionInstance<Boolean> autoSuggestions = OptionInstance.createBoolean("options.autoSuggestCommands", true);
     private final OptionInstance<Boolean> chatColors = OptionInstance.createBoolean("options.chat.color", true);
     private final OptionInstance<Boolean> chatLinks = OptionInstance.createBoolean("options.chat.links", true);
@@ -412,18 +386,24 @@ public class Options {
         "options.allowServerListing", OptionInstance.cachedConstantTooltip(ALLOW_SERVER_LISTING_TOOLTIP), true, boolean_ -> this.broadcastOptions()
     );
     private final OptionInstance<Boolean> reducedDebugInfo = OptionInstance.createBoolean("options.reducedDebugInfo", false);
+    private final Map<SoundSource, OptionInstance<Double>> soundSourceVolumes = Util.make(new EnumMap<>(SoundSource.class), enumMap -> {
+        for (SoundSource soundSource : SoundSource.values()) {
+            enumMap.put(soundSource, this.createSoundSliderOptionInstance("soundCategory." + soundSource.getName(), soundSource));
+        }
+    });
     private final OptionInstance<Boolean> showSubtitles = OptionInstance.createBoolean("options.showSubtitles", false);
     private static final Component DIRECTIONAL_AUDIO_TOOLTIP_ON = Component.translatable("options.directionalAudio.on.tooltip");
     private static final Component DIRECTIONAL_AUDIO_TOOLTIP_OFF = Component.translatable("options.directionalAudio.off.tooltip");
-    private final OptionInstance<Boolean> directionalAudio = OptionInstance.createBoolean("options.directionalAudio", minecraftx -> {
-        List<FormattedCharSequence> list = OptionInstance.splitTooltip(minecraftx, DIRECTIONAL_AUDIO_TOOLTIP_ON);
-        List<FormattedCharSequence> list2 = OptionInstance.splitTooltip(minecraftx, DIRECTIONAL_AUDIO_TOOLTIP_OFF);
-        return boolean_ -> boolean_ ? list : list2;
-    }, false, boolean_ -> {
-        SoundManager soundManager = Minecraft.getInstance().getSoundManager();
-        soundManager.reload();
-        soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-    });
+    private final OptionInstance<Boolean> directionalAudio = OptionInstance.createBoolean(
+        "options.directionalAudio",
+        boolean_ -> boolean_ ? Tooltip.create(DIRECTIONAL_AUDIO_TOOLTIP_ON) : Tooltip.create(DIRECTIONAL_AUDIO_TOOLTIP_OFF),
+        false,
+        boolean_ -> {
+            SoundManager soundManager = Minecraft.getInstance().getSoundManager();
+            soundManager.reload();
+            soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        }
+    );
     private final OptionInstance<Boolean> backgroundForChatOnly = new OptionInstance<>(
         "options.accessibility.text_background",
         OptionInstance.noTooltip(),
@@ -468,23 +448,6 @@ public class Options {
         "options.hideMatchedNames", OptionInstance.cachedConstantTooltip(CHAT_TOOLTIP_HIDE_MATCHED_NAMES), true
     );
     private final OptionInstance<Boolean> showAutosaveIndicator = OptionInstance.createBoolean("options.autosaveIndicator", true);
-    private static final Component CHAT_PREVIEW_OFF_TOOLTIP = Component.translatable("options.chatPreview.tooltip.off");
-    private static final Component CHAT_PREVIEW_LIVE_TOOLTIP = Component.translatable("options.chatPreview.tooltip.live");
-    private static final Component CHAT_PREVIEW_CONFIRM_TOOLTIP = Component.translatable("options.chatPreview.tooltip.confirm");
-    private final OptionInstance<ChatPreviewStatus> chatPreview = new OptionInstance<>(
-        "options.chatPreview",
-        minecraftx -> chatPreviewStatus -> {
-            return switch (chatPreviewStatus) {
-                case OFF -> OptionInstance.splitTooltip(minecraftx, CHAT_PREVIEW_OFF_TOOLTIP);
-                case LIVE -> OptionInstance.splitTooltip(minecraftx, CHAT_PREVIEW_LIVE_TOOLTIP);
-                case CONFIRM -> OptionInstance.splitTooltip(minecraftx, CHAT_PREVIEW_CONFIRM_TOOLTIP);
-            };
-        },
-        OptionInstance.forOptionEnum(),
-        new OptionInstance.Enum<>(Arrays.asList(ChatPreviewStatus.values()), Codec.INT.xmap(ChatPreviewStatus::byId, ChatPreviewStatus::getId)),
-        ChatPreviewStatus.LIVE,
-        chatPreviewStatus -> {}
-    );
     private static final Component CHAT_TOOLTIP_ONLY_SHOW_SECURE = Component.translatable("options.onlyShowSecureChat.tooltip");
     private final OptionInstance<Boolean> onlyShowSecureChat = OptionInstance.createBoolean(
         "options.onlyShowSecureChat", OptionInstance.cachedConstantTooltip(CHAT_TOOLTIP_ONLY_SHOW_SECURE), false
@@ -578,6 +541,25 @@ public class Options {
         Codec.DOUBLE.xmap(double_ -> (int)(double_ * 40.0 + 70.0), integer -> (integer.intValue() - 70.0) / 40.0),
         70,
         integer -> Minecraft.getInstance().levelRenderer.needsUpdate()
+    );
+    private static final MutableComponent TELEMETRY_TOOLTIP = Component.translatable(
+        "options.telemetry.button.tooltip", Component.translatable("options.telemetry.state.minimal"), Component.translatable("options.telemetry.state.all")
+    );
+    private final OptionInstance<Boolean> telemetryOptInExtra = OptionInstance.createBoolean(
+        "options.telemetry.button",
+        OptionInstance.cachedConstantTooltip(TELEMETRY_TOOLTIP),
+        (component, boolean_) -> {
+            Minecraft minecraftx = Minecraft.getInstance();
+            if (!minecraftx.allowsTelemetry()) {
+                return Component.translatable("options.telemetry.state.none");
+            } else {
+                return boolean_ && minecraftx.extraTelemetryAvailable()
+                    ? Component.translatable("options.telemetry.state.all")
+                    : Component.translatable("options.telemetry.state.minimal");
+            }
+        },
+        false,
+        boolean_ -> {}
     );
     private static final Component ACCESSIBILITY_TOOLTIP_SCREEN_EFFECT = Component.translatable("options.screenEffectScale.tooltip");
     private final OptionInstance<Double> screenEffectScale = new OptionInstance<>(
@@ -713,7 +695,7 @@ public class Options {
         return this.graphicsMode;
     }
 
-    public OptionInstance<AmbientOcclusionStatus> ambientOcclusion() {
+    public OptionInstance<Boolean> ambientOcclusion() {
         return this.ambientOcclusion;
     }
 
@@ -735,6 +717,10 @@ public class Options {
 
     public OptionInstance<Double> textBackgroundOpacity() {
         return this.textBackgroundOpacity;
+    }
+
+    public OptionInstance<Double> panoramaSpeed() {
+        return this.panoramaSpeed;
     }
 
     public OptionInstance<HumanoidArm> mainHand() {
@@ -793,6 +779,10 @@ public class Options {
         return this.autoJump;
     }
 
+    public OptionInstance<Boolean> operatorItemsTab() {
+        return this.operatorItemsTab;
+    }
+
     public OptionInstance<Boolean> autoSuggestions() {
         return this.autoSuggestions;
     }
@@ -841,6 +831,25 @@ public class Options {
         return this.reducedDebugInfo;
     }
 
+    public final float getSoundSourceVolume(SoundSource category) {
+        return this.getSoundSourceOptionInstance(category).get().floatValue();
+    }
+
+    public final OptionInstance<Double> getSoundSourceOptionInstance(SoundSource soundSource) {
+        return Objects.requireNonNull(this.soundSourceVolumes.get(soundSource));
+    }
+
+    private OptionInstance<Double> createSoundSliderOptionInstance(String string, SoundSource soundSource) {
+        return new OptionInstance<>(
+            string,
+            OptionInstance.noTooltip(),
+            (component, double_) -> double_ == 0.0 ? genericValueLabel(component, CommonComponents.OPTION_OFF) : percentValueLabel(component, double_),
+            OptionInstance.UnitDouble.INSTANCE,
+            1.0,
+            double_ -> Minecraft.getInstance().getSoundManager().updateSourceVolume(soundSource, double_.floatValue())
+        );
+    }
+
     public OptionInstance<Boolean> showSubtitles() {
         return this.showSubtitles;
     }
@@ -881,16 +890,16 @@ public class Options {
         return this.showAutosaveIndicator;
     }
 
-    public OptionInstance<ChatPreviewStatus> chatPreview() {
-        return this.chatPreview;
-    }
-
     public OptionInstance<Boolean> onlyShowSecureChat() {
         return this.onlyShowSecureChat;
     }
 
     public OptionInstance<Integer> fov() {
         return this.fov;
+    }
+
+    public OptionInstance<Boolean> telemetryOptInExtra() {
+        return this.telemetryOptInExtra;
     }
 
     public OptionInstance<Double> screenEffectScale() {
@@ -969,6 +978,7 @@ public class Options {
 
     private void processOptions(Options.FieldAccess accessor) {
         accessor.process("autoJump", this.autoJump);
+        accessor.process("operatorItemsTab", this.operatorItemsTab);
         accessor.process("autoSuggestions", this.autoSuggestions);
         accessor.process("chatColors", this.chatColors);
         accessor.process("chatLinks", this.chatLinks);
@@ -1044,8 +1054,9 @@ public class Options {
         this.syncWrites = accessor.process("syncChunkWrites", this.syncWrites);
         accessor.process("showAutosaveIndicator", this.showAutosaveIndicator);
         accessor.process("allowServerListing", this.allowServerListing);
-        accessor.process("chatPreview", this.chatPreview);
         accessor.process("onlyShowSecureChat", this.onlyShowSecureChat);
+        accessor.process("panoramaScrollSpeed", this.panoramaSpeed);
+        accessor.process("telemetryOptInExtra", this.telemetryOptInExtra);
 
         for (KeyMapping keyMapping : this.keyMappings) {
             String string = keyMapping.saveString();
@@ -1056,10 +1067,7 @@ public class Options {
         }
 
         for (SoundSource soundSource : SoundSource.values()) {
-            this.sourceVolumes
-                .computeFloat(
-                    soundSource, (soundSourcex, float_) -> accessor.process("soundCategory_" + soundSourcex.getName(), float_ != null ? float_ : 1.0F)
-                );
+            accessor.process("soundCategory_" + soundSource.getName(), this.soundSourceVolumes.get(soundSource));
         }
 
         for (PlayerModelPart playerModelPart : PlayerModelPart.values()) {
@@ -1080,7 +1088,6 @@ public class Options {
                 return;
             }
 
-            this.sourceVolumes.clear();
             CompoundTag compoundTag = new CompoundTag();
 
             try (BufferedReader bufferedReader = Files.newReader(this.optionsFile, Charsets.UTF_8)) {
@@ -1281,15 +1288,6 @@ public class Options {
         this.broadcastOptions();
     }
 
-    public float getSoundSourceVolume(SoundSource category) {
-        return this.sourceVolumes.getFloat(category);
-    }
-
-    public void setSoundCategoryVolume(SoundSource category, float volume) {
-        this.sourceVolumes.put(category, volume);
-        this.minecraft.getSoundManager().updateSourceVolume(category, volume);
-    }
-
     /**
      * Send a client info packet with settings information to the server
      */
@@ -1384,7 +1382,7 @@ public class Options {
     }
 
     private static List<String> readPackList(String compressedPackList) {
-        List<String> list = GsonHelper.fromJson(GSON, compressedPackList, RESOURCE_PACK_TYPE);
+        List<String> list = GsonHelper.fromNullableJson(GSON, compressedPackList, RESOURCE_PACK_TYPE);
         return list != null ? list : Lists.newArrayList();
     }
 

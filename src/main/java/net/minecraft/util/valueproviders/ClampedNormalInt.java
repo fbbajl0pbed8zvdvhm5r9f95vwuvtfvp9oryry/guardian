@@ -23,10 +23,10 @@ public class ClampedNormalInt extends IntProvider {
                 : DataResult.success((ClampedNormalInt)clampedNormalInt),
             Function.identity()
         );
-    private float mean;
-    private float deviation;
-    private int min_inclusive;
-    private int max_inclusive;
+    private final float mean;
+    private final float deviation;
+    private final int min_inclusive;
+    private final int max_inclusive;
 
     public static ClampedNormalInt of(float mean, float deviation, int minInclusive, int maxInclusive) {
         return new ClampedNormalInt(mean, deviation, minInclusive, maxInclusive);

@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -23,9 +23,9 @@ public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity> 
         SpawnerBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
     ) {
         poseStack.pushPose();
-        poseStack.translate(0.5, 0.0, 0.5);
+        poseStack.translate(0.5F, 0.0F, 0.5F);
         BaseSpawner baseSpawner = blockEntity.getSpawner();
-        Entity entity = baseSpawner.getOrCreateDisplayEntity(blockEntity.getLevel());
+        Entity entity = baseSpawner.getOrCreateDisplayEntity(blockEntity.getLevel(), blockEntity.getLevel().getRandom(), blockEntity.getBlockPos());
         if (entity != null) {
             float f = 0.53125F;
             float g = Math.max(entity.getBbWidth(), entity.getBbHeight());
@@ -33,10 +33,10 @@ public class SpawnerRenderer implements BlockEntityRenderer<SpawnerBlockEntity> 
                 f /= g;
             }
 
-            poseStack.translate(0.0, 0.4F, 0.0);
-            poseStack.mulPose(Vector3f.YP.rotationDegrees((float)Mth.lerp(partialTick, baseSpawner.getoSpin(), baseSpawner.getSpin()) * 10.0F));
-            poseStack.translate(0.0, -0.2F, 0.0);
-            poseStack.mulPose(Vector3f.XP.rotationDegrees(-30.0F));
+            poseStack.translate(0.0F, 0.4F, 0.0F);
+            poseStack.mulPose(Axis.YP.rotationDegrees((float)Mth.lerp(partialTick, baseSpawner.getoSpin(), baseSpawner.getSpin()) * 10.0F));
+            poseStack.translate(0.0F, -0.2F, 0.0F);
+            poseStack.mulPose(Axis.XP.rotationDegrees(-30.0F));
             poseStack.scale(f, f, f);
             this.entityRenderer.render(entity, 0.0, 0.0, 0.0, 0.0F, partialTick, poseStack, bufferSource, packedLight);
         }

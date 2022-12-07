@@ -35,45 +35,47 @@ public class EntityProjectileOwnerFix extends DataFix {
         return this.updateEntity(typed, "minecraft:trident", this::updateOwnerArrow);
     }
 
-    private Dynamic<?> updateOwnerArrow(Dynamic<?> dynamic) {
-        long l = dynamic.get("OwnerUUIDMost").asLong(0L);
-        long m = dynamic.get("OwnerUUIDLeast").asLong(0L);
-        return this.setUUID(dynamic, l, m).remove("OwnerUUIDMost").remove("OwnerUUIDLeast");
+    private Dynamic<?> updateOwnerArrow(Dynamic<?> arrowTag) {
+        long l = arrowTag.get("OwnerUUIDMost").asLong(0L);
+        long m = arrowTag.get("OwnerUUIDLeast").asLong(0L);
+        return this.setUUID(arrowTag, l, m).remove("OwnerUUIDMost").remove("OwnerUUIDLeast");
     }
 
-    private Dynamic<?> updateOwnerLlamaSpit(Dynamic<?> dynamic) {
-        OptionalDynamic<?> optionalDynamic = dynamic.get("Owner");
+    private Dynamic<?> updateOwnerLlamaSpit(Dynamic<?> llamaSpitTag) {
+        OptionalDynamic<?> optionalDynamic = llamaSpitTag.get("Owner");
         long l = optionalDynamic.get("OwnerUUIDMost").asLong(0L);
         long m = optionalDynamic.get("OwnerUUIDLeast").asLong(0L);
-        return this.setUUID(dynamic, l, m).remove("Owner");
+        return this.setUUID(llamaSpitTag, l, m).remove("Owner");
     }
 
-    private Dynamic<?> updateItemPotion(Dynamic<?> dynamic) {
-        OptionalDynamic<?> optionalDynamic = dynamic.get("Potion");
-        return dynamic.set("Item", optionalDynamic.orElseEmptyMap()).remove("Potion");
+    private Dynamic<?> updateItemPotion(Dynamic<?> itemPotionTag) {
+        OptionalDynamic<?> optionalDynamic = itemPotionTag.get("Potion");
+        return itemPotionTag.set("Item", optionalDynamic.orElseEmptyMap()).remove("Potion");
     }
 
-    private Dynamic<?> updateOwnerThrowable(Dynamic<?> dynamic) {
+    private Dynamic<?> updateOwnerThrowable(Dynamic<?> throwableTag) {
         String string = "owner";
-        OptionalDynamic<?> optionalDynamic = dynamic.get("owner");
+        OptionalDynamic<?> optionalDynamic = throwableTag.get("owner");
         long l = optionalDynamic.get("M").asLong(0L);
         long m = optionalDynamic.get("L").asLong(0L);
-        return this.setUUID(dynamic, l, m).remove("owner");
+        return this.setUUID(throwableTag, l, m).remove("owner");
     }
 
-    private Dynamic<?> setUUID(Dynamic<?> dynamic, long l, long m) {
+    private Dynamic<?> setUUID(Dynamic<?> dynamic, long uuidMost, long uuidLeast) {
         String string = "OwnerUUID";
-        return l != 0L && m != 0L ? dynamic.set("OwnerUUID", dynamic.createIntList(Arrays.stream(createUUIDArray(l, m)))) : dynamic;
+        return uuidMost != 0L && uuidLeast != 0L
+            ? dynamic.set("OwnerUUID", dynamic.createIntList(Arrays.stream(createUUIDArray(uuidMost, uuidLeast))))
+            : dynamic;
     }
 
-    private static int[] createUUIDArray(long l, long m) {
-        return new int[]{(int)(l >> 32), (int)l, (int)(m >> 32), (int)m};
+    private static int[] createUUIDArray(long uuidMost, long uuidLeast) {
+        return new int[]{(int)(uuidMost >> 32), (int)uuidMost, (int)(uuidLeast >> 32), (int)uuidLeast};
     }
 
-    private Typed<?> updateEntity(Typed<?> typed, String string, Function<Dynamic<?>, Dynamic<?>> function) {
-        Type<?> type = this.getInputSchema().getChoiceType(References.ENTITY, string);
-        Type<?> type2 = this.getOutputSchema().getChoiceType(References.ENTITY, string);
-        return typed.updateTyped(DSL.namedChoice(string, type), type2, typedx -> typedx.update(DSL.remainderFinder(), function));
+    private Typed<?> updateEntity(Typed<?> typed, String choiceName, Function<Dynamic<?>, Dynamic<?>> updater) {
+        Type<?> type = this.getInputSchema().getChoiceType(References.ENTITY, choiceName);
+        Type<?> type2 = this.getOutputSchema().getChoiceType(References.ENTITY, choiceName);
+        return typed.updateTyped(DSL.namedChoice(choiceName, type), type2, typedx -> typedx.update(DSL.remainderFinder(), updater));
     }
 }
 

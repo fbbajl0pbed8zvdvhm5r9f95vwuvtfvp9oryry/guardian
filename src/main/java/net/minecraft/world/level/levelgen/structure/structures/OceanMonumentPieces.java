@@ -1531,17 +1531,16 @@ public class OceanMonumentPieces {
             return box.intersects(Math.min(i, k), Math.min(j, l), Math.max(i, k), Math.max(j, l));
         }
 
-        protected boolean spawnElder(WorldGenLevel level, BoundingBox box, int x, int y, int z) {
+        protected void spawnElder(WorldGenLevel level, BoundingBox box, int x, int y, int z) {
             BlockPos blockPos = this.getWorldPos(x, y, z);
             if (box.isInside(blockPos)) {
                 ElderGuardian elderGuardian = EntityType.ELDER_GUARDIAN.create(level.getLevel());
-                elderGuardian.heal(elderGuardian.getMaxHealth());
-                elderGuardian.moveTo(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, 0.0F, 0.0F);
-                elderGuardian.finalizeSpawn(level, level.getCurrentDifficultyAt(elderGuardian.blockPosition()), MobSpawnType.STRUCTURE, null, null);
-                level.addFreshEntityWithPassengers(elderGuardian);
-                return true;
-            } else {
-                return false;
+                if (elderGuardian != null) {
+                    elderGuardian.heal(elderGuardian.getMaxHealth());
+                    elderGuardian.moveTo(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, 0.0F, 0.0F);
+                    elderGuardian.finalizeSpawn(level, level.getCurrentDifficultyAt(elderGuardian.blockPosition()), MobSpawnType.STRUCTURE, null, null);
+                    level.addFreshEntityWithPassengers(elderGuardian);
+                }
             }
         }
     }

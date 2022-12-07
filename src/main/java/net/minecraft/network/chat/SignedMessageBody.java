@@ -1,55 +1,63 @@
 package net.minecraft.network.chat;
 
-import com.google.common.hash.HashCode;
-import com.google.common.hash.Hashing;
-import com.google.common.hash.HashingOutputStream;
-import java.io.DataOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
+import com.google.common.primitives.Ints;
+import com.google.common.primitives.Longs;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.nio.charset.StandardCharsets;
+import java.security.SignatureException;
 import java.time.Instant;
+import java.util.Optional;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.SignatureUpdater;
 
-public record SignedMessageBody(ChatMessageContent content, Instant timeStamp, long salt, LastSeenMessages lastSeen) {
-    public static final byte HASH_SEPARATOR_BYTE = 70;
+public record SignedMessageBody(String content, Instant timeStamp, long salt, LastSeenMessages lastSeen) {
+    public static final MapCodec<SignedMessageBody> MAP_CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(
+                Codec.STRING.fieldOf("content").forGetter(SignedMessageBody::content),
+                ExtraCodecs.INSTANT_ISO8601.fieldOf("time_stamp").forGetter(SignedMessageBody::timeStamp),
+                Codec.LONG.fieldOf("salt").forGetter(SignedMessageBody::salt),
+                LastSeenMessages.CODEC.optionalFieldOf("last_seen", LastSeenMessages.EMPTY).forGetter(SignedMessageBody::lastSeen)
+            )
+            .apply(instance, SignedMessageBody::new)
+    );
 
-    public SignedMessageBody(FriendlyByteBuf buffer) {
-        this(ChatMessageContent.read(buffer), buffer.readInstant(), buffer.readLong(), new LastSeenMessages(buffer));
+    public static SignedMessageBody unsigned(String content) {
+        return new SignedMessageBody(content, Instant.now(), 0L, LastSeenMessages.EMPTY);
     }
 
-    public void write(FriendlyByteBuf buffer) {
-        ChatMessageContent.write(buffer, this.content);
-        buffer.writeInstant(this.timeStamp);
-        buffer.writeLong(this.salt);
-        this.lastSeen.write(buffer);
+    public void updateSignature(SignatureUpdater.Output output) throws SignatureException {
+        output.update(Longs.toByteArray(this.salt));
+        output.update(Longs.toByteArray(this.timeStamp.getEpochSecond()));
+        byte[] bs = this.content.getBytes(StandardCharsets.UTF_8);
+        output.update(Ints.toByteArray(bs.length));
+        output.update(bs);
+        this.lastSeen.updateSignature(output);
     }
 
-    public HashCode hash() {
-        HashingOutputStream hashingOutputStream = new HashingOutputStream(Hashing.sha256(), OutputStream.nullOutputStream());
+    public SignedMessageBody.Packed pack(MessageSignatureCache signatureCache) {
+        return new SignedMessageBody.Packed(this.content, this.timeStamp, this.salt, this.lastSeen.pack(signatureCache));
+    }
 
-        try {
-            DataOutputStream dataOutputStream = new DataOutputStream(hashingOutputStream);
-            dataOutputStream.writeLong(this.salt);
-            dataOutputStream.writeLong(this.timeStamp.getEpochSecond());
-            OutputStreamWriter outputStreamWriter = new OutputStreamWriter(dataOutputStream, StandardCharsets.UTF_8);
-            outputStreamWriter.write(this.content.plain());
-            outputStreamWriter.flush();
-            dataOutputStream.write(70);
-            if (this.content.isDecorated()) {
-                outputStreamWriter.write(Component.Serializer.toStableJson(this.content.decorated()));
-                outputStreamWriter.flush();
-            }
-
-            this.lastSeen.updateHash(dataOutputStream);
-        } catch (IOException var4) {
+    public record Packed(String content, Instant timeStamp, long salt, LastSeenMessages.Packed lastSeen) {
+        public Packed(FriendlyByteBuf buffer) {
+            this(buffer.readUtf(256), buffer.readInstant(), buffer.readLong(), new LastSeenMessages.Packed(buffer));
         }
 
-        return hashingOutputStream.hash();
-    }
+        public void write(FriendlyByteBuf buffer) {
+            buffer.writeUtf(this.content, 256);
+            buffer.writeInstant(this.timeStamp);
+            buffer.writeLong(this.salt);
+            this.lastSeen.write(buffer);
+        }
 
-    public SignedMessageBody withContent(ChatMessageContent content) {
-        return new SignedMessageBody(content, this.timeStamp, this.salt, this.lastSeen);
+        public Optional<SignedMessageBody> unpack(MessageSignatureCache signatureCache) {
+            return this.lastSeen
+                .unpack(signatureCache)
+                .map(lastSeenMessages -> new SignedMessageBody(this.content, this.timeStamp, this.salt, lastSeenMessages));
+        }
     }
 }
 

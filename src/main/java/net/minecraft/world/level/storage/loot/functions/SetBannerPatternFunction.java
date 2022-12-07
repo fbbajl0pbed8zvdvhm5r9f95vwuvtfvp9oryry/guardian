@@ -10,7 +10,8 @@ import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceKey;
@@ -90,7 +91,7 @@ public class SetBannerPatternFunction extends LootItemConditionalFunction {
         }
 
         public SetBannerPatternFunction.Builder addPattern(ResourceKey<BannerPattern> pattern, DyeColor color) {
-            return this.addPattern(Registry.BANNER_PATTERN.getHolderOrThrow(pattern), color);
+            return this.addPattern(BuiltInRegistries.BANNER_PATTERN.getHolderOrThrow(pattern), color);
         }
 
         public SetBannerPatternFunction.Builder addPattern(Holder<BannerPattern> pattern, DyeColor color) {
@@ -128,8 +129,8 @@ public class SetBannerPatternFunction extends LootItemConditionalFunction {
             for (int i = 0; i < jsonArray.size(); i++) {
                 JsonObject jsonObject2 = GsonHelper.convertToJsonObject(jsonArray.get(i), "pattern[" + i + "]");
                 String string = GsonHelper.getAsString(jsonObject2, "pattern");
-                Optional<Holder<BannerPattern>> optional = Registry.BANNER_PATTERN
-                    .getHolder(ResourceKey.create(Registry.BANNER_PATTERN_REGISTRY, new ResourceLocation(string)));
+                Optional<? extends Holder<BannerPattern>> optional = BuiltInRegistries.BANNER_PATTERN
+                    .getHolder(ResourceKey.create(Registries.BANNER_PATTERN, new ResourceLocation(string)));
                 if (optional.isEmpty()) {
                     throw new JsonSyntaxException("Unknown pattern: " + string);
                 }
@@ -140,7 +141,7 @@ public class SetBannerPatternFunction extends LootItemConditionalFunction {
                     throw new JsonSyntaxException("Unknown color: " + string2);
                 }
 
-                builder.add(Pair.of(optional.get(), dyeColor));
+                builder.add(Pair.of((Holder<BannerPattern>)optional.get(), dyeColor));
             }
 
             boolean bl = GsonHelper.getAsBoolean(jsonObject, "append");

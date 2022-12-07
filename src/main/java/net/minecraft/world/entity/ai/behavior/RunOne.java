@@ -10,11 +10,11 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 
 public class RunOne<E extends LivingEntity> extends GateBehavior<E> {
-    public RunOne(List<Pair<Behavior<? super E>, Integer>> entryCondition) {
+    public RunOne(List<Pair<? extends BehaviorControl<? super E>, Integer>> entryCondition) {
         this(ImmutableMap.of(), entryCondition);
     }
 
-    public RunOne(Map<MemoryModuleType<?>, MemoryStatus> entryCondition, List<Pair<Behavior<? super E>, Integer>> durations) {
+    public RunOne(Map<MemoryModuleType<?>, MemoryStatus> entryCondition, List<Pair<? extends BehaviorControl<? super E>, Integer>> durations) {
         super(entryCondition, ImmutableSet.of(), GateBehavior.OrderPolicy.SHUFFLED, GateBehavior.RunningPolicy.RUN_ONE, durations);
     }
 }

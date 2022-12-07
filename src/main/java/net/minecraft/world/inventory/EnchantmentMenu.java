@@ -4,7 +4,7 @@ import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -118,7 +118,7 @@ public class EnchantmentMenu extends AbstractContainerMenu {
                             List<EnchantmentInstance> list = this.getEnchantmentList(itemStack, k, this.costs[k]);
                             if (list != null && !list.isEmpty()) {
                                 EnchantmentInstance enchantmentInstance = list.get(this.random.nextInt(list.size()));
-                                this.enchantClue[k] = Registry.ENCHANTMENT.getId(enchantmentInstance.enchantment);
+                                this.enchantClue[k] = BuiltInRegistries.ENCHANTMENT.getId(enchantmentInstance.enchantment);
                                 this.levelClue[k] = enchantmentInstance.level;
                             }
                         }
@@ -155,49 +155,54 @@ public class EnchantmentMenu extends AbstractContainerMenu {
                 return false;
             }
 
-            this.access.execute((level, blockPos) -> {
-                ItemStack itemStack3 = itemStack;
-                List<EnchantmentInstance> list = this.getEnchantmentList(itemStack3, id, this.costs[id]);
-                if (!list.isEmpty()) {
-                    player.onEnchantmentPerformed(itemStack3, i);
-                    boolean bl = itemStack3.is(Items.BOOK);
-                    if (bl) {
-                        itemStack3 = new ItemStack(Items.ENCHANTED_BOOK);
-                        CompoundTag compoundTag = itemStack.getTag();
-                        if (compoundTag != null) {
-                            itemStack3.setTag(compoundTag.copy());
+            this.access
+                .execute(
+                    (level, blockPos) -> {
+                        ItemStack itemStack3 = itemStack;
+                        List<EnchantmentInstance> list = this.getEnchantmentList(itemStack3, id, this.costs[id]);
+                        if (!list.isEmpty()) {
+                            player.onEnchantmentPerformed(itemStack3, i);
+                            boolean bl = itemStack3.is(Items.BOOK);
+                            if (bl) {
+                                itemStack3 = new ItemStack(Items.ENCHANTED_BOOK);
+                                CompoundTag compoundTag = itemStack.getTag();
+                                if (compoundTag != null) {
+                                    itemStack3.setTag(compoundTag.copy());
+                                }
+
+                                this.enchantSlots.setItem(0, itemStack3);
+                            }
+
+                            for (int k = 0; k < list.size(); k++) {
+                                EnchantmentInstance enchantmentInstance = list.get(k);
+                                if (bl) {
+                                    EnchantedBookItem.addEnchantment(itemStack3, enchantmentInstance);
+                                } else {
+                                    itemStack3.enchant(enchantmentInstance.enchantment, enchantmentInstance.level);
+                                }
+                            }
+
+                            if (!player.getAbilities().instabuild) {
+                                itemStack2.shrink(i);
+                                if (itemStack2.isEmpty()) {
+                                    this.enchantSlots.setItem(1, ItemStack.EMPTY);
+                                }
+                            }
+
+                            player.awardStat(Stats.ENCHANT_ITEM);
+                            if (player instanceof ServerPlayer) {
+                                CriteriaTriggers.ENCHANTED_ITEM.trigger((ServerPlayer)player, itemStack3, i);
+                            }
+
+                            this.enchantSlots.setChanged();
+                            this.enchantmentSeed.set(player.getEnchantmentSeed());
+                            this.slotsChanged(this.enchantSlots);
+                            level.playSound(
+                                (Player)null, blockPos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.1F + 0.9F
+                            );
                         }
-
-                        this.enchantSlots.setItem(0, itemStack3);
                     }
-
-                    for (int k = 0; k < list.size(); k++) {
-                        EnchantmentInstance enchantmentInstance = list.get(k);
-                        if (bl) {
-                            EnchantedBookItem.addEnchantment(itemStack3, enchantmentInstance);
-                        } else {
-                            itemStack3.enchant(enchantmentInstance.enchantment, enchantmentInstance.level);
-                        }
-                    }
-
-                    if (!player.getAbilities().instabuild) {
-                        itemStack2.shrink(i);
-                        if (itemStack2.isEmpty()) {
-                            this.enchantSlots.setItem(1, ItemStack.EMPTY);
-                        }
-                    }
-
-                    player.awardStat(Stats.ENCHANT_ITEM);
-                    if (player instanceof ServerPlayer) {
-                        CriteriaTriggers.ENCHANTED_ITEM.trigger((ServerPlayer)player, itemStack3, i);
-                    }
-
-                    this.enchantSlots.setChanged();
-                    this.enchantmentSeed.set(player.getEnchantmentSeed());
-                    this.slotsChanged(this.enchantSlots);
-                    level.playSound(null, blockPos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.1F + 0.9F);
-                }
-            });
+                );
             return true;
         } else {
             Util.logAndPauseIfInIde(player.getName() + " pressed invalid button id: " + id);

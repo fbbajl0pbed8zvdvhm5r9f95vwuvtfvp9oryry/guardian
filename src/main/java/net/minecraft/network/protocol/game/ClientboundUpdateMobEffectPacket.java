@@ -1,14 +1,13 @@
 package net.minecraft.network.protocol.game;
 
 import javax.annotation.Nullable;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 
 public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacketListener> {
-    private static final short LONG_DURATION_THRESHOLD = 32767;
     private static final int FLAG_AMBIENT = 1;
     private static final int FLAG_VISIBLE = 2;
     private static final int FLAG_SHOW_ICON = 4;
@@ -44,7 +43,7 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
 
     public ClientboundUpdateMobEffectPacket(FriendlyByteBuf buffer) {
         this.entityId = buffer.readVarInt();
-        this.effect = buffer.readById(Registry.MOB_EFFECT);
+        this.effect = buffer.readById(BuiltInRegistries.MOB_EFFECT);
         this.effectAmplifier = buffer.readByte();
         this.effectDurationTicks = buffer.readVarInt();
         this.flags = buffer.readByte();
@@ -57,15 +56,11 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.entityId);
-        buffer.writeId(Registry.MOB_EFFECT, this.effect);
+        buffer.writeId(BuiltInRegistries.MOB_EFFECT, this.effect);
         buffer.writeByte(this.effectAmplifier);
         buffer.writeVarInt(this.effectDurationTicks);
         buffer.writeByte(this.flags);
         buffer.writeNullable(this.factorData, (friendlyByteBuf, factorData) -> friendlyByteBuf.writeWithCodec(MobEffectInstance.FactorData.CODEC, factorData));
-    }
-
-    public boolean isSuperLongDuration() {
-        return this.effectDurationTicks >= 32767;
     }
 
     /**

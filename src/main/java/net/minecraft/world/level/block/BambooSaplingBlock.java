@@ -76,7 +76,7 @@ public class BambooSaplingBlock extends Block implements BonemealableBlock {
      * @return whether bonemeal can be used on this block
      */
     @Override
-    public boolean isValidBonemealTarget(BlockGetter level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
         return level.getBlockState(pos.above()).isAir();
     }
 
@@ -100,7 +100,7 @@ public class BambooSaplingBlock extends Block implements BonemealableBlock {
     }
 
     protected void growBamboo(Level level, BlockPos state) {
-        level.setBlock(state.above(), Blocks.BAMBOO.defaultBlockState().setValue(BambooBlock.LEAVES, BambooLeaves.SMALL), 3);
+        level.setBlock(state.above(), Blocks.BAMBOO.defaultBlockState().setValue(BambooStalkBlock.LEAVES, BambooLeaves.SMALL), 3);
     }
 }
 

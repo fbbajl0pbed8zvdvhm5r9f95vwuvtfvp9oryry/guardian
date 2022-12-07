@@ -52,7 +52,7 @@ public class PufferfishRenderer extends MobRenderer<Pufferfish, EntityModel<Puff
     }
 
     protected void setupRotations(Pufferfish entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {
-        matrixStack.translate(0.0, Mth.cos(ageInTicks * 0.05F) * 0.08F, 0.0);
+        matrixStack.translate(0.0F, Mth.cos(ageInTicks * 0.05F) * 0.08F, 0.0F);
         super.setupRotations(entityLiving, matrixStack, ageInTicks, rotationYaw, partialTicks);
     }
 }

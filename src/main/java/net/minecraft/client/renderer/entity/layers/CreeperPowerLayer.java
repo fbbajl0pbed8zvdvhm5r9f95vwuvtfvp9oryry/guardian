@@ -15,14 +15,14 @@ public class CreeperPowerLayer extends EnergySwirlLayer<Creeper, CreeperModel<Cr
     private static final ResourceLocation POWER_LOCATION = new ResourceLocation("textures/entity/creeper/creeper_armor.png");
     private final CreeperModel<Creeper> model;
 
-    public CreeperPowerLayer(RenderLayerParent<Creeper, CreeperModel<Creeper>> renderer, EntityModelSet entityModelSet) {
+    public CreeperPowerLayer(RenderLayerParent<Creeper, CreeperModel<Creeper>> renderer, EntityModelSet modelSet) {
         super(renderer);
-        this.model = new CreeperModel<>(entityModelSet.bakeLayer(ModelLayers.CREEPER_ARMOR));
+        this.model = new CreeperModel<>(modelSet.bakeLayer(ModelLayers.CREEPER_ARMOR));
     }
 
     @Override
-    protected float xOffset(float f) {
-        return f * 0.01F;
+    protected float xOffset(float tickCount) {
+        return tickCount * 0.01F;
     }
 
     @Override

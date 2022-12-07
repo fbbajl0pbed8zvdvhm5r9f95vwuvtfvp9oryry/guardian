@@ -3,7 +3,6 @@ package net.minecraft;
 import com.google.common.base.Ticker;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.DSL.TypeReference;
@@ -11,6 +10,7 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DataResult.PartialResult;
 import it.unimi.dsi.fastutil.Hash.Strategy;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -44,6 +44,7 @@ import java.util.Map.Entry;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -210,12 +211,6 @@ public class Util {
             thread.setUncaughtExceptionHandler(Util::onThreadException);
             return thread;
         });
-    }
-
-    public static <T> CompletableFuture<T> failedFuture(Throwable terminationException) {
-        CompletableFuture<T> completableFuture = new CompletableFuture<>();
-        completableFuture.completeExceptionally(terminationException);
-        return completableFuture;
     }
 
     public static void throwAsRuntime(Throwable throwable) {
@@ -601,17 +596,19 @@ public class Util {
         safeReplaceOrMoveFile(current, latest, oldBackup, false);
     }
 
-    public static void safeReplaceOrMoveFile(File file, File file2, File file3, boolean bl) {
-        safeReplaceOrMoveFile(file.toPath(), file2.toPath(), file3.toPath(), bl);
+    public static void safeReplaceOrMoveFile(File current, File latest, File oldBackup, boolean bl) {
+        safeReplaceOrMoveFile(current.toPath(), latest.toPath(), oldBackup.toPath(), bl);
     }
 
-    public static void safeReplaceOrMoveFile(Path path, Path path2, Path path3, boolean bl) {
+    public static void safeReplaceOrMoveFile(Path current, Path latest, Path oldBackup, boolean bl) {
         int i = 10;
-        if (!Files.exists(path)
-            || runWithRetries(10, "create backup " + path3, createDeleter(path3), createRenamer(path, path3), createFileCreatedCheck(path3))) {
-            if (runWithRetries(10, "remove old " + path, createDeleter(path), createFileDeletedCheck(path))) {
-                if (!runWithRetries(10, "replace " + path + " with " + path2, createRenamer(path2, path), createFileCreatedCheck(path)) && !bl) {
-                    runWithRetries(10, "restore " + path + " from " + path3, createRenamer(path3, path), createFileCreatedCheck(path));
+        if (!Files.exists(current)
+            || runWithRetries(10, "create backup " + oldBackup, createDeleter(oldBackup), createRenamer(current, oldBackup), createFileCreatedCheck(oldBackup))
+            )
+         {
+            if (runWithRetries(10, "remove old " + current, createDeleter(current), createFileDeletedCheck(current))) {
+                if (!runWithRetries(10, "replace " + current + " with " + latest, createRenamer(latest, current), createFileCreatedCheck(current)) && !bl) {
+                    runWithRetries(10, "restore " + current + " from " + oldBackup, createRenamer(oldBackup, current), createFileCreatedCheck(current));
                 }
             }
         }
@@ -693,7 +690,7 @@ public class Util {
 
     public static <T, R> Function<T, R> memoize(final Function<T, R> memoFunction) {
         return new Function<T, R>() {
-            private final Map<T, R> cache = Maps.newHashMap();
+            private final Map<T, R> cache = new ConcurrentHashMap<>();
 
             @Override
             public R apply(T key) {
@@ -709,7 +706,7 @@ public class Util {
 
     public static <T, U, R> BiFunction<T, U, R> memoize(final BiFunction<T, U, R> memoBiFunction) {
         return new BiFunction<T, U, R>() {
-            private final Map<Pair<T, U>, R> cache = Maps.newHashMap();
+            private final Map<Pair<T, U>, R> cache = new ConcurrentHashMap<>();
 
             @Override
             public R apply(T key1, U key2) {
@@ -723,42 +720,42 @@ public class Util {
         };
     }
 
-    public static <T> List<T> toShuffledList(Stream<T> stream, RandomSource randomSource) {
+    public static <T> List<T> toShuffledList(Stream<T> stream, RandomSource random) {
         ObjectArrayList<T> objectArrayList = stream.collect(ObjectArrayList.toList());
-        shuffle(objectArrayList, randomSource);
+        shuffle(objectArrayList, random);
         return objectArrayList;
     }
 
-    public static IntArrayList toShuffledList(IntStream intStream, RandomSource randomSource) {
-        IntArrayList intArrayList = IntArrayList.wrap(intStream.toArray());
+    public static IntArrayList toShuffledList(IntStream stream, RandomSource random) {
+        IntArrayList intArrayList = IntArrayList.wrap(stream.toArray());
         int i = intArrayList.size();
 
         for (int j = i; j > 1; j--) {
-            int k = randomSource.nextInt(j);
+            int k = random.nextInt(j);
             intArrayList.set(j - 1, intArrayList.set(k, intArrayList.getInt(j - 1)));
         }
 
         return intArrayList;
     }
 
-    public static <T> List<T> shuffledCopy(T[] objects, RandomSource randomSource) {
-        ObjectArrayList<T> objectArrayList = new ObjectArrayList<>(objects);
-        shuffle(objectArrayList, randomSource);
+    public static <T> List<T> shuffledCopy(T[] array, RandomSource random) {
+        ObjectArrayList<T> objectArrayList = new ObjectArrayList<>(array);
+        shuffle(objectArrayList, random);
         return objectArrayList;
     }
 
-    public static <T> List<T> shuffledCopy(ObjectArrayList<T> objectArrayList, RandomSource randomSource) {
-        ObjectArrayList<T> objectArrayList2 = new ObjectArrayList<>(objectArrayList);
-        shuffle(objectArrayList2, randomSource);
-        return objectArrayList2;
+    public static <T> List<T> shuffledCopy(ObjectArrayList<T> list, RandomSource random) {
+        ObjectArrayList<T> objectArrayList = new ObjectArrayList<>(list);
+        shuffle(objectArrayList, random);
+        return objectArrayList;
     }
 
-    public static <T> void shuffle(ObjectArrayList<T> objectArrayList, RandomSource randomSource) {
-        int i = objectArrayList.size();
+    public static <T> void shuffle(ObjectArrayList<T> list, RandomSource random) {
+        int i = list.size();
 
         for (int j = i; j > 1; j--) {
-            int k = randomSource.nextInt(j);
-            objectArrayList.set(j - 1, objectArrayList.set(k, objectArrayList.get(j - 1)));
+            int k = random.nextInt(j);
+            list.set(j - 1, list.set(k, list.get(j - 1)));
         }
     }
 
@@ -802,6 +799,15 @@ public class Util {
         }
 
         return object2IntMap;
+    }
+
+    public static <T, E extends Exception> T getOrThrow(DataResult<T> dataResult, Function<String, E> function) throws E {
+        Optional<PartialResult<T>> optional = dataResult.error();
+        if (optional.isPresent()) {
+            throw function.apply(optional.get().message());
+        } else {
+            return dataResult.result().orElseThrow();
+        }
     }
 
     enum IdentityStrategy implements Strategy<Object> {

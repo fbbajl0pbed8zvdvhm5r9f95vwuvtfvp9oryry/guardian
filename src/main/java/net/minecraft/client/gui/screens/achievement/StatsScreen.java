@@ -21,7 +21,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
@@ -84,22 +84,24 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
 
     public void initButtons() {
         this.addRenderableWidget(
-            new Button(
-                this.width / 2 - 120, this.height - 52, 80, 20, Component.translatable("stat.generalButton"), buttonx -> this.setActiveList(this.statsList)
-            )
+            Button.builder(Component.translatable("stat.generalButton"), buttonx -> this.setActiveList(this.statsList))
+                .bounds(this.width / 2 - 120, this.height - 52, 80, 20)
+                .build()
         );
         Button button = this.addRenderableWidget(
-            new Button(
-                this.width / 2 - 40, this.height - 52, 80, 20, Component.translatable("stat.itemsButton"), buttonx -> this.setActiveList(this.itemStatsList)
-            )
+            Button.builder(Component.translatable("stat.itemsButton"), buttonx -> this.setActiveList(this.itemStatsList))
+                .bounds(this.width / 2 - 40, this.height - 52, 80, 20)
+                .build()
         );
         Button button2 = this.addRenderableWidget(
-            new Button(
-                this.width / 2 + 40, this.height - 52, 80, 20, Component.translatable("stat.mobsButton"), buttonx -> this.setActiveList(this.mobsStatsList)
-            )
+            Button.builder(Component.translatable("stat.mobsButton"), buttonx -> this.setActiveList(this.mobsStatsList))
+                .bounds(this.width / 2 + 40, this.height - 52, 80, 20)
+                .build()
         );
         this.addRenderableWidget(
-            new Button(this.width / 2 - 100, this.height - 28, 200, 20, CommonComponents.GUI_DONE, buttonx -> this.minecraft.setScreen(this.lastScreen))
+            Button.builder(CommonComponents.GUI_DONE, buttonx -> this.minecraft.setScreen(this.lastScreen))
+                .bounds(this.width / 2 - 100, this.height - 28, 200, 20)
+                .build()
         );
         if (this.itemStatsList.children().isEmpty()) {
             button.active = false;
@@ -254,7 +256,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
             this.setRenderHeader(true, 20);
             Set<Item> set = Sets.newIdentityHashSet();
 
-            for (Item item : Registry.ITEM) {
+            for (Item item : BuiltInRegistries.ITEM) {
                 boolean bl = false;
 
                 for (StatType<Item> statType : this.itemColumns) {
@@ -268,7 +270,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                 }
             }
 
-            for (Block block : Registry.BLOCK) {
+            for (Block block : BuiltInRegistries.BLOCK) {
                 boolean bl2 = false;
 
                 for (StatType<Block> statType2 : this.blockColumns) {
@@ -394,7 +396,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                 int k = StatsScreen.this.font.width(component);
                 this.fillGradient(poseStack, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
                 poseStack.pushPose();
-                poseStack.translate(0.0, 0.0, 400.0);
+                poseStack.translate(0.0F, 0.0F, 400.0F);
                 StatsScreen.this.font.drawShadow(poseStack, component, i, j, -1);
                 poseStack.popPose();
             }
@@ -501,7 +503,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         public MobsStatisticsList(Minecraft minecraft) {
             super(minecraft, StatsScreen.this.width, StatsScreen.this.height, 32, StatsScreen.this.height - 64, 9 * 4);
 
-            for (EntityType<?> entityType : Registry.ENTITY_TYPE) {
+            for (EntityType<?> entityType : BuiltInRegistries.ENTITY_TYPE) {
                 if (StatsScreen.this.stats.getValue(Stats.ENTITY_KILLED.get(entityType)) > 0
                     || StatsScreen.this.stats.getValue(Stats.ENTITY_KILLED_BY.get(entityType)) > 0) {
                     this.addEntry(new StatsScreen.MobsStatisticsList.MobRow(entityType));

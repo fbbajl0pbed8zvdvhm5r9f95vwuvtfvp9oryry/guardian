@@ -24,7 +24,7 @@ import net.minecraft.client.gui.screens.debug.GameModeSwitcherScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
@@ -44,7 +44,6 @@ import net.minecraft.world.phys.Vec3;
 public class KeyboardHandler {
     public static final int DEBUG_CRASH_TIME = 10000;
     private final Minecraft minecraft;
-    private boolean sendRepeatsToGui;
     private final ClipboardManager clipboardManager = new ClipboardManager();
     private long debugCrashKeyTime = -1L;
     private long debugCrashKeyReportedTime = -1L;
@@ -181,11 +180,14 @@ public class KeyboardHandler {
                 if (!this.minecraft.player.hasPermissions(2)) {
                     this.debugFeedbackTranslated("debug.creative_spectator.error");
                 } else if (!this.minecraft.player.isSpectator()) {
-                    this.minecraft.player.commandUnsigned("gamemode spectator");
+                    this.minecraft.player.connection.sendUnsignedCommand("gamemode spectator");
                 } else {
                     this.minecraft
                         .player
-                        .commandUnsigned("gamemode " + MoreObjects.firstNonNull(this.minecraft.gameMode.getPreviousPlayerMode(), GameType.CREATIVE).getName());
+                        .connection
+                        .sendUnsignedCommand(
+                            "gamemode " + MoreObjects.firstNonNull(this.minecraft.gameMode.getPreviousPlayerMode(), GameType.CREATIVE).getName()
+                        );
                 }
 
                 return true;
@@ -255,7 +257,7 @@ public class KeyboardHandler {
                     break;
                 case ENTITY:
                     Entity entity = ((EntityHitResult)hitResult).getEntity();
-                    ResourceLocation resourceLocation = Registry.ENTITY_TYPE.getKey(entity.getType());
+                    ResourceLocation resourceLocation = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
                     if (privileged) {
                         if (askServer) {
                             this.minecraft.player.connection.getDebugQueryHandler().queryEntityTag(entity.getId(), tag -> {
@@ -354,13 +356,11 @@ public class KeyboardHandler {
             if (screen != null) {
                 boolean[] bls = new boolean[]{false};
                 Screen.wrapScreenError(() -> {
-                    if (action != 1 && (action != 2 || !this.sendRepeatsToGui)) {
-                        if (action == 0) {
-                            bls[0] = screen.keyReleased(key, scanCode, modifiers);
-                        }
-                    } else {
+                    if (action == 1 || action == 2) {
                         screen.afterKeyboardAction();
                         bls[0] = screen.keyPressed(key, scanCode, modifiers);
+                    } else if (action == 0) {
+                        bls[0] = screen.keyReleased(key, scanCode, modifiers);
                     }
                 }, "keyPressed event handler", screen.getClass().getCanonicalName());
                 if (bls[0]) {
@@ -432,10 +432,6 @@ public class KeyboardHandler {
                 }
             }
         }
-    }
-
-    public void setSendRepeatsToGui(boolean repeatEvents) {
-        this.sendRepeatsToGui = repeatEvents;
     }
 
     public void setup(long window) {

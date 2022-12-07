@@ -1,8 +1,11 @@
 package net.minecraft.world.level.block;
 
+import com.google.common.collect.Maps;
 import java.util.List;
+import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -47,6 +50,21 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ShulkerBoxBlock extends BaseEntityBlock {
+    private static final float OPEN_AABB_SIZE = 1.0F;
+    private static final VoxelShape UP_OPEN_AABB = Block.box(0.0, 15.0, 0.0, 16.0, 16.0, 16.0);
+    private static final VoxelShape DOWN_OPEN_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 1.0, 16.0);
+    private static final VoxelShape WES_OPEN_AABB = Block.box(0.0, 0.0, 0.0, 1.0, 16.0, 16.0);
+    private static final VoxelShape EAST_OPEN_AABB = Block.box(15.0, 0.0, 0.0, 16.0, 16.0, 16.0);
+    private static final VoxelShape NORTH_OPEN_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 1.0);
+    private static final VoxelShape SOUTH_OPEN_AABB = Block.box(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
+    private static final Map<Direction, VoxelShape> OPEN_SHAPE_BY_DIRECTION = Util.make(Maps.newEnumMap(Direction.class), enumMap -> {
+        enumMap.put(Direction.NORTH, NORTH_OPEN_AABB);
+        enumMap.put(Direction.EAST, EAST_OPEN_AABB);
+        enumMap.put(Direction.SOUTH, SOUTH_OPEN_AABB);
+        enumMap.put(Direction.WEST, WES_OPEN_AABB);
+        enumMap.put(Direction.UP, UP_OPEN_AABB);
+        enumMap.put(Direction.DOWN, DOWN_OPEN_AABB);
+    });
     public static final EnumProperty<Direction> FACING = DirectionalBlock.FACING;
     public static final ResourceLocation CONTENTS = new ResourceLocation("contents");
     @Nullable
@@ -150,7 +168,7 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     public List<ItemStack> getDrops(BlockState state, LootContext.Builder builder) {
         BlockEntity blockEntity = builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
         if (blockEntity instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity) {
-            builder = builder.withDynamicDrop(CONTENTS, (lootContext, stackConsumer) -> {
+            builder = builder.withDynamicDrop(CONTENTS, (context, stackConsumer) -> {
                 for (int i = 0; i < shulkerBoxBlockEntity.getContainerSize(); i++) {
                     stackConsumer.accept(shulkerBoxBlockEntity.getItem(i));
                 }
@@ -228,6 +246,13 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     }
 
     @Override
+    public VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof ShulkerBoxBlockEntity shulkerBoxBlockEntity && !shulkerBoxBlockEntity.isClosed()
+            ? OPEN_SHAPE_BY_DIRECTION.get(state.getValue(FACING).getOpposite())
+            : Shapes.block();
+    }
+
+    @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         return blockEntity instanceof ShulkerBoxBlockEntity ? Shapes.create(((ShulkerBoxBlockEntity)blockEntity).getBoundingBox(state)) : Shapes.block();
@@ -242,6 +267,8 @@ public class ShulkerBoxBlock extends BaseEntityBlock {
     }
 
     /**
+     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override

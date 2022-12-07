@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer.block;
 
-import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
@@ -9,15 +8,14 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelShaper {
-    private final Map<BlockState, BakedModel> modelByStateCache = Maps.newIdentityHashMap();
+    private Map<BlockState, BakedModel> modelByStateCache = Map.of();
     private final ModelManager modelManager;
 
     public BlockModelShaper(ModelManager modelManager) {
@@ -41,18 +39,12 @@ public class BlockModelShaper {
         return this.modelManager;
     }
 
-    public void rebuildCache() {
-        this.modelByStateCache.clear();
-
-        for (Block block : Registry.BLOCK) {
-            block.getStateDefinition()
-                .getPossibleStates()
-                .forEach(state -> this.modelByStateCache.put(state, this.modelManager.getModel(stateToModelLocation(state))));
-        }
+    public void replaceCache(Map<BlockState, BakedModel> modelByStateCache) {
+        this.modelByStateCache = modelByStateCache;
     }
 
     public static ModelResourceLocation stateToModelLocation(BlockState state) {
-        return stateToModelLocation(Registry.BLOCK.getKey(state.getBlock()), state);
+        return stateToModelLocation(BuiltInRegistries.BLOCK.getKey(state.getBlock()), state);
     }
 
     public static ModelResourceLocation stateToModelLocation(ResourceLocation location, BlockState state) {

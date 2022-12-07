@@ -19,8 +19,8 @@ public enum DataFixTypes {
 
     private final TypeReference type;
 
-    DataFixTypes(TypeReference typeReference) {
-        this.type = typeReference;
+    DataFixTypes(TypeReference type) {
+        this.type = type;
     }
 
     public TypeReference getType() {

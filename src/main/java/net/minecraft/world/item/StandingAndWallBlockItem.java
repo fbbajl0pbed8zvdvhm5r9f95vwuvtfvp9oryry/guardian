@@ -12,10 +12,16 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 
 public class StandingAndWallBlockItem extends BlockItem {
     protected final Block wallBlock;
+    private final Direction attachmentDirection;
 
-    public StandingAndWallBlockItem(Block standingBlock, Block wallBlock, Item.Properties properties) {
-        super(standingBlock, properties);
+    public StandingAndWallBlockItem(Block block, Block wallBlock, Item.Properties properties, Direction attachmentDirection) {
+        super(block, properties);
         this.wallBlock = wallBlock;
+        this.attachmentDirection = attachmentDirection;
+    }
+
+    protected boolean canPlace(LevelReader level, BlockState state, BlockPos pos) {
+        return state.canSurvive(level, pos);
     }
 
     @Nullable
@@ -27,9 +33,9 @@ public class StandingAndWallBlockItem extends BlockItem {
         BlockPos blockPos = context.getClickedPos();
 
         for (Direction direction : context.getNearestLookingDirections()) {
-            if (direction != Direction.UP) {
-                BlockState blockState3 = direction == Direction.DOWN ? this.getBlock().getStateForPlacement(context) : blockState;
-                if (blockState3 != null && blockState3.canSurvive(levelReader, blockPos)) {
+            if (direction != this.attachmentDirection.getOpposite()) {
+                BlockState blockState3 = direction == this.attachmentDirection ? this.getBlock().getStateForPlacement(context) : blockState;
+                if (blockState3 != null && this.canPlace(levelReader, blockState3, blockPos)) {
                     blockState2 = blockState3;
                     break;
                 }

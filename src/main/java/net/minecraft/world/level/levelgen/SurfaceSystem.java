@@ -6,6 +6,7 @@ import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -162,13 +163,13 @@ public class SurfaceSystem {
         }
     }
 
-    protected int getSurfaceDepth(int i, int j) {
-        double d = this.surfaceNoise.getValue(i, 0.0, j);
-        return (int)(d * 2.75 + 3.0 + this.noiseRandom.at(i, 0, j).nextDouble() * 0.25);
+    protected int getSurfaceDepth(int x, int z) {
+        double d = this.surfaceNoise.getValue(x, 0.0, z);
+        return (int)(d * 2.75 + 3.0 + this.noiseRandom.at(x, 0, z).nextDouble() * 0.25);
     }
 
-    protected double getSurfaceSecondary(int i, int j) {
-        return this.surfaceSecondaryNoise.getValue(i, 0.0, j);
+    protected double getSurfaceSecondary(int x, int z) {
+        return this.surfaceSecondaryNoise.getValue(x, 0.0, z);
     }
 
     private boolean isStone(BlockState state) {
@@ -186,7 +187,7 @@ public class SurfaceSystem {
         boolean bl
     ) {
         SurfaceRules.Context context2 = new SurfaceRules.Context(
-            this, context.randomState(), chunk, noiseChunk, biomeGetter, context.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), context
+            this, context.randomState(), chunk, noiseChunk, biomeGetter, context.registryAccess().registryOrThrow(Registries.BIOME), context
         );
         SurfaceRules.SurfaceRule surfaceRule = rule.apply(context2);
         int i = pos.getX();
@@ -226,75 +227,75 @@ public class SurfaceSystem {
         }
     }
 
-    private void frozenOceanExtension(int i, Biome biome, BlockColumn blockColumn, BlockPos.MutableBlockPos mutableBlockPos, int j, int k, int l) {
+    private void frozenOceanExtension(int i, Biome biome, BlockColumn blockColumn, BlockPos.MutableBlockPos mutableBlockPos, int x, int z, int j) {
         double d = 1.28;
-        double e = Math.min(Math.abs(this.icebergSurfaceNoise.getValue(j, 0.0, k) * 8.25), this.icebergPillarNoise.getValue(j * 1.28, 0.0, k * 1.28) * 15.0);
+        double e = Math.min(Math.abs(this.icebergSurfaceNoise.getValue(x, 0.0, z) * 8.25), this.icebergPillarNoise.getValue(x * 1.28, 0.0, z * 1.28) * 15.0);
         if (!(e <= 1.8)) {
             double f = 1.17;
             double g = 1.5;
-            double h = Math.abs(this.icebergPillarRoofNoise.getValue(j * 1.17, 0.0, k * 1.17) * 1.5);
-            double m = Math.min(e * e * 1.2, Math.ceil(h * 40.0) + 14.0);
-            if (biome.shouldMeltFrozenOceanIcebergSlightly(mutableBlockPos.set(j, 63, k))) {
-                m -= 2.0;
+            double h = Math.abs(this.icebergPillarRoofNoise.getValue(x * 1.17, 0.0, z * 1.17) * 1.5);
+            double k = Math.min(e * e * 1.2, Math.ceil(h * 40.0) + 14.0);
+            if (biome.shouldMeltFrozenOceanIcebergSlightly(mutableBlockPos.set(x, 63, z))) {
+                k -= 2.0;
             }
 
-            double n;
-            if (m > 2.0) {
-                n = this.seaLevel - m - 7.0;
-                m += this.seaLevel;
+            double l;
+            if (k > 2.0) {
+                l = this.seaLevel - k - 7.0;
+                k += this.seaLevel;
             } else {
-                m = 0.0;
-                n = 0.0;
+                k = 0.0;
+                l = 0.0;
             }
 
-            double p = m;
-            RandomSource randomSource = this.noiseRandom.at(j, 0, k);
-            int q = 2 + randomSource.nextInt(4);
-            int r = this.seaLevel + 18 + randomSource.nextInt(10);
-            int s = 0;
+            double n = k;
+            RandomSource randomSource = this.noiseRandom.at(x, 0, z);
+            int o = 2 + randomSource.nextInt(4);
+            int p = this.seaLevel + 18 + randomSource.nextInt(10);
+            int q = 0;
 
-            for (int t = Math.max(l, (int)p + 1); t >= i; t--) {
-                if (blockColumn.getBlock(t).isAir() && t < (int)p && randomSource.nextDouble() > 0.01
-                    || blockColumn.getBlock(t).getMaterial() == Material.WATER
-                        && t > (int)n
-                        && t < this.seaLevel
-                        && n != 0.0
+            for (int r = Math.max(j, (int)n + 1); r >= i; r--) {
+                if (blockColumn.getBlock(r).isAir() && r < (int)n && randomSource.nextDouble() > 0.01
+                    || blockColumn.getBlock(r).getMaterial() == Material.WATER
+                        && r > (int)l
+                        && r < this.seaLevel
+                        && l != 0.0
                         && randomSource.nextDouble() > 0.15) {
-                    if (s <= q && t > r) {
-                        blockColumn.setBlock(t, SNOW_BLOCK);
-                        s++;
+                    if (q <= o && r > p) {
+                        blockColumn.setBlock(r, SNOW_BLOCK);
+                        q++;
                     } else {
-                        blockColumn.setBlock(t, PACKED_ICE);
+                        blockColumn.setBlock(r, PACKED_ICE);
                     }
                 }
             }
         }
     }
 
-    private static BlockState[] generateBands(RandomSource randomSource) {
+    private static BlockState[] generateBands(RandomSource random) {
         BlockState[] blockStates = new BlockState[192];
         Arrays.fill(blockStates, TERRACOTTA);
 
         for (int i = 0; i < blockStates.length; i++) {
-            i += randomSource.nextInt(5) + 1;
+            i += random.nextInt(5) + 1;
             if (i < blockStates.length) {
                 blockStates[i] = ORANGE_TERRACOTTA;
             }
         }
 
-        makeBands(randomSource, blockStates, 1, YELLOW_TERRACOTTA);
-        makeBands(randomSource, blockStates, 2, BROWN_TERRACOTTA);
-        makeBands(randomSource, blockStates, 1, RED_TERRACOTTA);
-        int j = randomSource.nextIntBetweenInclusive(9, 15);
+        makeBands(random, blockStates, 1, YELLOW_TERRACOTTA);
+        makeBands(random, blockStates, 2, BROWN_TERRACOTTA);
+        makeBands(random, blockStates, 1, RED_TERRACOTTA);
+        int j = random.nextIntBetweenInclusive(9, 15);
         int k = 0;
 
-        for (int l = 0; k < j && l < blockStates.length; l += randomSource.nextInt(16) + 4) {
+        for (int l = 0; k < j && l < blockStates.length; l += random.nextInt(16) + 4) {
             blockStates[l] = WHITE_TERRACOTTA;
-            if (l - 1 > 0 && randomSource.nextBoolean()) {
+            if (l - 1 > 0 && random.nextBoolean()) {
                 blockStates[l - 1] = LIGHT_GRAY_TERRACOTTA;
             }
 
-            if (l + 1 < blockStates.length && randomSource.nextBoolean()) {
+            if (l + 1 < blockStates.length && random.nextBoolean()) {
                 blockStates[l + 1] = LIGHT_GRAY_TERRACOTTA;
             }
 
@@ -304,12 +305,12 @@ public class SurfaceSystem {
         return blockStates;
     }
 
-    private static void makeBands(RandomSource randomSource, BlockState[] blockStates, int i, BlockState blockState) {
-        int j = randomSource.nextIntBetweenInclusive(6, 15);
+    private static void makeBands(RandomSource random, BlockState[] blockStates, int i, BlockState blockState) {
+        int j = random.nextIntBetweenInclusive(6, 15);
 
         for (int k = 0; k < j; k++) {
-            int l = i + randomSource.nextInt(3);
-            int m = randomSource.nextInt(blockStates.length);
+            int l = i + random.nextInt(3);
+            int m = random.nextInt(blockStates.length);
 
             for (int n = 0; m + n < blockStates.length && n < l; n++) {
                 blockStates[m + n] = blockState;
@@ -317,9 +318,9 @@ public class SurfaceSystem {
         }
     }
 
-    protected BlockState getBand(int i, int j, int k) {
-        int l = (int)Math.round(this.clayBandsOffsetNoise.getValue(i, 0.0, k) * 4.0);
-        return this.clayBands[(j + l + this.clayBands.length) % this.clayBands.length];
+    protected BlockState getBand(int x, int y, int z) {
+        int i = (int)Math.round(this.clayBandsOffsetNoise.getValue(x, 0.0, z) * 4.0);
+        return this.clayBands[(y + i + this.clayBands.length) % this.clayBands.length];
     }
 }
 

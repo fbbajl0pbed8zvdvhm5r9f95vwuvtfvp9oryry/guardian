@@ -192,7 +192,7 @@ public class MerchantMenu extends AbstractContainerMenu {
     }
 
     public void tryMoveItems(int selectedMerchantRecipe) {
-        if (this.getOffers().size() > selectedMerchantRecipe) {
+        if (selectedMerchantRecipe >= 0 && this.getOffers().size() > selectedMerchantRecipe) {
             ItemStack itemStack = this.tradeContainer.getItem(0);
             if (!itemStack.isEmpty()) {
                 if (!this.moveItemStackTo(itemStack, 3, 39, true)) {

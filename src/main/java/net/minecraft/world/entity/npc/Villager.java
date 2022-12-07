@@ -19,8 +19,8 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
@@ -138,6 +138,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         MemoryModuleType.NEAREST_VISIBLE_PLAYER,
         MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER,
         MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM,
+        MemoryModuleType.ITEM_PICKUP_COOLDOWN_TICKS,
         MemoryModuleType.WALK_TARGET,
         MemoryModuleType.LOOK_TARGET,
         MemoryModuleType.INTERACTION_TARGET,
@@ -491,7 +492,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
             .resultOrPartial(LOGGER::error)
             .ifPresent(tag -> compound.put("VillagerData", tag));
         compound.putByte("FoodLevel", (byte)this.foodLevel);
-        compound.put("Gossips", this.gossips.store(NbtOps.INSTANCE).getValue());
+        compound.put("Gossips", this.gossips.store(NbtOps.INSTANCE));
         compound.putInt("Xp", this.villagerXp);
         compound.putLong("LastRestock", this.lastRestockGameTime);
         compound.putLong("LastGossipDecay", this.lastGossipDecayTime);
@@ -678,7 +679,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
 
     @Override
     public boolean canBreed() {
-        return this.foodLevel + this.countFoodPointsInInventory() >= 12 && this.getAge() == 0;
+        return this.foodLevel + this.countFoodPointsInInventory() >= 12 && !this.isSleeping() && this.getAge() == 0;
     }
 
     private boolean hungry() {
@@ -737,7 +738,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     @Override
     protected Component getTypeName() {
         return Component.translatable(
-            this.getType().getDescriptionId() + "." + Registry.VILLAGER_PROFESSION.getKey(this.getVillagerData().getProfession()).getPath()
+            this.getType().getDescriptionId() + "." + BuiltInRegistries.VILLAGER_PROFESSION.getKey(this.getVillagerData().getProfession()).getPath()
         );
     }
 
@@ -779,6 +780,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
     }
 
+    @Nullable
     public Villager getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         double d = this.random.nextDouble();
         VillagerType villagerType;
@@ -800,18 +802,22 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         if (level.getDifficulty() != Difficulty.PEACEFUL) {
             LOGGER.info("Villager {} was struck by lightning {}.", this, lightning);
             Witch witch = EntityType.WITCH.create(level);
-            witch.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
-            witch.finalizeSpawn(level, level.getCurrentDifficultyAt(witch.blockPosition()), MobSpawnType.CONVERSION, null, null);
-            witch.setNoAi(this.isNoAi());
-            if (this.hasCustomName()) {
-                witch.setCustomName(this.getCustomName());
-                witch.setCustomNameVisible(this.isCustomNameVisible());
-            }
+            if (witch != null) {
+                witch.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
+                witch.finalizeSpawn(level, level.getCurrentDifficultyAt(witch.blockPosition()), MobSpawnType.CONVERSION, null, null);
+                witch.setNoAi(this.isNoAi());
+                if (this.hasCustomName()) {
+                    witch.setCustomName(this.getCustomName());
+                    witch.setCustomNameVisible(this.isCustomNameVisible());
+                }
 
-            witch.setPersistenceRequired();
-            level.addFreshEntityWithPassengers(witch);
-            this.releaseAllPois();
-            this.discard();
+                witch.setPersistenceRequired();
+                level.addFreshEntityWithPassengers(witch);
+                this.releaseAllPois();
+                this.discard();
+            } else {
+                super.thunderHit(level, lightning);
+            }
         } else {
             super.thunderHit(level, lightning);
         }

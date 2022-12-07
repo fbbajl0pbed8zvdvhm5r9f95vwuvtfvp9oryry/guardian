@@ -24,7 +24,7 @@ public interface EntityGetter {
      */
     List<Entity> getEntities(@Nullable Entity entity, AABB area, Predicate<? super Entity> predicate);
 
-    <T extends Entity> List<T> getEntities(EntityTypeTest<Entity, T> entityTypeTest, AABB area, Predicate<? super T> predicate);
+    <T extends Entity> List<T> getEntities(EntityTypeTest<Entity, T> entityTypeTest, AABB bounds, Predicate<? super T> predicate);
 
     default <T extends Entity> List<T> getEntitiesOfClass(Class<T> clazz, AABB area, Predicate<? super T> filter) {
         return this.getEntities(EntityTypeTest.forClass(clazz), area, filter);

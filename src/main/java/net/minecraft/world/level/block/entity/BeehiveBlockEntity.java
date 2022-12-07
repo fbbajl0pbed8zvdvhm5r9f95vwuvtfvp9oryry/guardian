@@ -238,7 +238,7 @@ public class BeehiveBlockEntity extends BlockEntity {
                 entity.moveTo(e, g, h, entity.getYRot(), entity.getXRot());
             }
 
-            level.playSound(null, pos, SoundEvents.BEEHIVE_EXIT, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound((Player)null, pos, SoundEvents.BEEHIVE_EXIT, SoundSource.BLOCKS, 1.0F, 1.0F);
             level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(entity, level.getBlockState(pos)));
             return level.addFreshEntity(entity);
         } else {

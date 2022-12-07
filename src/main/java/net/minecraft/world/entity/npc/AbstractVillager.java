@@ -168,7 +168,7 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
             compound.put("Offers", merchantOffers.createTag());
         }
 
-        compound.put("Inventory", this.inventory.createTag());
+        this.writeInventoryToTag(compound);
     }
 
     /**
@@ -181,7 +181,7 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
             this.offers = new MerchantOffers(compound.getCompound("Offers"));
         }
 
-        this.inventory.fromTag(compound.getList("Inventory", 10));
+        this.readInventoryFromTag(compound);
     }
 
     @Nullable

@@ -39,9 +39,7 @@ public class EditServerScreen extends Screen {
 
     @Override
     protected void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.nameEdit = new EditBox(this.font, this.width / 2 - 100, 66, 200, 20, Component.translatable("addServer.enterName"));
-        this.nameEdit.setFocus(true);
         this.nameEdit.setValue(this.serverData.name);
         this.nameEdit.setResponder(response -> this.updateAddButtonStatus());
         this.addWidget(this.nameEdit);
@@ -64,11 +62,16 @@ public class EditServerScreen extends Screen {
                 )
         );
         this.addButton = this.addRenderableWidget(
-            new Button(this.width / 2 - 100, this.height / 4 + 96 + 18, 200, 20, Component.translatable("addServer.add"), button -> this.onAdd())
+            Button.builder(Component.translatable("addServer.add"), button -> this.onAdd())
+                .bounds(this.width / 2 - 100, this.height / 4 + 96 + 18, 200, 20)
+                .build()
         );
         this.addRenderableWidget(
-            new Button(this.width / 2 - 100, this.height / 4 + 120 + 18, 200, 20, CommonComponents.GUI_CANCEL, button -> this.callback.accept(false))
+            Button.builder(CommonComponents.GUI_CANCEL, button -> this.callback.accept(false))
+                .bounds(this.width / 2 - 100, this.height / 4 + 120 + 18, 200, 20)
+                .build()
         );
+        this.setInitialFocus(this.nameEdit);
         this.updateAddButtonStatus();
     }
 
@@ -79,11 +82,6 @@ public class EditServerScreen extends Screen {
         this.init(minecraft, width, height);
         this.ipEdit.setValue(string);
         this.nameEdit.setValue(string2);
-    }
-
-    @Override
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     private void onAdd() {

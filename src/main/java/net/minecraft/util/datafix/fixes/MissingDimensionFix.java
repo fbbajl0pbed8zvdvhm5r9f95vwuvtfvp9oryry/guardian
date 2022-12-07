@@ -23,18 +23,18 @@ public class MissingDimensionFix extends DataFix {
         super(outputSchema, changesType);
     }
 
-    protected static <A> Type<Pair<A, Dynamic<?>>> fields(String string, Type<A> type) {
-        return DSL.and(DSL.field(string, type), DSL.remainderType());
+    protected static <A> Type<Pair<A, Dynamic<?>>> fields(String name, Type<A> element) {
+        return DSL.and(DSL.field(name, element), DSL.remainderType());
     }
 
-    protected static <A> Type<Pair<Either<A, Unit>, Dynamic<?>>> optionalFields(String string, Type<A> type) {
-        return DSL.and(DSL.optional(DSL.field(string, type)), DSL.remainderType());
+    protected static <A> Type<Pair<Either<A, Unit>, Dynamic<?>>> optionalFields(String name, Type<A> element) {
+        return DSL.and(DSL.optional(DSL.field(name, element)), DSL.remainderType());
     }
 
     protected static <A1, A2> Type<Pair<Either<A1, Unit>, Pair<Either<A2, Unit>, Dynamic<?>>>> optionalFields(
-        String string, Type<A1> type, String string2, Type<A2> type2
+        String name1, Type<A1> element1, String name2, Type<A2> element2
     ) {
-        return DSL.and(DSL.optional(DSL.field(string, type)), DSL.optional(DSL.field(string2, type2)), DSL.remainderType());
+        return DSL.and(DSL.optional(DSL.field(name1, element1)), DSL.optional(DSL.field(name2, element2)), DSL.remainderType());
     }
 
     @Override

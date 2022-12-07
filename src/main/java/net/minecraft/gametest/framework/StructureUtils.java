@@ -16,8 +16,9 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.commands.arguments.blocks.BlockInput;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.structures.NbtToSnbt;
 import net.minecraft.data.structures.StructureUpdater;
@@ -277,9 +278,11 @@ public class StructureUtils {
 
     private static void clearBlock(int i, BlockPos pos, ServerLevel serverLevel) {
         BlockState blockState = null;
+        RegistryAccess registryAccess = serverLevel.registryAccess();
         FlatLevelGeneratorSettings flatLevelGeneratorSettings = FlatLevelGeneratorSettings.getDefault(
-            serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY),
-            serverLevel.registryAccess().registryOrThrow(Registry.STRUCTURE_SET_REGISTRY)
+            registryAccess.lookupOrThrow(Registries.BIOME),
+            registryAccess.lookupOrThrow(Registries.STRUCTURE_SET),
+            registryAccess.lookupOrThrow(Registries.PLACED_FEATURE)
         );
         List<BlockState> list = flatLevelGeneratorSettings.getLayers();
         int j = pos.getY() - serverLevel.getMinBuildHeight();

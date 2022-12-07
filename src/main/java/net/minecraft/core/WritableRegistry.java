@@ -1,20 +1,15 @@
 package net.minecraft.core;
 
 import com.mojang.serialization.Lifecycle;
-import java.util.OptionalInt;
 import net.minecraft.resources.ResourceKey;
 
-public abstract class WritableRegistry<T> extends Registry<T> {
-    public WritableRegistry(ResourceKey<? extends Registry<T>> key, Lifecycle lifecycle) {
-        super(key, lifecycle);
-    }
+public interface WritableRegistry<T> extends Registry<T> {
+    Holder<T> registerMapping(int id, ResourceKey<T> key, T value, Lifecycle lifecycle);
 
-    public abstract Holder<T> registerMapping(int id, ResourceKey<T> key, T value, Lifecycle lifecycle);
+    Holder.Reference<T> register(ResourceKey<T> key, T value, Lifecycle lifecycle);
 
-    public abstract Holder<T> register(ResourceKey<T> key, T value, Lifecycle lifecycle);
+    boolean isEmpty();
 
-    public abstract Holder<T> registerOrOverride(OptionalInt id, ResourceKey<T> key, T value, Lifecycle lifecycle);
-
-    public abstract boolean isEmpty();
+    HolderGetter<T> createRegistrationLookup();
 }
 

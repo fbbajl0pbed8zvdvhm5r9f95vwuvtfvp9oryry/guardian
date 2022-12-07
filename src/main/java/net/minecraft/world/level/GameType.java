@@ -1,16 +1,22 @@
 package net.minecraft.world.level;
 
+import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.ByIdMap;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.player.Abilities;
+import org.jetbrains.annotations.Contract;
 
-public enum GameType {
+public enum GameType implements StringRepresentable {
     SURVIVAL(0, "survival"),
     CREATIVE(1, "creative"),
     ADVENTURE(2, "adventure"),
     SPECTATOR(3, "spectator");
 
     public static final GameType DEFAULT_MODE = SURVIVAL;
+    public static final StringRepresentable.EnumCodec<GameType> CODEC = StringRepresentable.fromEnum(GameType::values);
+    private static final IntFunction<GameType> BY_ID = ByIdMap.continuous(GameType::getId, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
     private static final int NOT_SET = -1;
     private final int id;
     private final String name;
@@ -35,6 +41,11 @@ public enum GameType {
      * Returns the name of this game type
      */
     public String getName() {
+        return this.name;
+    }
+
+    @Override
+    public String getSerializedName() {
         return this.name;
     }
 
@@ -94,17 +105,7 @@ public enum GameType {
      * Gets the game type by its ID. Will be survival if none was found.
      */
     public static GameType byId(int id) {
-        return byId(id, DEFAULT_MODE);
-    }
-
-    public static GameType byId(int targetId, GameType fallback) {
-        for (GameType gameType : values()) {
-            if (gameType.id == targetId) {
-                return gameType;
-            }
-        }
-
-        return fallback;
+        return BY_ID.apply(id);
     }
 
     /**
@@ -114,14 +115,11 @@ public enum GameType {
         return byName(gamemodeName, SURVIVAL);
     }
 
-    public static GameType byName(String targetName, GameType fallback) {
-        for (GameType gameType : values()) {
-            if (gameType.name.equals(targetName)) {
-                return gameType;
-            }
-        }
-
-        return fallback;
+    @Nullable
+    @Contract("_,!null->!null;_,null->_")
+    public static GameType byName(String targetName, @Nullable GameType fallback) {
+        GameType gameType = CODEC.byName(targetName);
+        return gameType != null ? gameType : fallback;
     }
 
     public static int getNullableId(@Nullable GameType gameType) {

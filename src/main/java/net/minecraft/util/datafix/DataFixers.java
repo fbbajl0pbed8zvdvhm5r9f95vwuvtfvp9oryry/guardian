@@ -132,10 +132,12 @@ import net.minecraft.util.datafix.fixes.ObjectiveRenderTypeFix;
 import net.minecraft.util.datafix.fixes.OminousBannerBlockEntityRenameFix;
 import net.minecraft.util.datafix.fixes.OminousBannerRenameFix;
 import net.minecraft.util.datafix.fixes.OptionsAddTextBackgroundFix;
+import net.minecraft.util.datafix.fixes.OptionsAmbientOcclusionFix;
 import net.minecraft.util.datafix.fixes.OptionsForceVBOFix;
 import net.minecraft.util.datafix.fixes.OptionsKeyLwjgl3Fix;
 import net.minecraft.util.datafix.fixes.OptionsKeyTranslationFix;
 import net.minecraft.util.datafix.fixes.OptionsLowerCaseLanguageFix;
+import net.minecraft.util.datafix.fixes.OptionsProgrammerArtFix;
 import net.minecraft.util.datafix.fixes.OptionsRenameFieldFix;
 import net.minecraft.util.datafix.fixes.OverreachingTickFix;
 import net.minecraft.util.datafix.fixes.PlayerUUIDFix;
@@ -232,6 +234,9 @@ import net.minecraft.util.datafix.schemas.V3078;
 import net.minecraft.util.datafix.schemas.V3081;
 import net.minecraft.util.datafix.schemas.V3082;
 import net.minecraft.util.datafix.schemas.V3083;
+import net.minecraft.util.datafix.schemas.V3202;
+import net.minecraft.util.datafix.schemas.V3203;
+import net.minecraft.util.datafix.schemas.V3204;
 import net.minecraft.util.datafix.schemas.V501;
 import net.minecraft.util.datafix.schemas.V700;
 import net.minecraft.util.datafix.schemas.V701;
@@ -402,7 +407,7 @@ public class DataFixers {
             )
         );
         builder.addFixer(new AddNewChoices(schema43, "RemoveNoteBlockFlowerPotFix", References.BLOCK_ENTITY));
-        builder.addFixer(new ItemStackSpawnEggFix(schema43, false));
+        builder.addFixer(new ItemStackSpawnEggFix(schema43, false, "minecraft:spawn_egg"));
         builder.addFixer(new EntityWolfColorFix(schema43, false));
         builder.addFixer(new BlockEntityBannerColorFix(schema43, false));
         builder.addFixer(new LevelFlatGeneratorInfoFix(schema43, false));
@@ -1052,6 +1057,18 @@ public class DataFixers {
         builder.addFixer(new PoiTypeRemoveFix(schema169, "Remove unpopulated villager PoI types", Set.of("minecraft:unemployed", "minecraft:nitwit")::contains));
         Schema schema170 = builder.addSchema(3108, SAME_NAMESPACED);
         builder.addFixer(new BlendingDataRemoveFromNetherEndFix(schema170));
+        Schema schema171 = builder.addSchema(3201, SAME_NAMESPACED);
+        builder.addFixer(new OptionsProgrammerArtFix(schema171));
+        Schema schema172 = builder.addSchema(3202, V3202::new);
+        builder.addFixer(new AddNewChoices(schema172, "Added Hanging Sign", References.BLOCK_ENTITY));
+        Schema schema173 = builder.addSchema(3203, V3203::new);
+        builder.addFixer(new AddNewChoices(schema173, "Added Camel", References.ENTITY));
+        Schema schema174 = builder.addSchema(3204, V3204::new);
+        builder.addFixer(new AddNewChoices(schema174, "Added Chiseled Bookshelf", References.BLOCK_ENTITY));
+        Schema schema175 = builder.addSchema(3209, SAME_NAMESPACED);
+        builder.addFixer(new ItemStackSpawnEggFix(schema175, false, "minecraft:pig_spawn_egg"));
+        Schema schema176 = builder.addSchema(3214, SAME_NAMESPACED);
+        builder.addFixer(new OptionsAmbientOcclusionFix(schema176));
     }
 
     private static UnaryOperator<String> createRenamer(Map<String, String> renameMap) {

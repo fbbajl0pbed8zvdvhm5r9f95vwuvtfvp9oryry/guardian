@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EndermanModel;
@@ -16,9 +16,9 @@ import net.minecraft.world.level.block.state.BlockState;
 public class CarriedBlockLayer extends RenderLayer<EnderMan, EndermanModel<EnderMan>> {
     private final BlockRenderDispatcher blockRenderer;
 
-    public CarriedBlockLayer(RenderLayerParent<EnderMan, EndermanModel<EnderMan>> renderLayerParent, BlockRenderDispatcher blockRenderDispatcher) {
-        super(renderLayerParent);
-        this.blockRenderer = blockRenderDispatcher;
+    public CarriedBlockLayer(RenderLayerParent<EnderMan, EndermanModel<EnderMan>> renderer, BlockRenderDispatcher blockRenderer) {
+        super(renderer);
+        this.blockRenderer = blockRenderer;
     }
 
     public void render(
@@ -36,13 +36,13 @@ public class CarriedBlockLayer extends RenderLayer<EnderMan, EndermanModel<Ender
         BlockState blockState = livingEntity.getCarriedBlock();
         if (blockState != null) {
             matrixStack.pushPose();
-            matrixStack.translate(0.0, 0.6875, -0.75);
-            matrixStack.mulPose(Vector3f.XP.rotationDegrees(20.0F));
-            matrixStack.mulPose(Vector3f.YP.rotationDegrees(45.0F));
-            matrixStack.translate(0.25, 0.1875, 0.25);
+            matrixStack.translate(0.0F, 0.6875F, -0.75F);
+            matrixStack.mulPose(Axis.XP.rotationDegrees(20.0F));
+            matrixStack.mulPose(Axis.YP.rotationDegrees(45.0F));
+            matrixStack.translate(0.25F, 0.1875F, 0.25F);
             float f = 0.5F;
             matrixStack.scale(-0.5F, -0.5F, 0.5F);
-            matrixStack.mulPose(Vector3f.YP.rotationDegrees(90.0F));
+            matrixStack.mulPose(Axis.YP.rotationDegrees(90.0F));
             this.blockRenderer.renderSingleBlock(blockState, matrixStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
             matrixStack.popPose();
         }

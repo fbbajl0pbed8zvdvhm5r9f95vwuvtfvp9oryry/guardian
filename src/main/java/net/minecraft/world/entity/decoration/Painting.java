@@ -8,9 +8,11 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -21,6 +23,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.PaintingVariantTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -28,14 +31,14 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-public class Painting extends HangingEntity {
+public class Painting extends HangingEntity implements VariantHolder<Holder<PaintingVariant>> {
     private static final EntityDataAccessor<Holder<PaintingVariant>> DATA_PAINTING_VARIANT_ID = SynchedEntityData.defineId(
         Painting.class, EntityDataSerializers.PAINTING_VARIANT
     );
     private static final ResourceKey<PaintingVariant> DEFAULT_VARIANT = PaintingVariants.KEBAB;
 
     private static Holder<PaintingVariant> getDefaultVariant() {
-        return Registry.PAINTING_VARIANT.getHolderOrThrow(DEFAULT_VARIANT);
+        return BuiltInRegistries.PAINTING_VARIANT.getHolderOrThrow(DEFAULT_VARIANT);
     }
 
     public Painting(EntityType<? extends Painting> entityType, Level level) {
@@ -54,7 +57,7 @@ public class Painting extends HangingEntity {
         }
     }
 
-    private void setVariant(Holder<PaintingVariant> variant) {
+    public void setVariant(Holder<PaintingVariant> variant) {
         this.entityData.set(DATA_PAINTING_VARIANT_ID, variant);
     }
 
@@ -65,7 +68,7 @@ public class Painting extends HangingEntity {
     public static Optional<Painting> create(Level level, BlockPos pos, Direction direction) {
         Painting painting = new Painting(level, pos);
         List<Holder<PaintingVariant>> list = new ArrayList<>();
-        Registry.PAINTING_VARIANT.getTagOrEmpty(PaintingVariantTags.PLACEABLE).forEach(list::add);
+        BuiltInRegistries.PAINTING_VARIANT.getTagOrEmpty(PaintingVariantTags.PLACEABLE).forEach(list::add);
         if (list.isEmpty()) {
             return Optional.empty();
         }
@@ -117,10 +120,12 @@ public class Painting extends HangingEntity {
      */
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
-        ResourceKey<PaintingVariant> resourceKey = ResourceKey.create(
-            Registry.PAINTING_VARIANT_REGISTRY, ResourceLocation.tryParse(compound.getString("variant"))
-        );
-        this.setVariant(Registry.PAINTING_VARIANT.getHolder(resourceKey).orElseGet(Painting::getDefaultVariant));
+        Holder<PaintingVariant> holder = Optional.ofNullable(ResourceLocation.tryParse(compound.getString("variant")))
+            .map(resourceLocation -> ResourceKey.create(Registries.PAINTING_VARIANT, resourceLocation))
+            .flatMap(BuiltInRegistries.PAINTING_VARIANT::getHolder)
+            .map(reference -> (Holder<PaintingVariant>)reference)
+            .orElseGet(Painting::getDefaultVariant);
+        this.setVariant(holder);
         this.direction = Direction.from2DDataValue(compound.getByte("facing"));
         super.readAdditionalSaveData(compound);
         this.setDirection(this.direction);
@@ -176,7 +181,7 @@ public class Painting extends HangingEntity {
     }
 
     @Override
-    public Packet<?> getAddEntityPacket() {
+    public Packet<ClientGamePacketListener> getAddEntityPacket() {
         return new ClientboundAddEntityPacket(this, this.direction.get3DDataValue(), this.getPos());
     }
 

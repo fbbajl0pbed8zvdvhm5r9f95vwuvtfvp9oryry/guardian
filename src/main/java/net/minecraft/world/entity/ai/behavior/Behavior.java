@@ -7,7 +7,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 
-public abstract class Behavior<E extends LivingEntity> {
+public abstract class Behavior<E extends LivingEntity> implements BehaviorControl<E> {
     public static final int DEFAULT_DURATION = 60;
     protected final Map<MemoryModuleType<?>, MemoryStatus> entryCondition;
     private Behavior.Status status = Behavior.Status.STOPPED;
@@ -29,10 +29,12 @@ public abstract class Behavior<E extends LivingEntity> {
         this.entryCondition = entryCondition;
     }
 
+    @Override
     public Behavior.Status getStatus() {
         return this.status;
     }
 
+    @Override
     public final boolean tryStart(ServerLevel level, E owner, long gameTime) {
         if (this.hasRequiredMemories(owner) && this.checkExtraStartConditions(level, owner)) {
             this.status = Behavior.Status.RUNNING;
@@ -48,6 +50,7 @@ public abstract class Behavior<E extends LivingEntity> {
     protected void start(ServerLevel level, E entity, long gameTime) {
     }
 
+    @Override
     public final void tickOrStop(ServerLevel level, E entity, long gameTime) {
         if (!this.timedOut(gameTime) && this.canStillUse(level, entity, gameTime)) {
             this.tick(level, entity, gameTime);
@@ -59,6 +62,7 @@ public abstract class Behavior<E extends LivingEntity> {
     protected void tick(ServerLevel level, E owner, long gameTime) {
     }
 
+    @Override
     public final void doStop(ServerLevel level, E entity, long gameTime) {
         this.status = Behavior.Status.STOPPED;
         this.stop(level, entity, gameTime);
@@ -80,11 +84,11 @@ public abstract class Behavior<E extends LivingEntity> {
     }
 
     @Override
-    public String toString() {
+    public String debugString() {
         return this.getClass().getSimpleName();
     }
 
-    private boolean hasRequiredMemories(E owner) {
+    protected boolean hasRequiredMemories(E owner) {
         for (Entry<MemoryModuleType<?>, MemoryStatus> entry : this.entryCondition.entrySet()) {
             MemoryModuleType<?> memoryModuleType = entry.getKey();
             MemoryStatus memoryStatus = entry.getValue();

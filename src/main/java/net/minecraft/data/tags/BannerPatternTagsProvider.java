@@ -1,19 +1,20 @@
 package net.minecraft.data.tags;
 
-import net.minecraft.core.Registry;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.resources.ResourceKey;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BannerPatternTags;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BannerPatterns;
 
 public class BannerPatternTagsProvider extends TagsProvider<BannerPattern> {
-    public BannerPatternTagsProvider(DataGenerator generator) {
-        super(generator, Registry.BANNER_PATTERN);
+    public BannerPatternTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
+        super(output, Registries.BANNER_PATTERN, provider);
     }
 
     @Override
-    protected void addTags() {
+    protected void addTags(HolderLookup.Provider provider) {
         this.tag(BannerPatternTags.NO_ITEM_REQUIRED)
             .add(
                 BannerPatterns.SQUARE_BOTTOM_LEFT,
@@ -51,12 +52,12 @@ public class BannerPatternTagsProvider extends TagsProvider<BannerPattern> {
                 BannerPatterns.GRADIENT_UP,
                 BannerPatterns.BRICKS
             );
-        this.tag(BannerPatternTags.PATTERN_ITEM_FLOWER).add(new ResourceKey[]{BannerPatterns.FLOWER});
-        this.tag(BannerPatternTags.PATTERN_ITEM_CREEPER).add(new ResourceKey[]{BannerPatterns.CREEPER});
-        this.tag(BannerPatternTags.PATTERN_ITEM_SKULL).add(new ResourceKey[]{BannerPatterns.SKULL});
-        this.tag(BannerPatternTags.PATTERN_ITEM_MOJANG).add(new ResourceKey[]{BannerPatterns.MOJANG});
-        this.tag(BannerPatternTags.PATTERN_ITEM_GLOBE).add(new ResourceKey[]{BannerPatterns.GLOBE});
-        this.tag(BannerPatternTags.PATTERN_ITEM_PIGLIN).add(new ResourceKey[]{BannerPatterns.PIGLIN});
+        this.tag(BannerPatternTags.PATTERN_ITEM_FLOWER).add(BannerPatterns.FLOWER);
+        this.tag(BannerPatternTags.PATTERN_ITEM_CREEPER).add(BannerPatterns.CREEPER);
+        this.tag(BannerPatternTags.PATTERN_ITEM_SKULL).add(BannerPatterns.SKULL);
+        this.tag(BannerPatternTags.PATTERN_ITEM_MOJANG).add(BannerPatterns.MOJANG);
+        this.tag(BannerPatternTags.PATTERN_ITEM_GLOBE).add(BannerPatterns.GLOBE);
+        this.tag(BannerPatternTags.PATTERN_ITEM_PIGLIN).add(BannerPatterns.PIGLIN);
     }
 }
 

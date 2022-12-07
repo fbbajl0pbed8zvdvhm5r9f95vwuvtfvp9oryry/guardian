@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.SquidModel;
@@ -27,11 +27,11 @@ public class SquidRenderer<T extends Squid> extends MobRenderer<T, SquidModel<T>
     protected void setupRotations(T entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {
         float f = Mth.lerp(partialTicks, entityLiving.xBodyRotO, entityLiving.xBodyRot);
         float g = Mth.lerp(partialTicks, entityLiving.zBodyRotO, entityLiving.zBodyRot);
-        matrixStack.translate(0.0, 0.5, 0.0);
-        matrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - rotationYaw));
-        matrixStack.mulPose(Vector3f.XP.rotationDegrees(f));
-        matrixStack.mulPose(Vector3f.YP.rotationDegrees(g));
-        matrixStack.translate(0.0, -1.2F, 0.0);
+        matrixStack.translate(0.0F, 0.5F, 0.0F);
+        matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F - rotationYaw));
+        matrixStack.mulPose(Axis.XP.rotationDegrees(f));
+        matrixStack.mulPose(Axis.YP.rotationDegrees(g));
+        matrixStack.translate(0.0F, -1.2F, 0.0F);
     }
 
     /**

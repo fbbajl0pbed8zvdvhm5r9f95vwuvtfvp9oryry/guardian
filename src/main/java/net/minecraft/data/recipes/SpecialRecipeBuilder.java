@@ -4,17 +4,18 @@ import com.google.gson.JsonObject;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.SimpleRecipeSerializer;
 
-public class SpecialRecipeBuilder {
-    final SimpleRecipeSerializer<?> serializer;
+public class SpecialRecipeBuilder extends CraftingRecipeBuilder {
+    final RecipeSerializer<?> serializer;
 
-    public SpecialRecipeBuilder(SimpleRecipeSerializer<?> serializer) {
+    public SpecialRecipeBuilder(RecipeSerializer<?> serializer) {
         this.serializer = serializer;
     }
 
-    public static SpecialRecipeBuilder special(SimpleRecipeSerializer<?> serializer) {
+    public static SpecialRecipeBuilder special(RecipeSerializer<? extends CraftingRecipe> serializer) {
         return new SpecialRecipeBuilder(serializer);
     }
 
@@ -22,11 +23,7 @@ public class SpecialRecipeBuilder {
      * Builds this recipe into an {@link IFinishedRecipe}.
      */
     public void save(Consumer<FinishedRecipe> finishedRecipeConsumer, final String id) {
-        finishedRecipeConsumer.accept(new FinishedRecipe() {
-            @Override
-            public void serializeRecipeData(JsonObject json) {
-            }
-
+        finishedRecipeConsumer.accept(new CraftingRecipeBuilder.CraftingResult(CraftingBookCategory.MISC) {
             @Override
             public RecipeSerializer<?> getType() {
                 return SpecialRecipeBuilder.this.serializer;

@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.CatModel;
@@ -38,12 +38,12 @@ public class CatRenderer extends MobRenderer<Cat, CatModel<Cat>> {
         float f = entityLiving.getLieDownAmount(partialTicks);
         if (f > 0.0F) {
             matrixStack.translate(0.4F * f, 0.15F * f, 0.1F * f);
-            matrixStack.mulPose(Vector3f.ZP.rotationDegrees(Mth.rotLerp(f, 0.0F, 90.0F)));
+            matrixStack.mulPose(Axis.ZP.rotationDegrees(Mth.rotLerp(f, 0.0F, 90.0F)));
             BlockPos blockPos = entityLiving.blockPosition();
 
             for (Player player : entityLiving.level.getEntitiesOfClass(Player.class, new AABB(blockPos).inflate(2.0, 2.0, 2.0))) {
                 if (player.isSleeping()) {
-                    matrixStack.translate(0.15F * f, 0.0, 0.0);
+                    matrixStack.translate(0.15F * f, 0.0F, 0.0F);
                     break;
                 }
             }

@@ -10,13 +10,13 @@ public class JigsawPropertiesFix extends NamedEntityFix {
         super(outputSchema, changesType, "JigsawPropertiesFix", References.BLOCK_ENTITY, "minecraft:jigsaw");
     }
 
-    private static Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        String string = dynamic.get("attachement_type").asString("minecraft:empty");
-        String string2 = dynamic.get("target_pool").asString("minecraft:empty");
-        return dynamic.set("name", dynamic.createString(string))
-            .set("target", dynamic.createString(string))
+    private static Dynamic<?> fixTag(Dynamic<?> tag) {
+        String string = tag.get("attachement_type").asString("minecraft:empty");
+        String string2 = tag.get("target_pool").asString("minecraft:empty");
+        return tag.set("name", tag.createString(string))
+            .set("target", tag.createString(string))
             .remove("attachement_type")
-            .set("pool", dynamic.createString(string2))
+            .set("pool", tag.createString(string2))
             .remove("target_pool");
     }
 

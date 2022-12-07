@@ -6,12 +6,14 @@ import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -20,6 +22,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.multiplayer.chat.ChatLog;
+import net.minecraft.client.multiplayer.chat.LoggedChatMessage;
 
 @Environment(EnvType.CLIENT)
 public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<PlayerEntry> {
@@ -63,18 +67,17 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
         for (UUID uUID : ids) {
             PlayerInfo playerInfo = clientPacketListener.getPlayerInfo(uUID);
             if (playerInfo != null) {
-                UUID uUID2 = playerInfo.getProfile().getId();
-                boolean bl = playerInfo.getProfilePublicKey() != null;
+                boolean bl = playerInfo.hasVerifiableChat();
                 playerMap.put(
-                    uUID2,
-                    new PlayerEntry(this.minecraft, this.socialInteractionsScreen, uUID2, playerInfo.getProfile().getName(), playerInfo::getSkinLocation, bl)
+                    uUID,
+                    new PlayerEntry(this.minecraft, this.socialInteractionsScreen, uUID, playerInfo.getProfile().getName(), playerInfo::getSkinLocation, bl)
                 );
             }
         }
     }
 
     private void updatePlayersFromChatLog(Map<UUID, PlayerEntry> playerMap, boolean addPlayers) {
-        for (GameProfile gameProfile : this.minecraft.getReportingContext().chatLog().selectAllDescending().reportableGameProfiles()) {
+        for (GameProfile gameProfile : collectProfilesFromChatLog(this.minecraft.getReportingContext().chatLog())) {
             PlayerEntry playerEntry;
             if (addPlayers) {
                 playerEntry = playerMap.computeIfAbsent(
@@ -103,14 +106,28 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
         }
     }
 
+    private static Collection<GameProfile> collectProfilesFromChatLog(ChatLog chatLog) {
+        Set<GameProfile> set = new ObjectLinkedOpenHashSet<>();
+
+        for (int i = chatLog.end(); i >= chatLog.start(); i--) {
+            if (chatLog.lookup(i) instanceof LoggedChatMessage.Player player && player.message().hasSignature()) {
+                set.add(player.profile());
+            }
+        }
+
+        return set;
+    }
+
     private void sortPlayerEntries() {
         this.players.sort(Comparator.<PlayerEntry, Integer>comparing(playerEntry -> {
             if (playerEntry.getPlayerId().equals(this.minecraft.getUser().getProfileId())) {
                 return 0;
             } else if (playerEntry.getPlayerId().version() == 2) {
-                return 3;
+                return 4;
+            } else if (this.minecraft.getReportingContext().hasDraftReportFor(playerEntry.getPlayerId())) {
+                return 1;
             } else {
-                return playerEntry.hasRecentMessages() ? 1 : 2;
+                return playerEntry.hasRecentMessages() ? 2 : 3;
             }
         }).thenComparing(playerEntry -> {
             if (!playerEntry.getPlayerName().isBlank()) {
@@ -160,7 +177,7 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
 
         if ((page == SocialInteractionsScreen.Page.ALL || this.minecraft.getPlayerSocialManager().shouldHideMessageFrom(uUID))
             && (Strings.isNullOrEmpty(this.filter) || playerInfo.getProfile().getName().toLowerCase(Locale.ROOT).contains(this.filter))) {
-            boolean bl = playerInfo.getProfilePublicKey() != null;
+            boolean bl = playerInfo.hasVerifiableChat();
             PlayerEntry playerEntry2 = new PlayerEntry(
                 this.minecraft,
                 this.socialInteractionsScreen,

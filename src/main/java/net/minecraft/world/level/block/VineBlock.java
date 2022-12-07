@@ -252,9 +252,9 @@ public class VineBlock extends Block {
         }
     }
 
-    private BlockState copyRandomFaces(BlockState blockState, BlockState blockState2, RandomSource randomSource) {
+    private BlockState copyRandomFaces(BlockState blockState, BlockState blockState2, RandomSource random) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            if (randomSource.nextBoolean()) {
+            if (random.nextBoolean()) {
                 BooleanProperty booleanProperty = getPropertyForFace(direction);
                 if (blockState.getValue(booleanProperty)) {
                     blockState2 = blockState2.setValue(booleanProperty, true);

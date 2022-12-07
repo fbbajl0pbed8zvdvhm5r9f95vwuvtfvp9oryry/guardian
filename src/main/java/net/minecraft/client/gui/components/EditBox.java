@@ -19,7 +19,6 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
@@ -31,7 +30,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class EditBox extends AbstractWidget implements Widget, GuiEventListener {
+public class EditBox extends AbstractWidget implements Renderable {
     public static final int BACKWARDS = -1;
     public static final int FORWARDS = 1;
     private static final int CURSOR_INSERT_WIDTH = 1;
@@ -78,6 +77,8 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
      */
     private Predicate<String> filter = Objects::nonNull;
     private BiFunction<String, Integer, FormattedCharSequence> formatter = (string, integer) -> FormattedCharSequence.forward(string, Style.EMPTY);
+    @Nullable
+    private Component hint;
 
     public EditBox(Font font, int x, int y, int width, int height, Component message) {
         this(font, x, y, width, height, null, message);
@@ -418,13 +419,13 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
             return false;
         }
 
-        boolean bl = mouseX >= this.x && mouseX < this.x + this.width && mouseY >= this.y && mouseY < this.y + this.height;
+        boolean bl = mouseX >= this.getX() && mouseX < this.getX() + this.width && mouseY >= this.getY() && mouseY < this.getY() + this.height;
         if (this.canLoseFocus) {
             this.setFocus(bl);
         }
 
         if (this.isFocused() && bl && button == 0) {
-            int i = Mth.floor(mouseX) - this.x;
+            int i = Mth.floor(mouseX) - this.getX();
             if (this.bordered) {
                 i -= 4;
             }
@@ -449,8 +450,8 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
         if (this.isVisible()) {
             if (this.isBordered()) {
                 int i = this.isFocused() ? -1 : -6250336;
-                fill(poseStack, this.x - 1, this.y - 1, this.x + this.width + 1, this.y + this.height + 1, i);
-                fill(poseStack, this.x, this.y, this.x + this.width, this.y + this.height, -16777216);
+                fill(poseStack, this.getX() - 1, this.getY() - 1, this.getX() + this.width + 1, this.getY() + this.height + 1, i);
+                fill(poseStack, this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, -16777216);
             }
 
             int j = this.isEditable ? this.textColor : this.textColorUneditable;
@@ -459,8 +460,8 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
             String string = this.font.plainSubstrByWidth(this.value.substring(this.displayPos), this.getInnerWidth());
             boolean bl = k >= 0 && k <= string.length();
             boolean bl2 = this.isFocused() && this.frame / 6 % 2 == 0 && bl;
-            int m = this.bordered ? this.x + 4 : this.x;
-            int n = this.bordered ? this.y + (this.height - 8) / 2 : this.y;
+            int m = this.bordered ? this.getX() + 4 : this.getX();
+            int n = this.bordered ? this.getY() + (this.height - 8) / 2 : this.getY();
             int o = m;
             if (l > string.length()) {
                 l = string.length();
@@ -482,6 +483,10 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
 
             if (!string.isEmpty() && bl && k < string.length()) {
                 this.font.drawShadow(poseStack, this.formatter.apply(string.substring(k), this.cursorPos), o, n, j);
+            }
+
+            if (this.hint != null && string.isEmpty() && !this.isFocused()) {
+                this.font.drawShadow(poseStack, this.hint, o, n, j);
             }
 
             if (!bl3 && this.suggestion != null) {
@@ -519,12 +524,12 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
             endY = j;
         }
 
-        if (endX > this.x + this.width) {
-            endX = this.x + this.width;
+        if (endX > this.getX() + this.width) {
+            endX = this.getX() + this.width;
         }
 
-        if (startX > this.x + this.width) {
-            startX = this.x + this.width;
+        if (startX > this.getX() + this.width) {
+            startX = this.getX() + this.width;
         }
 
         Tesselator tesselator = Tesselator.getInstance();
@@ -605,7 +610,7 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
 
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
-        return this.visible && mouseX >= this.x && mouseX < this.x + this.width && mouseY >= this.y && mouseY < this.y + this.height;
+        return this.visible && mouseX >= this.getX() && mouseX < this.getX() + this.width && mouseY >= this.getY() && mouseY < this.getY() + this.height;
     }
 
     @Override
@@ -687,16 +692,16 @@ public class EditBox extends AbstractWidget implements Widget, GuiEventListener 
     }
 
     public int getScreenX(int charNum) {
-        return charNum > this.value.length() ? this.x : this.x + this.font.width(this.value.substring(0, charNum));
-    }
-
-    public void setX(int x) {
-        this.x = x;
+        return charNum > this.value.length() ? this.getX() : this.getX() + this.font.width(this.value.substring(0, charNum));
     }
 
     @Override
-    public void updateNarration(NarrationElementOutput narrationElementOutput) {
-        narrationElementOutput.add(NarratedElementType.TITLE, Component.translatable("narration.edit_box", this.getValue()));
+    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
+        narrationElementOutput.add(NarratedElementType.TITLE, this.createNarrationMessage());
+    }
+
+    public void setHint(Component component) {
+        this.hint = component;
     }
 }
 

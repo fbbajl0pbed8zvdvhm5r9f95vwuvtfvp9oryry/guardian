@@ -8,7 +8,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceLocation;
@@ -60,10 +60,10 @@ public abstract class StructurePiece {
         .add(Blocks.IRON_BARS)
         .build();
 
-    protected StructurePiece(StructurePieceType type, int genDepth, BoundingBox box) {
+    protected StructurePiece(StructurePieceType type, int genDepth, BoundingBox boundingBox) {
         this.type = type;
         this.genDepth = genDepth;
-        this.boundingBox = box;
+        this.boundingBox = boundingBox;
     }
 
     public StructurePiece(StructurePieceType type, CompoundTag tag) {
@@ -91,7 +91,7 @@ public abstract class StructurePiece {
 
     public final CompoundTag createTag(StructurePieceSerializationContext context) {
         CompoundTag compoundTag = new CompoundTag();
-        compoundTag.putString("id", Registry.STRUCTURE_PIECE.getKey(this.getType()).toString());
+        compoundTag.putString("id", BuiltInRegistries.STRUCTURE_PIECE.getKey(this.getType()).toString());
         BoundingBox.CODEC.encodeStart(NbtOps.INSTANCE, this.boundingBox).resultOrPartial(LOGGER::error).ifPresent(tag -> compoundTag.put("BB", tag));
         Direction direction = this.getOrientation();
         compoundTag.putInt("O", direction == null ? -1 : direction.get2DDataValue());

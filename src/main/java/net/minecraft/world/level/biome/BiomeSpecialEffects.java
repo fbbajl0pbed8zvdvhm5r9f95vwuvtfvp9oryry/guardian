@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.OptionalInt;
 import javax.annotation.Nullable;
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.StringRepresentable;
@@ -37,7 +38,7 @@ public class BiomeSpecialEffects {
     private final Optional<Integer> grassColorOverride;
     private final BiomeSpecialEffects.GrassColorModifier grassColorModifier;
     private final Optional<AmbientParticleSettings> ambientParticleSettings;
-    private final Optional<SoundEvent> ambientLoopSoundEvent;
+    private final Optional<Holder<SoundEvent>> ambientLoopSoundEvent;
     private final Optional<AmbientMoodSettings> ambientMoodSettings;
     private final Optional<AmbientAdditionsSettings> ambientAdditionsSettings;
     private final Optional<Music> backgroundMusic;
@@ -51,7 +52,7 @@ public class BiomeSpecialEffects {
         Optional<Integer> grassColorOverride,
         BiomeSpecialEffects.GrassColorModifier grassColorModifier,
         Optional<AmbientParticleSettings> ambientParticleSettings,
-        Optional<SoundEvent> ambientLoopSoundEvent,
+        Optional<Holder<SoundEvent>> ambientLoopSoundEvent,
         Optional<AmbientMoodSettings> ambientMoodSettings,
         Optional<AmbientAdditionsSettings> ambientAdditionsSettings,
         Optional<Music> backgroundMusic
@@ -102,7 +103,7 @@ public class BiomeSpecialEffects {
         return this.ambientParticleSettings;
     }
 
-    public Optional<SoundEvent> getAmbientLoopSoundEvent() {
+    public Optional<Holder<SoundEvent>> getAmbientLoopSoundEvent() {
         return this.ambientLoopSoundEvent;
     }
 
@@ -127,7 +128,7 @@ public class BiomeSpecialEffects {
         private Optional<Integer> grassColorOverride = Optional.empty();
         private BiomeSpecialEffects.GrassColorModifier grassColorModifier = BiomeSpecialEffects.GrassColorModifier.NONE;
         private Optional<AmbientParticleSettings> ambientParticle = Optional.empty();
-        private Optional<SoundEvent> ambientLoopSoundEvent = Optional.empty();
+        private Optional<Holder<SoundEvent>> ambientLoopSoundEvent = Optional.empty();
         private Optional<AmbientMoodSettings> ambientMoodSettings = Optional.empty();
         private Optional<AmbientAdditionsSettings> ambientAdditionsSettings = Optional.empty();
         private Optional<Music> backgroundMusic = Optional.empty();
@@ -172,7 +173,7 @@ public class BiomeSpecialEffects {
             return this;
         }
 
-        public BiomeSpecialEffects.Builder ambientLoopSound(SoundEvent ambientLoopSoundEvent) {
+        public BiomeSpecialEffects.Builder ambientLoopSound(Holder<SoundEvent> ambientLoopSoundEvent) {
             this.ambientLoopSoundEvent = Optional.of(ambientLoopSoundEvent);
             return this;
         }

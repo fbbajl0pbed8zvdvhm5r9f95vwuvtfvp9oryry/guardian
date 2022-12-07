@@ -1,23 +1,19 @@
 package net.minecraft.data.loot;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.LootTables;
 import net.minecraft.world.level.storage.loot.ValidationContext;
@@ -27,31 +23,27 @@ import org.slf4j.Logger;
 
 public class LootTableProvider implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private final DataGenerator.PathProvider pathProvider;
-    private final List<Pair<Supplier<Consumer<BiConsumer<ResourceLocation, LootTable.Builder>>>, LootContextParamSet>> subProviders = ImmutableList.of(
-        Pair.of(FishingLoot::new, LootContextParamSets.FISHING),
-        Pair.of(ChestLoot::new, LootContextParamSets.CHEST),
-        Pair.of(EntityLoot::new, LootContextParamSets.ENTITY),
-        Pair.of(BlockLoot::new, LootContextParamSets.BLOCK),
-        Pair.of(PiglinBarterLoot::new, LootContextParamSets.PIGLIN_BARTER),
-        Pair.of(GiftLoot::new, LootContextParamSets.GIFT)
-    );
+    private final PackOutput.PathProvider pathProvider;
+    private final Set<ResourceLocation> requiredTables;
+    private final List<LootTableProvider.SubProviderEntry> subProviders;
 
-    public LootTableProvider(DataGenerator generator) {
-        this.pathProvider = generator.createPathProvider(DataGenerator.Target.DATA_PACK, "loot_tables");
+    public LootTableProvider(PackOutput output, Set<ResourceLocation> requiredTables, List<LootTableProvider.SubProviderEntry> subProviders) {
+        this.pathProvider = output.createPathProvider(PackOutput.Target.DATA_PACK, "loot_tables");
+        this.subProviders = subProviders;
+        this.requiredTables = requiredTables;
     }
 
     @Override
-    public void run(CachedOutput output) {
+    public CompletableFuture<?> run(CachedOutput output) {
         Map<ResourceLocation, LootTable> map = Maps.newHashMap();
-        this.subProviders.forEach(pair -> pair.getFirst().get().accept((resourceLocationx, builder) -> {
-            if (map.put(resourceLocationx, builder.setParamSet(pair.getSecond()).build()) != null) {
+        this.subProviders.forEach(subProviderEntry -> subProviderEntry.provider().get().generate((resourceLocationx, builder) -> {
+            if (map.put(resourceLocationx, builder.setParamSet(subProviderEntry.paramSet).build()) != null) {
                 throw new IllegalStateException("Duplicate loot table " + resourceLocationx);
             }
         }));
         ValidationContext validationContext = new ValidationContext(LootContextParamSets.ALL_PARAMS, resourceLocationx -> null, map::get);
 
-        for (ResourceLocation resourceLocation : Sets.difference(BuiltInLootTables.all(), map.keySet())) {
+        for (ResourceLocation resourceLocation : Sets.difference(this.requiredTables, map.keySet())) {
             validationContext.reportProblem("Missing built-in table: " + resourceLocation);
         }
 
@@ -60,25 +52,25 @@ public class LootTableProvider implements DataProvider {
         if (!multimap.isEmpty()) {
             multimap.forEach((string, string2) -> LOGGER.warn("Found validation problem in {}: {}", string, string2));
             throw new IllegalStateException("Failed to validate loot tables, see logs");
+        } else {
+            return CompletableFuture.allOf(map.entrySet().stream().map(entry -> {
+                ResourceLocation resourceLocationx = entry.getKey();
+                LootTable lootTable = entry.getValue();
+                Path path = this.pathProvider.json(resourceLocationx);
+                return DataProvider.saveStable(output, LootTables.serialize(lootTable), path);
+            }).toArray(CompletableFuture[]::new));
         }
-
-        map.forEach((resourceLocationx, lootTable) -> {
-            Path path = this.pathProvider.json(resourceLocationx);
-
-            try {
-                DataProvider.saveStable(output, LootTables.serialize(lootTable), path);
-            } catch (IOException iOException) {
-                LOGGER.error("Couldn't save loot table {}", path, iOException);
-            }
-        });
     }
 
     /**
      * Gets a name for this provider, to use in logging.
      */
     @Override
-    public String getName() {
-        return "LootTables";
+    public final String getName() {
+        return "Loot Tables";
+    }
+
+    public record SubProviderEntry(Supplier<LootTableSubProvider> provider, LootContextParamSet paramSet) {
     }
 }
 

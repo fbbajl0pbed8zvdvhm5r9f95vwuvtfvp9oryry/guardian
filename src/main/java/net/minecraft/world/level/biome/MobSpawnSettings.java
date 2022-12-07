@@ -13,7 +13,7 @@ import java.util.Map.Entry;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.random.Weight;
 import net.minecraft.util.random.WeightedEntry;
@@ -39,7 +39,7 @@ public class MobSpawnSettings {
                     )
                     .fieldOf("spawners")
                     .forGetter(settings -> settings.spawners),
-                Codec.simpleMap(Registry.ENTITY_TYPE.byNameCodec(), MobSpawnSettings.MobSpawnCost.CODEC, Registry.ENTITY_TYPE)
+                Codec.simpleMap(BuiltInRegistries.ENTITY_TYPE.byNameCodec(), MobSpawnSettings.MobSpawnCost.CODEC, BuiltInRegistries.ENTITY_TYPE)
                     .fieldOf("spawn_costs")
                     .forGetter(settings -> settings.mobSpawnCosts)
             )
@@ -135,7 +135,7 @@ public class MobSpawnSettings {
     public static class SpawnerData extends WeightedEntry.IntrusiveBase {
         public static final Codec<MobSpawnSettings.SpawnerData> CODEC = RecordCodecBuilder.create(
             codec -> codec.group(
-                    Registry.ENTITY_TYPE.byNameCodec().fieldOf("type").forGetter(data -> data.type),
+                    BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("type").forGetter(data -> data.type),
                     Weight.CODEC.fieldOf("weight").forGetter(WeightedEntry.IntrusiveBase::getWeight),
                     Codec.INT.fieldOf("minCount").forGetter(data -> data.minCount),
                     Codec.INT.fieldOf("maxCount").forGetter(data -> data.maxCount)

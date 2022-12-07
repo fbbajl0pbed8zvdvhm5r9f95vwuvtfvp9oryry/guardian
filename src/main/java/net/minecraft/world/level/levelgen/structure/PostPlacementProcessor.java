@@ -9,7 +9,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 
 @FunctionalInterface
 public interface PostPlacementProcessor {
-    PostPlacementProcessor NONE = (worldGenLevel, structureManager, chunkGenerator, randomSource, boundingBox, chunkPos, piecesContainer) -> {};
+    PostPlacementProcessor NONE = (level, structureManager, generator, random, box, chunkPos, pieces) -> {};
 
     void afterPlace(
         WorldGenLevel level,

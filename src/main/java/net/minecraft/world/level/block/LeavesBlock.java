@@ -57,8 +57,8 @@ public class LeavesBlock extends Block implements SimpleWaterloggedBlock {
         }
     }
 
-    protected boolean decaying(BlockState blockState) {
-        return !blockState.getValue(PERSISTENT) && blockState.getValue(DISTANCE) == 7;
+    protected boolean decaying(BlockState state) {
+        return !state.getValue(PERSISTENT) && state.getValue(DISTANCE) == 7;
     }
 
     @Override

@@ -40,11 +40,11 @@ import net.minecraft.nbt.DoubleTag;
 import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
-import net.minecraft.network.chat.ChatSender;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.VecDeltaCodec;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -746,6 +746,14 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         this.playSound(SoundEvents.GENERIC_EXTINGUISH_FIRE, 0.7F, 1.6F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
     }
 
+    public void extinguishFire() {
+        if (!this.level.isClientSide && this.wasOnFire) {
+            this.playEntityOnFireExtinguishedSound();
+        }
+
+        this.clearFire();
+    }
+
     protected void processFlappingMovement() {
         if (this.isFlapping()) {
             this.onFlap();
@@ -937,8 +945,8 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     protected void checkInsideBlocks() {
         AABB aABB = this.getBoundingBox();
-        BlockPos blockPos = new BlockPos(aABB.minX + 0.001, aABB.minY + 0.001, aABB.minZ + 0.001);
-        BlockPos blockPos2 = new BlockPos(aABB.maxX - 0.001, aABB.maxY - 0.001, aABB.maxZ - 0.001);
+        BlockPos blockPos = new BlockPos(aABB.minX + 1.0E-7, aABB.minY + 1.0E-7, aABB.minZ + 1.0E-7);
+        BlockPos blockPos2 = new BlockPos(aABB.maxX - 1.0E-7, aABB.maxY - 1.0E-7, aABB.maxZ - 1.0E-7);
         if (this.level.hasChunksAt(blockPos, blockPos2)) {
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
@@ -975,9 +983,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     protected void playStepSound(BlockPos pos, BlockState state) {
-        if (!state.getMaterial().isLiquid()) {
-            BlockState blockState = this.level.getBlockState(pos.above());
-            SoundType soundType = blockState.is(BlockTags.INSIDE_STEP_SOUND_BLOCKS) ? blockState.getSoundType() : state.getSoundType();
+        BlockState blockState = this.level.getBlockState(pos.above());
+        boolean bl = blockState.is(BlockTags.INSIDE_STEP_SOUND_BLOCKS);
+        if (bl || !state.getMaterial().isLiquid()) {
+            SoundType soundType = bl ? blockState.getSoundType() : state.getSoundType();
             this.playSound(soundType.getStepSound(), soundType.getVolume() * 0.15F, soundType.getPitch());
         }
     }
@@ -1108,10 +1117,6 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return this.wasEyeInWater && this.isInWater();
     }
 
-    public ChatSender asChatSender() {
-        return ChatSender.SYSTEM;
-    }
-
     public void updateSwimming() {
         if (this.isSwimming()) {
             this.setSwimming(this.isSprinting() && this.isInWater() && !this.isPassenger());
@@ -1131,7 +1136,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     void updateInWaterStateAndDoWaterCurrentPushing() {
-        if (this.getVehicle() instanceof Boat) {
+        if (this.getVehicle() instanceof Boat boat && !boat.isUnderWater()) {
             this.wasTouchingWater = false;
         } else if (this.updateFluidHeightAndDoFluidPushing(FluidTags.WATER, 0.014)) {
             if (!this.wasTouchingWater && !this.firstTick) {
@@ -1956,6 +1961,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         }
     }
 
+    public boolean allowsDismounting(Entity entity) {
+        return true;
+    }
+
     /**
      * Dismounts this entity from the entity it is riding.
      */
@@ -2368,6 +2377,12 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return true;
     }
 
+    public void checkSlowFallDistance() {
+        if (this.deltaMovement.y() > -0.5 && this.fallDistance > 1.0F) {
+            this.fallDistance = 1.0F;
+        }
+    }
+
     public void resetFallDistance() {
         this.fallDistance = 0.0F;
     }
@@ -2600,9 +2615,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
                             vec3 = new Vec3(0.5, 0.0, 0.0);
                         }
 
-                        return PortalShape.createPortalInfo(
-                            destination, area, axis, vec3, this.getDimensions(this.getPose()), this.getDeltaMovement(), this.getYRot(), this.getXRot()
-                        );
+                        return PortalShape.createPortalInfo(destination, area, axis, vec3, this, this.getDeltaMovement(), this.getYRot(), this.getXRot());
                     }
                 )
                 .orElse(null);
@@ -2778,6 +2791,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         }
     }
 
+    public void teleportRelative(double dx, double dy, double dz) {
+        this.teleportTo(this.getX() + dx, this.getY() + dy, this.getZ() + dz);
+    }
+
     public boolean shouldShowName() {
         return this.isCustomNameVisible();
     }
@@ -2786,6 +2803,14 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         if (DATA_POSE.equals(key)) {
             this.refreshDimensions();
         }
+    }
+
+    @Deprecated
+    protected void fixupDimensions() {
+        Pose pose = this.getPose();
+        EntityDimensions entityDimensions = this.getDimensions(pose);
+        this.dimensions = entityDimensions;
+        this.eyeHeight = this.getEyeHeight(pose, entityDimensions);
     }
 
     public void refreshDimensions() {
@@ -2870,7 +2895,11 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return this.eyeHeight;
     }
 
-    public Vec3 getLeashOffset() {
+    public Vec3 getLeashOffset(float partialTick) {
+        return this.getLeashOffset();
+    }
+
+    protected Vec3 getLeashOffset() {
         return new Vec3(0.0, this.getEyeHeight(), this.getBbWidth() * 0.4F);
     }
 
@@ -3221,7 +3250,9 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return this.dimensions.height;
     }
 
-    public abstract Packet<?> getAddEntityPacket();
+    public Packet<ClientGamePacketListener> getAddEntityPacket() {
+        return new ClientboundAddEntityPacket(this);
+    }
 
     public EntityDimensions getDimensions(Pose pose) {
         return this.type.getDimensions();
@@ -3256,8 +3287,12 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return this.deltaMovement;
     }
 
-    public void setDeltaMovement(Vec3 motion) {
-        this.deltaMovement = motion;
+    public void setDeltaMovement(Vec3 deltaMovement) {
+        this.deltaMovement = deltaMovement;
+    }
+
+    public void addDeltaMovement(Vec3 addend) {
+        this.deltaMovement = this.deltaMovement.add(addend);
     }
 
     public void setDeltaMovement(double x, double y, double z) {

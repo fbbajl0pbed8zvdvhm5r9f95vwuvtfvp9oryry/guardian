@@ -4,7 +4,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 
 public enum PackCompatibility {
     TOO_OLD("old"),
@@ -30,10 +29,6 @@ public enum PackCompatibility {
         } else {
             return version > i ? TOO_NEW : COMPATIBLE;
         }
-    }
-
-    public static PackCompatibility forMetadata(PackMetadataSection metadata, PackType type) {
-        return forFormat(metadata.getPackFormat(), type);
     }
 
     public Component getDescription() {

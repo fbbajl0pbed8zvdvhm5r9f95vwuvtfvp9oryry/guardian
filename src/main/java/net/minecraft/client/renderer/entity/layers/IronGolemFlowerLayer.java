@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.IronGolemModel;
@@ -17,9 +17,9 @@ import net.minecraft.world.level.block.Blocks;
 public class IronGolemFlowerLayer extends RenderLayer<IronGolem, IronGolemModel<IronGolem>> {
     private final BlockRenderDispatcher blockRenderer;
 
-    public IronGolemFlowerLayer(RenderLayerParent<IronGolem, IronGolemModel<IronGolem>> renderLayerParent, BlockRenderDispatcher blockRenderDispatcher) {
-        super(renderLayerParent);
-        this.blockRenderer = blockRenderDispatcher;
+    public IronGolemFlowerLayer(RenderLayerParent<IronGolem, IronGolemModel<IronGolem>> renderer, BlockRenderDispatcher blockRenderer) {
+        super(renderer);
+        this.blockRenderer = blockRenderer;
     }
 
     public void render(
@@ -38,12 +38,12 @@ public class IronGolemFlowerLayer extends RenderLayer<IronGolem, IronGolemModel<
             matrixStack.pushPose();
             ModelPart modelPart = this.getParentModel().getFlowerHoldingArm();
             modelPart.translateAndRotate(matrixStack);
-            matrixStack.translate(-1.1875, 1.0625, -0.9375);
-            matrixStack.translate(0.5, 0.5, 0.5);
+            matrixStack.translate(-1.1875F, 1.0625F, -0.9375F);
+            matrixStack.translate(0.5F, 0.5F, 0.5F);
             float f = 0.5F;
             matrixStack.scale(0.5F, 0.5F, 0.5F);
-            matrixStack.mulPose(Vector3f.XP.rotationDegrees(-90.0F));
-            matrixStack.translate(-0.5, -0.5, -0.5);
+            matrixStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
+            matrixStack.translate(-0.5F, -0.5F, -0.5F);
             this.blockRenderer.renderSingleBlock(Blocks.POPPY.defaultBlockState(), matrixStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
             matrixStack.popPose();
         }

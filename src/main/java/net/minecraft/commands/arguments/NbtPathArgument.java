@@ -9,6 +9,7 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -30,8 +31,15 @@ import org.apache.commons.lang3.mutable.MutableBoolean;
 public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
     private static final Collection<String> EXAMPLES = Arrays.asList("foo", "foo.bar", "foo[0]", "[0]", "[]", "{foo=bar}");
     public static final SimpleCommandExceptionType ERROR_INVALID_NODE = new SimpleCommandExceptionType(Component.translatable("arguments.nbtpath.node.invalid"));
+    public static final SimpleCommandExceptionType ERROR_DATA_TOO_DEEP = new SimpleCommandExceptionType(Component.translatable("arguments.nbtpath.too_deep"));
     public static final DynamicCommandExceptionType ERROR_NOTHING_FOUND = new DynamicCommandExceptionType(
         path -> Component.translatable("arguments.nbtpath.nothing_found", path)
+    );
+    static final DynamicCommandExceptionType ERROR_EXPECTED_LIST = new DynamicCommandExceptionType(
+        object -> Component.translatable("commands.data.modify.expected_list", object)
+    );
+    static final DynamicCommandExceptionType ERROR_INVALID_INDEX = new DynamicCommandExceptionType(
+        object -> Component.translatable("commands.data.modify.invalid_index", object)
     );
     private static final char INDEX_MATCH_START = '[';
     private static final char INDEX_MATCH_END = ']';
@@ -605,14 +613,95 @@ public class NbtPathArgument implements ArgumentType<NbtPathArgument.NbtPath> {
             return tags.stream().map(function).reduce(0, (a, b) -> a + b);
         }
 
-        public int set(Tag tag, Tag other) throws CommandSyntaxException {
-            return this.set(tag, other::copy);
+        public static boolean isTooDeep(Tag tag, int currentDepth) {
+            if (currentDepth >= 512) {
+                return true;
+            }
+
+            if (tag instanceof CompoundTag compoundTag) {
+                for (String string : compoundTag.getAllKeys()) {
+                    Tag tag2 = compoundTag.get(string);
+                    if (tag2 != null && isTooDeep(tag2, currentDepth + 1)) {
+                        return true;
+                    }
+                }
+            } else if (tag instanceof ListTag) {
+                for (Tag tag3 : (ListTag)tag) {
+                    if (isTooDeep(tag3, currentDepth + 1)) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
-        public int set(Tag tag, Supplier<Tag> supplier) throws CommandSyntaxException {
+        public int set(Tag tag, Tag other) throws CommandSyntaxException {
+            if (isTooDeep(other, this.estimatePathDepth())) {
+                throw NbtPathArgument.ERROR_DATA_TOO_DEEP.create();
+            }
+
+            Tag tag2 = other.copy();
             List<Tag> list = this.getOrCreateParents(tag);
+            if (list.isEmpty()) {
+                return 0;
+            }
+
             NbtPathArgument.Node node = this.nodes[this.nodes.length - 1];
-            return apply(list, currentTag -> node.setTag(currentTag, supplier));
+            MutableBoolean mutableBoolean = new MutableBoolean(false);
+            return apply(list, tag2x -> node.setTag(tag2x, () -> {
+                if (mutableBoolean.isFalse()) {
+                    mutableBoolean.setTrue();
+                    return tag2;
+                } else {
+                    return tag2.copy();
+                }
+            }));
+        }
+
+        private int estimatePathDepth() {
+            return this.nodes.length;
+        }
+
+        public int insert(int index, CompoundTag rootTag, List<Tag> tagsToInsert) throws CommandSyntaxException {
+            List<Tag> list = new ArrayList<>(tagsToInsert.size());
+
+            for (Tag tag : tagsToInsert) {
+                Tag tag2 = tag.copy();
+                list.add(tag2);
+                if (isTooDeep(tag2, this.estimatePathDepth())) {
+                    throw NbtPathArgument.ERROR_DATA_TOO_DEEP.create();
+                }
+            }
+
+            Collection<Tag> collection = this.getOrCreate(rootTag, ListTag::new);
+            int i = 0;
+            boolean bl = false;
+
+            for (Tag tag3 : collection) {
+                if (!(tag3 instanceof CollectionTag<?> collectionTag)) {
+                    throw NbtPathArgument.ERROR_EXPECTED_LIST.create(tag3);
+                }
+
+                boolean bl2 = false;
+                int j = index < 0 ? collectionTag.size() + index + 1 : index;
+
+                for (Tag tag4 : list) {
+                    try {
+                        if (collectionTag.addTag(j, bl ? tag4.copy() : tag4)) {
+                            j++;
+                            bl2 = true;
+                        }
+                    } catch (IndexOutOfBoundsException indexOutOfBoundsException) {
+                        throw NbtPathArgument.ERROR_INVALID_INDEX.create(j);
+                    }
+                }
+
+                bl = true;
+                i += bl2 ? 1 : 0;
+            }
+
+            return i;
         }
 
         public int remove(Tag tag) {

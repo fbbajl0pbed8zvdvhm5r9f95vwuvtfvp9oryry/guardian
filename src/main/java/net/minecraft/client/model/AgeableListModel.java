@@ -58,13 +58,13 @@ public abstract class AgeableListModel<E extends Entity> extends EntityModel<E> 
                 poseStack.scale(f, f, f);
             }
 
-            poseStack.translate(0.0, this.babyYHeadOffset / 16.0F, this.babyZHeadOffset / 16.0F);
+            poseStack.translate(0.0F, this.babyYHeadOffset / 16.0F, this.babyZHeadOffset / 16.0F);
             this.headParts().forEach(modelPart -> modelPart.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
             poseStack.popPose();
             poseStack.pushPose();
             float g = 1.0F / this.babyBodyScale;
             poseStack.scale(g, g, g);
-            poseStack.translate(0.0, this.bodyYOffset / 16.0F, 0.0);
+            poseStack.translate(0.0F, this.bodyYOffset / 16.0F, 0.0F);
             this.bodyParts().forEach(modelPart -> modelPart.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
             poseStack.popPose();
         } else {

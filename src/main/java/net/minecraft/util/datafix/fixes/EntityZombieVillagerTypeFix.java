@@ -14,25 +14,25 @@ public class EntityZombieVillagerTypeFix extends NamedEntityFix {
         super(outputSchema, changesType, "EntityZombieVillagerTypeFix", References.ENTITY, "Zombie");
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        if (dynamic.get("IsVillager").asBoolean(false)) {
-            if (!dynamic.get("ZombieType").result().isPresent()) {
-                int i = this.getVillagerProfession(dynamic.get("VillagerProfession").asInt(-1));
+    public Dynamic<?> fixTag(Dynamic<?> tag) {
+        if (tag.get("IsVillager").asBoolean(false)) {
+            if (!tag.get("ZombieType").result().isPresent()) {
+                int i = this.getVillagerProfession(tag.get("VillagerProfession").asInt(-1));
                 if (i == -1) {
                     i = this.getVillagerProfession(RANDOM.nextInt(6));
                 }
 
-                dynamic = dynamic.set("ZombieType", dynamic.createInt(i));
+                tag = tag.set("ZombieType", tag.createInt(i));
             }
 
-            dynamic = dynamic.remove("IsVillager");
+            tag = tag.remove("IsVillager");
         }
 
-        return dynamic;
+        return tag;
     }
 
-    private int getVillagerProfession(int i) {
-        return i >= 0 && i < 6 ? i : -1;
+    private int getVillagerProfession(int villagerProfession) {
+        return villagerProfession >= 0 && villagerProfession < 6 ? villagerProfession : -1;
     }
 
     @Override

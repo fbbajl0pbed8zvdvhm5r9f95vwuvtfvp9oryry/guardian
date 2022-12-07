@@ -24,7 +24,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import org.apache.commons.lang3.StringUtils;
@@ -122,7 +122,7 @@ public class GsonHelper {
     public static Item convertToItem(JsonElement json, String memberName) {
         if (json.isJsonPrimitive()) {
             String string = json.getAsString();
-            return Registry.ITEM
+            return BuiltInRegistries.ITEM
                 .getOptional(new ResourceLocation(string))
                 .orElseThrow(() -> new JsonSyntaxException("Expected " + memberName + " to be an item, was unknown string '" + string + "'"));
         } else {
@@ -494,7 +494,7 @@ public class GsonHelper {
     }
 
     @Nullable
-    public static <T> T fromJson(Gson gson, Reader reader, Class<T> adapter, boolean lenient) {
+    public static <T> T fromNullableJson(Gson gson, Reader reader, Class<T> adapter, boolean lenient) {
         try {
             JsonReader jsonReader = new JsonReader(reader);
             jsonReader.setLenient(lenient);
@@ -504,8 +504,17 @@ public class GsonHelper {
         }
     }
 
+    public static <T> T fromJson(Gson gson, Reader reader, Class<T> adapter, boolean lenient) {
+        T object = fromNullableJson(gson, reader, adapter, lenient);
+        if (object == null) {
+            throw new JsonParseException("JSON data was null or empty");
+        } else {
+            return object;
+        }
+    }
+
     @Nullable
-    public static <T> T fromJson(Gson gson, Reader reader, TypeToken<T> type, boolean lenient) {
+    public static <T> T fromNullableJson(Gson gson, Reader reader, TypeToken<T> type, boolean lenient) {
         try {
             JsonReader jsonReader = new JsonReader(reader);
             jsonReader.setLenient(lenient);
@@ -515,32 +524,42 @@ public class GsonHelper {
         }
     }
 
-    @Nullable
-    public static <T> T fromJson(Gson gson, String string, TypeToken<T> type, boolean lenient) {
-        return fromJson(gson, new StringReader(string), type, lenient);
+    public static <T> T fromJson(Gson gson, Reader reader, TypeToken<T> type, boolean lenient) {
+        T object = fromNullableJson(gson, reader, type, lenient);
+        if (object == null) {
+            throw new JsonParseException("JSON data was null or empty");
+        } else {
+            return object;
+        }
     }
 
     @Nullable
+    public static <T> T fromNullableJson(Gson gson, String json, TypeToken<T> type, boolean lenient) {
+        return fromNullableJson(gson, new StringReader(json), type, lenient);
+    }
+
     public static <T> T fromJson(Gson gson, String json, Class<T> adapter, boolean lenient) {
         return fromJson(gson, new StringReader(json), adapter, lenient);
     }
 
     @Nullable
+    public static <T> T fromNullableJson(Gson gson, String json, Class<T> adapter, boolean lenient) {
+        return fromNullableJson(gson, new StringReader(json), adapter, lenient);
+    }
+
     public static <T> T fromJson(Gson gson, Reader reader, TypeToken<T> type) {
         return fromJson(gson, reader, type, false);
     }
 
     @Nullable
-    public static <T> T fromJson(Gson gson, String string, TypeToken<T> type) {
-        return fromJson(gson, string, type, false);
+    public static <T> T fromNullableJson(Gson gson, String json, TypeToken<T> type) {
+        return fromNullableJson(gson, json, type, false);
     }
 
-    @Nullable
     public static <T> T fromJson(Gson gson, Reader reader, Class<T> jsonClass) {
         return fromJson(gson, reader, jsonClass, false);
     }
 
-    @Nullable
     public static <T> T fromJson(Gson gson, String json, Class<T> adapter) {
         return fromJson(gson, json, adapter, false);
     }
@@ -569,12 +588,12 @@ public class GsonHelper {
         return fromJson(GSON, reader, JsonArray.class, false);
     }
 
-    public static String toStableString(JsonElement jsonElement) {
+    public static String toStableString(JsonElement json) {
         StringWriter stringWriter = new StringWriter();
         JsonWriter jsonWriter = new JsonWriter(stringWriter);
 
         try {
-            writeValue(jsonWriter, jsonElement, Comparator.naturalOrder());
+            writeValue(jsonWriter, json, Comparator.naturalOrder());
         } catch (IOException iOException) {
             throw new AssertionError(iOException);
         }
@@ -582,51 +601,49 @@ public class GsonHelper {
         return stringWriter.toString();
     }
 
-    public static void writeValue(JsonWriter jsonWriter, @Nullable JsonElement jsonElement, @Nullable Comparator<String> comparator) throws IOException {
+    public static void writeValue(JsonWriter writer, @Nullable JsonElement jsonElement, @Nullable Comparator<String> sorter) throws IOException {
         if (jsonElement == null || jsonElement.isJsonNull()) {
-            jsonWriter.nullValue();
+            writer.nullValue();
         } else if (jsonElement.isJsonPrimitive()) {
             JsonPrimitive jsonPrimitive = jsonElement.getAsJsonPrimitive();
             if (jsonPrimitive.isNumber()) {
-                jsonWriter.value(jsonPrimitive.getAsNumber());
+                writer.value(jsonPrimitive.getAsNumber());
             } else if (jsonPrimitive.isBoolean()) {
-                jsonWriter.value(jsonPrimitive.getAsBoolean());
+                writer.value(jsonPrimitive.getAsBoolean());
             } else {
-                jsonWriter.value(jsonPrimitive.getAsString());
+                writer.value(jsonPrimitive.getAsString());
             }
         } else if (jsonElement.isJsonArray()) {
-            jsonWriter.beginArray();
+            writer.beginArray();
 
             for (JsonElement jsonElement2 : jsonElement.getAsJsonArray()) {
-                writeValue(jsonWriter, jsonElement2, comparator);
+                writeValue(writer, jsonElement2, sorter);
             }
 
-            jsonWriter.endArray();
+            writer.endArray();
         } else {
             if (!jsonElement.isJsonObject()) {
                 throw new IllegalArgumentException("Couldn't write " + jsonElement.getClass());
             }
 
-            jsonWriter.beginObject();
+            writer.beginObject();
 
-            for (Entry<String, JsonElement> entry : sortByKeyIfNeeded(jsonElement.getAsJsonObject().entrySet(), comparator)) {
-                jsonWriter.name(entry.getKey());
-                writeValue(jsonWriter, entry.getValue(), comparator);
+            for (Entry<String, JsonElement> entry : sortByKeyIfNeeded(jsonElement.getAsJsonObject().entrySet(), sorter)) {
+                writer.name(entry.getKey());
+                writeValue(writer, entry.getValue(), sorter);
             }
 
-            jsonWriter.endObject();
+            writer.endObject();
         }
     }
 
-    private static Collection<Entry<String, JsonElement>> sortByKeyIfNeeded(
-        Collection<Entry<String, JsonElement>> collection, @Nullable Comparator<String> comparator
-    ) {
-        if (comparator == null) {
-            return collection;
+    private static Collection<Entry<String, JsonElement>> sortByKeyIfNeeded(Collection<Entry<String, JsonElement>> entries, @Nullable Comparator<String> sorter) {
+        if (sorter == null) {
+            return entries;
         }
 
-        List<Entry<String, JsonElement>> list = new ArrayList<>(collection);
-        list.sort(Entry.comparingByKey(comparator));
+        List<Entry<String, JsonElement>> list = new ArrayList<>(entries);
+        list.sort(Entry.comparingByKey(sorter));
         return list;
     }
 }

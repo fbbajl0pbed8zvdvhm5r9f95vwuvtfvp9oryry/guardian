@@ -25,11 +25,11 @@ public class OceanRuinStructure extends Structure {
     public final float largeProbability;
     public final float clusterProbability;
 
-    public OceanRuinStructure(Structure.StructureSettings structureSettings, OceanRuinStructure.Type type, float f, float g) {
-        super(structureSettings);
-        this.biomeTemp = type;
-        this.largeProbability = f;
-        this.clusterProbability = g;
+    public OceanRuinStructure(Structure.StructureSettings settings, OceanRuinStructure.Type biomeTemp, float largeProbability, float clusterProbability) {
+        super(settings);
+        this.biomeTemp = biomeTemp;
+        this.largeProbability = largeProbability;
+        this.clusterProbability = clusterProbability;
     }
 
     @Override
@@ -37,10 +37,10 @@ public class OceanRuinStructure extends Structure {
         return onTopOfChunkCenter(context, Heightmap.Types.OCEAN_FLOOR_WG, structurePiecesBuilder -> this.generatePieces(structurePiecesBuilder, context));
     }
 
-    private void generatePieces(StructurePiecesBuilder structurePiecesBuilder, Structure.GenerationContext generationContext) {
-        BlockPos blockPos = new BlockPos(generationContext.chunkPos().getMinBlockX(), 90, generationContext.chunkPos().getMinBlockZ());
-        Rotation rotation = Rotation.getRandom(generationContext.random());
-        OceanRuinPieces.addPieces(generationContext.structureTemplateManager(), blockPos, rotation, structurePiecesBuilder, generationContext.random(), this);
+    private void generatePieces(StructurePiecesBuilder builder, Structure.GenerationContext context) {
+        BlockPos blockPos = new BlockPos(context.chunkPos().getMinBlockX(), 90, context.chunkPos().getMinBlockZ());
+        Rotation rotation = Rotation.getRandom(context.random());
+        OceanRuinPieces.addPieces(context.structureTemplateManager(), blockPos, rotation, builder, context.random(), this);
     }
 
     @Override
@@ -55,8 +55,8 @@ public class OceanRuinStructure extends Structure {
         public static final Codec<OceanRuinStructure.Type> CODEC = StringRepresentable.fromEnum(OceanRuinStructure.Type::values);
         private final String name;
 
-        Type(String string) {
-            this.name = string;
+        Type(String name) {
+            this.name = name;
         }
 
         public String getName() {

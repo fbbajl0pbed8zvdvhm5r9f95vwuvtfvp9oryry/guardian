@@ -35,7 +35,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getWorldVersion()} instead.
      */
     @Deprecated
-    public static final int WORLD_VERSION = 3120;
+    public static final int WORLD_VERSION = 3218;
     @Deprecated
     public static final String SERIES = "main";
     /**
@@ -45,15 +45,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getName()} instead.
      */
     @Deprecated
-    public static final String VERSION_STRING = "1.19.2";
-    /**
-     * The human readable version target for this game version.
-     * 
-     * @see com.mojang.bridge.game.GameVersion#getReleaseTarget()
-     * @deprecated Use {@link #getCurrentVersion()} and {@link com.mojang.bridge.game.GameVersion#getReleaseTarget()} instead.
-     */
-    @Deprecated
-    public static final String RELEASE_TARGET = "1.19.2";
+    public static final String VERSION_STRING = "1.19.3";
     /**
      * The numeric format number for the networking protocol used by the release target of this game version.
      * 
@@ -63,7 +55,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getProtocolVersion()} instead.
      */
     @Deprecated
-    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 760;
+    public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 761;
     /**
      * The numeric format number for the networking protocol used by the snapshot of this game version.
      * 
@@ -75,8 +67,8 @@ public class SharedConstants {
      * @deprecated Use {@link #getProtocolVersion()} instead.
      */
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 103;
-    public static final int SNBT_NAG_VERSION = 3075;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 114;
+    public static final int SNBT_NAG_VERSION = 3200;
     /**
      * The bit in the networking protocol version for denoting {@linkplain #SNAPSHOT snapshot versions}.
      * 
@@ -91,7 +83,7 @@ public class SharedConstants {
      * @deprecated Use {@link #getCurrentVersion()}, {@link com.mojang.bridge.game.GameVersion#com.mojang.bridge.game.GameVersion#getPackVersion(com.mojang.bridge.game.PackType)}, and com.mojang.bridge.game.PackType#RESOURCE instead.
      */
     @Deprecated
-    public static final int RESOURCE_PACK_FORMAT = 9;
+    public static final int RESOURCE_PACK_FORMAT = 12;
     /**
      * The format of the data packs used by this game version. Data packs contain server-side data such as recipes, loot tables, and tags.
      * 
@@ -100,6 +92,9 @@ public class SharedConstants {
      */
     @Deprecated
     public static final int DATA_PACK_FORMAT = 10;
+    @Deprecated
+    public static final int LANGUAGE_FORMAT = 1;
+    public static final int REPORT_FORMAT_VERSION = 1;
     /**
      * The key for the NBT tag which contains the data version of some data, for use in datafixing.
      * 
@@ -108,7 +103,6 @@ public class SharedConstants {
      * @see com.mojang.bridge.game.GameVersion#getWorldVersion()
      */
     public static final String DATA_VERSION_TAG = "DataVersion";
-    public static final boolean CNC_PART_2_ITEMS_AND_BLOCKS = false;
     public static final boolean USE_NEW_RENDERSYSTEM = false;
     public static final boolean MULTITHREADED_RENDERING = false;
     public static final boolean FIX_TNT_DUPE = false;
@@ -155,6 +149,7 @@ public class SharedConstants {
     public static final boolean DEBUG_SCULK_CATALYST = false;
     public static final boolean DEBUG_BYPASS_REALMS_VERSION_CHECK = false;
     public static final boolean DEBUG_SOCIAL_INTERACTIONS = false;
+    public static final boolean DEBUG_VALIDATE_RESOURCE_PATH_CASE = false;
     public static final boolean DEBUG_IGNORE_LOCAL_MOB_CAP = false;
     public static final boolean DEBUG_SMALL_SPAWN = false;
     public static final boolean DEBUG_DISABLE_LIQUID_SPREADING = false;
@@ -190,6 +185,8 @@ public class SharedConstants {
     public static final boolean DEBUG_SHOW_SERVER_DEBUG_VALUES = false;
     public static final boolean DEBUG_STORE_CHUNK_STACKTRACES = false;
     public static final boolean DEBUG_FEATURE_COUNT = false;
+    public static final boolean DEBUG_RESOURCE_GENERATION_OVERRIDE = false;
+    public static final boolean DEBUG_FORCE_TELEMETRY = false;
     public static final long MAXIMUM_TICK_TIME_NANOS = Duration.ofMillis(300L).toNanos();
     public static boolean CHECK_DATA_FIXER_SCHEMA = true;
     public static boolean IS_RUNNING_IN_IDE;
@@ -309,7 +306,7 @@ public class SharedConstants {
      * <p>For releases, this will be equivalent to {@link #RELEASE_NETWORK_PROTOCOL_VERSION}. For snapshot versions, this will be the combination (bitwise OR) of {@link #SNAPSHOT_NETWORK_PROTOCOL_VERSION} and the bit marked by {@link #SNAPSHOT_PROTOCOL_BIT}.</p>
      */
     public static int getProtocolVersion() {
-        return 760;
+        return 761;
     }
 
     public static boolean debugVoidTerrain(ChunkPos chunkPos) {

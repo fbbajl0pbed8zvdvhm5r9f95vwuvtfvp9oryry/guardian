@@ -1,6 +1,6 @@
 package net.minecraft.world.level.dimension;
 
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
@@ -14,7 +14,7 @@ public class BuiltinDimensionTypes {
     public static final ResourceLocation END_EFFECTS = new ResourceLocation("the_end");
 
     private static ResourceKey<DimensionType> register(String name) {
-        return ResourceKey.create(Registry.DIMENSION_TYPE_REGISTRY, new ResourceLocation(name));
+        return ResourceKey.create(Registries.DIMENSION_TYPE, new ResourceLocation(name));
     }
 }
 

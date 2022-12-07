@@ -1,6 +1,7 @@
 package net.minecraft.world.level.material;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class Fluids {
     public static final Fluid EMPTY = register("empty", new EmptyFluid());
@@ -10,11 +11,11 @@ public class Fluids {
     public static final FlowingFluid LAVA = register("lava", new LavaFluid.Source());
 
     private static <T extends Fluid> T register(String key, T fluid) {
-        return Registry.register(Registry.FLUID, key, fluid);
+        return Registry.register(BuiltInRegistries.FLUID, key, fluid);
     }
 
     static {
-        for (Fluid fluid : Registry.FLUID) {
+        for (Fluid fluid : BuiltInRegistries.FLUID) {
             for (FluidState fluidState : fluid.getStateDefinition().getPossibleStates()) {
                 Fluid.FLUID_STATE_REGISTRY.add(fluidState);
             }

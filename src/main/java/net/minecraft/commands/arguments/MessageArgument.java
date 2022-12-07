@@ -4,11 +4,9 @@ import com.google.common.collect.Lists;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.logging.LogUtils;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
@@ -16,20 +14,15 @@ import net.minecraft.commands.CommandSigningContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
-import net.minecraft.network.chat.ChatDecorator;
-import net.minecraft.network.chat.ChatMessageContent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.FilteredText;
-import net.minecraft.server.players.PlayerList;
-import org.slf4j.Logger;
 
 public class MessageArgument implements SignedArgument<MessageArgument.Message> {
     private static final Collection<String> EXAMPLES = Arrays.asList("Hello world!", "foo", "@e", "Hello @p :)");
-    private static final Logger LOGGER = LogUtils.getLogger();
 
     public static MessageArgument message() {
         return new MessageArgument();
@@ -40,17 +33,41 @@ public class MessageArgument implements SignedArgument<MessageArgument.Message> 
         return message.resolveComponent(context.getSource());
     }
 
-    public static MessageArgument.ChatMessage getChatMessage(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-        MessageArgument.Message message = context.getArgument(name, MessageArgument.Message.class);
-        Component component = message.resolveComponent(context.getSource());
-        CommandSigningContext commandSigningContext = context.getSource().getSigningContext();
-        PlayerChatMessage playerChatMessage = commandSigningContext.getArgument(name);
-        if (playerChatMessage == null) {
-            ChatMessageContent chatMessageContent = new ChatMessageContent(message.text, component);
-            return new MessageArgument.ChatMessage(PlayerChatMessage.system(chatMessageContent));
+    public static void resolveChatMessage(CommandContext<CommandSourceStack> context, String key, Consumer<PlayerChatMessage> callback) throws CommandSyntaxException {
+        MessageArgument.Message message = context.getArgument(key, MessageArgument.Message.class);
+        CommandSourceStack commandSourceStack = context.getSource();
+        Component component = message.resolveComponent(commandSourceStack);
+        CommandSigningContext commandSigningContext = commandSourceStack.getSigningContext();
+        PlayerChatMessage playerChatMessage = commandSigningContext.getArgument(key);
+        if (playerChatMessage != null) {
+            resolveSignedMessage(callback, commandSourceStack, playerChatMessage.withUnsignedContent(component));
         } else {
-            return new MessageArgument.ChatMessage(ChatDecorator.attachIfNotDecorated(playerChatMessage, component));
+            resolveDisguisedMessage(callback, commandSourceStack, PlayerChatMessage.system(message.text).withUnsignedContent(component));
         }
+    }
+
+    private static void resolveSignedMessage(Consumer<PlayerChatMessage> callback, CommandSourceStack source, PlayerChatMessage message) {
+        MinecraftServer minecraftServer = source.getServer();
+        CompletableFuture<FilteredText> completableFuture = filterPlainText(source, message);
+        CompletableFuture<Component> completableFuture2 = minecraftServer.getChatDecorator().decorate(source.getPlayer(), message.decoratedContent());
+        source.getChatMessageChainer().append(executor -> CompletableFuture.allOf(completableFuture, completableFuture2).thenAcceptAsync(void_ -> {
+            PlayerChatMessage playerChatMessage2 = message.withUnsignedContent(completableFuture2.join()).filter(completableFuture.join().mask());
+            callback.accept(playerChatMessage2);
+        }, executor));
+    }
+
+    private static void resolveDisguisedMessage(Consumer<PlayerChatMessage> callback, CommandSourceStack source, PlayerChatMessage message) {
+        MinecraftServer minecraftServer = source.getServer();
+        CompletableFuture<Component> completableFuture = minecraftServer.getChatDecorator().decorate(source.getPlayer(), message.decoratedContent());
+        source.getChatMessageChainer()
+            .append(executor -> completableFuture.thenAcceptAsync(component -> callback.accept(message.withUnsignedContent(component)), executor));
+    }
+
+    private static CompletableFuture<FilteredText> filterPlainText(CommandSourceStack source, PlayerChatMessage message) {
+        ServerPlayer serverPlayer = source.getPlayer();
+        return serverPlayer != null && message.hasSignatureFrom(serverPlayer.getUUID())
+            ? serverPlayer.getTextFilter().processStreamMessage(message.signedContent())
+            : CompletableFuture.completedFuture(FilteredText.passThrough(message.signedContent()));
     }
 
     public MessageArgument.Message parse(StringReader reader) throws CommandSyntaxException {
@@ -60,56 +77,6 @@ public class MessageArgument implements SignedArgument<MessageArgument.Message> 
     @Override
     public Collection<String> getExamples() {
         return EXAMPLES;
-    }
-
-    public String getSignableText(MessageArgument.Message argument) {
-        return argument.getText();
-    }
-
-    public CompletableFuture<Component> resolvePreview(CommandSourceStack source, MessageArgument.Message message) throws CommandSyntaxException {
-        return message.resolveDecoratedComponent(source);
-    }
-
-    @Override
-    public Class<MessageArgument.Message> getValueType() {
-        return MessageArgument.Message.class;
-    }
-
-    static void logResolutionFailure(CommandSourceStack source, CompletableFuture<?> completableFuture) {
-        completableFuture.exceptionally(throwable -> {
-            LOGGER.error("Encountered unexpected exception while resolving chat message argument from '{}'", source.getDisplayName().getString(), throwable);
-            return null;
-        });
-    }
-
-    public record ChatMessage(PlayerChatMessage signedArgument) {
-        public void resolve(CommandSourceStack source, Consumer<PlayerChatMessage> messageConsumer) {
-            MinecraftServer minecraftServer = source.getServer();
-            source.getChatMessageChainer().append(() -> {
-                CompletableFuture<FilteredText> completableFuture = this.filterPlainText(source, this.signedArgument.signedContent().plain());
-                CompletableFuture<PlayerChatMessage> completableFuture2 = minecraftServer.getChatDecorator().decorate(source.getPlayer(), this.signedArgument);
-                return CompletableFuture.allOf(completableFuture, completableFuture2).thenAcceptAsync(void_ -> {
-                    PlayerChatMessage playerChatMessage = completableFuture2.join().filter(completableFuture.join().mask());
-                    messageConsumer.accept(playerChatMessage);
-                }, minecraftServer);
-            });
-        }
-
-        private CompletableFuture<FilteredText> filterPlainText(CommandSourceStack source, String message) {
-            ServerPlayer serverPlayer = source.getPlayer();
-            return serverPlayer != null && this.signedArgument.hasSignatureFrom(serverPlayer.getUUID())
-                ? serverPlayer.getTextFilter().processStreamMessage(message)
-                : CompletableFuture.completedFuture(FilteredText.passThrough(message));
-        }
-
-        public void consume(CommandSourceStack source) {
-            if (!this.signedArgument.signer().isSystem()) {
-                this.resolve(source, playerChatMessage -> {
-                    PlayerList playerList = source.getServer().getPlayerList();
-                    playerList.broadcastMessageHeader(playerChatMessage, Set.of());
-                });
-            }
-        }
     }
 
     public static class Message {
@@ -127,13 +94,6 @@ public class MessageArgument implements SignedArgument<MessageArgument.Message> 
 
         public MessageArgument.Part[] getParts() {
             return this.parts;
-        }
-
-        CompletableFuture<Component> resolveDecoratedComponent(CommandSourceStack source) throws CommandSyntaxException {
-            Component component = this.resolveComponent(source);
-            CompletableFuture<Component> completableFuture = source.getServer().getChatDecorator().decorate(source.getPlayer(), component);
-            MessageArgument.logResolutionFailure(source, completableFuture);
-            return completableFuture;
         }
 
         Component resolveComponent(CommandSourceStack source) throws CommandSyntaxException {

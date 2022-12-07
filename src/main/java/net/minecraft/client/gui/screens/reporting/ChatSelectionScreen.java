@@ -46,9 +46,7 @@ public class ChatSelectionScreen extends Screen {
     private ChatSelectionScreen.ChatSelectionList chatSelectionList;
     final ChatReportBuilder report;
     private final Consumer<ChatReportBuilder> onSelected;
-    private ChatSelectionLogFiller<LoggedChatMessage.Player> chatLogFiller;
-    @Nullable
-    private List<FormattedCharSequence> tooltip;
+    private ChatSelectionLogFiller chatLogFiller;
 
     public ChatSelectionScreen(@Nullable Screen lastScreen, ReportingContext reportingContext, ChatReportBuilder report, Consumer<ChatReportBuilder> onSelected) {
         super(TITLE);
@@ -60,18 +58,18 @@ public class ChatSelectionScreen extends Screen {
 
     @Override
     protected void init() {
-        this.chatLogFiller = new ChatSelectionLogFiller<>(this.reportingContext.chatLog(), this::canReport, LoggedChatMessage.Player.class);
+        this.chatLogFiller = new ChatSelectionLogFiller(this.reportingContext, this::canReport);
         this.contextInfoLabel = MultiLineLabel.create(this.font, CONTEXT_INFO, this.width - 16);
         this.chatSelectionList = new ChatSelectionScreen.ChatSelectionList(this.minecraft, (this.contextInfoLabel.getLineCount() + 1) * 9);
         this.chatSelectionList.setRenderBackground(false);
         this.addWidget(this.chatSelectionList);
-        this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 32, 150, 20, CommonComponents.GUI_BACK, button -> this.onClose()));
-        this.confirmSelectedButton = this.addRenderableWidget(
-            new Button(this.width / 2 - 155 + 160, this.height - 32, 150, 20, CommonComponents.GUI_DONE, button -> {
-                this.onSelected.accept(this.report);
-                this.onClose();
-            })
+        this.addRenderableWidget(
+            Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).bounds(this.width / 2 - 155, this.height - 32, 150, 20).build()
         );
+        this.confirmSelectedButton = this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> {
+            this.onSelected.accept(this.report);
+            this.onClose();
+        }).bounds(this.width / 2 - 155 + 160, this.height - 32, 150, 20).build());
         this.updateConfirmSelectedButton();
         this.extendLog();
         this.chatSelectionList.setScrollAmount(this.chatSelectionList.getMaxScroll());
@@ -106,10 +104,6 @@ public class ChatSelectionScreen extends Screen {
         drawCenteredString(poseStack, this.font, component, this.width / 2, 16 + 9 * 3 / 2, 10526880);
         this.contextInfoLabel.renderCentered(poseStack, this.width / 2, this.chatSelectionList.getFooterTop());
         super.render(poseStack, mouseX, mouseY, partialTick);
-        if (this.tooltip != null) {
-            this.renderTooltip(poseStack, this.tooltip, mouseX, mouseY);
-            this.tooltip = null;
-        }
     }
 
     @Override
@@ -122,14 +116,8 @@ public class ChatSelectionScreen extends Screen {
         return CommonComponents.joinForNarration(super.getNarrationMessage(), CONTEXT_INFO);
     }
 
-    void setTooltip(@Nullable List<FormattedCharSequence> tooltip) {
-        this.tooltip = tooltip;
-    }
-
     @Environment(EnvType.CLIENT)
-    public class ChatSelectionList
-        extends ObjectSelectionList<ChatSelectionScreen.ChatSelectionList.Entry>
-        implements ChatSelectionLogFiller.Output<LoggedChatMessage.Player> {
+    public class ChatSelectionList extends ObjectSelectionList<ChatSelectionScreen.ChatSelectionList.Entry> implements ChatSelectionLogFiller.Output {
         @Nullable
         private ChatSelectionScreen.ChatSelectionList.Heading previousHeading;
 
@@ -146,15 +134,16 @@ public class ChatSelectionScreen extends Screen {
             }
         }
 
-        public void acceptMessage(int chatId, LoggedChatMessage.Player loggedChatMessage) {
-            boolean bl = loggedChatMessage.canReport(ChatSelectionScreen.this.report.reportedProfileId());
-            ChatTrustLevel chatTrustLevel = loggedChatMessage.trustLevel();
-            GuiMessageTag guiMessageTag = chatTrustLevel.createTag(loggedChatMessage.message());
+        @Override
+        public void acceptMessage(int chatId, LoggedChatMessage.Player playerMessage) {
+            boolean bl = playerMessage.canReport(ChatSelectionScreen.this.report.reportedProfileId());
+            ChatTrustLevel chatTrustLevel = playerMessage.trustLevel();
+            GuiMessageTag guiMessageTag = chatTrustLevel.createTag(playerMessage.message());
             ChatSelectionScreen.ChatSelectionList.Entry entry = new ChatSelectionScreen.ChatSelectionList.MessageEntry(
-                chatId, loggedChatMessage.toContentComponent(), loggedChatMessage.toNarrationComponent(), guiMessageTag, bl, true
+                chatId, playerMessage.toContentComponent(), playerMessage.toNarrationComponent(), guiMessageTag, bl, true
             );
             this.addEntryToTop(entry);
-            this.updateHeading(loggedChatMessage, bl);
+            this.updateHeading(playerMessage, bl);
         }
 
         private void updateHeading(LoggedChatMessage.Player loggedPlayerChatMessage, boolean canReport) {
@@ -305,7 +294,7 @@ public class ChatSelectionScreen extends Screen {
 
         @Environment(EnvType.CLIENT)
         public class MessageEntry extends ChatSelectionScreen.ChatSelectionList.Entry {
-            private static final ResourceLocation CHECKMARK_TEXTURE = new ResourceLocation("realms", "textures/gui/realms/checkmark.png");
+            private static final ResourceLocation CHECKMARK_TEXTURE = new ResourceLocation("minecraft", "textures/gui/checkmark.png");
             private static final int CHECKMARK_WIDTH = 9;
             private static final int CHECKMARK_HEIGHT = 8;
             private static final int INDENT_AMOUNT = 11;
@@ -357,7 +346,7 @@ public class ChatSelectionScreen extends Screen {
                     poseStack, ChatSelectionScreen.this.font, Language.getInstance().getVisualOrder(this.text), i, j, this.canReport ? -1 : -1593835521
                 );
                 if (this.hoverText != null && isMouseOver) {
-                    ChatSelectionScreen.this.setTooltip(this.hoverText);
+                    ChatSelectionScreen.this.setTooltipForNextRenderPass(this.hoverText);
                 }
 
                 int k = ChatSelectionScreen.this.font.width(this.text);
@@ -369,7 +358,7 @@ public class ChatSelectionScreen extends Screen {
                     int i = y + (height - this.tagIcon.height) / 2;
                     this.tagIcon.draw(poseStack, x, i);
                     if (this.tagHoverText != null && mouseX >= x && mouseX <= x + this.tagIcon.width && mouseY >= i && mouseY <= i + this.tagIcon.height) {
-                        ChatSelectionScreen.this.setTooltip(this.tagHoverText);
+                        ChatSelectionScreen.this.setTooltipForNextRenderPass(this.tagHoverText);
                     }
                 }
             }

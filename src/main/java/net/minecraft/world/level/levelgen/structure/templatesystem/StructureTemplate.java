@@ -16,6 +16,7 @@ import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.IdMapper;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
@@ -356,7 +357,7 @@ public class StructureTemplate {
         }
     }
 
-    public static void updateShapeAtEdge(LevelAccessor level, int i, DiscreteVoxelShape shape, int x, int y, int z) {
+    public static void updateShapeAtEdge(LevelAccessor level, int flags, DiscreteVoxelShape shape, int x, int y, int z) {
         shape.forAllFaces((direction, m, n, o) -> {
             BlockPos blockPos = new BlockPos(x + m, y + n, z + o);
             BlockPos blockPos2 = blockPos.relative(direction);
@@ -364,12 +365,12 @@ public class StructureTemplate {
             BlockState blockState2 = level.getBlockState(blockPos2);
             BlockState blockState3 = blockState.updateShape(direction, blockState2, level, blockPos, blockPos2);
             if (blockState != blockState3) {
-                level.setBlock(blockPos, blockState3, i & -2);
+                level.setBlock(blockPos, blockState3, flags & -2);
             }
 
             BlockState blockState4 = blockState2.updateShape(direction.getOpposite(), blockState3, level, blockPos2, blockPos);
             if (blockState2 != blockState4) {
-                level.setBlock(blockPos2, blockState4, i & -2);
+                level.setBlock(blockPos2, blockState4, flags & -2);
             }
         });
     }
@@ -641,7 +642,7 @@ public class StructureTemplate {
         return tag;
     }
 
-    public void load(CompoundTag tag) {
+    public void load(HolderGetter<Block> blockGetter, CompoundTag tag) {
         this.palettes.clear();
         this.entityInfoList.clear();
         ListTag listTag = tag.getList("size", 3);
@@ -651,10 +652,10 @@ public class StructureTemplate {
             ListTag listTag3 = tag.getList("palettes", 9);
 
             for (int i = 0; i < listTag3.size(); i++) {
-                this.loadPalette(listTag3.getList(i), listTag2);
+                this.loadPalette(blockGetter, listTag3.getList(i), listTag2);
             }
         } else {
-            this.loadPalette(tag.getList("palette", 10), listTag2);
+            this.loadPalette(blockGetter, tag.getList("palette", 10), listTag2);
         }
 
         ListTag listTag4 = tag.getList("entities", 10);
@@ -672,11 +673,11 @@ public class StructureTemplate {
         }
     }
 
-    private void loadPalette(ListTag paletteTag, ListTag blocksTag) {
+    private void loadPalette(HolderGetter<Block> blockGetter, ListTag paletteTag, ListTag blocksTag) {
         StructureTemplate.SimplePalette simplePalette = new StructureTemplate.SimplePalette();
 
         for (int i = 0; i < paletteTag.size(); i++) {
-            simplePalette.addMapping(NbtUtils.readBlockState(paletteTag.getCompound(i)), i);
+            simplePalette.addMapping(NbtUtils.readBlockState(blockGetter, paletteTag.getCompound(i)), i);
         }
 
         List<StructureTemplate.StructureBlockInfo> list = Lists.newArrayList();

@@ -21,11 +21,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexMultiConsumer;
 import com.mojang.logging.LogUtils;
-import com.mojang.math.Matrix3f;
-import com.mojang.math.Matrix4f;
-import com.mojang.math.Vector3d;
-import com.mojang.math.Vector3f;
-import com.mojang.math.Vector4f;
+import com.mojang.math.Axis;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
@@ -78,13 +74,13 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SculkChargeParticleOptions;
 import net.minecraft.core.particles.ShriekParticleOption;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.BlockDestructionProgress;
@@ -137,6 +133,10 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Vector3d;
+import org.joml.Vector4f;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -549,7 +549,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     .getResourceManager()
                     .listPacks()
                     .findFirst()
-                    .map(levelRenderer -> Component.literal(levelRenderer.getName()))
+                    .map(levelRenderer -> Component.literal(levelRenderer.packId()))
                     .orElse(null);
                 this.minecraft.options.graphicsMode().set(GraphicsStatus.FANCY);
                 this.minecraft.clearResourcePacksOnError(transparencyShaderException, component);
@@ -1118,10 +1118,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         return !ChunkMap.isChunkInRange(k, l, i, j, this.lastViewDistance - 2);
     }
 
-    private void captureFrustum(Matrix4f viewMatrix, Matrix4f projectionMatrix, double camX, double camY, double camZ, Frustum frustum) {
-        this.capturedFrustum = frustum;
-        Matrix4f matrix4f = projectionMatrix.copy();
-        matrix4f.multiply(viewMatrix);
+    private void captureFrustum(Matrix4f viewMatrix, Matrix4f projectionMatrix, double camX, double camY, double camZ, Frustum capturedFrustrum) {
+        this.capturedFrustum = capturedFrustrum;
+        Matrix4f matrix4f = new Matrix4f(projectionMatrix);
+        matrix4f.mul(viewMatrix);
         matrix4f.invert();
         this.frustumPos.x = camX;
         this.frustumPos.y = camY;
@@ -1136,8 +1136,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         this.frustumPoints[7] = new Vector4f(-1.0F, 1.0F, 1.0F, 1.0F);
 
         for (int i = 0; i < 8; i++) {
-            this.frustumPoints[i].transform(matrix4f);
-            this.frustumPoints[i].perspectiveDivide();
+            matrix4f.transform(this.frustumPoints[i]);
+            this.frustumPoints[i].div(this.frustumPoints[i].w());
         }
     }
 
@@ -1299,7 +1299,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         if (n >= 0) {
                             PoseStack.Pose pose = poseStack.last();
                             VertexConsumer vertexConsumer = new SheetedDecalTextureGenerator(
-                                this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(n)), pose.pose(), pose.normal()
+                                this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(n)), pose.pose(), pose.normal(), 1.0F
                             );
                             multiBufferSource3 = renderType -> {
                                 VertexConsumer vertexConsumer2x = bufferSource.getBuffer(renderType);
@@ -1333,6 +1333,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         bufferSource.endBatch(Sheets.bedSheet());
         bufferSource.endBatch(Sheets.shulkerBoxSheet());
         bufferSource.endBatch(Sheets.signSheet());
+        bufferSource.endBatch(Sheets.hangingSignSheet());
         bufferSource.endBatch(Sheets.chestSheet());
         this.renderBuffers.outlineBufferSource().endOutlineBatch();
         if (bl4) {
@@ -1355,7 +1356,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     poseStack.translate(blockPos4.getX() - d, blockPos4.getY() - e, blockPos4.getZ() - f);
                     PoseStack.Pose pose2 = poseStack.last();
                     VertexConsumer vertexConsumer2 = new SheetedDecalTextureGenerator(
-                        this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(q)), pose2.pose(), pose2.normal()
+                        this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(q)), pose2.pose(), pose2.normal(), 1.0F
                     );
                     this.minecraft
                         .getBlockRenderer()
@@ -1589,7 +1590,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
 
         if (uniform != null) {
-            uniform.set(Vector3f.ZERO);
+            uniform.set(0.0F, 0.0F, 0.0F);
         }
 
         shaderInstance.clear();
@@ -1845,23 +1846,23 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         for (int i = 0; i < 6; i++) {
             poseStack.pushPose();
             if (i == 1) {
-                poseStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+                poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
             }
 
             if (i == 2) {
-                poseStack.mulPose(Vector3f.XP.rotationDegrees(-90.0F));
+                poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
             }
 
             if (i == 3) {
-                poseStack.mulPose(Vector3f.XP.rotationDegrees(180.0F));
+                poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
             }
 
             if (i == 4) {
-                poseStack.mulPose(Vector3f.ZP.rotationDegrees(90.0F));
+                poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
             }
 
             if (i == 5) {
-                poseStack.mulPose(Vector3f.ZP.rotationDegrees(-90.0F));
+                poseStack.mulPose(Axis.ZP.rotationDegrees(-90.0F));
             }
 
             Matrix4f matrix4f = poseStack.last().pose();
@@ -1879,9 +1880,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         RenderSystem.disableBlend();
     }
 
-    public void renderSky(PoseStack poseStack, Matrix4f projectionMatrix, float partialTick, Camera camera, boolean bl, Runnable skyFogSetup) {
+    public void renderSky(PoseStack poseStack, Matrix4f projectionMatrix, float partialTick, Camera camera, boolean isFoggy, Runnable skyFogSetup) {
         skyFogSetup.run();
-        if (!bl) {
+        if (!isFoggy) {
             FogType fogType = camera.getFluidInCamera();
             if (fogType != FogType.POWDER_SNOW && fogType != FogType.LAVA && !this.doesMobEffectBlockSky(camera)) {
                 if (this.minecraft.level.effects().skyType() == DimensionSpecialEffects.SkyType.END) {
@@ -1908,10 +1909,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         RenderSystem.disableTexture();
                         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                         poseStack.pushPose();
-                        poseStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+                        poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
                         float i = Mth.sin(this.level.getSunAngle(partialTick)) < 0.0F ? 180.0F : 0.0F;
-                        poseStack.mulPose(Vector3f.ZP.rotationDegrees(i));
-                        poseStack.mulPose(Vector3f.ZP.rotationDegrees(90.0F));
+                        poseStack.mulPose(Axis.ZP.rotationDegrees(i));
+                        poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
                         float j = fs[0];
                         float k = fs[1];
                         float l = fs[2];
@@ -1938,8 +1939,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     poseStack.pushPose();
                     float r = 1.0F - this.level.getRainLevel(partialTick);
                     RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, r);
-                    poseStack.mulPose(Vector3f.YP.rotationDegrees(-90.0F));
-                    poseStack.mulPose(Vector3f.XP.rotationDegrees(this.level.getTimeOfDay(partialTick) * 360.0F));
+                    poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
+                    poseStack.mulPose(Axis.XP.rotationDegrees(this.level.getTimeOfDay(partialTick) * 360.0F));
                     Matrix4f matrix4f2 = poseStack.last().pose();
                     float s = 30.0F;
                     RenderSystem.setShader(GameRenderer::getPositionTexShader);
@@ -1984,7 +1985,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     double d = this.minecraft.player.getEyePosition(partialTick).y - this.level.getLevelData().getHorizonHeight(this.level);
                     if (d < 0.0) {
                         poseStack.pushPose();
-                        poseStack.translate(0.0, 12.0, 0.0);
+                        poseStack.translate(0.0F, 12.0F, 0.0F);
                         this.darkBuffer.bind();
                         this.darkBuffer.drawWithShader(poseStack.last().pose(), projectionMatrix, shaderInstance);
                         VertexBuffer.unbind();
@@ -2380,66 +2381,67 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             RenderSystem.enablePolygonOffset();
             RenderSystem.disableCull();
             float m = (float)(Util.getMillis() % 3000L) / 3000.0F;
-            float n = 0.0F;
-            float o = 0.0F;
-            float p = (float)(h - Mth.frac(camera.getPosition().y));
+            float n = (float)(-Mth.frac(camera.getPosition().y * 0.5));
+            float o = n + (float)h;
             bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-            double q = Math.max(Mth.floor(g - d), worldBorder.getMinZ());
-            double r = Math.min(Mth.ceil(g + d), worldBorder.getMaxZ());
+            double p = Math.max(Mth.floor(g - d), worldBorder.getMinZ());
+            double q = Math.min(Mth.ceil(g + d), worldBorder.getMaxZ());
+            float r = (Mth.floor(p) & 1) * 0.5F;
             if (f > worldBorder.getMaxX() - d) {
-                float s = 0.0F;
+                float s = r;
 
-                for (double t = q; t < r; s += 0.5F) {
-                    double u = Math.min(1.0, r - t);
+                for (double t = p; t < q; s += 0.5F) {
+                    double u = Math.min(1.0, q - t);
                     float v = (float)u * 0.5F;
-                    bufferBuilder.vertex(worldBorder.getMaxX() - f, -h, t - g).uv(m - s, m + p).endVertex();
-                    bufferBuilder.vertex(worldBorder.getMaxX() - f, -h, t + u - g).uv(m - (v + s), m + p).endVertex();
-                    bufferBuilder.vertex(worldBorder.getMaxX() - f, h, t + u - g).uv(m - (v + s), m + 0.0F).endVertex();
-                    bufferBuilder.vertex(worldBorder.getMaxX() - f, h, t - g).uv(m - s, m + 0.0F).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMaxX() - f, -h, t - g).uv(m - s, m + o).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMaxX() - f, -h, t + u - g).uv(m - (v + s), m + o).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMaxX() - f, h, t + u - g).uv(m - (v + s), m + n).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMaxX() - f, h, t - g).uv(m - s, m + n).endVertex();
                     t++;
                 }
             }
 
             if (f < worldBorder.getMinX() + d) {
-                float w = 0.0F;
+                float w = r;
 
-                for (double x = q; x < r; w += 0.5F) {
-                    double y = Math.min(1.0, r - x);
+                for (double x = p; x < q; w += 0.5F) {
+                    double y = Math.min(1.0, q - x);
                     float z = (float)y * 0.5F;
-                    bufferBuilder.vertex(worldBorder.getMinX() - f, -h, x - g).uv(m + w, m + p).endVertex();
-                    bufferBuilder.vertex(worldBorder.getMinX() - f, -h, x + y - g).uv(m + z + w, m + p).endVertex();
-                    bufferBuilder.vertex(worldBorder.getMinX() - f, h, x + y - g).uv(m + z + w, m + 0.0F).endVertex();
-                    bufferBuilder.vertex(worldBorder.getMinX() - f, h, x - g).uv(m + w, m + 0.0F).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMinX() - f, -h, x - g).uv(m + w, m + o).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMinX() - f, -h, x + y - g).uv(m + z + w, m + o).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMinX() - f, h, x + y - g).uv(m + z + w, m + n).endVertex();
+                    bufferBuilder.vertex(worldBorder.getMinX() - f, h, x - g).uv(m + w, m + n).endVertex();
                     x++;
                 }
             }
 
-            q = Math.max(Mth.floor(f - d), worldBorder.getMinX());
-            r = Math.min(Mth.ceil(f + d), worldBorder.getMaxX());
+            p = Math.max(Mth.floor(f - d), worldBorder.getMinX());
+            q = Math.min(Mth.ceil(f + d), worldBorder.getMaxX());
+            r = (Mth.floor(p) & 1) * 0.5F;
             if (g > worldBorder.getMaxZ() - d) {
-                float ab = 0.0F;
+                float ab = r;
 
-                for (double bb = q; bb < r; ab += 0.5F) {
-                    double cb = Math.min(1.0, r - bb);
+                for (double bb = p; bb < q; ab += 0.5F) {
+                    double cb = Math.min(1.0, q - bb);
                     float db = (float)cb * 0.5F;
-                    bufferBuilder.vertex(bb - f, -h, worldBorder.getMaxZ() - g).uv(m + ab, m + p).endVertex();
-                    bufferBuilder.vertex(bb + cb - f, -h, worldBorder.getMaxZ() - g).uv(m + db + ab, m + p).endVertex();
-                    bufferBuilder.vertex(bb + cb - f, h, worldBorder.getMaxZ() - g).uv(m + db + ab, m + 0.0F).endVertex();
-                    bufferBuilder.vertex(bb - f, h, worldBorder.getMaxZ() - g).uv(m + ab, m + 0.0F).endVertex();
+                    bufferBuilder.vertex(bb - f, -h, worldBorder.getMaxZ() - g).uv(m + ab, m + o).endVertex();
+                    bufferBuilder.vertex(bb + cb - f, -h, worldBorder.getMaxZ() - g).uv(m + db + ab, m + o).endVertex();
+                    bufferBuilder.vertex(bb + cb - f, h, worldBorder.getMaxZ() - g).uv(m + db + ab, m + n).endVertex();
+                    bufferBuilder.vertex(bb - f, h, worldBorder.getMaxZ() - g).uv(m + ab, m + n).endVertex();
                     bb++;
                 }
             }
 
             if (g < worldBorder.getMinZ() + d) {
-                float eb = 0.0F;
+                float eb = r;
 
-                for (double fb = q; fb < r; eb += 0.5F) {
-                    double gb = Math.min(1.0, r - fb);
+                for (double fb = p; fb < q; eb += 0.5F) {
+                    double gb = Math.min(1.0, q - fb);
                     float hb = (float)gb * 0.5F;
-                    bufferBuilder.vertex(fb - f, -h, worldBorder.getMinZ() - g).uv(m - eb, m + p).endVertex();
-                    bufferBuilder.vertex(fb + gb - f, -h, worldBorder.getMinZ() - g).uv(m - (hb + eb), m + p).endVertex();
-                    bufferBuilder.vertex(fb + gb - f, h, worldBorder.getMinZ() - g).uv(m - (hb + eb), m + 0.0F).endVertex();
-                    bufferBuilder.vertex(fb - f, h, worldBorder.getMinZ() - g).uv(m - eb, m + 0.0F).endVertex();
+                    bufferBuilder.vertex(fb - f, -h, worldBorder.getMinZ() - g).uv(m - eb, m + o).endVertex();
+                    bufferBuilder.vertex(fb + gb - f, -h, worldBorder.getMinZ() - g).uv(m - (hb + eb), m + o).endVertex();
+                    bufferBuilder.vertex(fb + gb - f, h, worldBorder.getMinZ() - g).uv(m - (hb + eb), m + n).endVertex();
+                    bufferBuilder.vertex(fb - f, h, worldBorder.getMinZ() - g).uv(m - eb, m + n).endVertex();
                     fb++;
                 }
             }
@@ -2693,7 +2695,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 this.minecraft.gui.setNowPlaying(recordItem.getDisplayName());
             }
 
-            soundInstance = SimpleSoundInstance.forRecord(soundEvent, pos.getX(), pos.getY(), pos.getZ());
+            soundInstance = SimpleSoundInstance.forRecord(soundEvent, Vec3.atCenterOf(pos));
             this.playingRecords.put(pos, soundInstance);
             this.minecraft.getSoundManager().play(soundInstance);
         }
@@ -2730,7 +2732,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Exception while adding particle");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being added");
-            crashReportCategory.setDetail("ID", Registry.PARTICLE_TYPE.getKey(options.getType()));
+            crashReportCategory.setDetail("ID", BuiltInRegistries.PARTICLE_TYPE.getKey(options.getType()));
             crashReportCategory.setDetail("Parameters", options.writeToString());
             crashReportCategory.setDetail("Position", () -> CrashReportCategory.formatLocation(this.level, x, y, z));
             throw new ReportedException(crashReport);
@@ -2847,18 +2849,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             case 1004:
                 this.level.playLocalSound(pos, SoundEvents.FIREWORK_ROCKET_SHOOT, SoundSource.NEUTRAL, 1.0F, 1.2F, false);
                 break;
-            case 1005:
-                this.level.playLocalSound(pos, SoundEvents.IRON_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, randomSource.nextFloat() * 0.1F + 0.9F, false);
-                break;
-            case 1006:
-                this.level.playLocalSound(pos, SoundEvents.WOODEN_DOOR_OPEN, SoundSource.BLOCKS, 1.0F, randomSource.nextFloat() * 0.1F + 0.9F, false);
-                break;
-            case 1007:
-                this.level.playLocalSound(pos, SoundEvents.WOODEN_TRAPDOOR_OPEN, SoundSource.BLOCKS, 1.0F, randomSource.nextFloat() * 0.1F + 0.9F, false);
-                break;
-            case 1008:
-                this.level.playLocalSound(pos, SoundEvents.FENCE_GATE_OPEN, SoundSource.BLOCKS, 1.0F, randomSource.nextFloat() * 0.1F + 0.9F, false);
-                break;
             case 1009:
                 if (data == 0) {
                     this.level
@@ -2888,18 +2878,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 } else {
                     this.playStreamingMusic(null, pos);
                 }
-                break;
-            case 1011:
-                this.level.playLocalSound(pos, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0F, randomSource.nextFloat() * 0.1F + 0.9F, false);
-                break;
-            case 1012:
-                this.level.playLocalSound(pos, SoundEvents.WOODEN_DOOR_CLOSE, SoundSource.BLOCKS, 1.0F, randomSource.nextFloat() * 0.1F + 0.9F, false);
-                break;
-            case 1013:
-                this.level.playLocalSound(pos, SoundEvents.WOODEN_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1.0F, randomSource.nextFloat() * 0.1F + 0.9F, false);
-                break;
-            case 1014:
-                this.level.playLocalSound(pos, SoundEvents.FENCE_GATE_CLOSE, SoundSource.BLOCKS, 1.0F, randomSource.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1015:
                 this.level
@@ -3025,12 +3003,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 break;
             case 1035:
                 this.level.playLocalSound(pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0F, 1.0F, false);
-                break;
-            case 1036:
-                this.level.playLocalSound(pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1.0F, randomSource.nextFloat() * 0.1F + 0.9F, false);
-                break;
-            case 1037:
-                this.level.playLocalSound(pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 1.0F, randomSource.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1039:
                 this.level.playLocalSound(pos, SoundEvents.PHANTOM_BITE, SoundSource.HOSTILE, 0.3F, this.level.random.nextFloat() * 0.1F + 0.9F, false);
@@ -3552,10 +3524,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
 
         @Override
-        public boolean equals(Object object) {
-            return !(object instanceof LevelRenderer.RenderChunkInfo renderChunkInfo)
-                ? false
-                : this.chunk.getOrigin().equals(renderChunkInfo.chunk.getOrigin());
+        public boolean equals(Object other) {
+            return !(other instanceof LevelRenderer.RenderChunkInfo renderChunkInfo) ? false : this.chunk.getOrigin().equals(renderChunkInfo.chunk.getOrigin());
         }
     }
 

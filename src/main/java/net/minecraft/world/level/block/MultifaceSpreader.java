@@ -115,14 +115,14 @@ public class MultifaceSpreader {
             return this.block.getStateForPlacement(currentState, level, pos, lookingDirection);
         }
 
-        protected boolean stateCanBeReplaced(BlockGetter level, BlockPos blockPos, BlockPos blockPos2, Direction direction, BlockState blockState) {
-            return blockState.isAir() || blockState.is(this.block) || blockState.is(Blocks.WATER) && blockState.getFluidState().isSource();
+        protected boolean stateCanBeReplaced(BlockGetter level, BlockPos blockPos, BlockPos blockPos2, Direction direction, BlockState state) {
+            return state.isAir() || state.is(this.block) || state.is(Blocks.WATER) && state.getFluidState().isSource();
         }
 
         @Override
-        public boolean canSpreadInto(BlockGetter level, BlockPos blockPos, MultifaceSpreader.SpreadPos spreadPos) {
+        public boolean canSpreadInto(BlockGetter level, BlockPos pos, MultifaceSpreader.SpreadPos spreadPos) {
             BlockState blockState = level.getBlockState(spreadPos.pos());
-            return this.stateCanBeReplaced(level, blockPos, spreadPos.pos(), spreadPos.face(), blockState)
+            return this.stateCanBeReplaced(level, pos, spreadPos.pos(), spreadPos.face(), blockState)
                 && this.block.isValidStateForPlacement(level, blockState, spreadPos.pos(), spreadPos.face());
         }
     }
@@ -131,7 +131,7 @@ public class MultifaceSpreader {
         @Nullable
         BlockState getStateForPlacement(BlockState currentState, BlockGetter level, BlockPos pos, Direction lookingDirection);
 
-        boolean canSpreadInto(BlockGetter level, BlockPos blockPos, MultifaceSpreader.SpreadPos spreadPos);
+        boolean canSpreadInto(BlockGetter level, BlockPos pos, MultifaceSpreader.SpreadPos spreadPos);
 
         default MultifaceSpreader.SpreadType[] getSpreadTypes() {
             return MultifaceSpreader.DEFAULT_SPREAD_ORDER;
@@ -168,7 +168,7 @@ public class MultifaceSpreader {
 
     @FunctionalInterface
     public interface SpreadPredicate {
-        boolean test(BlockGetter blockGetter, BlockPos blockPos, MultifaceSpreader.SpreadPos spreadPos);
+        boolean test(BlockGetter level, BlockPos pos, MultifaceSpreader.SpreadPos spreadPos);
     }
 
     public enum SpreadType {

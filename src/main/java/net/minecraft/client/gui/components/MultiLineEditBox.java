@@ -7,7 +7,6 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.math.Matrix4f;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,6 +18,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
+import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class MultiLineEditBox extends AbstractScrollWidget {
@@ -61,8 +61,8 @@ public class MultiLineEditBox extends AbstractScrollWidget {
     }
 
     @Override
-    public void updateNarration(NarrationElementOutput narrationElementOutput) {
-        narrationElementOutput.add(NarratedElementType.TITLE, Component.translatable("narration.edit_box", this.getValue()));
+    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
+        narrationElementOutput.add(NarratedElementType.TITLE, Component.translatable("gui.narrate.editBox", this.getMessage(), this.getValue()));
     }
 
     @Override
@@ -112,20 +112,22 @@ public class MultiLineEditBox extends AbstractScrollWidget {
         String string = this.textField.value();
         if (string.isEmpty() && !this.isFocused()) {
             this.font
-                .drawWordWrap(this.placeholder, this.x + this.innerPadding(), this.y + this.innerPadding(), this.width - this.totalInnerPadding(), -857677600);
+                .drawWordWrap(
+                    this.placeholder, this.getX() + this.innerPadding(), this.getY() + this.innerPadding(), this.width - this.totalInnerPadding(), -857677600
+                );
         } else {
             int i = this.textField.cursor();
             boolean bl = this.isFocused() && this.frame / 6 % 2 == 0;
             boolean bl2 = i < string.length();
             int j = 0;
             int k = 0;
-            int l = this.y + this.innerPadding();
+            int l = this.getY() + this.innerPadding();
 
             for (MultilineTextField.StringView stringView : this.textField.iterateLines()) {
                 boolean bl3 = this.withinContentAreaTopBottom(l, l + 9);
                 if (bl && bl2 && i >= stringView.beginIndex() && i <= stringView.endIndex()) {
                     if (bl3) {
-                        j = this.font.drawShadow(poseStack, string.substring(stringView.beginIndex(), i), this.x + this.innerPadding(), l, -2039584) - 1;
+                        j = this.font.drawShadow(poseStack, string.substring(stringView.beginIndex(), i), this.getX() + this.innerPadding(), l, -2039584) - 1;
                         GuiComponent.fill(poseStack, j, l - 1, j + 1, l + 1 + 9, -3092272);
                         this.font.drawShadow(poseStack, string.substring(i, stringView.endIndex()), j, l, -2039584);
                     }
@@ -133,7 +135,7 @@ public class MultiLineEditBox extends AbstractScrollWidget {
                     if (bl3) {
                         j = this.font
                                 .drawShadow(
-                                    poseStack, string.substring(stringView.beginIndex(), stringView.endIndex()), this.x + this.innerPadding(), l, -2039584
+                                    poseStack, string.substring(stringView.beginIndex(), stringView.endIndex()), this.getX() + this.innerPadding(), l, -2039584
                                 )
                             - 1;
                     }
@@ -150,8 +152,8 @@ public class MultiLineEditBox extends AbstractScrollWidget {
 
             if (this.textField.hasSelection()) {
                 MultilineTextField.StringView stringView2 = this.textField.getSelected();
-                int m = this.x + this.innerPadding();
-                l = this.y + this.innerPadding();
+                int m = this.getX() + this.innerPadding();
+                l = this.getY() + this.innerPadding();
 
                 for (MultilineTextField.StringView stringView3 : this.textField.iterateLines()) {
                     if (stringView2.beginIndex() > stringView3.endIndex()) {
@@ -186,7 +188,7 @@ public class MultiLineEditBox extends AbstractScrollWidget {
         if (this.textField.hasCharacterLimit()) {
             int i = this.textField.characterLimit();
             Component component = Component.translatable("gui.multiLineEditBox.character_limit", this.textField.value().length(), i);
-            drawString(poseStack, this.font, component, this.x + this.width - this.font.width(component), this.y + this.height + 4, 10526880);
+            drawString(poseStack, this.font, component, this.getX() + this.width - this.font.width(component), this.getY() + this.height + 4, 10526880);
         }
     }
 
@@ -245,8 +247,8 @@ public class MultiLineEditBox extends AbstractScrollWidget {
     }
 
     private void seekCursorScreen(double mouseX, double mouseY) {
-        double d = mouseX - this.x - this.innerPadding();
-        double e = mouseY - this.y - this.innerPadding() + this.scrollAmount();
+        double d = mouseX - this.getX() - this.innerPadding();
+        double e = mouseY - this.getY() - this.innerPadding() + this.scrollAmount();
         this.textField.seekCursorToPoint(d, e);
     }
 }

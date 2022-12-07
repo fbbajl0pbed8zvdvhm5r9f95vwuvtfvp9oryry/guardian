@@ -53,7 +53,7 @@ public class FallingBlock extends Block implements Fallable {
 
     public static boolean isFree(BlockState state) {
         Material material = state.getMaterial();
-        return state.isAir() || state.is(BlockTags.FIRE) || material.isLiquid() || material.isReplaceable();
+        return state.isAir() || state.is(BlockTags.FIRE) || material.isLiquid() || state.canBeReplaced();
     }
 
     /**

@@ -3,7 +3,7 @@ package net.minecraft.world.inventory;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.sounds.SoundEvents;
@@ -96,7 +96,7 @@ public class LoomMenu extends AbstractContainerMenu {
                 access.execute((level, blockPos) -> {
                     long l = level.getGameTime();
                     if (LoomMenu.this.lastSoundTime != l) {
-                        level.playSound(null, blockPos, SoundEvents.UI_LOOM_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
+                        level.playSound((Player)null, blockPos, SoundEvents.UI_LOOM_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
                         LoomMenu.this.lastSoundTime = l;
                     }
                 });
@@ -139,18 +139,18 @@ public class LoomMenu extends AbstractContainerMenu {
         }
     }
 
-    private List<Holder<BannerPattern>> getSelectablePatterns(ItemStack itemStack) {
-        if (itemStack.isEmpty()) {
-            return Registry.BANNER_PATTERN.getTag(BannerPatternTags.NO_ITEM_REQUIRED).map(ImmutableList::copyOf).orElse(ImmutableList.of());
+    private List<Holder<BannerPattern>> getSelectablePatterns(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return BuiltInRegistries.BANNER_PATTERN.getTag(BannerPatternTags.NO_ITEM_REQUIRED).map(ImmutableList::copyOf).orElse(ImmutableList.of());
         } else {
-            return itemStack.getItem() instanceof BannerPatternItem bannerPatternItem
-                ? Registry.BANNER_PATTERN.getTag(bannerPatternItem.getBannerPattern()).map(ImmutableList::copyOf).orElse(ImmutableList.of())
+            return stack.getItem() instanceof BannerPatternItem bannerPatternItem
+                ? BuiltInRegistries.BANNER_PATTERN.getTag(bannerPatternItem.getBannerPattern()).map(ImmutableList::copyOf).orElse(ImmutableList.of())
                 : List.of();
         }
     }
 
-    private boolean isValidPatternIndex(int i) {
-        return i >= 0 && i < this.selectablePatterns.size();
+    private boolean isValidPatternIndex(int index) {
+        return index >= 0 && index < this.selectablePatterns.size();
     }
 
     /**

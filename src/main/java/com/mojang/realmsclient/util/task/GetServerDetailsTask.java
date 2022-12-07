@@ -118,7 +118,7 @@ public class GetServerDetailsTask extends LongRunningTask {
             try {
                 if (bl) {
                     this.scheduleResourcePackDownload(serverAddress).thenRun(() -> setScreen(function.apply(serverAddress))).exceptionally(throwable -> {
-                        Minecraft.getInstance().getClientPackSource().clearServerPack();
+                        Minecraft.getInstance().getDownloadedPackSource().clearServerPack();
                         LOGGER.error("Failed to download resource pack from {}", serverAddress, throwable);
                         setScreen(new RealmsGenericErrorScreen(Component.literal("Failed to download resource pack!"), this.lastScreen));
                         return null;
@@ -145,7 +145,7 @@ public class GetServerDetailsTask extends LongRunningTask {
     private CompletableFuture<?> scheduleResourcePackDownload(RealmsServerAddress serverAddress) {
         try {
             return Minecraft.getInstance()
-                .getClientPackSource()
+                .getDownloadedPackSource()
                 .downloadAndSelectResourcePack(new URL(serverAddress.resourcePackUrl), serverAddress.resourcePackHash, false);
         } catch (Exception exception) {
             CompletableFuture<Void> completableFuture = new CompletableFuture<>();

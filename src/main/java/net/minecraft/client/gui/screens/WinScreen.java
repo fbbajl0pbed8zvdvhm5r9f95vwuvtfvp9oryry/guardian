@@ -247,7 +247,7 @@ public class WinScreen extends Screen {
         int j = this.height + 50;
         float f = -this.scroll;
         poseStack.pushPose();
-        poseStack.translate(0.0, f, 0.0);
+        poseStack.translate(0.0F, f, 0.0F);
         RenderSystem.setShaderTexture(0, LOGO_LOCATION);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableBlend();
@@ -264,7 +264,7 @@ public class WinScreen extends Screen {
             if (l == this.lines.size() - 1) {
                 float g = k + f - (this.height / 2 - 6);
                 if (g < 0.0F) {
-                    poseStack.translate(0.0, -g, 0.0);
+                    poseStack.translate(0.0F, -g, 0.0F);
                 }
             }
 

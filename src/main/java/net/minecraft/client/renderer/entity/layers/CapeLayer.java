@@ -2,7 +2,7 @@ package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.PlayerModel;
@@ -42,7 +42,7 @@ public class CapeLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
             ItemStack itemStack = livingEntity.getItemBySlot(EquipmentSlot.CHEST);
             if (!itemStack.is(Items.ELYTRA)) {
                 matrixStack.pushPose();
-                matrixStack.translate(0.0, 0.0, 0.125);
+                matrixStack.translate(0.0F, 0.0F, 0.125F);
                 double d = Mth.lerp(partialTicks, livingEntity.xCloakO, livingEntity.xCloak) - Mth.lerp(partialTicks, livingEntity.xo, livingEntity.getX());
                 double e = Mth.lerp(partialTicks, livingEntity.yCloakO, livingEntity.yCloak) - Mth.lerp(partialTicks, livingEntity.yo, livingEntity.getY());
                 double f = Mth.lerp(partialTicks, livingEntity.zCloakO, livingEntity.zCloak) - Mth.lerp(partialTicks, livingEntity.zo, livingEntity.getZ());
@@ -65,9 +65,9 @@ public class CapeLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
                     j += 25.0F;
                 }
 
-                matrixStack.mulPose(Vector3f.XP.rotationDegrees(6.0F + k / 2.0F + j));
-                matrixStack.mulPose(Vector3f.ZP.rotationDegrees(l / 2.0F));
-                matrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - l / 2.0F));
+                matrixStack.mulPose(Axis.XP.rotationDegrees(6.0F + k / 2.0F + j));
+                matrixStack.mulPose(Axis.ZP.rotationDegrees(l / 2.0F));
+                matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F - l / 2.0F));
                 VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entitySolid(livingEntity.getCloakTextureLocation()));
                 this.getParentModel().renderCloak(matrixStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
                 matrixStack.popPose();

@@ -5,7 +5,6 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,7 +13,7 @@ import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.item.ItemPropertyFunction;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.BlockModelRotation;
-import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,7 +31,7 @@ public class ItemOverrides {
         this.properties = new ResourceLocation[0];
     }
 
-    public ItemOverrides(ModelBakery bakery, BlockModel model, Function<ResourceLocation, UnbakedModel> modelGetter, List<ItemOverride> overrides) {
+    public ItemOverrides(ModelBaker baker, BlockModel model, List<ItemOverride> overrides) {
         this.properties = overrides.stream()
             .flatMap(ItemOverride::getPredicates)
             .map(ItemOverride.Predicate::getProperty)
@@ -48,7 +47,7 @@ public class ItemOverrides {
 
         for (int j = overrides.size() - 1; j >= 0; j--) {
             ItemOverride itemOverride = overrides.get(j);
-            BakedModel bakedModel = this.bakeModel(bakery, model, modelGetter, itemOverride);
+            BakedModel bakedModel = this.bakeModel(baker, model, itemOverride);
             ItemOverrides.PropertyMatcher[] propertyMatchers = itemOverride.getPredicates().map(override -> {
                 int i = object2IntMap.getInt(override.getProperty());
                 return new ItemOverrides.PropertyMatcher(i, override.getValue());
@@ -60,9 +59,9 @@ public class ItemOverrides {
     }
 
     @Nullable
-    private BakedModel bakeModel(ModelBakery bakery, BlockModel model, Function<ResourceLocation, UnbakedModel> modelGetter, ItemOverride override) {
-        UnbakedModel unbakedModel = modelGetter.apply(override.getModel());
-        return Objects.equals(unbakedModel, model) ? null : bakery.bake(override.getModel(), BlockModelRotation.X0_Y0);
+    private BakedModel bakeModel(ModelBaker baker, BlockModel model, ItemOverride override) {
+        UnbakedModel unbakedModel = baker.getModel(override.getModel());
+        return Objects.equals(unbakedModel, model) ? null : baker.bake(override.getModel(), BlockModelRotation.X0_Y0);
     }
 
     @Nullable

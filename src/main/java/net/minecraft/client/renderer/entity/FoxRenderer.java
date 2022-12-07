@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.FoxModel;
@@ -27,7 +27,7 @@ public class FoxRenderer extends MobRenderer<Fox, FoxModel<Fox>> {
         super.setupRotations(entityLiving, matrixStack, ageInTicks, rotationYaw, partialTicks);
         if (entityLiving.isPouncing() || entityLiving.isFaceplanted()) {
             float f = -Mth.lerp(partialTicks, entityLiving.xRotO, entityLiving.getXRot());
-            matrixStack.mulPose(Vector3f.XP.rotationDegrees(f));
+            matrixStack.mulPose(Axis.XP.rotationDegrees(f));
         }
     }
 
@@ -35,7 +35,7 @@ public class FoxRenderer extends MobRenderer<Fox, FoxModel<Fox>> {
      * Returns the location of an entity's texture.
      */
     public ResourceLocation getTextureLocation(Fox entity) {
-        if (entity.getFoxType() == Fox.Type.RED) {
+        if (entity.getVariant() == Fox.Type.RED) {
             return entity.isSleeping() ? RED_FOX_SLEEP_TEXTURE : RED_FOX_TEXTURE;
         } else {
             return entity.isSleeping() ? SNOW_FOX_SLEEP_TEXTURE : SNOW_FOX_TEXTURE;

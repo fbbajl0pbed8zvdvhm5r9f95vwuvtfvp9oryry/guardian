@@ -5,14 +5,15 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Encoder;
 import com.mojang.serialization.JsonOps;
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Optional;
-import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.biome.Biome;
@@ -22,32 +23,29 @@ import org.slf4j.Logger;
 public class BiomeParametersDumpReport implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final Path topPath;
+    private final CompletableFuture<HolderLookup.Provider> registries;
 
-    public BiomeParametersDumpReport(DataGenerator generator) {
-        this.topPath = generator.getOutputFolder(DataGenerator.Target.REPORTS).resolve("biome_parameters");
+    public BiomeParametersDumpReport(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+        this.topPath = output.getOutputFolder(PackOutput.Target.REPORTS).resolve("biome_parameters");
+        this.registries = registries;
     }
 
     @Override
-    public void run(CachedOutput output) {
-        RegistryAccess.Frozen frozen = RegistryAccess.BUILTIN.get();
-        DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, frozen);
-        Registry<Biome> registry = frozen.registryOrThrow(Registry.BIOME_REGISTRY);
-        MultiNoiseBiomeSource.Preset.getPresets().forEach(pair -> {
-            MultiNoiseBiomeSource multiNoiseBiomeSource = pair.getSecond().biomeSource(registry, false);
-            dumpValue(this.createPath(pair.getFirst()), output, dynamicOps, MultiNoiseBiomeSource.CODEC, multiNoiseBiomeSource);
+    public CompletableFuture<?> run(CachedOutput output) {
+        return this.registries.thenCompose(provider -> {
+            DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, provider);
+            HolderGetter<Biome> holderGetter = provider.lookupOrThrow(Registries.BIOME);
+            return CompletableFuture.allOf(MultiNoiseBiomeSource.Preset.getPresets().map(pair -> {
+                MultiNoiseBiomeSource multiNoiseBiomeSource = pair.getSecond().biomeSource(holderGetter, false);
+                return dumpValue(this.createPath(pair.getFirst()), output, dynamicOps, MultiNoiseBiomeSource.CODEC, multiNoiseBiomeSource);
+            }).toArray(CompletableFuture[]::new));
         });
     }
 
-    private static <E> void dumpValue(Path path, CachedOutput cachedOutput, DynamicOps<JsonElement> dynamicOps, Encoder<E> encoder, E object) {
-        try {
-            Optional<JsonElement> optional = encoder.encodeStart(dynamicOps, object)
-                .resultOrPartial(string -> LOGGER.error("Couldn't serialize element {}: {}", path, string));
-            if (optional.isPresent()) {
-                DataProvider.saveStable(cachedOutput, optional.get(), path);
-            }
-        } catch (IOException iOException) {
-            LOGGER.error("Couldn't save element {}", path, iOException);
-        }
+    private static <E> CompletableFuture<?> dumpValue(Path path, CachedOutput output, DynamicOps<JsonElement> ops, Encoder<E> encoder, E value) {
+        Optional<JsonElement> optional = encoder.encodeStart(ops, value)
+            .resultOrPartial(string -> LOGGER.error("Couldn't serialize element {}: {}", path, string));
+        return optional.isPresent() ? DataProvider.saveStable(output, optional.get(), path) : CompletableFuture.completedFuture(null);
     }
 
     private Path createPath(ResourceLocation location) {
@@ -58,7 +56,7 @@ public class BiomeParametersDumpReport implements DataProvider {
      * Gets a name for this provider, to use in logging.
      */
     @Override
-    public String getName() {
+    public final String getName() {
         return "Biome Parameters";
     }
 }

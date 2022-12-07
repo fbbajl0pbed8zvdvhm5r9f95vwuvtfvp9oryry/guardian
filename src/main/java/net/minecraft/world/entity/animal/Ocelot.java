@@ -237,6 +237,7 @@ public class Ocelot extends Animal {
         }
     }
 
+    @Nullable
     public Ocelot getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         return EntityType.OCELOT.create(level);
     }

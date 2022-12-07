@@ -18,18 +18,20 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.network.chat.ChatSender;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.OutgoingPlayerChatMessage;
+import net.minecraft.network.chat.OutgoingChatMessage;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.TaskChainer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
@@ -81,7 +83,7 @@ public class CommandSourceStack implements SharedSuggestionProvider {
             (context, success, result) -> {},
             EntityAnchorArgument.Anchor.FEET,
             CommandSigningContext.ANONYMOUS,
-            TaskChainer.IMMEDIATE
+            TaskChainer.immediate(server)
         );
     }
 
@@ -403,10 +405,6 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         return this.textName;
     }
 
-    public ChatSender asChatSender() {
-        return this.entity != null ? this.entity.asChatSender() : ChatSender.SYSTEM;
-    }
-
     @Override
     public boolean hasPermission(int level) {
         return this.permissionLevel >= level;
@@ -475,13 +473,13 @@ public class CommandSourceStack implements SharedSuggestionProvider {
         return receiver == serverPlayer ? false : serverPlayer != null && serverPlayer.isTextFilteringEnabled() || receiver.isTextFilteringEnabled();
     }
 
-    public void sendChatMessage(OutgoingPlayerChatMessage message, boolean shouldFilter, ChatType.Bound boundChatType) {
+    public void sendChatMessage(OutgoingChatMessage message, boolean shouldFilter, ChatType.Bound boundChatType) {
         if (!this.silent) {
             ServerPlayer serverPlayer = this.getPlayer();
             if (serverPlayer != null) {
                 serverPlayer.sendChatMessage(message, shouldFilter, boundChatType);
             } else {
-                this.source.sendSystemMessage(boundChatType.decorate(message.serverContent()));
+                this.source.sendSystemMessage(boundChatType.decorate(message.content()));
             }
         }
     }
@@ -545,8 +543,8 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     }
 
     @Override
-    public Collection<ResourceLocation> getAvailableSoundEvents() {
-        return Registry.SOUND_EVENT.keySet();
+    public Stream<ResourceLocation> getAvailableSounds() {
+        return BuiltInRegistries.SOUND_EVENT.stream().map(SoundEvent::getLocation);
     }
 
     @Override
@@ -580,6 +578,11 @@ public class CommandSourceStack implements SharedSuggestionProvider {
     @Override
     public RegistryAccess registryAccess() {
         return this.server.registryAccess();
+    }
+
+    @Override
+    public FeatureFlagSet enabledFeatures() {
+        return this.level.enabledFeatures();
     }
 }
 

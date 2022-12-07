@@ -28,20 +28,20 @@ public class PiglinRenderer extends HumanoidMobRenderer<Mob, PiglinModel<Mob>> {
 
     public PiglinRenderer(
         EntityRendererProvider.Context context,
+        ModelLayerLocation layer,
         ModelLayerLocation modelLayerLocation,
         ModelLayerLocation modelLayerLocation2,
-        ModelLayerLocation modelLayerLocation3,
-        boolean bl
+        boolean noRightEar
     ) {
-        super(context, createModel(context.getModelSet(), modelLayerLocation, bl), 0.5F, 1.0019531F, 1.0F, 1.0019531F);
+        super(context, createModel(context.getModelSet(), layer, noRightEar), 0.5F, 1.0019531F, 1.0F, 1.0019531F);
         this.addLayer(
-            new HumanoidArmorLayer<>(this, new HumanoidModel(context.bakeLayer(modelLayerLocation2)), new HumanoidModel(context.bakeLayer(modelLayerLocation3)))
+            new HumanoidArmorLayer<>(this, new HumanoidModel(context.bakeLayer(modelLayerLocation)), new HumanoidModel(context.bakeLayer(modelLayerLocation2)))
         );
     }
 
-    private static PiglinModel<Mob> createModel(EntityModelSet entityModelSet, ModelLayerLocation layer, boolean bl) {
-        PiglinModel<Mob> piglinModel = new PiglinModel<>(entityModelSet.bakeLayer(layer));
-        if (bl) {
+    private static PiglinModel<Mob> createModel(EntityModelSet modelSet, ModelLayerLocation layer, boolean noRightEar) {
+        PiglinModel<Mob> piglinModel = new PiglinModel<>(modelSet.bakeLayer(layer));
+        if (noRightEar) {
             piglinModel.rightEar.visible = false;
         }
 
@@ -51,7 +51,6 @@ public class PiglinRenderer extends HumanoidMobRenderer<Mob, PiglinModel<Mob>> {
     /**
      * Returns the location of an entity's texture.
      */
-    @Override
     public ResourceLocation getTextureLocation(Mob entity) {
         ResourceLocation resourceLocation = TEXTURES.get(entity.getType());
         if (resourceLocation == null) {

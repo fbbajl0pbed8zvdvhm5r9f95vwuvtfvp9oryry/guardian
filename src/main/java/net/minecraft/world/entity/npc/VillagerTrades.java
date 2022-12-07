@@ -11,7 +11,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.StructureTags;
@@ -794,8 +794,8 @@ public class VillagerTrades {
         private final int villagerXp;
 
         public EmeraldsForVillagerTypeItem(int cost, int maxUses, int villagerXp, Map<VillagerType, Item> trades) {
-            Registry.VILLAGER_TYPE.stream().filter(type -> !trades.containsKey(type)).findAny().ifPresent(type -> {
-                throw new IllegalStateException("Missing trade for villager type: " + Registry.VILLAGER_TYPE.getKey(type));
+            BuiltInRegistries.VILLAGER_TYPE.stream().filter(type -> !trades.containsKey(type)).findAny().ifPresent(type -> {
+                throw new IllegalStateException("Missing trade for villager type: " + BuiltInRegistries.VILLAGER_TYPE.getKey(type));
             });
             this.trades = trades;
             this.cost = cost;
@@ -824,7 +824,7 @@ public class VillagerTrades {
 
         @Override
         public MerchantOffer getOffer(Entity trader, RandomSource random) {
-            List<Enchantment> list = Registry.ENCHANTMENT.stream().filter(Enchantment::isTradeable).collect(Collectors.toList());
+            List<Enchantment> list = BuiltInRegistries.ENCHANTMENT.stream().filter(Enchantment::isTradeable).collect(Collectors.toList());
             Enchantment enchantment = list.get(random.nextInt(list.size()));
             int i = Mth.nextInt(random, enchantment.getMinLevel(), enchantment.getMaxLevel());
             ItemStack itemStack = EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, i));
@@ -1008,7 +1008,7 @@ public class VillagerTrades {
         @Override
         public MerchantOffer getOffer(Entity trader, RandomSource random) {
             ItemStack itemStack = new ItemStack(Items.EMERALD, this.emeraldCost);
-            List<Potion> list = Registry.POTION
+            List<Potion> list = BuiltInRegistries.POTION
                 .stream()
                 .filter(potionx -> !potionx.getEffects().isEmpty() && PotionBrewing.isBrewablePotion(potionx))
                 .collect(Collectors.toList());

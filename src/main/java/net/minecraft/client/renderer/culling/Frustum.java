@@ -1,15 +1,17 @@
 package net.minecraft.client.renderer.culling;
 
-import com.mojang.math.Matrix4f;
-import com.mojang.math.Vector4f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.world.phys.AABB;
+import org.joml.FrustumIntersection;
+import org.joml.Matrix4f;
+import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public class Frustum {
     public static final int OFFSET_STEP = 4;
-    private final Vector4f[] frustumData = new Vector4f[6];
+    private final FrustumIntersection intersection = new FrustumIntersection();
+    private final Matrix4f matrix = new Matrix4f();
     private Vector4f viewVector;
     private double camX;
     private double camY;
@@ -20,7 +22,8 @@ public class Frustum {
     }
 
     public Frustum(Frustum other) {
-        System.arraycopy(other.frustumData, 0, this.frustumData, 0, other.frustumData.length);
+        this.intersection.set(other.matrix);
+        this.matrix.set(other.matrix);
         this.camX = other.camX;
         this.camY = other.camY;
         this.camZ = other.camZ;
@@ -35,9 +38,16 @@ public class Frustum {
         double h = Math.ceil(this.camY / i) * i;
 
         for (double j = Math.ceil(this.camZ / i) * i;
-            !this.cubeCompletelyInFrustum(
-                (float)(d - this.camX), (float)(e - this.camY), (float)(f - this.camZ), (float)(g - this.camX), (float)(h - this.camY), (float)(j - this.camZ)
-            );
+            this.intersection
+                    .intersectAab(
+                        (float)(d - this.camX),
+                        (float)(e - this.camY),
+                        (float)(f - this.camZ),
+                        (float)(g - this.camX),
+                        (float)(h - this.camY),
+                        (float)(j - this.camZ)
+                    )
+                != -2;
             this.camZ = this.camZ - this.viewVector.z() * 4.0F
         ) {
             this.camX = this.camX - this.viewVector.x() * 4.0F;
@@ -53,25 +63,10 @@ public class Frustum {
         this.camZ = camZ;
     }
 
-    private void calculateFrustum(Matrix4f projection, Matrix4f frustumMatrix) {
-        Matrix4f matrix4f = frustumMatrix.copy();
-        matrix4f.multiply(projection);
-        matrix4f.transpose();
-        this.viewVector = new Vector4f(0.0F, 0.0F, 1.0F, 0.0F);
-        this.viewVector.transform(matrix4f);
-        this.getPlane(matrix4f, -1, 0, 0, 0);
-        this.getPlane(matrix4f, 1, 0, 0, 1);
-        this.getPlane(matrix4f, 0, -1, 0, 2);
-        this.getPlane(matrix4f, 0, 1, 0, 3);
-        this.getPlane(matrix4f, 0, 0, -1, 4);
-        this.getPlane(matrix4f, 0, 0, 1, 5);
-    }
-
-    private void getPlane(Matrix4f frustrumMatrix, int x, int y, int z, int id) {
-        Vector4f vector4f = new Vector4f(x, y, z, 1.0F);
-        vector4f.transform(frustrumMatrix);
-        vector4f.normalize();
-        this.frustumData[id] = vector4f;
+    private void calculateFrustum(Matrix4f projection, Matrix4f frustum) {
+        frustum.mul(projection, this.matrix);
+        this.intersection.set(this.matrix);
+        this.viewVector = this.matrix.transformTranspose(new Vector4f(0.0F, 0.0F, 1.0F, 0.0F));
     }
 
     public boolean isVisible(AABB aabb) {
@@ -85,64 +80,7 @@ public class Frustum {
         float i = (float)(maxX - this.camX);
         float j = (float)(maxY - this.camY);
         float k = (float)(maxZ - this.camZ);
-        return this.cubeInFrustum(f, g, h, i, j, k);
-    }
-
-    private boolean cubeInFrustum(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
-        for (int i = 0; i < 6; i++) {
-            Vector4f vector4f = this.frustumData[i];
-            if (!(vector4f.dot(new Vector4f(minX, minY, minZ, 1.0F)) > 0.0F)
-                && !(vector4f.dot(new Vector4f(maxX, minY, minZ, 1.0F)) > 0.0F)
-                && !(vector4f.dot(new Vector4f(minX, maxY, minZ, 1.0F)) > 0.0F)
-                && !(vector4f.dot(new Vector4f(maxX, maxY, minZ, 1.0F)) > 0.0F)
-                && !(vector4f.dot(new Vector4f(minX, minY, maxZ, 1.0F)) > 0.0F)
-                && !(vector4f.dot(new Vector4f(maxX, minY, maxZ, 1.0F)) > 0.0F)
-                && !(vector4f.dot(new Vector4f(minX, maxY, maxZ, 1.0F)) > 0.0F)
-                && !(vector4f.dot(new Vector4f(maxX, maxY, maxZ, 1.0F)) > 0.0F)) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private boolean cubeCompletelyInFrustum(float f, float g, float h, float i, float j, float k) {
-        for (int l = 0; l < 6; l++) {
-            Vector4f vector4f = this.frustumData[l];
-            if (vector4f.dot(new Vector4f(f, g, h, 1.0F)) <= 0.0F) {
-                return false;
-            }
-
-            if (vector4f.dot(new Vector4f(i, g, h, 1.0F)) <= 0.0F) {
-                return false;
-            }
-
-            if (vector4f.dot(new Vector4f(f, j, h, 1.0F)) <= 0.0F) {
-                return false;
-            }
-
-            if (vector4f.dot(new Vector4f(i, j, h, 1.0F)) <= 0.0F) {
-                return false;
-            }
-
-            if (vector4f.dot(new Vector4f(f, g, k, 1.0F)) <= 0.0F) {
-                return false;
-            }
-
-            if (vector4f.dot(new Vector4f(i, g, k, 1.0F)) <= 0.0F) {
-                return false;
-            }
-
-            if (vector4f.dot(new Vector4f(f, j, k, 1.0F)) <= 0.0F) {
-                return false;
-            }
-
-            if (vector4f.dot(new Vector4f(i, j, k, 1.0F)) <= 0.0F) {
-                return false;
-            }
-        }
-
-        return true;
+        return this.intersection.testAab(f, g, h, i, j, k);
     }
 }
 

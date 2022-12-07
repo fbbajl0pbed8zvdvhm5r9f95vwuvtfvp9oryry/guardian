@@ -5,13 +5,13 @@ import com.mojang.realmsclient.dto.RealmsServer;
 import java.net.InetSocketAddress;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl;
+import net.minecraft.client.multiplayer.chat.report.ReportEnvironment;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.Connection;
 import net.minecraft.network.ConnectionProtocol;
@@ -19,7 +19,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
-import net.minecraft.world.entity.player.ProfilePublicKey;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -39,7 +38,6 @@ public class RealmsConnect {
         minecraft.setConnectedToRealms(true);
         minecraft.prepareForMultiplayer();
         minecraft.getNarrator().sayNow(Component.translatable("mco.connect.success"));
-        final CompletableFuture<Optional<ProfilePublicKey.Data>> completableFuture = minecraft.getProfileKeyPairManager().preparePublicKey();
         final String string = address.getHost();
         final int i = address.getPort();
         (new Thread("Realms-connect-task") {
@@ -61,7 +59,13 @@ public class RealmsConnect {
                         RealmsConnect.this.connection
                             .setListener(
                                 new ClientHandshakePacketListenerImpl(
-                                    RealmsConnect.this.connection, minecraft, RealmsConnect.this.onlineScreen, component -> {}
+                                    RealmsConnect.this.connection,
+                                    minecraft,
+                                    server.toServerData(string),
+                                    RealmsConnect.this.onlineScreen,
+                                    false,
+                                    null,
+                                    component -> {}
                                 )
                             );
                         if (RealmsConnect.this.aborted) {
@@ -75,10 +79,10 @@ public class RealmsConnect {
 
                         String stringx = minecraft.getUser().getName();
                         UUID uUID = minecraft.getUser().getProfileId();
-                        RealmsConnect.this.connection.send(new ServerboundHelloPacket(stringx, completableFuture.join(), Optional.ofNullable(uUID)));
-                        minecraft.setCurrentServer(server, string);
+                        RealmsConnect.this.connection.send(new ServerboundHelloPacket(stringx, Optional.ofNullable(uUID)));
+                        minecraft.updateReportEnvironment(ReportEnvironment.realm(server));
                     } catch (Exception exception) {
-                        minecraft.getClientPackSource().clearServerPack();
+                        minecraft.getDownloadedPackSource().clearServerPack();
                         if (RealmsConnect.this.aborted) {
                             return;
                         }

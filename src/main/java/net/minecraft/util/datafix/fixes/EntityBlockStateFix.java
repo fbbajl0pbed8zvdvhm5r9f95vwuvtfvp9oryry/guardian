@@ -279,8 +279,8 @@ public class EntityBlockStateFix extends DataFix {
         super(outputSchema, changesType);
     }
 
-    public static int getBlockId(String string) {
-        Integer integer = MAP.get(string);
+    public static int getBlockId(String name) {
+        Integer integer = MAP.get(name);
         return integer == null ? 0 : integer;
     }
 
@@ -356,10 +356,10 @@ public class EntityBlockStateFix extends DataFix {
         }).set(DSL.remainderFinder(), dynamic.remove(string2));
     }
 
-    private Typed<?> updateEntity(Typed<?> typed, String string, Function<Typed<?>, Typed<?>> function) {
-        Type<?> type = this.getInputSchema().getChoiceType(References.ENTITY, string);
-        Type<?> type2 = this.getOutputSchema().getChoiceType(References.ENTITY, string);
-        return typed.updateTyped(DSL.namedChoice(string, type), type2, function);
+    private Typed<?> updateEntity(Typed<?> typed, String choiceName, Function<Typed<?>, Typed<?>> updater) {
+        Type<?> type = this.getInputSchema().getChoiceType(References.ENTITY, choiceName);
+        Type<?> type2 = this.getOutputSchema().getChoiceType(References.ENTITY, choiceName);
+        return typed.updateTyped(DSL.namedChoice(choiceName, type), type2, updater);
     }
 }
 

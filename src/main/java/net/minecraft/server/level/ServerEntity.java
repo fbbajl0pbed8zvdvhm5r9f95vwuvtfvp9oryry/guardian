@@ -8,7 +8,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import javax.annotation.Nullable;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundRotateHeadPacket;
@@ -55,6 +57,8 @@ public class ServerEntity {
     private List<Entity> lastPassengers = Collections.emptyList();
     private boolean wasRiding;
     private boolean wasOnGround;
+    @Nullable
+    private List<SynchedEntityData.DataValue<?>> trackedDataValues;
 
     public ServerEntity(ServerLevel level, Entity entity, int updateInterval, boolean trackDelta, Consumer<Packet<?>> broadcast) {
         this.level = level;
@@ -67,6 +71,7 @@ public class ServerEntity {
         this.xRotp = Mth.floor(entity.getXRot() * 256.0F / 360.0F);
         this.yHeadRotp = Mth.floor(entity.getYHeadRot() * 256.0F / 360.0F);
         this.wasOnGround = entity.isOnGround();
+        this.trackedDataValues = entity.getEntityData().getNonDefaultValues();
     }
 
     public void sendChanges() {
@@ -198,11 +203,11 @@ public class ServerEntity {
             LOGGER.warn("Fetching packet for removed entity {}", this.entity);
         }
 
-        Packet<?> packet = this.entity.getAddEntityPacket();
+        Packet<ClientGamePacketListener> packet = this.entity.getAddEntityPacket();
         this.yHeadRotp = Mth.floor(this.entity.getYHeadRot() * 256.0F / 360.0F);
         packetConsumer.accept(packet);
-        if (!this.entity.getEntityData().isEmpty()) {
-            packetConsumer.accept(new ClientboundSetEntityDataPacket(this.entity.getId(), this.entity.getEntityData(), true));
+        if (this.trackedDataValues != null) {
+            packetConsumer.accept(new ClientboundSetEntityDataPacket(this.entity.getId(), this.trackedDataValues));
         }
 
         boolean bl = this.trackDelta;
@@ -258,8 +263,10 @@ public class ServerEntity {
 
     private void sendDirtyEntityData() {
         SynchedEntityData synchedEntityData = this.entity.getEntityData();
-        if (synchedEntityData.isDirty()) {
-            this.broadcastAndSend(new ClientboundSetEntityDataPacket(this.entity.getId(), synchedEntityData, false));
+        List<SynchedEntityData.DataValue<?>> list = synchedEntityData.packDirty();
+        if (list != null) {
+            this.trackedDataValues = synchedEntityData.getNonDefaultValues();
+            this.broadcastAndSend(new ClientboundSetEntityDataPacket(this.entity.getId(), list));
         }
 
         if (this.entity instanceof LivingEntity) {

@@ -54,6 +54,12 @@ public abstract class DiodeBlock extends HorizontalDirectionalBlock {
     }
 
     /**
+     * Returns the direct signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -62,6 +68,12 @@ public abstract class DiodeBlock extends HorizontalDirectionalBlock {
     }
 
     /**
+     * Returns the signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -88,6 +100,9 @@ public abstract class DiodeBlock extends HorizontalDirectionalBlock {
         }
     }
 
+    /**
+     * Check the output signal of this diode and schedule a new block tick if it should change.
+     */
     protected void checkTickOnNeighbor(Level level, BlockPos pos, BlockState state) {
         if (!this.isLocked(level, pos, state)) {
             boolean bl = state.getValue(POWERED);
@@ -105,6 +120,9 @@ public abstract class DiodeBlock extends HorizontalDirectionalBlock {
         }
     }
 
+    /**
+     * Check if neighboring blocks are locking this diode.
+     */
     public boolean isLocked(LevelReader level, BlockPos pos, BlockState state) {
         return false;
     }
@@ -148,7 +166,8 @@ public abstract class DiodeBlock extends HorizontalDirectionalBlock {
     }
 
     /**
-     * Can this block provide power. Only wire currently seems to have this change based on its state.
+     * Returns whether this block is capable of emitting redstone signals.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -203,6 +222,14 @@ public abstract class DiodeBlock extends HorizontalDirectionalBlock {
         return state.getBlock() instanceof DiodeBlock;
     }
 
+    /**
+     * Check if this diode should have a higher tick priority than default.
+     * 
+     * <p>
+     * Both repeaters and comparators use this method to increase their tick priorities
+     * when facing other diodes. This makes certain monostable circuits based on the repeater locking
+     * mechanic more reliable.
+     */
     public boolean shouldPrioritize(BlockGetter level, BlockPos pos, BlockState state) {
         Direction direction = state.getValue(FACING).getOpposite();
         BlockState blockState = level.getBlockState(pos.relative(direction));

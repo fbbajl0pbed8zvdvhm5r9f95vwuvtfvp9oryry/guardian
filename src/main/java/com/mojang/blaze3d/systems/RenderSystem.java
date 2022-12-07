@@ -10,9 +10,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
-import com.mojang.math.Matrix3f;
-import com.mojang.math.Matrix4f;
-import com.mojang.math.Vector3f;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
@@ -34,6 +31,9 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.TimeSource;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.glfw.GLFWErrorCallbackI;
 import org.slf4j.Logger;
@@ -70,10 +70,10 @@ public class RenderSystem {
         consumer.accept(index + 2);
         consumer.accept(index + 1);
     });
-    private static Matrix3f inverseViewRotationMatrix = new Matrix3f();
+    private static Matrix3f inverseViewRotationMatrix = new Matrix3f().zero();
     private static Matrix4f projectionMatrix = new Matrix4f();
     private static Matrix4f savedProjectionMatrix = new Matrix4f();
-    private static PoseStack modelViewStack = new PoseStack();
+    private static final PoseStack modelViewStack = new PoseStack();
     private static Matrix4f modelViewMatrix = new Matrix4f();
     private static Matrix4f textureMatrix = new Matrix4f();
     private static final int[] shaderTextures = new int[12];
@@ -432,13 +432,13 @@ public class RenderSystem {
         return shaderFogColor;
     }
 
-    public static void setShaderFogShape(FogShape fogShape) {
+    public static void setShaderFogShape(FogShape shaderFogShape) {
         assertOnRenderThread();
-        _setShaderFogShape(fogShape);
+        _setShaderFogShape(shaderFogShape);
     }
 
-    private static void _setShaderFogShape(FogShape fogShape) {
-        shaderFogShape = fogShape;
+    private static void _setShaderFogShape(FogShape shaderFogShape) {
+        RenderSystem.shaderFogShape = shaderFogShape;
     }
 
     public static FogShape getShaderFogShape() {
@@ -561,10 +561,10 @@ public class RenderSystem {
         GlStateManager._clearDepth(1.0);
         GlStateManager._enableDepthTest();
         GlStateManager._depthFunc(515);
-        projectionMatrix.setIdentity();
-        savedProjectionMatrix.setIdentity();
-        modelViewMatrix.setIdentity();
-        textureMatrix.setIdentity();
+        projectionMatrix.identity();
+        savedProjectionMatrix.identity();
+        modelViewMatrix.identity();
+        textureMatrix.identity();
         GlStateManager._viewport(x, y, width, height);
     }
 
@@ -683,19 +683,19 @@ public class RenderSystem {
         setShaderTexture(1, 0);
     }
 
-    public static void setupLevelDiffuseLighting(Vector3f lightingVector0, Vector3f lightingVector1, Matrix4f matrix) {
+    public static void setupLevelDiffuseLighting(Vector3f lightingVector1, Vector3f lightingVector2, Matrix4f matrix) {
         assertOnRenderThread();
-        GlStateManager.setupLevelDiffuseLighting(lightingVector0, lightingVector1, matrix);
+        GlStateManager.setupLevelDiffuseLighting(lightingVector1, lightingVector2, matrix);
     }
 
-    public static void setupGuiFlatDiffuseLighting(Vector3f lightingVector0, Vector3f lightingVector1) {
+    public static void setupGuiFlatDiffuseLighting(Vector3f lightingVector1, Vector3f lightingVector2) {
         assertOnRenderThread();
-        GlStateManager.setupGuiFlatDiffuseLighting(lightingVector0, lightingVector1);
+        GlStateManager.setupGuiFlatDiffuseLighting(lightingVector1, lightingVector2);
     }
 
-    public static void setupGui3DDiffuseLighting(Vector3f lightingVector0, Vector3f lightingVector1) {
+    public static void setupGui3DDiffuseLighting(Vector3f lightingVector1, Vector3f lightingVector2) {
         assertOnRenderThread();
-        GlStateManager.setupGui3DDiffuseLighting(lightingVector0, lightingVector1);
+        GlStateManager.setupGui3DDiffuseLighting(lightingVector1, lightingVector2);
     }
 
     public static void beginInitialization() {
@@ -811,7 +811,7 @@ public class RenderSystem {
     }
 
     public static void setProjectionMatrix(Matrix4f projectionMatrix) {
-        Matrix4f matrix4f = projectionMatrix.copy();
+        Matrix4f matrix4f = new Matrix4f(projectionMatrix);
         if (!isOnRenderThread()) {
             recordRenderCall(() -> projectionMatrix = matrix4f);
         } else {
@@ -820,7 +820,7 @@ public class RenderSystem {
     }
 
     public static void setInverseViewRotationMatrix(Matrix3f rotationMatrix) {
-        Matrix3f matrix3f = rotationMatrix.copy();
+        Matrix3f matrix3f = new Matrix3f(rotationMatrix);
         if (!isOnRenderThread()) {
             recordRenderCall(() -> inverseViewRotationMatrix = matrix3f);
         } else {
@@ -829,7 +829,7 @@ public class RenderSystem {
     }
 
     public static void setTextureMatrix(Matrix4f textureMatrix) {
-        Matrix4f matrix4f = textureMatrix.copy();
+        Matrix4f matrix4f = new Matrix4f(textureMatrix);
         if (!isOnRenderThread()) {
             recordRenderCall(() -> textureMatrix = matrix4f);
         } else {
@@ -839,14 +839,14 @@ public class RenderSystem {
 
     public static void resetTextureMatrix() {
         if (!isOnRenderThread()) {
-            recordRenderCall(() -> textureMatrix.setIdentity());
+            recordRenderCall(() -> textureMatrix.identity());
         } else {
-            textureMatrix.setIdentity();
+            textureMatrix.identity();
         }
     }
 
     public static void applyModelViewMatrix() {
-        Matrix4f matrix4f = modelViewStack.last().pose().copy();
+        Matrix4f matrix4f = new Matrix4f(modelViewStack.last().pose());
         if (!isOnRenderThread()) {
             recordRenderCall(() -> modelViewMatrix = matrix4f);
         } else {
@@ -926,13 +926,6 @@ public class RenderSystem {
         return shaderGameTime;
     }
 
-    static {
-        projectionMatrix.setIdentity();
-        savedProjectionMatrix.setIdentity();
-        modelViewMatrix.setIdentity();
-        textureMatrix.setIdentity();
-    }
-
     @Environment(EnvType.CLIENT)
     public static final class AutoStorageIndexBuffer {
         private final int vertexStride;
@@ -948,17 +941,17 @@ public class RenderSystem {
             this.generator = generator;
         }
 
-        public boolean hasStorage(int i) {
-            return i <= this.indexCount;
+        public boolean hasStorage(int index) {
+            return index <= this.indexCount;
         }
 
-        public void bind(int i) {
+        public void bind(int index) {
             if (this.name == 0) {
                 this.name = GlStateManager._glGenBuffers();
             }
 
             GlStateManager._glBindBuffer(34963, this.name);
-            this.ensureStorage(i);
+            this.ensureStorage(index);
         }
 
         private void ensureStorage(int neededIndexCount) {

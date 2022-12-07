@@ -5,6 +5,7 @@ import com.google.common.hash.Hashing;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStream;
@@ -47,9 +48,8 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.WorldStem;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageException;
 import net.minecraft.world.level.storage.LevelStorageSource;
@@ -368,12 +368,12 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                 if (this.summary.isLocked()) {
                     GuiComponent.blit(poseStack, left, top, 96.0F, j, 32, 32, 256, 256);
                     if (bl) {
-                        this.screen.setToolTip(this.minecraft.font.split(WorldSelectionList.WORLD_LOCKED_TOOLTIP, 175));
+                        this.screen.setTooltipForNextRenderPass(this.minecraft.font.split(WorldSelectionList.WORLD_LOCKED_TOOLTIP, 175));
                     }
                 } else if (this.summary.requiresManualConversion()) {
                     GuiComponent.blit(poseStack, left, top, 96.0F, j, 32, 32, 256, 256);
                     if (bl) {
-                        this.screen.setToolTip(this.minecraft.font.split(WorldSelectionList.WORLD_REQUIRES_CONVERSION, 175));
+                        this.screen.setTooltipForNextRenderPass(this.minecraft.font.split(WorldSelectionList.WORLD_REQUIRES_CONVERSION, 175));
                     }
                 } else if (this.summary.markVersionInList()) {
                     GuiComponent.blit(poseStack, left, top, 32.0F, j, 32, 32, 256, 256);
@@ -381,7 +381,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                         GuiComponent.blit(poseStack, left, top, 96.0F, j, 32, 32, 256, 256);
                         if (bl) {
                             this.screen
-                                .setToolTip(
+                                .setTooltipForNextRenderPass(
                                     ImmutableList.of(
                                         WorldSelectionList.FROM_NEWER_TOOLTIP_1.getVisualOrderText(),
                                         WorldSelectionList.FROM_NEWER_TOOLTIP_2.getVisualOrderText()
@@ -392,7 +392,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                         GuiComponent.blit(poseStack, left, top, 64.0F, j, 32, 32, 256, 256);
                         if (bl) {
                             this.screen
-                                .setToolTip(
+                                .setTooltipForNextRenderPass(
                                     ImmutableList.of(
                                         WorldSelectionList.SNAPSHOT_TOOLTIP_1.getVisualOrderText(), WorldSelectionList.SNAPSHOT_TOOLTIP_2.getVisualOrderText()
                                     )
@@ -549,19 +549,19 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
         public void recreateWorld() {
             this.queueLoadScreen();
 
-            try (
-                LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess(this.summary.getLevelId());
-                WorldStem worldStem = this.minecraft.createWorldOpenFlows().loadWorldStem(levelStorageAccess, false);
-            ) {
-                WorldGenSettings worldGenSettings = worldStem.worldData().worldGenSettings();
+            try (LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess(this.summary.getLevelId())) {
+                Pair<LevelSettings, WorldCreationContext> pair = this.minecraft.createWorldOpenFlows().recreateWorldData(levelStorageAccess);
+                LevelSettings levelSettings = pair.getFirst();
+                WorldCreationContext worldCreationContext = pair.getSecond();
                 Path path = CreateWorldScreen.createTempDataPackDirFromExistingWorld(
                     levelStorageAccess.getLevelPath(LevelResource.DATAPACK_DIR), this.minecraft
                 );
-                if (worldGenSettings.isOldCustomizedWorld()) {
+                if (worldCreationContext.options().isOldCustomizedWorld()) {
                     this.minecraft
                         .setScreen(
                             new ConfirmScreen(
-                                bl -> this.minecraft.setScreen(bl ? CreateWorldScreen.createFromExisting(this.screen, worldStem, path) : this.screen),
+                                bl -> this.minecraft
+                                    .setScreen(bl ? CreateWorldScreen.createFromExisting(this.screen, levelSettings, worldCreationContext, path) : this.screen),
                                 Component.translatable("selectWorld.recreate.customized.title"),
                                 Component.translatable("selectWorld.recreate.customized.text"),
                                 CommonComponents.GUI_PROCEED,
@@ -569,7 +569,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                             )
                         );
                 } else {
-                    this.minecraft.setScreen(CreateWorldScreen.createFromExisting(this.screen, worldStem, path));
+                    this.minecraft.setScreen(CreateWorldScreen.createFromExisting(this.screen, levelSettings, worldCreationContext, path));
                 }
             } catch (Exception exception) {
                 WorldSelectionList.LOGGER.error("Unable to recreate world", exception);

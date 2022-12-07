@@ -1,22 +1,27 @@
 package net.minecraft.world.entity.animal.horse;
 
-import java.util.Arrays;
-import java.util.Comparator;
+import com.mojang.serialization.Codec;
+import java.util.function.IntFunction;
+import net.minecraft.util.ByIdMap;
+import net.minecraft.util.StringRepresentable;
 
-public enum Variant {
-    WHITE(0),
-    CREAMY(1),
-    CHESTNUT(2),
-    BROWN(3),
-    BLACK(4),
-    GRAY(5),
-    DARKBROWN(6);
+public enum Variant implements StringRepresentable {
+    WHITE(0, "white"),
+    CREAMY(1, "creamy"),
+    CHESTNUT(2, "chestnut"),
+    BROWN(3, "brown"),
+    BLACK(4, "black"),
+    GRAY(5, "gray"),
+    DARK_BROWN(6, "dark_brown");
 
-    private static final Variant[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(Variant::getId)).toArray(Variant[]::new);
+    public static final Codec<Variant> CODEC = StringRepresentable.fromEnum(Variant::values);
+    private static final IntFunction<Variant> BY_ID = ByIdMap.continuous(Variant::getId, values(), ByIdMap.OutOfBoundsStrategy.WRAP);
     private final int id;
+    private final String name;
 
-    Variant(int id) {
+    Variant(int id, String name) {
         this.id = id;
+        this.name = name;
     }
 
     public int getId() {
@@ -24,7 +29,12 @@ public enum Variant {
     }
 
     public static Variant byId(int id) {
-        return BY_ID[id % BY_ID.length];
+        return BY_ID.apply(id);
+    }
+
+    @Override
+    public String getSerializedName() {
+        return this.name;
     }
 }
 

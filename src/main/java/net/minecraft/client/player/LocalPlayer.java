@@ -1,9 +1,7 @@
 package net.minecraft.client.player;
 
 import com.google.common.collect.Lists;
-import com.mojang.brigadier.ParseResults;
 import com.mojang.logging.LogUtils;
-import java.time.Instant;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -18,6 +16,7 @@ import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.BookEditScreen;
 import net.minecraft.client.gui.screens.inventory.CommandBlockEditScreen;
+import net.minecraft.client.gui.screens.inventory.HangingSignEditScreen;
 import net.minecraft.client.gui.screens.inventory.JigsawBlockEditScreen;
 import net.minecraft.client.gui.screens.inventory.MinecartCommandBlockEditScreen;
 import net.minecraft.client.gui.screens.inventory.SignEditScreen;
@@ -32,19 +31,10 @@ import net.minecraft.client.resources.sounds.RidingMinecartSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.UnderwaterAmbientSoundHandler;
 import net.minecraft.client.resources.sounds.UnderwaterAmbientSoundInstances;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.arguments.ArgumentSignatures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.ChatMessageContent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.LastSeenMessages;
-import net.minecraft.network.chat.MessageSignature;
-import net.minecraft.network.chat.MessageSigner;
-import net.minecraft.network.chat.PreviewableCommand;
-import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
-import net.minecraft.network.protocol.game.ServerboundChatPacket;
 import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
@@ -62,8 +52,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.StatsCounter;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
-import net.minecraft.util.Signer;
-import net.minecraft.util.StringUtil;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -85,6 +73,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BaseCommandBlock;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
+import net.minecraft.world.level.block.entity.HangingSignBlockEntity;
 import net.minecraft.world.level.block.entity.JigsawBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.StructureBlockEntity;
@@ -176,7 +165,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         boolean wasShiftKeyDown,
         boolean wasSprinting
     ) {
-        super(clientLevel, connection.getLocalGameProfile(), minecraft.getProfileKeyPairManager().profilePublicKey().orElse(null));
+        super(clientLevel, connection.getLocalGameProfile());
         this.minecraft = minecraft;
         this.connection = connection;
         this.stats = stats;
@@ -252,6 +241,7 @@ public class LocalPlayer extends AbstractClientPlayer {
                 Entity entity = this.getRootVehicle();
                 if (entity != this && entity.isControlledByLocalInstance()) {
                     this.connection.send(new ServerboundMoveVehiclePacket(entity));
+                    this.sendIsSprintingIfNeeded();
                 }
             } else {
                 this.sendPosition();
@@ -277,22 +267,14 @@ public class LocalPlayer extends AbstractClientPlayer {
      * Called every tick when the player is on foot. Performs all the things that normally happen during movement.
      */
     private void sendPosition() {
-        boolean bl = this.isSprinting();
-        if (bl != this.wasSprinting) {
+        this.sendIsSprintingIfNeeded();
+        boolean bl = this.isShiftKeyDown();
+        if (bl != this.wasShiftKeyDown) {
             ServerboundPlayerCommandPacket.Action action = bl
-                ? ServerboundPlayerCommandPacket.Action.START_SPRINTING
-                : ServerboundPlayerCommandPacket.Action.STOP_SPRINTING;
-            this.connection.send(new ServerboundPlayerCommandPacket(this, action));
-            this.wasSprinting = bl;
-        }
-
-        boolean bl2 = this.isShiftKeyDown();
-        if (bl2 != this.wasShiftKeyDown) {
-            ServerboundPlayerCommandPacket.Action action2 = bl2
                 ? ServerboundPlayerCommandPacket.Action.PRESS_SHIFT_KEY
                 : ServerboundPlayerCommandPacket.Action.RELEASE_SHIFT_KEY;
-            this.connection.send(new ServerboundPlayerCommandPacket(this, action2));
-            this.wasShiftKeyDown = bl2;
+            this.connection.send(new ServerboundPlayerCommandPacket(this, action));
+            this.wasShiftKeyDown = bl;
         }
 
         if (this.isControlledCamera()) {
@@ -302,37 +284,48 @@ public class LocalPlayer extends AbstractClientPlayer {
             double g = this.getYRot() - this.yRotLast;
             double h = this.getXRot() - this.xRotLast;
             this.positionReminder++;
-            boolean bl3 = Mth.lengthSquared(d, e, f) > Mth.square(2.0E-4) || this.positionReminder >= 20;
-            boolean bl4 = g != 0.0 || h != 0.0;
+            boolean bl2 = Mth.lengthSquared(d, e, f) > Mth.square(2.0E-4) || this.positionReminder >= 20;
+            boolean bl3 = g != 0.0 || h != 0.0;
             if (this.isPassenger()) {
                 Vec3 vec3 = this.getDeltaMovement();
                 this.connection.send(new ServerboundMovePlayerPacket.PosRot(vec3.x, -999.0, vec3.z, this.getYRot(), this.getXRot(), this.onGround));
-                bl3 = false;
-            } else if (bl3 && bl4) {
+                bl2 = false;
+            } else if (bl2 && bl3) {
                 this.connection
                     .send(new ServerboundMovePlayerPacket.PosRot(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot(), this.onGround));
-            } else if (bl3) {
+            } else if (bl2) {
                 this.connection.send(new ServerboundMovePlayerPacket.Pos(this.getX(), this.getY(), this.getZ(), this.onGround));
-            } else if (bl4) {
+            } else if (bl3) {
                 this.connection.send(new ServerboundMovePlayerPacket.Rot(this.getYRot(), this.getXRot(), this.onGround));
             } else if (this.lastOnGround != this.onGround) {
                 this.connection.send(new ServerboundMovePlayerPacket.StatusOnly(this.onGround));
             }
 
-            if (bl3) {
+            if (bl2) {
                 this.xLast = this.getX();
                 this.yLast1 = this.getY();
                 this.zLast = this.getZ();
                 this.positionReminder = 0;
             }
 
-            if (bl4) {
+            if (bl3) {
                 this.yRotLast = this.getYRot();
                 this.xRotLast = this.getXRot();
             }
 
             this.lastOnGround = this.onGround;
             this.autoJumpEnabled = this.minecraft.options.autoJump().get();
+        }
+    }
+
+    private void sendIsSprintingIfNeeded() {
+        boolean bl = this.isSprinting();
+        if (bl != this.wasSprinting) {
+            ServerboundPlayerCommandPacket.Action action = bl
+                ? ServerboundPlayerCommandPacket.Action.START_SPRINTING
+                : ServerboundPlayerCommandPacket.Action.STOP_SPRINTING;
+            this.connection.send(new ServerboundPlayerCommandPacket(this, action));
+            this.wasSprinting = bl;
         }
     }
 
@@ -343,92 +336,6 @@ public class LocalPlayer extends AbstractClientPlayer {
         ItemStack itemStack = this.getInventory().removeFromSelected(fullStack);
         this.connection.send(new ServerboundPlayerActionPacket(action, BlockPos.ZERO, Direction.DOWN));
         return !itemStack.isEmpty();
-    }
-
-    public void chatSigned(String plain, @Nullable Component decorated) {
-        this.sendChat(plain, decorated);
-    }
-
-    public boolean commandHasSignableArguments(String command) {
-        ParseResults<SharedSuggestionProvider> parseResults = this.connection.getCommands().parse(command, this.connection.getSuggestionsProvider());
-        return ArgumentSignatures.hasSignableArguments(PreviewableCommand.of(parseResults));
-    }
-
-    public boolean commandUnsigned(String command) {
-        if (!this.commandHasSignableArguments(command)) {
-            LastSeenMessages.Update update = this.connection.generateMessageAcknowledgements();
-            this.connection.send(new ServerboundChatCommandPacket(command, Instant.now(), 0L, ArgumentSignatures.EMPTY, false, update));
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    public void commandSigned(String plain, @Nullable Component decorated) {
-        this.sendCommand(plain, decorated);
-    }
-
-    private void sendChat(String plain, @Nullable Component decorated) {
-        ChatMessageContent chatMessageContent = this.buildSignedContent(plain, decorated);
-        MessageSigner messageSigner = this.createMessageSigner();
-        LastSeenMessages.Update update = this.connection.generateMessageAcknowledgements();
-        MessageSignature messageSignature = this.signMessage(messageSigner, chatMessageContent, update.lastSeen());
-        this.connection
-            .send(
-                new ServerboundChatPacket(
-                    chatMessageContent.plain(), messageSigner.timeStamp(), messageSigner.salt(), messageSignature, chatMessageContent.isDecorated(), update
-                )
-            );
-    }
-
-    private MessageSignature signMessage(MessageSigner signer, ChatMessageContent messageContent, LastSeenMessages lastSeenMessages) {
-        try {
-            Signer signer2 = this.minecraft.getProfileKeyPairManager().signer();
-            if (signer2 != null) {
-                return this.connection.signedMessageEncoder().pack(signer2, signer, messageContent, lastSeenMessages).signature();
-            }
-        } catch (Exception exception) {
-            LOGGER.error("Failed to sign chat message: '{}'", messageContent.plain(), exception);
-        }
-
-        return MessageSignature.EMPTY;
-    }
-
-    private void sendCommand(String plain, @Nullable Component decorated) {
-        ParseResults<SharedSuggestionProvider> parseResults = this.connection.getCommands().parse(plain, this.connection.getSuggestionsProvider());
-        MessageSigner messageSigner = this.createMessageSigner();
-        LastSeenMessages.Update update = this.connection.generateMessageAcknowledgements();
-        ArgumentSignatures argumentSignatures = this.signCommandArguments(messageSigner, parseResults, decorated, update.lastSeen());
-        this.connection
-            .send(new ServerboundChatCommandPacket(plain, messageSigner.timeStamp(), messageSigner.salt(), argumentSignatures, decorated != null, update));
-    }
-
-    private ArgumentSignatures signCommandArguments(
-        MessageSigner signer, ParseResults<SharedSuggestionProvider> parseResults, @Nullable Component component, LastSeenMessages lastSeenMessages
-    ) {
-        Signer signer2 = this.minecraft.getProfileKeyPairManager().signer();
-        if (signer2 == null) {
-            return ArgumentSignatures.EMPTY;
-        }
-
-        try {
-            return ArgumentSignatures.signCommand(PreviewableCommand.of(parseResults), (string, string2) -> {
-                ChatMessageContent chatMessageContent = this.buildSignedContent(string2, component);
-                return this.connection.signedMessageEncoder().pack(signer2, signer, chatMessageContent, lastSeenMessages).signature();
-            });
-        } catch (Exception exception) {
-            LOGGER.error("Failed to sign command arguments", exception);
-            return ArgumentSignatures.EMPTY;
-        }
-    }
-
-    private ChatMessageContent buildSignedContent(String plain, @Nullable Component decorated) {
-        String string = StringUtil.trimChatMessage(plain);
-        return decorated != null ? new ChatMessageContent(string, decorated) : new ChatMessageContent(string);
-    }
-
-    private MessageSigner createMessageSigner() {
-        return MessageSigner.create(this.getUUID());
     }
 
     @Override
@@ -716,9 +623,9 @@ public class LocalPlayer extends AbstractClientPlayer {
         }
     }
 
-    public boolean isRidingJumpable() {
-        Entity entity = this.getVehicle();
-        return this.isPassenger() && entity instanceof PlayerRideableJumping && ((PlayerRideableJumping)entity).canJump();
+    @Nullable
+    public PlayerRideableJumping jumpableVehicle() {
+        return this.getVehicle() instanceof PlayerRideableJumping playerRideableJumping && playerRideableJumping.canJump(this) ? playerRideableJumping : null;
     }
 
     public float getJumpRidingScale() {
@@ -726,8 +633,17 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
+    public boolean isTextFilteringEnabled() {
+        return this.minecraft.isTextFilteringEnabled();
+    }
+
+    @Override
     public void openTextEdit(SignBlockEntity signBlockEntity) {
-        this.minecraft.setScreen(new SignEditScreen(signBlockEntity, this.minecraft.isTextFilteringEnabled()));
+        if (signBlockEntity instanceof HangingSignBlockEntity hangingSignBlockEntity) {
+            this.minecraft.setScreen(new HangingSignEditScreen(hangingSignBlockEntity, this.minecraft.isTextFilteringEnabled()));
+        } else {
+            this.minecraft.setScreen(new SignEditScreen(signBlockEntity, this.minecraft.isTextFilteringEnabled()));
+        }
     }
 
     @Override
@@ -865,8 +781,8 @@ public class LocalPlayer extends AbstractClientPlayer {
             this.sprintTriggerTime = 0;
         }
 
-        boolean bl5 = this.getFoodData().getFoodLevel() > 6.0F || this.getAbilities().mayfly;
-        if ((this.onGround || this.isUnderWater())
+        boolean bl5 = this.hasEnoughFoodToStartSprinting();
+        if ((this.onGround || this.isUnderWater() || this.isPassenger() && this.getVehicle().isOnGround())
             && !bl2
             && !bl3
             && this.hasEnoughImpulseToStartSprinting()
@@ -958,8 +874,8 @@ public class LocalPlayer extends AbstractClientPlayer {
             }
         }
 
-        if (this.isRidingJumpable()) {
-            PlayerRideableJumping playerRideableJumping = (PlayerRideableJumping)this.getVehicle();
+        PlayerRideableJumping playerRideableJumping = this.jumpableVehicle();
+        if (playerRideableJumping != null && playerRideableJumping.getJumpCooldown() == 0) {
             if (this.jumpRidingTicks < 0) {
                 this.jumpRidingTicks++;
                 if (this.jumpRidingTicks == 0) {
@@ -1228,6 +1144,10 @@ public class LocalPlayer extends AbstractClientPlayer {
     private boolean hasEnoughImpulseToStartSprinting() {
         double d = 0.8;
         return this.isUnderWater() ? this.input.hasForwardImpulse() : this.input.forwardImpulse >= 0.8;
+    }
+
+    private boolean hasEnoughFoodToStartSprinting() {
+        return this.isPassenger() || this.getFoodData().getFoodLevel() > 6.0F || this.getAbilities().mayfly;
     }
 
     public float getWaterVision() {

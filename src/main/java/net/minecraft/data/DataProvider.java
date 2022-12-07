@@ -4,17 +4,19 @@ import com.google.common.hash.Hashing;
 import com.google.common.hash.HashingOutputStream;
 import com.google.gson.JsonElement;
 import com.google.gson.stream.JsonWriter;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
-import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Comparator;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.ToIntFunction;
 import net.minecraft.Util;
 import net.minecraft.util.GsonHelper;
+import org.slf4j.Logger;
 
 public interface DataProvider {
     ToIntFunction<String> FIXED_ORDER_FIELDS = Util.make(new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> {
@@ -23,24 +25,37 @@ public interface DataProvider {
         object2IntOpenHashMap.defaultReturnValue(2);
     });
     Comparator<String> KEY_COMPARATOR = Comparator.comparingInt(FIXED_ORDER_FIELDS).thenComparing(string -> (String)string);
+    Logger LOGGER = LogUtils.getLogger();
 
-    void run(CachedOutput output) throws IOException;
+    CompletableFuture<?> run(CachedOutput output);
 
     /**
      * Gets a name for this provider, to use in logging.
      */
     String getName();
 
-    static void saveStable(CachedOutput output, JsonElement json, Path path) throws IOException {
-        ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-        HashingOutputStream hashingOutputStream = new HashingOutputStream(Hashing.sha1(), byteArrayOutputStream);
-        Writer writer = new OutputStreamWriter(hashingOutputStream, StandardCharsets.UTF_8);
-        JsonWriter jsonWriter = new JsonWriter(writer);
-        jsonWriter.setSerializeNulls(false);
-        jsonWriter.setIndent("  ");
-        GsonHelper.writeValue(jsonWriter, json, KEY_COMPARATOR);
-        jsonWriter.close();
-        output.writeIfNeeded(path, byteArrayOutputStream.toByteArray(), hashingOutputStream.hash());
+    static CompletableFuture<?> saveStable(CachedOutput output, JsonElement json, Path path) {
+        return CompletableFuture.runAsync(() -> {
+            try {
+                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                HashingOutputStream hashingOutputStream = new HashingOutputStream(Hashing.sha1(), byteArrayOutputStream);
+
+                try (JsonWriter jsonWriter = new JsonWriter(new OutputStreamWriter(hashingOutputStream, StandardCharsets.UTF_8))) {
+                    jsonWriter.setSerializeNulls(false);
+                    jsonWriter.setIndent("  ");
+                    GsonHelper.writeValue(jsonWriter, json, KEY_COMPARATOR);
+                }
+
+                output.writeIfNeeded(path, byteArrayOutputStream.toByteArray(), hashingOutputStream.hash());
+            } catch (IOException iOException) {
+                LOGGER.error("Failed to save file to {}", path, iOException);
+            }
+        }, Util.backgroundExecutor());
+    }
+
+    @FunctionalInterface
+    interface Factory<T extends DataProvider> {
+        T create(PackOutput packOutput);
     }
 }
 

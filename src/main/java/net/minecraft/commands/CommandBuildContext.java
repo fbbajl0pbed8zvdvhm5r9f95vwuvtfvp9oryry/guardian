@@ -1,44 +1,57 @@
 package net.minecraft.commands;
 
-import java.util.Optional;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.tags.TagKey;
+import net.minecraft.world.flag.FeatureFlagSet;
 
-public final class CommandBuildContext {
-    private final RegistryAccess registryAccess;
-    CommandBuildContext.MissingTagAccessPolicy missingTagAccessPolicy = CommandBuildContext.MissingTagAccessPolicy.FAIL;
+public interface CommandBuildContext {
+    <T> HolderLookup<T> holderLookup(ResourceKey<? extends Registry<T>> registryResourceKey);
 
-    public CommandBuildContext(RegistryAccess registryAccess) {
-        this.registryAccess = registryAccess;
-    }
-
-    public void missingTagAccessPolicy(CommandBuildContext.MissingTagAccessPolicy missingTagAccessPolicy) {
-        this.missingTagAccessPolicy = missingTagAccessPolicy;
-    }
-
-    public <T> HolderLookup<T> holderLookup(ResourceKey<? extends Registry<T>> registryResourceKey) {
-        return new HolderLookup.RegistryLookup<T>(this.registryAccess.registryOrThrow(registryResourceKey)) {
+    static CommandBuildContext simple(final HolderLookup.Provider provider, final FeatureFlagSet enabledFeatures) {
+        return new CommandBuildContext() {
             @Override
-            public Optional<? extends HolderSet<T>> get(TagKey<T> key) {
-                return switch (CommandBuildContext.this.missingTagAccessPolicy) {
-                    case FAIL -> this.registry.getTag(key);
-                    case CREATE_NEW -> Optional.of(this.registry.getOrCreateTag(key));
-                    case RETURN_EMPTY -> {
-                        Optional<? extends HolderSet<T>> optional = this.registry.getTag(key);
-                        yield Optional.of(optional.isPresent() ? optional.get() : HolderSet.direct());
-                    }
-                };
+            public <T> HolderLookup<T> holderLookup(ResourceKey<? extends Registry<T>> registryResourceKey) {
+                return provider.lookupOrThrow(registryResourceKey).filterFeatures(enabledFeatures);
             }
         };
     }
 
-    public enum MissingTagAccessPolicy {
+    static CommandBuildContext.Configurable configurable(final RegistryAccess registryAccess, final FeatureFlagSet enabledFeatures) {
+        return new CommandBuildContext.Configurable() {
+            CommandBuildContext.MissingTagAccessPolicy missingTagAccessPolicy = CommandBuildContext.MissingTagAccessPolicy.FAIL;
+
+            @Override
+            public void missingTagAccessPolicy(CommandBuildContext.MissingTagAccessPolicy missingTagAccessPolicy) {
+                this.missingTagAccessPolicy = missingTagAccessPolicy;
+            }
+
+            @Override
+            public <T> HolderLookup<T> holderLookup(ResourceKey<? extends Registry<T>> registryResourceKey) {
+                Registry<T> registry = registryAccess.registryOrThrow(registryResourceKey);
+                final HolderLookup.RegistryLookup<T> registryLookup = registry.asLookup();
+                final HolderLookup.RegistryLookup<T> registryLookup2 = registry.asTagAddingLookup();
+                HolderLookup.RegistryLookup<T> registryLookup3 = new HolderLookup.RegistryLookup.Delegate<T>() {
+                    @Override
+                    protected HolderLookup.RegistryLookup<T> parent() {
+                        return switch (missingTagAccessPolicy) {
+                            case FAIL -> registryLookup;
+                            case CREATE_NEW -> registryLookup2;
+                        };
+                    }
+                };
+                return registryLookup3.filterFeatures(enabledFeatures);
+            }
+        };
+    }
+
+    interface Configurable extends CommandBuildContext {
+        void missingTagAccessPolicy(CommandBuildContext.MissingTagAccessPolicy missingTagAccessPolicy);
+    }
+
+    enum MissingTagAccessPolicy {
         CREATE_NEW,
-        RETURN_EMPTY,
         FAIL;
     }
 }

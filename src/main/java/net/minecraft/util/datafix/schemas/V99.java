@@ -309,22 +309,22 @@ public class V99 extends Schema {
         schema.registerType(false, References.ENTITY_CHUNK, () -> DSL.optionalFields("Entities", DSL.list(References.ENTITY_TREE.in(schema))));
     }
 
-    protected static <T> T addNames(Dynamic<T> dynamic, Map<String, String> map, String string) {
+    protected static <T> T addNames(Dynamic<T> dynamic, Map<String, String> renamer, String id) {
         return dynamic.update("tag", dynamic2 -> dynamic2.update("BlockEntityTag", dynamic2x -> {
-            String stringxx = dynamic.get("id").asString().result().map(NamespacedSchema::ensureNamespaced).orElse("minecraft:air");
-            if (!"minecraft:air".equals(stringxx)) {
-                String string2 = map.get(stringxx);
+            String string = dynamic.get("id").asString().result().map(NamespacedSchema::ensureNamespaced).orElse("minecraft:air");
+            if (!"minecraft:air".equals(string)) {
+                String string2 = renamer.get(string);
                 if (string2 != null) {
                     return dynamic2x.set("id", dynamic.createString(string2));
                 }
 
-                LOGGER.warn("Unable to resolve BlockEntity for ItemStack: {}", stringxx);
+                LOGGER.warn("Unable to resolve BlockEntity for ItemStack: {}", string);
             }
 
             return dynamic2x;
         }).update("EntityTag", dynamic2x -> {
             String string2 = dynamic.get("id").asString("");
-            return "minecraft:armor_stand".equals(NamespacedSchema.ensureNamespaced(string2)) ? dynamic2x.set("id", dynamic.createString(string)) : dynamic2x;
+            return "minecraft:armor_stand".equals(NamespacedSchema.ensureNamespaced(string2)) ? dynamic2x.set("id", dynamic.createString(id)) : dynamic2x;
         })).getValue();
     }
 }

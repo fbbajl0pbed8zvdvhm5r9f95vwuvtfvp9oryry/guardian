@@ -4,6 +4,9 @@ import java.util.Iterator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerPlayer;
@@ -186,9 +189,9 @@ public class PistonMovingBlockEntity extends BlockEntity {
         }
     }
 
-    private static void moveEntityByPiston(Direction direction, Entity entity, double progress, Direction direction2) {
-        NOCLIP.set(direction);
-        entity.move(MoverType.PISTON, new Vec3(progress * direction2.getStepX(), progress * direction2.getStepY(), progress * direction2.getStepZ()));
+    private static void moveEntityByPiston(Direction noClipDirection, Entity entity, double progress, Direction direction) {
+        NOCLIP.set(noClipDirection);
+        entity.move(MoverType.PISTON, new Vec3(progress * direction.getStepX(), progress * direction.getStepY(), progress * direction.getStepZ()));
         NOCLIP.set(null);
     }
 
@@ -242,12 +245,12 @@ public class PistonMovingBlockEntity extends BlockEntity {
         }
     }
 
-    private static AABB moveByPositionAndProgress(BlockPos blockPos, AABB aABB, PistonMovingBlockEntity pistonMovingBlockEntity) {
+    private static AABB moveByPositionAndProgress(BlockPos pos, AABB aabb, PistonMovingBlockEntity pistonMovingBlockEntity) {
         double d = pistonMovingBlockEntity.getExtendedProgress(pistonMovingBlockEntity.progress);
-        return aABB.move(
-            blockPos.getX() + d * pistonMovingBlockEntity.direction.getStepX(),
-            blockPos.getY() + d * pistonMovingBlockEntity.direction.getStepY(),
-            blockPos.getZ() + d * pistonMovingBlockEntity.direction.getStepZ()
+        return aabb.move(
+            pos.getX() + d * pistonMovingBlockEntity.direction.getStepX(),
+            pos.getY() + d * pistonMovingBlockEntity.direction.getStepY(),
+            pos.getZ() + d * pistonMovingBlockEntity.direction.getStepZ()
         );
     }
 
@@ -330,7 +333,8 @@ public class PistonMovingBlockEntity extends BlockEntity {
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        this.movedState = NbtUtils.readBlockState(tag.getCompound("blockState"));
+        HolderGetter<Block> holderGetter = this.level != null ? this.level.holderLookup(Registries.BLOCK) : BuiltInRegistries.BLOCK.asLookup();
+        this.movedState = NbtUtils.readBlockState(holderGetter, tag.getCompound("blockState"));
         this.direction = Direction.from3DDataValue(tag.getInt("facing"));
         this.progress = tag.getFloat("progress");
         this.progressO = this.progress;
@@ -380,6 +384,14 @@ public class PistonMovingBlockEntity extends BlockEntity {
 
     public long getLastTicked() {
         return this.lastTicked;
+    }
+
+    @Override
+    public void setLevel(Level level) {
+        super.setLevel(level);
+        if (level.holderLookup(Registries.BLOCK).get(this.movedState.getBlock().builtInRegistryHolder().key()).isEmpty()) {
+            this.movedState = Blocks.AIR.defaultBlockState();
+        }
     }
 }
 

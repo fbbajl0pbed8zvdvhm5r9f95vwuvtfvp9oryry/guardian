@@ -433,10 +433,10 @@ public class ItemStackTheFlatteningFix extends DataFix {
     }
 
     @Nullable
-    public static String updateItem(@Nullable String string, int i) {
-        if (IDS.contains(string)) {
-            String string2 = MAP.get(string + "." + i);
-            return string2 == null ? MAP.get(string + ".0") : string2;
+    public static String updateItem(@Nullable String item, int dataValue) {
+        if (IDS.contains(item)) {
+            String string = MAP.get(item + "." + dataValue);
+            return string == null ? MAP.get(item + ".0") : string;
         } else {
             return null;
         }

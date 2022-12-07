@@ -9,15 +9,5 @@ public interface ChatDecorator {
     ChatDecorator PLAIN = (serverPlayer, component) -> CompletableFuture.completedFuture(component);
 
     CompletableFuture<Component> decorate(@Nullable ServerPlayer sender, Component message);
-
-    default CompletableFuture<PlayerChatMessage> decorate(@Nullable ServerPlayer sender, PlayerChatMessage message) {
-        return message.signedContent().isDecorated()
-            ? CompletableFuture.completedFuture(message)
-            : this.decorate(sender, message.serverContent()).thenApply(message::withUnsignedContent);
-    }
-
-    static PlayerChatMessage attachIfNotDecorated(PlayerChatMessage message, Component decorated) {
-        return !message.signedContent().isDecorated() ? message.withUnsignedContent(decorated) : message;
-    }
 }
 

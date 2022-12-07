@@ -11,7 +11,6 @@ import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.nio.channels.Channels;
 import java.nio.channels.WritableByteChannel;
-import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -446,10 +445,6 @@ public final class NativeImage implements AutoCloseable {
         GlStateManager._glDrawPixels(this.width, this.height, this.format.glFormat(), 5121, this.pixels);
     }
 
-    public void writeToFile(String filePath) throws IOException {
-        this.writeToFile(FileSystems.getDefault().getPath(filePath));
-    }
-
     public void writeToFile(File file) throws IOException {
         this.writeToFile(file.toPath());
     }
@@ -551,12 +546,16 @@ public final class NativeImage implements AutoCloseable {
     }
 
     public void copyRect(int xFrom, int yFrom, int xToDelta, int yToDelta, int width, int height, boolean mirrorX, boolean mirrorY) {
-        for (int i = 0; i < height; i++) {
-            for (int j = 0; j < width; j++) {
-                int k = mirrorX ? width - 1 - j : j;
-                int l = mirrorY ? height - 1 - i : i;
-                int m = this.getPixelRGBA(xFrom + j, yFrom + i);
-                this.setPixelRGBA(xFrom + xToDelta + k, yFrom + yToDelta + l, m);
+        this.copyRect(this, xFrom, yFrom, xFrom + xToDelta, yFrom + yToDelta, width, height, mirrorX, mirrorY);
+    }
+
+    public void copyRect(NativeImage nativeImage, int i, int j, int k, int l, int m, int n, boolean bl, boolean bl2) {
+        for (int o = 0; o < n; o++) {
+            for (int p = 0; p < m; p++) {
+                int q = bl ? m - 1 - p : p;
+                int r = bl2 ? n - 1 - o : o;
+                int s = this.getPixelRGBA(i + p, j + o);
+                nativeImage.setPixelRGBA(k + q, l + r, s);
             }
         }
     }

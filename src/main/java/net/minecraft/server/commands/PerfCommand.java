@@ -64,13 +64,9 @@ public class PerfCommand {
         return 0;
     }
 
-    private static void saveResults(CommandSourceStack source, Path path, MinecraftServer minecraftServer) {
+    private static void saveResults(CommandSourceStack source, Path path, MinecraftServer server) {
         String string = String.format(
-            Locale.ROOT,
-            "%s-%s-%s",
-            Util.getFilenameFormattedDateTime(),
-            minecraftServer.getWorldData().getLevelName(),
-            SharedConstants.getCurrentVersion().getId()
+            Locale.ROOT, "%s-%s-%s", Util.getFilenameFormattedDateTime(), server.getWorldData().getLevelName(), SharedConstants.getCurrentVersion().getId()
         );
 
         String string2;
@@ -83,7 +79,7 @@ public class PerfCommand {
         }
 
         try (FileZipper fileZipper = new FileZipper(MetricsPersister.PROFILING_RESULTS_DIR.resolve(string2))) {
-            fileZipper.add(Paths.get("system.txt"), minecraftServer.fillSystemReport(new SystemReport()).toLineSeparatedString());
+            fileZipper.add(Paths.get("system.txt"), server.fillSystemReport(new SystemReport()).toLineSeparatedString());
             fileZipper.add(path);
         }
 

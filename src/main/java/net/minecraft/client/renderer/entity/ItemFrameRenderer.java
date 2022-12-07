@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -28,10 +28,10 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
-    private static final ModelResourceLocation FRAME_LOCATION = new ModelResourceLocation("item_frame", "map=false");
-    private static final ModelResourceLocation MAP_FRAME_LOCATION = new ModelResourceLocation("item_frame", "map=true");
-    private static final ModelResourceLocation GLOW_FRAME_LOCATION = new ModelResourceLocation("glow_item_frame", "map=false");
-    private static final ModelResourceLocation GLOW_MAP_FRAME_LOCATION = new ModelResourceLocation("glow_item_frame", "map=true");
+    private static final ModelResourceLocation FRAME_LOCATION = ModelResourceLocation.vanilla("item_frame", "map=false");
+    private static final ModelResourceLocation MAP_FRAME_LOCATION = ModelResourceLocation.vanilla("item_frame", "map=true");
+    private static final ModelResourceLocation GLOW_FRAME_LOCATION = ModelResourceLocation.vanilla("glow_item_frame", "map=false");
+    private static final ModelResourceLocation GLOW_MAP_FRAME_LOCATION = ModelResourceLocation.vanilla("glow_item_frame", "map=true");
     public static final int GLOW_FRAME_BRIGHTNESS = 5;
     public static final int BRIGHT_MAP_LIGHT_ADJUSTMENT = 30;
     private final ItemRenderer itemRenderer;
@@ -55,15 +55,15 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
         matrixStack.translate(-vec3.x(), -vec3.y(), -vec3.z());
         double d = 0.46875;
         matrixStack.translate(direction.getStepX() * 0.46875, direction.getStepY() * 0.46875, direction.getStepZ() * 0.46875);
-        matrixStack.mulPose(Vector3f.XP.rotationDegrees(entity.getXRot()));
-        matrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - entity.getYRot()));
+        matrixStack.mulPose(Axis.XP.rotationDegrees(entity.getXRot()));
+        matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F - entity.getYRot()));
         boolean bl = entity.isInvisible();
         ItemStack itemStack = entity.getItem();
         if (!bl) {
             ModelManager modelManager = this.blockRenderer.getBlockModelShaper().getModelManager();
             ModelResourceLocation modelResourceLocation = this.getFrameModelResourceLoc(entity, itemStack);
             matrixStack.pushPose();
-            matrixStack.translate(-0.5, -0.5, -0.5);
+            matrixStack.translate(-0.5F, -0.5F, -0.5F);
             this.blockRenderer
                 .getModelRenderer()
                 .renderModel(
@@ -83,20 +83,20 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
         if (!itemStack.isEmpty()) {
             OptionalInt optionalInt = entity.getFramedMapId();
             if (bl) {
-                matrixStack.translate(0.0, 0.0, 0.5);
+                matrixStack.translate(0.0F, 0.0F, 0.5F);
             } else {
-                matrixStack.translate(0.0, 0.0, 0.4375);
+                matrixStack.translate(0.0F, 0.0F, 0.4375F);
             }
 
             int i = optionalInt.isPresent() ? entity.getRotation() % 4 * 2 : entity.getRotation();
-            matrixStack.mulPose(Vector3f.ZP.rotationDegrees(i * 360.0F / 8.0F));
+            matrixStack.mulPose(Axis.ZP.rotationDegrees(i * 360.0F / 8.0F));
             if (optionalInt.isPresent()) {
-                matrixStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
+                matrixStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
                 float f = 0.0078125F;
                 matrixStack.scale(0.0078125F, 0.0078125F, 0.0078125F);
-                matrixStack.translate(-64.0, -64.0, 0.0);
+                matrixStack.translate(-64.0F, -64.0F, 0.0F);
                 MapItemSavedData mapItemSavedData = MapItem.getSavedData(optionalInt.getAsInt(), entity.level);
-                matrixStack.translate(0.0, 0.0, -1.0);
+                matrixStack.translate(0.0F, 0.0F, -1.0F);
                 if (mapItemSavedData != null) {
                     int j = this.getLightVal(entity, 15728850, packedLight);
                     Minecraft.getInstance().gameRenderer.getMapRenderer().render(matrixStack, buffer, optionalInt.getAsInt(), mapItemSavedData, true, j);
@@ -112,8 +112,8 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
         matrixStack.popPose();
     }
 
-    private int getLightVal(T itemFrame, int i, int j) {
-        return itemFrame.getType() == EntityType.GLOW_ITEM_FRAME ? i : j;
+    private int getLightVal(T itemFrame, int glowLightVal, int regularLightVal) {
+        return itemFrame.getType() == EntityType.GLOW_ITEM_FRAME ? glowLightVal : regularLightVal;
     }
 
     private ModelResourceLocation getFrameModelResourceLoc(T entity, ItemStack item) {

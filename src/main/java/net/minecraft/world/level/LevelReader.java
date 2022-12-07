@@ -5,10 +5,15 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.QuartPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.state.BlockState;
@@ -121,6 +126,13 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
         return Mth.lerp(this.dimensionType().ambientLight(), g, 1.0F);
     }
 
+    /**
+     * Returns the direct redstone signal emitted from the given position in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     */
     default int getDirectSignal(BlockPos pos, Direction direction) {
         return this.getBlockState(pos).getDirectSignal(this, pos, direction);
     }
@@ -217,6 +229,15 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, BiomeM
         }
 
         return true;
+    }
+
+    RegistryAccess registryAccess();
+
+    FeatureFlagSet enabledFeatures();
+
+    default <T> HolderLookup<T> holderLookup(ResourceKey<? extends Registry<? extends T>> resourceKey) {
+        Registry<T> registry = this.registryAccess().registryOrThrow(resourceKey);
+        return registry.asLookup().filterFeatures(this.enabledFeatures());
     }
 }
 

@@ -2,13 +2,13 @@ package net.minecraft.data.info;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import java.io.IOException;
 import java.nio.file.Path;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.Util;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -16,18 +16,18 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.Property;
 
 public class BlockListReport implements DataProvider {
-    private final DataGenerator generator;
+    private final PackOutput output;
 
-    public BlockListReport(DataGenerator generator) {
-        this.generator = generator;
+    public BlockListReport(PackOutput output) {
+        this.output = output;
     }
 
     @Override
-    public void run(CachedOutput output) throws IOException {
+    public CompletableFuture<?> run(CachedOutput output) {
         JsonObject jsonObject = new JsonObject();
 
-        for (Block block : Registry.BLOCK) {
-            ResourceLocation resourceLocation = Registry.BLOCK.getKey(block);
+        for (Block block : BuiltInRegistries.BLOCK) {
+            ResourceLocation resourceLocation = BuiltInRegistries.BLOCK.getKey(block);
             JsonObject jsonObject2 = new JsonObject();
             StateDefinition<Block, BlockState> stateDefinition = block.getStateDefinition();
             if (!stateDefinition.getProperties().isEmpty()) {
@@ -72,15 +72,15 @@ public class BlockListReport implements DataProvider {
             jsonObject.add(resourceLocation.toString(), jsonObject2);
         }
 
-        Path path = this.generator.getOutputFolder(DataGenerator.Target.REPORTS).resolve("blocks.json");
-        DataProvider.saveStable(output, jsonObject, path);
+        Path path = this.output.getOutputFolder(PackOutput.Target.REPORTS).resolve("blocks.json");
+        return DataProvider.saveStable(output, jsonObject, path);
     }
 
     /**
      * Gets a name for this provider, to use in logging.
      */
     @Override
-    public String getName() {
+    public final String getName() {
         return "Block List";
     }
 }

@@ -35,10 +35,10 @@ public class AbstractArrowPickupFix extends DataFix {
         return dynamic.set("pickup", dynamic.createByte((byte)(bl ? 1 : 0))).remove("player");
     }
 
-    private Typed<?> updateEntity(Typed<?> typed, String string, Function<Dynamic<?>, Dynamic<?>> function) {
-        Type<?> type = this.getInputSchema().getChoiceType(References.ENTITY, string);
-        Type<?> type2 = this.getOutputSchema().getChoiceType(References.ENTITY, string);
-        return typed.updateTyped(DSL.namedChoice(string, type), type2, typedx -> typedx.update(DSL.remainderFinder(), function));
+    private Typed<?> updateEntity(Typed<?> typed, String choiceName, Function<Dynamic<?>, Dynamic<?>> updater) {
+        Type<?> type = this.getInputSchema().getChoiceType(References.ENTITY, choiceName);
+        Type<?> type2 = this.getOutputSchema().getChoiceType(References.ENTITY, choiceName);
+        return typed.updateTyped(DSL.namedChoice(choiceName, type), type2, typedx -> typedx.update(DSL.remainderFinder(), updater));
     }
 }
 

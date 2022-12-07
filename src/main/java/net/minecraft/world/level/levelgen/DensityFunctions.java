@@ -12,6 +12,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.CubicSpline;
 import net.minecraft.util.KeyDispatchDataCodec;
@@ -27,7 +28,7 @@ import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 import org.slf4j.Logger;
 
 public final class DensityFunctions {
-    private static final Codec<DensityFunction> CODEC = Registry.DENSITY_FUNCTION_TYPES
+    private static final Codec<DensityFunction> CODEC = BuiltInRegistries.DENSITY_FUNCTION_TYPE
         .byNameCodec()
         .dispatch(densityFunction -> densityFunction.codec().codec(), Function.identity());
     protected static final double MAX_REASONABLE_NOISE_VALUE = 1000000.0;
@@ -127,16 +128,18 @@ public final class DensityFunctions {
         return new DensityFunctions.Marker(DensityFunctions.Marker.Type.CacheAllInCell, wrapped);
     }
 
-    public static DensityFunction mappedNoise(Holder<NormalNoise.NoiseParameters> noiseData, @Deprecated double xzScale, double yScale, double d, double e) {
-        return mapFromUnitTo(new DensityFunctions.Noise(new DensityFunction.NoiseHolder(noiseData), xzScale, yScale), d, e);
+    public static DensityFunction mappedNoise(
+        Holder<NormalNoise.NoiseParameters> noiseData, @Deprecated double xzScale, double yScale, double fromY, double toY
+    ) {
+        return mapFromUnitTo(new DensityFunctions.Noise(new DensityFunction.NoiseHolder(noiseData), xzScale, yScale), fromY, toY);
     }
 
-    public static DensityFunction mappedNoise(Holder<NormalNoise.NoiseParameters> noiseData, double yScale, double d, double e) {
-        return mappedNoise(noiseData, 1.0, yScale, d, e);
+    public static DensityFunction mappedNoise(Holder<NormalNoise.NoiseParameters> noiseData, double yScale, double fromY, double toY) {
+        return mappedNoise(noiseData, 1.0, yScale, fromY, toY);
     }
 
-    public static DensityFunction mappedNoise(Holder<NormalNoise.NoiseParameters> noiseData, double d, double e) {
-        return mappedNoise(noiseData, 1.0, 1.0, d, e);
+    public static DensityFunction mappedNoise(Holder<NormalNoise.NoiseParameters> noiseData, double fromY, double toY) {
+        return mappedNoise(noiseData, 1.0, 1.0, fromY, toY);
     }
 
     public static DensityFunction shiftedNoise2d(DensityFunction shiftX, DensityFunction shiftZ, double xzScale, Holder<NormalNoise.NoiseParameters> noiseData) {
@@ -203,8 +206,8 @@ public final class DensityFunctions {
         return DensityFunctions.TwoArgumentSimpleFunction.create(DensityFunctions.TwoArgumentSimpleFunction.Type.MAX, argument1, argument2);
     }
 
-    public static DensityFunction spline(CubicSpline<DensityFunctions.Spline.Point, DensityFunctions.Spline.Coordinate> cubicSpline) {
-        return new DensityFunctions.Spline(cubicSpline);
+    public static DensityFunction spline(CubicSpline<DensityFunctions.Spline.Point, DensityFunctions.Spline.Coordinate> spline) {
+        return new DensityFunctions.Spline(spline);
     }
 
     public static DensityFunction zero() {
@@ -571,12 +574,12 @@ public final class DensityFunctions {
 
         @Override
         public double minValue() {
-            return this.function.value().minValue();
+            return this.function.isBound() ? this.function.value().minValue() : Double.NEGATIVE_INFINITY;
         }
 
         @Override
         public double maxValue() {
-            return this.function.value().maxValue();
+            return this.function.isBound() ? this.function.value().maxValue() : Double.POSITIVE_INFINITY;
         }
 
         @Override
@@ -1096,18 +1099,18 @@ public final class DensityFunctions {
                 return "Coordinate[" + this.function + "]";
             }
 
-            public float apply(DensityFunctions.Spline.Point point) {
-                return (float)this.function.value().compute(point.context());
+            public float apply(DensityFunctions.Spline.Point object) {
+                return (float)this.function.value().compute(object.context());
             }
 
             @Override
             public float minValue() {
-                return (float)this.function.value().minValue();
+                return this.function.isBound() ? (float)this.function.value().minValue() : Float.NEGATIVE_INFINITY;
             }
 
             @Override
             public float maxValue() {
-                return (float)this.function.value().maxValue();
+                return this.function.isBound() ? (float)this.function.value().maxValue() : Float.POSITIVE_INFINITY;
             }
 
             public DensityFunctions.Spline.Coordinate mapAll(DensityFunction.Visitor visitor) {

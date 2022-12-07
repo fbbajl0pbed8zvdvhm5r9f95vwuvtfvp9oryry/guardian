@@ -15,9 +15,10 @@ import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceKey;
@@ -26,6 +27,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -63,13 +65,14 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.WritableLevelData;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Scoreboard;
 
 public abstract class Level implements LevelAccessor, AutoCloseable {
-    public static final Codec<ResourceKey<Level>> RESOURCE_KEY_CODEC = ResourceKey.codec(Registry.DIMENSION_REGISTRY);
-    public static final ResourceKey<Level> OVERWORLD = ResourceKey.create(Registry.DIMENSION_REGISTRY, new ResourceLocation("overworld"));
-    public static final ResourceKey<Level> NETHER = ResourceKey.create(Registry.DIMENSION_REGISTRY, new ResourceLocation("the_nether"));
-    public static final ResourceKey<Level> END = ResourceKey.create(Registry.DIMENSION_REGISTRY, new ResourceLocation("the_end"));
+    public static final Codec<ResourceKey<Level>> RESOURCE_KEY_CODEC = ResourceKey.codec(Registries.DIMENSION);
+    public static final ResourceKey<Level> OVERWORLD = ResourceKey.create(Registries.DIMENSION, new ResourceLocation("overworld"));
+    public static final ResourceKey<Level> NETHER = ResourceKey.create(Registries.DIMENSION, new ResourceLocation("the_nether"));
+    public static final ResourceKey<Level> END = ResourceKey.create(Registries.DIMENSION, new ResourceLocation("the_end"));
     public static final int MAX_LEVEL_SIZE = 30000000;
     public static final int LONG_PARTICLE_CLIP_RANGE = 512;
     public static final int SHORT_PARTICLE_CLIP_RANGE = 32;
@@ -198,7 +201,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
     /**
      * Sets a block state into this world.Flags are as follows:
-     * 1 will cause a block update.
+     * 1 will notify neighboring blocks through {@link net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase#neighborChanged neighborChanged} updates.
      * 2 will send the change to clients.
      * 4 will prevent the block from being re-rendered.
      * 8 will force any re-renders to run on the main thread instead
@@ -335,12 +338,17 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public void neighborChanged(BlockPos pos, Block block, BlockPos fromPos) {
     }
 
-    public void neighborChanged(BlockState blockState, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
+    public void neighborChanged(BlockState state, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
     }
 
+    /**
+     * @param queried The block state of the current block
+     * @param pos The position of the neighbor block
+     * @param offsetPos The position of the current block
+     */
     @Override
-    public void neighborShapeChanged(Direction direction, BlockState blockState, BlockPos blockPos, BlockPos blockPos2, int i, int j) {
-        this.neighborUpdater.shapeUpdate(direction, blockState, blockPos, blockPos2, i, j);
+    public void neighborShapeChanged(Direction direction, BlockState queried, BlockPos pos, BlockPos offsetPos, int flags, int recursionLevel) {
+        this.neighborUpdater.shapeUpdate(direction, queried, pos, offsetPos, flags, recursionLevel);
     }
 
     @Override
@@ -395,6 +403,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return !this.dimensionType().hasFixedTime() && !this.isDay();
     }
 
+    public void playSound(@Nullable Entity entity, BlockPos pos, SoundEvent sound, SoundSource category, float volume, float pitch) {
+        this.playSound(entity instanceof Player player ? player : null, pos, sound, category, volume, pitch);
+    }
+
     /**
      * Plays a sound. On the server, the sound is broadcast to all nearby <em>except</em> the given player. On the client, the sound only plays if the given player is the client player. Thus, this method is intended to be called from code running on both sides. The client plays it locally and the server plays it for everyone else.
      */
@@ -404,11 +416,17 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public abstract void playSeededSound(
-        @Nullable Player player, double x, double y, double z, SoundEvent soundEvent, SoundSource soundSource, float volume, float pitch, long seed
+        @Nullable Player player, double x, double y, double z, Holder<SoundEvent> sound, SoundSource source, float volume, float pitch, long seed
     );
 
+    public void playSeededSound(
+        @Nullable Player player, double x, double y, double z, SoundEvent sound, SoundSource source, float volume, float pitch, long seed
+    ) {
+        this.playSeededSound(player, x, y, z, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), source, volume, pitch, seed);
+    }
+
     public abstract void playSeededSound(
-        @Nullable Player player, Entity entity, SoundEvent soundEvent, SoundSource soundSource, float volume, float pitch, long seed
+        @Nullable Player player, Entity entity, Holder<SoundEvent> sound, SoundSource category, float volume, float pitch, long seed
     );
 
     public void playSound(@Nullable Player player, double x, double y, double z, SoundEvent sound, SoundSource category, float volume, float pitch) {
@@ -416,7 +434,11 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     public void playSound(@Nullable Player player, Entity entity, SoundEvent event, SoundSource category, float volume, float pitch) {
-        this.playSeededSound(player, entity, event, category, volume, pitch, this.threadSafeRandom.nextLong());
+        this.playSeededSound(player, entity, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(event), category, volume, pitch, this.threadSafeRandom.nextLong());
+    }
+
+    public void playLocalSound(BlockPos pos, SoundEvent sound, SoundSource category, float volume, float pitch, boolean distanceDelay) {
+        this.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, sound, category, volume, pitch, distanceDelay);
     }
 
     public void playLocalSound(double x, double y, double z, SoundEvent sound, SoundSource category, float volume, float pitch, boolean distanceDelay) {
@@ -492,33 +514,72 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return true;
     }
 
-    public boolean shouldTickBlocksAt(BlockPos blockPos) {
-        return this.shouldTickBlocksAt(ChunkPos.asLong(blockPos));
+    public boolean shouldTickBlocksAt(BlockPos pos) {
+        return this.shouldTickBlocksAt(ChunkPos.asLong(pos));
     }
 
-    public Explosion explode(@Nullable Entity entity, double x, double y, double z, float explosionRadius, Explosion.BlockInteraction mode) {
-        return this.explode(entity, null, null, x, y, z, explosionRadius, false, mode);
+    public Explosion explode(@Nullable Entity source, double x, double y, double z, float radius, Level.ExplosionInteraction explosionInteraction) {
+        return this.explode(source, null, null, x, y, z, radius, false, explosionInteraction);
     }
 
-    public Explosion explode(@Nullable Entity entity, double x, double y, double z, float explosionRadius, boolean causesFire, Explosion.BlockInteraction mode) {
-        return this.explode(entity, null, null, x, y, z, explosionRadius, causesFire, mode);
+    public Explosion explode(@Nullable Entity source, double x, double y, double z, float radius, boolean fire, Level.ExplosionInteraction explosionInteraction) {
+        return this.explode(source, null, null, x, y, z, radius, fire, explosionInteraction);
     }
 
     public Explosion explode(
-        @Nullable Entity exploder,
+        @Nullable Entity source,
         @Nullable DamageSource damageSource,
-        @Nullable ExplosionDamageCalculator context,
+        @Nullable ExplosionDamageCalculator damageCalculator,
+        Vec3 pos,
+        float radius,
+        boolean fire,
+        Level.ExplosionInteraction explosionInteraction
+    ) {
+        return this.explode(source, damageSource, damageCalculator, pos.x(), pos.y(), pos.z(), radius, fire, explosionInteraction);
+    }
+
+    public Explosion explode(
+        @Nullable Entity source,
+        @Nullable DamageSource damageSource,
+        @Nullable ExplosionDamageCalculator damageCalculator,
         double x,
         double y,
         double z,
-        float size,
-        boolean causesFire,
-        Explosion.BlockInteraction mode
+        float radius,
+        boolean fire,
+        Level.ExplosionInteraction explosionInteraction
     ) {
-        Explosion explosion = new Explosion(this, exploder, damageSource, context, x, y, z, size, causesFire, mode);
+        return this.explode(source, damageSource, damageCalculator, x, y, z, radius, fire, explosionInteraction, true);
+    }
+
+    public Explosion explode(
+        @Nullable Entity source,
+        @Nullable DamageSource damageSource,
+        @Nullable ExplosionDamageCalculator damageCalculator,
+        double x,
+        double y,
+        double z,
+        float radius,
+        boolean fire,
+        Level.ExplosionInteraction explosionInteraction,
+        boolean spawnParticles
+    ) {
+        Explosion.BlockInteraction blockInteraction = switch (explosionInteraction) {
+            case NONE -> Explosion.BlockInteraction.KEEP;
+            case BLOCK -> this.getDestroyType(GameRules.RULE_BLOCK_EXPLOSION_DROP_DECAY);
+            case MOB -> this.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+                ? this.getDestroyType(GameRules.RULE_MOB_EXPLOSION_DROP_DECAY)
+                : Explosion.BlockInteraction.KEEP;
+            case TNT -> this.getDestroyType(GameRules.RULE_TNT_EXPLOSION_DROP_DECAY);
+        };
+        Explosion explosion = new Explosion(this, source, damageSource, damageCalculator, x, y, z, radius, fire, blockInteraction);
         explosion.explode();
-        explosion.finalizeExplosion(true);
+        explosion.finalizeExplosion(spawnParticles);
         return explosion;
+    }
+
+    private Explosion.BlockInteraction getDestroyType(GameRules.Key<GameRules.BooleanValue> gameRule) {
+        return this.getGameRules().getBoolean(gameRule) ? Explosion.BlockInteraction.DESTROY_WITH_DECAY : Explosion.BlockInteraction.DESTROY;
     }
 
     /**
@@ -649,28 +710,46 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     @Override
-    public <T extends Entity> List<T> getEntities(EntityTypeTest<Entity, T> entityTypeTest, AABB area, Predicate<? super T> predicate) {
-        this.getProfiler().incrementCounter("getEntities");
+    public <T extends Entity> List<T> getEntities(EntityTypeTest<Entity, T> entityTypeTest, AABB bounds, Predicate<? super T> predicate) {
         List<T> list = Lists.newArrayList();
-        this.getEntities().get(entityTypeTest, area, entity -> {
+        this.getEntities(entityTypeTest, bounds, predicate, list);
+        return list;
+    }
+
+    public <T extends Entity> void getEntities(EntityTypeTest<Entity, T> entityTypeTest, AABB bounds, Predicate<? super T> predicate, List<? super T> output) {
+        this.getEntities(entityTypeTest, bounds, predicate, output, Integer.MAX_VALUE);
+    }
+
+    public <T extends Entity> void getEntities(
+        EntityTypeTest<Entity, T> entityTypeTest, AABB bounds, Predicate<? super T> predicate, List<? super T> output, int maxResults
+    ) {
+        this.getProfiler().incrementCounter("getEntities");
+        this.getEntities().get(entityTypeTest, bounds, entity -> {
             if (predicate.test(entity)) {
-                list.add(entity);
+                output.add(entity);
+                if (output.size() >= maxResults) {
+                    return AbortableIterationConsumer.Continuation.ABORT;
+                }
             }
 
             if (entity instanceof EnderDragon enderDragon) {
                 for (EnderDragonPart enderDragonPart : enderDragon.getSubEntities()) {
                     T entity2 = entityTypeTest.tryCast(enderDragonPart);
                     if (entity2 != null && predicate.test(entity2)) {
-                        list.add(entity2);
+                        output.add(entity2);
+                        if (output.size() >= maxResults) {
+                            return AbortableIterationConsumer.Continuation.ABORT;
+                        }
                     }
                 }
             }
+
+            return AbortableIterationConsumer.Continuation.CONTINUE;
         });
-        return list;
     }
 
     /**
-     * Returns the Entity with the given ID, or null if it doesn't exist in this World.
+     * Returns the Entity with the given ID, or null if it doesn't exist in this Level.
      */
     @Nullable
     public abstract Entity getEntity(int id);
@@ -687,7 +766,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     /**
-     * Returns the single highest strong power out of all directions using getStrongPower(BlockPos, EnumFacing)
+     * Returns the direct redstone signal the given position receives from neighboring blocks.
      */
     public int getDirectSignalTo(BlockPos pos) {
         int i = 0;
@@ -720,16 +799,35 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return i >= 15 ? i : i;
     }
 
-    public boolean hasSignal(BlockPos pos, Direction side) {
-        return this.getSignal(pos, side) > 0;
+    /**
+     * Returns whether a redstone signal is emitted from the given position in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     */
+    public boolean hasSignal(BlockPos pos, Direction direction) {
+        return this.getSignal(pos, direction) > 0;
     }
 
-    public int getSignal(BlockPos pos, Direction facing) {
+    /**
+     * Returns the redstone signal emitted from the given position in the given direction.
+     * This is the highest value between the signal emitted by the block itself, and the direct signal
+     * received from neighboring blocks if the block is a redstone conductor.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     */
+    public int getSignal(BlockPos pos, Direction direction) {
         BlockState blockState = this.getBlockState(pos);
-        int i = blockState.getSignal(this, pos, facing);
+        int i = blockState.getSignal(this, pos, direction);
         return blockState.isRedstoneConductor(this, pos) ? Math.max(i, this.getDirectSignalTo(pos)) : i;
     }
 
+    /**
+     * Returns whether the given position receives any redstone signal from neighboring blocks.
+     */
     public boolean hasNeighborSignal(BlockPos pos) {
         if (this.getSignal(pos.below(), Direction.DOWN) > 0) {
             return true;
@@ -745,7 +843,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     }
 
     /**
-     * Checks if the specified block or its neighbors are powered by a neighboring block. Used by blocks like TNT and Doors.
+     * Returns the highest redstone signal the given position receives from neighboring blocks.
      */
     public int getBestNeighborSignal(BlockPos pos) {
         int i = 0;
@@ -853,21 +951,21 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     /**
      * Check if precipitation is currently happening at a position
      */
-    public boolean isRainingAt(BlockPos position) {
+    public boolean isRainingAt(BlockPos pos) {
         if (!this.isRaining()) {
             return false;
         }
 
-        if (!this.canSeeSky(position)) {
+        if (!this.canSeeSky(pos)) {
             return false;
         }
 
-        if (this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, position).getY() > position.getY()) {
+        if (this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos).getY() > pos.getY()) {
             return false;
         }
 
-        Biome biome = this.getBiome(position).value();
-        return biome.getPrecipitation() == Biome.Precipitation.RAIN && biome.warmEnoughToRain(position);
+        Biome biome = this.getBiome(pos).value();
+        return biome.getPrecipitation() == Biome.Precipitation.RAIN && biome.warmEnoughToRain(pos);
     }
 
     public boolean isHumidAt(BlockPos pos) {
@@ -878,7 +976,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     @Nullable
     public abstract MapItemSavedData getMapData(String mapName);
 
-    public abstract void setMapData(String mapId, MapItemSavedData data);
+    public abstract void setMapData(String mapName, MapItemSavedData data);
 
     public abstract int getFreeMapId();
 
@@ -1023,6 +1121,13 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     @Override
     public long nextSubTickCount() {
         return this.subTickCount++;
+    }
+
+    public enum ExplosionInteraction {
+        NONE,
+        BLOCK,
+        MOB,
+        TNT;
     }
 }
 

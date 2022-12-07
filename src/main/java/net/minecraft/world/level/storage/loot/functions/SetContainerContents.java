@@ -9,7 +9,7 @@ import com.google.gson.JsonSyntaxException;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -55,7 +55,7 @@ public class SetContainerContents extends LootItemConditionalFunction {
         this.entries
             .forEach(
                 lootPoolEntryContainer -> lootPoolEntryContainer.expand(
-                    context, lootPoolEntry -> lootPoolEntry.createItemStack(LootTable.createStackSplitter(nonNullList::add), context)
+                    context, lootPoolEntry -> lootPoolEntry.createItemStack(LootTable.createStackSplitter(context, nonNullList::add), context)
                 )
             );
         CompoundTag compoundTag = new CompoundTag();
@@ -116,14 +116,14 @@ public class SetContainerContents extends LootItemConditionalFunction {
          */
         public void serialize(JsonObject json, SetContainerContents value, JsonSerializationContext serializationContext) {
             super.serialize(json, value, serializationContext);
-            json.addProperty("type", Registry.BLOCK_ENTITY_TYPE.getKey(value.type).toString());
+            json.addProperty("type", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(value.type).toString());
             json.add("entries", serializationContext.serialize(value.entries));
         }
 
         public SetContainerContents deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
             LootPoolEntryContainer[] lootPoolEntryContainers = GsonHelper.getAsObject(object, "entries", deserializationContext, LootPoolEntryContainer[].class);
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(object, "type"));
-            BlockEntityType<?> blockEntityType = Registry.BLOCK_ENTITY_TYPE
+            BlockEntityType<?> blockEntityType = BuiltInRegistries.BLOCK_ENTITY_TYPE
                 .getOptional(resourceLocation)
                 .orElseThrow(() -> new JsonSyntaxException("Unknown block entity type id '" + resourceLocation + "'"));
             return new SetContainerContents(conditions, blockEntityType, Arrays.asList(lootPoolEntryContainers));

@@ -16,33 +16,33 @@ public class RenderRegionCache {
     private final Long2ObjectMap<RenderRegionCache.ChunkInfo> chunkInfoCache = new Long2ObjectOpenHashMap<>();
 
     @Nullable
-    public RenderChunkRegion createRegion(Level level, BlockPos start, BlockPos end, int i) {
-        int j = SectionPos.blockToSectionCoord(start.getX() - i);
-        int k = SectionPos.blockToSectionCoord(start.getZ() - i);
-        int l = SectionPos.blockToSectionCoord(end.getX() + i);
-        int m = SectionPos.blockToSectionCoord(end.getZ() + i);
-        RenderRegionCache.ChunkInfo[][] chunkInfos = new RenderRegionCache.ChunkInfo[l - j + 1][m - k + 1];
+    public RenderChunkRegion createRegion(Level level, BlockPos start, BlockPos end, int padding) {
+        int i = SectionPos.blockToSectionCoord(start.getX() - padding);
+        int j = SectionPos.blockToSectionCoord(start.getZ() - padding);
+        int k = SectionPos.blockToSectionCoord(end.getX() + padding);
+        int l = SectionPos.blockToSectionCoord(end.getZ() + padding);
+        RenderRegionCache.ChunkInfo[][] chunkInfos = new RenderRegionCache.ChunkInfo[k - i + 1][l - j + 1];
 
-        for (int n = j; n <= l; n++) {
-            for (int o = k; o <= m; o++) {
-                chunkInfos[n - j][o - k] = this.chunkInfoCache
-                    .computeIfAbsent(ChunkPos.asLong(n, o), lx -> new RenderRegionCache.ChunkInfo(level.getChunk(ChunkPos.getX(lx), ChunkPos.getZ(lx))));
+        for (int m = i; m <= k; m++) {
+            for (int n = j; n <= l; n++) {
+                chunkInfos[m - i][n - j] = this.chunkInfoCache
+                    .computeIfAbsent(ChunkPos.asLong(m, n), lx -> new RenderRegionCache.ChunkInfo(level.getChunk(ChunkPos.getX(lx), ChunkPos.getZ(lx))));
             }
         }
 
-        if (isAllEmpty(start, end, j, k, chunkInfos)) {
+        if (isAllEmpty(start, end, i, j, chunkInfos)) {
             return null;
         }
 
-        RenderChunk[][] renderChunks = new RenderChunk[l - j + 1][m - k + 1];
+        RenderChunk[][] renderChunks = new RenderChunk[k - i + 1][l - j + 1];
 
-        for (int p = j; p <= l; p++) {
-            for (int q = k; q <= m; q++) {
-                renderChunks[p - j][q - k] = chunkInfos[p - j][q - k].renderChunk();
+        for (int o = i; o <= k; o++) {
+            for (int p = j; p <= l; p++) {
+                renderChunks[o - i][p - j] = chunkInfos[o - i][p - j].renderChunk();
             }
         }
 
-        return new RenderChunkRegion(level, j, k, renderChunks);
+        return new RenderChunkRegion(level, i, j, renderChunks);
     }
 
     private static boolean isAllEmpty(BlockPos start, BlockPos end, int i, int j, RenderRegionCache.ChunkInfo[][] infos) {

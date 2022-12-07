@@ -240,6 +240,8 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
     }
 
     public void fromTag(ListTag containerNbt) {
+        this.clearContent();
+
         for (int i = 0; i < containerNbt.size(); i++) {
             ItemStack itemStack = ItemStack.of(containerNbt.getCompound(i));
             if (!itemStack.isEmpty()) {

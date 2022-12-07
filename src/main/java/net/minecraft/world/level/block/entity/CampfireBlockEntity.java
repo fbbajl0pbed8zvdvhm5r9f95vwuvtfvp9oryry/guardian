@@ -48,10 +48,12 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
                 if (blockEntity.cookingProgress[i] >= blockEntity.cookingTime[i]) {
                     Container container = new SimpleContainer(itemStack);
                     ItemStack itemStack2 = blockEntity.quickCheck.getRecipeFor(container, level).map(recipe -> recipe.assemble(container)).orElse(itemStack);
-                    Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), itemStack2);
-                    blockEntity.items.set(i, ItemStack.EMPTY);
-                    level.sendBlockUpdated(pos, state, state, 3);
-                    level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(state));
+                    if (itemStack2.isItemEnabled(level.enabledFeatures())) {
+                        Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), itemStack2);
+                        blockEntity.items.set(i, ItemStack.EMPTY);
+                        level.sendBlockUpdated(pos, state, state, 3);
+                        level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(state));
+                    }
                 }
             }
         }

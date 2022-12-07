@@ -3,8 +3,6 @@ package net.minecraft.client.gui.screens.inventory;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Quaternion;
-import com.mojang.math.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -21,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
+import org.joml.Quaternionf;
 
 @Environment(EnvType.CLIENT)
 public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMenu> implements RecipeUpdateListener {
@@ -47,7 +46,12 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
     @Override
     public void containerTick() {
         if (this.minecraft.gameMode.hasInfiniteItems()) {
-            this.minecraft.setScreen(new CreativeModeInventoryScreen(this.minecraft.player));
+            this.minecraft
+                .setScreen(
+                    new CreativeModeInventoryScreen(
+                        this.minecraft.player, this.minecraft.player.connection.enabledFeatures(), this.minecraft.options.operatorItemsTab().get()
+                    )
+                );
         } else {
             this.recipeBookComponent.tick();
         }
@@ -56,7 +60,12 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
     @Override
     protected void init() {
         if (this.minecraft.gameMode.hasInfiniteItems()) {
-            this.minecraft.setScreen(new CreativeModeInventoryScreen(this.minecraft.player));
+            this.minecraft
+                .setScreen(
+                    new CreativeModeInventoryScreen(
+                        this.minecraft.player, this.minecraft.player.connection.enabledFeatures(), this.minecraft.options.operatorItemsTab().get()
+                    )
+                );
         } else {
             super.init();
             this.widthTooNarrow = this.width < 379;
@@ -66,7 +75,7 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
             this.addRenderableWidget(new ImageButton(this.leftPos + 104, this.height / 2 - 22, 20, 18, 0, 0, 19, RECIPE_BUTTON_LOCATION, recipeButton -> {
                 this.recipeBookComponent.toggleVisibility();
                 this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
-                ((ImageButton)recipeButton).setPosition(this.leftPos + 104, this.height / 2 - 22);
+                recipeButton.setPosition(this.leftPos + 104, this.height / 2 - 22);
                 this.buttonClicked = true;
             }));
             this.addWidget(this.recipeBookComponent);
@@ -113,16 +122,16 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
         float g = (float)Math.atan(mouseY / 40.0F);
         PoseStack poseStack = RenderSystem.getModelViewStack();
         poseStack.pushPose();
-        poseStack.translate(posX, posY, 1050.0);
+        poseStack.translate(posX, posY, 1050.0F);
         poseStack.scale(1.0F, 1.0F, -1.0F);
         RenderSystem.applyModelViewMatrix();
         PoseStack poseStack2 = new PoseStack();
-        poseStack2.translate(0.0, 0.0, 1000.0);
+        poseStack2.translate(0.0F, 0.0F, 1000.0F);
         poseStack2.scale(scale, scale, scale);
-        Quaternion quaternion = Vector3f.ZP.rotationDegrees(180.0F);
-        Quaternion quaternion2 = Vector3f.XP.rotationDegrees(g * 20.0F);
-        quaternion.mul(quaternion2);
-        poseStack2.mulPose(quaternion);
+        Quaternionf quaternionf = new Quaternionf().rotateZ((float) Math.PI);
+        Quaternionf quaternionf2 = new Quaternionf().rotateX(g * 20.0F * (float) (Math.PI / 180.0));
+        quaternionf.mul(quaternionf2);
+        poseStack2.mulPose(quaternionf);
         float h = livingEntity.yBodyRot;
         float i = livingEntity.getYRot();
         float j = livingEntity.getXRot();
@@ -135,8 +144,8 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
         livingEntity.yHeadRotO = livingEntity.getYRot();
         Lighting.setupForEntityInInventory();
         EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
-        quaternion2.conj();
-        entityRenderDispatcher.overrideCameraOrientation(quaternion2);
+        quaternionf2.conjugate();
+        entityRenderDispatcher.overrideCameraOrientation(quaternionf2);
         entityRenderDispatcher.setRenderShadow(false);
         MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
         RenderSystem.runAsFancy(() -> entityRenderDispatcher.render(livingEntity, 0.0, 0.0, 0.0, 0.0F, 1.0F, poseStack2, bufferSource, 15728880));
@@ -195,15 +204,6 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
     @Override
     public void recipesUpdated() {
         this.recipeBookComponent.recipesUpdated();
-    }
-
-    @Override
-    public void removed() {
-        if (this.recipeBookComponentInitialized) {
-            this.recipeBookComponent.removed();
-        }
-
-        super.removed();
     }
 
     @Override

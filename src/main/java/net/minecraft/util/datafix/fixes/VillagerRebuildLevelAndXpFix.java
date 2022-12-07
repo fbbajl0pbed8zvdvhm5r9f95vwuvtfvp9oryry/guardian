@@ -16,8 +16,8 @@ public class VillagerRebuildLevelAndXpFix extends DataFix {
     private static final int TRADES_PER_LEVEL = 2;
     private static final int[] LEVEL_XP_THRESHOLDS = new int[]{0, 10, 50, 100, 150};
 
-    public static int getMinXpPerLevel(int i) {
-        return LEVEL_XP_THRESHOLDS[Mth.clamp(i - 1, 0, LEVEL_XP_THRESHOLDS.length - 1)];
+    public static int getMinXpPerLevel(int level) {
+        return LEVEL_XP_THRESHOLDS[Mth.clamp(level - 1, 0, LEVEL_XP_THRESHOLDS.length - 1)];
     }
 
     public VillagerRebuildLevelAndXpFix(Schema outputSchema, boolean changesType) {
@@ -65,13 +65,13 @@ public class VillagerRebuildLevelAndXpFix extends DataFix {
         );
     }
 
-    private static Typed<?> addLevel(Typed<?> typed, int i) {
-        return typed.update(DSL.remainderFinder(), dynamic -> dynamic.update("VillagerData", dynamicx -> dynamicx.set("level", dynamicx.createInt(i))));
+    private static Typed<?> addLevel(Typed<?> typed, int level) {
+        return typed.update(DSL.remainderFinder(), dynamic -> dynamic.update("VillagerData", dynamicx -> dynamicx.set("level", dynamicx.createInt(level))));
     }
 
-    private static Typed<?> addXpFromLevel(Typed<?> typed, int i) {
-        int j = getMinXpPerLevel(i);
-        return typed.update(DSL.remainderFinder(), dynamic -> dynamic.set("Xp", dynamic.createInt(j)));
+    private static Typed<?> addXpFromLevel(Typed<?> typed, int xp) {
+        int i = getMinXpPerLevel(xp);
+        return typed.update(DSL.remainderFinder(), dynamic -> dynamic.set("Xp", dynamic.createInt(i)));
     }
 }
 

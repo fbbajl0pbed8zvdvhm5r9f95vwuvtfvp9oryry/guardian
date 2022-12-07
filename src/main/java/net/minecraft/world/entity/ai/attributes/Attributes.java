@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.ai.attributes;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
  * Contains all entity attributes defined and registered by the vanilla game.
@@ -87,7 +88,7 @@ public class Attributes {
      * @param attribute The attribute to register.
      */
     private static Attribute register(String id, Attribute attribute) {
-        return Registry.register(Registry.ATTRIBUTE, id, attribute);
+        return Registry.register(BuiltInRegistries.ATTRIBUTE, id, attribute);
     }
 }
 

@@ -10,8 +10,8 @@ public class EntityItemFrameDirectionFix extends NamedEntityFix {
         super(outputSchema, changesType, "EntityItemFrameDirectionFix", References.ENTITY, "minecraft:item_frame");
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        return dynamic.set("Facing", dynamic.createByte(direction2dTo3d(dynamic.get("Facing").asByte((byte)0))));
+    public Dynamic<?> fixTag(Dynamic<?> tag) {
+        return tag.set("Facing", tag.createByte(direction2dTo3d(tag.get("Facing").asByte((byte)0))));
     }
 
     @Override
@@ -19,8 +19,8 @@ public class EntityItemFrameDirectionFix extends NamedEntityFix {
         return typed.update(DSL.remainderFinder(), this::fixTag);
     }
 
-    private static byte direction2dTo3d(byte b) {
-        switch (b) {
+    private static byte direction2dTo3d(byte direction2d) {
+        switch (direction2d) {
             case 0:
                 return 3;
             case 1:

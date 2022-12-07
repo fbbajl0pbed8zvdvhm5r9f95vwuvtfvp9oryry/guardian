@@ -9,8 +9,8 @@ public class FilteredBooksFix extends ItemStackTagFix {
     }
 
     @Override
-    protected <T> Dynamic<T> fixItemStackTag(Dynamic<T> dynamic) {
-        return dynamic.remove("filtered_title").remove("filtered_pages");
+    protected <T> Dynamic<T> fixItemStackTag(Dynamic<T> itemStackTag) {
+        return itemStackTag.remove("filtered_title").remove("filtered_pages");
     }
 }
 

@@ -19,6 +19,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.LongArrayTag;
@@ -91,7 +93,7 @@ public class ChunkSerializer {
         boolean bl2 = level.dimensionType().hasSkyLight();
         ChunkSource chunkSource = level.getChunkSource();
         LevelLightEngine levelLightEngine = chunkSource.getLightEngine();
-        Registry<Biome> registry = level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
+        Registry<Biome> registry = level.registryAccess().registryOrThrow(Registries.BIOME);
         Codec<PalettedContainerRO<Holder<Biome>>> codec = makeBiomeCodec(registry);
         boolean bl3 = false;
 
@@ -160,20 +162,20 @@ public class ChunkSerializer {
         ChunkAccess chunkAccess;
         if (chunkType == ChunkStatus.ChunkType.LEVELCHUNK) {
             LevelChunkTicks<Block> levelChunkTicks = LevelChunkTicks.load(
-                tag.getList("block_ticks", 10), id -> Registry.BLOCK.getOptional(ResourceLocation.tryParse(id)), pos
+                tag.getList("block_ticks", 10), id -> BuiltInRegistries.BLOCK.getOptional(ResourceLocation.tryParse(id)), pos
             );
             LevelChunkTicks<Fluid> levelChunkTicks2 = LevelChunkTicks.load(
-                tag.getList("fluid_ticks", 10), id -> Registry.FLUID.getOptional(ResourceLocation.tryParse(id)), pos
+                tag.getList("fluid_ticks", 10), id -> BuiltInRegistries.FLUID.getOptional(ResourceLocation.tryParse(id)), pos
             );
             chunkAccess = new LevelChunk(
                 level.getLevel(), pos, upgradeData, levelChunkTicks, levelChunkTicks2, m, levelChunkSections, postLoadChunk(level, tag), blendingData
             );
         } else {
             ProtoChunkTicks<Block> protoChunkTicks = ProtoChunkTicks.load(
-                tag.getList("block_ticks", 10), id -> Registry.BLOCK.getOptional(ResourceLocation.tryParse(id)), pos
+                tag.getList("block_ticks", 10), id -> BuiltInRegistries.BLOCK.getOptional(ResourceLocation.tryParse(id)), pos
             );
             ProtoChunkTicks<Fluid> protoChunkTicks2 = ProtoChunkTicks.load(
-                tag.getList("fluid_ticks", 10), id -> Registry.FLUID.getOptional(ResourceLocation.tryParse(id)), pos
+                tag.getList("fluid_ticks", 10), id -> BuiltInRegistries.FLUID.getOptional(ResourceLocation.tryParse(id)), pos
             );
             ProtoChunk protoChunk = new ProtoChunk(pos, upgradeData, levelChunkSections, protoChunkTicks, protoChunkTicks2, level, registry, blendingData);
             chunkAccess = protoChunk;
@@ -257,10 +259,13 @@ public class ChunkSerializer {
         ListTag listTag6 = tag.getList("Lights", 9);
 
         for (int r = 0; r < listTag6.size(); r++) {
-            ListTag listTag7 = listTag6.getList(r);
+            LevelChunkSection levelChunkSection2 = levelChunkSections[r];
+            if (levelChunkSection2 != null && !levelChunkSection2.hasOnlyAir()) {
+                ListTag listTag7 = listTag6.getList(r);
 
-            for (int s = 0; s < listTag7.size(); s++) {
-                protoChunk2.addLight(listTag7.getShort(s), r);
+                for (int s = 0; s < listTag7.size(); s++) {
+                    protoChunk2.addLight(listTag7.getShort(s), r);
+                }
             }
         }
 
@@ -321,7 +326,7 @@ public class ChunkSerializer {
         LevelChunkSection[] levelChunkSections = chunk.getSections();
         ListTag listTag = new ListTag();
         LevelLightEngine levelLightEngine = level.getChunkSource().getLightEngine();
-        Registry<Biome> registry = level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
+        Registry<Biome> registry = level.registryAccess().registryOrThrow(Registries.BIOME);
         Codec<PalettedContainerRO<Holder<Biome>>> codec = makeBiomeCodec(registry);
         boolean bl = chunk.isLightCorrect();
 
@@ -407,8 +412,8 @@ public class ChunkSerializer {
 
     private static void saveTicks(ServerLevel level, CompoundTag tag, ChunkAccess.TicksToSave ticksToSave) {
         long l = level.getLevelData().getGameTime();
-        tag.put("block_ticks", ticksToSave.blocks().save(l, block -> Registry.BLOCK.getKey(block).toString()));
-        tag.put("fluid_ticks", ticksToSave.fluids().save(l, fluid -> Registry.FLUID.getKey(fluid).toString()));
+        tag.put("block_ticks", ticksToSave.blocks().save(l, block -> BuiltInRegistries.BLOCK.getKey(block).toString()));
+        tag.put("fluid_ticks", ticksToSave.fluids().save(l, fluid -> BuiltInRegistries.FLUID.getKey(fluid).toString()));
     }
 
     public static ChunkStatus.ChunkType getChunkTypeFromTag(@Nullable CompoundTag chunkNBT) {
@@ -453,7 +458,7 @@ public class ChunkSerializer {
     ) {
         CompoundTag compoundTag = new CompoundTag();
         CompoundTag compoundTag2 = new CompoundTag();
-        Registry<Structure> registry = context.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY);
+        Registry<Structure> registry = context.registryAccess().registryOrThrow(Registries.STRUCTURE);
 
         for (Entry<Structure, StructureStart> entry : structureMap.entrySet()) {
             ResourceLocation resourceLocation = registry.getKey(entry.getKey());
@@ -476,7 +481,7 @@ public class ChunkSerializer {
 
     private static Map<Structure, StructureStart> unpackStructureStart(StructurePieceSerializationContext context, CompoundTag tag, long seed) {
         Map<Structure, StructureStart> map = Maps.newHashMap();
-        Registry<Structure> registry = context.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY);
+        Registry<Structure> registry = context.registryAccess().registryOrThrow(Registries.STRUCTURE);
         CompoundTag compoundTag = tag.getCompound("starts");
 
         for (String string : compoundTag.getAllKeys()) {
@@ -497,7 +502,7 @@ public class ChunkSerializer {
 
     private static Map<Structure, LongSet> unpackStructureReferences(RegistryAccess registryAccess, ChunkPos pos, CompoundTag tag) {
         Map<Structure, LongSet> map = Maps.newHashMap();
-        Registry<Structure> registry = registryAccess.registryOrThrow(Registry.STRUCTURE_REGISTRY);
+        Registry<Structure> registry = registryAccess.registryOrThrow(Registries.STRUCTURE);
         CompoundTag compoundTag = tag.getCompound("References");
 
         for (String string : compoundTag.getAllKeys()) {

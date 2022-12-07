@@ -5,8 +5,6 @@ import com.google.common.hash.Hashing;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
-import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.DirectoryStream;
@@ -29,6 +27,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -40,6 +39,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.packs.resources.IoSupplier;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.slf4j.Logger;
 
@@ -48,7 +48,7 @@ public class PackSelectionScreen extends Screen {
     static final Logger LOGGER = LogUtils.getLogger();
     private static final int LIST_WIDTH = 200;
     private static final Component DRAG_AND_DROP = Component.translatable("pack.dropInfo").withStyle(ChatFormatting.GRAY);
-    static final Component DIRECTORY_BUTTON_TOOLTIP = Component.translatable("pack.folderInfo");
+    private static final Component DIRECTORY_BUTTON_TOOLTIP = Component.translatable("pack.folderInfo");
     private static final int RELOAD_COOLDOWN = 20;
     private static final ResourceLocation DEFAULT_ICON = new ResourceLocation("textures/misc/unknown_pack.png");
     private final PackSelectionModel model;
@@ -58,11 +58,11 @@ public class PackSelectionScreen extends Screen {
     private long ticksToReload;
     private TransferableSelectionList availablePackList;
     private TransferableSelectionList selectedPackList;
-    private final File packDir;
+    private final Path packDir;
     private Button doneButton;
     private final Map<String, ResourceLocation> packIcons = Maps.newHashMap();
 
-    public PackSelectionScreen(Screen lastScreen, PackRepository repository, Consumer<PackRepository> output, File packDir, Component title) {
+    public PackSelectionScreen(Screen lastScreen, PackRepository repository, Consumer<PackRepository> output, Path packDir, Component title) {
         super(title);
         this.lastScreen = lastScreen;
         this.model = new PackSelectionModel(this::populateLists, this::getPackIcon, repository, output);
@@ -89,36 +89,21 @@ public class PackSelectionScreen extends Screen {
 
     @Override
     protected void init() {
-        this.doneButton = this.addRenderableWidget(
-            new Button(this.width / 2 + 4, this.height - 48, 150, 20, CommonComponents.GUI_DONE, button -> this.onClose())
-        );
-        this.addRenderableWidget(
-            new Button(
-                this.width / 2 - 154,
-                this.height - 48,
-                150,
-                20,
-                Component.translatable("pack.openFolder"),
-                button -> Util.getPlatform().openFile(this.packDir),
-                new Button.OnTooltip() {
-                    @Override
-                    public void onTooltip(Button button, PoseStack poseStack, int mouseX, int mouseY) {
-                        PackSelectionScreen.this.renderTooltip(poseStack, PackSelectionScreen.DIRECTORY_BUTTON_TOOLTIP, mouseX, mouseY);
-                    }
-
-                    @Override
-                    public void narrateTooltip(Consumer<Component> contents) {
-                        contents.accept(PackSelectionScreen.DIRECTORY_BUTTON_TOOLTIP);
-                    }
-                }
-            )
-        );
-        this.availablePackList = new TransferableSelectionList(this.minecraft, 200, this.height, Component.translatable("pack.available.title"));
+        this.availablePackList = new TransferableSelectionList(this.minecraft, this, 200, this.height, Component.translatable("pack.available.title"));
         this.availablePackList.setLeftPos(this.width / 2 - 4 - 200);
         this.addWidget(this.availablePackList);
-        this.selectedPackList = new TransferableSelectionList(this.minecraft, 200, this.height, Component.translatable("pack.selected.title"));
+        this.selectedPackList = new TransferableSelectionList(this.minecraft, this, 200, this.height, Component.translatable("pack.selected.title"));
         this.selectedPackList.setLeftPos(this.width / 2 + 4);
         this.addWidget(this.selectedPackList);
+        this.addRenderableWidget(
+            Button.builder(Component.translatable("pack.openFolder"), button -> Util.getPlatform().openUri(this.packDir.toUri()))
+                .bounds(this.width / 2 - 154, this.height - 48, 150, 20)
+                .tooltip(Tooltip.create(DIRECTORY_BUTTON_TOOLTIP))
+                .build()
+        );
+        this.doneButton = this.addRenderableWidget(
+            Button.builder(CommonComponents.GUI_DONE, button -> this.onClose()).bounds(this.width / 2 + 4, this.height - 48, 150, 20).build()
+        );
         this.reload();
     }
 
@@ -148,6 +133,7 @@ public class PackSelectionScreen extends Screen {
 
     private void updateList(TransferableSelectionList selection, Stream<PackSelectionModel.Entry> models) {
         selection.children().clear();
+        selection.setSelected(null);
         models.forEach(model -> selection.children().add(new TransferableSelectionList.PackEntry(this.minecraft, selection, this, model)));
     }
 
@@ -195,7 +181,7 @@ public class PackSelectionScreen extends Screen {
         String string = packs.stream().map(Path::getFileName).map(Path::toString).collect(Collectors.joining(", "));
         this.minecraft.setScreen(new ConfirmScreen(confirmed -> {
             if (confirmed) {
-                copyPacks(this.minecraft, packs, this.packDir.toPath());
+                copyPacks(this.minecraft, packs, this.packDir);
                 this.reload();
             }
 
@@ -204,28 +190,26 @@ public class PackSelectionScreen extends Screen {
     }
 
     private ResourceLocation loadPackIcon(TextureManager textureManager, Pack pack) {
-        try (
-            PackResources packResources = pack.open();
-            InputStream inputStream = packResources.getRootResource("pack.png");
-        ) {
-            if (inputStream != null) {
-                String string = pack.getId();
-                ResourceLocation resourceLocation = new ResourceLocation(
-                    "minecraft",
-                    "pack/" + Util.sanitizeName(string, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon"
-                );
+        try (PackResources packResources = pack.open()) {
+            IoSupplier<InputStream> ioSupplier = packResources.getRootResource("pack.png");
+            if (ioSupplier == null) {
+                return DEFAULT_ICON;
+            }
+
+            String string = pack.getId();
+            ResourceLocation resourceLocation = new ResourceLocation(
+                "minecraft", "pack/" + Util.sanitizeName(string, ResourceLocation::validPathChar) + "/" + Hashing.sha1().hashUnencodedChars(string) + "/icon"
+            );
+
+            try (InputStream inputStream = ioSupplier.get()) {
                 NativeImage nativeImage = NativeImage.read(inputStream);
                 textureManager.register(resourceLocation, new DynamicTexture(nativeImage));
                 return resourceLocation;
             }
-
-            return DEFAULT_ICON;
-        } catch (FileNotFoundException var13) {
         } catch (Exception exception) {
             LOGGER.warn("Failed to load icon from pack {}", pack.getId(), exception);
+            return DEFAULT_ICON;
         }
-
-        return DEFAULT_ICON;
     }
 
     private ResourceLocation getPackIcon(Pack pack) {
@@ -237,14 +221,14 @@ public class PackSelectionScreen extends Screen {
         private final WatchService watcher;
         private final Path packPath;
 
-        public Watcher(File packPath) throws IOException {
-            this.packPath = packPath.toPath();
-            this.watcher = this.packPath.getFileSystem().newWatchService();
+        public Watcher(Path packPath) throws IOException {
+            this.packPath = packPath;
+            this.watcher = packPath.getFileSystem().newWatchService();
 
             try {
-                this.watchDir(this.packPath);
+                this.watchDir(packPath);
 
-                try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(this.packPath)) {
+                try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(packPath)) {
                     for (Path path : directoryStream) {
                         if (Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) {
                             this.watchDir(path);
@@ -258,7 +242,7 @@ public class PackSelectionScreen extends Screen {
         }
 
         @Nullable
-        public static PackSelectionScreen.Watcher create(File packPath) {
+        public static PackSelectionScreen.Watcher create(Path packPath) {
             try {
                 return new PackSelectionScreen.Watcher(packPath);
             } catch (IOException iOException) {

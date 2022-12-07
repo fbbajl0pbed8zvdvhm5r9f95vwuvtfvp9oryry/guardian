@@ -3,7 +3,7 @@ package net.minecraft.world.item.alchemy;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 
@@ -25,7 +25,7 @@ public class Potion {
      * @param name The name of the potion to search for. This name will be parsed as a namespaced identifier.
      */
     public static Potion byName(String name) {
-        return Registry.POTION.get(ResourceLocation.tryParse(name));
+        return BuiltInRegistries.POTION.get(ResourceLocation.tryParse(name));
     }
 
     public Potion(MobEffectInstance... effects) {
@@ -44,7 +44,7 @@ public class Potion {
      * @param prefix The prefix to add on to the base name.
      */
     public String getName(String prefix) {
-        return prefix + (this.name == null ? Registry.POTION.getKey(this).getPath() : this.name);
+        return prefix + (this.name == null ? BuiltInRegistries.POTION.getKey(this).getPath() : this.name);
     }
 
     /**

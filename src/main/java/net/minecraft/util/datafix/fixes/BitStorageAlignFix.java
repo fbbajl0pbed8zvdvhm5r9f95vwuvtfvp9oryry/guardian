@@ -65,7 +65,7 @@ public class BitStorageAlignFix extends DataFix {
                     int i = typedxx.getOptional(opticFinder3).map(list -> Math.max(4, DataFixUtils.ceillog2(list.size()))).orElse(0);
                     return i != 0 && !Mth.isPowerOfTwo(i)
                         ? typedxx.update(
-                            DSL.remainderFinder(), dynamic -> dynamic.update("BlockStates", dynamic2 -> updateBitStorage(dynamic, dynamic2, 4096, i))
+                            DSL.remainderFinder(), dynamic -> dynamic.update("BlockStates", numBits -> updateBitStorage(dynamic, numBits, 4096, i))
                         )
                         : typedxx;
                 }
@@ -73,64 +73,64 @@ public class BitStorageAlignFix extends DataFix {
         );
     }
 
-    private static Dynamic<?> updateBitStorage(Dynamic<?> dynamic, Dynamic<?> dynamic2, int i, int j) {
+    private static Dynamic<?> updateBitStorage(Dynamic<?> dynamic, Dynamic<?> dynamic2, int numBits, int bitWidth) {
         long[] ls = dynamic2.asLongStream().toArray();
-        long[] ms = addPadding(i, j, ls);
+        long[] ms = addPadding(numBits, bitWidth, ls);
         return dynamic.createLongList(LongStream.of(ms));
     }
 
-    public static long[] addPadding(int i, int j, long[] ls) {
-        int k = ls.length;
-        if (k == 0) {
-            return ls;
+    public static long[] addPadding(int numBits, int bitWidth, long[] inputData) {
+        int i = inputData.length;
+        if (i == 0) {
+            return inputData;
         }
 
-        long l = (1L << j) - 1L;
-        int m = 64 / j;
-        int n = (i + m - 1) / m;
-        long[] ms = new long[n];
-        int o = 0;
+        long l = (1L << bitWidth) - 1L;
+        int j = 64 / bitWidth;
+        int k = (numBits + j - 1) / j;
+        long[] ls = new long[k];
+        int m = 0;
+        int n = 0;
+        long o = 0L;
         int p = 0;
-        long q = 0L;
-        int r = 0;
-        long s = ls[0];
-        long t = k > 1 ? ls[1] : 0L;
+        long q = inputData[0];
+        long r = i > 1 ? inputData[1] : 0L;
 
-        for (int u = 0; u < i; u++) {
-            int v = u * j;
-            int w = v >> 6;
-            int x = (u + 1) * j - 1 >> 6;
-            int y = v ^ w << 6;
-            if (w != r) {
-                s = t;
-                t = w + 1 < k ? ls[w + 1] : 0L;
-                r = w;
+        for (int s = 0; s < numBits; s++) {
+            int t = s * bitWidth;
+            int u = t >> 6;
+            int v = (s + 1) * bitWidth - 1 >> 6;
+            int w = t ^ u << 6;
+            if (u != p) {
+                q = r;
+                r = u + 1 < i ? inputData[u + 1] : 0L;
+                p = u;
             }
 
-            long z;
-            if (w == x) {
-                z = s >>> y & l;
+            long x;
+            if (u == v) {
+                x = q >>> w & l;
             } else {
-                int ab = 64 - y;
-                z = (s >>> y | t << ab) & l;
+                int y = 64 - w;
+                x = (q >>> w | r << y) & l;
             }
 
-            int cb = p + j;
-            if (cb >= 64) {
-                ms[o++] = q;
-                q = z;
-                p = j;
+            int ab = n + bitWidth;
+            if (ab >= 64) {
+                ls[m++] = o;
+                o = x;
+                n = bitWidth;
             } else {
-                q |= z << p;
-                p = cb;
+                o |= x << n;
+                n = ab;
             }
         }
 
-        if (q != 0L) {
-            ms[o] = q;
+        if (o != 0L) {
+            ls[m] = o;
         }
 
-        return ms;
+        return ls;
     }
 }
 

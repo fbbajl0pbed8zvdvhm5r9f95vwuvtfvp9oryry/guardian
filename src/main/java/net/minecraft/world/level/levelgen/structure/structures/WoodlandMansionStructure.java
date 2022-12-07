@@ -21,8 +21,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 public class WoodlandMansionStructure extends Structure {
     public static final Codec<WoodlandMansionStructure> CODEC = simpleCodec(WoodlandMansionStructure::new);
 
-    public WoodlandMansionStructure(Structure.StructureSettings structureSettings) {
-        super(structureSettings);
+    public WoodlandMansionStructure(Structure.StructureSettings settings) {
+        super(settings);
     }
 
     @Override
@@ -36,40 +36,38 @@ public class WoodlandMansionStructure extends Structure {
             );
     }
 
-    private void generatePieces(
-        StructurePiecesBuilder structurePiecesBuilder, Structure.GenerationContext generationContext, BlockPos blockPos, Rotation rotation
-    ) {
+    private void generatePieces(StructurePiecesBuilder builder, Structure.GenerationContext context, BlockPos pos, Rotation rotation) {
         List<WoodlandMansionPieces.WoodlandMansionPiece> list = Lists.newLinkedList();
-        WoodlandMansionPieces.generateMansion(generationContext.structureTemplateManager(), blockPos, rotation, list, generationContext.random());
-        list.forEach(structurePiecesBuilder::addPiece);
+        WoodlandMansionPieces.generateMansion(context.structureTemplateManager(), pos, rotation, list, context.random());
+        list.forEach(builder::addPiece);
     }
 
     @Override
     public void afterPlace(
-        WorldGenLevel worldGenLevel,
+        WorldGenLevel level,
         StructureManager structureManager,
         ChunkGenerator chunkGenerator,
-        RandomSource randomSource,
+        RandomSource random,
         BoundingBox boundingBox,
         ChunkPos chunkPos,
-        PiecesContainer piecesContainer
+        PiecesContainer pieces
     ) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        int i = worldGenLevel.getMinBuildHeight();
-        BoundingBox boundingBox2 = piecesContainer.calculateBoundingBox();
+        int i = level.getMinBuildHeight();
+        BoundingBox boundingBox2 = pieces.calculateBoundingBox();
         int j = boundingBox2.minY();
 
         for (int k = boundingBox.minX(); k <= boundingBox.maxX(); k++) {
             for (int l = boundingBox.minZ(); l <= boundingBox.maxZ(); l++) {
                 mutableBlockPos.set(k, j, l);
-                if (!worldGenLevel.isEmptyBlock(mutableBlockPos) && boundingBox2.isInside(mutableBlockPos) && piecesContainer.isInsidePiece(mutableBlockPos)) {
+                if (!level.isEmptyBlock(mutableBlockPos) && boundingBox2.isInside(mutableBlockPos) && pieces.isInsidePiece(mutableBlockPos)) {
                     for (int m = j - 1; m > i; m--) {
                         mutableBlockPos.setY(m);
-                        if (!worldGenLevel.isEmptyBlock(mutableBlockPos) && !worldGenLevel.getBlockState(mutableBlockPos).getMaterial().isLiquid()) {
+                        if (!level.isEmptyBlock(mutableBlockPos) && !level.getBlockState(mutableBlockPos).getMaterial().isLiquid()) {
                             break;
                         }
 
-                        worldGenLevel.setBlock(mutableBlockPos, Blocks.COBBLESTONE.defaultBlockState(), 2);
+                        level.setBlock(mutableBlockPos, Blocks.COBBLESTONE.defaultBlockState(), 2);
                     }
                 }
             }

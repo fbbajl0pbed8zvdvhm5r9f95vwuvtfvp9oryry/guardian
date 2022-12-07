@@ -199,10 +199,10 @@ public class ChunkProtoTickListFix extends DataFix {
         private final long mask;
         private final int valuesPerLong;
 
-        public PoorMansPalettedContainer(List<? extends Dynamic<?>> list, long[] ls) {
-            this.palette = list;
-            this.data = ls;
-            this.bits = Math.max(4, ChunkHeightAndBiomeFix.ceillog2(list.size()));
+        public PoorMansPalettedContainer(List<? extends Dynamic<?>> palette, long[] data) {
+            this.palette = palette;
+            this.data = data;
+            this.bits = Math.max(4, ChunkHeightAndBiomeFix.ceillog2(palette.size()));
             this.mask = (1L << this.bits) - 1L;
             this.valuesPerLong = (char)(64 / this.bits);
         }

@@ -7,8 +7,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 public class MapCloningRecipe extends CustomRecipe {
-    public MapCloningRecipe(ResourceLocation id) {
-        super(id);
+    public MapCloningRecipe(ResourceLocation id, CraftingBookCategory category) {
+        super(id, category);
     }
 
     /**

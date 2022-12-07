@@ -5,7 +5,7 @@ import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceKey;
@@ -24,8 +24,7 @@ public class BannerPattern {
      */
     public static ResourceLocation location(ResourceKey<BannerPattern> bannerPatternKey, boolean banner) {
         String string = banner ? "banner" : "shield";
-        ResourceLocation resourceLocation = bannerPatternKey.location();
-        return new ResourceLocation(resourceLocation.getNamespace(), "entity/" + string + "/" + resourceLocation.getPath());
+        return bannerPatternKey.location().withPrefix("entity/" + string + "/");
     }
 
     public String getHashname() {
@@ -34,14 +33,14 @@ public class BannerPattern {
 
     @Nullable
     public static Holder<BannerPattern> byHash(String hashname) {
-        return Registry.BANNER_PATTERN.holders().filter(reference -> reference.value().hashname.equals(hashname)).findAny().orElse(null);
+        return BuiltInRegistries.BANNER_PATTERN.holders().filter(reference -> reference.value().hashname.equals(hashname)).findAny().orElse(null);
     }
 
     public static class Builder {
         private final List<Pair<Holder<BannerPattern>, DyeColor>> patterns = Lists.newArrayList();
 
         public BannerPattern.Builder addPattern(ResourceKey<BannerPattern> bannerPattern, DyeColor color) {
-            return this.addPattern(Registry.BANNER_PATTERN.getHolderOrThrow(bannerPattern), color);
+            return this.addPattern(BuiltInRegistries.BANNER_PATTERN.getHolderOrThrow(bannerPattern), color);
         }
 
         public BannerPattern.Builder addPattern(Holder<BannerPattern> bannerPattern, DyeColor color) {

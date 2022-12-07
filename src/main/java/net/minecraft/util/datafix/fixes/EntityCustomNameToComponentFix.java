@@ -27,11 +27,9 @@ public class EntityCustomNameToComponentFix extends DataFix {
         );
     }
 
-    public static Dynamic<?> fixTagCustomName(Dynamic<?> dynamic) {
-        String string = dynamic.get("CustomName").asString("");
-        return string.isEmpty()
-            ? dynamic.remove("CustomName")
-            : dynamic.set("CustomName", dynamic.createString(Component.Serializer.toJson(Component.literal(string))));
+    public static Dynamic<?> fixTagCustomName(Dynamic<?> tag) {
+        String string = tag.get("CustomName").asString("");
+        return string.isEmpty() ? tag.remove("CustomName") : tag.set("CustomName", tag.createString(Component.Serializer.toJson(Component.literal(string))));
     }
 }
 

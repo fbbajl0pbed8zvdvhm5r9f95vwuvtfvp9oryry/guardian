@@ -1,43 +1,38 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import com.google.common.collect.ImmutableMap;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import org.apache.commons.lang3.mutable.MutableInt;
 
-public class SetHiddenState extends Behavior<LivingEntity> {
+public class SetHiddenState {
     private static final int HIDE_TIMEOUT = 300;
-    private final int closeEnoughDist;
-    private final int stayHiddenTicks;
-    private int ticksHidden;
 
-    public SetHiddenState(int stayHiddenSeconds, int closeEnoughDist) {
-        super(ImmutableMap.of(MemoryModuleType.HIDING_PLACE, MemoryStatus.VALUE_PRESENT, MemoryModuleType.HEARD_BELL_TIME, MemoryStatus.VALUE_PRESENT));
-        this.stayHiddenTicks = stayHiddenSeconds * 20;
-        this.ticksHidden = 0;
-        this.closeEnoughDist = closeEnoughDist;
-    }
+    public static BehaviorControl<LivingEntity> create(int stayHiddenSeconds, int closeEnoughdist) {
+        int i = stayHiddenSeconds * 20;
+        MutableInt mutableInt = new MutableInt(0);
+        return BehaviorBuilder.create(
+            instance -> instance.group(instance.present(MemoryModuleType.HIDING_PLACE), instance.present(MemoryModuleType.HEARD_BELL_TIME))
+                .apply(instance, (hidingPlace, heardBellTime) -> (level, entity, gameTime) -> {
+                    long l = instance.<Long>get(heardBellTime);
+                    boolean bl = l + 300L <= gameTime;
+                    if (mutableInt.getValue() <= i && !bl) {
+                        BlockPos blockPos = instance.get(hidingPlace).pos();
+                        if (blockPos.closerThan(entity.blockPosition(), closeEnoughdist)) {
+                            mutableInt.increment();
+                        }
 
-    @Override
-    protected void start(ServerLevel level, LivingEntity entity, long gameTime) {
-        Brain<?> brain = entity.getBrain();
-        Optional<Long> optional = brain.getMemory(MemoryModuleType.HEARD_BELL_TIME);
-        boolean bl = optional.get() + 300L <= gameTime;
-        if (this.ticksHidden <= this.stayHiddenTicks && !bl) {
-            BlockPos blockPos = brain.getMemory(MemoryModuleType.HIDING_PLACE).get().pos();
-            if (blockPos.closerThan(entity.blockPosition(), this.closeEnoughDist)) {
-                this.ticksHidden++;
-            }
-        } else {
-            brain.eraseMemory(MemoryModuleType.HEARD_BELL_TIME);
-            brain.eraseMemory(MemoryModuleType.HIDING_PLACE);
-            brain.updateActivityFromSchedule(level.getDayTime(), level.getGameTime());
-            this.ticksHidden = 0;
-        }
+                        return true;
+                    } else {
+                        heardBellTime.erase();
+                        hidingPlace.erase();
+                        entity.getBrain().updateActivityFromSchedule(level.getDayTime(), level.getGameTime());
+                        mutableInt.setValue(0);
+                        return true;
+                    }
+                })
+        );
     }
 }
 

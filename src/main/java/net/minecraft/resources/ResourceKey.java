@@ -1,11 +1,11 @@
 package net.minecraft.resources;
 
-import com.google.common.collect.Maps;
+import com.google.common.collect.MapMaker;
 import com.mojang.serialization.Codec;
-import java.util.Collections;
-import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentMap;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
  * An immutable key for a resource, in terms of the name of its parent registry and its location in that registry.
@@ -16,7 +16,7 @@ import net.minecraft.core.Registry;
  * @see net.minecraft.resources.ResourceLocation
  */
 public class ResourceKey<T> {
-    private static final Map<String, ResourceKey<?>> VALUES = Collections.synchronizedMap(Maps.newIdentityHashMap());
+    private static final ConcurrentMap<ResourceKey.InternKey, ResourceKey<?>> VALUES = new MapMaker().weakValues().makeMap();
     /**
      * The name of the parent registry of the resource.
      */
@@ -43,12 +43,13 @@ public class ResourceKey<T> {
      * @return the created registry key. The registry name is set to {@code minecraft:root} and the location the specified {@code registryName}.
      */
     public static <T> ResourceKey<Registry<T>> createRegistryKey(ResourceLocation location) {
-        return create(Registry.ROOT_REGISTRY_NAME, location);
+        return create(BuiltInRegistries.ROOT_REGISTRY_NAME, location);
     }
 
     private static <T> ResourceKey<T> create(ResourceLocation registryName, ResourceLocation location) {
-        String string = (registryName + ":" + location).intern();
-        return (ResourceKey<T>)VALUES.computeIfAbsent(string, stringx -> new ResourceKey(registryName, location));
+        return (ResourceKey<T>)VALUES.computeIfAbsent(
+            new ResourceKey.InternKey(registryName, location), internKey -> new ResourceKey(internKey.registry, internKey.location)
+        );
     }
 
     private ResourceKey(ResourceLocation registryName, ResourceLocation location) {
@@ -78,6 +79,9 @@ public class ResourceKey<T> {
 
     public ResourceLocation registry() {
         return this.registryName;
+    }
+
+    record InternKey(ResourceLocation registry, ResourceLocation location) {
     }
 }
 

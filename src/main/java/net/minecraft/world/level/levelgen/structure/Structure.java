@@ -14,9 +14,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.QuartPos;
-import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
@@ -39,8 +40,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 public abstract class Structure {
-    public static final Codec<Structure> DIRECT_CODEC = Registry.STRUCTURE_TYPES.byNameCodec().dispatch(Structure::type, StructureType::codec);
-    public static final Codec<Holder<Structure>> CODEC = RegistryFileCodec.create(Registry.STRUCTURE_REGISTRY, DIRECT_CODEC);
+    public static final Codec<Structure> DIRECT_CODEC = BuiltInRegistries.STRUCTURE_TYPE.byNameCodec().dispatch(Structure::type, StructureType::codec);
+    public static final Codec<Holder<Structure>> CODEC = RegistryFileCodec.create(Registries.STRUCTURE, DIRECT_CODEC);
     protected final Structure.StructureSettings settings;
 
     public static <S extends Structure> RecordCodecBuilder<S, Structure.StructureSettings> settingsCodec(Instance<S> instance) {
@@ -87,12 +88,11 @@ public abstract class Structure {
         LevelHeightAccessor heightAccessor,
         Predicate<Holder<Biome>> validBiome
     ) {
-        Optional<Structure.GenerationStub> optional = this.findGenerationPoint(
-            new Structure.GenerationContext(
-                registryAccess, chunkGenerator, biomeSource, randomState, structureTemplateManager, seed, chunkPos, heightAccessor, validBiome
-            )
+        Structure.GenerationContext generationContext = new Structure.GenerationContext(
+            registryAccess, chunkGenerator, biomeSource, randomState, structureTemplateManager, seed, chunkPos, heightAccessor, validBiome
         );
-        if (optional.isPresent() && isValidBiome(optional.get(), chunkGenerator, randomState, validBiome)) {
+        Optional<Structure.GenerationStub> optional = this.findValidGenerationPoint(generationContext);
+        if (optional.isPresent()) {
             StructurePiecesBuilder structurePiecesBuilder = optional.get().getPiecesBuilder();
             StructureStart structureStart = new StructureStart(this, chunkPos, i, structurePiecesBuilder.build());
             if (structureStart.isValid()) {
@@ -113,50 +113,53 @@ public abstract class Structure {
         return Optional.of(new Structure.GenerationStub(new BlockPos(i, k, j), generator));
     }
 
-    private static boolean isValidBiome(
-        Structure.GenerationStub generationStub, ChunkGenerator chunkGenerator, RandomState randomState, Predicate<Holder<Biome>> validBiome
-    ) {
-        BlockPos blockPos = generationStub.position();
-        return validBiome.test(
-            chunkGenerator.getBiomeSource()
-                .getNoiseBiome(
-                    QuartPos.fromBlock(blockPos.getX()), QuartPos.fromBlock(blockPos.getY()), QuartPos.fromBlock(blockPos.getZ()), randomState.sampler()
-                )
-        );
+    private static boolean isValidBiome(Structure.GenerationStub stub, Structure.GenerationContext context) {
+        BlockPos blockPos = stub.position();
+        return context.validBiome
+            .test(
+                context.chunkGenerator
+                    .getBiomeSource()
+                    .getNoiseBiome(
+                        QuartPos.fromBlock(blockPos.getX()),
+                        QuartPos.fromBlock(blockPos.getY()),
+                        QuartPos.fromBlock(blockPos.getZ()),
+                        context.randomState.sampler()
+                    )
+            );
     }
 
     public void afterPlace(
-        WorldGenLevel worldGenLevel,
+        WorldGenLevel level,
         StructureManager structureManager,
         ChunkGenerator chunkGenerator,
-        RandomSource randomSource,
+        RandomSource random,
         BoundingBox boundingBox,
         ChunkPos chunkPos,
-        PiecesContainer piecesContainer
+        PiecesContainer pieces
     ) {
     }
 
-    private static int[] getCornerHeights(Structure.GenerationContext context, int i, int j, int k, int l) {
+    private static int[] getCornerHeights(Structure.GenerationContext context, int minX, int maxX, int minZ, int maxZ) {
         ChunkGenerator chunkGenerator = context.chunkGenerator();
         LevelHeightAccessor levelHeightAccessor = context.heightAccessor();
         RandomState randomState = context.randomState();
         return new int[]{
-            chunkGenerator.getFirstOccupiedHeight(i, k, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor, randomState),
-            chunkGenerator.getFirstOccupiedHeight(i, k + l, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor, randomState),
-            chunkGenerator.getFirstOccupiedHeight(i + j, k, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor, randomState),
-            chunkGenerator.getFirstOccupiedHeight(i + j, k + l, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor, randomState)
+            chunkGenerator.getFirstOccupiedHeight(minX, minZ, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor, randomState),
+            chunkGenerator.getFirstOccupiedHeight(minX, minZ + maxZ, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor, randomState),
+            chunkGenerator.getFirstOccupiedHeight(minX + maxX, minZ, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor, randomState),
+            chunkGenerator.getFirstOccupiedHeight(minX + maxX, minZ + maxZ, Heightmap.Types.WORLD_SURFACE_WG, levelHeightAccessor, randomState)
         };
     }
 
-    protected static int getLowestY(Structure.GenerationContext context, int i, int j) {
+    protected static int getLowestY(Structure.GenerationContext context, int maxX, int maxZ) {
         ChunkPos chunkPos = context.chunkPos();
-        int k = chunkPos.getMinBlockX();
-        int l = chunkPos.getMinBlockZ();
-        return getLowestY(context, k, l, i, j);
+        int i = chunkPos.getMinBlockX();
+        int j = chunkPos.getMinBlockZ();
+        return getLowestY(context, i, j, maxX, maxZ);
     }
 
-    protected static int getLowestY(Structure.GenerationContext context, int i, int j, int k, int l) {
-        int[] is = getCornerHeights(context, i, k, j, l);
+    protected static int getLowestY(Structure.GenerationContext context, int minX, int minZ, int maxX, int maxZ) {
+        int[] is = getCornerHeights(context, minX, maxX, minZ, maxZ);
         return Math.min(Math.min(is[0], is[1]), Math.min(is[2], is[3]));
     }
 
@@ -179,7 +182,11 @@ public abstract class Structure {
         return new BlockPos(k, getLowestY(context, k, l, i, j), l);
     }
 
-    public abstract Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext context);
+    protected abstract Optional<Structure.GenerationStub> findGenerationPoint(Structure.GenerationContext context);
+
+    public Optional<Structure.GenerationStub> findValidGenerationPoint(Structure.GenerationContext context) {
+        return this.findGenerationPoint(context).filter(generationStub -> isValidBiome(generationStub, context));
+    }
 
     public abstract StructureType<?> type();
 
@@ -246,7 +253,7 @@ public abstract class Structure {
     ) {
         public static final MapCodec<Structure.StructureSettings> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
-                    RegistryCodecs.homogeneousList(Registry.BIOME_REGISTRY).fieldOf("biomes").forGetter(Structure.StructureSettings::biomes),
+                    RegistryCodecs.homogeneousList(Registries.BIOME).fieldOf("biomes").forGetter(Structure.StructureSettings::biomes),
                     Codec.simpleMap(MobCategory.CODEC, StructureSpawnOverride.CODEC, StringRepresentable.keys(MobCategory.values()))
                         .fieldOf("spawn_overrides")
                         .forGetter(Structure.StructureSettings::spawnOverrides),

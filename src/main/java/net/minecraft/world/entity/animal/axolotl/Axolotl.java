@@ -2,14 +2,13 @@ package net.minecraft.world.entity.animal.axolotl;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
-import com.mojang.logging.LogUtils;
-import com.mojang.math.Vector3f;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
@@ -23,7 +22,9 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -42,6 +43,7 @@ import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -62,10 +64,9 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.Vec3;
-import org.slf4j.Logger;
+import org.joml.Vector3f;
 
-public class Axolotl extends Animal implements LerpingModel, Bucketable {
-    private static final Logger LOGGER = LogUtils.getLogger();
+public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolotl.Variant>, Bucketable {
     public static final int TOTAL_PLAYDEAD_TIME = 200;
     protected static final ImmutableList<? extends SensorType<? extends Sensor<? super Axolotl>>> SENSOR_TYPES = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_ADULT, SensorType.HURT_BY, SensorType.AXOLOTL_ATTACKABLES, SensorType.AXOLOTL_TEMPTATIONS
@@ -143,7 +144,7 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setVariant(Axolotl.Variant.BY_ID[compound.getInt("Variant")]);
+        this.setVariant(Axolotl.Variant.byId(compound.getInt("Variant")));
         this.setFromBucket(compound.getBoolean("FromBucket"));
     }
 
@@ -218,10 +219,10 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
     }
 
     public Axolotl.Variant getVariant() {
-        return Axolotl.Variant.BY_ID[this.entityData.get(DATA_VARIANT)];
+        return Axolotl.Variant.byId(this.entityData.get(DATA_VARIANT));
     }
 
-    private void setVariant(Axolotl.Variant variant) {
+    public void setVariant(Axolotl.Variant variant) {
         this.entityData.set(DATA_VARIANT, variant.getId());
     }
 
@@ -396,13 +397,7 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
     @Override
     public void loadFromBucketTag(CompoundTag tag) {
         Bucketable.loadDefaultDataFromBucketTag(this, tag);
-        int i = tag.getInt("Variant");
-        if (i >= 0 && i < Axolotl.Variant.BY_ID.length) {
-            this.setVariant(Axolotl.Variant.BY_ID[i]);
-        } else {
-            LOGGER.error("Invalid variant: {}", i);
-        }
-
+        this.setVariant(Axolotl.Variant.byId(tag.getInt("Variant")));
         if (tag.contains("Age")) {
             this.setAge(tag.getInt("Age"));
         }
@@ -584,16 +579,15 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
         }
     }
 
-    public enum Variant {
+    public enum Variant implements StringRepresentable {
         LUCY(0, "lucy", true),
         WILD(1, "wild", true),
         GOLD(2, "gold", true),
         CYAN(3, "cyan", true),
         BLUE(4, "blue", false);
 
-        public static final Axolotl.Variant[] BY_ID = Arrays.stream(values())
-            .sorted(Comparator.comparingInt(Axolotl.Variant::getId))
-            .toArray(Axolotl.Variant[]::new);
+        private static final IntFunction<Axolotl.Variant> BY_ID = ByIdMap.continuous(Axolotl.Variant::getId, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+        public static final Codec<Axolotl.Variant> CODEC = StringRepresentable.fromEnum(Axolotl.Variant::values);
         private final int id;
         private final String name;
         private final boolean common;
@@ -612,6 +606,15 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
             return this.name;
         }
 
+        @Override
+        public String getSerializedName() {
+            return this.name;
+        }
+
+        public static Axolotl.Variant byId(int i) {
+            return BY_ID.apply(i);
+        }
+
         public static Axolotl.Variant getCommonSpawnVariant(RandomSource random) {
             return getSpawnVariant(random, true);
         }
@@ -621,7 +624,7 @@ public class Axolotl extends Animal implements LerpingModel, Bucketable {
         }
 
         private static Axolotl.Variant getSpawnVariant(RandomSource random, boolean common) {
-            Axolotl.Variant[] variants = Arrays.stream(BY_ID).filter(type -> type.common == common).toArray(Axolotl.Variant[]::new);
+            Axolotl.Variant[] variants = Arrays.stream(values()).filter(variant -> variant.common == common).toArray(Axolotl.Variant[]::new);
             return Util.getRandom(variants, random);
         }
     }

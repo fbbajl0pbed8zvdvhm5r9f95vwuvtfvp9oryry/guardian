@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -52,6 +53,7 @@ import net.minecraft.world.entity.animal.Turtle;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.entity.animal.frog.Tadpole;
 import net.minecraft.world.entity.animal.goat.Goat;
@@ -139,6 +141,10 @@ import net.minecraft.world.entity.vehicle.MinecartFurnace;
 import net.minecraft.world.entity.vehicle.MinecartHopper;
 import net.minecraft.world.entity.vehicle.MinecartSpawner;
 import net.minecraft.world.entity.vehicle.MinecartTNT;
+import net.minecraft.world.flag.FeatureElement;
+import net.minecraft.world.flag.FeatureFlag;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -152,10 +158,10 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.slf4j.Logger;
 
-public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
+public class EntityType<T extends Entity> implements FeatureElement, EntityTypeTest<Entity, T> {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String ENTITY_TAG = "EntityTag";
-    private final Holder.Reference<EntityType<?>> builtInRegistryHolder = Registry.ENTITY_TYPE.createIntrusiveHolder(this);
+    private final Holder.Reference<EntityType<?>> builtInRegistryHolder = BuiltInRegistries.ENTITY_TYPE.createIntrusiveHolder(this);
     private static final float MAGIC_HORSE_WIDTH = 1.3964844F;
     public static final EntityType<Allay> ALLAY = register(
         "allay", EntityType.Builder.of(Allay::new, MobCategory.CREATURE).sized(0.35F, 0.6F).clientTrackingRange(8).updateInterval(2)
@@ -189,6 +195,9 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         "chest_boat", EntityType.Builder.<ChestBoat>of(ChestBoat::new, MobCategory.MISC).sized(1.375F, 0.5625F).clientTrackingRange(10)
     );
     public static final EntityType<Cat> CAT = register("cat", EntityType.Builder.of(Cat::new, MobCategory.CREATURE).sized(0.6F, 0.7F).clientTrackingRange(8));
+    public static final EntityType<Camel> CAMEL = register(
+        "camel", EntityType.Builder.of(Camel::new, MobCategory.CREATURE).sized(1.7F, 2.375F).clientTrackingRange(10).requiredFeatures(FeatureFlags.UPDATE_1_20)
+    );
     public static final EntityType<CaveSpider> CAVE_SPIDER = register(
         "cave_spider", EntityType.Builder.of(CaveSpider::new, MobCategory.MONSTER).sized(0.7F, 0.5F).clientTrackingRange(8)
     );
@@ -546,20 +555,21 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     @Nullable
     private ResourceLocation lootTable;
     private final EntityDimensions dimensions;
+    private final FeatureFlagSet requiredFeatures;
 
     private static <T extends Entity> EntityType<T> register(String key, EntityType.Builder<T> builder) {
-        return Registry.register(Registry.ENTITY_TYPE, key, builder.build(key));
+        return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.build(key));
     }
 
     public static ResourceLocation getKey(EntityType<?> entityType) {
-        return Registry.ENTITY_TYPE.getKey(entityType);
+        return BuiltInRegistries.ENTITY_TYPE.getKey(entityType);
     }
 
     /**
      * Tries to get the entity type associated by the key.
      */
     public static Optional<EntityType<?>> byString(String key) {
-        return Registry.ENTITY_TYPE.getOptional(ResourceLocation.tryParse(key));
+        return BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.tryParse(key));
     }
 
     public EntityType(
@@ -572,7 +582,8 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         ImmutableSet<Block> immuneTo,
         EntityDimensions dimensions,
         int clientTrackingRange,
-        int updateInterval
+        int updateInterval,
+        FeatureFlagSet requiredFeatures
     ) {
         this.factory = factory;
         this.category = category;
@@ -584,10 +595,11 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         this.dimensions = dimensions;
         this.clientTrackingRange = clientTrackingRange;
         this.updateInterval = updateInterval;
+        this.requiredFeatures = requiredFeatures;
     }
 
     @Nullable
-    public Entity spawn(
+    public T spawn(
         ServerLevel serverLevel,
         @Nullable ItemStack stack,
         @Nullable Player player,
@@ -596,30 +608,52 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         boolean shouldOffsetY,
         boolean shouldOffsetYMore
     ) {
-        return this.spawn(
-            serverLevel,
-            stack == null ? null : stack.getTag(),
-            stack != null && stack.hasCustomHoverName() ? stack.getHoverName() : null,
-            player,
-            pos,
-            spawnType,
-            shouldOffsetY,
-            shouldOffsetYMore
-        );
+        Consumer<T> consumer;
+        CompoundTag compoundTag;
+        if (stack != null) {
+            compoundTag = stack.getTag();
+            consumer = createDefaultStackConfig(serverLevel, stack, player);
+        } else {
+            consumer = entity -> {};
+            compoundTag = null;
+        }
+
+        return this.spawn(serverLevel, compoundTag, consumer, pos, spawnType, shouldOffsetY, shouldOffsetYMore);
+    }
+
+    public static <T extends Entity> Consumer<T> createDefaultStackConfig(ServerLevel serverLevel, ItemStack stack, @Nullable Player player) {
+        Consumer<T> consumer = entity -> {};
+        consumer = appendCustomNameConfig(consumer, stack);
+        return appendCustomEntityStackConfig(consumer, serverLevel, stack, player);
+    }
+
+    public static <T extends Entity> Consumer<T> appendCustomNameConfig(Consumer<T> consumer, ItemStack stack) {
+        return stack.hasCustomHoverName() ? consumer.andThen(entity -> entity.setCustomName(stack.getHoverName())) : consumer;
+    }
+
+    public static <T extends Entity> Consumer<T> appendCustomEntityStackConfig(
+        Consumer<T> consumer, ServerLevel level, ItemStack stack, @Nullable Player player
+    ) {
+        CompoundTag compoundTag = stack.getTag();
+        return compoundTag != null ? consumer.andThen(spawnedEntity -> updateCustomEntityTag(level, player, spawnedEntity, compoundTag)) : consumer;
+    }
+
+    @Nullable
+    public T spawn(ServerLevel level, BlockPos pos, MobSpawnType spawnType) {
+        return this.spawn(level, (CompoundTag)null, null, pos, spawnType, false, false);
     }
 
     @Nullable
     public T spawn(
         ServerLevel level,
         @Nullable CompoundTag compound,
-        @Nullable Component customName,
-        @Nullable Player player,
+        @Nullable Consumer<T> consumer,
         BlockPos pos,
         MobSpawnType spawnType,
         boolean shouldOffsetY,
         boolean shouldOffsetYMore
     ) {
-        T entity = this.create(level, compound, customName, player, pos, spawnType, shouldOffsetY, shouldOffsetYMore);
+        T entity = this.create(level, compound, consumer, pos, spawnType, shouldOffsetY, shouldOffsetYMore);
         if (entity != null) {
             level.addFreshEntityWithPassengers(entity);
         }
@@ -630,9 +664,8 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     @Nullable
     public T create(
         ServerLevel level,
-        @Nullable CompoundTag compound,
-        @Nullable Component customName,
-        @Nullable Player player,
+        @Nullable CompoundTag nbt,
+        @Nullable Consumer<T> consumer,
         BlockPos pos,
         MobSpawnType spawnType,
         boolean shouldOffsetY,
@@ -655,15 +688,14 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         if (entity instanceof Mob mob) {
             mob.yHeadRot = mob.getYRot();
             mob.yBodyRot = mob.getYRot();
-            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), spawnType, null, compound);
+            mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), spawnType, null, nbt);
             mob.playAmbientSound();
         }
 
-        if (customName != null && entity instanceof LivingEntity) {
-            entity.setCustomName(customName);
+        if (consumer != null) {
+            consumer.accept(entity);
         }
 
-        updateCustomEntityTag(level, player, entity, compound);
         return entity;
     }
 
@@ -714,7 +746,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
 
     public String getDescriptionId() {
         if (this.descriptionId == null) {
-            this.descriptionId = Util.makeDescriptionId("entity", Registry.ENTITY_TYPE.getKey(this));
+            this.descriptionId = Util.makeDescriptionId("entity", BuiltInRegistries.ENTITY_TYPE.getKey(this));
         }
 
         return this.descriptionId;
@@ -740,8 +772,8 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
 
     public ResourceLocation getDefaultLootTable() {
         if (this.lootTable == null) {
-            ResourceLocation resourceLocation = Registry.ENTITY_TYPE.getKey(this);
-            this.lootTable = new ResourceLocation(resourceLocation.getNamespace(), "entities/" + resourceLocation.getPath());
+            ResourceLocation resourceLocation = BuiltInRegistries.ENTITY_TYPE.getKey(this);
+            this.lootTable = resourceLocation.withPrefix("entities/");
         }
 
         return this.lootTable;
@@ -755,16 +787,21 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         return this.dimensions.height;
     }
 
-    @Nullable
-    public T create(Level level) {
-        return this.factory.create(this, level);
+    @Override
+    public FeatureFlagSet requiredFeatures() {
+        return this.requiredFeatures;
     }
 
-    public static Optional<Entity> create(CompoundTag compound, Level level) {
+    @Nullable
+    public T create(Level level) {
+        return !this.isEnabled(level.enabledFeatures()) ? null : this.factory.create(this, level);
+    }
+
+    public static Optional<Entity> create(CompoundTag tag, Level level) {
         return Util.ifElse(
-            by(compound).map(entityType -> entityType.create(level)),
-            entity -> entity.load(compound),
-            () -> LOGGER.warn("Skipping Entity with id {}", compound.getString("id"))
+            by(tag).map(entityType -> entityType.create(level)),
+            entity -> entity.load(tag),
+            () -> LOGGER.warn("Skipping Entity with id {}", tag.getString("id"))
         );
     }
 
@@ -788,7 +825,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
     }
 
     public static Optional<EntityType<?>> by(CompoundTag compound) {
-        return Registry.ENTITY_TYPE.getOptional(new ResourceLocation(compound.getString("id")));
+        return BuiltInRegistries.ENTITY_TYPE.getOptional(new ResourceLocation(compound.getString("id")));
     }
 
     @Nullable
@@ -900,6 +937,7 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
         private int clientTrackingRange = 5;
         private int updateInterval = 3;
         private EntityDimensions dimensions = EntityDimensions.scalable(0.6F, 1.8F);
+        private FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
 
         private Builder(EntityType.EntityFactory<T> factory, MobCategory category) {
             this.factory = factory;
@@ -955,6 +993,11 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
             return this;
         }
 
+        public EntityType.Builder<T> requiredFeatures(FeatureFlag... requiredFeatures) {
+            this.requiredFeatures = FeatureFlags.REGISTRY.subset(requiredFeatures);
+            return this;
+        }
+
         public EntityType<T> build(String key) {
             if (this.serialize) {
                 Util.fetchChoiceType(References.ENTITY_TREE, key);
@@ -970,7 +1013,8 @@ public class EntityType<T extends Entity> implements EntityTypeTest<Entity, T> {
                 this.immuneTo,
                 this.dimensions,
                 this.clientTrackingRange,
-                this.updateInterval
+                this.updateInterval,
+                this.requiredFeatures
             );
         }
     }

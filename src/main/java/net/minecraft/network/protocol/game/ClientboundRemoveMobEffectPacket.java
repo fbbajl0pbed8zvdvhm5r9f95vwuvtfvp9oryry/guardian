@@ -1,7 +1,7 @@
 package net.minecraft.network.protocol.game;
 
 import javax.annotation.Nullable;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.effect.MobEffect;
@@ -19,7 +19,7 @@ public class ClientboundRemoveMobEffectPacket implements Packet<ClientGamePacket
 
     public ClientboundRemoveMobEffectPacket(FriendlyByteBuf buffer) {
         this.entityId = buffer.readVarInt();
-        this.effect = buffer.readById(Registry.MOB_EFFECT);
+        this.effect = buffer.readById(BuiltInRegistries.MOB_EFFECT);
     }
 
     /**
@@ -28,7 +28,7 @@ public class ClientboundRemoveMobEffectPacket implements Packet<ClientGamePacket
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.entityId);
-        buffer.writeId(Registry.MOB_EFFECT, this.effect);
+        buffer.writeId(BuiltInRegistries.MOB_EFFECT, this.effect);
     }
 
     /**

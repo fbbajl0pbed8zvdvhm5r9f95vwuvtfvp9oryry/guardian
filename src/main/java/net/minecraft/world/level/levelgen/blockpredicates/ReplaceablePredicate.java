@@ -16,7 +16,7 @@ class ReplaceablePredicate extends StateTestingPredicate {
 
     @Override
     protected boolean test(BlockState state) {
-        return state.getMaterial().isReplaceable();
+        return state.canBeReplaced();
     }
 
     @Override

@@ -9,17 +9,21 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.io.IOException;
 import java.io.Reader;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Queue;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
@@ -29,24 +33,27 @@ import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
+import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleGroup;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
+import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
@@ -57,9 +64,13 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ParticleEngine implements PreparableReloadListener {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final FileToIdConverter PARTICLE_LISTER = FileToIdConverter.json("particles");
+    private static final ResourceLocation PARTICLES_ATLAS_INFO = new ResourceLocation("particles");
     private static final int MAX_PARTICLES_PER_LAYER = 16384;
     private static final List<ParticleRenderType> RENDER_ORDER = ImmutableList.of(
         ParticleRenderType.TERRAIN_SHEET,
@@ -184,13 +195,13 @@ public class ParticleEngine implements PreparableReloadListener {
     }
 
     private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleProvider<T> particleFactory) {
-        this.providers.put(Registry.PARTICLE_TYPE.getId(particleType), particleFactory);
+        this.providers.put(BuiltInRegistries.PARTICLE_TYPE.getId(particleType), particleFactory);
     }
 
     private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleEngine.SpriteParticleRegistration<T> particleMetaFactory) {
         ParticleEngine.MutableSpriteSet mutableSpriteSet = new ParticleEngine.MutableSpriteSet();
-        this.spriteSets.put(Registry.PARTICLE_TYPE.getKey(particleType), mutableSpriteSet);
-        this.providers.put(Registry.PARTICLE_TYPE.getId(particleType), particleMetaFactory.create(mutableSpriteSet));
+        this.spriteSets.put(BuiltInRegistries.PARTICLE_TYPE.getKey(particleType), mutableSpriteSet);
+        this.providers.put(BuiltInRegistries.PARTICLE_TYPE.getId(particleType), particleMetaFactory.create(mutableSpriteSet));
     }
 
     @Override
@@ -202,75 +213,92 @@ public class ParticleEngine implements PreparableReloadListener {
         Executor backgroundExecutor,
         Executor gameExecutor
     ) {
-        Map<ResourceLocation, List<ResourceLocation>> map = Maps.newConcurrentMap();
-        CompletableFuture<?>[] completableFutures = Registry.PARTICLE_TYPE
-            .keySet()
-            .stream()
-            .map(registryName -> CompletableFuture.runAsync(() -> this.loadParticleDescription(resourceManager, registryName, map), backgroundExecutor))
-            .toArray(CompletableFuture[]::new);
-        return CompletableFuture.allOf(completableFutures)
-            .thenApplyAsync(
-                v -> {
-                    preparationsProfiler.startTick();
-                    preparationsProfiler.push("stitching");
-                    TextureAtlas.Preparations preparations = this.textureAtlas
-                        .prepareToStitch(resourceManager, map.values().stream().flatMap(Collection::stream), preparationsProfiler, 0);
-                    preparationsProfiler.pop();
-                    preparationsProfiler.endTick();
-                    return preparations;
-                },
-                backgroundExecutor
+        @Environment(EnvType.CLIENT)
+        record ParticleDefinition(ResourceLocation id, Optional<List<ResourceLocation>> sprites) {
+        }
+
+        CompletableFuture<List<ParticleDefinition>> completableFuture = CompletableFuture.<Map<ResourceLocation, Resource>>supplyAsync(
+                () -> PARTICLE_LISTER.listMatchingResources(resourceManager), backgroundExecutor
             )
-            .thenCompose(stage::wait)
-            .thenAcceptAsync(
-                preparations -> {
-                    this.particles.clear();
-                    reloadProfiler.startTick();
-                    reloadProfiler.push("upload");
-                    this.textureAtlas.reload(preparations);
-                    reloadProfiler.popPush("bindSpriteSets");
-                    TextureAtlasSprite textureAtlasSprite = this.textureAtlas.getSprite(MissingTextureAtlasSprite.getLocation());
+            .thenCompose(
+                map -> {
+                    List<CompletableFuture<ParticleDefinition>> list = new ArrayList<>(map.size());
                     map.forEach(
-                        (registryName, textures) -> {
-                            ImmutableList<TextureAtlasSprite> immutableList = textures.isEmpty()
-                                ? ImmutableList.of(textureAtlasSprite)
-                                : textures.stream().map(this.textureAtlas::getSprite).collect(ImmutableList.toImmutableList());
-                            this.spriteSets.get(registryName).rebind(immutableList);
+                        (resourceLocation, resource) -> {
+                            ResourceLocation resourceLocation2 = PARTICLE_LISTER.fileToId(resourceLocation);
+                            list.add(
+                                CompletableFuture.supplyAsync(
+                                    () -> new ParticleDefinition(resourceLocation2, this.loadParticleDescription(resourceLocation2, resource)),
+                                    backgroundExecutor
+                                )
+                            );
                         }
                     );
-                    reloadProfiler.pop();
-                    reloadProfiler.endTick();
-                },
-                gameExecutor
+                    return Util.sequence(list);
+                }
             );
+        CompletableFuture<SpriteLoader.Preparations> completableFuture2 = SpriteLoader.create(this.textureAtlas)
+            .loadAndStitch(resourceManager, PARTICLES_ATLAS_INFO, 0, backgroundExecutor)
+            .thenCompose(SpriteLoader.Preparations::waitForUpload);
+        return CompletableFuture.allOf(completableFuture2, completableFuture).thenCompose(stage::wait).thenAcceptAsync(void_ -> {
+            this.clearParticles();
+            reloadProfiler.startTick();
+            reloadProfiler.push("upload");
+            SpriteLoader.Preparations preparations = completableFuture2.join();
+            this.textureAtlas.upload(preparations);
+            reloadProfiler.popPush("bindSpriteSets");
+            Set<ResourceLocation> set = new HashSet<>();
+            TextureAtlasSprite textureAtlasSprite = preparations.missing();
+            completableFuture.join().forEach(particleDefinition -> {
+                Optional<List<ResourceLocation>> optional = particleDefinition.sprites();
+                if (!optional.isEmpty()) {
+                    List<TextureAtlasSprite> list = new ArrayList<>();
+
+                    for (ResourceLocation resourceLocation : optional.get()) {
+                        TextureAtlasSprite textureAtlasSprite2 = preparations.regions().get(resourceLocation);
+                        if (textureAtlasSprite2 == null) {
+                            set.add(resourceLocation);
+                            list.add(textureAtlasSprite);
+                        } else {
+                            list.add(textureAtlasSprite2);
+                        }
+                    }
+
+                    if (list.isEmpty()) {
+                        list.add(textureAtlasSprite);
+                    }
+
+                    this.spriteSets.get(particleDefinition.id()).rebind(list);
+                }
+            });
+            if (!set.isEmpty()) {
+                LOGGER.warn("Missing particle sprites: {}", set.stream().sorted().map(ResourceLocation::toString).collect(Collectors.joining(",")));
+            }
+
+            reloadProfiler.pop();
+            reloadProfiler.endTick();
+        }, gameExecutor);
     }
 
     public void close() {
         this.textureAtlas.clearTextureData();
     }
 
-    private void loadParticleDescription(ResourceManager manager, ResourceLocation registryName, Map<ResourceLocation, List<ResourceLocation>> textures) {
-        ResourceLocation resourceLocation = new ResourceLocation(registryName.getNamespace(), "particles/" + registryName.getPath() + ".json");
-
-        try (Reader reader = manager.openAsReader(resourceLocation)) {
+    private Optional<List<ResourceLocation>> loadParticleDescription(ResourceLocation registryName, Resource resource) {
+        try (Reader reader = resource.openAsReader()) {
             ParticleDescription particleDescription = ParticleDescription.fromJson(GsonHelper.parse(reader));
             List<ResourceLocation> list = particleDescription.getTextures();
             boolean bl = this.spriteSets.containsKey(registryName);
             if (list == null) {
                 if (bl) {
                     throw new IllegalStateException("Missing texture list for particle " + registryName);
+                } else {
+                    return Optional.empty();
                 }
+            } else if (!bl) {
+                throw new IllegalStateException("Redundant texture list for particle " + registryName);
             } else {
-                if (!bl) {
-                    throw new IllegalStateException("Redundant texture list for particle " + registryName);
-                }
-
-                textures.put(
-                    registryName,
-                    list.stream()
-                        .map(resourceLocationx -> new ResourceLocation(resourceLocationx.getNamespace(), "particle/" + resourceLocationx.getPath()))
-                        .collect(Collectors.toList())
-                );
+                return Optional.of(list);
             }
         } catch (IOException iOException) {
             throw new IllegalStateException("Failed to load description for particle " + registryName, iOException);
@@ -298,7 +326,7 @@ public class ParticleEngine implements PreparableReloadListener {
 
     @Nullable
     private <T extends ParticleOptions> Particle makeParticle(T particleData, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-        ParticleProvider<T> particleProvider = (ParticleProvider<T>)this.providers.get(Registry.PARTICLE_TYPE.getId(particleData.getType()));
+        ParticleProvider<T> particleProvider = (ParticleProvider<T>)this.providers.get(BuiltInRegistries.PARTICLE_TYPE.getId(particleData.getType()));
         return particleProvider == null ? null : particleProvider.createParticle(particleData, this.level, x, y, z, xSpeed, ySpeed, zSpeed);
     }
 
@@ -414,13 +442,12 @@ public class ParticleEngine implements PreparableReloadListener {
 
     public void setLevel(@Nullable ClientLevel level) {
         this.level = level;
-        this.particles.clear();
+        this.clearParticles();
         this.trackingEmitters.clear();
-        this.trackedParticleCounts.clear();
     }
 
     public void destroy(BlockPos pos, BlockState state) {
-        if (!state.isAir()) {
+        if (!state.isAir() && state.shouldSpawnParticlesOnBreak()) {
             VoxelShape voxelShape = state.getShape(this.level, pos);
             double d = 0.25;
             voxelShape.forAllBoxes((minX, minY, minZ, maxX, maxY, maxZ) -> {
@@ -496,6 +523,11 @@ public class ParticleEngine implements PreparableReloadListener {
 
     private boolean hasSpaceInParticleLimit(ParticleGroup group) {
         return this.trackedParticleCounts.getInt(group) < group.getLimit();
+    }
+
+    private void clearParticles() {
+        this.particles.clear();
+        this.trackedParticleCounts.clear();
     }
 
     @Environment(EnvType.CLIENT)

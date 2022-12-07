@@ -38,11 +38,13 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.CrossbowAttackMob;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
@@ -69,7 +71,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     private static final float CHANCE_OF_WEARING_EACH_ARMOUR_ITEM = 0.1F;
     private static final int MAX_PASSENGERS_ON_ONE_HOGLIN = 3;
     private static final float PROBABILITY_OF_SPAWNING_AS_BABY = 0.2F;
-    private static final float BABY_EYE_HEIGHT_ADJUSTMENT = 0.81F;
+    private static final float BABY_EYE_HEIGHT_ADJUSTMENT = 0.82F;
     private static final double PROBABILITY_OF_SPAWNING_WITH_CROSSBOW_INSTEAD_OF_SWORD = 0.5;
     private final SimpleContainer inventory = new SimpleContainer(8);
     private boolean cannotHunt;
@@ -86,6 +88,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLINS,
         MemoryModuleType.NEARBY_ADULT_PIGLINS,
         MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM,
+        MemoryModuleType.ITEM_PICKUP_COOLDOWN_TICKS,
         MemoryModuleType.HURT_BY,
         MemoryModuleType.HURT_BY_ENTITY,
         MemoryModuleType.WALK_TARGET,
@@ -133,7 +136,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
             compound.putBoolean("CannotHunt", true);
         }
 
-        compound.put("Inventory", this.inventory.createTag());
+        this.writeInventoryToTag(compound);
     }
 
     /**
@@ -144,7 +147,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         super.readAdditionalSaveData(compound);
         this.setBaby(compound.getBoolean("IsBaby"));
         this.setCannotHunt(compound.getBoolean("CannotHunt"));
-        this.inventory.fromTag(compound.getList("Inventory", 10));
+        this.readInventoryFromTag(compound);
     }
 
     @VisibleForDebug
@@ -156,6 +159,14 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     @Override
     protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
         super.dropCustomDeathLoot(source, looting, recentlyHit);
+        if (this.getLevel().enabledFeatures().contains(FeatureFlags.UPDATE_1_20) && source.getEntity() instanceof Creeper creeper && creeper.canDropMobsSkull()
+            )
+         {
+            ItemStack itemStack = new ItemStack(Items.PIGLIN_HEAD);
+            creeper.increaseDroppedSkulls();
+            this.spawnAtLocation(itemStack);
+        }
+
         this.inventory.removeAllItems().forEach(this::spawnAtLocation);
     }
 
@@ -269,7 +280,8 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
 
     @Override
     protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
-        return this.isBaby() ? 0.93F : 1.74F;
+        float f = super.getStandingEyeHeight(pose, size);
+        return this.isBaby() ? f - 0.82F : f;
     }
 
     /**

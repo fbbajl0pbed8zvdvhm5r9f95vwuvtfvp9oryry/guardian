@@ -22,8 +22,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 public class OceanMonumentStructure extends Structure {
     public static final Codec<OceanMonumentStructure> CODEC = simpleCodec(OceanMonumentStructure::new);
 
-    public OceanMonumentStructure(Structure.StructureSettings structureSettings) {
-        super(structureSettings);
+    public OceanMonumentStructure(Structure.StructureSettings settings) {
+        super(settings);
     }
 
     @Override
@@ -40,24 +40,24 @@ public class OceanMonumentStructure extends Structure {
         return onTopOfChunkCenter(context, Heightmap.Types.OCEAN_FLOOR_WG, structurePiecesBuilder -> generatePieces(structurePiecesBuilder, context));
     }
 
-    private static StructurePiece createTopPiece(ChunkPos chunkPos, WorldgenRandom worldgenRandom) {
+    private static StructurePiece createTopPiece(ChunkPos chunkPos, WorldgenRandom random) {
         int i = chunkPos.getMinBlockX() - 29;
         int j = chunkPos.getMinBlockZ() - 29;
-        Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(worldgenRandom);
-        return new OceanMonumentPieces.MonumentBuilding(worldgenRandom, i, j, direction);
+        Direction direction = Direction.Plane.HORIZONTAL.getRandomDirection(random);
+        return new OceanMonumentPieces.MonumentBuilding(random, i, j, direction);
     }
 
-    private static void generatePieces(StructurePiecesBuilder structurePiecesBuilder, Structure.GenerationContext generationContext) {
-        structurePiecesBuilder.addPiece(createTopPiece(generationContext.chunkPos(), generationContext.random()));
+    private static void generatePieces(StructurePiecesBuilder builder, Structure.GenerationContext context) {
+        builder.addPiece(createTopPiece(context.chunkPos(), context.random()));
     }
 
-    public static PiecesContainer regeneratePiecesAfterLoad(ChunkPos chunkPos, long l, PiecesContainer piecesContainer) {
+    public static PiecesContainer regeneratePiecesAfterLoad(ChunkPos chunkPos, long seed, PiecesContainer piecesContainer) {
         if (piecesContainer.isEmpty()) {
             return piecesContainer;
         }
 
         WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(RandomSupport.generateUniqueSeed()));
-        worldgenRandom.setLargeFeatureSeed(l, chunkPos.x, chunkPos.z);
+        worldgenRandom.setLargeFeatureSeed(seed, chunkPos.x, chunkPos.z);
         StructurePiece structurePiece = piecesContainer.pieces().get(0);
         BoundingBox boundingBox = structurePiece.getBoundingBox();
         int i = boundingBox.minX();

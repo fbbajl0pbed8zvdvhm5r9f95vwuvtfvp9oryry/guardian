@@ -21,7 +21,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.CollisionGetter;
-import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BedBlockEntity;
@@ -92,17 +91,8 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
                 level.removeBlock(blockPos, false);
             }
 
-            level.explode(
-                null,
-                DamageSource.badRespawnPointExplosion(),
-                null,
-                pos.getX() + 0.5,
-                pos.getY() + 0.5,
-                pos.getZ() + 0.5,
-                5.0F,
-                true,
-                Explosion.BlockInteraction.DESTROY
-            );
+            Vec3 vec3 = pos.getCenter();
+            level.explode(null, DamageSource.badRespawnPointExplosion(vec3), null, vec3, 5.0F, true, Level.ExplosionInteraction.BLOCK);
             return InteractionResult.SUCCESS;
         } else if (state.getValue(OCCUPIED)) {
             if (!this.kickVillagerOutOfBed(level, pos)) {
@@ -245,17 +235,16 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return level.getBlockState(pos.below()).getBlock() instanceof BedBlock;
     }
 
-    public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter level, BlockPos pos, float yRot) {
-        Direction direction = level.getBlockState(pos).getValue(FACING);
+    public static Optional<Vec3> findStandUpPosition(EntityType<?> entityType, CollisionGetter collisionGetter, BlockPos pos, Direction direction, float yRot) {
         Direction direction2 = direction.getClockWise();
         Direction direction3 = direction2.isFacingAngle(yRot) ? direction2.getOpposite() : direction2;
-        if (isBunkBed(level, pos)) {
-            return findBunkBedStandUpPosition(entityType, level, pos, direction, direction3);
+        if (isBunkBed(collisionGetter, pos)) {
+            return findBunkBedStandUpPosition(entityType, collisionGetter, pos, direction, direction3);
         }
 
         int[][] is = bedStandUpOffsets(direction, direction3);
-        Optional<Vec3> optional = findStandUpPositionAtOffset(entityType, level, pos, is, true);
-        return optional.isPresent() ? optional : findStandUpPositionAtOffset(entityType, level, pos, is, false);
+        Optional<Vec3> optional = findStandUpPositionAtOffset(entityType, collisionGetter, pos, is, true);
+        return optional.isPresent() ? optional : findStandUpPositionAtOffset(entityType, collisionGetter, pos, is, false);
     }
 
     private static Optional<Vec3> findBunkBedStandUpPosition(

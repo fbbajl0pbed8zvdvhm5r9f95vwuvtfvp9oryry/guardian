@@ -29,7 +29,7 @@ public class ReloadCommand {
     private static Collection<String> discoverNewPacks(PackRepository packRepository, WorldData worldData, Collection<String> selectedIds) {
         packRepository.reload();
         Collection<String> collection = Lists.newArrayList(selectedIds);
-        Collection<String> collection2 = worldData.getDataPackConfig().getDisabled();
+        Collection<String> collection2 = worldData.getDataConfiguration().dataPacks().getDisabled();
 
         for (String string : packRepository.getAvailableIds()) {
             if (!collection2.contains(string) && !collection.contains(string)) {

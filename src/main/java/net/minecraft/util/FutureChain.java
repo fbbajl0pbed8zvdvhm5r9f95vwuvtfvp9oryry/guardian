@@ -7,18 +7,23 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 import org.slf4j.Logger;
 
-public class FutureChain implements TaskChainer {
+public class FutureChain implements TaskChainer, AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private CompletableFuture<?> head = CompletableFuture.completedFuture(null);
-    private final Executor executor;
+    private final Executor checkedExecutor;
+    private volatile boolean closed;
 
     public FutureChain(Executor executor) {
-        this.executor = executor;
+        this.checkedExecutor = runnable -> {
+            if (!this.closed) {
+                executor.execute(runnable);
+            }
+        };
     }
 
     @Override
     public void append(TaskChainer.DelayedTask delayedTask) {
-        this.head = this.head.thenComposeAsync(object -> delayedTask.get(), this.executor).exceptionally(throwable -> {
+        this.head = this.head.thenComposeAsync(object -> delayedTask.submit(this.checkedExecutor), this.checkedExecutor).exceptionally(throwable -> {
             if (throwable instanceof CompletionException completionException) {
                 throwable = completionException.getCause();
             }
@@ -30,6 +35,11 @@ public class FutureChain implements TaskChainer {
                 return null;
             }
         });
+    }
+
+    @Override
+    public void close() {
+        this.closed = true;
     }
 }
 

@@ -10,49 +10,49 @@ public class PackedBitStorage {
     private final long mask;
     private final int size;
 
-    public PackedBitStorage(int i, int j) {
-        this(i, j, new long[Mth.roundToward(j * i, 64) / 64]);
+    public PackedBitStorage(int bits, int size) {
+        this(bits, size, new long[Mth.roundToward(size * bits, 64) / 64]);
     }
 
-    public PackedBitStorage(int i, int j, long[] ls) {
-        Validate.inclusiveBetween(1L, 32L, i);
-        this.size = j;
-        this.bits = i;
-        this.data = ls;
-        this.mask = (1L << i) - 1L;
-        int k = Mth.roundToward(j * i, 64) / 64;
-        if (ls.length != k) {
-            throw new IllegalArgumentException("Invalid length given for storage, got: " + ls.length + " but expected: " + k);
+    public PackedBitStorage(int bits, int size, long[] data) {
+        Validate.inclusiveBetween(1L, 32L, bits);
+        this.size = size;
+        this.bits = bits;
+        this.data = data;
+        this.mask = (1L << bits) - 1L;
+        int i = Mth.roundToward(size * bits, 64) / 64;
+        if (data.length != i) {
+            throw new IllegalArgumentException("Invalid length given for storage, got: " + data.length + " but expected: " + i);
         }
     }
 
-    public void set(int i, int j) {
-        Validate.inclusiveBetween(0L, this.size - 1, i);
-        Validate.inclusiveBetween(0L, this.mask, j);
-        int k = i * this.bits;
-        int l = k >> 6;
-        int m = (i + 1) * this.bits - 1 >> 6;
-        int n = k ^ l << 6;
-        this.data[l] = this.data[l] & ~(this.mask << n) | (j & this.mask) << n;
-        if (l != m) {
-            int o = 64 - n;
-            int p = this.bits - o;
-            this.data[m] = this.data[m] >>> p << p | (j & this.mask) >> o;
+    public void set(int index, int value) {
+        Validate.inclusiveBetween(0L, this.size - 1, index);
+        Validate.inclusiveBetween(0L, this.mask, value);
+        int i = index * this.bits;
+        int j = i >> 6;
+        int k = (index + 1) * this.bits - 1 >> 6;
+        int l = i ^ j << 6;
+        this.data[j] = this.data[j] & ~(this.mask << l) | (value & this.mask) << l;
+        if (j != k) {
+            int m = 64 - l;
+            int n = this.bits - m;
+            this.data[k] = this.data[k] >>> n << n | (value & this.mask) >> m;
         }
     }
 
-    public int get(int i) {
-        Validate.inclusiveBetween(0L, this.size - 1, i);
-        int j = i * this.bits;
-        int k = j >> 6;
-        int l = (i + 1) * this.bits - 1 >> 6;
-        int m = j ^ k << 6;
-        if (k == l) {
-            return (int)(this.data[k] >>> m & this.mask);
+    public int get(int index) {
+        Validate.inclusiveBetween(0L, this.size - 1, index);
+        int i = index * this.bits;
+        int j = i >> 6;
+        int k = (index + 1) * this.bits - 1 >> 6;
+        int l = i ^ j << 6;
+        if (j == k) {
+            return (int)(this.data[j] >>> l & this.mask);
         }
 
-        int n = 64 - m;
-        return (int)((this.data[k] >>> m | this.data[l] << n) & this.mask);
+        int m = 64 - l;
+        return (int)((this.data[j] >>> l | this.data[k] << m) & this.mask);
     }
 
     public long[] getRaw() {

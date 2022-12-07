@@ -6,10 +6,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Predicate;
@@ -26,7 +26,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.searchtree.SearchRegistry;
 import net.minecraft.client.searchtree.SearchTree;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -36,16 +36,16 @@ import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 @Environment(EnvType.CLIENT)
 public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<CreativeModeInventoryScreen.ItemPickerMenu> {
@@ -57,7 +57,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     private static final String CUSTOM_SLOT_LOCK = "CustomCreativeLock";
     private static final int NUM_ROWS = 5;
     private static final int NUM_COLS = 9;
-    private static final int TAB_WIDTH = 28;
+    private static final int TAB_WIDTH = 26;
     private static final int TAB_HEIGHT = 32;
     private static final int SCROLLER_WIDTH = 12;
     private static final int SCROLLER_HEIGHT = 15;
@@ -67,7 +67,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     /**
      * Currently selected creative inventory tab index.
      */
-    private static int selectedTab = CreativeModeTab.TAB_BUILDING_BLOCKS.getId();
+    private static CreativeModeTab selectedTab = CreativeModeTabs.getDefaultTab();
     /**
      * Amount scrolled in Creative mode inventory (0 = top, 1 = bottom)
      */
@@ -85,22 +85,63 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     private boolean ignoreTextInput;
     private boolean hasClickedOutside;
     private final Set<TagKey<Item>> visibleTags = new HashSet<>();
+    private final boolean displayOperatorCreativeTab;
 
-    public CreativeModeInventoryScreen(Player player) {
+    public CreativeModeInventoryScreen(Player player, FeatureFlagSet enabledFeatures, boolean displayOperatorCreativeTab) {
         super(new CreativeModeInventoryScreen.ItemPickerMenu(player), player.getInventory(), CommonComponents.EMPTY);
         player.containerMenu = this.menu;
         this.passEvents = true;
         this.imageHeight = 136;
         this.imageWidth = 195;
+        this.displayOperatorCreativeTab = displayOperatorCreativeTab;
+        CreativeModeTabs.tryRebuildTabContents(enabledFeatures, this.hasPermissions(player));
+    }
+
+    private boolean hasPermissions(Player player) {
+        return player.canUseGameMasterBlocks() && this.displayOperatorCreativeTab;
+    }
+
+    private void tryRefreshInvalidatedTabs(FeatureFlagSet enabledFeatures, boolean displayOperatorCreativeTab) {
+        if (CreativeModeTabs.tryRebuildTabContents(enabledFeatures, displayOperatorCreativeTab)) {
+            for (CreativeModeTab creativeModeTab : CreativeModeTabs.allTabs()) {
+                Collection<ItemStack> collection = creativeModeTab.getDisplayItems();
+                if (creativeModeTab == selectedTab) {
+                    if (creativeModeTab.getType() == CreativeModeTab.Type.CATEGORY && collection.isEmpty()) {
+                        this.selectTab(CreativeModeTabs.getDefaultTab());
+                    } else {
+                        this.refreshCurrentTabContents(collection);
+                    }
+                }
+            }
+        }
+    }
+
+    private void refreshCurrentTabContents(Collection<ItemStack> items) {
+        int i = this.menu.getRowIndexForScroll(this.scrollOffs);
+        this.menu.items.clear();
+        if (selectedTab.getType() == CreativeModeTab.Type.SEARCH) {
+            this.refreshSearchResults();
+        } else {
+            this.menu.items.addAll(items);
+        }
+
+        this.scrollOffs = this.menu.getScrollForRowIndex(i);
+        this.menu.scrollTo(this.scrollOffs);
     }
 
     @Override
     public void containerTick() {
         super.containerTick();
-        if (!this.minecraft.gameMode.hasInfiniteItems()) {
-            this.minecraft.setScreen(new InventoryScreen(this.minecraft.player));
-        } else if (this.searchBox != null) {
-            this.searchBox.tick();
+        if (this.minecraft != null) {
+            if (this.minecraft.player != null) {
+                this.tryRefreshInvalidatedTabs(this.minecraft.player.connection.enabledFeatures(), this.hasPermissions(this.minecraft.player));
+            }
+
+            if (!this.minecraft.gameMode.hasInfiniteItems()) {
+                this.minecraft.setScreen(new InventoryScreen(this.minecraft.player));
+            } else {
+                this.searchBox.tick();
+            }
         }
     }
 
@@ -116,7 +157,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
 
         boolean bl = type == ClickType.QUICK_MOVE;
         type = slotId == -999 && type == ClickType.PICKUP ? ClickType.THROW : type;
-        if (slot == null && selectedTab != CreativeModeTab.TAB_INVENTORY.getId() && type != ClickType.QUICK_CRAFT) {
+        if (slot == null && selectedTab.getType() != CreativeModeTab.Type.INVENTORY && type != ClickType.QUICK_CRAFT) {
             if (!this.menu.getCarried().isEmpty() && this.hasClickedOutside) {
                 if (mouseButton == 0) {
                     this.minecraft.player.drop(this.menu.getCarried(), true);
@@ -139,7 +180,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                 for (int i = 0; i < this.minecraft.player.inventoryMenu.getItems().size(); i++) {
                     this.minecraft.gameMode.handleCreativeModeItemAdd(ItemStack.EMPTY, i);
                 }
-            } else if (selectedTab == CreativeModeTab.TAB_INVENTORY.getId()) {
+            } else if (selectedTab.getType() == CreativeModeTab.Type.INVENTORY) {
                 if (slot == this.destroyItemSlot) {
                     this.menu.setCarried(ItemStack.EMPTY);
                 } else if (type == ClickType.THROW && slot != null && slot.hasItem()) {
@@ -249,19 +290,21 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     protected void init() {
         if (this.minecraft.gameMode.hasInfiniteItems()) {
             super.init();
-            this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
             this.searchBox = new EditBox(this.font, this.leftPos + 82, this.topPos + 6, 80, 9, Component.translatable("itemGroup.search"));
             this.searchBox.setMaxLength(50);
             this.searchBox.setBordered(false);
             this.searchBox.setVisible(false);
             this.searchBox.setTextColor(16777215);
             this.addWidget(this.searchBox);
-            int i = selectedTab;
-            selectedTab = -1;
-            this.selectTab(CreativeModeTab.TABS[i]);
+            CreativeModeTab creativeModeTab = selectedTab;
+            selectedTab = CreativeModeTabs.getDefaultTab();
+            this.selectTab(creativeModeTab);
             this.minecraft.player.inventoryMenu.removeSlotListener(this.listener);
             this.listener = new CreativeInventoryListener(this.minecraft);
             this.minecraft.player.inventoryMenu.addSlotListener(this.listener);
+            if (!selectedTab.shouldDisplay()) {
+                this.selectTab(CreativeModeTabs.getDefaultTab());
+            }
         } else {
             this.minecraft.setScreen(new InventoryScreen(this.minecraft.player));
         }
@@ -269,12 +312,16 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
 
     @Override
     public void resize(Minecraft minecraft, int width, int height) {
+        int i = this.menu.getRowIndexForScroll(this.scrollOffs);
         String string = this.searchBox.getValue();
         this.init(minecraft, width, height);
         this.searchBox.setValue(string);
         if (!this.searchBox.getValue().isEmpty()) {
             this.refreshSearchResults();
         }
+
+        this.scrollOffs = this.menu.getScrollForRowIndex(i);
+        this.menu.scrollTo(this.scrollOffs);
     }
 
     @Override
@@ -283,8 +330,6 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         if (this.minecraft.player != null && this.minecraft.player.getInventory() != null) {
             this.minecraft.player.inventoryMenu.removeSlotListener(this.listener);
         }
-
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     @Override
@@ -293,7 +338,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             return false;
         }
 
-        if (selectedTab != CreativeModeTab.TAB_SEARCH.getId()) {
+        if (selectedTab.getType() != CreativeModeTab.Type.SEARCH) {
             return false;
         }
 
@@ -312,10 +357,10 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         this.ignoreTextInput = false;
-        if (selectedTab != CreativeModeTab.TAB_SEARCH.getId()) {
+        if (selectedTab.getType() != CreativeModeTab.Type.SEARCH) {
             if (this.minecraft.options.keyChat.matches(keyCode, scanCode)) {
                 this.ignoreTextInput = true;
-                this.selectTab(CreativeModeTab.TAB_SEARCH);
+                this.selectTab(CreativeModeTabs.searchTab());
                 return true;
             } else {
                 return super.keyPressed(keyCode, scanCode, modifiers);
@@ -352,9 +397,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         this.visibleTags.clear();
         String string = this.searchBox.getValue();
         if (string.isEmpty()) {
-            for (Item item : Registry.ITEM) {
-                item.fillItemCategory(CreativeModeTab.TAB_SEARCH, this.menu.items);
-            }
+            this.menu.items.addAll(selectedTab.getDisplayItems());
         } else {
             SearchTree<ItemStack> searchTree;
             if (string.startsWith("#")) {
@@ -383,15 +426,14 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             predicate = resourceLocation -> resourceLocation.getNamespace().contains(string) && resourceLocation.getPath().contains(string2);
         }
 
-        Registry.ITEM.getTagNames().filter(tagKey -> predicate.test(tagKey.location())).forEach(this.visibleTags::add);
+        BuiltInRegistries.ITEM.getTagNames().filter(tagKey -> predicate.test(tagKey.location())).forEach(this.visibleTags::add);
     }
 
     @Override
     protected void renderLabels(PoseStack poseStack, int x, int y) {
-        CreativeModeTab creativeModeTab = CreativeModeTab.TABS[selectedTab];
-        if (creativeModeTab.showTitle()) {
+        if (selectedTab.showTitle()) {
             RenderSystem.disableBlend();
-            this.font.draw(poseStack, creativeModeTab.getDisplayName(), 8.0F, 6.0F, 4210752);
+            this.font.draw(poseStack, selectedTab.getDisplayName(), 8.0F, 6.0F, 4210752);
         }
     }
 
@@ -401,13 +443,13 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             double d = mouseX - this.leftPos;
             double e = mouseY - this.topPos;
 
-            for (CreativeModeTab creativeModeTab : CreativeModeTab.TABS) {
+            for (CreativeModeTab creativeModeTab : CreativeModeTabs.tabs()) {
                 if (this.checkTabClicked(creativeModeTab, d, e)) {
                     return true;
                 }
             }
 
-            if (selectedTab != CreativeModeTab.TAB_INVENTORY.getId() && this.insideScrollbar(mouseX, mouseY)) {
+            if (selectedTab.getType() != CreativeModeTab.Type.INVENTORY && this.insideScrollbar(mouseX, mouseY)) {
                 this.scrolling = this.canScroll();
                 return true;
             }
@@ -423,7 +465,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             double e = mouseY - this.topPos;
             this.scrolling = false;
 
-            for (CreativeModeTab creativeModeTab : CreativeModeTab.TABS) {
+            for (CreativeModeTab creativeModeTab : CreativeModeTabs.tabs()) {
                 if (this.checkTabClicked(creativeModeTab, d, e)) {
                     this.selectTab(creativeModeTab);
                     return true;
@@ -438,29 +480,29 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
      * Returns (if you are not on the inventoryTab) and (the flag isn't set) and (you have more than 1 page of items).
      */
     private boolean canScroll() {
-        return selectedTab != CreativeModeTab.TAB_INVENTORY.getId() && CreativeModeTab.TABS[selectedTab].canScroll() && this.menu.canScroll();
+        return selectedTab.canScroll() && this.menu.canScroll();
     }
 
     /**
      * Sets the current creative tab, restructuring the GUI as needed.
      */
     private void selectTab(CreativeModeTab tab) {
-        int i = selectedTab;
-        selectedTab = tab.getId();
+        CreativeModeTab creativeModeTab = selectedTab;
+        selectedTab = tab;
         this.quickCraftSlots.clear();
         this.menu.items.clear();
         this.clearDraggingState();
-        if (tab == CreativeModeTab.TAB_HOTBAR) {
+        if (selectedTab.getType() == CreativeModeTab.Type.HOTBAR) {
             HotbarManager hotbarManager = this.minecraft.getHotbarManager();
 
-            for (int j = 0; j < 9; j++) {
-                Hotbar hotbar = hotbarManager.get(j);
+            for (int i = 0; i < 9; i++) {
+                Hotbar hotbar = hotbarManager.get(i);
                 if (hotbar.isEmpty()) {
-                    for (int k = 0; k < 9; k++) {
-                        if (k == j) {
+                    for (int j = 0; j < 9; j++) {
+                        if (j == i) {
                             ItemStack itemStack = new ItemStack(Items.PAPER);
                             itemStack.getOrCreateTagElement("CustomCreativeLock");
-                            Component component = this.minecraft.options.keyHotbarSlots[j].getTranslatedKeyMessage();
+                            Component component = this.minecraft.options.keyHotbarSlots[i].getTranslatedKeyMessage();
                             Component component2 = this.minecraft.options.keySaveHotbarActivator.getTranslatedKeyMessage();
                             itemStack.setHoverName(Component.translatable("inventory.hotbarInfo", component2, component));
                             this.menu.items.add(itemStack);
@@ -472,11 +514,11 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                     this.menu.items.addAll(hotbar);
                 }
             }
-        } else if (tab != CreativeModeTab.TAB_SEARCH) {
-            tab.fillItemList(this.menu.items);
+        } else if (selectedTab.getType() == CreativeModeTab.Type.CATEGORY) {
+            this.menu.items.addAll(selectedTab.getDisplayItems());
         }
 
-        if (tab == CreativeModeTab.TAB_INVENTORY) {
+        if (selectedTab.getType() == CreativeModeTab.Type.INVENTORY) {
             AbstractContainerMenu abstractContainerMenu = this.minecraft.player.inventoryMenu;
             if (this.originalSlots == null) {
                 this.originalSlots = ImmutableList.copyOf(this.menu.slots);
@@ -484,61 +526,59 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
 
             this.menu.slots.clear();
 
-            for (int l = 0; l < abstractContainerMenu.slots.size(); l++) {
+            for (int k = 0; k < abstractContainerMenu.slots.size(); k++) {
+                int o;
                 int p;
-                int q;
-                if (l >= 5 && l < 9) {
-                    int m = l - 5;
-                    int n = m / 2;
-                    int o = m % 2;
-                    p = 54 + n * 54;
-                    q = 6 + o * 27;
-                } else if (l >= 0 && l < 5) {
+                if (k >= 5 && k < 9) {
+                    int l = k - 5;
+                    int m = l / 2;
+                    int n = l % 2;
+                    o = 54 + m * 54;
+                    p = 6 + n * 27;
+                } else if (k >= 0 && k < 5) {
+                    o = -2000;
                     p = -2000;
-                    q = -2000;
-                } else if (l == 45) {
-                    p = 35;
-                    q = 20;
+                } else if (k == 45) {
+                    o = 35;
+                    p = 20;
                 } else {
-                    int v = l - 9;
-                    int w = v % 9;
-                    int x = v / 9;
-                    p = 9 + w * 18;
-                    if (l >= 36) {
-                        q = 112;
+                    int u = k - 9;
+                    int v = u % 9;
+                    int w = u / 9;
+                    o = 9 + v * 18;
+                    if (k >= 36) {
+                        p = 112;
                     } else {
-                        q = 54 + x * 18;
+                        p = 54 + w * 18;
                     }
                 }
 
-                Slot slot = new CreativeModeInventoryScreen.SlotWrapper(abstractContainerMenu.slots.get(l), l, p, q);
+                Slot slot = new CreativeModeInventoryScreen.SlotWrapper(abstractContainerMenu.slots.get(k), k, o, p);
                 this.menu.slots.add(slot);
             }
 
             this.destroyItemSlot = new Slot(CONTAINER, 0, 173, 112);
             this.menu.slots.add(this.destroyItemSlot);
-        } else if (i == CreativeModeTab.TAB_INVENTORY.getId()) {
+        } else if (creativeModeTab.getType() == CreativeModeTab.Type.INVENTORY) {
             this.menu.slots.clear();
             this.menu.slots.addAll(this.originalSlots);
             this.originalSlots = null;
         }
 
-        if (this.searchBox != null) {
-            if (tab == CreativeModeTab.TAB_SEARCH) {
-                this.searchBox.setVisible(true);
-                this.searchBox.setCanLoseFocus(false);
-                this.searchBox.setFocus(true);
-                if (i != tab.getId()) {
-                    this.searchBox.setValue("");
-                }
-
-                this.refreshSearchResults();
-            } else {
-                this.searchBox.setVisible(false);
-                this.searchBox.setCanLoseFocus(true);
-                this.searchBox.setFocus(false);
+        if (selectedTab.getType() == CreativeModeTab.Type.SEARCH) {
+            this.searchBox.setVisible(true);
+            this.searchBox.setCanLoseFocus(false);
+            this.searchBox.setFocus(true);
+            if (creativeModeTab != tab) {
                 this.searchBox.setValue("");
             }
+
+            this.refreshSearchResults();
+        } else {
+            this.searchBox.setVisible(false);
+            this.searchBox.setCanLoseFocus(true);
+            this.searchBox.setFocus(false);
+            this.searchBox.setValue("");
         }
 
         this.scrollOffs = 0.0F;
@@ -551,9 +591,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             return false;
         }
 
-        int i = (this.menu.items.size() + 9 - 1) / 9 - 5;
-        float f = (float)(delta / i);
-        this.scrollOffs = Mth.clamp(this.scrollOffs - f, 0.0F, 1.0F);
+        this.scrollOffs = this.menu.subtractInputFromScroll(this.scrollOffs, delta);
         this.menu.scrollTo(this.scrollOffs);
         return true;
     }
@@ -561,7 +599,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int mouseButton) {
         boolean bl = mouseX < guiLeft || mouseY < guiTop || mouseX >= guiLeft + this.imageWidth || mouseY >= guiTop + this.imageHeight;
-        this.hasClickedOutside = bl && !this.checkTabClicked(CreativeModeTab.TABS[selectedTab], mouseX, mouseY);
+        this.hasClickedOutside = bl && !this.checkTabClicked(selectedTab, mouseX, mouseY);
         return this.hasClickedOutside;
     }
 
@@ -594,14 +632,14 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         this.renderBackground(poseStack);
         super.render(poseStack, mouseX, mouseY, partialTick);
 
-        for (CreativeModeTab creativeModeTab : CreativeModeTab.TABS) {
+        for (CreativeModeTab creativeModeTab : CreativeModeTabs.tabs()) {
             if (this.checkTabHovering(poseStack, creativeModeTab, mouseX, mouseY)) {
                 break;
             }
         }
 
         if (this.destroyItemSlot != null
-            && selectedTab == CreativeModeTab.TAB_INVENTORY.getId()
+            && selectedTab.getType() == CreativeModeTab.Type.INVENTORY
             && this.isHovering(this.destroyItemSlot.x, this.destroyItemSlot.y, 16, 16, mouseX, mouseY)) {
             this.renderTooltip(poseStack, TRASH_SLOT_TOOLTIP, mouseX, mouseY);
         }
@@ -612,57 +650,51 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
 
     @Override
     protected void renderTooltip(PoseStack poseStack, ItemStack itemStack, int mouseX, int mouseY) {
-        if (selectedTab == CreativeModeTab.TAB_SEARCH.getId()) {
-            List<Component> list = itemStack.getTooltipLines(
-                this.minecraft.player, this.minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL
-            );
-            List<Component> list2 = Lists.newArrayList(list);
-            Item item = itemStack.getItem();
-            CreativeModeTab creativeModeTab = item.getItemCategory();
-            if (creativeModeTab == null && itemStack.is(Items.ENCHANTED_BOOK)) {
-                Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(itemStack);
-                if (map.size() == 1) {
-                    Enchantment enchantment = map.keySet().iterator().next();
-
-                    for (CreativeModeTab creativeModeTab2 : CreativeModeTab.TABS) {
-                        if (creativeModeTab2.hasEnchantmentCategory(enchantment.category)) {
-                            creativeModeTab = creativeModeTab2;
-                            break;
-                        }
-                    }
-                }
-            }
-
-            this.visibleTags.forEach(tagKey -> {
-                if (itemStack.is((TagKey<Item>)tagKey)) {
-                    list2.add(1, Component.literal("#" + tagKey.location()).withStyle(ChatFormatting.DARK_PURPLE));
-                }
-            });
-            if (creativeModeTab != null) {
-                list2.add(1, creativeModeTab.getDisplayName().copy().withStyle(ChatFormatting.BLUE));
-            }
-
-            this.renderTooltip(poseStack, list2, itemStack.getTooltipImage(), mouseX, mouseY);
+        boolean bl = this.hoveredSlot != null && this.hoveredSlot instanceof CreativeModeInventoryScreen.CustomCreativeSlot;
+        boolean bl2 = selectedTab.getType() == CreativeModeTab.Type.CATEGORY;
+        boolean bl3 = selectedTab.getType() == CreativeModeTab.Type.SEARCH;
+        TooltipFlag.Default default_ = this.minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL;
+        TooltipFlag tooltipFlag = bl ? default_.asCreative() : default_;
+        List<Component> list = itemStack.getTooltipLines(this.minecraft.player, tooltipFlag);
+        List<Component> list3;
+        if (bl2 && bl) {
+            list3 = list;
         } else {
-            super.renderTooltip(poseStack, itemStack, mouseX, mouseY);
+            list3 = Lists.newArrayList(list);
+            if (bl3 && bl) {
+                this.visibleTags.forEach(tagKey -> {
+                    if (itemStack.is((TagKey<Item>)tagKey)) {
+                        list3.add(1, Component.literal("#" + tagKey.location()).withStyle(ChatFormatting.DARK_PURPLE));
+                    }
+                });
+            }
+
+            int i = 1;
+
+            for (CreativeModeTab creativeModeTab : CreativeModeTabs.tabs()) {
+                if (creativeModeTab.getType() != CreativeModeTab.Type.SEARCH && creativeModeTab.contains(itemStack)) {
+                    list3.add(i++, creativeModeTab.getDisplayName().copy().withStyle(ChatFormatting.BLUE));
+                }
+            }
         }
+
+        this.renderTooltip(poseStack, list3, itemStack.getTooltipImage(), mouseX, mouseY);
     }
 
     @Override
     protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        CreativeModeTab creativeModeTab = CreativeModeTab.TABS[selectedTab];
 
-        for (CreativeModeTab creativeModeTab2 : CreativeModeTab.TABS) {
+        for (CreativeModeTab creativeModeTab : CreativeModeTabs.tabs()) {
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderTexture(0, CREATIVE_TABS_LOCATION);
-            if (creativeModeTab2.getId() != selectedTab) {
-                this.renderTabButton(poseStack, creativeModeTab2);
+            if (creativeModeTab != selectedTab) {
+                this.renderTabButton(poseStack, creativeModeTab);
             }
         }
 
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, new ResourceLocation("textures/gui/container/creative_inventory/tab_" + creativeModeTab.getBackgroundSuffix()));
+        RenderSystem.setShaderTexture(0, new ResourceLocation("textures/gui/container/creative_inventory/tab_" + selectedTab.getBackgroundSuffix()));
         this.blit(poseStack, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);
         this.searchBox.render(poseStack, x, y, partialTick);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -671,54 +703,50 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         int k = j + 112;
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, CREATIVE_TABS_LOCATION);
-        if (creativeModeTab.canScroll()) {
+        if (selectedTab.canScroll()) {
             this.blit(poseStack, i, j + (int)((k - j - 17) * this.scrollOffs), 232 + (this.canScroll() ? 0 : 12), 0, 12, 15);
         }
 
-        this.renderTabButton(poseStack, creativeModeTab);
-        if (creativeModeTab == CreativeModeTab.TAB_INVENTORY) {
+        this.renderTabButton(poseStack, selectedTab);
+        if (selectedTab.getType() == CreativeModeTab.Type.INVENTORY) {
             InventoryScreen.renderEntityInInventory(
                 this.leftPos + 88, this.topPos + 45, 20, this.leftPos + 88 - x, this.topPos + 45 - 30 - y, this.minecraft.player
             );
         }
     }
 
-    protected boolean checkTabClicked(CreativeModeTab creativeModeTab, double relativeMouseX, double relativeMouseY) {
-        int i = creativeModeTab.getColumn();
-        int j = 28 * i;
-        int k = 0;
-        if (creativeModeTab.isAlignedRight()) {
-            j = this.imageWidth - 28 * (6 - i) + 2;
-        } else if (i > 0) {
-            j += i;
+    private int getTabX(CreativeModeTab tab) {
+        int i = tab.column();
+        int j = 27;
+        int k = 27 * i;
+        if (tab.isAlignedRight()) {
+            k = this.imageWidth - 27 * (7 - i) + 1;
         }
 
-        if (creativeModeTab.isTopRow()) {
-            k -= 32;
+        return k;
+    }
+
+    private int getTabY(CreativeModeTab tab) {
+        int i = 0;
+        if (tab.row() == CreativeModeTab.Row.TOP) {
+            i -= 32;
         } else {
-            k += this.imageHeight;
+            i += this.imageHeight;
         }
 
-        return relativeMouseX >= j && relativeMouseX <= j + 28 && relativeMouseY >= k && relativeMouseY <= k + 32;
+        return i;
+    }
+
+    protected boolean checkTabClicked(CreativeModeTab creativeModeTab, double relativeMouseX, double relativeMouseY) {
+        int i = this.getTabX(creativeModeTab);
+        int j = this.getTabY(creativeModeTab);
+        return relativeMouseX >= i && relativeMouseX <= i + 26 && relativeMouseY >= j && relativeMouseY <= j + 32;
     }
 
     protected boolean checkTabHovering(PoseStack poseStack, CreativeModeTab creativeModeTab, int mouseX, int mouseY) {
-        int i = creativeModeTab.getColumn();
-        int j = 28 * i;
-        int k = 0;
-        if (creativeModeTab.isAlignedRight()) {
-            j = this.imageWidth - 28 * (6 - i) + 2;
-        } else if (i > 0) {
-            j += i;
-        }
-
-        if (creativeModeTab.isTopRow()) {
-            k -= 32;
-        } else {
-            k += this.imageHeight;
-        }
-
-        if (this.isHovering(j + 3, k + 3, 23, 27, mouseX, mouseY)) {
+        int i = this.getTabX(creativeModeTab);
+        int j = this.getTabY(creativeModeTab);
+        if (this.isHovering(i + 3, j + 3, 21, 27, mouseX, mouseY)) {
             this.renderTooltip(poseStack, creativeModeTab.getDisplayName(), mouseX, mouseY);
             return true;
         } else {
@@ -727,22 +755,16 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
     }
 
     protected void renderTabButton(PoseStack poseStack, CreativeModeTab creativeModeTab) {
-        boolean bl = creativeModeTab.getId() == selectedTab;
-        boolean bl2 = creativeModeTab.isTopRow();
-        int i = creativeModeTab.getColumn();
-        int j = i * 28;
+        boolean bl = creativeModeTab == selectedTab;
+        boolean bl2 = creativeModeTab.row() == CreativeModeTab.Row.TOP;
+        int i = creativeModeTab.column();
+        int j = i * 26;
         int k = 0;
-        int l = this.leftPos + 28 * i;
+        int l = this.leftPos + this.getTabX(creativeModeTab);
         int m = this.topPos;
         int n = 32;
         if (bl) {
             k += 32;
-        }
-
-        if (creativeModeTab.isAlignedRight()) {
-            l = this.leftPos + this.imageWidth - 28 * (6 - i);
-        } else if (i > 0) {
-            l += i;
         }
 
         if (bl2) {
@@ -752,9 +774,9 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             m += this.imageHeight - 4;
         }
 
-        this.blit(poseStack, l, m, j, k, 28, 32);
+        this.blit(poseStack, l, m, j, k, 26, 32);
         this.itemRenderer.blitOffset = 100.0F;
-        l += 6;
+        l += 5;
         m += 8 + (bl2 ? 1 : -1);
         ItemStack itemStack = creativeModeTab.getIconItem();
         this.itemRenderer.renderAndDecorateItem(itemStack, l, m);
@@ -762,11 +784,8 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         this.itemRenderer.blitOffset = 0.0F;
     }
 
-    /**
-     * Returns the index of the currently selected tab.
-     */
-    public int getSelectedTab() {
-        return selectedTab;
+    public boolean isInventoryOpen() {
+        return selectedTab.getType() == CreativeModeTab.Type.INVENTORY;
     }
 
     public static void handleHotbarLoadOrSave(Minecraft client, int index, boolean load, boolean save) {
@@ -775,9 +794,10 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
         Hotbar hotbar = hotbarManager.get(index);
         if (load) {
             for (int i = 0; i < Inventory.getSelectionSize(); i++) {
-                ItemStack itemStack = hotbar.get(i).copy();
-                localPlayer.getInventory().setItem(i, itemStack);
-                client.gameMode.handleCreativeModeItemAdd(itemStack, 36 + i);
+                ItemStack itemStack = hotbar.get(i);
+                ItemStack itemStack2 = itemStack.isItemEnabled(localPlayer.level.enabledFeatures()) ? itemStack.copy() : ItemStack.EMPTY;
+                localPlayer.getInventory().setItem(i, itemStack2);
+                client.gameMode.handleCreativeModeItemAdd(itemStack2, 36 + i);
             }
 
             localPlayer.inventoryMenu.broadcastChanges();
@@ -806,7 +826,10 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
          */
         @Override
         public boolean mayPickup(Player player) {
-            return super.mayPickup(player) && this.hasItem() ? this.getItem().getTagElement("CustomCreativeLock") == null : !this.hasItem();
+            ItemStack itemStack = this.getItem();
+            return super.mayPickup(player) && !itemStack.isEmpty()
+                ? itemStack.isItemEnabled(player.level.enabledFeatures()) && itemStack.getTagElement("CustomCreativeLock") == null
+                : itemStack.isEmpty();
         }
     }
 
@@ -844,23 +867,35 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
             return true;
         }
 
+        protected int calculateRowCount() {
+            return Mth.positiveCeilDiv(this.items.size(), 9) - 5;
+        }
+
+        protected int getRowIndexForScroll(float scrollOffs) {
+            return Math.max((int)(scrollOffs * this.calculateRowCount() + 0.5), 0);
+        }
+
+        protected float getScrollForRowIndex(int rowIndex) {
+            return Mth.clamp((float)rowIndex / this.calculateRowCount(), 0.0F, 1.0F);
+        }
+
+        protected float subtractInputFromScroll(float scrollOffs, double input) {
+            return Mth.clamp(scrollOffs - (float)(input / this.calculateRowCount()), 0.0F, 1.0F);
+        }
+
         /**
          * Updates the gui slot's ItemStacks based on scroll position.
          */
         public void scrollTo(float pos) {
-            int i = (this.items.size() + 9 - 1) / 9 - 5;
-            int j = (int)(pos * i + 0.5);
-            if (j < 0) {
-                j = 0;
-            }
+            int i = this.getRowIndexForScroll(pos);
 
-            for (int k = 0; k < 5; k++) {
-                for (int l = 0; l < 9; l++) {
-                    int m = l + (k + j) * 9;
-                    if (m >= 0 && m < this.items.size()) {
-                        CreativeModeInventoryScreen.CONTAINER.setItem(l + k * 9, this.items.get(m));
+            for (int j = 0; j < 5; j++) {
+                for (int k = 0; k < 9; k++) {
+                    int l = k + (j + i) * 9;
+                    if (l >= 0 && l < this.items.size()) {
+                        CreativeModeInventoryScreen.CONTAINER.setItem(k + j * 9, this.items.get(l));
                     } else {
-                        CreativeModeInventoryScreen.CONTAINER.setItem(l + k * 9, ItemStack.EMPTY);
+                        CreativeModeInventoryScreen.CONTAINER.setItem(k + j * 9, ItemStack.EMPTY);
                     }
                 }
             }

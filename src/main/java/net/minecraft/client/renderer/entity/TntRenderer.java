@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -24,7 +24,7 @@ public class TntRenderer extends EntityRenderer<PrimedTnt> {
 
     public void render(PrimedTnt entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
         matrixStack.pushPose();
-        matrixStack.translate(0.0, 0.5, 0.0);
+        matrixStack.translate(0.0F, 0.5F, 0.0F);
         int i = entity.getFuse();
         if (i - partialTicks + 1.0F < 10.0F) {
             float f = 1.0F - (i - partialTicks + 1.0F) / 10.0F;
@@ -35,9 +35,9 @@ public class TntRenderer extends EntityRenderer<PrimedTnt> {
             matrixStack.scale(g, g, g);
         }
 
-        matrixStack.mulPose(Vector3f.YP.rotationDegrees(-90.0F));
-        matrixStack.translate(-0.5, -0.5, 0.5);
-        matrixStack.mulPose(Vector3f.YP.rotationDegrees(90.0F));
+        matrixStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
+        matrixStack.translate(-0.5F, -0.5F, 0.5F);
+        matrixStack.mulPose(Axis.YP.rotationDegrees(90.0F));
         TntMinecartRenderer.renderWhiteSolidBlock(this.blockRenderer, Blocks.TNT.defaultBlockState(), matrixStack, buffer, packedLight, i / 5 % 2 == 0);
         matrixStack.popPose();
         super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);

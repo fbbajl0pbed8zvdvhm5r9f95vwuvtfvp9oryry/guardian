@@ -1,93 +1,87 @@
 package net.minecraft.network.chat;
 
+import com.google.common.primitives.Ints;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.security.SignatureException;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.Util;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.SignatureUpdater;
 import net.minecraft.util.SignatureValidator;
-import net.minecraft.world.entity.player.ProfilePublicKey;
 
 public record PlayerChatMessage(
-    SignedMessageHeader signedHeader,
-    MessageSignature headerSignature,
-    SignedMessageBody signedBody,
-    Optional<Component> unsignedContent,
-    FilterMask filterMask
+    SignedMessageLink link, @Nullable MessageSignature signature, SignedMessageBody signedBody, @Nullable Component unsignedContent, FilterMask filterMask
 ) {
+    public static final MapCodec<PlayerChatMessage> MAP_CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(
+                SignedMessageLink.CODEC.fieldOf("link").forGetter(PlayerChatMessage::link),
+                MessageSignature.CODEC.optionalFieldOf("signature").forGetter(playerChatMessage -> Optional.ofNullable(playerChatMessage.signature)),
+                SignedMessageBody.MAP_CODEC.forGetter(PlayerChatMessage::signedBody),
+                ExtraCodecs.COMPONENT
+                    .optionalFieldOf("unsigned_content")
+                    .forGetter(playerChatMessage -> Optional.ofNullable(playerChatMessage.unsignedContent)),
+                FilterMask.CODEC.optionalFieldOf("filter_mask", FilterMask.PASS_THROUGH).forGetter(PlayerChatMessage::filterMask)
+            )
+            .apply(
+                instance,
+                (signedMessageLink, optional, signedMessageBody, optional2, filterMask) -> new PlayerChatMessage(
+                    signedMessageLink, optional.orElse(null), signedMessageBody, optional2.orElse(null), filterMask
+                )
+            )
+    );
+    private static final UUID SYSTEM_SENDER = Util.NIL_UUID;
     public static final Duration MESSAGE_EXPIRES_AFTER_SERVER = Duration.ofMinutes(5L);
     public static final Duration MESSAGE_EXPIRES_AFTER_CLIENT = MESSAGE_EXPIRES_AFTER_SERVER.plus(Duration.ofMinutes(2L));
 
-    public PlayerChatMessage(FriendlyByteBuf buffer) {
-        this(
-            new SignedMessageHeader(buffer),
-            new MessageSignature(buffer),
-            new SignedMessageBody(buffer),
-            buffer.readOptional(FriendlyByteBuf::readComponent),
-            FilterMask.read(buffer)
-        );
+    public static PlayerChatMessage system(String content) {
+        return unsigned(SYSTEM_SENDER, content);
     }
 
-    public static PlayerChatMessage system(ChatMessageContent content) {
-        return unsigned(MessageSigner.system(), content);
-    }
-
-    public static PlayerChatMessage unsigned(MessageSigner signer, ChatMessageContent content) {
-        SignedMessageBody signedMessageBody = new SignedMessageBody(content, signer.timeStamp(), signer.salt(), LastSeenMessages.EMPTY);
-        SignedMessageHeader signedMessageHeader = new SignedMessageHeader(null, signer.profileId());
-        return new PlayerChatMessage(signedMessageHeader, MessageSignature.EMPTY, signedMessageBody, Optional.empty(), FilterMask.PASS_THROUGH);
-    }
-
-    public void write(FriendlyByteBuf buffer) {
-        this.signedHeader.write(buffer);
-        this.headerSignature.write(buffer);
-        this.signedBody.write(buffer);
-        buffer.writeOptional(this.unsignedContent, FriendlyByteBuf::writeComponent);
-        FilterMask.write(buffer, this.filterMask);
+    public static PlayerChatMessage unsigned(UUID sender, String content) {
+        SignedMessageBody signedMessageBody = SignedMessageBody.unsigned(content);
+        SignedMessageLink signedMessageLink = SignedMessageLink.unsigned(sender);
+        return new PlayerChatMessage(signedMessageLink, null, signedMessageBody, null, FilterMask.PASS_THROUGH);
     }
 
     public PlayerChatMessage withUnsignedContent(Component message) {
-        Optional<Component> optional = !this.signedContent().decorated().equals(message) ? Optional.of(message) : Optional.empty();
-        return new PlayerChatMessage(this.signedHeader, this.headerSignature, this.signedBody, optional, this.filterMask);
+        Component component = !message.equals(Component.literal(this.signedContent())) ? message : null;
+        return new PlayerChatMessage(this.link, this.signature, this.signedBody, component, this.filterMask);
     }
 
     public PlayerChatMessage removeUnsignedContent() {
-        return this.unsignedContent.isPresent()
-            ? new PlayerChatMessage(this.signedHeader, this.headerSignature, this.signedBody, Optional.empty(), this.filterMask)
-            : this;
+        return this.unsignedContent != null ? new PlayerChatMessage(this.link, this.signature, this.signedBody, null, this.filterMask) : this;
     }
 
     public PlayerChatMessage filter(FilterMask mask) {
-        return this.filterMask.equals(mask)
-            ? this
-            : new PlayerChatMessage(this.signedHeader, this.headerSignature, this.signedBody, this.unsignedContent, mask);
+        return this.filterMask.equals(mask) ? this : new PlayerChatMessage(this.link, this.signature, this.signedBody, this.unsignedContent, mask);
     }
 
     public PlayerChatMessage filter(boolean shouldFilter) {
         return this.filter(shouldFilter ? this.filterMask : FilterMask.PASS_THROUGH);
     }
 
+    public static void updateSignature(SignatureUpdater.Output output, SignedMessageLink link, SignedMessageBody body) throws SignatureException {
+        output.update(Ints.toByteArray(1));
+        link.updateSignature(output);
+        body.updateSignature(output);
+    }
+
     public boolean verify(SignatureValidator validator) {
-        return this.headerSignature.verify(validator, this.signedHeader, this.signedBody);
+        return this.signature != null && this.signature.verify(validator, output -> updateSignature(output, this.link, this.signedBody));
     }
 
-    public boolean verify(ProfilePublicKey publicKey) {
-        SignatureValidator signatureValidator = publicKey.createSignatureValidator();
-        return this.verify(signatureValidator);
-    }
-
-    public boolean verify(ChatSender sender) {
-        ProfilePublicKey profilePublicKey = sender.profilePublicKey();
-        return profilePublicKey != null && this.verify(profilePublicKey);
-    }
-
-    public ChatMessageContent signedContent() {
+    public String signedContent() {
         return this.signedBody.content();
     }
 
-    public Component serverContent() {
-        return this.unsignedContent().orElse(this.signedContent().decorated());
+    public Component decoratedContent() {
+        return Objects.requireNonNullElseGet(this.unsignedContent, () -> Component.literal(this.signedContent()));
     }
 
     public Instant timeStamp() {
@@ -106,20 +100,20 @@ public record PlayerChatMessage(
         return timestamp.isAfter(this.timeStamp().plus(MESSAGE_EXPIRES_AFTER_CLIENT));
     }
 
-    public MessageSigner signer() {
-        return new MessageSigner(this.signedHeader.sender(), this.timeStamp(), this.salt());
+    public UUID sender() {
+        return this.link.sender();
     }
 
-    @Nullable
-    public LastSeenMessages.Entry toLastSeenEntry() {
-        MessageSigner messageSigner = this.signer();
-        return !this.headerSignature.isEmpty() && !messageSigner.isSystem()
-            ? new LastSeenMessages.Entry(messageSigner.profileId(), this.headerSignature)
-            : null;
+    public boolean isSystem() {
+        return this.sender().equals(SYSTEM_SENDER);
+    }
+
+    public boolean hasSignature() {
+        return this.signature != null;
     }
 
     public boolean hasSignatureFrom(UUID uuid) {
-        return !this.headerSignature.isEmpty() && this.signedHeader.sender().equals(uuid);
+        return this.hasSignature() && this.link.sender().equals(uuid);
     }
 
     public boolean isFullyFiltered() {

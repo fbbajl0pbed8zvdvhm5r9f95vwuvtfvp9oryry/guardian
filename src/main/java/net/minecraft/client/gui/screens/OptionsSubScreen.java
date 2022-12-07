@@ -1,16 +1,11 @@
 package net.minecraft.client.gui.screens;
 
-import com.google.common.collect.ImmutableList;
-import java.util.List;
-import java.util.Optional;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Options;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.OptionsList;
-import net.minecraft.client.gui.components.TooltipAccessor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
 public class OptionsSubScreen extends Screen {
@@ -33,9 +28,11 @@ public class OptionsSubScreen extends Screen {
         this.minecraft.setScreen(this.lastScreen);
     }
 
-    public static List<FormattedCharSequence> tooltipAt(OptionsList list, int mouseX, int mouseY) {
-        Optional<AbstractWidget> optional = list.getMouseOver(mouseX, mouseY);
-        return optional.isPresent() && optional.get() instanceof TooltipAccessor ? ((TooltipAccessor)optional.get()).getTooltip() : ImmutableList.of();
+    protected void basicListRender(PoseStack poseStack, OptionsList optionsList, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(poseStack);
+        optionsList.render(poseStack, mouseX, mouseY, partialTick);
+        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 20, 16777215);
+        super.render(poseStack, mouseX, mouseY, partialTick);
     }
 }
 

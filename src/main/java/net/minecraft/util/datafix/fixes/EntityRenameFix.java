@@ -42,10 +42,10 @@ public abstract class EntityRenameFix extends DataFix {
         );
     }
 
-    private <A> Typed<A> getEntity(Object object, DynamicOps<?> dynamicOps, Type<A> type) {
-        return new Typed<>(type, dynamicOps, (A)object);
+    private <A> Typed<A> getEntity(Object value, DynamicOps<?> ops, Type<A> type) {
+        return new Typed<>(type, ops, (A)value);
     }
 
-    protected abstract Pair<String, Typed<?>> fix(String string, Typed<?> typed);
+    protected abstract Pair<String, Typed<?>> fix(String entityName, Typed<?> typed);
 }
 

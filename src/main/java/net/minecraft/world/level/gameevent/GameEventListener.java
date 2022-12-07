@@ -1,12 +1,9 @@
 package net.minecraft.world.level.gameevent;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.Vec3;
 
 public interface GameEventListener {
-    default boolean handleEventsImmediately() {
-        return false;
-    }
-
     /**
      * Gets the position of the listener itself.
      */
@@ -17,6 +14,15 @@ public interface GameEventListener {
      */
     int getListenerRadius();
 
-    boolean handleGameEvent(ServerLevel level, GameEvent.Message eventMessage);
+    boolean handleGameEvent(ServerLevel level, GameEvent gameEvent, GameEvent.Context context, Vec3 pos);
+
+    default GameEventListener.DeliveryMode getDeliveryMode() {
+        return GameEventListener.DeliveryMode.UNSPECIFIED;
+    }
+
+    enum DeliveryMode {
+        UNSPECIFIED,
+        BY_DISTANCE;
+    }
 }
 

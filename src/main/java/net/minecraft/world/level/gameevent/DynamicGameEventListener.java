@@ -26,8 +26,8 @@ public class DynamicGameEventListener<T extends GameEventListener> {
         T gameEventListener = this.listener;
         if (gameEventListener != listener) {
             if (level instanceof ServerLevel serverLevel) {
-                ifChunkExists(serverLevel, this.lastSection, gameEventDispatcher -> gameEventDispatcher.unregister(gameEventListener));
-                ifChunkExists(serverLevel, this.lastSection, gameEventDispatcher -> gameEventDispatcher.register(listener));
+                ifChunkExists(serverLevel, this.lastSection, gameEventListenerRegistry -> gameEventListenerRegistry.unregister(gameEventListener));
+                ifChunkExists(serverLevel, this.lastSection, gameEventListenerRegistry -> gameEventListenerRegistry.register(listener));
             }
 
             this.listener = listener;
@@ -39,24 +39,24 @@ public class DynamicGameEventListener<T extends GameEventListener> {
     }
 
     public void remove(ServerLevel level) {
-        ifChunkExists(level, this.lastSection, gameEventDispatcher -> gameEventDispatcher.unregister(this.listener));
+        ifChunkExists(level, this.lastSection, gameEventListenerRegistry -> gameEventListenerRegistry.unregister(this.listener));
     }
 
     public void move(ServerLevel level) {
         this.listener.getListenerSource().getPosition(level).map(SectionPos::of).ifPresent(sectionPos -> {
             if (this.lastSection == null || !this.lastSection.equals(sectionPos)) {
-                ifChunkExists(level, this.lastSection, gameEventDispatcher -> gameEventDispatcher.unregister(this.listener));
+                ifChunkExists(level, this.lastSection, gameEventListenerRegistry -> gameEventListenerRegistry.unregister(this.listener));
                 this.lastSection = sectionPos;
-                ifChunkExists(level, this.lastSection, gameEventDispatcher -> gameEventDispatcher.register(this.listener));
+                ifChunkExists(level, this.lastSection, gameEventListenerRegistry -> gameEventListenerRegistry.register(this.listener));
             }
         });
     }
 
-    private static void ifChunkExists(LevelReader level, @Nullable SectionPos sectionPos, Consumer<GameEventDispatcher> dispatcherConsumer) {
+    private static void ifChunkExists(LevelReader level, @Nullable SectionPos sectionPos, Consumer<GameEventListenerRegistry> dispatcherConsumer) {
         if (sectionPos != null) {
             ChunkAccess chunkAccess = level.getChunk(sectionPos.x(), sectionPos.z(), ChunkStatus.FULL, false);
             if (chunkAccess != null) {
-                dispatcherConsumer.accept(chunkAccess.getEventDispatcher(sectionPos.y()));
+                dispatcherConsumer.accept(chunkAccess.getListenerRegistry(sectionPos.y()));
             }
         }
     }

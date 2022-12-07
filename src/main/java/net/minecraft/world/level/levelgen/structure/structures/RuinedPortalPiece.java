@@ -264,8 +264,8 @@ public class RuinedPortalPiece extends TemplateStructurePiece {
             && (this.verticalPlacement == RuinedPortalPiece.VerticalPlacement.IN_NETHER || !blockState.is(Blocks.LAVA));
     }
 
-    private void placeNetherrackOrMagma(RandomSource randomSource, LevelAccessor level, BlockPos pos) {
-        if (!this.properties.cold && randomSource.nextFloat() < 0.07F) {
+    private void placeNetherrackOrMagma(RandomSource random, LevelAccessor level, BlockPos pos) {
+        if (!this.properties.cold && random.nextFloat() < 0.07F) {
             level.setBlock(pos, Blocks.MAGMA_BLOCK.defaultBlockState(), 3);
         } else {
             level.setBlock(pos, Blocks.NETHERRACK.defaultBlockState(), 3);

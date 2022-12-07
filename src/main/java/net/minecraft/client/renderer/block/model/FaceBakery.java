@@ -1,11 +1,6 @@
 package net.minecraft.client.renderer.block.model;
 
-import com.mojang.math.Matrix3f;
-import com.mojang.math.Matrix4f;
-import com.mojang.math.Quaternion;
 import com.mojang.math.Transformation;
-import com.mojang.math.Vector3f;
-import com.mojang.math.Vector4f;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -17,6 +12,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public class FaceBakery {
@@ -66,14 +66,12 @@ public class FaceBakery {
         Matrix4f matrix4f = BlockMath.getUVLockTransform(modelRotation, facing, () -> "Unable to resolve UVLock for model: " + modelLocation).getMatrix();
         float f = uv.getU(uv.getReverseIndex(0));
         float g = uv.getV(uv.getReverseIndex(0));
-        Vector4f vector4f = new Vector4f(f / 16.0F, g / 16.0F, 0.0F, 1.0F);
-        vector4f.transform(matrix4f);
+        Vector4f vector4f = matrix4f.transform(new Vector4f(f / 16.0F, g / 16.0F, 0.0F, 1.0F));
         float h = 16.0F * vector4f.x();
         float i = 16.0F * vector4f.y();
         float j = uv.getU(uv.getReverseIndex(2));
         float k = uv.getV(uv.getReverseIndex(2));
-        Vector4f vector4f2 = new Vector4f(j / 16.0F, k / 16.0F, 0.0F, 1.0F);
-        vector4f2.transform(matrix4f);
+        Vector4f vector4f2 = matrix4f.transform(new Vector4f(j / 16.0F, k / 16.0F, 0.0F, 1.0F));
         float l = 16.0F * vector4f2.x();
         float m = 16.0F * vector4f2.y();
         float n;
@@ -97,9 +95,8 @@ public class FaceBakery {
         }
 
         float v = (float)Math.toRadians(uv.rotation);
-        Vector3f vector3f = new Vector3f(Mth.cos(v), Mth.sin(v), 0.0F);
         Matrix3f matrix3f = new Matrix3f(matrix4f);
-        vector3f.transform(matrix3f);
+        Vector3f vector3f = matrix3f.transform(new Vector3f(Mth.cos(v), Mth.sin(v), 0.0F));
         int w = Math.floorMod(-((int)Math.round(Math.toDegrees(Math.atan2(vector3f.y(), vector3f.x())) / 90.0)) * 90, 360);
         return new BlockFaceUV(new float[]{n, r, o, s}, w);
     }
@@ -122,14 +119,14 @@ public class FaceBakery {
         return is;
     }
 
-    private float[] setupShape(Vector3f pos1, Vector3f pos2) {
+    private float[] setupShape(Vector3f min, Vector3f max) {
         float[] fs = new float[Direction.values().length];
-        fs[FaceInfo.Constants.MIN_X] = pos1.x() / 16.0F;
-        fs[FaceInfo.Constants.MIN_Y] = pos1.y() / 16.0F;
-        fs[FaceInfo.Constants.MIN_Z] = pos1.z() / 16.0F;
-        fs[FaceInfo.Constants.MAX_X] = pos2.x() / 16.0F;
-        fs[FaceInfo.Constants.MAX_Y] = pos2.y() / 16.0F;
-        fs[FaceInfo.Constants.MAX_Z] = pos2.z() / 16.0F;
+        fs[FaceInfo.Constants.MIN_X] = min.x() / 16.0F;
+        fs[FaceInfo.Constants.MIN_Y] = min.y() / 16.0F;
+        fs[FaceInfo.Constants.MIN_Z] = min.z() / 16.0F;
+        fs[FaceInfo.Constants.MAX_X] = max.x() / 16.0F;
+        fs[FaceInfo.Constants.MAX_Y] = max.y() / 16.0F;
+        fs[FaceInfo.Constants.MAX_Z] = max.z() / 16.0F;
         return fs;
     }
 
@@ -165,26 +162,26 @@ public class FaceBakery {
         if (partRotation != null) {
             Vector3f vector3f;
             Vector3f vector3f2;
-            switch (partRotation.axis) {
+            switch (partRotation.axis()) {
                 case X:
-                    vector3f = Vector3f.XP;
+                    vector3f = new Vector3f(1.0F, 0.0F, 0.0F);
                     vector3f2 = new Vector3f(0.0F, 1.0F, 1.0F);
                     break;
                 case Y:
-                    vector3f = Vector3f.YP;
+                    vector3f = new Vector3f(0.0F, 1.0F, 0.0F);
                     vector3f2 = new Vector3f(1.0F, 0.0F, 1.0F);
                     break;
                 case Z:
-                    vector3f = Vector3f.ZP;
+                    vector3f = new Vector3f(0.0F, 0.0F, 1.0F);
                     vector3f2 = new Vector3f(1.0F, 1.0F, 0.0F);
                     break;
                 default:
                     throw new IllegalArgumentException("There are only 3 axes");
             }
 
-            Quaternion quaternion = vector3f.rotationDegrees(partRotation.angle);
-            if (partRotation.rescale) {
-                if (Math.abs(partRotation.angle) == 22.5F) {
+            Quaternionf quaternionf = new Quaternionf().rotationAxis(partRotation.angle() * (float) (Math.PI / 180.0), vector3f);
+            if (partRotation.rescale()) {
+                if (Math.abs(partRotation.angle()) == 22.5F) {
                     vector3f2.mul(RESCALE_22_5);
                 } else {
                     vector3f2.mul(RESCALE_45);
@@ -195,7 +192,7 @@ public class FaceBakery {
                 vector3f2.set(1.0F, 1.0F, 1.0F);
             }
 
-            this.rotateVertexBy(vec, partRotation.origin.copy(), new Matrix4f(quaternion), vector3f2);
+            this.rotateVertexBy(vec, new Vector3f(partRotation.origin()), new Matrix4f().rotation(quaternionf), vector3f2);
         }
     }
 
@@ -206,9 +203,8 @@ public class FaceBakery {
     }
 
     private void rotateVertexBy(Vector3f pos, Vector3f origin, Matrix4f transform, Vector3f scale) {
-        Vector4f vector4f = new Vector4f(pos.x() - origin.x(), pos.y() - origin.y(), pos.z() - origin.z(), 1.0F);
-        vector4f.transform(transform);
-        vector4f.mul(scale);
+        Vector4f vector4f = transform.transform(new Vector4f(pos.x() - origin.x(), pos.y() - origin.y(), pos.z() - origin.z(), 1.0F));
+        vector4f.mul(new Vector4f(scale, 1.0F));
         pos.set(vector4f.x() + origin.x(), vector4f.y() + origin.y(), vector4f.z() + origin.z());
     }
 
@@ -216,13 +212,13 @@ public class FaceBakery {
         Vector3f vector3f = new Vector3f(Float.intBitsToFloat(faceData[0]), Float.intBitsToFloat(faceData[1]), Float.intBitsToFloat(faceData[2]));
         Vector3f vector3f2 = new Vector3f(Float.intBitsToFloat(faceData[8]), Float.intBitsToFloat(faceData[9]), Float.intBitsToFloat(faceData[10]));
         Vector3f vector3f3 = new Vector3f(Float.intBitsToFloat(faceData[16]), Float.intBitsToFloat(faceData[17]), Float.intBitsToFloat(faceData[18]));
-        Vector3f vector3f4 = vector3f.copy();
-        vector3f4.sub(vector3f2);
-        Vector3f vector3f5 = vector3f3.copy();
-        vector3f5.sub(vector3f2);
-        Vector3f vector3f6 = vector3f5.copy();
-        vector3f6.cross(vector3f4);
-        vector3f6.normalize();
+        Vector3f vector3f4 = new Vector3f(vector3f).sub(vector3f2);
+        Vector3f vector3f5 = new Vector3f(vector3f3).sub(vector3f2);
+        Vector3f vector3f6 = new Vector3f(vector3f5).cross(vector3f4).normalize();
+        if (!vector3f6.isFinite()) {
+            return Direction.UP;
+        }
+
         Direction direction = null;
         float f = 0.0F;
 

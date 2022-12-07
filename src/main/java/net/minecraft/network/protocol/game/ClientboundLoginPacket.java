@@ -5,8 +5,9 @@ import java.util.Optional;
 import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.RegistrySynchronization;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceKey;
@@ -43,10 +44,10 @@ public record ClientboundLoginPacket(
             buffer.readBoolean(),
             GameType.byId(buffer.readByte()),
             GameType.byNullableId(buffer.readByte()),
-            buffer.readCollection(Sets::newHashSetWithExpectedSize, friendlyByteBuf -> friendlyByteBuf.readResourceKey(Registry.DIMENSION_REGISTRY)),
-            buffer.readWithCodec(RegistryAccess.NETWORK_CODEC).freeze(),
-            buffer.readResourceKey(Registry.DIMENSION_TYPE_REGISTRY),
-            buffer.readResourceKey(Registry.DIMENSION_REGISTRY),
+            buffer.readCollection(Sets::newHashSetWithExpectedSize, friendlyByteBuf -> friendlyByteBuf.readResourceKey(Registries.DIMENSION)),
+            buffer.readWithCodec(RegistrySynchronization.NETWORK_CODEC).freeze(),
+            buffer.readResourceKey(Registries.DIMENSION_TYPE),
+            buffer.readResourceKey(Registries.DIMENSION),
             buffer.readLong(),
             buffer.readVarInt(),
             buffer.readVarInt(),
@@ -69,7 +70,7 @@ public record ClientboundLoginPacket(
         buffer.writeByte(this.gameType.getId());
         buffer.writeByte(GameType.getNullableId(this.previousGameType));
         buffer.writeCollection(this.levels, FriendlyByteBuf::writeResourceKey);
-        buffer.writeWithCodec(RegistryAccess.NETWORK_CODEC, this.registryHolder);
+        buffer.writeWithCodec(RegistrySynchronization.NETWORK_CODEC, this.registryHolder);
         buffer.writeResourceKey(this.dimensionType);
         buffer.writeResourceKey(this.dimension);
         buffer.writeLong(this.seed);

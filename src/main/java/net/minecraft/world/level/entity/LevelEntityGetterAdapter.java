@@ -3,6 +3,7 @@ package net.minecraft.world.level.entity;
 import java.util.UUID;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
+import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.world.phys.AABB;
 
 public class LevelEntityGetterAdapter<T extends EntityAccess> implements LevelEntityGetter<T> {
@@ -32,17 +33,17 @@ public class LevelEntityGetterAdapter<T extends EntityAccess> implements LevelEn
     }
 
     @Override
-    public <U extends T> void get(EntityTypeTest<T, U> test, Consumer<U> consumer) {
+    public <U extends T> void get(EntityTypeTest<T, U> test, AbortableIterationConsumer<U> consumer) {
         this.visibleEntities.getEntities(test, consumer);
     }
 
     @Override
     public void get(AABB boundingBox, Consumer<T> consumer) {
-        this.sectionStorage.getEntities(boundingBox, consumer);
+        this.sectionStorage.getEntities(boundingBox, AbortableIterationConsumer.forConsumer(consumer));
     }
 
     @Override
-    public <U extends T> void get(EntityTypeTest<T, U> test, AABB bounds, Consumer<U> consumer) {
+    public <U extends T> void get(EntityTypeTest<T, U> test, AABB bounds, AbortableIterationConsumer<U> consumer) {
         this.sectionStorage.getEntities(test, bounds, consumer);
     }
 }

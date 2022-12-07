@@ -60,15 +60,15 @@ public abstract class MultifaceBlock extends Block {
         this.canMirrorZ = Direction.Plane.HORIZONTAL.stream().filter(Direction.Axis.Z).filter(this::isFaceSupported).count() % 2L == 0L;
     }
 
-    public static Set<Direction> availableFaces(BlockState blockState) {
-        if (!(blockState.getBlock() instanceof MultifaceBlock)) {
+    public static Set<Direction> availableFaces(BlockState state) {
+        if (!(state.getBlock() instanceof MultifaceBlock)) {
             return Set.of();
         }
 
         Set<Direction> set = EnumSet.noneOf(Direction.class);
 
         for (Direction direction : Direction.values()) {
-            if (hasFace(blockState, direction)) {
+            if (hasFace(state, direction)) {
                 set.add(direction);
             }
         }
@@ -76,11 +76,11 @@ public abstract class MultifaceBlock extends Block {
         return set;
     }
 
-    public static Set<Direction> unpack(byte b) {
+    public static Set<Direction> unpack(byte packedDirections) {
         Set<Direction> set = EnumSet.noneOf(Direction.class);
 
         for (Direction direction : Direction.values()) {
-            if ((b & (byte)(1 << direction.ordinal())) > 0) {
+            if ((packedDirections & (byte)(1 << direction.ordinal())) > 0) {
                 set.add(direction);
             }
         }
@@ -88,10 +88,10 @@ public abstract class MultifaceBlock extends Block {
         return set;
     }
 
-    public static byte pack(Collection<Direction> collection) {
+    public static byte pack(Collection<Direction> directions) {
         byte b = 0;
 
-        for (Direction direction : collection) {
+        for (Direction direction : directions) {
             b = (byte)(b | 1 << direction.ordinal());
         }
 
@@ -117,9 +117,7 @@ public abstract class MultifaceBlock extends Block {
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(
-        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
-    ) {
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         if (!hasAnyFace(state)) {
             return Blocks.AIR.defaultBlockState();
         } else {

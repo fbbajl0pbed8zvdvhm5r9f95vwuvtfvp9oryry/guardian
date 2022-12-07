@@ -2,9 +2,10 @@ package net.minecraft.world.item;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.Arrays;
-import java.util.Comparator;
+import java.util.function.IntFunction;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.material.MaterialColor;
 import org.jetbrains.annotations.Contract;
@@ -27,10 +28,11 @@ public enum DyeColor implements StringRepresentable {
     RED(14, "red", 11546150, MaterialColor.COLOR_RED, 11743532, 16711680),
     BLACK(15, "black", 1908001, MaterialColor.COLOR_BLACK, 1973019, 0);
 
-    private static final DyeColor[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(DyeColor::getId)).toArray(DyeColor[]::new);
+    private static final IntFunction<DyeColor> BY_ID = ByIdMap.continuous(DyeColor::getId, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
     private static final Int2ObjectOpenHashMap<DyeColor> BY_FIREWORK_COLOR = new Int2ObjectOpenHashMap<>(
-        Arrays.stream(values()).collect(Collectors.toMap(fireworkColor -> fireworkColor.fireworkColor, dyeColor -> (DyeColor)dyeColor))
+        Arrays.stream(values()).collect(Collectors.toMap(dyeColor -> dyeColor.fireworkColor, dyeColor -> (DyeColor)dyeColor))
     );
+    public static final StringRepresentable.EnumCodec<DyeColor> CODEC = StringRepresentable.fromEnum(DyeColor::values);
     private final int id;
     private final String name;
     private final MaterialColor color;
@@ -78,23 +80,14 @@ public enum DyeColor implements StringRepresentable {
     }
 
     public static DyeColor byId(int colorId) {
-        if (colorId < 0 || colorId >= BY_ID.length) {
-            colorId = 0;
-        }
-
-        return BY_ID[colorId];
+        return BY_ID.apply(colorId);
     }
 
     @Nullable
     @Contract("_,!null->!null;_,null->_")
     public static DyeColor byName(String translationKey, @Nullable DyeColor fallback) {
-        for (DyeColor dyeColor : values()) {
-            if (dyeColor.name.equals(translationKey)) {
-                return dyeColor;
-            }
-        }
-
-        return fallback;
+        DyeColor dyeColor = CODEC.byName(translationKey);
+        return dyeColor != null ? dyeColor : fallback;
     }
 
     @Nullable

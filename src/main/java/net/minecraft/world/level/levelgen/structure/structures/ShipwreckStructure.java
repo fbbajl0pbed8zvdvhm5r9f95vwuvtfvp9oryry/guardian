@@ -17,9 +17,9 @@ public class ShipwreckStructure extends Structure {
     );
     public final boolean isBeached;
 
-    public ShipwreckStructure(Structure.StructureSettings structureSettings, boolean bl) {
-        super(structureSettings);
-        this.isBeached = bl;
+    public ShipwreckStructure(Structure.StructureSettings settings, boolean isBeached) {
+        super(settings);
+        this.isBeached = isBeached;
     }
 
     @Override
@@ -28,12 +28,10 @@ public class ShipwreckStructure extends Structure {
         return onTopOfChunkCenter(context, types, structurePiecesBuilder -> this.generatePieces(structurePiecesBuilder, context));
     }
 
-    private void generatePieces(StructurePiecesBuilder structurePiecesBuilder, Structure.GenerationContext generationContext) {
-        Rotation rotation = Rotation.getRandom(generationContext.random());
-        BlockPos blockPos = new BlockPos(generationContext.chunkPos().getMinBlockX(), 90, generationContext.chunkPos().getMinBlockZ());
-        ShipwreckPieces.addPieces(
-            generationContext.structureTemplateManager(), blockPos, rotation, structurePiecesBuilder, generationContext.random(), this.isBeached
-        );
+    private void generatePieces(StructurePiecesBuilder builder, Structure.GenerationContext context) {
+        Rotation rotation = Rotation.getRandom(context.random());
+        BlockPos blockPos = new BlockPos(context.chunkPos().getMinBlockX(), 90, context.chunkPos().getMinBlockZ());
+        ShipwreckPieces.addPieces(context.structureTemplateManager(), blockPos, rotation, builder, context.random(), this.isBeached);
     }
 
     @Override

@@ -42,8 +42,8 @@ public record NoiseRouter(
             .apply(instance, NoiseRouter::new)
     );
 
-    private static RecordCodecBuilder<NoiseRouter, DensityFunction> field(String string, Function<NoiseRouter, DensityFunction> function) {
-        return DensityFunction.HOLDER_HELPER_CODEC.fieldOf(string).forGetter(function);
+    private static RecordCodecBuilder<NoiseRouter, DensityFunction> field(String name, Function<NoiseRouter, DensityFunction> getter) {
+        return DensityFunction.HOLDER_HELPER_CODEC.fieldOf(name).forGetter(getter);
     }
 
     public NoiseRouter mapAll(DensityFunction.Visitor visitor) {

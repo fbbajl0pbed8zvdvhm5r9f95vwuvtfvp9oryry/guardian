@@ -17,8 +17,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.RecipeBookCategories;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.StateSwitchingButton;
-import net.minecraft.client.gui.components.Widget;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -40,7 +41,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 
 @Environment(EnvType.CLIENT)
-public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ingredient>, Widget, GuiEventListener, NarratableEntry, RecipeShownListener {
+public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ingredient>, Renderable, GuiEventListener, NarratableEntry, RecipeShownListener {
     protected static final ResourceLocation RECIPE_BOOK_LOCATION = new ResourceLocation("textures/gui/recipe_book.png");
     private static final Component SEARCH_HINT = Component.translatable("gui.recipebook.search_hint")
         .withStyle(ChatFormatting.ITALIC)
@@ -84,8 +85,6 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
         if (this.visible) {
             this.initVisuals();
         }
-
-        minecraft.keyboardHandler.setSendRepeatsToGui(true);
     }
 
     public void initVisuals() {
@@ -102,9 +101,11 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
         this.searchBox.setVisible(true);
         this.searchBox.setTextColor(16777215);
         this.searchBox.setValue(string);
+        this.searchBox.setHint(SEARCH_HINT);
         this.recipeBookPage.init(this.minecraft, i, j);
         this.recipeBookPage.addListener(this);
         this.filterButton = new StateSwitchingButton(i + 110, j + 12, 26, 16, this.book.isFiltering(this.menu));
+        this.updateFilterButtonTooltip();
         this.initFilterButtonTextures();
         this.tabButtons.clear();
 
@@ -129,6 +130,10 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
         this.updateTabs();
     }
 
+    private void updateFilterButtonTooltip() {
+        this.filterButton.setTooltip(this.filterButton.isStateTriggered() ? Tooltip.create(this.getRecipeFilterName()) : Tooltip.create(ALL_RECIPES_TOOLTIP));
+    }
+
     @Override
     public boolean changeFocus(boolean focus) {
         return false;
@@ -136,10 +141,6 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
 
     protected void initFilterButtonTextures() {
         this.filterButton.initTextureValues(152, 41, 28, 18, RECIPE_BOOK_LOCATION);
-    }
-
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     public int updateScreenPosition(int i, int j) {
@@ -254,18 +255,14 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (this.isVisible()) {
             poseStack.pushPose();
-            poseStack.translate(0.0, 0.0, 100.0);
+            poseStack.translate(0.0F, 0.0F, 100.0F);
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderTexture(0, RECIPE_BOOK_LOCATION);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             int i = (this.width - 147) / 2 - this.xOffset;
             int j = (this.height - 166) / 2;
             this.blit(poseStack, i, j, 1, 1, 147, 166);
-            if (!this.searchBox.isFocused() && this.searchBox.getValue().isEmpty()) {
-                drawString(poseStack, this.minecraft.font, SEARCH_HINT, i + 25, j + 14, -1);
-            } else {
-                this.searchBox.render(poseStack, mouseX, mouseY, partialTick);
-            }
+            this.searchBox.render(poseStack, mouseX, mouseY, partialTick);
 
             for (RecipeBookTabButton recipeBookTabButton : this.tabButtons) {
                 recipeBookTabButton.render(poseStack, mouseX, mouseY, partialTick);
@@ -280,19 +277,8 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
     public void renderTooltip(PoseStack poseStack, int renderX, int renderY, int mouseX, int mouseY) {
         if (this.isVisible()) {
             this.recipeBookPage.renderTooltip(poseStack, mouseX, mouseY);
-            if (this.filterButton.isHoveredOrFocused()) {
-                Component component = this.getFilterButtonTooltip();
-                if (this.minecraft.screen != null) {
-                    this.minecraft.screen.renderTooltip(poseStack, component, mouseX, mouseY);
-                }
-            }
-
             this.renderGhostRecipeTooltip(poseStack, renderX, renderY, mouseX, mouseY);
         }
-    }
-
-    private Component getFilterButtonTooltip() {
-        return this.filterButton.isStateTriggered() ? this.getRecipeFilterName() : ALL_RECIPES_TOOLTIP;
     }
 
     protected Component getRecipeFilterName() {
@@ -347,6 +333,7 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
                 if (this.filterButton.mouseClicked(mouseX, mouseY, button)) {
                     boolean bl = this.toggleFiltering();
                     this.filterButton.setStateTriggered(bl);
+                    this.updateFilterButtonTooltip();
                     this.sendUpdateSettings();
                     this.updateCollections(false);
                     return true;

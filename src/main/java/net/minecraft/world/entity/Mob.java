@@ -1,11 +1,11 @@
 package net.minecraft.world.entity;
 
-import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
@@ -577,15 +577,19 @@ public abstract class Mob extends LivingEntity {
      */
     protected void pickUpItem(ItemEntity itemEntity) {
         ItemStack itemStack = itemEntity.getItem();
-        if (this.equipItemIfPossible(itemStack)) {
+        ItemStack itemStack2 = this.equipItemIfPossible(itemStack.copy());
+        if (!itemStack2.isEmpty()) {
             this.onItemPickup(itemEntity);
-            this.take(itemEntity, itemStack.getCount());
-            itemEntity.discard();
+            this.take(itemEntity, itemStack2.getCount());
+            itemStack.shrink(itemStack2.getCount());
+            if (itemStack.isEmpty()) {
+                itemEntity.discard();
+            }
         }
     }
 
-    public boolean equipItemIfPossible(ItemStack stack) {
-        EquipmentSlot equipmentSlot = getEquipmentSlotForItem(stack);
+    public ItemStack equipItemIfPossible(ItemStack stack) {
+        EquipmentSlot equipmentSlot = this.getEquipmentSlotForItemStack(stack);
         ItemStack itemStack = this.getItemBySlot(equipmentSlot);
         boolean bl = this.canReplaceCurrentItem(stack, itemStack);
         if (bl && this.canHoldItem(stack)) {
@@ -594,11 +598,23 @@ public abstract class Mob extends LivingEntity {
                 this.spawnAtLocation(itemStack);
             }
 
-            this.setItemSlotAndDropWhenKilled(equipmentSlot, stack);
-            return true;
+            if (equipmentSlot.isArmor() && stack.getCount() > 1) {
+                ItemStack itemStack2 = stack.copyWithCount(1);
+                this.setItemSlotAndDropWhenKilled(equipmentSlot, itemStack2);
+                return itemStack2;
+            } else {
+                this.setItemSlotAndDropWhenKilled(equipmentSlot, stack);
+                return stack;
+            }
         } else {
-            return false;
+            return ItemStack.EMPTY;
         }
+    }
+
+    private EquipmentSlot getEquipmentSlotForItemStack(ItemStack itemStack) {
+        EquipmentSlot equipmentSlot = getEquipmentSlotForItem(itemStack);
+        boolean bl = this.getItemBySlot(equipmentSlot).isEmpty();
+        return equipmentSlot.isArmor() && !bl ? EquipmentSlot.MAINHAND : equipmentSlot;
     }
 
     protected void setItemSlotAndDropWhenKilled(EquipmentSlot slot, ItemStack stack) {
@@ -1218,6 +1234,10 @@ public abstract class Mob extends LivingEntity {
         }
 
         T mob = (T)entityType.create(this.level);
+        if (mob == null) {
+            return null;
+        }
+
         mob.copyPosition(this);
         mob.setBaby(this.isBaby());
         mob.setNoAi(this.isNoAi());
@@ -1417,8 +1437,12 @@ public abstract class Mob extends LivingEntity {
         return this.getBbWidth() * 2.0F * (this.getBbWidth() * 2.0F) + entity.getBbWidth();
     }
 
+    public double getPerceivedTargetDistanceSquareForMeleeAttack(LivingEntity livingEntity) {
+        return Math.max(this.distanceToSqr(livingEntity.getMeleeAttackReferencePosition()), this.distanceToSqr(livingEntity.position()));
+    }
+
     public boolean isWithinMeleeAttackRange(LivingEntity entity) {
-        double d = this.distanceToSqr(entity.getX(), entity.getY(), entity.getZ());
+        double d = this.getPerceivedTargetDistanceSquareForMeleeAttack(entity);
         return d <= this.getMeleeAttackRangeSqr(entity);
     }
 
@@ -1488,8 +1512,12 @@ public abstract class Mob extends LivingEntity {
     }
 
     public void removeFreeWill() {
-        this.goalSelector.removeAllGoals();
+        this.removeAllGoals(goal -> true);
         this.getBrain().removeAllBehaviors();
+    }
+
+    public void removeAllGoals(Predicate<Goal> predicate) {
+        this.goalSelector.removeAllGoals(predicate);
     }
 
     @Override
@@ -1504,15 +1532,6 @@ public abstract class Mob extends LivingEntity {
     public ItemStack getPickResult() {
         SpawnEggItem spawnEggItem = SpawnEggItem.byId(this.getType());
         return spawnEggItem == null ? null : new ItemStack(spawnEggItem);
-    }
-
-    public Iterable<BlockPos> iteratePathfindingStartNodeCandidatePositions() {
-        return ImmutableSet.of(
-            new BlockPos(this.getBoundingBox().minX, this.getBlockY(), this.getBoundingBox().minZ),
-            new BlockPos(this.getBoundingBox().minX, this.getBlockY(), this.getBoundingBox().maxZ),
-            new BlockPos(this.getBoundingBox().maxX, this.getBlockY(), this.getBoundingBox().minZ),
-            new BlockPos(this.getBoundingBox().maxX, this.getBlockY(), this.getBoundingBox().maxZ)
-        );
     }
 }
 

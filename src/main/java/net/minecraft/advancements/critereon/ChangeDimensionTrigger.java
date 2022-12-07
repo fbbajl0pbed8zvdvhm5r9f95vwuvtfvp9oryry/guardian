@@ -2,7 +2,7 @@ package net.minecraft.advancements.critereon;
 
 import com.google.gson.JsonObject;
 import javax.annotation.Nullable;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,10 +21,10 @@ public class ChangeDimensionTrigger extends SimpleCriterionTrigger<ChangeDimensi
         JsonObject json, EntityPredicate.Composite entityPredicate, DeserializationContext conditionsParser
     ) {
         ResourceKey<Level> resourceKey = json.has("from")
-            ? ResourceKey.create(Registry.DIMENSION_REGISTRY, new ResourceLocation(GsonHelper.getAsString(json, "from")))
+            ? ResourceKey.create(Registries.DIMENSION, new ResourceLocation(GsonHelper.getAsString(json, "from")))
             : null;
         ResourceKey<Level> resourceKey2 = json.has("to")
-            ? ResourceKey.create(Registry.DIMENSION_REGISTRY, new ResourceLocation(GsonHelper.getAsString(json, "to")))
+            ? ResourceKey.create(Registries.DIMENSION, new ResourceLocation(GsonHelper.getAsString(json, "to")))
             : null;
         return new ChangeDimensionTrigger.TriggerInstance(entityPredicate, resourceKey, resourceKey2);
     }

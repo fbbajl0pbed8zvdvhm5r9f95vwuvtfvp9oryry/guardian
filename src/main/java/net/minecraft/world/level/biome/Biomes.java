@@ -1,6 +1,6 @@
 package net.minecraft.world.level.biome;
 
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
@@ -70,7 +70,7 @@ public abstract class Biomes {
     public static final ResourceKey<Biome> END_BARRENS = register("end_barrens");
 
     private static ResourceKey<Biome> register(String key) {
-        return ResourceKey.create(Registry.BIOME_REGISTRY, new ResourceLocation(key));
+        return ResourceKey.create(Registries.BIOME, new ResourceLocation(key));
     }
 }
 

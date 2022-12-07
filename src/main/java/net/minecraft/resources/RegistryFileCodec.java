@@ -7,6 +7,8 @@ import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
 import java.util.Optional;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderOwner;
 import net.minecraft.core.Registry;
 
 /**
@@ -39,9 +41,9 @@ public final class RegistryFileCodec<E> implements Codec<Holder<E>> {
 
     public <T> DataResult<T> encode(Holder<E> input, DynamicOps<T> ops, T prefix) {
         if (ops instanceof RegistryOps<?> registryOps) {
-            Optional<? extends Registry<E>> optional = registryOps.registry(this.registryKey);
+            Optional<HolderOwner<E>> optional = registryOps.owner(this.registryKey);
             if (optional.isPresent()) {
-                if (!input.isValidInRegistry((Registry<E>)optional.get())) {
+                if (!input.canSerializeIn(optional.get())) {
                     return DataResult.error("Element " + input + " is not valid in current registry set");
                 }
 
@@ -59,12 +61,12 @@ public final class RegistryFileCodec<E> implements Codec<Holder<E>> {
     @Override
     public <T> DataResult<Pair<Holder<E>, T>> decode(DynamicOps<T> ops, T input) {
         if (ops instanceof RegistryOps<?> registryOps) {
-            Optional<? extends Registry<E>> optional = registryOps.registry(this.registryKey);
+            Optional<HolderGetter<E>> optional = registryOps.getter(this.registryKey);
             if (optional.isEmpty()) {
                 return DataResult.error("Registry does not exist: " + this.registryKey);
             }
 
-            Registry<E> registry = (Registry<E>)optional.get();
+            HolderGetter<E> holderGetter = optional.get();
             DataResult<Pair<ResourceLocation, T>> dataResult = ResourceLocation.CODEC.decode(ops, input);
             if (dataResult.result().isEmpty()) {
                 return !this.allowInline
@@ -74,15 +76,11 @@ public final class RegistryFileCodec<E> implements Codec<Holder<E>> {
 
             Pair<ResourceLocation, T> pair = dataResult.result().get();
             ResourceKey<E> resourceKey = ResourceKey.create(this.registryKey, pair.getFirst());
-            Optional<RegistryLoader.Bound> optional2 = registryOps.registryLoader();
-            if (optional2.isPresent()) {
-                return optional2.get()
-                    .overrideElementFromResources(this.registryKey, this.elementCodec, resourceKey, registryOps.getAsJson())
-                    .map(holder -> Pair.of((Holder<E>)holder, pair.getSecond()));
-            }
-
-            DataResult<Holder<E>> dataResult2 = registry.getOrCreateHolder(resourceKey);
-            return dataResult2.<Pair<Holder<E>, T>>map(holder -> Pair.of((Holder<E>)holder, pair.getSecond())).setLifecycle(Lifecycle.stable());
+            return holderGetter.get(resourceKey)
+                .map(DataResult::success)
+                .orElseGet(() -> DataResult.error("Failed to get element " + resourceKey))
+                .<Pair<Holder<E>, T>>map(reference -> Pair.of(reference, pair.getSecond()))
+                .setLifecycle(Lifecycle.stable());
         } else {
             return this.elementCodec.decode(ops, input).map(pairx -> pairx.mapFirst(Holder::direct));
         }

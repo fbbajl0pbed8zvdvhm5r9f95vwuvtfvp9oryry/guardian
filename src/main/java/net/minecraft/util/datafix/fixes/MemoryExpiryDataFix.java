@@ -17,16 +17,16 @@ public class MemoryExpiryDataFix extends NamedEntityFix {
         return typed.update(DSL.remainderFinder(), this::fixTag);
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        return dynamic.update("Brain", this::updateBrain);
+    public Dynamic<?> fixTag(Dynamic<?> tag) {
+        return tag.update("Brain", this::updateBrain);
     }
 
-    private Dynamic<?> updateBrain(Dynamic<?> dynamic) {
-        return dynamic.update("memories", this::updateMemories);
+    private Dynamic<?> updateBrain(Dynamic<?> brainTag) {
+        return brainTag.update("memories", this::updateMemories);
     }
 
-    private Dynamic<?> updateMemories(Dynamic<?> dynamic) {
-        return dynamic.updateMapValues(this::updateMemoryEntry);
+    private Dynamic<?> updateMemories(Dynamic<?> memoriesTag) {
+        return memoriesTag.updateMapValues(this::updateMemoryEntry);
     }
 
     private Pair<Dynamic<?>, Dynamic<?>> updateMemoryEntry(Pair<Dynamic<?>, Dynamic<?>> pair) {

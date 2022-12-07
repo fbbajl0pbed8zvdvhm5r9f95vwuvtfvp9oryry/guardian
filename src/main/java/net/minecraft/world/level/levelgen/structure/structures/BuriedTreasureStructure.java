@@ -11,8 +11,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 public class BuriedTreasureStructure extends Structure {
     public static final Codec<BuriedTreasureStructure> CODEC = simpleCodec(BuriedTreasureStructure::new);
 
-    public BuriedTreasureStructure(Structure.StructureSettings structureSettings) {
-        super(structureSettings);
+    public BuriedTreasureStructure(Structure.StructureSettings settings) {
+        super(settings);
     }
 
     @Override
@@ -20,9 +20,9 @@ public class BuriedTreasureStructure extends Structure {
         return onTopOfChunkCenter(context, Heightmap.Types.OCEAN_FLOOR_WG, structurePiecesBuilder -> generatePieces(structurePiecesBuilder, context));
     }
 
-    private static void generatePieces(StructurePiecesBuilder structurePiecesBuilder, Structure.GenerationContext generationContext) {
-        BlockPos blockPos = new BlockPos(generationContext.chunkPos().getBlockX(9), 90, generationContext.chunkPos().getBlockZ(9));
-        structurePiecesBuilder.addPiece(new BuriedTreasurePieces.BuriedTreasurePiece(blockPos));
+    private static void generatePieces(StructurePiecesBuilder builder, Structure.GenerationContext context) {
+        BlockPos blockPos = new BlockPos(context.chunkPos().getBlockX(9), 90, context.chunkPos().getBlockZ(9));
+        builder.addPiece(new BuriedTreasurePieces.BuriedTreasurePiece(blockPos));
     }
 
     @Override

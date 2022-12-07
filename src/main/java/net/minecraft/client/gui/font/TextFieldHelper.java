@@ -143,13 +143,13 @@ public class TextFieldHelper {
         }
     }
 
-    public void moveBy(int i, boolean bl, TextFieldHelper.CursorStep cursorStep) {
+    public void moveBy(int direction, boolean keepSelection, TextFieldHelper.CursorStep cursorStep) {
         switch (cursorStep) {
             case CHARACTER:
-                this.moveByChars(i, bl);
+                this.moveByChars(direction, keepSelection);
                 break;
             case WORD:
-                this.moveByWords(i, bl);
+                this.moveByWords(direction, keepSelection);
         }
     }
 

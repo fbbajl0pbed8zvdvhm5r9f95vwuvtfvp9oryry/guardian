@@ -39,13 +39,8 @@ public class StateSwitchingButton extends AbstractWidget {
         return this.isStateTriggered;
     }
 
-    public void setPosition(int x, int y) {
-        this.x = x;
-        this.y = y;
-    }
-
     @Override
-    public void updateNarration(NarrationElementOutput narrationElementOutput) {
+    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
         this.defaultButtonNarrationText(narrationElementOutput);
     }
 
@@ -64,7 +59,7 @@ public class StateSwitchingButton extends AbstractWidget {
             j += this.yDiffTex;
         }
 
-        this.blit(poseStack, this.x, this.y, i, j, this.width, this.height);
+        this.blit(poseStack, this.getX(), this.getY(), i, j, this.width, this.height);
         RenderSystem.enableDepthTest();
     }
 }

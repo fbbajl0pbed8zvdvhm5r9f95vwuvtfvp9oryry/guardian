@@ -3,7 +3,6 @@ package net.minecraft.world.level.block;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import com.mojang.math.Vector3f;
 import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -219,8 +218,14 @@ public class RedStoneWireBlock extends Block {
     }
 
     /**
-     * Performs updates on diagonal neighbors of the target position and passes in the flags.
-     * The flags are equivalent to {@link net.minecraft.world.level.Level#setBlock}.
+     * Updates the shapes of indirect neighbors of this block. This method is analogous to
+     * {@link net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase#updateNeighbourShapes}
+     * but where that method affects the 6 direct neighbors of this block, this method affects
+     * the indirect neighbors, if any.
+     * 
+     * <p>
+     * Currently the only implementation of this method is {@link net.minecraft.world.level.block.RedStoneWireBlock#updateIndirectNeighbourShapes}
+     * where it is used to validate diagonal connections of redstone wire blocks.
      */
     @Override
     public void updateIndirectNeighbourShapes(BlockState state, LevelAccessor level, BlockPos pos, int flags, int recursionLeft) {
@@ -277,8 +282,8 @@ public class RedStoneWireBlock extends Block {
         return this.canSurviveOn(level, blockPos, blockState);
     }
 
-    private boolean canSurviveOn(BlockGetter reader, BlockPos pos, BlockState state) {
-        return state.isFaceSturdy(reader, pos, Direction.UP) || state.is(Blocks.HOPPER);
+    private boolean canSurviveOn(BlockGetter level, BlockPos pos, BlockState state) {
+        return state.isFaceSturdy(level, pos, Direction.UP) || state.is(Blocks.HOPPER);
     }
 
     private void updatePowerStrength(Level level, BlockPos pos, BlockState state) {
@@ -396,6 +401,12 @@ public class RedStoneWireBlock extends Block {
     }
 
     /**
+     * Returns the direct signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -404,6 +415,12 @@ public class RedStoneWireBlock extends Block {
     }
 
     /**
+     * Returns the signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -439,7 +456,8 @@ public class RedStoneWireBlock extends Block {
     }
 
     /**
-     * Can this block provide power. Only wire currently seems to have this change based on its state.
+     * Returns whether this block is capable of emitting redstone signals.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -462,7 +480,7 @@ public class RedStoneWireBlock extends Block {
             double d = 0.5 + 0.4375F * xDirection.getStepX() + h * zDirection.getStepX();
             double e = 0.5 + 0.4375F * xDirection.getStepY() + h * zDirection.getStepY();
             double i = 0.5 + 0.4375F * xDirection.getStepZ() + h * zDirection.getStepZ();
-            level.addParticle(new DustParticleOptions(new Vector3f(particleVec), 1.0F), pos.getX() + d, pos.getY() + e, pos.getZ() + i, 0.0, 0.0, 0.0);
+            level.addParticle(new DustParticleOptions(particleVec.toVector3f(), 1.0F), pos.getX() + d, pos.getY() + e, pos.getZ() + i, 0.0, 0.0, 0.0);
         }
     }
 

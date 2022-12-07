@@ -20,7 +20,6 @@ import net.minecraft.client.gui.components.OptionsList;
 import net.minecraft.client.renderer.GpuWarnlistManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
 public class VideoSettingsScreen extends OptionsSubScreen {
@@ -107,11 +106,11 @@ public class VideoSettingsScreen extends OptionsSubScreen {
         this.list.addBig(this.options.biomeBlendRadius());
         this.list.addSmall(options(this.options));
         this.addWidget(this.list);
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height - 27, 200, 20, CommonComponents.GUI_DONE, button -> {
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> {
             this.minecraft.options.save();
             window.changeFullscreenVideoMode();
             this.minecraft.setScreen(this.lastScreen);
-        }));
+        }).bounds(this.width / 2 - 100, this.height - 27, 200, 20).build());
     }
 
     @Override
@@ -170,31 +169,8 @@ public class VideoSettingsScreen extends OptionsSubScreen {
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        int i = this.options.guiScale().get();
-        if (super.mouseReleased(mouseX, mouseY, button)) {
-            return true;
-        }
-
-        if (this.list.mouseReleased(mouseX, mouseY, button)) {
-            if (this.options.guiScale().get() != i) {
-                this.minecraft.resizeDisplay();
-            }
-
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    @Override
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(poseStack);
-        this.list.render(poseStack, mouseX, mouseY, partialTick);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 5, 16777215);
-        super.render(poseStack, mouseX, mouseY, partialTick);
-        List<FormattedCharSequence> list = tooltipAt(this.list, mouseX, mouseY);
-        this.renderTooltip(poseStack, list, mouseX, mouseY);
+        this.basicListRender(poseStack, this.list, mouseX, mouseY, partialTick);
     }
 }
 

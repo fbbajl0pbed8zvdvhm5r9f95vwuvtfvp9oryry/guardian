@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EntityModel;
@@ -17,8 +17,8 @@ import net.minecraft.world.item.ItemStack;
 public class CrossedArmsItemLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
     private final ItemInHandRenderer itemInHandRenderer;
 
-    public CrossedArmsItemLayer(RenderLayerParent<T, M> renderLayerParent, ItemInHandRenderer itemInHandRenderer) {
-        super(renderLayerParent);
+    public CrossedArmsItemLayer(RenderLayerParent<T, M> renderer, ItemInHandRenderer itemInHandRenderer) {
+        super(renderer);
         this.itemInHandRenderer = itemInHandRenderer;
     }
 
@@ -35,8 +35,8 @@ public class CrossedArmsItemLayer<T extends LivingEntity, M extends EntityModel<
         float headPitch
     ) {
         matrixStack.pushPose();
-        matrixStack.translate(0.0, 0.4F, -0.4F);
-        matrixStack.mulPose(Vector3f.XP.rotationDegrees(180.0F));
+        matrixStack.translate(0.0F, 0.4F, -0.4F);
+        matrixStack.mulPose(Axis.XP.rotationDegrees(180.0F));
         ItemStack itemStack = livingEntity.getItemBySlot(EquipmentSlot.MAINHAND);
         this.itemInHandRenderer.renderItem(livingEntity, itemStack, ItemTransforms.TransformType.GROUND, false, matrixStack, buffer, packedLight);
         matrixStack.popPose();

@@ -17,6 +17,7 @@ public interface ResourceMetadata {
             return Optional.empty();
         }
     };
+    IoSupplier<ResourceMetadata> EMPTY_SUPPLIER = () -> EMPTY;
 
     static ResourceMetadata fromJsonStream(InputStream stream) throws IOException {
         try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {

@@ -24,6 +24,14 @@ public class FlyingPathNavigation extends PathNavigation {
     }
 
     /**
+     * Checks if the specified entity can safely walk to the specified location.
+     */
+    @Override
+    protected boolean canMoveDirectly(Vec3 posVec31, Vec3 posVec32) {
+        return isClearForMovementBetween(this.mob, posVec31, posVec32, true);
+    }
+
+    /**
      * If on ground or swimming and can swim
      */
     @Override

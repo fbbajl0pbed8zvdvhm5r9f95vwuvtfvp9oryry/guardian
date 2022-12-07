@@ -13,8 +13,6 @@ public interface ServerGamePacketListener extends ServerPacketListener {
 
     void handleChatCommand(ServerboundChatCommandPacket packet);
 
-    void handleChatPreview(ServerboundChatPreviewPacket packet);
-
     void handleChatAck(ServerboundChatAckPacket packet);
 
     /**
@@ -153,5 +151,7 @@ public interface ServerGamePacketListener extends ServerPacketListener {
     void handleChangeDifficulty(ServerboundChangeDifficultyPacket packet);
 
     void handleLockDifficulty(ServerboundLockDifficultyPacket packet);
+
+    void handleChatSessionUpdate(ServerboundChatSessionUpdatePacket packet);
 }
 

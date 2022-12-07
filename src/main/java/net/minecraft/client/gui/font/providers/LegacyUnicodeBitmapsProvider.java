@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.font.providers;
 
-import com.google.common.collect.Maps;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.blaze3d.font.GlyphInfo;
@@ -12,19 +11,27 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IllegalFormatException;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -34,64 +41,88 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
     private static final int CODEPOINTS_PER_SHEET = 256;
     private static final int TEXTURE_SIZE = 256;
     private static final byte NO_GLYPH = 0;
-    private final ResourceManager resourceManager;
+    private static final int TOTAL_CODEPOINTS = 65536;
     private final byte[] sizes;
-    private final String texturePattern;
-    private final Map<ResourceLocation, NativeImage> textures = Maps.newHashMap();
+    private final LegacyUnicodeBitmapsProvider.Sheet[] sheets = new LegacyUnicodeBitmapsProvider.Sheet[256];
 
     public LegacyUnicodeBitmapsProvider(ResourceManager resourceManager, byte[] sizes, String texturePattern) {
-        this.resourceManager = resourceManager;
         this.sizes = sizes;
-        this.texturePattern = texturePattern;
+        Set<ResourceLocation> set = new HashSet<>();
 
         for (int i = 0; i < 256; i++) {
             int j = i * 256;
-            ResourceLocation resourceLocation = this.getSheetLocation(j);
+            set.add(getSheetLocation(texturePattern, j));
+        }
 
-            try (
-                InputStream inputStream = this.resourceManager.open(resourceLocation);
-                NativeImage nativeImage = NativeImage.read(NativeImage.Format.RGBA, inputStream);
-            ) {
-                if (nativeImage.getWidth() == 256 && nativeImage.getHeight() == 256) {
-                    for (int k = 0; k < 256; k++) {
-                        byte b = sizes[j + k];
-                        if (b != 0 && getLeft(b) > getRight(b)) {
-                            sizes[j + k] = 0;
+        String string = getCommonSearchPrefix(set);
+        Map<ResourceLocation, CompletableFuture<NativeImage>> map = new HashMap<>();
+        resourceManager.listResources(string, set::contains).forEach((location, resource) -> map.put(location, CompletableFuture.supplyAsync(() -> {
+            try (InputStream inputStream = resource.open()) {
+                return NativeImage.read(NativeImage.Format.RGBA, inputStream);
+            } catch (IOException iOException) {
+                LOGGER.error("Failed to read resource {} from pack {}", location, resource.sourcePackId());
+                return null;
+            }
+        }, Util.backgroundExecutor())));
+        List<CompletableFuture<?>> list = new ArrayList<>(256);
+
+        for (int k = 0; k < 256; k++) {
+            int l = k * 256;
+            int m = k;
+            ResourceLocation resourceLocation = getSheetLocation(texturePattern, l);
+            CompletableFuture<NativeImage> completableFuture = map.get(resourceLocation);
+            if (completableFuture != null) {
+                list.add(completableFuture.thenAcceptAsync(nativeImage -> {
+                    if (nativeImage != null) {
+                        if (nativeImage.getWidth() == 256 && nativeImage.getHeight() == 256) {
+                            for (int kx = 0; kx < 256; kx++) {
+                                byte b = sizes[l + kx];
+                                if (b != 0 && getLeft(b) > getRight(b)) {
+                                    sizes[l + kx] = 0;
+                                }
+                            }
+
+                            this.sheets[m] = new LegacyUnicodeBitmapsProvider.Sheet(sizes, nativeImage);
+                        } else {
+                            nativeImage.close();
+                            Arrays.fill(sizes, l, l + 256, (byte)0);
                         }
                     }
-                    continue;
-                }
-            } catch (IOException var15) {
+                }, Util.backgroundExecutor()));
             }
-
-            Arrays.fill(sizes, j, j + 256, (byte)0);
         }
+
+        CompletableFuture.allOf(list.toArray(CompletableFuture[]::new)).join();
+    }
+
+    private static String getCommonSearchPrefix(Set<ResourceLocation> set) {
+        String string = StringUtils.getCommonPrefix(set.stream().map(ResourceLocation::getPath).toArray(String[]::new));
+        int i = string.lastIndexOf("/");
+        return i == -1 ? "" : string.substring(0, i);
     }
 
     @Override
     public void close() {
-        this.textures.values().forEach(NativeImage::close);
+        for (LegacyUnicodeBitmapsProvider.Sheet sheet : this.sheets) {
+            if (sheet != null) {
+                sheet.close();
+            }
+        }
     }
 
-    private ResourceLocation getSheetLocation(int i) {
-        ResourceLocation resourceLocation = new ResourceLocation(String.format(Locale.ROOT, this.texturePattern, String.format(Locale.ROOT, "%02x", i / 256)));
-        return new ResourceLocation(resourceLocation.getNamespace(), "textures/" + resourceLocation.getPath());
+    private static ResourceLocation getSheetLocation(String string, int i) {
+        String string2 = String.format(Locale.ROOT, "%02x", i / 256);
+        ResourceLocation resourceLocation = new ResourceLocation(String.format(Locale.ROOT, string, string2));
+        return resourceLocation.withPrefix("textures/");
     }
 
     @Nullable
     @Override
     public GlyphInfo getGlyph(int character) {
         if (character >= 0 && character < this.sizes.length) {
-            byte b = this.sizes[character];
-            if (b != 0) {
-                NativeImage nativeImage = this.textures.computeIfAbsent(this.getSheetLocation(character), this::loadTexture);
-                if (nativeImage != null) {
-                    int i = getLeft(b);
-                    return new LegacyUnicodeBitmapsProvider.Glyph(character % 16 * 16 + i, (character & 0xFF) / 16 * 16, getRight(b) - i, 16, nativeImage);
-                }
-            }
-
-            return null;
+            int i = character / 256;
+            LegacyUnicodeBitmapsProvider.Sheet sheet = this.sheets[i];
+            return sheet != null ? sheet.getGlyph(character) : null;
         } else {
             return null;
         }
@@ -110,21 +141,11 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
         return intSet;
     }
 
-    @Nullable
-    private NativeImage loadTexture(ResourceLocation location) {
-        try (InputStream inputStream = this.resourceManager.open(location)) {
-            return NativeImage.read(NativeImage.Format.RGBA, inputStream);
-        } catch (IOException iOException) {
-            LOGGER.error("Couldn't load texture {}", location, iOException);
-            return null;
-        }
-    }
-
-    private static int getLeft(byte b) {
+    static int getLeft(byte b) {
         return b >> 4 & 15;
     }
 
-    private static int getRight(byte b) {
+    static int getRight(byte b) {
         return (b & 15) + 1;
     }
 
@@ -211,6 +232,35 @@ public class LegacyUnicodeBitmapsProvider implements GlyphProvider {
                     return Glyph.this.source.format().components() > 1;
                 }
             });
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class Sheet implements AutoCloseable {
+        private final byte[] sizes;
+        private final NativeImage source;
+
+        Sheet(byte[] sizes, NativeImage source) {
+            this.sizes = sizes;
+            this.source = source;
+        }
+
+        @Override
+        public void close() {
+            this.source.close();
+        }
+
+        @Nullable
+        public GlyphInfo getGlyph(int index) {
+            byte b = this.sizes[index];
+            if (b != 0) {
+                int i = LegacyUnicodeBitmapsProvider.getLeft(b);
+                return new LegacyUnicodeBitmapsProvider.Glyph(
+                    index % 16 * 16 + i, (index & 0xFF) / 16 * 16, LegacyUnicodeBitmapsProvider.getRight(b) - i, 16, this.source
+                );
+            } else {
+                return null;
+            }
         }
     }
 }

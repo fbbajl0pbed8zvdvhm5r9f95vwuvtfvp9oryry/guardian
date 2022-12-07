@@ -1,9 +1,8 @@
 package net.minecraft.world.item;
 
 import com.google.common.collect.Lists;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
+import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
@@ -11,6 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.stats.Stats;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -21,6 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class FireworkRocketItem extends Item {
+    public static final byte[] CRAFTABLE_DURATIONS = new byte[]{1, 2, 3};
     public static final String TAG_FIREWORKS = "Fireworks";
     public static final String TAG_EXPLOSION = "Explosion";
     public static final String TAG_EXPLOSIONS = "Explosions";
@@ -118,10 +119,14 @@ public class FireworkRocketItem extends Item {
         }
     }
 
+    public static void setDuration(ItemStack itemStack, byte b) {
+        itemStack.getOrCreateTagElement("Fireworks").putByte("Flight", b);
+    }
+
     @Override
     public ItemStack getDefaultInstance() {
         ItemStack itemStack = new ItemStack(this);
-        itemStack.getOrCreateTag().putByte("Flight", (byte)1);
+        setDuration(itemStack, (byte)1);
         return itemStack;
     }
 
@@ -132,9 +137,9 @@ public class FireworkRocketItem extends Item {
         CREEPER(3, "creeper"),
         BURST(4, "burst");
 
-        private static final FireworkRocketItem.Shape[] BY_ID = Arrays.stream(values())
-            .sorted(Comparator.comparingInt(shape -> shape.id))
-            .toArray(FireworkRocketItem.Shape[]::new);
+        private static final IntFunction<FireworkRocketItem.Shape> BY_ID = ByIdMap.continuous(
+            FireworkRocketItem.Shape::getId, values(), ByIdMap.OutOfBoundsStrategy.ZERO
+        );
         private final int id;
         private final String name;
 
@@ -152,7 +157,7 @@ public class FireworkRocketItem extends Item {
         }
 
         public static FireworkRocketItem.Shape byId(int index) {
-            return index >= 0 && index < BY_ID.length ? BY_ID[index] : SMALL_BALL;
+            return BY_ID.apply(index);
         }
     }
 }

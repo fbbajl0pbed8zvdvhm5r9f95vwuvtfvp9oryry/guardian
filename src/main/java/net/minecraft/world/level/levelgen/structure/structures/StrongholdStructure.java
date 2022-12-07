@@ -11,8 +11,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 public class StrongholdStructure extends Structure {
     public static final Codec<StrongholdStructure> CODEC = simpleCodec(StrongholdStructure::new);
 
-    public StrongholdStructure(Structure.StructureSettings structureSettings) {
-        super(structureSettings);
+    public StrongholdStructure(Structure.StructureSettings settings) {
+        super(settings);
     }
 
     @Override
@@ -22,31 +22,27 @@ public class StrongholdStructure extends Structure {
         );
     }
 
-    private static void generatePieces(StructurePiecesBuilder structurePiecesBuilder, Structure.GenerationContext generationContext) {
+    private static void generatePieces(StructurePiecesBuilder builder, Structure.GenerationContext context) {
         int i = 0;
 
         StrongholdPieces.StartPiece startPiece;
         do {
-            structurePiecesBuilder.clear();
-            generationContext.random().setLargeFeatureSeed(generationContext.seed() + i++, generationContext.chunkPos().x, generationContext.chunkPos().z);
+            builder.clear();
+            context.random().setLargeFeatureSeed(context.seed() + i++, context.chunkPos().x, context.chunkPos().z);
             StrongholdPieces.resetPieces();
-            startPiece = new StrongholdPieces.StartPiece(
-                generationContext.random(), generationContext.chunkPos().getBlockX(2), generationContext.chunkPos().getBlockZ(2)
-            );
-            structurePiecesBuilder.addPiece(startPiece);
-            startPiece.addChildren(startPiece, structurePiecesBuilder, generationContext.random());
+            startPiece = new StrongholdPieces.StartPiece(context.random(), context.chunkPos().getBlockX(2), context.chunkPos().getBlockZ(2));
+            builder.addPiece(startPiece);
+            startPiece.addChildren(startPiece, builder, context.random());
             List<StructurePiece> list = startPiece.pendingChildren;
 
             while (!list.isEmpty()) {
-                int j = generationContext.random().nextInt(list.size());
+                int j = context.random().nextInt(list.size());
                 StructurePiece structurePiece = list.remove(j);
-                structurePiece.addChildren(startPiece, structurePiecesBuilder, generationContext.random());
+                structurePiece.addChildren(startPiece, builder, context.random());
             }
 
-            structurePiecesBuilder.moveBelowSeaLevel(
-                generationContext.chunkGenerator().getSeaLevel(), generationContext.chunkGenerator().getMinY(), generationContext.random(), 10
-            );
-        } while (structurePiecesBuilder.isEmpty() || startPiece.portalRoomPiece == null);
+            builder.moveBelowSeaLevel(context.chunkGenerator().getSeaLevel(), context.chunkGenerator().getMinY(), context.random(), 10);
+        } while (builder.isEmpty() || startPiece.portalRoomPiece == null);
     }
 
     @Override

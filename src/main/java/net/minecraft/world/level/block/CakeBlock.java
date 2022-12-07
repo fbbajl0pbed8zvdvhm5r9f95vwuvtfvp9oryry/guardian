@@ -63,7 +63,7 @@ public class CakeBlock extends Block {
                     itemStack.shrink(1);
                 }
 
-                level.playSound(null, pos, SoundEvents.CAKE_ADD_CANDLE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playSound((Player)null, pos, SoundEvents.CAKE_ADD_CANDLE, SoundSource.BLOCKS, 1.0F, 1.0F);
                 level.setBlockAndUpdate(pos, CandleCakeBlock.byCandle(block));
                 level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
                 player.awardStat(Stats.ITEM_USED.get(item));
@@ -126,6 +126,8 @@ public class CakeBlock extends Block {
     }
 
     /**
+     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override

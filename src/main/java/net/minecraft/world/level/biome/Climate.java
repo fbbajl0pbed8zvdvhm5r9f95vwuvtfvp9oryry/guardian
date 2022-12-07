@@ -98,8 +98,8 @@ public class Climate {
             parameter -> Climate.unquantizeCoord(parameter.max())
         );
 
-        public static Climate.Parameter point(float f) {
-            return span(f, f);
+        public static Climate.Parameter point(float value) {
+            return span(value, value);
         }
 
         public static Climate.Parameter span(float min, float max) {
@@ -231,7 +231,7 @@ public class Climate {
     }
 
     protected static final class RTree<T> {
-        private static final int CHILDREN_PER_NODE = 10;
+        private static final int CHILDREN_PER_NODE = 6;
         private final Climate.RTree.Node<T> root;
         private final ThreadLocal<Climate.RTree.Leaf<T>> lastResult = new ThreadLocal<>();
 
@@ -264,7 +264,7 @@ public class Climate {
                 return (Climate.RTree.Node<T>)children.get(0);
             }
 
-            if (children.size() <= 10) {
+            if (children.size() <= 6) {
                 children.sort(Comparator.comparingLong(child -> {
                     long lx = 0L;
 
@@ -325,7 +325,7 @@ public class Climate {
         private static <T> List<Climate.RTree.SubTree<T>> bucketize(List<? extends Climate.RTree.Node<T>> nodes) {
             List<Climate.RTree.SubTree<T>> list = Lists.newArrayList();
             List<Climate.RTree.Node<T>> list2 = Lists.newArrayList();
-            int i = (int)Math.pow(10.0, Math.floor(Math.log(nodes.size() - 0.01) / Math.log(10.0)));
+            int i = (int)Math.pow(6.0, Math.floor(Math.log(nodes.size() - 0.01) / Math.log(6.0)));
 
             for (Climate.RTree.Node<T> node : nodes) {
                 list2.add(node);
@@ -426,9 +426,9 @@ public class Climate {
                 this(Climate.RTree.buildParameterSpace(parameters), parameters);
             }
 
-            protected SubTree(List<Climate.Parameter> parameters, List<? extends Climate.RTree.Node<T>> list) {
+            protected SubTree(List<Climate.Parameter> parameters, List<? extends Climate.RTree.Node<T>> children) {
                 super(parameters);
-                this.children = list.toArray(new Climate.RTree.Node[0]);
+                this.children = children.toArray(new Climate.RTree.Node[0]);
             }
 
             @Override

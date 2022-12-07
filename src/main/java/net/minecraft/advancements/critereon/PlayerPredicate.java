@@ -16,6 +16,7 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.advancements.CriterionProgress;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.ServerAdvancementManager;
@@ -148,7 +149,7 @@ public class PlayerPredicate implements EntitySubPredicate {
             for (JsonElement jsonElement : jsonArray) {
                 JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "stats entry");
                 ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(jsonObject, "type"));
-                StatType<?> statType = Registry.STAT_TYPE.get(resourceLocation);
+                StatType<?> statType = BuiltInRegistries.STAT_TYPE.get(resourceLocation);
                 if (statType == null) {
                     throw new JsonParseException("Invalid stat type: " + resourceLocation);
                 }
@@ -186,7 +187,7 @@ public class PlayerPredicate implements EntitySubPredicate {
         Registry<T> registry = type.getRegistry();
         T object = registry.get(id);
         if (object == null) {
-            throw new JsonParseException("Unknown object " + id + " for stat type " + Registry.STAT_TYPE.getKey(type));
+            throw new JsonParseException("Unknown object " + id + " for stat type " + BuiltInRegistries.STAT_TYPE.getKey(type));
         } else {
             return type.get(object);
         }
@@ -208,7 +209,7 @@ public class PlayerPredicate implements EntitySubPredicate {
             JsonArray jsonArray = new JsonArray();
             this.stats.forEach((stat, value) -> {
                 JsonObject jsonObjectx = new JsonObject();
-                jsonObjectx.addProperty("type", Registry.STAT_TYPE.getKey(stat.getType()).toString());
+                jsonObjectx.addProperty("type", BuiltInRegistries.STAT_TYPE.getKey(stat.getType()).toString());
                 jsonObjectx.addProperty("stat", getStatValueId((Stat<?>)stat).toString());
                 jsonObjectx.add("value", value.serializeToJson());
                 jsonArray.add(jsonObjectx);

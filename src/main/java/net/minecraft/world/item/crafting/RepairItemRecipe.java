@@ -4,7 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.Item;
@@ -14,8 +14,8 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 
 public class RepairItemRecipe extends CustomRecipe {
-    public RepairItemRecipe(ResourceLocation id) {
-        super(id);
+    public RepairItemRecipe(ResourceLocation id, CraftingBookCategory category) {
+        super(id, category);
     }
 
     /**
@@ -81,7 +81,7 @@ public class RepairItemRecipe extends CustomRecipe {
                 Map<Enchantment, Integer> map = Maps.newHashMap();
                 Map<Enchantment, Integer> map2 = EnchantmentHelper.getEnchantments(itemStack3);
                 Map<Enchantment, Integer> map3 = EnchantmentHelper.getEnchantments(itemStack4);
-                Registry.ENCHANTMENT.stream().filter(Enchantment::isCurse).forEach(enchantment -> {
+                BuiltInRegistries.ENCHANTMENT.stream().filter(Enchantment::isCurse).forEach(enchantment -> {
                     int i = Math.max(map2.getOrDefault(enchantment, 0), map3.getOrDefault(enchantment, 0));
                     if (i > 0) {
                         map.put(enchantment, i);

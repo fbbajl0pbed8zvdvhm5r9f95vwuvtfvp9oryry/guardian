@@ -216,7 +216,7 @@ public class RailState {
         return railState.canConnectTo(this);
     }
 
-    public RailState place(boolean powered, boolean placeBlock, RailShape shape) {
+    public RailState place(boolean powered, boolean alwaysPlace, RailShape shape) {
         BlockPos blockPos = this.pos.north();
         BlockPos blockPos2 = this.pos.south();
         BlockPos blockPos3 = this.pos.west();
@@ -330,7 +330,7 @@ public class RailState {
 
         this.updateConnections(railShape);
         this.state = this.state.setValue(this.block.getShapeProperty(), railShape);
-        if (placeBlock || this.level.getBlockState(this.pos) != this.state) {
+        if (alwaysPlace || this.level.getBlockState(this.pos) != this.state) {
             this.level.setBlock(this.pos, this.state, 3);
 
             for (int i = 0; i < this.connections.size(); i++) {

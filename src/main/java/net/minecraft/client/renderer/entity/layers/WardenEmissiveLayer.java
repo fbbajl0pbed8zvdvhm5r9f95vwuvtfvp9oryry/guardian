@@ -75,12 +75,12 @@ public class WardenEmissiveLayer<T extends Warden, M extends WardenModel<T>> ext
 
     @Environment(EnvType.CLIENT)
     public interface AlphaFunction<T extends Warden> {
-        float apply(T warden, float f, float g);
+        float apply(T livingEntity, float partialTick, float ageInTicks);
     }
 
     @Environment(EnvType.CLIENT)
     public interface DrawSelector<T extends Warden, M extends EntityModel<T>> {
-        List<ModelPart> getPartsToDraw(M entityModel);
+        List<ModelPart> getPartsToDraw(M parentModel);
     }
 }
 

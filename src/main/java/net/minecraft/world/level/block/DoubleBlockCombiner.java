@@ -16,39 +16,39 @@ public class DoubleBlockCombiner {
         Function<BlockState, DoubleBlockCombiner.BlockType> function,
         Function<BlockState, Direction> function2,
         DirectionProperty directionProperty,
-        BlockState blockState,
-        LevelAccessor levelAccessor,
-        BlockPos blockPos,
+        BlockState state,
+        LevelAccessor level,
+        BlockPos pos,
         BiPredicate<LevelAccessor, BlockPos> biPredicate
     ) {
-        S blockEntity = blockEntityType.getBlockEntity(levelAccessor, blockPos);
+        S blockEntity = blockEntityType.getBlockEntity(level, pos);
         if (blockEntity == null) {
             return DoubleBlockCombiner.Combiner::acceptNone;
         }
 
-        if (biPredicate.test(levelAccessor, blockPos)) {
+        if (biPredicate.test(level, pos)) {
             return DoubleBlockCombiner.Combiner::acceptNone;
         }
 
-        DoubleBlockCombiner.BlockType blockType = function.apply(blockState);
+        DoubleBlockCombiner.BlockType blockType = function.apply(state);
         boolean bl = blockType == DoubleBlockCombiner.BlockType.SINGLE;
         boolean bl2 = blockType == DoubleBlockCombiner.BlockType.FIRST;
         if (bl) {
             return new DoubleBlockCombiner.NeighborCombineResult.Single<>(blockEntity);
         }
 
-        BlockPos blockPos2 = blockPos.relative(function2.apply(blockState));
-        BlockState blockState2 = levelAccessor.getBlockState(blockPos2);
-        if (blockState2.is(blockState.getBlock())) {
-            DoubleBlockCombiner.BlockType blockType2 = function.apply(blockState2);
+        BlockPos blockPos = pos.relative(function2.apply(state));
+        BlockState blockState = level.getBlockState(blockPos);
+        if (blockState.is(state.getBlock())) {
+            DoubleBlockCombiner.BlockType blockType2 = function.apply(blockState);
             if (blockType2 != DoubleBlockCombiner.BlockType.SINGLE
                 && blockType != blockType2
-                && blockState2.getValue(directionProperty) == blockState.getValue(directionProperty)) {
-                if (biPredicate.test(levelAccessor, blockPos2)) {
+                && blockState.getValue(directionProperty) == state.getValue(directionProperty)) {
+                if (biPredicate.test(level, blockPos)) {
                     return DoubleBlockCombiner.Combiner::acceptNone;
                 }
 
-                S blockEntity2 = blockEntityType.getBlockEntity(levelAccessor, blockPos2);
+                S blockEntity2 = blockEntityType.getBlockEntity(level, blockPos);
                 if (blockEntity2 != null) {
                     S blockEntity3 = bl2 ? blockEntity : blockEntity2;
                     S blockEntity4 = bl2 ? blockEntity2 : blockEntity;

@@ -2,9 +2,7 @@ package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Matrix3f;
-import com.mojang.math.Matrix4f;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -19,6 +17,8 @@ import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class FishingHookRenderer extends EntityRenderer<FishingHook> {
@@ -37,7 +37,7 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
             matrixStack.pushPose();
             matrixStack.scale(0.5F, 0.5F, 0.5F);
             matrixStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-            matrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
+            matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F));
             PoseStack.Pose pose = matrixStack.last();
             Matrix4f matrix4f = pose.pose();
             Matrix3f matrix3f = pose.normal();
@@ -105,17 +105,17 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
         return (float)numerator / denominator;
     }
 
-    private static void vertex(VertexConsumer vertexConsumer, Matrix4f matrix4f, Matrix3f matrix3f, int i, float f, int j, int k, int l) {
-        vertexConsumer.vertex(matrix4f, f - 0.5F, j - 0.5F, 0.0F)
+    private static void vertex(VertexConsumer consumer, Matrix4f matrix4f, Matrix3f matrix3f, int lightmapUV, float x, int y, int u, int v) {
+        consumer.vertex(matrix4f, x - 0.5F, y - 0.5F, 0.0F)
             .color(255, 255, 255, 255)
-            .uv(k, l)
+            .uv(u, v)
             .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(i)
+            .uv2(lightmapUV)
             .normal(matrix3f, 0.0F, 1.0F, 0.0F)
             .endVertex();
     }
 
-    private static void stringVertex(float f, float g, float h, VertexConsumer vertexConsumer, PoseStack.Pose pose, float i, float j) {
+    private static void stringVertex(float f, float g, float h, VertexConsumer consumer, PoseStack.Pose pose, float i, float j) {
         float k = f * i;
         float l = g * (i * i + i) * 0.5F + 0.25F;
         float m = h * i;
@@ -126,7 +126,7 @@ public class FishingHookRenderer extends EntityRenderer<FishingHook> {
         n /= q;
         o /= q;
         p /= q;
-        vertexConsumer.vertex(pose.pose(), k, l, m).color(0, 0, 0, 255).normal(pose.normal(), n, o, p).endVertex();
+        consumer.vertex(pose.pose(), k, l, m).color(0, 0, 0, 255).normal(pose.normal(), n, o, p).endVertex();
     }
 
     /**

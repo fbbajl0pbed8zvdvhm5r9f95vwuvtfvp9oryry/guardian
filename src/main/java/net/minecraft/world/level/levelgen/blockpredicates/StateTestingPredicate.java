@@ -19,8 +19,8 @@ public abstract class StateTestingPredicate implements BlockPredicate {
         this.offset = offset;
     }
 
-    public final boolean test(WorldGenLevel worldGenLevel, BlockPos blockPos) {
-        return this.test(worldGenLevel.getBlockState(blockPos.offset(this.offset)));
+    public final boolean test(WorldGenLevel level, BlockPos pos) {
+        return this.test(level.getBlockState(pos.offset(this.offset)));
     }
 
     protected abstract boolean test(BlockState state);

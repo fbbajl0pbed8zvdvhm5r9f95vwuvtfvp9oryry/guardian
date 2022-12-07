@@ -13,6 +13,7 @@ import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -55,14 +56,12 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(
-        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
-    ) {
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         if (state.getValue(WATERLOGGED)) {
-            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
+        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
 
     @Override
@@ -71,6 +70,12 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
     }
 
     /**
+     * Returns the signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -79,6 +84,12 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
     }
 
     /**
+     * Returns the direct signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -116,18 +127,18 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
     }
 
     @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock())) {
             if (state.getValue(POWERED)) {
                 this.updateNeighbours(state, level, pos);
             }
 
-            super.onRemove(state, level, pos, newState, isMoving);
+            super.onRemove(state, level, pos, newState, movedByPiston);
         }
     }
 
     @Override
-    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         if (!state.is(oldState.getBlock())) {
             if (state.getValue(POWERED) && !level.getBlockTicks().hasScheduledTick(pos, this)) {
                 level.setBlock(pos, state.setValue(POWERED, false), 18);
@@ -141,11 +152,14 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
             BlockPos blockPos = hit.getBlockPos();
             if (level.canSeeSky(blockPos)) {
                 LightningBolt lightningBolt = EntityType.LIGHTNING_BOLT.create(level);
-                lightningBolt.moveTo(Vec3.atBottomCenterOf(blockPos.above()));
-                Entity entity = projectile.getOwner();
-                lightningBolt.setCause(entity instanceof ServerPlayer ? (ServerPlayer)entity : null);
-                level.addFreshEntity(lightningBolt);
-                level.playSound(null, blockPos, SoundEvents.TRIDENT_THUNDER, SoundSource.WEATHER, 5.0F, 1.0F);
+                if (lightningBolt != null) {
+                    lightningBolt.moveTo(Vec3.atBottomCenterOf(blockPos.above()));
+                    Entity entity = projectile.getOwner();
+                    lightningBolt.setCause(entity instanceof ServerPlayer ? (ServerPlayer)entity : null);
+                    level.addFreshEntity(lightningBolt);
+                }
+
+                level.playSound((Player)null, blockPos, SoundEvents.TRIDENT_THUNDER, SoundSource.WEATHER, 5.0F, 1.0F);
             }
         }
     }
@@ -156,7 +170,8 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
     }
 
     /**
-     * Can this block provide power. Only wire currently seems to have this change based on its state.
+     * Returns whether this block is capable of emitting redstone signals.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override

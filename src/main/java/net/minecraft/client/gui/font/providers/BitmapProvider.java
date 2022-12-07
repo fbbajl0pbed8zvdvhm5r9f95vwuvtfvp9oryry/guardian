@@ -61,7 +61,7 @@ public class BitmapProvider implements GlyphProvider {
         private final int ascent;
 
         public Builder(ResourceLocation texture, int height, int ascent, List<int[]> chars) {
-            this.texture = new ResourceLocation(texture.getNamespace(), "textures/" + texture.getPath());
+            this.texture = texture.withPrefix("textures/");
             this.chars = chars;
             this.height = height;
             this.ascent = ascent;

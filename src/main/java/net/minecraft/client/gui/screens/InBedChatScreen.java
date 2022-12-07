@@ -19,15 +19,19 @@ public class InBedChatScreen extends ChatScreen {
     @Override
     protected void init() {
         super.init();
-        this.leaveBedButton = this.addRenderableWidget(
-            new Button(this.width / 2 - 100, this.height - 40, 200, 20, Component.translatable("multiplayer.stopSleeping"), button -> this.sendWakeUp())
-        );
+        this.leaveBedButton = Button.builder(Component.translatable("multiplayer.stopSleeping"), button -> this.sendWakeUp())
+            .bounds(this.width / 2 - 100, this.height - 40, 200, 20)
+            .build();
+        this.addRenderableWidget(this.leaveBedButton);
     }
 
     @Override
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.leaveBedButton.visible = this.getDisplayedPreviewText() == null;
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        if (!this.minecraft.getChatStatus().isChatAllowed(this.minecraft.isLocalServer())) {
+            this.leaveBedButton.render(poseStack, mouseX, mouseY, partialTick);
+        } else {
+            super.render(poseStack, mouseX, mouseY, partialTick);
+        }
     }
 
     @Override
@@ -36,20 +40,31 @@ public class InBedChatScreen extends ChatScreen {
     }
 
     @Override
+    public boolean charTyped(char codePoint, int modifiers) {
+        return !this.minecraft.getChatStatus().isChatAllowed(this.minecraft.isLocalServer()) ? true : super.charTyped(codePoint, modifiers);
+    }
+
+    @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == 256) {
             this.sendWakeUp();
-        } else if (keyCode == 257 || keyCode == 335) {
-            if (this.handleChatInput(this.input.getValue(), true)) {
-                this.minecraft.setScreen(null);
-                this.input.setValue("");
-                this.minecraft.gui.getChat().resetChatScroll();
-            }
+        }
 
+        if (!this.minecraft.getChatStatus().isChatAllowed(this.minecraft.isLocalServer())) {
             return true;
         }
 
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        if (keyCode != 257 && keyCode != 335) {
+            return super.keyPressed(keyCode, scanCode, modifiers);
+        }
+
+        if (this.handleChatInput(this.input.getValue(), true)) {
+            this.minecraft.setScreen(null);
+            this.input.setValue("");
+            this.minecraft.gui.getChat().resetChatScroll();
+        }
+
+        return true;
     }
 
     private void sendWakeUp() {

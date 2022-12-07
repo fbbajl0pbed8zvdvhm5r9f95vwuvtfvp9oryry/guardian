@@ -53,17 +53,17 @@ public class ListPoolElement extends StructurePoolElement {
 
     @Override
     public List<StructureTemplate.StructureBlockInfo> getShuffledJigsawBlocks(
-        StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation, RandomSource randomSource
+        StructureTemplateManager structureTemplateManager, BlockPos pos, Rotation rotation, RandomSource random
     ) {
-        return this.elements.get(0).getShuffledJigsawBlocks(structureTemplateManager, blockPos, rotation, randomSource);
+        return this.elements.get(0).getShuffledJigsawBlocks(structureTemplateManager, pos, rotation, random);
     }
 
     @Override
-    public BoundingBox getBoundingBox(StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation) {
+    public BoundingBox getBoundingBox(StructureTemplateManager structureTemplateManager, BlockPos pos, Rotation rotation) {
         Stream<BoundingBox> stream = this.elements
             .stream()
             .filter(structurePoolElement -> structurePoolElement != EmptyPoolElement.INSTANCE)
-            .map(structurePoolElement -> structurePoolElement.getBoundingBox(structureTemplateManager, blockPos, rotation));
+            .map(structurePoolElement -> structurePoolElement.getBoundingBox(structureTemplateManager, pos, rotation));
         return BoundingBox.encapsulatingBoxes(stream::iterator)
             .orElseThrow(() -> new IllegalStateException("Unable to calculate boundingbox for ListPoolElement"));
     }

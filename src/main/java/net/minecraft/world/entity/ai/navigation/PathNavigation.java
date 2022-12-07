@@ -5,7 +5,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.protocol.game.DebugPackets;
@@ -28,6 +27,8 @@ import net.minecraft.world.phys.Vec3;
 
 public abstract class PathNavigation {
     private static final int MAX_TIME_RECOMPUTE = 20;
+    private static final int STUCK_CHECK_INTERVAL = 100;
+    private static final float STUCK_THRESHOLD_DISTANCE_FACTOR = 0.25F;
     protected final Mob mob;
     protected final Level level;
     @Nullable
@@ -294,9 +295,19 @@ public abstract class PathNavigation {
         }
 
         Vec3 vec32 = Vec3.atBottomCenterOf(this.path.getNodePos(this.path.getNextNodeIndex() + 1));
-        Vec3 vec33 = vec32.subtract(vec3);
-        Vec3 vec34 = vec.subtract(vec3);
-        return vec33.dot(vec34) > 0.0;
+        Vec3 vec33 = vec3.subtract(vec);
+        Vec3 vec34 = vec32.subtract(vec);
+        double d = vec33.lengthSqr();
+        double e = vec34.lengthSqr();
+        boolean bl = e < d;
+        boolean bl2 = d < 0.5;
+        if (!bl && !bl2) {
+            return false;
+        }
+
+        Vec3 vec35 = vec33.normalize();
+        Vec3 vec36 = vec34.normalize();
+        return vec36.dot(vec35) < 0.0;
     }
 
     /**
@@ -304,7 +315,9 @@ public abstract class PathNavigation {
      */
     protected void doStuckDetection(Vec3 positionVec3) {
         if (this.tick - this.lastStuckCheck > 100) {
-            if (positionVec3.distanceToSqr(this.lastStuckCheckPos) < 2.25) {
+            float f = this.mob.getSpeed() >= 1.0F ? this.mob.getSpeed() : this.mob.getSpeed() * this.mob.getSpeed();
+            float g = f * 100.0F * 0.25F;
+            if (positionVec3.distanceToSqr(this.lastStuckCheckPos) < g * g) {
                 this.isStuck = true;
                 this.stop();
             } else {
@@ -317,19 +330,20 @@ public abstract class PathNavigation {
 
         if (this.path != null && !this.path.isDone()) {
             Vec3i vec3i = this.path.getNextNodePos();
+            long l = this.level.getGameTime();
             if (vec3i.equals(this.timeoutCachedNode)) {
-                this.timeoutTimer = this.timeoutTimer + (Util.getMillis() - this.lastTimeoutCheck);
+                this.timeoutTimer = this.timeoutTimer + (l - this.lastTimeoutCheck);
             } else {
                 this.timeoutCachedNode = vec3i;
                 double d = positionVec3.distanceTo(Vec3.atBottomCenterOf(this.timeoutCachedNode));
-                this.timeoutLimit = this.mob.getSpeed() > 0.0F ? d / this.mob.getSpeed() * 1000.0 : 0.0;
+                this.timeoutLimit = this.mob.getSpeed() > 0.0F ? d / this.mob.getSpeed() * 20.0 : 0.0;
             }
 
             if (this.timeoutLimit > 0.0 && this.timeoutTimer > this.timeoutLimit * 3.0) {
                 this.timeoutPath();
             }
 
-            this.lastTimeoutCheck = Util.getMillis();
+            this.lastTimeoutCheck = l;
         }
     }
 
@@ -403,9 +417,10 @@ public abstract class PathNavigation {
         return false;
     }
 
-    protected static boolean isClearForMovementBetween(Mob mob, Vec3 vec3, Vec3 vec32) {
+    protected static boolean isClearForMovementBetween(Mob mob, Vec3 vec3, Vec3 vec32, boolean bl) {
         Vec3 vec33 = new Vec3(vec32.x, vec32.y + mob.getBbHeight() * 0.5, vec32.z);
-        return mob.level.clip(new ClipContext(vec3, vec33, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob)).getType() == HitResult.Type.MISS;
+        return mob.level.clip(new ClipContext(vec3, vec33, ClipContext.Block.COLLIDER, bl ? ClipContext.Fluid.ANY : ClipContext.Fluid.NONE, mob)).getType()
+            == HitResult.Type.MISS;
     }
 
     public boolean isStableDestination(BlockPos pos) {

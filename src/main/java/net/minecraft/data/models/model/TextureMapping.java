@@ -5,7 +5,7 @@ import com.google.common.collect.Sets;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -147,11 +147,25 @@ public class TextureMapping {
     }
 
     public static TextureMapping logColumn(Block logBlock) {
-        return new TextureMapping().put(TextureSlot.SIDE, getBlockTexture(logBlock)).put(TextureSlot.END, getBlockTexture(logBlock, "_top"));
+        return new TextureMapping()
+            .put(TextureSlot.SIDE, getBlockTexture(logBlock))
+            .put(TextureSlot.END, getBlockTexture(logBlock, "_top"))
+            .put(TextureSlot.PARTICLE, getBlockTexture(logBlock));
     }
 
     public static TextureMapping column(ResourceLocation sideTextureLocation, ResourceLocation endTextureLocation) {
         return new TextureMapping().put(TextureSlot.SIDE, sideTextureLocation).put(TextureSlot.END, endTextureLocation);
+    }
+
+    public static TextureMapping fence(Block block) {
+        return new TextureMapping()
+            .put(TextureSlot.TEXTURE, getBlockTexture(block))
+            .put(TextureSlot.SIDE, getBlockTexture(block, "_side"))
+            .put(TextureSlot.TOP, getBlockTexture(block, "_top"));
+    }
+
+    public static TextureMapping customParticle(Block block) {
+        return new TextureMapping().put(TextureSlot.TEXTURE, getBlockTexture(block)).put(TextureSlot.PARTICLE, getBlockTexture(block, "_particle"));
     }
 
     public static TextureMapping cubeBottomTop(Block block) {
@@ -173,6 +187,7 @@ public class TextureMapping {
     public static TextureMapping columnWithWall(Block columnBlock) {
         ResourceLocation resourceLocation = getBlockTexture(columnBlock);
         return new TextureMapping()
+            .put(TextureSlot.TEXTURE, resourceLocation)
             .put(TextureSlot.WALL, resourceLocation)
             .put(TextureSlot.SIDE, resourceLocation)
             .put(TextureSlot.END, getBlockTexture(columnBlock, "_top"));
@@ -321,23 +336,23 @@ public class TextureMapping {
     }
 
     public static ResourceLocation getBlockTexture(Block block) {
-        ResourceLocation resourceLocation = Registry.BLOCK.getKey(block);
-        return new ResourceLocation(resourceLocation.getNamespace(), "block/" + resourceLocation.getPath());
+        ResourceLocation resourceLocation = BuiltInRegistries.BLOCK.getKey(block);
+        return resourceLocation.withPrefix("block/");
     }
 
     public static ResourceLocation getBlockTexture(Block block, String textureSuffix) {
-        ResourceLocation resourceLocation = Registry.BLOCK.getKey(block);
-        return new ResourceLocation(resourceLocation.getNamespace(), "block/" + resourceLocation.getPath() + textureSuffix);
+        ResourceLocation resourceLocation = BuiltInRegistries.BLOCK.getKey(block);
+        return resourceLocation.withPath(string2 -> "block/" + string2 + textureSuffix);
     }
 
     public static ResourceLocation getItemTexture(Item item) {
-        ResourceLocation resourceLocation = Registry.ITEM.getKey(item);
-        return new ResourceLocation(resourceLocation.getNamespace(), "item/" + resourceLocation.getPath());
+        ResourceLocation resourceLocation = BuiltInRegistries.ITEM.getKey(item);
+        return resourceLocation.withPrefix("item/");
     }
 
     public static ResourceLocation getItemTexture(Item item, String textureSuffix) {
-        ResourceLocation resourceLocation = Registry.ITEM.getKey(item);
-        return new ResourceLocation(resourceLocation.getNamespace(), "item/" + resourceLocation.getPath() + textureSuffix);
+        ResourceLocation resourceLocation = BuiltInRegistries.ITEM.getKey(item);
+        return resourceLocation.withPath(string2 -> "item/" + string2 + textureSuffix);
     }
 }
 

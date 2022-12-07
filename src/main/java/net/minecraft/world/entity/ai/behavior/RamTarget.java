@@ -82,19 +82,19 @@ public class RamTarget extends Behavior<Goat> {
             float h = livingEntity.isDamageSourceBlocked(DamageSource.mobAttack(owner)) ? 0.5F : 1.0F;
             livingEntity.knockback(h * g * this.getKnockbackForce.applyAsDouble(owner), this.ramDirection.x(), this.ramDirection.z());
             this.finishRam(level, owner);
-            level.playSound(null, owner, this.getImpactSound.apply(owner), SoundSource.HOSTILE, 1.0F, 1.0F);
+            level.playSound(null, owner, this.getImpactSound.apply(owner), SoundSource.NEUTRAL, 1.0F, 1.0F);
         } else if (this.hasRammedHornBreakingBlock(level, owner)) {
-            level.playSound(null, owner, this.getImpactSound.apply(owner), SoundSource.HOSTILE, 1.0F, 1.0F);
+            level.playSound(null, owner, this.getImpactSound.apply(owner), SoundSource.NEUTRAL, 1.0F, 1.0F);
             boolean bl = owner.dropHorn();
             if (bl) {
-                level.playSound(null, owner, this.getHornBreakSound.apply(owner), SoundSource.HOSTILE, 1.0F, 1.0F);
+                level.playSound(null, owner, this.getHornBreakSound.apply(owner), SoundSource.NEUTRAL, 1.0F, 1.0F);
             }
 
             this.finishRam(level, owner);
         } else {
             Optional<WalkTarget> optional = brain.getMemory(MemoryModuleType.WALK_TARGET);
             Optional<Vec3> optional2 = brain.getMemory(MemoryModuleType.RAM_TARGET);
-            boolean bl2 = !optional.isPresent() || !optional2.isPresent() || optional.get().getTarget().currentPosition().closerThan(optional2.get(), 0.25);
+            boolean bl2 = optional.isEmpty() || optional2.isEmpty() || optional.get().getTarget().currentPosition().closerThan(optional2.get(), 0.25);
             if (bl2) {
                 this.finishRam(level, owner);
             }

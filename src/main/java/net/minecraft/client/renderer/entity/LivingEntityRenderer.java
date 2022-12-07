@@ -4,7 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.logging.LogUtils;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -88,7 +88,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
             Direction direction = entity.getBedOrientation();
             if (direction != null) {
                 float k = entity.getEyeHeight(Pose.STANDING) - 0.1F;
-                matrixStack.translate(-direction.getStepX() * k, 0.0, -direction.getStepZ() * k);
+                matrixStack.translate(-direction.getStepX() * k, 0.0F, -direction.getStepZ() * k);
             }
         }
 
@@ -96,7 +96,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         this.setupRotations(entity, matrixStack, l, f, partialTicks);
         matrixStack.scale(-1.0F, -1.0F, 1.0F);
         this.scale(entity, matrixStack, partialTicks);
-        matrixStack.translate(0.0, -1.501F, 0.0);
+        matrixStack.translate(0.0F, -1.501F, 0.0F);
         float m = 0.0F;
         float n = 0.0F;
         if (!entity.isPassenger() && entity.isAlive()) {
@@ -179,7 +179,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         }
 
         if (!entityLiving.hasPose(Pose.SLEEPING)) {
-            matrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - rotationYaw));
+            matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F - rotationYaw));
         }
 
         if (entityLiving.deathTime > 0) {
@@ -189,19 +189,19 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
                 f = 1.0F;
             }
 
-            matrixStack.mulPose(Vector3f.ZP.rotationDegrees(f * this.getFlipDegrees(entityLiving)));
+            matrixStack.mulPose(Axis.ZP.rotationDegrees(f * this.getFlipDegrees(entityLiving)));
         } else if (entityLiving.isAutoSpinAttack()) {
-            matrixStack.mulPose(Vector3f.XP.rotationDegrees(-90.0F - entityLiving.getXRot()));
-            matrixStack.mulPose(Vector3f.YP.rotationDegrees((entityLiving.tickCount + partialTicks) * -75.0F));
+            matrixStack.mulPose(Axis.XP.rotationDegrees(-90.0F - entityLiving.getXRot()));
+            matrixStack.mulPose(Axis.YP.rotationDegrees((entityLiving.tickCount + partialTicks) * -75.0F));
         } else if (entityLiving.hasPose(Pose.SLEEPING)) {
             Direction direction = entityLiving.getBedOrientation();
             float g = direction != null ? sleepDirectionToRotation(direction) : rotationYaw;
-            matrixStack.mulPose(Vector3f.YP.rotationDegrees(g));
-            matrixStack.mulPose(Vector3f.ZP.rotationDegrees(this.getFlipDegrees(entityLiving)));
-            matrixStack.mulPose(Vector3f.YP.rotationDegrees(270.0F));
+            matrixStack.mulPose(Axis.YP.rotationDegrees(g));
+            matrixStack.mulPose(Axis.ZP.rotationDegrees(this.getFlipDegrees(entityLiving)));
+            matrixStack.mulPose(Axis.YP.rotationDegrees(270.0F));
         } else if (isEntityUpsideDown(entityLiving)) {
-            matrixStack.translate(0.0, entityLiving.getBbHeight() + 0.1F, 0.0);
-            matrixStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
+            matrixStack.translate(0.0F, entityLiving.getBbHeight() + 0.1F, 0.0F);
+            matrixStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
         }
     }
 

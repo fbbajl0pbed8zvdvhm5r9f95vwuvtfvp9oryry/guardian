@@ -61,10 +61,10 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
         }
     }
 
-    protected BlockState updateState(BlockState state, Level level, BlockPos pos, boolean isMoving) {
+    protected BlockState updateState(BlockState state, Level level, BlockPos pos, boolean movedByPiston) {
         state = this.updateDir(level, pos, state, true);
         if (this.isStraight) {
-            level.neighborChanged(state, pos, this, pos, isMoving);
+            level.neighborChanged(state, pos, this, pos, movedByPiston);
         }
 
         return state;
@@ -83,12 +83,12 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
         }
     }
 
-    private static boolean shouldBeRemoved(BlockPos pos, Level level, RailShape railShape) {
+    private static boolean shouldBeRemoved(BlockPos pos, Level level, RailShape shape) {
         if (!canSupportRigidBlock(level, pos.below())) {
             return true;
         }
 
-        switch (railShape) {
+        switch (shape) {
             case ASCENDING_EAST:
                 return !canSupportRigidBlock(level, pos.east());
             case ASCENDING_WEST:
@@ -102,16 +102,16 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
         }
     }
 
-    protected void updateState(BlockState state, Level level, BlockPos pos, Block block) {
+    protected void updateState(BlockState state, Level level, BlockPos pos, Block neighborBlock) {
     }
 
-    protected BlockState updateDir(Level level, BlockPos pos, BlockState state, boolean placing) {
+    protected BlockState updateDir(Level level, BlockPos pos, BlockState state, boolean alwaysPlace) {
         if (level.isClientSide) {
             return state;
         }
 
         RailShape railShape = state.getValue(this.getShapeProperty());
-        return new RailState(level, pos, state).place(level.hasNeighborSignal(pos), placing, railShape).getState();
+        return new RailState(level, pos, state).place(level.hasNeighborSignal(pos), alwaysPlace, railShape).getState();
     }
 
     /**
@@ -155,14 +155,12 @@ public abstract class BaseRailBlock extends Block implements SimpleWaterloggedBl
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(
-        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
-    ) {
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         if (state.getValue(WATERLOGGED)) {
-            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
+        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
 
     @Override

@@ -14,12 +14,12 @@ public class PoiTypeRemoveFix extends AbstractPoiSectionFix {
     }
 
     @Override
-    protected <T> Stream<Dynamic<T>> processRecords(Stream<Dynamic<T>> stream) {
-        return stream.filter(this::shouldKeepRecord);
+    protected <T> Stream<Dynamic<T>> processRecords(Stream<Dynamic<T>> records) {
+        return records.filter(this::shouldKeepRecord);
     }
 
-    private <T> boolean shouldKeepRecord(Dynamic<T> dynamic) {
-        return dynamic.get("type").asString().result().filter(this.typesToKeep).isPresent();
+    private <T> boolean shouldKeepRecord(Dynamic<T> record) {
+        return record.get("type").asString().result().filter(this.typesToKeep).isPresent();
     }
 }
 

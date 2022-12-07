@@ -14,26 +14,15 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.server.packs.PackResources;
-import net.minecraft.server.packs.PackType;
+import net.minecraft.world.flag.FeatureFlagSet;
 
 public class PackRepository {
     private final Set<RepositorySource> sources;
     private Map<String, Pack> available = ImmutableMap.of();
     private List<Pack> selected = ImmutableList.of();
-    private final Pack.PackConstructor constructor;
 
-    public PackRepository(Pack.PackConstructor constructor, RepositorySource... sources) {
-        this.constructor = constructor;
+    public PackRepository(RepositorySource... sources) {
         this.sources = ImmutableSet.copyOf(sources);
-    }
-
-    public PackRepository(PackType type, RepositorySource... sources) {
-        this(
-            (id, component, required, supplier, metadata, defaultPosition, packSource) -> new Pack(
-                id, component, required, supplier, metadata, type, defaultPosition, packSource
-            ),
-            sources
-        );
     }
 
     public void reload() {
@@ -46,7 +35,7 @@ public class PackRepository {
         Map<String, Pack> map = Maps.newTreeMap();
 
         for (RepositorySource repositorySource : this.sources) {
-            repositorySource.loadPacks(pack -> map.put(pack.getId(), pack), this.constructor);
+            repositorySource.loadPacks(pack -> map.put(pack.getId(), pack));
         }
 
         return ImmutableMap.copyOf(map);
@@ -85,6 +74,10 @@ public class PackRepository {
 
     public Collection<String> getSelectedIds() {
         return this.selected.stream().map(Pack::getId).collect(ImmutableSet.toImmutableSet());
+    }
+
+    public FeatureFlagSet getRequestedFeatureFlags() {
+        return this.getSelectedPacks().stream().map(Pack::getRequestedFeatures).reduce(FeatureFlagSet::join).orElse(FeatureFlagSet.of());
     }
 
     /**

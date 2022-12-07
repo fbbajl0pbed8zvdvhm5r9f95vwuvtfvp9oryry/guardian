@@ -45,7 +45,7 @@ public class WaterBoundPathNavigation extends PathNavigation {
      */
     @Override
     protected boolean canMoveDirectly(Vec3 posVec31, Vec3 posVec32) {
-        return isClearForMovementBetween(this.mob, posVec31, posVec32);
+        return isClearForMovementBetween(this.mob, posVec31, posVec32, false);
     }
 
     @Override

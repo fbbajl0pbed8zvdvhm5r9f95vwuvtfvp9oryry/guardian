@@ -1,21 +1,20 @@
 package net.minecraft.client.particle;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Quaternion;
-import com.mojang.math.Vector3f;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.ShriekParticleOption;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ShriekParticle extends TextureSheetParticle {
-    private static final Vector3f ROTATION_VECTOR = Util.make(new Vector3f(0.5F, 0.5F, 0.5F), Vector3f::normalize);
+    private static final Vector3f ROTATION_VECTOR = new Vector3f(0.5F, 0.5F, 0.5F).normalize();
     private static final Vector3f TRANSFORM_VECTOR = new Vector3f(-1.0F, -1.0F, 0.0F);
     private static final float MAGICAL_X_ROT = 1.0472F;
     private int delay;
@@ -40,25 +39,21 @@ public class ShriekParticle extends TextureSheetParticle {
     public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
         if (this.delay <= 0) {
             this.alpha = 1.0F - Mth.clamp((this.age + partialTicks) / this.lifetime, 0.0F, 1.0F);
-            this.renderRotatedParticle(buffer, renderInfo, partialTicks, quaternion -> {
-                quaternion.mul(Vector3f.YP.rotation(0.0F));
-                quaternion.mul(Vector3f.XP.rotation(-1.0472F));
-            });
-            this.renderRotatedParticle(buffer, renderInfo, partialTicks, quaternion -> {
-                quaternion.mul(Vector3f.YP.rotation((float) -Math.PI));
-                quaternion.mul(Vector3f.XP.rotation(1.0472F));
-            });
+            this.renderRotatedParticle(buffer, renderInfo, partialTicks, quaternionf -> quaternionf.mul(new Quaternionf().rotationX(-1.0472F)));
+            this.renderRotatedParticle(
+                buffer, renderInfo, partialTicks, quaternionf -> quaternionf.mul(new Quaternionf().rotationYXZ((float) -Math.PI, 1.0472F, 0.0F))
+            );
         }
     }
 
-    private void renderRotatedParticle(VertexConsumer consumer, Camera camera, float f, Consumer<Quaternion> quaternion) {
+    private void renderRotatedParticle(VertexConsumer consumer, Camera camera, float f, Consumer<Quaternionf> quaternion) {
         Vec3 vec3 = camera.getPosition();
         float g = (float)(Mth.lerp(f, this.xo, this.x) - vec3.x());
         float h = (float)(Mth.lerp(f, this.yo, this.y) - vec3.y());
         float i = (float)(Mth.lerp(f, this.zo, this.z) - vec3.z());
-        Quaternion quaternion2 = new Quaternion(ROTATION_VECTOR, 0.0F, true);
-        quaternion.accept(quaternion2);
-        TRANSFORM_VECTOR.transform(quaternion2);
+        Quaternionf quaternionf = new Quaternionf().setAngleAxis(0.0F, ROTATION_VECTOR.x(), ROTATION_VECTOR.y(), ROTATION_VECTOR.z());
+        quaternion.accept(quaternionf);
+        quaternionf.transform(TRANSFORM_VECTOR);
         Vector3f[] vector3fs = new Vector3f[]{
             new Vector3f(-1.0F, -1.0F, 0.0F), new Vector3f(-1.0F, 1.0F, 0.0F), new Vector3f(1.0F, 1.0F, 0.0F), new Vector3f(1.0F, -1.0F, 0.0F)
         };
@@ -66,7 +61,7 @@ public class ShriekParticle extends TextureSheetParticle {
 
         for (int k = 0; k < 4; k++) {
             Vector3f vector3f = vector3fs[k];
-            vector3f.transform(quaternion2);
+            vector3f.rotate(quaternionf);
             vector3f.mul(j);
             vector3f.add(g, h, i);
         }
@@ -78,8 +73,8 @@ public class ShriekParticle extends TextureSheetParticle {
         this.makeCornerVertex(consumer, vector3fs[3], this.getU0(), this.getV1(), l);
     }
 
-    private void makeCornerVertex(VertexConsumer consumer, Vector3f vec3f, float f, float g, int i) {
-        consumer.vertex(vec3f.x(), vec3f.y(), vec3f.z()).uv(f, g).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(i).endVertex();
+    private void makeCornerVertex(VertexConsumer consumer, Vector3f vertex, float u, float v, int packedLight) {
+        consumer.vertex(vertex.x(), vertex.y(), vertex.z()).uv(u, v).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(packedLight).endVertex();
     }
 
     @Override

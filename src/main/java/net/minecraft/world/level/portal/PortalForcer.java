@@ -85,10 +85,10 @@ public class PortalForcer {
 
                 for (int l = j; l >= this.level.getMinBuildHeight(); l--) {
                     mutableBlockPos2.setY(l);
-                    if (this.level.isEmptyBlock(mutableBlockPos2)) {
+                    if (this.canPortalReplaceBlock(mutableBlockPos2)) {
                         int m = l;
 
-                        while (l > this.level.getMinBuildHeight() && this.level.isEmptyBlock(mutableBlockPos2.move(Direction.DOWN))) {
+                        while (l > this.level.getMinBuildHeight() && this.canPortalReplaceBlock(mutableBlockPos2.move(Direction.DOWN))) {
                             l--;
                         }
 
@@ -169,6 +169,11 @@ public class PortalForcer {
         return Optional.of(new BlockUtil.FoundRectangle(blockPos.immutable(), 2, 3));
     }
 
+    private boolean canPortalReplaceBlock(BlockPos.MutableBlockPos mutableBlockPos) {
+        BlockState blockState = this.level.getBlockState(mutableBlockPos);
+        return blockState.canBeReplaced() && blockState.getFluidState().isEmpty();
+    }
+
     private boolean canHostFrame(BlockPos originalPos, BlockPos.MutableBlockPos offsetPos, Direction direction, int offsetScale) {
         Direction direction2 = direction.getClockWise();
 
@@ -184,7 +189,7 @@ public class PortalForcer {
                     return false;
                 }
 
-                if (j >= 0 && !this.level.isEmptyBlock(offsetPos)) {
+                if (j >= 0 && !this.canPortalReplaceBlock(offsetPos)) {
                     return false;
                 }
             }

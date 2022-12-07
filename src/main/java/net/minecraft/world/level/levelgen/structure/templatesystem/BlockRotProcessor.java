@@ -6,9 +6,8 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryCodecs;
-import net.minecraft.tags.TagKey;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -16,27 +15,27 @@ import net.minecraft.world.level.block.Block;
 public class BlockRotProcessor extends StructureProcessor {
     public static final Codec<BlockRotProcessor> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                RegistryCodecs.homogeneousList(Registry.BLOCK_REGISTRY)
+                RegistryCodecs.homogeneousList(Registries.BLOCK)
                     .optionalFieldOf("rottable_blocks")
                     .forGetter(blockRotProcessor -> blockRotProcessor.rottableBlocks),
                 Codec.floatRange(0.0F, 1.0F).fieldOf("integrity").forGetter(blockRotProcessor -> blockRotProcessor.integrity)
             )
             .apply(instance, BlockRotProcessor::new)
     );
-    private Optional<HolderSet<Block>> rottableBlocks;
+    private final Optional<HolderSet<Block>> rottableBlocks;
     private final float integrity;
 
-    public BlockRotProcessor(TagKey<Block> tagKey, float f) {
-        this(Optional.of(Registry.BLOCK.getOrCreateTag(tagKey)), f);
+    public BlockRotProcessor(HolderSet<Block> rottableBlocks, float integrity) {
+        this(Optional.of(rottableBlocks), integrity);
     }
 
     public BlockRotProcessor(float integrity) {
         this(Optional.empty(), integrity);
     }
 
-    private BlockRotProcessor(Optional<HolderSet<Block>> optional, float f) {
-        this.integrity = f;
-        this.rottableBlocks = optional;
+    private BlockRotProcessor(Optional<HolderSet<Block>> rottableBlocks, float integrity) {
+        this.integrity = integrity;
+        this.rottableBlocks = rottableBlocks;
     }
 
     @Nullable

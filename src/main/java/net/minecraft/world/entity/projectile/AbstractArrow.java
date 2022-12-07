@@ -7,8 +7,9 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
@@ -468,7 +469,7 @@ public abstract class AbstractArrow extends Projectile {
         compound.putDouble("damage", this.baseDamage);
         compound.putBoolean("crit", this.isCritArrow());
         compound.putByte("PierceLevel", this.getPierceLevel());
-        compound.putString("SoundEvent", Registry.SOUND_EVENT.getKey(this.soundEvent).toString());
+        compound.putString("SoundEvent", BuiltInRegistries.SOUND_EVENT.getKey(this.soundEvent).toString());
         compound.putBoolean("ShotFromCrossbow", this.shotFromCrossbow());
     }
 
@@ -480,7 +481,7 @@ public abstract class AbstractArrow extends Projectile {
         super.readAdditionalSaveData(compound);
         this.life = compound.getShort("life");
         if (compound.contains("inBlockState", 10)) {
-            this.lastState = NbtUtils.readBlockState(compound.getCompound("inBlockState"));
+            this.lastState = NbtUtils.readBlockState(this.level.holderLookup(Registries.BLOCK), compound.getCompound("inBlockState"));
         }
 
         this.shakeTime = compound.getByte("shake") & 255;
@@ -493,7 +494,7 @@ public abstract class AbstractArrow extends Projectile {
         this.setCritArrow(compound.getBoolean("crit"));
         this.setPierceLevel(compound.getByte("PierceLevel"));
         if (compound.contains("SoundEvent", 8)) {
-            this.soundEvent = Registry.SOUND_EVENT
+            this.soundEvent = BuiltInRegistries.SOUND_EVENT
                 .getOptional(new ResourceLocation(compound.getString("SoundEvent")))
                 .orElse(this.getDefaultHitGroundSoundEvent());
         }

@@ -1,8 +1,7 @@
 package net.minecraft.client.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
@@ -12,6 +11,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.animal.allay.Allay;
@@ -25,12 +25,13 @@ public class AllayModel extends HierarchicalModel<Allay> implements ArmedModel {
     private final ModelPart left_arm;
     private final ModelPart right_wing;
     private final ModelPart left_wing;
-    private static final float FLYING_ANIMATION_X_ROT = (float) (Math.PI * 2.0 / 9.0);
-    private static final float MAX_HAND_HOLDING_ITEM_X_ROT_RAD = (float) (-Math.PI / 4);
+    private static final float FLYING_ANIMATION_X_ROT = (float) (Math.PI / 4);
+    private static final float MAX_HAND_HOLDING_ITEM_X_ROT_RAD = -1.134464F;
     private static final float MIN_HAND_HOLDING_ITEM_X_ROT_RAD = (float) (-Math.PI / 3);
 
-    public AllayModel(ModelPart modelPart) {
-        this.root = modelPart.getChild("root");
+    public AllayModel(ModelPart root) {
+        super(RenderType::entityTranslucent);
+        this.root = root.getChild("root");
         this.head = this.root.getChild("head");
         this.body = this.root.getChild("body");
         this.right_arm = this.body.getChild("right_arm");
@@ -75,73 +76,70 @@ public class AllayModel extends HierarchicalModel<Allay> implements ArmedModel {
         partDefinition3.addOrReplaceChild(
             "right_wing",
             CubeListBuilder.create().texOffs(16, 14).addBox(0.0F, 1.0F, 0.0F, 0.0F, 5.0F, 8.0F, new CubeDeformation(0.0F)),
-            PartPose.offset(-0.5F, 0.0F, 0.65F)
+            PartPose.offset(-0.5F, 0.0F, 0.6F)
         );
         partDefinition3.addOrReplaceChild(
             "left_wing",
             CubeListBuilder.create().texOffs(16, 14).addBox(0.0F, 1.0F, 0.0F, 0.0F, 5.0F, 8.0F, new CubeDeformation(0.0F)),
-            PartPose.offset(0.5F, 0.0F, 0.65F)
+            PartPose.offset(0.5F, 0.0F, 0.6F)
         );
         return LayerDefinition.create(meshDefinition, 32, 32);
     }
 
-    public void setupAnim(Allay allay, float f, float g, float h, float i, float j) {
+    /**
+     * Sets this entity's model rotation angles
+     */
+    public void setupAnim(Allay entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
-        float k = h * 20.0F * (float) (Math.PI / 180.0) + g;
-        float l = Mth.cos(k) * (float) Math.PI * 0.15F;
-        float m = h - allay.tickCount;
-        float n = h * 9.0F * (float) (Math.PI / 180.0);
-        float o = Math.min(g / 0.3F, 1.0F);
-        float p = 1.0F - o;
-        float q = allay.getHoldingItemAnimationProgress(m);
-        if (allay.isDancing()) {
-            float r = h * 8.0F * (float) (Math.PI / 180.0) + g;
-            float s = Mth.cos(r) * 16.0F * (float) (Math.PI / 180.0);
-            float t = allay.getSpinningProgress(m);
-            float u = Mth.cos(r) * 14.0F * (float) (Math.PI / 180.0);
-            float v = Mth.cos(r) * 30.0F * (float) (Math.PI / 180.0);
-            this.root.yRot = allay.isSpinning() ? (float) (Math.PI * 4) * t : this.root.yRot;
-            this.root.zRot = s * (1.0F - t);
-            this.head.yRot = v * (1.0F - t);
-            this.head.zRot = u * (1.0F - t);
+        float f = ageInTicks * 20.0F * (float) (Math.PI / 180.0) + limbSwing;
+        float g = Mth.cos(f) * (float) Math.PI * 0.15F + limbSwingAmount;
+        float h = ageInTicks - entity.tickCount;
+        float i = ageInTicks * 9.0F * (float) (Math.PI / 180.0);
+        float j = Math.min(limbSwingAmount / 0.3F, 1.0F);
+        float k = 1.0F - j;
+        float l = entity.getHoldingItemAnimationProgress(h);
+        if (entity.isDancing()) {
+            float m = ageInTicks * 8.0F * (float) (Math.PI / 180.0) + limbSwingAmount;
+            float n = Mth.cos(m) * 16.0F * (float) (Math.PI / 180.0);
+            float o = entity.getSpinningProgress(h);
+            float p = Mth.cos(m) * 14.0F * (float) (Math.PI / 180.0);
+            float q = Mth.cos(m) * 30.0F * (float) (Math.PI / 180.0);
+            this.root.yRot = entity.isSpinning() ? (float) (Math.PI * 4) * o : this.root.yRot;
+            this.root.zRot = n * (1.0F - o);
+            this.head.yRot = q * (1.0F - o);
+            this.head.zRot = p * (1.0F - o);
         } else {
-            this.head.xRot = j * (float) (Math.PI / 180.0);
-            this.head.yRot = i * (float) (Math.PI / 180.0);
+            this.head.xRot = headPitch * (float) (Math.PI / 180.0);
+            this.head.yRot = netHeadYaw * (float) (Math.PI / 180.0);
         }
 
-        this.right_wing.xRot = 0.43633232F;
-        this.right_wing.yRot = -0.61086524F + l;
-        this.left_wing.xRot = 0.43633232F;
-        this.left_wing.yRot = 0.61086524F - l;
-        float w = o * (float) (Math.PI * 2.0 / 9.0);
-        this.body.xRot = w;
-        float x = Mth.lerp(q, w, Mth.lerp(o, (float) (-Math.PI / 3), (float) (-Math.PI / 4)));
-        this.root.y = this.root.y + (float)Math.cos(n) * 0.25F * p;
-        this.right_arm.xRot = x;
-        this.left_arm.xRot = x;
-        float y = p * (1.0F - q);
-        float z = 0.43633232F - Mth.cos(n + (float) (Math.PI * 3.0 / 2.0)) * (float) Math.PI * 0.075F * y;
-        this.left_arm.zRot = -z;
-        this.right_arm.zRot = z;
-        this.right_arm.yRot = 0.27925268F * q;
-        this.left_arm.yRot = -0.27925268F * q;
-    }
-
-    @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        this.root.render(poseStack, buffer, packedLight, packedOverlay);
+        this.right_wing.xRot = 0.43633232F * (1.0F - j);
+        this.right_wing.yRot = (float) (-Math.PI / 4) + g;
+        this.left_wing.xRot = 0.43633232F * (1.0F - j);
+        this.left_wing.yRot = (float) (Math.PI / 4) - g;
+        this.body.xRot = j * (float) (Math.PI / 4);
+        float r = l * Mth.lerp(j, (float) (-Math.PI / 3), -1.134464F);
+        this.root.y = this.root.y + (float)Math.cos(i) * 0.25F * k;
+        this.right_arm.xRot = r;
+        this.left_arm.xRot = r;
+        float s = k * (1.0F - l);
+        float t = 0.43633232F - Mth.cos(i + (float) (Math.PI * 3.0 / 2.0)) * (float) Math.PI * 0.075F * s;
+        this.left_arm.zRot = -t;
+        this.right_arm.zRot = t;
+        this.right_arm.yRot = 0.27925268F * l;
+        this.left_arm.yRot = -0.27925268F * l;
     }
 
     @Override
     public void translateToHand(HumanoidArm side, PoseStack poseStack) {
-        float f = -1.5F;
-        float g = 1.5F;
+        float f = 1.0F;
+        float g = 3.0F;
         this.root.translateAndRotate(poseStack);
         this.body.translateAndRotate(poseStack);
-        poseStack.translate(0.0, -0.09375, 0.09375);
-        poseStack.mulPose(Vector3f.XP.rotation(this.right_arm.xRot + 0.43633232F));
+        poseStack.translate(0.0F, 0.0625F, 0.1875F);
+        poseStack.mulPose(Axis.XP.rotation(this.right_arm.xRot));
         poseStack.scale(0.7F, 0.7F, 0.7F);
-        poseStack.translate(0.0625, 0.0, 0.0);
+        poseStack.translate(0.0625F, 0.0F, 0.0F);
     }
 }
 

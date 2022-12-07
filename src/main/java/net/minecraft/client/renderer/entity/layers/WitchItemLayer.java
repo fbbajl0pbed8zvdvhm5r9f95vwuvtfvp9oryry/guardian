@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.WitchModel;
@@ -14,8 +14,8 @@ import net.minecraft.world.item.Items;
 
 @Environment(EnvType.CLIENT)
 public class WitchItemLayer<T extends LivingEntity> extends CrossedArmsItemLayer<T, WitchModel<T>> {
-    public WitchItemLayer(RenderLayerParent<T, WitchModel<T>> renderLayerParent, ItemInHandRenderer itemInHandRenderer) {
-        super(renderLayerParent, itemInHandRenderer);
+    public WitchItemLayer(RenderLayerParent<T, WitchModel<T>> renderer, ItemInHandRenderer itemInHandRenderer) {
+        super(renderer, itemInHandRenderer);
     }
 
     @Override
@@ -36,11 +36,11 @@ public class WitchItemLayer<T extends LivingEntity> extends CrossedArmsItemLayer
         if (itemStack.is(Items.POTION)) {
             this.getParentModel().getHead().translateAndRotate(matrixStack);
             this.getParentModel().getNose().translateAndRotate(matrixStack);
-            matrixStack.translate(0.0625, 0.25, 0.0);
-            matrixStack.mulPose(Vector3f.ZP.rotationDegrees(180.0F));
-            matrixStack.mulPose(Vector3f.XP.rotationDegrees(140.0F));
-            matrixStack.mulPose(Vector3f.ZP.rotationDegrees(10.0F));
-            matrixStack.translate(0.0, -0.4F, 0.4F);
+            matrixStack.translate(0.0625F, 0.25F, 0.0F);
+            matrixStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+            matrixStack.mulPose(Axis.XP.rotationDegrees(140.0F));
+            matrixStack.mulPose(Axis.ZP.rotationDegrees(10.0F));
+            matrixStack.translate(0.0F, -0.4F, 0.4F);
         }
 
         super.render(matrixStack, buffer, packedLight, livingEntity, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch);

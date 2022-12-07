@@ -59,12 +59,12 @@ public class BossHealthOverlay extends GuiComponent {
         }
     }
 
-    private void drawBar(PoseStack poseStack, int i, int j, BossEvent bossEvent, int k, int l) {
-        this.blit(poseStack, i, j, 0, bossEvent.getColor().ordinal() * 5 * 2 + l, k, 5);
+    private void drawBar(PoseStack poseStack, int x, int y, BossEvent bossEvent, int i, int j) {
+        this.blit(poseStack, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2 + j, i, 5);
         if (bossEvent.getOverlay() != BossEvent.BossBarOverlay.PROGRESS) {
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
-            this.blit(poseStack, i, j, 0, 80 + (bossEvent.getOverlay().ordinal() - 1) * 5 * 2 + l, k, 5);
+            this.blit(poseStack, x, y, 0, 80 + (bossEvent.getOverlay().ordinal() - 1) * 5 * 2 + j, i, 5);
             RenderSystem.disableBlend();
         }
     }

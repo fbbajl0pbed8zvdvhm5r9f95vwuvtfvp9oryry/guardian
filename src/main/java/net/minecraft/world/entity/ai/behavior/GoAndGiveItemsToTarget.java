@@ -26,7 +26,7 @@ public class GoAndGiveItemsToTarget<E extends LivingEntity & InventoryCarrier> e
     private final Function<LivingEntity, Optional<PositionTracker>> targetPositionGetter;
     private final float speedModifier;
 
-    public GoAndGiveItemsToTarget(Function<LivingEntity, Optional<PositionTracker>> targetPositionGetter, float speedModifier) {
+    public GoAndGiveItemsToTarget(Function<LivingEntity, Optional<PositionTracker>> targetPositionGetter, float speedModifier, int duration) {
         super(
             Map.of(
                 MemoryModuleType.LOOK_TARGET,
@@ -35,7 +35,8 @@ public class GoAndGiveItemsToTarget<E extends LivingEntity & InventoryCarrier> e
                 MemoryStatus.REGISTERED,
                 MemoryModuleType.ITEM_PICKUP_COOLDOWN_TICKS,
                 MemoryStatus.REGISTERED
-            )
+            ),
+            duration
         );
         this.targetPositionGetter = targetPositionGetter;
         this.speedModifier = speedModifier;
@@ -53,9 +54,7 @@ public class GoAndGiveItemsToTarget<E extends LivingEntity & InventoryCarrier> e
 
     @Override
     protected void start(ServerLevel level, E entity, long gameTime) {
-        this.targetPositionGetter
-            .apply(entity)
-            .ifPresent(positionTracker -> BehaviorUtils.setWalkAndLookTargetMemories(entity, positionTracker, this.speedModifier, 3));
+        this.targetPositionGetter.apply(entity).ifPresent(pos -> BehaviorUtils.setWalkAndLookTargetMemories(entity, pos, this.speedModifier, 3));
     }
 
     @Override
@@ -69,7 +68,7 @@ public class GoAndGiveItemsToTarget<E extends LivingEntity & InventoryCarrier> e
                 if (!itemStack.isEmpty()) {
                     throwItem(owner, itemStack, getThrowPosition(positionTracker));
                     if (owner instanceof Allay allay) {
-                        AllayAi.getLikedPlayer(allay).ifPresent(serverPlayer -> this.triggerDropItemOnBlock(positionTracker, itemStack, serverPlayer));
+                        AllayAi.getLikedPlayer(allay).ifPresent(player -> this.triggerDropItemOnBlock(positionTracker, itemStack, player));
                     }
 
                     owner.getBrain().setMemory(MemoryModuleType.ITEM_PICKUP_COOLDOWN_TICKS, 60);
@@ -96,9 +95,9 @@ public class GoAndGiveItemsToTarget<E extends LivingEntity & InventoryCarrier> e
         return positionTracker.currentPosition().add(0.0, 1.0, 0.0);
     }
 
-    public static void throwItem(LivingEntity entity, ItemStack stack, Vec3 vec3) {
-        Vec3 vec32 = new Vec3(0.2F, 0.3F, 0.2F);
-        BehaviorUtils.throwItem(entity, stack, vec3, vec32, 0.2F);
+    public static void throwItem(LivingEntity entity, ItemStack stack, Vec3 throwPos) {
+        Vec3 vec3 = new Vec3(0.2F, 0.3F, 0.2F);
+        BehaviorUtils.throwItem(entity, stack, throwPos, vec3, 0.2F);
         Level level = entity.level;
         if (level.getGameTime() % 7L == 0L && level.random.nextDouble() < 0.9) {
             float f = Util.getRandom(Allay.THROW_SOUND_PITCHES, level.getRandom());

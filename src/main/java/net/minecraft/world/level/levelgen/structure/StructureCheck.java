@@ -14,6 +14,7 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.NbtUtils;
@@ -74,8 +75,8 @@ public class StructureCheck {
         this.biomeSource = biomeSource;
         this.seed = seed;
         this.fixerUpper = fixerUpper;
-        this.biomes = registryAccess.ownedRegistryOrThrow(Registry.BIOME_REGISTRY);
-        this.structureConfigs = registryAccess.ownedRegistryOrThrow(Registry.STRUCTURE_REGISTRY);
+        this.biomes = registryAccess.registryOrThrow(Registries.BIOME);
+        this.structureConfigs = registryAccess.registryOrThrow(Registries.STRUCTURE);
     }
 
     public StructureCheckResult checkStart(ChunkPos chunkPos, Structure structure, boolean skipKnownStructures) {
@@ -97,7 +98,7 @@ public class StructureCheck {
     }
 
     private boolean canCreateStructure(ChunkPos chunkPos, Structure structure) {
-        return structure.findGenerationPoint(
+        return structure.findValidGenerationPoint(
                 new Structure.GenerationContext(
                     this.registryAccess,
                     this.chunkGenerator,
@@ -173,7 +174,7 @@ public class StructureCheck {
         }
 
         Object2IntMap<Structure> object2IntMap = new Object2IntOpenHashMap<>();
-        Registry<Structure> registry = this.registryAccess.registryOrThrow(Registry.STRUCTURE_REGISTRY);
+        Registry<Structure> registry = this.registryAccess.registryOrThrow(Registries.STRUCTURE);
 
         for (String string : compoundTag2.getAllKeys()) {
             ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
@@ -220,8 +221,8 @@ public class StructureCheck {
         this.featureChecks.values().forEach(long2BooleanMap -> long2BooleanMap.remove(l));
     }
 
-    public void incrementReference(ChunkPos chunkPos, Structure structure) {
-        this.loadedChunks.compute(chunkPos.toLong(), (long_, object2IntMap) -> {
+    public void incrementReference(ChunkPos pos, Structure structure) {
+        this.loadedChunks.compute(pos.toLong(), (long_, object2IntMap) -> {
             if (object2IntMap == null || object2IntMap.isEmpty()) {
                 object2IntMap = new Object2IntOpenHashMap<>();
             }

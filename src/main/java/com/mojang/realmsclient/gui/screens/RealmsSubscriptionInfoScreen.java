@@ -56,44 +56,41 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
     @Override
     public void init() {
         this.getSubscription(this.serverData.id);
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.addRenderableWidget(
-            new Button(
-                this.width / 2 - 100,
-                row(6),
-                200,
-                20,
-                Component.translatable("mco.configure.world.subscription.extend"),
-                button -> {
-                    String string = "https://aka.ms/ExtendJavaRealms?subscriptionId="
-                        + this.serverData.remoteSubscriptionId
-                        + "&profileId="
-                        + this.minecraft.getUser().getUuid();
-                    this.minecraft.keyboardHandler.setClipboard(string);
-                    Util.getPlatform().openUri(string);
-                }
-            )
+            Button.builder(
+                    Component.translatable("mco.configure.world.subscription.extend"),
+                    button -> {
+                        String string = "https://aka.ms/ExtendJavaRealms?subscriptionId="
+                            + this.serverData.remoteSubscriptionId
+                            + "&profileId="
+                            + this.minecraft.getUser().getUuid();
+                        this.minecraft.keyboardHandler.setClipboard(string);
+                        Util.getPlatform().openUri(string);
+                    }
+                )
+                .bounds(this.width / 2 - 100, row(6), 200, 20)
+                .build()
         );
         this.addRenderableWidget(
-            new Button(this.width / 2 - 100, row(12), 200, 20, CommonComponents.GUI_BACK, button -> this.minecraft.setScreen(this.lastScreen))
+            Button.builder(CommonComponents.GUI_BACK, button -> this.minecraft.setScreen(this.lastScreen))
+                .bounds(this.width / 2 - 100, row(12), 200, 20)
+                .build()
         );
         if (this.serverData.expired) {
             this.addRenderableWidget(
-                new Button(
-                    this.width / 2 - 100,
-                    row(10),
-                    200,
-                    20,
-                    Component.translatable("mco.configure.world.delete.button"),
-                    button -> {
-                        Component component = Component.translatable("mco.configure.world.delete.question.line1");
-                        Component component2 = Component.translatable("mco.configure.world.delete.question.line2");
-                        this.minecraft
-                            .setScreen(
-                                new RealmsLongConfirmationScreen(this::deleteRealm, RealmsLongConfirmationScreen.Type.Warning, component, component2, true)
-                            );
-                    }
-                )
+                Button.builder(
+                        Component.translatable("mco.configure.world.delete.button"),
+                        button -> {
+                            Component component = Component.translatable("mco.configure.world.delete.question.line1");
+                            Component component2 = Component.translatable("mco.configure.world.delete.question.line2");
+                            this.minecraft
+                                .setScreen(
+                                    new RealmsLongConfirmationScreen(this::deleteRealm, RealmsLongConfirmationScreen.Type.Warning, component, component2, true)
+                                );
+                        }
+                    )
+                    .bounds(this.width / 2 - 100, row(10), 200, 20)
+                    .build()
             );
         }
     }
@@ -143,11 +140,6 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
         Calendar calendar = new GregorianCalendar(TimeZone.getDefault());
         calendar.setTimeInMillis(time);
         return Component.literal(DateFormat.getDateTimeInstance().format(calendar.getTime()));
-    }
-
-    @Override
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
     }
 
     @Override

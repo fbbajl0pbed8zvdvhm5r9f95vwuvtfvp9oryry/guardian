@@ -2,11 +2,11 @@ package net.minecraft.core.particles;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.math.Vector3f;
 import java.util.Locale;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.Mth;
+import org.joml.Vector3f;
 
 public abstract class DustParticleOptionsBase implements ParticleOptions {
     public static final float MIN_SCALE = 0.01F;
@@ -19,13 +19,13 @@ public abstract class DustParticleOptionsBase implements ParticleOptions {
         this.scale = Mth.clamp(scale, 0.01F, 4.0F);
     }
 
-    public static Vector3f readVector3f(StringReader stringInput) throws CommandSyntaxException {
-        stringInput.expect(' ');
-        float f = stringInput.readFloat();
-        stringInput.expect(' ');
-        float g = stringInput.readFloat();
-        stringInput.expect(' ');
-        float h = stringInput.readFloat();
+    public static Vector3f readVector3f(StringReader reader) throws CommandSyntaxException {
+        reader.expect(' ');
+        float f = reader.readFloat();
+        reader.expect(' ');
+        float g = reader.readFloat();
+        reader.expect(' ');
+        float h = reader.readFloat();
         return new Vector3f(f, g, h);
     }
 
@@ -44,7 +44,13 @@ public abstract class DustParticleOptionsBase implements ParticleOptions {
     @Override
     public String writeToString() {
         return String.format(
-            Locale.ROOT, "%s %.2f %.2f %.2f %.2f", Registry.PARTICLE_TYPE.getKey(this.getType()), this.color.x(), this.color.y(), this.color.z(), this.scale
+            Locale.ROOT,
+            "%s %.2f %.2f %.2f %.2f",
+            BuiltInRegistries.PARTICLE_TYPE.getKey(this.getType()),
+            this.color.x(),
+            this.color.y(),
+            this.color.z(),
+            this.scale
         );
     }
 

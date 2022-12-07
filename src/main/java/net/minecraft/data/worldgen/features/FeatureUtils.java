@@ -1,13 +1,13 @@
 package net.minecraft.data.worldgen.features;
 
 import java.util.List;
-import net.minecraft.Util;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
-import net.minecraft.data.BuiltinRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.BootstapContext;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
-import net.minecraft.util.RandomSource;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
@@ -18,19 +18,16 @@ import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConf
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 public class FeatureUtils {
-    public static Holder<? extends ConfiguredFeature<?, ?>> bootstrap(Registry<ConfiguredFeature<?, ?>> registry) {
-        List<Holder<? extends ConfiguredFeature<?, ?>>> list = List.of(
-            AquaticFeatures.KELP,
-            CaveFeatures.MOSS_PATCH_BONEMEAL,
-            EndFeatures.CHORUS_PLANT,
-            MiscOverworldFeatures.SPRING_LAVA_OVERWORLD,
-            NetherFeatures.BASALT_BLOBS,
-            OreFeatures.ORE_ANCIENT_DEBRIS_LARGE,
-            PileFeatures.PILE_HAY,
-            TreeFeatures.AZALEA_TREE,
-            VegetationFeatures.TREES_OLD_GROWTH_PINE_TAIGA
-        );
-        return Util.getRandom(list, RandomSource.create());
+    public static void bootstrap(BootstapContext<ConfiguredFeature<?, ?>> context) {
+        AquaticFeatures.bootstrap(context);
+        CaveFeatures.bootstrap(context);
+        EndFeatures.bootstrap(context);
+        MiscOverworldFeatures.bootstrap(context);
+        NetherFeatures.bootstrap(context);
+        OreFeatures.bootstrap(context);
+        PileFeatures.bootstrap(context);
+        TreeFeatures.bootstrap(context);
+        VegetationFeatures.bootstrap(context);
     }
 
     private static BlockPredicate simplePatchPredicate(List<Block> blocks) {
@@ -49,27 +46,35 @@ public class FeatureUtils {
     }
 
     public static <FC extends FeatureConfiguration, F extends Feature<FC>> RandomPatchConfiguration simplePatchConfiguration(
-        F feature, FC config, List<Block> list, int tries
+        F feature, FC config, List<Block> blocks, int tries
     ) {
-        return simpleRandomPatchConfiguration(tries, PlacementUtils.filtered(feature, config, simplePatchPredicate(list)));
+        return simpleRandomPatchConfiguration(tries, PlacementUtils.filtered(feature, config, simplePatchPredicate(blocks)));
     }
 
     public static <FC extends FeatureConfiguration, F extends Feature<FC>> RandomPatchConfiguration simplePatchConfiguration(
-        F feature, FC config, List<Block> list
+        F feature, FC config, List<Block> blocks
     ) {
-        return simplePatchConfiguration(feature, config, list, 96);
+        return simplePatchConfiguration(feature, config, blocks, 96);
     }
 
     public static <FC extends FeatureConfiguration, F extends Feature<FC>> RandomPatchConfiguration simplePatchConfiguration(F feature, FC config) {
         return simplePatchConfiguration(feature, config, List.of(), 96);
     }
 
-    public static Holder<ConfiguredFeature<NoneFeatureConfiguration, ?>> register(String name, Feature<NoneFeatureConfiguration> feature) {
-        return register(name, feature, FeatureConfiguration.NONE);
+    public static ResourceKey<ConfiguredFeature<?, ?>> createKey(String name) {
+        return ResourceKey.create(Registries.CONFIGURED_FEATURE, new ResourceLocation(name));
     }
 
-    public static <FC extends FeatureConfiguration, F extends Feature<FC>> Holder<ConfiguredFeature<FC, ?>> register(String name, F feature, FC config) {
-        return BuiltinRegistries.registerExact(BuiltinRegistries.CONFIGURED_FEATURE, name, new ConfiguredFeature<>(feature, config));
+    public static void register(
+        BootstapContext<ConfiguredFeature<?, ?>> context, ResourceKey<ConfiguredFeature<?, ?>> key, Feature<NoneFeatureConfiguration> feature
+    ) {
+        register(context, key, feature, FeatureConfiguration.NONE);
+    }
+
+    public static <FC extends FeatureConfiguration, F extends Feature<FC>> void register(
+        BootstapContext<ConfiguredFeature<?, ?>> context, ResourceKey<ConfiguredFeature<?, ?>> key, F feature, FC config
+    ) {
+        context.register(key, new ConfiguredFeature(feature, config));
     }
 }
 

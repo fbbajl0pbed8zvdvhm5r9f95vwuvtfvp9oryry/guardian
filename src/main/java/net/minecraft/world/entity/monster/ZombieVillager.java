@@ -7,7 +7,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
@@ -67,7 +67,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
 
     public ZombieVillager(EntityType<? extends ZombieVillager> entityType, Level level) {
         super(entityType, level);
-        Registry.VILLAGER_PROFESSION
+        BuiltInRegistries.VILLAGER_PROFESSION
             .getRandom(this.random)
             .ifPresent(profession -> this.setVillagerData(this.getVillagerData().setProfession(profession.value())));
     }
@@ -117,7 +117,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
             this.tradeOffers = compound.getCompound("Offers");
         }
 
-        if (compound.contains("Gossips", 10)) {
+        if (compound.contains("Gossips", 9)) {
             this.gossips = compound.getList("Gossips", 10);
         }
 

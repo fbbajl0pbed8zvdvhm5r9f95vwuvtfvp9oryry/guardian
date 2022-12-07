@@ -47,6 +47,12 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     /**
+     * Returns the signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -88,6 +94,12 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     /**
+     * Returns the direct signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -96,7 +108,8 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     /**
-     * Can this block provide power. Only wire currently seems to have this change based on its state.
+     * Returns whether this block is capable of emitting redstone signals.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -122,17 +135,17 @@ public class RedstoneTorchBlock extends TorchBlock {
         builder.add(LIT);
     }
 
-    private static boolean isToggledTooFrequently(Level level, BlockPos levelConflicting, boolean addToggle) {
+    private static boolean isToggledTooFrequently(Level level, BlockPos pos, boolean logToggle) {
         List<RedstoneTorchBlock.Toggle> list = RECENT_TOGGLES.computeIfAbsent(level, toggles -> Lists.newArrayList());
-        if (addToggle) {
-            list.add(new RedstoneTorchBlock.Toggle(levelConflicting.immutable(), level.getGameTime()));
+        if (logToggle) {
+            list.add(new RedstoneTorchBlock.Toggle(pos.immutable(), level.getGameTime()));
         }
 
         int i = 0;
 
         for (int j = 0; j < list.size(); j++) {
             RedstoneTorchBlock.Toggle toggle = list.get(j);
-            if (toggle.pos.equals(levelConflicting) && ++i >= 8) {
+            if (toggle.pos.equals(pos) && ++i >= 8) {
                 return true;
             }
         }

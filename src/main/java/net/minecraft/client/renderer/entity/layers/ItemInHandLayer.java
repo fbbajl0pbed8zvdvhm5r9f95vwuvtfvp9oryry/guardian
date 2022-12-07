@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ArmedModel;
@@ -18,8 +18,8 @@ import net.minecraft.world.item.ItemStack;
 public class ItemInHandLayer<T extends LivingEntity, M extends EntityModel<T> & ArmedModel> extends RenderLayer<T, M> {
     private final ItemInHandRenderer itemInHandRenderer;
 
-    public ItemInHandLayer(RenderLayerParent<T, M> renderLayerParent, ItemInHandRenderer itemInHandRenderer) {
-        super(renderLayerParent);
+    public ItemInHandLayer(RenderLayerParent<T, M> renderer, ItemInHandRenderer itemInHandRenderer) {
+        super(renderer);
         this.itemInHandRenderer = itemInHandRenderer;
     }
 
@@ -42,7 +42,7 @@ public class ItemInHandLayer<T extends LivingEntity, M extends EntityModel<T> & 
             matrixStack.pushPose();
             if (this.getParentModel().young) {
                 float f = 0.5F;
-                matrixStack.translate(0.0, 0.75, 0.0);
+                matrixStack.translate(0.0F, 0.75F, 0.0F);
                 matrixStack.scale(0.5F, 0.5F, 0.5F);
             }
 
@@ -68,10 +68,10 @@ public class ItemInHandLayer<T extends LivingEntity, M extends EntityModel<T> & 
         if (!itemStack.isEmpty()) {
             poseStack.pushPose();
             this.getParentModel().translateToHand(arm, poseStack);
-            poseStack.mulPose(Vector3f.XP.rotationDegrees(-90.0F));
-            poseStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
             boolean bl = arm == HumanoidArm.LEFT;
-            poseStack.translate((bl ? -1 : 1) / 16.0F, 0.125, -0.625);
+            poseStack.translate((bl ? -1 : 1) / 16.0F, 0.125F, -0.625F);
             this.itemInHandRenderer.renderItem(livingEntity, itemStack, transformType, bl, poseStack, buffer, packedLight);
             poseStack.popPose();
         }

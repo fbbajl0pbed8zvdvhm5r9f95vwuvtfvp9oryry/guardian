@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.structure.placement;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public interface StructurePlacementType<SP extends StructurePlacement> {
     StructurePlacementType<RandomSpreadStructurePlacement> RANDOM_SPREAD = register("random_spread", RandomSpreadStructurePlacement.CODEC);
@@ -10,7 +11,7 @@ public interface StructurePlacementType<SP extends StructurePlacement> {
     Codec<SP> codec();
 
     private static <SP extends StructurePlacement> StructurePlacementType<SP> register(String name, Codec<SP> codec) {
-        return Registry.register(Registry.STRUCTURE_PLACEMENT_TYPE, name, () -> codec);
+        return Registry.register(BuiltInRegistries.STRUCTURE_PLACEMENT, name, () -> codec);
     }
 }
 

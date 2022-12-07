@@ -115,7 +115,6 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
 
     @Override
     protected void init() {
-        super.init();
         this.leftPos = (this.width - this.imageWidth) / 2;
         this.topPos = (this.height - this.imageHeight) / 2;
     }
@@ -129,7 +128,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         super.render(poseStack, mouseX, mouseY, partialTick);
         PoseStack poseStack2 = RenderSystem.getModelViewStack();
         poseStack2.pushPose();
-        poseStack2.translate(i, j, 0.0);
+        poseStack2.translate(i, j, 0.0F);
         RenderSystem.applyModelViewMatrix();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         this.hoveredSlot = null;
@@ -210,7 +209,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
      */
     private void renderFloatingItem(ItemStack stack, int x, int y, String altText) {
         PoseStack poseStack = RenderSystem.getModelViewStack();
-        poseStack.translate(0.0, 0.0, 32.0);
+        poseStack.translate(0.0F, 0.0F, 32.0F);
         RenderSystem.applyModelViewMatrix();
         this.setBlitOffset(200);
         this.itemRenderer.blitOffset = 200.0F;
@@ -266,7 +265,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             Pair<ResourceLocation, ResourceLocation> pair = slot.getNoItemIcon();
             if (pair != null) {
                 TextureAtlasSprite textureAtlasSprite = this.minecraft.getTextureAtlas(pair.getFirst()).apply(pair.getSecond());
-                RenderSystem.setShaderTexture(0, textureAtlasSprite.atlas().location());
+                RenderSystem.setShaderTexture(0, textureAtlasSprite.atlasLocation());
                 blit(poseStack, i, j, this.getBlitOffset(), 16, 16, textureAtlasSprite);
                 bl2 = true;
             }

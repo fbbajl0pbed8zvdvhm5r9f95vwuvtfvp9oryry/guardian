@@ -13,7 +13,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.Material;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
@@ -64,11 +64,13 @@ public class Sheets {
         .map(color -> new Material(SHULKER_SHEET, new ResourceLocation("entity/shulker/shulker_" + color)))
         .collect(ImmutableList.toImmutableList());
     public static final Map<WoodType, Material> SIGN_MATERIALS = WoodType.values().collect(Collectors.toMap(Function.identity(), Sheets::createSignMaterial));
-    public static final Map<ResourceKey<BannerPattern>, Material> BANNER_MATERIALS = Registry.BANNER_PATTERN
+    public static final Map<WoodType, Material> HANGING_SIGN_MATERIALS = WoodType.values()
+        .collect(Collectors.toMap(Function.identity(), Sheets::createHangingSignMaterial));
+    public static final Map<ResourceKey<BannerPattern>, Material> BANNER_MATERIALS = BuiltInRegistries.BANNER_PATTERN
         .registryKeySet()
         .stream()
         .collect(Collectors.toMap(Function.identity(), Sheets::createBannerMaterial));
-    public static final Map<ResourceKey<BannerPattern>, Material> SHIELD_MATERIALS = Registry.BANNER_PATTERN
+    public static final Map<ResourceKey<BannerPattern>, Material> SHIELD_MATERIALS = BuiltInRegistries.BANNER_PATTERN
         .registryKeySet()
         .stream()
         .collect(Collectors.toMap(Function.identity(), Sheets::createShieldMaterial));
@@ -107,6 +109,10 @@ public class Sheets {
         return SIGN_SHEET_TYPE;
     }
 
+    public static RenderType hangingSignSheet() {
+        return SIGN_SHEET_TYPE;
+    }
+
     public static RenderType chestSheet() {
         return CHEST_SHEET_TYPE;
     }
@@ -133,6 +139,7 @@ public class Sheets {
         BANNER_MATERIALS.values().forEach(materialConsumer);
         SHIELD_MATERIALS.values().forEach(materialConsumer);
         SIGN_MATERIALS.values().forEach(materialConsumer);
+        HANGING_SIGN_MATERIALS.values().forEach(materialConsumer);
 
         for (Material material : BED_TEXTURES) {
             materialConsumer.accept(material);
@@ -154,8 +161,16 @@ public class Sheets {
         return new Material(SIGN_SHEET, new ResourceLocation("entity/signs/" + woodType.name()));
     }
 
+    private static Material createHangingSignMaterial(WoodType woodType) {
+        return new Material(SIGN_SHEET, new ResourceLocation("entity/signs/hanging/" + woodType.name()));
+    }
+
     public static Material getSignMaterial(WoodType woodType) {
         return SIGN_MATERIALS.get(woodType);
+    }
+
+    public static Material getHangingSignMaterial(WoodType woodType) {
+        return HANGING_SIGN_MATERIALS.get(woodType);
     }
 
     private static Material createBannerMaterial(ResourceKey<BannerPattern> bannerPattern) {

@@ -12,6 +12,7 @@ import net.minecraft.Util;
 import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
 import net.minecraft.util.StringRepresentable;
+import org.joml.Matrix3f;
 
 public enum OctahedralGroup implements StringRepresentable {
     IDENTITY("identity", SymmetricGroup3.P123, false, false, false),
@@ -107,10 +108,7 @@ public enum OctahedralGroup implements StringRepresentable {
         this.invertY = invertY;
         this.invertZ = invertZ;
         this.permutation = permutation;
-        this.transformation = new Matrix3f();
-        this.transformation.m00 = invertX ? -1.0F : 1.0F;
-        this.transformation.m11 = invertY ? -1.0F : 1.0F;
-        this.transformation.m22 = invertZ ? -1.0F : 1.0F;
+        this.transformation = new Matrix3f().scaling(invertX ? -1.0F : 1.0F, invertY ? -1.0F : 1.0F, invertZ ? -1.0F : 1.0F);
         this.transformation.mul(permutation.transformation());
     }
 
@@ -127,7 +125,7 @@ public enum OctahedralGroup implements StringRepresentable {
     }
 
     public Matrix3f transformation() {
-        return this.transformation.copy();
+        return new Matrix3f(this.transformation);
     }
 
     @Override
@@ -143,11 +141,12 @@ public enum OctahedralGroup implements StringRepresentable {
     public Direction rotate(Direction direction) {
         if (this.rotatedDirections == null) {
             this.rotatedDirections = Maps.newEnumMap(Direction.class);
+            Direction.Axis[] axiss = Direction.Axis.values();
 
             for (Direction direction2 : Direction.values()) {
                 Direction.Axis axis = direction2.getAxis();
                 Direction.AxisDirection axisDirection = direction2.getAxisDirection();
-                Direction.Axis axis2 = Direction.Axis.values()[this.permutation.permutation(axis.ordinal())];
+                Direction.Axis axis2 = axiss[this.permutation.permutation(axis.ordinal())];
                 Direction.AxisDirection axisDirection2 = this.inverts(axis2) ? axisDirection.opposite() : axisDirection;
                 Direction direction3 = Direction.fromAxisAndDirection(axis2, axisDirection2);
                 this.rotatedDirections.put(direction2, direction3);

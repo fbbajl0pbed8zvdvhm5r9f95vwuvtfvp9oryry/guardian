@@ -225,7 +225,7 @@ public class PoiManager extends SectionStorage<PoiSection> {
     }
 
     private static boolean mayHavePoi(LevelChunkSection section) {
-        return section.maybeHas(PoiTypes.ALL_STATES::contains);
+        return section.maybeHas(PoiTypes::hasPoi);
     }
 
     private void updateFromSection(LevelChunkSection section, SectionPos sectionPos, BiConsumer<BlockPos, Holder<PoiType>> posToTypeConsumer) {

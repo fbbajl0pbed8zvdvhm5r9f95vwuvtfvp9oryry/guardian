@@ -113,7 +113,7 @@ public abstract class FlowingFluid extends Fluid {
         }
     }
 
-    protected void spread(LevelAccessor level, BlockPos pos, FluidState state) {
+    protected void spread(Level level, BlockPos pos, FluidState state) {
         if (!state.isEmpty()) {
             BlockState blockState = level.getBlockState(pos);
             BlockPos blockPos = pos.below();
@@ -130,7 +130,7 @@ public abstract class FlowingFluid extends Fluid {
         }
     }
 
-    private void spreadToSides(LevelAccessor level, BlockPos pos, FluidState fluidState, BlockState blockState) {
+    private void spreadToSides(Level level, BlockPos pos, FluidState fluidState, BlockState blockState) {
         int i = fluidState.getAmount() - this.getDropOff(level);
         if (fluidState.getValue(FALLING)) {
             i = 7;
@@ -151,7 +151,7 @@ public abstract class FlowingFluid extends Fluid {
         }
     }
 
-    protected FluidState getNewLiquid(LevelReader level, BlockPos pos, BlockState blockState) {
+    protected FluidState getNewLiquid(Level level, BlockPos pos, BlockState blockState) {
         int i = 0;
         int j = 0;
 
@@ -168,7 +168,7 @@ public abstract class FlowingFluid extends Fluid {
             }
         }
 
-        if (this.canConvertToSource() && j >= 2) {
+        if (this.canConvertToSource(level) && j >= 2) {
             BlockState blockState3 = level.getBlockState(pos.below());
             FluidState fluidState2 = blockState3.getFluidState();
             if (blockState3.getMaterial().isSolid() || this.isSourceBlockOfThisType(fluidState2)) {
@@ -236,7 +236,7 @@ public abstract class FlowingFluid extends Fluid {
         return this.getSource().defaultFluidState().setValue(FALLING, falling);
     }
 
-    protected abstract boolean canConvertToSource();
+    protected abstract boolean canConvertToSource(Level level);
 
     protected void spreadTo(LevelAccessor level, BlockPos pos, BlockState blockState, Direction direction, FluidState fluidState) {
         if (blockState.getBlock() instanceof LiquidBlockContainer) {
@@ -351,7 +351,7 @@ public abstract class FlowingFluid extends Fluid {
         return i;
     }
 
-    protected Map<Direction, FluidState> getSpread(LevelReader level, BlockPos pos, BlockState state) {
+    protected Map<Direction, FluidState> getSpread(Level level, BlockPos pos, BlockState state) {
         int i = 1000;
         Map<Direction, FluidState> map = Maps.newEnumMap(Direction.class);
         Short2ObjectMap<Pair<BlockState, FluidState>> short2ObjectMap = new Short2ObjectOpenHashMap<>();

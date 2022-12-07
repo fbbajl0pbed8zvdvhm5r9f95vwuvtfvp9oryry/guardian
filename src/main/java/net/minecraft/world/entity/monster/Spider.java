@@ -172,9 +172,11 @@ public class Spider extends Monster {
         RandomSource randomSource = level.getRandom();
         if (randomSource.nextInt(100) == 0) {
             Skeleton skeleton = EntityType.SKELETON.create(this.level);
-            skeleton.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-            skeleton.finalizeSpawn(level, difficulty, reason, null, null);
-            skeleton.startRiding(this);
+            if (skeleton != null) {
+                skeleton.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
+                skeleton.finalizeSpawn(level, difficulty, reason, null, null);
+                skeleton.startRiding(this);
+            }
         }
 
         if (spawnData == null) {

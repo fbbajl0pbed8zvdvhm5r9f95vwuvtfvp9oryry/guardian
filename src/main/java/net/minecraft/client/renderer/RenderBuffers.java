@@ -20,6 +20,7 @@ public class RenderBuffers {
         put(fixedBuffersMap, Sheets.bedSheet());
         put(fixedBuffersMap, Sheets.shulkerBoxSheet());
         put(fixedBuffersMap, Sheets.signSheet());
+        put(fixedBuffersMap, Sheets.hangingSignSheet());
         put(fixedBuffersMap, Sheets.chestSheet());
         put(fixedBuffersMap, RenderType.translucentNoCrumbling());
         put(fixedBuffersMap, RenderType.armorGlint());

@@ -20,7 +20,7 @@ public class MultilineTextField {
     private static final int LINE_SEEK_PIXEL_BIAS = 2;
     private final Font font;
     private final List<MultilineTextField.StringView> displayLines = Lists.newArrayList();
-    private String value = "";
+    private String value;
     private int cursor;
     private int selectCursor;
     private boolean selecting;
@@ -29,9 +29,10 @@ public class MultilineTextField {
     private Consumer<String> valueListener = string -> {};
     private Runnable cursorListener = () -> {};
 
-    public MultilineTextField(Font font, int i) {
+    public MultilineTextField(Font font, int width) {
         this.font = font;
-        this.width = i;
+        this.width = width;
+        this.setValue("");
     }
 
     public int characterLimit() {
@@ -54,8 +55,8 @@ public class MultilineTextField {
         this.valueListener = valueListener;
     }
 
-    public void setCursorListener(Runnable runnable) {
-        this.cursorListener = runnable;
+    public void setCursorListener(Runnable cursorListener) {
+        this.cursorListener = cursorListener;
     }
 
     public void setValue(String fullText) {
@@ -69,20 +70,20 @@ public class MultilineTextField {
         return this.value;
     }
 
-    public void insertText(String string) {
-        if (!string.isEmpty() || this.hasSelection()) {
-            String string2 = this.truncateInsertionText(SharedConstants.filterText(string, true));
+    public void insertText(String text) {
+        if (!text.isEmpty() || this.hasSelection()) {
+            String string = this.truncateInsertionText(SharedConstants.filterText(text, true));
             MultilineTextField.StringView stringView = this.getSelected();
-            this.value = new StringBuilder(this.value).replace(stringView.beginIndex, stringView.endIndex, string2).toString();
-            this.cursor = stringView.beginIndex + string2.length();
+            this.value = new StringBuilder(this.value).replace(stringView.beginIndex, stringView.endIndex, string).toString();
+            this.cursor = stringView.beginIndex + string.length();
             this.selectCursor = this.cursor;
             this.onValueChange();
         }
     }
 
-    public void deleteText(int i) {
+    public void deleteText(int length) {
         if (!this.hasSelection()) {
-            this.selectCursor = Mth.clamp(this.cursor + i, 0, this.value.length());
+            this.selectCursor = Mth.clamp(this.cursor + length, 0, this.value.length());
         }
 
         this.insertText("");
@@ -92,8 +93,8 @@ public class MultilineTextField {
         return this.cursor;
     }
 
-    public void setSelecting(boolean bl) {
-        this.selecting = bl;
+    public void setSelecting(boolean selecting) {
+        this.selecting = selecting;
     }
 
     public MultilineTextField.StringView getSelected() {
@@ -324,14 +325,14 @@ public class MultilineTextField {
         return new MultilineTextField.StringView(i, this.getWordEndPosition(i));
     }
 
-    private int getWordEndPosition(int i) {
-        int j = i;
+    private int getWordEndPosition(int cursor) {
+        int i = cursor;
 
-        while (j < this.value.length() && !Character.isWhitespace(this.value.charAt(j))) {
-            j++;
+        while (i < this.value.length() && !Character.isWhitespace(this.value.charAt(i))) {
+            i++;
         }
 
-        return j;
+        return i;
     }
 
     private void onValueChange() {
@@ -358,12 +359,12 @@ public class MultilineTextField {
         return this.hasCharacterLimit() ? StringUtil.truncateStringIfNecessary(fullText, this.characterLimit, false) : fullText;
     }
 
-    private String truncateInsertionText(String string) {
+    private String truncateInsertionText(String text) {
         if (this.hasCharacterLimit()) {
             int i = this.characterLimit - this.value.length();
-            return StringUtil.truncateStringIfNecessary(string, i, false);
+            return StringUtil.truncateStringIfNecessary(text, i, false);
         } else {
-            return string;
+            return text;
         }
     }
 

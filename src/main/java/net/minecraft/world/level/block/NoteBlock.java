@@ -3,16 +3,21 @@ package net.minecraft.world.level.block;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -28,15 +33,31 @@ public class NoteBlock extends Block {
     public static final EnumProperty<NoteBlockInstrument> INSTRUMENT = BlockStateProperties.NOTEBLOCK_INSTRUMENT;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final IntegerProperty NOTE = BlockStateProperties.NOTE;
+    public static final int NOTE_VOLUME = 3;
 
     public NoteBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(INSTRUMENT, NoteBlockInstrument.HARP).setValue(NOTE, 0).setValue(POWERED, false));
     }
 
+    private static boolean isFeatureFlagEnabled(LevelAccessor level) {
+        return level.enabledFeatures().contains(FeatureFlags.UPDATE_1_20);
+    }
+
+    private BlockState setInstrument(LevelAccessor level, BlockPos pos, BlockState state) {
+        if (isFeatureFlagEnabled(level)) {
+            BlockState blockState = level.getBlockState(pos.above());
+            return state.setValue(
+                INSTRUMENT, NoteBlockInstrument.byStateAbove(blockState).orElseGet(() -> NoteBlockInstrument.byStateBelow(level.getBlockState(pos.below())))
+            );
+        } else {
+            return state.setValue(INSTRUMENT, NoteBlockInstrument.byStateBelow(level.getBlockState(pos.below())));
+        }
+    }
+
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return this.defaultBlockState().setValue(INSTRUMENT, NoteBlockInstrument.byState(context.getLevel().getBlockState(context.getClickedPos().below())));
+        return this.setInstrument(context.getLevel(), context.getClickedPos(), this.defaultBlockState());
     }
 
     /**
@@ -46,9 +67,8 @@ public class NoteBlock extends Block {
      */
     @Override
     public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level, BlockPos currentPos, BlockPos facingPos) {
-        return facing == Direction.DOWN
-            ? state.setValue(INSTRUMENT, NoteBlockInstrument.byState(facingState))
-            : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
+        boolean bl = isFeatureFlagEnabled(level) ? facing.getAxis() == Direction.Axis.Y : facing == Direction.DOWN;
+        return bl ? this.setInstrument(level, currentPos, state) : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
     }
 
     @Override
@@ -56,15 +76,15 @@ public class NoteBlock extends Block {
         boolean bl = level.hasNeighborSignal(pos);
         if (bl != state.getValue(POWERED)) {
             if (bl) {
-                this.playNote(null, level, pos);
+                this.playNote(null, state, level, pos);
             }
 
             level.setBlock(pos, state.setValue(POWERED, bl), 3);
         }
     }
 
-    private void playNote(@Nullable Entity entity, Level level, BlockPos pos) {
-        if (level.getBlockState(pos.above()).isAir()) {
+    private void playNote(@Nullable Entity entity, BlockState state, Level level, BlockPos pos) {
+        if (!state.getValue(INSTRUMENT).requiresAirAbove() || level.getBlockState(pos.above()).isAir()) {
             level.blockEvent(pos, this, 0, 0);
             level.gameEvent(entity, GameEvent.NOTE_BLOCK_PLAY, pos);
         }
@@ -78,7 +98,7 @@ public class NoteBlock extends Block {
 
         state = state.cycle(NOTE);
         level.setBlock(pos, state, 3);
-        this.playNote(player, level, pos);
+        this.playNote(player, state, level, pos);
         player.awardStat(Stats.TUNE_NOTEBLOCK);
         return InteractionResult.CONSUME;
     }
@@ -86,7 +106,7 @@ public class NoteBlock extends Block {
     @Override
     public void attack(BlockState state, Level level, BlockPos pos, Player player) {
         if (!level.isClientSide) {
-            this.playNote(player, level, pos);
+            this.playNote(player, state, level, pos);
             player.awardStat(Stats.PLAY_NOTEBLOCK);
         }
     }
@@ -97,11 +117,35 @@ public class NoteBlock extends Block {
      */
     @Override
     public boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
-        int i = state.getValue(NOTE);
-        float f = (float)Math.pow(2.0, (i - 12) / 12.0);
-        level.playSound(null, pos, state.getValue(INSTRUMENT).getSoundEvent(), SoundSource.RECORDS, 3.0F, f);
-        level.addParticle(ParticleTypes.NOTE, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, i / 24.0, 0.0, 0.0);
+        NoteBlockInstrument noteBlockInstrument = state.getValue(INSTRUMENT);
+        float f;
+        if (noteBlockInstrument.isTunable()) {
+            int i = state.getValue(NOTE);
+            f = (float)Math.pow(2.0, (i - 12) / 12.0);
+            level.addParticle(ParticleTypes.NOTE, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, i / 24.0, 0.0, 0.0);
+        } else {
+            f = 1.0F;
+        }
+
+        Holder<SoundEvent> holder;
+        if (noteBlockInstrument.hasCustomSound()) {
+            ResourceLocation resourceLocation = this.getCustomSoundId(level, pos);
+            if (resourceLocation == null) {
+                return false;
+            }
+
+            holder = Holder.direct(SoundEvent.createVariableRangeEvent(resourceLocation));
+        } else {
+            holder = noteBlockInstrument.getSoundEvent();
+        }
+
+        level.playSeededSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, holder, SoundSource.RECORDS, 3.0F, f, level.random.nextLong());
         return true;
+    }
+
+    @Nullable
+    private ResourceLocation getCustomSoundId(Level level, BlockPos pos) {
+        return level.getBlockEntity(pos.above()) instanceof SkullBlockEntity skullBlockEntity ? skullBlockEntity.getNoteBlockSound() : null;
     }
 
     @Override

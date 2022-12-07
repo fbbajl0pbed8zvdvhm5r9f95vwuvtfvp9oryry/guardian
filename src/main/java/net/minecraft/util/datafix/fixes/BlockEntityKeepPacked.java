@@ -10,8 +10,8 @@ public class BlockEntityKeepPacked extends NamedEntityFix {
         super(outputSchema, changesType, "BlockEntityKeepPacked", References.BLOCK_ENTITY, "DUMMY");
     }
 
-    private static Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        return dynamic.set("keepPacked", dynamic.createBoolean(true));
+    private static Dynamic<?> fixTag(Dynamic<?> tag) {
+        return tag.set("keepPacked", tag.createBoolean(true));
     }
 
     @Override

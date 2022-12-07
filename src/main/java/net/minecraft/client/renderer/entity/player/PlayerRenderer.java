@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity.player;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.HumanoidModel;
@@ -166,7 +166,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
                     buffer,
                     packedLight
                 );
-                matrixStack.translate(0.0, 9.0F * 1.15F * 0.025F, 0.0);
+                matrixStack.translate(0.0F, 9.0F * 1.15F * 0.025F, 0.0F);
             }
         }
 
@@ -206,7 +206,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             float g = entityLiving.getFallFlyingTicks() + partialTicks;
             float h = Mth.clamp(g * g / 100.0F, 0.0F, 1.0F);
             if (!entityLiving.isAutoSpinAttack()) {
-                matrixStack.mulPose(Vector3f.XP.rotationDegrees(h * (-90.0F - entityLiving.getXRot())));
+                matrixStack.mulPose(Axis.XP.rotationDegrees(h * (-90.0F - entityLiving.getXRot())));
             }
 
             Vec3 vec3 = entityLiving.getViewVector(partialTicks);
@@ -216,15 +216,15 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             if (d > 0.0 && e > 0.0) {
                 double i = (vec32.x * vec3.x + vec32.z * vec3.z) / Math.sqrt(d * e);
                 double j = vec32.x * vec3.z - vec32.z * vec3.x;
-                matrixStack.mulPose(Vector3f.YP.rotation((float)(Math.signum(j) * Math.acos(i))));
+                matrixStack.mulPose(Axis.YP.rotation((float)(Math.signum(j) * Math.acos(i))));
             }
         } else if (f > 0.0F) {
             super.setupRotations(entityLiving, matrixStack, ageInTicks, rotationYaw, partialTicks);
             float k = entityLiving.isInWater() ? -90.0F - entityLiving.getXRot() : -90.0F;
             float l = Mth.lerp(f, 0.0F, k);
-            matrixStack.mulPose(Vector3f.XP.rotationDegrees(l));
+            matrixStack.mulPose(Axis.XP.rotationDegrees(l));
             if (entityLiving.isVisuallySwimming()) {
-                matrixStack.translate(0.0, -1.0, 0.3F);
+                matrixStack.translate(0.0F, -1.0F, 0.3F);
             }
         } else {
             super.setupRotations(entityLiving, matrixStack, ageInTicks, rotationYaw, partialTicks);

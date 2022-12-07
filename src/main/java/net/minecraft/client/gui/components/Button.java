@@ -1,30 +1,30 @@
 package net.minecraft.client.gui.components;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.function.Consumer;
+import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 @Environment(EnvType.CLIENT)
 public class Button extends AbstractButton {
-    public static final Button.OnTooltip NO_TOOLTIP = (button, poseStack, mouseX, mouseY) -> {};
     public static final int SMALL_WIDTH = 120;
     public static final int DEFAULT_WIDTH = 150;
     public static final int DEFAULT_HEIGHT = 20;
+    protected static final Button.CreateNarration DEFAULT_NARRATION = supplier -> supplier.get();
     protected final Button.OnPress onPress;
-    protected final Button.OnTooltip onTooltip;
+    protected final Button.CreateNarration createNarration;
 
-    public Button(int x, int y, int width, int height, Component message, Button.OnPress onPress) {
-        this(x, y, width, height, message, onPress, NO_TOOLTIP);
+    public static Button.Builder builder(Component message, Button.OnPress onPress) {
+        return new Button.Builder(message, onPress);
     }
 
-    public Button(int x, int y, int width, int height, Component message, Button.OnPress onPress, Button.OnTooltip onTooltip) {
+    protected Button(int x, int y, int width, int height, Component message, Button.OnPress onPress, Button.CreateNarration createNarration) {
         super(x, y, width, height, message);
         this.onPress = onPress;
-        this.onTooltip = onTooltip;
+        this.createNarration = createNarration;
     }
 
     @Override
@@ -33,35 +33,78 @@ public class Button extends AbstractButton {
     }
 
     @Override
-    public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        super.renderButton(poseStack, mouseX, mouseY, partialTick);
-        if (this.isHoveredOrFocused()) {
-            this.renderToolTip(poseStack, mouseX, mouseY);
+    protected MutableComponent createNarrationMessage() {
+        return this.createNarration.createNarrationMessage(() -> super.createNarrationMessage());
+    }
+
+    @Override
+    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
+        this.defaultButtonNarrationText(narrationElementOutput);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Builder {
+        private final Component message;
+        private final Button.OnPress onPress;
+        @Nullable
+        private Tooltip tooltip;
+        private int x;
+        private int y;
+        private int width = 150;
+        private int height = 20;
+        private Button.CreateNarration createNarration = Button.DEFAULT_NARRATION;
+
+        public Builder(Component message, Button.OnPress onPress) {
+            this.message = message;
+            this.onPress = onPress;
+        }
+
+        public Button.Builder pos(int x, int y) {
+            this.x = x;
+            this.y = y;
+            return this;
+        }
+
+        public Button.Builder width(int width) {
+            this.width = width;
+            return this;
+        }
+
+        public Button.Builder size(int width, int height) {
+            this.width = width;
+            this.height = height;
+            return this;
+        }
+
+        public Button.Builder bounds(int x, int y, int width, int height) {
+            return this.pos(x, y).size(width, height);
+        }
+
+        public Button.Builder tooltip(@Nullable Tooltip tooltip) {
+            this.tooltip = tooltip;
+            return this;
+        }
+
+        public Button.Builder createNarration(Button.CreateNarration createNarration) {
+            this.createNarration = createNarration;
+            return this;
+        }
+
+        public Button build() {
+            Button button = new Button(this.x, this.y, this.width, this.height, this.message, this.onPress, this.createNarration);
+            button.setTooltip(this.tooltip);
+            return button;
         }
     }
 
-    @Override
-    public void renderToolTip(PoseStack poseStack, int mouseX, int mouseY) {
-        this.onTooltip.onTooltip(this, poseStack, mouseX, mouseY);
-    }
-
-    @Override
-    public void updateNarration(NarrationElementOutput narrationElementOutput) {
-        this.defaultButtonNarrationText(narrationElementOutput);
-        this.onTooltip.narrateTooltip(contents -> narrationElementOutput.add(NarratedElementType.HINT, contents));
+    @Environment(EnvType.CLIENT)
+    public interface CreateNarration {
+        MutableComponent createNarrationMessage(Supplier<MutableComponent> supplier);
     }
 
     @Environment(EnvType.CLIENT)
     public interface OnPress {
         void onPress(Button button);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public interface OnTooltip {
-        void onTooltip(Button button, PoseStack poseStack, int mouseX, int mouseY);
-
-        default void narrateTooltip(Consumer<Component> contents) {
-        }
     }
 }
 

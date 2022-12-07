@@ -29,8 +29,8 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
     }
 
     @Override
-    protected void randomizeAttributes(RandomSource randomSource) {
-        this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(this.generateRandomMaxHealth(randomSource));
+    protected void randomizeAttributes(RandomSource random) {
+        this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(this.generateRandomMaxHealth(random));
     }
 
     @Override
@@ -153,51 +153,39 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
-        ItemStack itemStack = player.getItemInHand(hand);
-        if (!this.isBaby()) {
-            if (this.isTamed() && player.isSecondaryUseActive()) {
-                this.openCustomInventoryScreen(player);
-                return InteractionResult.sidedSuccess(this.level.isClientSide);
-            }
-
-            if (this.isVehicle()) {
-                return super.mobInteract(player, hand);
-            }
-        }
-
-        if (!itemStack.isEmpty()) {
-            if (this.isFood(itemStack)) {
-                return this.fedFood(player, itemStack);
-            }
-
-            if (!this.isTamed()) {
-                this.makeMad();
-                return InteractionResult.sidedSuccess(this.level.isClientSide);
-            }
-
-            if (!this.hasChest() && itemStack.is(Blocks.CHEST.asItem())) {
-                this.setChest(true);
-                this.playChestEquipsSound();
-                if (!player.getAbilities().instabuild) {
-                    itemStack.shrink(1);
+        boolean bl = !this.isBaby() && this.isTamed() && player.isSecondaryUseActive();
+        if (!this.isVehicle() && !bl) {
+            ItemStack itemStack = player.getItemInHand(hand);
+            if (!itemStack.isEmpty()) {
+                if (this.isFood(itemStack)) {
+                    return this.fedFood(player, itemStack);
                 }
 
-                this.createInventory();
-                return InteractionResult.sidedSuccess(this.level.isClientSide);
+                if (!this.isTamed()) {
+                    this.makeMad();
+                    return InteractionResult.sidedSuccess(this.level.isClientSide);
+                }
+
+                if (!this.hasChest() && itemStack.is(Items.CHEST)) {
+                    this.equipChest(player, itemStack);
+                    return InteractionResult.sidedSuccess(this.level.isClientSide);
+                }
             }
 
-            if (!this.isBaby() && !this.isSaddled() && itemStack.is(Items.SADDLE)) {
-                this.openCustomInventoryScreen(player);
-                return InteractionResult.sidedSuccess(this.level.isClientSide);
-            }
-        }
-
-        if (this.isBaby()) {
+            return super.mobInteract(player, hand);
+        } else {
             return super.mobInteract(player, hand);
         }
+    }
 
-        this.doPlayerRide(player);
-        return InteractionResult.sidedSuccess(this.level.isClientSide);
+    private void equipChest(Player player, ItemStack itemStack) {
+        this.setChest(true);
+        this.playChestEquipsSound();
+        if (!player.getAbilities().instabuild) {
+            itemStack.shrink(1);
+        }
+
+        this.createInventory();
     }
 
     protected void playChestEquipsSound() {

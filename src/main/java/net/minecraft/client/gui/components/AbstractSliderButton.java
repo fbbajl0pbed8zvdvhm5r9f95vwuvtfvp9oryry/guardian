@@ -32,7 +32,7 @@ public abstract class AbstractSliderButton extends AbstractWidget {
     }
 
     @Override
-    public void updateNarration(NarrationElementOutput narrationElementOutput) {
+    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
         narrationElementOutput.add(NarratedElementType.TITLE, this.createNarrationMessage());
         if (this.active) {
             if (this.isFocused()) {
@@ -48,8 +48,8 @@ public abstract class AbstractSliderButton extends AbstractWidget {
         RenderSystem.setShaderTexture(0, WIDGETS_LOCATION);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         int i = (this.isHoveredOrFocused() ? 2 : 1) * 20;
-        this.blit(poseStack, this.x + (int)(this.value * (this.width - 8)), this.y, 0, 46 + i, 4, 20);
-        this.blit(poseStack, this.x + (int)(this.value * (this.width - 8)) + 4, this.y, 196, 46 + i, 4, 20);
+        this.blit(poseStack, this.getX() + (int)(this.value * (this.width - 8)), this.getY(), 0, 46 + i, 4, 20);
+        this.blit(poseStack, this.getX() + (int)(this.value * (this.width - 8)) + 4, this.getY(), 196, 46 + i, 4, 20);
     }
 
     @Override
@@ -69,7 +69,7 @@ public abstract class AbstractSliderButton extends AbstractWidget {
     }
 
     private void setValueFromMouse(double mouseX) {
-        this.setValue((mouseX - (this.x + 4)) / (this.width - 8));
+        this.setValue((mouseX - (this.getX() + 4)) / (this.width - 8));
     }
 
     private void setValue(double value) {

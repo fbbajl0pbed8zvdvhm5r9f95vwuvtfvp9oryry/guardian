@@ -1,40 +1,95 @@
 package net.minecraft.client.gui.screens.worldselection;
 
-import com.mojang.serialization.Lifecycle;
 import java.util.function.BiFunction;
 import java.util.function.UnaryOperator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.core.LayeredRegistryAccess;
+import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.ReloadableServerResources;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.levelgen.WorldOptions;
 
 @Environment(EnvType.CLIENT)
 public record WorldCreationContext(
-    WorldGenSettings worldGenSettings, Lifecycle worldSettingsStability, RegistryAccess.Frozen registryAccess, ReloadableServerResources dataPackResources
+    WorldOptions options,
+    Registry<LevelStem> datapackDimensions,
+    WorldDimensions selectedDimensions,
+    LayeredRegistryAccess<RegistryLayer> worldgenRegistries,
+    ReloadableServerResources dataPackResources,
+    WorldDataConfiguration dataConfiguration
 ) {
-    public WorldCreationContext withSettings(WorldGenSettings worldGenSettings) {
-        return new WorldCreationContext(worldGenSettings, this.worldSettingsStability, this.registryAccess, this.dataPackResources);
+    public WorldCreationContext(
+        WorldGenSettings worldGenSettings,
+        LayeredRegistryAccess<RegistryLayer> worldGenRegistries,
+        ReloadableServerResources dataPackResources,
+        WorldDataConfiguration dataConfiguration
+    ) {
+        this(worldGenSettings.options(), worldGenSettings.dimensions(), worldGenRegistries, dataPackResources, dataConfiguration);
     }
 
-    public WorldCreationContext withSettings(WorldCreationContext.SimpleUpdater simpleUpdater) {
-        WorldGenSettings worldGenSettings = simpleUpdater.apply(this.worldGenSettings);
-        return this.withSettings(worldGenSettings);
+    public WorldCreationContext(
+        WorldOptions options,
+        WorldDimensions selectedDimensions,
+        LayeredRegistryAccess<RegistryLayer> worldGenRegistries,
+        ReloadableServerResources dataPackResources,
+        WorldDataConfiguration dataConfiguration
+    ) {
+        this(
+            options,
+            worldGenRegistries.getLayer(RegistryLayer.DIMENSIONS).registryOrThrow(Registries.LEVEL_STEM),
+            selectedDimensions,
+            worldGenRegistries.replaceFrom(RegistryLayer.DIMENSIONS),
+            dataPackResources,
+            dataConfiguration
+        );
     }
 
-    public WorldCreationContext withSettings(WorldCreationContext.Updater updater) {
-        WorldGenSettings worldGenSettings = updater.apply(this.registryAccess, this.worldGenSettings);
-        return this.withSettings(worldGenSettings);
+    public WorldCreationContext withSettings(WorldOptions options, WorldDimensions selectedDimensions) {
+        return new WorldCreationContext(
+            options, this.datapackDimensions, selectedDimensions, this.worldgenRegistries, this.dataPackResources, this.dataConfiguration
+        );
+    }
+
+    public WorldCreationContext withOptions(WorldCreationContext.OptionsModifier optionsModifier) {
+        return new WorldCreationContext(
+            optionsModifier.apply(this.options),
+            this.datapackDimensions,
+            this.selectedDimensions,
+            this.worldgenRegistries,
+            this.dataPackResources,
+            this.dataConfiguration
+        );
+    }
+
+    public WorldCreationContext withDimensions(WorldCreationContext.DimensionsUpdater dimensionsUpdater) {
+        return new WorldCreationContext(
+            this.options,
+            this.datapackDimensions,
+            dimensionsUpdater.apply(this.worldgenLoadContext(), this.selectedDimensions),
+            this.worldgenRegistries,
+            this.dataPackResources,
+            this.dataConfiguration
+        );
+    }
+
+    public RegistryAccess.Frozen worldgenLoadContext() {
+        return this.worldgenRegistries.compositeAccess();
     }
 
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
-    public interface SimpleUpdater extends UnaryOperator<WorldGenSettings> {
+    public interface DimensionsUpdater extends BiFunction<RegistryAccess.Frozen, WorldDimensions, WorldDimensions> {
     }
 
-    @FunctionalInterface
     @Environment(EnvType.CLIENT)
-    public interface Updater extends BiFunction<RegistryAccess.Frozen, WorldGenSettings, WorldGenSettings> {
+    public interface OptionsModifier extends UnaryOperator<WorldOptions> {
     }
 }
 

@@ -16,6 +16,7 @@ import java.util.Optional;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class ItemStackSpawnEggFix extends DataFix {
+    private final String itemType;
     private static final Map<String, String> MAP = DataFixUtils.make(Maps.newHashMap(), map -> {
         map.put("minecraft:bat", "minecraft:bat_spawn_egg");
         map.put("minecraft:blaze", "minecraft:blaze_spawn_egg");
@@ -25,6 +26,7 @@ public class ItemStackSpawnEggFix extends DataFix {
         map.put("minecraft:creeper", "minecraft:creeper_spawn_egg");
         map.put("minecraft:donkey", "minecraft:donkey_spawn_egg");
         map.put("minecraft:elder_guardian", "minecraft:elder_guardian_spawn_egg");
+        map.put("minecraft:ender_dragon", "minecraft:ender_dragon_spawn_egg");
         map.put("minecraft:enderman", "minecraft:enderman_spawn_egg");
         map.put("minecraft:endermite", "minecraft:endermite_spawn_egg");
         map.put("minecraft:evocation_illager", "minecraft:evocation_illager_spawn_egg");
@@ -32,6 +34,7 @@ public class ItemStackSpawnEggFix extends DataFix {
         map.put("minecraft:guardian", "minecraft:guardian_spawn_egg");
         map.put("minecraft:horse", "minecraft:horse_spawn_egg");
         map.put("minecraft:husk", "minecraft:husk_spawn_egg");
+        map.put("minecraft:iron_golem", "minecraft:iron_golem_spawn_egg");
         map.put("minecraft:llama", "minecraft:llama_spawn_egg");
         map.put("minecraft:magma_cube", "minecraft:magma_cube_spawn_egg");
         map.put("minecraft:mooshroom", "minecraft:mooshroom_spawn_egg");
@@ -48,6 +51,7 @@ public class ItemStackSpawnEggFix extends DataFix {
         map.put("minecraft:skeleton", "minecraft:skeleton_spawn_egg");
         map.put("minecraft:skeleton_horse", "minecraft:skeleton_horse_spawn_egg");
         map.put("minecraft:slime", "minecraft:slime_spawn_egg");
+        map.put("minecraft:snow_golem", "minecraft:snow_golem_spawn_egg");
         map.put("minecraft:spider", "minecraft:spider_spawn_egg");
         map.put("minecraft:squid", "minecraft:squid_spawn_egg");
         map.put("minecraft:stray", "minecraft:stray_spawn_egg");
@@ -56,6 +60,7 @@ public class ItemStackSpawnEggFix extends DataFix {
         map.put("minecraft:villager", "minecraft:villager_spawn_egg");
         map.put("minecraft:vindication_illager", "minecraft:vindication_illager_spawn_egg");
         map.put("minecraft:witch", "minecraft:witch_spawn_egg");
+        map.put("minecraft:wither", "minecraft:wither_spawn_egg");
         map.put("minecraft:wither_skeleton", "minecraft:wither_skeleton_spawn_egg");
         map.put("minecraft:wolf", "minecraft:wolf_spawn_egg");
         map.put("minecraft:zombie", "minecraft:zombie_spawn_egg");
@@ -64,8 +69,9 @@ public class ItemStackSpawnEggFix extends DataFix {
         map.put("minecraft:zombie_villager", "minecraft:zombie_villager_spawn_egg");
     });
 
-    public ItemStackSpawnEggFix(Schema outputSchema, boolean changesType) {
+    public ItemStackSpawnEggFix(Schema outputSchema, boolean changesType, String itemType) {
         super(outputSchema, changesType);
+        this.itemType = itemType;
     }
 
     @Override
@@ -75,9 +81,9 @@ public class ItemStackSpawnEggFix extends DataFix {
         OpticFinder<String> opticFinder2 = DSL.fieldFinder("id", NamespacedSchema.namespacedString());
         OpticFinder<?> opticFinder3 = type.findField("tag");
         OpticFinder<?> opticFinder4 = opticFinder3.type().findField("EntityTag");
-        return this.fixTypeEverywhereTyped("ItemInstanceSpawnEggFix", type, typed -> {
+        return this.fixTypeEverywhereTyped("ItemInstanceSpawnEggFix" + this.getOutputSchema().getVersionKey(), type, typed -> {
             Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
-            if (optional.isPresent() && Objects.equals(optional.get().getSecond(), "minecraft:spawn_egg")) {
+            if (optional.isPresent() && Objects.equals(optional.get().getSecond(), this.itemType)) {
                 Typed<?> typed2 = typed.getOrCreateTyped(opticFinder3);
                 Typed<?> typed3 = typed2.getOrCreateTyped(opticFinder4);
                 Optional<String> optional2 = typed3.getOptional(opticFinder2);

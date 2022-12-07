@@ -5,7 +5,7 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
@@ -33,7 +33,10 @@ public abstract class CoralFeature extends Feature<NoneFeatureConfiguration> {
         RandomSource randomSource = context.random();
         WorldGenLevel worldGenLevel = context.level();
         BlockPos blockPos = context.origin();
-        Optional<Block> optional = Registry.BLOCK.getTag(BlockTags.CORAL_BLOCKS).flatMap(named -> named.getRandomElement(randomSource)).map(Holder::value);
+        Optional<Block> optional = BuiltInRegistries.BLOCK
+            .getTag(BlockTags.CORAL_BLOCKS)
+            .flatMap(named -> named.getRandomElement(randomSource))
+            .map(Holder::value);
         return optional.isEmpty() ? false : this.placeFeature(worldGenLevel, randomSource, blockPos, optional.get().defaultBlockState());
     }
 
@@ -45,7 +48,7 @@ public abstract class CoralFeature extends Feature<NoneFeatureConfiguration> {
         if ((blockState.is(Blocks.WATER) || blockState.is(BlockTags.CORALS)) && level.getBlockState(blockPos).is(Blocks.WATER)) {
             level.setBlock(pos, state, 3);
             if (random.nextFloat() < 0.25F) {
-                Registry.BLOCK
+                BuiltInRegistries.BLOCK
                     .getTag(BlockTags.CORALS)
                     .flatMap(named -> named.getRandomElement(random))
                     .map(Holder::value)
@@ -58,14 +61,18 @@ public abstract class CoralFeature extends Feature<NoneFeatureConfiguration> {
                 if (random.nextFloat() < 0.2F) {
                     BlockPos blockPos2 = pos.relative(direction);
                     if (level.getBlockState(blockPos2).is(Blocks.WATER)) {
-                        Registry.BLOCK.getTag(BlockTags.WALL_CORALS).flatMap(named -> named.getRandomElement(random)).map(Holder::value).ifPresent(block -> {
-                            BlockState blockStatex = block.defaultBlockState();
-                            if (blockStatex.hasProperty(BaseCoralWallFanBlock.FACING)) {
-                                blockStatex = blockStatex.setValue(BaseCoralWallFanBlock.FACING, direction);
-                            }
+                        BuiltInRegistries.BLOCK
+                            .getTag(BlockTags.WALL_CORALS)
+                            .flatMap(named -> named.getRandomElement(random))
+                            .map(Holder::value)
+                            .ifPresent(block -> {
+                                BlockState blockStatex = block.defaultBlockState();
+                                if (blockStatex.hasProperty(BaseCoralWallFanBlock.FACING)) {
+                                    blockStatex = blockStatex.setValue(BaseCoralWallFanBlock.FACING, direction);
+                                }
 
-                            level.setBlock(blockPos2, blockStatex, 2);
-                        });
+                                level.setBlock(blockPos2, blockStatex, 2);
+                            });
                     }
                 }
             }

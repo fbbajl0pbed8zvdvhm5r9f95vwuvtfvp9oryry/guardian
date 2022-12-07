@@ -54,14 +54,13 @@ public class BlockEntitySignTextStrictJsonFix extends NamedEntityFix {
         super(outputSchema, changesType, "BlockEntitySignTextStrictJsonFix", References.BLOCK_ENTITY, "Sign");
     }
 
-    private Dynamic<?> updateLine(Dynamic<?> dynamic, String string) {
-        String string2 = dynamic.get(string).asString("");
+    private Dynamic<?> updateLine(Dynamic<?> dynamic, String key) {
+        String string = dynamic.get(key).asString("");
         Component component = null;
-        if (!"null".equals(string2) && !StringUtils.isEmpty(string2)) {
-            if (string2.charAt(0) == '"' && string2.charAt(string2.length() - 1) == '"'
-                || string2.charAt(0) == '{' && string2.charAt(string2.length() - 1) == '}') {
+        if (!"null".equals(string) && !StringUtils.isEmpty(string)) {
+            if (string.charAt(0) == '"' && string.charAt(string.length() - 1) == '"' || string.charAt(0) == '{' && string.charAt(string.length() - 1) == '}') {
                 try {
-                    component = GsonHelper.fromJson(GSON, string2, Component.class, true);
+                    component = GsonHelper.fromNullableJson(GSON, string, Component.class, true);
                     if (component == null) {
                         component = CommonComponents.EMPTY;
                     }
@@ -70,29 +69,29 @@ public class BlockEntitySignTextStrictJsonFix extends NamedEntityFix {
 
                 if (component == null) {
                     try {
-                        component = Component.Serializer.fromJson(string2);
+                        component = Component.Serializer.fromJson(string);
                     } catch (Exception var7) {
                     }
                 }
 
                 if (component == null) {
                     try {
-                        component = Component.Serializer.fromJsonLenient(string2);
+                        component = Component.Serializer.fromJsonLenient(string);
                     } catch (Exception var6) {
                     }
                 }
 
                 if (component == null) {
-                    component = Component.literal(string2);
+                    component = Component.literal(string);
                 }
             } else {
-                component = Component.literal(string2);
+                component = Component.literal(string);
             }
         } else {
             component = CommonComponents.EMPTY;
         }
 
-        return dynamic.set(string, dynamic.createString(Component.Serializer.toJson(component)));
+        return dynamic.set(key, dynamic.createString(Component.Serializer.toJson(component)));
     }
 
     @Override

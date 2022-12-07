@@ -1,31 +1,39 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import com.google.common.collect.ImmutableMap;
+import java.util.List;
+import java.util.Optional;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 
-public class PoiCompetitorScan extends Behavior<Villager> {
-    final VillagerProfession profession;
-
-    public PoiCompetitorScan(VillagerProfession profession) {
-        super(ImmutableMap.of(MemoryModuleType.JOB_SITE, MemoryStatus.VALUE_PRESENT, MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryStatus.VALUE_PRESENT));
-        this.profession = profession;
-    }
-
-    protected void start(ServerLevel level, Villager entity, long gameTime) {
-        GlobalPos globalPos = entity.getBrain().getMemory(MemoryModuleType.JOB_SITE).get();
-        level.getPoiManager()
-            .getType(globalPos.pos())
-            .ifPresent(
-                holder -> BehaviorUtils.getNearbyVillagersWithCondition(entity, villager -> this.competesForSameJobsite(globalPos, holder, villager))
-                    .reduce(entity, PoiCompetitorScan::selectWinner)
-            );
+public class PoiCompetitorScan {
+    public static BehaviorControl<Villager> create() {
+        return BehaviorBuilder.create(
+            instance -> instance.group(instance.present(MemoryModuleType.JOB_SITE), instance.present(MemoryModuleType.NEAREST_LIVING_ENTITIES))
+                .apply(
+                    instance,
+                    (jobSite, nearestLivingEntities) -> (level, villager, gameTime) -> {
+                        GlobalPos globalPos = instance.get(jobSite);
+                        level.getPoiManager()
+                            .getType(globalPos.pos())
+                            .ifPresent(
+                                poi -> instance.<List<LivingEntity>>get(nearestLivingEntities)
+                                    .stream()
+                                    .filter(entity -> entity instanceof Villager && entity != villager)
+                                    .map(entity -> (Villager)entity)
+                                    .filter(LivingEntity::isAlive)
+                                    .filter(v -> competesForSameJobsite(globalPos, poi, v))
+                                    .reduce(villager, PoiCompetitorScan::selectWinner)
+                            );
+                        return true;
+                    }
+                )
+        );
     }
 
     private static Villager selectWinner(Villager villagerA, Villager villagerB) {
@@ -43,18 +51,13 @@ public class PoiCompetitorScan extends Behavior<Villager> {
         return villager;
     }
 
-    private boolean competesForSameJobsite(GlobalPos jobSitePos, Holder<PoiType> poiType, Villager villager) {
-        return this.hasJobSite(villager)
-            && jobSitePos.equals(villager.getBrain().getMemory(MemoryModuleType.JOB_SITE).get())
-            && this.hasMatchingProfession(poiType, villager.getVillagerData().getProfession());
+    private static boolean competesForSameJobsite(GlobalPos jobSitePos, Holder<PoiType> poi, Villager poiType) {
+        Optional<GlobalPos> optional = poiType.getBrain().getMemory(MemoryModuleType.JOB_SITE);
+        return optional.isPresent() && jobSitePos.equals(optional.get()) && hasMatchingProfession(poi, poiType.getVillagerData().getProfession());
     }
 
-    private boolean hasMatchingProfession(Holder<PoiType> poiType, VillagerProfession profession) {
-        return profession.heldJobSite().test(poiType);
-    }
-
-    private boolean hasJobSite(Villager villager) {
-        return villager.getBrain().getMemory(MemoryModuleType.JOB_SITE).isPresent();
+    private static boolean hasMatchingProfession(Holder<PoiType> poi, VillagerProfession poiType) {
+        return poiType.heldJobSite().test(poi);
     }
 }
 

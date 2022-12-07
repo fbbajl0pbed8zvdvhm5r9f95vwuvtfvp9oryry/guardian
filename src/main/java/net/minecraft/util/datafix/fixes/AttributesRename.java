@@ -53,8 +53,8 @@ public class AttributesRename extends DataFix {
         return DataFixUtils.orElse(dynamic.asString().result().map(string -> RENAMES.getOrDefault(string, string)).map(dynamic::createString), dynamic);
     }
 
-    private static Typed<?> fixItemStackTag(Typed<?> typed) {
-        return typed.update(
+    private static Typed<?> fixItemStackTag(Typed<?> itemStackTag) {
+        return itemStackTag.update(
             DSL.remainderFinder(),
             dynamic -> dynamic.update(
                 "AttributeModifiers",
@@ -69,8 +69,8 @@ public class AttributesRename extends DataFix {
         );
     }
 
-    private static Typed<?> fixEntity(Typed<?> typed) {
-        return typed.update(
+    private static Typed<?> fixEntity(Typed<?> entityTag) {
+        return entityTag.update(
             DSL.remainderFinder(),
             dynamic -> dynamic.update(
                 "Attributes",

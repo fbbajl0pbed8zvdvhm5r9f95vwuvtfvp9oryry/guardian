@@ -17,49 +17,57 @@ public class MipmapGenerator {
     private MipmapGenerator() {
     }
 
-    public static NativeImage[] generateMipLevels(NativeImage image, int mipLevel) {
+    public static NativeImage[] generateMipLevels(NativeImage[] images, int mipLevel) {
+        if (mipLevel + 1 <= images.length) {
+            return images;
+        }
+
         NativeImage[] nativeImages = new NativeImage[mipLevel + 1];
-        nativeImages[0] = image;
-        if (mipLevel > 0) {
-            boolean bl = false;
+        nativeImages[0] = images[0];
+        boolean bl = hasTransparentPixel(nativeImages[0]);
 
-            label51:
-            for (int i = 0; i < image.getWidth(); i++) {
-                for (int j = 0; j < image.getHeight(); j++) {
-                    if (image.getPixelRGBA(i, j) >> 24 == 0) {
-                        bl = true;
-                        break label51;
-                    }
-                }
-            }
-
-            for (int k = 1; k <= mipLevel; k++) {
-                NativeImage nativeImage = nativeImages[k - 1];
+        for (int i = 1; i <= mipLevel; i++) {
+            if (i < images.length) {
+                nativeImages[i] = images[i];
+            } else {
+                NativeImage nativeImage = nativeImages[i - 1];
                 NativeImage nativeImage2 = new NativeImage(nativeImage.getWidth() >> 1, nativeImage.getHeight() >> 1, false);
-                int l = nativeImage2.getWidth();
-                int m = nativeImage2.getHeight();
+                int j = nativeImage2.getWidth();
+                int k = nativeImage2.getHeight();
 
-                for (int n = 0; n < l; n++) {
-                    for (int o = 0; o < m; o++) {
+                for (int l = 0; l < j; l++) {
+                    for (int m = 0; m < k; m++) {
                         nativeImage2.setPixelRGBA(
-                            n,
-                            o,
+                            l,
+                            m,
                             alphaBlend(
-                                nativeImage.getPixelRGBA(n * 2 + 0, o * 2 + 0),
-                                nativeImage.getPixelRGBA(n * 2 + 1, o * 2 + 0),
-                                nativeImage.getPixelRGBA(n * 2 + 0, o * 2 + 1),
-                                nativeImage.getPixelRGBA(n * 2 + 1, o * 2 + 1),
+                                nativeImage.getPixelRGBA(l * 2 + 0, m * 2 + 0),
+                                nativeImage.getPixelRGBA(l * 2 + 1, m * 2 + 0),
+                                nativeImage.getPixelRGBA(l * 2 + 0, m * 2 + 1),
+                                nativeImage.getPixelRGBA(l * 2 + 1, m * 2 + 1),
                                 bl
                             )
                         );
                     }
                 }
 
-                nativeImages[k] = nativeImage2;
+                nativeImages[i] = nativeImage2;
             }
         }
 
         return nativeImages;
+    }
+
+    private static boolean hasTransparentPixel(NativeImage image) {
+        for (int i = 0; i < image.getWidth(); i++) {
+            for (int j = 0; j < image.getHeight(); j++) {
+                if (image.getPixelRGBA(i, j) >> 24 == 0) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private static int alphaBlend(int col0, int col1, int col2, int col3, boolean transparent) {

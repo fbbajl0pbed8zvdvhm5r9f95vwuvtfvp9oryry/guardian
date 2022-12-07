@@ -82,18 +82,16 @@ public class BigDripleafStemBlock extends HorizontalDirectionalBlock implements 
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(
-        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
-    ) {
-        if ((direction == Direction.DOWN || direction == Direction.UP) && !state.canSurvive(level, currentPos)) {
-            level.scheduleTick(currentPos, this, 1);
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        if ((direction == Direction.DOWN || direction == Direction.UP) && !state.canSurvive(level, pos)) {
+            level.scheduleTick(pos, this, 1);
         }
 
         if (state.getValue(WATERLOGGED)) {
-            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
+        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
 
     @Override
@@ -107,7 +105,7 @@ public class BigDripleafStemBlock extends HorizontalDirectionalBlock implements 
      * @return whether bonemeal can be used on this block
      */
     @Override
-    public boolean isValidBonemealTarget(BlockGetter level, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state, boolean isClient) {
         Optional<BlockPos> optional = BlockUtil.getTopConnectedBlock(level, pos, state.getBlock(), Direction.UP, Blocks.BIG_DRIPLEAF);
         if (!optional.isPresent()) {
             return false;

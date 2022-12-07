@@ -395,8 +395,10 @@ public class EndCityPieces {
             } else if (box.isInside(pos) && Level.isInSpawnableBounds(pos)) {
                 if (name.startsWith("Sentry")) {
                     Shulker shulker = EntityType.SHULKER.create(level.getLevel());
-                    shulker.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-                    level.addFreshEntity(shulker);
+                    if (shulker != null) {
+                        shulker.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+                        level.addFreshEntity(shulker);
+                    }
                 } else if (name.startsWith("Elytra")) {
                     ItemFrame itemFrame = new ItemFrame(level.getLevel(), pos, this.placeSettings.getRotation().rotate(Direction.SOUTH));
                     itemFrame.setItem(new ItemStack(Items.ELYTRA), false);

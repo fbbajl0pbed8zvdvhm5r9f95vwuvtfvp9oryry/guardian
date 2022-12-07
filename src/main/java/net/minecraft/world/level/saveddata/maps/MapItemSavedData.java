@@ -35,8 +35,8 @@ public class MapItemSavedData extends SavedData {
     private static final int HALF_MAP_SIZE = 64;
     public static final int MAX_SCALE = 4;
     public static final int TRACKED_DECORATION_LIMIT = 256;
-    public final int x;
-    public final int z;
+    public final int centerX;
+    public final int centerZ;
     public final ResourceKey<Level> dimension;
     private final boolean trackingPosition;
     private final boolean unlimitedTracking;
@@ -52,8 +52,8 @@ public class MapItemSavedData extends SavedData {
 
     private MapItemSavedData(int x, int z, byte scale, boolean trackingPosition, boolean unlimitedTracking, boolean locked, ResourceKey<Level> dimension) {
         this.scale = scale;
-        this.x = x;
-        this.z = z;
+        this.centerX = x;
+        this.centerZ = z;
         this.dimension = dimension;
         this.trackingPosition = trackingPosition;
         this.unlimitedTracking = unlimitedTracking;
@@ -132,8 +132,8 @@ public class MapItemSavedData extends SavedData {
             .encodeStart(NbtOps.INSTANCE, this.dimension.location())
             .resultOrPartial(LOGGER::error)
             .ifPresent(tag -> compound.put("dimension", tag));
-        compound.putInt("xCenter", this.x);
-        compound.putInt("zCenter", this.z);
+        compound.putInt("xCenter", this.centerX);
+        compound.putInt("zCenter", this.centerZ);
         compound.putByte("scale", this.scale);
         compound.putByteArray("colors", this.colors);
         compound.putBoolean("trackingPosition", this.trackingPosition);
@@ -158,7 +158,7 @@ public class MapItemSavedData extends SavedData {
 
     public MapItemSavedData locked() {
         MapItemSavedData mapItemSavedData = new MapItemSavedData(
-            this.x, this.z, this.scale, this.trackingPosition, this.unlimitedTracking, true, this.dimension
+            this.centerX, this.centerZ, this.scale, this.trackingPosition, this.unlimitedTracking, true, this.dimension
         );
         mapItemSavedData.bannerMarkers.putAll(this.bannerMarkers);
         mapItemSavedData.decorations.putAll(this.decorations);
@@ -169,7 +169,9 @@ public class MapItemSavedData extends SavedData {
     }
 
     public MapItemSavedData scaled(int scalar) {
-        return createFresh(this.x, this.z, (byte)Mth.clamp(this.scale + scalar, 0, 4), this.trackingPosition, this.unlimitedTracking, this.dimension);
+        return createFresh(
+            this.centerX, this.centerZ, (byte)Mth.clamp(this.scale + scalar, 0, 4), this.trackingPosition, this.unlimitedTracking, this.dimension
+        );
     }
 
     /**
@@ -285,8 +287,8 @@ public class MapItemSavedData extends SavedData {
         MapDecoration.Type type, @Nullable LevelAccessor level, String decorationName, double levelX, double levelZ, double rotation, @Nullable Component name
     ) {
         int i = 1 << this.scale;
-        float f = (float)(levelX - this.x) / i;
-        float g = (float)(levelZ - this.z) / i;
+        float f = (float)(levelX - this.centerX) / i;
+        float g = (float)(levelZ - this.centerZ) / i;
         byte b = (byte)(f * 2.0F + 0.5);
         byte c = (byte)(g * 2.0F + 0.5);
         int j = 63;
@@ -383,8 +385,8 @@ public class MapItemSavedData extends SavedData {
         double d = pos.getX() + 0.5;
         double e = pos.getZ() + 0.5;
         int i = 1 << this.scale;
-        double f = (d - this.x) / i;
-        double g = (e - this.z) / i;
+        double f = (d - this.centerX) / i;
+        double g = (e - this.centerZ) / i;
         int j = 63;
         if (f >= -63.0 && g >= -63.0 && f <= 63.0 && g <= 63.0) {
             MapBanner mapBanner = MapBanner.fromWorld(accessor, pos);

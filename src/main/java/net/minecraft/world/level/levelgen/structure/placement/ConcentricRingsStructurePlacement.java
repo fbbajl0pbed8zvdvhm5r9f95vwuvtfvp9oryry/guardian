@@ -10,13 +10,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder.Mu;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 
 public class ConcentricRingsStructurePlacement extends StructurePlacement {
     public static final Codec<ConcentricRingsStructurePlacement> CODEC = RecordCodecBuilder.create(
@@ -37,31 +36,31 @@ public class ConcentricRingsStructurePlacement extends StructurePlacement {
             Codec.intRange(0, 1023).fieldOf("distance").forGetter(ConcentricRingsStructurePlacement::distance),
             Codec.intRange(0, 1023).fieldOf("spread").forGetter(ConcentricRingsStructurePlacement::spread),
             Codec.intRange(1, 4095).fieldOf("count").forGetter(ConcentricRingsStructurePlacement::count),
-            RegistryCodecs.homogeneousList(Registry.BIOME_REGISTRY).fieldOf("preferred_biomes").forGetter(ConcentricRingsStructurePlacement::preferredBiomes)
+            RegistryCodecs.homogeneousList(Registries.BIOME).fieldOf("preferred_biomes").forGetter(ConcentricRingsStructurePlacement::preferredBiomes)
         );
         return new P9<>(p5.t1(), p5.t2(), p5.t3(), p5.t4(), p5.t5(), p4.t1(), p4.t2(), p4.t3(), p4.t4());
     }
 
     public ConcentricRingsStructurePlacement(
-        Vec3i vec3i,
+        Vec3i locateOffset,
         StructurePlacement.FrequencyReductionMethod frequencyReductionMethod,
-        float f,
-        int i,
-        Optional<StructurePlacement.ExclusionZone> optional,
-        int j,
-        int k,
-        int l,
-        HolderSet<Biome> holderSet
+        float frequency,
+        int salt,
+        Optional<StructurePlacement.ExclusionZone> exclusionZone,
+        int distance,
+        int spread,
+        int count,
+        HolderSet<Biome> preferredBiomes
     ) {
-        super(vec3i, frequencyReductionMethod, f, i, optional);
-        this.distance = j;
-        this.spread = k;
-        this.count = l;
-        this.preferredBiomes = holderSet;
+        super(locateOffset, frequencyReductionMethod, frequency, salt, exclusionZone);
+        this.distance = distance;
+        this.spread = spread;
+        this.count = count;
+        this.preferredBiomes = preferredBiomes;
     }
 
-    public ConcentricRingsStructurePlacement(int i, int j, int k, HolderSet<Biome> holderSet) {
-        this(Vec3i.ZERO, StructurePlacement.FrequencyReductionMethod.DEFAULT, 1.0F, 0, Optional.empty(), i, j, k, holderSet);
+    public ConcentricRingsStructurePlacement(int distance, int spread, int count, HolderSet<Biome> preferrredBiomes) {
+        this(Vec3i.ZERO, StructurePlacement.FrequencyReductionMethod.DEFAULT, 1.0F, 0, Optional.empty(), distance, spread, count, preferrredBiomes);
     }
 
     public int distance() {
@@ -81,9 +80,9 @@ public class ConcentricRingsStructurePlacement extends StructurePlacement {
     }
 
     @Override
-    protected boolean isPlacementChunk(ChunkGenerator generator, RandomState randomState, long seed, int x, int y) {
-        List<ChunkPos> list = generator.getRingPositionsFor(this, randomState);
-        return list == null ? false : list.contains(new ChunkPos(x, y));
+    protected boolean isPlacementChunk(ChunkGeneratorStructureState structureState, int x, int z) {
+        List<ChunkPos> list = structureState.getRingPositionsFor(this);
+        return list == null ? false : list.contains(new ChunkPos(x, z));
     }
 
     @Override

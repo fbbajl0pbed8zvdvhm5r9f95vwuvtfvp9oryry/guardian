@@ -4,7 +4,7 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSyntaxException;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -92,7 +92,7 @@ public class SetContainerLootTable extends LootItemConditionalFunction {
         public void serialize(JsonObject json, SetContainerLootTable value, JsonSerializationContext serializationContext) {
             super.serialize(json, value, serializationContext);
             json.addProperty("name", value.name.toString());
-            json.addProperty("type", Registry.BLOCK_ENTITY_TYPE.getKey(value.type).toString());
+            json.addProperty("type", BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(value.type).toString());
             if (value.seed != 0L) {
                 json.addProperty("seed", value.seed);
             }
@@ -102,7 +102,7 @@ public class SetContainerLootTable extends LootItemConditionalFunction {
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(object, "name"));
             long l = GsonHelper.getAsLong(object, "seed", 0L);
             ResourceLocation resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(object, "type"));
-            BlockEntityType<?> blockEntityType = Registry.BLOCK_ENTITY_TYPE
+            BlockEntityType<?> blockEntityType = BuiltInRegistries.BLOCK_ENTITY_TYPE
                 .getOptional(resourceLocation2)
                 .orElseThrow(() -> new JsonSyntaxException("Unknown block entity type id '" + resourceLocation2 + "'"));
             return new SetContainerLootTable(conditions, resourceLocation, l, blockEntityType);

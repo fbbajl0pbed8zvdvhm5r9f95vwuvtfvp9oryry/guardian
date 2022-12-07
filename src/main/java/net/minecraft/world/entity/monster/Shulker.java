@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.monster;
 
-import com.mojang.math.Vector3f;
 import java.util.EnumSet;
 import java.util.Optional;
 import java.util.UUID;
@@ -31,6 +30,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -45,6 +45,7 @@ import net.minecraft.world.entity.animal.AbstractGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ShulkerBullet;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -53,8 +54,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
-public class Shulker extends AbstractGolem implements Enemy {
+public class Shulker extends AbstractGolem implements VariantHolder<Optional<DyeColor>>, Enemy {
     private static final UUID COVERED_ARMOR_MODIFIER_UUID = UUID.fromString("7E0292F2-9434-48D5-A29F-9583AF7DF27F");
     private static final AttributeModifier COVERED_ARMOR_MODIFIER = new AttributeModifier(
         COVERED_ARMOR_MODIFIER_UUID, "Covered armor bonus", 20.0, AttributeModifier.Operation.ADDITION
@@ -268,7 +270,7 @@ public class Shulker extends AbstractGolem implements Enemy {
     @Override
     public double getMyRidingOffset() {
         EntityType<?> entityType = this.getVehicle().getType();
-        return entityType != EntityType.BOAT && entityType != EntityType.MINECART
+        return !(this.getVehicle() instanceof Boat) && entityType != EntityType.MINECART
             ? super.getMyRidingOffset()
             : 0.1875 - this.getVehicle().getPassengersRidingOffset();
     }
@@ -324,7 +326,7 @@ public class Shulker extends AbstractGolem implements Enemy {
     }
 
     @Override
-    public void setDeltaMovement(Vec3 motion) {
+    public void setDeltaMovement(Vec3 deltaMovement) {
     }
 
     /**
@@ -474,13 +476,11 @@ public class Shulker extends AbstractGolem implements Enemy {
             float f = (i - 1) / 5.0F;
             if (!(this.level.random.nextFloat() < f)) {
                 Shulker shulker = EntityType.SHULKER.create(this.level);
-                DyeColor dyeColor = this.getColor();
-                if (dyeColor != null) {
-                    shulker.setColor(dyeColor);
+                if (shulker != null) {
+                    shulker.setVariant(this.getVariant());
+                    shulker.moveTo(vec3);
+                    this.level.addFreshEntity(shulker);
                 }
-
-                shulker.moveTo(vec3);
-                this.level.addFreshEntity(shulker);
             }
         }
     }
@@ -585,8 +585,12 @@ public class Shulker extends AbstractGolem implements Enemy {
         }
     }
 
-    private void setColor(DyeColor color) {
-        this.entityData.set(DATA_COLOR_ID, (byte)color.getId());
+    public void setVariant(Optional<DyeColor> variant) {
+        this.entityData.set(DATA_COLOR_ID, variant.<Byte>map(color -> (byte)color.getId()).orElse((byte)16));
+    }
+
+    public Optional<DyeColor> getVariant() {
+        return Optional.ofNullable(this.getColor());
     }
 
     @Nullable
@@ -714,8 +718,7 @@ public class Shulker extends AbstractGolem implements Enemy {
         @Override
         protected Optional<Float> getYRotD() {
             Direction direction = Shulker.this.getAttachFace().getOpposite();
-            Vector3f vector3f = Shulker.FORWARD.copy();
-            vector3f.transform(direction.getRotation());
+            Vector3f vector3f = direction.getRotation().transform(new Vector3f(Shulker.FORWARD));
             Vec3i vec3i = direction.getNormal();
             Vector3f vector3f2 = new Vector3f(vec3i.getX(), vec3i.getY(), vec3i.getZ());
             vector3f2.cross(vector3f);

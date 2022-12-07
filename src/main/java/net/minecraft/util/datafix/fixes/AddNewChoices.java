@@ -24,14 +24,14 @@ public class AddNewChoices extends DataFix {
         return this.cap(this.name, taggedChoiceType, taggedChoiceType2);
     }
 
-    protected final <K> TypeRewriteRule cap(String name, TaggedChoiceType<K> taggedChoiceType, TaggedChoiceType<?> taggedChoiceType2) {
-        if (taggedChoiceType.getKeyType() != taggedChoiceType2.getKeyType()) {
+    protected final <K> TypeRewriteRule cap(String name, TaggedChoiceType<K> type, TaggedChoiceType<?> newType) {
+        if (type.getKeyType() != newType.getKeyType()) {
             throw new IllegalStateException("Could not inject: key type is not the same");
         }
 
-        TaggedChoiceType<K> taggedChoiceType3 = (TaggedChoiceType<K>)taggedChoiceType2;
-        return this.fixTypeEverywhere(name, taggedChoiceType, taggedChoiceType3, dynamicOps -> pair -> {
-            if (!taggedChoiceType3.hasType(pair.getFirst())) {
+        TaggedChoiceType<K> taggedChoiceType = (TaggedChoiceType<K>)newType;
+        return this.fixTypeEverywhere(name, type, taggedChoiceType, dynamicOps -> pair -> {
+            if (!taggedChoiceType.hasType(pair.getFirst())) {
                 throw new IllegalArgumentException(String.format(Locale.ROOT, "Unknown type %s in %s ", pair.getFirst(), this.type));
             } else {
                 return pair;

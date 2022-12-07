@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
@@ -27,14 +28,14 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.level.DataPackConfig;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.border.WorldBorder;
-import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.timers.TimerCallbacks;
 import net.minecraft.world.level.timers.TimerQueue;
 import org.slf4j.Logger;
@@ -44,7 +45,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     protected static final String PLAYER = "Player";
     protected static final String WORLD_GEN_SETTINGS = "WorldGenSettings";
     private LevelSettings settings;
-    private final WorldGenSettings worldGenSettings;
+    private final WorldOptions worldOptions;
+    private final PrimaryLevelData.SpecialWorldProperty specialWorldProperty;
     private final Lifecycle worldGenSettingsLifecycle;
     private int xSpawn;
     private int ySpawn;
@@ -106,13 +108,10 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         @Nullable CompoundTag customBossEvents,
         CompoundTag endDragonFightData,
         LevelSettings settings,
-        WorldGenSettings worldGenSettings,
+        WorldOptions worldOptions,
+        PrimaryLevelData.SpecialWorldProperty specialWorldProperty,
         Lifecycle worldGenSettingsLifecycle
     ) {
-        if (!worldGenSettings.dimensions().containsKey(LevelStem.OVERWORLD)) {
-            throw new IllegalStateException("Missing Overworld dimension data");
-        }
-
         this.fixerUpper = fixerUpper;
         this.wasModded = wasModded;
         this.xSpawn = xSpawn;
@@ -140,11 +139,14 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         this.customBossEvents = customBossEvents;
         this.endDragonFightData = endDragonFightData;
         this.settings = settings;
-        this.worldGenSettings = worldGenSettings;
+        this.worldOptions = worldOptions;
+        this.specialWorldProperty = specialWorldProperty;
         this.worldGenSettingsLifecycle = worldGenSettingsLifecycle;
     }
 
-    public PrimaryLevelData(LevelSettings levelSettings, WorldGenSettings worldGenSettings, Lifecycle worldGenSettingsLifecycle) {
+    public PrimaryLevelData(
+        LevelSettings settings, WorldOptions worldOptions, PrimaryLevelData.SpecialWorldProperty specialWorldProperty, Lifecycle worldGenSettingsLifecycle
+    ) {
         this(
             null,
             SharedConstants.getCurrentVersion().getWorldVersion(),
@@ -172,21 +174,23 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             new TimerQueue<>(TimerCallbacks.SERVER_CALLBACKS),
             null,
             new CompoundTag(),
-            levelSettings.copy(),
-            worldGenSettings,
+            settings.copy(),
+            worldOptions,
+            specialWorldProperty,
             worldGenSettingsLifecycle
         );
     }
 
     public static PrimaryLevelData parse(
         Dynamic<Tag> dynamic,
-        DataFixer dataFixer,
-        int version,
-        @Nullable CompoundTag playerNBT,
-        LevelSettings levelSettings,
-        LevelVersion versionData,
-        WorldGenSettings generatorSettings,
-        Lifecycle lifecycle
+        DataFixer fixerUpper,
+        int playerDataVersion,
+        @Nullable CompoundTag loadedPlayerTag,
+        LevelSettings settings,
+        LevelVersion levelVersion,
+        PrimaryLevelData.SpecialWorldProperty specialWorldProperty,
+        WorldOptions worldOptions,
+        Lifecycle worldGenSettingsLifecycle
     ) {
         long l = dynamic.get("Time").asLong(0L);
         CompoundTag compoundTag = (CompoundTag)dynamic.get("DragonFight")
@@ -194,9 +198,9 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             .map(Dynamic::getValue)
             .orElseGet(() -> dynamic.get("DimensionData").get("1").get("DragonFight").orElseEmptyMap().getValue());
         return new PrimaryLevelData(
-            dataFixer,
-            version,
-            playerNBT,
+            fixerUpper,
+            playerDataVersion,
+            loadedPlayerTag,
             dynamic.get("WasModded").asBoolean(false),
             dynamic.get("SpawnX").asInt(0),
             dynamic.get("SpawnY").asInt(0),
@@ -204,7 +208,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             dynamic.get("SpawnAngle").asFloat(0.0F),
             l,
             dynamic.get("DayTime").asLong(l),
-            versionData.levelDataVersion(),
+            levelVersion.levelDataVersion(),
             dynamic.get("clearWeatherTime").asInt(0),
             dynamic.get("rainTime").asInt(0),
             dynamic.get("raining").asBoolean(false),
@@ -223,9 +227,10 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             new TimerQueue<>(TimerCallbacks.SERVER_CALLBACKS, dynamic.get("ScheduledEvents").asStream()),
             (CompoundTag)dynamic.get("CustomBossEvents").orElseEmptyMap().getValue(),
             compoundTag,
-            levelSettings,
-            generatorSettings,
-            lifecycle
+            settings,
+            worldOptions,
+            specialWorldProperty,
+            worldGenSettingsLifecycle
         );
     }
 
@@ -254,8 +259,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         nbt.put("Version", compoundTag);
         nbt.putInt("DataVersion", SharedConstants.getCurrentVersion().getWorldVersion());
         DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, registry);
-        WorldGenSettings.CODEC
-            .encodeStart(dynamicOps, this.worldGenSettings)
+        WorldGenSettings.encode(dynamicOps, this.worldOptions, registry)
             .resultOrPartial(Util.prefix("WorldGenSettings: ", LOGGER::error))
             .ifPresent(tag -> nbt.put("WorldGenSettings", tag));
         nbt.putInt("GameType", this.settings.gameType().getId());
@@ -285,7 +289,10 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             nbt.put("Player", playerNBT);
         }
 
-        DataPackConfig.CODEC.encodeStart(NbtOps.INSTANCE, this.settings.getDataPackConfig()).result().ifPresent(tag -> nbt.put("DataPacks", tag));
+        DataResult<Tag> dataResult = WorldDataConfiguration.CODEC.encodeStart(NbtOps.INSTANCE, this.settings.getDataConfiguration());
+        dataResult.get()
+            .ifLeft(tag -> nbt.merge((CompoundTag)tag))
+            .ifRight(partialResult -> LOGGER.warn("Failed to encode configuration {}", partialResult.message()));
         if (this.customBossEvents != null) {
             nbt.put("CustomBossEvents", this.customBossEvents);
         }
@@ -594,8 +601,18 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public WorldGenSettings worldGenSettings() {
-        return this.worldGenSettings;
+    public WorldOptions worldGenOptions() {
+        return this.worldOptions;
+    }
+
+    @Override
+    public boolean isFlatWorld() {
+        return this.specialWorldProperty == PrimaryLevelData.SpecialWorldProperty.FLAT;
+    }
+
+    @Override
+    public boolean isDebugWorld() {
+        return this.specialWorldProperty == PrimaryLevelData.SpecialWorldProperty.DEBUG;
     }
 
     @Override
@@ -614,13 +631,13 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
-    public DataPackConfig getDataPackConfig() {
-        return this.settings.getDataPackConfig();
+    public WorldDataConfiguration getDataConfiguration() {
+        return this.settings.getDataConfiguration();
     }
 
     @Override
-    public void setDataPackConfig(DataPackConfig codec) {
-        this.settings = this.settings.withDataPackConfig(codec);
+    public void setDataConfiguration(WorldDataConfiguration dataConfiguration) {
+        this.settings = this.settings.withDataConfiguration(dataConfiguration);
     }
 
     @Nullable
@@ -689,6 +706,13 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     @Override
     public LevelSettings getLevelSettings() {
         return this.settings.copy();
+    }
+
+    @Deprecated
+    public enum SpecialWorldProperty {
+        NONE,
+        FLAT,
+        DEBUG;
     }
 }
 

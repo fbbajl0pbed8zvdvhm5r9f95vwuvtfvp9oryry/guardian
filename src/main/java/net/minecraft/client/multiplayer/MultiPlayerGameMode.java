@@ -339,7 +339,12 @@ public class MultiPlayerGameMode {
         boolean bl = !player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty();
         boolean bl2 = player.isSecondaryUseActive() && bl;
         if (!bl2) {
-            InteractionResult interactionResult = this.minecraft.level.getBlockState(blockPos).use(this.minecraft.level, player, hand, result);
+            BlockState blockState = this.minecraft.level.getBlockState(blockPos);
+            if (!this.connection.isFeatureEnabled(blockState.getBlock().requiredFeatures())) {
+                return InteractionResult.FAIL;
+            }
+
+            InteractionResult interactionResult = blockState.use(this.minecraft.level, player, hand, result);
             if (interactionResult.consumesAction()) {
                 return interactionResult;
             }
@@ -484,7 +489,7 @@ public class MultiPlayerGameMode {
      * Used in PlayerControllerMP to update the server with an ItemStack in a slot.
      */
     public void handleCreativeModeItemAdd(ItemStack stack, int slotId) {
-        if (this.localPlayerMode.isCreative()) {
+        if (this.localPlayerMode.isCreative() && this.connection.isFeatureEnabled(stack.getItem().requiredFeatures())) {
             this.connection.send(new ServerboundSetCreativeModeSlotPacket(slotId, stack));
         }
     }
@@ -493,7 +498,7 @@ public class MultiPlayerGameMode {
      * Sends a Packet107 to the server to drop the item on the ground
      */
     public void handleCreativeModeItemDrop(ItemStack stack) {
-        if (this.localPlayerMode.isCreative() && !stack.isEmpty()) {
+        if (this.localPlayerMode.isCreative() && !stack.isEmpty() && this.connection.isFeatureEnabled(stack.getItem().requiredFeatures())) {
             this.connection.send(new ServerboundSetCreativeModeSlotPacket(-1, stack));
         }
     }

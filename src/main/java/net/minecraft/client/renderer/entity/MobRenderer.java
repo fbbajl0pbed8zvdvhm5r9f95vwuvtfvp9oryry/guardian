@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Matrix4f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EntityModel;
@@ -16,6 +15,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> extends LivingEntityRenderer<T, M> {
@@ -50,7 +50,7 @@ public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> exten
         matrixStack.pushPose();
         Vec3 vec3 = leashHolder.getRopeHoldPosition(partialTicks);
         double d = Mth.lerp(partialTicks, entityLiving.yBodyRotO, entityLiving.yBodyRot) * (float) (Math.PI / 180.0) + (Math.PI / 2);
-        Vec3 vec32 = entityLiving.getLeashOffset();
+        Vec3 vec32 = entityLiving.getLeashOffset(partialTicks);
         double e = Math.cos(d) * vec32.z + Math.sin(d) * vec32.x;
         double f = Math.sin(d) * vec32.z - Math.cos(d) * vec32.x;
         double g = Mth.lerp(partialTicks, entityLiving.xo, entityLiving.getX()) + e;
@@ -85,21 +85,7 @@ public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> exten
     }
 
     private static void addVertexPair(
-        VertexConsumer vertexConsumer,
-        Matrix4f matrix4f,
-        float f,
-        float g,
-        float h,
-        int i,
-        int j,
-        int k,
-        int l,
-        float m,
-        float n,
-        float o,
-        float p,
-        int q,
-        boolean bl
+        VertexConsumer consumer, Matrix4f matrix, float f, float g, float h, int i, int j, int k, int l, float m, float n, float o, float p, int q, boolean bl
     ) {
         float r = q / 24.0F;
         int s = (int)Mth.lerp(r, i, j);
@@ -112,8 +98,8 @@ public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> exten
         float z = f * r;
         float ab = g > 0.0F ? g * r * r : g - g * (1.0F - r) * (1.0F - r);
         float bb = h * r;
-        vertexConsumer.vertex(matrix4f, z - o, ab + n, bb + p).color(w, x, y, 1.0F).uv2(u).endVertex();
-        vertexConsumer.vertex(matrix4f, z + o, ab + m - n, bb - p).color(w, x, y, 1.0F).uv2(u).endVertex();
+        consumer.vertex(matrix, z - o, ab + n, bb + p).color(w, x, y, 1.0F).uv2(u).endVertex();
+        consumer.vertex(matrix, z + o, ab + m - n, bb - p).color(w, x, y, 1.0F).uv2(u).endVertex();
     }
 }
 

@@ -12,10 +12,9 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -705,7 +704,7 @@ public abstract class AbstractMinecart extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
         if (compound.getBoolean("CustomDisplayTile")) {
-            this.setDisplayBlockState(NbtUtils.readBlockState(compound.getCompound("DisplayState")));
+            this.setDisplayBlockState(NbtUtils.readBlockState(this.level.holderLookup(Registries.BLOCK), compound.getCompound("DisplayState")));
             this.setDisplayOffset(compound.getInt("DisplayOffset"));
         }
     }
@@ -887,11 +886,6 @@ public abstract class AbstractMinecart extends Entity {
 
     public void setCustomDisplay(boolean customDisplay) {
         this.getEntityData().set(DATA_ID_CUSTOM_DISPLAY, customDisplay);
-    }
-
-    @Override
-    public Packet<?> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this);
     }
 
     @Override

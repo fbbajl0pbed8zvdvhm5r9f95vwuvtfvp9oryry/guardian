@@ -9,9 +9,8 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
-import net.minecraft.data.worldgen.ProcessorLists;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
@@ -26,9 +25,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 public abstract class StructurePoolElement {
-    public static final Codec<StructurePoolElement> CODEC = Registry.STRUCTURE_POOL_ELEMENT
+    public static final Codec<StructurePoolElement> CODEC = BuiltInRegistries.STRUCTURE_POOL_ELEMENT
         .byNameCodec()
         .dispatch("element_type", StructurePoolElement::getType, StructurePoolElementType::codec);
+    private static final Holder<StructureProcessorList> EMPTY = Holder.direct(new StructureProcessorList(List.of()));
     @Nullable
     private volatile StructureTemplatePool.Projection projection;
 
@@ -43,10 +43,10 @@ public abstract class StructurePoolElement {
     public abstract Vec3i getSize(StructureTemplateManager structureTemplateManager, Rotation rotation);
 
     public abstract List<StructureTemplate.StructureBlockInfo> getShuffledJigsawBlocks(
-        StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation, RandomSource randomSource
+        StructureTemplateManager structureTemplateManager, BlockPos pos, Rotation rotation, RandomSource random
     );
 
-    public abstract BoundingBox getBoundingBox(StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation);
+    public abstract BoundingBox getBoundingBox(StructureTemplateManager structureTemplateManager, BlockPos pos, Rotation rotation);
 
     public abstract boolean place(
         StructureTemplateManager structureTemplateManager,
@@ -91,7 +91,7 @@ public abstract class StructurePoolElement {
     }
 
     public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String string) {
-        return projection -> new LegacySinglePoolElement(Either.left(new ResourceLocation(string)), ProcessorLists.EMPTY, projection);
+        return projection -> new LegacySinglePoolElement(Either.left(new ResourceLocation(string)), EMPTY, projection);
     }
 
     public static Function<StructureTemplatePool.Projection, LegacySinglePoolElement> legacy(String string, Holder<StructureProcessorList> holder) {
@@ -99,7 +99,7 @@ public abstract class StructurePoolElement {
     }
 
     public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String string) {
-        return projection -> new SinglePoolElement(Either.left(new ResourceLocation(string)), ProcessorLists.EMPTY, projection);
+        return projection -> new SinglePoolElement(Either.left(new ResourceLocation(string)), EMPTY, projection);
     }
 
     public static Function<StructureTemplatePool.Projection, SinglePoolElement> single(String string, Holder<StructureProcessorList> holder) {

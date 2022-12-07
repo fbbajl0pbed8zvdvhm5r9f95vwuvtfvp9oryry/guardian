@@ -3,14 +3,14 @@ package net.minecraft.world.level.levelgen;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.Mth;
@@ -28,20 +28,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.blending.Blender;
-import net.minecraft.world.level.levelgen.structure.StructureSet;
 
 public class DebugLevelSource extends ChunkGenerator {
     public static final Codec<DebugLevelSource> CODEC = RecordCodecBuilder.create(
-        codec -> commonCodec(codec)
-            .and(RegistryOps.retrieveRegistry(Registry.BIOME_REGISTRY).forGetter(source -> source.biomes))
-            .apply(codec, codec.stable(DebugLevelSource::new))
+        instance -> instance.group(RegistryOps.retrieveElement(Biomes.PLAINS)).apply(instance, instance.stable(DebugLevelSource::new))
     );
     private static final int BLOCK_MARGIN = 2;
     /**
      * A list of all valid block states.
      */
-    private static final List<BlockState> ALL_BLOCKS = StreamSupport.stream(Registry.BLOCK.spliterator(), false)
-        .flatMap(state -> state.getStateDefinition().getPossibleStates().stream())
+    private static final List<BlockState> ALL_BLOCKS = StreamSupport.stream(BuiltInRegistries.BLOCK.spliterator(), false)
+        .flatMap(block -> block.getStateDefinition().getPossibleStates().stream())
         .collect(Collectors.toList());
     private static final int GRID_WIDTH = Mth.ceil(Mth.sqrt(ALL_BLOCKS.size()));
     private static final int GRID_HEIGHT = Mth.ceil((float)ALL_BLOCKS.size() / GRID_WIDTH);
@@ -49,15 +46,9 @@ public class DebugLevelSource extends ChunkGenerator {
     protected static final BlockState BARRIER = Blocks.BARRIER.defaultBlockState();
     public static final int HEIGHT = 70;
     public static final int BARRIER_HEIGHT = 60;
-    private final Registry<Biome> biomes;
 
-    public DebugLevelSource(Registry<StructureSet> structureSets, Registry<Biome> biomes) {
-        super(structureSets, Optional.empty(), new FixedBiomeSource(biomes.getOrCreateHolderOrThrow(Biomes.PLAINS)));
-        this.biomes = biomes;
-    }
-
-    public Registry<Biome> biomes() {
-        return this.biomes;
+    public DebugLevelSource(Holder.Reference<Biome> biome) {
+        super(new FixedBiomeSource(biome));
     }
 
     @Override

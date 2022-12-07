@@ -5,8 +5,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 public class BlastingRecipe extends AbstractCookingRecipe {
-    public BlastingRecipe(ResourceLocation id, String group, Ingredient ingredient, ItemStack result, float experience, int cookingTime) {
-        super(RecipeType.BLASTING, id, group, ingredient, result, experience, cookingTime);
+    public BlastingRecipe(
+        ResourceLocation id, String group, CookingBookCategory category, Ingredient ingredient, ItemStack result, float experience, int cookingTime
+    ) {
+        super(RecipeType.BLASTING, id, group, category, ingredient, result, experience, cookingTime);
     }
 
     @Override

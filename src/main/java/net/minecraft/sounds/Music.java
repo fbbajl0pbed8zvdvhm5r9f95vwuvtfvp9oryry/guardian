@@ -2,6 +2,7 @@ package net.minecraft.sounds;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.Holder;
 
 public class Music {
     public static final Codec<Music> CODEC = RecordCodecBuilder.create(
@@ -13,19 +14,19 @@ public class Music {
             )
             .apply(instance, Music::new)
     );
-    private final SoundEvent event;
+    private final Holder<SoundEvent> event;
     private final int minDelay;
     private final int maxDelay;
     private final boolean replaceCurrentMusic;
 
-    public Music(SoundEvent event, int minDelay, int maxDelay, boolean replaceCurrentMusic) {
+    public Music(Holder<SoundEvent> event, int minDelay, int maxDelay, boolean replaceCurrentMusic) {
         this.event = event;
         this.minDelay = minDelay;
         this.maxDelay = maxDelay;
         this.replaceCurrentMusic = replaceCurrentMusic;
     }
 
-    public SoundEvent getEvent() {
+    public Holder<SoundEvent> getEvent() {
         return this.event;
     }
 

@@ -158,7 +158,7 @@ public class CopyNbtFunction extends LootItemConditionalFunction {
         REPLACE("replace") {
             @Override
             public void merge(Tag targetNbt, NbtPathArgument.NbtPath nbtPath, List<Tag> sourceNbt) throws CommandSyntaxException {
-                nbtPath.set(targetNbt, Iterables.getLast(sourceNbt)::copy);
+                nbtPath.set(targetNbt, Iterables.getLast(sourceNbt));
             }
         },
         APPEND("append") {

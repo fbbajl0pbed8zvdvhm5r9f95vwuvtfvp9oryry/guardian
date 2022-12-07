@@ -1,43 +1,44 @@
 package net.minecraft.data.tags;
 
-import net.minecraft.data.BuiltinRegistries;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.resources.ResourceKey;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.PackOutput;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.Structure;
 
 public class StructureTagsProvider extends TagsProvider<Structure> {
-    public StructureTagsProvider(DataGenerator generator) {
-        super(generator, BuiltinRegistries.STRUCTURES);
+    public StructureTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> provider) {
+        super(output, Registries.STRUCTURE, provider);
     }
 
     @Override
-    protected void addTags() {
+    protected void addTags(HolderLookup.Provider provider) {
         this.tag(StructureTags.VILLAGE)
-            .add(new ResourceKey[]{BuiltinStructures.VILLAGE_PLAINS})
-            .add(new ResourceKey[]{BuiltinStructures.VILLAGE_DESERT})
-            .add(new ResourceKey[]{BuiltinStructures.VILLAGE_SAVANNA})
-            .add(new ResourceKey[]{BuiltinStructures.VILLAGE_SNOWY})
-            .add(new ResourceKey[]{BuiltinStructures.VILLAGE_TAIGA});
-        this.tag(StructureTags.MINESHAFT).add(new ResourceKey[]{BuiltinStructures.MINESHAFT}).add(new ResourceKey[]{BuiltinStructures.MINESHAFT_MESA});
-        this.tag(StructureTags.OCEAN_RUIN).add(new ResourceKey[]{BuiltinStructures.OCEAN_RUIN_COLD}).add(new ResourceKey[]{BuiltinStructures.OCEAN_RUIN_WARM});
-        this.tag(StructureTags.SHIPWRECK).add(new ResourceKey[]{BuiltinStructures.SHIPWRECK}).add(new ResourceKey[]{BuiltinStructures.SHIPWRECK_BEACHED});
+            .add(BuiltinStructures.VILLAGE_PLAINS)
+            .add(BuiltinStructures.VILLAGE_DESERT)
+            .add(BuiltinStructures.VILLAGE_SAVANNA)
+            .add(BuiltinStructures.VILLAGE_SNOWY)
+            .add(BuiltinStructures.VILLAGE_TAIGA);
+        this.tag(StructureTags.MINESHAFT).add(BuiltinStructures.MINESHAFT).add(BuiltinStructures.MINESHAFT_MESA);
+        this.tag(StructureTags.OCEAN_RUIN).add(BuiltinStructures.OCEAN_RUIN_COLD).add(BuiltinStructures.OCEAN_RUIN_WARM);
+        this.tag(StructureTags.SHIPWRECK).add(BuiltinStructures.SHIPWRECK).add(BuiltinStructures.SHIPWRECK_BEACHED);
         this.tag(StructureTags.RUINED_PORTAL)
-            .add(new ResourceKey[]{BuiltinStructures.RUINED_PORTAL_DESERT})
-            .add(new ResourceKey[]{BuiltinStructures.RUINED_PORTAL_JUNGLE})
-            .add(new ResourceKey[]{BuiltinStructures.RUINED_PORTAL_MOUNTAIN})
-            .add(new ResourceKey[]{BuiltinStructures.RUINED_PORTAL_NETHER})
-            .add(new ResourceKey[]{BuiltinStructures.RUINED_PORTAL_OCEAN})
-            .add(new ResourceKey[]{BuiltinStructures.RUINED_PORTAL_STANDARD})
-            .add(new ResourceKey[]{BuiltinStructures.RUINED_PORTAL_SWAMP});
-        this.tag(StructureTags.CATS_SPAWN_IN).add(new ResourceKey[]{BuiltinStructures.SWAMP_HUT});
-        this.tag(StructureTags.CATS_SPAWN_AS_BLACK).add(new ResourceKey[]{BuiltinStructures.SWAMP_HUT});
-        this.tag(StructureTags.EYE_OF_ENDER_LOCATED).add(new ResourceKey[]{BuiltinStructures.STRONGHOLD});
+            .add(BuiltinStructures.RUINED_PORTAL_DESERT)
+            .add(BuiltinStructures.RUINED_PORTAL_JUNGLE)
+            .add(BuiltinStructures.RUINED_PORTAL_MOUNTAIN)
+            .add(BuiltinStructures.RUINED_PORTAL_NETHER)
+            .add(BuiltinStructures.RUINED_PORTAL_OCEAN)
+            .add(BuiltinStructures.RUINED_PORTAL_STANDARD)
+            .add(BuiltinStructures.RUINED_PORTAL_SWAMP);
+        this.tag(StructureTags.CATS_SPAWN_IN).add(BuiltinStructures.SWAMP_HUT);
+        this.tag(StructureTags.CATS_SPAWN_AS_BLACK).add(BuiltinStructures.SWAMP_HUT);
+        this.tag(StructureTags.EYE_OF_ENDER_LOCATED).add(BuiltinStructures.STRONGHOLD);
         this.tag(StructureTags.DOLPHIN_LOCATED).addTag(StructureTags.OCEAN_RUIN).addTag(StructureTags.SHIPWRECK);
-        this.tag(StructureTags.ON_WOODLAND_EXPLORER_MAPS).add(new ResourceKey[]{BuiltinStructures.WOODLAND_MANSION});
-        this.tag(StructureTags.ON_OCEAN_EXPLORER_MAPS).add(new ResourceKey[]{BuiltinStructures.OCEAN_MONUMENT});
-        this.tag(StructureTags.ON_TREASURE_MAPS).add(new ResourceKey[]{BuiltinStructures.BURIED_TREASURE});
+        this.tag(StructureTags.ON_WOODLAND_EXPLORER_MAPS).add(BuiltinStructures.WOODLAND_MANSION);
+        this.tag(StructureTags.ON_OCEAN_EXPLORER_MAPS).add(BuiltinStructures.OCEAN_MONUMENT);
+        this.tag(StructureTags.ON_TREASURE_MAPS).add(BuiltinStructures.BURIED_TREASURE);
     }
 }
 

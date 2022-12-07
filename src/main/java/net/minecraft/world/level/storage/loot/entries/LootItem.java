@@ -4,7 +4,7 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import java.util.function.Consumer;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.item.Item;
@@ -46,7 +46,7 @@ public class LootItem extends LootPoolSingletonContainer {
     public static class Serializer extends LootPoolSingletonContainer.Serializer<LootItem> {
         public void serializeCustom(JsonObject object, LootItem context, JsonSerializationContext conditions) {
             super.serializeCustom(object, context, conditions);
-            ResourceLocation resourceLocation = Registry.ITEM.getKey(context.item);
+            ResourceLocation resourceLocation = BuiltInRegistries.ITEM.getKey(context.item);
             if (resourceLocation == null) {
                 throw new IllegalArgumentException("Can't serialize unknown item " + context.item);
             }

@@ -1,9 +1,8 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.function.IntFunction;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -16,8 +15,10 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -224,8 +225,8 @@ public class Panda extends Animal {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        compound.putString("MainGene", this.getMainGene().getName());
-        compound.putString("HiddenGene", this.getHiddenGene().getName());
+        compound.putString("MainGene", this.getMainGene().getSerializedName());
+        compound.putString("HiddenGene", this.getHiddenGene().getSerializedName());
     }
 
     /**
@@ -242,11 +243,14 @@ public class Panda extends Animal {
     @Override
     public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         Panda panda = EntityType.PANDA.create(level);
-        if (otherParent instanceof Panda) {
-            panda.setGeneFromParents(this, (Panda)otherParent);
+        if (panda != null) {
+            if (otherParent instanceof Panda panda2) {
+                panda.setGeneFromParents(this, panda2);
+            }
+
+            panda.setAttributes();
         }
 
-        panda.setAttributes();
         return panda;
     }
 
@@ -699,7 +703,7 @@ public class Panda extends Animal {
         return !this.isOnBack() && !this.isScared() && !this.isEating() && !this.isRolling() && !this.isSitting();
     }
 
-    public enum Gene {
+    public enum Gene implements StringRepresentable {
         NORMAL(0, "normal", false),
         LAZY(1, "lazy", false),
         WORRIED(2, "worried", false),
@@ -708,7 +712,8 @@ public class Panda extends Animal {
         WEAK(5, "weak", true),
         AGGRESSIVE(6, "aggressive", false);
 
-        private static final Panda.Gene[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(Panda.Gene::getId)).toArray(Panda.Gene[]::new);
+        public static final StringRepresentable.EnumCodec<Panda.Gene> CODEC = StringRepresentable.fromEnum(Panda.Gene::values);
+        private static final IntFunction<Panda.Gene> BY_ID = ByIdMap.continuous(Panda.Gene::getId, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
         private static final int MAX_GENE = 6;
         private final int id;
         private final String name;
@@ -724,7 +729,8 @@ public class Panda extends Animal {
             return this.id;
         }
 
-        public String getName() {
+        @Override
+        public String getSerializedName() {
             return this.name;
         }
 
@@ -741,21 +747,11 @@ public class Panda extends Animal {
         }
 
         public static Panda.Gene byId(int index) {
-            if (index < 0 || index >= BY_ID.length) {
-                index = 0;
-            }
-
-            return BY_ID[index];
+            return BY_ID.apply(index);
         }
 
         public static Panda.Gene byName(String name) {
-            for (Panda.Gene gene : values()) {
-                if (gene.name.equals(name)) {
-                    return gene;
-                }
-            }
-
-            return NORMAL;
+            return CODEC.byName(name, NORMAL);
         }
 
         public static Panda.Gene getRandom(RandomSource random) {

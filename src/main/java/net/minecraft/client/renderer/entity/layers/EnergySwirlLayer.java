@@ -43,7 +43,7 @@ public abstract class EnergySwirlLayer<T extends Entity & PowerableMob, M extend
         }
     }
 
-    protected abstract float xOffset(float f);
+    protected abstract float xOffset(float tickCount);
 
     protected abstract ResourceLocation getTextureLocation();
 

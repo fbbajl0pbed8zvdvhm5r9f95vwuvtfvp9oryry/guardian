@@ -33,11 +33,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Cursor3D;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -52,6 +53,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -265,7 +267,7 @@ public class ClientLevel extends Level {
     public void tickNonPassenger(Entity entity) {
         entity.setOldPosAndRot();
         entity.tickCount++;
-        this.getProfiler().push(() -> Registry.ENTITY_TYPE.getKey(entity.getType()).toString());
+        this.getProfiler().push(() -> BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString());
         entity.tick();
         this.getProfiler().pop();
 
@@ -476,22 +478,18 @@ public class ClientLevel extends Level {
 
     @Override
     public void playSeededSound(
-        @Nullable Player player, double x, double y, double z, SoundEvent soundEvent, SoundSource soundSource, float volume, float pitch, long seed
+        @Nullable Player player, double x, double y, double z, Holder<SoundEvent> sound, SoundSource source, float volume, float pitch, long seed
     ) {
         if (player == this.minecraft.player) {
-            this.playSound(x, y, z, soundEvent, soundSource, volume, pitch, false, seed);
+            this.playSound(x, y, z, sound.value(), source, volume, pitch, false, seed);
         }
     }
 
     @Override
-    public void playSeededSound(@Nullable Player player, Entity entity, SoundEvent soundEvent, SoundSource soundSource, float volume, float pitch, long seed) {
+    public void playSeededSound(@Nullable Player player, Entity entity, Holder<SoundEvent> sound, SoundSource category, float volume, float pitch, long seed) {
         if (player == this.minecraft.player) {
-            this.minecraft.getSoundManager().play(new EntityBoundSoundInstance(soundEvent, soundSource, volume, pitch, entity, seed));
+            this.minecraft.getSoundManager().play(new EntityBoundSoundInstance(sound.value(), category, volume, pitch, entity, seed));
         }
-    }
-
-    public void playLocalSound(BlockPos pos, SoundEvent sound, SoundSource category, float volume, float pitch, boolean distanceDelay) {
-        this.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, sound, category, volume, pitch, distanceDelay);
     }
 
     @Override
@@ -552,9 +550,12 @@ public class ClientLevel extends Level {
         return this.mapData.get(mapName);
     }
 
+    public void overrideMapData(String mapName, MapItemSavedData data) {
+        this.mapData.put(mapName, data);
+    }
+
     @Override
-    public void setMapData(String mapId, MapItemSavedData data) {
-        this.mapData.put(mapId, data);
+    public void setMapData(String mapName, MapItemSavedData data) {
     }
 
     @Override
@@ -650,7 +651,7 @@ public class ClientLevel extends Level {
 
     @Override
     public Holder<Biome> getUncachedNoiseBiome(int x, int y, int z) {
-        return this.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getHolderOrThrow(Biomes.PLAINS);
+        return this.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS);
     }
 
     public float getSkyDarken(float partialTick) {
@@ -858,6 +859,11 @@ public class ClientLevel extends Level {
 
     public int getServerSimulationDistance() {
         return this.serverSimulationDistance;
+    }
+
+    @Override
+    public FeatureFlagSet enabledFeatures() {
+        return this.connection.enabledFeatures();
     }
 
     @Environment(EnvType.CLIENT)

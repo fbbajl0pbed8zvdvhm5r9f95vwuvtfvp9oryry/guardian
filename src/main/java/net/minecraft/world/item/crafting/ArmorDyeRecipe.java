@@ -11,8 +11,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
 public class ArmorDyeRecipe extends CustomRecipe {
-    public ArmorDyeRecipe(ResourceLocation id) {
-        super(id);
+    public ArmorDyeRecipe(ResourceLocation id, CraftingBookCategory category) {
+        super(id, category);
     }
 
     /**

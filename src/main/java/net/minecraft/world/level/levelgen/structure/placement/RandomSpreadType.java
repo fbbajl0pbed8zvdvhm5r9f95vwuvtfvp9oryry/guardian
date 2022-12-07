@@ -20,10 +20,10 @@ public enum RandomSpreadType implements StringRepresentable {
         return this.id;
     }
 
-    public int evaluate(RandomSource randomSource, int i) {
+    public int evaluate(RandomSource random, int i) {
         return switch (this) {
-            case LINEAR -> randomSource.nextInt(i);
-            case TRIANGULAR -> (randomSource.nextInt(i) + randomSource.nextInt(i)) / 2;
+            case LINEAR -> random.nextInt(i);
+            case TRIANGULAR -> (random.nextInt(i) + random.nextInt(i)) / 2;
         };
     }
 }

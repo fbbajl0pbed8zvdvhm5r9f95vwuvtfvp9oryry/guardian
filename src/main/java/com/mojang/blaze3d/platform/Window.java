@@ -2,7 +2,6 @@ package com.mojang.blaze3d.platform;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
@@ -16,6 +15,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.main.SilentInitException;
+import net.minecraft.server.packs.resources.IoSupplier;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.glfw.Callbacks;
 import org.lwjgl.glfw.GLFW;
@@ -137,22 +137,14 @@ public final class Window implements AutoCloseable {
         }
     }
 
-    public void setIcon(InputStream iconStream16X, InputStream iconStream32X) {
+    public void setIcon(IoSupplier<InputStream> iconStream16X, IoSupplier<InputStream> iconStream32X) {
         RenderSystem.assertInInitPhase();
 
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            if (iconStream16X == null) {
-                throw new FileNotFoundException("icons/icon_16x16.png");
-            }
-
-            if (iconStream32X == null) {
-                throw new FileNotFoundException("icons/icon_32x32.png");
-            }
-
             IntBuffer intBuffer = memoryStack.mallocInt(1);
             IntBuffer intBuffer2 = memoryStack.mallocInt(1);
             IntBuffer intBuffer3 = memoryStack.mallocInt(1);
-            Buffer buffer = GLFWImage.mallocStack(2, memoryStack);
+            Buffer buffer = GLFWImage.malloc(2, memoryStack);
             ByteBuffer byteBuffer = this.readIconPixels(iconStream16X, intBuffer, intBuffer2, intBuffer3);
             if (byteBuffer == null) {
                 throw new IllegalStateException("Could not load icon: " + STBImage.stbi_failure_reason());
@@ -164,6 +156,7 @@ public final class Window implements AutoCloseable {
             buffer.pixels(byteBuffer);
             ByteBuffer byteBuffer2 = this.readIconPixels(iconStream32X, intBuffer, intBuffer2, intBuffer3);
             if (byteBuffer2 == null) {
+                STBImage.stbi_image_free(byteBuffer);
                 throw new IllegalStateException("Could not load icon: " + STBImage.stbi_failure_reason());
             }
 
@@ -181,12 +174,12 @@ public final class Window implements AutoCloseable {
     }
 
     @Nullable
-    private ByteBuffer readIconPixels(InputStream textureStream, IntBuffer x, IntBuffer y, IntBuffer channelInFile) throws IOException {
+    private ByteBuffer readIconPixels(IoSupplier<InputStream> textureStream, IntBuffer x, IntBuffer y, IntBuffer channelInFile) throws IOException {
         RenderSystem.assertInInitPhase();
         ByteBuffer byteBuffer = null;
 
-        try {
-            byteBuffer = TextureUtil.readResource(textureStream);
+        try (InputStream inputStream = textureStream.get()) {
+            byteBuffer = TextureUtil.readResource(inputStream);
             byteBuffer.rewind();
             return STBImage.stbi_load_from_memory(byteBuffer, x, y, channelInFile, 0);
         } finally {

@@ -14,7 +14,7 @@ import com.google.gson.JsonSyntaxException;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
@@ -110,7 +110,7 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
 
                 for (MobEffect mobEffect : value.effectDurationMap.keySet()) {
                     JsonObject jsonObject = new JsonObject();
-                    ResourceLocation resourceLocation = Registry.MOB_EFFECT.getKey(mobEffect);
+                    ResourceLocation resourceLocation = BuiltInRegistries.MOB_EFFECT.getKey(mobEffect);
                     if (resourceLocation == null) {
                         throw new IllegalArgumentException("Don't know how to serialize mob effect " + mobEffect);
                     }
@@ -129,7 +129,7 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
             if (object.has("effects")) {
                 for (JsonElement jsonElement : GsonHelper.getAsJsonArray(object, "effects")) {
                     String string = GsonHelper.getAsString(jsonElement.getAsJsonObject(), "type");
-                    MobEffect mobEffect = Registry.MOB_EFFECT
+                    MobEffect mobEffect = BuiltInRegistries.MOB_EFFECT
                         .getOptional(new ResourceLocation(string))
                         .orElseThrow(() -> new JsonSyntaxException("Unknown mob effect '" + string + "'"));
                     NumberProvider numberProvider = GsonHelper.getAsObject(

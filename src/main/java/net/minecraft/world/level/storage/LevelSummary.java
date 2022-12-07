@@ -18,15 +18,19 @@ public class LevelSummary implements Comparable<LevelSummary> {
     private final String levelId;
     private final boolean requiresManualConversion;
     private final boolean locked;
+    private final boolean experimental;
     private final Path icon;
     @Nullable
     private Component info;
 
-    public LevelSummary(LevelSettings settings, LevelVersion levelVersion, String levelId, boolean requiresManualConversion, boolean locked, Path icon) {
+    public LevelSummary(
+        LevelSettings settings, LevelVersion levelVersion, String levelId, boolean requiresManualConversion, boolean locked, boolean experimental, Path icon
+    ) {
         this.settings = settings;
         this.levelVersion = levelVersion;
         this.levelId = levelId;
         this.locked = locked;
+        this.experimental = experimental;
         this.icon = icon;
         this.requiresManualConversion = requiresManualConversion;
     }
@@ -51,6 +55,10 @@ public class LevelSummary implements Comparable<LevelSummary> {
 
     public boolean requiresManualConversion() {
         return this.requiresManualConversion;
+    }
+
+    public boolean isExperimental() {
+        return this.experimental;
     }
 
     public long getLastPlayed() {
@@ -154,6 +162,10 @@ public class LevelSummary implements Comparable<LevelSummary> {
             : Component.translatable("gameMode." + this.getGameMode().getName());
         if (this.hasCheats()) {
             mutableComponent.append(", ").append(Component.translatable("selectWorld.cheats"));
+        }
+
+        if (this.isExperimental()) {
+            mutableComponent.append(", ").append(Component.translatable("selectWorld.experimental").withStyle(ChatFormatting.YELLOW));
         }
 
         MutableComponent mutableComponent2 = this.getWorldVersionName();

@@ -14,6 +14,7 @@ import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
 import com.mojang.logging.LogUtils;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
@@ -25,7 +26,10 @@ import net.minecraft.Util;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.commands.synchronization.ArgumentUtils;
 import net.minecraft.commands.synchronization.SuggestionProviders;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
+import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.gametest.framework.TestCommand;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
@@ -34,6 +38,7 @@ import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.commands.AdvancementCommands;
 import net.minecraft.server.commands.AttributeCommand;
 import net.minecraft.server.commands.BanIpCommands;
@@ -52,6 +57,7 @@ import net.minecraft.server.commands.EmoteCommands;
 import net.minecraft.server.commands.EnchantCommand;
 import net.minecraft.server.commands.ExecuteCommand;
 import net.minecraft.server.commands.ExperienceCommand;
+import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.commands.FillCommand;
 import net.minecraft.server.commands.ForceLoadCommand;
 import net.minecraft.server.commands.FunctionCommand;
@@ -106,6 +112,7 @@ import net.minecraft.server.commands.WhitelistCommand;
 import net.minecraft.server.commands.WorldBorderCommand;
 import net.minecraft.server.commands.data.DataCommands;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.profiling.jfr.JvmProfiler;
 import org.slf4j.Logger;
 
@@ -120,7 +127,7 @@ public class Commands {
 
     public Commands(Commands.CommandSelection selection, CommandBuildContext context) {
         AdvancementCommands.register(this.dispatcher);
-        AttributeCommand.register(this.dispatcher);
+        AttributeCommand.register(this.dispatcher, context);
         ExecuteCommand.register(this.dispatcher, context);
         BossBarCommands.register(this.dispatcher);
         ClearInventoryCommands.register(this.dispatcher, context);
@@ -130,11 +137,12 @@ public class Commands {
         DebugCommand.register(this.dispatcher);
         DefaultGameModeCommands.register(this.dispatcher);
         DifficultyCommand.register(this.dispatcher);
-        EffectCommands.register(this.dispatcher);
+        EffectCommands.register(this.dispatcher, context);
         EmoteCommands.register(this.dispatcher);
-        EnchantCommand.register(this.dispatcher);
+        EnchantCommand.register(this.dispatcher, context);
         ExperienceCommand.register(this.dispatcher);
         FillCommand.register(this.dispatcher, context);
+        FillBiomeCommand.register(this.dispatcher, context);
         ForceLoadCommand.register(this.dispatcher);
         FunctionCommand.register(this.dispatcher);
         GameModeCommand.register(this.dispatcher);
@@ -145,10 +153,10 @@ public class Commands {
         KickCommand.register(this.dispatcher);
         KillCommand.register(this.dispatcher);
         ListPlayersCommand.register(this.dispatcher);
-        LocateCommand.register(this.dispatcher);
+        LocateCommand.register(this.dispatcher, context);
         LootCommand.register(this.dispatcher, context);
         MsgCommand.register(this.dispatcher);
-        ParticleCommand.register(this.dispatcher);
+        ParticleCommand.register(this.dispatcher, context);
         PlaceCommand.register(this.dispatcher);
         PlaySoundCommand.register(this.dispatcher);
         ReloadCommand.register(this.dispatcher);
@@ -163,7 +171,7 @@ public class Commands {
         SpectateCommand.register(this.dispatcher);
         SpreadPlayersCommand.register(this.dispatcher);
         StopSoundCommand.register(this.dispatcher);
-        SummonCommand.register(this.dispatcher);
+        SummonCommand.register(this.dispatcher, context);
         TagCommand.register(this.dispatcher);
         TeamCommand.register(this.dispatcher);
         TeamMsgCommand.register(this.dispatcher);
@@ -373,9 +381,29 @@ public class Commands {
         }
     }
 
+    public static CommandBuildContext createValidationContext(final HolderLookup.Provider provider) {
+        return new CommandBuildContext() {
+            @Override
+            public <T> HolderLookup<T> holderLookup(ResourceKey<? extends Registry<T>> registryResourceKey) {
+                final HolderLookup.RegistryLookup<T> registryLookup = provider.lookupOrThrow(registryResourceKey);
+                return new HolderLookup.Delegate<T>(registryLookup) {
+                    @Override
+                    public Optional<HolderSet.Named<T>> get(TagKey<T> tagKey) {
+                        return Optional.of(this.getOrThrow(tagKey));
+                    }
+
+                    @Override
+                    public HolderSet.Named<T> getOrThrow(TagKey<T> tagKey) {
+                        Optional<HolderSet.Named<T>> optional = registryLookup.get(tagKey);
+                        return optional.orElseGet(() -> HolderSet.emptyNamed(registryLookup, tagKey));
+                    }
+                };
+            }
+        };
+    }
+
     public static void validate() {
-        CommandBuildContext commandBuildContext = new CommandBuildContext(RegistryAccess.BUILTIN.get());
-        commandBuildContext.missingTagAccessPolicy(CommandBuildContext.MissingTagAccessPolicy.RETURN_EMPTY);
+        CommandBuildContext commandBuildContext = createValidationContext(VanillaRegistries.createLookup());
         CommandDispatcher<CommandSourceStack> commandDispatcher = new Commands(Commands.CommandSelection.ALL, commandBuildContext).getDispatcher();
         RootCommandNode<CommandSourceStack> rootCommandNode = commandDispatcher.getRoot();
         commandDispatcher.findAmbiguities(

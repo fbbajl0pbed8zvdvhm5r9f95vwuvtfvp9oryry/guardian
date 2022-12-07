@@ -28,18 +28,24 @@ public interface ContainerEventHandler extends GuiEventListener {
 
     @Override
     default boolean mouseClicked(double mouseX, double mouseY, int button) {
-        for (GuiEventListener guiEventListener : this.children()) {
-            if (guiEventListener.mouseClicked(mouseX, mouseY, button)) {
-                this.setFocused(guiEventListener);
-                if (button == 0) {
-                    this.setDragging(true);
-                }
+        GuiEventListener guiEventListener = null;
 
-                return true;
+        for (GuiEventListener guiEventListener2 : List.copyOf(this.children())) {
+            if (guiEventListener2.mouseClicked(mouseX, mouseY, button)) {
+                guiEventListener = guiEventListener2;
             }
         }
 
-        return false;
+        if (guiEventListener != null) {
+            this.setFocused(guiEventListener);
+            if (button == 0) {
+                this.setDragging(true);
+            }
+
+            return true;
+        } else {
+            return false;
+        }
     }
 
     @Override

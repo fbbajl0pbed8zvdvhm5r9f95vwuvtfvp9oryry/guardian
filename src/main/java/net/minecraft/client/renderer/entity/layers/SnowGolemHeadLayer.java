@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -25,11 +25,9 @@ public class SnowGolemHeadLayer extends RenderLayer<SnowGolem, SnowGolemModel<Sn
     private final BlockRenderDispatcher blockRenderer;
     private final ItemRenderer itemRenderer;
 
-    public SnowGolemHeadLayer(
-        RenderLayerParent<SnowGolem, SnowGolemModel<SnowGolem>> renderLayerParent, BlockRenderDispatcher blockRenderDispatcher, ItemRenderer itemRenderer
-    ) {
-        super(renderLayerParent);
-        this.blockRenderer = blockRenderDispatcher;
+    public SnowGolemHeadLayer(RenderLayerParent<SnowGolem, SnowGolemModel<SnowGolem>> renderer, BlockRenderDispatcher blockRenderer, ItemRenderer itemRenderer) {
+        super(renderer);
+        this.blockRenderer = blockRenderer;
         this.itemRenderer = itemRenderer;
     }
 
@@ -51,15 +49,15 @@ public class SnowGolemHeadLayer extends RenderLayer<SnowGolem, SnowGolemModel<Sn
                 matrixStack.pushPose();
                 this.getParentModel().getHead().translateAndRotate(matrixStack);
                 float f = 0.625F;
-                matrixStack.translate(0.0, -0.34375, 0.0);
-                matrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F));
+                matrixStack.translate(0.0F, -0.34375F, 0.0F);
+                matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F));
                 matrixStack.scale(0.625F, -0.625F, -0.625F);
                 ItemStack itemStack = new ItemStack(Blocks.CARVED_PUMPKIN);
                 if (bl) {
                     BlockState blockState = Blocks.CARVED_PUMPKIN.defaultBlockState();
                     BakedModel bakedModel = this.blockRenderer.getBlockModel(blockState);
                     int i = LivingEntityRenderer.getOverlayCoords(livingEntity, 0.0F);
-                    matrixStack.translate(-0.5, -0.5, -0.5);
+                    matrixStack.translate(-0.5F, -0.5F, -0.5F);
                     this.blockRenderer
                         .getModelRenderer()
                         .renderModel(

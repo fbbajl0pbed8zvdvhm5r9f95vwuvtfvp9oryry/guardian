@@ -1,6 +1,9 @@
 package net.minecraft.world.entity.animal.horse;
 
+import com.mojang.serialization.Codec;
+import java.util.function.IntFunction;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -11,8 +14,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.Container;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -22,6 +27,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
@@ -54,9 +60,8 @@ import net.minecraft.world.level.block.WoolCarpetBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-public class Llama extends AbstractChestedHorse implements RangedAttackMob {
+public class Llama extends AbstractChestedHorse implements VariantHolder<Llama.Variant>, RangedAttackMob {
     private static final int MAX_STRENGTH = 5;
-    private static final int VARIANTS = 4;
     private static final Ingredient FOOD_ITEMS = Ingredient.of(Items.WHEAT, Blocks.HAY_BLOCK.asItem());
     private static final EntityDataAccessor<Integer> DATA_STRENGTH_ID = SynchedEntityData.defineId(Llama.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_SWAG_ID = SynchedEntityData.defineId(Llama.class, EntityDataSerializers.INT);
@@ -79,9 +84,9 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         this.entityData.set(DATA_STRENGTH_ID, Math.max(1, Math.min(5, strength)));
     }
 
-    private void setRandomStrength(RandomSource randomSource) {
-        int i = randomSource.nextFloat() < 0.04F ? 5 : 3;
-        this.setStrength(1 + randomSource.nextInt(i));
+    private void setRandomStrength(RandomSource random) {
+        int i = random.nextFloat() < 0.04F ? 5 : 3;
+        this.setStrength(1 + random.nextInt(i));
     }
 
     public int getStrength() {
@@ -91,7 +96,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        compound.putInt("Variant", this.getVariant());
+        compound.putInt("Variant", this.getVariant().id);
         compound.putInt("Strength", this.getStrength());
         if (!this.inventory.getItem(1).isEmpty()) {
             compound.put("DecorItem", this.inventory.getItem(1).save(new CompoundTag()));
@@ -105,7 +110,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     public void readAdditionalSaveData(CompoundTag compound) {
         this.setStrength(compound.getInt("Strength"));
         super.readAdditionalSaveData(compound);
-        this.setVariant(compound.getInt("Variant"));
+        this.setVariant(Llama.Variant.byId(compound.getInt("Variant")));
         if (compound.contains("DecorItem", 10)) {
             this.inventory.setItem(1, ItemStack.of(compound.getCompound("DecorItem")));
         }
@@ -142,12 +147,12 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         this.entityData.define(DATA_VARIANT_ID, 0);
     }
 
-    public int getVariant() {
-        return Mth.clamp(this.entityData.get(DATA_VARIANT_ID), 0, 3);
+    public Llama.Variant getVariant() {
+        return Llama.Variant.byId(this.entityData.get(DATA_VARIANT_ID));
     }
 
-    public void setVariant(int variant) {
-        this.entityData.set(DATA_VARIANT_ID, variant);
+    public void setVariant(Llama.Variant variant) {
+        this.entityData.set(DATA_VARIANT_ID, variant.id);
     }
 
     @Override
@@ -255,7 +260,7 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
      * Dead and sleeping entities cannot move
      */
     @Override
-    protected boolean isImmobile() {
+    public boolean isImmobile() {
         return this.isDeadOrDying() || this.isEating();
     }
 
@@ -266,16 +271,21 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     ) {
         RandomSource randomSource = level.getRandom();
         this.setRandomStrength(randomSource);
-        int i;
+        Llama.Variant variant;
         if (spawnData instanceof Llama.LlamaGroupData) {
-            i = ((Llama.LlamaGroupData)spawnData).variant;
+            variant = ((Llama.LlamaGroupData)spawnData).variant;
         } else {
-            i = randomSource.nextInt(4);
-            spawnData = new Llama.LlamaGroupData(i);
+            variant = Util.getRandom(Llama.Variant.values(), randomSource);
+            spawnData = new Llama.LlamaGroupData(variant);
         }
 
-        this.setVariant(i);
+        this.setVariant(variant);
         return super.finalizeSpawn(level, difficulty, reason, spawnData, dataTag);
+    }
+
+    @Override
+    protected boolean canPerformRearing() {
+        return false;
     }
 
     @Override
@@ -312,14 +322,6 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     @Override
     protected void playChestEquipsSound() {
         this.playSound(SoundEvents.LLAMA_CHEST, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-    }
-
-    @Override
-    public void makeMad() {
-        SoundEvent soundEvent = this.getAngrySound();
-        if (soundEvent != null) {
-            this.playSound(soundEvent, this.getSoundVolume(), this.getVoicePitch());
-        }
     }
 
     @Override
@@ -397,21 +399,26 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
         return otherAnimal != this && otherAnimal instanceof Llama && this.canParent() && ((Llama)otherAnimal).canParent();
     }
 
+    @Nullable
     public Llama getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        Llama llama = this.makeBabyLlama();
-        this.setOffspringAttributes(otherParent, llama);
-        Llama llama2 = (Llama)otherParent;
-        int i = this.random.nextInt(Math.max(this.getStrength(), llama2.getStrength())) + 1;
-        if (this.random.nextFloat() < 0.03F) {
-            i++;
+        Llama llama = this.makeNewLlama();
+        if (llama != null) {
+            this.setOffspringAttributes(otherParent, llama);
+            Llama llama2 = (Llama)otherParent;
+            int i = this.random.nextInt(Math.max(this.getStrength(), llama2.getStrength())) + 1;
+            if (this.random.nextFloat() < 0.03F) {
+                i++;
+            }
+
+            llama.setStrength(i);
+            llama.setVariant(this.random.nextBoolean() ? this.getVariant() : llama2.getVariant());
         }
 
-        llama.setStrength(i);
-        llama.setVariant(this.random.nextBoolean() ? this.getVariant() : llama2.getVariant());
         return llama;
     }
 
-    protected Llama makeBabyLlama() {
+    @Nullable
+    protected Llama makeNewLlama() {
         return EntityType.LLAMA.create(this.level);
     }
 
@@ -532,9 +539,9 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     }
 
     static class LlamaGroupData extends AgeableMob.AgeableMobGroupData {
-        public final int variant;
+        public final Llama.Variant variant;
 
-        LlamaGroupData(int variant) {
+        LlamaGroupData(Llama.Variant variant) {
             super(true);
             this.variant = variant;
         }
@@ -556,6 +563,36 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
             } else {
                 return super.canContinueToUse();
             }
+        }
+    }
+
+    public enum Variant implements StringRepresentable {
+        CREAMY(0, "creamy"),
+        WHITE(1, "white"),
+        BROWN(2, "brown"),
+        GRAY(3, "gray");
+
+        public static final Codec<Llama.Variant> CODEC = StringRepresentable.fromEnum(Llama.Variant::values);
+        private static final IntFunction<Llama.Variant> BY_ID = ByIdMap.continuous(Llama.Variant::getId, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
+        final int id;
+        private final String name;
+
+        Variant(int id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        public static Llama.Variant byId(int id) {
+            return BY_ID.apply(id);
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.name;
         }
     }
 }

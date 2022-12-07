@@ -50,8 +50,9 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.Util;
-import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
@@ -76,6 +77,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -126,7 +128,8 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     private final ThreadedLevelLightEngine lightEngine;
     private final BlockableEventLoop<Runnable> mainThreadExecutor;
     private ChunkGenerator generator;
-    private RandomState randomState;
+    private final RandomState randomState;
+    private final ChunkGeneratorStructureState chunkGeneratorState;
     private final Supplier<DimensionDataStorage> overworldDataStorage;
     private final PoiManager poiManager;
     /**
@@ -174,16 +177,15 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         this.storageName = path.getFileName().toString();
         this.level = level;
         this.generator = generator;
+        RegistryAccess registryAccess = level.registryAccess();
+        long l = level.getSeed();
         if (generator instanceof NoiseBasedChunkGenerator noiseBasedChunkGenerator) {
-            this.randomState = RandomState.create(
-                noiseBasedChunkGenerator.generatorSettings().value(), level.registryAccess().registryOrThrow(Registry.NOISE_REGISTRY), level.getSeed()
-            );
+            this.randomState = RandomState.create(noiseBasedChunkGenerator.generatorSettings().value(), registryAccess.lookupOrThrow(Registries.NOISE), l);
         } else {
-            this.randomState = RandomState.create(
-                NoiseGeneratorSettings.dummy(), level.registryAccess().registryOrThrow(Registry.NOISE_REGISTRY), level.getSeed()
-            );
+            this.randomState = RandomState.create(NoiseGeneratorSettings.dummy(), registryAccess.lookupOrThrow(Registries.NOISE), l);
         }
 
+        this.chunkGeneratorState = generator.createState(registryAccess.lookupOrThrow(Registries.STRUCTURE_SET), this.randomState, l);
         this.mainThreadExecutor = mainThreadExecutor;
         ProcessorMailbox<Runnable> processorMailbox = ProcessorMailbox.create(dispatcher, "worldgen");
         ProcessorHandle<Runnable> processorHandle = ProcessorHandle.of("main", mainThreadExecutor::tell);
@@ -200,12 +202,16 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         );
         this.distanceManager = new ChunkMap.DistanceManager(dispatcher, mainThreadExecutor);
         this.overworldDataStorage = overworldDataStorage;
-        this.poiManager = new PoiManager(path.resolve("poi"), fixerUpper, sync, level.registryAccess(), level);
+        this.poiManager = new PoiManager(path.resolve("poi"), fixerUpper, sync, registryAccess, level);
         this.setViewDistance(viewDistance);
     }
 
     protected ChunkGenerator generator() {
         return this.generator;
+    }
+
+    protected ChunkGeneratorStructureState generatorState() {
+        return this.chunkGeneratorState;
     }
 
     protected RandomState randomState() {
@@ -636,7 +642,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
     private ChunkAccess createEmptyChunk(ChunkPos chunkPos) {
         this.markPositionReplaceable(chunkPos);
-        return new ProtoChunk(chunkPos, UpgradeData.EMPTY, this.level, this.level.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY), null);
+        return new ProtoChunk(chunkPos, UpgradeData.EMPTY, this.level, this.level.registryAccess().registryOrThrow(Registries.BIOME), null);
     }
 
     private void markPositionReplaceable(ChunkPos chunkPos) {
@@ -1253,6 +1259,26 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         ChunkMap.TrackedEntity trackedEntity = this.entityMap.get(entity.getId());
         if (trackedEntity != null) {
             trackedEntity.broadcastAndSend(packet);
+        }
+    }
+
+    public void resendChunk(ChunkAccess chunkAccess) {
+        ChunkPos chunkPos = chunkAccess.getPos();
+        LevelChunk levelChunk2;
+        if (chunkAccess instanceof LevelChunk levelChunk) {
+            levelChunk2 = levelChunk;
+        } else {
+            levelChunk2 = this.level.getChunk(chunkPos.x, chunkPos.z);
+        }
+
+        MutableObject<ClientboundLevelChunkWithLightPacket> mutableObject = new MutableObject<>();
+
+        for (ServerPlayer serverPlayer : this.getPlayers(chunkPos, false)) {
+            if (mutableObject.getValue() == null) {
+                mutableObject.setValue(new ClientboundLevelChunkWithLightPacket(levelChunk2, this.lightEngine, null, null, true));
+            }
+
+            serverPlayer.trackChunk(chunkPos, mutableObject.getValue());
         }
     }
 

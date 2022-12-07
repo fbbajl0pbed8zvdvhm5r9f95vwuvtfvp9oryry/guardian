@@ -113,6 +113,7 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.CRIMSON_TRAPDOOR, renderType3);
         renderTypeByBlock.put(Blocks.WARPED_TRAPDOOR, renderType3);
         renderTypeByBlock.put(Blocks.MANGROVE_TRAPDOOR, renderType3);
+        renderTypeByBlock.put(Blocks.BAMBOO_TRAPDOOR, renderType3);
         renderTypeByBlock.put(Blocks.ATTACHED_PUMPKIN_STEM, renderType3);
         renderTypeByBlock.put(Blocks.ATTACHED_MELON_STEM, renderType3);
         renderTypeByBlock.put(Blocks.PUMPKIN_STEM, renderType3);
@@ -169,6 +170,7 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.ACACIA_DOOR, renderType3);
         renderTypeByBlock.put(Blocks.DARK_OAK_DOOR, renderType3);
         renderTypeByBlock.put(Blocks.MANGROVE_DOOR, renderType3);
+        renderTypeByBlock.put(Blocks.BAMBOO_DOOR, renderType3);
         renderTypeByBlock.put(Blocks.END_ROD, renderType3);
         renderTypeByBlock.put(Blocks.CHORUS_PLANT, renderType3);
         renderTypeByBlock.put(Blocks.CHORUS_FLOWER, renderType3);
@@ -254,6 +256,7 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.SCULK_SHRIEKER, renderType3);
         renderTypeByBlock.put(Blocks.MANGROVE_PROPAGULE, renderType3);
         renderTypeByBlock.put(Blocks.MANGROVE_LOG, renderType3);
+        renderTypeByBlock.put(Blocks.FROGSPAWN, renderType3);
         RenderType renderType4 = RenderType.translucent();
         renderTypeByBlock.put(Blocks.ICE, renderType4);
         renderTypeByBlock.put(Blocks.NETHER_PORTAL, renderType4);
@@ -294,7 +297,6 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.FROSTED_ICE, renderType4);
         renderTypeByBlock.put(Blocks.BUBBLE_COLUMN, renderType4);
         renderTypeByBlock.put(Blocks.TINTED_GLASS, renderType4);
-        renderTypeByBlock.put(Blocks.FROGSPAWN, renderType4);
     });
     private static final Map<Fluid, RenderType> TYPE_BY_FLUID = Util.make(Maps.newHashMap(), renderTypeByFluid -> {
         RenderType renderType = RenderType.translucent();

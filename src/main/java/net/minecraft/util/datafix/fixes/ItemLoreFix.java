@@ -41,12 +41,12 @@ public class ItemLoreFix extends DataFix {
         );
     }
 
-    private static <T> Stream<Dynamic<T>> fixLoreList(Stream<Dynamic<T>> stream) {
-        return stream.map(dynamic -> DataFixUtils.orElse(dynamic.asString().map(ItemLoreFix::fixLoreEntry).map(dynamic::createString).result(), dynamic));
+    private static <T> Stream<Dynamic<T>> fixLoreList(Stream<Dynamic<T>> loreListTags) {
+        return loreListTags.map(dynamic -> DataFixUtils.orElse(dynamic.asString().map(ItemLoreFix::fixLoreEntry).map(dynamic::createString).result(), dynamic));
     }
 
-    private static String fixLoreEntry(String string) {
-        return Component.Serializer.toJson(Component.literal(string));
+    private static String fixLoreEntry(String lore) {
+        return Component.Serializer.toJson(Component.literal(lore));
     }
 }
 

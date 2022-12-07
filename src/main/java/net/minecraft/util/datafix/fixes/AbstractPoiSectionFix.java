@@ -41,6 +41,6 @@ public abstract class AbstractPoiSectionFix extends DataFix {
         return DataFixUtils.orElse(dynamic.asStreamOpt().result().map(stream -> dynamic.createList(this.processRecords((Stream<Dynamic<T>>)stream))), dynamic);
     }
 
-    protected abstract <T> Stream<Dynamic<T>> processRecords(Stream<Dynamic<T>> stream);
+    protected abstract <T> Stream<Dynamic<T>> processRecords(Stream<Dynamic<T>> records);
 }
 

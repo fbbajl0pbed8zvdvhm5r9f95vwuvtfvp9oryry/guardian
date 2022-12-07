@@ -15,6 +15,7 @@ import net.minecraft.CrashReport;
 import net.minecraft.SharedConstants;
 import net.minecraft.SystemReport;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.Services;
 import net.minecraft.server.WorldStem;
@@ -55,7 +56,7 @@ public class IntegratedServer extends MinecraftServer {
         super(serverThread, storageSource, packRepository, worldStem, minecraft.getProxy(), minecraft.getFixerUpper(), services, progressListenerFactory);
         this.setSingleplayerProfile(minecraft.getUser().getGameProfile());
         this.setDemo(minecraft.isDemo());
-        this.setPlayerList(new IntegratedPlayerList(this, this.registryAccess(), this.playerDataStorage));
+        this.setPlayerList(new IntegratedPlayerList(this, this.registries(), this.playerDataStorage));
         this.minecraft = minecraft;
     }
 
@@ -175,6 +176,12 @@ public class IntegratedServer extends MinecraftServer {
     public boolean publishServer(@Nullable GameType gameMode, boolean cheats, int port) {
         try {
             this.minecraft.prepareForMultiplayer();
+            this.minecraft.getProfileKeyPairManager().prepareKeyPair().thenAcceptAsync(optional -> optional.ifPresent(profileKeyPair -> {
+                ClientPacketListener clientPacketListener = this.minecraft.getConnection();
+                if (clientPacketListener != null) {
+                    clientPacketListener.setKeyPair(profileKeyPair);
+                }
+            }), this.minecraft);
             this.getConnection().startTcpServerListener(null, port);
             LOGGER.info("Started serving on {}", port);
             this.publishedPort = port;

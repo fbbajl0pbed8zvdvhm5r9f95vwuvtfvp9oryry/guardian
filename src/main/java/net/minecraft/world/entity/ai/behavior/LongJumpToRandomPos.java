@@ -5,8 +5,8 @@ import com.google.common.collect.Lists;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -23,11 +23,10 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
@@ -46,13 +45,20 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
     protected Vec3 chosenJump;
     protected int findJumpTries;
     protected long prepareJumpStart;
-    private Function<E, SoundEvent> getJumpSound;
-    private final Predicate<BlockState> acceptableLandingSpot;
+    private final Function<E, SoundEvent> getJumpSound;
+    private final BiPredicate<E, BlockPos> acceptableLandingSpot;
 
     public LongJumpToRandomPos(
         UniformInt timeBetweenLongJumps, int maxLongJumpHeight, int maxLongJumpWidth, float maxJumpVelocity, Function<E, SoundEvent> getJumpSound
     ) {
-        this(timeBetweenLongJumps, maxLongJumpHeight, maxLongJumpWidth, maxJumpVelocity, getJumpSound, blockState -> false);
+        this(timeBetweenLongJumps, maxLongJumpHeight, maxLongJumpWidth, maxJumpVelocity, getJumpSound, LongJumpToRandomPos::defaultAcceptableLandingSpot);
+    }
+
+    public static <E extends Mob> boolean defaultAcceptableLandingSpot(E mob, BlockPos pos) {
+        Level level = mob.level;
+        BlockPos blockPos = pos.below();
+        return level.getBlockState(blockPos).isSolidRender(level, blockPos)
+            && mob.getPathfindingMalus(WalkNodeEvaluator.getBlockPathTypeStatic(level, pos.mutable())) == 0.0F;
     }
 
     public LongJumpToRandomPos(
@@ -61,7 +67,7 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
         int maxLongJumpWidth,
         float maxJumpVelocity,
         Function<E, SoundEvent> getJumpSound,
-        Predicate<BlockState> acceptableLandingSpot
+        BiPredicate<E, BlockPos> acceptableLandingSpot
     ) {
         super(
             ImmutableMap.of(
@@ -173,28 +179,22 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
         return optional;
     }
 
-    protected boolean isAcceptableLandingPosition(ServerLevel level, E entity, BlockPos pos) {
+    private boolean isAcceptableLandingPosition(ServerLevel level, E entity, BlockPos pos) {
         BlockPos blockPos = entity.blockPosition();
         int i = blockPos.getX();
         int j = blockPos.getZ();
-        if (i == pos.getX() && j == pos.getZ()) {
-            return false;
-        } else {
-            return !entity.getNavigation().isStableDestination(pos) && !this.acceptableLandingSpot.test(level.getBlockState(pos.below()))
-                ? false
-                : entity.getPathfindingMalus(WalkNodeEvaluator.getBlockPathTypeStatic(entity.level, pos.mutable())) == 0.0F;
-        }
+        return i == pos.getX() && j == pos.getZ() ? false : this.acceptableLandingSpot.test(entity, pos);
     }
 
     @Nullable
-    protected Vec3 calculateOptimalJumpVector(Mob mob, Vec3 vec3) {
+    protected Vec3 calculateOptimalJumpVector(Mob mob, Vec3 target) {
         List<Integer> list = Lists.newArrayList(ALLOWED_ANGLES);
         Collections.shuffle(list);
 
         for (int i : list) {
-            Vec3 vec32 = this.calculateJumpVectorForAngle(mob, vec3, i);
-            if (vec32 != null) {
-                return vec32;
+            Vec3 vec3 = this.calculateJumpVectorForAngle(mob, target, i);
+            if (vec3 != null) {
+                return vec3;
             }
         }
 
@@ -202,67 +202,66 @@ public class LongJumpToRandomPos<E extends Mob> extends Behavior<E> {
     }
 
     @Nullable
-    private Vec3 calculateJumpVectorForAngle(Mob mob, Vec3 vec3, int i) {
-        Vec3 vec32 = mob.position();
-        Vec3 vec33 = new Vec3(vec3.x - vec32.x, 0.0, vec3.z - vec32.z).normalize().scale(0.5);
-        vec3 = vec3.subtract(vec33);
-        Vec3 vec34 = vec3.subtract(vec32);
-        float f = i * (float) Math.PI / 180.0F;
-        double d = Math.atan2(vec34.z, vec34.x);
-        double e = vec34.subtract(0.0, vec34.y, 0.0).lengthSqr();
+    private Vec3 calculateJumpVectorForAngle(Mob mob, Vec3 target, int angle) {
+        Vec3 vec3 = mob.position();
+        Vec3 vec32 = new Vec3(target.x - vec3.x, 0.0, target.z - vec3.z).normalize().scale(0.5);
+        target = target.subtract(vec32);
+        Vec3 vec33 = target.subtract(vec3);
+        float f = angle * (float) Math.PI / 180.0F;
+        double d = Math.atan2(vec33.z, vec33.x);
+        double e = vec33.subtract(0.0, vec33.y, 0.0).lengthSqr();
         double g = Math.sqrt(e);
-        double h = vec34.y;
-        double j = Math.sin(2.0F * f);
-        double k = 0.08;
-        double l = Math.pow(Math.cos(f), 2.0);
-        double m = Math.sin(f);
-        double n = Math.cos(f);
-        double o = Math.sin(d);
-        double p = Math.cos(d);
-        double q = e * 0.08 / (g * j - 2.0 * h * l);
-        if (q < 0.0) {
+        double h = vec33.y;
+        double i = Math.sin(2.0F * f);
+        double j = 0.08;
+        double k = Math.pow(Math.cos(f), 2.0);
+        double l = Math.sin(f);
+        double m = Math.cos(f);
+        double n = Math.sin(d);
+        double o = Math.cos(d);
+        double p = e * 0.08 / (g * i - 2.0 * h * k);
+        if (p < 0.0) {
             return null;
         }
 
-        double r = Math.sqrt(q);
-        if (r > this.maxJumpVelocity) {
+        double q = Math.sqrt(p);
+        if (q > this.maxJumpVelocity) {
             return null;
         }
 
-        double s = r * n;
-        double t = r * m;
-        int u = Mth.ceil(g / s) * 2;
-        double v = 0.0;
-        Vec3 vec35 = null;
+        double r = q * m;
+        double s = q * l;
+        int t = Mth.ceil(g / r) * 2;
+        double u = 0.0;
+        Vec3 vec34 = null;
+        EntityDimensions entityDimensions = mob.getDimensions(Pose.LONG_JUMPING);
 
-        for (int w = 0; w < u - 1; w++) {
-            v += g / u;
-            double x = m / n * v - Math.pow(v, 2.0) * 0.08 / (2.0 * q * Math.pow(n, 2.0));
-            double y = v * p;
-            double z = v * o;
-            Vec3 vec36 = new Vec3(vec32.x + y, vec32.y + x, vec32.z + z);
-            if (vec35 != null && !this.isClearTransition(mob, vec35, vec36)) {
+        for (int v = 0; v < t - 1; v++) {
+            u += g / t;
+            double w = l / m * u - Math.pow(u, 2.0) * 0.08 / (2.0 * p * Math.pow(m, 2.0));
+            double x = u * o;
+            double y = u * n;
+            Vec3 vec35 = new Vec3(vec3.x + x, vec3.y + w, vec3.z + y);
+            if (vec34 != null && !this.isClearTransition(mob, entityDimensions, vec34, vec35)) {
                 return null;
             }
 
-            vec35 = vec36;
+            vec34 = vec35;
         }
 
-        return new Vec3(s * p, t, s * o).scale(0.95F);
+        return new Vec3(r * o, s, r * n).scale(0.95F);
     }
 
-    private boolean isClearTransition(Mob mob, Vec3 vec3, Vec3 vec32) {
-        EntityDimensions entityDimensions = mob.getDimensions(Pose.LONG_JUMPING);
-        Vec3 vec33 = vec32.subtract(vec3);
-        double d = Math.min(entityDimensions.width, entityDimensions.height);
-        int i = Mth.ceil(vec33.length() / d);
-        Vec3 vec34 = vec33.normalize();
-        Vec3 vec35 = vec3;
+    private boolean isClearTransition(Mob mob, EntityDimensions dimensions, Vec3 start, Vec3 end) {
+        Vec3 vec3 = end.subtract(start);
+        double d = Math.min(dimensions.width, dimensions.height);
+        int i = Mth.ceil(vec3.length() / d);
+        Vec3 vec32 = vec3.normalize();
+        Vec3 vec33 = start;
 
         for (int j = 0; j < i; j++) {
-            vec35 = j == i - 1 ? vec32 : vec35.add(vec34.scale(d * 0.9F));
-            AABB aABB = entityDimensions.makeBoundingBox(vec35);
-            if (!mob.level.noCollision(mob, aABB)) {
+            vec33 = j == i - 1 ? end : vec33.add(vec32.scale(d * 0.9F));
+            if (!mob.level.noCollision(mob, dimensions.makeBoundingBox(vec33))) {
                 return false;
             }
         }

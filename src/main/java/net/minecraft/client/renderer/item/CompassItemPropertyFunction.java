@@ -94,7 +94,7 @@ public class CompassItemPropertyFunction implements ClampedItemPropertyFunction 
     @Environment(EnvType.CLIENT)
     public interface CompassTarget {
         @Nullable
-        GlobalPos getPos(ClientLevel clientLevel, ItemStack itemStack, Entity entity);
+        GlobalPos getPos(ClientLevel level, ItemStack stack, Entity entity);
     }
 
     @Environment(EnvType.CLIENT)

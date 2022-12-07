@@ -16,14 +16,14 @@ public class SimpleRenameFix extends DataFix {
     private final Map<String, String> nameMapping;
     private final TypeReference typeReference;
 
-    public SimpleRenameFix(Schema schema, TypeReference typeReference, Map<String, String> map) {
-        this(schema, typeReference, typeReference.typeName() + "-renames at version: " + schema.getVersionKey(), map);
+    public SimpleRenameFix(Schema outputSchema, TypeReference typeReference, Map<String, String> nameMapping) {
+        this(outputSchema, typeReference, typeReference.typeName() + "-renames at version: " + outputSchema.getVersionKey(), nameMapping);
     }
 
-    public SimpleRenameFix(Schema schema, TypeReference typeReference, String string, Map<String, String> map) {
-        super(schema, false);
-        this.nameMapping = map;
-        this.fixerName = string;
+    public SimpleRenameFix(Schema outputSchema, TypeReference typeReference, String fixerName, Map<String, String> nameMapping) {
+        super(outputSchema, false);
+        this.nameMapping = nameMapping;
+        this.fixerName = fixerName;
         this.typeReference = typeReference;
     }
 

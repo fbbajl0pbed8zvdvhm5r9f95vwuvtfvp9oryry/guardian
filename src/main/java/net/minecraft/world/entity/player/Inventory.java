@@ -547,14 +547,14 @@ public class Inventory implements Container, Nameable {
         return this.armor.get(slot);
     }
 
-    public void hurtArmor(DamageSource source, float damage, int[] is) {
+    public void hurtArmor(DamageSource source, float damage, int[] armorPieces) {
         if (!(damage <= 0.0F)) {
             damage /= 4.0F;
             if (damage < 1.0F) {
                 damage = 1.0F;
             }
 
-            for (int i : is) {
+            for (int i : armorPieces) {
                 ItemStack itemStack = this.armor.get(i);
                 if ((!source.isFire() || !itemStack.getItem().isFireResistant()) && itemStack.getItem() instanceof ArmorItem) {
                     itemStack.hurtAndBreak(
@@ -606,7 +606,7 @@ public class Inventory implements Container, Nameable {
     public boolean contains(ItemStack stack) {
         for (List<ItemStack> list : this.compartments) {
             for (ItemStack itemStack : list) {
-                if (!itemStack.isEmpty() && itemStack.sameItem(stack)) {
+                if (!itemStack.isEmpty() && ItemStack.isSameItemSameTags(itemStack, stack)) {
                     return true;
                 }
             }

@@ -13,7 +13,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.datafixers.util.Either;
-import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import java.io.Reader;
 import java.io.StringReader;
@@ -36,6 +35,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.BuiltInModel;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.SimpleBakedModel;
@@ -125,8 +125,8 @@ public class BlockModel implements UnbakedModel {
         return this.overrides;
     }
 
-    private ItemOverrides getItemOverrides(ModelBakery modelBakery, BlockModel model) {
-        return this.overrides.isEmpty() ? ItemOverrides.EMPTY : new ItemOverrides(modelBakery, model, modelBakery::getModel, this.overrides);
+    private ItemOverrides getItemOverrides(ModelBaker baker, BlockModel model) {
+        return this.overrides.isEmpty() ? ItemOverrides.EMPTY : new ItemOverrides(baker, model, this.overrides);
     }
 
     @Override
@@ -145,12 +145,12 @@ public class BlockModel implements UnbakedModel {
     }
 
     @Override
-    public Collection<Material> getMaterials(Function<ResourceLocation, UnbakedModel> modelGetter, Set<Pair<String, String>> missingTextureErrors) {
+    public void resolveParents(Function<ResourceLocation, UnbakedModel> function) {
         Set<UnbakedModel> set = Sets.newLinkedHashSet();
 
         for (BlockModel blockModel = this; blockModel.parentLocation != null && blockModel.parent == null; blockModel = blockModel.parent) {
             set.add(blockModel);
-            UnbakedModel unbakedModel = modelGetter.apply(blockModel.parentLocation);
+            UnbakedModel unbakedModel = function.apply(blockModel.parentLocation);
             if (unbakedModel == null) {
                 LOGGER.warn("No parent '{}' while loading model '{}'", this.parentLocation, blockModel);
             }
@@ -167,7 +167,7 @@ public class BlockModel implements UnbakedModel {
 
             if (unbakedModel == null) {
                 blockModel.parentLocation = ModelBakery.MISSING_MODEL_LOCATION;
-                unbakedModel = modelGetter.apply(blockModel.parentLocation);
+                unbakedModel = function.apply(blockModel.parentLocation);
             }
 
             if (!(unbakedModel instanceof BlockModel)) {
@@ -177,62 +177,44 @@ public class BlockModel implements UnbakedModel {
             blockModel.parent = (BlockModel)unbakedModel;
         }
 
-        Set<Material> set2 = Sets.newHashSet(this.getMaterial("particle"));
-
-        for (BlockElement blockElement : this.getElements()) {
-            for (BlockElementFace blockElementFace : blockElement.faces.values()) {
-                Material material = this.getMaterial(blockElementFace.texture);
-                if (Objects.equals(material.texture(), MissingTextureAtlasSprite.getLocation())) {
-                    missingTextureErrors.add(Pair.of(blockElementFace.texture, this.name));
-                }
-
-                set2.add(material);
-            }
-        }
-
-        this.overrides.forEach(override -> {
-            UnbakedModel unbakedModel = modelGetter.apply(override.getModel());
-            if (!Objects.equals(unbakedModel, this)) {
-                set2.addAll(unbakedModel.getMaterials(modelGetter, missingTextureErrors));
+        this.overrides.forEach(itemOverride -> {
+            UnbakedModel unbakedModelx = function.apply(itemOverride.getModel());
+            if (!Objects.equals(unbakedModelx, this)) {
+                unbakedModelx.resolveParents(function);
             }
         });
-        if (this.getRootModel() == ModelBakery.GENERATION_MARKER) {
-            ItemModelGenerator.LAYERS.forEach(layer -> set2.add(this.getMaterial(layer)));
-        }
-
-        return set2;
     }
 
     @Override
-    public BakedModel bake(ModelBakery modelBakery, Function<Material, TextureAtlasSprite> spriteGetter, ModelState transform, ResourceLocation location) {
-        return this.bake(modelBakery, this, spriteGetter, transform, location, true);
+    public BakedModel bake(ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState state, ResourceLocation location) {
+        return this.bake(baker, this, spriteGetter, state, location, true);
     }
 
     public BakedModel bake(
-        ModelBakery bakery,
+        ModelBaker baker,
         BlockModel model,
         Function<Material, TextureAtlasSprite> spriteGetter,
-        ModelState transform,
+        ModelState state,
         ResourceLocation location,
         boolean guiLight3d
     ) {
         TextureAtlasSprite textureAtlasSprite = spriteGetter.apply(this.getMaterial("particle"));
         if (this.getRootModel() == ModelBakery.BLOCK_ENTITY_MARKER) {
-            return new BuiltInModel(this.getTransforms(), this.getItemOverrides(bakery, model), textureAtlasSprite, this.getGuiLight().lightLikeBlock());
+            return new BuiltInModel(this.getTransforms(), this.getItemOverrides(baker, model), textureAtlasSprite, this.getGuiLight().lightLikeBlock());
         }
 
-        SimpleBakedModel.Builder builder = new SimpleBakedModel.Builder(this, this.getItemOverrides(bakery, model), guiLight3d).particle(textureAtlasSprite);
+        SimpleBakedModel.Builder builder = new SimpleBakedModel.Builder(this, this.getItemOverrides(baker, model), guiLight3d).particle(textureAtlasSprite);
 
         for (BlockElement blockElement : this.getElements()) {
             for (Direction direction : blockElement.faces.keySet()) {
                 BlockElementFace blockElementFace = blockElement.faces.get(direction);
                 TextureAtlasSprite textureAtlasSprite2 = spriteGetter.apply(this.getMaterial(blockElementFace.texture));
                 if (blockElementFace.cullForDirection == null) {
-                    builder.addUnculledFace(bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, transform, location));
+                    builder.addUnculledFace(bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, state, location));
                 } else {
                     builder.addCulledFace(
-                        Direction.rotate(transform.getRotation().getMatrix(), blockElementFace.cullForDirection),
-                        bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, transform, location)
+                        Direction.rotate(state.getRotation().getMatrix(), blockElementFace.cullForDirection),
+                        bakeFace(blockElement, blockElementFace, textureAtlasSprite2, direction, state, location)
                     );
                 }
             }

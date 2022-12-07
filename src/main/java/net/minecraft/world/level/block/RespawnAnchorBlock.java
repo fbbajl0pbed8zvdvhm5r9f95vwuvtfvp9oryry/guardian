@@ -143,17 +143,8 @@ public class RespawnAnchorBlock extends Block {
                     : super.getBlockExplosionResistance(explosion, reader, pos, statex, fluid);
             }
         };
-        level.explode(
-            null,
-            DamageSource.badRespawnPointExplosion(),
-            explosionDamageCalculator,
-            pos2.getX() + 0.5,
-            pos2.getY() + 0.5,
-            pos2.getZ() + 0.5,
-            5.0F,
-            true,
-            Explosion.BlockInteraction.DESTROY
-        );
+        Vec3 vec3 = pos2.getCenter();
+        level.explode(null, DamageSource.badRespawnPointExplosion(vec3), explosionDamageCalculator, vec3, 5.0F, true, Level.ExplosionInteraction.BLOCK);
     }
 
     public static boolean canSetSpawn(Level level) {
@@ -201,6 +192,8 @@ public class RespawnAnchorBlock extends Block {
     }
 
     /**
+     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override

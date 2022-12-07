@@ -10,7 +10,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.IdMapper;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.FoliageColor;
 import net.minecraft.world.level.GrassColor;
@@ -86,7 +86,7 @@ public class BlockColors {
     }
 
     public int getColor(BlockState state, Level level, BlockPos pos) {
-        BlockColor blockColor = this.blockColors.byId(Registry.BLOCK.getId(state.getBlock()));
+        BlockColor blockColor = this.blockColors.byId(BuiltInRegistries.BLOCK.getId(state.getBlock()));
         if (blockColor != null) {
             return blockColor.getColor(state, null, null, 0);
         }
@@ -96,13 +96,13 @@ public class BlockColors {
     }
 
     public int getColor(BlockState state, @Nullable BlockAndTintGetter level, @Nullable BlockPos pos, int tintIndex) {
-        BlockColor blockColor = this.blockColors.byId(Registry.BLOCK.getId(state.getBlock()));
+        BlockColor blockColor = this.blockColors.byId(BuiltInRegistries.BLOCK.getId(state.getBlock()));
         return blockColor == null ? -1 : blockColor.getColor(state, level, pos, tintIndex);
     }
 
     public void register(BlockColor blockColor, Block... blocks) {
         for (Block block : blocks) {
-            this.blockColors.addMapping(blockColor, Registry.BLOCK.getId(block));
+            this.blockColors.addMapping(blockColor, BuiltInRegistries.BLOCK.getId(block));
         }
     }
 

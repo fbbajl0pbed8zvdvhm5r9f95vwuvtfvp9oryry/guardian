@@ -10,22 +10,23 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.WritableRegistry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.dimension.LevelStem;
-import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.levelgen.WorldDimensions;
 
 public class WorldPreset {
     public static final Codec<WorldPreset> DIRECT_CODEC = RecordCodecBuilder.<WorldPreset>create(
             instance -> instance.group(
-                    Codec.unboundedMap(ResourceKey.codec(Registry.LEVEL_STEM_REGISTRY), LevelStem.CODEC)
+                    Codec.unboundedMap(ResourceKey.codec(Registries.LEVEL_STEM), LevelStem.CODEC)
                         .fieldOf("dimensions")
                         .forGetter(worldPreset -> worldPreset.dimensions)
                 )
                 .apply(instance, WorldPreset::new)
         )
         .flatXmap(WorldPreset::requireOverworld, WorldPreset::requireOverworld);
-    public static final Codec<Holder<WorldPreset>> CODEC = RegistryFileCodec.create(Registry.WORLD_PRESET_REGISTRY, DIRECT_CODEC);
+    public static final Codec<Holder<WorldPreset>> CODEC = RegistryFileCodec.create(Registries.WORLD_PRESET, DIRECT_CODEC);
     private final Map<ResourceKey<LevelStem>, LevelStem> dimensions;
 
     public WorldPreset(Map<ResourceKey<LevelStem>, LevelStem> dimensions) {
@@ -33,8 +34,8 @@ public class WorldPreset {
     }
 
     private Registry<LevelStem> createRegistry() {
-        WritableRegistry<LevelStem> writableRegistry = new MappedRegistry<>(Registry.LEVEL_STEM_REGISTRY, Lifecycle.experimental(), null);
-        LevelStem.keysInOrder(this.dimensions.keySet().stream()).forEach(resourceKey -> {
+        WritableRegistry<LevelStem> writableRegistry = new MappedRegistry<>(Registries.LEVEL_STEM, Lifecycle.experimental());
+        WorldDimensions.keysInOrder(this.dimensions.keySet().stream()).forEach(resourceKey -> {
             LevelStem levelStem = this.dimensions.get(resourceKey);
             if (levelStem != null) {
                 writableRegistry.register((ResourceKey<LevelStem>)resourceKey, levelStem, Lifecycle.stable());
@@ -43,20 +44,12 @@ public class WorldPreset {
         return writableRegistry.freeze();
     }
 
-    public WorldGenSettings createWorldGenSettings(long seed, boolean generateStructures, boolean generateBonusChest) {
-        return new WorldGenSettings(seed, generateStructures, generateBonusChest, this.createRegistry());
-    }
-
-    public WorldGenSettings recreateWorldGenSettings(WorldGenSettings worldGenSettings) {
-        return this.createWorldGenSettings(worldGenSettings.seed(), worldGenSettings.generateStructures(), worldGenSettings.generateBonusChest());
+    public WorldDimensions createWorldDimensions() {
+        return new WorldDimensions(this.createRegistry());
     }
 
     public Optional<LevelStem> overworld() {
         return Optional.ofNullable(this.dimensions.get(LevelStem.OVERWORLD));
-    }
-
-    public LevelStem overworldOrThrow() {
-        return this.overworld().orElseThrow(() -> new IllegalStateException("Can't find overworld in this preset"));
     }
 
     private static DataResult<WorldPreset> requireOverworld(WorldPreset preset) {

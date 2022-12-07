@@ -1,34 +1,30 @@
 package net.minecraft.world.entity.monster.piglin;
 
-import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.ai.behavior.Behavior;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.behavior.BehaviorControl;
+import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.item.ItemEntity;
 
-public class StopAdmiringIfItemTooFarAway<E extends Piglin> extends Behavior<E> {
-    private final int maxDistanceToItem;
+public class StopAdmiringIfItemTooFarAway<E extends Piglin> {
+    public static BehaviorControl<LivingEntity> create(int maxDist) {
+        return BehaviorBuilder.create(
+            instance -> instance.group(instance.present(MemoryModuleType.ADMIRING_ITEM), instance.registered(MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM))
+                .apply(instance, (admiringItem, nearestVisibleWantedItem) -> (level, entity, gameTime) -> {
+                    if (!entity.getOffhandItem().isEmpty()) {
+                        return false;
+                    }
 
-    public StopAdmiringIfItemTooFarAway(int maxDistanceToItem) {
-        super(
-            ImmutableMap.of(MemoryModuleType.ADMIRING_ITEM, MemoryStatus.VALUE_PRESENT, MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM, MemoryStatus.REGISTERED)
+                    Optional<ItemEntity> optional = instance.tryGet(nearestVisibleWantedItem);
+                    if (optional.isPresent() && optional.get().closerThan(entity, maxDist)) {
+                        return false;
+                    }
+
+                    admiringItem.erase();
+                    return true;
+                })
         );
-        this.maxDistanceToItem = maxDistanceToItem;
-    }
-
-    protected boolean checkExtraStartConditions(ServerLevel level, E owner) {
-        if (!owner.getOffhandItem().isEmpty()) {
-            return false;
-        }
-
-        Optional<ItemEntity> optional = owner.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_WANTED_ITEM);
-        return !optional.isPresent() ? true : !optional.get().closerThan(owner, this.maxDistanceToItem);
-    }
-
-    protected void start(ServerLevel level, E entity, long gameTime) {
-        entity.getBrain().eraseMemory(MemoryModuleType.ADMIRING_ITEM);
     }
 }
 

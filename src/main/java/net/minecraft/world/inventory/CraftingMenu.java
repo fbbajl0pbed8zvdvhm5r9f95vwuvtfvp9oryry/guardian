@@ -62,7 +62,10 @@ public class CraftingMenu extends RecipeBookMenu<CraftingContainer> {
             if (optional.isPresent()) {
                 CraftingRecipe craftingRecipe = optional.get();
                 if (result.setRecipeUsed(level, serverPlayer, craftingRecipe)) {
-                    itemStack = craftingRecipe.assemble(container);
+                    ItemStack itemStack2 = craftingRecipe.assemble(container);
+                    if (itemStack2.isItemEnabled(level.enabledFeatures())) {
+                        itemStack = itemStack2;
+                    }
                 }
             }
 

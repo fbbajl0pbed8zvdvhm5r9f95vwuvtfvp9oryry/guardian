@@ -9,18 +9,18 @@ import net.minecraft.util.CryptException;
 public class ClientboundHelloPacket implements Packet<ClientLoginPacketListener> {
     private final String serverId;
     private final byte[] publicKey;
-    private final byte[] nonce;
+    private final byte[] challenge;
 
-    public ClientboundHelloPacket(String serverId, byte[] publicKey, byte[] nonce) {
+    public ClientboundHelloPacket(String serverId, byte[] publicKey, byte[] challenge) {
         this.serverId = serverId;
         this.publicKey = publicKey;
-        this.nonce = nonce;
+        this.challenge = challenge;
     }
 
     public ClientboundHelloPacket(FriendlyByteBuf buffer) {
         this.serverId = buffer.readUtf(20);
         this.publicKey = buffer.readByteArray();
-        this.nonce = buffer.readByteArray();
+        this.challenge = buffer.readByteArray();
     }
 
     /**
@@ -30,7 +30,7 @@ public class ClientboundHelloPacket implements Packet<ClientLoginPacketListener>
     public void write(FriendlyByteBuf buffer) {
         buffer.writeUtf(this.serverId);
         buffer.writeByteArray(this.publicKey);
-        buffer.writeByteArray(this.nonce);
+        buffer.writeByteArray(this.challenge);
     }
 
     /**
@@ -48,8 +48,8 @@ public class ClientboundHelloPacket implements Packet<ClientLoginPacketListener>
         return Crypt.byteToPublicKey(this.publicKey);
     }
 
-    public byte[] getNonce() {
-        return this.nonce;
+    public byte[] getChallenge() {
+        return this.challenge;
     }
 }
 

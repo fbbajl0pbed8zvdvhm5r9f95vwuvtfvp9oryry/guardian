@@ -1,67 +1,65 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import com.google.common.collect.ImmutableMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import org.apache.commons.lang3.mutable.MutableLong;
 
-public class TryFindLandNearWater extends Behavior<PathfinderMob> {
-    private final int range;
-    private final float speedModifier;
-    private long nextOkStartTime;
-
-    public TryFindLandNearWater(int range, float speedModifier) {
-        super(
-            ImmutableMap.of(
-                MemoryModuleType.ATTACK_TARGET,
-                MemoryStatus.VALUE_ABSENT,
-                MemoryModuleType.WALK_TARGET,
-                MemoryStatus.VALUE_ABSENT,
-                MemoryModuleType.LOOK_TARGET,
-                MemoryStatus.REGISTERED
-            )
-        );
-        this.range = range;
-        this.speedModifier = speedModifier;
-    }
-
-    protected void stop(ServerLevel level, PathfinderMob entity, long gameTime) {
-        this.nextOkStartTime = gameTime + 40L;
-    }
-
-    protected boolean checkExtraStartConditions(ServerLevel level, PathfinderMob owner) {
-        return !owner.level.getFluidState(owner.blockPosition()).is(FluidTags.WATER);
-    }
-
-    protected void start(ServerLevel level, PathfinderMob entity, long gameTime) {
-        if (gameTime >= this.nextOkStartTime) {
-            CollisionContext collisionContext = CollisionContext.of(entity);
-            BlockPos blockPos = entity.blockPosition();
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-
-            for (BlockPos blockPos2 : BlockPos.withinManhattan(blockPos, this.range, this.range, this.range)) {
-                if ((blockPos2.getX() != blockPos.getX() || blockPos2.getZ() != blockPos.getZ())
-                    && level.getBlockState(blockPos2).getCollisionShape(level, blockPos2, collisionContext).isEmpty()
-                    && !level.getBlockState(mutableBlockPos.setWithOffset(blockPos2, Direction.DOWN))
-                        .getCollisionShape(level, blockPos2, collisionContext)
-                        .isEmpty()) {
-                    for (Direction direction : Direction.Plane.HORIZONTAL) {
-                        mutableBlockPos.setWithOffset(blockPos2, direction);
-                        if (level.getBlockState(mutableBlockPos).isAir() && level.getBlockState(mutableBlockPos.move(Direction.DOWN)).is(Blocks.WATER)) {
-                            this.nextOkStartTime = gameTime + 40L;
-                            BehaviorUtils.setWalkAndLookTargetMemories(entity, blockPos2, this.speedModifier, 0);
-                            return;
+public class TryFindLandNearWater {
+    public static BehaviorControl<PathfinderMob> create(int range, float speedModifier) {
+        MutableLong mutableLong = new MutableLong(0L);
+        return BehaviorBuilder.create(
+            instance -> instance.group(
+                    instance.absent(MemoryModuleType.ATTACK_TARGET),
+                    instance.absent(MemoryModuleType.WALK_TARGET),
+                    instance.registered(MemoryModuleType.LOOK_TARGET)
+                )
+                .apply(
+                    instance,
+                    (attackTarget, walkTarget, lookTarget) -> (level, mob, gameTime) -> {
+                        if (level.getFluidState(mob.blockPosition()).is(FluidTags.WATER)) {
+                            return false;
                         }
+
+                        if (gameTime < mutableLong.getValue()) {
+                            mutableLong.setValue(gameTime + 40L);
+                            return true;
+                        }
+
+                        CollisionContext collisionContext = CollisionContext.of(mob);
+                        BlockPos blockPos = mob.blockPosition();
+                        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+
+                        label45:
+                        for (BlockPos blockPos2 : BlockPos.withinManhattan(blockPos, range, range, range)) {
+                            if ((blockPos2.getX() != blockPos.getX() || blockPos2.getZ() != blockPos.getZ())
+                                && level.getBlockState(blockPos2).getCollisionShape(level, blockPos2, collisionContext).isEmpty()
+                                && !level.getBlockState(mutableBlockPos.setWithOffset(blockPos2, Direction.DOWN))
+                                    .getCollisionShape(level, blockPos2, collisionContext)
+                                    .isEmpty()) {
+                                for (Direction direction : Direction.Plane.HORIZONTAL) {
+                                    mutableBlockPos.setWithOffset(blockPos2, direction);
+                                    if (level.getBlockState(mutableBlockPos).isAir()
+                                        && level.getBlockState(mutableBlockPos.move(Direction.DOWN)).is(Blocks.WATER)) {
+                                        lookTarget.set(new BlockPosTracker(blockPos2));
+                                        walkTarget.set(new WalkTarget(new BlockPosTracker(blockPos2), speedModifier, 0));
+                                        break label45;
+                                    }
+                                }
+                            }
+                        }
+
+                        mutableLong.setValue(gameTime + 40L);
+                        return true;
                     }
-                }
-            }
-        }
+                )
+        );
     }
 }
 

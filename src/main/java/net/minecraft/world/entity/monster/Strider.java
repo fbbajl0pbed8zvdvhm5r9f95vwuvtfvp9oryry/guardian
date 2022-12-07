@@ -399,6 +399,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         }
     }
 
+    @Nullable
     public Strider getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         return EntityType.STRIDER.create(level);
     }
@@ -470,13 +471,17 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
         RandomSource randomSource = level.getRandom();
         if (randomSource.nextInt(30) == 0) {
             Mob mob = EntityType.ZOMBIFIED_PIGLIN.create(level.getLevel());
-            spawnData = this.spawnJockey(level, difficulty, mob, new Zombie.ZombieGroupData(Zombie.getSpawnAsBabyOdds(randomSource), false));
-            mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.WARPED_FUNGUS_ON_A_STICK));
-            this.equipSaddle(null);
+            if (mob != null) {
+                spawnData = this.spawnJockey(level, difficulty, mob, new Zombie.ZombieGroupData(Zombie.getSpawnAsBabyOdds(randomSource), false));
+                mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.WARPED_FUNGUS_ON_A_STICK));
+                this.equipSaddle(null);
+            }
         } else if (randomSource.nextInt(10) == 0) {
             AgeableMob ageableMob = EntityType.STRIDER.create(level.getLevel());
-            ageableMob.setAge(-24000);
-            spawnData = this.spawnJockey(level, difficulty, ageableMob, null);
+            if (ageableMob != null) {
+                ageableMob.setAge(-24000);
+                spawnData = this.spawnJockey(level, difficulty, ageableMob, null);
+            }
         } else {
             spawnData = new AgeableMob.AgeableMobGroupData(0.5F);
         }

@@ -12,7 +12,7 @@ import java.util.stream.LongStream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -28,7 +28,7 @@ public final class BelowZeroRetrogen {
     private static final BitSet EMPTY = new BitSet(0);
     private static final Codec<BitSet> BITSET_CODEC = Codec.LONG_STREAM
         .xmap(bitset -> BitSet.valueOf(bitset.toArray()), bitset -> LongStream.of(bitset.toLongArray()));
-    private static final Codec<ChunkStatus> NON_EMPTY_CHUNK_STATUS = Registry.CHUNK_STATUS
+    private static final Codec<ChunkStatus> NON_EMPTY_CHUNK_STATUS = BuiltInRegistries.CHUNK_STATUS
         .byNameCodec()
         .comapFlatMap(
             status -> status == ChunkStatus.EMPTY ? DataResult.error("target_status cannot be empty") : DataResult.success((ChunkStatus)status),

@@ -204,12 +204,12 @@ public class StatsCounterFix extends DataFix {
     }
 
     @Nullable
-    protected String upgradeItem(String string) {
-        return ItemStackTheFlatteningFix.updateItem(string, 0);
+    protected String upgradeItem(String item) {
+        return ItemStackTheFlatteningFix.updateItem(item, 0);
     }
 
-    protected String upgradeBlock(String string) {
-        return BlockStateData.upgradeBlock(string);
+    protected String upgradeBlock(String block) {
+        return BlockStateData.upgradeBlock(block);
     }
 }
 

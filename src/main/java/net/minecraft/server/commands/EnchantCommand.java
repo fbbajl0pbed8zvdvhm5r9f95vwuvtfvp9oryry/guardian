@@ -7,10 +7,13 @@ import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.ItemEnchantmentArgument;
+import net.minecraft.commands.arguments.ResourceArgument;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -33,19 +36,19 @@ public class EnchantCommand {
     );
     private static final SimpleCommandExceptionType ERROR_NOTHING_HAPPENED = new SimpleCommandExceptionType(Component.translatable("commands.enchant.failed"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("enchant")
                 .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
                 .then(
                     Commands.argument("targets", EntityArgument.entities())
                         .then(
-                            Commands.argument("enchantment", ItemEnchantmentArgument.enchantment())
+                            Commands.argument("enchantment", ResourceArgument.resource(context, Registries.ENCHANTMENT))
                                 .executes(
                                     commandContext -> enchant(
                                         commandContext.getSource(),
                                         EntityArgument.getEntities(commandContext, "targets"),
-                                        ItemEnchantmentArgument.getEnchantment(commandContext, "enchantment"),
+                                        ResourceArgument.getEnchantment(commandContext, "enchantment"),
                                         1
                                     )
                                 )
@@ -55,7 +58,7 @@ public class EnchantCommand {
                                             commandContext -> enchant(
                                                 commandContext.getSource(),
                                                 EntityArgument.getEntities(commandContext, "targets"),
-                                                ItemEnchantmentArgument.getEnchantment(commandContext, "enchantment"),
+                                                ResourceArgument.getEnchantment(commandContext, "enchantment"),
                                                 IntegerArgumentType.getInteger(commandContext, "level")
                                             )
                                         )
@@ -65,9 +68,10 @@ public class EnchantCommand {
         );
     }
 
-    private static int enchant(CommandSourceStack source, Collection<? extends Entity> targets, Enchantment enchantment, int level) throws CommandSyntaxException {
-        if (level > enchantment.getMaxLevel()) {
-            throw ERROR_LEVEL_TOO_HIGH.create(level, enchantment.getMaxLevel());
+    private static int enchant(CommandSourceStack source, Collection<? extends Entity> targets, Holder<Enchantment> enchantment, int level) throws CommandSyntaxException {
+        Enchantment enchantment2 = enchantment.value();
+        if (level > enchantment2.getMaxLevel()) {
+            throw ERROR_LEVEL_TOO_HIGH.create(level, enchantment2.getMaxLevel());
         }
 
         int i = 0;
@@ -76,9 +80,9 @@ public class EnchantCommand {
             if (entity instanceof LivingEntity livingEntity) {
                 ItemStack itemStack = livingEntity.getMainHandItem();
                 if (!itemStack.isEmpty()) {
-                    if (enchantment.canEnchant(itemStack)
-                        && EnchantmentHelper.isEnchantmentCompatible(EnchantmentHelper.getEnchantments(itemStack).keySet(), enchantment)) {
-                        itemStack.enchant(enchantment, level);
+                    if (enchantment2.canEnchant(itemStack)
+                        && EnchantmentHelper.isEnchantmentCompatible(EnchantmentHelper.getEnchantments(itemStack).keySet(), enchantment2)) {
+                        itemStack.enchant(enchantment2, level);
                         i++;
                     } else if (targets.size() == 1) {
                         throw ERROR_INCOMPATIBLE.create(itemStack.getItem().getName(itemStack).getString());
@@ -97,10 +101,10 @@ public class EnchantCommand {
 
         if (targets.size() == 1) {
             source.sendSuccess(
-                Component.translatable("commands.enchant.success.single", enchantment.getFullname(level), targets.iterator().next().getDisplayName()), true
+                Component.translatable("commands.enchant.success.single", enchantment2.getFullname(level), targets.iterator().next().getDisplayName()), true
             );
         } else {
-            source.sendSuccess(Component.translatable("commands.enchant.success.multiple", enchantment.getFullname(level), targets.size()), true);
+            source.sendSuccess(Component.translatable("commands.enchant.success.multiple", enchantment2.getFullname(level), targets.size()), true);
         }
 
         return i;

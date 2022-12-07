@@ -5,7 +5,7 @@ import com.mojang.serialization.Codec;
 import javax.annotation.Nullable;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,7 +33,7 @@ public class JigsawReplacementProcessor extends StructureProcessor {
 
             BlockState blockState2;
             try {
-                BlockStateParser.BlockResult blockResult = BlockStateParser.parseForBlock(Registry.BLOCK, string, true);
+                BlockStateParser.BlockResult blockResult = BlockStateParser.parseForBlock(level.holderLookup(Registries.BLOCK), string, true);
                 blockState2 = blockResult.blockState();
             } catch (CommandSyntaxException commandSyntaxException) {
                 throw new RuntimeException(commandSyntaxException);

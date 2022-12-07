@@ -11,13 +11,13 @@ public class EntityShulkerRotationFix extends NamedEntityFix {
         super(outputSchema, false, "EntityShulkerRotationFix", References.ENTITY, "minecraft:shulker");
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        List<Double> list = dynamic.get("Rotation").asList(dynamicx -> dynamicx.asDouble(180.0));
+    public Dynamic<?> fixTag(Dynamic<?> tag) {
+        List<Double> list = tag.get("Rotation").asList(dynamic -> dynamic.asDouble(180.0));
         if (!list.isEmpty()) {
             list.set(0, list.get(0) - 180.0);
-            return dynamic.set("Rotation", dynamic.createList(list.stream().map(dynamic::createDouble)));
+            return tag.set("Rotation", tag.createList(list.stream().map(tag::createDouble)));
         } else {
-            return dynamic;
+            return tag;
         }
     }
 

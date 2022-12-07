@@ -17,6 +17,7 @@ import net.minecraft.world.level.gameevent.BlockPositionSource;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.PositionSource;
+import net.minecraft.world.phys.Vec3;
 
 public class SculkCatalystBlockEntity extends BlockEntity implements GameEventListener {
     private final BlockPositionSource blockPosSource = new BlockPositionSource(this.worldPosition);
@@ -24,11 +25,6 @@ public class SculkCatalystBlockEntity extends BlockEntity implements GameEventLi
 
     public SculkCatalystBlockEntity(BlockPos pos, BlockState blockState) {
         super(BlockEntityType.SCULK_CATALYST, pos, blockState);
-    }
-
-    @Override
-    public boolean handleEventsImmediately() {
-        return true;
     }
 
     /**
@@ -48,23 +44,18 @@ public class SculkCatalystBlockEntity extends BlockEntity implements GameEventLi
     }
 
     @Override
-    public boolean handleGameEvent(ServerLevel level, GameEvent.Message eventMessage) {
-        if (this.isRemoved()) {
-            return false;
-        }
+    public GameEventListener.DeliveryMode getDeliveryMode() {
+        return GameEventListener.DeliveryMode.BY_DISTANCE;
+    }
 
-        GameEvent.Context context = eventMessage.context();
-        if (eventMessage.gameEvent() == GameEvent.ENTITY_DIE && context.sourceEntity() instanceof LivingEntity livingEntity) {
+    @Override
+    public boolean handleGameEvent(ServerLevel level, GameEvent gameEvent, GameEvent.Context context, Vec3 pos) {
+        if (gameEvent == GameEvent.ENTITY_DIE && context.sourceEntity() instanceof LivingEntity livingEntity) {
             if (!livingEntity.wasExperienceConsumed()) {
                 int i = livingEntity.getExperienceReward();
                 if (livingEntity.shouldDropExperience() && i > 0) {
-                    this.sculkSpreader.addCursors(new BlockPos(eventMessage.source().relative(Direction.UP, 0.5)), i);
-                    if (livingEntity.getLastHurtByMob() instanceof ServerPlayer serverPlayer) {
-                        DamageSource damageSource = livingEntity.getLastDamageSource() == null
-                            ? DamageSource.playerAttack(serverPlayer)
-                            : livingEntity.getLastDamageSource();
-                        CriteriaTriggers.KILL_MOB_NEAR_SCULK_CATALYST.trigger(serverPlayer, context.sourceEntity(), damageSource);
-                    }
+                    this.sculkSpreader.addCursors(new BlockPos(pos.relative(Direction.UP, 0.5)), i);
+                    this.tryAwardItSpreadsAdvancement(livingEntity);
                 }
 
                 livingEntity.skipDropExperience();
@@ -74,6 +65,13 @@ public class SculkCatalystBlockEntity extends BlockEntity implements GameEventLi
             return true;
         } else {
             return false;
+        }
+    }
+
+    private void tryAwardItSpreadsAdvancement(LivingEntity entity) {
+        if (entity.getLastHurtByMob() instanceof ServerPlayer serverPlayer) {
+            DamageSource damageSource = entity.getLastDamageSource() == null ? DamageSource.playerAttack(serverPlayer) : entity.getLastDamageSource();
+            CriteriaTriggers.KILL_MOB_NEAR_SCULK_CATALYST.trigger(serverPlayer, entity, damageSource);
         }
     }
 

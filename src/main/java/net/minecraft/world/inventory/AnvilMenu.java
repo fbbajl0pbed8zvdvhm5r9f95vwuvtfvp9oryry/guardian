@@ -51,17 +51,17 @@ public class AnvilMenu extends ItemCombinerMenu {
     }
 
     @Override
-    protected void onTake(Player player, ItemStack itemStack) {
+    protected void onTake(Player player, ItemStack stack) {
         if (!player.getAbilities().instabuild) {
             player.giveExperienceLevels(-this.cost.get());
         }
 
         this.inputSlots.setItem(0, ItemStack.EMPTY);
         if (this.repairItemCountCost > 0) {
-            ItemStack itemStack2 = this.inputSlots.getItem(1);
-            if (!itemStack2.isEmpty() && itemStack2.getCount() > this.repairItemCountCost) {
-                itemStack2.shrink(this.repairItemCountCost);
-                this.inputSlots.setItem(1, itemStack2);
+            ItemStack itemStack = this.inputSlots.getItem(1);
+            if (!itemStack.isEmpty() && itemStack.getCount() > this.repairItemCountCost) {
+                itemStack.shrink(this.repairItemCountCost);
+                this.inputSlots.setItem(1, itemStack);
             } else {
                 this.inputSlots.setItem(1, ItemStack.EMPTY);
             }

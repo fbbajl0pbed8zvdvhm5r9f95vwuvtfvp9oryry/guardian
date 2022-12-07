@@ -8,7 +8,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
@@ -180,7 +180,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
          */
         public void serialize(JsonObject json, ApplyBonusCount value, JsonSerializationContext serializationContext) {
             super.serialize(json, value, serializationContext);
-            json.addProperty("enchantment", Registry.ENCHANTMENT.getKey(value.enchantment).toString());
+            json.addProperty("enchantment", BuiltInRegistries.ENCHANTMENT.getKey(value.enchantment).toString());
             json.addProperty("formula", value.formula.getType().toString());
             JsonObject jsonObject = new JsonObject();
             value.formula.serializeParams(jsonObject, serializationContext);
@@ -191,7 +191,7 @@ public class ApplyBonusCount extends LootItemConditionalFunction {
 
         public ApplyBonusCount deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(object, "enchantment"));
-            Enchantment enchantment = Registry.ENCHANTMENT
+            Enchantment enchantment = BuiltInRegistries.ENCHANTMENT
                 .getOptional(resourceLocation)
                 .orElseThrow(() -> new JsonParseException("Invalid enchantment id: " + resourceLocation));
             ResourceLocation resourceLocation2 = new ResourceLocation(GsonHelper.getAsString(object, "formula"));

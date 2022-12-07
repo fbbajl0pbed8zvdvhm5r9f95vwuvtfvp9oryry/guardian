@@ -29,9 +29,14 @@ public abstract class AbstractSkullBlock extends BaseEntityBlock implements Wear
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
-        return !level.isClientSide || !state.is(Blocks.DRAGON_HEAD) && !state.is(Blocks.DRAGON_WALL_HEAD)
-            ? null
-            : createTickerHelper(blockEntityType, BlockEntityType.SKULL, SkullBlockEntity::dragonHeadAnimation);
+        if (level.isClientSide) {
+            boolean bl = state.is(Blocks.DRAGON_HEAD) || state.is(Blocks.DRAGON_WALL_HEAD) || state.is(Blocks.PIGLIN_HEAD) || state.is(Blocks.PIGLIN_WALL_HEAD);
+            if (bl) {
+                return createTickerHelper(blockEntityType, BlockEntityType.SKULL, SkullBlockEntity::animation);
+            }
+        }
+
+        return null;
     }
 
     public SkullBlock.Type getType() {

@@ -13,8 +13,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.NonNullList;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
@@ -32,6 +31,10 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureElement;
+import net.minecraft.world.flag.FeatureFlag;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
@@ -46,7 +49,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
-public class Item implements ItemLike {
+public class Item implements FeatureElement, ItemLike {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final Map<Block, Item> BY_BLOCK = Maps.newHashMap();
     protected static final UUID BASE_ATTACK_DAMAGE_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
@@ -54,9 +57,7 @@ public class Item implements ItemLike {
     public static final int MAX_STACK_SIZE = 64;
     public static final int EAT_DURATION = 32;
     public static final int MAX_BAR_WIDTH = 13;
-    private final Holder.Reference<Item> builtInRegistryHolder = Registry.ITEM.createIntrusiveHolder(this);
-    @Nullable
-    protected final CreativeModeTab category;
+    private final Holder.Reference<Item> builtInRegistryHolder = BuiltInRegistries.ITEM.createIntrusiveHolder(this);
     private final Rarity rarity;
     private final int maxStackSize;
     private final int maxDamage;
@@ -67,13 +68,14 @@ public class Item implements ItemLike {
     private String descriptionId;
     @Nullable
     private final FoodProperties foodProperties;
+    private final FeatureFlagSet requiredFeatures;
 
     public static int getId(Item item) {
-        return item == null ? 0 : Registry.ITEM.getId(item);
+        return item == null ? 0 : BuiltInRegistries.ITEM.getId(item);
     }
 
     public static Item byId(int id) {
-        return Registry.ITEM.byId(id);
+        return BuiltInRegistries.ITEM.byId(id);
     }
 
     @Deprecated
@@ -82,13 +84,13 @@ public class Item implements ItemLike {
     }
 
     public Item(Item.Properties properties) {
-        this.category = properties.category;
         this.rarity = properties.rarity;
         this.craftingRemainingItem = properties.craftingRemainingItem;
         this.maxDamage = properties.maxDamage;
         this.maxStackSize = properties.maxStackSize;
         this.foodProperties = properties.foodProperties;
         this.isFireResistant = properties.isFireResistant;
+        this.requiredFeatures = properties.requiredFeatures;
         if (SharedConstants.IS_RUNNING_IN_IDE) {
             String string = this.getClass().getSimpleName();
             if (!string.endsWith("Item")) {
@@ -231,12 +233,12 @@ public class Item implements ItemLike {
 
     @Override
     public String toString() {
-        return Registry.ITEM.getKey(this).getPath();
+        return BuiltInRegistries.ITEM.getKey(this).getPath();
     }
 
     protected String getOrCreateDescriptionId() {
         if (this.descriptionId == null) {
-            this.descriptionId = Util.makeDescriptionId("item", Registry.ITEM.getKey(this));
+            this.descriptionId = Util.makeDescriptionId("item", BuiltInRegistries.ITEM.getKey(this));
         }
 
         return this.descriptionId;
@@ -392,28 +394,6 @@ public class Item implements ItemLike {
     }
 
     /**
-     * Adds some {@code ItemStacks} to the given list for display in the creative tab.
-     */
-    public void fillItemCategory(CreativeModeTab category, NonNullList<ItemStack> items) {
-        if (this.allowedIn(category)) {
-            items.add(new ItemStack(this));
-        }
-    }
-
-    protected boolean allowedIn(CreativeModeTab category) {
-        CreativeModeTab creativeModeTab = this.getItemCategory();
-        return creativeModeTab != null && (category == CreativeModeTab.TAB_SEARCH || category == creativeModeTab);
-    }
-
-    /**
-     * Gets the {@link net.minecraft.world.item.CreativeModeTab} this item is displayed on.
-     */
-    @Nullable
-    public final CreativeModeTab getItemCategory() {
-        return this.category;
-    }
-
-    /**
      * Return whether this item is repairable in an anvil.
      */
     public boolean isValidRepairItem(ItemStack stack, ItemStack repairCandidate) {
@@ -472,13 +452,16 @@ public class Item implements ItemLike {
         return true;
     }
 
+    @Override
+    public FeatureFlagSet requiredFeatures() {
+        return this.requiredFeatures;
+    }
+
     public static class Properties {
         int maxStackSize = 64;
         int maxDamage;
         @Nullable
         Item craftingRemainingItem;
-        @Nullable
-        CreativeModeTab category;
         Rarity rarity = Rarity.COMMON;
         /**
          * Sets food information to this item
@@ -486,6 +469,7 @@ public class Item implements ItemLike {
         @Nullable
         FoodProperties foodProperties;
         boolean isFireResistant;
+        FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
 
         public Item.Properties food(FoodProperties food) {
             this.foodProperties = food;
@@ -516,11 +500,6 @@ public class Item implements ItemLike {
             return this;
         }
 
-        public Item.Properties tab(CreativeModeTab category) {
-            this.category = category;
-            return this;
-        }
-
         public Item.Properties rarity(Rarity rarity) {
             this.rarity = rarity;
             return this;
@@ -528,6 +507,11 @@ public class Item implements ItemLike {
 
         public Item.Properties fireResistant() {
             this.isFireResistant = true;
+            return this;
+        }
+
+        public Item.Properties requiredFeatures(FeatureFlag... requiredFeatures) {
+            this.requiredFeatures = FeatureFlags.REGISTRY.subset(requiredFeatures);
             return this;
         }
     }

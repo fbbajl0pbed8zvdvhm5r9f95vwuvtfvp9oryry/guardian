@@ -16,14 +16,14 @@ public class OminousBannerBlockEntityRenameFix extends NamedEntityFix {
         return typed.update(DSL.remainderFinder(), this::fixTag);
     }
 
-    private Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        Optional<String> optional = dynamic.get("CustomName").asString().result();
+    private Dynamic<?> fixTag(Dynamic<?> tag) {
+        Optional<String> optional = tag.get("CustomName").asString().result();
         if (optional.isPresent()) {
             String string = optional.get();
             string = string.replace("\"translate\":\"block.minecraft.illager_banner\"", "\"translate\":\"block.minecraft.ominous_banner\"");
-            return dynamic.set("CustomName", dynamic.createString(string));
+            return tag.set("CustomName", tag.createString(string));
         } else {
-            return dynamic;
+            return tag;
         }
     }
 }

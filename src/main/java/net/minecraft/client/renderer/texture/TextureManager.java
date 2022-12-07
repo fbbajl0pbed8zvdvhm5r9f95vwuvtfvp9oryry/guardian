@@ -178,11 +178,10 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
         Executor backgroundExecutor,
         Executor gameExecutor
     ) {
-        return CompletableFuture.allOf(
-                TitleScreen.preloadResources(this, backgroundExecutor), this.preload(AbstractWidget.WIDGETS_LOCATION, backgroundExecutor)
-            )
+        CompletableFuture<Void> completableFuture = new CompletableFuture<>();
+        CompletableFuture.allOf(TitleScreen.preloadResources(this, backgroundExecutor), this.preload(AbstractWidget.WIDGETS_LOCATION, backgroundExecutor))
             .thenCompose(stage::wait)
-            .thenAcceptAsync(v -> {
+            .thenAcceptAsync(void_ -> {
                 MissingTextureAtlasSprite.getTexture();
                 RealmsMainScreen.updateTeaserImages(this.resourceManager);
                 Iterator<Entry<ResourceLocation, AbstractTexture>> iterator = this.byPath.entrySet().iterator();
@@ -197,7 +196,10 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
                         abstractTexture.reset(this, resourceManager, resourceLocation, gameExecutor);
                     }
                 }
+
+                Minecraft.getInstance().tell(() -> completableFuture.complete(null));
             }, runnable -> RenderSystem.recordRenderCall(runnable::run));
+        return completableFuture;
     }
 }
 

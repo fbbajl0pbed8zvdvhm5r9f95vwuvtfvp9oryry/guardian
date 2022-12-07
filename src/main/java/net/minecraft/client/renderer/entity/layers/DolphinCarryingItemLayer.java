@@ -17,8 +17,8 @@ import net.minecraft.world.item.ItemStack;
 public class DolphinCarryingItemLayer extends RenderLayer<Dolphin, DolphinModel<Dolphin>> {
     private final ItemInHandRenderer itemInHandRenderer;
 
-    public DolphinCarryingItemLayer(RenderLayerParent<Dolphin, DolphinModel<Dolphin>> renderLayerParent, ItemInHandRenderer itemInHandRenderer) {
-        super(renderLayerParent);
+    public DolphinCarryingItemLayer(RenderLayerParent<Dolphin, DolphinModel<Dolphin>> renderer, ItemInHandRenderer itemInHandRenderer) {
+        super(renderer);
         this.itemInHandRenderer = itemInHandRenderer;
     }
 
@@ -40,9 +40,9 @@ public class DolphinCarryingItemLayer extends RenderLayer<Dolphin, DolphinModel<
         float g = -1.0F;
         float h = Mth.abs(livingEntity.getXRot()) / 60.0F;
         if (livingEntity.getXRot() < 0.0F) {
-            matrixStack.translate(0.0, 1.0F - h * 0.5F, -1.0F + h * 0.5F);
+            matrixStack.translate(0.0F, 1.0F - h * 0.5F, -1.0F + h * 0.5F);
         } else {
-            matrixStack.translate(0.0, 1.0F + h * 0.8F, -1.0F + h * 0.2F);
+            matrixStack.translate(0.0F, 1.0F + h * 0.8F, -1.0F + h * 0.2F);
         }
 
         ItemStack itemStack = bl ? livingEntity.getMainHandItem() : livingEntity.getOffhandItem();

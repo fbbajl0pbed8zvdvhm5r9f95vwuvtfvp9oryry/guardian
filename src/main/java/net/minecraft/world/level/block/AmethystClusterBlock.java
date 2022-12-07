@@ -73,16 +73,14 @@ public class AmethystClusterBlock extends AmethystBlock implements SimpleWaterlo
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(
-        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
-    ) {
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         if (state.getValue(WATERLOGGED)) {
-            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return direction == state.getValue(FACING).getOpposite() && !state.canSurvive(level, currentPos)
+        return direction == state.getValue(FACING).getOpposite() && !state.canSurvive(level, pos)
             ? Blocks.AIR.defaultBlockState()
-            : super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
+            : super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
 
     @Nullable

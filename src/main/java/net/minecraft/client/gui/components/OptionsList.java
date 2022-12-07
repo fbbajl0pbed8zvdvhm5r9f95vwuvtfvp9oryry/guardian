@@ -98,7 +98,7 @@ public class OptionsList extends ContainerObjectSelectionList<OptionsList.Entry>
             PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
         ) {
             this.children.forEach(widget -> {
-                widget.y = top;
+                widget.setY(top);
                 widget.render(poseStack, mouseX, mouseY, partialTick);
             });
         }

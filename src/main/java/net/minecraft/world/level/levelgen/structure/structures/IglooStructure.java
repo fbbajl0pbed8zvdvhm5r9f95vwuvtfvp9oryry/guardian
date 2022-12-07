@@ -14,8 +14,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 public class IglooStructure extends Structure {
     public static final Codec<IglooStructure> CODEC = simpleCodec(IglooStructure::new);
 
-    public IglooStructure(Structure.StructureSettings structureSettings) {
-        super(structureSettings);
+    public IglooStructure(Structure.StructureSettings settings) {
+        super(settings);
     }
 
     @Override
@@ -23,12 +23,12 @@ public class IglooStructure extends Structure {
         return onTopOfChunkCenter(context, Heightmap.Types.WORLD_SURFACE_WG, structurePiecesBuilder -> this.generatePieces(structurePiecesBuilder, context));
     }
 
-    private void generatePieces(StructurePiecesBuilder structurePiecesBuilder, Structure.GenerationContext generationContext) {
-        ChunkPos chunkPos = generationContext.chunkPos();
-        WorldgenRandom worldgenRandom = generationContext.random();
+    private void generatePieces(StructurePiecesBuilder builder, Structure.GenerationContext context) {
+        ChunkPos chunkPos = context.chunkPos();
+        WorldgenRandom worldgenRandom = context.random();
         BlockPos blockPos = new BlockPos(chunkPos.getMinBlockX(), 90, chunkPos.getMinBlockZ());
         Rotation rotation = Rotation.getRandom(worldgenRandom);
-        IglooPieces.addPieces(generationContext.structureTemplateManager(), blockPos, rotation, structurePiecesBuilder, worldgenRandom);
+        IglooPieces.addPieces(context.structureTemplateManager(), blockPos, rotation, builder, worldgenRandom);
     }
 
     @Override

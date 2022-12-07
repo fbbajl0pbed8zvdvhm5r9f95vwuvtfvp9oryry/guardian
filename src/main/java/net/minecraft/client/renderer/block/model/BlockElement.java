@@ -7,7 +7,6 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.mojang.math.Vector3f;
 import java.lang.reflect.Type;
 import java.util.Locale;
 import java.util.Map;
@@ -18,6 +17,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.core.Direction;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class BlockElement {
@@ -175,16 +175,16 @@ public class BlockElement {
             }
         }
 
-        private Vector3f getVector3f(JsonObject json, String name) {
-            JsonArray jsonArray = GsonHelper.getAsJsonArray(json, name);
+        private Vector3f getVector3f(JsonObject json, String memberName) {
+            JsonArray jsonArray = GsonHelper.getAsJsonArray(json, memberName);
             if (jsonArray.size() != 3) {
-                throw new JsonParseException("Expected 3 " + name + " values, found: " + jsonArray.size());
+                throw new JsonParseException("Expected 3 " + memberName + " values, found: " + jsonArray.size());
             }
 
             float[] fs = new float[3];
 
             for (int i = 0; i < fs.length; i++) {
-                fs[i] = GsonHelper.convertToFloat(jsonArray.get(i), name + "[" + i + "]");
+                fs[i] = GsonHelper.convertToFloat(jsonArray.get(i), memberName + "[" + i + "]");
             }
 
             return new Vector3f(fs[0], fs[1], fs[2]);

@@ -43,7 +43,7 @@ public class LightBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide && player.canUseGameMasterBlocks()) {
             level.setBlock(pos, state.cycle(LEVEL), 2);
             return InteractionResult.SUCCESS;
         } else {
@@ -81,14 +81,12 @@ public class LightBlock extends Block implements SimpleWaterloggedBlock {
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(
-        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
-    ) {
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         if (state.getValue(WATERLOGGED)) {
-            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
+        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
 
     @Override
@@ -98,14 +96,17 @@ public class LightBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
-        ItemStack itemStack = super.getCloneItemStack(level, pos, state);
-        if (state.getValue(LEVEL) != 15) {
+        return setLightOnStack(super.getCloneItemStack(level, pos, state), state.getValue(LEVEL));
+    }
+
+    public static ItemStack setLightOnStack(ItemStack stack, int light) {
+        if (light != 15) {
             CompoundTag compoundTag = new CompoundTag();
-            compoundTag.putString(LEVEL.getName(), String.valueOf(state.getValue(LEVEL)));
-            itemStack.addTagElement("BlockStateTag", compoundTag);
+            compoundTag.putString(LEVEL.getName(), String.valueOf(light));
+            stack.addTagElement("BlockStateTag", compoundTag);
         }
 
-        return itemStack;
+        return stack;
     }
 }
 

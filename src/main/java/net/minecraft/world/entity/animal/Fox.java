@@ -1,15 +1,12 @@
 package net.minecraft.world.entity.animal;
 
 import com.google.common.collect.Lists;
-import java.util.Arrays;
-import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.IntFunction;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -30,8 +27,10 @@ import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
@@ -48,6 +47,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.LookControl;
@@ -89,7 +89,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.Vec3;
 
-public class Fox extends Animal {
+public class Fox extends Animal implements VariantHolder<Fox.Type> {
     private static final EntityDataAccessor<Integer> DATA_TYPE_ID = SynchedEntityData.defineId(Fox.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Fox.class, EntityDataSerializers.BYTE);
     private static final int FLAG_SITTING = 1;
@@ -101,7 +101,7 @@ public class Fox extends Animal {
     private static final int FLAG_DEFENDING = 128;
     private static final EntityDataAccessor<Optional<UUID>> DATA_TRUSTED_ID_0 = SynchedEntityData.defineId(Fox.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Optional<UUID>> DATA_TRUSTED_ID_1 = SynchedEntityData.defineId(Fox.class, EntityDataSerializers.OPTIONAL_UUID);
-    static final Predicate<ItemEntity> ALLOWED_ITEMS = itemEntity -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive();
+    static final Predicate<ItemEntity> ALLOWED_ITEMS = item -> !item.hasPickUpDelay() && item.isAlive();
     private static final Predicate<Entity> TRUSTED_TARGET_SELECTOR = entity -> !(entity instanceof LivingEntity livingEntity)
         ? false
         : livingEntity.getLastHurtMob() != null && livingEntity.getLastHurtMobTimestamp() < livingEntity.tickCount + 600;
@@ -304,9 +304,13 @@ public class Fox extends Animal {
             .add(Attributes.ATTACK_DAMAGE, 2.0);
     }
 
+    @Nullable
     public Fox getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         Fox fox = EntityType.FOX.create(level);
-        fox.setFoxType(this.random.nextBoolean() ? this.getFoxType() : ((Fox)otherParent).getFoxType());
+        if (fox != null) {
+            fox.setVariant(this.random.nextBoolean() ? this.getVariant() : ((Fox)otherParent).getVariant());
+        }
+
         return fox;
     }
 
@@ -331,7 +335,7 @@ public class Fox extends Animal {
             spawnData = new Fox.FoxGroupData(type);
         }
 
-        this.setFoxType(type);
+        this.setVariant(type);
         if (bl) {
             this.setAge(-24000);
         }
@@ -345,7 +349,7 @@ public class Fox extends Animal {
     }
 
     private void setTargetGoals() {
-        if (this.getFoxType() == Fox.Type.RED) {
+        if (this.getVariant() == Fox.Type.RED) {
             this.targetSelector.addGoal(4, this.landTargetGoal);
             this.targetSelector.addGoal(4, this.turtleEggTargetGoal);
             this.targetSelector.addGoal(6, this.fishTargetGoal);
@@ -370,12 +374,12 @@ public class Fox extends Animal {
         return this.isBaby() ? size.height * 0.85F : 0.4F;
     }
 
-    public Fox.Type getFoxType() {
+    public Fox.Type getVariant() {
         return Fox.Type.byId(this.entityData.get(DATA_TYPE_ID));
     }
 
-    private void setFoxType(Fox.Type type) {
-        this.entityData.set(DATA_TYPE_ID, type.getId());
+    public void setVariant(Fox.Type variant) {
+        this.entityData.set(DATA_TYPE_ID, variant.getId());
     }
 
     List<UUID> getTrustedUUIDs() {
@@ -407,7 +411,7 @@ public class Fox extends Animal {
 
         compound.put("Trusted", listTag);
         compound.putBoolean("Sleeping", this.isSleeping());
-        compound.putString("Type", this.getFoxType().getName());
+        compound.putString("Type", this.getVariant().getSerializedName());
         compound.putBoolean("Sitting", this.isSitting());
         compound.putBoolean("Crouching", this.isCrouching());
     }
@@ -425,7 +429,7 @@ public class Fox extends Animal {
         }
 
         this.setSleeping(compound.getBoolean("Sleeping"));
-        this.setFoxType(Fox.Type.byName(compound.getString("Type")));
+        this.setVariant(Fox.Type.byName(compound.getString("Type")));
         this.setSitting(compound.getBoolean("Sitting"));
         this.setIsCrouching(compound.getBoolean("Crouching"));
         if (this.level instanceof ServerLevel) {
@@ -730,7 +734,7 @@ public class Fox extends Animal {
             double h = f == 0.0 ? e * (j / 6.0F) : g / f;
 
             for (int k = 1; k < 4; k++) {
-                if (!fox.level.getBlockState(new BlockPos(fox.getX() + h, fox.getY() + k, fox.getZ() + g)).getMaterial().isReplaceable()) {
+                if (!fox.level.getBlockState(new BlockPos(fox.getX() + h, fox.getY() + k, fox.getZ() + g)).canBeReplaced()) {
                     return false;
                 }
             }
@@ -1644,12 +1648,12 @@ public class Fox extends Animal {
         }
     }
 
-    public enum Type {
+    public enum Type implements StringRepresentable {
         RED(0, "red"),
         SNOW(1, "snow");
 
-        private static final Fox.Type[] BY_ID = Arrays.stream(values()).sorted(Comparator.comparingInt(Fox.Type::getId)).toArray(Fox.Type[]::new);
-        private static final Map<String, Fox.Type> BY_NAME = Arrays.stream(values()).collect(Collectors.toMap(Fox.Type::getName, type -> (Fox.Type)type));
+        public static final StringRepresentable.EnumCodec<Fox.Type> CODEC = StringRepresentable.fromEnum(Fox.Type::values);
+        private static final IntFunction<Fox.Type> BY_ID = ByIdMap.continuous(Fox.Type::getId, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
         private final int id;
         private final String name;
 
@@ -1658,7 +1662,8 @@ public class Fox extends Animal {
             this.name = name;
         }
 
-        public String getName() {
+        @Override
+        public String getSerializedName() {
             return this.name;
         }
 
@@ -1667,15 +1672,11 @@ public class Fox extends Animal {
         }
 
         public static Fox.Type byName(String name) {
-            return BY_NAME.getOrDefault(name, RED);
+            return CODEC.byName(name, RED);
         }
 
         public static Fox.Type byId(int index) {
-            if (index < 0 || index > BY_ID.length) {
-                index = 0;
-            }
-
-            return BY_ID[index];
+            return BY_ID.apply(index);
         }
 
         public static Fox.Type byBiome(Holder<Biome> biome) {

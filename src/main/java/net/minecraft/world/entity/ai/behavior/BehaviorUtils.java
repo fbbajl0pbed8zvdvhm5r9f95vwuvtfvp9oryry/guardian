@@ -4,7 +4,6 @@ import java.util.Comparator;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -20,8 +19,6 @@ import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -103,8 +100,7 @@ public class BehaviorUtils {
     }
 
     public static boolean isWithinAttackRange(Mob mob, LivingEntity target, int cooldown) {
-        Item item = mob.getMainHandItem().getItem();
-        if (item instanceof ProjectileWeaponItem projectileWeaponItem && mob.canFireProjectileWeapon((ProjectileWeaponItem)item)) {
+        if (mob.getMainHandItem().getItem() instanceof ProjectileWeaponItem projectileWeaponItem && mob.canFireProjectileWeapon(projectileWeaponItem)) {
             int i = projectileWeaponItem.getDefaultProjectileRange() - cooldown;
             return mob.closerThan(target, i);
         } else {
@@ -144,19 +140,6 @@ public class BehaviorUtils {
         Optional<UUID> optional = livingEntity.getBrain().getMemory(targetMemory);
         return optional.<Entity>map(identifier -> ((ServerLevel)livingEntity.level).getEntity(identifier))
             .map(entity -> entity instanceof LivingEntity livingEntityx ? livingEntityx : null);
-    }
-
-    public static Stream<Villager> getNearbyVillagersWithCondition(Villager villager, Predicate<Villager> villagerPredicate) {
-        return villager.getBrain()
-            .getMemory(MemoryModuleType.NEAREST_LIVING_ENTITIES)
-            .map(
-                memory -> memory.stream()
-                    .filter(entity -> entity instanceof Villager && entity != villager)
-                    .map(villagerxx -> (Villager)villagerxx)
-                    .filter(LivingEntity::isAlive)
-                    .filter(villagerPredicate)
-            )
-            .orElseGet(Stream::empty);
     }
 
     @Nullable

@@ -3,14 +3,14 @@ package com.mojang.blaze3d.shaders;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
-import com.mojang.math.Matrix3f;
-import com.mojang.math.Matrix4f;
-import com.mojang.math.Vector3f;
-import com.mojang.math.Vector4f;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
@@ -149,9 +149,7 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
     @Override
     public final void set(Vector3f vector) {
         this.floatValues.position(0);
-        this.floatValues.put(0, vector.x());
-        this.floatValues.put(1, vector.y());
-        this.floatValues.put(2, vector.z());
+        vector.get(this.floatValues);
         this.markDirty();
     }
 
@@ -169,10 +167,7 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
     @Override
     public final void set(Vector4f vector) {
         this.floatValues.position(0);
-        this.floatValues.put(0, vector.x());
-        this.floatValues.put(1, vector.y());
-        this.floatValues.put(2, vector.z());
-        this.floatValues.put(3, vector.w());
+        vector.get(this.floatValues);
         this.markDirty();
     }
 
@@ -425,14 +420,14 @@ public class Uniform extends AbstractUniform implements AutoCloseable {
     @Override
     public final void set(Matrix4f matrix) {
         this.floatValues.position(0);
-        matrix.store(this.floatValues);
+        matrix.get(this.floatValues);
         this.markDirty();
     }
 
     @Override
     public final void set(Matrix3f matrix) {
         this.floatValues.position(0);
-        matrix.store(this.floatValues);
+        matrix.get(this.floatValues);
         this.markDirty();
     }
 

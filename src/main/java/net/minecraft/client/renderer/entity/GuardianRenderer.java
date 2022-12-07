@@ -2,9 +2,7 @@ package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Matrix3f;
-import com.mojang.math.Matrix4f;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.GuardianModel;
@@ -20,6 +18,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
@@ -31,8 +31,8 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
         this(context, 0.5F, ModelLayers.GUARDIAN);
     }
 
-    protected GuardianRenderer(EntityRendererProvider.Context context, float shadowRadius, ModelLayerLocation modelLayerLocation) {
-        super(context, new GuardianModel(context.bakeLayer(modelLayerLocation)), shadowRadius);
+    protected GuardianRenderer(EntityRendererProvider.Context context, float shadowRadius, ModelLayerLocation layer) {
+        super(context, new GuardianModel(context.bakeLayer(layer)), shadowRadius);
     }
 
     public boolean shouldRender(Guardian livingEntity, Frustum camera, double camX, double camY, double camZ) {
@@ -68,7 +68,7 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
             float h = g * 0.5F % 1.0F;
             float i = entity.getEyeHeight();
             matrixStack.pushPose();
-            matrixStack.translate(0.0, i, 0.0);
+            matrixStack.translate(0.0F, i, 0.0F);
             Vec3 vec3 = this.getPosition(livingEntity, livingEntity.getBbHeight() * 0.5, partialTicks);
             Vec3 vec32 = this.getPosition(entity, i, partialTicks);
             Vec3 vec33 = vec3.subtract(vec32);
@@ -76,8 +76,8 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
             vec33 = vec33.normalize();
             float k = (float)Math.acos(vec33.y);
             float l = (float)Math.atan2(vec33.z, vec33.x);
-            matrixStack.mulPose(Vector3f.YP.rotationDegrees(((float) (Math.PI / 2) - l) * (180.0F / (float)Math.PI)));
-            matrixStack.mulPose(Vector3f.XP.rotationDegrees(k * (180.0F / (float)Math.PI)));
+            matrixStack.mulPose(Axis.YP.rotationDegrees(((float) (Math.PI / 2) - l) * (180.0F / (float)Math.PI)));
+            matrixStack.mulPose(Axis.XP.rotationDegrees(k * (180.0F / (float)Math.PI)));
             int m = 1;
             float n = g * 0.05F * -1.5F;
             float o = f * f;
@@ -133,11 +133,11 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
     }
 
     private static void vertex(
-        VertexConsumer vertexConsumer, Matrix4f matrix4f, Matrix3f matrix3f, float f, float g, float h, int i, int j, int k, float l, float m
+        VertexConsumer consumer, Matrix4f matrix4f, Matrix3f matrix3f, float x, float y, float z, int red, int green, int blue, float u, float v
     ) {
-        vertexConsumer.vertex(matrix4f, f, g, h)
-            .color(i, j, k, 255)
-            .uv(l, m)
+        consumer.vertex(matrix4f, x, y, z)
+            .color(red, green, blue, 255)
+            .uv(u, v)
             .overlayCoords(OverlayTexture.NO_OVERLAY)
             .uv2(15728880)
             .normal(matrix3f, 0.0F, 1.0F, 0.0F)

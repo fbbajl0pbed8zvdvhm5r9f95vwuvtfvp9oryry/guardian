@@ -2,7 +2,7 @@ package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.PlayerModel;
@@ -27,9 +27,9 @@ public class SpinAttackEffectLayer<T extends LivingEntity> extends RenderLayer<T
     public static final String BOX = "box";
     private final ModelPart box;
 
-    public SpinAttackEffectLayer(RenderLayerParent<T, PlayerModel<T>> renderer, EntityModelSet entityModelSet) {
+    public SpinAttackEffectLayer(RenderLayerParent<T, PlayerModel<T>> renderer, EntityModelSet modelSet) {
         super(renderer);
-        ModelPart modelPart = entityModelSet.bakeLayer(ModelLayers.PLAYER_SPIN_ATTACK);
+        ModelPart modelPart = modelSet.bakeLayer(ModelLayers.PLAYER_SPIN_ATTACK);
         this.box = modelPart.getChild("box");
     }
 
@@ -58,10 +58,10 @@ public class SpinAttackEffectLayer<T extends LivingEntity> extends RenderLayer<T
             for (int i = 0; i < 3; i++) {
                 matrixStack.pushPose();
                 float f = ageInTicks * -(45 + i * 5);
-                matrixStack.mulPose(Vector3f.YP.rotationDegrees(f));
+                matrixStack.mulPose(Axis.YP.rotationDegrees(f));
                 float g = 0.75F * i;
                 matrixStack.scale(g, g, g);
-                matrixStack.translate(0.0, -0.2F + 0.6F * i, 0.0);
+                matrixStack.translate(0.0F, -0.2F + 0.6F * i, 0.0F);
                 this.box.render(matrixStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY);
                 matrixStack.popPose();
             }

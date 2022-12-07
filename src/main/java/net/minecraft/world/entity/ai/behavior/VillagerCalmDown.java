@@ -1,28 +1,35 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import com.google.common.collect.ImmutableMap;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.npc.Villager;
 
-public class VillagerCalmDown extends Behavior<Villager> {
+public class VillagerCalmDown {
     private static final int SAFE_DISTANCE_FROM_DANGER = 36;
 
-    public VillagerCalmDown() {
-        super(ImmutableMap.of());
-    }
+    public static BehaviorControl<LivingEntity> create() {
+        return BehaviorBuilder.create(
+            instance -> instance.group(
+                    instance.registered(MemoryModuleType.HURT_BY),
+                    instance.registered(MemoryModuleType.HURT_BY_ENTITY),
+                    instance.registered(MemoryModuleType.NEAREST_HOSTILE)
+                )
+                .apply(
+                    instance,
+                    (hurtBy, hurtByEntity, nearestHostile) -> (level, entity, gameTime) -> {
+                        boolean bl = instance.tryGet(hurtBy).isPresent()
+                            || instance.tryGet(nearestHostile).isPresent()
+                            || instance.<LivingEntity>tryGet(hurtByEntity).filter(hurtingEntity -> hurtingEntity.distanceToSqr(entity) <= 36.0).isPresent();
+                        if (!bl) {
+                            hurtBy.erase();
+                            hurtByEntity.erase();
+                            entity.getBrain().updateActivityFromSchedule(level.getDayTime(), level.getGameTime());
+                        }
 
-    protected void start(ServerLevel level, Villager entity, long gameTime) {
-        boolean bl = VillagerPanicTrigger.isHurt(entity) || VillagerPanicTrigger.hasHostile(entity) || isCloseToEntityThatHurtMe(entity);
-        if (!bl) {
-            entity.getBrain().eraseMemory(MemoryModuleType.HURT_BY);
-            entity.getBrain().eraseMemory(MemoryModuleType.HURT_BY_ENTITY);
-            entity.getBrain().updateActivityFromSchedule(level.getDayTime(), level.getGameTime());
-        }
-    }
-
-    private static boolean isCloseToEntityThatHurtMe(Villager villager) {
-        return villager.getBrain().getMemory(MemoryModuleType.HURT_BY_ENTITY).filter(entity -> entity.distanceToSqr(villager) <= 36.0).isPresent();
+                        return true;
+                    }
+                )
+        );
     }
 }
 

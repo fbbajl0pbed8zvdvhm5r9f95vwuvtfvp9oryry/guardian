@@ -1,136 +1,70 @@
 package net.minecraft.client.multiplayer.chat;
 
-import com.mojang.authlib.GameProfile;
-import it.unimi.dsi.fastutil.ints.IntList;
-import java.util.Collection;
-import java.util.Objects;
-import java.util.Spliterators;
-import java.util.PrimitiveIterator.OfInt;
-import java.util.function.IntUnaryOperator;
-import java.util.stream.IntStream;
-import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import java.util.ArrayList;
+import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public interface ChatLog {
-    int NO_MESSAGE = -1;
+public class ChatLog {
+    private final LoggedChatEvent[] buffer;
+    private int nextId;
 
-    void push(LoggedChatEvent event);
+    public static Codec<ChatLog> codec(int size) {
+        return Codec.list(LoggedChatEvent.CODEC)
+            .comapFlatMap(
+                events -> events.size() > size
+                    ? DataResult.error("Expected: a buffer of size less than or equal to " + size + " but: " + events.size() + " is greater than " + size)
+                    : DataResult.success(new ChatLog(size, (List<LoggedChatEvent>)events)),
+                ChatLog::loggedChatEvents
+            );
+    }
+
+    public ChatLog(int size) {
+        this.buffer = new LoggedChatEvent[size];
+    }
+
+    private ChatLog(int size, List<LoggedChatEvent> events) {
+        this.buffer = events.toArray(LoggedChatEvent[]::new);
+        this.nextId = events.size();
+    }
+
+    private List<LoggedChatEvent> loggedChatEvents() {
+        List<LoggedChatEvent> list = new ArrayList<>(this.size());
+
+        for (int i = this.start(); i <= this.end(); i++) {
+            list.add(this.lookup(i));
+        }
+
+        return list;
+    }
+
+    public void push(LoggedChatEvent event) {
+        this.buffer[this.index(this.nextId++)] = event;
+    }
 
     @Nullable
-    LoggedChatEvent lookup(int id);
-
-    @Nullable
-    default ChatLog.Entry<LoggedChatEvent> lookupEntry(int id) {
-        LoggedChatEvent loggedChatEvent = this.lookup(id);
-        return loggedChatEvent != null ? new ChatLog.Entry<>(id, loggedChatEvent) : null;
+    public LoggedChatEvent lookup(int id) {
+        return id >= this.start() && id <= this.end() ? this.buffer[this.index(id)] : null;
     }
 
-    default boolean contains(int id) {
-        return this.lookup(id) != null;
+    private int index(int index) {
+        return index % this.buffer.length;
     }
 
-    int offset(int id, int offset);
-
-    default int before(int id) {
-        return this.offset(id, -1);
+    public int start() {
+        return Math.max(this.nextId - this.buffer.length, 0);
     }
 
-    default int after(int id) {
-        return this.offset(id, 1);
+    public int end() {
+        return this.nextId - 1;
     }
 
-    int newest();
-
-    int oldest();
-
-    default ChatLog.Selection selectAll() {
-        return this.selectAfter(this.oldest());
-    }
-
-    default ChatLog.Selection selectAllDescending() {
-        return this.selectBefore(this.newest());
-    }
-
-    default ChatLog.Selection selectAfter(int id) {
-        return this.selectSequence(id, this::after);
-    }
-
-    default ChatLog.Selection selectBefore(int id) {
-        return this.selectSequence(id, this::before);
-    }
-
-    default ChatLog.Selection selectBetween(int startId, int endId) {
-        return this.contains(startId) && this.contains(endId) ? this.selectSequence(startId, j -> j == endId ? -1 : this.after(j)) : this.selectNone();
-    }
-
-    default ChatLog.Selection selectSequence(final int id, final IntUnaryOperator nextIdSelector) {
-        return !this.contains(id) ? this.selectNone() : new ChatLog.Selection(this, new OfInt() {
-            private int nextId = id;
-
-            @Override
-            public int nextInt() {
-                int i = this.nextId;
-                this.nextId = nextIdSelector.applyAsInt(i);
-                return i;
-            }
-
-            @Override
-            public boolean hasNext() {
-                return this.nextId != -1;
-            }
-        });
-    }
-
-    private ChatLog.Selection selectNone() {
-        return new ChatLog.Selection(this, IntList.of().iterator());
-    }
-
-    @Environment(EnvType.CLIENT)
-    record Entry<T extends LoggedChatEvent>(int id, T event) {
-        @Nullable
-        public <U extends LoggedChatEvent> ChatLog.Entry<U> tryCast(Class<U> class_) {
-            return class_.isInstance(this.event) ? new ChatLog.Entry<>(this.id, class_.cast(this.event)) : null;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    class Selection {
-        private static final int CHARACTERISTICS = 1041;
-        private final ChatLog log;
-        private final OfInt ids;
-
-        Selection(ChatLog log, OfInt ids) {
-            this.log = log;
-            this.ids = ids;
-        }
-
-        public IntStream ids() {
-            return StreamSupport.intStream(Spliterators.spliteratorUnknownSize(this.ids, 1041), false);
-        }
-
-        public Stream<LoggedChatEvent> events() {
-            return this.ids().mapToObj(this.log::lookup).filter(Objects::nonNull);
-        }
-
-        public Collection<GameProfile> reportableGameProfiles() {
-            return this.events()
-                .map(
-                    loggedChatEvent -> loggedChatEvent instanceof LoggedChatMessage.Player player && player.canReport(player.profile().getId())
-                        ? player.profile()
-                        : null
-                )
-                .filter(Objects::nonNull)
-                .distinct()
-                .toList();
-        }
-
-        public Stream<ChatLog.Entry<LoggedChatEvent>> entries() {
-            return this.ids().mapToObj(this.log::lookupEntry).filter(Objects::nonNull);
-        }
+    private int size() {
+        return this.end() - this.start() + 1;
     }
 }
 

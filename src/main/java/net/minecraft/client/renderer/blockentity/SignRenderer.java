@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
@@ -29,19 +29,17 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
-    public static final int MAX_LINE_WIDTH = 90;
-    private static final int LINE_HEIGHT = 10;
     private static final String STICK = "stick";
     private static final int BLACK_TEXT_OUTLINE_COLOR = -988212;
     private static final int OUTLINE_RENDER_DISTANCE = Mth.square(16);
@@ -62,63 +60,89 @@ public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
         BlockState blockState = blockEntity.getBlockState();
         poseStack.pushPose();
         float f = 0.6666667F;
-        WoodType woodType = getWoodType(blockState.getBlock());
+        WoodType woodType = SignBlock.getWoodType(blockState.getBlock());
         SignRenderer.SignModel signModel = this.signModels.get(woodType);
         if (blockState.getBlock() instanceof StandingSignBlock) {
-            poseStack.translate(0.5, 0.5, 0.5);
-            float g = -(blockState.getValue(StandingSignBlock.ROTATION) * 360 / 16.0F);
-            poseStack.mulPose(Vector3f.YP.rotationDegrees(g));
+            poseStack.translate(0.5F, 0.5F, 0.5F);
+            float g = -RotationSegment.convertToDegrees(blockState.getValue(StandingSignBlock.ROTATION));
+            poseStack.mulPose(Axis.YP.rotationDegrees(g));
             signModel.stick.visible = true;
         } else {
-            poseStack.translate(0.5, 0.5, 0.5);
+            poseStack.translate(0.5F, 0.5F, 0.5F);
             float h = -blockState.getValue(WallSignBlock.FACING).toYRot();
-            poseStack.mulPose(Vector3f.YP.rotationDegrees(h));
-            poseStack.translate(0.0, -0.3125, -0.4375);
+            poseStack.mulPose(Axis.YP.rotationDegrees(h));
+            poseStack.translate(0.0F, -0.3125F, -0.4375F);
             signModel.stick.visible = false;
         }
 
+        this.renderSign(poseStack, bufferSource, packedLight, packedOverlay, 0.6666667F, woodType, signModel);
+        this.renderSignText(blockEntity, poseStack, bufferSource, packedLight, 0.6666667F);
+    }
+
+    void renderSign(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, float scale, WoodType woodType, Model model) {
         poseStack.pushPose();
-        poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        Material material = Sheets.getSignMaterial(woodType);
-        VertexConsumer vertexConsumer = material.buffer(bufferSource, signModel::renderType);
-        signModel.root.render(poseStack, vertexConsumer, packedLight, packedOverlay);
+        poseStack.scale(scale, -scale, -scale);
+        Material material = this.getSignMaterial(woodType);
+        VertexConsumer vertexConsumer = material.buffer(bufferSource, model::renderType);
+        this.renderSignModel(poseStack, packedLight, packedOverlay, model, vertexConsumer);
         poseStack.popPose();
-        float i = 0.010416667F;
-        poseStack.translate(0.0, 0.33333334F, 0.046666667F);
-        poseStack.scale(0.010416667F, -0.010416667F, 0.010416667F);
-        int j = getDarkColor(blockEntity);
-        int k = 20;
+    }
+
+    void renderSignModel(PoseStack poseStack, int packedLight, int packedOverlay, Model model, VertexConsumer vertexConsumer) {
+        SignRenderer.SignModel signModel = (SignRenderer.SignModel)model;
+        signModel.root.render(poseStack, vertexConsumer, packedLight, packedOverlay);
+    }
+
+    Material getSignMaterial(WoodType woodType) {
+        return Sheets.getSignMaterial(woodType);
+    }
+
+    void renderSignText(SignBlockEntity blockEntity, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, float scale) {
+        float f = 0.015625F * scale;
+        Vec3 vec3 = this.getTextOffset(scale);
+        poseStack.translate(vec3.x, vec3.y, vec3.z);
+        poseStack.scale(f, -f, f);
+        int i = getDarkColor(blockEntity);
+        int j = 4 * blockEntity.getTextLineHeight() / 2;
         FormattedCharSequence[] formattedCharSequences = blockEntity.getRenderMessages(Minecraft.getInstance().isTextFilteringEnabled(), message -> {
-            List<FormattedCharSequence> list = this.font.split(message, 90);
+            List<FormattedCharSequence> list = this.font.split(message, blockEntity.getMaxTextLineWidth());
             return list.isEmpty() ? FormattedCharSequence.EMPTY : list.get(0);
         });
-        int l;
+        int k;
         boolean bl;
-        int m;
+        int l;
         if (blockEntity.hasGlowingText()) {
-            l = blockEntity.getColor().getTextColor();
-            bl = isOutlineVisible(blockEntity, l);
-            m = 15728880;
+            k = blockEntity.getColor().getTextColor();
+            bl = isOutlineVisible(blockEntity, k);
+            l = 15728880;
         } else {
-            l = j;
+            k = i;
             bl = false;
-            m = packedLight;
+            l = packedLight;
         }
 
-        for (int p = 0; p < 4; p++) {
-            FormattedCharSequence formattedCharSequence = formattedCharSequences[p];
-            float q = -this.font.width(formattedCharSequence) / 2;
+        for (int o = 0; o < 4; o++) {
+            FormattedCharSequence formattedCharSequence = formattedCharSequences[o];
+            float g = -this.font.width(formattedCharSequence) / 2;
             if (bl) {
-                this.font.drawInBatch8xOutline(formattedCharSequence, q, p * 10 - 20, l, j, poseStack.last().pose(), bufferSource, m);
+                this.font
+                    .drawInBatch8xOutline(formattedCharSequence, g, o * blockEntity.getTextLineHeight() - j, k, i, poseStack.last().pose(), bufferSource, l);
             } else {
-                this.font.drawInBatch(formattedCharSequence, q, p * 10 - 20, l, false, poseStack.last().pose(), bufferSource, false, 0, m);
+                this.font
+                    .drawInBatch(
+                        formattedCharSequence, g, o * blockEntity.getTextLineHeight() - j, k, false, poseStack.last().pose(), bufferSource, false, 0, l
+                    );
             }
         }
 
         poseStack.popPose();
     }
 
-    private static boolean isOutlineVisible(SignBlockEntity blockEntity, int textColor) {
+    Vec3 getTextOffset(float scale) {
+        return new Vec3(0.0, 0.5F * scale, 0.07F * scale);
+    }
+
+    static boolean isOutlineVisible(SignBlockEntity blockEntity, int textColor) {
         if (textColor == DyeColor.BLACK.getTextColor()) {
             return true;
         }
@@ -133,24 +157,13 @@ public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
         return entity != null && entity.distanceToSqr(Vec3.atCenterOf(blockEntity.getBlockPos())) < OUTLINE_RENDER_DISTANCE;
     }
 
-    private static int getDarkColor(SignBlockEntity blockEntity) {
+    static int getDarkColor(SignBlockEntity blockEntity) {
         int i = blockEntity.getColor().getTextColor();
         double d = 0.4;
         int j = (int)(NativeImage.getR(i) * 0.4);
         int k = (int)(NativeImage.getG(i) * 0.4);
         int l = (int)(NativeImage.getB(i) * 0.4);
         return i == DyeColor.BLACK.getTextColor() && blockEntity.hasGlowingText() ? -988212 : NativeImage.combine(0, l, k, j);
-    }
-
-    public static WoodType getWoodType(Block block) {
-        WoodType woodType;
-        if (block instanceof SignBlock) {
-            woodType = ((SignBlock)block).type();
-        } else {
-            woodType = WoodType.OAK;
-        }
-
-        return woodType;
     }
 
     public static SignRenderer.SignModel createSignModel(EntityModelSet entityModelSet, WoodType woodType) {

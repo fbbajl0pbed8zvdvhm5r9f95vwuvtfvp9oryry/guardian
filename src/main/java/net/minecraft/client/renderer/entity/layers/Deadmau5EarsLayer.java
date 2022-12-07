@@ -2,7 +2,7 @@ package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.PlayerModel;
@@ -40,12 +40,12 @@ public class Deadmau5EarsLayer extends RenderLayer<AbstractClientPlayer, PlayerM
                     - Mth.lerp(partialTicks, livingEntity.yBodyRotO, livingEntity.yBodyRot);
                 float g = Mth.lerp(partialTicks, livingEntity.xRotO, livingEntity.getXRot());
                 matrixStack.pushPose();
-                matrixStack.mulPose(Vector3f.YP.rotationDegrees(f));
-                matrixStack.mulPose(Vector3f.XP.rotationDegrees(g));
-                matrixStack.translate(0.375F * (j * 2 - 1), 0.0, 0.0);
-                matrixStack.translate(0.0, -0.375, 0.0);
-                matrixStack.mulPose(Vector3f.XP.rotationDegrees(-g));
-                matrixStack.mulPose(Vector3f.YP.rotationDegrees(-f));
+                matrixStack.mulPose(Axis.YP.rotationDegrees(f));
+                matrixStack.mulPose(Axis.XP.rotationDegrees(g));
+                matrixStack.translate(0.375F * (j * 2 - 1), 0.0F, 0.0F);
+                matrixStack.translate(0.0F, -0.375F, 0.0F);
+                matrixStack.mulPose(Axis.XP.rotationDegrees(-g));
+                matrixStack.mulPose(Axis.YP.rotationDegrees(-f));
                 float h = 1.3333334F;
                 matrixStack.scale(1.3333334F, 1.3333334F, 1.3333334F);
                 this.getParentModel().renderEars(matrixStack, vertexConsumer, packedLight, i);

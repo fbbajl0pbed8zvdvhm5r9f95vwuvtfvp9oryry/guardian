@@ -3,7 +3,7 @@ package net.minecraft.world.item.alchemy;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.function.Predicate;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -188,11 +188,11 @@ public class PotionBrewing {
 
     private static void addContainerRecipe(Item from, Item ingredient, Item to) {
         if (!(from instanceof PotionItem)) {
-            throw new IllegalArgumentException("Expected a potion, got: " + Registry.ITEM.getKey(from));
+            throw new IllegalArgumentException("Expected a potion, got: " + BuiltInRegistries.ITEM.getKey(from));
         }
 
         if (!(to instanceof PotionItem)) {
-            throw new IllegalArgumentException("Expected a potion, got: " + Registry.ITEM.getKey(to));
+            throw new IllegalArgumentException("Expected a potion, got: " + BuiltInRegistries.ITEM.getKey(to));
         }
 
         CONTAINER_MIXES.add(new PotionBrewing.Mix<>(from, Ingredient.of(ingredient), to));
@@ -200,7 +200,7 @@ public class PotionBrewing {
 
     private static void addContainer(Item container) {
         if (!(container instanceof PotionItem)) {
-            throw new IllegalArgumentException("Expected a potion, got: " + Registry.ITEM.getKey(container));
+            throw new IllegalArgumentException("Expected a potion, got: " + BuiltInRegistries.ITEM.getKey(container));
         }
 
         ALLOWED_CONTAINERS.add(Ingredient.of(container));

@@ -51,22 +51,22 @@ public class EntityHealthFix extends DataFix {
         super(outputSchema, changesType);
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        Optional<Number> optional = dynamic.get("HealF").asNumber().result();
-        Optional<Number> optional2 = dynamic.get("Health").asNumber().result();
+    public Dynamic<?> fixTag(Dynamic<?> tag) {
+        Optional<Number> optional = tag.get("HealF").asNumber().result();
+        Optional<Number> optional2 = tag.get("Health").asNumber().result();
         float f;
         if (optional.isPresent()) {
             f = optional.get().floatValue();
-            dynamic = dynamic.remove("HealF");
+            tag = tag.remove("HealF");
         } else {
             if (!optional2.isPresent()) {
-                return dynamic;
+                return tag;
             }
 
             f = optional2.get().floatValue();
         }
 
-        return dynamic.set("Health", dynamic.createFloat(f));
+        return tag.set("Health", tag.createFloat(f));
     }
 
     @Override

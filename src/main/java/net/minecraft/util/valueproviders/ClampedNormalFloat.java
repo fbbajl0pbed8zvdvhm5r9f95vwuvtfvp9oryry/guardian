@@ -23,10 +23,10 @@ public class ClampedNormalFloat extends FloatProvider {
                 : DataResult.success((ClampedNormalFloat)clampedNormalFloat),
             Function.identity()
         );
-    private float mean;
-    private float deviation;
-    private float min;
-    private float max;
+    private final float mean;
+    private final float deviation;
+    private final float min;
+    private final float max;
 
     public static ClampedNormalFloat of(float mean, float deviation, float min, float max) {
         return new ClampedNormalFloat(mean, deviation, min, max);

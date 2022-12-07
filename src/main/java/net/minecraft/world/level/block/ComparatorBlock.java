@@ -118,6 +118,9 @@ public class ComparatorBlock extends DiodeBlock implements EntityBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
+    /**
+     * Check the output signal of this diode and schedule a new block tick if it should change.
+     */
     @Override
     protected void checkTickOnNeighbor(Level level, BlockPos pos, BlockState state) {
         if (!level.getBlockTicks().willTickThisTick(pos, this)) {

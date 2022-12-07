@@ -58,36 +58,13 @@ public class ImageButton extends Button {
         Button.OnPress onPress,
         Component message
     ) {
-        this(x, y, width, height, xTexStart, yTexStart, yDiffTex, resourceLocation, textureWidth, textureHeight, onPress, NO_TOOLTIP, message);
-    }
-
-    public ImageButton(
-        int x,
-        int y,
-        int width,
-        int height,
-        int xTexStart,
-        int yTexStart,
-        int yDiffTex,
-        ResourceLocation resourceLocation,
-        int textureWidth,
-        int textureHeight,
-        Button.OnPress onPress,
-        Button.OnTooltip onTooltip,
-        Component message
-    ) {
-        super(x, y, width, height, message, onPress, onTooltip);
+        super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
         this.textureWidth = textureWidth;
         this.textureHeight = textureHeight;
         this.xTexStart = xTexStart;
         this.yTexStart = yTexStart;
         this.yDiffTex = yDiffTex;
         this.resourceLocation = resourceLocation;
-    }
-
-    public void setPosition(int x, int y) {
-        this.x = x;
-        this.y = y;
     }
 
     @Override
@@ -102,10 +79,7 @@ public class ImageButton extends Button {
         }
 
         RenderSystem.enableDepthTest();
-        blit(poseStack, this.x, this.y, this.xTexStart, i, this.width, this.height, this.textureWidth, this.textureHeight);
-        if (this.isHovered) {
-            this.renderToolTip(poseStack, mouseX, mouseY);
-        }
+        blit(poseStack, this.getX(), this.getY(), this.xTexStart, i, this.width, this.height, this.textureWidth, this.textureHeight);
     }
 }
 

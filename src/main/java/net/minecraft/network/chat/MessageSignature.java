@@ -1,44 +1,41 @@
 package net.minecraft.network.chat;
 
-import it.unimi.dsi.fastutil.bytes.ByteArrays;
+import com.google.common.base.Preconditions;
+import com.mojang.serialization.Codec;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.SignatureUpdater;
 import net.minecraft.util.SignatureValidator;
 
 public record MessageSignature(byte[] bytes) {
-    public static final MessageSignature EMPTY = new MessageSignature(ByteArrays.EMPTY_ARRAY);
+    public static final Codec<MessageSignature> CODEC = ExtraCodecs.BASE64_STRING.xmap(MessageSignature::new, MessageSignature::bytes);
+    public static final int BYTES = 256;
 
-    public MessageSignature(FriendlyByteBuf buffer) {
-        this(buffer.readByteArray());
+    public MessageSignature {
+        Preconditions.checkState(bytes.length == 256, "Invalid message signature size");
     }
 
-    public void write(FriendlyByteBuf buffer) {
-        buffer.writeByteArray(this.bytes);
+    public static MessageSignature read(FriendlyByteBuf buffer) {
+        byte[] bs = new byte[256];
+        buffer.readBytes(bs);
+        return new MessageSignature(bs);
     }
 
-    public boolean verify(SignatureValidator validator, SignedMessageHeader header, SignedMessageBody hashBytes) {
-        if (!this.isEmpty()) {
-            byte[] bs = hashBytes.hash().asBytes();
-            return validator.validate(output -> header.updateSignature(output, bs), this.bytes);
-        } else {
-            return false;
-        }
+    public static void write(FriendlyByteBuf buffer, MessageSignature signature) {
+        buffer.writeBytes(signature.bytes);
     }
 
-    public boolean verify(SignatureValidator validator, SignedMessageHeader header, byte[] hashBytes) {
-        return !this.isEmpty() ? validator.validate(output -> header.updateSignature(output, hashBytes), this.bytes) : false;
+    public boolean verify(SignatureValidator validator, SignatureUpdater updater) {
+        return validator.validate(updater, this.bytes);
     }
 
-    public boolean isEmpty() {
-        return this.bytes.length == 0;
-    }
-
-    @Nullable
     public ByteBuffer asByteBuffer() {
-        return !this.isEmpty() ? ByteBuffer.wrap(this.bytes) : null;
+        return ByteBuffer.wrap(this.bytes);
     }
 
     @Override
@@ -53,7 +50,40 @@ public record MessageSignature(byte[] bytes) {
 
     @Override
     public String toString() {
-        return !this.isEmpty() ? Base64.getEncoder().encodeToString(this.bytes) : "empty";
+        return Base64.getEncoder().encodeToString(this.bytes);
+    }
+
+    public MessageSignature.Packed pack(MessageSignatureCache signatureCache) {
+        int i = signatureCache.pack(this);
+        return i != -1 ? new MessageSignature.Packed(i) : new MessageSignature.Packed(this);
+    }
+
+    public record Packed(int id, @Nullable MessageSignature fullSignature) {
+        public static final int FULL_SIGNATURE = -1;
+
+        public Packed(MessageSignature fullSignature) {
+            this(-1, fullSignature);
+        }
+
+        public Packed(int id) {
+            this(id, null);
+        }
+
+        public static MessageSignature.Packed read(FriendlyByteBuf buffer) {
+            int i = buffer.readVarInt() - 1;
+            return i == -1 ? new MessageSignature.Packed(MessageSignature.read(buffer)) : new MessageSignature.Packed(i);
+        }
+
+        public static void write(FriendlyByteBuf buffer, MessageSignature.Packed packed) {
+            buffer.writeVarInt(packed.id() + 1);
+            if (packed.fullSignature() != null) {
+                MessageSignature.write(buffer, packed.fullSignature());
+            }
+        }
+
+        public Optional<MessageSignature> unpack(MessageSignatureCache signatureCache) {
+            return this.fullSignature != null ? Optional.of(this.fullSignature) : Optional.ofNullable(signatureCache.unpack(this.id));
+        }
     }
 }
 

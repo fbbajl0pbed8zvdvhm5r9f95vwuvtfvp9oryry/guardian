@@ -495,12 +495,15 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         this.entityData.set(DATA_COLLAR_COLOR, collarColor.getId());
     }
 
+    @Nullable
     public Wolf getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         Wolf wolf = EntityType.WOLF.create(level);
-        UUID uUID = this.getOwnerUUID();
-        if (uUID != null) {
-            wolf.setOwnerUUID(uUID);
-            wolf.setTame(true);
+        if (wolf != null) {
+            UUID uUID = this.getOwnerUUID();
+            if (uUID != null) {
+                wolf.setOwnerUUID(uUID);
+                wolf.setTame(true);
+            }
         }
 
         return wolf;

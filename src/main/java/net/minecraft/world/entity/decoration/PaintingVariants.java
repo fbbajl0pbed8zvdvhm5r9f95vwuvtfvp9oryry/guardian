@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.decoration;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
@@ -70,7 +71,7 @@ public class PaintingVariants {
     }
 
     private static ResourceKey<PaintingVariant> create(String name) {
-        return ResourceKey.create(Registry.PAINTING_VARIANT_REGISTRY, new ResourceLocation(name));
+        return ResourceKey.create(Registries.PAINTING_VARIANT, new ResourceLocation(name));
     }
 }
 

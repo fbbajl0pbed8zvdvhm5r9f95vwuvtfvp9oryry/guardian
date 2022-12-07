@@ -11,7 +11,7 @@ import net.minecraft.client.model.SquidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -36,7 +36,7 @@ public class EntityRenderers {
             try {
                 builder.put((EntityType<?>)entityType, entityRendererProvider.create(context));
             } catch (Exception exception) {
-                throw new IllegalArgumentException("Failed to create model for " + Registry.ENTITY_TYPE.getKey((EntityType<?>)entityType), exception);
+                throw new IllegalArgumentException("Failed to create model for " + BuiltInRegistries.ENTITY_TYPE.getKey((EntityType<?>)entityType), exception);
             }
         });
         return builder.build();
@@ -57,9 +57,9 @@ public class EntityRenderers {
     public static boolean validateRegistrations() {
         boolean bl = true;
 
-        for (EntityType<?> entityType : Registry.ENTITY_TYPE) {
+        for (EntityType<?> entityType : BuiltInRegistries.ENTITY_TYPE) {
             if (entityType != EntityType.PLAYER && !PROVIDERS.containsKey(entityType)) {
-                LOGGER.warn("No renderer registered for {}", Registry.ENTITY_TYPE.getKey(entityType));
+                LOGGER.warn("No renderer registered for {}", BuiltInRegistries.ENTITY_TYPE.getKey(entityType));
                 bl = false;
             }
         }
@@ -78,6 +78,7 @@ public class EntityRenderers {
         register(EntityType.BLAZE, BlazeRenderer::new);
         register(EntityType.BOAT, context -> new BoatRenderer(context, false));
         register(EntityType.CAT, CatRenderer::new);
+        register(EntityType.CAMEL, context -> new CamelRenderer(context, ModelLayers.CAMEL));
         register(EntityType.CAVE_SPIDER, CaveSpiderRenderer::new);
         register(EntityType.CHEST_BOAT, context -> new BoatRenderer(context, true));
         register(EntityType.CHEST_MINECART, context -> new MinecartRenderer<>(context, ModelLayers.CHEST_MINECART));

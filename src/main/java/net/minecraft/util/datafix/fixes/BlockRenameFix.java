@@ -37,13 +37,13 @@ public abstract class BlockRenameFix extends DataFix {
         return TypeRewriteRule.seq(typeRewriteRule, typeRewriteRule2);
     }
 
-    protected abstract String fixBlock(String string);
+    protected abstract String fixBlock(String name);
 
-    public static DataFix create(Schema schema, String string, final Function<String, String> function) {
-        return new BlockRenameFix(schema, string) {
+    public static DataFix create(Schema outputSchema, String name, final Function<String, String> renamer) {
+        return new BlockRenameFix(outputSchema, name) {
             @Override
-            protected String fixBlock(String string) {
-                return function.apply(string);
+            protected String fixBlock(String name) {
+                return renamer.apply(name);
             }
         };
     }

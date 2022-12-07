@@ -65,78 +65,78 @@ public class EntityUUIDFix extends AbstractUUIDFix {
         });
     }
 
-    private static Dynamic<?> updatePiglin(Dynamic<?> dynamic) {
-        return dynamic.update(
+    private static Dynamic<?> updatePiglin(Dynamic<?> piglinTag) {
+        return piglinTag.update(
             "Brain",
-            dynamicx -> dynamicx.update(
-                "memories", dynamicxx -> dynamicxx.update("minecraft:angry_at", dynamicxxx -> replaceUUIDString(dynamicxxx, "value", "value").orElseGet(() -> {
+            dynamic -> dynamic.update(
+                "memories", dynamicx -> dynamicx.update("minecraft:angry_at", dynamicxx -> replaceUUIDString(dynamicxx, "value", "value").orElseGet(() -> {
                     LOGGER.warn("angry_at has no value.");
-                    return dynamicxxx;
+                    return dynamicxx;
                 }))
             )
         );
     }
 
-    private static Dynamic<?> updateEvokerFangs(Dynamic<?> dynamic) {
-        return replaceUUIDLeastMost(dynamic, "OwnerUUID", "Owner").orElse(dynamic);
+    private static Dynamic<?> updateEvokerFangs(Dynamic<?> evokerFangsTag) {
+        return replaceUUIDLeastMost(evokerFangsTag, "OwnerUUID", "Owner").orElse(evokerFangsTag);
     }
 
-    private static Dynamic<?> updateZombieVillager(Dynamic<?> dynamic) {
-        return replaceUUIDLeastMost(dynamic, "ConversionPlayer", "ConversionPlayer").orElse(dynamic);
+    private static Dynamic<?> updateZombieVillager(Dynamic<?> zombieVillagerTag) {
+        return replaceUUIDLeastMost(zombieVillagerTag, "ConversionPlayer", "ConversionPlayer").orElse(zombieVillagerTag);
     }
 
-    private static Dynamic<?> updateAreaEffectCloud(Dynamic<?> dynamic) {
-        return replaceUUIDLeastMost(dynamic, "OwnerUUID", "Owner").orElse(dynamic);
+    private static Dynamic<?> updateAreaEffectCloud(Dynamic<?> areaEffectCloudTag) {
+        return replaceUUIDLeastMost(areaEffectCloudTag, "OwnerUUID", "Owner").orElse(areaEffectCloudTag);
     }
 
-    private static Dynamic<?> updateShulkerBullet(Dynamic<?> dynamic) {
-        dynamic = replaceUUIDMLTag(dynamic, "Owner", "Owner").orElse(dynamic);
-        return replaceUUIDMLTag(dynamic, "Target", "Target").orElse(dynamic);
+    private static Dynamic<?> updateShulkerBullet(Dynamic<?> shulkerBulletTag) {
+        shulkerBulletTag = replaceUUIDMLTag(shulkerBulletTag, "Owner", "Owner").orElse(shulkerBulletTag);
+        return replaceUUIDMLTag(shulkerBulletTag, "Target", "Target").orElse(shulkerBulletTag);
     }
 
-    private static Dynamic<?> updateItem(Dynamic<?> dynamic) {
-        dynamic = replaceUUIDMLTag(dynamic, "Owner", "Owner").orElse(dynamic);
-        return replaceUUIDMLTag(dynamic, "Thrower", "Thrower").orElse(dynamic);
+    private static Dynamic<?> updateItem(Dynamic<?> itemTag) {
+        itemTag = replaceUUIDMLTag(itemTag, "Owner", "Owner").orElse(itemTag);
+        return replaceUUIDMLTag(itemTag, "Thrower", "Thrower").orElse(itemTag);
     }
 
-    private static Dynamic<?> updateFox(Dynamic<?> dynamic) {
-        Optional<Dynamic<?>> optional = dynamic.get("TrustedUUIDs")
+    private static Dynamic<?> updateFox(Dynamic<?> foxTag) {
+        Optional<Dynamic<?>> optional = foxTag.get("TrustedUUIDs")
             .result()
-            .map(dynamic2 -> dynamic.createList(dynamic2.asStream().map(dynamicxx -> createUUIDFromML(dynamicxx).orElseGet(() -> {
+            .map(dynamic2 -> foxTag.createList(dynamic2.asStream().map(dynamic -> createUUIDFromML((Dynamic<?>)dynamic).orElseGet(() -> {
                 LOGGER.warn("Trusted contained invalid data.");
-                return dynamicxx;
+                return dynamic;
             }))));
-        return DataFixUtils.orElse(optional.map(dynamic2 -> dynamic.remove("TrustedUUIDs").set("Trusted", (Dynamic<?>)dynamic2)), dynamic);
+        return DataFixUtils.orElse(optional.map(dynamic2 -> foxTag.remove("TrustedUUIDs").set("Trusted", (Dynamic<?>)dynamic2)), foxTag);
     }
 
-    private static Dynamic<?> updateHurtBy(Dynamic<?> dynamic) {
-        return replaceUUIDString(dynamic, "HurtBy", "HurtBy").orElse(dynamic);
+    private static Dynamic<?> updateHurtBy(Dynamic<?> tag) {
+        return replaceUUIDString(tag, "HurtBy", "HurtBy").orElse(tag);
     }
 
-    private static Dynamic<?> updateAnimalOwner(Dynamic<?> dynamic) {
-        Dynamic<?> dynamic2 = updateAnimal(dynamic);
-        return replaceUUIDString(dynamic2, "OwnerUUID", "Owner").orElse(dynamic2);
+    private static Dynamic<?> updateAnimalOwner(Dynamic<?> ownerTag) {
+        Dynamic<?> dynamic = updateAnimal(ownerTag);
+        return replaceUUIDString(dynamic, "OwnerUUID", "Owner").orElse(dynamic);
     }
 
-    private static Dynamic<?> updateAnimal(Dynamic<?> dynamic) {
-        Dynamic<?> dynamic2 = updateMob(dynamic);
-        return replaceUUIDLeastMost(dynamic2, "LoveCause", "LoveCause").orElse(dynamic2);
+    private static Dynamic<?> updateAnimal(Dynamic<?> animalTag) {
+        Dynamic<?> dynamic = updateMob(animalTag);
+        return replaceUUIDLeastMost(dynamic, "LoveCause", "LoveCause").orElse(dynamic);
     }
 
-    private static Dynamic<?> updateMob(Dynamic<?> dynamic) {
-        return updateLivingEntity(dynamic).update("Leash", dynamicx -> replaceUUIDLeastMost(dynamicx, "UUID", "UUID").orElse(dynamicx));
+    private static Dynamic<?> updateMob(Dynamic<?> mobTag) {
+        return updateLivingEntity(mobTag).update("Leash", dynamic -> replaceUUIDLeastMost(dynamic, "UUID", "UUID").orElse(dynamic));
     }
 
-    public static Dynamic<?> updateLivingEntity(Dynamic<?> dynamic) {
-        return dynamic.update(
+    public static Dynamic<?> updateLivingEntity(Dynamic<?> livingEntityTag) {
+        return livingEntityTag.update(
             "Attributes",
-            dynamic2 -> dynamic.createList(
+            dynamic2 -> livingEntityTag.createList(
                 dynamic2.asStream()
                     .map(
-                        dynamicxx -> dynamicxx.update(
+                        dynamic -> dynamic.update(
                             "Modifiers",
-                            dynamic2x -> dynamicxx.createList(
-                                dynamic2x.asStream().map(dynamicxxxx -> replaceUUIDLeastMost(dynamicxxxx, "UUID", "UUID").orElse(dynamicxxxx))
+                            dynamic2x -> dynamic.createList(
+                                dynamic2x.asStream().map(dynamicxx -> replaceUUIDLeastMost(dynamicxx, "UUID", "UUID").orElse(dynamicxx))
                             )
                         )
                     )
@@ -144,12 +144,14 @@ public class EntityUUIDFix extends AbstractUUIDFix {
         );
     }
 
-    private static Dynamic<?> updateProjectile(Dynamic<?> dynamic) {
-        return DataFixUtils.orElse(dynamic.get("OwnerUUID").result().map(dynamic2 -> dynamic.remove("OwnerUUID").set("Owner", (Dynamic<?>)dynamic2)), dynamic);
+    private static Dynamic<?> updateProjectile(Dynamic<?> projectileTag) {
+        return DataFixUtils.orElse(
+            projectileTag.get("OwnerUUID").result().map(dynamic2 -> projectileTag.remove("OwnerUUID").set("Owner", (Dynamic<?>)dynamic2)), projectileTag
+        );
     }
 
-    public static Dynamic<?> updateEntityUUID(Dynamic<?> dynamic) {
-        return replaceUUIDLeastMost(dynamic, "UUID", "UUID").orElse(dynamic);
+    public static Dynamic<?> updateEntityUUID(Dynamic<?> entityTag) {
+        return replaceUUIDLeastMost(entityTag, "UUID", "UUID").orElse(entityTag);
     }
 
     static {

@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block;
 
-import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,7 +26,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
+public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     private static final int PRESSED_DEPTH = 1;
     private static final int UNPRESSED_DEPTH = 2;
@@ -49,16 +48,18 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
     protected static final VoxelShape PRESSED_SOUTH_AABB = Block.box(5.0, 6.0, 0.0, 11.0, 10.0, 1.0);
     protected static final VoxelShape PRESSED_WEST_AABB = Block.box(15.0, 6.0, 5.0, 16.0, 10.0, 11.0);
     protected static final VoxelShape PRESSED_EAST_AABB = Block.box(0.0, 6.0, 5.0, 1.0, 10.0, 11.0);
-    private final boolean sensitive;
+    private final SoundEvent soundOff;
+    private final SoundEvent soundOn;
+    private final int ticksToStayPressed;
+    private final boolean arrowsCanPress;
 
-    protected ButtonBlock(boolean sensitive, BlockBehaviour.Properties properties) {
+    protected ButtonBlock(BlockBehaviour.Properties properties, int ticksToStayPressed, boolean arrowsCanPress, SoundEvent soundOff, SoundEvent soundOn) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false).setValue(FACE, AttachFace.WALL));
-        this.sensitive = sensitive;
-    }
-
-    private int getPressDuration() {
-        return this.sensitive ? 30 : 20;
+        this.ticksToStayPressed = ticksToStayPressed;
+        this.arrowsCanPress = arrowsCanPress;
+        this.soundOff = soundOff;
+        this.soundOn = soundOn;
     }
 
     @Override
@@ -73,17 +74,12 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
 
                 return bl ? PRESSED_FLOOR_AABB_Z : FLOOR_AABB_Z;
             case WALL:
-                switch (direction) {
-                    case EAST:
-                        return bl ? PRESSED_EAST_AABB : EAST_AABB;
-                    case WEST:
-                        return bl ? PRESSED_WEST_AABB : WEST_AABB;
-                    case SOUTH:
-                        return bl ? PRESSED_SOUTH_AABB : SOUTH_AABB;
-                    case NORTH:
-                    default:
-                        return bl ? PRESSED_NORTH_AABB : NORTH_AABB;
-                }
+                return switch (direction) {
+                    case EAST -> bl ? PRESSED_EAST_AABB : EAST_AABB;
+                    case WEST -> bl ? PRESSED_WEST_AABB : WEST_AABB;
+                    case SOUTH -> bl ? PRESSED_SOUTH_AABB : SOUTH_AABB;
+                    case NORTH, UP, DOWN -> bl ? PRESSED_NORTH_AABB : NORTH_AABB;
+                };
             case CEILING:
             default:
                 if (direction.getAxis() == Direction.Axis.X) {
@@ -109,14 +105,16 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
     public void press(BlockState state, Level level, BlockPos pos) {
         level.setBlock(pos, state.setValue(POWERED, true), 3);
         this.updateNeighbours(state, level, pos);
-        level.scheduleTick(pos, this, this.getPressDuration());
+        level.scheduleTick(pos, this, this.ticksToStayPressed);
     }
 
     protected void playSound(@Nullable Player player, LevelAccessor level, BlockPos pos, boolean hitByArrow) {
-        level.playSound(hitByArrow ? player : null, pos, this.getSound(hitByArrow), SoundSource.BLOCKS, 0.3F, hitByArrow ? 0.6F : 0.5F);
+        level.playSound(hitByArrow ? player : null, pos, this.getSound(hitByArrow), SoundSource.BLOCKS);
     }
 
-    protected abstract SoundEvent getSound(boolean isOn);
+    protected SoundEvent getSound(boolean isOn) {
+        return isOn ? this.soundOn : this.soundOff;
+    }
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
@@ -130,6 +128,12 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
     }
 
     /**
+     * Returns the signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -138,6 +142,12 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
     }
 
     /**
+     * Returns the direct signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -146,7 +156,8 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
     }
 
     /**
-     * Can this block provide power. Only wire currently seems to have this change based on its state.
+     * Returns whether this block is capable of emitting redstone signals.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -157,37 +168,32 @@ public abstract class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(POWERED)) {
-            if (this.sensitive) {
-                this.checkPressed(state, level, pos);
-            } else {
-                level.setBlock(pos, state.setValue(POWERED, false), 3);
-                this.updateNeighbours(state, level, pos);
-                this.playSound(null, level, pos, false);
-                level.gameEvent(null, GameEvent.BLOCK_DEACTIVATE, pos);
-            }
+            this.checkPressed(state, level, pos);
         }
     }
 
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (!level.isClientSide && this.sensitive && !state.getValue(POWERED)) {
+        if (!level.isClientSide && this.arrowsCanPress && !state.getValue(POWERED)) {
             this.checkPressed(state, level, pos);
         }
     }
 
-    private void checkPressed(BlockState state, Level level, BlockPos pos) {
-        List<? extends Entity> list = level.getEntitiesOfClass(AbstractArrow.class, state.getShape(level, pos).bounds().move(pos));
-        boolean bl = !list.isEmpty();
+    protected void checkPressed(BlockState state, Level level, BlockPos pos) {
+        AbstractArrow abstractArrow = this.arrowsCanPress
+            ? level.getEntitiesOfClass(AbstractArrow.class, state.getShape(level, pos).bounds().move(pos)).stream().findFirst().orElse(null)
+            : null;
+        boolean bl = abstractArrow != null;
         boolean bl2 = state.getValue(POWERED);
         if (bl != bl2) {
             level.setBlock(pos, state.setValue(POWERED, bl), 3);
             this.updateNeighbours(state, level, pos);
             this.playSound(null, level, pos, bl);
-            level.gameEvent(list.stream().findFirst().orElse(null), bl ? GameEvent.BLOCK_ACTIVATE : GameEvent.BLOCK_DEACTIVATE, pos);
+            level.gameEvent(abstractArrow, bl ? GameEvent.BLOCK_ACTIVATE : GameEvent.BLOCK_DEACTIVATE, pos);
         }
 
         if (bl) {
-            level.scheduleTick(new BlockPos(pos), this, this.getPressDuration());
+            level.scheduleTick(new BlockPos(pos), this, this.ticksToStayPressed);
         }
     }
 

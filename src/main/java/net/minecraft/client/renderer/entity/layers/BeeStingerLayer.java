@@ -2,9 +2,7 @@ package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Matrix3f;
-import com.mojang.math.Matrix4f;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.PlayerModel;
@@ -16,13 +14,15 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class BeeStingerLayer<T extends LivingEntity, M extends PlayerModel<T>> extends StuckInBodyLayer<T, M> {
     private static final ResourceLocation BEE_STINGER_LOCATION = new ResourceLocation("textures/entity/bee/bee_stinger.png");
 
-    public BeeStingerLayer(LivingEntityRenderer<T, M> livingEntityRenderer) {
-        super(livingEntityRenderer);
+    public BeeStingerLayer(LivingEntityRenderer<T, M> renderer) {
+        super(renderer);
     }
 
     @Override
@@ -31,27 +31,25 @@ public class BeeStingerLayer<T extends LivingEntity, M extends PlayerModel<T>> e
     }
 
     @Override
-    protected void renderStuckItem(
-        PoseStack poseStack, MultiBufferSource buffer, int packedLight, Entity entity, float f, float partialTick, float ageInTicks, float g
-    ) {
-        float h = Mth.sqrt(f * f + ageInTicks * ageInTicks);
-        float i = (float)(Math.atan2(f, ageInTicks) * 180.0F / (float)Math.PI);
-        float j = (float)(Math.atan2(partialTick, h) * 180.0F / (float)Math.PI);
-        poseStack.translate(0.0, 0.0, 0.0);
-        poseStack.mulPose(Vector3f.YP.rotationDegrees(i - 90.0F));
-        poseStack.mulPose(Vector3f.ZP.rotationDegrees(j));
+    protected void renderStuckItem(PoseStack poseStack, MultiBufferSource buffer, int packedLight, Entity entity, float x, float y, float z, float partialTick) {
+        float f = Mth.sqrt(x * x + z * z);
+        float g = (float)(Math.atan2(x, z) * 180.0F / (float)Math.PI);
+        float h = (float)(Math.atan2(y, f) * 180.0F / (float)Math.PI);
+        poseStack.translate(0.0F, 0.0F, 0.0F);
+        poseStack.mulPose(Axis.YP.rotationDegrees(g - 90.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(h));
+        float i = 0.0F;
+        float j = 0.125F;
         float k = 0.0F;
-        float l = 0.125F;
-        float m = 0.0F;
-        float n = 0.0625F;
-        float o = 0.03125F;
-        poseStack.mulPose(Vector3f.XP.rotationDegrees(45.0F));
+        float l = 0.0625F;
+        float m = 0.03125F;
+        poseStack.mulPose(Axis.XP.rotationDegrees(45.0F));
         poseStack.scale(0.03125F, 0.03125F, 0.03125F);
-        poseStack.translate(2.5, 0.0, 0.0);
+        poseStack.translate(2.5F, 0.0F, 0.0F);
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityCutoutNoCull(BEE_STINGER_LOCATION));
 
-        for (int p = 0; p < 4; p++) {
-            poseStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+        for (int n = 0; n < 4; n++) {
+            poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
             PoseStack.Pose pose = poseStack.last();
             Matrix4f matrix4f = pose.pose();
             Matrix3f matrix3f = pose.normal();
@@ -62,12 +60,12 @@ public class BeeStingerLayer<T extends LivingEntity, M extends PlayerModel<T>> e
         }
     }
 
-    private static void vertex(VertexConsumer vertexConsumer, Matrix4f matrix4f, Matrix3f matrix3f, float f, int i, float g, float h, int j) {
-        vertexConsumer.vertex(matrix4f, f, i, 0.0F)
+    private static void vertex(VertexConsumer consumer, Matrix4f matrix4f, Matrix3f matrix3f, float x, int y, float u, float v, int lightmapUV) {
+        consumer.vertex(matrix4f, x, y, 0.0F)
             .color(255, 255, 255, 255)
-            .uv(g, h)
+            .uv(u, v)
             .overlayCoords(OverlayTexture.NO_OVERLAY)
-            .uv2(j)
+            .uv2(lightmapUV)
             .normal(matrix3f, 0.0F, 1.0F, 0.0F)
             .endVertex();
     }

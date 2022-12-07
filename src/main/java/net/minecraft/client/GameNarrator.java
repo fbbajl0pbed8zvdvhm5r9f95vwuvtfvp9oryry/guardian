@@ -2,7 +2,6 @@ package net.minecraft.client;
 
 import com.mojang.logging.LogUtils;
 import com.mojang.text2speech.Narrator;
-import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -23,11 +22,19 @@ public class GameNarrator {
         this.minecraft = minecraft;
     }
 
-    public void sayChatNow(Supplier<Component> messageSupplier) {
+    public void sayChat(Component message) {
         if (this.getStatus().shouldNarrateChat()) {
-            String string = messageSupplier.get().getString();
+            String string = message.getString();
             this.logNarratedMessage(string);
             this.narrator.say(string, false);
+        }
+    }
+
+    public void say(Component message) {
+        String string = message.getString();
+        if (this.getStatus().shouldNarrateSystem() && !string.isEmpty()) {
+            this.logNarratedMessage(string);
+            this.narrator.say(string, true);
         }
     }
 

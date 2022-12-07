@@ -7,7 +7,6 @@ import java.util.Optional;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.data.worldgen.Pools;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -56,40 +55,40 @@ public final class JigsawStructure extends Structure {
     }
 
     public JigsawStructure(
-        Structure.StructureSettings structureSettings,
-        Holder<StructureTemplatePool> holder,
-        Optional<ResourceLocation> optional,
-        int i,
-        HeightProvider heightProvider,
-        boolean bl,
-        Optional<Heightmap.Types> optional2,
-        int j
+        Structure.StructureSettings settings,
+        Holder<StructureTemplatePool> startPool,
+        Optional<ResourceLocation> startJigsawName,
+        int maxDepth,
+        HeightProvider startHeight,
+        boolean useExpansionHack,
+        Optional<Heightmap.Types> projectStartToHeightmap,
+        int maxDistanceToCenter
     ) {
-        super(structureSettings);
-        this.startPool = holder;
-        this.startJigsawName = optional;
-        this.maxDepth = i;
-        this.startHeight = heightProvider;
-        this.useExpansionHack = bl;
-        this.projectStartToHeightmap = optional2;
-        this.maxDistanceFromCenter = j;
+        super(settings);
+        this.startPool = startPool;
+        this.startJigsawName = startJigsawName;
+        this.maxDepth = maxDepth;
+        this.startHeight = startHeight;
+        this.useExpansionHack = useExpansionHack;
+        this.projectStartToHeightmap = projectStartToHeightmap;
+        this.maxDistanceFromCenter = maxDistanceToCenter;
     }
 
     public JigsawStructure(
-        Structure.StructureSettings structureSettings,
-        Holder<StructureTemplatePool> holder,
-        int i,
-        HeightProvider heightProvider,
-        boolean bl,
-        Heightmap.Types types
+        Structure.StructureSettings settings,
+        Holder<StructureTemplatePool> startPool,
+        int maxDepth,
+        HeightProvider startHeight,
+        boolean useExpansionHack,
+        Heightmap.Types projectStartToHeightmap
     ) {
-        this(structureSettings, holder, Optional.empty(), i, heightProvider, bl, Optional.of(types), 80);
+        this(settings, startPool, Optional.empty(), maxDepth, startHeight, useExpansionHack, Optional.of(projectStartToHeightmap), 80);
     }
 
     public JigsawStructure(
-        Structure.StructureSettings structureSettings, Holder<StructureTemplatePool> holder, int i, HeightProvider heightProvider, boolean bl
+        Structure.StructureSettings settings, Holder<StructureTemplatePool> startPool, int maxDepth, HeightProvider startHeight, boolean useExpansionHack
     ) {
-        this(structureSettings, holder, Optional.empty(), i, heightProvider, bl, Optional.empty(), 80);
+        this(settings, startPool, Optional.empty(), maxDepth, startHeight, useExpansionHack, Optional.empty(), 80);
     }
 
     @Override
@@ -97,7 +96,6 @@ public final class JigsawStructure extends Structure {
         ChunkPos chunkPos = context.chunkPos();
         int i = this.startHeight.sample(context.random(), new WorldGenerationContext(context.chunkGenerator(), context.heightAccessor()));
         BlockPos blockPos = new BlockPos(chunkPos.getMinBlockX(), i, chunkPos.getMinBlockZ());
-        Pools.forceBootstrap();
         return JigsawPlacement.addPieces(
             context,
             this.startPool,

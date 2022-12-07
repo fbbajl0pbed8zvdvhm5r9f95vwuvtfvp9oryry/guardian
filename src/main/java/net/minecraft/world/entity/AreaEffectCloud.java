@@ -10,13 +10,11 @@ import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.commands.arguments.ParticleArgument;
-import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -38,6 +36,10 @@ public class AreaEffectCloud extends Entity {
     private static final EntityDataAccessor<Boolean> DATA_WAITING = SynchedEntityData.defineId(AreaEffectCloud.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<ParticleOptions> DATA_PARTICLE = SynchedEntityData.defineId(AreaEffectCloud.class, EntityDataSerializers.PARTICLE);
     private static final float MAX_RADIUS = 32.0F;
+    private static final float MINIMAL_RADIUS = 0.5F;
+    private static final float DEFAULT_RADIUS = 3.0F;
+    public static final float DEFAULT_WIDTH = 6.0F;
+    public static final float HEIGHT = 0.5F;
     private Potion potion = Potions.EMPTY;
     private final List<MobEffectInstance> effects = Lists.newArrayList();
     private final Map<Entity, Integer> victims = Maps.newHashMap();
@@ -56,7 +58,6 @@ public class AreaEffectCloud extends Entity {
     public AreaEffectCloud(EntityType<? extends AreaEffectCloud> entityType, Level level) {
         super(entityType, level);
         this.noPhysics = true;
-        this.setRadius(3.0F);
     }
 
     public AreaEffectCloud(Level level, double x, double y, double z) {
@@ -67,7 +68,7 @@ public class AreaEffectCloud extends Entity {
     @Override
     protected void defineSynchedData() {
         this.getEntityData().define(DATA_COLOR, 0);
-        this.getEntityData().define(DATA_RADIUS, 0.5F);
+        this.getEntityData().define(DATA_RADIUS, 3.0F);
         this.getEntityData().define(DATA_WAITING, false);
         this.getEntityData().define(DATA_PARTICLE, ParticleTypes.ENTITY_EFFECT);
     }
@@ -360,7 +361,7 @@ public class AreaEffectCloud extends Entity {
 
         if (compound.contains("Particle", 8)) {
             try {
-                this.setParticle(ParticleArgument.readParticle(new StringReader(compound.getString("Particle"))));
+                this.setParticle(ParticleArgument.readParticle(new StringReader(compound.getString("Particle")), BuiltInRegistries.PARTICLE_TYPE.asLookup()));
             } catch (CommandSyntaxException commandSyntaxException) {
                 LOGGER.warn("Couldn't load custom particle {}", compound.getString("Particle"), commandSyntaxException);
             }
@@ -407,7 +408,7 @@ public class AreaEffectCloud extends Entity {
         }
 
         if (this.potion != Potions.EMPTY) {
-            compound.putString("Potion", Registry.POTION.getKey(this.potion).toString());
+            compound.putString("Potion", BuiltInRegistries.POTION.getKey(this.potion).toString());
         }
 
         if (!this.effects.isEmpty()) {
@@ -437,11 +438,6 @@ public class AreaEffectCloud extends Entity {
     @Override
     public PushReaction getPistonPushReaction() {
         return PushReaction.IGNORE;
-    }
-
-    @Override
-    public Packet<?> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this);
     }
 
     @Override

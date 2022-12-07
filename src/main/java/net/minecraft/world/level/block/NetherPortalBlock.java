@@ -59,7 +59,7 @@ public class NetherPortalBlock extends Block {
             }
 
             if (level.getBlockState(pos).isValidSpawn(level, pos, EntityType.ZOMBIFIED_PIGLIN)) {
-                Entity entity = EntityType.ZOMBIFIED_PIGLIN.spawn(level, null, null, null, pos.above(), MobSpawnType.STRUCTURE, false, false);
+                Entity entity = EntityType.ZOMBIFIED_PIGLIN.spawn(level, pos.above(), MobSpawnType.STRUCTURE);
                 if (entity != null) {
                     entity.setPortalCooldown();
                 }

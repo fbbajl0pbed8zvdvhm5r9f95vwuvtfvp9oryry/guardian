@@ -11,6 +11,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -117,13 +118,6 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     protected void renderLabels(PoseStack poseStack, int x, int y) {
         drawCenteredString(poseStack, this.font, PRIMARY_EFFECT_LABEL, 62, 10, 14737632);
         drawCenteredString(poseStack, this.font, SECONDARY_EFFECT_LABEL, 169, 10, 14737632);
-
-        for (BeaconScreen.BeaconButton beaconButton : this.beaconButtons) {
-            if (beaconButton.isShowingTooltip()) {
-                beaconButton.renderToolTip(poseStack, x - this.leftPos, y - this.topPos);
-                break;
-            }
-        }
     }
 
     @Override
@@ -152,10 +146,6 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
 
     @Environment(EnvType.CLIENT)
     interface BeaconButton {
-        boolean isShowingTooltip();
-
-        void renderToolTip(PoseStack poseStack, int relativeMouseX, int relativeMouseY);
-
         void updateStatus(int beaconTier);
     }
 
@@ -201,7 +191,6 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         protected final int tier;
         private MobEffect effect;
         private TextureAtlasSprite sprite;
-        private Component tooltip;
 
         public BeaconPowerButton(int x, int y, MobEffect effect, boolean isPrimary, int tier) {
             super(x, y);
@@ -213,7 +202,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         protected void setEffect(MobEffect effect) {
             this.effect = effect;
             this.sprite = Minecraft.getInstance().getMobEffectTextures().get(effect);
-            this.tooltip = this.createEffectDescription(effect);
+            this.setTooltip(Tooltip.create(this.createEffectDescription(effect), null));
         }
 
         protected MutableComponent createEffectDescription(MobEffect effect) {
@@ -234,14 +223,9 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         }
 
         @Override
-        public void renderToolTip(PoseStack poseStack, int mouseX, int mouseY) {
-            BeaconScreen.this.renderTooltip(poseStack, this.tooltip, mouseX, mouseY);
-        }
-
-        @Override
         protected void renderIcon(PoseStack poseStack) {
-            RenderSystem.setShaderTexture(0, this.sprite.atlas().location());
-            blit(poseStack, this.x + 2, this.y + 2, this.getBlitOffset(), 18, 18, this.sprite);
+            RenderSystem.setShaderTexture(0, this.sprite.atlasLocation());
+            blit(poseStack, this.getX() + 2, this.getY() + 2, this.getBlitOffset(), 18, 18, this.sprite);
         }
 
         @Override
@@ -283,7 +267,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
                 j += this.width * 3;
             }
 
-            this.blit(poseStack, this.x, this.y, j, 219, this.width, this.height);
+            this.blit(poseStack, this.getX(), this.getY(), j, 219, this.width, this.height);
             this.renderIcon(poseStack);
         }
 
@@ -298,35 +282,25 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         }
 
         @Override
-        public boolean isShowingTooltip() {
-            return this.isHovered;
-        }
-
-        @Override
-        public void updateNarration(NarrationElementOutput narrationElementOutput) {
+        public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
             this.defaultButtonNarrationText(narrationElementOutput);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    abstract class BeaconSpriteScreenButton extends BeaconScreen.BeaconScreenButton {
+    abstract static class BeaconSpriteScreenButton extends BeaconScreen.BeaconScreenButton {
         private final int iconX;
         private final int iconY;
 
-        protected BeaconSpriteScreenButton(int x, int y, int iconX, int iconY, Component message) {
-            super(x, y, message);
-            this.iconX = iconX;
-            this.iconY = iconY;
+        protected BeaconSpriteScreenButton(int i, int j, int k, int l, Component component) {
+            super(i, j, component);
+            this.iconX = k;
+            this.iconY = l;
         }
 
         @Override
         protected void renderIcon(PoseStack poseStack) {
-            this.blit(poseStack, this.x + 2, this.y + 2, this.iconX, this.iconY, 18, 18);
-        }
-
-        @Override
-        public void renderToolTip(PoseStack poseStack, int mouseX, int mouseY) {
-            BeaconScreen.this.renderTooltip(poseStack, BeaconScreen.this.title, mouseX, mouseY);
+            this.blit(poseStack, this.getX() + 2, this.getY() + 2, this.iconX, this.iconY, 18, 18);
         }
     }
 

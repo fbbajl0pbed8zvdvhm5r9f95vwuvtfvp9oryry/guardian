@@ -2,7 +2,7 @@ package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EntityModel;
@@ -66,9 +66,9 @@ public class MinecartRenderer<T extends AbstractMinecart> extends EntityRenderer
             }
         }
 
-        matrixStack.translate(0.0, 0.375, 0.0);
-        matrixStack.mulPose(Vector3f.YP.rotationDegrees(180.0F - entityYaw));
-        matrixStack.mulPose(Vector3f.ZP.rotationDegrees(-k));
+        matrixStack.translate(0.0F, 0.375F, 0.0F);
+        matrixStack.mulPose(Axis.YP.rotationDegrees(180.0F - entityYaw));
+        matrixStack.mulPose(Axis.ZP.rotationDegrees(-k));
         float m = entity.getHurtTime() - partialTicks;
         float n = entity.getDamage() - partialTicks;
         if (n < 0.0F) {
@@ -76,7 +76,7 @@ public class MinecartRenderer<T extends AbstractMinecart> extends EntityRenderer
         }
 
         if (m > 0.0F) {
-            matrixStack.mulPose(Vector3f.XP.rotationDegrees(Mth.sin(m) * m * n / 10.0F * entity.getHurtDir()));
+            matrixStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(m) * m * n / 10.0F * entity.getHurtDir()));
         }
 
         int o = entity.getDisplayOffset();
@@ -85,8 +85,8 @@ public class MinecartRenderer<T extends AbstractMinecart> extends EntityRenderer
             matrixStack.pushPose();
             float p = 0.75F;
             matrixStack.scale(0.75F, 0.75F, 0.75F);
-            matrixStack.translate(-0.5, (o - 8) / 16.0F, 0.5);
-            matrixStack.mulPose(Vector3f.YP.rotationDegrees(90.0F));
+            matrixStack.translate(-0.5F, (o - 8) / 16.0F, 0.5F);
+            matrixStack.mulPose(Axis.YP.rotationDegrees(90.0F));
             this.renderMinecartContents(entity, partialTicks, blockState, matrixStack, buffer, packedLight);
             matrixStack.popPose();
         }

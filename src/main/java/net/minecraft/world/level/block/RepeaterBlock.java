@@ -63,6 +63,9 @@ public class RepeaterBlock extends DiodeBlock {
             : super.updateShape(state, facing, facingState, level, currentPos, facingPos);
     }
 
+    /**
+     * Check if neighboring blocks are locking this diode.
+     */
     @Override
     public boolean isLocked(LevelReader level, BlockPos pos, BlockState state) {
         return this.getAlternateSignal(level, pos, state) > 0;

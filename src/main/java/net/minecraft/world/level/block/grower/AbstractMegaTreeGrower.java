@@ -3,6 +3,8 @@ package net.minecraft.world.level.block.grower;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
@@ -27,18 +29,23 @@ public abstract class AbstractMegaTreeGrower extends AbstractTreeGrower {
     }
 
     /**
-     * @return a {@link net.minecraft.world.level.levelgen.feature.ConfiguredFeature} of the huge variant of this tree
+     * @return the key of the huge variant of this tree
      */
     @Nullable
-    protected abstract Holder<? extends ConfiguredFeature<?, ?>> getConfiguredMegaFeature(RandomSource random);
+    protected abstract ResourceKey<ConfiguredFeature<?, ?>> getConfiguredMegaFeature(RandomSource random);
 
     public boolean placeMega(ServerLevel level, ChunkGenerator generator, BlockPos pos, BlockState state, RandomSource random, int branchX, int branchY) {
-        Holder<? extends ConfiguredFeature<?, ?>> holder = this.getConfiguredMegaFeature(random);
+        ResourceKey<ConfiguredFeature<?, ?>> resourceKey = this.getConfiguredMegaFeature(random);
+        if (resourceKey == null) {
+            return false;
+        }
+
+        Holder<ConfiguredFeature<?, ?>> holder = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).getHolder(resourceKey).orElse(null);
         if (holder == null) {
             return false;
         }
 
-        ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature<?, ?>)holder.value();
+        ConfiguredFeature<?, ?> configuredFeature = holder.value();
         BlockState blockState = Blocks.AIR.defaultBlockState();
         level.setBlock(pos.offset(branchX, 0, branchY), blockState, 4);
         level.setBlock(pos.offset(branchX + 1, 0, branchY), blockState, 4);

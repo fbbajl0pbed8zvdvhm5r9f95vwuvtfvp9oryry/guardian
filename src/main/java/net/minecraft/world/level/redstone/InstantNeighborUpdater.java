@@ -14,19 +14,19 @@ public class InstantNeighborUpdater implements NeighborUpdater {
     }
 
     @Override
-    public void shapeUpdate(Direction direction, BlockState blockState, BlockPos blockPos, BlockPos blockPos2, int i, int j) {
-        NeighborUpdater.executeShapeUpdate(this.level, direction, blockState, blockPos, blockPos2, i, j - 1);
+    public void shapeUpdate(Direction direction, BlockState state, BlockPos pos, BlockPos neighborPos, int flags, int recursionLevel) {
+        NeighborUpdater.executeShapeUpdate(this.level, direction, state, pos, neighborPos, flags, recursionLevel - 1);
     }
 
     @Override
-    public void neighborChanged(BlockPos blockPos, Block block, BlockPos blockPos2) {
-        BlockState blockState = this.level.getBlockState(blockPos);
-        this.neighborChanged(blockState, blockPos, block, blockPos2, false);
+    public void neighborChanged(BlockPos pos, Block neighborBlock, BlockPos neighborPos) {
+        BlockState blockState = this.level.getBlockState(pos);
+        this.neighborChanged(blockState, pos, neighborBlock, neighborPos, false);
     }
 
     @Override
-    public void neighborChanged(BlockState blockState, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
-        NeighborUpdater.executeUpdate(this.level, blockState, blockPos, block, blockPos2, bl);
+    public void neighborChanged(BlockState state, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
+        NeighborUpdater.executeUpdate(this.level, state, pos, neighborBlock, neighborPos, movedByPiston);
     }
 }
 

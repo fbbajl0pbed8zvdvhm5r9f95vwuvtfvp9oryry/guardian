@@ -10,8 +10,8 @@ public class EntityArmorStandSilentFix extends NamedEntityFix {
         super(outputSchema, changesType, "EntityArmorStandSilentFix", References.ENTITY, "ArmorStand");
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        return dynamic.get("Silent").asBoolean(false) && !dynamic.get("Marker").asBoolean(false) ? dynamic.remove("Silent") : dynamic;
+    public Dynamic<?> fixTag(Dynamic<?> tag) {
+        return tag.get("Silent").asBoolean(false) && !tag.get("Marker").asBoolean(false) ? tag.remove("Silent") : tag;
     }
 
     @Override

@@ -13,11 +13,14 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.commands.synchronization.SuggestionProviders;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundCustomSoundPacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 public class PlaySoundCommand {
@@ -123,7 +126,8 @@ public class PlaySoundCommand {
         float pitch,
         float minVolume
     ) throws CommandSyntaxException {
-        double d = Math.pow(volume > 1.0F ? volume * 16.0F : 16.0, 2.0);
+        Holder<SoundEvent> holder = Holder.direct(SoundEvent.createVariableRangeEvent(sound));
+        double d = Mth.square(holder.value().getRange(volume));
         int i = 0;
         long l = source.getLevel().getRandom().nextLong();
 
@@ -144,7 +148,7 @@ public class PlaySoundCommand {
                 j = minVolume;
             }
 
-            serverPlayer.connection.send(new ClientboundCustomSoundPacket(sound, category, vec3, j, pitch, l));
+            serverPlayer.connection.send(new ClientboundSoundPacket(holder, category, vec3.x(), vec3.y(), vec3.z(), j, pitch, l));
             i++;
         }
 

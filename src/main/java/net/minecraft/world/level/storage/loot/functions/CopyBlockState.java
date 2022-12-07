@@ -7,7 +7,7 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import java.util.Set;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -115,7 +115,7 @@ public class CopyBlockState extends LootItemConditionalFunction {
          */
         public void serialize(JsonObject json, CopyBlockState value, JsonSerializationContext serializationContext) {
             super.serialize(json, value, serializationContext);
-            json.addProperty("block", Registry.BLOCK.getKey(value.block).toString());
+            json.addProperty("block", BuiltInRegistries.BLOCK.getKey(value.block).toString());
             JsonArray jsonArray = new JsonArray();
             value.properties.forEach(property -> jsonArray.add(property.getName()));
             json.add("properties", jsonArray);
@@ -123,7 +123,9 @@ public class CopyBlockState extends LootItemConditionalFunction {
 
         public CopyBlockState deserialize(JsonObject object, JsonDeserializationContext deserializationContext, LootItemCondition[] conditions) {
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(object, "block"));
-            Block block = Registry.BLOCK.getOptional(resourceLocation).orElseThrow(() -> new IllegalArgumentException("Can't find block " + resourceLocation));
+            Block block = BuiltInRegistries.BLOCK
+                .getOptional(resourceLocation)
+                .orElseThrow(() -> new IllegalArgumentException("Can't find block " + resourceLocation));
             StateDefinition<Block, BlockState> stateDefinition = block.getStateDefinition();
             Set<Property<?>> set = Sets.newHashSet();
             JsonArray jsonArray = GsonHelper.getAsJsonArray(object, "properties", null);

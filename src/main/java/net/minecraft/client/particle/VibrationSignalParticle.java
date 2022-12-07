@@ -1,8 +1,6 @@
 package net.minecraft.client.particle;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Quaternion;
-import com.mojang.math.Vector3f;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
@@ -13,58 +11,60 @@ import net.minecraft.core.particles.VibrationParticleOption;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class VibrationSignalParticle extends TextureSheetParticle {
     private final PositionSource target;
-    private float yRot;
-    private float yRotO;
+    private float rot;
+    private float rotO;
+    private float pitch;
+    private float pitchO;
 
     VibrationSignalParticle(ClientLevel level, double x, double y, double z, PositionSource target, int lifetime) {
         super(level, x, y, z, 0.0, 0.0, 0.0);
         this.quadSize = 0.3F;
         this.target = target;
         this.lifetime = lifetime;
+        Optional<Vec3> optional = target.getPosition(level);
+        if (optional.isPresent()) {
+            Vec3 vec3 = optional.get();
+            double d = x - vec3.x();
+            double e = y - vec3.y();
+            double f = z - vec3.z();
+            this.rotO = this.rot = (float)Mth.atan2(d, f);
+            this.pitchO = this.pitch = (float)Mth.atan2(e, Math.sqrt(d * d + f * f));
+        }
     }
 
     @Override
     public void render(VertexConsumer buffer, Camera renderInfo, float partialTicks) {
         float f = Mth.sin((this.age + partialTicks - (float) (Math.PI * 2)) * 0.05F) * 2.0F;
-        float g = Mth.lerp(partialTicks, this.yRotO, this.yRot);
-        float h = 1.0472F;
-        this.renderSignal(buffer, renderInfo, partialTicks, quaternion -> {
-            quaternion.mul(Vector3f.YP.rotation(g));
-            quaternion.mul(Vector3f.XP.rotation(-1.0472F));
-            quaternion.mul(Vector3f.YP.rotation(f));
-        });
-        this.renderSignal(buffer, renderInfo, partialTicks, quaternion -> {
-            quaternion.mul(Vector3f.YP.rotation((float) -Math.PI + g));
-            quaternion.mul(Vector3f.XP.rotation(1.0472F));
-            quaternion.mul(Vector3f.YP.rotation(f));
-        });
+        float g = Mth.lerp(partialTicks, this.rotO, this.rot);
+        float h = Mth.lerp(partialTicks, this.pitchO, this.pitch) + (float) (Math.PI / 2);
+        this.renderSignal(buffer, renderInfo, partialTicks, quaternion -> quaternion.rotateY(g).rotateX(-h).rotateY(f));
+        this.renderSignal(buffer, renderInfo, partialTicks, quaternion -> quaternion.rotateY((float) -Math.PI + g).rotateX(h).rotateY(f));
     }
 
-    private void renderSignal(VertexConsumer buffer, Camera renderInfo, float partialTicks, Consumer<Quaternion> quaternionConsumer) {
+    private void renderSignal(VertexConsumer buffer, Camera renderInfo, float partialTicks, Consumer<Quaternionf> quaternionConsumer) {
         Vec3 vec3 = renderInfo.getPosition();
         float f = (float)(Mth.lerp(partialTicks, this.xo, this.x) - vec3.x());
         float g = (float)(Mth.lerp(partialTicks, this.yo, this.y) - vec3.y());
         float h = (float)(Mth.lerp(partialTicks, this.zo, this.z) - vec3.z());
-        Vector3f vector3f = new Vector3f(0.5F, 0.5F, 0.5F);
-        vector3f.normalize();
-        Quaternion quaternion = new Quaternion(vector3f, 0.0F, true);
-        quaternionConsumer.accept(quaternion);
-        Vector3f vector3f2 = new Vector3f(-1.0F, -1.0F, 0.0F);
-        vector3f2.transform(quaternion);
+        Vector3f vector3f = new Vector3f(0.5F, 0.5F, 0.5F).normalize();
+        Quaternionf quaternionf = new Quaternionf().setAngleAxis(0.0F, vector3f.x(), vector3f.y(), vector3f.z());
+        quaternionConsumer.accept(quaternionf);
         Vector3f[] vector3fs = new Vector3f[]{
             new Vector3f(-1.0F, -1.0F, 0.0F), new Vector3f(-1.0F, 1.0F, 0.0F), new Vector3f(1.0F, 1.0F, 0.0F), new Vector3f(1.0F, -1.0F, 0.0F)
         };
         float i = this.getQuadSize(partialTicks);
 
         for (int j = 0; j < 4; j++) {
-            Vector3f vector3f3 = vector3fs[j];
-            vector3f3.transform(quaternion);
-            vector3f3.mul(i);
-            vector3f3.add(f, g, h);
+            Vector3f vector3f2 = vector3fs[j];
+            vector3f2.rotate(quaternionf);
+            vector3f2.mul(i);
+            vector3f2.add(f, g, h);
         }
 
         float k = this.getU0();
@@ -106,8 +106,13 @@ public class VibrationSignalParticle extends TextureSheetParticle {
                 this.x = Mth.lerp(d, this.x, vec3.x());
                 this.y = Mth.lerp(d, this.y, vec3.y());
                 this.z = Mth.lerp(d, this.z, vec3.z());
-                this.yRotO = this.yRot;
-                this.yRot = (float)Mth.atan2(this.x - vec3.x(), this.z - vec3.z());
+                double e = this.x - vec3.x();
+                double f = this.y - vec3.y();
+                double g = this.z - vec3.z();
+                this.rotO = this.rot;
+                this.rot = (float)Mth.atan2(e, g);
+                this.pitchO = this.pitch;
+                this.pitch = (float)Mth.atan2(f, Math.sqrt(e * e + g * g));
             }
         }
     }

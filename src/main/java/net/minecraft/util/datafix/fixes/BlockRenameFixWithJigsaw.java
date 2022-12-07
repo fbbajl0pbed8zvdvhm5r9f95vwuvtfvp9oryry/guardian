@@ -53,11 +53,11 @@ public abstract class BlockRenameFixWithJigsaw extends BlockRenameFix {
         return TypeRewriteRule.seq(super.makeRule(), typeRewriteRule);
     }
 
-    public static DataFix create(Schema schema, String string, final Function<String, String> function) {
-        return new BlockRenameFixWithJigsaw(schema, string) {
+    public static DataFix create(Schema outputSchema, String name, final Function<String, String> renamer) {
+        return new BlockRenameFixWithJigsaw(outputSchema, name) {
             @Override
-            protected String fixBlock(String string) {
-                return function.apply(string);
+            protected String fixBlock(String name) {
+                return renamer.apply(name);
             }
         };
     }

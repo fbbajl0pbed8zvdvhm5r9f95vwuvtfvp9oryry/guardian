@@ -2,8 +2,7 @@ package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Quaternion;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -21,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
+import org.joml.Quaternionf;
 
 @Environment(EnvType.CLIENT)
 public class EndCrystalRenderer extends EntityRenderer<EndCrystal> {
@@ -58,24 +58,24 @@ public class EndCrystalRenderer extends EntityRenderer<EndCrystal> {
         VertexConsumer vertexConsumer = buffer.getBuffer(RENDER_TYPE);
         matrixStack.pushPose();
         matrixStack.scale(2.0F, 2.0F, 2.0F);
-        matrixStack.translate(0.0, -0.5, 0.0);
+        matrixStack.translate(0.0F, -0.5F, 0.0F);
         int i = OverlayTexture.NO_OVERLAY;
         if (entity.showsBottom()) {
             this.base.render(matrixStack, vertexConsumer, packedLight, i);
         }
 
-        matrixStack.mulPose(Vector3f.YP.rotationDegrees(g));
-        matrixStack.translate(0.0, 1.5F + f / 2.0F, 0.0);
-        matrixStack.mulPose(new Quaternion(new Vector3f(SIN_45, 0.0F, SIN_45), 60.0F, true));
+        matrixStack.mulPose(Axis.YP.rotationDegrees(g));
+        matrixStack.translate(0.0F, 1.5F + f / 2.0F, 0.0F);
+        matrixStack.mulPose(new Quaternionf().setAngleAxis((float) (Math.PI / 3), SIN_45, 0.0F, SIN_45));
         this.glass.render(matrixStack, vertexConsumer, packedLight, i);
         float h = 0.875F;
         matrixStack.scale(0.875F, 0.875F, 0.875F);
-        matrixStack.mulPose(new Quaternion(new Vector3f(SIN_45, 0.0F, SIN_45), 60.0F, true));
-        matrixStack.mulPose(Vector3f.YP.rotationDegrees(g));
+        matrixStack.mulPose(new Quaternionf().setAngleAxis((float) (Math.PI / 3), SIN_45, 0.0F, SIN_45));
+        matrixStack.mulPose(Axis.YP.rotationDegrees(g));
         this.glass.render(matrixStack, vertexConsumer, packedLight, i);
         matrixStack.scale(0.875F, 0.875F, 0.875F);
-        matrixStack.mulPose(new Quaternion(new Vector3f(SIN_45, 0.0F, SIN_45), 60.0F, true));
-        matrixStack.mulPose(Vector3f.YP.rotationDegrees(g));
+        matrixStack.mulPose(new Quaternionf().setAngleAxis((float) (Math.PI / 3), SIN_45, 0.0F, SIN_45));
+        matrixStack.mulPose(Axis.YP.rotationDegrees(g));
         this.cube.render(matrixStack, vertexConsumer, packedLight, i);
         matrixStack.popPose();
         matrixStack.popPose();

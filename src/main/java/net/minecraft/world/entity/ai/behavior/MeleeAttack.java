@@ -1,54 +1,48 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import com.google.common.collect.ImmutableMap;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ProjectileWeaponItem;
 
-public class MeleeAttack extends Behavior<Mob> {
-    private final int cooldownBetweenAttacks;
-
-    public MeleeAttack(int cooldownBetweenAttacks) {
-        super(
-            ImmutableMap.of(
-                MemoryModuleType.LOOK_TARGET,
-                MemoryStatus.REGISTERED,
-                MemoryModuleType.ATTACK_TARGET,
-                MemoryStatus.VALUE_PRESENT,
-                MemoryModuleType.ATTACK_COOLING_DOWN,
-                MemoryStatus.VALUE_ABSENT
-            )
+public class MeleeAttack {
+    public static OneShot<Mob> create(int cooldownBetweenAttacks) {
+        return BehaviorBuilder.create(
+            instance -> instance.group(
+                    instance.registered(MemoryModuleType.LOOK_TARGET),
+                    instance.present(MemoryModuleType.ATTACK_TARGET),
+                    instance.absent(MemoryModuleType.ATTACK_COOLING_DOWN),
+                    instance.present(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
+                )
+                .apply(
+                    instance,
+                    (lookTarget, attackTarget, attackCoolingDown, nearestVisibleLivingEntities) -> (level, mob, gameTime) -> {
+                        LivingEntity livingEntity = instance.get(attackTarget);
+                        if (!isHoldingUsableProjectileWeapon(mob)
+                            && mob.isWithinMeleeAttackRange(livingEntity)
+                            && instance.<NearestVisibleLivingEntities>get(nearestVisibleLivingEntities).contains(livingEntity)) {
+                            lookTarget.set(new EntityTracker(livingEntity, true));
+                            mob.swing(InteractionHand.MAIN_HAND);
+                            mob.doHurtTarget(livingEntity);
+                            attackCoolingDown.setWithExpiry(true, cooldownBetweenAttacks);
+                            return true;
+                        } else {
+                            return false;
+                        }
+                    }
+                )
         );
-        this.cooldownBetweenAttacks = cooldownBetweenAttacks;
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel level, Mob owner) {
-        LivingEntity livingEntity = this.getAttackTarget(owner);
-        return !this.isHoldingUsableProjectileWeapon(owner) && BehaviorUtils.canSee(owner, livingEntity) && owner.isWithinMeleeAttackRange(livingEntity);
-    }
-
-    private boolean isHoldingUsableProjectileWeapon(Mob mob) {
-        return mob.isHolding(itemStack -> {
-            Item item = itemStack.getItem();
+    private static boolean isHoldingUsableProjectileWeapon(Mob mob) {
+        return mob.isHolding(stack -> {
+            Item item = stack.getItem();
             return item instanceof ProjectileWeaponItem && mob.canFireProjectileWeapon((ProjectileWeaponItem)item);
         });
-    }
-
-    protected void start(ServerLevel level, Mob entity, long gameTime) {
-        LivingEntity livingEntity = this.getAttackTarget(entity);
-        BehaviorUtils.lookAtEntity(entity, livingEntity);
-        entity.swing(InteractionHand.MAIN_HAND);
-        entity.doHurtTarget(livingEntity);
-        entity.getBrain().setMemoryWithExpiry(MemoryModuleType.ATTACK_COOLING_DOWN, true, this.cooldownBetweenAttacks);
-    }
-
-    private LivingEntity getAttackTarget(Mob mob) {
-        return mob.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).get();
     }
 }
 

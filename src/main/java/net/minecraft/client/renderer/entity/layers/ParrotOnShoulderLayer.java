@@ -14,15 +14,16 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Parrot;
 import net.minecraft.world.entity.player.Player;
 
 @Environment(EnvType.CLIENT)
 public class ParrotOnShoulderLayer<T extends Player> extends RenderLayer<T, PlayerModel<T>> {
     private final ParrotModel model;
 
-    public ParrotOnShoulderLayer(RenderLayerParent<T, PlayerModel<T>> renderer, EntityModelSet entityModelSet) {
+    public ParrotOnShoulderLayer(RenderLayerParent<T, PlayerModel<T>> renderer, EntityModelSet modelSet) {
         super(renderer);
-        this.model = new ParrotModel(entityModelSet.bakeLayer(ModelLayers.PARROT));
+        this.model = new ParrotModel(modelSet.bakeLayer(ModelLayers.PARROT));
     }
 
     public void render(
@@ -58,8 +59,9 @@ public class ParrotOnShoulderLayer<T extends Player> extends RenderLayer<T, Play
             .ifPresent(
                 entityType -> {
                     matrixStack.pushPose();
-                    matrixStack.translate(leftShoulder ? 0.4F : -0.4F, livingEntity.isCrouching() ? -1.3F : -1.5, 0.0);
-                    VertexConsumer vertexConsumer = buffer.getBuffer(this.model.renderType(ParrotRenderer.PARROT_LOCATIONS[compoundTag.getInt("Variant")]));
+                    matrixStack.translate(leftShoulder ? 0.4F : -0.4F, livingEntity.isCrouching() ? -1.3F : -1.5F, 0.0F);
+                    Parrot.Variant variant = Parrot.Variant.byId(compoundTag.getInt("Variant"));
+                    VertexConsumer vertexConsumer = buffer.getBuffer(this.model.renderType(ParrotRenderer.getVariantTexture(variant)));
                     this.model
                         .renderOnShoulder(
                             matrixStack,

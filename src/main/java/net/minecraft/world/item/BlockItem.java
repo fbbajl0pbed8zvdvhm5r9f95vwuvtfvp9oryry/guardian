@@ -5,7 +5,6 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
@@ -16,6 +15,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -31,7 +31,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 public class BlockItem extends Item {
-    private static final String BLOCK_ENTITY_TAG = "BlockEntityTag";
+    public static final String BLOCK_ENTITY_TAG = "BlockEntityTag";
     public static final String BLOCK_STATE_TAG = "BlockStateTag";
     @Deprecated
     private final Block block;
@@ -56,6 +56,10 @@ public class BlockItem extends Item {
     }
 
     public InteractionResult place(BlockPlaceContext context) {
+        if (!this.getBlock().isEnabled(context.getLevel().enabledFeatures())) {
+            return InteractionResult.FAIL;
+        }
+
         if (!context.canPlace()) {
             return InteractionResult.FAIL;
         }
@@ -198,16 +202,6 @@ public class BlockItem extends Item {
     }
 
     /**
-     * Adds some {@code ItemStacks} to the given list for display in the creative tab.
-     */
-    @Override
-    public void fillItemCategory(CreativeModeTab group, NonNullList<ItemStack> items) {
-        if (this.allowedIn(group)) {
-            this.getBlock().fillItemCategory(group, items);
-        }
-    }
-
-    /**
      * Allows items to add custom lines of information to the mouseover description.
      */
     @Override
@@ -253,6 +247,11 @@ public class BlockItem extends Item {
             BlockEntity.addEntityType(blockEntityData, blockEntityType);
             stack.addTagElement("BlockEntityTag", blockEntityData);
         }
+    }
+
+    @Override
+    public FeatureFlagSet requiredFeatures() {
+        return this.getBlock().requiredFeatures();
     }
 }
 

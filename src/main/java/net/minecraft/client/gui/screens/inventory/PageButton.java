@@ -17,7 +17,7 @@ public class PageButton extends Button {
     private final boolean playTurnSound;
 
     public PageButton(int x, int y, boolean isForward, Button.OnPress onPress, boolean playTurnSound) {
-        super(x, y, 23, 13, CommonComponents.EMPTY, onPress);
+        super(x, y, 23, 13, CommonComponents.EMPTY, onPress, DEFAULT_NARRATION);
         this.isForward = isForward;
         this.playTurnSound = playTurnSound;
     }
@@ -37,7 +37,7 @@ public class PageButton extends Button {
             j += 13;
         }
 
-        this.blit(poseStack, this.x, this.y, i, j, 23, 13);
+        this.blit(poseStack, this.getX(), this.getY(), i, j, 23, 13);
     }
 
     @Override

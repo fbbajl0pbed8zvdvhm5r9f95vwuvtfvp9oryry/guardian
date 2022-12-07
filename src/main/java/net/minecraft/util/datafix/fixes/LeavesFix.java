@@ -182,43 +182,43 @@ public class LeavesFix extends DataFix {
         );
     }
 
-    public static int getIndex(int i, int j, int k) {
-        return j << 8 | k << 4 | i;
+    public static int getIndex(int x, int y, int z) {
+        return y << 8 | z << 4 | x;
     }
 
-    private int getX(int i) {
-        return i & 15;
+    private int getX(int index) {
+        return index & 15;
     }
 
-    private int getY(int i) {
-        return i >> 8 & 0xFF;
+    private int getY(int index) {
+        return index >> 8 & 0xFF;
     }
 
-    private int getZ(int i) {
-        return i >> 4 & 15;
+    private int getZ(int index) {
+        return index >> 4 & 15;
     }
 
-    public static int getSideMask(boolean bl, boolean bl2, boolean bl3, boolean bl4) {
+    public static int getSideMask(boolean west, boolean east, boolean north, boolean south) {
         int i = 0;
-        if (bl3) {
-            if (bl2) {
+        if (north) {
+            if (east) {
                 i |= 2;
-            } else if (bl) {
+            } else if (west) {
                 i |= 128;
             } else {
                 i |= 1;
             }
-        } else if (bl4) {
-            if (bl) {
+        } else if (south) {
+            if (west) {
                 i |= 32;
-            } else if (bl2) {
+            } else if (east) {
                 i |= 8;
             } else {
                 i |= 16;
             }
-        } else if (bl2) {
+        } else if (east) {
             i |= 4;
-        } else if (bl) {
+        } else if (west) {
             i |= 64;
         }
 
@@ -359,8 +359,8 @@ public class LeavesFix extends DataFix {
             return this.storage == null;
         }
 
-        public int getBlock(int i) {
-            return this.storage.get(i);
+        public int getBlock(int index) {
+            return this.storage.get(index);
         }
 
         protected int getStateId(String string, boolean bl, int i) {

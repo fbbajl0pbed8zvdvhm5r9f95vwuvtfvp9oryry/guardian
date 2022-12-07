@@ -16,6 +16,8 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.KeyDispatchDataCodec;
@@ -121,8 +123,8 @@ public class SurfaceRules {
         return SurfaceRules.Bandlands.INSTANCE;
     }
 
-    static <A> Codec<? extends A> register(Registry<Codec<? extends A>> registry, String string, KeyDispatchDataCodec<? extends A> keyDispatchDataCodec) {
-        return Registry.register(registry, string, keyDispatchDataCodec.codec());
+    static <A> Codec<? extends A> register(Registry<Codec<? extends A>> registry, String name, KeyDispatchDataCodec<? extends A> value) {
+        return Registry.register(registry, name, value.codec());
     }
 
     enum AbovePreliminarySurface implements SurfaceRules.ConditionSource {
@@ -157,10 +159,7 @@ public class SurfaceRules {
 
     static final class BiomeConditionSource implements SurfaceRules.ConditionSource {
         static final KeyDispatchDataCodec<SurfaceRules.BiomeConditionSource> CODEC = KeyDispatchDataCodec.of(
-            ResourceKey.codec(Registry.BIOME_REGISTRY)
-                .listOf()
-                .fieldOf("biome_is")
-                .xmap(SurfaceRules::isBiome, biomeConditionSource -> biomeConditionSource.biomes)
+            ResourceKey.codec(Registries.BIOME).listOf().fieldOf("biome_is").xmap(SurfaceRules::isBiome, biomeConditionSource -> biomeConditionSource.biomes)
         );
         private final List<ResourceKey<Biome>> biomes;
         final Predicate<ResourceKey<Biome>> biomeNameTest;
@@ -234,7 +233,7 @@ public class SurfaceRules {
     }
 
     public interface ConditionSource extends Function<SurfaceRules.Context, SurfaceRules.Condition> {
-        Codec<SurfaceRules.ConditionSource> CODEC = Registry.CONDITION
+        Codec<SurfaceRules.ConditionSource> CODEC = BuiltInRegistries.MATERIAL_CONDITION
             .byNameCodec()
             .dispatch(conditionSource -> conditionSource.codec().codec(), Function.identity());
 
@@ -313,9 +312,9 @@ public class SurfaceRules {
             this.surfaceDepth = this.system.getSurfaceDepth(blockX, blockZ);
         }
 
-        protected void updateY(int stoneDepthAbove, int stoneDepthBelow, int waterHeight, int i, int blockY, int j) {
+        protected void updateY(int stoneDepthAbove, int stoneDepthBelow, int waterHeight, int blockX, int blockY, int blockZ) {
             this.lastUpdateY++;
-            this.biome = Suppliers.memoize(() -> this.biomeGetter.apply(this.pos.set(i, blockY, j)));
+            this.biome = Suppliers.memoize(() -> this.biomeGetter.apply(this.pos.set(blockX, blockY, blockZ)));
             this.blockY = blockY;
             this.waterHeight = waterHeight;
             this.stoneDepthBelow = stoneDepthBelow;
@@ -331,12 +330,12 @@ public class SurfaceRules {
             return this.surfaceSecondary;
         }
 
-        private static int blockCoordToSurfaceCell(int i) {
-            return i >> 4;
+        private static int blockCoordToSurfaceCell(int blockCoord) {
+            return blockCoord >> 4;
         }
 
-        private static int surfaceCellToBlockCoord(int i) {
-            return i << 4;
+        private static int surfaceCellToBlockCoord(int surfaceCell) {
+            return surfaceCell << 4;
         }
 
         protected int getMinSurfaceLevel() {
@@ -499,7 +498,7 @@ public class SurfaceRules {
         static final KeyDispatchDataCodec<SurfaceRules.NoiseThresholdConditionSource> CODEC = KeyDispatchDataCodec.of(
             RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
-                        ResourceKey.codec(Registry.NOISE_REGISTRY).fieldOf("noise").forGetter(SurfaceRules.NoiseThresholdConditionSource::noise),
+                        ResourceKey.codec(Registries.NOISE).fieldOf("noise").forGetter(SurfaceRules.NoiseThresholdConditionSource::noise),
                         Codec.DOUBLE.fieldOf("min_threshold").forGetter(SurfaceRules.NoiseThresholdConditionSource::minThreshold),
                         Codec.DOUBLE.fieldOf("max_threshold").forGetter(SurfaceRules.NoiseThresholdConditionSource::maxThreshold)
                     )
@@ -554,7 +553,9 @@ public class SurfaceRules {
     }
 
     public interface RuleSource extends Function<SurfaceRules.Context, SurfaceRules.SurfaceRule> {
-        Codec<SurfaceRules.RuleSource> CODEC = Registry.RULE.byNameCodec().dispatch(ruleSource -> ruleSource.codec().codec(), Function.identity());
+        Codec<SurfaceRules.RuleSource> CODEC = BuiltInRegistries.MATERIAL_RULE
+            .byNameCodec()
+            .dispatch(ruleSource -> ruleSource.codec().codec(), Function.identity());
 
         static Codec<? extends SurfaceRules.RuleSource> bootstrap(Registry<Codec<? extends SurfaceRules.RuleSource>> registry) {
             SurfaceRules.register(registry, "bandlands", SurfaceRules.Bandlands.CODEC);
@@ -569,9 +570,9 @@ public class SurfaceRules {
     record SequenceRule(List<SurfaceRules.SurfaceRule> rules) implements SurfaceRules.SurfaceRule {
         @Nullable
         @Override
-        public BlockState tryApply(int i, int j, int k) {
+        public BlockState tryApply(int x, int y, int z) {
             for (SurfaceRules.SurfaceRule surfaceRule : this.rules) {
-                BlockState blockState = surfaceRule.tryApply(i, j, k);
+                BlockState blockState = surfaceRule.tryApply(x, y, z);
                 if (blockState != null) {
                     return blockState;
                 }
@@ -608,7 +609,7 @@ public class SurfaceRules {
 
     record StateRule(BlockState state) implements SurfaceRules.SurfaceRule {
         @Override
-        public BlockState tryApply(int i, int j, int k) {
+        public BlockState tryApply(int x, int y, int z) {
             return this.state;
         }
     }
@@ -671,7 +672,7 @@ public class SurfaceRules {
 
     protected interface SurfaceRule {
         @Nullable
-        BlockState tryApply(int i, int j, int k);
+        BlockState tryApply(int x, int y, int z);
     }
 
     enum Temperature implements SurfaceRules.ConditionSource {
@@ -692,8 +693,8 @@ public class SurfaceRules {
     record TestRule(SurfaceRules.Condition condition, SurfaceRules.SurfaceRule followup) implements SurfaceRules.SurfaceRule {
         @Nullable
         @Override
-        public BlockState tryApply(int i, int j, int k) {
-            return !this.condition.test() ? null : this.followup.tryApply(i, j, k);
+        public BlockState tryApply(int x, int y, int z) {
+            return !this.condition.test() ? null : this.followup.tryApply(x, y, z);
         }
     }
 

@@ -112,9 +112,9 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         if (this.resultBannerPatterns != null && !this.hasMaxPatterns) {
             MultiBufferSource.BufferSource bufferSource = this.minecraft.renderBuffers().bufferSource();
             poseStack.pushPose();
-            poseStack.translate(i + 139, j + 52, 0.0);
+            poseStack.translate(i + 139, j + 52, 0.0F);
             poseStack.scale(24.0F, -24.0F, 1.0F);
-            poseStack.translate(0.5, 0.5, 0.5);
+            poseStack.translate(0.5F, 0.5F, 0.5F);
             float f = 0.6666667F;
             poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
             this.flag.xRot = 0.0F;
@@ -172,10 +172,10 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         BlockItem.setBlockEntityData(itemStack, BlockEntityType.BANNER, compoundTag);
         PoseStack poseStack = new PoseStack();
         poseStack.pushPose();
-        poseStack.translate(x + 0.5F, y + 16, 0.0);
+        poseStack.translate(x + 0.5F, y + 16, 0.0F);
         poseStack.scale(6.0F, -6.0F, 1.0F);
-        poseStack.translate(0.5, 0.5, 0.0);
-        poseStack.translate(0.5, 0.5, 0.5);
+        poseStack.translate(0.5F, 0.5F, 0.0F);
+        poseStack.translate(0.5F, 0.5F, 0.5F);
         float f = 0.6666667F;
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
         MultiBufferSource.BufferSource bufferSource = this.minecraft.renderBuffers().bufferSource();

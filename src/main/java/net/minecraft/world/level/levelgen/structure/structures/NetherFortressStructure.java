@@ -23,8 +23,8 @@ public class NetherFortressStructure extends Structure {
     );
     public static final Codec<NetherFortressStructure> CODEC = simpleCodec(NetherFortressStructure::new);
 
-    public NetherFortressStructure(Structure.StructureSettings structureSettings) {
-        super(structureSettings);
+    public NetherFortressStructure(Structure.StructureSettings settings) {
+        super(settings);
     }
 
     @Override
@@ -34,21 +34,21 @@ public class NetherFortressStructure extends Structure {
         return Optional.of(new Structure.GenerationStub(blockPos, structurePiecesBuilder -> generatePieces(structurePiecesBuilder, context)));
     }
 
-    private static void generatePieces(StructurePiecesBuilder structurePiecesBuilder, Structure.GenerationContext generationContext) {
+    private static void generatePieces(StructurePiecesBuilder builder, Structure.GenerationContext context) {
         NetherFortressPieces.StartPiece startPiece = new NetherFortressPieces.StartPiece(
-            generationContext.random(), generationContext.chunkPos().getBlockX(2), generationContext.chunkPos().getBlockZ(2)
+            context.random(), context.chunkPos().getBlockX(2), context.chunkPos().getBlockZ(2)
         );
-        structurePiecesBuilder.addPiece(startPiece);
-        startPiece.addChildren(startPiece, structurePiecesBuilder, generationContext.random());
+        builder.addPiece(startPiece);
+        startPiece.addChildren(startPiece, builder, context.random());
         List<StructurePiece> list = startPiece.pendingChildren;
 
         while (!list.isEmpty()) {
-            int i = generationContext.random().nextInt(list.size());
+            int i = context.random().nextInt(list.size());
             StructurePiece structurePiece = list.remove(i);
-            structurePiece.addChildren(startPiece, structurePiecesBuilder, generationContext.random());
+            structurePiece.addChildren(startPiece, builder, context.random());
         }
 
-        structurePiecesBuilder.moveInsideHeights(generationContext.random(), 48, 70);
+        builder.moveInsideHeights(context.random(), 48, 70);
     }
 
     @Override

@@ -7,7 +7,7 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -16,29 +16,31 @@ import net.minecraft.world.level.block.state.BlockState;
 public interface NeighborUpdater {
     Direction[] UPDATE_ORDER = new Direction[]{Direction.WEST, Direction.EAST, Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH};
 
-    void shapeUpdate(Direction direction, BlockState blockState, BlockPos blockPos, BlockPos blockPos2, int i, int j);
+    void shapeUpdate(Direction direction, BlockState state, BlockPos pos, BlockPos neighborPos, int flags, int recursionLevel);
 
-    void neighborChanged(BlockPos blockPos, Block block, BlockPos blockPos2);
+    void neighborChanged(BlockPos pos, Block neighborBlock, BlockPos neighborPos);
 
-    void neighborChanged(BlockState blockState, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl);
+    void neighborChanged(BlockState state, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston);
 
-    default void updateNeighborsAtExceptFromFacing(BlockPos blockPos, Block block, @Nullable Direction direction) {
-        for (Direction direction2 : UPDATE_ORDER) {
-            if (direction2 != direction) {
-                this.neighborChanged(blockPos.relative(direction2), block, blockPos);
+    default void updateNeighborsAtExceptFromFacing(BlockPos pos, Block block, @Nullable Direction facing) {
+        for (Direction direction : UPDATE_ORDER) {
+            if (direction != facing) {
+                this.neighborChanged(pos.relative(direction), block, pos);
             }
         }
     }
 
-    static void executeShapeUpdate(LevelAccessor levelAccessor, Direction direction, BlockState blockState, BlockPos blockPos, BlockPos blockPos2, int i, int j) {
-        BlockState blockState2 = levelAccessor.getBlockState(blockPos);
-        BlockState blockState3 = blockState2.updateShape(direction, blockState, levelAccessor, blockPos, blockPos2);
-        Block.updateOrDestroy(blockState2, blockState3, levelAccessor, blockPos, i, j);
+    static void executeShapeUpdate(
+        LevelAccessor level, Direction direction, BlockState state, BlockPos pos, BlockPos neighborPos, int flags, int recursionLevel
+    ) {
+        BlockState blockState = level.getBlockState(pos);
+        BlockState blockState2 = blockState.updateShape(direction, state, level, pos, neighborPos);
+        Block.updateOrDestroy(blockState, blockState2, level, pos, flags, recursionLevel);
     }
 
-    static void executeUpdate(Level level, BlockState blockState, BlockPos blockPos, Block block, BlockPos blockPos2, boolean bl) {
+    static void executeUpdate(Level level, BlockState state, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
         try {
-            blockState.neighborChanged(level, blockPos, block, blockPos2, bl);
+            state.neighborChanged(level, pos, neighborBlock, neighborPos, movedByPiston);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Exception while updating neighbours");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block being updated");
@@ -47,14 +49,18 @@ public interface NeighborUpdater {
                 () -> {
                     try {
                         return String.format(
-                            Locale.ROOT, "ID #%s (%s // %s)", Registry.BLOCK.getKey(block), block.getDescriptionId(), block.getClass().getCanonicalName()
+                            Locale.ROOT,
+                            "ID #%s (%s // %s)",
+                            BuiltInRegistries.BLOCK.getKey(neighborBlock),
+                            neighborBlock.getDescriptionId(),
+                            neighborBlock.getClass().getCanonicalName()
                         );
                     } catch (Throwable throwablex) {
-                        return "ID #" + Registry.BLOCK.getKey(block);
+                        return "ID #" + BuiltInRegistries.BLOCK.getKey(neighborBlock);
                     }
                 }
             );
-            CrashReportCategory.populateBlockDetails(crashReportCategory, level, blockPos, blockState);
+            CrashReportCategory.populateBlockDetails(crashReportCategory, level, pos, state);
             throw new ReportedException(crashReport);
         }
     }

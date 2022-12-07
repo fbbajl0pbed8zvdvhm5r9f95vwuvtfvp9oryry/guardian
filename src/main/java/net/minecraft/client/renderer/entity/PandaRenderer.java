@@ -2,7 +2,7 @@ package net.minecraft.client.renderer.entity;
 
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -49,42 +49,42 @@ public class PandaRenderer extends MobRenderer<Panda, PandaModel<Panda>> {
                 float h = 90 * i / 7.0F;
                 float k = 90 * j / 7.0F;
                 float l = this.getAngle(h, k, j, partialTicks, 8.0F);
-                matrixStack.translate(0.0, (g + 0.2F) * (l / 90.0F), 0.0);
-                matrixStack.mulPose(Vector3f.XP.rotationDegrees(-l));
+                matrixStack.translate(0.0F, (g + 0.2F) * (l / 90.0F), 0.0F);
+                matrixStack.mulPose(Axis.XP.rotationDegrees(-l));
             } else if (i < 16) {
                 float m = (i - 8.0F) / 7.0F;
                 float n = 90.0F + 90.0F * m;
                 float o = 90.0F + 90.0F * (j - 8.0F) / 7.0F;
                 float p = this.getAngle(n, o, j, partialTicks, 16.0F);
-                matrixStack.translate(0.0, g + 0.2F + (g - 0.2F) * (p - 90.0F) / 90.0F, 0.0);
-                matrixStack.mulPose(Vector3f.XP.rotationDegrees(-p));
+                matrixStack.translate(0.0F, g + 0.2F + (g - 0.2F) * (p - 90.0F) / 90.0F, 0.0F);
+                matrixStack.mulPose(Axis.XP.rotationDegrees(-p));
             } else if (i < 24.0F) {
                 float q = (i - 16.0F) / 7.0F;
                 float r = 180.0F + 90.0F * q;
                 float s = 180.0F + 90.0F * (j - 16.0F) / 7.0F;
                 float t = this.getAngle(r, s, j, partialTicks, 24.0F);
-                matrixStack.translate(0.0, g + g * (270.0F - t) / 90.0F, 0.0);
-                matrixStack.mulPose(Vector3f.XP.rotationDegrees(-t));
+                matrixStack.translate(0.0F, g + g * (270.0F - t) / 90.0F, 0.0F);
+                matrixStack.mulPose(Axis.XP.rotationDegrees(-t));
             } else if (i < 32) {
                 float u = (i - 24.0F) / 7.0F;
                 float v = 270.0F + 90.0F * u;
                 float w = 270.0F + 90.0F * (j - 24.0F) / 7.0F;
                 float x = this.getAngle(v, w, j, partialTicks, 32.0F);
-                matrixStack.translate(0.0, g * ((360.0F - x) / 90.0F), 0.0);
-                matrixStack.mulPose(Vector3f.XP.rotationDegrees(-x));
+                matrixStack.translate(0.0F, g * ((360.0F - x) / 90.0F), 0.0F);
+                matrixStack.mulPose(Axis.XP.rotationDegrees(-x));
             }
         }
 
         float y = entityLiving.getSitAmount(partialTicks);
         if (y > 0.0F) {
-            matrixStack.translate(0.0, 0.8F * y, 0.0);
-            matrixStack.mulPose(Vector3f.XP.rotationDegrees(Mth.lerp(y, entityLiving.getXRot(), entityLiving.getXRot() + 90.0F)));
-            matrixStack.translate(0.0, -1.0F * y, 0.0);
+            matrixStack.translate(0.0F, 0.8F * y, 0.0F);
+            matrixStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(y, entityLiving.getXRot(), entityLiving.getXRot() + 90.0F)));
+            matrixStack.translate(0.0F, -1.0F * y, 0.0F);
             if (entityLiving.isScared()) {
                 float z = (float)(Math.cos(entityLiving.tickCount * 1.25) * Math.PI * 0.05F);
-                matrixStack.mulPose(Vector3f.YP.rotationDegrees(z));
+                matrixStack.mulPose(Axis.YP.rotationDegrees(z));
                 if (entityLiving.isBaby()) {
-                    matrixStack.translate(0.0, 0.8F, 0.55F);
+                    matrixStack.translate(0.0F, 0.8F, 0.55F);
                 }
             }
         }
@@ -92,8 +92,8 @@ public class PandaRenderer extends MobRenderer<Panda, PandaModel<Panda>> {
         float ab = entityLiving.getLieOnBackAmount(partialTicks);
         if (ab > 0.0F) {
             float bb = entityLiving.isBaby() ? 0.5F : 1.3F;
-            matrixStack.translate(0.0, bb * ab, 0.0);
-            matrixStack.mulPose(Vector3f.XP.rotationDegrees(Mth.lerp(ab, entityLiving.getXRot(), entityLiving.getXRot() + 180.0F)));
+            matrixStack.translate(0.0F, bb * ab, 0.0F);
+            matrixStack.mulPose(Axis.XP.rotationDegrees(Mth.lerp(ab, entityLiving.getXRot(), entityLiving.getXRot() + 180.0F)));
         }
     }
 

@@ -14,6 +14,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.PiglinHeadModel;
 import net.minecraft.client.model.SkullModel;
 import net.minecraft.client.model.SkullModelBase;
 import net.minecraft.client.model.dragon.DragonHeadModel;
@@ -31,6 +32,7 @@ import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.WallSkullBlock;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.RotationSegment;
 
 @Environment(EnvType.CLIENT)
 public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity> {
@@ -41,6 +43,7 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
         skinByType.put(SkullBlock.Types.ZOMBIE, new ResourceLocation("textures/entity/zombie/zombie.png"));
         skinByType.put(SkullBlock.Types.CREEPER, new ResourceLocation("textures/entity/creeper/creeper.png"));
         skinByType.put(SkullBlock.Types.DRAGON, new ResourceLocation("textures/entity/enderdragon/dragon.png"));
+        skinByType.put(SkullBlock.Types.PIGLIN, new ResourceLocation("textures/entity/piglin/piglin.png"));
         skinByType.put(SkullBlock.Types.PLAYER, DefaultPlayerSkin.getDefaultSkin());
     });
 
@@ -52,6 +55,7 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
         builder.put(SkullBlock.Types.ZOMBIE, new SkullModel(entityModelSet.bakeLayer(ModelLayers.ZOMBIE_HEAD)));
         builder.put(SkullBlock.Types.CREEPER, new SkullModel(entityModelSet.bakeLayer(ModelLayers.CREEPER_HEAD)));
         builder.put(SkullBlock.Types.DRAGON, new DragonHeadModel(entityModelSet.bakeLayer(ModelLayers.DRAGON_SKULL)));
+        builder.put(SkullBlock.Types.PIGLIN, new PiglinHeadModel(entityModelSet.bakeLayer(ModelLayers.PIGLIN_HEAD)));
         return builder.build();
     }
 
@@ -60,11 +64,12 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
     }
 
     public void render(SkullBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        float f = blockEntity.getMouthAnimation(partialTick);
+        float f = blockEntity.getAnimation(partialTick);
         BlockState blockState = blockEntity.getBlockState();
         boolean bl = blockState.getBlock() instanceof WallSkullBlock;
         Direction direction = bl ? blockState.getValue(WallSkullBlock.FACING) : null;
-        float g = 22.5F * (bl ? (2 + direction.get2DDataValue()) * 4 : blockState.getValue(SkullBlock.ROTATION));
+        int i = bl ? RotationSegment.convertToSegment(direction) : blockState.getValue(SkullBlock.ROTATION);
+        float g = RotationSegment.convertToDegrees(i);
         SkullBlock.Type type = ((AbstractSkullBlock)blockState.getBlock()).getType();
         SkullModelBase skullModelBase = this.modelByType.get(type);
         RenderType renderType = getRenderType(type, blockEntity.getOwnerProfile());
@@ -83,10 +88,10 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
     ) {
         poseStack.pushPose();
         if (direction == null) {
-            poseStack.translate(0.5, 0.0, 0.5);
+            poseStack.translate(0.5F, 0.0F, 0.5F);
         } else {
             float f = 0.25F;
-            poseStack.translate(0.5F - direction.getStepX() * 0.25F, 0.25, 0.5F - direction.getStepZ() * 0.25F);
+            poseStack.translate(0.5F - direction.getStepX() * 0.25F, 0.25F, 0.5F - direction.getStepZ() * 0.25F);
         }
 
         poseStack.scale(-1.0F, -1.0F, 1.0F);

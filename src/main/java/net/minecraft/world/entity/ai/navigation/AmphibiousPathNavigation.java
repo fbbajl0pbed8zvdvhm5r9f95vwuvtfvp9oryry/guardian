@@ -36,7 +36,7 @@ public class AmphibiousPathNavigation extends PathNavigation {
 
     @Override
     protected boolean canMoveDirectly(Vec3 posVec31, Vec3 posVec32) {
-        return this.isInLiquid() ? isClearForMovementBetween(this.mob, posVec31, posVec32) : false;
+        return this.isInLiquid() ? isClearForMovementBetween(this.mob, posVec31, posVec32, false) : false;
     }
 
     @Override

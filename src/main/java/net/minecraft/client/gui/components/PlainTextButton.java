@@ -16,7 +16,7 @@ public class PlainTextButton extends Button {
     private final Component underlinedMessage;
 
     public PlainTextButton(int x, int y, int width, int height, Component message, Button.OnPress onPress, Font font) {
-        super(x, y, width, height, message, onPress);
+        super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
         this.font = font;
         this.message = message;
         this.underlinedMessage = ComponentUtils.mergeStyles(message.copy(), Style.EMPTY.withUnderlined(true));
@@ -25,7 +25,7 @@ public class PlainTextButton extends Button {
     @Override
     public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         Component component = this.isHoveredOrFocused() ? this.underlinedMessage : this.message;
-        drawString(poseStack, this.font, component, this.x, this.y, 16777215 | Mth.ceil(this.alpha * 255.0F) << 24);
+        drawString(poseStack, this.font, component, this.getX(), this.getY(), 16777215 | Mth.ceil(this.alpha * 255.0F) << 24);
     }
 }
 

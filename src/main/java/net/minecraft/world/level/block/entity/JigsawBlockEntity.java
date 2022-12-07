@@ -5,6 +5,7 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -25,7 +26,7 @@ public class JigsawBlockEntity extends BlockEntity {
     public static final String FINAL_STATE = "final_state";
     private ResourceLocation name = new ResourceLocation("empty");
     private ResourceLocation target = new ResourceLocation("empty");
-    private ResourceKey<StructureTemplatePool> pool = ResourceKey.create(Registry.TEMPLATE_POOL_REGISTRY, new ResourceLocation("empty"));
+    private ResourceKey<StructureTemplatePool> pool = ResourceKey.create(Registries.TEMPLATE_POOL, new ResourceLocation("empty"));
     private JigsawBlockEntity.JointType joint = JigsawBlockEntity.JointType.ROLLABLE;
     private String finalState = "minecraft:air";
 
@@ -88,7 +89,7 @@ public class JigsawBlockEntity extends BlockEntity {
         super.load(tag);
         this.name = new ResourceLocation(tag.getString("name"));
         this.target = new ResourceLocation(tag.getString("target"));
-        this.pool = ResourceKey.create(Registry.TEMPLATE_POOL_REGISTRY, new ResourceLocation(tag.getString("pool")));
+        this.pool = ResourceKey.create(Registries.TEMPLATE_POOL, new ResourceLocation(tag.getString("pool")));
         this.finalState = tag.getString("final_state");
         this.joint = JigsawBlockEntity.JointType.byName(tag.getString("joint"))
             .orElseGet(
@@ -109,7 +110,7 @@ public class JigsawBlockEntity extends BlockEntity {
 
     public void generate(ServerLevel level, int levels, boolean keepJigsaws) {
         BlockPos blockPos = this.getBlockPos().relative(this.getBlockState().getValue(JigsawBlock.ORIENTATION).front());
-        Registry<StructureTemplatePool> registry = level.registryAccess().registryOrThrow(Registry.TEMPLATE_POOL_REGISTRY);
+        Registry<StructureTemplatePool> registry = level.registryAccess().registryOrThrow(Registries.TEMPLATE_POOL);
         Holder<StructureTemplatePool> holder = registry.getHolderOrThrow(this.pool);
         JigsawPlacement.generateJigsaw(level, holder, this.target, levels, blockPos, keepJigsaws);
     }

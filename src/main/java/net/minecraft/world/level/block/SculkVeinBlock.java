@@ -151,14 +151,12 @@ public class SculkVeinBlock extends MultifaceBlock implements SculkBehaviour, Si
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(
-        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
-    ) {
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         if (state.getValue(WATERLOGGED)) {
-            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
+        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
 
     @Override
@@ -194,9 +192,9 @@ public class SculkVeinBlock extends MultifaceBlock implements SculkBehaviour, Si
         }
 
         @Override
-        public boolean stateCanBeReplaced(BlockGetter level, BlockPos blockPos, BlockPos blockPos2, Direction direction, BlockState blockState) {
-            BlockState blockState2 = level.getBlockState(blockPos2.relative(direction));
-            if (!blockState2.is(Blocks.SCULK) && !blockState2.is(Blocks.SCULK_CATALYST) && !blockState2.is(Blocks.MOVING_PISTON)) {
+        public boolean stateCanBeReplaced(BlockGetter level, BlockPos blockPos, BlockPos blockPos2, Direction direction, BlockState state) {
+            BlockState blockState = level.getBlockState(blockPos2.relative(direction));
+            if (!blockState.is(Blocks.SCULK) && !blockState.is(Blocks.SCULK_CATALYST) && !blockState.is(Blocks.MOVING_PISTON)) {
                 if (blockPos.distManhattan(blockPos2) == 2) {
                     BlockPos blockPos3 = blockPos.relative(direction.getOpposite());
                     if (level.getBlockState(blockPos3).isFaceSturdy(level, blockPos3, direction)) {
@@ -204,15 +202,13 @@ public class SculkVeinBlock extends MultifaceBlock implements SculkBehaviour, Si
                     }
                 }
 
-                FluidState fluidState = blockState.getFluidState();
+                FluidState fluidState = state.getFluidState();
                 if (!fluidState.isEmpty() && !fluidState.is(Fluids.WATER)) {
                     return false;
                 }
 
-                Material material = blockState.getMaterial();
-                return material == Material.FIRE
-                    ? false
-                    : material.isReplaceable() || super.stateCanBeReplaced(level, blockPos, blockPos2, direction, blockState);
+                Material material = state.getMaterial();
+                return material == Material.FIRE ? false : state.canBeReplaced() || super.stateCanBeReplaced(level, blockPos, blockPos2, direction, state);
             } else {
                 return false;
             }

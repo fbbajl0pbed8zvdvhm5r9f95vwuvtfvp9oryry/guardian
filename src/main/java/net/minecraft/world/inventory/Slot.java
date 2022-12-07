@@ -82,8 +82,8 @@ public class Slot {
         this.setChanged();
     }
 
-    public void initialize(ItemStack itemStack) {
-        this.container.setItem(this.slot, itemStack);
+    public void initialize(ItemStack stack) {
+        this.container.setItem(this.slot, stack);
         this.setChanged();
     }
 

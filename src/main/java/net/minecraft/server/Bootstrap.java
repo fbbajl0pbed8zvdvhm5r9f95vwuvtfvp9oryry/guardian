@@ -2,20 +2,16 @@ package net.minecraft.server;
 
 import com.mojang.logging.LogUtils;
 import java.io.PrintStream;
-import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.SharedConstants;
-import net.minecraft.Util;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.selector.options.EntitySelectorOptions;
-import net.minecraft.core.HolderSet;
-import net.minecraft.core.Registry;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.core.dispenser.DispenseItemBehavior;
-import net.minecraft.data.BuiltinRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
@@ -28,8 +24,6 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.FireBlock;
-import net.minecraft.world.level.levelgen.placement.BiomeFilter;
-import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import org.slf4j.Logger;
 
 public class Bootstrap {
@@ -46,7 +40,7 @@ public class Bootstrap {
     public static void bootStrap() {
         if (!isBootstrapped) {
             isBootstrapped = true;
-            if (Registry.REGISTRY.keySet().isEmpty()) {
+            if (BuiltInRegistries.REGISTRY.keySet().isEmpty()) {
                 throw new IllegalStateException("Unable to load registries");
             }
 
@@ -60,7 +54,7 @@ public class Bootstrap {
             EntitySelectorOptions.bootStrap();
             DispenseItemBehavior.bootStrap();
             CauldronInteraction.bootStrap();
-            Registry.freezeBuiltins();
+            BuiltInRegistries.bootStrap();
             wrapStreams();
         }
     }
@@ -89,13 +83,13 @@ public class Bootstrap {
 
     public static Set<String> getMissingTranslations() {
         Set<String> set = new TreeSet<>();
-        checkTranslations(Registry.ATTRIBUTE, Attribute::getDescriptionId, set);
-        checkTranslations(Registry.ENTITY_TYPE, EntityType::getDescriptionId, set);
-        checkTranslations(Registry.MOB_EFFECT, MobEffect::getDescriptionId, set);
-        checkTranslations(Registry.ITEM, Item::getDescriptionId, set);
-        checkTranslations(Registry.ENCHANTMENT, Enchantment::getDescriptionId, set);
-        checkTranslations(Registry.BLOCK, Block::getDescriptionId, set);
-        checkTranslations(Registry.CUSTOM_STAT, resourceLocation -> "stat." + resourceLocation.toString().replace(':', '.'), set);
+        checkTranslations(BuiltInRegistries.ATTRIBUTE, Attribute::getDescriptionId, set);
+        checkTranslations(BuiltInRegistries.ENTITY_TYPE, EntityType::getDescriptionId, set);
+        checkTranslations(BuiltInRegistries.MOB_EFFECT, MobEffect::getDescriptionId, set);
+        checkTranslations(BuiltInRegistries.ITEM, Item::getDescriptionId, set);
+        checkTranslations(BuiltInRegistries.ENCHANTMENT, Enchantment::getDescriptionId, set);
+        checkTranslations(BuiltInRegistries.BLOCK, Block::getDescriptionId, set);
+        checkTranslations(BuiltInRegistries.CUSTOM_STAT, resourceLocation -> "stat." + resourceLocation.toString().replace(':', '.'), set);
         checkGameruleTranslations(set);
         return set;
     }
@@ -122,33 +116,9 @@ public class Bootstrap {
         if (SharedConstants.IS_RUNNING_IN_IDE) {
             getMissingTranslations().forEach(string -> LOGGER.error("Missing translations: {}", string));
             Commands.validate();
-            validateThatAllBiomeFeaturesHaveBiomeFilter();
         }
 
         DefaultAttributes.validate();
-    }
-
-    private static void validateThatAllBiomeFeaturesHaveBiomeFilter() {
-        BuiltinRegistries.BIOME
-            .stream()
-            .forEach(
-                biome -> {
-                    List<HolderSet<PlacedFeature>> list = biome.getGenerationSettings().features();
-                    list.stream()
-                        .flatMap(HolderSet::stream)
-                        .forEach(
-                            holder -> {
-                                if (!((PlacedFeature)holder.value()).placement().contains(BiomeFilter.biome())) {
-                                    Util.logAndPauseIfInIde(
-                                        "Placed feature "
-                                            + BuiltinRegistries.PLACED_FEATURE.getResourceKey((PlacedFeature)holder.value())
-                                            + " is missing BiomeFilter.biome()"
-                                    );
-                                }
-                            }
-                        );
-                }
-            );
     }
 
     /**

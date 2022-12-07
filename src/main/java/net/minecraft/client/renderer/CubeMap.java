@@ -6,8 +6,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.math.Matrix4f;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import net.fabricmc.api.EnvType;
@@ -15,6 +14,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
+import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class CubeMap {
@@ -23,20 +23,20 @@ public class CubeMap {
 
     public CubeMap(ResourceLocation baseImageLocation) {
         for (int i = 0; i < 6; i++) {
-            this.images[i] = new ResourceLocation(baseImageLocation.getNamespace(), baseImageLocation.getPath() + "_" + i + ".png");
+            this.images[i] = baseImageLocation.withPath(baseImageLocation.getPath() + "_" + i + ".png");
         }
     }
 
     public void render(Minecraft mc, float pitch, float yaw, float alpha) {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
-        Matrix4f matrix4f = Matrix4f.perspective(85.0, (float)mc.getWindow().getWidth() / mc.getWindow().getHeight(), 0.05F, 10.0F);
+        Matrix4f matrix4f = new Matrix4f().setPerspective(1.4835298F, (float)mc.getWindow().getWidth() / mc.getWindow().getHeight(), 0.05F, 10.0F);
         RenderSystem.backupProjectionMatrix();
         RenderSystem.setProjectionMatrix(matrix4f);
         PoseStack poseStack = RenderSystem.getModelViewStack();
         poseStack.pushPose();
         poseStack.setIdentity();
-        poseStack.mulPose(Vector3f.XP.rotationDegrees(180.0F));
+        poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
         RenderSystem.applyModelViewMatrix();
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
@@ -51,9 +51,9 @@ public class CubeMap {
             float f = (j % 2 / 2.0F - 0.5F) / 256.0F;
             float g = (j / 2 / 2.0F - 0.5F) / 256.0F;
             float h = 0.0F;
-            poseStack.translate(f, g, 0.0);
-            poseStack.mulPose(Vector3f.XP.rotationDegrees(pitch));
-            poseStack.mulPose(Vector3f.YP.rotationDegrees(yaw));
+            poseStack.translate(f, g, 0.0F);
+            poseStack.mulPose(Axis.XP.rotationDegrees(pitch));
+            poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
             RenderSystem.applyModelViewMatrix();
 
             for (int k = 0; k < 6; k++) {

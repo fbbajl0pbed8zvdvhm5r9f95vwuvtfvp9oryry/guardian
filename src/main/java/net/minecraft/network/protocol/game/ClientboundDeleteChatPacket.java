@@ -4,9 +4,9 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.protocol.Packet;
 
-public record ClientboundDeleteChatPacket(MessageSignature messageSignature) implements Packet<ClientGamePacketListener> {
+public record ClientboundDeleteChatPacket(MessageSignature.Packed messageSignature) implements Packet<ClientGamePacketListener> {
     public ClientboundDeleteChatPacket(FriendlyByteBuf buffer) {
-        this(new MessageSignature(buffer));
+        this(MessageSignature.Packed.read(buffer));
     }
 
     /**
@@ -14,7 +14,7 @@ public record ClientboundDeleteChatPacket(MessageSignature messageSignature) imp
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
-        this.messageSignature.write(buffer);
+        MessageSignature.Packed.write(buffer, this.messageSignature);
     }
 
     /**

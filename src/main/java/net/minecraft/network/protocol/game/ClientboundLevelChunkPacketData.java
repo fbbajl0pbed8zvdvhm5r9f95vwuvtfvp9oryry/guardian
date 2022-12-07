@@ -8,8 +8,8 @@ import java.util.Map.Entry;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.LongArrayTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -130,14 +130,14 @@ public class ClientboundLevelChunkPacketData {
         private BlockEntityInfo(FriendlyByteBuf buffer) {
             this.packedXZ = buffer.readByte();
             this.y = buffer.readShort();
-            this.type = buffer.readById(Registry.BLOCK_ENTITY_TYPE);
+            this.type = buffer.readById(BuiltInRegistries.BLOCK_ENTITY_TYPE);
             this.tag = buffer.readNbt();
         }
 
         void write(FriendlyByteBuf buffer) {
             buffer.writeByte(this.packedXZ);
             buffer.writeShort(this.y);
-            buffer.writeId(Registry.BLOCK_ENTITY_TYPE, this.type);
+            buffer.writeId(BuiltInRegistries.BLOCK_ENTITY_TYPE, this.type);
             buffer.writeNbt(this.tag);
         }
 

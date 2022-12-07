@@ -10,8 +10,8 @@ public class EntityWolfColorFix extends NamedEntityFix {
         super(outputSchema, changesType, "EntityWolfColorFix", References.ENTITY, "minecraft:wolf");
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        return dynamic.update("CollarColor", dynamicx -> dynamicx.createByte((byte)(15 - dynamicx.asInt(0))));
+    public Dynamic<?> fixTag(Dynamic<?> tag) {
+        return tag.update("CollarColor", dynamic -> dynamic.createByte((byte)(15 - dynamic.asInt(0))));
     }
 
     @Override

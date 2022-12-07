@@ -12,7 +12,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
-import com.mojang.math.Matrix4f;
 import java.io.File;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -34,8 +33,10 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Widget;
+import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
@@ -43,6 +44,9 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.narration.ScreenNarrationCollector;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
+import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
@@ -54,10 +58,12 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import org.joml.Matrix4f;
+import org.joml.Vector2ic;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public abstract class Screen extends AbstractContainerEventHandler implements Widget {
+public abstract class Screen extends AbstractContainerEventHandler implements Renderable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Set<String> ALLOWED_PROTOCOLS = Sets.newHashSet("http", "https");
     private static final int EXTRA_SPACE_AFTER_FIRST_TOOLTIP_LINE = 2;
@@ -70,7 +76,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     protected ItemRenderer itemRenderer;
     public int width;
     public int height;
-    private final List<Widget> renderables = Lists.newArrayList();
+    private final List<Renderable> renderables = Lists.newArrayList();
     public boolean passEvents;
     protected Font font;
     @Nullable
@@ -85,6 +91,8 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     private long nextNarrationTime = Long.MAX_VALUE;
     @Nullable
     private NarratableEntry lastNarratable;
+    @Nullable
+    private Screen.DeferredTooltipRendering deferredTooltipRendering;
 
     protected Screen(Component title) {
         this.title = title;
@@ -98,10 +106,18 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         return this.getTitle();
     }
 
+    public final void renderWithTooltip(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        this.render(poseStack, mouseX, mouseY, partialTick);
+        if (this.deferredTooltipRendering != null) {
+            this.renderTooltip(poseStack, this.deferredTooltipRendering, mouseX, mouseY);
+            this.deferredTooltipRendering = null;
+        }
+    }
+
     @Override
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        for (Widget widget : this.renderables) {
-            widget.render(poseStack, mouseX, mouseY, partialTick);
+        for (Renderable renderable : this.renderables) {
+            renderable.render(poseStack, mouseX, mouseY, partialTick);
         }
     }
 
@@ -132,14 +148,14 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         this.minecraft.setScreen(null);
     }
 
-    protected <T extends GuiEventListener & Widget & NarratableEntry> T addRenderableWidget(T widget) {
+    protected <T extends GuiEventListener & Renderable & NarratableEntry> T addRenderableWidget(T widget) {
         this.renderables.add(widget);
         return this.addWidget(widget);
     }
 
-    protected <T extends Widget> T addRenderableOnly(T widget) {
-        this.renderables.add(widget);
-        return widget;
+    protected <T extends Renderable> T addRenderableOnly(T renderable) {
+        this.renderables.add(renderable);
+        return renderable;
     }
 
     protected <T extends GuiEventListener & NarratableEntry> T addWidget(T listener) {
@@ -149,8 +165,8 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     }
 
     protected void removeWidget(GuiEventListener listener) {
-        if (listener instanceof Widget) {
-            this.renderables.remove((Widget)listener);
+        if (listener instanceof Renderable) {
+            this.renderables.remove((Renderable)listener);
         }
 
         if (listener instanceof NarratableEntry) {
@@ -176,7 +192,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
             .map(ClientTooltipComponent::create)
             .collect(Collectors.toList());
         visualTooltipComponent.ifPresent(component -> list.add(1, ClientTooltipComponent.create(component)));
-        this.renderTooltipInternal(poseStack, list, mouseX, mouseY);
+        this.renderTooltipInternal(poseStack, list, mouseX, mouseY, DefaultTooltipPositioner.INSTANCE);
     }
 
     public List<Component> getTooltipFromItem(ItemStack itemStack) {
@@ -194,15 +210,27 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
     }
 
     public void renderTooltip(PoseStack poseStack, List<? extends FormattedCharSequence> tooltips, int mouseX, int mouseY) {
-        this.renderTooltipInternal(poseStack, tooltips.stream().map(ClientTooltipComponent::create).collect(Collectors.toList()), mouseX, mouseY);
+        this.renderTooltipInternal(
+            poseStack, tooltips.stream().map(ClientTooltipComponent::create).collect(Collectors.toList()), mouseX, mouseY, DefaultTooltipPositioner.INSTANCE
+        );
     }
 
-    private void renderTooltipInternal(PoseStack poseStack, List<ClientTooltipComponent> clientTooltipComponents, int mouseX, int mouseY) {
-        if (!clientTooltipComponents.isEmpty()) {
-            int i = 0;
-            int j = clientTooltipComponents.size() == 1 ? -2 : 0;
+    private void renderTooltip(PoseStack poseStack, Screen.DeferredTooltipRendering deferredTooltip, int mouseX, int mouseY) {
+        this.renderTooltipInternal(
+            poseStack,
+            deferredTooltip.tooltip().stream().map(ClientTooltipComponent::create).collect(Collectors.toList()),
+            mouseX,
+            mouseY,
+            deferredTooltip.positioner()
+        );
+    }
 
-            for (ClientTooltipComponent clientTooltipComponent : clientTooltipComponents) {
+    private void renderTooltipInternal(PoseStack poseStack, List<ClientTooltipComponent> components, int mouseX, int mouseY, ClientTooltipPositioner positioner) {
+        if (!components.isEmpty()) {
+            int i = 0;
+            int j = components.size() == 1 ? -2 : 0;
+
+            for (ClientTooltipComponent clientTooltipComponent : components) {
                 int k = clientTooltipComponent.getWidth(this.font);
                 if (k > i) {
                     i = k;
@@ -215,19 +243,11 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
             int m = mouseY - 12;
             int n = i;
             int o = j;
-            if (l + i > this.width) {
-                l -= 28 + i;
-            }
-
-            if (m + o + 6 > this.height) {
-                m = this.height - o - 6;
-            }
-
+            Vector2ic vector2ic = positioner.positionTooltip(this, l, m, n, o);
+            l = vector2ic.x();
+            m = vector2ic.y();
             poseStack.pushPose();
-            int p = -267386864;
-            int q = 1347420415;
-            int r = 1344798847;
-            int s = 400;
+            int p = 400;
             float f = this.itemRenderer.blitOffset;
             this.itemRenderer.blitOffset = 400.0F;
             Tesselator tesselator = Tesselator.getInstance();
@@ -235,15 +255,16 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
             bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             Matrix4f matrix4f = poseStack.last().pose();
-            fillGradient(matrix4f, bufferBuilder, l - 3, m - 4, l + n + 3, m - 3, 400, -267386864, -267386864);
-            fillGradient(matrix4f, bufferBuilder, l - 3, m + o + 3, l + n + 3, m + o + 4, 400, -267386864, -267386864);
-            fillGradient(matrix4f, bufferBuilder, l - 3, m - 3, l + n + 3, m + o + 3, 400, -267386864, -267386864);
-            fillGradient(matrix4f, bufferBuilder, l - 4, m - 3, l - 3, m + o + 3, 400, -267386864, -267386864);
-            fillGradient(matrix4f, bufferBuilder, l + n + 3, m - 3, l + n + 4, m + o + 3, 400, -267386864, -267386864);
-            fillGradient(matrix4f, bufferBuilder, l - 3, m - 3 + 1, l - 3 + 1, m + o + 3 - 1, 400, 1347420415, 1344798847);
-            fillGradient(matrix4f, bufferBuilder, l + n + 2, m - 3 + 1, l + n + 3, m + o + 3 - 1, 400, 1347420415, 1344798847);
-            fillGradient(matrix4f, bufferBuilder, l - 3, m - 3, l + n + 3, m - 3 + 1, 400, 1347420415, 1347420415);
-            fillGradient(matrix4f, bufferBuilder, l - 3, m + o + 2, l + n + 3, m + o + 3, 400, 1344798847, 1344798847);
+            TooltipRenderUtil.renderTooltipBackground(
+                (matrix4fx, bufferBuilderx, ix, jx, k, lx, mx, nx, ox) -> GuiComponent.fillGradient(matrix4fx, bufferBuilderx, ix, jx, k, lx, mx, nx, ox),
+                matrix4f,
+                bufferBuilder,
+                l,
+                m,
+                n,
+                o,
+                400
+            );
             RenderSystem.enableDepthTest();
             RenderSystem.disableTexture();
             RenderSystem.enableBlend();
@@ -252,23 +273,23 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
             RenderSystem.disableBlend();
             RenderSystem.enableTexture();
             MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-            poseStack.translate(0.0, 0.0, 400.0);
-            int t = m;
+            poseStack.translate(0.0F, 0.0F, 400.0F);
+            int q = m;
 
-            for (int u = 0; u < clientTooltipComponents.size(); u++) {
-                ClientTooltipComponent clientTooltipComponent2 = clientTooltipComponents.get(u);
-                clientTooltipComponent2.renderText(this.font, l, t, matrix4f, bufferSource);
-                t += clientTooltipComponent2.getHeight() + (u == 0 ? 2 : 0);
+            for (int r = 0; r < components.size(); r++) {
+                ClientTooltipComponent clientTooltipComponent2 = components.get(r);
+                clientTooltipComponent2.renderText(this.font, l, q, matrix4f, bufferSource);
+                q += clientTooltipComponent2.getHeight() + (r == 0 ? 2 : 0);
             }
 
             bufferSource.endBatch();
             poseStack.popPose();
-            t = m;
+            q = m;
 
-            for (int v = 0; v < clientTooltipComponents.size(); v++) {
-                ClientTooltipComponent clientTooltipComponent3 = clientTooltipComponents.get(v);
-                clientTooltipComponent3.renderImage(this.font, l, t, poseStack, this.itemRenderer, 400);
-                t += clientTooltipComponent3.getHeight() + (v == 0 ? 2 : 0);
+            for (int s = 0; s < components.size(); s++) {
+                ClientTooltipComponent clientTooltipComponent3 = components.get(s);
+                clientTooltipComponent3.renderImage(this.font, l, q, poseStack, this.itemRenderer, 400);
+                q += clientTooltipComponent3.getHeight() + (s == 0 ? 2 : 0);
             }
 
             this.itemRenderer.blitOffset = f;
@@ -344,7 +365,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
             } else if (clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
                 String string2 = SharedConstants.filterText(clickEvent.getValue());
                 if (string2.startsWith("/")) {
-                    if (!this.minecraft.player.commandUnsigned(string2.substring(1))) {
+                    if (!this.minecraft.player.connection.sendUnsignedCommand(string2.substring(1))) {
                         LOGGER.error("Not allowed to run command with signed argument from click event: '{}'", string2);
                     }
                 } else {
@@ -543,15 +564,15 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         }
     }
 
-    public void triggerImmediateNarration(boolean bl) {
+    public void triggerImmediateNarration(boolean onlyNarrateNew) {
         if (this.shouldRunNarration()) {
-            this.runNarration(bl);
+            this.runNarration(onlyNarrateNew);
         }
     }
 
-    private void runNarration(boolean bl) {
+    private void runNarration(boolean onlyNarrateNew) {
         this.narrationState.update(this::updateNarrationState);
-        String string = this.narrationState.collectNarrationText(!bl);
+        String string = this.narrationState.collectNarrationText(!onlyNarrateNew);
         if (!string.isEmpty()) {
             this.minecraft.getNarrator().sayNow(string);
         }
@@ -612,10 +633,32 @@ public abstract class Screen extends AbstractContainerEventHandler implements Wi
         this.scheduleNarration(NARRATE_DELAY_NARRATOR_ENABLED, false);
     }
 
+    public void setTooltipForNextRenderPass(List<FormattedCharSequence> list) {
+        this.setTooltipForNextRenderPass(list, DefaultTooltipPositioner.INSTANCE, true);
+    }
+
+    public void setTooltipForNextRenderPass(List<FormattedCharSequence> tooltip, ClientTooltipPositioner positioner, boolean override) {
+        if (this.deferredTooltipRendering == null || override) {
+            this.deferredTooltipRendering = new Screen.DeferredTooltipRendering(tooltip, positioner);
+        }
+    }
+
+    protected void setTooltipForNextRenderPass(Component tooltip) {
+        this.setTooltipForNextRenderPass(Tooltip.splitTooltip(this.minecraft, tooltip));
+    }
+
+    public void setTooltipForNextRenderPass(Tooltip tooltip, ClientTooltipPositioner positioner, boolean override) {
+        this.setTooltipForNextRenderPass(tooltip.toCharSequence(this.minecraft), positioner, override);
+    }
+
     protected static void hideWidgets(AbstractWidget... widgets) {
         for (AbstractWidget abstractWidget : widgets) {
             abstractWidget.visible = false;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    record DeferredTooltipRendering(List<FormattedCharSequence> tooltip, ClientTooltipPositioner positioner) {
     }
 
     @Environment(EnvType.CLIENT)

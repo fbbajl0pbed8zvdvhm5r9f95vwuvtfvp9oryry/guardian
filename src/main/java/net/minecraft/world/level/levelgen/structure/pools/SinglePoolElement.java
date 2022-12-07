@@ -14,7 +14,6 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
-import net.minecraft.data.worldgen.ProcessorLists;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.StructureManager;
@@ -65,10 +64,6 @@ public class SinglePoolElement extends StructurePoolElement {
         this.processors = processors;
     }
 
-    public SinglePoolElement(StructureTemplate structureTemplate) {
-        this(Either.right(structureTemplate), ProcessorLists.EMPTY, StructureTemplatePool.Projection.RIGID);
-    }
-
     @Override
     public Vec3i getSize(StructureTemplateManager structureTemplateManager, Rotation rotation) {
         StructureTemplate structureTemplate = this.getTemplate(structureTemplateManager);
@@ -102,20 +97,20 @@ public class SinglePoolElement extends StructurePoolElement {
 
     @Override
     public List<StructureTemplate.StructureBlockInfo> getShuffledJigsawBlocks(
-        StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation, RandomSource randomSource
+        StructureTemplateManager structureTemplateManager, BlockPos pos, Rotation rotation, RandomSource random
     ) {
         StructureTemplate structureTemplate = this.getTemplate(structureTemplateManager);
         ObjectArrayList<StructureTemplate.StructureBlockInfo> objectArrayList = structureTemplate.filterBlocks(
-            blockPos, new StructurePlaceSettings().setRotation(rotation), Blocks.JIGSAW, true
+            pos, new StructurePlaceSettings().setRotation(rotation), Blocks.JIGSAW, true
         );
-        Util.shuffle(objectArrayList, randomSource);
+        Util.shuffle(objectArrayList, random);
         return objectArrayList;
     }
 
     @Override
-    public BoundingBox getBoundingBox(StructureTemplateManager structureTemplateManager, BlockPos blockPos, Rotation rotation) {
+    public BoundingBox getBoundingBox(StructureTemplateManager structureTemplateManager, BlockPos pos, Rotation rotation) {
         StructureTemplate structureTemplate = this.getTemplate(structureTemplateManager);
-        return structureTemplate.getBoundingBox(new StructurePlaceSettings().setRotation(rotation), blockPos);
+        return structureTemplate.getBoundingBox(new StructurePlaceSettings().setRotation(rotation), pos);
     }
 
     @Override

@@ -304,12 +304,12 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
 
     public static DoubleBlockCombiner.Combiner<ChestBlockEntity, Float2FloatFunction> opennessCombiner(final LidBlockEntity lid) {
         return new DoubleBlockCombiner.Combiner<ChestBlockEntity, Float2FloatFunction>() {
-            public Float2FloatFunction acceptDouble(ChestBlockEntity chestBlockEntity, ChestBlockEntity chestBlockEntity2) {
-                return f -> Math.max(chestBlockEntity.getOpenNess(f), chestBlockEntity2.getOpenNess(f));
+            public Float2FloatFunction acceptDouble(ChestBlockEntity first, ChestBlockEntity second) {
+                return partialTicks -> Math.max(first.getOpenNess(partialTicks), second.getOpenNess(partialTicks));
             }
 
-            public Float2FloatFunction acceptSingle(ChestBlockEntity chestBlockEntity) {
-                return chestBlockEntity::getOpenNess;
+            public Float2FloatFunction acceptSingle(ChestBlockEntity single) {
+                return single::getOpenNess;
             }
 
             public Float2FloatFunction acceptNone() {
@@ -360,6 +360,8 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     }
 
     /**
+     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override

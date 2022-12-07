@@ -14,8 +14,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 public class EndCityStructure extends Structure {
     public static final Codec<EndCityStructure> CODEC = simpleCodec(EndCityStructure::new);
 
-    public EndCityStructure(Structure.StructureSettings structureSettings) {
-        super(structureSettings);
+    public EndCityStructure(Structure.StructureSettings settings) {
+        super(settings);
     }
 
     @Override
@@ -29,12 +29,10 @@ public class EndCityStructure extends Structure {
             );
     }
 
-    private void generatePieces(
-        StructurePiecesBuilder structurePiecesBuilder, BlockPos blockPos, Rotation rotation, Structure.GenerationContext generationContext
-    ) {
+    private void generatePieces(StructurePiecesBuilder builder, BlockPos startPos, Rotation rotation, Structure.GenerationContext context) {
         List<StructurePiece> list = Lists.newArrayList();
-        EndCityPieces.startHouseTower(generationContext.structureTemplateManager(), blockPos, rotation, list, generationContext.random());
-        list.forEach(structurePiecesBuilder::addPiece);
+        EndCityPieces.startHouseTower(context.structureTemplateManager(), startPos, rotation, list, context.random());
+        list.forEach(builder::addPiece);
     }
 
     @Override

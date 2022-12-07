@@ -301,7 +301,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         final int index;
 
         public TradeOfferButton(int x, int y, int index, Button.OnPress onPress) {
-            super(x, y, 89, 20, CommonComponents.EMPTY, onPress);
+            super(x, y, 89, 20, CommonComponents.EMPTY, onPress, DEFAULT_NARRATION);
             this.index = index;
             this.visible = false;
         }
@@ -310,18 +310,17 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             return this.index;
         }
 
-        @Override
         public void renderToolTip(PoseStack poseStack, int mouseX, int mouseY) {
             if (this.isHovered && MerchantScreen.this.menu.getOffers().size() > this.index + MerchantScreen.this.scrollOff) {
-                if (mouseX < this.x + 20) {
+                if (mouseX < this.getX() + 20) {
                     ItemStack itemStack = MerchantScreen.this.menu.getOffers().get(this.index + MerchantScreen.this.scrollOff).getCostA();
                     MerchantScreen.this.renderTooltip(poseStack, itemStack, mouseX, mouseY);
-                } else if (mouseX < this.x + 50 && mouseX > this.x + 30) {
+                } else if (mouseX < this.getX() + 50 && mouseX > this.getX() + 30) {
                     ItemStack itemStack2 = MerchantScreen.this.menu.getOffers().get(this.index + MerchantScreen.this.scrollOff).getCostB();
                     if (!itemStack2.isEmpty()) {
                         MerchantScreen.this.renderTooltip(poseStack, itemStack2, mouseX, mouseY);
                     }
-                } else if (mouseX > this.x + 65) {
+                } else if (mouseX > this.getX() + 65) {
                     ItemStack itemStack3 = MerchantScreen.this.menu.getOffers().get(this.index + MerchantScreen.this.scrollOff).getResult();
                     MerchantScreen.this.renderTooltip(poseStack, itemStack3, mouseX, mouseY);
                 }

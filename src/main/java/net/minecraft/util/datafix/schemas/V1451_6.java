@@ -20,8 +20,8 @@ public class V1451_6 extends NamespacedSchema {
     public static final String SPECIAL_OBJECTIVE_MARKER = "_special";
     protected static final HookFunction UNPACK_OBJECTIVE_ID = new HookFunction() {
         @Override
-        public <T> T apply(DynamicOps<T> dynamicOps, T object) {
-            Dynamic<T> dynamic = new Dynamic<>(dynamicOps, object);
+        public <T> T apply(DynamicOps<T> ops, T value) {
+            Dynamic<T> dynamic = new Dynamic<>(ops, value);
             return DataFixUtils.orElse(
                     dynamic.get("CriteriaName")
                         .asString()
@@ -60,14 +60,14 @@ public class V1451_6 extends NamespacedSchema {
         }
     };
     protected static final HookFunction REPACK_OBJECTIVE_ID = new HookFunction() {
-        private String packWithDot(String string) {
-            ResourceLocation resourceLocation = ResourceLocation.tryParse(string);
-            return resourceLocation != null ? resourceLocation.getNamespace() + "." + resourceLocation.getPath() : string;
+        private String packWithDot(String location) {
+            ResourceLocation resourceLocation = ResourceLocation.tryParse(location);
+            return resourceLocation != null ? resourceLocation.getNamespace() + "." + resourceLocation.getPath() : location;
         }
 
         @Override
-        public <T> T apply(DynamicOps<T> dynamicOps, T object) {
-            Dynamic<T> dynamic = new Dynamic<>(dynamicOps, object);
+        public <T> T apply(DynamicOps<T> ops, T value) {
+            Dynamic<T> dynamic = new Dynamic<>(ops, value);
             Optional<Dynamic<T>> optional = dynamic.get("CriteriaType")
                 .get()
                 .get()

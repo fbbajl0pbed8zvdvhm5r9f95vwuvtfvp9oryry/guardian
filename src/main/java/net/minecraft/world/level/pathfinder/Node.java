@@ -153,18 +153,22 @@ public class Node {
         buffer.writeFloat(this.walkedDistance);
         buffer.writeFloat(this.costMalus);
         buffer.writeBoolean(this.closed);
-        buffer.writeInt(this.type.ordinal());
+        buffer.writeEnum(this.type);
         buffer.writeFloat(this.f);
     }
 
     public static Node createFromStream(FriendlyByteBuf buf) {
         Node node = new Node(buf.readInt(), buf.readInt(), buf.readInt());
-        node.walkedDistance = buf.readFloat();
-        node.costMalus = buf.readFloat();
-        node.closed = buf.readBoolean();
-        node.type = BlockPathTypes.values()[buf.readInt()];
-        node.f = buf.readFloat();
+        readContents(buf, node);
         return node;
+    }
+
+    protected static void readContents(FriendlyByteBuf friendlyByteBuf, Node node) {
+        node.walkedDistance = friendlyByteBuf.readFloat();
+        node.costMalus = friendlyByteBuf.readFloat();
+        node.closed = friendlyByteBuf.readBoolean();
+        node.type = friendlyByteBuf.readEnum(BlockPathTypes.class);
+        node.f = friendlyByteBuf.readFloat();
     }
 }
 

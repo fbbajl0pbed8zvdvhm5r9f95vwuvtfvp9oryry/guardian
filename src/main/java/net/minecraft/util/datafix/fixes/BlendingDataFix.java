@@ -32,25 +32,25 @@ public class BlendingDataFix extends DataFix {
         );
     }
 
-    private static Dynamic<?> updateChunkTag(Dynamic<?> dynamic, OptionalDynamic<?> optionalDynamic) {
-        dynamic = dynamic.remove("blending_data");
+    private static Dynamic<?> updateChunkTag(Dynamic<?> chunkTag, OptionalDynamic<?> optionalDynamic) {
+        chunkTag = chunkTag.remove("blending_data");
         boolean bl = "minecraft:overworld".equals(optionalDynamic.get("dimension").asString().result().orElse(""));
-        Optional<? extends Dynamic<?>> optional = dynamic.get("Status").result();
+        Optional<? extends Dynamic<?>> optional = chunkTag.get("Status").result();
         if (bl && optional.isPresent()) {
             String string = NamespacedSchema.ensureNamespaced(optional.get().asString("empty"));
-            Optional<? extends Dynamic<?>> optional2 = dynamic.get("below_zero_retrogen").result();
+            Optional<? extends Dynamic<?>> optional2 = chunkTag.get("below_zero_retrogen").result();
             if (!STATUSES_TO_SKIP_BLENDING.contains(string)) {
-                dynamic = updateBlendingData(dynamic, 384, -64);
+                chunkTag = updateBlendingData(chunkTag, 384, -64);
             } else if (optional2.isPresent()) {
-                Dynamic<?> dynamic2 = (Dynamic<?>)optional2.get();
-                String string2 = NamespacedSchema.ensureNamespaced(dynamic2.get("target_status").asString("empty"));
+                Dynamic<?> dynamic = (Dynamic<?>)optional2.get();
+                String string2 = NamespacedSchema.ensureNamespaced(dynamic.get("target_status").asString("empty"));
                 if (!STATUSES_TO_SKIP_BLENDING.contains(string2)) {
-                    dynamic = updateBlendingData(dynamic, 256, 0);
+                    chunkTag = updateBlendingData(chunkTag, 256, 0);
                 }
             }
         }
 
-        return dynamic;
+        return chunkTag;
     }
 
     private static Dynamic<?> updateBlendingData(Dynamic<?> dynamic, int i, int j) {

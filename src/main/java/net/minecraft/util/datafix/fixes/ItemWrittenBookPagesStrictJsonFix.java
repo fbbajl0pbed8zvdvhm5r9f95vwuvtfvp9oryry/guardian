@@ -18,25 +18,25 @@ public class ItemWrittenBookPagesStrictJsonFix extends DataFix {
         super(outputSchema, changesType);
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        return dynamic.update(
+    public Dynamic<?> fixTag(Dynamic<?> tag) {
+        return tag.update(
             "pages",
             dynamic2 -> DataFixUtils.orElse(
                 dynamic2.asStreamOpt()
                     .map(
                         stream -> stream.map(
-                            dynamicxx -> {
-                                if (!dynamicxx.asString().result().isPresent()) {
-                                    return dynamicxx;
+                            dynamic -> {
+                                if (!dynamic.asString().result().isPresent()) {
+                                    return dynamic;
                                 }
 
-                                String string = dynamicxx.asString("");
+                                String string = dynamic.asString("");
                                 Component component = null;
                                 if (!"null".equals(string) && !StringUtils.isEmpty(string)) {
                                     if (string.charAt(0) == '"' && string.charAt(string.length() - 1) == '"'
                                         || string.charAt(0) == '{' && string.charAt(string.length() - 1) == '}') {
                                         try {
-                                            component = GsonHelper.fromJson(BlockEntitySignTextStrictJsonFix.GSON, string, Component.class, true);
+                                            component = GsonHelper.fromNullableJson(BlockEntitySignTextStrictJsonFix.GSON, string, Component.class, true);
                                             if (component == null) {
                                                 component = CommonComponents.EMPTY;
                                             }
@@ -67,13 +67,13 @@ public class ItemWrittenBookPagesStrictJsonFix extends DataFix {
                                     component = CommonComponents.EMPTY;
                                 }
 
-                                return dynamicxx.createString(Component.Serializer.toJson(component));
+                                return dynamic.createString(Component.Serializer.toJson(component));
                             }
                         )
                     )
-                    .map(dynamic::createList)
+                    .map(tag::createList)
                     .result(),
-                dynamic.emptyList()
+                tag.emptyList()
             )
         );
     }

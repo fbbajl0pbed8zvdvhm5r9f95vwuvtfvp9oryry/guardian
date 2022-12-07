@@ -5,7 +5,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSerializationContext;
 import java.util.function.Consumer;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
@@ -40,7 +41,7 @@ public class TagEntry extends LootPoolSingletonContainer {
      */
     @Override
     public void createItemStack(Consumer<ItemStack> stackConsumer, LootContext lootContext) {
-        Registry.ITEM.getTagOrEmpty(this.tag).forEach(holder -> stackConsumer.accept(new ItemStack((Holder<Item>)holder)));
+        BuiltInRegistries.ITEM.getTagOrEmpty(this.tag).forEach(holder -> stackConsumer.accept(new ItemStack((Holder<Item>)holder)));
     }
 
     private boolean expandTag(LootContext context, Consumer<LootPoolEntry> generatorConsumer) {
@@ -48,7 +49,7 @@ public class TagEntry extends LootPoolSingletonContainer {
             return false;
         }
 
-        for (final Holder<Item> holder : Registry.ITEM.getTagOrEmpty(this.tag)) {
+        for (final Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(this.tag)) {
             generatorConsumer.accept(new LootPoolSingletonContainer.EntryBase() {
                 @Override
                 public void createItemStack(Consumer<ItemStack> stackConsumer, LootContext lootContext) {
@@ -89,7 +90,7 @@ public class TagEntry extends LootPoolSingletonContainer {
             JsonObject object, JsonDeserializationContext context, int weight, int quality, LootItemCondition[] conditions, LootItemFunction[] functions
         ) {
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(object, "name"));
-            TagKey<Item> tagKey = TagKey.create(Registry.ITEM_REGISTRY, resourceLocation);
+            TagKey<Item> tagKey = TagKey.create(Registries.ITEM, resourceLocation);
             boolean bl = GsonHelper.getAsBoolean(object, "expand");
             return new TagEntry(tagKey, bl, weight, quality, conditions, functions);
         }

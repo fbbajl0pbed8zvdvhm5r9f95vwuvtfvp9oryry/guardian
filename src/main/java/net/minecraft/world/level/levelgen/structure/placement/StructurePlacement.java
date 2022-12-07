@@ -8,20 +8,20 @@ import com.mojang.serialization.codecs.RecordCodecBuilder.Mu;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
-import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 
 public abstract class StructurePlacement {
-    public static final Codec<StructurePlacement> CODEC = Registry.STRUCTURE_PLACEMENT_TYPE
+    public static final Codec<StructurePlacement> CODEC = BuiltInRegistries.STRUCTURE_PLACEMENT
         .byNameCodec()
         .dispatch(StructurePlacement::type, StructurePlacementType::codec);
     private static final int HIGHLY_ARBITRARY_RANDOM_SALT = 10387320;
@@ -79,17 +79,17 @@ public abstract class StructurePlacement {
         return this.exclusionZone;
     }
 
-    public boolean isStructureChunk(ChunkGenerator generator, RandomState randomState, long seed, int x, int z) {
-        if (!this.isPlacementChunk(generator, randomState, seed, x, z)) {
+    public boolean isStructureChunk(ChunkGeneratorStructureState structureState, int x, int z) {
+        if (!this.isPlacementChunk(structureState, x, z)) {
             return false;
         } else {
-            return this.frequency < 1.0F && !this.frequencyReductionMethod.shouldGenerate(seed, this.salt, x, z, this.frequency)
+            return this.frequency < 1.0F && !this.frequencyReductionMethod.shouldGenerate(structureState.getLevelSeed(), this.salt, x, z, this.frequency)
                 ? false
-                : !this.exclusionZone.isPresent() || !this.exclusionZone.get().isPlacementForbidden(generator, randomState, seed, x, z);
+                : !this.exclusionZone.isPresent() || !this.exclusionZone.get().isPlacementForbidden(structureState, x, z);
         }
     }
 
-    protected abstract boolean isPlacementChunk(ChunkGenerator generator, RandomState randomState, long seed, int x, int y);
+    protected abstract boolean isPlacementChunk(ChunkGeneratorStructureState structureState, int x, int z);
 
     public BlockPos getLocatePos(ChunkPos chunkPos) {
         return new BlockPos(chunkPos.getMinBlockX(), 0, chunkPos.getMinBlockZ()).offset(this.locateOffset());
@@ -97,22 +97,22 @@ public abstract class StructurePlacement {
 
     public abstract StructurePlacementType<?> type();
 
-    private static boolean probabilityReducer(long levelSeed, int regionX, int regionZ, int salt, float f) {
+    private static boolean probabilityReducer(long levelSeed, int regionX, int regionZ, int salt, float probability) {
         WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(0L));
         worldgenRandom.setLargeFeatureWithSalt(levelSeed, regionX, regionZ, salt);
-        return worldgenRandom.nextFloat() < f;
+        return worldgenRandom.nextFloat() < probability;
     }
 
-    private static boolean legacyProbabilityReducerWithDouble(long baseSeed, int i, int chunkX, int chunkZ, float f) {
+    private static boolean legacyProbabilityReducerWithDouble(long baseSeed, int i, int chunkX, int chunkZ, float probability) {
         WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(0L));
         worldgenRandom.setLargeFeatureSeed(baseSeed, chunkX, chunkZ);
-        return worldgenRandom.nextDouble() < f;
+        return worldgenRandom.nextDouble() < probability;
     }
 
-    private static boolean legacyArbitrarySaltProbabilityReducer(long levelSeed, int i, int regionX, int regionZ, float f) {
+    private static boolean legacyArbitrarySaltProbabilityReducer(long levelSeed, int i, int regionX, int regionZ, float probability) {
         WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(0L));
         worldgenRandom.setLargeFeatureWithSalt(levelSeed, regionX, regionZ, 10387320);
-        return worldgenRandom.nextFloat() < f;
+        return worldgenRandom.nextFloat() < probability;
     }
 
     private static boolean legacyPillagerOutpostReducer(long l, int i, int j, int k, float f) {
@@ -128,7 +128,7 @@ public abstract class StructurePlacement {
     public record ExclusionZone(Holder<StructureSet> otherSet, int chunkCount) {
         public static final Codec<StructurePlacement.ExclusionZone> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    RegistryFileCodec.create(Registry.STRUCTURE_SET_REGISTRY, StructureSet.DIRECT_CODEC, false)
+                    RegistryFileCodec.create(Registries.STRUCTURE_SET, StructureSet.DIRECT_CODEC, false)
                         .fieldOf("other_set")
                         .forGetter(StructurePlacement.ExclusionZone::otherSet),
                     Codec.intRange(1, 16).fieldOf("chunk_count").forGetter(StructurePlacement.ExclusionZone::chunkCount)
@@ -136,8 +136,8 @@ public abstract class StructurePlacement {
                 .apply(instance, StructurePlacement.ExclusionZone::new)
         );
 
-        boolean isPlacementForbidden(ChunkGenerator generator, RandomState randomState, long seed, int x, int z) {
-            return generator.hasStructureChunkInRange(this.otherSet, randomState, seed, x, z, this.chunkCount);
+        boolean isPlacementForbidden(ChunkGeneratorStructureState structureState, int x, int z) {
+            return structureState.hasStructureChunkInRange(this.otherSet, x, z, this.chunkCount);
         }
     }
 

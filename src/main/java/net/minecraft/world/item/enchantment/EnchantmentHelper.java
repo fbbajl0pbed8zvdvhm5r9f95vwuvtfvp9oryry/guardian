@@ -10,7 +10,7 @@ import java.util.Map.Entry;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
@@ -57,7 +57,7 @@ public class EnchantmentHelper {
 
     @Nullable
     public static ResourceLocation getEnchantmentId(Enchantment enchantment) {
-        return Registry.ENCHANTMENT.getKey(enchantment);
+        return BuiltInRegistries.ENCHANTMENT.getKey(enchantment);
     }
 
     /**
@@ -95,7 +95,9 @@ public class EnchantmentHelper {
 
         for (int i = 0; i < serialized.size(); i++) {
             CompoundTag compoundTag = serialized.getCompound(i);
-            Registry.ENCHANTMENT.getOptional(getEnchantmentId(compoundTag)).ifPresent(enchantment -> map.put(enchantment, getEnchantmentLevel(compoundTag)));
+            BuiltInRegistries.ENCHANTMENT
+                .getOptional(getEnchantmentId(compoundTag))
+                .ifPresent(enchantment -> map.put(enchantment, getEnchantmentLevel(compoundTag)));
         }
 
         return map;
@@ -134,7 +136,7 @@ public class EnchantmentHelper {
 
             for (int i = 0; i < listTag.size(); i++) {
                 CompoundTag compoundTag = listTag.getCompound(i);
-                Registry.ENCHANTMENT
+                BuiltInRegistries.ENCHANTMENT
                     .getOptional(getEnchantmentId(compoundTag))
                     .ifPresent(enchantment -> visitor.accept(enchantment, getEnchantmentLevel(compoundTag)));
             }
@@ -418,7 +420,7 @@ public class EnchantmentHelper {
         Item item = stack.getItem();
         boolean bl = stack.is(Items.BOOK);
 
-        for (Enchantment enchantment : Registry.ENCHANTMENT) {
+        for (Enchantment enchantment : BuiltInRegistries.ENCHANTMENT) {
             if ((!enchantment.isTreasureOnly() || allowTreasure) && enchantment.isDiscoverable() && (enchantment.category.canEnchant(item) || bl)) {
                 for (int i = enchantment.getMaxLevel(); i > enchantment.getMinLevel() - 1; i--) {
                     if (level >= enchantment.getMinCost(i) && level <= enchantment.getMaxCost(i)) {

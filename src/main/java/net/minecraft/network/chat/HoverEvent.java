@@ -13,7 +13,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.ResourceLocation;
@@ -197,7 +197,7 @@ public class HoverEvent {
             }
 
             JsonObject jsonObject = element.getAsJsonObject();
-            EntityType<?> entityType = Registry.ENTITY_TYPE.get(new ResourceLocation(GsonHelper.getAsString(jsonObject, "type")));
+            EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(GsonHelper.getAsString(jsonObject, "type")));
             UUID uUID = UUID.fromString(GsonHelper.getAsString(jsonObject, "id"));
             Component component = Component.Serializer.fromJson(jsonObject.get("name"));
             return new HoverEvent.EntityTooltipInfo(entityType, uUID, component);
@@ -208,7 +208,7 @@ public class HoverEvent {
             try {
                 CompoundTag compoundTag = TagParser.parseTag(component.getString());
                 Component component2 = Component.Serializer.fromJson(compoundTag.getString("name"));
-                EntityType<?> entityType = Registry.ENTITY_TYPE.get(new ResourceLocation(compoundTag.getString("type")));
+                EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(compoundTag.getString("type")));
                 UUID uUID = UUID.fromString(compoundTag.getString("id"));
                 return new HoverEvent.EntityTooltipInfo(entityType, uUID, component2);
             } catch (Exception exception) {
@@ -218,7 +218,7 @@ public class HoverEvent {
 
         public JsonElement serialize() {
             JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("type", Registry.ENTITY_TYPE.getKey(this.type).toString());
+            jsonObject.addProperty("type", BuiltInRegistries.ENTITY_TYPE.getKey(this.type).toString());
             jsonObject.addProperty("id", this.id.toString());
             if (this.name != null) {
                 jsonObject.add("name", Component.Serializer.toJsonTree(this.name));
@@ -311,11 +311,11 @@ public class HoverEvent {
 
         private static HoverEvent.ItemStackInfo create(JsonElement element) {
             if (element.isJsonPrimitive()) {
-                return new HoverEvent.ItemStackInfo(Registry.ITEM.get(new ResourceLocation(element.getAsString())), 1, null);
+                return new HoverEvent.ItemStackInfo(BuiltInRegistries.ITEM.get(new ResourceLocation(element.getAsString())), 1, null);
             }
 
             JsonObject jsonObject = GsonHelper.convertToJsonObject(element, "item");
-            Item item = Registry.ITEM.get(new ResourceLocation(GsonHelper.getAsString(jsonObject, "id")));
+            Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(GsonHelper.getAsString(jsonObject, "id")));
             int i = GsonHelper.getAsInt(jsonObject, "count", 1);
             if (jsonObject.has("tag")) {
                 String string = GsonHelper.getAsString(jsonObject, "tag");
@@ -344,7 +344,7 @@ public class HoverEvent {
 
         private JsonElement serialize() {
             JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("id", Registry.ITEM.getKey(this.item).toString());
+            jsonObject.addProperty("id", BuiltInRegistries.ITEM.getKey(this.item).toString());
             if (this.count != 1) {
                 jsonObject.addProperty("count", this.count);
             }

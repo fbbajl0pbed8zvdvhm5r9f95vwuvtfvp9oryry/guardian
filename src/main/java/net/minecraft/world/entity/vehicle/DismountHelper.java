@@ -100,7 +100,12 @@ public class DismountHelper {
             }
         }
 
-        return !level.getWorldBorder().isWithinBounds(aABB) ? null : vec3;
+        if (entityType != EntityType.PLAYER
+            || !level.getBlockState(pos).is(BlockTags.INVALID_SPAWN_INSIDE) && !level.getBlockState(pos.above()).is(BlockTags.INVALID_SPAWN_INSIDE)) {
+            return !level.getWorldBorder().isWithinBounds(aABB) ? null : vec3;
+        } else {
+            return null;
+        }
     }
 }
 

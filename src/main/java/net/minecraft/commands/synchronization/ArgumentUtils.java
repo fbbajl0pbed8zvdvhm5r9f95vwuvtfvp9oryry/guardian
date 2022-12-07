@@ -12,7 +12,7 @@ import com.mojang.brigadier.tree.RootCommandNode;
 import com.mojang.logging.LogUtils;
 import java.util.Collection;
 import java.util.Set;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.slf4j.Logger;
 
 public class ArgumentUtils {
@@ -54,7 +54,7 @@ public class ArgumentUtils {
     private static <T extends ArgumentType<?>> void serializeArgumentToJson(JsonObject json, T type) {
         ArgumentTypeInfo.Template<T> template = ArgumentTypeInfos.unpack(type);
         json.addProperty("type", "argument");
-        json.addProperty("parser", Registry.COMMAND_ARGUMENT_TYPE.getKey(template.type()).toString());
+        json.addProperty("parser", BuiltInRegistries.COMMAND_ARGUMENT_TYPE.getKey(template.type()).toString());
         JsonObject jsonObject = new JsonObject();
         serializeCap(jsonObject, template);
         if (jsonObject.size() > 0) {

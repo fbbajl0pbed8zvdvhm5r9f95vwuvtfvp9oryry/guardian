@@ -13,7 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -118,27 +118,20 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         add(map, Items.COAL, 1600);
         add(map, Items.CHARCOAL, 1600);
         add(map, ItemTags.LOGS, 300);
+        add(map, ItemTags.BAMBOO_BLOCKS, 300);
         add(map, ItemTags.PLANKS, 300);
+        add(map, Blocks.BAMBOO_MOSAIC, 300);
         add(map, ItemTags.WOODEN_STAIRS, 300);
+        add(map, Blocks.BAMBOO_MOSAIC_STAIRS, 300);
         add(map, ItemTags.WOODEN_SLABS, 150);
+        add(map, Blocks.BAMBOO_MOSAIC_SLAB, 150);
         add(map, ItemTags.WOODEN_TRAPDOORS, 300);
         add(map, ItemTags.WOODEN_PRESSURE_PLATES, 300);
-        add(map, Blocks.OAK_FENCE, 300);
-        add(map, Blocks.BIRCH_FENCE, 300);
-        add(map, Blocks.SPRUCE_FENCE, 300);
-        add(map, Blocks.JUNGLE_FENCE, 300);
-        add(map, Blocks.DARK_OAK_FENCE, 300);
-        add(map, Blocks.ACACIA_FENCE, 300);
-        add(map, Blocks.MANGROVE_FENCE, 300);
-        add(map, Blocks.OAK_FENCE_GATE, 300);
-        add(map, Blocks.BIRCH_FENCE_GATE, 300);
-        add(map, Blocks.SPRUCE_FENCE_GATE, 300);
-        add(map, Blocks.JUNGLE_FENCE_GATE, 300);
-        add(map, Blocks.DARK_OAK_FENCE_GATE, 300);
-        add(map, Blocks.ACACIA_FENCE_GATE, 300);
-        add(map, Blocks.MANGROVE_FENCE_GATE, 300);
+        add(map, ItemTags.WOODEN_FENCES, 300);
+        add(map, ItemTags.FENCE_GATES, 300);
         add(map, Blocks.NOTE_BLOCK, 300);
         add(map, Blocks.BOOKSHELF, 300);
+        add(map, Blocks.CHISELED_BOOKSHELF, 300);
         add(map, Blocks.LECTERN, 300);
         add(map, Blocks.JUKEBOX, 300);
         add(map, Blocks.CHEST, 300);
@@ -150,6 +143,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         add(map, Items.FISHING_ROD, 300);
         add(map, Blocks.LADDER, 300);
         add(map, ItemTags.SIGNS, 200);
+        add(map, ItemTags.HANGING_SIGNS, 800);
         add(map, Items.WOODEN_SHOVEL, 200);
         add(map, Items.WOODEN_SWORD, 200);
         add(map, Items.WOODEN_HOE, 200);
@@ -185,7 +179,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     }
 
     private static void add(Map<Item, Integer> map, TagKey<Item> itemTag, int burnTime) {
-        for (Holder<Item> holder : Registry.ITEM.getTagOrEmpty(itemTag)) {
+        for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(itemTag)) {
             if (!isNeverAFurnaceFuel(holder.value())) {
                 map.put(holder.value(), burnTime);
             }

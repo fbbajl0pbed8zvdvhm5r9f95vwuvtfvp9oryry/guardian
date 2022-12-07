@@ -63,24 +63,24 @@ public class ItemStackEnchantmentNamesFix extends DataFix {
         );
     }
 
-    private Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        Optional<? extends Dynamic<?>> optional = dynamic.get("ench")
+    private Dynamic<?> fixTag(Dynamic<?> tag) {
+        Optional<? extends Dynamic<?>> optional = tag.get("ench")
             .asStreamOpt()
-            .map(stream -> stream.map(dynamicx -> dynamicx.set("id", dynamicx.createString(MAP.getOrDefault(dynamicx.get("id").asInt(0), "null")))))
-            .map(dynamic::createList)
+            .map(stream -> stream.map(dynamic -> dynamic.set("id", dynamic.createString(MAP.getOrDefault(dynamic.get("id").asInt(0), "null")))))
+            .map(tag::createList)
             .result();
         if (optional.isPresent()) {
-            dynamic = dynamic.remove("ench").set("Enchantments", (Dynamic<?>)optional.get());
+            tag = tag.remove("ench").set("Enchantments", (Dynamic<?>)optional.get());
         }
 
-        return dynamic.update(
+        return tag.update(
             "StoredEnchantments",
-            dynamicx -> DataFixUtils.orElse(
-                dynamicx.asStreamOpt()
-                    .map(stream -> stream.map(dynamicxx -> dynamicxx.set("id", dynamicxx.createString(MAP.getOrDefault(dynamicxx.get("id").asInt(0), "null")))))
-                    .map(dynamicx::createList)
+            dynamic -> DataFixUtils.orElse(
+                dynamic.asStreamOpt()
+                    .map(stream -> stream.map(dynamicx -> dynamicx.set("id", dynamicx.createString(MAP.getOrDefault(dynamicx.get("id").asInt(0), "null")))))
+                    .map(dynamic::createList)
                     .result(),
-                dynamicx
+                dynamic
             )
         );
     }

@@ -1,6 +1,6 @@
 package net.minecraft.world.level.levelgen.structure;
 
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 
@@ -39,7 +39,7 @@ public interface BuiltinStructures {
     ResourceKey<Structure> ANCIENT_CITY = createKey("ancient_city");
 
     private static ResourceKey<Structure> createKey(String name) {
-        return ResourceKey.create(Registry.STRUCTURE_REGISTRY, new ResourceLocation(name));
+        return ResourceKey.create(Registries.STRUCTURE, new ResourceLocation(name));
     }
 }
 

@@ -100,18 +100,18 @@ public class LlamaModel<T extends AbstractChestedHorse> extends EntityModel<T> {
             poseStack.pushPose();
             float g = 0.7F;
             poseStack.scale(0.71428573F, 0.64935064F, 0.7936508F);
-            poseStack.translate(0.0, 1.3125, 0.22F);
+            poseStack.translate(0.0F, 1.3125F, 0.22F);
             this.head.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
             poseStack.popPose();
             poseStack.pushPose();
             float h = 1.1F;
             poseStack.scale(0.625F, 0.45454544F, 0.45454544F);
-            poseStack.translate(0.0, 2.0625, 0.0);
+            poseStack.translate(0.0F, 2.0625F, 0.0F);
             this.body.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
             poseStack.popPose();
             poseStack.pushPose();
             poseStack.scale(0.45454544F, 0.41322312F, 0.45454544F);
-            poseStack.translate(0.0, 2.0625, 0.0);
+            poseStack.translate(0.0F, 2.0625F, 0.0F);
             ImmutableList.of(this.rightHindLeg, this.leftHindLeg, this.rightFrontLeg, this.leftFrontLeg, this.rightChest, this.leftChest)
                 .forEach(modelPart -> modelPart.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha));
             poseStack.popPose();

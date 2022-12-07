@@ -1,41 +1,32 @@
 package net.minecraft.world.entity.ai.behavior.warden;
 
-import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
 import java.util.function.Function;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.behavior.Behavior;
+import net.minecraft.world.entity.ai.behavior.BehaviorControl;
+import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.monster.warden.Warden;
 
-public class SetRoarTarget<E extends Warden> extends Behavior<E> {
-    private final Function<E, Optional<? extends LivingEntity>> targetFinderFunction;
+public class SetRoarTarget {
+    public static <E extends Warden> BehaviorControl<E> create(Function<E, Optional<? extends LivingEntity>> targetFinder) {
+        return BehaviorBuilder.create(
+            instance -> instance.group(
+                    instance.absent(MemoryModuleType.ROAR_TARGET),
+                    instance.absent(MemoryModuleType.ATTACK_TARGET),
+                    instance.registered(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE)
+                )
+                .apply(instance, (roarTarget, attackTarget, cantReachWalkTargetSince) -> (level, warden, gameTime) -> {
+                    Optional<? extends LivingEntity> optional = targetFinder.apply(warden);
+                    if (optional.filter(warden::canTargetEntity).isEmpty()) {
+                        return false;
+                    }
 
-    public SetRoarTarget(Function<E, Optional<? extends LivingEntity>> targetFinderFunction) {
-        super(
-            ImmutableMap.of(
-                MemoryModuleType.ROAR_TARGET,
-                MemoryStatus.VALUE_ABSENT,
-                MemoryModuleType.ATTACK_TARGET,
-                MemoryStatus.VALUE_ABSENT,
-                MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE,
-                MemoryStatus.REGISTERED
-            )
+                    roarTarget.set(optional.get());
+                    cantReachWalkTargetSince.erase();
+                    return true;
+                })
         );
-        this.targetFinderFunction = targetFinderFunction;
-    }
-
-    protected boolean checkExtraStartConditions(ServerLevel level, E owner) {
-        return this.targetFinderFunction.apply(owner).filter(owner::canTargetEntity).isPresent();
-    }
-
-    protected void start(ServerLevel level, E entity, long gameTime) {
-        this.targetFinderFunction.apply(entity).ifPresent(livingEntity -> {
-            entity.getBrain().setMemory(MemoryModuleType.ROAR_TARGET, livingEntity);
-            entity.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
-        });
     }
 }
 

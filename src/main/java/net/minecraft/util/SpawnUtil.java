@@ -21,7 +21,7 @@ public class SpawnUtil {
             int m = Mth.randomBetweenInclusive(level.random, -i, i);
             mutableBlockPos.setWithOffset(pos, l, j, m);
             if (level.getWorldBorder().isWithinBounds(mutableBlockPos) && moveToPossibleSpawnPosition(level, j, mutableBlockPos, strategy)) {
-                T mob = (T)entityType.create(level, null, null, null, mutableBlockPos, spawnType, false, false);
+                T mob = (T)entityType.create(level, null, null, mutableBlockPos, spawnType, false, false);
                 if (mob != null) {
                     if (mob.checkSpawnRules(level, spawnType) && mob.checkSpawnObstruction(level)) {
                         level.addFreshEntityWithPassengers(mob);

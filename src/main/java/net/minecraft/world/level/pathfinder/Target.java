@@ -42,11 +42,7 @@ public class Target extends Node {
 
     public static Target createFromStream(FriendlyByteBuf buffer) {
         Target target = new Target(buffer.readInt(), buffer.readInt(), buffer.readInt());
-        target.walkedDistance = buffer.readFloat();
-        target.costMalus = buffer.readFloat();
-        target.closed = buffer.readBoolean();
-        target.type = BlockPathTypes.values()[buffer.readInt()];
-        target.f = buffer.readFloat();
+        readContents(buffer, target);
         return target;
     }
 }

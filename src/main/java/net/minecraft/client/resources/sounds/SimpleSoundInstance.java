@@ -3,10 +3,12 @@ package net.minecraft.client.resources.sounds;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class SimpleSoundInstance extends AbstractSoundInstance {
@@ -16,6 +18,10 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
 
     public static SimpleSoundInstance forUI(SoundEvent sound, float pitch) {
         return forUI(sound, pitch, 0.25F);
+    }
+
+    public static SimpleSoundInstance forUI(Holder<SoundEvent> soundHolder, float pitch) {
+        return forUI(soundHolder.value(), pitch);
     }
 
     public static SimpleSoundInstance forUI(SoundEvent sound, float pitch, float volume) {
@@ -52,9 +58,9 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
         );
     }
 
-    public static SimpleSoundInstance forRecord(SoundEvent sound, double x, double y, double z) {
+    public static SimpleSoundInstance forRecord(SoundEvent sound, Vec3 pos) {
         return new SimpleSoundInstance(
-            sound, SoundSource.RECORDS, 4.0F, 1.0F, SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.LINEAR, x, y, z
+            sound, SoundSource.RECORDS, 4.0F, 1.0F, SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.LINEAR, pos.x, pos.y, pos.z
         );
     }
 

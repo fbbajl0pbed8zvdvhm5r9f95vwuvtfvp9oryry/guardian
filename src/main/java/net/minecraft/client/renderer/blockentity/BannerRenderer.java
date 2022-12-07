@@ -3,7 +3,7 @@ package net.minecraft.client.renderer.blockentity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.datafixers.util.Pair;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.entity.BannerBlockEntity;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.RotationSegment;
 
 @Environment(EnvType.CLIENT)
 public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
@@ -68,21 +69,21 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
         long l;
         if (bl) {
             l = 0L;
-            poseStack.translate(0.5, 0.5, 0.5);
+            poseStack.translate(0.5F, 0.5F, 0.5F);
             this.pole.visible = true;
         } else {
             l = blockEntity.getLevel().getGameTime();
             BlockState blockState = blockEntity.getBlockState();
             if (blockState.getBlock() instanceof BannerBlock) {
-                poseStack.translate(0.5, 0.5, 0.5);
-                float g = -blockState.getValue(BannerBlock.ROTATION) * 360 / 16.0F;
-                poseStack.mulPose(Vector3f.YP.rotationDegrees(g));
+                poseStack.translate(0.5F, 0.5F, 0.5F);
+                float g = -RotationSegment.convertToDegrees(blockState.getValue(BannerBlock.ROTATION));
+                poseStack.mulPose(Axis.YP.rotationDegrees(g));
                 this.pole.visible = true;
             } else {
-                poseStack.translate(0.5, -0.16666667F, 0.5);
+                poseStack.translate(0.5F, -0.16666667F, 0.5F);
                 float h = -blockState.getValue(WallBannerBlock.FACING).toYRot();
-                poseStack.mulPose(Vector3f.YP.rotationDegrees(h));
-                poseStack.translate(0.0, -0.3125, -0.4375);
+                poseStack.mulPose(Axis.YP.rotationDegrees(h));
+                poseStack.translate(0.0F, -0.3125F, -0.4375F);
                 this.pole.visible = false;
             }
         }

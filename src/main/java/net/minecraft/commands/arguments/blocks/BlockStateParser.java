@@ -21,7 +21,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
@@ -89,12 +89,8 @@ public class BlockStateParser {
         this.allowNbt = allowNbt;
     }
 
-    public static BlockStateParser.BlockResult parseForBlock(Registry<Block> registry, String input, boolean allowNbt) throws CommandSyntaxException {
-        return parseForBlock(registry, new StringReader(input), allowNbt);
-    }
-
-    public static BlockStateParser.BlockResult parseForBlock(Registry<Block> registry, StringReader reader, boolean allowNbt) throws CommandSyntaxException {
-        return parseForBlock(HolderLookup.forRegistry(registry), reader, allowNbt);
+    public static BlockStateParser.BlockResult parseForBlock(HolderLookup<Block> lookup, String input, boolean allowNbt) throws CommandSyntaxException {
+        return parseForBlock(lookup, new StringReader(input), allowNbt);
     }
 
     public static BlockStateParser.BlockResult parseForBlock(HolderLookup<Block> lookup, StringReader reader, boolean allowNbt) throws CommandSyntaxException {
@@ -110,14 +106,8 @@ public class BlockStateParser {
         }
     }
 
-    public static Either<BlockStateParser.BlockResult, BlockStateParser.TagResult> parseForTesting(Registry<Block> registry, String input, boolean allowNbt) throws CommandSyntaxException {
-        return parseForTesting(registry, new StringReader(input), allowNbt);
-    }
-
-    public static Either<BlockStateParser.BlockResult, BlockStateParser.TagResult> parseForTesting(
-        Registry<Block> registry, StringReader reader, boolean allowNbt
-    ) throws CommandSyntaxException {
-        return parseForTesting(HolderLookup.forRegistry(registry), new StringReader(reader), allowNbt);
+    public static Either<BlockStateParser.BlockResult, BlockStateParser.TagResult> parseForTesting(HolderLookup<Block> lookup, String input, boolean allowNbt) throws CommandSyntaxException {
+        return parseForTesting(lookup, new StringReader(input), allowNbt);
     }
 
     public static Either<BlockStateParser.BlockResult, BlockStateParser.TagResult> parseForTesting(
@@ -348,11 +338,11 @@ public class BlockStateParser {
     }
 
     private CompletableFuture<Suggestions> suggestTag(SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggestResource(this.blocks.listTags().map(TagKey::location), builder, String.valueOf('#'));
+        return SharedSuggestionProvider.suggestResource(this.blocks.listTagIds().map(TagKey::location), builder, String.valueOf('#'));
     }
 
     private CompletableFuture<Suggestions> suggestItem(SuggestionsBuilder builder) {
-        return SharedSuggestionProvider.suggestResource(this.blocks.listElements().map(ResourceKey::location), builder);
+        return SharedSuggestionProvider.suggestResource(this.blocks.listElementIds().map(ResourceKey::location), builder);
     }
 
     private CompletableFuture<Suggestions> suggestBlockIdOrTag(SuggestionsBuilder builder) {
@@ -364,7 +354,7 @@ public class BlockStateParser {
     private void readBlock() throws CommandSyntaxException {
         int i = this.reader.getCursor();
         this.id = ResourceLocation.read(this.reader);
-        Block block = this.blocks.get(ResourceKey.create(Registry.BLOCK_REGISTRY, this.id)).orElseThrow(() -> {
+        Block block = this.blocks.get(ResourceKey.create(Registries.BLOCK, this.id)).orElseThrow(() -> {
             this.reader.setCursor(i);
             return ERROR_UNKNOWN_BLOCK.createWithContext(this.reader, this.id.toString());
         }).value();
@@ -381,7 +371,7 @@ public class BlockStateParser {
         this.reader.expect('#');
         this.suggestions = this::suggestTag;
         ResourceLocation resourceLocation = ResourceLocation.read(this.reader);
-        this.tag = (HolderSet<Block>)this.blocks.get(TagKey.create(Registry.BLOCK_REGISTRY, resourceLocation)).orElseThrow(() -> {
+        this.tag = this.blocks.get(TagKey.create(Registries.BLOCK, resourceLocation)).orElseThrow(() -> {
             this.reader.setCursor(i);
             return ERROR_UNKNOWN_TAG.createWithContext(this.reader, resourceLocation.toString());
         });

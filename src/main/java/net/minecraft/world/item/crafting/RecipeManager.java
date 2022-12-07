@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
@@ -141,7 +141,7 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
      */
     public static Recipe<?> fromJson(ResourceLocation recipeId, JsonObject json) {
         String string = GsonHelper.getAsString(json, "type");
-        return Registry.RECIPE_SERIALIZER
+        return BuiltInRegistries.RECIPE_SERIALIZER
             .getOptional(new ResourceLocation(string))
             .orElseThrow(() -> new JsonSyntaxException("Invalid or unsupported recipe type '" + string + "'"))
             .fromJson(recipeId, json);

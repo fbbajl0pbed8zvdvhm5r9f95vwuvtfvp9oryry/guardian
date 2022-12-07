@@ -37,16 +37,16 @@ public class SavedDataFeaturePoolElementFix extends DataFix {
         );
     }
 
-    private static <T> Dynamic<T> fixTag(Dynamic<T> dynamic) {
-        return dynamic.update("Children", SavedDataFeaturePoolElementFix::updateChildren);
+    private static <T> Dynamic<T> fixTag(Dynamic<T> tag) {
+        return tag.update("Children", SavedDataFeaturePoolElementFix::updateChildren);
     }
 
     private static <T> Dynamic<T> updateChildren(Dynamic<T> dynamic) {
         return dynamic.asStreamOpt().map(SavedDataFeaturePoolElementFix::updateChildren).map(dynamic::createList).result().orElse(dynamic);
     }
 
-    private static Stream<? extends Dynamic<?>> updateChildren(Stream<? extends Dynamic<?>> stream) {
-        return stream.map(
+    private static Stream<? extends Dynamic<?>> updateChildren(Stream<? extends Dynamic<?>> dynamicStream) {
+        return dynamicStream.map(
             dynamic -> {
                 String string = dynamic.get("id").asString("");
                 if (!PIECE_TYPE.contains(string)) {
@@ -61,15 +61,15 @@ public class SavedDataFeaturePoolElementFix extends DataFix {
         );
     }
 
-    private static <T> OptionalDynamic<T> get(Dynamic<T> dynamic, String... strings) {
-        if (strings.length == 0) {
+    private static <T> OptionalDynamic<T> get(Dynamic<T> dynamic, String... path) {
+        if (path.length == 0) {
             throw new IllegalArgumentException("Missing path");
         }
 
-        OptionalDynamic<T> optionalDynamic = dynamic.get(strings[0]);
+        OptionalDynamic<T> optionalDynamic = dynamic.get(path[0]);
 
-        for (int i = 1; i < strings.length; i++) {
-            String string = strings[i];
+        for (int i = 1; i < path.length; i++) {
+            String string = path[i];
             Matcher matcher = INDEX_PATTERN.matcher(string);
             if (matcher.matches()) {
                 int j = Integer.parseInt(matcher.group(1));

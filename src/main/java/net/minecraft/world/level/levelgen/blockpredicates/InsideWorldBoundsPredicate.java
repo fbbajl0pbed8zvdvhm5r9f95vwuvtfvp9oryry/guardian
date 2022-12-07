@@ -19,8 +19,8 @@ public class InsideWorldBoundsPredicate implements BlockPredicate {
         this.offset = offset;
     }
 
-    public boolean test(WorldGenLevel worldGenLevel, BlockPos blockPos) {
-        return !worldGenLevel.isOutsideBuildHeight(blockPos.offset(this.offset));
+    public boolean test(WorldGenLevel level, BlockPos pos) {
+        return !level.isOutsideBuildHeight(pos.offset(this.offset));
     }
 
     @Override

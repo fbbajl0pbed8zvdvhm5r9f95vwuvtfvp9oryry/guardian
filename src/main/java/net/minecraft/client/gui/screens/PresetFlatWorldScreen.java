@@ -8,6 +8,9 @@ import com.mojang.logging.LogUtils;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,14 +19,17 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.screens.worldselection.WorldGenSettingsComponent;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FlatLevelGeneratorPresetTags;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biome;
@@ -33,12 +39,13 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorPreset;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class PresetFlatWorldScreen extends Screen {
-    private static final Logger LOGGER = LogUtils.getLogger();
+    static final Logger LOGGER = LogUtils.getLogger();
     private static final int SLOT_TEX_SIZE = 128;
     private static final int SLOT_BG_SIZE = 18;
     private static final int SLOT_STAT_HEIGHT = 20;
@@ -65,47 +72,50 @@ public class PresetFlatWorldScreen extends Screen {
     }
 
     @Nullable
-    private static FlatLayerInfo getLayerInfoFromString(String layerInfo, int currentHeight) {
-        String[] strings = layerInfo.split("\\*", 2);
+    private static FlatLayerInfo getLayerInfoFromString(HolderGetter<Block> blockGetter, String layerInfo, int currentHeight) {
+        List<String> list = Splitter.on('*').limit(2).splitToList(layerInfo);
         int i;
-        if (strings.length == 2) {
+        String string;
+        if (list.size() == 2) {
+            string = list.get(1);
+
             try {
-                i = Math.max(Integer.parseInt(strings[0]), 0);
+                i = Math.max(Integer.parseInt(list.get(0)), 0);
             } catch (NumberFormatException numberFormatException) {
-                LOGGER.error("Error while parsing flat world string => {}", numberFormatException.getMessage());
+                LOGGER.error("Error while parsing flat world string", numberFormatException);
                 return null;
             }
         } else {
+            string = list.get(0);
             i = 1;
         }
 
         int k = Math.min(currentHeight + i, DimensionType.Y_SIZE);
         int l = k - currentHeight;
-        String string = strings[strings.length - 1];
 
-        Block block;
+        Optional<Holder.Reference<Block>> optional;
         try {
-            block = Registry.BLOCK.getOptional(new ResourceLocation(string)).orElse(null);
+            optional = blockGetter.get(ResourceKey.create(Registries.BLOCK, new ResourceLocation(string)));
         } catch (Exception exception) {
-            LOGGER.error("Error while parsing flat world string => {}", exception.getMessage());
+            LOGGER.error("Error while parsing flat world string", exception);
             return null;
         }
 
-        if (block == null) {
+        if (optional.isEmpty()) {
             LOGGER.error("Error while parsing flat world string => Unknown block, {}", string);
             return null;
         } else {
-            return new FlatLayerInfo(l, block);
+            return new FlatLayerInfo(l, optional.get().value());
         }
     }
 
-    private static List<FlatLayerInfo> getLayersInfoFromString(String layerInfo) {
+    private static List<FlatLayerInfo> getLayersInfoFromString(HolderGetter<Block> blockGetter, String layerInfo) {
         List<FlatLayerInfo> list = Lists.newArrayList();
         String[] strings = layerInfo.split(",");
         int i = 0;
 
         for (String string : strings) {
-            FlatLayerInfo flatLayerInfo = getLayerInfoFromString(string, i);
+            FlatLayerInfo flatLayerInfo = getLayerInfoFromString(blockGetter, string, i);
             if (flatLayerInfo == null) {
                 return Collections.emptyList();
             }
@@ -118,33 +128,37 @@ public class PresetFlatWorldScreen extends Screen {
     }
 
     public static FlatLevelGeneratorSettings fromString(
-        Registry<Biome> biomeRegistry, Registry<StructureSet> structureSetRegistry, String settings, FlatLevelGeneratorSettings layerGenerationSettings
+        HolderGetter<Block> blockGetter,
+        HolderGetter<Biome> biomeGetter,
+        HolderGetter<StructureSet> structureSetGetter,
+        HolderGetter<PlacedFeature> placedFeatureGetter,
+        String settings,
+        FlatLevelGeneratorSettings layerGenerationSettings
     ) {
         Iterator<String> iterator = Splitter.on(';').split(settings).iterator();
         if (!iterator.hasNext()) {
-            return FlatLevelGeneratorSettings.getDefault(biomeRegistry, structureSetRegistry);
+            return FlatLevelGeneratorSettings.getDefault(biomeGetter, structureSetGetter, placedFeatureGetter);
         }
 
-        List<FlatLayerInfo> list = getLayersInfoFromString(iterator.next());
+        List<FlatLayerInfo> list = getLayersInfoFromString(blockGetter, iterator.next());
         if (list.isEmpty()) {
-            return FlatLevelGeneratorSettings.getDefault(biomeRegistry, structureSetRegistry);
+            return FlatLevelGeneratorSettings.getDefault(biomeGetter, structureSetGetter, placedFeatureGetter);
         }
 
-        FlatLevelGeneratorSettings flatLevelGeneratorSettings = layerGenerationSettings.withLayers(list, layerGenerationSettings.structureOverrides());
-        ResourceKey<Biome> resourceKey = DEFAULT_BIOME;
+        Holder.Reference<Biome> reference = biomeGetter.getOrThrow(DEFAULT_BIOME);
+        Holder<Biome> holder = reference;
         if (iterator.hasNext()) {
-            try {
-                ResourceLocation resourceLocation = new ResourceLocation(iterator.next());
-                resourceKey = ResourceKey.create(Registry.BIOME_REGISTRY, resourceLocation);
-                biomeRegistry.getOptional(resourceKey).orElseThrow(() -> new IllegalArgumentException("Invalid Biome: " + resourceLocation));
-            } catch (Exception exception) {
-                LOGGER.error("Error while parsing flat world string => {}", exception.getMessage());
-                resourceKey = DEFAULT_BIOME;
-            }
+            String string = iterator.next();
+            holder = Optional.ofNullable(ResourceLocation.tryParse(string))
+                .map(resourceLocation -> ResourceKey.create(Registries.BIOME, resourceLocation))
+                .flatMap(biomeGetter::get)
+                .orElseGet(() -> {
+                    LOGGER.warn("Invalid biome: {}", string);
+                    return reference;
+                });
         }
 
-        flatLevelGeneratorSettings.setBiome(biomeRegistry.getOrCreateHolderOrThrow(resourceKey));
-        return flatLevelGeneratorSettings;
+        return layerGenerationSettings.withBiomeAndLayers(list, layerGenerationSettings.structureOverrides(), holder);
     }
 
     static String save(FlatLevelGeneratorSettings levelGeneratorSettings) {
@@ -167,28 +181,40 @@ public class PresetFlatWorldScreen extends Screen {
 
     @Override
     protected void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.shareText = Component.translatable("createWorld.customize.presets.share");
         this.listText = Component.translatable("createWorld.customize.presets.list");
         this.export = new EditBox(this.font, 50, 40, this.width - 100, 20, this.shareText);
         this.export.setMaxLength(1230);
-        RegistryAccess registryAccess = this.parent.parent.worldGenSettingsComponent.registryHolder();
-        Registry<Biome> registry = registryAccess.registryOrThrow(Registry.BIOME_REGISTRY);
-        Registry<StructureSet> registry2 = registryAccess.registryOrThrow(Registry.STRUCTURE_SET_REGISTRY);
+        WorldGenSettingsComponent worldGenSettingsComponent = this.parent.parent.worldGenSettingsComponent;
+        RegistryAccess registryAccess = worldGenSettingsComponent.registryHolder();
+        FeatureFlagSet featureFlagSet = worldGenSettingsComponent.settings().dataConfiguration().enabledFeatures();
+        HolderGetter<Biome> holderGetter = registryAccess.lookupOrThrow(Registries.BIOME);
+        HolderGetter<StructureSet> holderGetter2 = registryAccess.lookupOrThrow(Registries.STRUCTURE_SET);
+        HolderGetter<PlacedFeature> holderGetter3 = registryAccess.lookupOrThrow(Registries.PLACED_FEATURE);
+        HolderGetter<Block> holderGetter4 = registryAccess.lookupOrThrow(Registries.BLOCK).filterFeatures(featureFlagSet);
         this.export.setValue(save(this.parent.settings()));
         this.settings = this.parent.settings();
         this.addWidget(this.export);
-        this.list = new PresetFlatWorldScreen.PresetsList(this.parent.parent.worldGenSettingsComponent.registryHolder());
+        this.list = new PresetFlatWorldScreen.PresetsList(registryAccess, featureFlagSet);
         this.addWidget(this.list);
         this.selectButton = this.addRenderableWidget(
-            new Button(this.width / 2 - 155, this.height - 28, 150, 20, Component.translatable("createWorld.customize.presets.select"), button -> {
-                FlatLevelGeneratorSettings flatLevelGeneratorSettings = fromString(registry, registry2, this.export.getValue(), this.settings);
-                this.parent.setConfig(flatLevelGeneratorSettings);
-                this.minecraft.setScreen(this.parent);
-            })
+            Button.builder(
+                    Component.translatable("createWorld.customize.presets.select"),
+                    button -> {
+                        FlatLevelGeneratorSettings flatLevelGeneratorSettings = fromString(
+                            holderGetter4, holderGetter, holderGetter2, holderGetter3, this.export.getValue(), this.settings
+                        );
+                        this.parent.setConfig(flatLevelGeneratorSettings);
+                        this.minecraft.setScreen(this.parent);
+                    }
+                )
+                .bounds(this.width / 2 - 155, this.height - 28, 150, 20)
+                .build()
         );
         this.addRenderableWidget(
-            new Button(this.width / 2 + 5, this.height - 28, 150, 20, CommonComponents.GUI_CANCEL, button -> this.minecraft.setScreen(this.parent))
+            Button.builder(CommonComponents.GUI_CANCEL, button -> this.minecraft.setScreen(this.parent))
+                .bounds(this.width / 2 + 5, this.height - 28, 150, 20)
+                .build()
         );
         this.updateButtonValidity(this.list.getSelected() != null);
     }
@@ -211,16 +237,11 @@ public class PresetFlatWorldScreen extends Screen {
     }
 
     @Override
-    public void removed() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(false);
-    }
-
-    @Override
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(poseStack);
         this.list.render(poseStack, mouseX, mouseY, partialTick);
         poseStack.pushPose();
-        poseStack.translate(0.0, 0.0, 400.0);
+        poseStack.translate(0.0F, 0.0F, 400.0F);
         drawCenteredString(poseStack, this.font, this.title, this.width / 2, 8, 16777215);
         drawString(poseStack, this.font, this.shareText, 50, 30, 10526880);
         drawString(poseStack, this.font, this.listText, 50, 70, 10526880);
@@ -241,7 +262,7 @@ public class PresetFlatWorldScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     class PresetsList extends ObjectSelectionList<PresetFlatWorldScreen.PresetsList.Entry> {
-        public PresetsList(RegistryAccess registryAccess) {
+        public PresetsList(RegistryAccess registryAccess, FeatureFlagSet flags) {
             super(
                 PresetFlatWorldScreen.this.minecraft,
                 PresetFlatWorldScreen.this.width,
@@ -251,9 +272,25 @@ public class PresetFlatWorldScreen extends Screen {
                 24
             );
 
-            for (Holder<FlatLevelGeneratorPreset> holder : registryAccess.registryOrThrow(Registry.FLAT_LEVEL_GENERATOR_PRESET_REGISTRY)
+            for (Holder<FlatLevelGeneratorPreset> holder : registryAccess.registryOrThrow(Registries.FLAT_LEVEL_GENERATOR_PRESET)
                 .getTagOrEmpty(FlatLevelGeneratorPresetTags.VISIBLE)) {
-                this.addEntry(new PresetFlatWorldScreen.PresetsList.Entry(holder));
+                Set<Block> set = holder.value()
+                    .settings()
+                    .getLayersInfo()
+                    .stream()
+                    .map(flatLayerInfo -> flatLayerInfo.getBlockState().getBlock())
+                    .filter(block -> !block.isEnabled(flags))
+                    .collect(Collectors.toSet());
+                if (!set.isEmpty()) {
+                    PresetFlatWorldScreen.LOGGER
+                        .info(
+                            "Discarding flat world preset {} since it contains experimental blocks {}",
+                            holder.unwrapKey().map(resourceKey -> resourceKey.location().toString()).orElse("<unknown>"),
+                            set
+                        );
+                } else {
+                    this.addEntry(new PresetFlatWorldScreen.PresetsList.Entry(holder));
+                }
             }
         }
 

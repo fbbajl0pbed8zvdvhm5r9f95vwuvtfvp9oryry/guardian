@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import java.net.InetSocketAddress;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -16,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl;
 import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.chat.report.ReportEnvironment;
 import net.minecraft.client.multiplayer.resolver.ResolvedServerAddress;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.multiplayer.resolver.ServerNameResolver;
@@ -25,7 +25,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 import net.minecraft.network.protocol.login.ServerboundHelloPacket;
-import net.minecraft.world.entity.player.ProfilePublicKey;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -46,17 +45,16 @@ public class ConnectScreen extends Screen {
         this.parent = parent;
     }
 
-    public static void startConnecting(Screen screen, Minecraft minecraft, ServerAddress serverAddress, @Nullable ServerData serverData) {
+    public static void startConnecting(Screen screen, Minecraft minecraft, ServerAddress serverAddress, ServerData serverData) {
         ConnectScreen connectScreen = new ConnectScreen(screen);
         minecraft.clearLevel();
         minecraft.prepareForMultiplayer();
-        minecraft.setCurrentServer(serverData);
+        minecraft.updateReportEnvironment(ReportEnvironment.thirdParty(serverData != null ? serverData.ip : serverAddress.getHost()));
         minecraft.setScreen(connectScreen);
-        connectScreen.connect(minecraft, serverAddress);
+        connectScreen.connect(minecraft, serverAddress, serverData);
     }
 
-    private void connect(final Minecraft minecraft, final ServerAddress serverAddress) {
-        final CompletableFuture<Optional<ProfilePublicKey.Data>> completableFuture = minecraft.getProfileKeyPairManager().preparePublicKey();
+    private void connect(final Minecraft minecraft, final ServerAddress serverAddress, @Nullable final ServerData serverData) {
         LOGGER.info("Connecting to {}, {}", serverAddress.getHost(), serverAddress.getPort());
         Thread thread = new Thread("Server Connector #" + UNIQUE_THREAD_ID.incrementAndGet()) {
             @Override
@@ -89,17 +87,13 @@ public class ConnectScreen extends Screen {
                     ConnectScreen.this.connection
                         .setListener(
                             new ClientHandshakePacketListenerImpl(
-                                ConnectScreen.this.connection, minecraft, ConnectScreen.this.parent, ConnectScreen.this::updateStatus
+                                ConnectScreen.this.connection, minecraft, serverData, ConnectScreen.this.parent, false, null, ConnectScreen.this::updateStatus
                             )
                         );
                     ConnectScreen.this.connection
                         .send(new ClientIntentionPacket(inetSocketAddress.getHostName(), inetSocketAddress.getPort(), ConnectionProtocol.LOGIN));
                     ConnectScreen.this.connection
-                        .send(
-                            new ServerboundHelloPacket(
-                                minecraft.getUser().getName(), completableFuture.join(), Optional.ofNullable(minecraft.getUser().getProfileId())
-                            )
-                        );
+                        .send(new ServerboundHelloPacket(minecraft.getUser().getName(), Optional.ofNullable(minecraft.getUser().getProfileId())));
                 } catch (Exception exception) {
                     if (ConnectScreen.this.aborted) {
                         return;
@@ -154,14 +148,14 @@ public class ConnectScreen extends Screen {
 
     @Override
     protected void init() {
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 120 + 12, 200, 20, CommonComponents.GUI_CANCEL, button -> {
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> {
             this.aborted = true;
             if (this.connection != null) {
                 this.connection.disconnect(Component.translatable("connect.aborted"));
             }
 
             this.minecraft.setScreen(this.parent);
-        }));
+        }).bounds(this.width / 2 - 100, this.height / 4 + 120 + 12, 200, 20).build());
     }
 
     @Override

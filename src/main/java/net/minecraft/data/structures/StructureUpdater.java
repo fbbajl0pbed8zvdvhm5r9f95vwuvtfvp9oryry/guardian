@@ -1,6 +1,7 @@
 package net.minecraft.data.structures;
 
 import com.mojang.logging.LogUtils;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -31,13 +32,13 @@ public class StructureUpdater implements SnbtToNbt.Filter {
     private static CompoundTag updateStructure(String structureLocationPath, CompoundTag tag) {
         StructureTemplate structureTemplate = new StructureTemplate();
         int i = tag.getInt("DataVersion");
-        int j = 3075;
-        if (i < 3075) {
-            LOGGER.warn("SNBT Too old, do not forget to update: {} < {}: {}", i, 3075, structureLocationPath);
+        int j = 3200;
+        if (i < 3200) {
+            LOGGER.warn("SNBT Too old, do not forget to update: {} < {}: {}", i, 3200, structureLocationPath);
         }
 
         CompoundTag compoundTag = NbtUtils.update(DataFixers.getDataFixer(), DataFixTypes.STRUCTURE, tag, i);
-        structureTemplate.load(compoundTag);
+        structureTemplate.load(BuiltInRegistries.BLOCK.asLookup(), compoundTag);
         return structureTemplate.save(new CompoundTag());
     }
 }

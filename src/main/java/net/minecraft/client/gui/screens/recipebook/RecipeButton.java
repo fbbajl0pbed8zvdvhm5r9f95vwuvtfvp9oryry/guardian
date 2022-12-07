@@ -58,11 +58,6 @@ public class RecipeButton extends AbstractWidget {
         return this.collection;
     }
 
-    public void setPosition(int x, int y) {
-        this.x = x;
-        this.y = y;
-    }
-
     @Override
     public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (!Screen.hasControlDown()) {
@@ -87,24 +82,24 @@ public class RecipeButton extends AbstractWidget {
         if (bl) {
             float f = 1.0F + 0.1F * (float)Math.sin(this.animationTime / 15.0F * (float) Math.PI);
             poseStack2.pushPose();
-            poseStack2.translate(this.x + 8, this.y + 12, 0.0);
+            poseStack2.translate(this.getX() + 8, this.getY() + 12, 0.0F);
             poseStack2.scale(f, f, 1.0F);
-            poseStack2.translate(-(this.x + 8), -(this.y + 12), 0.0);
+            poseStack2.translate(-(this.getX() + 8), -(this.getY() + 12), 0.0F);
             RenderSystem.applyModelViewMatrix();
             this.animationTime -= partialTick;
         }
 
-        this.blit(poseStack, this.x, this.y, i, j, this.width, this.height);
+        this.blit(poseStack, this.getX(), this.getY(), i, j, this.width, this.height);
         List<Recipe<?>> list = this.getOrderedRecipes();
         this.currentIndex = Mth.floor(this.time / 30.0F) % list.size();
         ItemStack itemStack = list.get(this.currentIndex).getResultItem();
         int k = 4;
         if (this.collection.hasSingleResultItem() && this.getOrderedRecipes().size() > 1) {
-            minecraft.getItemRenderer().renderAndDecorateItem(itemStack, this.x + k + 1, this.y + k + 1, 0, 10);
+            minecraft.getItemRenderer().renderAndDecorateItem(itemStack, this.getX() + k + 1, this.getY() + k + 1, 0, 10);
             k--;
         }
 
-        minecraft.getItemRenderer().renderAndDecorateFakeItem(itemStack, this.x + k, this.y + k);
+        minecraft.getItemRenderer().renderAndDecorateFakeItem(itemStack, this.getX() + k, this.getY() + k);
         if (bl) {
             poseStack2.popPose();
             RenderSystem.applyModelViewMatrix();
@@ -140,7 +135,7 @@ public class RecipeButton extends AbstractWidget {
     }
 
     @Override
-    public void updateNarration(NarrationElementOutput narrationElementOutput) {
+    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
         ItemStack itemStack = this.getOrderedRecipes().get(this.currentIndex).getResultItem();
         narrationElementOutput.add(NarratedElementType.TITLE, Component.translatable("narration.recipe", itemStack.getHoverName()));
         if (this.collection.getRecipes(this.book.isFiltering(this.menu)).size() > 1) {

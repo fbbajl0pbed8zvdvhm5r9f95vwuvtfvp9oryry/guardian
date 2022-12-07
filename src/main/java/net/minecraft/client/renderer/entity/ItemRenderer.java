@@ -13,6 +13,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexMultiConsumer;
+import com.mojang.math.MatrixUtil;
 import java.util.List;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -42,7 +43,7 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
@@ -68,6 +69,11 @@ public class ItemRenderer implements ResourceManagerReloadListener {
     public static final int ITEM_COUNT_BLIT_OFFSET = 200;
     public static final float COMPASS_FOIL_UI_SCALE = 0.5F;
     public static final float COMPASS_FOIL_FIRST_PERSON_SCALE = 0.75F;
+    public static final float COMPASS_FOIL_TEXTURE_SCALE = 0.0078125F;
+    private static final ModelResourceLocation TRIDENT_MODEL = ModelResourceLocation.vanilla("trident", "inventory");
+    public static final ModelResourceLocation TRIDENT_IN_HAND_MODEL = ModelResourceLocation.vanilla("trident_in_hand", "inventory");
+    private static final ModelResourceLocation SPYGLASS_MODEL = ModelResourceLocation.vanilla("spyglass", "inventory");
+    public static final ModelResourceLocation SPYGLASS_IN_HAND_MODEL = ModelResourceLocation.vanilla("spyglass_in_hand", "inventory");
     public float blitOffset;
     private final ItemModelShaper itemModelShaper;
     private final TextureManager textureManager;
@@ -79,9 +85,9 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         this.itemModelShaper = new ItemModelShaper(modelManager);
         this.blockEntityRenderer = blockEntityRenderer;
 
-        for (Item item : Registry.ITEM) {
+        for (Item item : BuiltInRegistries.ITEM) {
             if (!IGNORED.contains(item)) {
-                this.itemModelShaper.register(item, new ModelResourceLocation(Registry.ITEM.getKey(item), "inventory"));
+                this.itemModelShaper.register(item, new ModelResourceLocation(BuiltInRegistries.ITEM.getKey(item), "inventory"));
             }
         }
 
@@ -122,14 +128,14 @@ public class ItemRenderer implements ResourceManagerReloadListener {
                 || transformType == ItemTransforms.TransformType.FIXED;
             if (bl) {
                 if (itemStack.is(Items.TRIDENT)) {
-                    model = this.itemModelShaper.getModelManager().getModel(new ModelResourceLocation("minecraft:trident#inventory"));
+                    model = this.itemModelShaper.getModelManager().getModel(TRIDENT_MODEL);
                 } else if (itemStack.is(Items.SPYGLASS)) {
-                    model = this.itemModelShaper.getModelManager().getModel(new ModelResourceLocation("minecraft:spyglass#inventory"));
+                    model = this.itemModelShaper.getModelManager().getModel(SPYGLASS_MODEL);
                 }
             }
 
             model.getTransforms().getTransform(transformType).apply(leftHand, poseStack);
-            poseStack.translate(-0.5, -0.5, -0.5);
+            poseStack.translate(-0.5F, -0.5F, -0.5F);
             if (!model.isCustomRenderer() && (!itemStack.is(Items.TRIDENT) || bl)) {
                 boolean bl2;
                 if (transformType != ItemTransforms.TransformType.GUI && !transformType.firstPerson() && itemStack.getItem() instanceof BlockItem) {
@@ -145,9 +151,9 @@ public class ItemRenderer implements ResourceManagerReloadListener {
                     poseStack.pushPose();
                     PoseStack.Pose pose = poseStack.last();
                     if (transformType == ItemTransforms.TransformType.GUI) {
-                        pose.pose().multiply(0.5F);
+                        MatrixUtil.mulComponentWise(pose.pose(), 0.5F);
                     } else if (transformType.firstPerson()) {
-                        pose.pose().multiply(0.75F);
+                        MatrixUtil.mulComponentWise(pose.pose(), 0.75F);
                     }
 
                     if (bl2) {
@@ -180,13 +186,14 @@ public class ItemRenderer implements ResourceManagerReloadListener {
 
     public static VertexConsumer getCompassFoilBuffer(MultiBufferSource buffer, RenderType renderType, PoseStack.Pose matrixEntry) {
         return VertexMultiConsumer.create(
-            new SheetedDecalTextureGenerator(buffer.getBuffer(RenderType.glint()), matrixEntry.pose(), matrixEntry.normal()), buffer.getBuffer(renderType)
+            new SheetedDecalTextureGenerator(buffer.getBuffer(RenderType.glint()), matrixEntry.pose(), matrixEntry.normal(), 0.0078125F),
+            buffer.getBuffer(renderType)
         );
     }
 
     public static VertexConsumer getCompassFoilBufferDirect(MultiBufferSource buffer, RenderType renderType, PoseStack.Pose matrixEntry) {
         return VertexMultiConsumer.create(
-            new SheetedDecalTextureGenerator(buffer.getBuffer(RenderType.glintDirect()), matrixEntry.pose(), matrixEntry.normal()),
+            new SheetedDecalTextureGenerator(buffer.getBuffer(RenderType.glintDirect()), matrixEntry.pose(), matrixEntry.normal(), 0.0078125F),
             buffer.getBuffer(renderType)
         );
     }
@@ -224,18 +231,18 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         }
     }
 
-    public BakedModel getModel(ItemStack itemStack, @Nullable Level level, @Nullable LivingEntity livingEntity, int i) {
+    public BakedModel getModel(ItemStack stack, @Nullable Level level, @Nullable LivingEntity entity, int seed) {
         BakedModel bakedModel;
-        if (itemStack.is(Items.TRIDENT)) {
-            bakedModel = this.itemModelShaper.getModelManager().getModel(new ModelResourceLocation("minecraft:trident_in_hand#inventory"));
-        } else if (itemStack.is(Items.SPYGLASS)) {
-            bakedModel = this.itemModelShaper.getModelManager().getModel(new ModelResourceLocation("minecraft:spyglass_in_hand#inventory"));
+        if (stack.is(Items.TRIDENT)) {
+            bakedModel = this.itemModelShaper.getModelManager().getModel(TRIDENT_IN_HAND_MODEL);
+        } else if (stack.is(Items.SPYGLASS)) {
+            bakedModel = this.itemModelShaper.getModelManager().getModel(SPYGLASS_IN_HAND_MODEL);
         } else {
-            bakedModel = this.itemModelShaper.getItemModel(itemStack);
+            bakedModel = this.itemModelShaper.getItemModel(stack);
         }
 
         ClientLevel clientLevel = level instanceof ClientLevel ? (ClientLevel)level : null;
-        BakedModel bakedModel4 = bakedModel.getOverrides().resolve(bakedModel, itemStack, clientLevel, livingEntity, i);
+        BakedModel bakedModel4 = bakedModel.getOverrides().resolve(bakedModel, stack, clientLevel, entity, seed);
         return bakedModel4 == null ? this.itemModelShaper.getModelManager().getMissingModel() : bakedModel4;
     }
 
@@ -252,7 +259,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
     }
 
     public void renderStatic(
-        @Nullable LivingEntity livingEntity,
+        @Nullable LivingEntity entity,
         ItemStack itemStack,
         ItemTransforms.TransformType transformType,
         boolean leftHand,
@@ -261,10 +268,10 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         @Nullable Level level,
         int combinedLight,
         int combinedOverlay,
-        int i
+        int seed
     ) {
         if (!itemStack.isEmpty()) {
-            BakedModel bakedModel = this.getModel(itemStack, level, livingEntity, i);
+            BakedModel bakedModel = this.getModel(itemStack, level, entity, seed);
             this.render(itemStack, transformType, leftHand, poseStack, buffer, combinedLight, combinedOverlay, bakedModel);
         }
     }
@@ -282,7 +289,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         PoseStack poseStack = RenderSystem.getModelViewStack();
         poseStack.pushPose();
         poseStack.translate(x, y, 100.0F + this.blitOffset);
-        poseStack.translate(8.0, 8.0, 0.0);
+        poseStack.translate(8.0F, 8.0F, 0.0F);
         poseStack.scale(1.0F, -1.0F, 1.0F);
         poseStack.scale(16.0F, 16.0F, 16.0F);
         RenderSystem.applyModelViewMatrix();
@@ -308,30 +315,30 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         this.tryRenderGuiItem(Minecraft.getInstance().player, stack, xPosition, yPosition, 0);
     }
 
-    public void renderAndDecorateItem(ItemStack stack, int x, int y, int i) {
-        this.tryRenderGuiItem(Minecraft.getInstance().player, stack, x, y, i);
+    public void renderAndDecorateItem(ItemStack stack, int x, int y, int seed) {
+        this.tryRenderGuiItem(Minecraft.getInstance().player, stack, x, y, seed);
     }
 
-    public void renderAndDecorateItem(ItemStack stack, int x, int y, int i, int j) {
-        this.tryRenderGuiItem(Minecraft.getInstance().player, stack, x, y, i, j);
+    public void renderAndDecorateItem(ItemStack stack, int x, int y, int seed, int i) {
+        this.tryRenderGuiItem(Minecraft.getInstance().player, stack, x, y, seed, i);
     }
 
     public void renderAndDecorateFakeItem(ItemStack stack, int x, int y) {
         this.tryRenderGuiItem(null, stack, x, y, 0);
     }
 
-    public void renderAndDecorateItem(LivingEntity livingEntity, ItemStack stack, int x, int y, int i) {
-        this.tryRenderGuiItem(livingEntity, stack, x, y, i);
+    public void renderAndDecorateItem(LivingEntity entity, ItemStack stack, int x, int y, int seed) {
+        this.tryRenderGuiItem(entity, stack, x, y, seed);
     }
 
-    private void tryRenderGuiItem(@Nullable LivingEntity livingEntity, ItemStack stack, int x, int y, int i) {
-        this.tryRenderGuiItem(livingEntity, stack, x, y, i, 0);
+    private void tryRenderGuiItem(@Nullable LivingEntity entity, ItemStack stack, int x, int y, int seed) {
+        this.tryRenderGuiItem(entity, stack, x, y, seed, 0);
     }
 
-    private void tryRenderGuiItem(@Nullable LivingEntity livingEntity, ItemStack stack, int x, int y, int i, int j) {
+    private void tryRenderGuiItem(@Nullable LivingEntity entity, ItemStack stack, int x, int y, int seed, int i) {
         if (!stack.isEmpty()) {
-            BakedModel bakedModel = this.getModel(stack, null, livingEntity, i);
-            this.blitOffset = bakedModel.isGui3d() ? this.blitOffset + 50.0F + j : this.blitOffset + 50.0F;
+            BakedModel bakedModel = this.getModel(stack, null, entity, seed);
+            this.blitOffset = bakedModel.isGui3d() ? this.blitOffset + 50.0F + i : this.blitOffset + 50.0F;
 
             try {
                 this.renderGuiItem(stack, x, y, bakedModel);
@@ -345,7 +352,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
                 throw new ReportedException(crashReport);
             }
 
-            this.blitOffset = bakedModel.isGui3d() ? this.blitOffset - 50.0F - j : this.blitOffset - 50.0F;
+            this.blitOffset = bakedModel.isGui3d() ? this.blitOffset - 50.0F - i : this.blitOffset - 50.0F;
         }
     }
 
@@ -361,7 +368,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
             PoseStack poseStack = new PoseStack();
             if (stack.getCount() != 1 || text != null) {
                 String string = text == null ? String.valueOf(stack.getCount()) : text;
-                poseStack.translate(0.0, 0.0, this.blitOffset + 200.0F);
+                poseStack.translate(0.0F, 0.0F, this.blitOffset + 200.0F);
                 MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
                 font.drawInBatch(
                     string,

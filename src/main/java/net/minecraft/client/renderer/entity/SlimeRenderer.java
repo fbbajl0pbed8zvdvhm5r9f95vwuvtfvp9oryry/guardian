@@ -28,7 +28,7 @@ public class SlimeRenderer extends MobRenderer<Slime, SlimeModel<Slime>> {
     protected void scale(Slime livingEntity, PoseStack matrixStack, float partialTickTime) {
         float f = 0.999F;
         matrixStack.scale(0.999F, 0.999F, 0.999F);
-        matrixStack.translate(0.0, 0.001F, 0.0);
+        matrixStack.translate(0.0F, 0.001F, 0.0F);
         float g = livingEntity.getSize();
         float h = Mth.lerp(partialTickTime, livingEntity.oSquish, livingEntity.squish) / (g * 0.5F + 1.0F);
         float i = 1.0F / (h + 1.0F);

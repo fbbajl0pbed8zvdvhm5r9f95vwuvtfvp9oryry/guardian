@@ -1,39 +1,45 @@
 package net.minecraft.data.info;
 
 import com.mojang.brigadier.CommandDispatcher;
-import java.io.IOException;
 import java.nio.file.Path;
-import net.minecraft.commands.CommandBuildContext;
+import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.synchronization.ArgumentUtils;
-import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
 
 public class CommandsReport implements DataProvider {
-    private final DataGenerator generator;
+    private final PackOutput output;
+    private final CompletableFuture<HolderLookup.Provider> registries;
 
-    public CommandsReport(DataGenerator generator) {
-        this.generator = generator;
+    public CommandsReport(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+        this.output = output;
+        this.registries = registries;
     }
 
     @Override
-    public void run(CachedOutput output) throws IOException {
-        Path path = this.generator.getOutputFolder(DataGenerator.Target.REPORTS).resolve("commands.json");
-        CommandDispatcher<CommandSourceStack> commandDispatcher = new Commands(
-                Commands.CommandSelection.ALL, new CommandBuildContext(RegistryAccess.BUILTIN.get())
-            )
-            .getDispatcher();
-        DataProvider.saveStable(output, ArgumentUtils.serializeNodeToJson(commandDispatcher, commandDispatcher.getRoot()), path);
+    public CompletableFuture<?> run(CachedOutput output) {
+        Path path = this.output.getOutputFolder(PackOutput.Target.REPORTS).resolve("commands.json");
+        return this.registries
+            .thenCompose(
+                provider -> {
+                    CommandDispatcher<CommandSourceStack> commandDispatcher = new Commands(
+                            Commands.CommandSelection.ALL, Commands.createValidationContext(provider)
+                        )
+                        .getDispatcher();
+                    return DataProvider.saveStable(output, ArgumentUtils.serializeNodeToJson(commandDispatcher, commandDispatcher.getRoot()), path);
+                }
+            );
     }
 
     /**
      * Gets a name for this provider, to use in logging.
      */
     @Override
-    public String getName() {
+    public final String getName() {
         return "Command Syntax";
     }
 }

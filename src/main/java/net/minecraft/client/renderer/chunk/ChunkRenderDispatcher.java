@@ -443,11 +443,11 @@ public class ChunkRenderDispatcher {
             return bl;
         }
 
-        public ChunkRenderDispatcher.RenderChunk.ChunkCompileTask createCompileTask(RenderRegionCache renderRegionCache) {
+        public ChunkRenderDispatcher.RenderChunk.ChunkCompileTask createCompileTask(RenderRegionCache regionCache) {
             boolean bl = this.cancelTasks();
             BlockPos blockPos = this.origin.immutable();
             int i = 1;
-            RenderChunkRegion renderChunkRegion = renderRegionCache.createRegion(
+            RenderChunkRegion renderChunkRegion = regionCache.createRegion(
                 ChunkRenderDispatcher.this.level, blockPos.offset(-1, -1, -1), blockPos.offset(16, 16, 16), 1
             );
             boolean bl2 = this.compiled.get() == ChunkRenderDispatcher.CompiledChunk.UNCOMPILED;
@@ -461,8 +461,8 @@ public class ChunkRenderDispatcher {
             return this.lastRebuildTask;
         }
 
-        public void rebuildChunkAsync(ChunkRenderDispatcher dispatcher, RenderRegionCache renderRegionCache) {
-            ChunkRenderDispatcher.RenderChunk.ChunkCompileTask chunkCompileTask = this.createCompileTask(renderRegionCache);
+        public void rebuildChunkAsync(ChunkRenderDispatcher dispatcher, RenderRegionCache regionCache) {
+            ChunkRenderDispatcher.RenderChunk.ChunkCompileTask chunkCompileTask = this.createCompileTask(regionCache);
             dispatcher.schedule(chunkCompileTask);
         }
 
@@ -480,8 +480,8 @@ public class ChunkRenderDispatcher {
             ChunkRenderDispatcher.this.renderer.updateGlobalBlockEntities(set2, set);
         }
 
-        public void compileSync(RenderRegionCache renderRegionCache) {
-            ChunkRenderDispatcher.RenderChunk.ChunkCompileTask chunkCompileTask = this.createCompileTask(renderRegionCache);
+        public void compileSync(RenderRegionCache regionCache) {
+            ChunkRenderDispatcher.RenderChunk.ChunkCompileTask chunkCompileTask = this.createCompileTask(regionCache);
             chunkCompileTask.doTask(ChunkRenderDispatcher.this.fixedBuffers);
         }
 

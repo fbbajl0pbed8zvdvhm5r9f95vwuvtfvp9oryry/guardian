@@ -14,6 +14,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerLevel;
@@ -56,14 +57,13 @@ public class ChunkStatus {
         ChunkStatus.ChunkType.PROTOCHUNK,
         (chunkStatus, executor, serverLevel, chunkGenerator, structureTemplateManager, threadedLevelLightEngine, function, list, chunkAccess, bl) -> {
             if (!chunkAccess.getStatus().isOrAfter(chunkStatus)) {
-                if (serverLevel.getServer().getWorldData().worldGenSettings().generateStructures()) {
+                if (serverLevel.getServer().getWorldData().worldGenOptions().generateStructures()) {
                     chunkGenerator.createStructures(
                         serverLevel.registryAccess(),
-                        serverLevel.getChunkSource().randomState(),
+                        serverLevel.getChunkSource().getGeneratorState(),
                         serverLevel.structureManager(),
                         chunkAccess,
-                        structureTemplateManager,
-                        serverLevel.getSeed()
+                        structureTemplateManager
                     );
                 }
 
@@ -112,7 +112,6 @@ public class ChunkStatus {
 
             WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, -1);
             return chunkGenerator.createBiomes(
-                    serverLevel.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY),
                     executor,
                     serverLevel.getChunkSource().randomState(),
                     Blender.of(worldGenRegion),
@@ -342,7 +341,7 @@ public class ChunkStatus {
         ChunkStatus.GenerationTask generationTask,
         ChunkStatus.LoadingTask loadingTask
     ) {
-        return Registry.register(Registry.CHUNK_STATUS, key, new ChunkStatus(key, parent, taskRange, heightmaps, type, generationTask, loadingTask));
+        return Registry.register(BuiltInRegistries.CHUNK_STATUS, key, new ChunkStatus(key, parent, taskRange, heightmaps, type, generationTask, loadingTask));
     }
 
     public static List<ChunkStatus> getStatusList() {
@@ -451,7 +450,7 @@ public class ChunkStatus {
     }
 
     public static ChunkStatus byName(String key) {
-        return Registry.CHUNK_STATUS.get(ResourceLocation.tryParse(key));
+        return BuiltInRegistries.CHUNK_STATUS.get(ResourceLocation.tryParse(key));
     }
 
     public EnumSet<Heightmap.Types> heightmapsAfter() {
@@ -464,7 +463,7 @@ public class ChunkStatus {
 
     @Override
     public String toString() {
-        return Registry.CHUNK_STATUS.getKey(this).toString();
+        return BuiltInRegistries.CHUNK_STATUS.getKey(this).toString();
     }
 
     public enum ChunkType {

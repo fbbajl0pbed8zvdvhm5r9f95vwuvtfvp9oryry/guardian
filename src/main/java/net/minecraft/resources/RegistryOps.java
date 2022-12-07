@@ -1,63 +1,96 @@
 package net.minecraft.resources;
 
-import com.google.gson.JsonElement;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.JsonOps;
-import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.Lifecycle;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderOwner;
 import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.ExtraCodecs;
 
 public class RegistryOps<T> extends DelegatingOps<T> {
-    private final Optional<RegistryLoader.Bound> loader;
-    private final RegistryAccess registryAccess;
-    private final DynamicOps<JsonElement> asJson;
+    private final RegistryOps.RegistryInfoLookup lookupProvider;
 
-    public static <T> RegistryOps<T> create(DynamicOps<T> dynamicOps, RegistryAccess registryAccess) {
-        return new RegistryOps<>(dynamicOps, registryAccess, Optional.empty());
+    private static RegistryOps.RegistryInfoLookup memoizeLookup(final RegistryOps.RegistryInfoLookup lookupProvider) {
+        return new RegistryOps.RegistryInfoLookup() {
+            private final Map<ResourceKey<? extends Registry<?>>, Optional<? extends RegistryOps.RegistryInfo<?>>> lookups = new HashMap<>();
+
+            @Override
+            public <T> Optional<RegistryOps.RegistryInfo<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryKey) {
+                return (Optional<RegistryOps.RegistryInfo<T>>)this.lookups.computeIfAbsent(registryKey, lookupProvider::lookup);
+            }
+        };
     }
 
-    public static <T> RegistryOps<T> createAndLoad(DynamicOps<T> dynamicOps, RegistryAccess.Writable writable, ResourceManager resourceManager) {
-        return createAndLoad(dynamicOps, writable, RegistryResourceAccess.forResourceManager(resourceManager));
-    }
-
-    public static <T> RegistryOps<T> createAndLoad(DynamicOps<T> dynamicOps, RegistryAccess.Writable writable, RegistryResourceAccess registryResourceAccess) {
-        RegistryLoader registryLoader = new RegistryLoader(registryResourceAccess);
-        RegistryOps<T> registryOps = new RegistryOps<>(dynamicOps, writable, Optional.of(registryLoader.bind(writable)));
-        RegistryAccess.load(writable, registryOps.getAsJson(), registryLoader);
-        return registryOps;
-    }
-
-    private RegistryOps(DynamicOps<T> dynamicOps, RegistryAccess registryAccess, Optional<RegistryLoader.Bound> optional) {
-        super(dynamicOps);
-        this.loader = optional;
-        this.registryAccess = registryAccess;
-        this.asJson = dynamicOps == JsonOps.INSTANCE ? this : new RegistryOps<>(JsonOps.INSTANCE, registryAccess, optional);
-    }
-
-    public <E> Optional<? extends Registry<E>> registry(ResourceKey<? extends Registry<? extends E>> resourceKey) {
-        return this.registryAccess.registry(resourceKey);
-    }
-
-    public Optional<RegistryLoader.Bound> registryLoader() {
-        return this.loader;
-    }
-
-    public DynamicOps<JsonElement> getAsJson() {
-        return this.asJson;
-    }
-
-    public static <E> MapCodec<Registry<E>> retrieveRegistry(ResourceKey<? extends Registry<? extends E>> resourceKey) {
-        return ExtraCodecs.retrieveContext(
-            dynamicOps -> dynamicOps instanceof RegistryOps<?> registryOps
-                ? registryOps.registry(resourceKey)
-                    .map(registry -> DataResult.success((Registry<E>)registry, registry.elementsLifecycle()))
-                    .orElseGet(() -> DataResult.error("Unknown registry: " + resourceKey))
-                : DataResult.error("Not a registry ops")
+    public static <T> RegistryOps<T> create(DynamicOps<T> delegate, final HolderLookup.Provider registries) {
+        return create(
+            delegate,
+            memoizeLookup(
+                new RegistryOps.RegistryInfoLookup() {
+                    @Override
+                    public <E> Optional<RegistryOps.RegistryInfo<E>> lookup(ResourceKey<? extends Registry<? extends E>> registryKey) {
+                        return registries.lookup(registryKey)
+                            .map(registryLookup -> new RegistryOps.RegistryInfo<>(registryLookup, registryLookup, registryLookup.registryLifecycle()));
+                    }
+                }
+            )
         );
+    }
+
+    public static <T> RegistryOps<T> create(DynamicOps<T> delegate, RegistryOps.RegistryInfoLookup lookupProvider) {
+        return new RegistryOps<>(delegate, lookupProvider);
+    }
+
+    private RegistryOps(DynamicOps<T> delegate, RegistryOps.RegistryInfoLookup lookupProvider) {
+        super(delegate);
+        this.lookupProvider = lookupProvider;
+    }
+
+    public <E> Optional<HolderOwner<E>> owner(ResourceKey<? extends Registry<? extends E>> registryKey) {
+        return this.lookupProvider.lookup(registryKey).map(RegistryOps.RegistryInfo::owner);
+    }
+
+    public <E> Optional<HolderGetter<E>> getter(ResourceKey<? extends Registry<? extends E>> registryKey) {
+        return this.lookupProvider.lookup(registryKey).map(RegistryOps.RegistryInfo::getter);
+    }
+
+    public static <E, O> RecordCodecBuilder<O, HolderGetter<E>> retrieveGetter(ResourceKey<? extends Registry<? extends E>> resourceKey) {
+        return ExtraCodecs.retrieveContext(
+                dynamicOps -> dynamicOps instanceof RegistryOps<?> registryOps
+                    ? registryOps.lookupProvider
+                        .lookup(resourceKey)
+                        .map(registryInfo -> DataResult.success(registryInfo.getter(), registryInfo.elementsLifecycle()))
+                        .orElseGet(() -> DataResult.error("Unknown registry: " + resourceKey))
+                    : DataResult.error("Not a registry ops")
+            )
+            .forGetter(object -> null);
+    }
+
+    public static <E, O> RecordCodecBuilder<O, Holder.Reference<E>> retrieveElement(ResourceKey<E> key) {
+        ResourceKey<? extends Registry<E>> resourceKey = ResourceKey.createRegistryKey(key.registry());
+        return ExtraCodecs.retrieveContext(
+                dynamicOps -> dynamicOps instanceof RegistryOps<?> registryOps
+                    ? registryOps.lookupProvider
+                        .lookup(resourceKey)
+                        .flatMap(registryInfo -> registryInfo.getter().get(key))
+                        .map(DataResult::success)
+                        .orElseGet(() -> DataResult.error("Can't find value: " + key))
+                    : DataResult.error("Not a registry ops")
+            )
+            .forGetter(object -> null);
+    }
+
+    public record RegistryInfo<T>(HolderOwner<T> owner, HolderGetter<T> getter, Lifecycle elementsLifecycle) {
+    }
+
+    public interface RegistryInfoLookup {
+        <T> Optional<RegistryOps.RegistryInfo<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryKey);
     }
 }
 

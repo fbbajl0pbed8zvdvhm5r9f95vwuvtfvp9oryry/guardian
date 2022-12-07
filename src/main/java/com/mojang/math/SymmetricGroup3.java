@@ -2,6 +2,7 @@ package com.mojang.math;
 
 import java.util.Arrays;
 import net.minecraft.Util;
+import org.joml.Matrix3f;
 
 /**
  * The symmetric group S3, also known as all the permutation orders of three elements.
@@ -35,9 +36,9 @@ public enum SymmetricGroup3 {
     SymmetricGroup3(int first, int second, int third) {
         this.permutation = new int[]{first, second, third};
         this.transformation = new Matrix3f();
-        this.transformation.set(0, this.permutation(0), 1.0F);
-        this.transformation.set(1, this.permutation(1), 1.0F);
-        this.transformation.set(2, this.permutation(2), 1.0F);
+        this.transformation.set(this.permutation(0), 0, 1.0F);
+        this.transformation.set(this.permutation(1), 1, 1.0F);
+        this.transformation.set(this.permutation(2), 2, 1.0F);
     }
 
     public SymmetricGroup3 compose(SymmetricGroup3 other) {

@@ -26,9 +26,11 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
     static final Component INCOMPATIBLE_TITLE = Component.translatable("pack.incompatible");
     static final Component INCOMPATIBLE_CONFIRM_TITLE = Component.translatable("pack.incompatible.confirm.title");
     private final Component title;
+    private final Screen screen;
 
-    public TransferableSelectionList(Minecraft minecraft, int width, int height, Component title) {
+    public TransferableSelectionList(Minecraft minecraft, Screen screen, int width, int height, Component title) {
         super(minecraft, width, height, 32, height - 55 + 4, 36);
+        this.screen = screen;
         this.title = title;
         this.centerListVertically = false;
         this.setRenderHeader(true, (int)(9.0F * 1.5F));
@@ -48,6 +50,11 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
     @Override
     protected int getScrollbarPosition() {
         return this.x1 - 6;
+    }
+
+    @Override
+    protected boolean isFocused() {
+        return this.screen.getFocused() == this;
     }
 
     @Environment(EnvType.CLIENT)

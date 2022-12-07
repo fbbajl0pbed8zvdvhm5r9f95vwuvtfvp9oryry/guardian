@@ -1,25 +1,16 @@
 package net.minecraft.network.protocol.game;
 
 import java.time.Instant;
+import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.LastSeenMessages;
 import net.minecraft.network.chat.MessageSignature;
-import net.minecraft.network.chat.MessageSigner;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.server.level.ServerPlayer;
 
-public record ServerboundChatPacket(
-    String message, Instant timeStamp, long salt, MessageSignature signature, boolean signedPreview, LastSeenMessages.Update lastSeenMessages
-) implements Packet<ServerGamePacketListener> {
+public record ServerboundChatPacket(String message, Instant timeStamp, long salt, @Nullable MessageSignature signature, LastSeenMessages.Update lastSeenMessages)
+    implements Packet<ServerGamePacketListener> {
     public ServerboundChatPacket(FriendlyByteBuf buffer) {
-        this(
-            buffer.readUtf(256),
-            buffer.readInstant(),
-            buffer.readLong(),
-            new MessageSignature(buffer),
-            buffer.readBoolean(),
-            new LastSeenMessages.Update(buffer)
-        );
+        this(buffer.readUtf(256), buffer.readInstant(), buffer.readLong(), buffer.readNullable(MessageSignature::read), new LastSeenMessages.Update(buffer));
     }
 
     /**
@@ -30,8 +21,7 @@ public record ServerboundChatPacket(
         buffer.writeUtf(this.message, 256);
         buffer.writeInstant(this.timeStamp);
         buffer.writeLong(this.salt);
-        this.signature.write(buffer);
-        buffer.writeBoolean(this.signedPreview);
+        buffer.writeNullable(this.signature, MessageSignature::write);
         this.lastSeenMessages.write(buffer);
     }
 
@@ -40,10 +30,6 @@ public record ServerboundChatPacket(
      */
     public void handle(ServerGamePacketListener handler) {
         handler.handleChat(this);
-    }
-
-    public MessageSigner getSigner(ServerPlayer player) {
-        return new MessageSigner(player.getUUID(), this.timeStamp, this.salt);
     }
 }
 

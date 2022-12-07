@@ -11,15 +11,17 @@ import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.CriterionTriggerInstance;
 import net.minecraft.advancements.RequirementsStrategy;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.ItemLike;
 
-public class ShapelessRecipeBuilder implements RecipeBuilder {
+public class ShapelessRecipeBuilder extends CraftingRecipeBuilder implements RecipeBuilder {
+    private final RecipeCategory category;
     private final Item result;
     private final int count;
     private final List<Ingredient> ingredients = Lists.newArrayList();
@@ -27,7 +29,8 @@ public class ShapelessRecipeBuilder implements RecipeBuilder {
     @Nullable
     private String group;
 
-    public ShapelessRecipeBuilder(ItemLike result, int count) {
+    public ShapelessRecipeBuilder(RecipeCategory category, ItemLike result, int count) {
+        this.category = category;
         this.result = result.asItem();
         this.count = count;
     }
@@ -35,15 +38,15 @@ public class ShapelessRecipeBuilder implements RecipeBuilder {
     /**
      * Creates a new builder for a shapeless recipe.
      */
-    public static ShapelessRecipeBuilder shapeless(ItemLike result) {
-        return new ShapelessRecipeBuilder(result, 1);
+    public static ShapelessRecipeBuilder shapeless(RecipeCategory category, ItemLike result) {
+        return new ShapelessRecipeBuilder(category, result, 1);
     }
 
     /**
      * Creates a new builder for a shapeless recipe.
      */
-    public static ShapelessRecipeBuilder shapeless(ItemLike result, int count) {
-        return new ShapelessRecipeBuilder(result, count);
+    public static ShapelessRecipeBuilder shapeless(RecipeCategory category, ItemLike result, int count) {
+        return new ShapelessRecipeBuilder(category, result, count);
     }
 
     /**
@@ -118,9 +121,10 @@ public class ShapelessRecipeBuilder implements RecipeBuilder {
                 this.result,
                 this.count,
                 this.group == null ? "" : this.group,
+                determineBookCategory(this.category),
                 this.ingredients,
                 this.advancement,
-                new ResourceLocation(recipeId.getNamespace(), "recipes/" + this.result.getItemCategory().getRecipeFolderName() + "/" + recipeId.getPath())
+                recipeId.withPrefix("recipes/" + this.category.getFolderName() + "/")
             )
         );
     }
@@ -134,7 +138,7 @@ public class ShapelessRecipeBuilder implements RecipeBuilder {
         }
     }
 
-    public static class Result implements FinishedRecipe {
+    public static class Result extends CraftingRecipeBuilder.CraftingResult {
         private final ResourceLocation id;
         private final Item result;
         private final int count;
@@ -148,10 +152,12 @@ public class ShapelessRecipeBuilder implements RecipeBuilder {
             Item result,
             int count,
             String group,
+            CraftingBookCategory category,
             List<Ingredient> ingredients,
             Advancement.Builder advancement,
             ResourceLocation advancementId
         ) {
+            super(category);
             this.id = id;
             this.result = result;
             this.count = count;
@@ -163,6 +169,7 @@ public class ShapelessRecipeBuilder implements RecipeBuilder {
 
         @Override
         public void serializeRecipeData(JsonObject json) {
+            super.serializeRecipeData(json);
             if (!this.group.isEmpty()) {
                 json.addProperty("group", this.group);
             }
@@ -175,7 +182,7 @@ public class ShapelessRecipeBuilder implements RecipeBuilder {
 
             json.add("ingredients", jsonArray);
             JsonObject jsonObject = new JsonObject();
-            jsonObject.addProperty("item", Registry.ITEM.getKey(this.result).toString());
+            jsonObject.addProperty("item", BuiltInRegistries.ITEM.getKey(this.result).toString());
             if (this.count > 1) {
                 jsonObject.addProperty("count", this.count);
             }

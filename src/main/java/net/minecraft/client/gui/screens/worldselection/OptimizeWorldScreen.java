@@ -13,6 +13,9 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -21,7 +24,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.worldupdate.WorldUpgrader;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
-import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.WorldData;
 import org.slf4j.Logger;
@@ -44,8 +47,11 @@ public class OptimizeWorldScreen extends Screen {
     ) {
         try (WorldStem worldStem = minecraft.createWorldOpenFlows().loadWorldStem(levelStorage, false)) {
             WorldData worldData = worldStem.worldData();
-            levelStorage.saveDataTag(worldStem.registryAccess(), worldData);
-            return new OptimizeWorldScreen(callback, dataFixer, levelStorage, worldData.getLevelSettings(), eraseCache, worldData.worldGenSettings());
+            RegistryAccess.Frozen frozen = worldStem.registries().compositeAccess();
+            levelStorage.saveDataTag(frozen, worldData);
+            return new OptimizeWorldScreen(
+                callback, dataFixer, levelStorage, worldData.getLevelSettings(), eraseCache, frozen.registryOrThrow(Registries.LEVEL_STEM)
+            );
         } catch (Exception exception) {
             LOGGER.warn("Failed to load datapacks, can't optimize world", exception);
             return null;
@@ -58,20 +64,20 @@ public class OptimizeWorldScreen extends Screen {
         LevelStorageSource.LevelStorageAccess levelStorage,
         LevelSettings levelSettings,
         boolean eraseCache,
-        WorldGenSettings levels
+        Registry<LevelStem> dimensions
     ) {
         super(Component.translatable("optimizeWorld.title", levelSettings.levelName()));
         this.callback = callback;
-        this.upgrader = new WorldUpgrader(levelStorage, dataFixer, levels, eraseCache);
+        this.upgrader = new WorldUpgrader(levelStorage, dataFixer, dimensions, eraseCache);
     }
 
     @Override
     protected void init() {
         super.init();
-        this.addRenderableWidget(new Button(this.width / 2 - 100, this.height / 4 + 150, 200, 20, CommonComponents.GUI_CANCEL, button -> {
+        this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> {
             this.upgrader.cancel();
             this.callback.accept(false);
-        }));
+        }).bounds(this.width / 2 - 100, this.height / 4 + 150, 200, 20).build());
     }
 
     @Override

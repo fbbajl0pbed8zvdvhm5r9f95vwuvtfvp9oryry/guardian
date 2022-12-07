@@ -4,7 +4,9 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
+import java.util.function.IntFunction;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.ChunkPos;
@@ -27,8 +29,8 @@ public class MineshaftStructure extends Structure {
     );
     private final MineshaftStructure.Type type;
 
-    public MineshaftStructure(Structure.StructureSettings structureSettings, MineshaftStructure.Type type) {
-        super(structureSettings);
+    public MineshaftStructure(Structure.StructureSettings settings, MineshaftStructure.Type type) {
+        super(settings);
         this.type = type;
     }
 
@@ -42,27 +44,27 @@ public class MineshaftStructure extends Structure {
         return Optional.of(new Structure.GenerationStub(blockPos.offset(0, i, 0), Either.right(structurePiecesBuilder)));
     }
 
-    private int generatePiecesAndAdjust(StructurePiecesBuilder structurePiecesBuilder, Structure.GenerationContext generationContext) {
-        ChunkPos chunkPos = generationContext.chunkPos();
-        WorldgenRandom worldgenRandom = generationContext.random();
-        ChunkGenerator chunkGenerator = generationContext.chunkGenerator();
+    private int generatePiecesAndAdjust(StructurePiecesBuilder builder, Structure.GenerationContext context) {
+        ChunkPos chunkPos = context.chunkPos();
+        WorldgenRandom worldgenRandom = context.random();
+        ChunkGenerator chunkGenerator = context.chunkGenerator();
         MineshaftPieces.MineShaftRoom mineShaftRoom = new MineshaftPieces.MineShaftRoom(
             0, worldgenRandom, chunkPos.getBlockX(2), chunkPos.getBlockZ(2), this.type
         );
-        structurePiecesBuilder.addPiece(mineShaftRoom);
-        mineShaftRoom.addChildren(mineShaftRoom, structurePiecesBuilder, worldgenRandom);
+        builder.addPiece(mineShaftRoom);
+        mineShaftRoom.addChildren(mineShaftRoom, builder, worldgenRandom);
         int i = chunkGenerator.getSeaLevel();
         if (this.type == MineshaftStructure.Type.MESA) {
-            BlockPos blockPos = structurePiecesBuilder.getBoundingBox().getCenter();
+            BlockPos blockPos = builder.getBoundingBox().getCenter();
             int j = chunkGenerator.getBaseHeight(
-                blockPos.getX(), blockPos.getZ(), Heightmap.Types.WORLD_SURFACE_WG, generationContext.heightAccessor(), generationContext.randomState()
+                blockPos.getX(), blockPos.getZ(), Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState()
             );
             int k = j <= i ? i : Mth.randomBetweenInclusive(worldgenRandom, i, j);
             int l = k - blockPos.getY();
-            structurePiecesBuilder.offsetPiecesVertically(l);
+            builder.offsetPiecesVertically(l);
             return l;
         } else {
-            return structurePiecesBuilder.moveBelowSeaLevel(i, chunkGenerator.getMinY(), worldgenRandom, 10);
+            return builder.moveBelowSeaLevel(i, chunkGenerator.getMinY(), worldgenRandom, 10);
         }
     }
 
@@ -76,24 +78,25 @@ public class MineshaftStructure extends Structure {
         MESA("mesa", Blocks.DARK_OAK_LOG, Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_FENCE);
 
         public static final Codec<MineshaftStructure.Type> CODEC = StringRepresentable.fromEnum(MineshaftStructure.Type::values);
+        private static final IntFunction<MineshaftStructure.Type> BY_ID = ByIdMap.continuous(Enum::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
         private final String name;
         private final BlockState woodState;
         private final BlockState planksState;
         private final BlockState fenceState;
 
-        Type(String string, Block block, Block block2, Block block3) {
-            this.name = string;
-            this.woodState = block.defaultBlockState();
-            this.planksState = block2.defaultBlockState();
-            this.fenceState = block3.defaultBlockState();
+        Type(String name, Block woodBlock, Block planksBlock, Block fenceBlock) {
+            this.name = name;
+            this.woodState = woodBlock.defaultBlockState();
+            this.planksState = planksBlock.defaultBlockState();
+            this.fenceState = fenceBlock.defaultBlockState();
         }
 
         public String getName() {
             return this.name;
         }
 
-        public static MineshaftStructure.Type byId(int i) {
-            return i >= 0 && i < values().length ? values()[i] : NORMAL;
+        public static MineshaftStructure.Type byId(int id) {
+            return BY_ID.apply(id);
         }
 
         public BlockState getWoodState() {

@@ -118,7 +118,7 @@ public class FancyTrunkPlacer extends TrunkPlacer {
                     random,
                     blockPos2,
                     config,
-                    blockState -> blockState.setValue(RotatedPillarBlock.AXIS, this.getLogAxis(basePos, blockPos2))
+                    blockState -> blockState.trySetValue(RotatedPillarBlock.AXIS, this.getLogAxis(basePos, blockPos2))
                 );
             } else if (!this.isFree(level, blockPos2)) {
                 return false;

@@ -1,7 +1,6 @@
 package net.minecraft.client.model;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.math.Vector3f;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,6 +14,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LerpingModel;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class AxolotlModel<T extends Axolotl & LerpingModel> extends AgeableListModel<T> {
@@ -134,12 +134,12 @@ public class AxolotlModel<T extends Axolotl & LerpingModel> extends AgeableListM
         map.put("right_gills", this.getRotationVector(this.rightGills));
     }
 
-    private Vector3f getRotationVector(ModelPart modelPart) {
-        return new Vector3f(modelPart.xRot, modelPart.yRot, modelPart.zRot);
+    private Vector3f getRotationVector(ModelPart part) {
+        return new Vector3f(part.xRot, part.yRot, part.zRot);
     }
 
-    private void setRotationFromVector(ModelPart modelPart, Vector3f rotationVector) {
-        modelPart.setRotation(rotationVector.x(), rotationVector.y(), rotationVector.z());
+    private void setRotationFromVector(ModelPart part, Vector3f rotation) {
+        part.setRotation(rotation.x(), rotation.y(), rotation.z());
     }
 
     private void setupInitialAnimationValues(T axolotl, float netHeadYaw, float headPitch) {

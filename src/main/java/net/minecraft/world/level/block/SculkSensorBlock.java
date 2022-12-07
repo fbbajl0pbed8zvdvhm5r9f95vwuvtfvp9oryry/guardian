@@ -1,10 +1,6 @@
 package net.minecraft.world.level.block;
 
-import it.unimi.dsi.fastutil.objects.Object2IntMap;
-import it.unimi.dsi.fastutil.objects.Object2IntMaps;
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustColorTransitionOptions;
@@ -15,6 +11,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -43,50 +40,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
     public static final int ACTIVE_TICKS = 40;
     public static final int COOLDOWN_TICKS = 1;
-    public static final Object2IntMap<GameEvent> VIBRATION_FREQUENCY_FOR_EVENT = Object2IntMaps.unmodifiable(Util.make(new Object2IntOpenHashMap<>(), map -> {
-        map.put(GameEvent.STEP, 1);
-        map.put(GameEvent.FLAP, 2);
-        map.put(GameEvent.SWIM, 3);
-        map.put(GameEvent.ELYTRA_GLIDE, 4);
-        map.put(GameEvent.HIT_GROUND, 5);
-        map.put(GameEvent.TELEPORT, 5);
-        map.put(GameEvent.SPLASH, 6);
-        map.put(GameEvent.ENTITY_SHAKE, 6);
-        map.put(GameEvent.BLOCK_CHANGE, 6);
-        map.put(GameEvent.NOTE_BLOCK_PLAY, 6);
-        map.put(GameEvent.PROJECTILE_SHOOT, 7);
-        map.put(GameEvent.DRINK, 7);
-        map.put(GameEvent.PRIME_FUSE, 7);
-        map.put(GameEvent.PROJECTILE_LAND, 8);
-        map.put(GameEvent.EAT, 8);
-        map.put(GameEvent.ENTITY_INTERACT, 8);
-        map.put(GameEvent.ENTITY_DAMAGE, 8);
-        map.put(GameEvent.EQUIP, 9);
-        map.put(GameEvent.SHEAR, 9);
-        map.put(GameEvent.ENTITY_ROAR, 9);
-        map.put(GameEvent.BLOCK_CLOSE, 10);
-        map.put(GameEvent.BLOCK_DEACTIVATE, 10);
-        map.put(GameEvent.BLOCK_DETACH, 10);
-        map.put(GameEvent.DISPENSE_FAIL, 10);
-        map.put(GameEvent.BLOCK_OPEN, 11);
-        map.put(GameEvent.BLOCK_ACTIVATE, 11);
-        map.put(GameEvent.BLOCK_ATTACH, 11);
-        map.put(GameEvent.ENTITY_PLACE, 12);
-        map.put(GameEvent.BLOCK_PLACE, 12);
-        map.put(GameEvent.FLUID_PLACE, 12);
-        map.put(GameEvent.ENTITY_DIE, 13);
-        map.put(GameEvent.BLOCK_DESTROY, 13);
-        map.put(GameEvent.FLUID_PICKUP, 13);
-        map.put(GameEvent.ITEM_INTERACT_FINISH, 14);
-        map.put(GameEvent.CONTAINER_CLOSE, 14);
-        map.put(GameEvent.PISTON_CONTRACT, 14);
-        map.put(GameEvent.PISTON_EXTEND, 15);
-        map.put(GameEvent.CONTAINER_OPEN, 15);
-        map.put(GameEvent.ITEM_INTERACT_START, 15);
-        map.put(GameEvent.EXPLODE, 15);
-        map.put(GameEvent.LIGHTNING_STRIKE, 15);
-        map.put(GameEvent.INSTRUMENT_PLAY, 15);
-    }));
     public static final EnumProperty<SculkSensorPhase> PHASE = BlockStateProperties.SCULK_SENSOR_PHASE;
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
@@ -129,19 +82,19 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
 
     @Override
     public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
-        if (!level.isClientSide() && canActivate(state) && entity.getType() != EntityType.WARDEN) {
-            if (level.getBlockEntity(pos) instanceof SculkSensorBlockEntity sculkSensorBlockEntity) {
-                sculkSensorBlockEntity.setLastVibrationFrequency(VIBRATION_FREQUENCY_FOR_EVENT.get(GameEvent.STEP));
-            }
-
-            activate(entity, level, pos, state, 15);
+        if (!level.isClientSide()
+            && canActivate(state)
+            && entity.getType() != EntityType.WARDEN
+            && level.getBlockEntity(pos) instanceof SculkSensorBlockEntity sculkSensorBlockEntity
+            && level instanceof ServerLevel serverLevel) {
+            sculkSensorBlockEntity.getListener().forceGameEvent(serverLevel, GameEvent.STEP, GameEvent.Context.of(entity), entity.position());
         }
 
         super.stepOn(level, pos, state, entity);
     }
 
     @Override
-    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         if (!level.isClientSide() && !state.is(oldState.getBlock())) {
             if (state.getValue(POWER) > 0 && !level.getBlockTicks().hasScheduledTick(pos, this)) {
                 level.setBlock(pos, state.setValue(POWER, 0), 18);
@@ -152,13 +105,13 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
     }
 
     @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock())) {
             if (getPhase(state) == SculkSensorPhase.ACTIVE) {
                 updateNeighbours(level, pos);
             }
 
-            super.onRemove(state, level, pos, newState, isMoving);
+            super.onRemove(state, level, pos, newState, movedByPiston);
         }
     }
 
@@ -168,14 +121,12 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
      * Note that this method should ideally consider only the specific direction passed in.
      */
     @Override
-    public BlockState updateShape(
-        BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos currentPos, BlockPos neighborPos
-    ) {
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
         if (state.getValue(WATERLOGGED)) {
-            level.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
         }
 
-        return super.updateShape(state, direction, neighborState, level, currentPos, neighborPos);
+        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
     }
 
     private static void updateNeighbours(Level level, BlockPos pos) {
@@ -199,7 +150,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
         return !level.isClientSide
-            ? createTickerHelper(blockEntityType, BlockEntityType.SCULK_SENSOR, (levelx, pos, statex, blockEntity) -> blockEntity.getListener().tick(levelx))
+            ? createTickerHelper(blockEntityType, BlockEntityType.SCULK_SENSOR, (l, pos, blockState, blockEntity) -> blockEntity.getListener().tick(l))
             : null;
     }
 
@@ -218,7 +169,8 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
     }
 
     /**
-     * Can this block provide power. Only wire currently seems to have this change based on its state.
+     * Returns whether this block is capable of emitting redstone signals.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -227,6 +179,12 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
     }
 
     /**
+     * Returns the signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -246,7 +204,7 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
         level.setBlock(pos, state.setValue(PHASE, SculkSensorPhase.COOLDOWN).setValue(POWER, 0), 3);
         level.scheduleTick(pos, state.getBlock(), 1);
         if (!state.getValue(WATERLOGGED)) {
-            level.playSound(null, pos, SoundEvents.SCULK_CLICKING_STOP, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.2F + 0.8F);
+            level.playSound((Player)null, pos, SoundEvents.SCULK_CLICKING_STOP, SoundSource.BLOCKS, 1.0F, level.random.nextFloat() * 0.2F + 0.8F);
         }
 
         updateNeighbours(level, pos);
@@ -302,6 +260,8 @@ public class SculkSensorBlock extends BaseEntityBlock implements SimpleWaterlogg
     }
 
     /**
+     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override

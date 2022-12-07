@@ -32,6 +32,7 @@ public class TemptingSensor extends Sensor<PathfinderMob> {
             .filter(playerx -> TEMPT_TARGETING.test(entity, playerx))
             .filter(serverPlayer -> entity.closerThan(serverPlayer, 10.0))
             .filter(this::playerHoldingTemptation)
+            .filter(serverPlayer -> !entity.hasPassenger(serverPlayer))
             .sorted(Comparator.comparingDouble(entity::distanceToSqr))
             .collect(Collectors.toList());
         if (!list.isEmpty()) {

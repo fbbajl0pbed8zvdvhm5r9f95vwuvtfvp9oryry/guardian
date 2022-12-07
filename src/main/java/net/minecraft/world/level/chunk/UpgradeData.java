@@ -15,8 +15,8 @@ import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction8;
-import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -82,13 +82,13 @@ public class UpgradeData {
         loadTicks(
             tag,
             "neighbor_block_ticks",
-            id -> Registry.BLOCK.getOptional(ResourceLocation.tryParse(id)).or(() -> Optional.of(Blocks.AIR)),
+            id -> BuiltInRegistries.BLOCK.getOptional(ResourceLocation.tryParse(id)).or(() -> Optional.of(Blocks.AIR)),
             this.neighborBlockTicks
         );
         loadTicks(
             tag,
             "neighbor_fluid_ticks",
-            id -> Registry.FLUID.getOptional(ResourceLocation.tryParse(id)).or(() -> Optional.of(Fluids.EMPTY)),
+            id -> BuiltInRegistries.FLUID.getOptional(ResourceLocation.tryParse(id)).or(() -> Optional.of(Fluids.EMPTY)),
             this.neighborFluidTicks
         );
     }
@@ -236,13 +236,13 @@ public class UpgradeData {
         compoundTag.putByte("Sides", (byte)j);
         if (!this.neighborBlockTicks.isEmpty()) {
             ListTag listTag = new ListTag();
-            this.neighborBlockTicks.forEach(blockTicker -> listTag.add(blockTicker.save(block -> Registry.BLOCK.getKey(block).toString())));
+            this.neighborBlockTicks.forEach(blockTicker -> listTag.add(blockTicker.save(block -> BuiltInRegistries.BLOCK.getKey(block).toString())));
             compoundTag.put("neighbor_block_ticks", listTag);
         }
 
         if (!this.neighborFluidTicks.isEmpty()) {
             ListTag listTag2 = new ListTag();
-            this.neighborFluidTicks.forEach(fluidTicker -> listTag2.add(fluidTicker.save(fluid -> Registry.FLUID.getKey(fluid).toString())));
+            this.neighborFluidTicks.forEach(fluidTicker -> listTag2.add(fluidTicker.save(fluid -> BuiltInRegistries.FLUID.getKey(fluid).toString())));
             compoundTag.put("neighbor_fluid_ticks", listTag2);
         }
 
@@ -294,7 +294,19 @@ public class UpgradeData {
             Blocks.BIRCH_WALL_SIGN,
             Blocks.ACACIA_WALL_SIGN,
             Blocks.JUNGLE_WALL_SIGN,
-            Blocks.DARK_OAK_WALL_SIGN
+            Blocks.DARK_OAK_WALL_SIGN,
+            Blocks.OAK_HANGING_SIGN,
+            Blocks.SPRUCE_HANGING_SIGN,
+            Blocks.BIRCH_HANGING_SIGN,
+            Blocks.ACACIA_HANGING_SIGN,
+            Blocks.JUNGLE_HANGING_SIGN,
+            Blocks.DARK_OAK_HANGING_SIGN,
+            Blocks.OAK_WALL_HANGING_SIGN,
+            Blocks.SPRUCE_WALL_HANGING_SIGN,
+            Blocks.BIRCH_WALL_HANGING_SIGN,
+            Blocks.ACACIA_WALL_HANGING_SIGN,
+            Blocks.JUNGLE_WALL_HANGING_SIGN,
+            Blocks.DARK_OAK_WALL_HANGING_SIGN
         ) {
             @Override
             public BlockState updateShape(BlockState state, Direction direction, BlockState offsetState, LevelAccessor level, BlockPos pos, BlockPos offsetPos) {

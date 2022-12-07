@@ -6,11 +6,11 @@ import java.io.IOException;
 import net.minecraft.util.Mth;
 
 public class DoubleTag extends NumericTag {
-    private static final int SELF_SIZE_IN_BITS = 128;
+    private static final int SELF_SIZE_IN_BYTES = 16;
     public static final DoubleTag ZERO = new DoubleTag(0.0);
     public static final TagType<DoubleTag> TYPE = new TagType.StaticSize<DoubleTag>() {
         public DoubleTag load(DataInput dataInput, int i, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.accountBits(128L);
+            nbtAccounter.accountBytes(16L);
             return DoubleTag.valueOf(dataInput.readDouble());
         }
 
@@ -52,6 +52,11 @@ public class DoubleTag extends NumericTag {
     @Override
     public void write(DataOutput output) throws IOException {
         output.writeDouble(this.data);
+    }
+
+    @Override
+    public int sizeInBytes() {
+        return 16;
     }
 
     @Override

@@ -13,6 +13,6 @@ public interface LevelCallback<T> {
 
     void onTrackingEnd(T entity);
 
-    void onSectionChange(T object);
+    void onSectionChange(T entity);
 }
 

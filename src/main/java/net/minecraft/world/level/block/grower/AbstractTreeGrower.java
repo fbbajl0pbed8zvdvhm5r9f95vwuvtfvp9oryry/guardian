@@ -3,6 +3,8 @@ package net.minecraft.world.level.block.grower;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -13,18 +15,23 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 
 public abstract class AbstractTreeGrower {
     /**
-     * @return a {@link net.minecraft.world.level.levelgen.feature.ConfiguredFeature} of this tree
+     * @return the key of this tree
      */
     @Nullable
-    protected abstract Holder<? extends ConfiguredFeature<?, ?>> getConfiguredFeature(RandomSource random, boolean largeHive);
+    protected abstract ResourceKey<ConfiguredFeature<?, ?>> getConfiguredFeature(RandomSource random, boolean hasFlowers);
 
     public boolean growTree(ServerLevel level, ChunkGenerator generator, BlockPos pos, BlockState state, RandomSource random) {
-        Holder<? extends ConfiguredFeature<?, ?>> holder = this.getConfiguredFeature(random, this.hasFlowers(level, pos));
+        ResourceKey<ConfiguredFeature<?, ?>> resourceKey = this.getConfiguredFeature(random, this.hasFlowers(level, pos));
+        if (resourceKey == null) {
+            return false;
+        }
+
+        Holder<ConfiguredFeature<?, ?>> holder = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE).getHolder(resourceKey).orElse(null);
         if (holder == null) {
             return false;
         }
 
-        ConfiguredFeature<?, ?> configuredFeature = (ConfiguredFeature<?, ?>)holder.value();
+        ConfiguredFeature<?, ?> configuredFeature = holder.value();
         BlockState blockState = level.getFluidState(pos).createLegacyBlock();
         level.setBlock(pos, blockState, 4);
         if (configuredFeature.place(level, generator, random, pos)) {

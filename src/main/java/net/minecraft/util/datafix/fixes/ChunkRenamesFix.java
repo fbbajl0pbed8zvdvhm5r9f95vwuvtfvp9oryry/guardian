@@ -42,14 +42,14 @@ public class ChunkRenamesFix extends DataFix {
         });
     }
 
-    private static Typed<?> renameField(Typed<?> typed, String string, String string2) {
-        return renameFieldHelper(typed, string, string2, typed.getType().findFieldType(string))
-            .update(DSL.remainderFinder(), dynamic -> dynamic.remove(string));
+    private static Typed<?> renameField(Typed<?> typed, String oldName, String newName) {
+        return renameFieldHelper(typed, oldName, newName, typed.getType().findFieldType(oldName))
+            .update(DSL.remainderFinder(), dynamic -> dynamic.remove(oldName));
     }
 
-    private static <A> Typed<?> renameFieldHelper(Typed<?> typed, String string, String string2, Type<A> type) {
-        Type<Either<A, Unit>> type2 = DSL.optional(DSL.field(string, type));
-        Type<Either<A, Unit>> type3 = DSL.optional(DSL.field(string2, type));
+    private static <A> Typed<?> renameFieldHelper(Typed<?> typed, String oldName, String newName, Type<A> type) {
+        Type<Either<A, Unit>> type2 = DSL.optional(DSL.field(oldName, type));
+        Type<Either<A, Unit>> type3 = DSL.optional(DSL.field(newName, type));
         return typed.update(type2.finder(), type3, Function.identity());
     }
 

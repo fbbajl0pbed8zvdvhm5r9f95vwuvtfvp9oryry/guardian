@@ -3,7 +3,7 @@ package net.minecraft.network.protocol.game;
 import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
@@ -35,7 +35,7 @@ public class ClientboundBlockEntityDataPacket implements Packet<ClientGamePacket
 
     public ClientboundBlockEntityDataPacket(FriendlyByteBuf buffer) {
         this.pos = buffer.readBlockPos();
-        this.type = buffer.readById(Registry.BLOCK_ENTITY_TYPE);
+        this.type = buffer.readById(BuiltInRegistries.BLOCK_ENTITY_TYPE);
         this.tag = buffer.readNbt();
     }
 
@@ -45,7 +45,7 @@ public class ClientboundBlockEntityDataPacket implements Packet<ClientGamePacket
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeBlockPos(this.pos);
-        buffer.writeId(Registry.BLOCK_ENTITY_TYPE, this.type);
+        buffer.writeId(BuiltInRegistries.BLOCK_ENTITY_TYPE, this.type);
         buffer.writeNbt(this.tag);
     }
 

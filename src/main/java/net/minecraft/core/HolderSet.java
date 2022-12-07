@@ -11,8 +11,8 @@ import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.VisibleForTesting;
 
 public interface HolderSet<T> extends Iterable<Holder<T>> {
     Stream<Holder<T>> stream();
@@ -27,7 +27,15 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
 
     boolean contains(Holder<T> holder);
 
-    boolean isValidInRegistry(Registry<T> registry);
+    boolean canSerializeIn(HolderOwner<T> owner);
+
+    Optional<TagKey<T>> unwrapKey();
+
+    @Deprecated
+    @VisibleForTesting
+    static <T> HolderSet.Named<T> emptyNamed(HolderOwner<T> owner, TagKey<T> key) {
+        return new HolderSet.Named<>(owner, key);
+    }
 
     @SafeVarargs
     static <T> HolderSet.Direct<T> direct(Holder<T>... contents) {
@@ -67,6 +75,11 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
         }
 
         @Override
+        public Optional<TagKey<T>> unwrapKey() {
+            return Optional.empty();
+        }
+
+        @Override
         public boolean contains(Holder<T> holder) {
             if (this.contentsSet == null) {
                 this.contentsSet = Set.copyOf(this.contents);
@@ -94,7 +107,6 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
             return this.contents().spliterator();
         }
 
-        @NotNull
         @Override
         public Iterator<Holder<T>> iterator() {
             return this.contents().iterator();
@@ -116,18 +128,18 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
         }
 
         @Override
-        public boolean isValidInRegistry(Registry<T> registry) {
+        public boolean canSerializeIn(HolderOwner<T> owner) {
             return true;
         }
     }
 
     class Named<T> extends HolderSet.ListBacked<T> {
-        private final Registry<T> registry;
+        private final HolderOwner<T> owner;
         private final TagKey<T> key;
         private List<Holder<T>> contents = List.of();
 
-        Named(Registry<T> registry, TagKey<T> key) {
-            this.registry = registry;
+        Named(HolderOwner<T> owner, TagKey<T> key) {
+            this.owner = owner;
             this.key = key;
         }
 
@@ -150,6 +162,11 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
         }
 
         @Override
+        public Optional<TagKey<T>> unwrapKey() {
+            return Optional.of(this.key);
+        }
+
+        @Override
         public boolean contains(Holder<T> holder) {
             return holder.is(this.key);
         }
@@ -160,8 +177,8 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
         }
 
         @Override
-        public boolean isValidInRegistry(Registry<T> registry) {
-            return this.registry == registry;
+        public boolean canSerializeIn(HolderOwner<T> owner) {
+            return this.owner.canSerializeIn(owner);
         }
     }
 }

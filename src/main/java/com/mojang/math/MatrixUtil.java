@@ -1,0 +1,208 @@
+package com.mojang.math;
+
+import com.mojang.datafixers.util.Pair;
+import net.minecraft.util.Mth;
+import org.apache.commons.lang3.tuple.Triple;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Matrix4x3f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+public class MatrixUtil {
+    private static final float G = 3.0F + 2.0F * (float)Math.sqrt(2.0);
+    private static final float CS = (float)Math.cos(Math.PI / 8);
+    private static final float SS = (float)Math.sin(Math.PI / 8);
+
+    private MatrixUtil() {
+    }
+
+    public static Matrix4f mulComponentWise(Matrix4f matrix, float scalar) {
+        return matrix.set(
+            matrix.m00() * scalar,
+            matrix.m01() * scalar,
+            matrix.m02() * scalar,
+            matrix.m03() * scalar,
+            matrix.m10() * scalar,
+            matrix.m11() * scalar,
+            matrix.m12() * scalar,
+            matrix.m13() * scalar,
+            matrix.m20() * scalar,
+            matrix.m21() * scalar,
+            matrix.m22() * scalar,
+            matrix.m23() * scalar,
+            matrix.m30() * scalar,
+            matrix.m31() * scalar,
+            matrix.m32() * scalar,
+            matrix.m33() * scalar
+        );
+    }
+
+    private static Pair<Float, Float> approxGivensQuat(float f, float g, float h) {
+        float i = 2.0F * (f - h);
+        float j = g;
+        if (G * j * j < i * i) {
+            float k = Mth.fastInvSqrt(j * j + i * i);
+            return Pair.of(k * j, k * i);
+        } else {
+            return Pair.of(SS, CS);
+        }
+    }
+
+    private static Pair<Float, Float> qrGivensQuat(float f, float g) {
+        float h = (float)Math.hypot(f, g);
+        float i = h > 1.0E-6F ? g : 0.0F;
+        float j = Math.abs(f) + Math.max(h, 1.0E-6F);
+        if (f < 0.0F) {
+            float k = i;
+            i = j;
+            j = k;
+        }
+
+        float l = Mth.fastInvSqrt(j * j + i * i);
+        j *= l;
+        i *= l;
+        return Pair.of(i, j);
+    }
+
+    private static Quaternionf stepJacobi(Matrix3f matrix) {
+        Matrix3f matrix3f = new Matrix3f();
+        Quaternionf quaternionf = new Quaternionf();
+        if (matrix.m01 * matrix.m01 + matrix.m10 * matrix.m10 > 1.0E-6F) {
+            Pair<Float, Float> pair = approxGivensQuat(matrix.m00, 0.5F * (matrix.m01 + matrix.m10), matrix.m11);
+            Float float_ = pair.getFirst();
+            Float float_2 = pair.getSecond();
+            Quaternionf quaternionf2 = new Quaternionf(0.0F, 0.0F, float_, float_2);
+            float f = float_2 * float_2 - float_ * float_;
+            float g = -2.0F * float_ * float_2;
+            float h = float_2 * float_2 + float_ * float_;
+            quaternionf.mul(quaternionf2);
+            matrix3f.m00 = f;
+            matrix3f.m11 = f;
+            matrix3f.m01 = -g;
+            matrix3f.m10 = g;
+            matrix3f.m22 = h;
+            matrix.mul(matrix3f);
+            matrix3f.transpose();
+            matrix3f.mul(matrix);
+            matrix.set(matrix3f);
+        }
+
+        if (matrix.m02 * matrix.m02 + matrix.m20 * matrix.m20 > 1.0E-6F) {
+            Pair<Float, Float> pair2 = approxGivensQuat(matrix.m00, 0.5F * (matrix.m02 + matrix.m20), matrix.m22);
+            float i = -pair2.getFirst();
+            Float float_3 = pair2.getSecond();
+            Quaternionf quaternionf3 = new Quaternionf(0.0F, i, 0.0F, float_3);
+            float j = float_3 * float_3 - i * i;
+            float k = -2.0F * i * float_3;
+            float l = float_3 * float_3 + i * i;
+            quaternionf.mul(quaternionf3);
+            matrix3f.m00 = j;
+            matrix3f.m22 = j;
+            matrix3f.m02 = k;
+            matrix3f.m20 = -k;
+            matrix3f.m11 = l;
+            matrix.mul(matrix3f);
+            matrix3f.transpose();
+            matrix3f.mul(matrix);
+            matrix.set(matrix3f);
+        }
+
+        if (matrix.m12 * matrix.m12 + matrix.m21 * matrix.m21 > 1.0E-6F) {
+            Pair<Float, Float> pair3 = approxGivensQuat(matrix.m11, 0.5F * (matrix.m12 + matrix.m21), matrix.m22);
+            Float float_4 = pair3.getFirst();
+            Float float_5 = pair3.getSecond();
+            Quaternionf quaternionf4 = new Quaternionf(float_4, 0.0F, 0.0F, float_5);
+            float m = float_5 * float_5 - float_4 * float_4;
+            float n = -2.0F * float_4 * float_5;
+            float o = float_5 * float_5 + float_4 * float_4;
+            quaternionf.mul(quaternionf4);
+            matrix3f.m11 = m;
+            matrix3f.m22 = m;
+            matrix3f.m12 = -n;
+            matrix3f.m21 = n;
+            matrix3f.m00 = o;
+            matrix.mul(matrix3f);
+            matrix3f.transpose();
+            matrix3f.mul(matrix);
+            matrix.set(matrix3f);
+        }
+
+        return quaternionf;
+    }
+
+    public static Triple<Quaternionf, Vector3f, Quaternionf> svdDecompose(Matrix3f matrix) {
+        Quaternionf quaternionf = new Quaternionf();
+        Quaternionf quaternionf2 = new Quaternionf();
+        Matrix3f matrix3f = new Matrix3f(matrix);
+        matrix3f.transpose();
+        matrix3f.mul(matrix);
+
+        for (int i = 0; i < 5; i++) {
+            quaternionf2.mul(stepJacobi(matrix3f));
+        }
+
+        quaternionf2.normalize();
+        Matrix3f matrix3f2 = new Matrix3f(matrix);
+        matrix3f2.rotate(quaternionf2);
+        float f = 1.0F;
+        Pair<Float, Float> pair = qrGivensQuat(matrix3f2.m00, matrix3f2.m01);
+        Float float_ = pair.getFirst();
+        Float float_2 = pair.getSecond();
+        float g = float_2 * float_2 - float_ * float_;
+        float h = -2.0F * float_ * float_2;
+        float j = float_2 * float_2 + float_ * float_;
+        Quaternionf quaternionf3 = new Quaternionf(0.0F, 0.0F, float_, float_2);
+        quaternionf.mul(quaternionf3);
+        Matrix3f matrix3f3 = new Matrix3f();
+        matrix3f3.m00 = g;
+        matrix3f3.m11 = g;
+        matrix3f3.m01 = h;
+        matrix3f3.m10 = -h;
+        matrix3f3.m22 = j;
+        f *= j;
+        matrix3f3.mul(matrix3f2);
+        pair = qrGivensQuat(matrix3f3.m00, matrix3f3.m02);
+        float k = -pair.getFirst();
+        Float float_3 = pair.getSecond();
+        float l = float_3 * float_3 - k * k;
+        float m = -2.0F * k * float_3;
+        float n = float_3 * float_3 + k * k;
+        Quaternionf quaternionf4 = new Quaternionf(0.0F, k, 0.0F, float_3);
+        quaternionf.mul(quaternionf4);
+        Matrix3f matrix3f4 = new Matrix3f();
+        matrix3f4.m00 = l;
+        matrix3f4.m22 = l;
+        matrix3f4.m02 = -m;
+        matrix3f4.m20 = m;
+        matrix3f4.m11 = n;
+        f *= n;
+        matrix3f4.mul(matrix3f3);
+        pair = qrGivensQuat(matrix3f4.m11, matrix3f4.m12);
+        Float float_4 = pair.getFirst();
+        Float float_5 = pair.getSecond();
+        float o = float_5 * float_5 - float_4 * float_4;
+        float p = -2.0F * float_4 * float_5;
+        float q = float_5 * float_5 + float_4 * float_4;
+        Quaternionf quaternionf5 = new Quaternionf(float_4, 0.0F, 0.0F, float_5);
+        quaternionf.mul(quaternionf5);
+        Matrix3f matrix3f5 = new Matrix3f();
+        matrix3f5.m11 = o;
+        matrix3f5.m22 = o;
+        matrix3f5.m12 = p;
+        matrix3f5.m21 = -p;
+        matrix3f5.m00 = q;
+        f *= q;
+        matrix3f5.mul(matrix3f4);
+        f = 1.0F / f;
+        quaternionf.mul((float)Math.sqrt(f));
+        Vector3f vector3f = new Vector3f(matrix3f5.m00 * f, matrix3f5.m11 * f, matrix3f5.m22 * f);
+        return Triple.of(quaternionf, vector3f, quaternionf2);
+    }
+
+    public static Matrix4x3f toAffine(Matrix4f matrix) {
+        float f = 1.0F / matrix.m33();
+        return new Matrix4x3f().set(matrix).scaleLocal(f, f, f);
+    }
+}
+

@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.IronGolemModel;
@@ -34,7 +34,7 @@ public class IronGolemRenderer extends MobRenderer<IronGolem, IronGolemModel<Iro
             float f = 13.0F;
             float g = entityLiving.animationPosition - entityLiving.animationSpeed * (1.0F - partialTicks) + 6.0F;
             float h = (Math.abs(g % 13.0F - 6.5F) - 3.25F) / 3.25F;
-            matrixStack.mulPose(Vector3f.ZP.rotationDegrees(6.5F * h));
+            matrixStack.mulPose(Axis.ZP.rotationDegrees(6.5F * h));
         }
     }
 }

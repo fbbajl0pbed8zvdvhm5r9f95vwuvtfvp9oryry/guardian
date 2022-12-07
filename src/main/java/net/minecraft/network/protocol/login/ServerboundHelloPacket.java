@@ -4,12 +4,10 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.world.entity.player.ProfilePublicKey;
 
-public record ServerboundHelloPacket(String name, Optional<ProfilePublicKey.Data> publicKey, Optional<UUID> profileId)
-    implements Packet<ServerLoginPacketListener> {
+public record ServerboundHelloPacket(String name, Optional<UUID> profileId) implements Packet<ServerLoginPacketListener> {
     public ServerboundHelloPacket(FriendlyByteBuf buffer) {
-        this(buffer.readUtf(16), buffer.readOptional(ProfilePublicKey.Data::new), buffer.readOptional(FriendlyByteBuf::readUUID));
+        this(buffer.readUtf(16), buffer.readOptional(FriendlyByteBuf::readUUID));
     }
 
     /**
@@ -18,7 +16,6 @@ public record ServerboundHelloPacket(String name, Optional<ProfilePublicKey.Data
     @Override
     public void write(FriendlyByteBuf buffer) {
         buffer.writeUtf(this.name, 16);
-        buffer.writeOptional(this.publicKey, (friendlyByteBuf2, data) -> data.write(buffer));
         buffer.writeOptional(this.profileId, FriendlyByteBuf::writeUUID);
     }
 

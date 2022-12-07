@@ -54,9 +54,9 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
             this.moodSettings = biome.getAmbientMood();
             this.additionsSettings = biome.getAmbientAdditions();
             this.loopSounds.values().forEach(BiomeAmbientSoundsHandler.LoopSoundInstance::fadeOut);
-            biome.getAmbientLoop().ifPresent(soundEvent -> this.loopSounds.compute(biome, (biomexx, loopSoundInstance) -> {
+            biome.getAmbientLoop().ifPresent(holder -> this.loopSounds.compute(biome, (biomexx, loopSoundInstance) -> {
                 if (loopSoundInstance == null) {
-                    loopSoundInstance = new BiomeAmbientSoundsHandler.LoopSoundInstance(soundEvent);
+                    loopSoundInstance = new BiomeAmbientSoundsHandler.LoopSoundInstance((SoundEvent)holder.value());
                     this.soundManager.play(loopSoundInstance);
                 }
 
@@ -67,7 +67,7 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
 
         this.additionsSettings.ifPresent(settings -> {
             if (this.random.nextDouble() < settings.getTickChance()) {
-                this.soundManager.play(SimpleSoundInstance.forAmbientAddition(settings.getSoundEvent()));
+                this.soundManager.play(SimpleSoundInstance.forAmbientAddition(settings.getSoundEvent().value()));
             }
         });
         this.moodSettings
@@ -97,7 +97,7 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
                         double l = Math.sqrt(g * g + h * h + k * k);
                         double m = l + settings.getSoundPositionOffset();
                         SimpleSoundInstance simpleSoundInstance = SimpleSoundInstance.forAmbientMood(
-                            settings.getSoundEvent(),
+                            settings.getSoundEvent().value(),
                             this.random,
                             this.player.getX() + g / l * m,
                             this.player.getEyeY() + h / l * m,

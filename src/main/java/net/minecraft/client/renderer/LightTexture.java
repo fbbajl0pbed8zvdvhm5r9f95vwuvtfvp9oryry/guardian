@@ -2,7 +2,6 @@ package net.minecraft.client.renderer;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.math.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -14,6 +13,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.dimension.DimensionType;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class LightTexture implements AutoCloseable {
@@ -67,20 +67,20 @@ public class LightTexture implements AutoCloseable {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    private float getDarknessGamma(float f) {
+    private float getDarknessGamma(float partialTick) {
         if (this.minecraft.player.hasEffect(MobEffects.DARKNESS)) {
             MobEffectInstance mobEffectInstance = this.minecraft.player.getEffect(MobEffects.DARKNESS);
             if (mobEffectInstance != null && mobEffectInstance.getFactorData().isPresent()) {
-                return mobEffectInstance.getFactorData().get().getFactor(this.minecraft.player, f);
+                return mobEffectInstance.getFactorData().get().getFactor(this.minecraft.player, partialTick);
             }
         }
 
         return 0.0F;
     }
 
-    private float calculateDarknessScale(LivingEntity entity, float f, float g) {
-        float h = 0.45F * f;
-        return Math.max(0.0F, Mth.cos((entity.tickCount - g) * (float) Math.PI * 0.025F) * h);
+    private float calculateDarknessScale(LivingEntity entity, float gamma, float partialTick) {
+        float f = 0.45F * gamma;
+        return Math.max(0.0F, Mth.cos((entity.tickCount - partialTick) * (float) Math.PI * 0.025F) * f);
     }
 
     public void updateLightTexture(float partialTicks) {
@@ -110,8 +110,7 @@ public class LightTexture implements AutoCloseable {
                     m = 0.0F;
                 }
 
-                Vector3f vector3f = new Vector3f(f, f, 1.0F);
-                vector3f.lerp(new Vector3f(1.0F, 1.0F, 1.0F), 0.35F);
+                Vector3f vector3f = new Vector3f(f, f, 1.0F).lerp(new Vector3f(1.0F, 1.0F, 1.0F), 0.35F);
                 float p = this.blockLightRedFlicker + 1.5F;
                 Vector3f vector3f2 = new Vector3f();
 
@@ -126,16 +125,14 @@ public class LightTexture implements AutoCloseable {
                         boolean bl = clientLevel.effects().forceBrightLightmap();
                         if (bl) {
                             vector3f2.lerp(new Vector3f(0.99F, 1.12F, 1.0F), 0.25F);
-                            vector3f2.clamp(0.0F, 1.0F);
+                            clampColor(vector3f2);
                         } else {
-                            Vector3f vector3f3 = vector3f.copy();
-                            vector3f3.mul(s);
+                            Vector3f vector3f3 = new Vector3f(vector3f).mul(s);
                             vector3f2.add(vector3f3);
                             vector3f2.lerp(new Vector3f(0.75F, 0.75F, 0.75F), 0.04F);
                             if (this.renderer.getDarkenWorldAmount(partialTicks) > 0.0F) {
                                 float x = this.renderer.getDarkenWorldAmount(partialTicks);
-                                Vector3f vector3f4 = vector3f2.copy();
-                                vector3f4.mul(0.7F, 0.6F, 0.6F);
+                                Vector3f vector3f4 = new Vector3f(vector3f2).mul(0.7F, 0.6F, 0.6F);
                                 vector3f2.lerp(vector3f4, x);
                             }
                         }
@@ -144,8 +141,7 @@ public class LightTexture implements AutoCloseable {
                             float y = Math.max(vector3f2.x(), Math.max(vector3f2.y(), vector3f2.z()));
                             if (y < 1.0F) {
                                 float z = 1.0F / y;
-                                Vector3f vector3f5 = vector3f2.copy();
-                                vector3f5.mul(z);
+                                Vector3f vector3f5 = new Vector3f(vector3f2).mul(z);
                                 vector3f2.lerp(vector3f5, m);
                             }
                         }
@@ -155,15 +151,14 @@ public class LightTexture implements AutoCloseable {
                                 vector3f2.add(-k, -k, -k);
                             }
 
-                            vector3f2.clamp(0.0F, 1.0F);
+                            clampColor(vector3f2);
                         }
 
                         float ab = this.minecraft.options.gamma().get().floatValue();
-                        Vector3f vector3f6 = vector3f2.copy();
-                        vector3f6.map(this::notGamma);
+                        Vector3f vector3f6 = new Vector3f(this.notGamma(vector3f2.x), this.notGamma(vector3f2.y), this.notGamma(vector3f2.z));
                         vector3f2.lerp(vector3f6, Math.max(0.0F, ab - j));
                         vector3f2.lerp(new Vector3f(0.75F, 0.75F, 0.75F), 0.04F);
-                        vector3f2.clamp(0.0F, 1.0F);
+                        clampColor(vector3f2);
                         vector3f2.mul(255.0F);
                         int bb = 255;
                         int cb = (int)vector3f2.x();
@@ -177,6 +172,10 @@ public class LightTexture implements AutoCloseable {
                 this.minecraft.getProfiler().pop();
             }
         }
+    }
+
+    private static void clampColor(Vector3f color) {
+        color.set(Mth.clamp(color.x, 0.0F, 1.0F), Mth.clamp(color.y, 0.0F, 1.0F), Mth.clamp(color.z, 0.0F, 1.0F));
     }
 
     private float notGamma(float value) {

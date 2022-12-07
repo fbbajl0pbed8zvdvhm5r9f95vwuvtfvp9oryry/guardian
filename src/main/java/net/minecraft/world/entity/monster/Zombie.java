@@ -77,6 +77,7 @@ public class Zombie extends Monster {
     public static final int REINFORCEMENT_ATTEMPTS = 50;
     public static final int REINFORCEMENT_RANGE_MAX = 40;
     public static final int REINFORCEMENT_RANGE_MIN = 7;
+    protected static final float BABY_EYE_HEIGHT_ADJUSTMENT = 0.81F;
     private static final float BREAK_DOOR_CHANCE = 0.1F;
     private static final Predicate<Difficulty> DOOR_BREAKING_PREDICATE = difficulty -> difficulty == Difficulty.HARD;
     private final BreakDoorGoal breakDoorGoal = new BreakDoorGoal(this, DOOR_BREAKING_PREDICATE);
@@ -426,25 +427,26 @@ public class Zombie extends Monster {
     @Override
     public boolean wasKilled(ServerLevel level, LivingEntity entity) {
         boolean bl = super.wasKilled(level, entity);
-        if ((level.getDifficulty() == Difficulty.NORMAL || level.getDifficulty() == Difficulty.HARD) && entity instanceof Villager) {
+        if ((level.getDifficulty() == Difficulty.NORMAL || level.getDifficulty() == Difficulty.HARD) && entity instanceof Villager villager) {
             if (level.getDifficulty() != Difficulty.HARD && this.random.nextBoolean()) {
                 return bl;
             }
 
-            Villager villager = (Villager)entity;
             ZombieVillager zombieVillager = villager.convertTo(EntityType.ZOMBIE_VILLAGER, false);
-            zombieVillager.finalizeSpawn(
-                level, level.getCurrentDifficultyAt(zombieVillager.blockPosition()), MobSpawnType.CONVERSION, new Zombie.ZombieGroupData(false, true), null
-            );
-            zombieVillager.setVillagerData(villager.getVillagerData());
-            zombieVillager.setGossips(villager.getGossips().store(NbtOps.INSTANCE).getValue());
-            zombieVillager.setTradeOffers(villager.getOffers().createTag());
-            zombieVillager.setVillagerXp(villager.getVillagerXp());
-            if (!this.isSilent()) {
-                level.levelEvent(null, 1026, this.blockPosition(), 0);
-            }
+            if (zombieVillager != null) {
+                zombieVillager.finalizeSpawn(
+                    level, level.getCurrentDifficultyAt(zombieVillager.blockPosition()), MobSpawnType.CONVERSION, new Zombie.ZombieGroupData(false, true), null
+                );
+                zombieVillager.setVillagerData(villager.getVillagerData());
+                zombieVillager.setGossips(villager.getGossips().store(NbtOps.INSTANCE));
+                zombieVillager.setTradeOffers(villager.getOffers().createTag());
+                zombieVillager.setVillagerXp(villager.getVillagerXp());
+                if (!this.isSilent()) {
+                    level.levelEvent(null, 1026, this.blockPosition(), 0);
+                }
 
-            bl = false;
+                bl = false;
+            }
         }
 
         return bl;
@@ -493,11 +495,13 @@ public class Zombie extends Monster {
                         }
                     } else if (randomSource.nextFloat() < 0.05) {
                         Chicken chicken2 = EntityType.CHICKEN.create(this.level);
-                        chicken2.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-                        chicken2.finalizeSpawn(level, difficulty, MobSpawnType.JOCKEY, null, null);
-                        chicken2.setChickenJockey(true);
-                        this.startRiding(chicken2);
-                        level.addFreshEntity(chicken2);
+                        if (chicken2 != null) {
+                            chicken2.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
+                            chicken2.finalizeSpawn(level, difficulty, MobSpawnType.JOCKEY, null, null);
+                            chicken2.setChickenJockey(true);
+                            this.startRiding(chicken2);
+                            level.addFreshEntity(chicken2);
+                        }
                     }
                 }
             }
@@ -586,7 +590,7 @@ public class Zombie extends Monster {
 
         @Override
         public void playBreakSound(Level level, BlockPos pos) {
-            level.playSound(null, pos, SoundEvents.TURTLE_EGG_BREAK, SoundSource.BLOCKS, 0.7F, 0.9F + level.random.nextFloat() * 0.2F);
+            level.playSound((Player)null, pos, SoundEvents.TURTLE_EGG_BREAK, SoundSource.BLOCKS, 0.7F, 0.9F + level.random.nextFloat() * 0.2F);
         }
 
         @Override

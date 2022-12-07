@@ -6,9 +6,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
-import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 
 public class RandomSpreadStructurePlacement extends StructurePlacement {
@@ -35,19 +34,19 @@ public class RandomSpreadStructurePlacement extends StructurePlacement {
     private final RandomSpreadType spreadType;
 
     public RandomSpreadStructurePlacement(
-        Vec3i vec3i,
+        Vec3i locateOffset,
         StructurePlacement.FrequencyReductionMethod frequencyReductionMethod,
-        float f,
-        int i,
-        Optional<StructurePlacement.ExclusionZone> optional,
-        int j,
-        int k,
-        RandomSpreadType randomSpreadType
+        float frequency,
+        int salt,
+        Optional<StructurePlacement.ExclusionZone> exclusionZone,
+        int spacing,
+        int separation,
+        RandomSpreadType spreadType
     ) {
-        super(vec3i, frequencyReductionMethod, f, i, optional);
-        this.spacing = j;
-        this.separation = k;
-        this.spreadType = randomSpreadType;
+        super(locateOffset, frequencyReductionMethod, frequency, salt, exclusionZone);
+        this.spacing = spacing;
+        this.separation = separation;
+        this.spreadType = spreadType;
     }
 
     public RandomSpreadStructurePlacement(int spacing, int separation, RandomSpreadType spreadType, int salt) {
@@ -66,21 +65,21 @@ public class RandomSpreadStructurePlacement extends StructurePlacement {
         return this.spreadType;
     }
 
-    public ChunkPos getPotentialStructureChunk(long l, int i, int j) {
-        int k = Math.floorDiv(i, this.spacing);
-        int m = Math.floorDiv(j, this.spacing);
+    public ChunkPos getPotentialStructureChunk(long seed, int regionX, int regionZ) {
+        int i = Math.floorDiv(regionX, this.spacing);
+        int j = Math.floorDiv(regionZ, this.spacing);
         WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(0L));
-        worldgenRandom.setLargeFeatureWithSalt(l, k, m, this.salt());
-        int n = this.spacing - this.separation;
-        int o = this.spreadType.evaluate(worldgenRandom, n);
-        int p = this.spreadType.evaluate(worldgenRandom, n);
-        return new ChunkPos(k * this.spacing + o, m * this.spacing + p);
+        worldgenRandom.setLargeFeatureWithSalt(seed, i, j, this.salt());
+        int k = this.spacing - this.separation;
+        int l = this.spreadType.evaluate(worldgenRandom, k);
+        int m = this.spreadType.evaluate(worldgenRandom, k);
+        return new ChunkPos(i * this.spacing + l, j * this.spacing + m);
     }
 
     @Override
-    protected boolean isPlacementChunk(ChunkGenerator generator, RandomState randomState, long seed, int x, int y) {
-        ChunkPos chunkPos = this.getPotentialStructureChunk(seed, x, y);
-        return chunkPos.x == x && chunkPos.z == y;
+    protected boolean isPlacementChunk(ChunkGeneratorStructureState structureState, int x, int z) {
+        ChunkPos chunkPos = this.getPotentialStructureChunk(structureState.getLevelSeed(), x, z);
+        return chunkPos.x == x && chunkPos.z == z;
     }
 
     @Override

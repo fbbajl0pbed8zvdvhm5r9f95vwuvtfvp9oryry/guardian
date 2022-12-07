@@ -3,6 +3,7 @@ package net.minecraft.world.level.entity;
 import java.util.UUID;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
+import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.world.phys.AABB;
 
 public interface LevelEntityGetter<T extends EntityAccess> {
@@ -14,10 +15,10 @@ public interface LevelEntityGetter<T extends EntityAccess> {
 
     Iterable<T> getAll();
 
-    <U extends T> void get(EntityTypeTest<T, U> test, Consumer<U> consumer);
+    <U extends T> void get(EntityTypeTest<T, U> test, AbortableIterationConsumer<U> consumer);
 
     void get(AABB boundingBox, Consumer<T> consumer);
 
-    <U extends T> void get(EntityTypeTest<T, U> test, AABB bounds, Consumer<U> consumer);
+    <U extends T> void get(EntityTypeTest<T, U> test, AABB bounds, AbortableIterationConsumer<U> consumer);
 }
 

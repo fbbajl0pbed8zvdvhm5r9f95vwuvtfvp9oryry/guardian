@@ -137,14 +137,14 @@ public class ChunkPalettedStorageFix extends DataFix {
         super(outputSchema, changesType);
     }
 
-    private static void mapSkull(Map<String, Dynamic<?>> map, int i, String string, String string2) {
-        map.put(i + "north", BlockStateData.parse("{Name:'minecraft:" + string + "_wall_" + string2 + "',Properties:{facing:'north'}}"));
-        map.put(i + "east", BlockStateData.parse("{Name:'minecraft:" + string + "_wall_" + string2 + "',Properties:{facing:'east'}}"));
-        map.put(i + "south", BlockStateData.parse("{Name:'minecraft:" + string + "_wall_" + string2 + "',Properties:{facing:'south'}}"));
-        map.put(i + "west", BlockStateData.parse("{Name:'minecraft:" + string + "_wall_" + string2 + "',Properties:{facing:'west'}}"));
+    private static void mapSkull(Map<String, Dynamic<?>> map, int i, String wallId, String string) {
+        map.put(i + "north", BlockStateData.parse("{Name:'minecraft:" + wallId + "_wall_" + string + "',Properties:{facing:'north'}}"));
+        map.put(i + "east", BlockStateData.parse("{Name:'minecraft:" + wallId + "_wall_" + string + "',Properties:{facing:'east'}}"));
+        map.put(i + "south", BlockStateData.parse("{Name:'minecraft:" + wallId + "_wall_" + string + "',Properties:{facing:'south'}}"));
+        map.put(i + "west", BlockStateData.parse("{Name:'minecraft:" + wallId + "_wall_" + string + "',Properties:{facing:'west'}}"));
 
         for (int j = 0; j < 16; j++) {
-            map.put("" + i + j, BlockStateData.parse("{Name:'minecraft:" + string + "_" + string2 + "',Properties:{rotation:'" + j + "'}}"));
+            map.put("" + i + j, BlockStateData.parse("{Name:'minecraft:" + wallId + "_" + string + "',Properties:{rotation:'" + j + "'}}"));
         }
     }
 
@@ -401,8 +401,8 @@ public class ChunkPalettedStorageFix extends DataFix {
         return dynamic.get("Name").asString("");
     }
 
-    public static String getProperty(Dynamic<?> dynamic, String string) {
-        return dynamic.get("Properties").get(string).asString("");
+    public static String getProperty(Dynamic<?> dynamic, String key) {
+        return dynamic.get("Properties").get(key).asString("");
     }
 
     public static int idFor(CrudeIncrementalIntIdentityHashBiMap<Dynamic<?>> crudeIncrementalIntIdentityHashBiMap, Dynamic<?> dynamic) {
@@ -428,27 +428,27 @@ public class ChunkPalettedStorageFix extends DataFix {
         return this.writeFixAndRead("ChunkPalettedStorageFix", type, type2, this::fix);
     }
 
-    public static int getSideMask(boolean bl, boolean bl2, boolean bl3, boolean bl4) {
+    public static int getSideMask(boolean west, boolean east, boolean north, boolean south) {
         int i = 0;
-        if (bl3) {
-            if (bl2) {
+        if (north) {
+            if (east) {
                 i |= 2;
-            } else if (bl) {
+            } else if (west) {
                 i |= 128;
             } else {
                 i |= 1;
             }
-        } else if (bl4) {
-            if (bl) {
+        } else if (south) {
+            if (west) {
                 i |= 32;
-            } else if (bl2) {
+            } else if (east) {
                 i |= 8;
             } else {
                 i |= 16;
             }
-        } else if (bl2) {
+        } else if (east) {
             i |= 4;
-        } else if (bl) {
+        } else if (west) {
             i |= 64;
         }
 

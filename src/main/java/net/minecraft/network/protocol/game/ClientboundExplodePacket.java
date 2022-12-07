@@ -37,9 +37,9 @@ public class ClientboundExplodePacket implements Packet<ClientGamePacketListener
     }
 
     public ClientboundExplodePacket(FriendlyByteBuf buffer) {
-        this.x = buffer.readFloat();
-        this.y = buffer.readFloat();
-        this.z = buffer.readFloat();
+        this.x = buffer.readDouble();
+        this.y = buffer.readDouble();
+        this.z = buffer.readDouble();
         this.power = buffer.readFloat();
         int i = Mth.floor(this.x);
         int j = Mth.floor(this.y);
@@ -60,9 +60,9 @@ public class ClientboundExplodePacket implements Packet<ClientGamePacketListener
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeFloat((float)this.x);
-        buffer.writeFloat((float)this.y);
-        buffer.writeFloat((float)this.z);
+        buffer.writeDouble(this.x);
+        buffer.writeDouble(this.y);
+        buffer.writeDouble(this.z);
         buffer.writeFloat(this.power);
         int i = Mth.floor(this.x);
         int j = Mth.floor(this.y);

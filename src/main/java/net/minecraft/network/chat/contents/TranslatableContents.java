@@ -93,9 +93,7 @@ public class TranslatableContents implements ComponentContents {
 
                     String string4 = matcher.group(1);
                     int m = string4 != null ? Integer.parseInt(string4) - 1 : i++;
-                    if (m < this.args.length) {
-                        consumer.accept(this.getArgument(m));
-                    }
+                    consumer.accept(this.getArgument(m));
                 }
 
                 j = l;
@@ -115,8 +113,10 @@ public class TranslatableContents implements ComponentContents {
     }
 
     private FormattedText getArgument(int index) {
-        if (index >= this.args.length) {
+        if (index < 0) {
             throw new TranslatableFormatException(this, index);
+        } else if (index >= this.args.length) {
+            return Component.EMPTY;
         } else {
             Object object = this.args[index];
             if (object instanceof Component) {

@@ -58,13 +58,13 @@ public class RuinedPortalStructure extends Structure {
             .apply(instance, RuinedPortalStructure::new)
     );
 
-    public RuinedPortalStructure(Structure.StructureSettings structureSettings, List<RuinedPortalStructure.Setup> list) {
-        super(structureSettings);
-        this.setups = list;
+    public RuinedPortalStructure(Structure.StructureSettings settings, List<RuinedPortalStructure.Setup> setups) {
+        super(settings);
+        this.setups = setups;
     }
 
-    public RuinedPortalStructure(Structure.StructureSettings structureSettings, RuinedPortalStructure.Setup setup) {
-        this(structureSettings, List.of(setup));
+    public RuinedPortalStructure(Structure.StructureSettings settings, RuinedPortalStructure.Setup setup) {
+        this(settings, List.of(setup));
     }
 
     @Override
@@ -163,56 +163,56 @@ public class RuinedPortalStructure extends Structure {
         );
     }
 
-    private static boolean sample(WorldgenRandom worldgenRandom, float f) {
-        if (f == 0.0F) {
+    private static boolean sample(WorldgenRandom random, float threshold) {
+        if (threshold == 0.0F) {
             return false;
         } else {
-            return f == 1.0F ? true : worldgenRandom.nextFloat() < f;
+            return threshold == 1.0F ? true : random.nextFloat() < threshold;
         }
     }
 
-    private static boolean isCold(BlockPos blockPos, Holder<Biome> holder) {
-        return holder.value().coldEnoughToSnow(blockPos);
+    private static boolean isCold(BlockPos pos, Holder<Biome> biome) {
+        return biome.value().coldEnoughToSnow(pos);
     }
 
     private static int findSuitableY(
-        RandomSource randomSource,
+        RandomSource random,
         ChunkGenerator chunkGenerator,
         RuinedPortalPiece.VerticalPlacement verticalPlacement,
-        boolean bl,
-        int i,
-        int j,
-        BoundingBox boundingBox,
+        boolean airPocket,
+        int height,
+        int blockCountY,
+        BoundingBox box,
         LevelHeightAccessor levelHeightAccessor,
         RandomState randomState
     ) {
-        int k = levelHeightAccessor.getMinBuildHeight() + 15;
-        int l;
+        int i = levelHeightAccessor.getMinBuildHeight() + 15;
+        int j;
         if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.IN_NETHER) {
-            if (bl) {
-                l = Mth.randomBetweenInclusive(randomSource, 32, 100);
-            } else if (randomSource.nextFloat() < 0.5F) {
-                l = Mth.randomBetweenInclusive(randomSource, 27, 29);
+            if (airPocket) {
+                j = Mth.randomBetweenInclusive(random, 32, 100);
+            } else if (random.nextFloat() < 0.5F) {
+                j = Mth.randomBetweenInclusive(random, 27, 29);
             } else {
-                l = Mth.randomBetweenInclusive(randomSource, 29, 100);
+                j = Mth.randomBetweenInclusive(random, 29, 100);
             }
         } else if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.IN_MOUNTAIN) {
-            int o = i - j;
-            l = getRandomWithinInterval(randomSource, 70, o);
+            int m = height - blockCountY;
+            j = getRandomWithinInterval(random, 70, m);
         } else if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.UNDERGROUND) {
-            int q = i - j;
-            l = getRandomWithinInterval(randomSource, k, q);
+            int o = height - blockCountY;
+            j = getRandomWithinInterval(random, i, o);
         } else if (verticalPlacement == RuinedPortalPiece.VerticalPlacement.PARTLY_BURIED) {
-            l = i - j + Mth.randomBetweenInclusive(randomSource, 2, 8);
+            j = height - blockCountY + Mth.randomBetweenInclusive(random, 2, 8);
         } else {
-            l = i;
+            j = height;
         }
 
         List<BlockPos> list = ImmutableList.of(
-            new BlockPos(boundingBox.minX(), 0, boundingBox.minZ()),
-            new BlockPos(boundingBox.maxX(), 0, boundingBox.minZ()),
-            new BlockPos(boundingBox.minX(), 0, boundingBox.maxZ()),
-            new BlockPos(boundingBox.maxX(), 0, boundingBox.maxZ())
+            new BlockPos(box.minX(), 0, box.minZ()),
+            new BlockPos(box.maxX(), 0, box.minZ()),
+            new BlockPos(box.minX(), 0, box.maxZ()),
+            new BlockPos(box.maxX(), 0, box.maxZ())
         );
         List<NoiseColumn> list2 = list.stream()
             .map(blockPos -> chunkGenerator.getBaseColumn(blockPos.getX(), blockPos.getZ(), levelHeightAccessor, randomState))
@@ -221,23 +221,23 @@ public class RuinedPortalStructure extends Structure {
             ? Heightmap.Types.OCEAN_FLOOR_WG
             : Heightmap.Types.WORLD_SURFACE_WG;
 
-        int u;
-        for (u = l; u > k; u--) {
-            int v = 0;
+        int s;
+        for (s = j; s > i; s--) {
+            int t = 0;
 
             for (NoiseColumn noiseColumn : list2) {
-                BlockState blockState = noiseColumn.getBlock(u);
-                if (types.isOpaque().test(blockState) && ++v == 3) {
-                    return u;
+                BlockState blockState = noiseColumn.getBlock(s);
+                if (types.isOpaque().test(blockState) && ++t == 3) {
+                    return s;
                 }
             }
         }
 
-        return u;
+        return s;
     }
 
-    private static int getRandomWithinInterval(RandomSource randomSource, int i, int j) {
-        return i < j ? Mth.randomBetweenInclusive(randomSource, i, j) : j;
+    private static int getRandomWithinInterval(RandomSource random, int min, int max) {
+        return min < max ? Mth.randomBetweenInclusive(random, min, max) : max;
     }
 
     @Override

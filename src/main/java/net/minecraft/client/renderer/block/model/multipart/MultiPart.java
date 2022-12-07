@@ -7,7 +7,6 @@ import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
-import com.mojang.datafixers.util.Pair;
 import java.lang.reflect.Type;
 import java.util.Collection;
 import java.util.List;
@@ -23,7 +22,7 @@ import net.minecraft.client.renderer.block.model.MultiVariant;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.Material;
-import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.MultiPartBakedModel;
 import net.minecraft.client.resources.model.UnbakedModel;
@@ -78,20 +77,17 @@ public class MultiPart implements UnbakedModel {
     }
 
     @Override
-    public Collection<Material> getMaterials(Function<ResourceLocation, UnbakedModel> modelGetter, Set<Pair<String, String>> missingTextureErrors) {
-        return this.getSelectors()
-            .stream()
-            .flatMap(selector -> selector.getVariant().getMaterials(modelGetter, missingTextureErrors).stream())
-            .collect(Collectors.toSet());
+    public void resolveParents(Function<ResourceLocation, UnbakedModel> function) {
+        this.getSelectors().forEach(selector -> selector.getVariant().resolveParents(function));
     }
 
     @Nullable
     @Override
-    public BakedModel bake(ModelBakery modelBakery, Function<Material, TextureAtlasSprite> spriteGetter, ModelState transform, ResourceLocation location) {
+    public BakedModel bake(ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState state, ResourceLocation location) {
         MultiPartBakedModel.Builder builder = new MultiPartBakedModel.Builder();
 
         for (Selector selector : this.getSelectors()) {
-            BakedModel bakedModel = selector.getVariant().bake(modelBakery, spriteGetter, transform, location);
+            BakedModel bakedModel = selector.getVariant().bake(baker, spriteGetter, state, location);
             if (bakedModel != null) {
                 builder.add(selector.getPredicate(this.definition), bakedModel);
             }

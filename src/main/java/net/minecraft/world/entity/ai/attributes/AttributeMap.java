@@ -11,7 +11,8 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
-import net.minecraft.core.Registry;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
@@ -46,13 +47,26 @@ public class AttributeMap {
         return this.attributes.computeIfAbsent(attribute, attributeIn -> this.supplier.createInstance(this::onAttributeModified, attributeIn));
     }
 
+    @Nullable
+    public AttributeInstance getInstance(Holder<Attribute> holder) {
+        return this.getInstance(holder.value());
+    }
+
     public boolean hasAttribute(Attribute attribute) {
         return this.attributes.get(attribute) != null || this.supplier.hasAttribute(attribute);
+    }
+
+    public boolean hasAttribute(Holder<Attribute> holder) {
+        return this.hasAttribute(holder.value());
     }
 
     public boolean hasModifier(Attribute attribute, UUID uuid) {
         AttributeInstance attributeInstance = this.attributes.get(attribute);
         return attributeInstance != null ? attributeInstance.getModifier(uuid) != null : this.supplier.hasModifier(attribute, uuid);
+    }
+
+    public boolean hasModifier(Holder<Attribute> holder, UUID uUID) {
+        return this.hasModifier(holder.value(), uUID);
     }
 
     public double getValue(Attribute attribute) {
@@ -68,6 +82,10 @@ public class AttributeMap {
     public double getModifierValue(Attribute attribute, UUID uuid) {
         AttributeInstance attributeInstance = this.attributes.get(attribute);
         return attributeInstance != null ? attributeInstance.getModifier(uuid).getAmount() : this.supplier.getModifierValue(attribute, uuid);
+    }
+
+    public double getModifierValue(Holder<Attribute> holder, UUID uUID) {
+        return this.getModifierValue(holder.value(), uUID);
     }
 
     public void removeAttributeModifiers(Multimap<Attribute, AttributeModifier> map) {
@@ -112,7 +130,7 @@ public class AttributeMap {
         for (int i = 0; i < nbt.size(); i++) {
             CompoundTag compoundTag = nbt.getCompound(i);
             String string = compoundTag.getString("Name");
-            Util.ifElse(Registry.ATTRIBUTE.getOptional(ResourceLocation.tryParse(string)), attribute -> {
+            Util.ifElse(BuiltInRegistries.ATTRIBUTE.getOptional(ResourceLocation.tryParse(string)), attribute -> {
                 AttributeInstance attributeInstance = this.getInstance(attribute);
                 if (attributeInstance != null) {
                     attributeInstance.load(compoundTag);

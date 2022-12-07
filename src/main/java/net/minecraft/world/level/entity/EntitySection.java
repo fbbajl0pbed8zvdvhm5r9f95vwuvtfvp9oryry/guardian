@@ -2,8 +2,8 @@ package net.minecraft.world.level.entity;
 
 import com.mojang.logging.LogUtils;
 import java.util.Collection;
-import java.util.function.Consumer;
 import java.util.stream.Stream;
+import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.util.ClassInstanceMultiMap;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.phys.AABB;
@@ -27,24 +27,32 @@ public class EntitySection<T extends EntityAccess> {
         return this.storage.remove(entity);
     }
 
-    public void getEntities(AABB bounds, Consumer<T> consumer) {
+    public AbortableIterationConsumer.Continuation getEntities(AABB bounds, AbortableIterationConsumer<T> consumer) {
         for (T entityAccess : this.storage) {
-            if (entityAccess.getBoundingBox().intersects(bounds)) {
-                consumer.accept(entityAccess);
+            if (entityAccess.getBoundingBox().intersects(bounds) && consumer.accept(entityAccess).shouldAbort()) {
+                return AbortableIterationConsumer.Continuation.ABORT;
             }
         }
+
+        return AbortableIterationConsumer.Continuation.CONTINUE;
     }
 
-    public <U extends T> void getEntities(EntityTypeTest<T, U> test, AABB bounds, Consumer<? super U> consumer) {
+    public <U extends T> AbortableIterationConsumer.Continuation getEntities(
+        EntityTypeTest<T, U> test, AABB bounds, AbortableIterationConsumer<? super U> consumer
+    ) {
         Collection<? extends T> collection = this.storage.find(test.getBaseClass());
-        if (!collection.isEmpty()) {
-            for (T entityAccess : collection) {
-                U entityAccess2 = (U)test.tryCast(entityAccess);
-                if (entityAccess2 != null && entityAccess.getBoundingBox().intersects(bounds)) {
-                    consumer.accept(entityAccess2);
-                }
+        if (collection.isEmpty()) {
+            return AbortableIterationConsumer.Continuation.CONTINUE;
+        }
+
+        for (T entityAccess : collection) {
+            U entityAccess2 = (U)test.tryCast(entityAccess);
+            if (entityAccess2 != null && entityAccess.getBoundingBox().intersects(bounds) && consumer.accept(entityAccess2).shouldAbort()) {
+                return AbortableIterationConsumer.Continuation.ABORT;
             }
         }
+
+        return AbortableIterationConsumer.Continuation.CONTINUE;
     }
 
     public boolean isEmpty() {

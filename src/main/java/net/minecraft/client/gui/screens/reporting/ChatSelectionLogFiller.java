@@ -1,94 +1,85 @@
 package net.minecraft.client.gui.screens.reporting;
 
-import java.util.List;
-import java.util.Objects;
-import java.util.OptionalInt;
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.chat.ChatLog;
+import net.minecraft.client.multiplayer.chat.LoggedChatEvent;
 import net.minecraft.client.multiplayer.chat.LoggedChatMessage;
+import net.minecraft.client.multiplayer.chat.report.ChatReportContextBuilder;
+import net.minecraft.client.multiplayer.chat.report.ReportingContext;
 import net.minecraft.network.chat.Component;
-import org.jetbrains.annotations.Nullable;
+import net.minecraft.network.chat.PlayerChatMessage;
+import net.minecraft.network.chat.SignedMessageLink;
 
 @Environment(EnvType.CLIENT)
-public class ChatSelectionLogFiller<T extends LoggedChatMessage> {
-    private static final int CONTEXT_FOLDED_SIZE = 4;
+public class ChatSelectionLogFiller {
     private final ChatLog log;
-    private final Predicate<T> canReport;
-    private int nextMessageId;
-    final Class<T> tClass;
+    private final ChatReportContextBuilder contextBuilder;
+    private final Predicate<LoggedChatMessage.Player> canReport;
+    @Nullable
+    private SignedMessageLink previousLink = null;
+    private int eventId;
+    private int missedCount;
+    @Nullable
+    private PlayerChatMessage lastMessage;
 
-    public ChatSelectionLogFiller(ChatLog log, Predicate<T> canReport, Class<T> tClass) {
-        this.log = log;
+    public ChatSelectionLogFiller(ReportingContext reportingContext, Predicate<LoggedChatMessage.Player> canReport) {
+        this.log = reportingContext.chatLog();
+        this.contextBuilder = new ChatReportContextBuilder(reportingContext.sender().reportLimits().leadingContextMessageCount());
         this.canReport = canReport;
-        this.nextMessageId = log.newest();
-        this.tClass = tClass;
+        this.eventId = this.log.end();
     }
 
-    public void fillNextPage(int maxVisibleEntries, ChatSelectionLogFiller.Output<T> output) {
+    public void fillNextPage(int maxVisibleEntries, ChatSelectionLogFiller.Output output) {
         int i = 0;
 
         while (i < maxVisibleEntries) {
-            ChatLogSegmenter.Results<T> results = this.nextSegment();
-            if (results == null) {
+            LoggedChatEvent loggedChatEvent = this.log.lookup(this.eventId);
+            if (loggedChatEvent == null) {
                 break;
             }
 
-            if (results.type().foldable()) {
-                i += this.addFoldedMessagesTo(results.messages(), output);
-            } else {
-                output.acceptMessages(results.messages());
-                i += results.messages().size();
+            int j = this.eventId--;
+            if (loggedChatEvent instanceof LoggedChatMessage.Player player && !player.message().equals(this.lastMessage)) {
+                if (this.acceptMessage(output, player)) {
+                    if (this.missedCount > 0) {
+                        output.acceptDivider(Component.translatable("gui.chatSelection.fold", this.missedCount));
+                        this.missedCount = 0;
+                    }
+
+                    output.acceptMessage(j, player);
+                    i++;
+                } else {
+                    this.missedCount++;
+                }
+
+                this.lastMessage = player.message();
             }
         }
     }
 
-    private int addFoldedMessagesTo(List<ChatLog.Entry<T>> entries, ChatSelectionLogFiller.Output<T> output) {
-        int i = 8;
-        if (entries.size() > 8) {
-            int j = entries.size() - 8;
-            output.acceptMessages(entries.subList(0, 4));
-            output.acceptDivider(Component.translatable("gui.chatSelection.fold", j));
-            output.acceptMessages(entries.subList(entries.size() - 4, entries.size()));
-            return 9;
+    private boolean acceptMessage(ChatSelectionLogFiller.Output output, LoggedChatMessage.Player player) {
+        PlayerChatMessage playerChatMessage = player.message();
+        boolean bl = this.contextBuilder.acceptContext(playerChatMessage);
+        if (this.canReport.test(player)) {
+            this.contextBuilder.trackContext(playerChatMessage);
+            if (this.previousLink != null && !this.previousLink.isDescendantOf(playerChatMessage.link())) {
+                output.acceptDivider(Component.translatable("gui.chatSelection.join", player.profile().getName()).withStyle(ChatFormatting.YELLOW));
+            }
+
+            this.previousLink = playerChatMessage.link();
+            return true;
         } else {
-            output.acceptMessages(entries);
-            return entries.size();
+            return bl;
         }
-    }
-
-    @Nullable
-    private ChatLogSegmenter.Results<T> nextSegment() {
-        ChatLogSegmenter<T> chatLogSegmenter = new ChatLogSegmenter<>(entry -> this.getMessageType(entry.event()));
-        OptionalInt optionalInt = this.log
-            .selectBefore(this.nextMessageId)
-            .entries()
-            .map(entry -> entry.tryCast(this.tClass))
-            .filter(Objects::nonNull)
-            .takeWhile(chatLogSegmenter::accept)
-            .mapToInt(ChatLog.Entry::id)
-            .reduce((i, j) -> j);
-        if (optionalInt.isPresent()) {
-            this.nextMessageId = this.log.before(optionalInt.getAsInt());
-        }
-
-        return chatLogSegmenter.build();
-    }
-
-    private ChatLogSegmenter.MessageType getMessageType(T loggedChatMessage) {
-        return this.canReport.test(loggedChatMessage) ? ChatLogSegmenter.MessageType.REPORTABLE : ChatLogSegmenter.MessageType.CONTEXT;
     }
 
     @Environment(EnvType.CLIENT)
-    public interface Output<T extends LoggedChatMessage> {
-        default void acceptMessages(Iterable<ChatLog.Entry<T>> entries) {
-            for (ChatLog.Entry<T> entry : entries) {
-                this.acceptMessage(entry.id(), entry.event());
-            }
-        }
-
-        void acceptMessage(int chatId, T loggedChatMessage);
+    public interface Output {
+        void acceptMessage(int chatId, LoggedChatMessage.Player playerMessage);
 
         void acceptDivider(Component text);
     }

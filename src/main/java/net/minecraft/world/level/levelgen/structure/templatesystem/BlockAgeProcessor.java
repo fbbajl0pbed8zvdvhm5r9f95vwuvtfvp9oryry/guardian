@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.structure.templatesystem;
 
 import com.mojang.serialization.Codec;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -105,7 +106,7 @@ public class BlockAgeProcessor extends StructureProcessor {
     private static BlockState getRandomFacingStairs(RandomSource random, Block stairsBlock) {
         return stairsBlock.defaultBlockState()
             .setValue(StairBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random))
-            .setValue(StairBlock.HALF, Half.values()[random.nextInt(Half.values().length)]);
+            .setValue(StairBlock.HALF, Util.getRandom(Half.values(), random));
     }
 
     private BlockState getRandomBlock(RandomSource random, BlockState[] normalStates, BlockState[] mossyStates) {

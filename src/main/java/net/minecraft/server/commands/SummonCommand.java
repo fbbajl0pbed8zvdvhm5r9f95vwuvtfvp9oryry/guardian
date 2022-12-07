@@ -3,16 +3,18 @@ package net.minecraft.server.commands;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.CompoundTagArgument;
-import net.minecraft.commands.arguments.EntitySummonArgument;
+import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -26,17 +28,17 @@ public class SummonCommand {
     private static final SimpleCommandExceptionType ERROR_DUPLICATE_UUID = new SimpleCommandExceptionType(Component.translatable("commands.summon.failed.uuid"));
     private static final SimpleCommandExceptionType INVALID_POSITION = new SimpleCommandExceptionType(Component.translatable("commands.summon.invalidPosition"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("summon")
                 .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
                 .then(
-                    Commands.argument("entity", EntitySummonArgument.id())
+                    Commands.argument("entity", ResourceArgument.resource(context, Registries.ENTITY_TYPE))
                         .suggests(SuggestionProviders.SUMMONABLE_ENTITIES)
                         .executes(
                             commandContext -> spawnEntity(
                                 commandContext.getSource(),
-                                EntitySummonArgument.getSummonableEntity(commandContext, "entity"),
+                                ResourceArgument.getSummonableEntityType(commandContext, "entity"),
                                 commandContext.getSource().getPosition(),
                                 new CompoundTag(),
                                 true
@@ -47,7 +49,7 @@ public class SummonCommand {
                                 .executes(
                                     commandContext -> spawnEntity(
                                         commandContext.getSource(),
-                                        EntitySummonArgument.getSummonableEntity(commandContext, "entity"),
+                                        ResourceArgument.getSummonableEntityType(commandContext, "entity"),
                                         Vec3Argument.getVec3(commandContext, "pos"),
                                         new CompoundTag(),
                                         true
@@ -58,7 +60,7 @@ public class SummonCommand {
                                         .executes(
                                             commandContext -> spawnEntity(
                                                 commandContext.getSource(),
-                                                EntitySummonArgument.getSummonableEntity(commandContext, "entity"),
+                                                ResourceArgument.getSummonableEntityType(commandContext, "entity"),
                                                 Vec3Argument.getVec3(commandContext, "pos"),
                                                 CompoundTagArgument.getCompoundTag(commandContext, "nbt"),
                                                 false
@@ -70,14 +72,14 @@ public class SummonCommand {
         );
     }
 
-    private static int spawnEntity(CommandSourceStack source, ResourceLocation type, Vec3 pos, CompoundTag nbt, boolean randomizeProperties) throws CommandSyntaxException {
+    private static int spawnEntity(CommandSourceStack source, Holder.Reference<EntityType<?>> type, Vec3 pos, CompoundTag tag, boolean randomizeProperties) throws CommandSyntaxException {
         BlockPos blockPos = new BlockPos(pos);
         if (!Level.isInSpawnableBounds(blockPos)) {
             throw INVALID_POSITION.create();
         }
 
-        CompoundTag compoundTag = nbt.copy();
-        compoundTag.putString("id", type.toString());
+        CompoundTag compoundTag = tag.copy();
+        compoundTag.putString("id", type.key().location().toString());
         ServerLevel serverLevel = source.getLevel();
         Entity entity = EntityType.loadEntityRecursive(compoundTag, serverLevel, entityx -> {
             entityx.moveTo(pos.x, pos.y, pos.z, entityx.getYRot(), entityx.getXRot());

@@ -5,6 +5,7 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -18,8 +19,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * @param requestedItems Defines items villagers of this profession can pick up and use.
  * @param secondaryPoi World blocks this profession interacts with.
+ * @param requestedItems Defines items villagers of this profession can pick up and use.
  */
 public record VillagerProfession(
     String name,
@@ -82,7 +83,7 @@ public record VillagerProfession(
         @Nullable SoundEvent workSound
     ) {
         return Registry.register(
-            Registry.VILLAGER_PROFESSION,
+            BuiltInRegistries.VILLAGER_PROFESSION,
             new ResourceLocation(name),
             new VillagerProfession(name, heldJobSite, acquirableJobSites, requestedItems, secondaryPoi, workSound)
         );

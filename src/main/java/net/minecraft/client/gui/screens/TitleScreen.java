@@ -6,13 +6,12 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import com.mojang.realmsclient.RealmsMainScreen;
 import com.mojang.realmsclient.gui.screens.RealmsNotificationsScreen;
 import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
-import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -25,6 +24,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.PlainTextButton;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
@@ -35,13 +35,13 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.PanoramaRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.language.I18n;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
@@ -150,16 +150,13 @@ public class TitleScreen extends Screen {
             )
         );
         this.addRenderableWidget(
-            new Button(
-                this.width / 2 - 100,
-                l + 72 + 12,
-                98,
-                20,
-                Component.translatable("menu.options"),
-                button -> this.minecraft.setScreen(new OptionsScreen(this, this.minecraft.options))
-            )
+            Button.builder(Component.translatable("menu.options"), button -> this.minecraft.setScreen(new OptionsScreen(this, this.minecraft.options)))
+                .bounds(this.width / 2 - 100, l + 72 + 12, 98, 20)
+                .build()
         );
-        this.addRenderableWidget(new Button(this.width / 2 + 2, l + 72 + 12, 98, 20, Component.translatable("menu.quit"), button -> this.minecraft.stop()));
+        this.addRenderableWidget(
+            Button.builder(Component.translatable("menu.quit"), button -> this.minecraft.stop()).bounds(this.width / 2 + 2, l + 72 + 12, 98, 20).build()
+        );
         this.addRenderableWidget(
             new ImageButton(
                 this.width / 2 + 104,
@@ -202,35 +199,22 @@ public class TitleScreen extends Screen {
      */
     private void createNormalMenuOptions(int y, int rowHeight) {
         this.addRenderableWidget(
-            new Button(
-                this.width / 2 - 100, y, 200, 20, Component.translatable("menu.singleplayer"), button -> this.minecraft.setScreen(new SelectWorldScreen(this))
-            )
+            Button.builder(Component.translatable("menu.singleplayer"), button -> this.minecraft.setScreen(new SelectWorldScreen(this)))
+                .bounds(this.width / 2 - 100, y, 200, 20)
+                .build()
         );
-        final Component component = this.getMultiplayerDisabledReason();
+        Component component = this.getMultiplayerDisabledReason();
         boolean bl = component == null;
-        Button.OnTooltip onTooltip = component == null
-            ? Button.NO_TOOLTIP
-            : new Button.OnTooltip() {
-                @Override
-                public void onTooltip(Button button, PoseStack poseStack, int mouseX, int mouseY) {
-                    TitleScreen.this.renderTooltip(
-                        poseStack, TitleScreen.this.minecraft.font.split(component, Math.max(TitleScreen.this.width / 2 - 43, 170)), mouseX, mouseY
-                    );
-                }
-
-                @Override
-                public void narrateTooltip(Consumer<Component> contents) {
-                    contents.accept(component);
-                }
-            };
-        this.addRenderableWidget(new Button(this.width / 2 - 100, y + rowHeight * 1, 200, 20, Component.translatable("menu.multiplayer"), button -> {
+        Tooltip tooltip = component != null ? Tooltip.create(component) : null;
+        this.addRenderableWidget(Button.builder(Component.translatable("menu.multiplayer"), button -> {
             Screen screen = this.minecraft.options.skipMultiplayerWarning ? new JoinMultiplayerScreen(this) : new SafetyScreen(this);
             this.minecraft.setScreen(screen);
-        }, onTooltip)).active = bl;
+        }).bounds(this.width / 2 - 100, y + rowHeight * 1, 200, 20).tooltip(tooltip).build()).active = bl;
         this.addRenderableWidget(
-                new Button(
-                    this.width / 2 - 100, y + rowHeight * 2, 200, 20, Component.translatable("menu.online"), button -> this.realmsButtonClicked(), onTooltip
-                )
+                Button.builder(Component.translatable("menu.online"), button -> this.realmsButtonClicked())
+                    .bounds(this.width / 2 - 100, y + rowHeight * 2, 200, 20)
+                    .tooltip(tooltip)
+                    .build()
             )
             .active = bl;
     }
@@ -257,54 +241,51 @@ public class TitleScreen extends Screen {
     private void createDemoMenuOptions(int y, int rowHeight) {
         boolean bl = this.checkDemoWorldPresence();
         this.addRenderableWidget(
-            new Button(
-                this.width / 2 - 100,
-                y,
-                200,
-                20,
-                Component.translatable("menu.playdemo"),
-                button -> {
-                    if (bl) {
-                        this.minecraft.createWorldOpenFlows().loadLevel(this, "Demo_World");
-                    } else {
-                        RegistryAccess registryAccess = RegistryAccess.builtinCopy().freeze();
-                        this.minecraft
-                            .createWorldOpenFlows()
-                            .createFreshLevel("Demo_World", MinecraftServer.DEMO_SETTINGS, registryAccess, WorldPresets.demoSettings(registryAccess));
-                    }
-                }
-            )
-        );
-        this.resetDemoButton = this.addRenderableWidget(
-            new Button(
-                this.width / 2 - 100,
-                y + rowHeight * 1,
-                200,
-                20,
-                Component.translatable("menu.resetdemo"),
-                button -> {
-                    LevelStorageSource levelStorageSource = this.minecraft.getLevelSource();
-
-                    try (LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.createAccess("Demo_World")) {
-                        LevelSummary levelSummary = levelStorageAccess.getSummary();
-                        if (levelSummary != null) {
+            Button.builder(
+                    Component.translatable("menu.playdemo"),
+                    button -> {
+                        if (bl) {
+                            this.minecraft.createWorldOpenFlows().loadLevel(this, "Demo_World");
+                        } else {
                             this.minecraft
-                                .setScreen(
-                                    new ConfirmScreen(
-                                        this::confirmDemo,
-                                        Component.translatable("selectWorld.deleteQuestion"),
-                                        Component.translatable("selectWorld.deleteWarning", levelSummary.getLevelName()),
-                                        Component.translatable("selectWorld.deleteButton"),
-                                        CommonComponents.GUI_CANCEL
-                                    )
+                                .createWorldOpenFlows()
+                                .createFreshLevel(
+                                    "Demo_World", MinecraftServer.DEMO_SETTINGS, WorldOptions.DEMO_OPTIONS, WorldPresets::createNormalWorldDimensions
                                 );
                         }
-                    } catch (IOException iOException) {
-                        SystemToast.onWorldAccessFailure(this.minecraft, "Demo_World");
-                        LOGGER.warn("Failed to access demo world", iOException);
                     }
-                }
-            )
+                )
+                .bounds(this.width / 2 - 100, y, 200, 20)
+                .build()
+        );
+        this.resetDemoButton = this.addRenderableWidget(
+            Button.builder(
+                    Component.translatable("menu.resetdemo"),
+                    button -> {
+                        LevelStorageSource levelStorageSource = this.minecraft.getLevelSource();
+
+                        try (LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.createAccess("Demo_World")) {
+                            LevelSummary levelSummary = levelStorageAccess.getSummary();
+                            if (levelSummary != null) {
+                                this.minecraft
+                                    .setScreen(
+                                        new ConfirmScreen(
+                                            this::confirmDemo,
+                                            Component.translatable("selectWorld.deleteQuestion"),
+                                            Component.translatable("selectWorld.deleteWarning", levelSummary.getLevelName()),
+                                            Component.translatable("selectWorld.deleteButton"),
+                                            CommonComponents.GUI_CANCEL
+                                        )
+                                    );
+                            }
+                        } catch (IOException iOException) {
+                            SystemToast.onWorldAccessFailure(this.minecraft, "Demo_World");
+                            LOGGER.warn("Failed to access demo world", iOException);
+                        }
+                    }
+                )
+                .bounds(this.width / 2 - 100, y + rowHeight * 1, 200, 20)
+                .build()
         );
         this.resetDemoButton.active = bl;
     }
@@ -369,8 +350,8 @@ public class TitleScreen extends Screen {
 
             if (this.splash != null) {
                 poseStack.pushPose();
-                poseStack.translate(this.width / 2 + 90, 70.0, 0.0);
-                poseStack.mulPose(Vector3f.ZP.rotationDegrees(-20.0F));
+                poseStack.translate(this.width / 2 + 90, 70.0F, 0.0F);
+                poseStack.mulPose(Axis.ZP.rotationDegrees(-20.0F));
                 float h = 1.8F - Mth.abs(Mth.sin((float)(Util.getMillis() % 1000L) / 1000.0F * (float) (Math.PI * 2)) * 0.1F);
                 h = h * 100.0F / (this.font.width(this.splash) + 32);
                 poseStack.scale(h, h, h);

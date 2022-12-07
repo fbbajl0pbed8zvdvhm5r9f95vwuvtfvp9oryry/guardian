@@ -40,13 +40,13 @@ public class WallPropertyFix extends DataFix {
         );
     }
 
-    private static String mapProperty(String string) {
-        return "true".equals(string) ? "low" : "none";
+    private static String mapProperty(String property) {
+        return "true".equals(property) ? "low" : "none";
     }
 
-    private static <T> Dynamic<T> fixWallProperty(Dynamic<T> dynamic, String string) {
+    private static <T> Dynamic<T> fixWallProperty(Dynamic<T> dynamic, String key) {
         return dynamic.update(
-            string, dynamicx -> DataFixUtils.orElse(dynamicx.asString().result().map(WallPropertyFix::mapProperty).map(dynamicx::createString), dynamicx)
+            key, dynamicx -> DataFixUtils.orElse(dynamicx.asString().result().map(WallPropertyFix::mapProperty).map(dynamicx::createString), dynamicx)
         );
     }
 

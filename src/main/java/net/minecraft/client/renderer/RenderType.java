@@ -719,8 +719,8 @@ public abstract class RenderType extends RenderStateShard {
         return entityTranslucent(location, true);
     }
 
-    public static RenderType entityTranslucentEmissive(ResourceLocation location, boolean bl) {
-        return ENTITY_TRANSLUCENT_EMISSIVE.apply(location, bl);
+    public static RenderType entityTranslucentEmissive(ResourceLocation location, boolean outline) {
+        return ENTITY_TRANSLUCENT_EMISSIVE.apply(location, outline);
     }
 
     public static RenderType entityTranslucentEmissive(ResourceLocation location) {

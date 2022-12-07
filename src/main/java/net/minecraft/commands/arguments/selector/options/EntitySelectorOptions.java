@@ -18,8 +18,10 @@ import net.minecraft.advancements.CriterionProgress;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.advancements.critereon.WrappedMinMaxBounds;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.TagParser;
@@ -176,7 +178,7 @@ public class EntitySelectorOptions {
                         case "nearest" -> EntitySelectorParser.ORDER_NEAREST;
                         case "furthest" -> EntitySelectorParser.ORDER_FURTHEST;
                         case "random" -> EntitySelectorParser.ORDER_RANDOM;
-                        case "arbitrary" -> EntitySelectorParser.ORDER_ARBITRARY;
+                        case "arbitrary" -> EntitySelector.ORDER_ARBITRARY;
                         default -> {
                             parser.getReader().setCursor(i);
                             throw ERROR_SORT_UNKNOWN.createWithContext(parser.getReader(), string);
@@ -262,47 +264,56 @@ public class EntitySelectorOptions {
                     parser.setHasTeamEquals(true);
                 }
             }, parser -> !parser.hasTeamEquals(), Component.translatable("argument.entity.options.team.description"));
-            register("type", parser -> {
-                parser.setSuggestions((builder, consumer) -> {
-                    SharedSuggestionProvider.suggestResource(Registry.ENTITY_TYPE.keySet(), builder, String.valueOf('!'));
-                    SharedSuggestionProvider.suggestResource(Registry.ENTITY_TYPE.getTagNames().map(TagKey::location), builder, "!#");
-                    if (!parser.isTypeLimitedInversely()) {
-                        SharedSuggestionProvider.suggestResource(Registry.ENTITY_TYPE.keySet(), builder);
-                        SharedSuggestionProvider.suggestResource(Registry.ENTITY_TYPE.getTagNames().map(TagKey::location), builder, String.valueOf('#'));
-                    }
+            register(
+                "type",
+                parser -> {
+                    parser.setSuggestions(
+                        (builder, consumer) -> {
+                            SharedSuggestionProvider.suggestResource(BuiltInRegistries.ENTITY_TYPE.keySet(), builder, String.valueOf('!'));
+                            SharedSuggestionProvider.suggestResource(BuiltInRegistries.ENTITY_TYPE.getTagNames().map(TagKey::location), builder, "!#");
+                            if (!parser.isTypeLimitedInversely()) {
+                                SharedSuggestionProvider.suggestResource(BuiltInRegistries.ENTITY_TYPE.keySet(), builder);
+                                SharedSuggestionProvider.suggestResource(
+                                    BuiltInRegistries.ENTITY_TYPE.getTagNames().map(TagKey::location), builder, String.valueOf('#')
+                                );
+                            }
 
-                    return builder.buildFuture();
-                });
-                int i = parser.getReader().getCursor();
-                boolean bl = parser.shouldInvertValue();
-                if (parser.isTypeLimitedInversely() && !bl) {
-                    parser.getReader().setCursor(i);
-                    throw ERROR_INAPPLICABLE_OPTION.createWithContext(parser.getReader(), "type");
-                }
-
-                if (bl) {
-                    parser.setTypeLimitedInversely();
-                }
-
-                if (parser.isTag()) {
-                    TagKey<EntityType<?>> tagKey = TagKey.create(Registry.ENTITY_TYPE_REGISTRY, ResourceLocation.read(parser.getReader()));
-                    parser.addPredicate(entity -> entity.getType().is(tagKey) != bl);
-                } else {
-                    ResourceLocation resourceLocation = ResourceLocation.read(parser.getReader());
-                    EntityType<?> entityType = Registry.ENTITY_TYPE.getOptional(resourceLocation).orElseThrow(() -> {
+                            return builder.buildFuture();
+                        }
+                    );
+                    int i = parser.getReader().getCursor();
+                    boolean bl = parser.shouldInvertValue();
+                    if (parser.isTypeLimitedInversely() && !bl) {
                         parser.getReader().setCursor(i);
-                        return ERROR_ENTITY_TYPE_INVALID.createWithContext(parser.getReader(), resourceLocation.toString());
-                    });
-                    if (Objects.equals(EntityType.PLAYER, entityType) && !bl) {
-                        parser.setIncludesEntities(false);
+                        throw ERROR_INAPPLICABLE_OPTION.createWithContext(parser.getReader(), "type");
                     }
 
-                    parser.addPredicate(entity -> Objects.equals(entityType, entity.getType()) != bl);
-                    if (!bl) {
-                        parser.limitToType(entityType);
+                    if (bl) {
+                        parser.setTypeLimitedInversely();
                     }
-                }
-            }, parser -> !parser.isTypeLimited(), Component.translatable("argument.entity.options.type.description"));
+
+                    if (parser.isTag()) {
+                        TagKey<EntityType<?>> tagKey = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.read(parser.getReader()));
+                        parser.addPredicate(entity -> entity.getType().is(tagKey) != bl);
+                    } else {
+                        ResourceLocation resourceLocation = ResourceLocation.read(parser.getReader());
+                        EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.getOptional(resourceLocation).orElseThrow(() -> {
+                            parser.getReader().setCursor(i);
+                            return ERROR_ENTITY_TYPE_INVALID.createWithContext(parser.getReader(), resourceLocation.toString());
+                        });
+                        if (Objects.equals(EntityType.PLAYER, entityType) && !bl) {
+                            parser.setIncludesEntities(false);
+                        }
+
+                        parser.addPredicate(entity -> Objects.equals(entityType, entity.getType()) != bl);
+                        if (!bl) {
+                            parser.limitToType(entityType);
+                        }
+                    }
+                },
+                parser -> !parser.isTypeLimited(),
+                Component.translatable("argument.entity.options.type.description")
+            );
             register("tag", parser -> {
                 boolean bl = parser.shouldInvertValue();
                 String string = parser.getReader().readUnquotedString();
@@ -485,7 +496,7 @@ public class EntitySelectorOptions {
     public static EntitySelectorOptions.Modifier get(EntitySelectorParser parser, String id, int cursor) throws CommandSyntaxException {
         EntitySelectorOptions.Option option = OPTIONS.get(id);
         if (option != null) {
-            if (option.predicate.test(parser)) {
+            if (option.canUse.test(parser)) {
                 return option.modifier;
             } else {
                 throw ERROR_INAPPLICABLE_OPTION.createWithContext(parser.getReader(), id);
@@ -500,7 +511,7 @@ public class EntitySelectorOptions {
         String string = builder.getRemaining().toLowerCase(Locale.ROOT);
 
         for (Entry<String, EntitySelectorOptions.Option> entry : OPTIONS.entrySet()) {
-            if (entry.getValue().predicate.test(parser) && entry.getKey().toLowerCase(Locale.ROOT).startsWith(string)) {
+            if (entry.getValue().canUse.test(parser) && entry.getKey().toLowerCase(Locale.ROOT).startsWith(string)) {
                 builder.suggest(entry.getKey() + "=", entry.getValue().description);
             }
         }
@@ -510,16 +521,7 @@ public class EntitySelectorOptions {
         void handle(EntitySelectorParser parser) throws CommandSyntaxException;
     }
 
-    static class Option {
-        public final EntitySelectorOptions.Modifier modifier;
-        public final Predicate<EntitySelectorParser> predicate;
-        public final Component description;
-
-        Option(EntitySelectorOptions.Modifier modifier, Predicate<EntitySelectorParser> predicate, Component description) {
-            this.modifier = modifier;
-            this.predicate = predicate;
-            this.description = description;
-        }
+    record Option(EntitySelectorOptions.Modifier modifier, Predicate<EntitySelectorParser> canUse, Component description) {
     }
 }
 

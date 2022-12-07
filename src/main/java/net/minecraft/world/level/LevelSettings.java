@@ -10,10 +10,16 @@ public final class LevelSettings {
     private final Difficulty difficulty;
     private final boolean allowCommands;
     private final GameRules gameRules;
-    private final DataPackConfig dataPackConfig;
+    private final WorldDataConfiguration dataConfiguration;
 
     public LevelSettings(
-        String levelName, GameType gameType, boolean hardcore, Difficulty difficulty, boolean allowCommands, GameRules gameRules, DataPackConfig dataPackConfig
+        String levelName,
+        GameType gameType,
+        boolean hardcore,
+        Difficulty difficulty,
+        boolean allowCommands,
+        GameRules gameRules,
+        WorldDataConfiguration dataConfiguration
     ) {
         this.levelName = levelName;
         this.gameType = gameType;
@@ -21,19 +27,19 @@ public final class LevelSettings {
         this.difficulty = difficulty;
         this.allowCommands = allowCommands;
         this.gameRules = gameRules;
-        this.dataPackConfig = dataPackConfig;
+        this.dataConfiguration = dataConfiguration;
     }
 
-    public static LevelSettings parse(Dynamic<?> dynamic, DataPackConfig codec) {
-        GameType gameType = GameType.byId(dynamic.get("GameType").asInt(0));
+    public static LevelSettings parse(Dynamic<?> levelData, WorldDataConfiguration dataConfiguration) {
+        GameType gameType = GameType.byId(levelData.get("GameType").asInt(0));
         return new LevelSettings(
-            dynamic.get("LevelName").asString(""),
+            levelData.get("LevelName").asString(""),
             gameType,
-            dynamic.get("hardcore").asBoolean(false),
-            dynamic.get("Difficulty").asNumber().map(number -> Difficulty.byId(number.byteValue())).result().orElse(Difficulty.NORMAL),
-            dynamic.get("allowCommands").asBoolean(gameType == GameType.CREATIVE),
-            new GameRules(dynamic.get("GameRules")),
-            codec
+            levelData.get("hardcore").asBoolean(false),
+            levelData.get("Difficulty").asNumber().map(number -> Difficulty.byId(number.byteValue())).result().orElse(Difficulty.NORMAL),
+            levelData.get("allowCommands").asBoolean(gameType == GameType.CREATIVE),
+            new GameRules(levelData.get("GameRules")),
+            dataConfiguration
         );
     }
 
@@ -61,24 +67,26 @@ public final class LevelSettings {
         return this.gameRules;
     }
 
-    public DataPackConfig getDataPackConfig() {
-        return this.dataPackConfig;
+    public WorldDataConfiguration getDataConfiguration() {
+        return this.dataConfiguration;
     }
 
     public LevelSettings withGameType(GameType gameType) {
-        return new LevelSettings(this.levelName, gameType, this.hardcore, this.difficulty, this.allowCommands, this.gameRules, this.dataPackConfig);
+        return new LevelSettings(this.levelName, gameType, this.hardcore, this.difficulty, this.allowCommands, this.gameRules, this.dataConfiguration);
     }
 
     public LevelSettings withDifficulty(Difficulty difficulty) {
-        return new LevelSettings(this.levelName, this.gameType, this.hardcore, difficulty, this.allowCommands, this.gameRules, this.dataPackConfig);
+        return new LevelSettings(this.levelName, this.gameType, this.hardcore, difficulty, this.allowCommands, this.gameRules, this.dataConfiguration);
     }
 
-    public LevelSettings withDataPackConfig(DataPackConfig datapackCodec) {
-        return new LevelSettings(this.levelName, this.gameType, this.hardcore, this.difficulty, this.allowCommands, this.gameRules, datapackCodec);
+    public LevelSettings withDataConfiguration(WorldDataConfiguration dataConfiguration) {
+        return new LevelSettings(this.levelName, this.gameType, this.hardcore, this.difficulty, this.allowCommands, this.gameRules, dataConfiguration);
     }
 
     public LevelSettings copy() {
-        return new LevelSettings(this.levelName, this.gameType, this.hardcore, this.difficulty, this.allowCommands, this.gameRules.copy(), this.dataPackConfig);
+        return new LevelSettings(
+            this.levelName, this.gameType, this.hardcore, this.difficulty, this.allowCommands, this.gameRules.copy(), this.dataConfiguration
+        );
     }
 }
 

@@ -91,16 +91,16 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
                 if (bl4) {
                     boolean bl6;
                     if (bl2) {
-                        level.playSound(null, pos, SoundEvents.GLOW_INK_SAC_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                        level.playSound((Player)null, pos, SoundEvents.GLOW_INK_SAC_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
                         bl6 = signBlockEntity.setHasGlowingText(true);
                         if (player instanceof ServerPlayer) {
                             CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger((ServerPlayer)player, pos, itemStack);
                         }
                     } else if (bl3) {
-                        level.playSound(null, pos, SoundEvents.INK_SAC_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                        level.playSound((Player)null, pos, SoundEvents.INK_SAC_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
                         bl6 = signBlockEntity.setHasGlowingText(false);
                     } else {
-                        level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                        level.playSound((Player)null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
                         bl6 = signBlockEntity.setColor(((DyeItem)item).getDyeColor());
                     }
 
@@ -127,6 +127,17 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
 
     public WoodType type() {
         return this.type;
+    }
+
+    public static WoodType getWoodType(Block block) {
+        WoodType woodType;
+        if (block instanceof SignBlock) {
+            woodType = ((SignBlock)block).type();
+        } else {
+            woodType = WoodType.OAK;
+        }
+
+        return woodType;
     }
 }
 

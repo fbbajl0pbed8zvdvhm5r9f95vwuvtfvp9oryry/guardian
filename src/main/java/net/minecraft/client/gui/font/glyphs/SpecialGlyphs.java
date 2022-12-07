@@ -22,12 +22,12 @@ public enum SpecialGlyphs implements GlyphInfo {
 
     final NativeImage image;
 
-    private static NativeImage generate(int i, int j, SpecialGlyphs.PixelProvider pixelProvider) {
-        NativeImage nativeImage = new NativeImage(NativeImage.Format.RGBA, i, j, false);
+    private static NativeImage generate(int width, int height, SpecialGlyphs.PixelProvider pixelProvider) {
+        NativeImage nativeImage = new NativeImage(NativeImage.Format.RGBA, width, height, false);
 
-        for (int k = 0; k < j; k++) {
-            for (int l = 0; l < i; l++) {
-                nativeImage.setPixelRGBA(l, k, pixelProvider.getColor(l, k));
+        for (int i = 0; i < height; i++) {
+            for (int j = 0; j < width; j++) {
+                nativeImage.setPixelRGBA(j, i, pixelProvider.getColor(j, i));
             }
         }
 
@@ -35,8 +35,8 @@ public enum SpecialGlyphs implements GlyphInfo {
         return nativeImage;
     }
 
-    SpecialGlyphs(Supplier<NativeImage> supplier) {
-        this.image = supplier.get();
+    SpecialGlyphs(Supplier<NativeImage> image) {
+        this.image = image.get();
     }
 
     @Override
@@ -77,7 +77,7 @@ public enum SpecialGlyphs implements GlyphInfo {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     interface PixelProvider {
-        int getColor(int i, int j);
+        int getColor(int x, int y);
     }
 }
 

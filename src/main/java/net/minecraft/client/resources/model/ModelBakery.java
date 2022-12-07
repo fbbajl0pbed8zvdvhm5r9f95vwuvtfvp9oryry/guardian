@@ -6,6 +6,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import com.google.gson.JsonElement;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.math.Transformation;
@@ -24,6 +25,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.Map.Entry;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -41,18 +44,14 @@ import net.minecraft.client.renderer.block.model.BlockModelDefinition;
 import net.minecraft.client.renderer.block.model.ItemModelGenerator;
 import net.minecraft.client.renderer.block.model.multipart.MultiPart;
 import net.minecraft.client.renderer.block.model.multipart.Selector;
-import net.minecraft.client.renderer.blockentity.BellRenderer;
-import net.minecraft.client.renderer.blockentity.ConduitRenderer;
-import net.minecraft.client.renderer.blockentity.EnchantTableRenderer;
-import net.minecraft.client.renderer.texture.AtlasSet;
+import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.core.Registry;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RenderShape;
@@ -60,8 +59,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.Property;
-import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang3.tuple.Triple;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -71,9 +68,9 @@ public class ModelBakery {
     public static final Material LAVA_FLOW = new Material(TextureAtlas.LOCATION_BLOCKS, new ResourceLocation("block/lava_flow"));
     public static final Material WATER_FLOW = new Material(TextureAtlas.LOCATION_BLOCKS, new ResourceLocation("block/water_flow"));
     public static final Material WATER_OVERLAY = new Material(TextureAtlas.LOCATION_BLOCKS, new ResourceLocation("block/water_overlay"));
-    public static final Material BANNER_BASE = new Material(TextureAtlas.LOCATION_BLOCKS, new ResourceLocation("entity/banner_base"));
-    public static final Material SHIELD_BASE = new Material(TextureAtlas.LOCATION_BLOCKS, new ResourceLocation("entity/shield_base"));
-    public static final Material NO_PATTERN_SHIELD = new Material(TextureAtlas.LOCATION_BLOCKS, new ResourceLocation("entity/shield_base_nopattern"));
+    public static final Material BANNER_BASE = new Material(Sheets.BANNER_SHEET, new ResourceLocation("entity/banner_base"));
+    public static final Material SHIELD_BASE = new Material(Sheets.SHIELD_SHEET, new ResourceLocation("entity/shield_base"));
+    public static final Material NO_PATTERN_SHIELD = new Material(Sheets.SHIELD_SHEET, new ResourceLocation("entity/shield_base_nopattern"));
     public static final int DESTROY_STAGE_COUNT = 10;
     public static final List<ResourceLocation> DESTROY_STAGES = IntStream.range(0, 10)
         .mapToObj(i -> new ResourceLocation("block/destroy_stage_" + i))
@@ -82,35 +79,6 @@ public class ModelBakery {
         .map(resourceLocation -> new ResourceLocation("textures/" + resourceLocation.getPath() + ".png"))
         .collect(Collectors.toList());
     public static final List<RenderType> DESTROY_TYPES = BREAKING_LOCATIONS.stream().map(RenderType::crumbling).collect(Collectors.toList());
-    private static final Set<Material> UNREFERENCED_TEXTURES = Util.make(Sets.newHashSet(), set -> {
-        set.add(WATER_FLOW);
-        set.add(LAVA_FLOW);
-        set.add(WATER_OVERLAY);
-        set.add(FIRE_0);
-        set.add(FIRE_1);
-        set.add(BellRenderer.BELL_RESOURCE_LOCATION);
-        set.add(ConduitRenderer.SHELL_TEXTURE);
-        set.add(ConduitRenderer.ACTIVE_SHELL_TEXTURE);
-        set.add(ConduitRenderer.WIND_TEXTURE);
-        set.add(ConduitRenderer.VERTICAL_WIND_TEXTURE);
-        set.add(ConduitRenderer.OPEN_EYE_TEXTURE);
-        set.add(ConduitRenderer.CLOSED_EYE_TEXTURE);
-        set.add(EnchantTableRenderer.BOOK_LOCATION);
-        set.add(BANNER_BASE);
-        set.add(SHIELD_BASE);
-        set.add(NO_PATTERN_SHIELD);
-
-        for (ResourceLocation resourceLocation : DESTROY_STAGES) {
-            set.add(new Material(TextureAtlas.LOCATION_BLOCKS, resourceLocation));
-        }
-
-        set.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_HELMET));
-        set.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE));
-        set.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_LEGGINGS));
-        set.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_BOOTS));
-        set.add(new Material(TextureAtlas.LOCATION_BLOCKS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD));
-        Sheets.getAllMaterials(set::add);
-    });
     static final int SINGLETON_MODEL_GROUP = -1;
     private static final int INVISIBLE_MODEL_GROUP = 0;
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -118,8 +86,9 @@ public class ModelBakery {
     private static final String BUILTIN_SLASH_GENERATED = "builtin/generated";
     private static final String BUILTIN_BLOCK_ENTITY = "builtin/entity";
     private static final String MISSING_MODEL_NAME = "missing";
-    public static final ModelResourceLocation MISSING_MODEL_LOCATION = new ModelResourceLocation("builtin/missing", "missing");
-    private static final String MISSING_MODEL_LOCATION_STRING = MISSING_MODEL_LOCATION.toString();
+    public static final ModelResourceLocation MISSING_MODEL_LOCATION = ModelResourceLocation.vanilla("builtin/missing", "missing");
+    public static final FileToIdConverter BLOCKSTATE_LISTER = FileToIdConverter.json("blockstates");
+    public static final FileToIdConverter MODEL_LISTER = FileToIdConverter.json("models");
     @VisibleForTesting
     public static final String MISSING_MODEL_MESH = ("{    'textures': {       'particle': '"
             + MissingTextureAtlasSprite.getLocation().getPath()
@@ -139,30 +108,34 @@ public class ModelBakery {
     private static final StateDefinition<Block, BlockState> ITEM_FRAME_FAKE_DEFINITION = new StateDefinition.Builder<Block, BlockState>(Blocks.AIR)
         .add(BooleanProperty.create("map"))
         .create(Block::defaultBlockState, BlockState::new);
-    private static final ItemModelGenerator ITEM_MODEL_GENERATOR = new ItemModelGenerator();
+    static final ItemModelGenerator ITEM_MODEL_GENERATOR = new ItemModelGenerator();
     private static final Map<ResourceLocation, StateDefinition<Block, BlockState>> STATIC_DEFINITIONS = ImmutableMap.of(
         new ResourceLocation("item_frame"), ITEM_FRAME_FAKE_DEFINITION, new ResourceLocation("glow_item_frame"), ITEM_FRAME_FAKE_DEFINITION
     );
-    private final ResourceManager resourceManager;
-    @Nullable
-    private AtlasSet atlasSet;
     private final BlockColors blockColors;
+    private final Map<ResourceLocation, BlockModel> modelResources;
+    private final Map<ResourceLocation, List<ModelBakery.LoadedJson>> blockStateResources;
     private final Set<ResourceLocation> loadingStack = Sets.newHashSet();
     private final BlockModelDefinition.Context context = new BlockModelDefinition.Context();
     private final Map<ResourceLocation, UnbakedModel> unbakedCache = Maps.newHashMap();
-    private final Map<Triple<ResourceLocation, Transformation, Boolean>, BakedModel> bakedCache = Maps.newHashMap();
+    final Map<ModelBakery.BakedCacheKey, BakedModel> bakedCache = Maps.newHashMap();
     private final Map<ResourceLocation, UnbakedModel> topLevelModels = Maps.newHashMap();
     private final Map<ResourceLocation, BakedModel> bakedTopLevelModels = Maps.newHashMap();
-    private final Map<ResourceLocation, Pair<TextureAtlas, TextureAtlas.Preparations>> atlasPreparations;
     private int nextModelGroup = 1;
     private final Object2IntMap<BlockState> modelGroups = Util.make(
         new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> object2IntOpenHashMap.defaultReturnValue(-1)
     );
 
-    public ModelBakery(ResourceManager resourceManager, BlockColors blockColors, ProfilerFiller profiler, int maxMipmapLevel) {
-        this.resourceManager = resourceManager;
+    public ModelBakery(
+        BlockColors blockColors,
+        ProfilerFiller profilerFiller,
+        Map<ResourceLocation, BlockModel> modelResources,
+        Map<ResourceLocation, List<ModelBakery.LoadedJson>> blockStateResources
+    ) {
         this.blockColors = blockColors;
-        profiler.push("missing_model");
+        this.modelResources = modelResources;
+        this.blockStateResources = blockStateResources;
+        profilerFiller.push("missing_model");
 
         try {
             this.unbakedCache.put(MISSING_MODEL_LOCATION, this.loadBlockModel(MISSING_MODEL_LOCATION));
@@ -172,81 +145,44 @@ public class ModelBakery {
             throw new RuntimeException(iOException);
         }
 
-        profiler.popPush("static_definitions");
+        profilerFiller.popPush("static_definitions");
         STATIC_DEFINITIONS.forEach(
             (location, definition) -> definition.getPossibleStates()
                 .forEach(state -> this.loadTopLevel(BlockModelShaper.stateToModelLocation(location, state)))
         );
-        profiler.popPush("blocks");
+        profilerFiller.popPush("blocks");
 
-        for (Block block : Registry.BLOCK) {
+        for (Block block : BuiltInRegistries.BLOCK) {
             block.getStateDefinition().getPossibleStates().forEach(state -> this.loadTopLevel(BlockModelShaper.stateToModelLocation(state)));
         }
 
-        profiler.popPush("items");
+        profilerFiller.popPush("items");
 
-        for (ResourceLocation resourceLocation : Registry.ITEM.keySet()) {
+        for (ResourceLocation resourceLocation : BuiltInRegistries.ITEM.keySet()) {
             this.loadTopLevel(new ModelResourceLocation(resourceLocation, "inventory"));
         }
 
-        profiler.popPush("special");
-        this.loadTopLevel(new ModelResourceLocation("minecraft:trident_in_hand#inventory"));
-        this.loadTopLevel(new ModelResourceLocation("minecraft:spyglass_in_hand#inventory"));
-        profiler.popPush("textures");
-        Set<Pair<String, String>> set = Sets.newLinkedHashSet();
-        Set<Material> set2 = this.topLevelModels
-            .values()
-            .stream()
-            .flatMap(unbakedModel -> unbakedModel.getMaterials(this::getModel, set).stream())
-            .collect(Collectors.toSet());
-        set2.addAll(UNREFERENCED_TEXTURES);
-        set.stream()
-            .filter(pair -> !pair.getSecond().equals(MISSING_MODEL_LOCATION_STRING))
-            .forEach(pair -> LOGGER.warn("Unable to resolve texture reference: {} in {}", pair.getFirst(), pair.getSecond()));
-        Map<ResourceLocation, List<Material>> map = set2.stream().collect(Collectors.groupingBy(Material::atlasLocation));
-        profiler.popPush("stitching");
-        this.atlasPreparations = Maps.newHashMap();
-
-        for (Entry<ResourceLocation, List<Material>> entry : map.entrySet()) {
-            TextureAtlas textureAtlas = new TextureAtlas(entry.getKey());
-            TextureAtlas.Preparations preparations = textureAtlas.prepareToStitch(
-                this.resourceManager, entry.getValue().stream().map(Material::texture), profiler, maxMipmapLevel
-            );
-            this.atlasPreparations.put(entry.getKey(), Pair.of(textureAtlas, preparations));
-        }
-
-        profiler.pop();
+        profilerFiller.popPush("special");
+        this.loadTopLevel(ItemRenderer.TRIDENT_IN_HAND_MODEL);
+        this.loadTopLevel(ItemRenderer.SPYGLASS_IN_HAND_MODEL);
+        this.topLevelModels.values().forEach(unbakedModel -> unbakedModel.resolveParents(this::getModel));
+        profilerFiller.pop();
     }
 
-    public AtlasSet uploadTextures(TextureManager resourceManager, ProfilerFiller profiler) {
-        profiler.push("atlas");
-
-        for (Pair<TextureAtlas, TextureAtlas.Preparations> pair : this.atlasPreparations.values()) {
-            TextureAtlas textureAtlas = pair.getFirst();
-            TextureAtlas.Preparations preparations = pair.getSecond();
-            textureAtlas.reload(preparations);
-            resourceManager.register(textureAtlas.location(), textureAtlas);
-            resourceManager.bindForSetup(textureAtlas.location());
-            textureAtlas.updateFilter(preparations);
-        }
-
-        this.atlasSet = new AtlasSet(this.atlasPreparations.values().stream().map(Pair::getFirst).collect(Collectors.toList()));
-        profiler.popPush("baking");
-        this.topLevelModels.keySet().forEach(location -> {
+    public void bakeModels(BiFunction<ResourceLocation, Material, TextureAtlasSprite> biFunction) {
+        this.topLevelModels.keySet().forEach(resourceLocation -> {
             BakedModel bakedModel = null;
 
             try {
-                bakedModel = this.bake(location, BlockModelRotation.X0_Y0);
+                bakedModel = new ModelBakery.ModelBakerImpl(biFunction, resourceLocation).bake(resourceLocation, BlockModelRotation.X0_Y0);
             } catch (Exception exception) {
-                LOGGER.warn("Unable to bake model: '{}': {}", location, exception);
+                LOGGER.warn("Unable to bake model: '{}': {}", resourceLocation, exception);
             }
 
             if (bakedModel != null) {
-                this.bakedTopLevelModels.put(location, bakedModel);
+                this.bakedTopLevelModels.put(resourceLocation, bakedModel);
             }
         });
-        profiler.pop();
-        return this.atlasSet;
     }
 
     private static Predicate<BlockState> predicate(StateDefinition<Block, BlockState> container, String variant) {
@@ -332,42 +268,40 @@ public class ModelBakery {
             this.cacheAndQueueDependencies(blockstateLocation, this.loadBlockModel(blockstateLocation));
         } else {
             if (Objects.equals(modelResourceLocation.getVariant(), "inventory")) {
-                ResourceLocation resourceLocation = new ResourceLocation(blockstateLocation.getNamespace(), "item/" + blockstateLocation.getPath());
+                ResourceLocation resourceLocation = blockstateLocation.withPrefix("item/");
                 BlockModel blockModel = this.loadBlockModel(resourceLocation);
                 this.cacheAndQueueDependencies(modelResourceLocation, blockModel);
                 this.unbakedCache.put(resourceLocation, blockModel);
             } else {
                 ResourceLocation resourceLocation2 = new ResourceLocation(blockstateLocation.getNamespace(), blockstateLocation.getPath());
                 StateDefinition<Block, BlockState> stateDefinition = Optional.ofNullable(STATIC_DEFINITIONS.get(resourceLocation2))
-                    .orElseGet(() -> Registry.BLOCK.get(resourceLocation2).getStateDefinition());
+                    .orElseGet(() -> BuiltInRegistries.BLOCK.get(resourceLocation2).getStateDefinition());
                 this.context.setDefinition(stateDefinition);
                 List<Property<?>> list = ImmutableList.copyOf(this.blockColors.getColoringProperties(stateDefinition.getOwner()));
                 ImmutableList<BlockState> immutableList = stateDefinition.getPossibleStates();
                 Map<ModelResourceLocation, BlockState> map = Maps.newHashMap();
                 immutableList.forEach(blockState -> map.put(BlockModelShaper.stateToModelLocation(resourceLocation2, blockState), blockState));
                 Map<BlockState, Pair<UnbakedModel, Supplier<ModelBakery.ModelGroupKey>>> map2 = Maps.newHashMap();
-                ResourceLocation resourceLocation3 = new ResourceLocation(
-                    blockstateLocation.getNamespace(), "blockstates/" + blockstateLocation.getPath() + ".json"
-                );
+                ResourceLocation resourceLocation3 = BLOCKSTATE_LISTER.idToFile(blockstateLocation);
                 UnbakedModel unbakedModel = this.unbakedCache.get(MISSING_MODEL_LOCATION);
                 ModelBakery.ModelGroupKey modelGroupKey = new ModelBakery.ModelGroupKey(ImmutableList.of(unbakedModel), ImmutableList.of());
                 Pair<UnbakedModel, Supplier<ModelBakery.ModelGroupKey>> pair = Pair.of(unbakedModel, () -> modelGroupKey);
 
                 try {
-                    for (Pair<String, BlockModelDefinition> pair2 : this.resourceManager
-                        .getResourceStack(resourceLocation3)
+                    for (Pair<String, BlockModelDefinition> pair2 : this.blockStateResources
+                        .getOrDefault(resourceLocation3, List.of())
                         .stream()
                         .map(
-                            resource -> {
-                                try (Reader reader = resource.openAsReader()) {
-                                    return Pair.of(resource.sourcePackId(), BlockModelDefinition.fromStream(this.context, reader));
+                            loadedJson -> {
+                                try {
+                                    return Pair.of(loadedJson.source, BlockModelDefinition.fromJsonElement(this.context, loadedJson.data));
                                 } catch (Exception exception) {
                                     throw new ModelBakery.BlockStateDefinitionException(
                                         String.format(
                                             Locale.ROOT,
                                             "Exception loading blockstate definition: '%s' in resourcepack: '%s': %s",
                                             resourceLocation3,
-                                            resource.sourcePackId(),
+                                            loadedJson.source,
                                             exception.getMessage()
                                         )
                                     );
@@ -491,56 +425,36 @@ public class ModelBakery {
         blockStates.forEach(state -> this.modelGroups.put(state, i));
     }
 
-    @Nullable
-    public BakedModel bake(ResourceLocation location, ModelState transform) {
-        Triple<ResourceLocation, Transformation, Boolean> triple = Triple.of(location, transform.getRotation(), transform.isUvLocked());
-        if (this.bakedCache.containsKey(triple)) {
-            return this.bakedCache.get(triple);
-        } else if (this.atlasSet == null) {
-            throw new IllegalStateException("bake called too early");
-        } else {
-            UnbakedModel unbakedModel = this.getModel(location);
-            if (unbakedModel instanceof BlockModel blockModel && blockModel.getRootModel() == GENERATION_MARKER) {
-                return ITEM_MODEL_GENERATOR.generateBlockModel(this.atlasSet::getSprite, blockModel)
-                    .bake(this, blockModel, this.atlasSet::getSprite, transform, location, false);
-            } else {
-                BakedModel bakedModel = unbakedModel.bake(this, this.atlasSet::getSprite, transform, location);
-                this.bakedCache.put(triple, bakedModel);
-                return bakedModel;
-            }
-        }
-    }
-
     private BlockModel loadBlockModel(ResourceLocation location) throws IOException {
-        Reader reader = null;
+        String string = location.getPath();
+        if ("builtin/generated".equals(string)) {
+            return GENERATION_MARKER;
+        }
 
-        try {
-            String string = location.getPath();
-            if ("builtin/generated".equals(string)) {
-                return GENERATION_MARKER;
+        if ("builtin/entity".equals(string)) {
+            return BLOCK_ENTITY_MARKER;
+        }
+
+        if (string.startsWith("builtin/")) {
+            String string2 = string.substring("builtin/".length());
+            String string3 = BUILTIN_MODELS.get(string2);
+            if (string3 == null) {
+                throw new FileNotFoundException(location.toString());
             }
 
-            if ("builtin/entity".equals(string)) {
-                return BLOCK_ENTITY_MARKER;
-            }
-
-            if (string.startsWith("builtin/")) {
-                String string2 = string.substring("builtin/".length());
-                String string3 = BUILTIN_MODELS.get(string2);
-                if (string3 == null) {
-                    throw new FileNotFoundException(location.toString());
-                }
-
-                reader = new StringReader(string3);
-            } else {
-                reader = this.resourceManager.openAsReader(new ResourceLocation(location.getNamespace(), "models/" + location.getPath() + ".json"));
-            }
-
+            Reader reader = new StringReader(string3);
             BlockModel blockModel = BlockModel.fromStream(reader);
             blockModel.name = location.toString();
             return blockModel;
-        } finally {
-            IOUtils.closeQuietly(reader);
+        } else {
+            ResourceLocation resourceLocation = MODEL_LISTER.idToFile(location);
+            BlockModel blockModel2 = this.modelResources.get(resourceLocation);
+            if (blockModel2 == null) {
+                throw new FileNotFoundException(resourceLocation.toString());
+            }
+
+            blockModel2.name = location.toString();
+            return blockModel2;
         }
     }
 
@@ -553,9 +467,51 @@ public class ModelBakery {
     }
 
     @Environment(EnvType.CLIENT)
+    record BakedCacheKey(ResourceLocation id, Transformation transformation, boolean isUvLocked) {
+    }
+
+    @Environment(EnvType.CLIENT)
     static class BlockStateDefinitionException extends RuntimeException {
         public BlockStateDefinitionException(String message) {
             super(message);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record LoadedJson(String source, JsonElement data) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    class ModelBakerImpl implements ModelBaker {
+        private final Function<Material, TextureAtlasSprite> modelTextureGetter;
+
+        ModelBakerImpl(BiFunction<ResourceLocation, Material, TextureAtlasSprite> biFunction, ResourceLocation resourceLocation) {
+            this.modelTextureGetter = material -> biFunction.apply(resourceLocation, material);
+        }
+
+        @Override
+        public UnbakedModel getModel(ResourceLocation location) {
+            return ModelBakery.this.getModel(location);
+        }
+
+        @Override
+        public BakedModel bake(ResourceLocation location, ModelState transform) {
+            ModelBakery.BakedCacheKey bakedCacheKey = new ModelBakery.BakedCacheKey(location, transform.getRotation(), transform.isUvLocked());
+            BakedModel bakedModel = ModelBakery.this.bakedCache.get(bakedCacheKey);
+            if (bakedModel != null) {
+                return bakedModel;
+            } else {
+                UnbakedModel unbakedModel = this.getModel(location);
+                if (unbakedModel instanceof BlockModel blockModel && blockModel.getRootModel() == ModelBakery.GENERATION_MARKER) {
+                    return ModelBakery.ITEM_MODEL_GENERATOR
+                        .generateBlockModel(this.modelTextureGetter, blockModel)
+                        .bake(this, blockModel, this.modelTextureGetter, transform, location, false);
+                } else {
+                    BakedModel bakedModel2 = unbakedModel.bake(this, this.modelTextureGetter, transform, location);
+                    ModelBakery.this.bakedCache.put(bakedCacheKey, bakedModel2);
+                    return bakedModel2;
+                }
+            }
         }
     }
 

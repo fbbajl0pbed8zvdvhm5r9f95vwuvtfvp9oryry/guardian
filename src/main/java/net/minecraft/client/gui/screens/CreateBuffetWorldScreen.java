@@ -15,6 +15,7 @@ import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -36,9 +37,9 @@ public class CreateBuffetWorldScreen extends Screen {
         super(Component.translatable("createWorld.customize.buffet.title"));
         this.parent = parent;
         this.applySettings = applySettings;
-        this.biomes = context.registryAccess().registryOrThrow(Registry.BIOME_REGISTRY);
+        this.biomes = context.worldgenLoadContext().registryOrThrow(Registries.BIOME);
         Holder<Biome> holder = this.biomes.getHolder(Biomes.PLAINS).or(() -> this.biomes.holders().findAny()).orElseThrow();
-        this.biome = context.worldGenSettings().overworld().getBiomeSource().possibleBiomes().stream().findFirst().orElse(holder);
+        this.biome = context.selectedDimensions().overworld().getBiomeSource().possibleBiomes().stream().findFirst().orElse(holder);
     }
 
     @Override
@@ -48,15 +49,16 @@ public class CreateBuffetWorldScreen extends Screen {
 
     @Override
     protected void init() {
-        this.minecraft.keyboardHandler.setSendRepeatsToGui(true);
         this.list = new CreateBuffetWorldScreen.BiomeList();
         this.addWidget(this.list);
-        this.doneButton = this.addRenderableWidget(new Button(this.width / 2 - 155, this.height - 28, 150, 20, CommonComponents.GUI_DONE, button -> {
+        this.doneButton = this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> {
             this.applySettings.accept(this.biome);
             this.minecraft.setScreen(this.parent);
-        }));
+        }).bounds(this.width / 2 - 155, this.height - 28, 150, 20).build());
         this.addRenderableWidget(
-            new Button(this.width / 2 + 5, this.height - 28, 150, 20, CommonComponents.GUI_CANCEL, button -> this.minecraft.setScreen(this.parent))
+            Button.builder(CommonComponents.GUI_CANCEL, button -> this.minecraft.setScreen(this.parent))
+                .bounds(this.width / 2 + 5, this.height - 28, 150, 20)
+                .build()
         );
         this.list.setSelected(this.list.children().stream().filter(entry -> Objects.equals(entry.biome, this.biome)).findFirst().orElse(null));
     }

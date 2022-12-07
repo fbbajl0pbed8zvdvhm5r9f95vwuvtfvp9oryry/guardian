@@ -1,44 +1,12 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import com.google.common.collect.ImmutableMap;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
 
-public class GoToTargetLocation<E extends Mob> extends Behavior<E> {
-    private final MemoryModuleType<BlockPos> locationMemory;
-    private final int closeEnoughDist;
-    private final float speedModifier;
-
-    public GoToTargetLocation(MemoryModuleType<BlockPos> locationMemory, int closeEnoughDist, float speedModifier) {
-        super(
-            ImmutableMap.of(
-                locationMemory,
-                MemoryStatus.VALUE_PRESENT,
-                MemoryModuleType.ATTACK_TARGET,
-                MemoryStatus.VALUE_ABSENT,
-                MemoryModuleType.WALK_TARGET,
-                MemoryStatus.VALUE_ABSENT,
-                MemoryModuleType.LOOK_TARGET,
-                MemoryStatus.REGISTERED
-            )
-        );
-        this.locationMemory = locationMemory;
-        this.closeEnoughDist = closeEnoughDist;
-        this.speedModifier = speedModifier;
-    }
-
-    protected void start(ServerLevel level, Mob entity, long gameTime) {
-        BlockPos blockPos = this.getTargetLocation(entity);
-        boolean bl = blockPos.closerThan(entity.blockPosition(), this.closeEnoughDist);
-        if (!bl) {
-            BehaviorUtils.setWalkAndLookTargetMemories(entity, getNearbyPos(entity, blockPos), this.speedModifier, this.closeEnoughDist);
-        }
-    }
-
+public class GoToTargetLocation {
     private static BlockPos getNearbyPos(Mob mob, BlockPos pos) {
         RandomSource randomSource = mob.level.random;
         return pos.offset(getRandomOffset(randomSource), 0, getRandomOffset(randomSource));
@@ -48,8 +16,24 @@ public class GoToTargetLocation<E extends Mob> extends Behavior<E> {
         return random.nextInt(3) - 1;
     }
 
-    private BlockPos getTargetLocation(Mob mob) {
-        return mob.getBrain().getMemory(this.locationMemory).get();
+    public static <E extends Mob> OneShot<E> create(MemoryModuleType<BlockPos> locationMemory, int closeEnoughDist, float speedModifier) {
+        return BehaviorBuilder.create(
+            instance -> instance.group(
+                    instance.present(locationMemory),
+                    instance.absent(MemoryModuleType.ATTACK_TARGET),
+                    instance.absent(MemoryModuleType.WALK_TARGET),
+                    instance.registered(MemoryModuleType.LOOK_TARGET)
+                )
+                .apply(instance, (location, attackTarget, walkTarget, lookTarget) -> (level, mob, gameTime) -> {
+                    BlockPos blockPos = instance.get(location);
+                    boolean bl = blockPos.closerThan(mob.blockPosition(), closeEnoughDist);
+                    if (!bl) {
+                        BehaviorUtils.setWalkAndLookTargetMemories(mob, getNearbyPos(mob, blockPos), speedModifier, closeEnoughDist);
+                    }
+
+                    return true;
+                })
+        );
     }
 }
 

@@ -304,13 +304,13 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         this.interpolators.forEach(noiseInterpolator -> noiseInterpolator.updateForY(d));
     }
 
-    public void updateForX(int i, double d) {
-        this.inCellX = i - this.cellStartBlockX;
+    public void updateForX(int cellEndBlockX, double d) {
+        this.inCellX = cellEndBlockX - this.cellStartBlockX;
         this.interpolators.forEach(noiseInterpolator -> noiseInterpolator.updateForX(d));
     }
 
-    public void updateForZ(int i, double d) {
-        this.inCellZ = i - this.cellStartBlockZ;
+    public void updateForZ(int cellEndBlockZ, double d) {
+        this.inCellZ = cellEndBlockZ - this.cellStartBlockZ;
         this.interpolationCounter++;
         this.interpolators.forEach(noiseInterpolator -> noiseInterpolator.updateForZ(d));
     }
@@ -610,8 +610,8 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         private final DensityFunction noiseFiller;
         final double[][] values;
 
-        FlatCache(DensityFunction densityFunction, boolean bl) {
-            this.noiseFiller = densityFunction;
+        FlatCache(DensityFunction noiseFiller, boolean bl) {
+            this.noiseFiller = noiseFiller;
             this.values = new double[NoiseChunk.this.noiseSizeXZ + 1][NoiseChunk.this.noiseSizeXZ + 1];
             if (bl) {
                 for (int i = 0; i <= NoiseChunk.this.noiseSizeXZ; i++) {
@@ -621,7 +621,7 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
                     for (int l = 0; l <= NoiseChunk.this.noiseSizeXZ; l++) {
                         int m = NoiseChunk.this.firstNoiseZ + l;
                         int n = QuartPos.toBlock(m);
-                        this.values[i][l] = densityFunction.compute(new DensityFunction.SinglePointContext(k, 0, n));
+                        this.values[i][l] = noiseFiller.compute(new DensityFunction.SinglePointContext(k, 0, n));
                     }
                 }
             }

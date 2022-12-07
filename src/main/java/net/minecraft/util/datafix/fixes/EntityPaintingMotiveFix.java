@@ -12,23 +12,23 @@ import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
 
 public class EntityPaintingMotiveFix extends NamedEntityFix {
-    private static final Map<String, String> MAP = DataFixUtils.make(Maps.newHashMap(), hashMap -> {
-        hashMap.put("donkeykong", "donkey_kong");
-        hashMap.put("burningskull", "burning_skull");
-        hashMap.put("skullandroses", "skull_and_roses");
+    private static final Map<String, String> MAP = DataFixUtils.make(Maps.newHashMap(), map -> {
+        map.put("donkeykong", "donkey_kong");
+        map.put("burningskull", "burning_skull");
+        map.put("skullandroses", "skull_and_roses");
     });
 
     public EntityPaintingMotiveFix(Schema outputSchema, boolean changesType) {
         super(outputSchema, changesType, "EntityPaintingMotiveFix", References.ENTITY, "minecraft:painting");
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        Optional<String> optional = dynamic.get("Motive").asString().result();
+    public Dynamic<?> fixTag(Dynamic<?> tag) {
+        Optional<String> optional = tag.get("Motive").asString().result();
         if (optional.isPresent()) {
             String string = optional.get().toLowerCase(Locale.ROOT);
-            return dynamic.set("Motive", dynamic.createString(new ResourceLocation(MAP.getOrDefault(string, string)).toString()));
+            return tag.set("Motive", tag.createString(new ResourceLocation(MAP.getOrDefault(string, string)).toString()));
         } else {
-            return dynamic;
+            return tag;
         }
     }
 

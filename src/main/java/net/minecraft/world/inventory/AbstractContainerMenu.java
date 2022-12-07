@@ -18,13 +18,14 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -305,7 +306,7 @@ public abstract class AbstractContainerMenu {
         } catch (Exception exception) {
             CrashReport crashReport = CrashReport.forThrowable(exception, "Container click");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Click info");
-            crashReportCategory.setDetail("Menu Type", () -> this.menuType != null ? Registry.MENU.getKey(this.menuType).toString() : "<no type>");
+            crashReportCategory.setDetail("Menu Type", () -> this.menuType != null ? BuiltInRegistries.MENU.getKey(this.menuType).toString() : "<no type>");
             crashReportCategory.setDetail("Menu Class", () -> this.getClass().getCanonicalName());
             crashReportCategory.setDetail("Slot Count", this.slots.size());
             crashReportCategory.setDetail("Slot", slotId);
@@ -418,8 +419,7 @@ public abstract class AbstractContainerMenu {
                 ItemStack itemStack6 = slot4.getItem();
                 ItemStack itemStack7 = this.getCarried();
                 player.updateTutorialInventoryAction(itemStack7, slot4.getItem(), clickAction);
-                if (!itemStack7.overrideStackedOnOther(slot4, clickAction, player)
-                    && !itemStack6.overrideOtherStackedOnMe(itemStack7, slot4, clickAction, player, this.createCarriedSlotAccess())) {
+                if (!this.tryItemClickBehaviourOverride(player, clickAction, slot4, itemStack6, itemStack7)) {
                     if (itemStack6.isEmpty()) {
                         if (!itemStack7.isEmpty()) {
                             int n = clickAction == ClickAction.PRIMARY ? itemStack7.getCount() : 1;
@@ -526,6 +526,14 @@ public abstract class AbstractContainerMenu {
                 }
             }
         }
+    }
+
+    private boolean tryItemClickBehaviourOverride(Player player, ClickAction action, Slot slot, ItemStack clickedItem, ItemStack carriedItem) {
+        FeatureFlagSet featureFlagSet = player.getLevel().enabledFeatures();
+        return carriedItem.isItemEnabled(featureFlagSet) && carriedItem.overrideStackedOnOther(slot, action, player)
+            ? true
+            : clickedItem.isItemEnabled(featureFlagSet)
+                && clickedItem.overrideOtherStackedOnMe(carriedItem, slot, action, player, this.createCarriedSlotAccess());
     }
 
     private SlotAccess createCarriedSlotAccess() {

@@ -1,12 +1,15 @@
 package net.minecraft.client.gui.components;
 
-import com.google.common.collect.ComparisonChain;
-import com.google.common.collect.Ordering;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -32,7 +35,11 @@ import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
 @Environment(EnvType.CLIENT)
 public class PlayerTabOverlay extends GuiComponent {
-    private static final Ordering<PlayerInfo> PLAYER_ORDERING = Ordering.from(new PlayerTabOverlay.PlayerInfoComparator());
+    private static final Comparator<PlayerInfo> PLAYER_COMPARATOR = Comparator.<PlayerInfo>comparingInt(
+            playerInfo -> playerInfo.getGameMode() == GameType.SPECTATOR ? 1 : 0
+        )
+        .thenComparing(playerInfo -> Util.mapNullable(playerInfo.getTeam(), PlayerTeam::getName, ""))
+        .thenComparing(playerInfo -> playerInfo.getProfile().getName(), String::compareToIgnoreCase);
     public static final int MAX_ROWS_PER_COL = 20;
     public static final int HEART_EMPTY_CONTAINER = 16;
     public static final int HEART_EMPTY_CONTAINER_BLINKING = 25;
@@ -49,13 +56,10 @@ public class PlayerTabOverlay extends GuiComponent {
     @Nullable
     private Component header;
     /**
-     * The last time the playerlist was opened (went from not being rendered, to being rendered)
-     */
-    private long visibilityId;
-    /**
      * Weither or not the playerlist is currently being rendered
      */
     private boolean visible;
+    private final Map<UUID, PlayerTabOverlay.HealthState> healthStates = new Object2ObjectOpenHashMap<>();
 
     public PlayerTabOverlay(Minecraft minecraft, Gui gui) {
         this.minecraft = minecraft;
@@ -76,16 +80,15 @@ public class PlayerTabOverlay extends GuiComponent {
      * Called by GuiIngame to update the information stored in the playerlist, does not actually render the list, however.
      */
     public void setVisible(boolean visible) {
-        if (visible && !this.visible) {
-            this.visibilityId = Util.getMillis();
+        if (this.visible != visible) {
+            this.healthStates.clear();
+            this.visible = visible;
         }
-
-        this.visible = visible;
     }
 
     public void render(PoseStack poseStack, int width, Scoreboard scoreboard, @Nullable Objective objective) {
         ClientPacketListener clientPacketListener = this.minecraft.player.connection;
-        List<PlayerInfo> list = PLAYER_ORDERING.sortedCopy(clientPacketListener.getOnlinePlayers());
+        List<PlayerInfo> list = clientPacketListener.getListedOnlinePlayers().stream().sorted(PLAYER_COMPARATOR).limit(80L).toList();
         int i = 0;
         int j = 0;
 
@@ -98,7 +101,11 @@ public class PlayerTabOverlay extends GuiComponent {
             }
         }
 
-        list = list.subList(0, Math.min(list.size(), 80));
+        if (!this.healthStates.isEmpty()) {
+            Set<UUID> set = list.stream().map(playerInfo -> playerInfo.getProfile().getId()).collect(Collectors.toSet());
+            this.healthStates.keySet().removeIf(uUID -> !set.contains(uUID));
+        }
+
         int l = list.size();
         int m = l;
 
@@ -184,7 +191,7 @@ public class PlayerTabOverlay extends GuiComponent {
                     int cb = ab + i + 1;
                     int db = cb + o;
                     if (db - cb > 5) {
-                        this.renderTablistScore(objective, bb, gameProfile.getName(), cb, db, playerInfo2, poseStack);
+                        this.renderTablistScore(objective, bb, gameProfile.getName(), cb, db, gameProfile.getId(), poseStack);
                     }
                 }
 
@@ -228,73 +235,60 @@ public class PlayerTabOverlay extends GuiComponent {
         this.setBlitOffset(this.getBlitOffset() - 100);
     }
 
-    private void renderTablistScore(Objective objective, int y, String string, int i, int j, PlayerInfo playerInfo, PoseStack poseStack) {
-        int k = objective.getScoreboard().getOrCreatePlayerScore(string, objective).getScore();
+    private void renderTablistScore(Objective objective, int y, String username, int i, int j, UUID playerUuid, PoseStack poseStack) {
+        int k = objective.getScoreboard().getOrCreatePlayerScore(username, objective).getScore();
         if (objective.getRenderType() == ObjectiveCriteria.RenderType.HEARTS) {
-            RenderSystem.setShaderTexture(0, GUI_ICONS_LOCATION);
-            long l = Util.getMillis();
-            if (this.visibilityId == playerInfo.getRenderVisibilityId()) {
-                if (k < playerInfo.getLastHealth()) {
-                    playerInfo.setLastHealthTime(l);
-                    playerInfo.setHealthBlinkTime(this.gui.getGuiTicks() + 20);
-                } else if (k > playerInfo.getLastHealth()) {
-                    playerInfo.setLastHealthTime(l);
-                    playerInfo.setHealthBlinkTime(this.gui.getGuiTicks() + 10);
-                }
-            }
-
-            if (l - playerInfo.getLastHealthTime() > 1000L || this.visibilityId != playerInfo.getRenderVisibilityId()) {
-                playerInfo.setLastHealth(k);
-                playerInfo.setDisplayHealth(k);
-                playerInfo.setLastHealthTime(l);
-            }
-
-            playerInfo.setRenderVisibilityId(this.visibilityId);
-            playerInfo.setLastHealth(k);
-            int m = Mth.ceil(Math.max(k, playerInfo.getDisplayHealth()) / 2.0F);
-            int n = Math.max(Mth.ceil(k / 2), Math.max(Mth.ceil(playerInfo.getDisplayHealth() / 2), 10));
-            boolean bl = playerInfo.getHealthBlinkTime() > this.gui.getGuiTicks() && (playerInfo.getHealthBlinkTime() - this.gui.getGuiTicks()) / 3L % 2L == 1L;
-            if (m > 0) {
-                int o = Mth.floor(Math.min((float)(j - i - 4) / n, 9.0F));
-                if (o > 3) {
-                    for (int p = m; p < n; p++) {
-                        this.blit(poseStack, i + p * o, y, bl ? 25 : 16, 0, 9, 9);
-                    }
-
-                    for (int q = 0; q < m; q++) {
-                        this.blit(poseStack, i + q * o, y, bl ? 25 : 16, 0, 9, 9);
-                        if (bl) {
-                            if (q * 2 + 1 < playerInfo.getDisplayHealth()) {
-                                this.blit(poseStack, i + q * o, y, 70, 0, 9, 9);
-                            }
-
-                            if (q * 2 + 1 == playerInfo.getDisplayHealth()) {
-                                this.blit(poseStack, i + q * o, y, 79, 0, 9, 9);
-                            }
-                        }
-
-                        if (q * 2 + 1 < k) {
-                            this.blit(poseStack, i + q * o, y, q >= 10 ? 160 : 52, 0, 9, 9);
-                        }
-
-                        if (q * 2 + 1 == k) {
-                            this.blit(poseStack, i + q * o, y, q >= 10 ? 169 : 61, 0, 9, 9);
-                        }
-                    }
-                } else {
-                    float f = Mth.clamp(k / 20.0F, 0.0F, 1.0F);
-                    int r = (int)((1.0F - f) * 255.0F) << 16 | (int)(f * 255.0F) << 8;
-                    String string2 = k / 2.0F + "";
-                    if (j - this.minecraft.font.width(string2 + "hp") >= i) {
-                        string2 = string2 + "hp";
-                    }
-
-                    this.minecraft.font.drawShadow(poseStack, string2, (j + i) / 2 - this.minecraft.font.width(string2) / 2, y, r);
-                }
-            }
+            this.renderTablistHearts(y, i, j, playerUuid, poseStack, k);
         } else {
-            String string3 = "" + ChatFormatting.YELLOW + k;
-            this.minecraft.font.drawShadow(poseStack, string3, j - this.minecraft.font.width(string3), y, 16777215);
+            String string = "" + ChatFormatting.YELLOW + k;
+            this.minecraft.font.drawShadow(poseStack, string, j - this.minecraft.font.width(string), y, 16777215);
+        }
+    }
+
+    private void renderTablistHearts(int y, int i, int j, UUID playerUuid, PoseStack poseStack, int health) {
+        PlayerTabOverlay.HealthState healthState = this.healthStates.computeIfAbsent(playerUuid, uUID -> new PlayerTabOverlay.HealthState(health));
+        healthState.update(health, this.gui.getGuiTicks());
+        int k = Mth.positiveCeilDiv(Math.max(health, healthState.displayedValue()), 2);
+        int l = Math.max(health, Math.max(healthState.displayedValue(), 20)) / 2;
+        boolean bl = healthState.isBlinking(this.gui.getGuiTicks());
+        if (k > 0) {
+            RenderSystem.setShaderTexture(0, GUI_ICONS_LOCATION);
+            int m = Mth.floor(Math.min((float)(j - i - 4) / l, 9.0F));
+            if (m <= 3) {
+                float f = Mth.clamp(health / 20.0F, 0.0F, 1.0F);
+                int n = (int)((1.0F - f) * 255.0F) << 16 | (int)(f * 255.0F) << 8;
+                String string = health / 2.0F + "";
+                if (j - this.minecraft.font.width(string + "hp") >= i) {
+                    string = string + "hp";
+                }
+
+                this.minecraft.font.drawShadow(poseStack, string, (j + i - this.minecraft.font.width(string)) / 2, y, n);
+            } else {
+                for (int o = k; o < l; o++) {
+                    this.blit(poseStack, i + o * m, y, bl ? 25 : 16, 0, 9, 9);
+                }
+
+                for (int p = 0; p < k; p++) {
+                    this.blit(poseStack, i + p * m, y, bl ? 25 : 16, 0, 9, 9);
+                    if (bl) {
+                        if (p * 2 + 1 < healthState.displayedValue()) {
+                            this.blit(poseStack, i + p * m, y, 70, 0, 9, 9);
+                        }
+
+                        if (p * 2 + 1 == healthState.displayedValue()) {
+                            this.blit(poseStack, i + p * m, y, 79, 0, 9, 9);
+                        }
+                    }
+
+                    if (p * 2 + 1 < health) {
+                        this.blit(poseStack, i + p * m, y, p >= 10 ? 160 : 52, 0, 9, 9);
+                    }
+
+                    if (p * 2 + 1 == health) {
+                        this.blit(poseStack, i + p * m, y, p >= 10 ? 169 : 61, 0, 9, 9);
+                    }
+                }
+            }
         }
     }
 
@@ -312,15 +306,39 @@ public class PlayerTabOverlay extends GuiComponent {
     }
 
     @Environment(EnvType.CLIENT)
-    static class PlayerInfoComparator implements Comparator<PlayerInfo> {
-        public int compare(PlayerInfo playerInfo, PlayerInfo playerInfo2) {
-            PlayerTeam playerTeam = playerInfo.getTeam();
-            PlayerTeam playerTeam2 = playerInfo2.getTeam();
-            return ComparisonChain.start()
-                .compareTrueFirst(playerInfo.getGameMode() != GameType.SPECTATOR, playerInfo2.getGameMode() != GameType.SPECTATOR)
-                .compare(playerTeam != null ? playerTeam.getName() : "", playerTeam2 != null ? playerTeam2.getName() : "")
-                .compare(playerInfo.getProfile().getName(), playerInfo2.getProfile().getName(), String::compareToIgnoreCase)
-                .result();
+    static class HealthState {
+        private static final long DISPLAY_UPDATE_DELAY = 20L;
+        private static final long DECREASE_BLINK_DURATION = 20L;
+        private static final long INCREASE_BLINK_DURATION = 10L;
+        private int lastValue;
+        private int displayedValue;
+        private long lastUpdateTick;
+        private long blinkUntilTick;
+
+        public HealthState(int displayedValue) {
+            this.displayedValue = displayedValue;
+            this.lastValue = displayedValue;
+        }
+
+        public void update(int value, long guiTicks) {
+            if (value != this.lastValue) {
+                long l = value < this.lastValue ? 20L : 10L;
+                this.blinkUntilTick = guiTicks + l;
+                this.lastValue = value;
+                this.lastUpdateTick = guiTicks;
+            }
+
+            if (guiTicks - this.lastUpdateTick > 20L) {
+                this.displayedValue = value;
+            }
+        }
+
+        public int displayedValue() {
+            return this.displayedValue;
+        }
+
+        public boolean isBlinking(long guiTicks) {
+            return this.blinkUntilTick > guiTicks && (this.blinkUntilTick - guiTicks) % 6L >= 3L;
         }
     }
 }

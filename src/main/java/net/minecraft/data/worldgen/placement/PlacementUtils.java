@@ -1,12 +1,12 @@
 package net.minecraft.data.worldgen.placement;
 
 import java.util.List;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
-import net.minecraft.data.BuiltinRegistries;
-import net.minecraft.util.RandomSource;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.BootstapContext;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.random.SimpleWeightedRandomList;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.IntProvider;
@@ -39,27 +39,38 @@ public class PlacementUtils {
         VerticalAnchor.bottom(), VerticalAnchor.absolute(256)
     );
 
-    public static Holder<PlacedFeature> bootstrap(Registry<PlacedFeature> registry) {
-        List<Holder<PlacedFeature>> list = List.of(
-            AquaticPlacements.KELP_COLD,
-            CavePlacements.CAVE_VINES,
-            EndPlacements.CHORUS_PLANT,
-            MiscOverworldPlacements.BLUE_ICE,
-            NetherPlacements.BASALT_BLOBS,
-            OrePlacements.ORE_ANCIENT_DEBRIS_LARGE,
-            TreePlacements.ACACIA_CHECKED,
-            VegetationPlacements.BAMBOO_VEGETATION,
-            VillagePlacements.PILE_HAY_VILLAGE
-        );
-        return Util.getRandom(list, RandomSource.create());
+    public static void bootstrap(BootstapContext<PlacedFeature> context) {
+        AquaticPlacements.bootstrap(context);
+        CavePlacements.bootstrap(context);
+        EndPlacements.bootstrap(context);
+        MiscOverworldPlacements.bootstrap(context);
+        NetherPlacements.bootstrap(context);
+        OrePlacements.bootstrap(context);
+        TreePlacements.bootstrap(context);
+        VegetationPlacements.bootstrap(context);
+        VillagePlacements.bootstrap(context);
     }
 
-    public static Holder<PlacedFeature> register(String name, Holder<? extends ConfiguredFeature<?, ?>> feature, List<PlacementModifier> placements) {
-        return BuiltinRegistries.register(BuiltinRegistries.PLACED_FEATURE, name, new PlacedFeature(Holder.hackyErase(feature), List.copyOf(placements)));
+    public static ResourceKey<PlacedFeature> createKey(String key) {
+        return ResourceKey.create(Registries.PLACED_FEATURE, new ResourceLocation(key));
     }
 
-    public static Holder<PlacedFeature> register(String name, Holder<? extends ConfiguredFeature<?, ?>> feature, PlacementModifier... placement) {
-        return register(name, feature, List.of(placement));
+    public static void register(
+        BootstapContext<PlacedFeature> context,
+        ResourceKey<PlacedFeature> key,
+        Holder<ConfiguredFeature<?, ?>> configuredFeature,
+        List<PlacementModifier> placements
+    ) {
+        context.register(key, new PlacedFeature(configuredFeature, List.copyOf(placements)));
+    }
+
+    public static void register(
+        BootstapContext<PlacedFeature> context,
+        ResourceKey<PlacedFeature> key,
+        Holder<ConfiguredFeature<?, ?>> configuredFeatures,
+        PlacementModifier... placements
+    ) {
+        register(context, key, configuredFeatures, List.of(placements));
     }
 
     public static PlacementModifier countExtra(int i, float f, int j) {
@@ -83,8 +94,8 @@ public class PlacementUtils {
         return BlockPredicateFilter.forPredicate(BlockPredicate.wouldSurvive(block.defaultBlockState(), BlockPos.ZERO));
     }
 
-    public static Holder<PlacedFeature> inlinePlaced(Holder<? extends ConfiguredFeature<?, ?>> feature, PlacementModifier... placements) {
-        return Holder.direct(new PlacedFeature(Holder.hackyErase(feature), List.of(placements)));
+    public static Holder<PlacedFeature> inlinePlaced(Holder<ConfiguredFeature<?, ?>> feature, PlacementModifier... placements) {
+        return Holder.direct(new PlacedFeature(feature, List.of(placements)));
     }
 
     public static <FC extends FeatureConfiguration, F extends Feature<FC>> Holder<PlacedFeature> inlinePlaced(

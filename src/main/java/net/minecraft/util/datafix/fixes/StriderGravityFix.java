@@ -10,8 +10,8 @@ public class StriderGravityFix extends NamedEntityFix {
         super(outputSchema, changesType, "StriderGravityFix", References.ENTITY, "minecraft:strider");
     }
 
-    public Dynamic<?> fixTag(Dynamic<?> dynamic) {
-        return dynamic.get("NoGravity").asBoolean(false) ? dynamic.set("NoGravity", dynamic.createBoolean(false)) : dynamic;
+    public Dynamic<?> fixTag(Dynamic<?> tag) {
+        return tag.get("NoGravity").asBoolean(false) ? tag.set("NoGravity", tag.createBoolean(false)) : tag;
     }
 
     @Override

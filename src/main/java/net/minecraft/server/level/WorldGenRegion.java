@@ -25,6 +25,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -359,6 +360,11 @@ public class WorldGenRegion implements WorldGenLevel {
         return this.level.registryAccess();
     }
 
+    @Override
+    public FeatureFlagSet enabledFeatures() {
+        return this.level.enabledFeatures();
+    }
+
     /**
      * Returns the world's WorldInfo object
      */
@@ -458,7 +464,7 @@ public class WorldGenRegion implements WorldGenLevel {
     }
 
     @Override
-    public <T extends Entity> List<T> getEntities(EntityTypeTest<Entity, T> entityTypeTest, AABB area, Predicate<? super T> predicate) {
+    public <T extends Entity> List<T> getEntities(EntityTypeTest<Entity, T> entityTypeTest, AABB bounds, Predicate<? super T> predicate) {
         return Collections.emptyList();
     }
 

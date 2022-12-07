@@ -1,67 +1,65 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import com.google.common.collect.ImmutableMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import org.apache.commons.lang3.mutable.MutableLong;
 
-public class TryFindLand extends Behavior<PathfinderMob> {
+public class TryFindLand {
     private static final int COOLDOWN_TICKS = 60;
-    private final int range;
-    private final float speedModifier;
-    private long nextOkStartTime;
 
-    public TryFindLand(int range, float speedModifier) {
-        super(
-            ImmutableMap.of(
-                MemoryModuleType.ATTACK_TARGET,
-                MemoryStatus.VALUE_ABSENT,
-                MemoryModuleType.WALK_TARGET,
-                MemoryStatus.VALUE_ABSENT,
-                MemoryModuleType.LOOK_TARGET,
-                MemoryStatus.REGISTERED
-            )
-        );
-        this.range = range;
-        this.speedModifier = speedModifier;
-    }
+    public static BehaviorControl<PathfinderMob> create(int range, float speedModifier) {
+        MutableLong mutableLong = new MutableLong(0L);
+        return BehaviorBuilder.create(
+            instance -> instance.group(
+                    instance.absent(MemoryModuleType.ATTACK_TARGET),
+                    instance.absent(MemoryModuleType.WALK_TARGET),
+                    instance.registered(MemoryModuleType.LOOK_TARGET)
+                )
+                .apply(
+                    instance,
+                    (attackTarget, walkTarget, lookTarget) -> (level, mob, gameTime) -> {
+                        if (!level.getFluidState(mob.blockPosition()).is(FluidTags.WATER)) {
+                            return false;
+                        }
 
-    protected void stop(ServerLevel level, PathfinderMob entity, long gameTime) {
-        this.nextOkStartTime = gameTime + 60L;
-    }
+                        if (gameTime < mutableLong.getValue()) {
+                            mutableLong.setValue(gameTime + 60L);
+                            return true;
+                        }
 
-    protected boolean checkExtraStartConditions(ServerLevel level, PathfinderMob owner) {
-        return owner.level.getFluidState(owner.blockPosition()).is(FluidTags.WATER);
-    }
+                        BlockPos blockPos = mob.blockPosition();
+                        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+                        CollisionContext collisionContext = CollisionContext.of(mob);
 
-    protected void start(ServerLevel level, PathfinderMob entity, long gameTime) {
-        if (gameTime >= this.nextOkStartTime) {
-            BlockPos blockPos = entity.blockPosition();
-            BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-            CollisionContext collisionContext = CollisionContext.of(entity);
+                        for (BlockPos blockPos2 : BlockPos.withinManhattan(blockPos, range, range, range)) {
+                            if (blockPos2.getX() != blockPos.getX() || blockPos2.getZ() != blockPos.getZ()) {
+                                BlockState blockState = level.getBlockState(blockPos2);
+                                BlockState blockState2 = level.getBlockState(mutableBlockPos.setWithOffset(blockPos2, Direction.DOWN));
+                                if (!blockState.is(Blocks.WATER)
+                                    && level.getFluidState(blockPos2).isEmpty()
+                                    && blockState.getCollisionShape(level, blockPos2, collisionContext).isEmpty()
+                                    && blockState2.isFaceSturdy(level, mutableBlockPos, Direction.UP)) {
+                                    BlockPos blockPos3 = blockPos2.immutable();
+                                    lookTarget.set(new BlockPosTracker(blockPos3));
+                                    walkTarget.set(new WalkTarget(new BlockPosTracker(blockPos3), speedModifier, 1));
+                                    break;
+                                }
+                            }
+                        }
 
-            for (BlockPos blockPos2 : BlockPos.withinManhattan(blockPos, this.range, this.range, this.range)) {
-                if (blockPos2.getX() != blockPos.getX() || blockPos2.getZ() != blockPos.getZ()) {
-                    BlockState blockState = level.getBlockState(blockPos2);
-                    BlockState blockState2 = level.getBlockState(mutableBlockPos.setWithOffset(blockPos2, Direction.DOWN));
-                    if (!blockState.is(Blocks.WATER)
-                        && level.getFluidState(blockPos2).isEmpty()
-                        && blockState.getCollisionShape(level, blockPos2, collisionContext).isEmpty()
-                        && blockState2.isFaceSturdy(level, mutableBlockPos, Direction.UP)) {
-                        this.nextOkStartTime = gameTime + 60L;
-                        BehaviorUtils.setWalkAndLookTargetMemories(entity, blockPos2.immutable(), this.speedModifier, 1);
-                        return;
+                        mutableLong.setValue(gameTime + 60L);
+                        return true;
                     }
-                }
-            }
-        }
+                )
+        );
     }
 }
 

@@ -208,12 +208,12 @@ public class StructuresBecomeConfiguredFix extends DataFix {
     }
 
     record Conversion(Map<String, String> biomeMapping, String fallback) {
-        public static StructuresBecomeConfiguredFix.Conversion trivial(String string) {
-            return new StructuresBecomeConfiguredFix.Conversion(Map.of(), string);
+        public static StructuresBecomeConfiguredFix.Conversion trivial(String fallback) {
+            return new StructuresBecomeConfiguredFix.Conversion(Map.of(), fallback);
         }
 
-        public static StructuresBecomeConfiguredFix.Conversion biomeMapped(Map<List<String>, String> map, String string) {
-            return new StructuresBecomeConfiguredFix.Conversion(unpack(map), string);
+        public static StructuresBecomeConfiguredFix.Conversion biomeMapped(Map<List<String>, String> map, String fallback) {
+            return new StructuresBecomeConfiguredFix.Conversion(unpack(map), fallback);
         }
 
         private static Map<String, String> unpack(Map<List<String>, String> map) {

@@ -14,12 +14,12 @@ public class XoroshiroRandomSource implements RandomSource {
     private Xoroshiro128PlusPlus randomNumberGenerator;
     private final MarsagliaPolarGaussian gaussianSource = new MarsagliaPolarGaussian(this);
 
-    public XoroshiroRandomSource(long l) {
-        this.randomNumberGenerator = new Xoroshiro128PlusPlus(RandomSupport.upgradeSeedTo128bit(l));
+    public XoroshiroRandomSource(long seed) {
+        this.randomNumberGenerator = new Xoroshiro128PlusPlus(RandomSupport.upgradeSeedTo128bit(seed));
     }
 
-    public XoroshiroRandomSource(long l, long m) {
-        this.randomNumberGenerator = new Xoroshiro128PlusPlus(l, m);
+    public XoroshiroRandomSource(long seedLo, long seedHi) {
+        this.randomNumberGenerator = new Xoroshiro128PlusPlus(seedLo, seedHi);
     }
 
     @Override
@@ -95,8 +95,8 @@ public class XoroshiroRandomSource implements RandomSource {
         }
     }
 
-    private long nextBits(int i) {
-        return this.randomNumberGenerator.nextLong() >>> 64 - i;
+    private long nextBits(int bits) {
+        return this.randomNumberGenerator.nextLong() >>> 64 - bits;
     }
 
     public static class XoroshiroPositionalRandomFactory implements PositionalRandomFactory {
@@ -104,9 +104,9 @@ public class XoroshiroRandomSource implements RandomSource {
         private final long seedLo;
         private final long seedHi;
 
-        public XoroshiroPositionalRandomFactory(long l, long m) {
-            this.seedLo = l;
-            this.seedHi = m;
+        public XoroshiroPositionalRandomFactory(long seedLo, long seedHi) {
+            this.seedLo = seedLo;
+            this.seedHi = seedHi;
         }
 
         @Override

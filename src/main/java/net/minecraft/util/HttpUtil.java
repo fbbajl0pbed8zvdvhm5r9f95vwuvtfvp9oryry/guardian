@@ -161,5 +161,17 @@ public class HttpUtil {
             return 25564;
         }
     }
+
+    public static boolean isPortAvailable(int i) {
+        if (i >= 0 && i <= 65535) {
+            try (ServerSocket serverSocket = new ServerSocket(i)) {
+                return serverSocket.getLocalPort() == i;
+            } catch (IOException iOException) {
+                return false;
+            }
+        } else {
+            return false;
+        }
+    }
 }
 

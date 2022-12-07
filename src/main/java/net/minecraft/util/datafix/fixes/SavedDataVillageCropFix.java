@@ -21,16 +21,16 @@ public class SavedDataVillageCropFix extends DataFix {
         );
     }
 
-    private <T> Dynamic<T> fixTag(Dynamic<T> dynamic) {
-        return dynamic.update("Children", SavedDataVillageCropFix::updateChildren);
+    private <T> Dynamic<T> fixTag(Dynamic<T> tag) {
+        return tag.update("Children", SavedDataVillageCropFix::updateChildren);
     }
 
     private static <T> Dynamic<T> updateChildren(Dynamic<T> dynamic) {
         return dynamic.asStreamOpt().map(SavedDataVillageCropFix::updateChildren).map(dynamic::createList).result().orElse(dynamic);
     }
 
-    private static Stream<? extends Dynamic<?>> updateChildren(Stream<? extends Dynamic<?>> stream) {
-        return stream.map(dynamic -> {
+    private static Stream<? extends Dynamic<?>> updateChildren(Stream<? extends Dynamic<?>> dynamicStream) {
+        return dynamicStream.map(dynamic -> {
             String string = dynamic.get("id").asString("");
             if ("ViF".equals(string)) {
                 return updateSingleField((Dynamic<?>)dynamic);
@@ -52,8 +52,8 @@ public class SavedDataVillageCropFix extends DataFix {
         return updateCrop(dynamic, "CD");
     }
 
-    private static <T> Dynamic<T> updateCrop(Dynamic<T> dynamic, String string) {
-        return dynamic.get(string).asNumber().result().isPresent() ? dynamic.set(string, BlockStateData.getTag(dynamic.get(string).asInt(0) << 4)) : dynamic;
+    private static <T> Dynamic<T> updateCrop(Dynamic<T> dynamic, String key) {
+        return dynamic.get(key).asNumber().result().isPresent() ? dynamic.set(key, BlockStateData.getTag(dynamic.get(key).asInt(0) << 4)) : dynamic;
     }
 }
 

@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.schedule;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class Activity {
     public static final Activity CORE = register("core");
@@ -42,7 +43,7 @@ public class Activity {
     }
 
     private static Activity register(String key) {
-        return Registry.register(Registry.ACTIVITY, key, new Activity(key));
+        return Registry.register(BuiltInRegistries.ACTIVITY, key, new Activity(key));
     }
 
     @Override

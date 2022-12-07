@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class AttributeSupplier {
     private final Map<Attribute, AttributeInstance> instances;
@@ -18,7 +18,7 @@ public class AttributeSupplier {
     private AttributeInstance getAttributeInstance(Attribute attribute) {
         AttributeInstance attributeInstance = this.instances.get(attribute);
         if (attributeInstance == null) {
-            throw new IllegalArgumentException("Can't find attribute " + Registry.ATTRIBUTE.getKey(attribute));
+            throw new IllegalArgumentException("Can't find attribute " + BuiltInRegistries.ATTRIBUTE.getKey(attribute));
         } else {
             return attributeInstance;
         }
@@ -35,7 +35,7 @@ public class AttributeSupplier {
     public double getModifierValue(Attribute attribute, UUID id) {
         AttributeModifier attributeModifier = this.getAttributeInstance(attribute).getModifier(id);
         if (attributeModifier == null) {
-            throw new IllegalArgumentException("Can't find modifier " + id + " on attribute " + Registry.ATTRIBUTE.getKey(attribute));
+            throw new IllegalArgumentException("Can't find modifier " + id + " on attribute " + BuiltInRegistries.ATTRIBUTE.getKey(attribute));
         } else {
             return attributeModifier.getAmount();
         }
@@ -71,11 +71,16 @@ public class AttributeSupplier {
         private boolean instanceFrozen;
 
         private AttributeInstance create(Attribute attribute) {
-            AttributeInstance attributeInstance = new AttributeInstance(attribute, instance -> {
-                if (this.instanceFrozen) {
-                    throw new UnsupportedOperationException("Tried to change value for default attribute instance: " + Registry.ATTRIBUTE.getKey(attribute));
+            AttributeInstance attributeInstance = new AttributeInstance(
+                attribute,
+                instance -> {
+                    if (this.instanceFrozen) {
+                        throw new UnsupportedOperationException(
+                            "Tried to change value for default attribute instance: " + BuiltInRegistries.ATTRIBUTE.getKey(attribute)
+                        );
+                    }
                 }
-            });
+            );
             this.builder.put(attribute, attributeInstance);
             return attributeInstance;
         }

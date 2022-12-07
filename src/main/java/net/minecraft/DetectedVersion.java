@@ -25,24 +25,21 @@ public class DetectedVersion implements WorldVersion {
     private final int resourcePackVersion;
     private final int dataPackVersion;
     private final Date buildTime;
-    private final String releaseTarget;
 
     private DetectedVersion() {
         this.id = UUID.randomUUID().toString().replaceAll("-", "");
-        this.name = "1.19.2";
+        this.name = "1.19.3";
         this.stable = true;
-        this.worldVersion = new DataVersion(3120, "main");
+        this.worldVersion = new DataVersion(3218, "main");
         this.protocolVersion = SharedConstants.getProtocolVersion();
-        this.resourcePackVersion = 9;
+        this.resourcePackVersion = 12;
         this.dataPackVersion = 10;
         this.buildTime = new Date();
-        this.releaseTarget = "1.19.2";
     }
 
     private DetectedVersion(JsonObject json) {
         this.id = GsonHelper.getAsString(json, "id");
         this.name = GsonHelper.getAsString(json, "name");
-        this.releaseTarget = GsonHelper.getAsString(json, "release_target");
         this.stable = GsonHelper.getAsBoolean(json, "stable");
         this.worldVersion = new DataVersion(GsonHelper.getAsInt(json, "world_version"), GsonHelper.getAsString(json, "series_id", DataVersion.MAIN_SERIES));
         this.protocolVersion = GsonHelper.getAsInt(json, "protocol_version");
@@ -80,11 +77,6 @@ public class DetectedVersion implements WorldVersion {
     @Override
     public String getName() {
         return this.name;
-    }
-
-    @Override
-    public String getReleaseTarget() {
-        return this.releaseTarget;
     }
 
     @Override

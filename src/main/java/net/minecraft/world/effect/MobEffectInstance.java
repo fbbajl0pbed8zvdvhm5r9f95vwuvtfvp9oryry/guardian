@@ -20,10 +20,6 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
     int duration;
     private int amplifier;
     private boolean ambient;
-    /**
-     * True if potion effect duration is at maximum, {@code false} otherwise.
-     */
-    private boolean noCounter;
     private boolean visible;
     private boolean showIcon;
     /**
@@ -31,7 +27,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
      */
     @Nullable
     private MobEffectInstance hiddenEffect;
-    private Optional<MobEffectInstance.FactorData> factorData;
+    private final Optional<MobEffectInstance.FactorData> factorData;
 
     public MobEffectInstance(MobEffect effect) {
         this(effect, 0, 0);
@@ -321,20 +317,6 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         return new MobEffectInstance(effect, j, Math.max(i, 0), bl, bl2, bl3, mobEffectInstance, optional);
     }
 
-    /**
-     * Toggle the isPotionDurationMax field.
-     */
-    public void setNoCounter(boolean maxDuration) {
-        this.noCounter = maxDuration;
-    }
-
-    /**
-     * Get the value of the isPotionDurationMax field.
-     */
-    public boolean isNoCounter() {
-        return this.noCounter;
-    }
-
     public int compareTo(MobEffectInstance other) {
         int i = 32147;
         return (this.getDuration() <= 32147 || other.getDuration() <= 32147) && (!this.isAmbient() || !other.isAmbient())
@@ -367,40 +349,48 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         private float factorPreviousFrame;
         private boolean hadEffectLastTick;
 
-        public FactorData(int i, float f, float g, float h, int j, float k, boolean bl) {
-            this.paddingDuration = i;
-            this.factorStart = f;
-            this.factorTarget = g;
-            this.factorCurrent = h;
-            this.effectChangedTimestamp = j;
-            this.factorPreviousFrame = k;
-            this.hadEffectLastTick = bl;
+        public FactorData(
+            int paddingDuration,
+            float factorStart,
+            float factorTarget,
+            float factorCurrent,
+            int effectChangedTimestamp,
+            float factorPreviousFrame,
+            boolean hadEffectLastTick
+        ) {
+            this.paddingDuration = paddingDuration;
+            this.factorStart = factorStart;
+            this.factorTarget = factorTarget;
+            this.factorCurrent = factorCurrent;
+            this.effectChangedTimestamp = effectChangedTimestamp;
+            this.factorPreviousFrame = factorPreviousFrame;
+            this.hadEffectLastTick = hadEffectLastTick;
         }
 
-        public FactorData(int i) {
-            this(i, 0.0F, 1.0F, 0.0F, 0, 0.0F, false);
+        public FactorData(int paddingDuration) {
+            this(paddingDuration, 0.0F, 1.0F, 0.0F, 0, 0.0F, false);
         }
 
-        public void update(MobEffectInstance mobEffectInstance) {
+        public void update(MobEffectInstance effect) {
             this.factorPreviousFrame = this.factorCurrent;
-            boolean bl = mobEffectInstance.duration > this.paddingDuration;
+            boolean bl = effect.duration > this.paddingDuration;
             if (this.hadEffectLastTick != bl) {
                 this.hadEffectLastTick = bl;
-                this.effectChangedTimestamp = mobEffectInstance.duration;
+                this.effectChangedTimestamp = effect.duration;
                 this.factorStart = this.factorCurrent;
                 this.factorTarget = bl ? 1.0F : 0.0F;
             }
 
-            float f = Mth.clamp(((float)this.effectChangedTimestamp - mobEffectInstance.duration) / this.paddingDuration, 0.0F, 1.0F);
+            float f = Mth.clamp(((float)this.effectChangedTimestamp - effect.duration) / this.paddingDuration, 0.0F, 1.0F);
             this.factorCurrent = Mth.lerp(f, this.factorStart, this.factorTarget);
         }
 
-        public float getFactor(LivingEntity livingEntity, float f) {
-            if (livingEntity.isRemoved()) {
+        public float getFactor(LivingEntity entity, float partialTick) {
+            if (entity.isRemoved()) {
                 this.factorPreviousFrame = this.factorCurrent;
             }
 
-            return Mth.lerp(f, this.factorPreviousFrame, this.factorCurrent);
+            return Mth.lerp(partialTick, this.factorPreviousFrame, this.factorCurrent);
         }
     }
 }

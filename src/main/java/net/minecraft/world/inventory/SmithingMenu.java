@@ -38,8 +38,8 @@ public class SmithingMenu extends ItemCombinerMenu {
     }
 
     @Override
-    protected void onTake(Player player, ItemStack itemStack) {
-        itemStack.onCraftedBy(player.level, player, itemStack.getCount());
+    protected void onTake(Player player, ItemStack stack) {
+        stack.onCraftedBy(player.level, player, stack.getCount());
         this.resultSlots.awardUsedRecipes(player);
         this.shrinkStackInSlot(0);
         this.shrinkStackInSlot(1);
@@ -61,10 +61,13 @@ public class SmithingMenu extends ItemCombinerMenu {
         if (list.isEmpty()) {
             this.resultSlots.setItem(0, ItemStack.EMPTY);
         } else {
-            this.selectedRecipe = list.get(0);
-            ItemStack itemStack = this.selectedRecipe.assemble(this.inputSlots);
-            this.resultSlots.setRecipeUsed(this.selectedRecipe);
-            this.resultSlots.setItem(0, itemStack);
+            UpgradeRecipe upgradeRecipe = list.get(0);
+            ItemStack itemStack = upgradeRecipe.assemble(this.inputSlots);
+            if (itemStack.isItemEnabled(this.level.enabledFeatures())) {
+                this.selectedRecipe = upgradeRecipe;
+                this.resultSlots.setRecipeUsed(upgradeRecipe);
+                this.resultSlots.setItem(0, itemStack);
+            }
         }
     }
 

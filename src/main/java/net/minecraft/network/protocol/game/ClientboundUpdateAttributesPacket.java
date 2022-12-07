@@ -3,7 +3,7 @@ package net.minecraft.network.protocol.game;
 import com.google.common.collect.Lists;
 import java.util.Collection;
 import java.util.List;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
@@ -34,7 +34,7 @@ public class ClientboundUpdateAttributesPacket implements Packet<ClientGamePacke
         this.attributes = buffer.readList(
             friendlyByteBuf -> {
                 ResourceLocation resourceLocation = friendlyByteBuf.readResourceLocation();
-                Attribute attribute = Registry.ATTRIBUTE.get(resourceLocation);
+                Attribute attribute = BuiltInRegistries.ATTRIBUTE.get(resourceLocation);
                 double d = friendlyByteBuf.readDouble();
                 List<AttributeModifier> list = friendlyByteBuf.readList(
                     friendlyByteBufx -> new AttributeModifier(
@@ -56,7 +56,7 @@ public class ClientboundUpdateAttributesPacket implements Packet<ClientGamePacke
     public void write(FriendlyByteBuf buffer) {
         buffer.writeVarInt(this.entityId);
         buffer.writeCollection(this.attributes, (friendlyByteBuf, attributeSnapshot) -> {
-            friendlyByteBuf.writeResourceLocation(Registry.ATTRIBUTE.getKey(attributeSnapshot.getAttribute()));
+            friendlyByteBuf.writeResourceLocation(BuiltInRegistries.ATTRIBUTE.getKey(attributeSnapshot.getAttribute()));
             friendlyByteBuf.writeDouble(attributeSnapshot.getBase());
             friendlyByteBuf.writeCollection(attributeSnapshot.getModifiers(), (friendlyByteBufx, attributeModifier) -> {
                 friendlyByteBufx.writeUUID(attributeModifier.getId());

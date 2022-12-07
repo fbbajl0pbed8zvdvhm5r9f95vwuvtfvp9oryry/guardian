@@ -2,6 +2,7 @@ package net.minecraft.world.level.levelgen.structure.pieces;
 
 import java.util.Locale;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
@@ -83,19 +84,19 @@ public interface StructurePieceType {
     StructurePiece load(StructurePieceSerializationContext context, CompoundTag tag);
 
     private static StructurePieceType setFullContextPieceId(StructurePieceType pieceType, String pieceId) {
-        return Registry.register(Registry.STRUCTURE_PIECE, pieceId.toLowerCase(Locale.ROOT), pieceType);
+        return Registry.register(BuiltInRegistries.STRUCTURE_PIECE, pieceId.toLowerCase(Locale.ROOT), pieceType);
     }
 
     private static StructurePieceType setPieceId(StructurePieceType.ContextlessType type, String key) {
         return setFullContextPieceId(type, key);
     }
 
-    private static StructurePieceType setTemplatePieceId(StructurePieceType.StructureTemplateType structureTemplateType, String string) {
-        return setFullContextPieceId(structureTemplateType, string);
+    private static StructurePieceType setTemplatePieceId(StructurePieceType.StructureTemplateType templateType, String pieceId) {
+        return setFullContextPieceId(templateType, pieceId);
     }
 
     interface ContextlessType extends StructurePieceType {
-        StructurePiece load(CompoundTag compoundTag);
+        StructurePiece load(CompoundTag tag);
 
         @Override
         default StructurePiece load(StructurePieceSerializationContext context, CompoundTag tag) {
@@ -104,7 +105,7 @@ public interface StructurePieceType {
     }
 
     interface StructureTemplateType extends StructurePieceType {
-        StructurePiece load(StructureTemplateManager structureTemplateManager, CompoundTag compoundTag);
+        StructurePiece load(StructureTemplateManager structureTemplateManager, CompoundTag tag);
 
         @Override
         default StructurePiece load(StructurePieceSerializationContext context, CompoundTag tag) {

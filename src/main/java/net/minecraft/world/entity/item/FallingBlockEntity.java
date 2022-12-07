@@ -6,9 +6,11 @@ import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -252,10 +254,10 @@ public class FallingBlockEntity extends Entity {
         if (this.blockState.getBlock() instanceof Fallable) {
             Fallable fallable = (Fallable)this.blockState.getBlock();
             predicate = fallable.getHurtsEntitySelector();
-            damageSource = fallable.getFallDamageSource();
+            damageSource = fallable.getFallDamageSource(this);
         } else {
             predicate = EntitySelector.NO_SPECTATORS;
-            damageSource = DamageSource.FALLING_BLOCK;
+            damageSource = DamageSource.fallingBlock(this);
         }
 
         float f = Math.min(Mth.floor(i * this.fallDamagePerDistance), this.fallDamageMax);
@@ -291,7 +293,7 @@ public class FallingBlockEntity extends Entity {
      */
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
-        this.blockState = NbtUtils.readBlockState(compound.getCompound("BlockState"));
+        this.blockState = NbtUtils.readBlockState(this.level.holderLookup(Registries.BLOCK), compound.getCompound("BlockState"));
         this.time = compound.getInt("Time");
         if (compound.contains("HurtEntities", 99)) {
             this.hurtEntities = compound.getBoolean("HurtEntities");
@@ -347,7 +349,7 @@ public class FallingBlockEntity extends Entity {
     }
 
     @Override
-    public Packet<?> getAddEntityPacket() {
+    public Packet<ClientGamePacketListener> getAddEntityPacket() {
         return new ClientboundAddEntityPacket(this, Block.getId(this.getBlockState()));
     }
 

@@ -18,7 +18,9 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
@@ -31,7 +33,7 @@ public class BiomeGenerationSettings {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final BiomeGenerationSettings EMPTY = new BiomeGenerationSettings(ImmutableMap.of(), ImmutableList.of());
     public static final MapCodec<BiomeGenerationSettings> CODEC = RecordCodecBuilder.mapCodec(
-        codec -> codec.group(
+        instance -> instance.group(
                 Codec.simpleMap(
                         GenerationStep.Carving.CODEC,
                         ConfiguredWorldCarver.LIST_CODEC.promotePartial(Util.prefix("Carver: ", LOGGER::error)),
@@ -44,7 +46,7 @@ public class BiomeGenerationSettings {
                     .fieldOf("features")
                     .forGetter(settings -> settings.features)
             )
-            .apply(codec, BiomeGenerationSettings::new)
+            .apply(instance, BiomeGenerationSettings::new)
     );
     private final Map<GenerationStep.Carving, HolderSet<ConfiguredWorldCarver<?>>> carvers;
     private final List<HolderSet<PlacedFeature>> features;
@@ -81,22 +83,42 @@ public class BiomeGenerationSettings {
         return this.featureSet.get().contains(feature);
     }
 
-    public static class Builder {
+    public static class Builder extends BiomeGenerationSettings.PlainBuilder {
+        private final HolderGetter<PlacedFeature> placedFeatures;
+        private final HolderGetter<ConfiguredWorldCarver<?>> worldCarvers;
+
+        public Builder(HolderGetter<PlacedFeature> placedFeatures, HolderGetter<ConfiguredWorldCarver<?>> worldCarvers) {
+            this.placedFeatures = placedFeatures;
+            this.worldCarvers = worldCarvers;
+        }
+
+        public BiomeGenerationSettings.Builder addFeature(GenerationStep.Decoration decoration, ResourceKey<PlacedFeature> feature) {
+            this.addFeature(decoration.ordinal(), this.placedFeatures.getOrThrow(feature));
+            return this;
+        }
+
+        public BiomeGenerationSettings.Builder addCarver(GenerationStep.Carving carving, ResourceKey<ConfiguredWorldCarver<?>> carver) {
+            this.addCarver(carving, this.worldCarvers.getOrThrow(carver));
+            return this;
+        }
+    }
+
+    public static class PlainBuilder {
         private final Map<GenerationStep.Carving, List<Holder<ConfiguredWorldCarver<?>>>> carvers = Maps.newLinkedHashMap();
         private final List<List<Holder<PlacedFeature>>> features = Lists.newArrayList();
 
-        public BiomeGenerationSettings.Builder addFeature(GenerationStep.Decoration step, Holder<PlacedFeature> feature) {
-            return this.addFeature(step.ordinal(), feature);
+        public BiomeGenerationSettings.PlainBuilder addFeature(GenerationStep.Decoration decoration, Holder<PlacedFeature> feature) {
+            return this.addFeature(decoration.ordinal(), feature);
         }
 
-        public BiomeGenerationSettings.Builder addFeature(int step, Holder<PlacedFeature> feature) {
+        public BiomeGenerationSettings.PlainBuilder addFeature(int step, Holder<PlacedFeature> feature) {
             this.addFeatureStepsUpTo(step);
             this.features.get(step).add(feature);
             return this;
         }
 
-        public BiomeGenerationSettings.Builder addCarver(GenerationStep.Carving step, Holder<? extends ConfiguredWorldCarver<?>> carver) {
-            this.carvers.computeIfAbsent(step, key -> Lists.newArrayList()).add(Holder.hackyErase(carver));
+        public BiomeGenerationSettings.PlainBuilder addCarver(GenerationStep.Carving carving, Holder<ConfiguredWorldCarver<?>> carver) {
+            this.carvers.computeIfAbsent(carving, carvingx -> Lists.newArrayList()).add(carver);
             return this;
         }
 
@@ -108,7 +130,7 @@ public class BiomeGenerationSettings {
 
         public BiomeGenerationSettings build() {
             return new BiomeGenerationSettings(
-                this.carvers.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, key -> HolderSet.direct(key.getValue()))),
+                this.carvers.entrySet().stream().collect(ImmutableMap.toImmutableMap(Entry::getKey, entry -> HolderSet.direct(entry.getValue()))),
                 this.features.stream().map(HolderSet::direct).collect(ImmutableList.toImmutableList())
             );
         }

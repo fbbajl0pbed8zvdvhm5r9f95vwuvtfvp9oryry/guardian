@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ColorableHierarchicalModel;
@@ -24,6 +24,8 @@ public class TropicalFishRenderer extends MobRenderer<TropicalFish, ColorableHie
      * Breaking recompile intentionally since modelA/B incorrectly mapped.
      */
     private final ColorableHierarchicalModel<TropicalFish> modelB;
+    private static final ResourceLocation MODEL_A_TEXTURE = new ResourceLocation("textures/entity/fish/tropical_a.png");
+    private static final ResourceLocation MODEL_B_TEXTURE = new ResourceLocation("textures/entity/fish/tropical_b.png");
 
     public TropicalFishRenderer(EntityRendererProvider.Context context) {
         super(context, new TropicalFishModelA<>(context.bakeLayer(ModelLayers.TROPICAL_FISH_SMALL)), 0.15F);
@@ -35,13 +37,19 @@ public class TropicalFishRenderer extends MobRenderer<TropicalFish, ColorableHie
      * Returns the location of an entity's texture.
      */
     public ResourceLocation getTextureLocation(TropicalFish entity) {
-        return entity.getBaseTextureLocation();
+        return switch (entity.getVariant().base()) {
+            case SMALL -> MODEL_A_TEXTURE;
+            case LARGE -> MODEL_B_TEXTURE;
+        };
     }
 
     public void render(TropicalFish entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
-        ColorableHierarchicalModel<TropicalFish> colorableHierarchicalModel = entity.getBaseVariant() == 0 ? this.modelA : this.modelB;
+        ColorableHierarchicalModel<TropicalFish> colorableHierarchicalModel = switch (entity.getVariant().base()) {
+            case SMALL -> this.modelA;
+            case LARGE -> this.modelB;
+        };
         this.model = colorableHierarchicalModel;
-        float[] fs = entity.getBaseColor();
+        float[] fs = entity.getBaseColor().getTextureDiffuseColors();
         colorableHierarchicalModel.setColor(fs[0], fs[1], fs[2]);
         super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
         colorableHierarchicalModel.setColor(1.0F, 1.0F, 1.0F);
@@ -50,10 +58,10 @@ public class TropicalFishRenderer extends MobRenderer<TropicalFish, ColorableHie
     protected void setupRotations(TropicalFish entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {
         super.setupRotations(entityLiving, matrixStack, ageInTicks, rotationYaw, partialTicks);
         float f = 4.3F * Mth.sin(0.6F * ageInTicks);
-        matrixStack.mulPose(Vector3f.YP.rotationDegrees(f));
+        matrixStack.mulPose(Axis.YP.rotationDegrees(f));
         if (!entityLiving.isInWater()) {
-            matrixStack.translate(0.2F, 0.1F, 0.0);
-            matrixStack.mulPose(Vector3f.ZP.rotationDegrees(90.0F));
+            matrixStack.translate(0.2F, 0.1F, 0.0F);
+            matrixStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
         }
     }
 }

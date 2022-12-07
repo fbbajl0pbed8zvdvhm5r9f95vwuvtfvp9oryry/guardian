@@ -15,8 +15,8 @@ public class PoiTypeRenameFix extends AbstractPoiSectionFix {
     }
 
     @Override
-    protected <T> Stream<Dynamic<T>> processRecords(Stream<Dynamic<T>> stream) {
-        return stream.map(
+    protected <T> Stream<Dynamic<T>> processRecords(Stream<Dynamic<T>> records) {
+        return records.map(
             dynamic -> dynamic.update(
                 "type", dynamicx -> DataFixUtils.orElse(dynamicx.asString().map(this.renamer).map(dynamicx::createString).result(), dynamicx)
             )

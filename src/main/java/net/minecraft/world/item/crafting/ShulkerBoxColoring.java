@@ -11,8 +11,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 
 public class ShulkerBoxColoring extends CustomRecipe {
-    public ShulkerBoxColoring(ResourceLocation id) {
-        super(id);
+    public ShulkerBoxColoring(ResourceLocation id, CraftingBookCategory category) {
+        super(id, category);
     }
 
     /**

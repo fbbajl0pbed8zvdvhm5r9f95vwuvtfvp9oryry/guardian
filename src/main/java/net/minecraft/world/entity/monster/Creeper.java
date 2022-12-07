@@ -9,6 +9,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -37,8 +38,6 @@ import net.minecraft.world.entity.animal.goat.Goat;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.Explosion;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 
@@ -234,18 +233,9 @@ public class Creeper extends Monster implements PowerableMob {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
-        if (itemStack.is(Items.FLINT_AND_STEEL)) {
-            this.level
-                .playSound(
-                    player,
-                    this.getX(),
-                    this.getY(),
-                    this.getZ(),
-                    SoundEvents.FLINTANDSTEEL_USE,
-                    this.getSoundSource(),
-                    1.0F,
-                    this.random.nextFloat() * 0.4F + 0.8F
-                );
+        if (itemStack.is(ItemTags.CREEPER_IGNITERS)) {
+            SoundEvent soundEvent = itemStack.is(Items.FIRE_CHARGE) ? SoundEvents.FIRECHARGE_USE : SoundEvents.FLINTANDSTEEL_USE;
+            this.level.playSound(player, this.getX(), this.getY(), this.getZ(), soundEvent, this.getSoundSource(), 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
             if (!this.level.isClientSide) {
                 this.ignite();
                 itemStack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(hand));
@@ -262,12 +252,9 @@ public class Creeper extends Monster implements PowerableMob {
      */
     private void explodeCreeper() {
         if (!this.level.isClientSide) {
-            Explosion.BlockInteraction blockInteraction = this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
-                ? Explosion.BlockInteraction.DESTROY
-                : Explosion.BlockInteraction.NONE;
             float f = this.isPowered() ? 2.0F : 1.0F;
             this.dead = true;
-            this.level.explode(this, this.getX(), this.getY(), this.getZ(), this.explosionRadius * f, blockInteraction);
+            this.level.explode(this, this.getX(), this.getY(), this.getZ(), this.explosionRadius * f, Level.ExplosionInteraction.MOB);
             this.discard();
             this.spawnLingeringCloud();
         }

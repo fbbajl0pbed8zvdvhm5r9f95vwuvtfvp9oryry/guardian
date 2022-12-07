@@ -12,6 +12,7 @@ import com.mojang.serialization.Lifecycle;
 import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -29,14 +30,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
+import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import javax.annotation.Nullable;
 import net.minecraft.FileUtil;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
+import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
@@ -46,17 +50,21 @@ import net.minecraft.nbt.visitors.FieldSelector;
 import net.minecraft.nbt.visitors.SkipFields;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.DirectoryLock;
 import net.minecraft.util.MemoryReserve;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.datafix.fixes.References;
-import net.minecraft.world.level.DataPackConfig;
+import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
-import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import org.slf4j.Logger;
 
 public class LevelStorageSource {
@@ -86,7 +94,7 @@ public class LevelStorageSource {
         this.fixerUpper = fixerUpper;
 
         try {
-            Files.createDirectories(Files.exists(baseDir) ? baseDir.toRealPath() : baseDir);
+            FileUtil.createDirectoriesSafe(baseDir);
         } catch (IOException iOException) {
             throw new RuntimeException(iOException);
         }
@@ -99,26 +107,22 @@ public class LevelStorageSource {
         return new LevelStorageSource(savesDir, savesDir.resolve("../backups"), DataFixers.getDataFixer());
     }
 
-    private static <T> Pair<WorldGenSettings, Lifecycle> readWorldGenSettings(Dynamic<T> nbt, DataFixer fixer, int version) {
-        Dynamic<T> dynamic = nbt.get("WorldGenSettings").orElseEmptyMap();
+    private static <T> DataResult<WorldGenSettings> readWorldGenSettings(Dynamic<T> dynamic, DataFixer fixer, int version) {
+        Dynamic<T> dynamic2 = dynamic.get("WorldGenSettings").orElseEmptyMap();
 
         for (String string : OLD_SETTINGS_KEYS) {
-            Optional<? extends Dynamic<?>> optional = nbt.get(string).result();
+            Optional<? extends Dynamic<?>> optional = dynamic.get(string).result();
             if (optional.isPresent()) {
-                dynamic = dynamic.set(string, (Dynamic<?>)optional.get());
+                dynamic2 = dynamic2.set(string, (Dynamic<?>)optional.get());
             }
         }
 
-        Dynamic<T> dynamic2 = fixer.update(References.WORLD_GEN_SETTINGS, dynamic, version, SharedConstants.getCurrentVersion().getWorldVersion());
-        DataResult<WorldGenSettings> dataResult = WorldGenSettings.CODEC.parse(dynamic2);
-        return Pair.of(dataResult.resultOrPartial(Util.prefix("WorldGenSettings: ", LOGGER::error)).orElseGet(() -> {
-            RegistryAccess registryAccess = RegistryAccess.readFromDisk(dynamic2);
-            return WorldPresets.createNormalWorldFromPreset(registryAccess);
-        }), dataResult.lifecycle());
+        Dynamic<T> dynamic3 = fixer.update(References.WORLD_GEN_SETTINGS, dynamic2, version, SharedConstants.getCurrentVersion().getWorldVersion());
+        return WorldGenSettings.CODEC.parse(dynamic3);
     }
 
-    private static DataPackConfig readDataPackConfig(Dynamic<?> nbt) {
-        return DataPackConfig.CODEC.parse(nbt).resultOrPartial(LOGGER::error).orElse(DataPackConfig.DEFAULT);
+    private static WorldDataConfiguration readDataConfig(Dynamic<?> dynamic) {
+        return WorldDataConfiguration.CODEC.parse(dynamic).resultOrPartial(LOGGER::error).orElse(WorldDataConfiguration.DEFAULT);
     }
 
     public String getName() {
@@ -208,43 +212,50 @@ public class LevelStorageSource {
     }
 
     @Nullable
-    private static DataPackConfig getDataPacks(Path levelDat, DataFixer fixerUpper) {
+    private static WorldDataConfiguration getDataConfiguration(Path dataFile, DataFixer fixer) {
         try {
-            if (readLightweightData(levelDat) instanceof CompoundTag compoundTag) {
+            if (readLightweightData(dataFile) instanceof CompoundTag compoundTag) {
                 CompoundTag compoundTag2 = compoundTag.getCompound("Data");
                 int i = compoundTag2.contains("DataVersion", 99) ? compoundTag2.getInt("DataVersion") : -1;
-                Dynamic<Tag> dynamic = fixerUpper.update(
+                Dynamic<Tag> dynamic = fixer.update(
                     DataFixTypes.LEVEL.getType(), new Dynamic<>(NbtOps.INSTANCE, compoundTag2), i, SharedConstants.getCurrentVersion().getWorldVersion()
                 );
-                return dynamic.get("DataPacks").result().map(LevelStorageSource::readDataPackConfig).orElse(DataPackConfig.DEFAULT);
+                return readDataConfig(dynamic);
             }
         } catch (Exception exception) {
-            LOGGER.error("Exception reading {}", levelDat, exception);
+            LOGGER.error("Exception reading {}", dataFile, exception);
         }
 
         return null;
     }
 
-    static BiFunction<Path, DataFixer, PrimaryLevelData> getLevelData(DynamicOps<Tag> ops, DataPackConfig datapackConfig, Lifecycle lifecycle) {
+    static BiFunction<Path, DataFixer, Pair<WorldData, WorldDimensions.Complete>> getLevelData(
+        DynamicOps<Tag> ops, WorldDataConfiguration dataConfiguration, Registry<LevelStem> levelStemRegistry, Lifecycle lifecycle
+    ) {
         return (path, dataFixer) -> {
+            CompoundTag compoundTag;
             try {
-                CompoundTag compoundTag = NbtIo.readCompressed(path.toFile());
-                CompoundTag compoundTag2 = compoundTag.getCompound("Data");
-                CompoundTag compoundTag3 = compoundTag2.contains("Player", 10) ? compoundTag2.getCompound("Player") : null;
-                compoundTag2.remove("Player");
-                int i = compoundTag2.contains("DataVersion", 99) ? compoundTag2.getInt("DataVersion") : -1;
-                Dynamic<Tag> dynamic = dataFixer.update(
-                    DataFixTypes.LEVEL.getType(), new Dynamic<>(ops, compoundTag2), i, SharedConstants.getCurrentVersion().getWorldVersion()
-                );
-                Pair<WorldGenSettings, Lifecycle> pair = readWorldGenSettings(dynamic, dataFixer, i);
-                LevelVersion levelVersion = LevelVersion.parse(dynamic);
-                LevelSettings levelSettings = LevelSettings.parse(dynamic, datapackConfig);
-                Lifecycle lifecycle2 = pair.getSecond().add(lifecycle);
-                return PrimaryLevelData.parse(dynamic, dataFixer, i, compoundTag3, levelSettings, levelVersion, pair.getFirst(), lifecycle2);
-            } catch (Exception exception) {
-                LOGGER.error("Exception reading {}", path, exception);
-                return null;
+                compoundTag = NbtIo.readCompressed(path.toFile());
+            } catch (IOException iOException) {
+                throw new UncheckedIOException(iOException);
             }
+
+            CompoundTag compoundTag3 = compoundTag.getCompound("Data");
+            CompoundTag compoundTag4 = compoundTag3.contains("Player", 10) ? compoundTag3.getCompound("Player") : null;
+            compoundTag3.remove("Player");
+            int i = compoundTag3.contains("DataVersion", 99) ? compoundTag3.getInt("DataVersion") : -1;
+            Dynamic<Tag> dynamic = dataFixer.update(
+                DataFixTypes.LEVEL.getType(), new Dynamic<>(ops, compoundTag3), i, SharedConstants.getCurrentVersion().getWorldVersion()
+            );
+            WorldGenSettings worldGenSettings = readWorldGenSettings(dynamic, dataFixer, i).getOrThrow(false, Util.prefix("WorldGenSettings: ", LOGGER::error));
+            LevelVersion levelVersion = LevelVersion.parse(dynamic);
+            LevelSettings levelSettings = LevelSettings.parse(dynamic, dataConfiguration);
+            WorldDimensions.Complete complete = worldGenSettings.dimensions().bake(levelStemRegistry);
+            Lifecycle lifecycle2 = complete.lifecycle().add(lifecycle);
+            PrimaryLevelData primaryLevelData = PrimaryLevelData.parse(
+                dynamic, dataFixer, i, compoundTag4, levelSettings, levelVersion, complete.specialWorldProperty(), worldGenSettings.options(), lifecycle2
+            );
+            return Pair.of(primaryLevelData, complete);
         };
     }
 
@@ -262,12 +273,11 @@ public class LevelStorageSource {
                     if (j == 19132 || j == 19133) {
                         boolean bl2 = j != this.getStorageVersion();
                         Path path2 = levelDirectory.iconFile();
-                        DataPackConfig dataPackConfig = dynamic.get("DataPacks")
-                            .result()
-                            .map(LevelStorageSource::readDataPackConfig)
-                            .orElse(DataPackConfig.DEFAULT);
-                        LevelSettings levelSettings = LevelSettings.parse(dynamic, dataPackConfig);
-                        return new LevelSummary(levelSettings, levelVersion, levelDirectory.directoryName(), bl2, locked, path2);
+                        WorldDataConfiguration worldDataConfiguration = readDataConfig(dynamic);
+                        LevelSettings levelSettings = LevelSettings.parse(dynamic, worldDataConfiguration);
+                        FeatureFlagSet featureFlagSet = parseFeatureFlagsFromSummary(dynamic);
+                        boolean bl3 = FeatureFlags.isExperimental(featureFlagSet);
+                        return new LevelSummary(levelSettings, levelVersion, levelDirectory.directoryName(), bl2, locked, bl3, path2);
                     }
                 } else {
                     LOGGER.warn("Invalid root tag in {}", path);
@@ -279,6 +289,14 @@ public class LevelStorageSource {
                 return null;
             }
         };
+    }
+
+    private static FeatureFlagSet parseFeatureFlagsFromSummary(Dynamic<Tag> dynamic) {
+        Set<ResourceLocation> set = dynamic.get("enabled_features")
+            .asStream()
+            .flatMap(dynamicx -> dynamicx.asString().result().map(ResourceLocation::tryParse).stream())
+            .collect(Collectors.toSet());
+        return FeatureFlags.REGISTRY.fromNames(set, resourceLocation -> {});
     }
 
     @Nullable
@@ -347,8 +365,8 @@ public class LevelStorageSource {
             return this.resourcePath(LevelResource.OLD_LEVEL_DATA_FILE);
         }
 
-        public Path corruptedDataFile(LocalDateTime localDateTime) {
-            return this.path.resolve(LevelResource.LEVEL_DATA_FILE.getId() + "_corrupted_" + localDateTime.format(LevelStorageSource.FORMATTER));
+        public Path corruptedDataFile(LocalDateTime dateTime) {
+            return this.path.resolve(LevelResource.LEVEL_DATA_FILE.getId() + "_corrupted_" + dateTime.format(LevelStorageSource.FORMATTER));
         }
 
         public Path iconFile() {
@@ -359,8 +377,8 @@ public class LevelStorageSource {
             return this.resourcePath(LevelResource.LOCK_FILE);
         }
 
-        public Path resourcePath(LevelResource levelResource) {
-            return this.path.resolve(levelResource.getId());
+        public Path resourcePath(LevelResource resource) {
+            return this.path.resolve(resource.getId());
         }
     }
 
@@ -406,15 +424,19 @@ public class LevelStorageSource {
         }
 
         @Nullable
-        public WorldData getDataTag(DynamicOps<Tag> ops, DataPackConfig dataPackConfig, Lifecycle lifecycle) {
+        public Pair<WorldData, WorldDimensions.Complete> getDataTag(
+            DynamicOps<Tag> ops, WorldDataConfiguration dataConfiguration, Registry<LevelStem> levelStemRegistry, Lifecycle lifecycle
+        ) {
             this.checkLock();
-            return LevelStorageSource.this.readLevelData(this.levelDirectory, LevelStorageSource.getLevelData(ops, dataPackConfig, lifecycle));
+            return LevelStorageSource.this.readLevelData(
+                this.levelDirectory, LevelStorageSource.getLevelData(ops, dataConfiguration, levelStemRegistry, lifecycle)
+            );
         }
 
         @Nullable
-        public DataPackConfig getDataPacks() {
+        public WorldDataConfiguration getDataConfiguration() {
             this.checkLock();
-            return LevelStorageSource.this.readLevelData(this.levelDirectory, LevelStorageSource::getDataPacks);
+            return LevelStorageSource.this.readLevelData(this.levelDirectory, LevelStorageSource::getDataConfiguration);
         }
 
         public void saveDataTag(RegistryAccess registries, WorldData serverConfiguration) {
@@ -508,7 +530,7 @@ public class LevelStorageSource {
             Path path = LevelStorageSource.this.getBackupPath();
 
             try {
-                Files.createDirectories(Files.exists(path) ? path.toRealPath() : path);
+                FileUtil.createDirectoriesSafe(path);
             } catch (IOException iOException) {
                 throw new RuntimeException(iOException);
             }

@@ -1,14 +1,14 @@
 package net.minecraft.client.particle;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Quaternion;
-import com.mojang.math.Vector3f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public abstract class SingleQuadParticle extends Particle {
@@ -28,38 +28,35 @@ public abstract class SingleQuadParticle extends Particle {
         float f = (float)(Mth.lerp(partialTicks, this.xo, this.x) - vec3.x());
         float g = (float)(Mth.lerp(partialTicks, this.yo, this.y) - vec3.y());
         float h = (float)(Mth.lerp(partialTicks, this.zo, this.z) - vec3.z());
-        Quaternion quaternion;
+        Quaternionf quaternionf;
         if (this.roll == 0.0F) {
-            quaternion = renderInfo.rotation();
+            quaternionf = renderInfo.rotation();
         } else {
-            quaternion = new Quaternion(renderInfo.rotation());
-            float i = Mth.lerp(partialTicks, this.oRoll, this.roll);
-            quaternion.mul(Vector3f.ZP.rotation(i));
+            quaternionf = new Quaternionf(renderInfo.rotation());
+            quaternionf.rotateZ(Mth.lerp(partialTicks, this.oRoll, this.roll));
         }
 
-        Vector3f vector3f = new Vector3f(-1.0F, -1.0F, 0.0F);
-        vector3f.transform(quaternion);
         Vector3f[] vector3fs = new Vector3f[]{
             new Vector3f(-1.0F, -1.0F, 0.0F), new Vector3f(-1.0F, 1.0F, 0.0F), new Vector3f(1.0F, 1.0F, 0.0F), new Vector3f(1.0F, -1.0F, 0.0F)
         };
-        float j = this.getQuadSize(partialTicks);
+        float i = this.getQuadSize(partialTicks);
 
-        for (int k = 0; k < 4; k++) {
-            Vector3f vector3f2 = vector3fs[k];
-            vector3f2.transform(quaternion);
-            vector3f2.mul(j);
-            vector3f2.add(f, g, h);
+        for (int j = 0; j < 4; j++) {
+            Vector3f vector3f = vector3fs[j];
+            vector3f.rotate(quaternionf);
+            vector3f.mul(i);
+            vector3f.add(f, g, h);
         }
 
-        float l = this.getU0();
-        float m = this.getU1();
-        float n = this.getV0();
-        float o = this.getV1();
-        int p = this.getLightColor(partialTicks);
-        buffer.vertex(vector3fs[0].x(), vector3fs[0].y(), vector3fs[0].z()).uv(m, o).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(p).endVertex();
-        buffer.vertex(vector3fs[1].x(), vector3fs[1].y(), vector3fs[1].z()).uv(m, n).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(p).endVertex();
-        buffer.vertex(vector3fs[2].x(), vector3fs[2].y(), vector3fs[2].z()).uv(l, n).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(p).endVertex();
-        buffer.vertex(vector3fs[3].x(), vector3fs[3].y(), vector3fs[3].z()).uv(l, o).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(p).endVertex();
+        float k = this.getU0();
+        float l = this.getU1();
+        float m = this.getV0();
+        float n = this.getV1();
+        int o = this.getLightColor(partialTicks);
+        buffer.vertex(vector3fs[0].x(), vector3fs[0].y(), vector3fs[0].z()).uv(l, n).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(o).endVertex();
+        buffer.vertex(vector3fs[1].x(), vector3fs[1].y(), vector3fs[1].z()).uv(l, m).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(o).endVertex();
+        buffer.vertex(vector3fs[2].x(), vector3fs[2].y(), vector3fs[2].z()).uv(k, m).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(o).endVertex();
+        buffer.vertex(vector3fs[3].x(), vector3fs[3].y(), vector3fs[3].z()).uv(k, n).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(o).endVertex();
     }
 
     public float getQuadSize(float scaleFactor) {

@@ -13,12 +13,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.StructureAccess;
-import net.minecraft.world.level.levelgen.WorldGenSettings;
+import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureCheck;
 import net.minecraft.world.level.levelgen.structure.StructureCheckResult;
@@ -27,12 +28,12 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 public class StructureManager {
     private final LevelAccessor level;
-    private final WorldGenSettings worldGenSettings;
+    private final WorldOptions worldOptions;
     private final StructureCheck structureCheck;
 
-    public StructureManager(LevelAccessor level, WorldGenSettings worldGenSettings, StructureCheck structureCheck) {
+    public StructureManager(LevelAccessor level, WorldOptions worldOptions, StructureCheck structureCheck) {
         this.level = level;
-        this.worldGenSettings = worldGenSettings;
+        this.worldOptions = worldOptions;
         this.structureCheck = structureCheck;
     }
 
@@ -40,7 +41,7 @@ public class StructureManager {
         if (region.getLevel() != this.level) {
             throw new IllegalStateException("Using invalid structure manager (source level: " + region.getLevel() + ", region: " + region);
         } else {
-            return new StructureManager(region, this.worldGenSettings, this.structureCheck);
+            return new StructureManager(region, this.worldOptions, this.structureCheck);
         }
     }
 
@@ -91,7 +92,7 @@ public class StructureManager {
     }
 
     public boolean shouldGenerateStructures() {
-        return this.worldGenSettings.generateStructures();
+        return this.worldOptions.generateStructures();
     }
 
     public StructureStart getStructureAt(BlockPos pos, Structure structure) {
@@ -105,15 +106,15 @@ public class StructureManager {
     }
 
     public StructureStart getStructureWithPieceAt(BlockPos pos, ResourceKey<Structure> structureKey) {
-        Structure structure = this.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY).get(structureKey);
+        Structure structure = this.registryAccess().registryOrThrow(Registries.STRUCTURE).get(structureKey);
         return structure == null ? StructureStart.INVALID_START : this.getStructureWithPieceAt(pos, structure);
     }
 
     public StructureStart getStructureWithPieceAt(BlockPos pos, TagKey<Structure> structureTag) {
-        Registry<Structure> registry = this.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY);
+        Registry<Structure> registry = this.registryAccess().registryOrThrow(Registries.STRUCTURE);
 
         for (StructureStart structureStart : this.startsForStructure(
-            new ChunkPos(pos), structure -> registry.getHolder(registry.getId(structure)).map(holder -> holder.is(structureTag)).orElse(false)
+            new ChunkPos(pos), structure -> registry.getHolder(registry.getId(structure)).map(reference -> reference.is(structureTag)).orElse(false)
         )) {
             if (this.structureHasPieceAt(pos, structureStart)) {
                 return structureStart;

@@ -23,8 +23,8 @@ public class WouldSurvivePredicate implements BlockPredicate {
         this.state = state;
     }
 
-    public boolean test(WorldGenLevel worldGenLevel, BlockPos blockPos) {
-        return this.state.canSurvive(worldGenLevel, blockPos.offset(this.offset));
+    public boolean test(WorldGenLevel level, BlockPos pos) {
+        return this.state.canSurvive(level, pos.offset(this.offset));
     }
 
     @Override

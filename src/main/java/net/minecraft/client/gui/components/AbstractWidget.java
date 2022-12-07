@@ -2,8 +2,10 @@ package net.minecraft.client.gui.components;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
@@ -11,6 +13,10 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.tooltip.BelowOrAboveWidgetTooltipPositioner;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
@@ -21,18 +27,23 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public abstract class AbstractWidget extends GuiComponent implements Widget, GuiEventListener, NarratableEntry {
+public abstract class AbstractWidget extends GuiComponent implements Renderable, GuiEventListener, NarratableEntry {
     public static final ResourceLocation WIDGETS_LOCATION = new ResourceLocation("textures/gui/widgets.png");
     protected int width;
     protected int height;
-    public int x;
-    public int y;
+    private int x;
+    private int y;
     private Component message;
     protected boolean isHovered;
     public boolean active = true;
     public boolean visible = true;
     protected float alpha = 1.0F;
     private boolean focused;
+    @Nullable
+    private Tooltip tooltip;
+    private int tooltipMsDelay;
+    private long hoverOrFocusedStartTime;
+    private boolean wasHoveredOrFocused;
 
     public AbstractWidget(int x, int y, int width, int height, Component message) {
         this.x = x;
@@ -60,9 +71,42 @@ public abstract class AbstractWidget extends GuiComponent implements Widget, Gui
     @Override
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (this.visible) {
-            this.isHovered = mouseX >= this.x && mouseY >= this.y && mouseX < this.x + this.width && mouseY < this.y + this.height;
+            this.isHovered = mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
             this.renderButton(poseStack, mouseX, mouseY, partialTick);
+            this.updateTooltip();
         }
+    }
+
+    private void updateTooltip() {
+        if (this.tooltip != null) {
+            boolean bl = this.isHoveredOrFocused();
+            if (bl != this.wasHoveredOrFocused) {
+                if (bl) {
+                    this.hoverOrFocusedStartTime = Util.getMillis();
+                }
+
+                this.wasHoveredOrFocused = bl;
+            }
+
+            if (bl && Util.getMillis() - this.hoverOrFocusedStartTime > this.tooltipMsDelay) {
+                Screen screen = Minecraft.getInstance().screen;
+                if (screen != null) {
+                    screen.setTooltipForNextRenderPass(this.tooltip, this.createTooltipPositioner(), this.isFocused());
+                }
+            }
+        }
+    }
+
+    protected ClientTooltipPositioner createTooltipPositioner() {
+        return this.isFocused() ? new BelowOrAboveWidgetTooltipPositioner(this) : DefaultTooltipPositioner.INSTANCE;
+    }
+
+    public void setTooltip(@Nullable Tooltip tooltip) {
+        this.tooltip = tooltip;
+    }
+
+    public void setTooltipDelay(int tooltipMsDelay) {
+        this.tooltipMsDelay = tooltipMsDelay;
     }
 
     protected MutableComponent createNarrationMessage() {
@@ -83,11 +127,13 @@ public abstract class AbstractWidget extends GuiComponent implements Widget, Gui
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.enableDepthTest();
-        this.blit(poseStack, this.x, this.y, 0, 46 + i * 20, this.width / 2, this.height);
-        this.blit(poseStack, this.x + this.width / 2, this.y, 200 - this.width / 2, 46 + i * 20, this.width / 2, this.height);
+        this.blit(poseStack, this.getX(), this.getY(), 0, 46 + i * 20, this.width / 2, this.height);
+        this.blit(poseStack, this.getX() + this.width / 2, this.getY(), 200 - this.width / 2, 46 + i * 20, this.width / 2, this.height);
         this.renderBg(poseStack, minecraft, mouseX, mouseY);
         int j = this.active ? 16777215 : 10526880;
-        drawCenteredString(poseStack, font, this.getMessage(), this.x + this.width / 2, this.y + (this.height - 8) / 2, j | Mth.ceil(this.alpha * 255.0F) << 24);
+        drawCenteredString(
+            poseStack, font, this.getMessage(), this.getX() + this.width / 2, this.getY() + (this.height - 8) / 2, j | Mth.ceil(this.alpha * 255.0F) << 24
+        );
     }
 
     protected void renderBg(PoseStack poseStack, Minecraft minecraft, int mouseX, int mouseY) {
@@ -145,7 +191,12 @@ public abstract class AbstractWidget extends GuiComponent implements Widget, Gui
     }
 
     protected boolean clicked(double mouseX, double mouseY) {
-        return this.active && this.visible && mouseX >= this.x && mouseY >= this.y && mouseX < this.x + this.width && mouseY < this.y + this.height;
+        return this.active
+            && this.visible
+            && mouseX >= this.getX()
+            && mouseY >= this.getY()
+            && mouseX < this.getX() + this.width
+            && mouseY < this.getY() + this.height;
     }
 
     public boolean isHoveredOrFocused() {
@@ -168,10 +219,12 @@ public abstract class AbstractWidget extends GuiComponent implements Widget, Gui
 
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
-        return this.active && this.visible && mouseX >= this.x && mouseY >= this.y && mouseX < this.x + this.width && mouseY < this.y + this.height;
-    }
-
-    public void renderToolTip(PoseStack poseStack, int mouseX, int mouseY) {
+        return this.active
+            && this.visible
+            && mouseX >= this.getX()
+            && mouseY >= this.getY()
+            && mouseX < this.getX() + this.width
+            && mouseY < this.getY() + this.height;
     }
 
     public void playDownSound(SoundManager handler) {
@@ -220,6 +273,16 @@ public abstract class AbstractWidget extends GuiComponent implements Widget, Gui
         }
     }
 
+    @Override
+    public final void updateNarration(NarrationElementOutput narrationElementOutput) {
+        this.updateWidgetNarration(narrationElementOutput);
+        if (this.tooltip != null) {
+            this.tooltip.updateNarration(narrationElementOutput);
+        }
+    }
+
+    protected abstract void updateWidgetNarration(NarrationElementOutput narrationElementOutput);
+
     protected void defaultButtonNarrationText(NarrationElementOutput narrationElementOutput) {
         narrationElementOutput.add(NarratedElementType.TITLE, this.createNarrationMessage());
         if (this.active) {
@@ -229,6 +292,27 @@ public abstract class AbstractWidget extends GuiComponent implements Widget, Gui
                 narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.button.usage.hovered"));
             }
         }
+    }
+
+    public int getX() {
+        return this.x;
+    }
+
+    public void setX(int x) {
+        this.x = x;
+    }
+
+    public void setPosition(int x, int y) {
+        this.setX(x);
+        this.setY(y);
+    }
+
+    public int getY() {
+        return this.y;
+    }
+
+    public void setY(int y) {
+        this.y = y;
     }
 }
 

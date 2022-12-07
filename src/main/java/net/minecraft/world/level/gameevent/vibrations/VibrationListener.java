@@ -1,14 +1,17 @@
 package net.minecraft.world.level.gameevent.vibrations;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntMaps;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Optional;
-import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Registry;
 import net.minecraft.core.particles.VibrationParticleOption;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,7 +21,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipBlockStateContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -28,69 +30,137 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class VibrationListener implements GameEventListener {
+    @VisibleForTesting
+    public static final Object2IntMap<GameEvent> VIBRATION_FREQUENCY_FOR_EVENT = Object2IntMaps.unmodifiable(
+        Util.make(new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> {
+            object2IntOpenHashMap.put(GameEvent.STEP, 1);
+            object2IntOpenHashMap.put(GameEvent.FLAP, 2);
+            object2IntOpenHashMap.put(GameEvent.SWIM, 3);
+            object2IntOpenHashMap.put(GameEvent.ELYTRA_GLIDE, 4);
+            object2IntOpenHashMap.put(GameEvent.HIT_GROUND, 5);
+            object2IntOpenHashMap.put(GameEvent.TELEPORT, 5);
+            object2IntOpenHashMap.put(GameEvent.SPLASH, 6);
+            object2IntOpenHashMap.put(GameEvent.ENTITY_SHAKE, 6);
+            object2IntOpenHashMap.put(GameEvent.BLOCK_CHANGE, 6);
+            object2IntOpenHashMap.put(GameEvent.NOTE_BLOCK_PLAY, 6);
+            object2IntOpenHashMap.put(GameEvent.PROJECTILE_SHOOT, 7);
+            object2IntOpenHashMap.put(GameEvent.DRINK, 7);
+            object2IntOpenHashMap.put(GameEvent.PRIME_FUSE, 7);
+            object2IntOpenHashMap.put(GameEvent.PROJECTILE_LAND, 8);
+            object2IntOpenHashMap.put(GameEvent.EAT, 8);
+            object2IntOpenHashMap.put(GameEvent.ENTITY_INTERACT, 8);
+            object2IntOpenHashMap.put(GameEvent.ENTITY_DAMAGE, 8);
+            object2IntOpenHashMap.put(GameEvent.EQUIP, 9);
+            object2IntOpenHashMap.put(GameEvent.SHEAR, 9);
+            object2IntOpenHashMap.put(GameEvent.ENTITY_ROAR, 9);
+            object2IntOpenHashMap.put(GameEvent.BLOCK_CLOSE, 10);
+            object2IntOpenHashMap.put(GameEvent.BLOCK_DEACTIVATE, 10);
+            object2IntOpenHashMap.put(GameEvent.BLOCK_DETACH, 10);
+            object2IntOpenHashMap.put(GameEvent.DISPENSE_FAIL, 10);
+            object2IntOpenHashMap.put(GameEvent.BLOCK_OPEN, 11);
+            object2IntOpenHashMap.put(GameEvent.BLOCK_ACTIVATE, 11);
+            object2IntOpenHashMap.put(GameEvent.BLOCK_ATTACH, 11);
+            object2IntOpenHashMap.put(GameEvent.ENTITY_PLACE, 12);
+            object2IntOpenHashMap.put(GameEvent.BLOCK_PLACE, 12);
+            object2IntOpenHashMap.put(GameEvent.FLUID_PLACE, 12);
+            object2IntOpenHashMap.put(GameEvent.ENTITY_DIE, 13);
+            object2IntOpenHashMap.put(GameEvent.BLOCK_DESTROY, 13);
+            object2IntOpenHashMap.put(GameEvent.FLUID_PICKUP, 13);
+            object2IntOpenHashMap.put(GameEvent.ITEM_INTERACT_FINISH, 14);
+            object2IntOpenHashMap.put(GameEvent.CONTAINER_CLOSE, 14);
+            object2IntOpenHashMap.put(GameEvent.PISTON_CONTRACT, 14);
+            object2IntOpenHashMap.put(GameEvent.PISTON_EXTEND, 15);
+            object2IntOpenHashMap.put(GameEvent.CONTAINER_OPEN, 15);
+            object2IntOpenHashMap.put(GameEvent.EXPLODE, 15);
+            object2IntOpenHashMap.put(GameEvent.LIGHTNING_STRIKE, 15);
+            object2IntOpenHashMap.put(GameEvent.INSTRUMENT_PLAY, 15);
+        })
+    );
     protected final PositionSource listenerSource;
     protected final int listenerRange;
     protected final VibrationListener.VibrationListenerConfig config;
     @Nullable
-    protected VibrationListener.ReceivingEvent receivingEvent;
-    protected float receivingDistance;
+    protected VibrationInfo currentVibration;
     protected int travelTimeInTicks;
+    private final VibrationSelector selectionStrategy;
 
     public static Codec<VibrationListener> codec(VibrationListener.VibrationListenerConfig vibrationListenerConfig) {
         return RecordCodecBuilder.create(
             instance -> instance.group(
                     PositionSource.CODEC.fieldOf("source").forGetter(vibrationListener -> vibrationListener.listenerSource),
                     ExtraCodecs.NON_NEGATIVE_INT.fieldOf("range").forGetter(vibrationListener -> vibrationListener.listenerRange),
-                    VibrationListener.ReceivingEvent.CODEC
-                        .optionalFieldOf("event")
-                        .forGetter(vibrationListener -> Optional.ofNullable(vibrationListener.receivingEvent)),
-                    Codec.floatRange(0.0F, Float.MAX_VALUE)
-                        .fieldOf("event_distance")
-                        .orElse(0.0F)
-                        .forGetter(vibrationListener -> vibrationListener.receivingDistance),
+                    VibrationInfo.CODEC.optionalFieldOf("event").forGetter(vibrationListener -> Optional.ofNullable(vibrationListener.currentVibration)),
+                    VibrationSelector.CODEC.fieldOf("selector").forGetter(vibrationListener -> vibrationListener.selectionStrategy),
                     ExtraCodecs.NON_NEGATIVE_INT.fieldOf("event_delay").orElse(0).forGetter(vibrationListener -> vibrationListener.travelTimeInTicks)
                 )
                 .apply(
                     instance,
-                    (positionSource, integer, optional, float_, integer2) -> new VibrationListener(
-                        positionSource, integer, vibrationListenerConfig, optional.orElse(null), float_, integer2
+                    (positionSource, integer, optional, vibrationSelector, integer2) -> new VibrationListener(
+                        positionSource, integer, vibrationListenerConfig, optional.orElse(null), vibrationSelector, integer2
                     )
                 )
         );
     }
 
-    public VibrationListener(
+    private VibrationListener(
         PositionSource listenerSource,
         int listenerRange,
         VibrationListener.VibrationListenerConfig config,
-        @Nullable VibrationListener.ReceivingEvent receivingEvent,
-        float receivingDistance,
+        @Nullable VibrationInfo currentVibration,
+        VibrationSelector selectionStrategy,
         int travelTimeInTicks
     ) {
         this.listenerSource = listenerSource;
         this.listenerRange = listenerRange;
         this.config = config;
-        this.receivingEvent = receivingEvent;
-        this.receivingDistance = receivingDistance;
+        this.currentVibration = currentVibration;
         this.travelTimeInTicks = travelTimeInTicks;
+        this.selectionStrategy = selectionStrategy;
+    }
+
+    public VibrationListener(PositionSource listenerSource, int listenerRange, VibrationListener.VibrationListenerConfig config) {
+        this(listenerSource, listenerRange, config, null, new VibrationSelector(), 0);
+    }
+
+    public static int getGameEventFrequency(GameEvent gameEvent) {
+        return VIBRATION_FREQUENCY_FOR_EVENT.getOrDefault(gameEvent, 0);
     }
 
     public void tick(Level level) {
-        if (level instanceof ServerLevel serverLevel && this.receivingEvent != null) {
-            this.travelTimeInTicks--;
-            if (this.travelTimeInTicks <= 0) {
-                this.travelTimeInTicks = 0;
-                this.config
-                    .onSignalReceive(
-                        serverLevel,
-                        this,
-                        new BlockPos(this.receivingEvent.pos),
-                        this.receivingEvent.gameEvent,
-                        this.receivingEvent.getEntity(serverLevel).orElse(null),
-                        this.receivingEvent.getProjectileOwner(serverLevel).orElse(null),
-                        this.receivingDistance
+        if (level instanceof ServerLevel serverLevel) {
+            if (this.currentVibration == null) {
+                this.selectionStrategy
+                    .chosenCandidate(serverLevel.getGameTime())
+                    .ifPresent(
+                        vibrationInfo -> {
+                            this.currentVibration = vibrationInfo;
+                            Vec3 vec3 = this.currentVibration.pos();
+                            this.travelTimeInTicks = Mth.floor(this.currentVibration.distance());
+                            serverLevel.sendParticles(
+                                new VibrationParticleOption(this.listenerSource, this.travelTimeInTicks), vec3.x, vec3.y, vec3.z, 1, 0.0, 0.0, 0.0, 0.0
+                            );
+                            this.config.onSignalSchedule();
+                            this.selectionStrategy.startOver();
+                        }
                     );
-                this.receivingEvent = null;
+            }
+
+            if (this.currentVibration != null) {
+                this.travelTimeInTicks--;
+                if (this.travelTimeInTicks <= 0) {
+                    this.travelTimeInTicks = 0;
+                    this.config
+                        .onSignalReceive(
+                            serverLevel,
+                            this,
+                            new BlockPos(this.currentVibration.pos()),
+                            this.currentVibration.gameEvent(),
+                            this.currentVibration.getEntity(serverLevel).orElse(null),
+                            this.currentVibration.getProjectileOwner(serverLevel).orElse(null),
+                            this.currentVibration.distance()
+                        );
+                    this.currentVibration = null;
+                }
             }
         }
     }
@@ -112,13 +182,11 @@ public class VibrationListener implements GameEventListener {
     }
 
     @Override
-    public boolean handleGameEvent(ServerLevel level, GameEvent.Message eventMessage) {
-        if (this.receivingEvent != null) {
+    public boolean handleGameEvent(ServerLevel level, GameEvent gameEvent, GameEvent.Context context, Vec3 pos) {
+        if (this.currentVibration != null) {
             return false;
         }
 
-        GameEvent gameEvent = eventMessage.gameEvent();
-        GameEvent.Context context = eventMessage.context();
         if (!this.config.isValidVibration(gameEvent, context)) {
             return false;
         }
@@ -128,26 +196,26 @@ public class VibrationListener implements GameEventListener {
             return false;
         }
 
-        Vec3 vec3 = eventMessage.source();
-        Vec3 vec32 = optional.get();
-        if (!this.config.shouldListen(level, this, new BlockPos(vec3), gameEvent, context)) {
+        Vec3 vec3 = optional.get();
+        if (!this.config.shouldListen(level, this, new BlockPos(pos), gameEvent, context)) {
             return false;
         }
 
-        if (isOccluded(level, vec3, vec32)) {
+        if (isOccluded(level, pos, vec3)) {
             return false;
         }
 
-        this.scheduleSignal(level, gameEvent, context, vec3, vec32);
+        this.scheduleVibration(level, gameEvent, context, pos, vec3);
         return true;
     }
 
-    private void scheduleSignal(ServerLevel level, GameEvent event, GameEvent.Context context, Vec3 origin, Vec3 destination) {
-        this.receivingDistance = (float)origin.distanceTo(destination);
-        this.receivingEvent = new VibrationListener.ReceivingEvent(event, this.receivingDistance, origin, context.sourceEntity());
-        this.travelTimeInTicks = Mth.floor(this.receivingDistance);
-        level.sendParticles(new VibrationParticleOption(this.listenerSource, this.travelTimeInTicks), origin.x, origin.y, origin.z, 1, 0.0, 0.0, 0.0, 0.0);
-        this.config.onSignalSchedule();
+    public void forceGameEvent(ServerLevel level, GameEvent gameEvent, GameEvent.Context context, Vec3 pos) {
+        this.listenerSource.getPosition(level).ifPresent(vec32 -> this.scheduleVibration(level, gameEvent, context, pos, vec32));
+    }
+
+    public void scheduleVibration(ServerLevel level, GameEvent gameEvent, GameEvent.Context context, Vec3 startPos, Vec3 endPos) {
+        this.selectionStrategy
+            .addCandidate(new VibrationInfo(gameEvent, (float)startPos.distanceTo(endPos), startPos, context.sourceEntity()), level.getGameTime());
     }
 
     private static boolean isOccluded(Level level, Vec3 from, Vec3 to) {
@@ -163,51 +231,6 @@ public class VibrationListener implements GameEventListener {
         }
 
         return true;
-    }
-
-    public record ReceivingEvent(
-        GameEvent gameEvent, float distance, Vec3 pos, @Nullable UUID uuid, @Nullable UUID projectileOwnerUuid, @Nullable Entity entity
-    ) {
-        public static final Codec<VibrationListener.ReceivingEvent> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
-                    Registry.GAME_EVENT.byNameCodec().fieldOf("game_event").forGetter(VibrationListener.ReceivingEvent::gameEvent),
-                    Codec.floatRange(0.0F, Float.MAX_VALUE).fieldOf("distance").forGetter(VibrationListener.ReceivingEvent::distance),
-                    Vec3.CODEC.fieldOf("pos").forGetter(VibrationListener.ReceivingEvent::pos),
-                    ExtraCodecs.UUID.optionalFieldOf("source").forGetter(receivingEvent -> Optional.ofNullable(receivingEvent.uuid())),
-                    ExtraCodecs.UUID.optionalFieldOf("projectile_owner").forGetter(receivingEvent -> Optional.ofNullable(receivingEvent.projectileOwnerUuid()))
-                )
-                .apply(
-                    instance,
-                    (gameEvent, float_, vec3, optional, optional2) -> new VibrationListener.ReceivingEvent(
-                        gameEvent, float_, vec3, optional.orElse(null), optional2.orElse(null)
-                    )
-                )
-        );
-
-        public ReceivingEvent(GameEvent gameEvent, float distance, Vec3 pos, @Nullable UUID uuid, @Nullable UUID projectileOwnerUuid) {
-            this(gameEvent, distance, pos, uuid, projectileOwnerUuid, null);
-        }
-
-        public ReceivingEvent(GameEvent gameEvent, float distance, Vec3 pos, @Nullable Entity entity) {
-            this(gameEvent, distance, pos, entity == null ? null : entity.getUUID(), getProjectileOwner(entity), entity);
-        }
-
-        @Nullable
-        private static UUID getProjectileOwner(@Nullable Entity projectile) {
-            return projectile instanceof Projectile projectile2 && projectile2.getOwner() != null ? projectile2.getOwner().getUUID() : null;
-        }
-
-        public Optional<Entity> getEntity(ServerLevel level) {
-            return Optional.ofNullable(this.entity).or(() -> Optional.ofNullable(this.uuid).map(level::getEntity));
-        }
-
-        public Optional<Entity> getProjectileOwner(ServerLevel level) {
-            return this.getEntity(level)
-                .filter(entity -> entity instanceof Projectile)
-                .map(entity -> (Projectile)entity)
-                .map(Projectile::getOwner)
-                .or(() -> Optional.ofNullable(this.projectileOwnerUuid).map(level::getEntity));
-        }
     }
 
     public interface VibrationListenerConfig {

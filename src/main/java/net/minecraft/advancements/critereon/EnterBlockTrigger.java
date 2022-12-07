@@ -3,7 +3,7 @@ package net.minecraft.advancements.critereon;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import javax.annotation.Nullable;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
@@ -34,7 +34,9 @@ public class EnterBlockTrigger extends SimpleCriterionTrigger<EnterBlockTrigger.
     private static Block deserializeBlock(JsonObject json) {
         if (json.has("block")) {
             ResourceLocation resourceLocation = new ResourceLocation(GsonHelper.getAsString(json, "block"));
-            return Registry.BLOCK.getOptional(resourceLocation).orElseThrow(() -> new JsonSyntaxException("Unknown block type '" + resourceLocation + "'"));
+            return BuiltInRegistries.BLOCK
+                .getOptional(resourceLocation)
+                .orElseThrow(() -> new JsonSyntaxException("Unknown block type '" + resourceLocation + "'"));
         } else {
             return null;
         }
@@ -63,7 +65,7 @@ public class EnterBlockTrigger extends SimpleCriterionTrigger<EnterBlockTrigger.
         public JsonObject serializeToJson(SerializationContext conditions) {
             JsonObject jsonObject = super.serializeToJson(conditions);
             if (this.block != null) {
-                jsonObject.addProperty("block", Registry.BLOCK.getKey(this.block).toString());
+                jsonObject.addProperty("block", BuiltInRegistries.BLOCK.getKey(this.block).toString());
             }
 
             jsonObject.add("state", this.state.serializeToJson());

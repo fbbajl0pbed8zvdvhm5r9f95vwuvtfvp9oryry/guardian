@@ -109,6 +109,10 @@ public class BlockPos extends Vec3i {
         return dx == 0 && dy == 0 && dz == 0 ? this : new BlockPos(this.getX() + dx, this.getY() + dy, this.getZ() + dz);
     }
 
+    public Vec3 getCenter() {
+        return Vec3.atCenterOf(this);
+    }
+
     public BlockPos offset(Vec3i vector) {
         return this.offset(vector.getX(), vector.getY(), vector.getZ());
     }

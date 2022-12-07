@@ -21,7 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 public class RealmsWorldSlotButton extends Button {
     public static final ResourceLocation SLOT_FRAME_LOCATION = new ResourceLocation("realms", "textures/gui/realms/slot_frame.png");
     public static final ResourceLocation EMPTY_SLOT_LOCATION = new ResourceLocation("realms", "textures/gui/realms/empty_frame.png");
-    public static final ResourceLocation CHECK_MARK_LOCATION = new ResourceLocation("realms", "textures/gui/realms/checkmark.png");
+    public static final ResourceLocation CHECK_MARK_LOCATION = new ResourceLocation("minecraft", "textures/gui/checkmark.png");
     public static final ResourceLocation DEFAULT_WORLD_SLOT_1 = new ResourceLocation("minecraft", "textures/gui/title/background/panorama_0.png");
     public static final ResourceLocation DEFAULT_WORLD_SLOT_2 = new ResourceLocation("minecraft", "textures/gui/title/background/panorama_2.png");
     public static final ResourceLocation DEFAULT_WORLD_SLOT_3 = new ResourceLocation("minecraft", "textures/gui/title/background/panorama_3.png");
@@ -44,7 +44,7 @@ public class RealmsWorldSlotButton extends Button {
         int slotIndex,
         Button.OnPress onPress
     ) {
-        super(x, y, width, height, CommonComponents.EMPTY, onPress);
+        super(x, y, width, height, CommonComponents.EMPTY, onPress, DEFAULT_NARRATION);
         this.serverDataProvider = serverDataProvider;
         this.slotIndex = slotIndex;
         this.toolTipSetter = toolTipSetter;
@@ -138,8 +138,8 @@ public class RealmsWorldSlotButton extends Button {
         if (this.state != null) {
             this.drawSlotFrame(
                 poseStack,
-                this.x,
-                this.y,
+                this.getX(),
+                this.getY(),
                 mouseX,
                 mouseY,
                 this.state.isCurrentlyActiveSlot,

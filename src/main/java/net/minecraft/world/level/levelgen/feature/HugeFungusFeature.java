@@ -66,7 +66,7 @@ public class HugeFungusFeature extends Feature<HugeFungusConfiguration> {
     private static boolean isReplaceable(LevelAccessor level, BlockPos pos, boolean replacePlants) {
         return level.isStateAtPosition(pos, state -> {
             Material material = state.getMaterial();
-            return state.getMaterial().isReplaceable() || replacePlants && material == Material.PLANT;
+            return state.canBeReplaced() || replacePlants && material == Material.PLANT;
         });
     }
 

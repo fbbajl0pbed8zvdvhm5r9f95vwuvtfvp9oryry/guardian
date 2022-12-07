@@ -21,7 +21,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public abstract class BasePressurePlateBlock extends Block {
     protected static final VoxelShape PRESSED_AABB = Block.box(1.0, 0.0, 1.0, 15.0, 0.5, 15.0);
     protected static final VoxelShape AABB = Block.box(1.0, 0.0, 1.0, 15.0, 1.0, 15.0);
-    protected static final AABB TOUCH_AABB = new AABB(0.125, 0.0, 0.125, 0.875, 0.25, 0.875);
+    protected static final AABB TOUCH_AABB = new AABB(0.0625, 0.0, 0.0625, 0.9375, 0.25, 0.9375);
 
     protected BasePressurePlateBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -128,6 +128,12 @@ public abstract class BasePressurePlateBlock extends Block {
     }
 
     /**
+     * Returns the signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -136,6 +142,12 @@ public abstract class BasePressurePlateBlock extends Block {
     }
 
     /**
+     * Returns the direct signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getDirectSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -144,7 +156,8 @@ public abstract class BasePressurePlateBlock extends Block {
     }
 
     /**
-     * Can this block provide power. Only wire currently seems to have this change based on its state.
+     * Returns whether this block is capable of emitting redstone signals.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -160,10 +173,19 @@ public abstract class BasePressurePlateBlock extends Block {
         return PushReaction.DESTROY;
     }
 
+    /**
+     * Calculates what the signal strength of a pressure plate at the given location should be.
+     */
     protected abstract int getSignalStrength(Level level, BlockPos pos);
 
+    /**
+     * Returns the signal encoded in the given block state.
+     */
     protected abstract int getSignalForState(BlockState state);
 
-    protected abstract BlockState setSignalForState(BlockState state, int strength);
+    /**
+     * Returns the block state that encodes the given signal.
+     */
+    protected abstract BlockState setSignalForState(BlockState state, int signal);
 }
 

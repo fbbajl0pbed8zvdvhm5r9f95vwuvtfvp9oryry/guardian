@@ -43,8 +43,8 @@ public class PowderSnowBlock extends Block implements BucketPickup {
     }
 
     @Override
-    public boolean skipRendering(BlockState state, BlockState adjacentBlockState, Direction direction) {
-        return adjacentBlockState.is(this) ? true : super.skipRendering(state, adjacentBlockState, direction);
+    public boolean skipRendering(BlockState state, BlockState adjacentState, Direction direction) {
+        return adjacentState.is(this) ? true : super.skipRendering(state, adjacentState, direction);
     }
 
     @Override

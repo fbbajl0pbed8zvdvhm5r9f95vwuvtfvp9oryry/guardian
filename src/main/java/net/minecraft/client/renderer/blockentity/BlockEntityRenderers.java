@@ -6,7 +6,7 @@ import com.google.common.collect.ImmutableMap.Builder;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
@@ -20,18 +20,23 @@ public class BlockEntityRenderers {
 
     public static Map<BlockEntityType<?>, BlockEntityRenderer<?>> createEntityRenderers(BlockEntityRendererProvider.Context context) {
         Builder<BlockEntityType<?>, BlockEntityRenderer<?>> builder = ImmutableMap.builder();
-        PROVIDERS.forEach((type, renderProvider) -> {
-            try {
-                builder.put((BlockEntityType<?>)type, renderProvider.create(context));
-            } catch (Exception exception) {
-                throw new IllegalStateException("Failed to create model for " + Registry.BLOCK_ENTITY_TYPE.getKey((BlockEntityType<?>)type), exception);
+        PROVIDERS.forEach(
+            (type, renderProvider) -> {
+                try {
+                    builder.put((BlockEntityType<?>)type, renderProvider.create(context));
+                } catch (Exception exception) {
+                    throw new IllegalStateException(
+                        "Failed to create model for " + BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey((BlockEntityType<?>)type), exception
+                    );
+                }
             }
-        });
+        );
         return builder.build();
     }
 
     static {
         register(BlockEntityType.SIGN, SignRenderer::new);
+        register(BlockEntityType.HANGING_SIGN, HangingSignRenderer::new);
         register(BlockEntityType.MOB_SPAWNER, SpawnerRenderer::new);
         register(BlockEntityType.PISTON, PistonHeadRenderer::new);
         register(BlockEntityType.CHEST, ChestRenderer::new);

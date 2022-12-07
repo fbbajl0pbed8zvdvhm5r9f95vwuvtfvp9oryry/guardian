@@ -36,9 +36,9 @@ public class ChunkToProtochunkFix extends DataFix {
         );
     }
 
-    private static <T> Dynamic<T> fixChunkData(Dynamic<T> dynamic) {
-        boolean bl = dynamic.get("TerrainPopulated").asBoolean(false);
-        boolean bl2 = dynamic.get("LightPopulated").asNumber().result().isEmpty() || dynamic.get("LightPopulated").asBoolean(false);
+    private static <T> Dynamic<T> fixChunkData(Dynamic<T> chunkData) {
+        boolean bl = chunkData.get("TerrainPopulated").asBoolean(false);
+        boolean bl2 = chunkData.get("LightPopulated").asNumber().result().isEmpty() || chunkData.get("LightPopulated").asBoolean(false);
         String string;
         if (bl) {
             if (bl2) {
@@ -50,7 +50,7 @@ public class ChunkToProtochunkFix extends DataFix {
             string = "carved";
         }
 
-        return repackTicks(repackBiomes(dynamic)).set("Status", dynamic.createString(string)).set("hasLegacyStructureData", dynamic.createBoolean(true));
+        return repackTicks(repackBiomes(chunkData)).set("Status", chunkData.createString(string)).set("hasLegacyStructureData", chunkData.createBoolean(true));
     }
 
     private static <T> Dynamic<T> repackBiomes(Dynamic<T> dynamic) {

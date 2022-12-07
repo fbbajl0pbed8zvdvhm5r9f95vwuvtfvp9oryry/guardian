@@ -2,7 +2,7 @@ package net.minecraft.client.particle;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
@@ -41,9 +41,9 @@ public class MobAppearanceParticle extends Particle {
         float g = 0.05F + 0.5F * Mth.sin(f * (float) Math.PI);
         PoseStack poseStack = new PoseStack();
         poseStack.mulPose(renderInfo.rotation());
-        poseStack.mulPose(Vector3f.XP.rotationDegrees(150.0F * f - 60.0F));
+        poseStack.mulPose(Axis.XP.rotationDegrees(150.0F * f - 60.0F));
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        poseStack.translate(0.0, -1.101F, 1.5);
+        poseStack.translate(0.0F, -1.101F, 1.5F);
         MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
         VertexConsumer vertexConsumer = bufferSource.getBuffer(this.renderType);
         this.model.renderToBuffer(poseStack, vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, g);

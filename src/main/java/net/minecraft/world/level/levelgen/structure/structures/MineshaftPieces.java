@@ -25,7 +25,6 @@ import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.WallTorchBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
@@ -49,23 +48,23 @@ public class MineshaftPieces {
     public static final int MAGIC_START_Y = 50;
 
     private static MineshaftPieces.MineShaftPiece createRandomShaftPiece(
-        StructurePieceAccessor pieces, RandomSource random, int i, int j, int k, @Nullable Direction direction, int l, MineshaftStructure.Type type
+        StructurePieceAccessor pieces, RandomSource random, int x, int y, int z, @Nullable Direction orientation, int genDepth, MineshaftStructure.Type type
     ) {
-        int m = random.nextInt(100);
-        if (m >= 80) {
-            BoundingBox boundingBox = MineshaftPieces.MineShaftCrossing.findCrossing(pieces, random, i, j, k, direction);
+        int i = random.nextInt(100);
+        if (i >= 80) {
+            BoundingBox boundingBox = MineshaftPieces.MineShaftCrossing.findCrossing(pieces, random, x, y, z, orientation);
             if (boundingBox != null) {
-                return new MineshaftPieces.MineShaftCrossing(l, boundingBox, direction, type);
+                return new MineshaftPieces.MineShaftCrossing(genDepth, boundingBox, orientation, type);
             }
-        } else if (m >= 70) {
-            BoundingBox boundingBox2 = MineshaftPieces.MineShaftStairs.findStairs(pieces, random, i, j, k, direction);
+        } else if (i >= 70) {
+            BoundingBox boundingBox2 = MineshaftPieces.MineShaftStairs.findStairs(pieces, random, x, y, z, orientation);
             if (boundingBox2 != null) {
-                return new MineshaftPieces.MineShaftStairs(l, boundingBox2, direction, type);
+                return new MineshaftPieces.MineShaftStairs(genDepth, boundingBox2, orientation, type);
             }
         } else {
-            BoundingBox boundingBox3 = MineshaftPieces.MineShaftCorridor.findCorridorSize(pieces, random, i, j, k, direction);
+            BoundingBox boundingBox3 = MineshaftPieces.MineShaftCorridor.findCorridorSize(pieces, random, x, y, z, orientation);
             if (boundingBox3 != null) {
-                return new MineshaftPieces.MineShaftCorridor(l, random, boundingBox3, direction, type);
+                return new MineshaftPieces.MineShaftCorridor(genDepth, random, boundingBox3, orientation, type);
             }
         }
 
@@ -116,11 +115,11 @@ public class MineshaftPieces {
             tag.putInt("Num", this.numSections);
         }
 
-        public MineShaftCorridor(int i, RandomSource randomSource, BoundingBox boundingBox, Direction direction, MineshaftStructure.Type type) {
-            super(StructurePieceType.MINE_SHAFT_CORRIDOR, i, type, boundingBox);
-            this.setOrientation(direction);
-            this.hasRails = randomSource.nextInt(3) == 0;
-            this.spiderCorridor = !this.hasRails && randomSource.nextInt(23) == 0;
+        public MineShaftCorridor(int genDepth, RandomSource random, BoundingBox boundingBox, Direction orientation, MineshaftStructure.Type type) {
+            super(StructurePieceType.MINE_SHAFT_CORRIDOR, genDepth, type, boundingBox);
+            this.setOrientation(orientation);
+            this.hasRails = random.nextInt(3) == 0;
+            this.spiderCorridor = !this.hasRails && random.nextInt(23) == 0;
             if (this.getOrientation().getAxis() == Direction.Axis.Z) {
                 this.numSections = boundingBox.getZSpan() / 5;
             } else {
@@ -399,9 +398,8 @@ public class MineshaftPieces {
                         if (box.isInside(blockPos) && this.isInterior(level, 1, 0, q, box)) {
                             this.hasPlacedSpider = true;
                             level.setBlock(blockPos, Blocks.SPAWNER.defaultBlockState(), 2);
-                            BlockEntity blockEntity = level.getBlockEntity(blockPos);
-                            if (blockEntity instanceof SpawnerBlockEntity) {
-                                ((SpawnerBlockEntity)blockEntity).getSpawner().setEntityId(EntityType.CAVE_SPIDER);
+                            if (level.getBlockEntity(blockPos) instanceof SpawnerBlockEntity spawnerBlockEntity) {
+                                spawnerBlockEntity.setEntityId(EntityType.CAVE_SPIDER, random);
                             }
                         }
                     }
@@ -592,8 +590,8 @@ public class MineshaftPieces {
             tag.putInt("D", this.direction.get2DDataValue());
         }
 
-        public MineShaftCrossing(int i, BoundingBox boundingBox, @Nullable Direction direction, MineshaftStructure.Type type) {
-            super(StructurePieceType.MINE_SHAFT_CROSSING, i, type, boundingBox);
+        public MineShaftCrossing(int genDepth, BoundingBox boundingBox, @Nullable Direction direction, MineshaftStructure.Type type) {
+            super(StructurePieceType.MINE_SHAFT_CROSSING, genDepth, type, boundingBox);
             this.direction = direction;
             this.isTwoFloored = boundingBox.getYSpan() > 3;
         }
@@ -824,8 +822,8 @@ public class MineshaftPieces {
     abstract static class MineShaftPiece extends StructurePiece {
         protected MineshaftStructure.Type type;
 
-        public MineShaftPiece(StructurePieceType structurePieceType, int i, MineshaftStructure.Type type, BoundingBox boundingBox) {
-            super(structurePieceType, i, boundingBox);
+        public MineShaftPiece(StructurePieceType structurePieceType, int genDepth, MineshaftStructure.Type type, BoundingBox boundingBox) {
+            super(structurePieceType, genDepth, boundingBox);
             this.type = type;
         }
 
@@ -858,7 +856,7 @@ public class MineshaftPieces {
             return true;
         }
 
-        protected boolean isInInvalidLocation(LevelAccessor levelAccessor, BoundingBox boundingBox) {
+        protected boolean isInInvalidLocation(LevelAccessor level, BoundingBox boundingBox) {
             int i = Math.max(this.boundingBox.minX() - 1, boundingBox.minX());
             int j = Math.max(this.boundingBox.minY() - 1, boundingBox.minY());
             int k = Math.max(this.boundingBox.minZ() - 1, boundingBox.minZ());
@@ -866,17 +864,17 @@ public class MineshaftPieces {
             int m = Math.min(this.boundingBox.maxY() + 1, boundingBox.maxY());
             int n = Math.min(this.boundingBox.maxZ() + 1, boundingBox.maxZ());
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos((i + l) / 2, (j + m) / 2, (k + n) / 2);
-            if (levelAccessor.getBiome(mutableBlockPos).is(BiomeTags.MINESHAFT_BLOCKING)) {
+            if (level.getBiome(mutableBlockPos).is(BiomeTags.MINESHAFT_BLOCKING)) {
                 return true;
             }
 
             for (int o = i; o <= l; o++) {
                 for (int p = k; p <= n; p++) {
-                    if (levelAccessor.getBlockState(mutableBlockPos.set(o, j, p)).getMaterial().isLiquid()) {
+                    if (level.getBlockState(mutableBlockPos.set(o, j, p)).getMaterial().isLiquid()) {
                         return true;
                     }
 
-                    if (levelAccessor.getBlockState(mutableBlockPos.set(o, m, p)).getMaterial().isLiquid()) {
+                    if (level.getBlockState(mutableBlockPos.set(o, m, p)).getMaterial().isLiquid()) {
                         return true;
                     }
                 }
@@ -884,11 +882,11 @@ public class MineshaftPieces {
 
             for (int q = i; q <= l; q++) {
                 for (int r = j; r <= m; r++) {
-                    if (levelAccessor.getBlockState(mutableBlockPos.set(q, r, k)).getMaterial().isLiquid()) {
+                    if (level.getBlockState(mutableBlockPos.set(q, r, k)).getMaterial().isLiquid()) {
                         return true;
                     }
 
-                    if (levelAccessor.getBlockState(mutableBlockPos.set(q, r, n)).getMaterial().isLiquid()) {
+                    if (level.getBlockState(mutableBlockPos.set(q, r, n)).getMaterial().isLiquid()) {
                         return true;
                     }
                 }
@@ -896,11 +894,11 @@ public class MineshaftPieces {
 
             for (int s = k; s <= n; s++) {
                 for (int t = j; t <= m; t++) {
-                    if (levelAccessor.getBlockState(mutableBlockPos.set(i, t, s)).getMaterial().isLiquid()) {
+                    if (level.getBlockState(mutableBlockPos.set(i, t, s)).getMaterial().isLiquid()) {
                         return true;
                     }
 
-                    if (levelAccessor.getBlockState(mutableBlockPos.set(l, t, s)).getMaterial().isLiquid()) {
+                    if (level.getBlockState(mutableBlockPos.set(l, t, s)).getMaterial().isLiquid()) {
                         return true;
                     }
                 }
@@ -923,12 +921,12 @@ public class MineshaftPieces {
     public static class MineShaftRoom extends MineshaftPieces.MineShaftPiece {
         private final List<BoundingBox> childEntranceBoxes = Lists.newLinkedList();
 
-        public MineShaftRoom(int i, RandomSource randomSource, int j, int k, MineshaftStructure.Type type) {
+        public MineShaftRoom(int genDepth, RandomSource random, int x, int z, MineshaftStructure.Type type) {
             super(
                 StructurePieceType.MINE_SHAFT_ROOM,
-                i,
+                genDepth,
                 type,
-                new BoundingBox(j, 50, k, j + 7 + randomSource.nextInt(6), 54 + randomSource.nextInt(6), k + 7 + randomSource.nextInt(6))
+                new BoundingBox(x, 50, z, x + 7 + random.nextInt(6), 54 + random.nextInt(6), z + 7 + random.nextInt(6))
             );
             this.type = type;
         }
@@ -1172,9 +1170,9 @@ public class MineshaftPieces {
     }
 
     public static class MineShaftStairs extends MineshaftPieces.MineShaftPiece {
-        public MineShaftStairs(int i, BoundingBox boundingBox, Direction direction, MineshaftStructure.Type type) {
-            super(StructurePieceType.MINE_SHAFT_STAIRS, i, type, boundingBox);
-            this.setOrientation(direction);
+        public MineShaftStairs(int genDepth, BoundingBox boundingBox, Direction orientation, MineshaftStructure.Type type) {
+            super(StructurePieceType.MINE_SHAFT_STAIRS, genDepth, type, boundingBox);
+            this.setOrientation(orientation);
         }
 
         public MineShaftStairs(CompoundTag tag) {

@@ -21,7 +21,7 @@ public abstract class StuckInBodyLayer<T extends LivingEntity, M extends PlayerM
     protected abstract int numStuck(T entity);
 
     protected abstract void renderStuckItem(
-        PoseStack poseStack, MultiBufferSource buffer, int packedLight, Entity entity, float f, float partialTick, float ageInTicks, float g
+        PoseStack poseStack, MultiBufferSource buffer, int packedLight, Entity entity, float x, float y, float z, float partialTick
     );
 
     public void render(

@@ -432,7 +432,7 @@ public interface Component extends Message, FormattedText {
 
         @Nullable
         public static MutableComponent fromJson(String json) {
-            return GsonHelper.fromJson(GSON, json, MutableComponent.class, false);
+            return GsonHelper.fromNullableJson(GSON, json, MutableComponent.class, false);
         }
 
         @Nullable
@@ -442,7 +442,7 @@ public interface Component extends Message, FormattedText {
 
         @Nullable
         public static MutableComponent fromJsonLenient(String json) {
-            return GsonHelper.fromJson(GSON, json, MutableComponent.class, true);
+            return GsonHelper.fromNullableJson(GSON, json, MutableComponent.class, true);
         }
 
         public static MutableComponent fromJson(com.mojang.brigadier.StringReader reader) {

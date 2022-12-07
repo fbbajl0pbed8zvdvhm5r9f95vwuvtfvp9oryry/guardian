@@ -234,12 +234,11 @@ public class BoundingBox {
      * @return {@code true} if the bounding box contains the {@code vector}.
      */
     public boolean isInside(Vec3i vector) {
-        return vector.getX() >= this.minX
-            && vector.getX() <= this.maxX
-            && vector.getZ() >= this.minZ
-            && vector.getZ() <= this.maxZ
-            && vector.getY() >= this.minY
-            && vector.getY() <= this.maxY;
+        return this.isInside(vector.getX(), vector.getY(), vector.getZ());
+    }
+
+    public boolean isInside(int x, int y, int z) {
+        return x >= this.minX && x <= this.maxX && z >= this.minZ && z <= this.maxZ && y >= this.minY && y <= this.maxY;
     }
 
     /**

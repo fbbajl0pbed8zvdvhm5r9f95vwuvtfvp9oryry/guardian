@@ -5,6 +5,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
@@ -37,13 +38,13 @@ public final class StructureStart {
     }
 
     @Nullable
-    public static StructureStart loadStaticStart(StructurePieceSerializationContext context, CompoundTag tag, long l) {
+    public static StructureStart loadStaticStart(StructurePieceSerializationContext context, CompoundTag tag, long seed) {
         String string = tag.getString("id");
         if ("INVALID".equals(string)) {
             return INVALID_START;
         }
 
-        Registry<Structure> registry = context.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY);
+        Registry<Structure> registry = context.registryAccess().registryOrThrow(Registries.STRUCTURE);
         Structure structure = registry.get(new ResourceLocation(string));
         if (structure == null) {
             LOGGER.error("Unknown stucture id: {}", string);
@@ -57,7 +58,7 @@ public final class StructureStart {
         try {
             PiecesContainer piecesContainer = PiecesContainer.load(listTag, context);
             if (structure instanceof OceanMonumentStructure) {
-                piecesContainer = OceanMonumentStructure.regeneratePiecesAfterLoad(chunkPos, l, piecesContainer);
+                piecesContainer = OceanMonumentStructure.regeneratePiecesAfterLoad(chunkPos, seed, piecesContainer);
             }
 
             return new StructureStart(structure, chunkPos, i, piecesContainer);
@@ -99,7 +100,7 @@ public final class StructureStart {
     public CompoundTag createTag(StructurePieceSerializationContext context, ChunkPos chunkPos) {
         CompoundTag compoundTag = new CompoundTag();
         if (this.isValid()) {
-            compoundTag.putString("id", context.registryAccess().registryOrThrow(Registry.STRUCTURE_REGISTRY).getKey(this.structure).toString());
+            compoundTag.putString("id", context.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(this.structure).toString());
             compoundTag.putInt("ChunkX", chunkPos.x);
             compoundTag.putInt("ChunkZ", chunkPos.z);
             compoundTag.putInt("references", this.references);

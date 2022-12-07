@@ -1,58 +1,57 @@
 package net.minecraft.data.advancements;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Sets;
-import com.mojang.logging.LogUtils;
-import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import net.minecraft.advancements.Advancement;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.data.CachedOutput;
-import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
-import org.slf4j.Logger;
 
 public class AdvancementProvider implements DataProvider {
-    private static final Logger LOGGER = LogUtils.getLogger();
-    private final DataGenerator.PathProvider pathProvider;
-    private final List<Consumer<Consumer<Advancement>>> tabs = ImmutableList.of(
-        new TheEndAdvancements(), new HusbandryAdvancements(), new AdventureAdvancements(), new NetherAdvancements(), new StoryAdvancements()
-    );
+    private final PackOutput.PathProvider pathProvider;
+    private final List<AdvancementSubProvider> subProviders;
+    private final CompletableFuture<HolderLookup.Provider> registries;
 
-    public AdvancementProvider(DataGenerator generator) {
-        this.pathProvider = generator.createPathProvider(DataGenerator.Target.DATA_PACK, "advancements");
+    public AdvancementProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries, List<AdvancementSubProvider> subProviders) {
+        this.pathProvider = output.createPathProvider(PackOutput.Target.DATA_PACK, "advancements");
+        this.subProviders = subProviders;
+        this.registries = registries;
     }
 
     @Override
-    public void run(CachedOutput output) {
-        Set<ResourceLocation> set = Sets.newHashSet();
-        Consumer<Advancement> consumer = advancement -> {
-            if (!set.add(advancement.getId())) {
-                throw new IllegalStateException("Duplicate advancement " + advancement.getId());
+    public CompletableFuture<?> run(CachedOutput output) {
+        return this.registries.thenCompose(provider -> {
+            Set<ResourceLocation> set = new HashSet<>();
+            List<CompletableFuture<?>> list = new ArrayList<>();
+            Consumer<Advancement> consumer = advancement -> {
+                if (!set.add(advancement.getId())) {
+                    throw new IllegalStateException("Duplicate advancement " + advancement.getId());
+                }
+
+                Path path = this.pathProvider.json(advancement.getId());
+                list.add(DataProvider.saveStable(output, advancement.deconstruct().serializeToJson(), path));
+            };
+
+            for (AdvancementSubProvider advancementSubProvider : this.subProviders) {
+                advancementSubProvider.generate(provider, consumer);
             }
 
-            Path path = this.pathProvider.json(advancement.getId());
-
-            try {
-                DataProvider.saveStable(output, advancement.deconstruct().serializeToJson(), path);
-            } catch (IOException iOException) {
-                LOGGER.error("Couldn't save advancement {}", path, iOException);
-            }
-        };
-
-        for (Consumer<Consumer<Advancement>> consumer2 : this.tabs) {
-            consumer2.accept(consumer);
-        }
+            return CompletableFuture.allOf(list.toArray(CompletableFuture[]::new));
+        });
     }
 
     /**
      * Gets a name for this provider, to use in logging.
      */
     @Override
-    public String getName() {
+    public final String getName() {
         return "Advancements";
     }
 }

@@ -26,7 +26,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.commands.synchronization.SuggestionProviders;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceLocation;
@@ -124,7 +124,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
         if (i == 2) {
             String string = buffer.readUtf();
             int j = buffer.readVarInt();
-            ArgumentTypeInfo<?, ?> argumentTypeInfo = Registry.COMMAND_ARGUMENT_TYPE.byId(j);
+            ArgumentTypeInfo<?, ?> argumentTypeInfo = BuiltInRegistries.COMMAND_ARGUMENT_TYPE.byId(j);
             if (argumentTypeInfo == null) {
                 return null;
             }
@@ -141,41 +141,41 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
     }
 
     private static ClientboundCommandsPacket.Entry createEntry(
-        CommandNode<SharedSuggestionProvider> commandNode, Object2IntMap<CommandNode<SharedSuggestionProvider>> object2IntMap
+        CommandNode<SharedSuggestionProvider> node, Object2IntMap<CommandNode<SharedSuggestionProvider>> object2IntMap
     ) {
         int i = 0;
         int j;
-        if (commandNode.getRedirect() != null) {
+        if (node.getRedirect() != null) {
             i |= 8;
-            j = object2IntMap.getInt(commandNode.getRedirect());
+            j = object2IntMap.getInt(node.getRedirect());
         } else {
             j = 0;
         }
 
-        if (commandNode.getCommand() != null) {
+        if (node.getCommand() != null) {
             i |= 4;
         }
 
         ClientboundCommandsPacket.NodeStub nodeStub;
-        if (commandNode instanceof RootCommandNode) {
+        if (node instanceof RootCommandNode) {
             i |= 0;
             nodeStub = null;
-        } else if (commandNode instanceof ArgumentCommandNode<SharedSuggestionProvider, ?> argumentCommandNode) {
+        } else if (node instanceof ArgumentCommandNode<SharedSuggestionProvider, ?> argumentCommandNode) {
             nodeStub = new ClientboundCommandsPacket.ArgumentNodeStub(argumentCommandNode);
             i |= 2;
             if (argumentCommandNode.getCustomSuggestions() != null) {
                 i |= 16;
             }
         } else {
-            if (!(commandNode instanceof LiteralCommandNode literalCommandNode)) {
-                throw new UnsupportedOperationException("Unknown node type " + commandNode);
+            if (!(node instanceof LiteralCommandNode literalCommandNode)) {
+                throw new UnsupportedOperationException("Unknown node type " + node);
             }
 
             nodeStub = new ClientboundCommandsPacket.LiteralNodeStub(literalCommandNode.getLiteral());
             i |= 1;
         }
 
-        int[] is = commandNode.getChildren().stream().mapToInt(object2IntMap::getInt).toArray();
+        int[] is = node.getChildren().stream().mapToInt(object2IntMap::getInt).toArray();
         return new ClientboundCommandsPacket.Entry(nodeStub, i, j, is);
     }
 
@@ -186,8 +186,8 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
         handler.handleCommands(this);
     }
 
-    public RootCommandNode<SharedSuggestionProvider> getRoot(CommandBuildContext commandBuildContext) {
-        return (RootCommandNode<SharedSuggestionProvider>)new ClientboundCommandsPacket.NodeResolver(commandBuildContext, this.entries).resolve(this.rootIndex);
+    public RootCommandNode<SharedSuggestionProvider> getRoot(CommandBuildContext context) {
+        return (RootCommandNode<SharedSuggestionProvider>)new ClientboundCommandsPacket.NodeResolver(context, this.entries).resolve(this.rootIndex);
     }
 
     static class ArgumentNodeStub implements ClientboundCommandsPacket.NodeStub {
@@ -238,7 +238,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
         private static <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>> void serializeCap(
             FriendlyByteBuf buffer, ArgumentTypeInfo<A, T> argumentInfo, ArgumentTypeInfo.Template<A> argumentInfoTemplate
         ) {
-            buffer.writeVarInt(Registry.COMMAND_ARGUMENT_TYPE.getId(argumentInfo));
+            buffer.writeVarInt(BuiltInRegistries.COMMAND_ARGUMENT_TYPE.getId(argumentInfo));
             argumentInfo.serializeToNetwork((T)argumentInfoTemplate, buffer);
         }
     }
@@ -315,13 +315,13 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
             this.nodes = objectArrayList;
         }
 
-        public CommandNode<SharedSuggestionProvider> resolve(int i) {
-            CommandNode<SharedSuggestionProvider> commandNode = this.nodes.get(i);
+        public CommandNode<SharedSuggestionProvider> resolve(int index) {
+            CommandNode<SharedSuggestionProvider> commandNode = this.nodes.get(index);
             if (commandNode != null) {
                 return commandNode;
             }
 
-            ClientboundCommandsPacket.Entry entry = this.entries.get(i);
+            ClientboundCommandsPacket.Entry entry = this.entries.get(index);
             CommandNode<SharedSuggestionProvider> commandNode2;
             if (entry.stub == null) {
                 commandNode2 = new RootCommandNode<>();
@@ -338,10 +338,10 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
                 commandNode2 = argumentBuilder.build();
             }
 
-            this.nodes.set(i, commandNode2);
+            this.nodes.set(index, commandNode2);
 
-            for (int j : entry.children) {
-                CommandNode<SharedSuggestionProvider> commandNode4 = this.resolve(j);
+            for (int i : entry.children) {
+                CommandNode<SharedSuggestionProvider> commandNode4 = this.resolve(i);
                 if (!(commandNode4 instanceof RootCommandNode)) {
                     commandNode2.addChild(commandNode4);
                 }

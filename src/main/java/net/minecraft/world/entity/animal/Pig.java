@@ -221,18 +221,22 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
     public void thunderHit(ServerLevel level, LightningBolt lightning) {
         if (level.getDifficulty() != Difficulty.PEACEFUL) {
             ZombifiedPiglin zombifiedPiglin = EntityType.ZOMBIFIED_PIGLIN.create(level);
-            zombifiedPiglin.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
-            zombifiedPiglin.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
-            zombifiedPiglin.setNoAi(this.isNoAi());
-            zombifiedPiglin.setBaby(this.isBaby());
-            if (this.hasCustomName()) {
-                zombifiedPiglin.setCustomName(this.getCustomName());
-                zombifiedPiglin.setCustomNameVisible(this.isCustomNameVisible());
-            }
+            if (zombifiedPiglin != null) {
+                zombifiedPiglin.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
+                zombifiedPiglin.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
+                zombifiedPiglin.setNoAi(this.isNoAi());
+                zombifiedPiglin.setBaby(this.isBaby());
+                if (this.hasCustomName()) {
+                    zombifiedPiglin.setCustomName(this.getCustomName());
+                    zombifiedPiglin.setCustomNameVisible(this.isCustomNameVisible());
+                }
 
-            zombifiedPiglin.setPersistenceRequired();
-            level.addFreshEntity(zombifiedPiglin);
-            this.discard();
+                zombifiedPiglin.setPersistenceRequired();
+                level.addFreshEntity(zombifiedPiglin);
+                this.discard();
+            } else {
+                super.thunderHit(level, lightning);
+            }
         } else {
             super.thunderHit(level, lightning);
         }
@@ -258,6 +262,7 @@ public class Pig extends Animal implements ItemSteerable, Saddleable {
         return this.steering.boost(this.getRandom());
     }
 
+    @Nullable
     public Pig getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         return EntityType.PIG.create(level);
     }

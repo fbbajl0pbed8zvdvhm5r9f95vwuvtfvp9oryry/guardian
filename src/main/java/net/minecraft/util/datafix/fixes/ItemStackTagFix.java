@@ -39,6 +39,6 @@ public abstract class ItemStackTagFix extends DataFix {
         );
     }
 
-    protected abstract <T> Dynamic<T> fixItemStackTag(Dynamic<T> dynamic);
+    protected abstract <T> Dynamic<T> fixItemStackTag(Dynamic<T> itemStackTag);
 }
 

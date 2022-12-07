@@ -18,9 +18,9 @@ public class StrayClothingLayer<T extends Mob & RangedAttackMob, M extends Entit
     private static final ResourceLocation STRAY_CLOTHES_LOCATION = new ResourceLocation("textures/entity/skeleton/stray_overlay.png");
     private final SkeletonModel<T> layerModel;
 
-    public StrayClothingLayer(RenderLayerParent<T, M> renderer, EntityModelSet entityModelSet) {
+    public StrayClothingLayer(RenderLayerParent<T, M> renderer, EntityModelSet modelSet) {
         super(renderer);
-        this.layerModel = new SkeletonModel<>(entityModelSet.bakeLayer(ModelLayers.STRAY_OUTER_LAYER));
+        this.layerModel = new SkeletonModel<>(modelSet.bakeLayer(ModelLayers.STRAY_OUTER_LAYER));
     }
 
     public void render(

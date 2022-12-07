@@ -493,6 +493,10 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
             return false;
         }
 
+        if (this.isTooFarAway(this.hivePos)) {
+            return false;
+        }
+
         BlockEntity blockEntity = this.level.getBlockEntity(this.hivePos);
         return blockEntity != null && blockEntity.getType() == BlockEntityType.BEEHIVE;
     }
@@ -610,6 +614,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         return 0.4F;
     }
 
+    @Nullable
     public Bee getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         return EntityType.BEE.create(level);
     }

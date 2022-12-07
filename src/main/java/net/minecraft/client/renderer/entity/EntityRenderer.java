@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Matrix4f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -16,6 +15,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public abstract class EntityRenderer<T extends Entity> {
@@ -100,7 +100,7 @@ public abstract class EntityRenderer<T extends Entity> {
             float f = entity.getBbHeight() + 0.5F;
             int i = "deadmau5".equals(displayName.getString()) ? -10 : 0;
             matrixStack.pushPose();
-            matrixStack.translate(0.0, f, 0.0);
+            matrixStack.translate(0.0F, f, 0.0F);
             matrixStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
             matrixStack.scale(-0.025F, -0.025F, 0.025F);
             Matrix4f matrix4f = matrixStack.last().pose();

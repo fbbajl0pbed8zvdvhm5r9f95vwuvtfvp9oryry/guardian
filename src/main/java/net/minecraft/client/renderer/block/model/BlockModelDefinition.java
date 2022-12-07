@@ -36,6 +36,10 @@ public class BlockModelDefinition {
         return GsonHelper.fromJson(context.gson, reader, BlockModelDefinition.class);
     }
 
+    public static BlockModelDefinition fromJsonElement(BlockModelDefinition.Context context, JsonElement json) {
+        return context.gson.fromJson(json, BlockModelDefinition.class);
+    }
+
     public BlockModelDefinition(Map<String, MultiVariant> variants, MultiPart multiPart) {
         this.multiPart = multiPart;
         this.variants.putAll(variants);

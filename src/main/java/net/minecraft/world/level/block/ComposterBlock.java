@@ -167,16 +167,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
 
     public static void handleFill(Level level, BlockPos pos, boolean success) {
         BlockState blockState = level.getBlockState(pos);
-        level.playLocalSound(
-            pos.getX(),
-            pos.getY(),
-            pos.getZ(),
-            success ? SoundEvents.COMPOSTER_FILL_SUCCESS : SoundEvents.COMPOSTER_FILL,
-            SoundSource.BLOCKS,
-            1.0F,
-            1.0F,
-            false
-        );
+        level.playLocalSound(pos, success ? SoundEvents.COMPOSTER_FILL_SUCCESS : SoundEvents.COMPOSTER_FILL, SoundSource.BLOCKS, 1.0F, 1.0F, false);
         double d = blockState.getShape(level, pos).max(Direction.Axis.Y, 0.5, 0.5) + 0.03125;
         double e = 0.13125F;
         double f = 0.7375F;
@@ -266,7 +257,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         }
 
         BlockState blockState = empty(state, level, pos);
-        level.playSound(null, pos, SoundEvents.COMPOSTER_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound((Player)null, pos, SoundEvents.COMPOSTER_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
         return blockState;
     }
 
@@ -297,7 +288,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(LEVEL) == 7) {
             level.setBlock(pos, state.cycle(LEVEL), 3);
-            level.playSound(null, pos, SoundEvents.COMPOSTER_READY, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound((Player)null, pos, SoundEvents.COMPOSTER_READY, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
     }
 
@@ -310,6 +301,8 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
     }
 
     /**
+     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override

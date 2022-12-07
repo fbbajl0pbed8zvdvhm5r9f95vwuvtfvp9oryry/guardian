@@ -93,10 +93,12 @@ public class SwampHutPiece extends ScatteredFeaturePiece {
                 if (box.isInside(blockPos)) {
                     this.spawnedWitch = true;
                     Witch witch = EntityType.WITCH.create(level.getLevel());
-                    witch.setPersistenceRequired();
-                    witch.moveTo(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, 0.0F, 0.0F);
-                    witch.finalizeSpawn(level, level.getCurrentDifficultyAt(blockPos), MobSpawnType.STRUCTURE, null, null);
-                    level.addFreshEntityWithPassengers(witch);
+                    if (witch != null) {
+                        witch.setPersistenceRequired();
+                        witch.moveTo(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, 0.0F, 0.0F);
+                        witch.finalizeSpawn(level, level.getCurrentDifficultyAt(blockPos), MobSpawnType.STRUCTURE, null, null);
+                        level.addFreshEntityWithPassengers(witch);
+                    }
                 }
             }
 
@@ -110,10 +112,12 @@ public class SwampHutPiece extends ScatteredFeaturePiece {
             if (box.isInside(blockPos)) {
                 this.spawnedCat = true;
                 Cat cat = EntityType.CAT.create(level.getLevel());
-                cat.setPersistenceRequired();
-                cat.moveTo(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, 0.0F, 0.0F);
-                cat.finalizeSpawn(level, level.getCurrentDifficultyAt(blockPos), MobSpawnType.STRUCTURE, null, null);
-                level.addFreshEntityWithPassengers(cat);
+                if (cat != null) {
+                    cat.setPersistenceRequired();
+                    cat.moveTo(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, 0.0F, 0.0F);
+                    cat.finalizeSpawn(level, level.getCurrentDifficultyAt(blockPos), MobSpawnType.STRUCTURE, null, null);
+                    level.addFreshEntityWithPassengers(cat);
+                }
             }
         }
     }

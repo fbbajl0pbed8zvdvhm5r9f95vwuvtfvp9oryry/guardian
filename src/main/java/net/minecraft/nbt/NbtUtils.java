@@ -25,9 +25,13 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringUtil;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -224,12 +228,18 @@ public final class NbtUtils {
         return compoundTag;
     }
 
-    public static BlockState readBlockState(CompoundTag tag) {
+    public static BlockState readBlockState(HolderGetter<Block> blockGetter, CompoundTag tag) {
         if (!tag.contains("Name", 8)) {
             return Blocks.AIR.defaultBlockState();
         }
 
-        Block block = Registry.BLOCK.get(new ResourceLocation(tag.getString("Name")));
+        ResourceLocation resourceLocation = new ResourceLocation(tag.getString("Name"));
+        Optional<? extends Holder<Block>> optional = blockGetter.get(ResourceKey.create(Registries.BLOCK, resourceLocation));
+        if (optional.isEmpty()) {
+            return Blocks.AIR.defaultBlockState();
+        }
+
+        Block block = optional.get().value();
         BlockState blockState = block.defaultBlockState();
         if (tag.contains("Properties", 10)) {
             CompoundTag compoundTag = tag.getCompound("Properties");
@@ -262,7 +272,7 @@ public final class NbtUtils {
 
     public static CompoundTag writeBlockState(BlockState state) {
         CompoundTag compoundTag = new CompoundTag();
-        compoundTag.putString("Name", Registry.BLOCK.getKey(state.getBlock()).toString());
+        compoundTag.putString("Name", BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString());
         ImmutableMap<Property<?>, Comparable<?>> immutableMap = state.getValues();
         if (!immutableMap.isEmpty()) {
             CompoundTag compoundTag2 = new CompoundTag();
@@ -280,7 +290,7 @@ public final class NbtUtils {
 
     public static CompoundTag writeFluidState(FluidState state) {
         CompoundTag compoundTag = new CompoundTag();
-        compoundTag.putString("Name", Registry.FLUID.getKey(state.getType()).toString());
+        compoundTag.putString("Name", BuiltInRegistries.FLUID.getKey(state.getType()).toString());
         ImmutableMap<Property<?>, Comparable<?>> immutableMap = state.getValues();
         if (!immutableMap.isEmpty()) {
             CompoundTag compoundTag2 = new CompoundTag();
@@ -554,7 +564,7 @@ public final class NbtUtils {
             tag.put("palettes", listTag4);
         }
 
-        if (tag.contains("entities", 10)) {
+        if (tag.contains("entities", 9)) {
             ListTag listTag6 = tag.getList("entities", 10);
             ListTag listTag7 = listTag6.stream()
                 .map(CompoundTag.class::cast)

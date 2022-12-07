@@ -1,59 +1,45 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
 import java.util.function.Predicate;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 
-public class SetEntityLookTarget extends Behavior<LivingEntity> {
-    private final Predicate<LivingEntity> predicate;
-    private final float maxDistSqr;
-    private Optional<LivingEntity> nearestEntityMatchingTest = Optional.empty();
-
-    public SetEntityLookTarget(TagKey<EntityType<?>> predicateTag, float maxDist) {
-        this(entity -> entity.getType().is(predicateTag), maxDist);
+public class SetEntityLookTarget {
+    public static BehaviorControl<LivingEntity> create(MobCategory category, float makDist) {
+        return create(entity -> category.equals(entity.getType().getCategory()), makDist);
     }
 
-    public SetEntityLookTarget(MobCategory predicateCategory, float maxDist) {
-        this(entity -> predicateCategory.equals(entity.getType().getCategory()), maxDist);
+    public static OneShot<LivingEntity> create(EntityType<?> entityType, float maxDist) {
+        return create(entity -> entityType.equals(entity.getType()), maxDist);
     }
 
-    public SetEntityLookTarget(EntityType<?> predicateType, float maxDist) {
-        this(entity -> predicateType.equals(entity.getType()), maxDist);
+    public static OneShot<LivingEntity> create(float maxDist) {
+        return create(entity -> true, maxDist);
     }
 
-    public SetEntityLookTarget(float maxDist) {
-        this(entity -> true, maxDist);
-    }
+    public static OneShot<LivingEntity> create(Predicate<LivingEntity> canLootAtTarget, float maxDist) {
+        float f = maxDist * maxDist;
+        return BehaviorBuilder.create(
+            instance -> instance.group(instance.absent(MemoryModuleType.LOOK_TARGET), instance.present(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES))
+                .apply(
+                    instance,
+                    (lookTarget, nearestVisibleLivingEntities) -> (level, entity, gameTime) -> {
+                        Optional<LivingEntity> optional = instance.<NearestVisibleLivingEntities>get(nearestVisibleLivingEntities)
+                            .findClosest(canLootAtTarget.and(target -> target.distanceToSqr(entity) <= f && !entity.hasPassenger(target)));
+                        if (optional.isEmpty()) {
+                            return false;
+                        }
 
-    public SetEntityLookTarget(Predicate<LivingEntity> predicate, float maxDist) {
-        super(
-            ImmutableMap.of(
-                MemoryModuleType.LOOK_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryStatus.VALUE_PRESENT
-            )
+                        lookTarget.set(new EntityTracker(optional.get(), true));
+                        return true;
+                    }
+                )
         );
-        this.predicate = predicate;
-        this.maxDistSqr = maxDist * maxDist;
-    }
-
-    @Override
-    protected boolean checkExtraStartConditions(ServerLevel level, LivingEntity owner) {
-        NearestVisibleLivingEntities nearestVisibleLivingEntities = owner.getBrain().getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES).get();
-        this.nearestEntityMatchingTest = nearestVisibleLivingEntities.findClosest(this.predicate.and(entity -> entity.distanceToSqr(owner) <= this.maxDistSqr));
-        return this.nearestEntityMatchingTest.isPresent();
-    }
-
-    @Override
-    protected void start(ServerLevel level, LivingEntity entity, long gameTime) {
-        entity.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(this.nearestEntityMatchingTest.get(), true));
-        this.nearestEntityMatchingTest = Optional.empty();
     }
 }
 

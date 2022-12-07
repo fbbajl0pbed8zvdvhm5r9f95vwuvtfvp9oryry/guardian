@@ -29,7 +29,7 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
 
     protected abstract boolean mayPickup(Player player, boolean hasStack);
 
-    protected abstract void onTake(Player player, ItemStack itemStack);
+    protected abstract void onTake(Player player, ItemStack stack);
 
     protected abstract boolean isValidBlock(BlockState state);
 

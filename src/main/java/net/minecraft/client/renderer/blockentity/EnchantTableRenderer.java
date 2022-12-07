@@ -2,7 +2,7 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.BookModel;
@@ -31,9 +31,9 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantmentTabl
         EnchantmentTableBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay
     ) {
         poseStack.pushPose();
-        poseStack.translate(0.5, 0.75, 0.5);
+        poseStack.translate(0.5F, 0.75F, 0.5F);
         float f = blockEntity.time + partialTick;
-        poseStack.translate(0.0, 0.1F + Mth.sin(f * 0.1F) * 0.01F, 0.0);
+        poseStack.translate(0.0F, 0.1F + Mth.sin(f * 0.1F) * 0.01F, 0.0F);
         float g = blockEntity.rot - blockEntity.oRot;
 
         while (g >= (float) Math.PI) {
@@ -45,8 +45,8 @@ public class EnchantTableRenderer implements BlockEntityRenderer<EnchantmentTabl
         }
 
         float h = blockEntity.oRot + g * partialTick;
-        poseStack.mulPose(Vector3f.YP.rotation(-h));
-        poseStack.mulPose(Vector3f.ZP.rotationDegrees(80.0F));
+        poseStack.mulPose(Axis.YP.rotation(-h));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(80.0F));
         float i = Mth.lerp(partialTick, blockEntity.oFlip, blockEntity.flip);
         float j = Mth.frac(i + 0.25F) * 1.6F - 0.3F;
         float k = Mth.frac(i + 0.75F) * 1.6F - 0.3F;

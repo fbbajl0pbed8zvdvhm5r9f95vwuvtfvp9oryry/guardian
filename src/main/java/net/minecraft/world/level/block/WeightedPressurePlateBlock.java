@@ -1,7 +1,7 @@
 package net.minecraft.world.level.block;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -16,13 +16,20 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 public class WeightedPressurePlateBlock extends BasePressurePlateBlock {
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
     private final int maxWeight;
+    private final SoundEvent soundOff;
+    private final SoundEvent soundOn;
 
-    protected WeightedPressurePlateBlock(int maxWeight, BlockBehaviour.Properties properties) {
+    protected WeightedPressurePlateBlock(int maxWeight, BlockBehaviour.Properties properties, SoundEvent soundOff, SoundEvent soundOn) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(POWER, 0));
         this.maxWeight = maxWeight;
+        this.soundOff = soundOff;
+        this.soundOn = soundOn;
     }
 
+    /**
+     * Calculates what the signal strength of a pressure plate at the given location should be.
+     */
     @Override
     protected int getSignalStrength(Level level, BlockPos pos) {
         int i = Math.min(level.getEntitiesOfClass(Entity.class, TOUCH_AABB.move(pos)).size(), this.maxWeight);
@@ -36,19 +43,25 @@ public class WeightedPressurePlateBlock extends BasePressurePlateBlock {
 
     @Override
     protected void playOnSound(LevelAccessor level, BlockPos pos) {
-        level.playSound(null, pos, SoundEvents.METAL_PRESSURE_PLATE_CLICK_ON, SoundSource.BLOCKS, 0.3F, 0.90000004F);
+        level.playSound(null, pos, this.soundOn, SoundSource.BLOCKS);
     }
 
     @Override
     protected void playOffSound(LevelAccessor level, BlockPos pos) {
-        level.playSound(null, pos, SoundEvents.METAL_PRESSURE_PLATE_CLICK_OFF, SoundSource.BLOCKS, 0.3F, 0.75F);
+        level.playSound(null, pos, this.soundOff, SoundSource.BLOCKS);
     }
 
+    /**
+     * Returns the signal encoded in the given block state.
+     */
     @Override
     protected int getSignalForState(BlockState state) {
         return state.getValue(POWER);
     }
 
+    /**
+     * Returns the block state that encodes the given signal.
+     */
     @Override
     protected BlockState setSignalForState(BlockState state, int strength) {
         return state.setValue(POWER, strength);

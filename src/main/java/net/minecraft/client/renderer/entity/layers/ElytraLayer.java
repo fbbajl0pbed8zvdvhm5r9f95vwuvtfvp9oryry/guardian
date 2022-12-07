@@ -26,9 +26,9 @@ public class ElytraLayer<T extends LivingEntity, M extends EntityModel<T>> exten
     private static final ResourceLocation WINGS_LOCATION = new ResourceLocation("textures/entity/elytra.png");
     private final ElytraModel<T> elytraModel;
 
-    public ElytraLayer(RenderLayerParent<T, M> renderer, EntityModelSet entityModelSet) {
+    public ElytraLayer(RenderLayerParent<T, M> renderer, EntityModelSet modelSet) {
         super(renderer);
-        this.elytraModel = new ElytraModel<>(entityModelSet.bakeLayer(ModelLayers.ELYTRA));
+        this.elytraModel = new ElytraModel<>(modelSet.bakeLayer(ModelLayers.ELYTRA));
     }
 
     public void render(
@@ -61,7 +61,7 @@ public class ElytraLayer<T extends LivingEntity, M extends EntityModel<T>> exten
             }
 
             matrixStack.pushPose();
-            matrixStack.translate(0.0, 0.0, 0.125);
+            matrixStack.translate(0.0F, 0.0F, 0.125F);
             this.getParentModel().copyPropertiesTo(this.elytraModel);
             this.elytraModel.setupAnim(livingEntity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
             VertexConsumer vertexConsumer = ItemRenderer.getArmorFoilBuffer(buffer, RenderType.armorCutoutNoCull(resourceLocation), false, itemStack.hasFoil());

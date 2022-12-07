@@ -1,71 +1,51 @@
 package net.minecraft.world.entity.ai.behavior;
 
-import com.google.common.collect.ImmutableMap;
 import java.util.List;
-import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.npc.Villager;
+import org.apache.commons.lang3.mutable.MutableLong;
 
-public class StrollToPoiList extends Behavior<Villager> {
-    private final MemoryModuleType<List<GlobalPos>> strollToMemoryType;
-    private final MemoryModuleType<GlobalPos> mustBeCloseToMemoryType;
-    private final float speedModifier;
-    private final int closeEnoughDist;
-    private final int maxDistanceFromPoi;
-    private long nextOkStartTime;
-    @Nullable
-    private GlobalPos targetPos;
-
-    public StrollToPoiList(
-        MemoryModuleType<List<GlobalPos>> strollMemoryType,
+public class StrollToPoiList {
+    public static BehaviorControl<Villager> create(
+        MemoryModuleType<List<GlobalPos>> poiListMemory,
         float speedModifier,
         int closeEnoughDist,
-        int maxDistanceFromPoi,
-        MemoryModuleType<GlobalPos> mustBeCloseToMemoryType
+        int maxDistFromPoi,
+        MemoryModuleType<GlobalPos> mustBeCloseToMemory
     ) {
-        super(
-            ImmutableMap.of(
-                MemoryModuleType.WALK_TARGET,
-                MemoryStatus.REGISTERED,
-                strollMemoryType,
-                MemoryStatus.VALUE_PRESENT,
-                mustBeCloseToMemoryType,
-                MemoryStatus.VALUE_PRESENT
-            )
+        MutableLong mutableLong = new MutableLong(0L);
+        return BehaviorBuilder.create(
+            instance -> instance.group(
+                    instance.registered(MemoryModuleType.WALK_TARGET), instance.present(poiListMemory), instance.present(mustBeCloseToMemory)
+                )
+                .apply(
+                    instance,
+                    (walkTarget, poiList, mustBeCloseTo) -> (level, villager, gameTime) -> {
+                        List<GlobalPos> list = instance.get(poiList);
+                        GlobalPos globalPos = instance.get(mustBeCloseTo);
+                        if (list.isEmpty()) {
+                            return false;
+                        }
+
+                        GlobalPos globalPos2 = list.get(level.getRandom().nextInt(list.size()));
+                        if (globalPos2 != null
+                            && level.dimension() == globalPos2.dimension()
+                            && globalPos.pos().closerToCenterThan(villager.position(), maxDistFromPoi)) {
+                            if (gameTime > mutableLong.getValue()) {
+                                walkTarget.set(new WalkTarget(globalPos2.pos(), speedModifier, closeEnoughDist));
+                                mutableLong.setValue(gameTime + 100L);
+                            }
+
+                            return true;
+                        } else {
+                            return false;
+                        }
+                    }
+                )
         );
-        this.strollToMemoryType = strollMemoryType;
-        this.speedModifier = speedModifier;
-        this.closeEnoughDist = closeEnoughDist;
-        this.maxDistanceFromPoi = maxDistanceFromPoi;
-        this.mustBeCloseToMemoryType = mustBeCloseToMemoryType;
-    }
-
-    protected boolean checkExtraStartConditions(ServerLevel level, Villager owner) {
-        Optional<List<GlobalPos>> optional = owner.getBrain().getMemory(this.strollToMemoryType);
-        Optional<GlobalPos> optional2 = owner.getBrain().getMemory(this.mustBeCloseToMemoryType);
-        if (optional.isPresent() && optional2.isPresent()) {
-            List<GlobalPos> list = optional.get();
-            if (!list.isEmpty()) {
-                this.targetPos = list.get(level.getRandom().nextInt(list.size()));
-                return this.targetPos != null
-                    && level.dimension() == this.targetPos.dimension()
-                    && optional2.get().pos().closerToCenterThan(owner.position(), this.maxDistanceFromPoi);
-            }
-        }
-
-        return false;
-    }
-
-    protected void start(ServerLevel level, Villager entity, long gameTime) {
-        if (gameTime > this.nextOkStartTime && this.targetPos != null) {
-            entity.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(this.targetPos.pos(), this.speedModifier, this.closeEnoughDist));
-            this.nextOkStartTime = gameTime + 100L;
-        }
     }
 }
 

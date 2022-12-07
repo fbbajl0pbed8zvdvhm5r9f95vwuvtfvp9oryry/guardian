@@ -1,7 +1,7 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Vector3f;
+import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.FoxModel;
@@ -17,8 +17,8 @@ import net.minecraft.world.item.ItemStack;
 public class FoxHeldItemLayer extends RenderLayer<Fox, FoxModel<Fox>> {
     private final ItemInHandRenderer itemInHandRenderer;
 
-    public FoxHeldItemLayer(RenderLayerParent<Fox, FoxModel<Fox>> renderLayerParent, ItemInHandRenderer itemInHandRenderer) {
-        super(renderLayerParent);
+    public FoxHeldItemLayer(RenderLayerParent<Fox, FoxModel<Fox>> renderer, ItemInHandRenderer itemInHandRenderer) {
+        super(renderer);
         this.itemInHandRenderer = itemInHandRenderer;
     }
 
@@ -40,29 +40,29 @@ public class FoxHeldItemLayer extends RenderLayer<Fox, FoxModel<Fox>> {
         if (bl2) {
             float f = 0.75F;
             matrixStack.scale(0.75F, 0.75F, 0.75F);
-            matrixStack.translate(0.0, 0.5, 0.209375F);
+            matrixStack.translate(0.0F, 0.5F, 0.209375F);
         }
 
         matrixStack.translate(this.getParentModel().head.x / 16.0F, this.getParentModel().head.y / 16.0F, this.getParentModel().head.z / 16.0F);
         float g = livingEntity.getHeadRollAngle(partialTicks);
-        matrixStack.mulPose(Vector3f.ZP.rotation(g));
-        matrixStack.mulPose(Vector3f.YP.rotationDegrees(netHeadYaw));
-        matrixStack.mulPose(Vector3f.XP.rotationDegrees(headPitch));
+        matrixStack.mulPose(Axis.ZP.rotation(g));
+        matrixStack.mulPose(Axis.YP.rotationDegrees(netHeadYaw));
+        matrixStack.mulPose(Axis.XP.rotationDegrees(headPitch));
         if (livingEntity.isBaby()) {
             if (bl) {
                 matrixStack.translate(0.4F, 0.26F, 0.15F);
             } else {
-                matrixStack.translate(0.06F, 0.26F, -0.5);
+                matrixStack.translate(0.06F, 0.26F, -0.5F);
             }
         } else if (bl) {
             matrixStack.translate(0.46F, 0.26F, 0.22F);
         } else {
-            matrixStack.translate(0.06F, 0.27F, -0.5);
+            matrixStack.translate(0.06F, 0.27F, -0.5F);
         }
 
-        matrixStack.mulPose(Vector3f.XP.rotationDegrees(90.0F));
+        matrixStack.mulPose(Axis.XP.rotationDegrees(90.0F));
         if (bl) {
-            matrixStack.mulPose(Vector3f.ZP.rotationDegrees(90.0F));
+            matrixStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
         }
 
         ItemStack itemStack = livingEntity.getItemBySlot(EquipmentSlot.MAINHAND);

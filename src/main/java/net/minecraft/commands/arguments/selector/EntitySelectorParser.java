@@ -60,14 +60,13 @@ public class EntitySelectorParser {
     public static final DynamicCommandExceptionType ERROR_EXPECTED_OPTION_VALUE = new DynamicCommandExceptionType(
         value -> Component.translatable("argument.entity.options.valueless", value)
     );
-    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_ARBITRARY = (pos, entities) -> {};
     public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_NEAREST = (pos, entities) -> entities.sort(
         (entity1, entity2) -> Doubles.compare(entity1.distanceToSqr(pos), entity2.distanceToSqr(pos))
     );
-    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_FURTHEST = (vector, entities) -> entities.sort(
-        (entity1, entity2) -> Doubles.compare(entity2.distanceToSqr(vector), entity1.distanceToSqr(vector))
+    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_FURTHEST = (pos, entities) -> entities.sort(
+        (entity1, entity2) -> Doubles.compare(entity2.distanceToSqr(pos), entity1.distanceToSqr(pos))
     );
-    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_RANDOM = (vector, entities) -> Collections.shuffle(entities);
+    public static final BiConsumer<Vec3, List<? extends Entity>> ORDER_RANDOM = (pos, entities) -> Collections.shuffle(entities);
     public static final BiFunction<SuggestionsBuilder, Consumer<SuggestionsBuilder>, CompletableFuture<Suggestions>> SUGGEST_NOTHING = (builder, consumer) -> builder.buildFuture();
     private final StringReader reader;
     private final boolean allowSelectors;
@@ -91,7 +90,7 @@ public class EntitySelectorParser {
     private WrappedMinMaxBounds rotX = WrappedMinMaxBounds.ANY;
     private WrappedMinMaxBounds rotY = WrappedMinMaxBounds.ANY;
     private Predicate<Entity> predicate = entity -> true;
-    private BiConsumer<Vec3, List<? extends Entity>> order = ORDER_ARBITRARY;
+    private BiConsumer<Vec3, List<? extends Entity>> order = EntitySelector.ORDER_ARBITRARY;
     private boolean currentEntity;
     @Nullable
     private String playerName;
@@ -138,9 +137,9 @@ public class EntitySelectorParser {
 
         Function<Vec3, Vec3> function;
         if (this.x == null && this.y == null && this.z == null) {
-            function = vector -> vector;
+            function = vec -> vec;
         } else {
-            function = vector -> new Vec3(this.x == null ? vector.x : this.x, this.y == null ? vector.y : this.y, this.z == null ? vector.z : this.z);
+            function = vec -> new Vec3(this.x == null ? vec.x : this.x, this.y == null ? vec.y : this.y, this.z == null ? vec.z : this.z);
         }
 
         return new EntitySelector(
@@ -214,7 +213,7 @@ public class EntitySelectorParser {
         } else if (c == 'a') {
             this.maxResults = Integer.MAX_VALUE;
             this.includesEntities = false;
-            this.order = ORDER_ARBITRARY;
+            this.order = EntitySelector.ORDER_ARBITRARY;
             this.limitToType(EntityType.PLAYER);
         } else if (c == 'r') {
             this.maxResults = 1;
@@ -233,7 +232,7 @@ public class EntitySelectorParser {
 
             this.maxResults = Integer.MAX_VALUE;
             this.includesEntities = true;
-            this.order = ORDER_ARBITRARY;
+            this.order = EntitySelector.ORDER_ARBITRARY;
             this.predicate = Entity::isAlive;
         }
 

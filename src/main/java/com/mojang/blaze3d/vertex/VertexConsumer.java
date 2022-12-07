@@ -1,9 +1,5 @@
 package com.mojang.blaze3d.vertex;
 
-import com.mojang.math.Matrix3f;
-import com.mojang.math.Matrix4f;
-import com.mojang.math.Vector3f;
-import com.mojang.math.Vector4f;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
@@ -11,6 +7,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.FastColor;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
 import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
@@ -105,9 +105,8 @@ public interface VertexConsumer {
         int[] is = new int[]{combinedLights[0], combinedLights[1], combinedLights[2], combinedLights[3]};
         int[] js = quad.getVertices();
         Vec3i vec3i = quad.getDirection().getNormal();
-        Vector3f vector3f = new Vector3f(vec3i.getX(), vec3i.getY(), vec3i.getZ());
         Matrix4f matrix4f = poseEntry.pose();
-        vector3f.transform(poseEntry.normal());
+        Vector3f vector3f = poseEntry.normal().transform(new Vector3f(vec3i.getX(), vec3i.getY(), vec3i.getZ()));
         int i = 8;
         int j = js.length / 8;
 
@@ -140,22 +139,19 @@ public interface VertexConsumer {
                 int u = is[k];
                 float v = byteBuffer.getFloat(16);
                 float w = byteBuffer.getFloat(20);
-                Vector4f vector4f = new Vector4f(f, g, h, 1.0F);
-                vector4f.transform(matrix4f);
+                Vector4f vector4f = matrix4f.transform(new Vector4f(f, g, h, 1.0F));
                 this.vertex(vector4f.x(), vector4f.y(), vector4f.z(), o, p, q, 1.0F, v, w, combinedOverlay, u, vector3f.x(), vector3f.y(), vector3f.z());
             }
         }
     }
 
     default VertexConsumer vertex(Matrix4f matrix, float x, float y, float z) {
-        Vector4f vector4f = new Vector4f(x, y, z, 1.0F);
-        vector4f.transform(matrix);
+        Vector4f vector4f = matrix.transform(new Vector4f(x, y, z, 1.0F));
         return this.vertex(vector4f.x(), vector4f.y(), vector4f.z());
     }
 
     default VertexConsumer normal(Matrix3f matrix, float x, float y, float z) {
-        Vector3f vector3f = new Vector3f(x, y, z);
-        vector3f.transform(matrix);
+        Vector3f vector3f = matrix.transform(new Vector3f(x, y, z));
         return this.normal(vector3f.x(), vector3f.y(), vector3f.z());
     }
 }

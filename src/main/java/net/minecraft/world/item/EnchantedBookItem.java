@@ -2,13 +2,10 @@ package net.minecraft.world.item;
 
 import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.core.NonNullList;
-import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.level.Level;
@@ -87,28 +84,6 @@ public class EnchantedBookItem extends Item {
         ItemStack itemStack = new ItemStack(Items.ENCHANTED_BOOK);
         addEnchantment(itemStack, instance);
         return itemStack;
-    }
-
-    /**
-     * Adds some {@code ItemStacks} to the given list for display in the creative tab.
-     */
-    @Override
-    public void fillItemCategory(CreativeModeTab group, NonNullList<ItemStack> items) {
-        if (group == CreativeModeTab.TAB_SEARCH) {
-            for (Enchantment enchantment : Registry.ENCHANTMENT) {
-                if (enchantment.category != null) {
-                    for (int i = enchantment.getMinLevel(); i <= enchantment.getMaxLevel(); i++) {
-                        items.add(createForEnchantment(new EnchantmentInstance(enchantment, i)));
-                    }
-                }
-            }
-        } else if (group.getEnchantmentCategories().length != 0) {
-            for (Enchantment enchantment2 : Registry.ENCHANTMENT) {
-                if (group.hasEnchantmentCategory(enchantment2.category)) {
-                    items.add(createForEnchantment(new EnchantmentInstance(enchantment2, enchantment2.getMaxLevel())));
-                }
-            }
-        }
     }
 }
 

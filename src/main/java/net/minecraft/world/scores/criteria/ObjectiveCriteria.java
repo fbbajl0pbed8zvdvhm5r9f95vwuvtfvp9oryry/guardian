@@ -1,16 +1,15 @@
 package net.minecraft.world.scores.criteria;
 
-import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
-import com.google.common.collect.ImmutableMap.Builder;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.stats.StatType;
+import net.minecraft.util.StringRepresentable;
 
 public class ObjectiveCriteria {
     private static final Map<String, ObjectiveCriteria> CUSTOM_CRITERIA = Maps.newHashMap();
@@ -100,7 +99,7 @@ public class ObjectiveCriteria {
         int i = name.indexOf(58);
         return i < 0
             ? Optional.empty()
-            : Registry.STAT_TYPE
+            : BuiltInRegistries.STAT_TYPE
                 .getOptional(ResourceLocation.of(name.substring(0, i), '.'))
                 .flatMap(statType -> getStat((StatType<?>)statType, ResourceLocation.of(name.substring(i + 1), '.')));
     }
@@ -121,12 +120,14 @@ public class ObjectiveCriteria {
         return this.renderType;
     }
 
-    public enum RenderType {
+    public enum RenderType implements StringRepresentable {
         INTEGER("integer"),
         HEARTS("hearts");
 
         private final String id;
-        private static final Map<String, ObjectiveCriteria.RenderType> BY_ID;
+        public static final StringRepresentable.EnumCodec<ObjectiveCriteria.RenderType> CODEC = StringRepresentable.fromEnum(
+            ObjectiveCriteria.RenderType::values
+        );
 
         RenderType(String id) {
             this.id = id;
@@ -136,18 +137,13 @@ public class ObjectiveCriteria {
             return this.id;
         }
 
-        public static ObjectiveCriteria.RenderType byId(String renderType) {
-            return BY_ID.getOrDefault(renderType, INTEGER);
+        @Override
+        public String getSerializedName() {
+            return this.id;
         }
 
-        static {
-            Builder<String, ObjectiveCriteria.RenderType> builder = ImmutableMap.builder();
-
-            for (ObjectiveCriteria.RenderType renderType : values()) {
-                builder.put(renderType.id, renderType);
-            }
-
-            BY_ID = builder.build();
+        public static ObjectiveCriteria.RenderType byId(String renderType) {
+            return CODEC.byName(renderType, INTEGER);
         }
     }
 }

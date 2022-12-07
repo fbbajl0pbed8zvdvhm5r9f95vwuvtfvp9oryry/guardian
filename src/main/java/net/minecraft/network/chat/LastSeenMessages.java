@@ -1,55 +1,67 @@
 package net.minecraft.network.chat;
 
-import java.io.DataOutput;
-import java.io.IOException;
+import com.google.common.primitives.Ints;
+import com.mojang.serialization.Codec;
+import java.security.SignatureException;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.util.SignatureUpdater;
 
-public record LastSeenMessages(List<LastSeenMessages.Entry> entries) {
+public record LastSeenMessages(List<MessageSignature> entries) {
+    public static final Codec<LastSeenMessages> CODEC = MessageSignature.CODEC.listOf().xmap(LastSeenMessages::new, LastSeenMessages::entries);
     public static LastSeenMessages EMPTY = new LastSeenMessages(List.of());
-    public static final int LAST_SEEN_MESSAGES_MAX_LENGTH = 5;
+    public static final int LAST_SEEN_MESSAGES_MAX_LENGTH = 20;
 
-    public LastSeenMessages(FriendlyByteBuf buffer) {
-        this(buffer.readCollection(FriendlyByteBuf.limitValue(ArrayList::new, 5), LastSeenMessages.Entry::new));
-    }
+    public void updateSignature(SignatureUpdater.Output output) throws SignatureException {
+        output.update(Ints.toByteArray(this.entries.size()));
 
-    public void write(FriendlyByteBuf buffer) {
-        buffer.writeCollection(this.entries, (friendlyByteBuf, entry) -> entry.write(friendlyByteBuf));
-    }
-
-    public void updateHash(DataOutput output) throws IOException {
-        for (LastSeenMessages.Entry entry : this.entries) {
-            UUID uUID = entry.profileId();
-            MessageSignature messageSignature = entry.lastSignature();
-            output.writeByte(70);
-            output.writeLong(uUID.getMostSignificantBits());
-            output.writeLong(uUID.getLeastSignificantBits());
-            output.write(messageSignature.bytes());
+        for (MessageSignature messageSignature : this.entries) {
+            output.update(messageSignature.bytes());
         }
     }
 
-    public record Entry(UUID profileId, MessageSignature lastSignature) {
-        public Entry(FriendlyByteBuf buffer) {
-            this(buffer.readUUID(), new MessageSignature(buffer));
+    public LastSeenMessages.Packed pack(MessageSignatureCache messageSignatureCache) {
+        return new LastSeenMessages.Packed(this.entries.stream().map(messageSignature -> messageSignature.pack(messageSignatureCache)).toList());
+    }
+
+    public record Packed(List<MessageSignature.Packed> entries) {
+        public static final LastSeenMessages.Packed EMPTY = new LastSeenMessages.Packed(List.of());
+
+        public Packed(FriendlyByteBuf buffer) {
+            this(buffer.readCollection(FriendlyByteBuf.limitValue(ArrayList::new, 20), MessageSignature.Packed::read));
         }
 
         public void write(FriendlyByteBuf buffer) {
-            buffer.writeUUID(this.profileId);
-            this.lastSignature.write(buffer);
+            buffer.writeCollection(this.entries, MessageSignature.Packed::write);
+        }
+
+        public Optional<LastSeenMessages> unpack(MessageSignatureCache messageSignatureCache) {
+            List<MessageSignature> list = new ArrayList<>(this.entries.size());
+
+            for (MessageSignature.Packed packed : this.entries) {
+                Optional<MessageSignature> optional = packed.unpack(messageSignatureCache);
+                if (optional.isEmpty()) {
+                    return Optional.empty();
+                }
+
+                list.add(optional.get());
+            }
+
+            return Optional.of(new LastSeenMessages(list));
         }
     }
 
-    public record Update(LastSeenMessages lastSeen, Optional<LastSeenMessages.Entry> lastReceived) {
+    public record Update(int offset, BitSet acknowledged) {
         public Update(FriendlyByteBuf buffer) {
-            this(new LastSeenMessages(buffer), buffer.readOptional(LastSeenMessages.Entry::new));
+            this(buffer.readVarInt(), buffer.readFixedBitSet(20));
         }
 
         public void write(FriendlyByteBuf buffer) {
-            this.lastSeen.write(buffer);
-            buffer.writeOptional(this.lastReceived, (friendlyByteBuf, entry) -> entry.write(friendlyByteBuf));
+            buffer.writeVarInt(this.offset);
+            buffer.writeFixedBitSet(this.acknowledged, 20);
         }
     }
 }

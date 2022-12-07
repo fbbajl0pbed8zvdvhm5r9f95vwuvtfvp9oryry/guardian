@@ -3,9 +3,9 @@ package net.minecraft.client.gui.screens.social;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -18,6 +18,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.reporting.ChatReportScreen;
@@ -27,13 +28,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
-import net.minecraft.util.FormattedCharSequence;
 
 @Environment(EnvType.CLIENT)
 public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry> {
     private static final ResourceLocation REPORT_BUTTON_LOCATION = new ResourceLocation("textures/gui/report_button.png");
     private static final int TOOLTIP_DELAY = 10;
-    private static final int TOOLTIP_MAX_WIDTH = 150;
     private final Minecraft minecraft;
     private final List<AbstractWidget> children;
     private final UUID id;
@@ -43,16 +42,14 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     private boolean hasRecentMessages;
     private final boolean reportingEnabled;
     private final boolean playerReportable;
+    private final boolean hasDraftReport;
     @Nullable
     private Button hideButton;
     @Nullable
     private Button showButton;
     @Nullable
     private Button reportButton;
-    final List<FormattedCharSequence> hideTooltip;
-    final List<FormattedCharSequence> showTooltip;
-    List<FormattedCharSequence> reportTooltip;
-    float tooltipHoverTime;
+    private float tooltipHoverTime;
     private static final Component HIDDEN = Component.translatable("gui.socialInteractions.status_hidden").withStyle(ChatFormatting.ITALIC);
     private static final Component BLOCKED = Component.translatable("gui.socialInteractions.status_blocked").withStyle(ChatFormatting.ITALIC);
     private static final Component OFFLINE = Component.translatable("gui.socialInteractions.status_offline").withStyle(ChatFormatting.ITALIC);
@@ -75,8 +72,8 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     public static final int PLAYER_STATUS_COLOR = FastColor.ARGB32.color(140, 255, 255, 255);
 
     public PlayerEntry(
-        final Minecraft minecraft,
-        final SocialInteractionsScreen socialInteractionsScreen,
+        Minecraft minecraft,
+        SocialInteractionsScreen socialInteractionsScreen,
         UUID id,
         String playerName,
         Supplier<ResourceLocation> skinGetter,
@@ -89,11 +86,9 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         ReportingContext reportingContext = minecraft.getReportingContext();
         this.reportingEnabled = reportingContext.sender().isEnabled();
         this.playerReportable = playerReportable;
-        final Component component = Component.translatable("gui.socialInteractions.narration.hide", playerName);
-        final Component component2 = Component.translatable("gui.socialInteractions.narration.show", playerName);
-        this.hideTooltip = minecraft.font.split(HIDE_TEXT_TOOLTIP, 150);
-        this.showTooltip = minecraft.font.split(SHOW_TEXT_TOOLTIP, 150);
-        this.reportTooltip = minecraft.font.split(this.getReportButtonText(false), 150);
+        this.hasDraftReport = reportingContext.hasDraftReportFor(id);
+        Component component = Component.translatable("gui.socialInteractions.narration.hide", playerName);
+        Component component2 = Component.translatable("gui.socialInteractions.narration.show", playerName);
         PlayerSocialManager playerSocialManager = minecraft.getPlayerSocialManager();
         boolean bl = minecraft.getChatStatus().isChatAllowed(minecraft.isLocalServer());
         boolean bl2 = !minecraft.player.getUUID().equals(id);
@@ -109,23 +104,9 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
                 REPORT_BUTTON_LOCATION,
                 64,
                 64,
-                button -> minecraft.setScreen(new ChatReportScreen(minecraft.screen, reportingContext, id)),
-                new Button.OnTooltip() {
-                    @Override
-                    public void onTooltip(Button button, PoseStack poseStack, int mouseX, int mouseY) {
-                        PlayerEntry.this.tooltipHoverTime = PlayerEntry.this.tooltipHoverTime + minecraft.getDeltaFrameTime();
-                        if (PlayerEntry.this.tooltipHoverTime >= 10.0F) {
-                            socialInteractionsScreen.setPostRenderRunnable(
-                                () -> PlayerEntry.postRenderTooltip(socialInteractionsScreen, poseStack, PlayerEntry.this.reportTooltip, mouseX, mouseY)
-                            );
-                        }
-                    }
-
-                    @Override
-                    public void narrateTooltip(Consumer<Component> contents) {
-                        contents.accept(PlayerEntry.this.getReportButtonText(true));
-                    }
-                },
+                button -> reportingContext.draftReportHandled(
+                    minecraft, socialInteractionsScreen, () -> minecraft.setScreen(new ChatReportScreen(socialInteractionsScreen, reportingContext, id)), false
+                ),
                 Component.translatable("gui.socialInteractions.report")
             ) {
                 @Override
@@ -133,100 +114,49 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
                     return PlayerEntry.this.getEntryNarationMessage(super.createNarrationMessage());
                 }
             };
-            this.hideButton = new ImageButton(
-                0,
-                0,
-                20,
-                20,
-                0,
-                38,
-                20,
-                SocialInteractionsScreen.SOCIAL_INTERACTIONS_LOCATION,
-                256,
-                256,
-                button -> {
-                    playerSocialManager.hidePlayer(id);
-                    this.onHiddenOrShown(true, Component.translatable("gui.socialInteractions.hidden_in_chat", playerName));
-                },
-                new Button.OnTooltip() {
-                    @Override
-                    public void onTooltip(Button button, PoseStack poseStack, int mouseX, int mouseY) {
-                        PlayerEntry.this.tooltipHoverTime = PlayerEntry.this.tooltipHoverTime + minecraft.getDeltaFrameTime();
-                        if (PlayerEntry.this.tooltipHoverTime >= 10.0F) {
-                            socialInteractionsScreen.setPostRenderRunnable(
-                                () -> PlayerEntry.postRenderTooltip(socialInteractionsScreen, poseStack, PlayerEntry.this.hideTooltip, mouseX, mouseY)
-                            );
-                        }
-                    }
-
-                    @Override
-                    public void narrateTooltip(Consumer<Component> contents) {
-                        contents.accept(component);
-                    }
-                },
-                Component.translatable("gui.socialInteractions.hide")
-            ) {
+            this.reportButton.setTooltip(this.createReportButtonTooltip());
+            this.reportButton.setTooltipDelay(10);
+            this.hideButton = new ImageButton(0, 0, 20, 20, 0, 38, 20, SocialInteractionsScreen.SOCIAL_INTERACTIONS_LOCATION, 256, 256, button -> {
+                playerSocialManager.hidePlayer(id);
+                this.onHiddenOrShown(true, Component.translatable("gui.socialInteractions.hidden_in_chat", playerName));
+            }, Component.translatable("gui.socialInteractions.hide")) {
                 @Override
                 protected MutableComponent createNarrationMessage() {
                     return PlayerEntry.this.getEntryNarationMessage(super.createNarrationMessage());
                 }
             };
-            this.showButton = new ImageButton(
-                0,
-                0,
-                20,
-                20,
-                20,
-                38,
-                20,
-                SocialInteractionsScreen.SOCIAL_INTERACTIONS_LOCATION,
-                256,
-                256,
-                button -> {
-                    playerSocialManager.showPlayer(id);
-                    this.onHiddenOrShown(false, Component.translatable("gui.socialInteractions.shown_in_chat", playerName));
-                },
-                new Button.OnTooltip() {
-                    @Override
-                    public void onTooltip(Button button, PoseStack poseStack, int mouseX, int mouseY) {
-                        PlayerEntry.this.tooltipHoverTime = PlayerEntry.this.tooltipHoverTime + minecraft.getDeltaFrameTime();
-                        if (PlayerEntry.this.tooltipHoverTime >= 10.0F) {
-                            socialInteractionsScreen.setPostRenderRunnable(
-                                () -> PlayerEntry.postRenderTooltip(socialInteractionsScreen, poseStack, PlayerEntry.this.showTooltip, mouseX, mouseY)
-                            );
-                        }
-                    }
-
-                    @Override
-                    public void narrateTooltip(Consumer<Component> contents) {
-                        contents.accept(component2);
-                    }
-                },
-                Component.translatable("gui.socialInteractions.show")
-            ) {
+            this.hideButton.setTooltip(Tooltip.create(HIDE_TEXT_TOOLTIP, component));
+            this.hideButton.setTooltipDelay(10);
+            this.showButton = new ImageButton(0, 0, 20, 20, 20, 38, 20, SocialInteractionsScreen.SOCIAL_INTERACTIONS_LOCATION, 256, 256, button -> {
+                playerSocialManager.showPlayer(id);
+                this.onHiddenOrShown(false, Component.translatable("gui.socialInteractions.shown_in_chat", playerName));
+            }, Component.translatable("gui.socialInteractions.show")) {
                 @Override
                 protected MutableComponent createNarrationMessage() {
                     return PlayerEntry.this.getEntryNarationMessage(super.createNarrationMessage());
                 }
             };
-            this.showButton.visible = playerSocialManager.isHidden(id);
-            this.hideButton.visible = !this.showButton.visible;
+            this.showButton.setTooltip(Tooltip.create(SHOW_TEXT_TOOLTIP, component2));
+            this.showButton.setTooltipDelay(10);
             this.reportButton.active = false;
-            this.children = ImmutableList.of(this.hideButton, this.showButton, this.reportButton);
+            this.children = new ArrayList<>();
+            this.children.add(this.hideButton);
+            this.children.add(this.reportButton);
+            this.updateHideAndShowButton(playerSocialManager.isHidden(this.id));
         } else {
             this.children = ImmutableList.of();
         }
     }
 
-    Component getReportButtonText(boolean narration) {
+    private Tooltip createReportButtonTooltip() {
         if (!this.playerReportable) {
-            return NOT_REPORTABLE_TOOLTIP;
+            return Tooltip.create(NOT_REPORTABLE_TOOLTIP);
         } else if (!this.reportingEnabled) {
-            return REPORT_DISABLED_TOOLTIP;
-        } else if (!this.hasRecentMessages) {
-            return Component.translatable("gui.socialInteractions.tooltip.report.no_messages", this.playerName);
+            return Tooltip.create(REPORT_DISABLED_TOOLTIP);
         } else {
-            return narration ? Component.translatable("gui.socialInteractions.narration.report", this.playerName) : REPORT_PLAYER_TOOLTIP;
+            return !this.hasRecentMessages
+                ? Tooltip.create(Component.translatable("gui.socialInteractions.tooltip.report.no_messages", this.playerName))
+                : Tooltip.create(REPORT_PLAYER_TOOLTIP, Component.translatable("gui.socialInteractions.narration.report", this.playerName));
         }
     }
 
@@ -255,18 +185,24 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
 
         if (this.hideButton != null && this.showButton != null && this.reportButton != null) {
             float f = this.tooltipHoverTime;
-            this.hideButton.x = left + (width - this.hideButton.getWidth() - 4) - 20 - 4;
-            this.hideButton.y = top + (height - this.hideButton.getHeight()) / 2;
+            this.hideButton.setX(left + (width - this.hideButton.getWidth() - 4) - 20 - 4);
+            this.hideButton.setY(top + (height - this.hideButton.getHeight()) / 2);
             this.hideButton.render(poseStack, mouseX, mouseY, partialTick);
-            this.showButton.x = left + (width - this.showButton.getWidth() - 4) - 20 - 4;
-            this.showButton.y = top + (height - this.showButton.getHeight()) / 2;
+            this.showButton.setX(left + (width - this.showButton.getWidth() - 4) - 20 - 4);
+            this.showButton.setY(top + (height - this.showButton.getHeight()) / 2);
             this.showButton.render(poseStack, mouseX, mouseY, partialTick);
-            this.reportButton.x = left + (width - this.showButton.getWidth() - 4);
-            this.reportButton.y = top + (height - this.showButton.getHeight()) / 2;
+            this.reportButton.setX(left + (width - this.showButton.getWidth() - 4));
+            this.reportButton.setY(top + (height - this.showButton.getHeight()) / 2);
             this.reportButton.render(poseStack, mouseX, mouseY, partialTick);
             if (f == this.tooltipHoverTime) {
                 this.tooltipHoverTime = 0.0F;
             }
+        }
+
+        if (this.hasDraftReport && this.reportButton != null) {
+            RenderSystem.setShaderTexture(0, AbstractWidget.WIDGETS_LOCATION);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            GuiComponent.blit(poseStack, this.reportButton.getX() + 5, this.reportButton.getY() + 1, 182.0F, 24.0F, 15, 15, 256, 256);
         }
     }
 
@@ -300,9 +236,8 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         this.hasRecentMessages = hasRecentMessages;
         if (this.reportButton != null) {
             this.reportButton.active = this.reportingEnabled && this.playerReportable && hasRecentMessages;
+            this.reportButton.setTooltip(this.createReportButtonTooltip());
         }
-
-        this.reportTooltip = this.minecraft.font.split(this.getReportButtonText(false), 150);
     }
 
     public boolean hasRecentMessages() {
@@ -310,10 +245,15 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     }
 
     private void onHiddenOrShown(boolean visible, Component message) {
-        this.showButton.visible = visible;
-        this.hideButton.visible = !visible;
+        this.updateHideAndShowButton(visible);
         this.minecraft.gui.getChat().addMessage(message);
         this.minecraft.getNarrator().sayNow(message);
+    }
+
+    private void updateHideAndShowButton(boolean bl) {
+        this.showButton.visible = bl;
+        this.hideButton.visible = !bl;
+        this.children.set(0, bl ? this.showButton : this.hideButton);
     }
 
     MutableComponent getEntryNarationMessage(MutableComponent component) {
@@ -337,13 +277,6 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         } else {
             return this.isRemoved ? OFFLINE : CommonComponents.EMPTY;
         }
-    }
-
-    static void postRenderTooltip(
-        SocialInteractionsScreen socialInteractionsScreen, PoseStack poseStack, List<FormattedCharSequence> tooltips, int mouseX, int mouseY
-    ) {
-        socialInteractionsScreen.renderTooltip(poseStack, tooltips, mouseX, mouseY);
-        socialInteractionsScreen.setPostRenderRunnable(null);
     }
 }
 

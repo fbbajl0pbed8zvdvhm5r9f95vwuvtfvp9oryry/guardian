@@ -84,7 +84,7 @@ public class SpectatorGui extends GuiComponent implements SpectatorMenuListener 
         if (spectatorMenuItem != SpectatorMenu.EMPTY_SLOT) {
             int i = (int)(alpha * 255.0F);
             poseStack.pushPose();
-            poseStack.translate(x, y, 0.0);
+            poseStack.translate(x, y, 0.0F);
             float f = spectatorMenuItem.isEnabled() ? 1.0F : 0.25F;
             RenderSystem.setShaderColor(f, f, f, alpha);
             spectatorMenuItem.renderIcon(poseStack, f, i);

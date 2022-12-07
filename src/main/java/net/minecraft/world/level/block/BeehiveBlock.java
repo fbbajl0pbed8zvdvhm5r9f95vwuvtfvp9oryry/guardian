@@ -72,6 +72,8 @@ public class BeehiveBlock extends BaseEntityBlock {
     }
 
     /**
+     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
+     * 
      * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getAnalogOutputSignal} whenever possible. Implementing/overriding is fine.
      */
     @Override
@@ -122,14 +124,14 @@ public class BeehiveBlock extends BaseEntityBlock {
         if (i >= 5) {
             Item item = itemStack.getItem();
             if (itemStack.is(Items.SHEARS)) {
-                level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BEEHIVE_SHEAR, SoundSource.NEUTRAL, 1.0F, 1.0F);
+                level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
                 dropHoneycomb(level, pos);
                 itemStack.hurtAndBreak(1, player, user -> user.broadcastBreakEvent(hand));
                 bl = true;
                 level.gameEvent(player, GameEvent.SHEAR, pos);
             } else if (itemStack.is(Items.GLASS_BOTTLE)) {
                 itemStack.shrink(1);
-                level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
+                level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
                 if (itemStack.isEmpty()) {
                     player.setItemInHand(hand, new ItemStack(Items.HONEY_BOTTLE));
                 } else if (!player.getInventory().add(new ItemStack(Items.HONEY_BOTTLE))) {
