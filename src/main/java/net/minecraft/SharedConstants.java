@@ -12,16 +12,16 @@ import net.minecraft.world.level.ChunkPos;
 public class SharedConstants {
     /** @deprecated */
     @Deprecated
-    public static final boolean SNAPSHOT = true;
+    public static final boolean SNAPSHOT = false;
     /** @deprecated */
     @Deprecated
-    public static final int WORLD_VERSION = 3217;
+    public static final int WORLD_VERSION = 3218;
     /** @deprecated */
     @Deprecated
     public static final String SERIES = "main";
     /** @deprecated */
     @Deprecated
-    public static final String VERSION_STRING = "1.19.3-rc3";
+    public static final String VERSION_STRING = "1.19.3";
     /** @deprecated */
     @Deprecated
     public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 761;
@@ -188,7 +188,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 1073741938;
+        return 761;
     }
 
     public static boolean debugVoidTerrain(ChunkPos chunkPos) {
