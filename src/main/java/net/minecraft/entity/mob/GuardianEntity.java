@@ -312,6 +312,10 @@ public class GuardianEntity extends HostileEntity {
         return (this.beamTicks + tickDelta) / this.getWarmupTime();
     }
 
+    public float getBeamTicks() {
+        return this.beamTicks;
+    }
+
     @Override
     public boolean canSpawn(WorldView world) {
         return world.doesNotIntersectEntities(this);

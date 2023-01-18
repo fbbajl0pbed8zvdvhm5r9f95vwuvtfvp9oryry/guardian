@@ -177,11 +177,19 @@ public interface Text extends Message, StringVisitable {
     }
 
     static MutableText translatable(String key) {
-        return MutableText.of(new TranslatableTextContent(key));
+        return MutableText.of(new TranslatableTextContent(key, null, TranslatableTextContent.EMPTY_ARGUMENTS));
     }
 
     static MutableText translatable(String key, Object... args) {
-        return MutableText.of(new TranslatableTextContent(key, args));
+        return MutableText.of(new TranslatableTextContent(key, null, args));
+    }
+
+    static MutableText translatableWithFallback(String key, @Nullable String fallback) {
+        return MutableText.of(new TranslatableTextContent(key, fallback, TranslatableTextContent.EMPTY_ARGUMENTS));
+    }
+
+    static MutableText translatableWithFallback(String key, @Nullable String falback, Object... args) {
+        return MutableText.of(new TranslatableTextContent(key, falback, args));
     }
 
     static MutableText empty() {
@@ -268,6 +276,7 @@ public interface Text extends Message, StringVisitable {
                     mutableText = string.isEmpty() ? Text.empty() : Text.literal(string);
                 } else if (jsonObject.has("translate")) {
                     String string2 = JsonHelper.getString(jsonObject, "translate");
+                    String string3 = JsonHelper.getString(jsonObject, "fallback", null);
                     if (jsonObject.has("with")) {
                         JsonArray jsonArray = JsonHelper.getArray(jsonObject, "with");
                         Object[] objects = new Object[jsonArray.size()];
@@ -276,9 +285,9 @@ public interface Text extends Message, StringVisitable {
                             objects[i] = optimizeArgument(this.deserialize(jsonArray.get(i), type, jsonDeserializationContext));
                         }
 
-                        mutableText = Text.translatable(string2, objects);
+                        mutableText = Text.translatableWithFallback(string2, string3, objects);
                     } else {
-                        mutableText = Text.translatable(string2);
+                        mutableText = Text.translatableWithFallback(string2, string3);
                     }
                 } else if (jsonObject.has("score")) {
                     JsonObject jsonObject2 = JsonHelper.getObject(jsonObject, "score");
@@ -297,7 +306,7 @@ public interface Text extends Message, StringVisitable {
                         throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
                     }
 
-                    String string3 = JsonHelper.getString(jsonObject, "nbt");
+                    String string4 = JsonHelper.getString(jsonObject, "nbt");
                     Optional<Text> optional2 = this.getSeparator(type, jsonDeserializationContext, jsonObject);
                     boolean bl = JsonHelper.getBoolean(jsonObject, "interpret", false);
                     NbtDataSource nbtDataSource;
@@ -313,7 +322,7 @@ public interface Text extends Message, StringVisitable {
                         nbtDataSource = new StorageNbtDataSource(new Identifier(JsonHelper.getString(jsonObject, "storage")));
                     }
 
-                    mutableText = Text.nbt(string3, bl, optional2, nbtDataSource);
+                    mutableText = Text.nbt(string4, bl, optional2, nbtDataSource);
                 }
 
                 if (jsonObject.has("extra")) {
@@ -379,6 +388,11 @@ public interface Text extends Message, StringVisitable {
                 jsonObject.addProperty("text", literalTextContent.string());
             } else if (textContent instanceof TranslatableTextContent translatableTextContent) {
                 jsonObject.addProperty("translate", translatableTextContent.getKey());
+                String string = translatableTextContent.getFallback();
+                if (string != null) {
+                    jsonObject.addProperty("fallback", string);
+                }
+
                 if (translatableTextContent.getArgs().length > 0) {
                     JsonArray jsonArray2 = new JsonArray();
 

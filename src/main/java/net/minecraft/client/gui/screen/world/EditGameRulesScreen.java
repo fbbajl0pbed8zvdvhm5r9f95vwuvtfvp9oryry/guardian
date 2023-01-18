@@ -120,8 +120,8 @@ public class EditGameRulesScreen extends Screen {
             MatrixStack matrices, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
         ) {
             this.drawName(matrices, y, x);
-            this.toggleButton.setX(x + entryWidth - 45);
-            this.toggleButton.setY(y);
+            this.toggleButton.method_46421(x + entryWidth - 45);
+            this.toggleButton.method_46419(y);
             this.toggleButton.render(matrices, mouseX, mouseY, tickDelta);
         }
     }
@@ -153,8 +153,8 @@ public class EditGameRulesScreen extends Screen {
             MatrixStack matrices, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
         ) {
             this.drawName(matrices, y, x);
-            this.valueWidget.setX(x + entryWidth - 44);
-            this.valueWidget.setY(y);
+            this.valueWidget.method_46421(x + entryWidth - 44);
+            this.valueWidget.method_46419(y);
             this.valueWidget.render(matrices, mouseX, mouseY, tickDelta);
         }
     }

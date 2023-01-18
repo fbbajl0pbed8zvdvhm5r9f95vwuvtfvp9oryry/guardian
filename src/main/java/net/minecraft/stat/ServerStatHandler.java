@@ -80,11 +80,7 @@ public class ServerStatHandler extends StatHandler {
             JsonElement jsonElement = Streams.parse(jsonReader);
             if (!jsonElement.isJsonNull()) {
                 NbtCompound nbtCompound = jsonToCompound(jsonElement.getAsJsonObject());
-                if (!nbtCompound.contains("DataVersion", NbtElement.NUMBER_TYPE)) {
-                    nbtCompound.putInt("DataVersion", 1343);
-                }
-
-                nbtCompound = NbtHelper.update(dataFixer, DataFixTypes.STATS, nbtCompound, nbtCompound.getInt("DataVersion"));
+                nbtCompound = DataFixTypes.STATS.update(dataFixer, nbtCompound, NbtHelper.getDataVersion(nbtCompound, 1343));
                 if (nbtCompound.contains("stats", NbtElement.COMPOUND_TYPE)) {
                     NbtCompound nbtCompound2 = nbtCompound.getCompound("stats");
 
@@ -163,7 +159,7 @@ public class ServerStatHandler extends StatHandler {
 
         JsonObject jsonObject2 = new JsonObject();
         jsonObject2.add("stats", jsonObject);
-        jsonObject2.addProperty("DataVersion", SharedConstants.getGameVersion().getWorldVersion());
+        jsonObject2.addProperty("DataVersion", SharedConstants.getGameVersion().getSaveVersion().getId());
         return jsonObject2.toString();
     }
 

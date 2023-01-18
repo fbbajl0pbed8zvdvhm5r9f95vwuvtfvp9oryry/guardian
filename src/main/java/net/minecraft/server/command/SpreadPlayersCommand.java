@@ -242,7 +242,9 @@ public class SpreadPlayersCommand {
                 pile = piles[i++];
             }
 
-            entity.teleport(MathHelper.floor(pile.x) + 0.5, pile.getY(world, maxY), MathHelper.floor(pile.z) + 0.5);
+            entity.teleport(
+                world, MathHelper.floor(pile.x) + 0.5, pile.getY(world, maxY), MathHelper.floor(pile.z) + 0.5, Set.of(), entity.getYaw(), entity.getPitch()
+            );
             double e = Double.MAX_VALUE;
 
             for (SpreadPlayersCommand.Pile pile3 : piles) {

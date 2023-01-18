@@ -181,14 +181,14 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
 
         if (this.hideButton != null && this.showButton != null && this.reportButton != null) {
             float f = this.timeCounter;
-            this.hideButton.setX(x + (entryWidth - this.hideButton.getWidth() - 4) - 20 - 4);
-            this.hideButton.setY(y + (entryHeight - this.hideButton.getHeight()) / 2);
+            this.hideButton.method_46421(x + (entryWidth - this.hideButton.getWidth() - 4) - 20 - 4);
+            this.hideButton.method_46419(y + (entryHeight - this.hideButton.getHeight()) / 2);
             this.hideButton.render(matrices, mouseX, mouseY, tickDelta);
-            this.showButton.setX(x + (entryWidth - this.showButton.getWidth() - 4) - 20 - 4);
-            this.showButton.setY(y + (entryHeight - this.showButton.getHeight()) / 2);
+            this.showButton.method_46421(x + (entryWidth - this.showButton.getWidth() - 4) - 20 - 4);
+            this.showButton.method_46419(y + (entryHeight - this.showButton.getHeight()) / 2);
             this.showButton.render(matrices, mouseX, mouseY, tickDelta);
-            this.reportButton.setX(x + (entryWidth - this.showButton.getWidth() - 4));
-            this.reportButton.setY(y + (entryHeight - this.showButton.getHeight()) / 2);
+            this.reportButton.method_46421(x + (entryWidth - this.showButton.getWidth() - 4));
+            this.reportButton.method_46419(y + (entryHeight - this.showButton.getHeight()) / 2);
             this.reportButton.render(matrices, mouseX, mouseY, tickDelta);
             if (f == this.timeCounter) {
                 this.timeCounter = 0.0F;
@@ -197,7 +197,6 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
 
         if (this.hasDraftReport && this.reportButton != null) {
             RenderSystem.setShaderTexture(0, ClickableWidget.WIDGETS_TEXTURE);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             DrawableHelper.drawTexture(matrices, this.reportButton.getX() + 5, this.reportButton.getY() + 1, 182.0F, 24.0F, 15, 15, 256, 256);
         }
     }

@@ -34,7 +34,6 @@ public class ChunkBorderDebugRenderer implements DebugRenderer.Renderer {
         BufferBuilder bufferBuilder = tessellator.getBuffer();
         double d = this.client.world.getBottomY() - cameraY;
         double e = this.client.world.getTopY() - cameraY;
-        RenderSystem.disableTexture();
         RenderSystem.disableBlend();
         ChunkPos chunkPos = entity.getChunkPos();
         double f = chunkPos.getStartX() - cameraX;
@@ -114,7 +113,6 @@ public class ChunkBorderDebugRenderer implements DebugRenderer.Renderer {
         tessellator.draw();
         RenderSystem.lineWidth(1.0F);
         RenderSystem.enableBlend();
-        RenderSystem.enableTexture();
     }
 }
 

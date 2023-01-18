@@ -38,7 +38,7 @@ public class SpawnPointCommand {
                                     context -> execute(
                                         context.getSource(),
                                         EntityArgumentType.getPlayers(context, "targets"),
-                                        BlockPosArgumentType.getBlockPos(context, "pos"),
+                                        BlockPosArgumentType.getValidBlockPos(context, "pos"),
                                         0.0F
                                     )
                                 )
@@ -48,7 +48,7 @@ public class SpawnPointCommand {
                                             context -> execute(
                                                 context.getSource(),
                                                 EntityArgumentType.getPlayers(context, "targets"),
-                                                BlockPosArgumentType.getBlockPos(context, "pos"),
+                                                BlockPosArgumentType.getValidBlockPos(context, "pos"),
                                                 AngleArgumentType.getAngle(context, "angle")
                                             )
                                         )

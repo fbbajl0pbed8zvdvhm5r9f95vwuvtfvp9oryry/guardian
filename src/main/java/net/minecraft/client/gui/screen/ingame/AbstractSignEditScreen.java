@@ -11,14 +11,8 @@ import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
 import net.minecraft.client.render.DiffuseLighting;
-import net.minecraft.client.render.GameRenderer;
-import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.SelectionManager;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.network.packet.c2s.play.UpdateSignC2SPacket;
@@ -197,20 +191,10 @@ public abstract class AbstractSignEditScreen extends Screen {
                     int w = this.client.textRenderer.getWidth(string2.substring(0, u)) - this.client.textRenderer.getWidth(string2) / 2;
                     int x = Math.min(v, w);
                     int y = Math.max(v, w);
-                    Tessellator tessellator = Tessellator.getInstance();
-                    BufferBuilder bufferBuilder = tessellator.getBuffer();
-                    RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-                    RenderSystem.disableTexture();
                     RenderSystem.enableColorLogicOp();
                     RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-                    bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-                    bufferBuilder.vertex(matrix4f, x, m + this.blockEntity.getTextLineHeight(), 0.0F).color(0, 0, 255, 255).next();
-                    bufferBuilder.vertex(matrix4f, y, m + this.blockEntity.getTextLineHeight(), 0.0F).color(0, 0, 255, 255).next();
-                    bufferBuilder.vertex(matrix4f, y, m, 0.0F).color(0, 0, 255, 255).next();
-                    bufferBuilder.vertex(matrix4f, x, m, 0.0F).color(0, 0, 255, 255).next();
-                    BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
+                    fill(matrices, x, m, y, m + this.blockEntity.getTextLineHeight(), -16776961);
                     RenderSystem.disableColorLogicOp();
-                    RenderSystem.enableTexture();
                 }
             }
         }

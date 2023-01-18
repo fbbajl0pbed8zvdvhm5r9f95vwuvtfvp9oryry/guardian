@@ -14,14 +14,11 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.Drawable;
 import net.minecraft.client.gui.DrawableHelper;
+import net.minecraft.client.gui.navigation.GuiNavigation;
+import net.minecraft.client.gui.navigation.GuiNavigationPath;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.GameRenderer;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
@@ -367,7 +364,7 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
 
         boolean bl = mouseX >= this.getX() && mouseX < this.getX() + this.width && mouseY >= this.getY() && mouseY < this.getY() + this.height;
         if (this.focusUnlocked) {
-            this.setTextFieldFocused(bl);
+            this.method_25365(bl);
         }
 
         if (this.isFocused() && bl && button == 0) {
@@ -382,10 +379,6 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
         } else {
             return false;
         }
-    }
-
-    public void setTextFieldFocused(boolean focused) {
-        this.setFocused(focused);
     }
 
     @Override
@@ -446,12 +439,12 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
 
             if (l != k) {
                 int q = m + this.textRenderer.getWidth(string.substring(0, l));
-                this.drawSelectionHighlight(p, n - 1, q - 1, n + 1 + 9);
+                this.drawSelectionHighlight(matrices, p, n - 1, q - 1, n + 1 + 9);
             }
         }
     }
 
-    private void drawSelectionHighlight(int x1, int y1, int x2, int y2) {
+    private void drawSelectionHighlight(MatrixStack matrices, int x1, int y1, int x2, int y2) {
         if (x1 < x2) {
             int i = x1;
             x1 = x2;
@@ -472,22 +465,10 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
             x1 = this.getX() + this.width;
         }
 
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        RenderSystem.setShader(GameRenderer::getPositionProgram);
-        RenderSystem.setShaderColor(0.0F, 0.0F, 1.0F, 1.0F);
-        RenderSystem.disableTexture();
         RenderSystem.enableColorLogicOp();
         RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
-        bufferBuilder.vertex(x1, y2, 0.0).next();
-        bufferBuilder.vertex(x2, y2, 0.0).next();
-        bufferBuilder.vertex(x2, y1, 0.0).next();
-        bufferBuilder.vertex(x1, y1, 0.0).next();
-        tessellator.draw();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        fill(matrices, x1, y1, x2, y2, -16776961);
         RenderSystem.disableColorLogicOp();
-        RenderSystem.enableTexture();
     }
 
     public void setMaxLength(int maxLength) {
@@ -522,9 +503,10 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
         this.uneditableColor = uneditableColor;
     }
 
+    @Nullable
     @Override
-    public boolean changeFocus(boolean lookForwards) {
-        return this.visible && this.editable ? super.changeFocus(lookForwards) : false;
+    public GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
+        return this.visible && this.editable ? super.getNavigationPath(navigation) : null;
     }
 
     @Override
@@ -533,9 +515,12 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
     }
 
     @Override
-    protected void onFocusedChanged(boolean newFocused) {
-        if (newFocused) {
-            this.focusedTicks = 0;
+    public void method_25365(boolean focused) {
+        if (this.focusUnlocked || focused) {
+            super.method_25365(focused);
+            if (focused) {
+                this.focusedTicks = 0;
+            }
         }
     }
 

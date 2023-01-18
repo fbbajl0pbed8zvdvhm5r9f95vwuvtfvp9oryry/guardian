@@ -41,7 +41,7 @@ public class MatrixUtil {
         float i = 2.0F * (f - h);
         float j = g;
         if (field_40746 * j * j < i * i) {
-            float k = MathHelper.fastInverseSqrt(j * j + i * i);
+            float k = MathHelper.inverseSqrt(j * j + i * i);
             return Pair.of(k * j, k * i);
         } else {
             return Pair.of(SIN_PI_OVER_8, COS_PI_OVER_8);
@@ -58,7 +58,7 @@ public class MatrixUtil {
             j = k;
         }
 
-        float l = MathHelper.fastInverseSqrt(j * j + i * i);
+        float l = MathHelper.inverseSqrt(j * j + i * i);
         j *= l;
         i *= l;
         return Pair.of(i, j);

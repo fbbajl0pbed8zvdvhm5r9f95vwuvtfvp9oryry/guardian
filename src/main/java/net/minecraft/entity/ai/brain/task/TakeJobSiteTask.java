@@ -31,7 +31,7 @@ public class TakeJobSiteTask {
                             return false;
                         }
 
-                        if (entity.getVillagerData().getProfession() == VillagerProfession.NONE) {
+                        if (entity.getVillagerData().getProfession() != VillagerProfession.NONE) {
                             return false;
                         }
 

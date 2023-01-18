@@ -545,7 +545,6 @@ public class DebugHud extends DrawableHelper {
         RenderSystem.setShader(GameRenderer::getPositionColorProgram);
         BufferBuilder bufferBuilder = Tessellator.getInstance().getBuffer();
         RenderSystem.enableBlend();
-        RenderSystem.disableTexture();
         RenderSystem.defaultBlendFunc();
         bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
         Matrix4f matrix4f = AffineTransformation.identity().getMatrix();
@@ -567,7 +566,6 @@ public class DebugHud extends DrawableHelper {
         }
 
         BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
-        RenderSystem.enableTexture();
         RenderSystem.disableBlend();
         if (showFps) {
             fill(matrices, x + 1, t - 30 + 1, x + 14, t - 30 + 10, -1873784752);

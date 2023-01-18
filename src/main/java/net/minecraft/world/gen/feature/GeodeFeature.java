@@ -98,11 +98,11 @@ public class GeodeFeature extends Feature<GeodeFeatureConfig> {
             double v = 0.0;
 
             for (Pair<BlockPos, Integer> pair : list) {
-                u += MathHelper.fastInverseSqrt(blockPos3.getSquaredDistance(pair.getFirst()) + pair.getSecond().intValue()) + t;
+                u += MathHelper.inverseSqrt(blockPos3.getSquaredDistance(pair.getFirst()) + pair.getSecond().intValue()) + t;
             }
 
             for (BlockPos blockPos4 : list2) {
-                v += MathHelper.fastInverseSqrt(blockPos3.getSquaredDistance(blockPos4) + geodeCrackConfig.crackPointOffset) + t;
+                v += MathHelper.inverseSqrt(blockPos3.getSquaredDistance(blockPos4) + geodeCrackConfig.crackPointOffset) + t;
             }
 
             if (!(u < h)) {

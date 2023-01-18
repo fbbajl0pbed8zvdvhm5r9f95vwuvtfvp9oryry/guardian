@@ -176,7 +176,6 @@ public abstract class LivingEntity extends Entity {
     public int stuckStingerTimer;
     public int hurtTime;
     public int maxHurtTime;
-    public float knockbackVelocity;
     public int deathTime;
     public float lastHandSwingProgress;
     public float handSwingProgress;
@@ -1194,7 +1193,6 @@ public abstract class LivingEntity extends Entity {
             amount *= 0.75F;
         }
 
-        this.knockbackVelocity = 0.0F;
         Entity entity2 = source.getAttacker();
         if (entity2 != null) {
             if (entity2 instanceof LivingEntity && !source.isNeutral()) {
@@ -1249,10 +1247,7 @@ public abstract class LivingEntity extends Entity {
                     i = (Math.random() - Math.random()) * 0.01;
                 }
 
-                this.knockbackVelocity = (float)(MathHelper.atan2(j, i) * 180.0F / (float)Math.PI - this.getYaw());
                 this.takeKnockback(0.4F, i, j);
-            } else {
-                this.knockbackVelocity = (int)(Math.random() * 2.0) * 180;
             }
         }
 
@@ -1556,6 +1551,10 @@ public abstract class LivingEntity extends Entity {
             : this.getPos();
     }
 
+    public float getDamageTiltYaw() {
+        return 0.0F;
+    }
+
     public LivingEntity.FallSounds getFallSounds() {
         return new LivingEntity.FallSounds(SoundEvents.ENTITY_GENERIC_SMALL_FALL, SoundEvents.ENTITY_GENERIC_BIG_FALL);
     }
@@ -1648,10 +1647,9 @@ public abstract class LivingEntity extends Entity {
     }
 
     @Override
-    public void animateDamage() {
+    public void animateDamage(float yaw) {
         this.maxHurtTime = 10;
         this.hurtTime = this.maxHurtTime;
-        this.knockbackVelocity = 0.0F;
     }
 
     public int getArmor() {
@@ -1731,14 +1729,14 @@ public abstract class LivingEntity extends Entity {
             amount = Math.max(amount - this.getAbsorptionAmount(), 0.0F);
             this.setAbsorptionAmount(this.getAbsorptionAmount() - (f - amount));
             float g = f - amount;
-            if (g > 0.0F && g < 3.4028235E37F && source.getAttacker() instanceof ServerPlayerEntity) {
-                ((ServerPlayerEntity)source.getAttacker()).increaseStat(Stats.DAMAGE_DEALT_ABSORBED, Math.round(g * 10.0F));
+            if (g > 0.0F && g < 3.4028235E37F && source.getAttacker() instanceof ServerPlayerEntity serverPlayerEntity) {
+                serverPlayerEntity.increaseStat(Stats.DAMAGE_DEALT_ABSORBED, Math.round(g * 10.0F));
             }
 
             if (amount != 0.0F) {
                 float h = this.getHealth();
-                this.setHealth(h - amount);
                 this.getDamageTracker().onDamage(source, h, amount);
+                this.setHealth(h - amount);
                 this.setAbsorptionAmount(this.getAbsorptionAmount() - amount);
                 this.emitGameEvent(GameEvent.ENTITY_DAMAGE);
             }
@@ -1824,7 +1822,6 @@ public abstract class LivingEntity extends Entity {
                 this.timeUntilRegen = 20;
                 this.maxHurtTime = 10;
                 this.hurtTime = this.maxHurtTime;
-                this.knockbackVelocity = 0.0F;
                 if (status == EntityStatuses.DAMAGE_FROM_THORNS) {
                     this.playSound(SoundEvents.ENCHANT_THORNS_HIT, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
                 }
@@ -3331,6 +3328,11 @@ public abstract class LivingEntity extends Entity {
         );
     }
 
+    @Override
+    public boolean canUsePortals() {
+        return super.canUsePortals() && !this.isSleeping();
+    }
+
     public Optional<BlockPos> getSleepingPosition() {
         return this.dataTracker.get(SLEEPING_POSITION);
     }
@@ -3420,7 +3422,7 @@ public abstract class LivingEntity extends Entity {
         return super.getEyeHeight(pose, dimensions);
     }
 
-    public ItemStack getArrowType(ItemStack stack) {
+    public ItemStack getProjectileType(ItemStack stack) {
         return ItemStack.EMPTY;
     }
 

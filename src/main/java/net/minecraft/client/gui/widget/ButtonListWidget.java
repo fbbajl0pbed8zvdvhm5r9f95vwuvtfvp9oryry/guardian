@@ -98,7 +98,7 @@ public class ButtonListWidget extends ElementListWidget<ButtonListWidget.ButtonE
             MatrixStack matrices, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
         ) {
             this.buttons.forEach(button -> {
-                button.setY(y);
+                button.method_46419(y);
                 button.render(matrices, mouseX, mouseY, tickDelta);
             });
         }

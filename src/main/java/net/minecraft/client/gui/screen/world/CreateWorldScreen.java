@@ -192,7 +192,7 @@ public class CreateWorldScreen extends Screen {
             @Override
             protected MutableText getNarrationMessage() {
                 return ScreenTexts.joinSentences(super.getNarrationMessage(), Text.translatable("selectWorld.resultFolder"))
-                    .append(" ")
+                    .append(ScreenTexts.SPACE)
                     .append(CreateWorldScreen.this.saveDirectoryName);
             }
         };
@@ -213,7 +213,7 @@ public class CreateWorldScreen extends Screen {
                     button -> ClickableWidget.getNarrationMessage(button.getMessage())
                         .append(ScreenTexts.SENTENCE_SEPARATOR)
                         .append(this.firstGameModeDescriptionLine)
-                        .append(" ")
+                        .append(ScreenTexts.SPACE)
                         .append(this.secondGameModeDescriptionLine)
                 )
                 .build(i, 100, 150, 20, GAME_MODE_TEXT, (button, mode) -> this.tweakDefaultsTo(mode))
@@ -455,7 +455,7 @@ public class CreateWorldScreen extends Screen {
             drawTextWithShadow(
                 matrices,
                 this.textRenderer,
-                Text.empty().append(RESULT_FOLDER_TEXT).append(" ").append(this.saveDirectoryName),
+                Text.empty().append(RESULT_FOLDER_TEXT).append(ScreenTexts.SPACE).append(this.saveDirectoryName),
                 this.width / 2 - 100,
                 85,
                 -6250336

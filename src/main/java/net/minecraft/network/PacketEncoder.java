@@ -5,6 +5,7 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.MessageToByteEncoder;
 import java.io.IOException;
+import net.minecraft.network.packet.Packet;
 import net.minecraft.util.profiling.jfr.FlightProfiler;
 import org.slf4j.Logger;
 
@@ -22,36 +23,36 @@ public class PacketEncoder extends MessageToByteEncoder<Packet<?>> {
             throw new RuntimeException("ConnectionProtocol unknown: " + packet);
         }
 
-        Integer integer = networkState.getPacketId(this.side, packet);
+        int i = networkState.getPacketId(this.side, packet);
         if (LOGGER.isDebugEnabled()) {
             LOGGER.debug(
                 ClientConnection.PACKET_SENT_MARKER,
                 "OUT: [{}:{}] {}",
                 channelHandlerContext.channel().attr(ClientConnection.PROTOCOL_ATTRIBUTE_KEY).get(),
-                integer,
+                i,
                 packet.getClass().getName()
             );
         }
 
-        if (integer == null) {
+        if (i == -1) {
             throw new IOException("Can't serialize unregistered packet");
         }
 
         PacketByteBuf packetByteBuf = new PacketByteBuf(byteBuf);
-        packetByteBuf.writeVarInt(integer);
+        packetByteBuf.writeVarInt(i);
 
         try {
-            int i = packetByteBuf.writerIndex();
+            int j = packetByteBuf.writerIndex();
             packet.write(packetByteBuf);
-            int j = packetByteBuf.writerIndex() - i;
-            if (j > 8388608) {
-                throw new IllegalArgumentException("Packet too big (is " + j + ", should be less than 8388608): " + packet);
+            int k = packetByteBuf.writerIndex() - j;
+            if (k > 8388608) {
+                throw new IllegalArgumentException("Packet too big (is " + k + ", should be less than 8388608): " + packet);
             }
 
-            int k = channelHandlerContext.channel().attr(ClientConnection.PROTOCOL_ATTRIBUTE_KEY).get().getId();
-            FlightProfiler.INSTANCE.onPacketSent(k, integer, channelHandlerContext.channel().remoteAddress(), j);
+            int l = channelHandlerContext.channel().attr(ClientConnection.PROTOCOL_ATTRIBUTE_KEY).get().getId();
+            FlightProfiler.INSTANCE.onPacketSent(l, i, channelHandlerContext.channel().remoteAddress(), k);
         } catch (Throwable throwable) {
-            LOGGER.error("Error receiving packet {}", integer, throwable);
+            LOGGER.error("Error receiving packet {}", i, throwable);
             if (packet.isWritingErrorSkippable()) {
                 throw new PacketEncoderException(throwable);
             } else {

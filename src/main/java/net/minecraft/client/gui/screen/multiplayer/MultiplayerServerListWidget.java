@@ -20,7 +20,6 @@ import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.LoadingDisplay;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
-import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.network.LanServerInfo;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.option.ServerList;
@@ -31,8 +30,10 @@ import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.screen.ScreenTexts;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
+import net.minecraft.text.Texts;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -51,11 +52,12 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
     static final Identifier UNKNOWN_SERVER_TEXTURE = new Identifier("textures/misc/unknown_server.png");
     static final Identifier SERVER_SELECTION_TEXTURE = new Identifier("textures/gui/server_selection.png");
     static final Text LAN_SCANNING_TEXT = Text.translatable("lanServer.scanning");
-    static final Text CANNOT_RESOLVE_TEXT = Text.translatable("multiplayer.status.cannot_resolve").formatted(Formatting.DARK_RED);
-    static final Text CANNOT_CONNECT_TEXT = Text.translatable("multiplayer.status.cannot_connect").formatted(Formatting.DARK_RED);
+    static final Text CANNOT_RESOLVE_TEXT = Text.translatable("multiplayer.status.cannot_resolve").styled(style -> style.withColor(-65536));
+    static final Text CANNOT_CONNECT_TEXT = Text.translatable("multiplayer.status.cannot_connect").styled(style -> style.withColor(-65536));
     static final Text INCOMPATIBLE_TEXT = Text.translatable("multiplayer.status.incompatible");
     static final Text NO_CONNECTION_TEXT = Text.translatable("multiplayer.status.no_connection");
     static final Text PINGING_TEXT = Text.translatable("multiplayer.status.pinging");
+    static final Text ONLINE_TEXT = Text.translatable("multiplayer.status.online");
     private final MultiplayerScreen screen;
     private final List<MultiplayerServerListWidget.ServerEntry> servers = Lists.newArrayList();
     private final MultiplayerServerListWidget.Entry scanningEntry = new MultiplayerServerListWidget.ScanningEntry();
@@ -84,11 +86,6 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         return entry != null && entry.keyPressed(keyCode, scanCode, modifiers) || super.keyPressed(keyCode, scanCode, modifiers);
     }
 
-    @Override
-    protected void moveSelection(EntryListWidget.MoveDirection direction) {
-        this.moveSelectionIf(direction, entry -> !(entry instanceof MultiplayerServerListWidget.ScanningEntry));
-    }
-
     public void setServers(ServerList servers) {
         this.servers.clear();
 
@@ -100,6 +97,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
     }
 
     public void setLanServers(List<LanServerInfo> lanServers) {
+        int i = lanServers.size() - this.lanServers.size();
         this.lanServers.clear();
 
         for (LanServerInfo lanServerInfo : lanServers) {
@@ -107,6 +105,16 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
 
         this.updateEntries();
+
+        for (int j = this.lanServers.size() - i; j < this.lanServers.size(); j++) {
+            MultiplayerServerListWidget.LanServerEntry lanServerEntry = this.lanServers.get(j);
+            int k = j - this.lanServers.size() + this.children().size();
+            int l = this.getRowTop(k);
+            int m = this.getRowBottom(k);
+            if (m >= this.top && l <= this.bottom) {
+                this.client.getNarratorManager().narrateSystemMessage(Text.translatable("multiplayer.lan.server_found", lanServerEntry.getMotdNarration()));
+            }
+        }
     }
 
     @Override
@@ -117,11 +125,6 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
     @Override
     public int getRowWidth() {
         return super.getRowWidth() + 85;
-    }
-
-    @Override
-    protected boolean isFocused() {
-        return this.screen.getFocused() == this;
     }
 
     @Environment(EnvType.CLIENT)
@@ -174,7 +177,11 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
 
         @Override
         public Text getNarration() {
-            return Text.translatable("narrator.select", Text.empty().append(TITLE_TEXT).append(" ").append(this.server.getMotd()));
+            return Text.translatable("narrator.select", this.getMotdNarration());
+        }
+
+        public Text getMotdNarration() {
+            return Text.empty().append(TITLE_TEXT).append(ScreenTexts.SPACE).append(this.server.getMotd());
         }
     }
 
@@ -204,7 +211,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
 
         @Override
         public Text getNarration() {
-            return ScreenTexts.EMPTY;
+            return MultiplayerServerListWidget.LAN_SCANNING_TEXT;
         }
     }
 
@@ -261,7 +268,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                 });
             }
 
-            boolean bl = this.server.protocolVersion != SharedConstants.getGameVersion().getProtocolVersion();
+            boolean bl = !this.protocolVersionMatches();
             this.client.textRenderer.draw(matrices, this.server.name, x + 32 + 3, y + 1, 16777215);
             List<OrderedText> list = this.client.textRenderer.wrapLines(this.server.label, entryWidth - 32 - 2);
 
@@ -280,7 +287,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                 l = 5;
                 text2 = MultiplayerServerListWidget.INCOMPATIBLE_TEXT;
                 list2 = this.server.playerListSummary;
-            } else if (this.server.online && this.server.ping != -2L) {
+            } else if (this.pinged()) {
                 if (this.server.ping < 0L) {
                     l = 5;
                 } else if (this.server.ping < 150L) {
@@ -314,7 +321,6 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
             }
 
             RenderSystem.setShader(GameRenderer::getPositionTexProgram);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.setShaderTexture(0, DrawableHelper.GUI_ICONS_TEXTURE);
             DrawableHelper.drawTexture(matrices, x + entryWidth - 15, y, k * 10, 176 + l * 8, 10, 8, 256, 256);
             String string = this.server.getIcon();
@@ -345,7 +351,6 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                 RenderSystem.setShaderTexture(0, MultiplayerServerListWidget.SERVER_SELECTION_TEXTURE);
                 DrawableHelper.fill(matrices, x, y, x + 32, y + 32, -1601138544);
                 RenderSystem.setShader(GameRenderer::getPositionTexProgram);
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 int v = mouseX - x;
                 int w = mouseY - y;
                 if (this.canConnect()) {
@@ -372,6 +377,14 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                     }
                 }
             }
+        }
+
+        private boolean pinged() {
+            return this.server.online && this.server.ping != -2L;
+        }
+
+        private boolean protocolVersionMatches() {
+            return this.server.protocolVersion == SharedConstants.getGameVersion().getProtocolVersion();
         }
 
         public void saveFile() {
@@ -474,7 +487,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
             }
 
             this.time = Util.getMeasuringTimeMs();
-            return false;
+            return true;
         }
 
         public ServerInfo getServer() {
@@ -483,7 +496,38 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
 
         @Override
         public Text getNarration() {
-            return Text.translatable("narrator.select", this.server.name);
+            MutableText mutableText = Text.empty();
+            mutableText.append(Text.translatable("narrator.select", this.server.name));
+            mutableText.append(ScreenTexts.SENTENCE_SEPARATOR);
+            if (!this.protocolVersionMatches()) {
+                mutableText.append(MultiplayerServerListWidget.INCOMPATIBLE_TEXT);
+                mutableText.append(ScreenTexts.SENTENCE_SEPARATOR);
+                mutableText.append(Text.translatable("multiplayer.status.version.narration", this.server.version));
+                mutableText.append(ScreenTexts.SENTENCE_SEPARATOR);
+                mutableText.append(Text.translatable("multiplayer.status.motd.narration", this.server.label));
+            } else if (this.server.ping < 0L) {
+                mutableText.append(MultiplayerServerListWidget.NO_CONNECTION_TEXT);
+            } else if (!this.pinged()) {
+                mutableText.append(MultiplayerServerListWidget.PINGING_TEXT);
+            } else {
+                mutableText.append(MultiplayerServerListWidget.ONLINE_TEXT);
+                mutableText.append(ScreenTexts.SENTENCE_SEPARATOR);
+                mutableText.append(Text.translatable("multiplayer.status.ping.narration", this.server.ping));
+                mutableText.append(ScreenTexts.SENTENCE_SEPARATOR);
+                mutableText.append(Text.translatable("multiplayer.status.motd.narration", this.server.label));
+                if (this.server.players != null) {
+                    mutableText.append(ScreenTexts.SENTENCE_SEPARATOR);
+                    mutableText.append(
+                        Text.translatable(
+                            "multiplayer.status.player_count.narration", this.server.players.getOnlinePlayerCount(), this.server.players.getPlayerLimit()
+                        )
+                    );
+                    mutableText.append(ScreenTexts.SENTENCE_SEPARATOR);
+                    mutableText.append(Texts.join(this.server.playerListSummary, Text.literal(", ")));
+                }
+            }
+
+            return mutableText;
         }
     }
 }
