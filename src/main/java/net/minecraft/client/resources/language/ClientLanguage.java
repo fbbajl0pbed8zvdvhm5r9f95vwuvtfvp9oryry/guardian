@@ -31,26 +31,23 @@ public class ClientLanguage extends Language {
         this.defaultRightToLeft = bl;
     }
 
-    public static ClientLanguage loadFrom(ResourceManager resourceManager, List<LanguageInfo> list) {
+    public static ClientLanguage loadFrom(ResourceManager resourceManager, List<String> list, boolean bl) {
         Map<String, String> map = Maps.newHashMap();
-        boolean bl = false;
         Iterator var4 = list.iterator();
 
         while(var4.hasNext()) {
-            LanguageInfo languageInfo = (LanguageInfo)var4.next();
-            bl |= languageInfo.isBidirectional();
-            String string = languageInfo.getCode();
+            String string = (String)var4.next();
             String string2 = String.format(Locale.ROOT, "lang/%s.json", string);
-            Iterator var8 = resourceManager.getNamespaces().iterator();
+            Iterator var7 = resourceManager.getNamespaces().iterator();
 
-            while(var8.hasNext()) {
-                String string3 = (String)var8.next();
+            while(var7.hasNext()) {
+                String string3 = (String)var7.next();
 
                 try {
                     ResourceLocation resourceLocation = new ResourceLocation(string3, string2);
                     appendFrom(string, resourceManager.getResourceStack(resourceLocation), map);
-                } catch (Exception var11) {
-                    LOGGER.warn("Skipped language file: {}:{} ({})", string3, string2, var11.toString());
+                } catch (Exception var10) {
+                    LOGGER.warn("Skipped language file: {}:{} ({})", string3, string2, var10.toString());
                 }
             }
         }
@@ -92,8 +89,8 @@ public class ClientLanguage extends Language {
 
     }
 
-    public String getOrDefault(String string) {
-        return (String)this.storage.getOrDefault(string, string);
+    public String getOrDefault(String string, String string2) {
+        return (String)this.storage.getOrDefault(string, string2);
     }
 
     public boolean has(String string) {

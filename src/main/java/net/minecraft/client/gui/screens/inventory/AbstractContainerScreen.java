@@ -100,9 +100,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         poseStack2.pushPose();
         poseStack2.translate((float)k, (float)l, 0.0F);
         RenderSystem.applyModelViewMatrix();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         this.hoveredSlot = null;
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
         int r;
         int s;

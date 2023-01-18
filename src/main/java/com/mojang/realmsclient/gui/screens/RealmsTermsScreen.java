@@ -82,7 +82,7 @@ public class RealmsTermsScreen extends RealmsScreen {
     }
 
     public Component getNarrationMessage() {
-        return CommonComponents.joinForNarration(super.getNarrationMessage(), TERMS_STATIC_TEXT).append(" ").append(TERMS_LINK_TEXT);
+        return CommonComponents.joinForNarration(super.getNarrationMessage(), TERMS_STATIC_TEXT).append(CommonComponents.SPACE).append(TERMS_LINK_TEXT);
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {
@@ -102,7 +102,7 @@ public class RealmsTermsScreen extends RealmsScreen {
     }
 
     static {
-        TERMS_LINK_TEXT = Component.literal(" ").append((Component)Component.translatable("mco.terms.sentence.2").withStyle(Style.EMPTY.withUnderlined(true)));
+        TERMS_LINK_TEXT = CommonComponents.space().append((Component)Component.translatable("mco.terms.sentence.2").withStyle(Style.EMPTY.withUnderlined(true)));
     }
 }
 

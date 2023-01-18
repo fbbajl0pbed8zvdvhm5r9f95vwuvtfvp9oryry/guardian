@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.Iterator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -13,6 +12,7 @@ import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 
 @Environment(EnvType.CLIENT)
 public class LanguageSelectScreen extends OptionsSubScreen {
@@ -31,9 +31,9 @@ public class LanguageSelectScreen extends OptionsSubScreen {
         this.addRenderableWidget(this.options.forceUnicodeFont().createButton(this.options, this.width / 2 - 155, this.height - 38, 150));
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, (button) -> {
             LanguageSelectionList.Entry entry = (LanguageSelectionList.Entry)this.packSelectionList.getSelected();
-            if (entry != null && !entry.language.getCode().equals(this.languageManager.getSelected().getCode())) {
-                this.languageManager.setSelected(entry.language);
-                this.options.languageCode = entry.language.getCode();
+            if (entry != null && !entry.code.equals(this.languageManager.getSelected())) {
+                this.languageManager.setSelected(entry.code);
+                this.options.languageCode = entry.code;
                 this.minecraft.reloadResourcePacks();
                 this.options.save();
             }
@@ -58,17 +58,15 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     private class LanguageSelectionList extends ObjectSelectionList<Entry> {
         public LanguageSelectionList(Minecraft minecraft) {
             super(minecraft, LanguageSelectScreen.this.width, LanguageSelectScreen.this.height, 32, LanguageSelectScreen.this.height - 65 + 4, 18);
-            Iterator var3 = LanguageSelectScreen.this.languageManager.getLanguages().iterator();
-
-            while(var3.hasNext()) {
-                LanguageInfo languageInfo = (LanguageInfo)var3.next();
-                Entry entry = new Entry(languageInfo);
+            String string = LanguageSelectScreen.this.languageManager.getSelected();
+            LanguageSelectScreen.this.languageManager.getLanguages().forEach((string2, languageInfo) -> {
+                Entry entry = new Entry(string2, languageInfo);
                 this.addEntry(entry);
-                if (LanguageSelectScreen.this.languageManager.getSelected().getCode().equals(languageInfo.getCode())) {
+                if (string.equals(string2)) {
                     this.setSelected(entry);
                 }
-            }
 
+            });
             if (this.getSelected() != null) {
                 this.centerScrollOn((Entry)this.getSelected());
             }
@@ -87,21 +85,18 @@ public class LanguageSelectScreen extends OptionsSubScreen {
             LanguageSelectScreen.this.renderBackground(poseStack);
         }
 
-        protected boolean isFocused() {
-            return LanguageSelectScreen.this.getFocused() == this;
-        }
-
         @Environment(EnvType.CLIENT)
         public class Entry extends ObjectSelectionList.Entry<Entry> {
-            final LanguageInfo language;
+            final String code;
+            private final Component language;
 
-            public Entry(LanguageInfo languageInfo) {
-                this.language = languageInfo;
+            public Entry(String string, LanguageInfo languageInfo) {
+                this.code = string;
+                this.language = languageInfo.toComponent();
             }
 
             public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                String string = this.language.toString();
-                LanguageSelectScreen.this.font.drawShadow(poseStack, string, (float)(LanguageSelectionList.this.width / 2 - LanguageSelectScreen.this.font.width(string) / 2), (float)(j + 1), 16777215, true);
+                LanguageSelectScreen.this.font.drawShadow(poseStack, this.language, (float)(LanguageSelectionList.this.width / 2 - LanguageSelectScreen.this.font.width((FormattedText)this.language) / 2), (float)(j + 1), 16777215);
             }
 
             public boolean mouseClicked(double d, double e, int i) {

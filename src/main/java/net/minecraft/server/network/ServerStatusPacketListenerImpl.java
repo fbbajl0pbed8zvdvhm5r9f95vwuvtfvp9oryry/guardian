@@ -23,8 +23,8 @@ public class ServerStatusPacketListenerImpl implements ServerStatusPacketListene
     public void onDisconnect(Component component) {
     }
 
-    public Connection getConnection() {
-        return this.connection;
+    public boolean isAcceptingMessages() {
+        return this.connection.isConnected();
     }
 
     public void handleStatusRequest(ServerboundStatusRequestPacket serverboundStatusRequestPacket) {

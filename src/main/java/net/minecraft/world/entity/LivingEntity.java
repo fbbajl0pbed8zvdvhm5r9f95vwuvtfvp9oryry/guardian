@@ -166,7 +166,6 @@ public abstract class LivingEntity extends Entity {
     public int removeStingerTime;
     public int hurtTime;
     public int hurtDuration;
-    public float hurtDir;
     public int deathTime;
     public float oAttackAnim;
     public float attackAnim;
@@ -1077,7 +1076,6 @@ public abstract class LivingEntity extends Entity {
                 f *= 0.75F;
             }
 
-            this.hurtDir = 0.0F;
             Entity entity2 = damageSource.getEntity();
             if (entity2 != null) {
                 if (entity2 instanceof LivingEntity && !damageSource.isNoAggro()) {
@@ -1135,10 +1133,7 @@ public abstract class LivingEntity extends Entity {
                         j = (Math.random() - Math.random()) * 0.01;
                     }
 
-                    this.hurtDir = (float)(Mth.atan2(k, j) * 57.2957763671875 - (double)this.getYRot());
                     this.knockback(0.4000000059604645, j, k);
-                } else {
-                    this.hurtDir = (float)((int)(Math.random() * 2.0) * 180);
                 }
             }
 
@@ -1420,6 +1415,10 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
+    public float getHurtDir() {
+        return 0.0F;
+    }
+
     public Fallsounds getFallSounds() {
         return new Fallsounds(SoundEvents.GENERIC_SMALL_FALL, SoundEvents.GENERIC_BIG_FALL);
     }
@@ -1510,10 +1509,9 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    public void animateHurt() {
+    public void animateHurt(float f) {
         this.hurtDuration = 10;
         this.hurtTime = this.hurtDuration;
-        this.hurtDir = 0.0F;
     }
 
     public int getArmorValue() {
@@ -1582,14 +1580,18 @@ public abstract class LivingEntity extends Entity {
             f = Math.max(f - this.getAbsorptionAmount(), 0.0F);
             this.setAbsorptionAmount(this.getAbsorptionAmount() - (g - f));
             float h = g - f;
-            if (h > 0.0F && h < 3.4028235E37F && damageSource.getEntity() instanceof ServerPlayer) {
-                ((ServerPlayer)damageSource.getEntity()).awardStat(Stats.DAMAGE_DEALT_ABSORBED, Math.round(h * 10.0F));
+            if (h > 0.0F && h < 3.4028235E37F) {
+                Entity var6 = damageSource.getEntity();
+                if (var6 instanceof ServerPlayer) {
+                    ServerPlayer serverPlayer = (ServerPlayer)var6;
+                    serverPlayer.awardStat(Stats.DAMAGE_DEALT_ABSORBED, Math.round(h * 10.0F));
+                }
             }
 
             if (f != 0.0F) {
                 float i = this.getHealth();
-                this.setHealth(i - f);
                 this.getCombatTracker().recordDamage(damageSource, i, f);
+                this.setHealth(i - f);
                 this.setAbsorptionAmount(this.getAbsorptionAmount() - f);
                 this.gameEvent(GameEvent.ENTITY_DAMAGE);
             }
@@ -1673,7 +1675,6 @@ public abstract class LivingEntity extends Entity {
                 this.invulnerableTime = 20;
                 this.hurtDuration = 10;
                 this.hurtTime = this.hurtDuration;
-                this.hurtDir = 0.0F;
                 if (b == 33) {
                     this.playSound(SoundEvents.THORNS_HIT, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
                 }
@@ -3138,6 +3139,10 @@ public abstract class LivingEntity extends Entity {
     public AABB getLocalBoundsForPose(Pose pose) {
         EntityDimensions entityDimensions = this.getDimensions(pose);
         return new AABB((double)(-entityDimensions.width / 2.0F), 0.0, (double)(-entityDimensions.width / 2.0F), (double)(entityDimensions.width / 2.0F), (double)entityDimensions.height, (double)(entityDimensions.width / 2.0F));
+    }
+
+    public boolean canChangeDimensions() {
+        return super.canChangeDimensions() && !this.isSleeping();
     }
 
     public Optional<BlockPos> getSleepingPos() {

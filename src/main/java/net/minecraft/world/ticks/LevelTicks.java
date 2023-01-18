@@ -273,17 +273,21 @@ public class LevelTicks<T> implements LevelTickAccess<T> {
     }
 
     public void copyArea(BoundingBox boundingBox, Vec3i vec3i) {
+        this.copyAreaFrom(this, boundingBox, vec3i);
+    }
+
+    public void copyAreaFrom(LevelTicks<T> levelTicks, BoundingBox boundingBox, Vec3i vec3i) {
         List<ScheduledTick<T>> list = new ArrayList();
         Predicate<ScheduledTick<T>> predicate = (scheduledTick) -> {
             return boundingBox.isInside(scheduledTick.pos());
         };
-        Stream var10000 = this.alreadyRunThisTick.stream().filter(predicate);
+        Stream var10000 = levelTicks.alreadyRunThisTick.stream().filter(predicate);
         Objects.requireNonNull(list);
         var10000.forEach(list::add);
-        var10000 = this.toRunThisTick.stream().filter(predicate);
+        var10000 = levelTicks.toRunThisTick.stream().filter(predicate);
         Objects.requireNonNull(list);
         var10000.forEach(list::add);
-        this.forContainersInArea(boundingBox, (lx, levelChunkTicks) -> {
+        levelTicks.forContainersInArea(boundingBox, (lx, levelChunkTicks) -> {
             Stream var10000 = levelChunkTicks.getAll().filter(predicate);
             Objects.requireNonNull(list);
             var10000.forEach(list::add);

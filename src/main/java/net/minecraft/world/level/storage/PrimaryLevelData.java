@@ -118,14 +118,14 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     public PrimaryLevelData(LevelSettings levelSettings, WorldOptions worldOptions, SpecialWorldProperty specialWorldProperty, Lifecycle lifecycle) {
-        this((DataFixer)null, SharedConstants.getCurrentVersion().getWorldVersion(), (CompoundTag)null, false, 0, 0, 0, 0.0F, 0L, 0L, 19133, 0, 0, false, 0, false, false, false, WorldBorder.DEFAULT_SETTINGS, 0, 0, (UUID)null, Sets.newLinkedHashSet(), new TimerQueue(TimerCallbacks.SERVER_CALLBACKS), (CompoundTag)null, new CompoundTag(), levelSettings.copy(), worldOptions, specialWorldProperty, lifecycle);
+        this((DataFixer)null, SharedConstants.getCurrentVersion().getDataVersion().getVersion(), (CompoundTag)null, false, 0, 0, 0, 0.0F, 0L, 0L, 19133, 0, 0, false, 0, false, false, false, WorldBorder.DEFAULT_SETTINGS, 0, 0, (UUID)null, Sets.newLinkedHashSet(), new TimerQueue(TimerCallbacks.SERVER_CALLBACKS), (CompoundTag)null, new CompoundTag(), levelSettings.copy(), worldOptions, specialWorldProperty, lifecycle);
     }
 
-    public static PrimaryLevelData parse(Dynamic<Tag> dynamic, DataFixer dataFixer, int i, @Nullable CompoundTag compoundTag, LevelSettings levelSettings, LevelVersion levelVersion, SpecialWorldProperty specialWorldProperty, WorldOptions worldOptions, Lifecycle lifecycle) {
+    public static <T> PrimaryLevelData parse(Dynamic<T> dynamic, DataFixer dataFixer, int i, @Nullable CompoundTag compoundTag, LevelSettings levelSettings, LevelVersion levelVersion, SpecialWorldProperty specialWorldProperty, WorldOptions worldOptions, Lifecycle lifecycle) {
         long l = dynamic.get("Time").asLong(0L);
-        CompoundTag compoundTag2 = (CompoundTag)dynamic.get("DragonFight").result().map(Dynamic::getValue).orElseGet(() -> {
-            return (Tag)dynamic.get("DimensionData").get("1").get("DragonFight").orElseEmptyMap().getValue();
-        });
+        CompoundTag compoundTag2 = (CompoundTag)((Dynamic)dynamic.get("DragonFight").result().orElseGet(() -> {
+            return dynamic.get("DimensionData").get("1").get("DragonFight").orElseEmptyMap();
+        })).convert(NbtOps.INSTANCE).getValue();
         return new PrimaryLevelData(dataFixer, i, compoundTag, dynamic.get("WasModded").asBoolean(false), dynamic.get("SpawnX").asInt(0), dynamic.get("SpawnY").asInt(0), dynamic.get("SpawnZ").asInt(0), dynamic.get("SpawnAngle").asFloat(0.0F), l, dynamic.get("DayTime").asLong(l), levelVersion.levelDataVersion(), dynamic.get("clearWeatherTime").asInt(0), dynamic.get("rainTime").asInt(0), dynamic.get("raining").asBoolean(false), dynamic.get("thunderTime").asInt(0), dynamic.get("thundering").asBoolean(false), dynamic.get("initialized").asBoolean(true), dynamic.get("DifficultyLocked").asBoolean(false), WorldBorder.Settings.read(dynamic, WorldBorder.DEFAULT_SETTINGS), dynamic.get("WanderingTraderSpawnDelay").asInt(0), dynamic.get("WanderingTraderSpawnChance").asInt(0), (UUID)dynamic.get("WanderingTraderId").read(UUIDUtil.CODEC).result().orElse((Object)null), (Set)dynamic.get("ServerBrands").asStream().flatMap((dynamicx) -> {
             return dynamicx.asString().result().stream();
         }).collect(Collectors.toCollection(Sets::newLinkedHashSet)), new TimerQueue(TimerCallbacks.SERVER_CALLBACKS, dynamic.get("ScheduledEvents").asStream()), (CompoundTag)dynamic.get("CustomBossEvents").orElseEmptyMap().getValue(), compoundTag2, levelSettings, worldOptions, specialWorldProperty, lifecycle);
@@ -155,7 +155,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         compoundTag3.putBoolean("Snapshot", !SharedConstants.getCurrentVersion().isStable());
         compoundTag3.putString("Series", SharedConstants.getCurrentVersion().getDataVersion().getSeries());
         compoundTag.put("Version", compoundTag3);
-        compoundTag.putInt("DataVersion", SharedConstants.getCurrentVersion().getWorldVersion());
+        NbtUtils.addCurrentDataVersion(compoundTag);
         DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, (HolderLookup.Provider)registryAccess);
         DataResult var8 = WorldGenSettings.encode(dynamicOps, this.worldOptions, (RegistryAccess)registryAccess);
         Logger var10002 = LOGGER;
@@ -235,12 +235,12 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
 
     private void updatePlayerTag() {
         if (!this.upgradedPlayerTag && this.loadedPlayerTag != null) {
-            if (this.playerDataVersion < SharedConstants.getCurrentVersion().getWorldVersion()) {
+            if (this.playerDataVersion < SharedConstants.getCurrentVersion().getDataVersion().getVersion()) {
                 if (this.fixerUpper == null) {
                     throw (NullPointerException)Util.pauseInIde(new NullPointerException("Fixer Upper not set inside LevelData, and the player tag is not upgraded."));
                 }
 
-                this.loadedPlayerTag = NbtUtils.update(this.fixerUpper, DataFixTypes.PLAYER, this.loadedPlayerTag, this.playerDataVersion);
+                this.loadedPlayerTag = DataFixTypes.PLAYER.updateToCurrentVersion(this.fixerUpper, this.loadedPlayerTag, this.playerDataVersion);
             }
 
             this.upgradedPlayerTag = true;

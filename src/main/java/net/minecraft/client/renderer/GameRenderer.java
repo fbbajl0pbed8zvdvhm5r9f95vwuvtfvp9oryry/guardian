@@ -791,7 +791,7 @@ public class GameRenderer implements AutoCloseable {
 
             g /= (float)livingEntity.hurtDuration;
             g = Mth.sin(g * g * g * g * 3.1415927F);
-            i = livingEntity.hurtDir;
+            i = livingEntity.getHurtDir();
             poseStack.mulPose(Axis.YP.rotationDegrees(-i));
             poseStack.mulPose(Axis.ZP.rotationDegrees(-g * 14.0F));
             poseStack.mulPose(Axis.YP.rotationDegrees(i));
@@ -895,7 +895,6 @@ public class GameRenderer implements AutoCloseable {
                 if (this.postEffect != null && this.effectActive) {
                     RenderSystem.disableBlend();
                     RenderSystem.disableDepthTest();
-                    RenderSystem.enableTexture();
                     RenderSystem.resetTextureMatrix();
                     this.postEffect.process(f);
                 }

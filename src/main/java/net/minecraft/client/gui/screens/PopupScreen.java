@@ -65,7 +65,7 @@ public class PopupScreen extends Screen {
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {
-        this.renderDirtBackground(0);
+        this.renderDirtBackground(poseStack);
         Font var10001 = this.font;
         Component var10002 = this.title;
         int var10003 = this.width / 2;

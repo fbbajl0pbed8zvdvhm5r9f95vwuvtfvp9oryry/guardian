@@ -246,7 +246,7 @@ public class Raid {
     public void absorbBadOmen(Player player) {
         if (player.hasEffect(MobEffects.BAD_OMEN)) {
             this.badOmenLevel += player.getEffect(MobEffects.BAD_OMEN).getAmplifier() + 1;
-            this.badOmenLevel = Mth.clamp((int)this.badOmenLevel, (int)0, (int)this.getMaxBadOmenLevel());
+            this.badOmenLevel = Mth.clamp(this.badOmenLevel, 0, this.getMaxBadOmenLevel());
         }
 
         player.removeEffect(MobEffects.BAD_OMEN);

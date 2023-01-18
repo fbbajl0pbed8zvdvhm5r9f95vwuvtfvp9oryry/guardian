@@ -5,6 +5,7 @@ import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.WorldVersion;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.StringUtil;
@@ -140,7 +141,9 @@ public class LevelSummary implements Comparable<LevelSummary> {
         } else if (!this.isCompatible()) {
             return Component.translatable("selectWorld.incompatible_series").withStyle(ChatFormatting.RED);
         } else {
-            MutableComponent mutableComponent = this.isHardcore() ? Component.empty().append((Component)Component.translatable("gameMode.hardcore").withStyle(ChatFormatting.DARK_RED)) : Component.translatable("gameMode." + this.getGameMode().getName());
+            MutableComponent mutableComponent = this.isHardcore() ? Component.empty().append((Component)Component.translatable("gameMode.hardcore").withStyle((style) -> {
+                return style.withColor(-65536);
+            })) : Component.translatable("gameMode." + this.getGameMode().getName());
             if (this.hasCheats()) {
                 mutableComponent.append(", ").append((Component)Component.translatable("selectWorld.cheats"));
             }
@@ -150,7 +153,7 @@ public class LevelSummary implements Comparable<LevelSummary> {
             }
 
             MutableComponent mutableComponent2 = this.getWorldVersionName();
-            MutableComponent mutableComponent3 = Component.literal(", ").append((Component)Component.translatable("selectWorld.version")).append(" ");
+            MutableComponent mutableComponent3 = Component.literal(", ").append((Component)Component.translatable("selectWorld.version")).append(CommonComponents.SPACE);
             if (this.markVersionInList()) {
                 mutableComponent3.append((Component)mutableComponent2.withStyle(this.askToOpenWorld() ? ChatFormatting.RED : ChatFormatting.ITALIC));
             } else {

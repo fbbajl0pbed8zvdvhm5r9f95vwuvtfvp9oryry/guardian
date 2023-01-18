@@ -89,7 +89,7 @@ public class ByIdMap {
                 break;
             case CLAMP:
                 var10000 = (j) -> {
-                    return objects2[Mth.clamp((int)j, (int)0, (int)(i - 1))];
+                    return objects2[Mth.clamp(j, 0, i - 1)];
                 };
                 break;
             default:

@@ -146,7 +146,8 @@ public class ComponentUtils {
             if (var2 instanceof TranslatableContents) {
                 TranslatableContents translatableContents = (TranslatableContents)var2;
                 String string = translatableContents.getKey();
-                return Language.getInstance().has(string);
+                String string2 = translatableContents.getFallback();
+                return string2 != null || Language.getInstance().has(string);
             }
         }
 

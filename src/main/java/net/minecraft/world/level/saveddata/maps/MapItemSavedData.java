@@ -85,7 +85,7 @@ public class MapItemSavedData extends SavedData {
         });
         int i = compoundTag.getInt("xCenter");
         int j = compoundTag.getInt("zCenter");
-        byte b = (byte)Mth.clamp((int)compoundTag.getByte("scale"), (int)0, (int)4);
+        byte b = (byte)Mth.clamp(compoundTag.getByte("scale"), 0, 4);
         boolean bl = !compoundTag.contains("trackingPosition", 1) || compoundTag.getBoolean("trackingPosition");
         boolean bl2 = compoundTag.getBoolean("unlimitedTracking");
         boolean bl3 = compoundTag.getBoolean("locked");
@@ -160,7 +160,7 @@ public class MapItemSavedData extends SavedData {
     }
 
     public MapItemSavedData scaled(int i) {
-        return createFresh((double)this.centerX, (double)this.centerZ, (byte)Mth.clamp((int)(this.scale + i), (int)0, (int)4), this.trackingPosition, this.unlimitedTracking, this.dimension);
+        return createFresh((double)this.centerX, (double)this.centerZ, (byte)Mth.clamp(this.scale + i, 0, 4), this.trackingPosition, this.unlimitedTracking, this.dimension);
     }
 
     public void tickCarriedBy(Player player, ItemStack itemStack) {

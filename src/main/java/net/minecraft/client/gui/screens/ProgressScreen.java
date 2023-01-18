@@ -27,6 +27,10 @@ public class ProgressScreen extends Screen implements ProgressListener {
         return false;
     }
 
+    protected boolean shouldNarrateNavigation() {
+        return false;
+    }
+
     public void progressStartNoAbort(Component component) {
         this.progressStart(component);
     }

@@ -24,7 +24,6 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.LoadingDotsText;
 import net.minecraft.client.gui.screens.Screen;
@@ -37,7 +36,9 @@ import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.server.LanServer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import org.apache.commons.lang3.Validate;
@@ -52,9 +53,10 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
     static final Component SCANNING_LABEL;
     static final Component CANT_RESOLVE_TEXT;
     static final Component CANT_CONNECT_TEXT;
-    static final Component INCOMPATIBLE_TOOLTIP;
-    static final Component NO_CONNECTION_TOOLTIP;
-    static final Component PINGING_TOOLTIP;
+    static final Component INCOMPATIBLE_STATUS;
+    static final Component NO_CONNECTION_STATUS;
+    static final Component PINGING_STATUS;
+    static final Component ONLINE_STATUS;
     private final JoinMultiplayerScreen screen;
     private final List<OnlineServerEntry> onlineServers = Lists.newArrayList();
     private final Entry lanHeader = new LANHeader();
@@ -86,12 +88,6 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         return entry != null && entry.keyPressed(i, j, k) || super.keyPressed(i, j, k);
     }
 
-    protected void moveSelection(AbstractSelectionList.SelectionDirection selectionDirection) {
-        this.moveSelection(selectionDirection, (entry) -> {
-            return !(entry instanceof LANHeader);
-        });
-    }
-
     public void updateOnlineServers(ServerList serverList) {
         this.onlineServers.clear();
 
@@ -103,15 +99,27 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
     }
 
     public void updateNetworkServers(List<LanServer> list) {
+        int i = list.size() - this.networkServers.size();
         this.networkServers.clear();
-        Iterator var2 = list.iterator();
+        Iterator var3 = list.iterator();
 
-        while(var2.hasNext()) {
-            LanServer lanServer = (LanServer)var2.next();
+        while(var3.hasNext()) {
+            LanServer lanServer = (LanServer)var3.next();
             this.networkServers.add(new NetworkServerEntry(this.screen, lanServer));
         }
 
         this.refreshEntries();
+
+        for(int j = this.networkServers.size() - i; j < this.networkServers.size(); ++j) {
+            NetworkServerEntry networkServerEntry = (NetworkServerEntry)this.networkServers.get(j);
+            int k = j - this.networkServers.size() + this.children().size();
+            int l = this.getRowTop(k);
+            int m = this.getRowBottom(k);
+            if (m >= this.y0 && l <= this.y1) {
+                this.minecraft.getNarrator().say(Component.translatable("multiplayer.lan.server_found", networkServerEntry.getServerNarration()));
+            }
+        }
+
     }
 
     protected int getScrollbarPosition() {
@@ -122,20 +130,21 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         return super.getRowWidth() + 85;
     }
 
-    protected boolean isFocused() {
-        return this.screen.getFocused() == this;
-    }
-
     static {
         THREAD_POOL = new ScheduledThreadPoolExecutor(5, (new ThreadFactoryBuilder()).setNameFormat("Server Pinger #%d").setDaemon(true).setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandler(LOGGER)).build());
         ICON_MISSING = new ResourceLocation("textures/misc/unknown_server.png");
         ICON_OVERLAY_LOCATION = new ResourceLocation("textures/gui/server_selection.png");
         SCANNING_LABEL = Component.translatable("lanServer.scanning");
-        CANT_RESOLVE_TEXT = Component.translatable("multiplayer.status.cannot_resolve").withStyle(ChatFormatting.DARK_RED);
-        CANT_CONNECT_TEXT = Component.translatable("multiplayer.status.cannot_connect").withStyle(ChatFormatting.DARK_RED);
-        INCOMPATIBLE_TOOLTIP = Component.translatable("multiplayer.status.incompatible");
-        NO_CONNECTION_TOOLTIP = Component.translatable("multiplayer.status.no_connection");
-        PINGING_TOOLTIP = Component.translatable("multiplayer.status.pinging");
+        CANT_RESOLVE_TEXT = Component.translatable("multiplayer.status.cannot_resolve").withStyle((style) -> {
+            return style.withColor(-65536);
+        });
+        CANT_CONNECT_TEXT = Component.translatable("multiplayer.status.cannot_connect").withStyle((style) -> {
+            return style.withColor(-65536);
+        });
+        INCOMPATIBLE_STATUS = Component.translatable("multiplayer.status.incompatible");
+        NO_CONNECTION_STATUS = Component.translatable("multiplayer.status.no_connection");
+        PINGING_STATUS = Component.translatable("multiplayer.status.pinging");
+        ONLINE_STATUS = Component.translatable("multiplayer.status.online");
     }
 
     @Environment(EnvType.CLIENT)
@@ -155,7 +164,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         }
 
         public Component getNarration() {
-            return CommonComponents.EMPTY;
+            return ServerSelectionList.SCANNING_LABEL;
         }
     }
 
@@ -217,7 +226,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                 });
             }
 
-            boolean bl2 = this.serverData.protocol != SharedConstants.getCurrentVersion().getProtocolVersion();
+            boolean bl2 = !this.isCompatible();
             this.minecraft.font.draw(poseStack, this.serverData.name, (float)(k + 32 + 3), (float)(j + 1), 16777215);
             List<FormattedCharSequence> list = this.minecraft.font.split(this.serverData.motd, l - 32 - 2);
 
@@ -239,9 +248,9 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
             Object component5;
             if (bl2) {
                 y = 5;
-                component5 = ServerSelectionList.INCOMPATIBLE_TOOLTIP;
+                component5 = ServerSelectionList.INCOMPATIBLE_STATUS;
                 list5 = this.serverData.playerList;
-            } else if (this.serverData.pinged && this.serverData.ping != -2L) {
+            } else if (this.pingCompleted()) {
                 if (this.serverData.ping < 0L) {
                     y = 5;
                 } else if (this.serverData.ping < 150L) {
@@ -257,7 +266,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                 }
 
                 if (this.serverData.ping < 0L) {
-                    component5 = ServerSelectionList.NO_CONNECTION_TOOLTIP;
+                    component5 = ServerSelectionList.NO_CONNECTION_STATUS;
                     list5 = Collections.emptyList();
                 } else {
                     component5 = Component.translatable("multiplayer.status.ping", this.serverData.ping);
@@ -270,12 +279,11 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                     y = 8 - y;
                 }
 
-                component5 = ServerSelectionList.PINGING_TOOLTIP;
+                component5 = ServerSelectionList.PINGING_STATUS;
                 list5 = Collections.emptyList();
             }
 
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.setShaderTexture(0, GuiComponent.GUI_ICONS_LOCATION);
             GuiComponent.blit(poseStack, k + l - 15, j, (float)(r * 10), (float)(176 + y * 8), 10, 8, 256, 256);
             String string = this.serverData.getIconB64();
@@ -306,7 +314,6 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                 RenderSystem.setShaderTexture(0, ServerSelectionList.ICON_OVERLAY_LOCATION);
                 GuiComponent.fill(poseStack, k, j, k + 32, j + 32, -1601138544);
                 RenderSystem.setShader(GameRenderer::getPositionTexShader);
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 int cb = n - k;
                 int db = o - j;
                 if (this.canJoin()) {
@@ -334,6 +341,14 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
                 }
             }
 
+        }
+
+        private boolean pingCompleted() {
+            return this.serverData.pinged && this.serverData.ping != -2L;
+        }
+
+        private boolean isCompatible() {
+            return this.serverData.protocol == SharedConstants.getCurrentVersion().getProtocolVersion();
         }
 
         public void updateServerList() {
@@ -434,7 +449,7 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
             }
 
             this.lastClickTime = Util.getMillis();
-            return false;
+            return true;
         }
 
         public ServerData getServerData() {
@@ -442,7 +457,34 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         }
 
         public Component getNarration() {
-            return Component.translatable("narrator.select", this.serverData.name);
+            MutableComponent mutableComponent = Component.empty();
+            mutableComponent.append((Component)Component.translatable("narrator.select", this.serverData.name));
+            mutableComponent.append(CommonComponents.NARRATION_SEPARATOR);
+            if (!this.isCompatible()) {
+                mutableComponent.append(ServerSelectionList.INCOMPATIBLE_STATUS);
+                mutableComponent.append(CommonComponents.NARRATION_SEPARATOR);
+                mutableComponent.append((Component)Component.translatable("multiplayer.status.version.narration", this.serverData.version));
+                mutableComponent.append(CommonComponents.NARRATION_SEPARATOR);
+                mutableComponent.append((Component)Component.translatable("multiplayer.status.motd.narration", this.serverData.motd));
+            } else if (this.serverData.ping < 0L) {
+                mutableComponent.append(ServerSelectionList.NO_CONNECTION_STATUS);
+            } else if (!this.pingCompleted()) {
+                mutableComponent.append(ServerSelectionList.PINGING_STATUS);
+            } else {
+                mutableComponent.append(ServerSelectionList.ONLINE_STATUS);
+                mutableComponent.append(CommonComponents.NARRATION_SEPARATOR);
+                mutableComponent.append((Component)Component.translatable("multiplayer.status.ping.narration", this.serverData.ping));
+                mutableComponent.append(CommonComponents.NARRATION_SEPARATOR);
+                mutableComponent.append((Component)Component.translatable("multiplayer.status.motd.narration", this.serverData.motd));
+                if (this.serverData.players != null) {
+                    mutableComponent.append(CommonComponents.NARRATION_SEPARATOR);
+                    mutableComponent.append((Component)Component.translatable("multiplayer.status.player_count.narration", this.serverData.players.getNumPlayers(), this.serverData.players.getMaxPlayers()));
+                    mutableComponent.append(CommonComponents.NARRATION_SEPARATOR);
+                    mutableComponent.append(ComponentUtils.formatList(this.serverData.playerList, (Component)Component.literal(", ")));
+                }
+            }
+
+            return mutableComponent;
         }
     }
 
@@ -488,7 +530,11 @@ public class ServerSelectionList extends ObjectSelectionList<Entry> {
         }
 
         public Component getNarration() {
-            return Component.translatable("narrator.select", Component.empty().append(LAN_SERVER_HEADER).append(" ").append(this.serverData.getMotd()));
+            return Component.translatable("narrator.select", this.getServerNarration());
+        }
+
+        public Component getServerNarration() {
+            return Component.empty().append(LAN_SERVER_HEADER).append(CommonComponents.SPACE).append(this.serverData.getMotd());
         }
     }
 }

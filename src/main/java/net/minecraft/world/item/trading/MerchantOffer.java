@@ -79,7 +79,7 @@ public class MerchantOffer {
         int i = this.baseCostA.getCount();
         ItemStack itemStack = this.baseCostA.copy();
         int j = Math.max(0, Mth.floor((float)(i * this.demand) * this.priceMultiplier));
-        itemStack.setCount(Mth.clamp((int)(i + j + this.specialPriceDiff), (int)1, (int)this.baseCostA.getItem().getMaxStackSize()));
+        itemStack.setCount(Mth.clamp(i + j + this.specialPriceDiff, 1, this.baseCostA.getItem().getMaxStackSize()));
         return itemStack;
     }
 

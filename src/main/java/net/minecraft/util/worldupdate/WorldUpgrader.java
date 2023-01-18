@@ -143,7 +143,7 @@ public class WorldUpgrader {
                                     LOGGER.warn((String)"Chunk {} has invalid position {}", (Object)chunkPos, (Object)chunkPos2);
                                 }
 
-                                boolean bl3 = i < SharedConstants.getCurrentVersion().getWorldVersion();
+                                boolean bl3 = i < SharedConstants.getCurrentVersion().getDataVersion().getVersion();
                                 if (this.eraseCache) {
                                     bl3 = bl3 || compoundTag2.contains("Heightmaps");
                                     compoundTag2.remove("Heightmaps");

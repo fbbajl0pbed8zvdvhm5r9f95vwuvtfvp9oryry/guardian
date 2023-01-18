@@ -69,7 +69,7 @@ public class PhantomSpawner implements CustomSpawner {
                                 } while(!difficultyInstance.isHarderThan(randomSource.nextFloat() * 3.0F));
 
                                 ServerStatsCounter serverStatsCounter = ((ServerPlayer)player).getStats();
-                                j = Mth.clamp((int)serverStatsCounter.getValue(Stats.CUSTOM.get(Stats.TIME_SINCE_REST)), (int)1, (int)Integer.MAX_VALUE);
+                                j = Mth.clamp(serverStatsCounter.getValue(Stats.CUSTOM.get(Stats.TIME_SINCE_REST)), 1, Integer.MAX_VALUE);
                                 int k = true;
                             } while(randomSource.nextInt(j) < 72000);
 

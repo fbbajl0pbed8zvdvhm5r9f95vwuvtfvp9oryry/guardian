@@ -76,7 +76,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
         for(int i = 0; i < campfireBlockEntity.items.size(); ++i) {
             if (campfireBlockEntity.cookingProgress[i] > 0) {
                 bl = true;
-                campfireBlockEntity.cookingProgress[i] = Mth.clamp((int)(campfireBlockEntity.cookingProgress[i] - 2), (int)0, (int)campfireBlockEntity.cookingTime[i]);
+                campfireBlockEntity.cookingProgress[i] = Mth.clamp(campfireBlockEntity.cookingProgress[i] - 2, 0, campfireBlockEntity.cookingTime[i]);
             }
         }
 

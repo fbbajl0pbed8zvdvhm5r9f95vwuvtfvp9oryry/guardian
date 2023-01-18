@@ -207,7 +207,7 @@ public class BlendingData {
             d = h;
         }
 
-        m = this.getCellYIndex(Mth.intFloorDiv(k, 8));
+        m = this.getCellYIndex(Mth.floorDiv(k, 8));
         if (m >= 0 && m < ds.length - 1) {
             g = ((double)k + 0.5) % 8.0 / 8.0;
             h = (1.0 - g) / g;

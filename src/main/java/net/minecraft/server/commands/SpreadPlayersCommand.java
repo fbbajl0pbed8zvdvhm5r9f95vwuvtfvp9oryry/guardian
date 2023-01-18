@@ -186,7 +186,7 @@ public class SpreadPlayersCommand {
                 position2 = positions[j++];
             }
 
-            entity.teleportToWithTicket((double)Mth.floor(position2.x) + 0.5, (double)position2.getSpawnY(serverLevel, i), (double)Mth.floor(position2.z) + 0.5);
+            entity.teleportTo(serverLevel, (double)Mth.floor(position2.x) + 0.5, (double)position2.getSpawnY(serverLevel, i), (double)Mth.floor(position2.z) + 0.5, Set.of(), entity.getYRot(), entity.getXRot());
             e = Double.MAX_VALUE;
             Position[] var14 = positions;
             int var15 = positions.length;

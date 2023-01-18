@@ -126,8 +126,8 @@ public abstract class DynamicGraphMinFixedPoint {
 
     private void checkEdge(long l, long m, int i, int j, int k, boolean bl) {
         if (!this.isSource(m)) {
-            i = Mth.clamp((int)i, (int)0, (int)(this.levelCount - 1));
-            j = Mth.clamp((int)j, (int)0, (int)(this.levelCount - 1));
+            i = Mth.clamp(i, 0, this.levelCount - 1);
+            j = Mth.clamp(j, 0, this.levelCount - 1);
             boolean bl3;
             if (k == 255) {
                 bl3 = true;
@@ -140,7 +140,7 @@ public abstract class DynamicGraphMinFixedPoint {
             if (bl) {
                 o = Math.min(k, i);
             } else {
-                o = Mth.clamp((int)this.getComputedLevel(m, l, i), (int)0, (int)(this.levelCount - 1));
+                o = Mth.clamp(this.getComputedLevel(m, l, i), 0, this.levelCount - 1);
             }
 
             int p = this.getKey(j, k);
@@ -160,7 +160,7 @@ public abstract class DynamicGraphMinFixedPoint {
 
     protected final void checkNeighbor(long l, long m, int i, boolean bl) {
         int j = this.computedLevels.get(m) & 255;
-        int k = Mth.clamp((int)this.computeLevelFromNeighbor(l, m, i), (int)0, (int)(this.levelCount - 1));
+        int k = Mth.clamp(this.computeLevelFromNeighbor(l, m, i), 0, this.levelCount - 1);
         if (bl) {
             this.checkEdge(l, m, k, this.getLevel(m), j, true);
         } else {
@@ -168,7 +168,7 @@ public abstract class DynamicGraphMinFixedPoint {
             boolean bl3;
             if (j == 255) {
                 bl3 = true;
-                o = Mth.clamp((int)this.getLevel(m), (int)0, (int)(this.levelCount - 1));
+                o = Mth.clamp(this.getLevel(m), 0, this.levelCount - 1);
             } else {
                 o = j;
                 bl3 = false;
@@ -193,7 +193,7 @@ public abstract class DynamicGraphMinFixedPoint {
                 --i;
                 LongLinkedOpenHashSet longLinkedOpenHashSet = this.queues[this.firstQueuedLevel];
                 long l = longLinkedOpenHashSet.removeFirstLong();
-                int j = Mth.clamp((int)this.getLevel(l), (int)0, (int)(this.levelCount - 1));
+                int j = Mth.clamp(this.getLevel(l), 0, this.levelCount - 1);
                 if (longLinkedOpenHashSet.isEmpty()) {
                     this.checkFirstQueuedLevel(this.levelCount);
                 }

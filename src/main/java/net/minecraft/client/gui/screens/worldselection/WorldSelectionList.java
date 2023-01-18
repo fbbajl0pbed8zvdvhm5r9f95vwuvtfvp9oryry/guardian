@@ -33,7 +33,6 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -201,17 +200,9 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
         return super.getRowWidth() + 50;
     }
 
-    protected boolean isFocused() {
-        return this.screen.getFocused() == this;
-    }
-
     public void setSelected(@Nullable Entry entry) {
         super.setSelected(entry);
         this.screen.updateButtonStatus(entry != null && entry.isSelectable());
-    }
-
-    protected void moveSelection(AbstractSelectionList.SelectionDirection selectionDirection) {
-        this.moveSelection(selectionDirection, Entry::isSelectable);
     }
 
     public Optional<WorldListEntry> getSelectedOpt() {
@@ -343,7 +334,6 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
             Objects.requireNonNull(this.minecraft.font);
             var17.draw(poseStack, component, var10003, (float)(var10004 + 9 + 3), 8421504);
             RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.setShaderTexture(0, this.icon != null ? this.iconLocation : WorldSelectionList.ICON_MISSING);
             RenderSystem.enableBlend();
             GuiComponent.blit(poseStack, k, j, 0.0F, 0.0F, 32, 32, 32, 32);
@@ -352,7 +342,6 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
                 RenderSystem.setShaderTexture(0, WorldSelectionList.ICON_OVERLAY_LOCATION);
                 GuiComponent.fill(poseStack, k, j, k + 32, j + 32, -1601138544);
                 RenderSystem.setShader(GameRenderer::getPositionTexShader);
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 int p = n - k;
                 boolean bl2 = p < 32;
                 int q = bl2 ? 32 : 0;
@@ -400,7 +389,7 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
                     return true;
                 } else {
                     this.lastClickTime = Util.getMillis();
-                    return false;
+                    return true;
                 }
             }
         }

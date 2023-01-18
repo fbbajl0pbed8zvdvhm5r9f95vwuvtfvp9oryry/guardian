@@ -48,6 +48,10 @@ public class LevelLoadingScreen extends Screen {
         return false;
     }
 
+    protected boolean shouldNarrateNavigation() {
+        return false;
+    }
+
     public void removed() {
         this.done = true;
         this.triggerImmediateNarration(true);
@@ -65,7 +69,7 @@ public class LevelLoadingScreen extends Screen {
 
     private String getFormattedProgress() {
         int var10000 = this.progressListener.getProgress();
-        return Mth.clamp((int)var10000, (int)0, (int)100) + "%";
+        return Mth.clamp(var10000, 0, 100) + "%";
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {

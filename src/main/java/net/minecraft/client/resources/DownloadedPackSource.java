@@ -73,7 +73,7 @@ public class DownloadedPackSource implements RepositorySource {
     }
 
     private static Map<String, String> getDownloadHeaders() {
-        return Map.of("X-Minecraft-Username", Minecraft.getInstance().getUser().getName(), "X-Minecraft-UUID", Minecraft.getInstance().getUser().getUuid(), "X-Minecraft-Version", SharedConstants.getCurrentVersion().getName(), "X-Minecraft-Version-ID", SharedConstants.getCurrentVersion().getId(), "X-Minecraft-Pack-Format", String.valueOf(PackType.CLIENT_RESOURCES.getVersion(SharedConstants.getCurrentVersion())), "User-Agent", "Minecraft Java/" + SharedConstants.getCurrentVersion().getName());
+        return Map.of("X-Minecraft-Username", Minecraft.getInstance().getUser().getName(), "X-Minecraft-UUID", Minecraft.getInstance().getUser().getUuid(), "X-Minecraft-Version", SharedConstants.getCurrentVersion().getName(), "X-Minecraft-Version-ID", SharedConstants.getCurrentVersion().getId(), "X-Minecraft-Pack-Format", String.valueOf(SharedConstants.getCurrentVersion().getPackVersion(PackType.CLIENT_RESOURCES)), "User-Agent", "Minecraft Java/" + SharedConstants.getCurrentVersion().getName());
     }
 
     public CompletableFuture<?> downloadAndSelectResourcePack(URL uRL, String string, boolean bl) {
@@ -149,24 +149,22 @@ public class DownloadedPackSource implements RepositorySource {
     public CompletableFuture<Void> clearServerPack() {
         this.downloadLock.lock();
 
-        CompletableFuture var1;
         try {
             if (this.currentDownload != null) {
                 this.currentDownload.cancel(true);
             }
 
             this.currentDownload = null;
-            if (this.serverPack == null) {
-                return CompletableFuture.completedFuture((Object)null);
+            if (this.serverPack != null) {
+                this.serverPack = null;
+                CompletableFuture var1 = Minecraft.getInstance().delayTextureReload();
+                return var1;
             }
-
-            this.serverPack = null;
-            var1 = Minecraft.getInstance().delayTextureReload();
         } finally {
             this.downloadLock.unlock();
         }
 
-        return var1;
+        return CompletableFuture.completedFuture((Object)null);
     }
 
     private boolean checkHash(String string, File file) {

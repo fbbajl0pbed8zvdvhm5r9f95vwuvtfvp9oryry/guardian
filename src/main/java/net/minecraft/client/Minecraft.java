@@ -81,6 +81,7 @@ import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
 import net.minecraft.client.gui.components.toasts.TutorialToast;
 import net.minecraft.client.gui.font.FontManager;
+import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.BanNoticeScreen;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
@@ -286,12 +287,13 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final HotbarManager hotbarManager;
     public final MouseHandler mouseHandler;
     public final KeyboardHandler keyboardHandler;
+    private InputType lastInputType;
     public final File gameDirectory;
     private final String launchedVersion;
     private final String versionType;
     private final Proxy proxy;
     private final LevelStorageSource levelSource;
-    public final FrameTimer frameTimer = new FrameTimer();
+    public final FrameTimer frameTimer;
     private final boolean is64bit;
     private final boolean demo;
     private final boolean allowsMultiplayer;
@@ -320,7 +322,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final PaintingTextureManager paintingTextures;
     private final MobEffectTextureManager mobEffectTextures;
     private final ToastComponent toast;
-    private final Game game;
     private final Tutorial tutorial;
     private final PlayerSocialManager playerSocialManager;
     private final EntityModelSet entityModels;
@@ -394,8 +395,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public Minecraft(GameConfig gameConfig) {
         super("Client");
+        this.lastInputType = InputType.NONE;
+        this.frameTimer = new FrameTimer();
         this.regionalCompliancies = new PeriodicNotificationManager(REGIONAL_COMPLIANCIES, Minecraft::countryEqualsISO3);
-        this.game = new Game(this);
         this.lastNanoTime = Util.getNanos();
         this.fpsString = "";
         this.smartCull = true;
@@ -597,6 +599,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
                 this.setScreen(new TitleScreen(true));
             }, this.multiplayerBan()));
+        } else if (this.options.onboardAccessibility) {
+            this.setScreen(new AccessibilityOnboardingScreen(this.options));
+            this.options.onboardAccessibility = false;
+            this.options.save();
         } else {
             this.setScreen(new TitleScreen(true));
         }
@@ -1120,7 +1126,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.mainRenderTarget.bindWrite(true);
         FogRenderer.setupNoFog();
         this.profiler.push("display");
-        RenderSystem.enableTexture();
         RenderSystem.enableCull();
         this.profiler.pop();
         if (!this.noRender) {
@@ -1486,7 +1491,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         poseStack2.translate(0.0F, 0.0F, -2000.0F);
         RenderSystem.applyModelViewMatrix();
         RenderSystem.lineWidth(1.0F);
-        RenderSystem.disableTexture();
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
         int i = true;
@@ -1543,7 +1547,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         DecimalFormat decimalFormat = new DecimalFormat("##0.00");
         decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
-        RenderSystem.enableTexture();
         String string = ProfileResults.demanglePath(resultField.name);
         String string2 = "";
         if (!"unspecified".equals(string)) {
@@ -2143,7 +2146,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.downloadedPackSource.clearServerPack();
             this.gui.onDisconnected();
             this.isLocalServer = false;
-            this.game.onLeaveGameSession();
         }
 
         this.level = null;
@@ -2406,7 +2408,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         if (languageManager != null) {
             systemReport.setDetail("Current Language", () -> {
-                return languageManager.getSelected().toString();
+                return languageManager.getSelected();
             });
         }
 
@@ -2788,10 +2790,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.profiler;
     }
 
-    public Game getGame() {
-        return this.game;
-    }
-
     @Nullable
     public StoringChunkProgressListener getProgressListener() {
         return (StoringChunkProgressListener)this.progressListener.get();
@@ -2845,6 +2843,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     public SignatureValidator getServiceSignatureValidator() {
         return this.serviceSignatureValidator;
+    }
+
+    public InputType getLastInputType() {
+        return this.lastInputType;
+    }
+
+    public void setLastInputType(InputType inputType) {
+        this.lastInputType = inputType;
     }
 
     public GameNarrator getNarrator() {

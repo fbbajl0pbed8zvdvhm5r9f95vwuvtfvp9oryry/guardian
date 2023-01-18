@@ -27,9 +27,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.events.ContainerEventHandler;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -132,10 +135,27 @@ public class PackSelectionScreen extends Screen {
 
     private void updateList(TransferableSelectionList transferableSelectionList, Stream<PackSelectionModel.Entry> stream) {
         transferableSelectionList.children().clear();
+        TransferableSelectionList.PackEntry packEntry = (TransferableSelectionList.PackEntry)transferableSelectionList.getSelected();
+        String string = packEntry == null ? "" : packEntry.getPackId();
         transferableSelectionList.setSelected((AbstractSelectionList.Entry)null);
         stream.forEach((entry) -> {
-            transferableSelectionList.children().add(new TransferableSelectionList.PackEntry(this.minecraft, transferableSelectionList, this, entry));
+            TransferableSelectionList.PackEntry packEntry = new TransferableSelectionList.PackEntry(this.minecraft, transferableSelectionList, entry);
+            transferableSelectionList.children().add(packEntry);
+            if (entry.getId().equals(string)) {
+                transferableSelectionList.setSelected(packEntry);
+            }
+
         });
+    }
+
+    public void updateFocus(PackSelectionModel.Entry entry, TransferableSelectionList transferableSelectionList) {
+        TransferableSelectionList transferableSelectionList2 = this.selectedPackList == transferableSelectionList ? this.availablePackList : this.selectedPackList;
+        this.changeFocus(ComponentPath.path((GuiEventListener)transferableSelectionList2.getFirstElement(), (ContainerEventHandler[])(transferableSelectionList2, this)));
+    }
+
+    public void clearSelected() {
+        this.selectedPackList.setSelected((AbstractSelectionList.Entry)null);
+        this.availablePackList.setSelected((AbstractSelectionList.Entry)null);
     }
 
     private void reload() {
@@ -146,7 +166,7 @@ public class PackSelectionScreen extends Screen {
     }
 
     public void render(PoseStack poseStack, int i, int j, float f) {
-        this.renderDirtBackground(0);
+        this.renderDirtBackground(poseStack);
         this.availablePackList.render(poseStack, i, j, f);
         this.selectedPackList.render(poseStack, i, j, f);
         drawCenteredString(poseStack, this.font, this.title, this.width / 2, 8, 16777215);

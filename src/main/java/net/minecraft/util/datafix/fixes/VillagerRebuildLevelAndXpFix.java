@@ -17,7 +17,7 @@ public class VillagerRebuildLevelAndXpFix extends DataFix {
     private static final int[] LEVEL_XP_THRESHOLDS = new int[]{0, 10, 50, 100, 150};
 
     public static int getMinXpPerLevel(int i) {
-        return LEVEL_XP_THRESHOLDS[Mth.clamp((int)(i - 1), (int)0, (int)(LEVEL_XP_THRESHOLDS.length - 1))];
+        return LEVEL_XP_THRESHOLDS[Mth.clamp(i - 1, 0, LEVEL_XP_THRESHOLDS.length - 1)];
     }
 
     public VillagerRebuildLevelAndXpFix(Schema schema, boolean bl) {
@@ -43,7 +43,7 @@ public class VillagerRebuildLevelAndXpFix extends DataFix {
                     }).map((typed) -> {
                         return typed.getAllTyped(opticFinder4).size();
                     }).orElse(0);
-                    i = Mth.clamp((int)(j / 2), (int)1, (int)5);
+                    i = Mth.clamp(j / 2, 1, 5);
                     if (i > 1) {
                         typed2 = addLevel(typedx, i);
                     }

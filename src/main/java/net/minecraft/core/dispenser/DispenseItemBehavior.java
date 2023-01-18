@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockSource;
@@ -204,12 +205,15 @@ public interface DispenseItemBehavior {
             public ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
                 Direction direction = (Direction)blockSource.getBlockState().getValue(DispenserBlock.FACING);
                 BlockPos blockPos = blockSource.getPos().relative(direction);
-                Level level = blockSource.getLevel();
-                ArmorStand armorStand = new ArmorStand(level, (double)blockPos.getX() + 0.5, (double)blockPos.getY(), (double)blockPos.getZ() + 0.5);
-                EntityType.updateCustomEntityTag(level, (Player)null, armorStand, itemStack.getTag());
-                armorStand.setYRot(direction.toYRot());
-                level.addFreshEntity(armorStand);
-                itemStack.shrink(1);
+                ServerLevel serverLevel = blockSource.getLevel();
+                Consumer<ArmorStand> consumer = EntityType.appendDefaultStackConfig((armorStandx) -> {
+                    armorStandx.setYRot(direction.toYRot());
+                }, serverLevel, itemStack, (Player)null);
+                ArmorStand armorStand = (ArmorStand)EntityType.ARMOR_STAND.spawn(serverLevel, itemStack.getTag(), consumer, blockPos, MobSpawnType.DISPENSER, false, false);
+                if (armorStand != null) {
+                    itemStack.shrink(1);
+                }
+
                 return itemStack;
             }
         });

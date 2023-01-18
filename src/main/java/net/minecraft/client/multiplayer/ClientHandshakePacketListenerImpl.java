@@ -139,8 +139,8 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
 
     }
 
-    public Connection getConnection() {
-        return this.connection;
+    public boolean isAcceptingMessages() {
+        return this.connection.isConnected();
     }
 
     public void handleDisconnect(ClientboundLoginDisconnectPacket clientboundLoginDisconnectPacket) {

@@ -17,12 +17,11 @@ import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
-import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.chat.ChatTrustLevel;
 import net.minecraft.client.multiplayer.chat.LoggedChatMessage;
@@ -204,36 +203,29 @@ public class ChatSelectionScreen extends Screen {
             }
         }
 
-        protected void moveSelection(AbstractSelectionList.SelectionDirection selectionDirection) {
-            if (!this.moveSelectableSelection(selectionDirection) && selectionDirection == AbstractSelectionList.SelectionDirection.UP) {
-                ChatSelectionScreen.this.onReachedScrollTop();
-                this.moveSelectableSelection(selectionDirection);
-            }
-
+        @Nullable
+        protected Entry nextEntry(ScreenDirection screenDirection) {
+            return (Entry)this.nextEntry(screenDirection, Entry::canSelect);
         }
 
-        private boolean moveSelectableSelection(AbstractSelectionList.SelectionDirection selectionDirection) {
-            return this.moveSelection(selectionDirection, Entry::canSelect);
+        public void setSelected(@Nullable Entry entry) {
+            super.setSelected(entry);
+            Entry entry2 = this.nextEntry(ScreenDirection.UP);
+            if (entry2 == null) {
+                ChatSelectionScreen.this.onReachedScrollTop();
+            }
+
         }
 
         public boolean keyPressed(int i, int j, int k) {
             Entry entry = (Entry)this.getSelected();
-            if (entry != null && entry.keyPressed(i, j, k)) {
-                return true;
-            } else {
-                this.setFocused((GuiEventListener)null);
-                return super.keyPressed(i, j, k);
-            }
+            return entry != null && entry.keyPressed(i, j, k) ? true : super.keyPressed(i, j, k);
         }
 
         public int getFooterTop() {
             int var10000 = this.y1;
             Objects.requireNonNull(ChatSelectionScreen.this.font);
             return var10000 + 9;
-        }
-
-        protected boolean isFocused() {
-            return ChatSelectionScreen.this.getFocused() == this;
         }
 
         @Environment(EnvType.CLIENT)
@@ -326,7 +318,7 @@ public class ChatSelectionScreen extends Screen {
 
             public boolean mouseClicked(double d, double e, int i) {
                 if (i == 0) {
-                    ChatSelectionList.this.setSelected((AbstractSelectionList.Entry)null);
+                    ChatSelectionList.this.setSelected((Entry)null);
                     return this.toggleReport();
                 } else {
                     return false;

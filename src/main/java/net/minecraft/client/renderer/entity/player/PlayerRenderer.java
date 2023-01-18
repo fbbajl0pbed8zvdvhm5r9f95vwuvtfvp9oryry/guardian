@@ -25,6 +25,7 @@ import net.minecraft.client.renderer.entity.layers.ParrotOnShoulderLayer;
 import net.minecraft.client.renderer.entity.layers.PlayerItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.SpinAttackEffectLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -153,7 +154,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             Objective objective = scoreboard.getDisplayObjective(2);
             if (objective != null) {
                 Score score = scoreboard.getOrCreatePlayerScore(abstractClientPlayer.getScoreboardName(), objective);
-                super.renderNameTag(abstractClientPlayer, Component.literal(Integer.toString(score.getScore())).append(" ").append(objective.getDisplayName()), poseStack, multiBufferSource, i);
+                super.renderNameTag(abstractClientPlayer, Component.literal(Integer.toString(score.getScore())).append(CommonComponents.SPACE).append(objective.getDisplayName()), poseStack, multiBufferSource, i);
                 Objects.requireNonNull(this.getFont());
                 poseStack.translate(0.0F, 9.0F * 1.15F * 0.025F, 0.0F);
             }

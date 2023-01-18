@@ -355,7 +355,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
 
         if (bl) {
             ++this.timeSinceSting;
-            if (this.timeSinceSting % 5 == 0 && this.random.nextInt(Mth.clamp((int)(1200 - this.timeSinceSting), (int)1, (int)1200)) == 0) {
+            if (this.timeSinceSting % 5 == 0 && this.random.nextInt(Mth.clamp(1200 - this.timeSinceSting, 1, 1200)) == 0) {
                 this.hurt(DamageSource.GENERIC, this.getHealth());
             }
         }

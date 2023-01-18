@@ -75,7 +75,7 @@ public class ConfirmScreen extends Screen {
         int i = (this.height - this.messageHeight()) / 2;
         int var10000 = i - 20;
         Objects.requireNonNull(this.font);
-        return Mth.clamp((int)(var10000 - 9), (int)10, (int)80);
+        return Mth.clamp(var10000 - 9, 10, 80);
     }
 
     private int messageTop() {

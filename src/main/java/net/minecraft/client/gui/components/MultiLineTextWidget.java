@@ -14,7 +14,7 @@ public class MultiLineTextWidget extends AbstractWidget {
     private final int lineHeight;
     private final boolean centered;
 
-    private MultiLineTextWidget(MultiLineLabel multiLineLabel, Font font, Component component, boolean bl) {
+    protected MultiLineTextWidget(MultiLineLabel multiLineLabel, Font font, Component component, boolean bl) {
         int var10003 = multiLineLabel.getWidth();
         int var10004 = multiLineLabel.getLineCount();
         Objects.requireNonNull(font);

@@ -27,7 +27,7 @@ public class MatrixUtil {
     private static Pair<Float, Float> approxGivensQuat(float f, float g, float h) {
         float i = 2.0F * (f - h);
         if (G * g * g < i * i) {
-            float k = Mth.fastInvSqrt(g * g + i * i);
+            float k = Mth.invSqrt(g * g + i * i);
             return Pair.of(k * g, k * i);
         } else {
             return Pair.of(SS, CS);
@@ -45,7 +45,7 @@ public class MatrixUtil {
             j = l;
         }
 
-        l = Mth.fastInvSqrt(j * j + i * i);
+        l = Mth.invSqrt(j * j + i * i);
         j *= l;
         i *= l;
         return Pair.of(i, j);

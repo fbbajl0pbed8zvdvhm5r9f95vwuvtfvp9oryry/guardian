@@ -1,0 +1,119 @@
+package net.minecraft.client.gui.layouts;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Consumer;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.util.Mth;
+
+@Environment(EnvType.CLIENT)
+public class FrameLayout extends AbstractLayout {
+    private final List<ChildContainer> children;
+    private int minWidth;
+    private int minHeight;
+    private final LayoutSettings defaultChildLayoutSettings;
+
+    public static FrameLayout withMinDimensions(int i, int j) {
+        return (new FrameLayout(0, 0, 0, 0)).setMinDimensions(i, j);
+    }
+
+    public FrameLayout() {
+        this(0, 0, 0, 0);
+    }
+
+    public FrameLayout(int i, int j, int k, int l) {
+        super(i, j, k, l);
+        this.children = new ArrayList();
+        this.defaultChildLayoutSettings = LayoutSettings.defaults().align(0.5F, 0.5F);
+    }
+
+    public FrameLayout setMinDimensions(int i, int j) {
+        return this.setMinWidth(i).setMinHeight(j);
+    }
+
+    public FrameLayout setMinHeight(int i) {
+        this.minHeight = i;
+        return this;
+    }
+
+    public FrameLayout setMinWidth(int i) {
+        this.minWidth = i;
+        return this;
+    }
+
+    public LayoutSettings newChildLayoutSettings() {
+        return this.defaultChildLayoutSettings.copy();
+    }
+
+    public LayoutSettings defaultChildLayoutSetting() {
+        return this.defaultChildLayoutSettings;
+    }
+
+    public void arrangeElements() {
+        super.arrangeElements();
+        int i = this.minWidth;
+        int j = this.minHeight;
+
+        Iterator var3;
+        ChildContainer childContainer2;
+        for(var3 = this.children.iterator(); var3.hasNext(); j = Math.max(j, childContainer2.getHeight())) {
+            childContainer2 = (ChildContainer)var3.next();
+            i = Math.max(i, childContainer2.getWidth());
+        }
+
+        var3 = this.children.iterator();
+
+        while(var3.hasNext()) {
+            childContainer2 = (ChildContainer)var3.next();
+            childContainer2.setX(this.getX(), i);
+            childContainer2.setY(this.getY(), j);
+        }
+
+        this.width = i;
+        this.height = j;
+    }
+
+    public <T extends LayoutElement> T addChild(T layoutElement) {
+        return this.addChild(layoutElement, this.newChildLayoutSettings());
+    }
+
+    public <T extends LayoutElement> T addChild(T layoutElement, LayoutSettings layoutSettings) {
+        this.children.add(new ChildContainer(layoutElement, layoutSettings));
+        return layoutElement;
+    }
+
+    protected void visitChildren(Consumer<LayoutElement> consumer) {
+        this.children.forEach((childContainer) -> {
+            consumer.accept(childContainer.child);
+        });
+    }
+
+    public static void centerInRectangle(LayoutElement layoutElement, int i, int j, int k, int l) {
+        alignInRectangle(layoutElement, i, j, k, l, 0.5F, 0.5F);
+    }
+
+    public static void alignInRectangle(LayoutElement layoutElement, int i, int j, int k, int l, float f, float g) {
+        int var10002 = layoutElement.getWidth();
+        Objects.requireNonNull(layoutElement);
+        alignInDimension(i, k, var10002, layoutElement::setX, f);
+        var10002 = layoutElement.getHeight();
+        Objects.requireNonNull(layoutElement);
+        alignInDimension(j, l, var10002, layoutElement::setY, g);
+    }
+
+    public static void alignInDimension(int i, int j, int k, Consumer<Integer> consumer, float f) {
+        int l = (int)Mth.lerp(f, 0.0F, (float)(j - k));
+        consumer.accept(i + l);
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static class ChildContainer extends AbstractLayout.AbstractChildWrapper {
+        protected ChildContainer(LayoutElement layoutElement, LayoutSettings layoutSettings) {
+            super(layoutElement, layoutSettings);
+        }
+    }
+}
+

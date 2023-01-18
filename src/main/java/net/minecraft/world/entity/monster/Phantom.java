@@ -80,7 +80,7 @@ public class Phantom extends FlyingMob implements Enemy {
     }
 
     public void setPhantomSize(int i) {
-        this.entityData.set(ID_SIZE, Mth.clamp((int)i, (int)0, (int)64));
+        this.entityData.set(ID_SIZE, Mth.clamp(i, 0, 64));
     }
 
     private void updatePhantomSizeInfo() {

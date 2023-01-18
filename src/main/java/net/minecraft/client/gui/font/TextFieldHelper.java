@@ -109,7 +109,7 @@ public class TextFieldHelper {
     }
 
     private int clampToMsgLength(int i) {
-        return Mth.clamp((int)i, (int)0, (int)((String)this.getMessageFn.get()).length());
+        return Mth.clamp(i, 0, ((String)this.getMessageFn.get()).length());
     }
 
     private void insertText(String string, String string2) {
@@ -117,7 +117,7 @@ public class TextFieldHelper {
             string = this.deleteSelection(string);
         }
 
-        this.cursorPos = Mth.clamp((int)this.cursorPos, (int)0, (int)string.length());
+        this.cursorPos = Mth.clamp(this.cursorPos, 0, string.length());
         String string3 = (new StringBuilder(string)).insert(this.cursorPos, string2).toString();
         if (this.stringValidator.test(string3)) {
             this.setMessageFn.accept(string3);
@@ -283,8 +283,8 @@ public class TextFieldHelper {
 
     public void setSelectionRange(int i, int j) {
         int k = ((String)this.getMessageFn.get()).length();
-        this.cursorPos = Mth.clamp((int)i, (int)0, (int)k);
-        this.selectionPos = Mth.clamp((int)j, (int)0, (int)k);
+        this.cursorPos = Mth.clamp(i, 0, k);
+        this.selectionPos = Mth.clamp(j, 0, k);
     }
 
     public boolean isSelecting() {

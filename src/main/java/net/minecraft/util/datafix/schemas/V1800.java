@@ -12,15 +12,11 @@ public class V1800 extends NamespacedSchema {
         super(i, schema);
     }
 
-    protected static void registerMob(Schema schema, Map<String, Supplier<TypeTemplate>> map, String string) {
-        schema.register(map, string, () -> {
-            return V100.equipment(schema);
-        });
-    }
-
     public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
-        registerMob(schema, map, "minecraft:panda");
+        schema.register(map, "minecraft:panda", () -> {
+            return V100.equipment(schema);
+        });
         schema.register(map, "minecraft:pillager", (string) -> {
             return DSL.optionalFields("Inventory", DSL.list(References.ITEM_STACK.in(schema)), V100.equipment(schema));
         });

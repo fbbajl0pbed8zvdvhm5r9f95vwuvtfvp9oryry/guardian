@@ -125,7 +125,7 @@ public class CommandSuggestions {
                     suggestion = (Suggestion)var4.next();
                 }
 
-                int j = Mth.clamp((int)this.input.getScreenX(suggestions.getRange().getStart()), (int)0, (int)(this.input.getScreenX(0) + this.input.getInnerWidth() - i));
+                int j = Mth.clamp(this.input.getScreenX(suggestions.getRange().getStart()), 0, this.input.getScreenX(0) + this.input.getInnerWidth() - i);
                 int k = this.anchorToBottom ? this.screen.height - 12 : 72;
                 this.suggestions = new SuggestionsList(j, k, i, this.sortSuggestions(suggestions), bl);
             }
@@ -280,7 +280,7 @@ public class CommandSuggestions {
 
         if (!list.isEmpty()) {
             this.commandUsage.addAll(list);
-            this.commandUsagePosition = Mth.clamp((int)this.input.getScreenX(suggestionContext.startPos), (int)0, (int)(this.input.getScreenX(0) + this.input.getInnerWidth() - i));
+            this.commandUsagePosition = Mth.clamp(this.input.getScreenX(suggestionContext.startPos), 0, this.input.getScreenX(0) + this.input.getInnerWidth() - i);
             this.commandUsageWidth = i;
         }
 
@@ -474,7 +474,7 @@ public class CommandSuggestions {
             int i = (int)(CommandSuggestions.this.minecraft.mouseHandler.xpos() * (double)CommandSuggestions.this.minecraft.getWindow().getGuiScaledWidth() / (double)CommandSuggestions.this.minecraft.getWindow().getScreenWidth());
             int j = (int)(CommandSuggestions.this.minecraft.mouseHandler.ypos() * (double)CommandSuggestions.this.minecraft.getWindow().getGuiScaledHeight() / (double)CommandSuggestions.this.minecraft.getWindow().getScreenHeight());
             if (this.rect.contains(i, j)) {
-                this.offset = Mth.clamp((int)((int)((double)this.offset - d)), (int)0, (int)Math.max(this.suggestionList.size() - CommandSuggestions.this.suggestionLineLimit, 0));
+                this.offset = Mth.clamp((int)((double)this.offset - d), 0, Math.max(this.suggestionList.size() - CommandSuggestions.this.suggestionLineLimit, 0));
                 return true;
             } else {
                 return false;
@@ -510,9 +510,9 @@ public class CommandSuggestions {
             int j = this.offset;
             int k = this.offset + CommandSuggestions.this.suggestionLineLimit - 1;
             if (this.current < j) {
-                this.offset = Mth.clamp((int)this.current, (int)0, (int)Math.max(this.suggestionList.size() - CommandSuggestions.this.suggestionLineLimit, 0));
+                this.offset = Mth.clamp(this.current, 0, Math.max(this.suggestionList.size() - CommandSuggestions.this.suggestionLineLimit, 0));
             } else if (this.current > k) {
-                this.offset = Mth.clamp((int)(this.current + CommandSuggestions.this.lineStartOffset - CommandSuggestions.this.suggestionLineLimit), (int)0, (int)Math.max(this.suggestionList.size() - CommandSuggestions.this.suggestionLineLimit, 0));
+                this.offset = Mth.clamp(this.current + CommandSuggestions.this.lineStartOffset - CommandSuggestions.this.suggestionLineLimit, 0, Math.max(this.suggestionList.size() - CommandSuggestions.this.suggestionLineLimit, 0));
             }
 
         }

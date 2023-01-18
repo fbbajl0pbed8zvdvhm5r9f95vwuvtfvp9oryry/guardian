@@ -12,7 +12,6 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.network.chat.CommonComponents;
@@ -28,9 +27,11 @@ import org.slf4j.Logger;
 public class RealmsSelectFileToUploadScreen extends RealmsScreen {
     private static final Logger LOGGER = LogUtils.getLogger();
     static final Component WORLD_TEXT = Component.translatable("selectWorld.world");
-    static final Component HARDCORE_TEXT;
-    static final Component CHEATS_TEXT;
-    private static final DateFormat DATE_FORMAT;
+    static final Component HARDCORE_TEXT = Component.translatable("mco.upload.hardcore").withStyle((style) -> {
+        return style.withColor(-65536);
+    });
+    static final Component CHEATS_TEXT = Component.translatable("selectWorld.cheats");
+    private static final DateFormat DATE_FORMAT = new SimpleDateFormat();
     private final RealmsResetWorldScreen lastScreen;
     private final long worldId;
     private final int slotId;
@@ -124,12 +125,6 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
         return DATE_FORMAT.format(new Date(levelSummary.getLastPlayed()));
     }
 
-    static {
-        HARDCORE_TEXT = Component.translatable("mco.upload.hardcore").withStyle(ChatFormatting.DARK_RED);
-        CHEATS_TEXT = Component.translatable("selectWorld.cheats");
-        DATE_FORMAT = new SimpleDateFormat();
-    }
-
     @Environment(EnvType.CLIENT)
     private class WorldSelectionList extends RealmsObjectSelectionList<Entry> {
         public WorldSelectionList() {
@@ -142,10 +137,6 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
 
         public int getMaxPosition() {
             return RealmsSelectFileToUploadScreen.this.levelList.size() * 36;
-        }
-
-        public boolean isFocused() {
-            return RealmsSelectFileToUploadScreen.this.getFocused() == this;
         }
 
         public void renderBackground(PoseStack poseStack) {

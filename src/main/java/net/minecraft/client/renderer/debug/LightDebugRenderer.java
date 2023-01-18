@@ -28,7 +28,6 @@ public class LightDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         Level level = this.minecraft.level;
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
-        RenderSystem.disableTexture();
         BlockPos blockPos = new BlockPos(d, e, f);
         LongSet longSet = new LongOpenHashSet();
         Iterator var12 = BlockPos.betweenClosed(blockPos.offset(-10, -10, -10), blockPos.offset(10, 10, 10)).iterator();
@@ -48,7 +47,6 @@ public class LightDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             }
         }
 
-        RenderSystem.enableTexture();
     }
 }
 

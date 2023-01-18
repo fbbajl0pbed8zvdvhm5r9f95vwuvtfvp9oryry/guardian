@@ -232,23 +232,23 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
 
     private BlockPathTypes getCachedBlockPathType(int i, int j, int k) {
         return (BlockPathTypes)this.pathTypeByPosCache.computeIfAbsent(BlockPos.asLong(i, j, k), (l) -> {
-            return this.getBlockPathType(this.level, i, j, k, this.mob, this.entityWidth, this.entityHeight, this.entityDepth, this.canOpenDoors(), this.canPassDoors());
+            return this.getBlockPathType(this.level, i, j, k, this.mob);
         });
     }
 
-    public BlockPathTypes getBlockPathType(BlockGetter blockGetter, int i, int j, int k, Mob mob, int l, int m, int n, boolean bl, boolean bl2) {
+    public BlockPathTypes getBlockPathType(BlockGetter blockGetter, int i, int j, int k, Mob mob) {
         EnumSet<BlockPathTypes> enumSet = EnumSet.noneOf(BlockPathTypes.class);
         BlockPathTypes blockPathTypes = BlockPathTypes.BLOCKED;
         BlockPos blockPos = mob.blockPosition();
-        blockPathTypes = super.getBlockPathTypes(blockGetter, i, j, k, l, m, n, bl, bl2, enumSet, blockPathTypes, blockPos);
+        blockPathTypes = super.getBlockPathTypes(blockGetter, i, j, k, enumSet, blockPathTypes, blockPos);
         if (enumSet.contains(BlockPathTypes.FENCE)) {
             return BlockPathTypes.FENCE;
         } else {
             BlockPathTypes blockPathTypes2 = BlockPathTypes.BLOCKED;
-            Iterator var15 = enumSet.iterator();
+            Iterator var10 = enumSet.iterator();
 
-            while(var15.hasNext()) {
-                BlockPathTypes blockPathTypes3 = (BlockPathTypes)var15.next();
+            while(var10.hasNext()) {
+                BlockPathTypes blockPathTypes3 = (BlockPathTypes)var10.next();
                 if (mob.getPathfindingMalus(blockPathTypes3) < 0.0F) {
                     return blockPathTypes3;
                 }
@@ -272,9 +272,7 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
         if (blockPathTypes == BlockPathTypes.OPEN && j >= blockGetter.getMinBuildHeight() + 1) {
             BlockPathTypes blockPathTypes2 = getBlockPathTypeRaw(blockGetter, mutableBlockPos.set(i, j - 1, k));
             if (blockPathTypes2 != BlockPathTypes.DAMAGE_FIRE && blockPathTypes2 != BlockPathTypes.LAVA) {
-                if (blockPathTypes2 == BlockPathTypes.DAMAGE_CACTUS) {
-                    blockPathTypes = BlockPathTypes.DAMAGE_CACTUS;
-                } else if (blockPathTypes2 == BlockPathTypes.DAMAGE_OTHER) {
+                if (blockPathTypes2 == BlockPathTypes.DAMAGE_OTHER) {
                     blockPathTypes = BlockPathTypes.DAMAGE_OTHER;
                 } else if (blockPathTypes2 == BlockPathTypes.COCOA) {
                     blockPathTypes = BlockPathTypes.COCOA;

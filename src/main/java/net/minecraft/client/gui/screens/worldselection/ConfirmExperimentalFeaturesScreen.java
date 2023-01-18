@@ -52,7 +52,7 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
         int i = (this.height - this.messageHeight()) / 2;
         int var10000 = i - 20;
         Objects.requireNonNull(this.font);
-        return Mth.clamp((int)(var10000 - 9), (int)10, (int)80);
+        return Mth.clamp(var10000 - 9, 10, 80);
     }
 
     protected void init() {
@@ -133,10 +133,6 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
 
             public int getRowWidth() {
                 return this.width * 3 / 4;
-            }
-
-            public boolean isFocused() {
-                return DetailsScreen.this.getFocused() == this;
             }
         }
 

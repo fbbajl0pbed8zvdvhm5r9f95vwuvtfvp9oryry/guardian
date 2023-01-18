@@ -27,7 +27,7 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrb> {
     }
 
     protected int getBlockLightLevel(ExperienceOrb experienceOrb, BlockPos blockPos) {
-        return Mth.clamp((int)(super.getBlockLightLevel(experienceOrb, blockPos) + 7), (int)0, (int)15);
+        return Mth.clamp(super.getBlockLightLevel(experienceOrb, blockPos) + 7, 0, 15);
     }
 
     public void render(ExperienceOrb experienceOrb, float f, float g, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {

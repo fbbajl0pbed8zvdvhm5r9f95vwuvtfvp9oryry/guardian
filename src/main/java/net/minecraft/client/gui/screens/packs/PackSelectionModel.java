@@ -134,6 +134,10 @@ public class PackSelectionModel {
             return this.pack.getCompatibility();
         }
 
+        public String getId() {
+            return this.pack.getId();
+        }
+
         public Component getTitle() {
             return this.pack.getTitle();
         }
@@ -194,6 +198,8 @@ public class PackSelectionModel {
         ResourceLocation getIconTexture();
 
         PackCompatibility getCompatibility();
+
+        String getId();
 
         Component getTitle();
 

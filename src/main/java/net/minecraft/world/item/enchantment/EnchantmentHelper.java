@@ -48,7 +48,7 @@ public class EnchantmentHelper {
     }
 
     public static int getEnchantmentLevel(CompoundTag compoundTag) {
-        return Mth.clamp((int)compoundTag.getInt("lvl"), (int)0, (int)255);
+        return Mth.clamp(compoundTag.getInt("lvl"), 0, 255);
     }
 
     @Nullable
@@ -360,7 +360,7 @@ public class EnchantmentHelper {
         } else {
             i += 1 + randomSource.nextInt(j / 4 + 1) + randomSource.nextInt(j / 4 + 1);
             float f = (randomSource.nextFloat() + randomSource.nextFloat() - 1.0F) * 0.15F;
-            i = Mth.clamp((int)Math.round((float)i + (float)i * f), (int)1, (int)Integer.MAX_VALUE);
+            i = Mth.clamp(Math.round((float)i + (float)i * f), 1, Integer.MAX_VALUE);
             List<EnchantmentInstance> list2 = getAvailableEnchantmentResults(i, itemStack, bl);
             if (!list2.isEmpty()) {
                 Optional var10000 = WeightedRandom.getRandomItem(randomSource, list2);

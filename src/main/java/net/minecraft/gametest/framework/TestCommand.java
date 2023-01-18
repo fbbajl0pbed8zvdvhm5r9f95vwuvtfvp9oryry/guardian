@@ -227,7 +227,7 @@ public class TestCommand {
         ServerLevel serverLevel = commandSourceStack.getLevel();
         GameTestRunner.clearMarkers(serverLevel);
         BlockPos blockPos = new BlockPos(commandSourceStack.getPosition().x, (double)commandSourceStack.getLevel().getHeightmapPos(Heightmap.Types.WORLD_SURFACE, new BlockPos(commandSourceStack.getPosition())).getY(), commandSourceStack.getPosition().z);
-        GameTestRunner.clearAllTests(serverLevel, blockPos, GameTestTicker.SINGLETON, Mth.clamp((int)i, (int)0, (int)1024));
+        GameTestRunner.clearAllTests(serverLevel, blockPos, GameTestTicker.SINGLETON, Mth.clamp(i, 0, 1024));
         return 1;
     }
 

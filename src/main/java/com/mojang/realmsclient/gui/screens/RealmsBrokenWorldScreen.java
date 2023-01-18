@@ -70,7 +70,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
     }
 
     public Component getNarrationMessage() {
-        return ComponentUtils.formatList((Collection)Stream.concat(Stream.of(this.title), Stream.of(this.message)).collect(Collectors.toList()), (Component)Component.literal(" "));
+        return ComponentUtils.formatList((Collection)Stream.concat(Stream.of(this.title), Stream.of(this.message)).collect(Collectors.toList()), CommonComponents.SPACE);
     }
 
     private void addButtons() {
@@ -278,6 +278,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
 
         GuiComponent.blit(poseStack, i, j, 0.0F, 0.0F, 80, 80, 80, 80);
         drawCenteredString(poseStack, this.font, string, i + 40, j + 66, 16777215);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 }
 

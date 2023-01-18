@@ -132,7 +132,7 @@ public class MapDecoration {
         }
 
         public static Type byIcon(byte b) {
-            return values()[Mth.clamp((int)b, (int)0, (int)(values().length - 1))];
+            return values()[Mth.clamp(b, 0, values().length - 1)];
         }
 
         public boolean shouldTrackCount() {

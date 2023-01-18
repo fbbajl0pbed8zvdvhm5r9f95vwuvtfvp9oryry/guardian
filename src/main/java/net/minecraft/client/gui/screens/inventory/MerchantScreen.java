@@ -99,7 +99,6 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
 
     protected void renderBg(PoseStack poseStack, float f, int i, int j) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
         int k = (this.width - this.imageWidth) / 2;
         int l = (this.height - this.imageHeight) / 2;
@@ -114,7 +113,6 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             MerchantOffer merchantOffer = (MerchantOffer)merchantOffers.get(m);
             if (merchantOffer.isOutOfStock()) {
                 RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 blit(poseStack, this.leftPos + 83 + 99, this.topPos + 35, this.getBlitOffset(), 311.0F, 0.0F, 28, 21, 512, 256);
             }
         }
@@ -271,7 +269,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         int i = ((MerchantMenu)this.menu).getOffers().size();
         if (this.canScroll(i)) {
             int j = i - 7;
-            this.scrollOff = Mth.clamp((int)((int)((double)this.scrollOff - f)), (int)0, (int)j);
+            this.scrollOff = Mth.clamp((int)((double)this.scrollOff - f), 0, j);
         }
 
         return true;
@@ -285,7 +283,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             int m = j - 7;
             float h = ((float)e - (float)k - 13.5F) / ((float)(l - k) - 27.0F);
             h = h * (float)m + 0.5F;
-            this.scrollOff = Mth.clamp((int)((int)h), (int)0, (int)m);
+            this.scrollOff = Mth.clamp((int)h, 0, m);
             return true;
         } else {
             return super.mouseDragged(d, e, i, f, g);

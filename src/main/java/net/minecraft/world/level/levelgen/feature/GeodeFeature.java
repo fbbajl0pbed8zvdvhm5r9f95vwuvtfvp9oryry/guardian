@@ -151,12 +151,12 @@ public class GeodeFeature extends Feature<GeodeConfiguration> {
 
                     Iterator var40;
                     Pair pair;
-                    for(var40 = list.iterator(); var40.hasNext(); u += Mth.fastInvSqrt(blockPos3.distSqr((Vec3i)pair.getFirst()) + (double)(Integer)pair.getSecond()) + t) {
+                    for(var40 = list.iterator(); var40.hasNext(); u += Mth.invSqrt(blockPos3.distSqr((Vec3i)pair.getFirst()) + (double)(Integer)pair.getSecond()) + t) {
                         pair = (Pair)var40.next();
                     }
 
                     BlockPos blockPos4;
-                    for(var40 = list2.iterator(); var40.hasNext(); v += Mth.fastInvSqrt(blockPos3.distSqr(blockPos4) + (double)geodeCrackSettings.crackPointOffset) + t) {
+                    for(var40 = list2.iterator(); var40.hasNext(); v += Mth.invSqrt(blockPos3.distSqr(blockPos4) + (double)geodeCrackSettings.crackPointOffset) + t) {
                         blockPos4 = (BlockPos)var40.next();
                     }
                 } while(u < h);

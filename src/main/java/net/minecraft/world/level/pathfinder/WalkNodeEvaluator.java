@@ -336,21 +336,20 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         }));
     }
 
-    public BlockPathTypes getBlockPathType(BlockGetter blockGetter, int i, int j, int k, Mob mob, int l, int m, int n, boolean bl, boolean bl2) {
+    public BlockPathTypes getBlockPathType(BlockGetter blockGetter, int i, int j, int k, Mob mob) {
         EnumSet<BlockPathTypes> enumSet = EnumSet.noneOf(BlockPathTypes.class);
         BlockPathTypes blockPathTypes = BlockPathTypes.BLOCKED;
-        BlockPos blockPos = mob.blockPosition();
-        blockPathTypes = this.getBlockPathTypes(blockGetter, i, j, k, l, m, n, bl, bl2, enumSet, blockPathTypes, blockPos);
+        blockPathTypes = this.getBlockPathTypes(blockGetter, i, j, k, enumSet, blockPathTypes, mob.blockPosition());
         if (enumSet.contains(BlockPathTypes.FENCE)) {
             return BlockPathTypes.FENCE;
         } else if (enumSet.contains(BlockPathTypes.UNPASSABLE_RAIL)) {
             return BlockPathTypes.UNPASSABLE_RAIL;
         } else {
             BlockPathTypes blockPathTypes2 = BlockPathTypes.BLOCKED;
-            Iterator var15 = enumSet.iterator();
+            Iterator var9 = enumSet.iterator();
 
-            while(var15.hasNext()) {
-                BlockPathTypes blockPathTypes3 = (BlockPathTypes)var15.next();
+            while(var9.hasNext()) {
+                BlockPathTypes blockPathTypes3 = (BlockPathTypes)var9.next();
                 if (mob.getPathfindingMalus(blockPathTypes3) < 0.0F) {
                     return blockPathTypes3;
                 }
@@ -360,7 +359,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 }
             }
 
-            if (blockPathTypes == BlockPathTypes.OPEN && mob.getPathfindingMalus(blockPathTypes2) == 0.0F && l <= 1) {
+            if (blockPathTypes == BlockPathTypes.OPEN && mob.getPathfindingMalus(blockPathTypes2) == 0.0F && this.entityWidth <= 1) {
                 return BlockPathTypes.OPEN;
             } else {
                 return blockPathTypes2;
@@ -368,16 +367,16 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         }
     }
 
-    public BlockPathTypes getBlockPathTypes(BlockGetter blockGetter, int i, int j, int k, int l, int m, int n, boolean bl, boolean bl2, EnumSet<BlockPathTypes> enumSet, BlockPathTypes blockPathTypes, BlockPos blockPos) {
-        for(int o = 0; o < l; ++o) {
-            for(int p = 0; p < m; ++p) {
-                for(int q = 0; q < n; ++q) {
-                    int r = o + i;
-                    int s = p + j;
-                    int t = q + k;
-                    BlockPathTypes blockPathTypes2 = this.getBlockPathType(blockGetter, r, s, t);
-                    blockPathTypes2 = this.evaluateBlockPathType(blockGetter, bl, bl2, blockPos, blockPathTypes2);
-                    if (o == 0 && p == 0 && q == 0) {
+    public BlockPathTypes getBlockPathTypes(BlockGetter blockGetter, int i, int j, int k, EnumSet<BlockPathTypes> enumSet, BlockPathTypes blockPathTypes, BlockPos blockPos) {
+        for(int l = 0; l < this.entityWidth; ++l) {
+            for(int m = 0; m < this.entityHeight; ++m) {
+                for(int n = 0; n < this.entityDepth; ++n) {
+                    int o = l + i;
+                    int p = m + j;
+                    int q = n + k;
+                    BlockPathTypes blockPathTypes2 = this.getBlockPathType(blockGetter, o, p, q);
+                    blockPathTypes2 = this.evaluateBlockPathType(blockGetter, blockPos, blockPathTypes2);
+                    if (l == 0 && m == 0 && n == 0) {
                         blockPathTypes = blockPathTypes2;
                     }
 
@@ -389,21 +388,18 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         return blockPathTypes;
     }
 
-    protected BlockPathTypes evaluateBlockPathType(BlockGetter blockGetter, boolean bl, boolean bl2, BlockPos blockPos, BlockPathTypes blockPathTypes) {
-        if (blockPathTypes == BlockPathTypes.DOOR_WOOD_CLOSED && bl && bl2) {
+    protected BlockPathTypes evaluateBlockPathType(BlockGetter blockGetter, BlockPos blockPos, BlockPathTypes blockPathTypes) {
+        boolean bl = this.canPassDoors();
+        if (blockPathTypes == BlockPathTypes.DOOR_WOOD_CLOSED && this.canOpenDoors() && bl) {
             blockPathTypes = BlockPathTypes.WALKABLE_DOOR;
         }
 
-        if (blockPathTypes == BlockPathTypes.DOOR_OPEN && !bl2) {
+        if (blockPathTypes == BlockPathTypes.DOOR_OPEN && !bl) {
             blockPathTypes = BlockPathTypes.BLOCKED;
         }
 
         if (blockPathTypes == BlockPathTypes.RAIL && !(blockGetter.getBlockState(blockPos).getBlock() instanceof BaseRailBlock) && !(blockGetter.getBlockState(blockPos.below()).getBlock() instanceof BaseRailBlock)) {
             blockPathTypes = BlockPathTypes.UNPASSABLE_RAIL;
-        }
-
-        if (blockPathTypes == BlockPathTypes.LEAVES) {
-            blockPathTypes = BlockPathTypes.BLOCKED;
         }
 
         return blockPathTypes;
@@ -415,7 +411,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
 
     protected BlockPathTypes getCachedBlockType(Mob mob, int i, int j, int k) {
         return (BlockPathTypes)this.pathTypesByPosCache.computeIfAbsent(BlockPos.asLong(i, j, k), (l) -> {
-            return this.getBlockPathType(this.level, i, j, k, mob, this.entityWidth, this.entityHeight, this.entityDepth, this.canOpenDoors(), this.canPassDoors());
+            return this.getBlockPathType(this.level, i, j, k, mob);
         });
     }
 
@@ -433,10 +429,6 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             blockPathTypes = blockPathTypes2 != BlockPathTypes.WALKABLE && blockPathTypes2 != BlockPathTypes.OPEN && blockPathTypes2 != BlockPathTypes.WATER && blockPathTypes2 != BlockPathTypes.LAVA ? BlockPathTypes.WALKABLE : BlockPathTypes.OPEN;
             if (blockPathTypes2 == BlockPathTypes.DAMAGE_FIRE) {
                 blockPathTypes = BlockPathTypes.DAMAGE_FIRE;
-            }
-
-            if (blockPathTypes2 == BlockPathTypes.DAMAGE_CACTUS) {
-                blockPathTypes = BlockPathTypes.DAMAGE_CACTUS;
             }
 
             if (blockPathTypes2 == BlockPathTypes.DAMAGE_OTHER) {
@@ -470,11 +462,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                     if (l != 0 || n != 0) {
                         mutableBlockPos.set(i + l, j + m, k + n);
                         BlockState blockState = blockGetter.getBlockState(mutableBlockPos);
-                        if (blockState.is(Blocks.CACTUS)) {
-                            return BlockPathTypes.DANGER_CACTUS;
-                        }
-
-                        if (blockState.is(Blocks.SWEET_BERRY_BUSH)) {
+                        if (blockState.is(Blocks.CACTUS) || blockState.is(Blocks.SWEET_BERRY_BUSH)) {
                             return BlockPathTypes.DANGER_OTHER;
                         }
 
@@ -502,37 +490,37 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         } else if (!blockState.is(BlockTags.TRAPDOORS) && !blockState.is(Blocks.LILY_PAD) && !blockState.is(Blocks.BIG_DRIPLEAF)) {
             if (blockState.is(Blocks.POWDER_SNOW)) {
                 return BlockPathTypes.POWDER_SNOW;
-            } else if (blockState.is(Blocks.CACTUS)) {
-                return BlockPathTypes.DAMAGE_CACTUS;
-            } else if (blockState.is(Blocks.SWEET_BERRY_BUSH)) {
-                return BlockPathTypes.DAMAGE_OTHER;
-            } else if (blockState.is(Blocks.HONEY_BLOCK)) {
-                return BlockPathTypes.STICKY_HONEY;
-            } else if (blockState.is(Blocks.COCOA)) {
-                return BlockPathTypes.COCOA;
-            } else {
-                FluidState fluidState = blockGetter.getFluidState(blockPos);
-                if (fluidState.is(FluidTags.LAVA)) {
-                    return BlockPathTypes.LAVA;
-                } else if (isBurningBlock(blockState)) {
-                    return BlockPathTypes.DAMAGE_FIRE;
-                } else if (DoorBlock.isWoodenDoor(blockState) && !(Boolean)blockState.getValue(DoorBlock.OPEN)) {
-                    return BlockPathTypes.DOOR_WOOD_CLOSED;
-                } else if (block instanceof DoorBlock && material == Material.METAL && !(Boolean)blockState.getValue(DoorBlock.OPEN)) {
-                    return BlockPathTypes.DOOR_IRON_CLOSED;
-                } else if (block instanceof DoorBlock && (Boolean)blockState.getValue(DoorBlock.OPEN)) {
-                    return BlockPathTypes.DOOR_OPEN;
-                } else if (block instanceof BaseRailBlock) {
-                    return BlockPathTypes.RAIL;
-                } else if (block instanceof LeavesBlock) {
-                    return BlockPathTypes.LEAVES;
-                } else if (blockState.is(BlockTags.FENCES) || blockState.is(BlockTags.WALLS) || block instanceof FenceGateBlock && !(Boolean)blockState.getValue(FenceGateBlock.OPEN)) {
-                    return BlockPathTypes.FENCE;
-                } else if (!blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND)) {
-                    return BlockPathTypes.BLOCKED;
+            } else if (!blockState.is(Blocks.CACTUS) && !blockState.is(Blocks.SWEET_BERRY_BUSH)) {
+                if (blockState.is(Blocks.HONEY_BLOCK)) {
+                    return BlockPathTypes.STICKY_HONEY;
+                } else if (blockState.is(Blocks.COCOA)) {
+                    return BlockPathTypes.COCOA;
                 } else {
-                    return fluidState.is(FluidTags.WATER) ? BlockPathTypes.WATER : BlockPathTypes.OPEN;
+                    FluidState fluidState = blockGetter.getFluidState(blockPos);
+                    if (fluidState.is(FluidTags.LAVA)) {
+                        return BlockPathTypes.LAVA;
+                    } else if (isBurningBlock(blockState)) {
+                        return BlockPathTypes.DAMAGE_FIRE;
+                    } else if (DoorBlock.isWoodenDoor(blockState) && !(Boolean)blockState.getValue(DoorBlock.OPEN)) {
+                        return BlockPathTypes.DOOR_WOOD_CLOSED;
+                    } else if (block instanceof DoorBlock && material == Material.METAL && !(Boolean)blockState.getValue(DoorBlock.OPEN)) {
+                        return BlockPathTypes.DOOR_IRON_CLOSED;
+                    } else if (block instanceof DoorBlock && (Boolean)blockState.getValue(DoorBlock.OPEN)) {
+                        return BlockPathTypes.DOOR_OPEN;
+                    } else if (block instanceof BaseRailBlock) {
+                        return BlockPathTypes.RAIL;
+                    } else if (block instanceof LeavesBlock) {
+                        return BlockPathTypes.LEAVES;
+                    } else if (blockState.is(BlockTags.FENCES) || blockState.is(BlockTags.WALLS) || block instanceof FenceGateBlock && !(Boolean)blockState.getValue(FenceGateBlock.OPEN)) {
+                        return BlockPathTypes.FENCE;
+                    } else if (!blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND)) {
+                        return BlockPathTypes.BLOCKED;
+                    } else {
+                        return fluidState.is(FluidTags.WATER) ? BlockPathTypes.WATER : BlockPathTypes.OPEN;
+                    }
                 }
+            } else {
+                return BlockPathTypes.DAMAGE_OTHER;
             }
         } else {
             return BlockPathTypes.TRAPDOOR;

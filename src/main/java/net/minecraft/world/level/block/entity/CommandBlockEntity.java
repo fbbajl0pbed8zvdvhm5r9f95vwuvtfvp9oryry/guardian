@@ -38,7 +38,8 @@ public class CommandBlockEntity extends BlockEntity {
         }
 
         public CommandSourceStack createCommandSourceStack() {
-            return new CommandSourceStack(this, Vec3.atCenterOf(CommandBlockEntity.this.worldPosition), Vec2.ZERO, this.getLevel(), 2, this.getName().getString(), this.getName(), this.getLevel().getServer(), (Entity)null);
+            Direction direction = (Direction)CommandBlockEntity.this.getBlockState().getValue(CommandBlock.FACING);
+            return new CommandSourceStack(this, Vec3.atCenterOf(CommandBlockEntity.this.worldPosition), new Vec2(0.0F, direction.toYRot()), this.getLevel(), 2, this.getName().getString(), this.getName(), this.getLevel().getServer(), (Entity)null);
         }
     };
 

@@ -127,7 +127,7 @@ public class WardenSpawnTracker {
     }
 
     public void setWarningLevel(int i) {
-        this.warningLevel = Mth.clamp((int)i, (int)0, (int)4);
+        this.warningLevel = Mth.clamp(i, 0, 4);
     }
 
     public int getWarningLevel() {

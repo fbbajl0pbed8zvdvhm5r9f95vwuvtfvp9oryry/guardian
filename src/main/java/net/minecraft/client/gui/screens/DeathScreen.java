@@ -40,7 +40,6 @@ public class DeathScreen extends Screen {
         Component component = this.hardcore ? Component.translatable("deathScreen.spectate") : Component.translatable("deathScreen.respawn");
         this.exitButtons.add((Button)this.addRenderableWidget(Button.builder(component, (buttonx) -> {
             this.minecraft.player.respawn();
-            this.minecraft.setScreen((Screen)null);
         }).bounds(this.width / 2 - 100, this.height / 4 + 72, 200, 20).build()));
         this.exitToTitleButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("deathScreen.titleScreen"), (buttonx) -> {
             this.minecraft.getReportingContext().draftReportHandled(this.minecraft, this, this::handleExitToTitleScreen, true);
@@ -108,7 +107,6 @@ public class DeathScreen extends Screen {
         super.render(poseStack, i, j, f);
         if (this.exitToTitleButton != null && this.minecraft.getReportingContext().hasDraftReport()) {
             RenderSystem.setShaderTexture(0, AbstractWidget.WIDGETS_LOCATION);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             this.blit(poseStack, this.exitToTitleButton.getX() + this.exitToTitleButton.getWidth() - 17, this.exitToTitleButton.getY() + 3, 182, 24, 15, 15);
         }
 

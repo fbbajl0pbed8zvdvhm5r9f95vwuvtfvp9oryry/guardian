@@ -33,8 +33,13 @@ public class Marker extends Entity {
         throw new IllegalStateException("Markers should never be sent");
     }
 
-    protected void addPassenger(Entity entity) {
+    protected boolean canAddPassenger(Entity entity) {
+        return false;
+    }
+
+    protected boolean addPassenger(Entity entity) {
         entity.stopRiding();
+        return false;
     }
 
     public PushReaction getPistonPushReaction() {

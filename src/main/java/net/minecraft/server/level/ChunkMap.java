@@ -864,7 +864,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     }
 
     protected void setViewDistance(int i) {
-        int j = Mth.clamp((int)(i + 1), (int)3, (int)33);
+        int j = Mth.clamp(i + 1, 3, 33);
         if (j != this.viewDistance) {
             int k = this.viewDistance;
             this.viewDistance = j;

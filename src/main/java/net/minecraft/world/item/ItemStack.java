@@ -709,7 +709,7 @@ public final class ItemStack {
                         }
 
                         if (bl) {
-                            list.add(Component.literal(" ").append((Component)Component.translatable("attribute.modifier.equals." + attributeModifier.getOperation().toValue(), ATTRIBUTE_MODIFIER_FORMAT.format(g), Component.translatable(((Attribute)entry.getKey()).getDescriptionId()))).withStyle(ChatFormatting.DARK_GREEN));
+                            list.add(CommonComponents.space().append((Component)Component.translatable("attribute.modifier.equals." + attributeModifier.getOperation().toValue(), ATTRIBUTE_MODIFIER_FORMAT.format(g), Component.translatable(((Attribute)entry.getKey()).getDescriptionId()))).withStyle(ChatFormatting.DARK_GREEN));
                         } else if (d > 0.0) {
                             list.add(Component.translatable("attribute.modifier.plus." + attributeModifier.getOperation().toValue(), ATTRIBUTE_MODIFIER_FORMAT.format(g), Component.translatable(((Attribute)entry.getKey()).getDescriptionId())).withStyle(ChatFormatting.BLUE));
                         } else if (d < 0.0) {

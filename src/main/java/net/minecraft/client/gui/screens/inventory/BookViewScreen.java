@@ -79,13 +79,13 @@ public class BookViewScreen extends Screen {
 
     public void setBookAccess(BookAccess bookAccess) {
         this.bookAccess = bookAccess;
-        this.currentPage = Mth.clamp((int)this.currentPage, (int)0, (int)bookAccess.getPageCount());
+        this.currentPage = Mth.clamp(this.currentPage, 0, bookAccess.getPageCount());
         this.updateButtonVisibility();
         this.cachedPage = -1;
     }
 
     public boolean setPage(int i) {
-        int j = Mth.clamp((int)i, (int)0, (int)(this.bookAccess.getPageCount() - 1));
+        int j = Mth.clamp(i, 0, this.bookAccess.getPageCount() - 1);
         if (j != this.currentPage) {
             this.currentPage = j;
             this.updateButtonVisibility();
@@ -168,7 +168,6 @@ public class BookViewScreen extends Screen {
     public void render(PoseStack poseStack, int i, int j, float f) {
         this.renderBackground(poseStack);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, BOOK_LOCATION);
         int k = (this.width - 192) / 2;
         int l = true;

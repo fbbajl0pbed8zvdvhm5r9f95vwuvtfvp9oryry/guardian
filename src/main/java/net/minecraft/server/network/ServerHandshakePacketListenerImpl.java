@@ -55,8 +55,8 @@ public class ServerHandshakePacketListenerImpl implements ServerHandshakePacketL
     public void onDisconnect(Component component) {
     }
 
-    public Connection getConnection() {
-        return this.connection;
+    public boolean isAcceptingMessages() {
+        return this.connection.isConnected();
     }
 }
 

@@ -12,6 +12,7 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
+import io.netty.channel.ChannelPipeline;
 import io.netty.channel.EventLoopGroup;
 import io.netty.channel.epoll.Epoll;
 import io.netty.channel.epoll.EpollEventLoopGroup;
@@ -35,12 +36,8 @@ import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
 import net.minecraft.network.Connection;
-import net.minecraft.network.PacketDecoder;
-import net.minecraft.network.PacketEncoder;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.RateKickingConnection;
-import net.minecraft.network.Varint21FrameDecoder;
-import net.minecraft.network.Varint21LengthFieldPrepender;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ClientboundDisconnectPacket;
@@ -84,14 +81,15 @@ public class ServerConnectionListener {
                 protected void initChannel(Channel channel) {
                     try {
                         channel.config().setOption(ChannelOption.TCP_NODELAY, true);
-                    } catch (ChannelException var4) {
+                    } catch (ChannelException var5) {
                     }
 
-                    channel.pipeline().addLast((String)"timeout", (ChannelHandler)(new ReadTimeoutHandler(30))).addLast((String)"legacy_query", (ChannelHandler)(new LegacyQueryHandler(ServerConnectionListener.this))).addLast((String)"splitter", (ChannelHandler)(new Varint21FrameDecoder())).addLast((String)"decoder", (ChannelHandler)(new PacketDecoder(PacketFlow.SERVERBOUND))).addLast((String)"prepender", (ChannelHandler)(new Varint21LengthFieldPrepender())).addLast((String)"encoder", (ChannelHandler)(new PacketEncoder(PacketFlow.CLIENTBOUND)));
+                    ChannelPipeline channelPipeline = channel.pipeline().addLast((String)"timeout", (ChannelHandler)(new ReadTimeoutHandler(30))).addLast((String)"legacy_query", (ChannelHandler)(new LegacyQueryHandler(ServerConnectionListener.this)));
+                    Connection.configureSerialization(channelPipeline, PacketFlow.SERVERBOUND);
                     int i = ServerConnectionListener.this.server.getRateLimitPacketsPerSecond();
                     Connection connection = i > 0 ? new RateKickingConnection(i) : new Connection(PacketFlow.SERVERBOUND);
                     ServerConnectionListener.this.connections.add(connection);
-                    channel.pipeline().addLast((String)"packet_handler", (ChannelHandler)connection);
+                    channelPipeline.addLast((String)"packet_handler", (ChannelHandler)connection);
                     ((Connection)connection).setListener(new ServerHandshakePacketListenerImpl(ServerConnectionListener.this.server, (Connection)connection));
                 }
             }).group((EventLoopGroup)lazyLoadedValue2.get()).localAddress(inetAddress, i)).bind().syncUninterruptibly());
@@ -106,7 +104,8 @@ public class ServerConnectionListener {
                     Connection connection = new Connection(PacketFlow.SERVERBOUND);
                     connection.setListener(new MemoryServerHandshakePacketListenerImpl(ServerConnectionListener.this.server, connection));
                     ServerConnectionListener.this.connections.add(connection);
-                    channel.pipeline().addLast((String)"packet_handler", (ChannelHandler)connection);
+                    ChannelPipeline channelPipeline = channel.pipeline();
+                    channelPipeline.addLast((String)"packet_handler", (ChannelHandler)connection);
                 }
             }).group((EventLoopGroup)SERVER_EVENT_GROUP.get()).localAddress(LocalAddress.ANY)).bind().syncUninterruptibly();
             this.channels.add(channelFuture2);

@@ -289,7 +289,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
                 abstractFurnaceBlockEntity.cookingProgress = 0;
             }
         } else if (!abstractFurnaceBlockEntity.isLit() && abstractFurnaceBlockEntity.cookingProgress > 0) {
-            abstractFurnaceBlockEntity.cookingProgress = Mth.clamp((int)(abstractFurnaceBlockEntity.cookingProgress - 2), (int)0, (int)abstractFurnaceBlockEntity.cookingTotalTime);
+            abstractFurnaceBlockEntity.cookingProgress = Mth.clamp(abstractFurnaceBlockEntity.cookingProgress - 2, 0, abstractFurnaceBlockEntity.cookingTotalTime);
         }
 
         if (bl != abstractFurnaceBlockEntity.isLit()) {

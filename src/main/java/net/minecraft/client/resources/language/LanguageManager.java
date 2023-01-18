@@ -1,16 +1,17 @@
 package net.minecraft.client.resources.language;
 
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
-import java.util.Iterator;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.SortedSet;
+import java.util.Objects;
+import java.util.SortedMap;
+import java.util.TreeMap;
 import java.util.stream.Stream;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.metadata.language.LanguageMetadataSection;
@@ -24,14 +25,12 @@ import org.slf4j.Logger;
 public class LanguageManager implements ResourceManagerReloadListener {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String DEFAULT_LANGUAGE_CODE = "en_us";
-    private static final LanguageInfo DEFAULT_LANGUAGE = new LanguageInfo("en_us", "US", "English", false);
+    private static final LanguageInfo DEFAULT_LANGUAGE = new LanguageInfo("US", "English", false);
     private Map<String, LanguageInfo> languages;
     private String currentCode;
-    private LanguageInfo currentLanguage;
 
     public LanguageManager(String string) {
         this.languages = ImmutableMap.of("en_us", DEFAULT_LANGUAGE);
-        this.currentLanguage = DEFAULT_LANGUAGE;
         this.currentCode = string;
     }
 
@@ -39,17 +38,14 @@ public class LanguageManager implements ResourceManagerReloadListener {
         Map<String, LanguageInfo> map = Maps.newHashMap();
         stream.forEach((packResources) -> {
             try {
-                LanguageMetadataSection languageMetadataSection = (LanguageMetadataSection)packResources.getMetadataSection(LanguageMetadataSection.SERIALIZER);
+                LanguageMetadataSection languageMetadataSection = (LanguageMetadataSection)packResources.getMetadataSection(LanguageMetadataSection.TYPE);
                 if (languageMetadataSection != null) {
-                    Iterator var3 = languageMetadataSection.getLanguages().iterator();
-
-                    while(var3.hasNext()) {
-                        LanguageInfo languageInfo = (LanguageInfo)var3.next();
-                        map.putIfAbsent(languageInfo.getCode(), languageInfo);
-                    }
+                    Map var10000 = languageMetadataSection.languages();
+                    Objects.requireNonNull(map);
+                    var10000.forEach(map::putIfAbsent);
                 }
-            } catch (IOException | RuntimeException var5) {
-                LOGGER.warn((String)"Unable to parse language metadata section of resourcepack: {}", (Object)packResources.packId(), (Object)var5);
+            } catch (IOException | RuntimeException var3) {
+                LOGGER.warn((String)"Unable to parse language metadata section of resourcepack: {}", (Object)packResources.packId(), (Object)var3);
             }
 
         });
@@ -58,31 +54,35 @@ public class LanguageManager implements ResourceManagerReloadListener {
 
     public void onResourceManagerReload(ResourceManager resourceManager) {
         this.languages = extractLanguages(resourceManager.listPacks());
-        LanguageInfo languageInfo = (LanguageInfo)this.languages.getOrDefault("en_us", DEFAULT_LANGUAGE);
-        this.currentLanguage = (LanguageInfo)this.languages.getOrDefault(this.currentCode, languageInfo);
-        List<LanguageInfo> list = Lists.newArrayList((Object[])(languageInfo));
-        if (this.currentLanguage != languageInfo) {
-            list.add(this.currentLanguage);
+        List<String> list = new ArrayList(2);
+        boolean bl = DEFAULT_LANGUAGE.bidirectional();
+        list.add("en_us");
+        if (!this.currentCode.equals("en_us")) {
+            LanguageInfo languageInfo = (LanguageInfo)this.languages.get(this.currentCode);
+            if (languageInfo != null) {
+                list.add(this.currentCode);
+                bl = languageInfo.bidirectional();
+            }
         }
 
-        ClientLanguage clientLanguage = ClientLanguage.loadFrom(resourceManager, list);
+        ClientLanguage clientLanguage = ClientLanguage.loadFrom(resourceManager, list, bl);
         I18n.setLanguage(clientLanguage);
         Language.inject(clientLanguage);
     }
 
-    public void setSelected(LanguageInfo languageInfo) {
-        this.currentCode = languageInfo.getCode();
-        this.currentLanguage = languageInfo;
+    public void setSelected(String string) {
+        this.currentCode = string;
     }
 
-    public LanguageInfo getSelected() {
-        return this.currentLanguage;
+    public String getSelected() {
+        return this.currentCode;
     }
 
-    public SortedSet<LanguageInfo> getLanguages() {
-        return Sets.newTreeSet((Iterable)this.languages.values());
+    public SortedMap<String, LanguageInfo> getLanguages() {
+        return new TreeMap(this.languages);
     }
 
+    @Nullable
     public LanguageInfo getLanguage(String string) {
         return (LanguageInfo)this.languages.get(string);
     }

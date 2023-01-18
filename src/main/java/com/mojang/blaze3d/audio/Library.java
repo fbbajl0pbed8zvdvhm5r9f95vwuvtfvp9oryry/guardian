@@ -81,8 +81,8 @@ public class Library {
             this.context = ALC10.alcCreateContext(this.currentDevice, (IntBuffer)null);
             ALC10.alcMakeContextCurrent(this.context);
             int i = this.getChannelCount();
-            int j = Mth.clamp((int)((int)Mth.sqrt((float)i)), (int)2, (int)8);
-            int k = Mth.clamp((int)(i - j), (int)8, (int)255);
+            int j = Mth.clamp((int)Mth.sqrt((float)i), 2, 8);
+            int k = Mth.clamp(i - j, 8, 255);
             this.staticChannels = new CountingChannelPool(k);
             this.streamingChannels = new CountingChannelPool(j);
             ALCapabilities aLCapabilities = AL.createCapabilities(aLCCapabilities);

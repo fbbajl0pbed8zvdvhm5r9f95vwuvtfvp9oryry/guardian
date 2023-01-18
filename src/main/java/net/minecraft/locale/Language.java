@@ -65,8 +65,8 @@ public abstract class Language {
 
         final Map<String, String> map = builder.build();
         return new Language() {
-            public String getOrDefault(String string) {
-                return (String)map.getOrDefault(string, string);
+            public String getOrDefault(String string, String string2) {
+                return (String)map.getOrDefault(string, string2);
             }
 
             public boolean has(String string) {
@@ -107,7 +107,11 @@ public abstract class Language {
         instance = language;
     }
 
-    public abstract String getOrDefault(String var1);
+    public String getOrDefault(String string) {
+        return this.getOrDefault(string, string);
+    }
+
+    public abstract String getOrDefault(String var1, String var2);
 
     public abstract boolean has(String var1);
 

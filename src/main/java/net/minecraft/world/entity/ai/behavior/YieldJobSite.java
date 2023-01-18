@@ -23,7 +23,7 @@ public class YieldJobSite {
                 return (serverLevel, villager, l) -> {
                     if (villager.isBaby()) {
                         return false;
-                    } else if (villager.getVillagerData().getProfession() == VillagerProfession.NONE) {
+                    } else if (villager.getVillagerData().getProfession() != VillagerProfession.NONE) {
                         return false;
                     } else {
                         BlockPos blockPos = ((GlobalPos)instance.get(memoryAccessor)).pos();

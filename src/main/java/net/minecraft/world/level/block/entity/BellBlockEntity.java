@@ -154,7 +154,7 @@ public class BellBlockEntity extends BlockEntity {
             double d = Math.sqrt((livingEntity.getX() - (double)blockPos.getX()) * (livingEntity.getX() - (double)blockPos.getX()) + (livingEntity.getZ() - (double)blockPos.getZ()) * (livingEntity.getZ() - (double)blockPos.getZ()));
             double e = (double)((float)blockPos.getX() + 0.5F) + 1.0 / d * (livingEntity.getX() - (double)blockPos.getX());
             double g = (double)((float)blockPos.getZ() + 0.5F) + 1.0 / d * (livingEntity.getZ() - (double)blockPos.getZ());
-            int j = Mth.clamp((int)((i - 21) / -2), (int)3, (int)15);
+            int j = Mth.clamp((i - 21) / -2, 3, 15);
 
             for(int k = 0; k < j; ++k) {
                 int l = mutableInt.addAndGet(5);

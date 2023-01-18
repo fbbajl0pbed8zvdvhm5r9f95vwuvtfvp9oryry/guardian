@@ -54,7 +54,6 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
             this.trackedListeners.removeIf((trackedListenerx) -> {
                 return trackedListenerx.isExpired(level, vec3);
             });
-            RenderSystem.disableTexture();
             RenderSystem.enableDepthTest();
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
@@ -122,7 +121,6 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
             }
 
             RenderSystem.depthMask(true);
-            RenderSystem.enableTexture();
             RenderSystem.disableBlend();
         }
     }

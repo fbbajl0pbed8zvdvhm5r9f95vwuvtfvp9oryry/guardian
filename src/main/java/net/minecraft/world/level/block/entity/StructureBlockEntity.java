@@ -89,13 +89,13 @@ public class StructureBlockEntity extends BlockEntity {
         this.setStructureName(compoundTag.getString("name"));
         this.author = compoundTag.getString("author");
         this.metaData = compoundTag.getString("metadata");
-        int i = Mth.clamp((int)compoundTag.getInt("posX"), (int)-48, (int)48);
-        int j = Mth.clamp((int)compoundTag.getInt("posY"), (int)-48, (int)48);
-        int k = Mth.clamp((int)compoundTag.getInt("posZ"), (int)-48, (int)48);
+        int i = Mth.clamp(compoundTag.getInt("posX"), -48, 48);
+        int j = Mth.clamp(compoundTag.getInt("posY"), -48, 48);
+        int k = Mth.clamp(compoundTag.getInt("posZ"), -48, 48);
         this.structurePos = new BlockPos(i, j, k);
-        int l = Mth.clamp((int)compoundTag.getInt("sizeX"), (int)0, (int)48);
-        int m = Mth.clamp((int)compoundTag.getInt("sizeY"), (int)0, (int)48);
-        int n = Mth.clamp((int)compoundTag.getInt("sizeZ"), (int)0, (int)48);
+        int l = Mth.clamp(compoundTag.getInt("sizeX"), 0, 48);
+        int m = Mth.clamp(compoundTag.getInt("sizeY"), 0, 48);
+        int n = Mth.clamp(compoundTag.getInt("sizeZ"), 0, 48);
         this.structureSize = new Vec3i(l, m, n);
 
         try {

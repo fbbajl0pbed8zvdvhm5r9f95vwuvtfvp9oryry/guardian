@@ -86,7 +86,7 @@ public class MultilineTextField {
 
     public void deleteText(int i) {
         if (!this.hasSelection()) {
-            this.selectCursor = Mth.clamp((int)(this.cursor + i), (int)0, (int)this.value.length());
+            this.selectCursor = Mth.clamp(this.cursor + i, 0, this.value.length());
         }
 
         this.insertText("");
@@ -120,7 +120,7 @@ public class MultilineTextField {
     }
 
     public StringView getLineView(int i) {
-        return (StringView)this.displayLines.get(Mth.clamp((int)i, (int)0, (int)(this.displayLines.size() - 1)));
+        return (StringView)this.displayLines.get(Mth.clamp(i, 0, this.displayLines.size() - 1));
     }
 
     public void seekCursor(Whence whence, int i) {
@@ -135,7 +135,7 @@ public class MultilineTextField {
                 this.cursor = this.value.length() + i;
         }
 
-        this.cursor = Mth.clamp((int)this.cursor, (int)0, (int)this.value.length());
+        this.cursor = Mth.clamp(this.cursor, 0, this.value.length());
         this.cursorListener.run();
         if (!this.selecting) {
             this.selectCursor = this.cursor;
@@ -156,7 +156,7 @@ public class MultilineTextField {
         int i = Mth.floor(d);
         Objects.requireNonNull(this.font);
         int j = Mth.floor(e / 9.0);
-        StringView stringView = (StringView)this.displayLines.get(Mth.clamp((int)j, (int)0, (int)(this.displayLines.size() - 1)));
+        StringView stringView = (StringView)this.displayLines.get(Mth.clamp(j, 0, this.displayLines.size() - 1));
         int k = this.font.plainSubstrByWidth(this.value.substring(stringView.beginIndex, stringView.endIndex), i).length();
         this.seekCursor(Whence.ABSOLUTE, stringView.beginIndex + k);
     }
@@ -284,7 +284,7 @@ public class MultilineTextField {
             int var10002 = this.cursor;
             throw new IllegalStateException("Cursor is not within text (cursor = " + var10002 + ", length = " + this.value.length() + ")");
         } else {
-            return (StringView)this.displayLines.get(Mth.clamp((int)(j + i), (int)0, (int)(this.displayLines.size() - 1)));
+            return (StringView)this.displayLines.get(Mth.clamp(j + i, 0, this.displayLines.size() - 1));
         }
     }
 
@@ -294,7 +294,7 @@ public class MultilineTextField {
             return MultilineTextField.StringView.EMPTY;
         } else {
             int i;
-            for(i = Mth.clamp((int)this.cursor, (int)0, (int)(this.value.length() - 1)); i > 0 && Character.isWhitespace(this.value.charAt(i - 1)); --i) {
+            for(i = Mth.clamp(this.cursor, 0, this.value.length() - 1); i > 0 && Character.isWhitespace(this.value.charAt(i - 1)); --i) {
             }
 
             while(i > 0 && !Character.isWhitespace(this.value.charAt(i - 1))) {
@@ -311,7 +311,7 @@ public class MultilineTextField {
             return MultilineTextField.StringView.EMPTY;
         } else {
             int i;
-            for(i = Mth.clamp((int)this.cursor, (int)0, (int)(this.value.length() - 1)); i < this.value.length() && !Character.isWhitespace(this.value.charAt(i)); ++i) {
+            for(i = Mth.clamp(this.cursor, 0, this.value.length() - 1); i < this.value.length() && !Character.isWhitespace(this.value.charAt(i)); ++i) {
             }
 
             while(i < this.value.length() && Character.isWhitespace(this.value.charAt(i))) {

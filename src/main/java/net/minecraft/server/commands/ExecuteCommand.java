@@ -3,6 +3,7 @@ package net.minecraft.server.commands;
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.RedirectModifier;
 import com.mojang.brigadier.ResultConsumer;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
@@ -20,10 +21,14 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.BiPredicate;
 import java.util.function.BinaryOperator;
+import java.util.function.Function;
 import java.util.function.IntFunction;
+import java.util.stream.Stream;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -44,6 +49,7 @@ import net.minecraft.commands.arguments.coordinates.RotationArgument;
 import net.minecraft.commands.arguments.coordinates.SwizzleArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
@@ -57,12 +63,17 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.bossevents.CustomBossEvent;
 import net.minecraft.server.commands.data.DataAccessor;
 import net.minecraft.server.commands.data.DataCommands;
+import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.PredicateManager;
@@ -97,7 +108,7 @@ public class ExecuteCommand {
         LiteralCommandNode<CommandSourceStack> literalCommandNode = commandDispatcher.register((LiteralArgumentBuilder)Commands.literal("execute").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
         }));
-        commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("execute").requires((commandSourceStack) -> {
+        commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("execute").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
         })).then(Commands.literal("run").redirect(commandDispatcher.getRoot()))).then(addConditionals(literalCommandNode, Commands.literal("if"), true, commandBuildContext))).then(addConditionals(literalCommandNode, Commands.literal("unless"), false, commandBuildContext))).then(Commands.literal("as").then(Commands.argument("targets", EntityArgument.entities()).fork(literalCommandNode, (commandContext) -> {
             List<CommandSourceStack> list = Lists.newArrayList();
@@ -162,7 +173,7 @@ public class ExecuteCommand {
             return ((CommandSourceStack)commandContext.getSource()).withAnchor(EntityAnchorArgument.getAnchor(commandContext, "anchor"));
         })))).then(Commands.literal("in").then(Commands.argument("dimension", DimensionArgument.dimension()).redirect(literalCommandNode, (commandContext) -> {
             return ((CommandSourceStack)commandContext.getSource()).withLevel(DimensionArgument.getDimension(commandContext, "dimension"));
-        }))));
+        })))).then(createRelationOperations(literalCommandNode, Commands.literal("on"))));
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> wrapStores(LiteralCommandNode<CommandSourceStack> literalCommandNode, LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder, boolean bl) {
@@ -250,12 +261,27 @@ public class ExecuteCommand {
         }, CALLBACK_CHAINER);
     }
 
+    private static boolean isChunkLoaded(ServerLevel serverLevel, BlockPos blockPos) {
+        int i = SectionPos.blockToSectionCoord(blockPos.getX());
+        int j = SectionPos.blockToSectionCoord(blockPos.getZ());
+        LevelChunk levelChunk = serverLevel.getChunkSource().getChunkNow(i, j);
+        if (levelChunk != null) {
+            return levelChunk.getFullStatus() == ChunkHolder.FullChunkStatus.ENTITY_TICKING;
+        } else {
+            return false;
+        }
+    }
+
     private static ArgumentBuilder<CommandSourceStack, ?> addConditionals(CommandNode<CommandSourceStack> commandNode, LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder, boolean bl, CommandBuildContext commandBuildContext) {
-        ((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)literalArgumentBuilder.then(Commands.literal("block").then(Commands.argument("pos", BlockPosArgument.blockPos()).then(addConditional(commandNode, Commands.argument("block", BlockPredicateArgument.blockPredicate(commandBuildContext)), bl, (commandContext) -> {
+        ((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)literalArgumentBuilder.then(Commands.literal("block").then(Commands.argument("pos", BlockPosArgument.blockPos()).then(addConditional(commandNode, Commands.argument("block", BlockPredicateArgument.blockPredicate(commandBuildContext)), bl, (commandContext) -> {
             return BlockPredicateArgument.getBlockPredicate(commandContext, "block").test(new BlockInWorld(((CommandSourceStack)commandContext.getSource()).getLevel(), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"), true));
         }))))).then(Commands.literal("biome").then(Commands.argument("pos", BlockPosArgument.blockPos()).then(addConditional(commandNode, Commands.argument("biome", ResourceOrTagArgument.resourceOrTag(commandBuildContext, Registries.BIOME)), bl, (commandContext) -> {
             return ResourceOrTagArgument.getResourceOrTag(commandContext, "biome", Registries.BIOME).test(((CommandSourceStack)commandContext.getSource()).getLevel().getBiome(BlockPosArgument.getLoadedBlockPos(commandContext, "pos")));
-        }))))).then(Commands.literal("score").then(Commands.argument("target", ScoreHolderArgument.scoreHolder()).suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS).then(((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)Commands.argument("targetObjective", ObjectiveArgument.objective()).then(Commands.literal("=").then(Commands.argument("source", ScoreHolderArgument.scoreHolder()).suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS).then(addConditional(commandNode, Commands.argument("sourceObjective", ObjectiveArgument.objective()), bl, (commandContext) -> {
+        }))))).then(Commands.literal("loaded").then(Commands.argument("pos", BlockPosArgument.blockPos()).fork(commandNode, (commandContext) -> {
+            return expect(commandContext, bl, isChunkLoaded(((CommandSourceStack)commandContext.getSource()).getLevel(), BlockPosArgument.getBlockPos(commandContext, "pos")));
+        })))).then(Commands.literal("dimension").then(addConditional(commandNode, Commands.argument("dimension", DimensionArgument.dimension()), bl, (commandContext) -> {
+            return DimensionArgument.getDimension(commandContext, "dimension") == ((CommandSourceStack)commandContext.getSource()).getLevel();
+        })))).then(Commands.literal("score").then(Commands.argument("target", ScoreHolderArgument.scoreHolder()).suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS).then(((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)Commands.argument("targetObjective", ObjectiveArgument.objective()).then(Commands.literal("=").then(Commands.argument("source", ScoreHolderArgument.scoreHolder()).suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS).then(addConditional(commandNode, Commands.argument("sourceObjective", ObjectiveArgument.objective()), bl, (commandContext) -> {
             return checkScore(commandContext, Integer::equals);
         }))))).then(Commands.literal("<").then(Commands.argument("source", ScoreHolderArgument.scoreHolder()).suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS).then(addConditional(commandNode, Commands.argument("sourceObjective", ObjectiveArgument.objective()), bl, (commandContext) -> {
             return checkScore(commandContext, (integer, integer2) -> {
@@ -448,6 +474,80 @@ public class ExecuteCommand {
 
             return OptionalInt.of(j);
         }
+    }
+
+    private static RedirectModifier<CommandSourceStack> expandOneToOneEntityRelation(Function<Entity, Optional<Entity>> function) {
+        return (commandContext) -> {
+            CommandSourceStack commandSourceStack = (CommandSourceStack)commandContext.getSource();
+            Entity entity = commandSourceStack.getEntity();
+            return (Collection)(entity == null ? List.of() : (Collection)((Optional)function.apply(entity)).filter((entityx) -> {
+                return !entityx.isRemoved();
+            }).map((entityx) -> {
+                return List.of(commandSourceStack.withEntity(entityx));
+            }).orElse(List.of()));
+        };
+    }
+
+    private static RedirectModifier<CommandSourceStack> expandOneToManyEntityRelation(Function<Entity, Stream<Entity>> function) {
+        return (commandContext) -> {
+            CommandSourceStack commandSourceStack = (CommandSourceStack)commandContext.getSource();
+            Entity entity = commandSourceStack.getEntity();
+            if (entity == null) {
+                return List.of();
+            } else {
+                Stream var10000 = ((Stream)function.apply(entity)).filter((entityx) -> {
+                    return !entityx.isRemoved();
+                });
+                Objects.requireNonNull(commandSourceStack);
+                return var10000.map(commandSourceStack::withEntity).toList();
+            }
+        };
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> createRelationOperations(CommandNode<CommandSourceStack> commandNode, LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder) {
+        return (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)literalArgumentBuilder.then(Commands.literal("owner").fork(commandNode, expandOneToOneEntityRelation((entity) -> {
+            Optional var10000;
+            if (entity instanceof TamableAnimal tamableAnimal) {
+                var10000 = Optional.ofNullable(tamableAnimal.getOwner());
+            } else {
+                var10000 = Optional.empty();
+            }
+
+            return var10000;
+        })))).then(Commands.literal("leasher").fork(commandNode, expandOneToOneEntityRelation((entity) -> {
+            Optional var10000;
+            if (entity instanceof Mob mob) {
+                var10000 = Optional.ofNullable(mob.getLeashHolder());
+            } else {
+                var10000 = Optional.empty();
+            }
+
+            return var10000;
+        })))).then(Commands.literal("target").fork(commandNode, expandOneToOneEntityRelation((entity) -> {
+            Optional var10000;
+            if (entity instanceof Mob mob) {
+                var10000 = Optional.ofNullable(mob.getTarget());
+            } else {
+                var10000 = Optional.empty();
+            }
+
+            return var10000;
+        })))).then(Commands.literal("attacker").fork(commandNode, expandOneToOneEntityRelation((entity) -> {
+            Optional var10000;
+            if (entity instanceof LivingEntity livingEntity) {
+                var10000 = Optional.ofNullable(livingEntity.getLastHurtByMob());
+            } else {
+                var10000 = Optional.empty();
+            }
+
+            return var10000;
+        })))).then(Commands.literal("vehicle").fork(commandNode, expandOneToOneEntityRelation((entity) -> {
+            return Optional.ofNullable(entity.getVehicle());
+        })))).then(Commands.literal("controller").fork(commandNode, expandOneToOneEntityRelation((entity) -> {
+            return Optional.ofNullable(entity.getControllingPassenger());
+        })))).then(Commands.literal("passengers").fork(commandNode, expandOneToManyEntityRelation((entity) -> {
+            return entity.getPassengers().stream();
+        })));
     }
 
     @FunctionalInterface

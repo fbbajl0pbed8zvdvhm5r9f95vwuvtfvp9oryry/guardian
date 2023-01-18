@@ -242,7 +242,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     public int modifyTemper(int i) {
-        int j = Mth.clamp((int)(this.getTemper() + i), (int)0, (int)this.getMaxTemper());
+        int j = Mth.clamp(this.getTemper() + i, 0, this.getMaxTemper());
         this.setTemper(j);
         return j;
     }

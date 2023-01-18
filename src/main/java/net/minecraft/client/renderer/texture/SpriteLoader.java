@@ -156,7 +156,7 @@ public class SpriteLoader {
         }
 
         FrameSize frameSize = animationMetadataSection2.calculateFrameSize(nativeImage3.getWidth(), nativeImage3.getHeight());
-        if (Mth.isDivisionInteger(nativeImage3.getWidth(), frameSize.width()) && Mth.isDivisionInteger(nativeImage3.getHeight(), frameSize.height())) {
+        if (Mth.isMultipleOf(nativeImage3.getWidth(), frameSize.width()) && Mth.isMultipleOf(nativeImage3.getHeight(), frameSize.height())) {
             return new SpriteContents(resourceLocation, frameSize, nativeImage3, animationMetadataSection2);
         } else {
             LOGGER.error("Image {} size {},{} is not multiple of frame size {},{}", resourceLocation, nativeImage3.getWidth(), nativeImage3.getHeight(), frameSize.width(), frameSize.height());

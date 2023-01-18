@@ -56,7 +56,6 @@ import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -133,6 +132,8 @@ public class Options {
     private final OptionInstance<Double> chatHeightUnfocused;
     private final OptionInstance<Double> chatHeightFocused;
     private final OptionInstance<Double> chatDelay;
+    private static final Component ACCESSIBILITY_TOOLTIP_NOTIFICATION_DISPLAY_TIME;
+    private final OptionInstance<Double> notificationDisplayTime;
     private final OptionInstance<Integer> mipmapLevels;
     public boolean useNativeTransport;
     private final OptionInstance<AttackIndicatorStatus> attackIndicator;
@@ -229,6 +230,7 @@ public class Options {
     private final OptionInstance<NarratorStatus> narrator;
     public String languageCode;
     private final OptionInstance<String> soundDevice;
+    public boolean onboardAccessibility;
     public boolean syncWrites;
 
     public OptionInstance<Boolean> darkMojangStudiosBackground() {
@@ -317,6 +319,10 @@ public class Options {
 
     public OptionInstance<Double> chatDelay() {
         return this.chatDelay;
+    }
+
+    public OptionInstance<Double> notificationDisplayTime() {
+        return this.notificationDisplayTime;
     }
 
     public OptionInstance<Integer> mipmapLevels() {
@@ -686,6 +692,14 @@ public class Options {
         }), Codec.doubleRange(0.0, 6.0), 0.0, (double_) -> {
             Minecraft.getInstance().getChatListener().setMessageDelay(double_);
         });
+        this.notificationDisplayTime = new OptionInstance("options.notifications.display_time", OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_NOTIFICATION_DISPLAY_TIME), (component, double_) -> {
+            return genericValueLabel(component, Component.translatable("options.multiplier", double_));
+        }, (new OptionInstance.IntRange(5, 100)).xmap((i) -> {
+            return (double)i / 10.0;
+        }, (double_) -> {
+            return (int)(double_ * 10.0);
+        }), Codec.doubleRange(0.5, 10.0), 1.0, (double_) -> {
+        });
         this.mipmapLevels = new OptionInstance("options.mipmapLevels", OptionInstance.noTooltip(), (component, integer) -> {
             return (Component)(integer == 0 ? CommonComponents.optionStatus(component, false) : genericValueLabel(component, integer));
         }, new OptionInstance.IntRange(0, 4), 4, (integer) -> {
@@ -714,7 +728,7 @@ public class Options {
 
         });
         this.glDebugVerbosity = 1;
-        this.autoJump = OptionInstance.createBoolean("options.autoJump", true);
+        this.autoJump = OptionInstance.createBoolean("options.autoJump", false);
         this.operatorItemsTab = OptionInstance.createBoolean("options.operatorItemsTab", false);
         this.autoSuggestions = OptionInstance.createBoolean("options.autoSuggestCommands", true);
         this.chatColors = OptionInstance.createBoolean("options.chat.color", true);
@@ -901,6 +915,7 @@ public class Options {
             soundManager.reload();
             soundManager.play(SimpleSoundInstance.forUI((Holder)SoundEvents.UI_BUTTON_CLICK, 1.0F));
         });
+        this.onboardAccessibility = true;
         this.minecraft = minecraft;
         this.optionsFile = new File(file, "options.txt");
         boolean bl = minecraft.is64Bit();
@@ -1004,6 +1019,7 @@ public class Options {
         fieldAccess.process("chatHeightUnfocused", this.chatHeightUnfocused);
         fieldAccess.process("chatScale", this.chatScale);
         fieldAccess.process("chatWidth", this.chatWidth);
+        fieldAccess.process("notificationDisplayTime", this.notificationDisplayTime);
         fieldAccess.process("mipmapLevels", this.mipmapLevels);
         this.useNativeTransport = fieldAccess.process("useNativeTransport", this.useNativeTransport);
         fieldAccess.process("mainHand", this.mainHand);
@@ -1024,6 +1040,7 @@ public class Options {
         fieldAccess.process("onlyShowSecureChat", this.onlyShowSecureChat);
         fieldAccess.process("panoramaScrollSpeed", this.panoramaSpeed);
         fieldAccess.process("telemetryOptInExtra", this.telemetryOptInExtra);
+        this.onboardAccessibility = fieldAccess.process("onboardAccessibility", this.onboardAccessibility);
         KeyMapping[] var2 = this.keyMappings;
         int var3 = var2.length;
 
@@ -1204,7 +1221,7 @@ public class Options {
         } catch (RuntimeException var4) {
         }
 
-        return NbtUtils.update(this.minecraft.getFixerUpper(), DataFixTypes.OPTIONS, compoundTag, i);
+        return DataFixTypes.OPTIONS.updateToCurrentVersion(this.minecraft.getFixerUpper(), compoundTag, i);
     }
 
     public void save() {
@@ -1212,7 +1229,7 @@ public class Options {
             final PrintWriter printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.optionsFile), StandardCharsets.UTF_8));
 
             try {
-                printWriter.println("version:" + SharedConstants.getCurrentVersion().getWorldVersion());
+                printWriter.println("version:" + SharedConstants.getCurrentVersion().getDataVersion().getVersion());
                 this.processOptions(new FieldAccess() {
                     public void writePrefix(String string) {
                         printWriter.print(string);
@@ -1407,6 +1424,7 @@ public class Options {
         PRIORITIZE_CHUNK_TOOLTIP_NONE = Component.translatable("options.prioritizeChunkUpdates.none.tooltip");
         PRIORITIZE_CHUNK_TOOLTIP_PLAYER_AFFECTED = Component.translatable("options.prioritizeChunkUpdates.byPlayer.tooltip");
         PRIORITIZE_CHUNK_TOOLTIP_NEARBY = Component.translatable("options.prioritizeChunkUpdates.nearby.tooltip");
+        ACCESSIBILITY_TOOLTIP_NOTIFICATION_DISPLAY_TIME = Component.translatable("options.notifications.display_time.tooltip");
         ALLOW_SERVER_LISTING_TOOLTIP = Component.translatable("options.allowServerListing.tooltip");
         DIRECTIONAL_AUDIO_TOOLTIP_ON = Component.translatable("options.directionalAudio.on.tooltip");
         DIRECTIONAL_AUDIO_TOOLTIP_OFF = Component.translatable("options.directionalAudio.off.tooltip");

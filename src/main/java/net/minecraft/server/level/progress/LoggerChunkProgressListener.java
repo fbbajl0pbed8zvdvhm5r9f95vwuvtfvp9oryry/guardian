@@ -34,7 +34,7 @@ public class LoggerChunkProgressListener implements ChunkProgressListener {
         int i = this.getProgress();
         if (Util.getMillis() > this.nextTickTime) {
             this.nextTickTime += 500L;
-            LOGGER.info(Component.translatable("menu.preparingSpawn", Mth.clamp((int)i, (int)0, (int)100)).getString());
+            LOGGER.info(Component.translatable("menu.preparingSpawn", Mth.clamp(i, 0, 100)).getString());
         }
 
     }

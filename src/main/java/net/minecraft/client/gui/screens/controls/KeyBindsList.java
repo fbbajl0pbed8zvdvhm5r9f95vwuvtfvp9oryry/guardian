@@ -6,18 +6,22 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import org.apache.commons.lang3.ArrayUtils;
@@ -82,8 +86,9 @@ public class KeyBindsList extends ContainerObjectSelectionList<Entry> {
             var10000.draw(poseStack, var10002, var10003, (float)(var10004 - 9 - 1), 16777215);
         }
 
-        public boolean changeFocus(boolean bl) {
-            return false;
+        @Nullable
+        public ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
+            return null;
         }
 
         public List<? extends GuiEventListener> children() {
@@ -100,6 +105,9 @@ public class KeyBindsList extends ContainerObjectSelectionList<Entry> {
                     narrationElementOutput.add(NarratedElementType.TITLE, CategoryEntry.this.name);
                 }
             });
+        }
+
+        void onMappingChanged() {
         }
     }
 
@@ -121,9 +129,11 @@ public class KeyBindsList extends ContainerObjectSelectionList<Entry> {
             this.resetButton = Button.builder(Component.translatable("controls.reset"), (button) -> {
                 KeyBindsList.this.minecraft.options.setKey(keyMapping, keyMapping.getDefaultKey());
                 KeyMapping.resetMapping();
+                this.onMappingChanged();
             }).bounds(0, 0, 50, 20).createNarration((supplier) -> {
                 return Component.translatable("narrator.controls.reset", component);
             }).build();
+            this.onMappingChanged();
         }
 
         public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
@@ -136,17 +146,17 @@ public class KeyBindsList extends ContainerObjectSelectionList<Entry> {
             var10000.draw(poseStack, var10002, var10003, (float)(var10004 - 9 / 2), 16777215);
             this.resetButton.setX(k + 190);
             this.resetButton.setY(j);
-            this.resetButton.active = !this.key.isDefault();
             this.resetButton.render(poseStack, n, o, f);
             this.changeButton.setX(k + 105);
             this.changeButton.setY(j);
             this.changeButton.setMessage(this.key.getTranslatedKeyMessage());
             boolean bl3 = false;
+            int q;
             if (!this.key.isUnbound()) {
                 KeyMapping[] var13 = KeyBindsList.this.minecraft.options.keyMappings;
-                int var14 = var13.length;
+                q = var13.length;
 
-                for(int var15 = 0; var15 < var14; ++var15) {
+                for(int var15 = 0; var15 < q; ++var15) {
                     KeyMapping keyMapping = var13[var15];
                     if (keyMapping != this.key && this.key.same(keyMapping)) {
                         bl3 = true;
@@ -156,9 +166,15 @@ public class KeyBindsList extends ContainerObjectSelectionList<Entry> {
             }
 
             if (bl2) {
-                this.changeButton.setMessage(Component.literal("> ").append((Component)this.changeButton.getMessage().copy().withStyle(ChatFormatting.YELLOW)).append(" <").withStyle(ChatFormatting.YELLOW));
+                this.changeButton.setMessage(Component.literal("> ").append((Component)this.changeButton.getMessage().copy().withStyle(ChatFormatting.WHITE, ChatFormatting.UNDERLINE)).append(" <").withStyle(ChatFormatting.YELLOW));
             } else if (bl3) {
-                this.changeButton.setMessage(this.changeButton.getMessage().copy().withStyle(ChatFormatting.RED));
+                this.changeButton.setMessage(Component.literal("[ ").append((Component)this.changeButton.getMessage().copy().withStyle(ChatFormatting.WHITE)).append(" ]").withStyle(ChatFormatting.RED));
+            }
+
+            if (bl3) {
+                int p = true;
+                q = this.changeButton.getX() - 6;
+                GuiComponent.fill(poseStack, q, j + 2, q + 3, j + m + 2, ChatFormatting.RED.getColor() | -16777216);
             }
 
             this.changeButton.render(poseStack, n, o, f);
@@ -183,10 +199,15 @@ public class KeyBindsList extends ContainerObjectSelectionList<Entry> {
         public boolean mouseReleased(double d, double e, int i) {
             return this.changeButton.mouseReleased(d, e, i) || this.resetButton.mouseReleased(d, e, i);
         }
+
+        void onMappingChanged() {
+            this.resetButton.active = !this.key.isDefault();
+        }
     }
 
     @Environment(EnvType.CLIENT)
     public abstract static class Entry extends ContainerObjectSelectionList.Entry<Entry> {
+        abstract void onMappingChanged();
     }
 }
 

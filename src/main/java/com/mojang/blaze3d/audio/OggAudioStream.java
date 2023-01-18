@@ -272,7 +272,7 @@ public class OggAudioStream implements AudioStream {
                 this.createNewBuffer();
             }
 
-            int i = Mth.clamp((int)((int)(f * 32767.5F - 0.5F)), (int)-32768, (int)32767);
+            int i = Mth.clamp((int)(f * 32767.5F - 0.5F), -32768, 32767);
             this.currentBuffer.putShort((short)i);
             this.byteCount += 2;
         }

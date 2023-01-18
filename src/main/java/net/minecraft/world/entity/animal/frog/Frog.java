@@ -329,10 +329,6 @@ public class Frog extends Animal implements VariantHolder<FrogVariant> {
 
     }
 
-    public boolean canCutCorner(BlockPathTypes blockPathTypes) {
-        return super.canCutCorner(blockPathTypes) && blockPathTypes != BlockPathTypes.WATER_BORDER;
-    }
-
     public static boolean canEat(LivingEntity livingEntity) {
         if (livingEntity instanceof Slime slime) {
             if (slime.getSize() != 1) {
@@ -376,6 +372,10 @@ public class Frog extends Animal implements VariantHolder<FrogVariant> {
     private static class FrogPathNavigation extends AmphibiousPathNavigation {
         FrogPathNavigation(Frog frog, Level level) {
             super(frog, level);
+        }
+
+        public boolean canCutCorner(BlockPathTypes blockPathTypes) {
+            return blockPathTypes != BlockPathTypes.WATER_BORDER && super.canCutCorner(blockPathTypes);
         }
 
         protected PathFinder createPathFinder(int i) {

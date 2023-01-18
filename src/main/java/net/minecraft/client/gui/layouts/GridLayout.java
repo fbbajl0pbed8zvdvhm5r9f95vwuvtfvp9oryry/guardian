@@ -1,36 +1,33 @@
-package net.minecraft.client.gui.components;
+package net.minecraft.client.gui.layouts;
 
 import com.mojang.math.Divisor;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class GridWidget extends AbstractContainerWidget {
-    private final List<AbstractWidget> children;
+public class GridLayout extends AbstractLayout {
+    private final List<LayoutElement> children;
     private final List<CellInhabitant> cellInhabitants;
     private final LayoutSettings defaultCellSettings;
 
-    public GridWidget() {
+    public GridLayout() {
         this(0, 0);
     }
 
-    public GridWidget(int i, int j) {
-        this(i, j, Component.empty());
-    }
-
-    public GridWidget(int i, int j, Component component) {
-        super(i, j, 0, 0, component);
+    public GridLayout(int i, int j) {
+        super(i, j, 0, 0);
         this.children = new ArrayList();
         this.cellInhabitants = new ArrayList();
         this.defaultCellSettings = LayoutSettings.defaults();
     }
 
-    public void pack() {
+    public void arrangeElements() {
+        super.arrangeElements();
         int i = 0;
         int j = 0;
 
@@ -100,32 +97,32 @@ public class GridWidget extends AbstractContainerWidget {
         this.height = ls[i] + js[i];
     }
 
-    public <T extends AbstractWidget> T addChild(T abstractWidget, int i, int j) {
-        return this.addChild(abstractWidget, i, j, this.newCellSettings());
+    public <T extends LayoutElement> T addChild(T layoutElement, int i, int j) {
+        return this.addChild(layoutElement, i, j, this.newCellSettings());
     }
 
-    public <T extends AbstractWidget> T addChild(T abstractWidget, int i, int j, LayoutSettings layoutSettings) {
-        return this.addChild(abstractWidget, i, j, 1, 1, layoutSettings);
+    public <T extends LayoutElement> T addChild(T layoutElement, int i, int j, LayoutSettings layoutSettings) {
+        return this.addChild(layoutElement, i, j, 1, 1, layoutSettings);
     }
 
-    public <T extends AbstractWidget> T addChild(T abstractWidget, int i, int j, int k, int l) {
-        return this.addChild(abstractWidget, i, j, k, l, this.newCellSettings());
+    public <T extends LayoutElement> T addChild(T layoutElement, int i, int j, int k, int l) {
+        return this.addChild(layoutElement, i, j, k, l, this.newCellSettings());
     }
 
-    public <T extends AbstractWidget> T addChild(T abstractWidget, int i, int j, int k, int l, LayoutSettings layoutSettings) {
+    public <T extends LayoutElement> T addChild(T layoutElement, int i, int j, int k, int l, LayoutSettings layoutSettings) {
         if (k < 1) {
             throw new IllegalArgumentException("Occupied rows must be at least 1");
         } else if (l < 1) {
             throw new IllegalArgumentException("Occupied columns must be at least 1");
         } else {
-            this.cellInhabitants.add(new CellInhabitant(abstractWidget, i, j, k, l, layoutSettings));
-            this.children.add(abstractWidget);
-            return abstractWidget;
+            this.cellInhabitants.add(new CellInhabitant(layoutElement, i, j, k, l, layoutSettings));
+            this.children.add(layoutElement);
+            return layoutElement;
         }
     }
 
-    protected List<? extends AbstractWidget> getContainedChildren() {
-        return this.children;
+    protected void visitChildren(Consumer<LayoutElement> consumer) {
+        this.children.forEach(consumer);
     }
 
     public LayoutSettings newCellSettings() {
@@ -141,14 +138,14 @@ public class GridWidget extends AbstractContainerWidget {
     }
 
     @Environment(EnvType.CLIENT)
-    private static class CellInhabitant extends AbstractContainerWidget.AbstractChildWrapper {
+    static class CellInhabitant extends AbstractLayout.AbstractChildWrapper {
         final int row;
         final int column;
         final int occupiedRows;
         final int occupiedColumns;
 
-        CellInhabitant(AbstractWidget abstractWidget, int i, int j, int k, int l, LayoutSettings layoutSettings) {
-            super(abstractWidget, layoutSettings.getExposed());
+        CellInhabitant(LayoutElement layoutElement, int i, int j, int k, int l, LayoutSettings layoutSettings) {
+            super(layoutElement, layoutSettings.getExposed());
             this.row = i;
             this.column = j;
             this.occupiedRows = k;
@@ -173,19 +170,19 @@ public class GridWidget extends AbstractContainerWidget {
             this.columns = i;
         }
 
-        public <T extends AbstractWidget> T addChild(T abstractWidget) {
-            return this.addChild(abstractWidget, 1);
+        public <T extends LayoutElement> T addChild(T layoutElement) {
+            return this.addChild(layoutElement, 1);
         }
 
-        public <T extends AbstractWidget> T addChild(T abstractWidget, int i) {
-            return this.addChild(abstractWidget, i, this.defaultCellSetting());
+        public <T extends LayoutElement> T addChild(T layoutElement, int i) {
+            return this.addChild(layoutElement, i, this.defaultCellSetting());
         }
 
-        public <T extends AbstractWidget> T addChild(T abstractWidget, LayoutSettings layoutSettings) {
-            return this.addChild(abstractWidget, 1, layoutSettings);
+        public <T extends LayoutElement> T addChild(T layoutElement, LayoutSettings layoutSettings) {
+            return this.addChild(layoutElement, 1, layoutSettings);
         }
 
-        public <T extends AbstractWidget> T addChild(T abstractWidget, int i, LayoutSettings layoutSettings) {
+        public <T extends LayoutElement> T addChild(T layoutElement, int i, LayoutSettings layoutSettings) {
             int j = this.index / this.columns;
             int k = this.index % this.columns;
             if (k + i > this.columns) {
@@ -195,15 +192,15 @@ public class GridWidget extends AbstractContainerWidget {
             }
 
             this.index += i;
-            return GridWidget.this.addChild(abstractWidget, j, k, 1, i, layoutSettings);
+            return GridLayout.this.addChild(layoutElement, j, k, 1, i, layoutSettings);
         }
 
         public LayoutSettings newCellSettings() {
-            return GridWidget.this.newCellSettings();
+            return GridLayout.this.newCellSettings();
         }
 
         public LayoutSettings defaultCellSetting() {
-            return GridWidget.this.defaultCellSetting();
+            return GridLayout.this.defaultCellSetting();
         }
     }
 }

@@ -262,7 +262,7 @@ public class Goat extends Animal {
             this.lowerHeadTick -= 2;
         }
 
-        this.lowerHeadTick = Mth.clamp((int)this.lowerHeadTick, (int)0, (int)20);
+        this.lowerHeadTick = Mth.clamp(this.lowerHeadTick, 0, 20);
         super.aiStep();
     }
 

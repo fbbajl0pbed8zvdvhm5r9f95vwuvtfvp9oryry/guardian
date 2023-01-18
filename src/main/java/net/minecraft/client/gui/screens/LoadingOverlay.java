@@ -118,6 +118,7 @@ public class LoadingOverlay extends Overlay {
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, v);
         blit(poseStack, p - z, x - y, z, (int)d, -0.0625F, 0.0F, 120, 60, 120, 120);
         blit(poseStack, p, x - y, z, (int)d, 0.0625F, 60.0F, 120, 60, 120, 120);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
         int ab = (int)((double)this.minecraft.getWindow().getGuiScaledHeight() * 0.8325);

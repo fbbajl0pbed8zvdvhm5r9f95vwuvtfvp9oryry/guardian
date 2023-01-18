@@ -84,7 +84,7 @@ public class CeilingHangingSignBlock extends SignBlock {
             }
         }
 
-        int i = !bl2 ? RotationSegment.convertToSegment(direction) : RotationSegment.convertToSegment(blockPlaceContext.getRotation());
+        int i = !bl2 ? RotationSegment.convertToSegment(direction.getOpposite()) : RotationSegment.convertToSegment(blockPlaceContext.getRotation() + 180.0F);
         return (BlockState)((BlockState)((BlockState)this.defaultBlockState().setValue(ATTACHED, bl2)).setValue(ROTATION, i)).setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
     }
 

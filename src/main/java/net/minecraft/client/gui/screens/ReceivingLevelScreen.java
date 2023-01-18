@@ -23,8 +23,12 @@ public class ReceivingLevelScreen extends Screen {
         return false;
     }
 
+    protected boolean shouldNarrateNavigation() {
+        return false;
+    }
+
     public void render(PoseStack poseStack, int i, int j, float f) {
-        this.renderDirtBackground(0);
+        this.renderDirtBackground(poseStack);
         drawCenteredString(poseStack, this.font, DOWNLOADING_TERRAIN_TEXT, this.width / 2, this.height / 2 - 50, 16777215);
         super.render(poseStack, i, j, f);
     }
@@ -48,6 +52,11 @@ public class ReceivingLevelScreen extends Screen {
             }
 
         }
+    }
+
+    public void onClose() {
+        this.minecraft.getNarrator().sayNow((Component)Component.translatable("narrator.ready_to_play"));
+        super.onClose();
     }
 
     public void loadingPacketsReceived() {

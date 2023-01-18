@@ -167,7 +167,7 @@ public class CreateWorldScreen extends Screen {
     protected void init() {
         this.nameEdit = new EditBox(this.font, this.width / 2 - 100, 60, 200, 20, Component.translatable("selectWorld.enterName")) {
             protected MutableComponent createNarrationMessage() {
-                return CommonComponents.joinForNarration(super.createNarrationMessage(), Component.translatable("selectWorld.resultFolder")).append(" ").append(CreateWorldScreen.this.resultFolder);
+                return CommonComponents.joinForNarration(super.createNarrationMessage(), Component.translatable("selectWorld.resultFolder")).append(CommonComponents.SPACE).append(CreateWorldScreen.this.resultFolder);
             }
         };
         this.nameEdit.setValue(this.initName);
@@ -180,7 +180,7 @@ public class CreateWorldScreen extends Screen {
         int i = this.width / 2 - 155;
         int j = this.width / 2 + 5;
         this.modeButton = (CycleButton)this.addRenderableWidget(CycleButton.builder(SelectedGameMode::getDisplayName).withValues((Object[])(CreateWorldScreen.SelectedGameMode.SURVIVAL, CreateWorldScreen.SelectedGameMode.HARDCORE, CreateWorldScreen.SelectedGameMode.CREATIVE)).withInitialValue(this.gameMode).withCustomNarration((cycleButton) -> {
-            return AbstractWidget.wrapDefaultNarrationMessage(cycleButton.getMessage()).append(CommonComponents.NARRATION_SEPARATOR).append(this.gameModeHelp1).append(" ").append(this.gameModeHelp2);
+            return AbstractWidget.wrapDefaultNarrationMessage(cycleButton.getMessage()).append(CommonComponents.NARRATION_SEPARATOR).append(this.gameModeHelp1).append(CommonComponents.SPACE).append(this.gameModeHelp2);
         }).create(i, 100, 150, 20, GAME_MODEL_LABEL, (cycleButton, selectedGameMode) -> {
             this.setGameMode(selectedGameMode);
         }));
@@ -393,7 +393,7 @@ public class CreateWorldScreen extends Screen {
             this.worldGenSettingsComponent.render(poseStack, i, j, f);
         } else {
             drawString(poseStack, this.font, NAME_LABEL, this.width / 2 - 100, 47, -6250336);
-            drawString(poseStack, this.font, Component.empty().append(OUTPUT_DIR_INFO).append(" ").append(this.resultFolder), this.width / 2 - 100, 85, -6250336);
+            drawString(poseStack, this.font, Component.empty().append(OUTPUT_DIR_INFO).append(CommonComponents.SPACE).append(this.resultFolder), this.width / 2 - 100, 85, -6250336);
             this.nameEdit.render(poseStack, i, j, f);
             drawString(poseStack, this.font, this.gameModeHelp1, this.width / 2 - 150, 122, -6250336);
             drawString(poseStack, this.font, this.gameModeHelp2, this.width / 2 - 150, 134, -6250336);

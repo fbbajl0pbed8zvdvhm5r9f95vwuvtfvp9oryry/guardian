@@ -132,14 +132,14 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         this.broadcastRconToOps = this.get("broadcast-rcon-to-ops", true);
         this.broadcastConsoleToOps = this.get("broadcast-console-to-ops", true);
         this.maxWorldSize = this.get("max-world-size", (integer) -> {
-            return Mth.clamp((int)integer, (int)1, (int)29999984);
+            return Mth.clamp(integer, 1, 29999984);
         }, 29999984);
         this.syncChunkWrites = this.get("sync-chunk-writes", true);
         this.enableJmxMonitoring = this.get("enable-jmx-monitoring", false);
         this.enableStatus = this.get("enable-status", true);
         this.hideOnlinePlayers = this.get("hide-online-players", false);
         this.entityBroadcastRangePercentage = this.get("entity-broadcast-range-percentage", (integer) -> {
-            return Mth.clamp((int)integer, (int)10, (int)1000);
+            return Mth.clamp(integer, 10, 1000);
         }, 100);
         this.textFilteringConfig = this.get("text-filtering-config", "");
         this.playerIdleTimeout = this.getMutable("player-idle-timeout", 0);

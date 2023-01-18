@@ -143,7 +143,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     }
 
     void setPage(int i) {
-        int j = Mth.clamp((int)i, (int)0, (int)(this.pageCount - 1));
+        int j = Mth.clamp(i, 0, this.pageCount - 1);
         if (j != this.page) {
             this.page = j;
             this.setChanged();
@@ -197,7 +197,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
         }
 
         this.pageCount = WrittenBookItem.getPageCount(this.book);
-        this.page = Mth.clamp((int)compoundTag.getInt("Page"), (int)0, (int)(this.pageCount - 1));
+        this.page = Mth.clamp(compoundTag.getInt("Page"), 0, this.pageCount - 1);
     }
 
     protected void saveAdditional(CompoundTag compoundTag) {

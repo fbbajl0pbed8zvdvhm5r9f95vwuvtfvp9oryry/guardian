@@ -75,7 +75,7 @@ public class Slime extends Mob implements Enemy {
 
     @VisibleForTesting
     public void setSize(int i, boolean bl) {
-        int j = Mth.clamp((int)i, (int)1, (int)127);
+        int j = Mth.clamp(i, 1, 127);
         this.entityData.set(ID_SIZE, j);
         this.reapplyPosition();
         this.refreshDimensions();

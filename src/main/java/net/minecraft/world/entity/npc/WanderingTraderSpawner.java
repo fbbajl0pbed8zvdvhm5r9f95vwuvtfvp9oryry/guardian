@@ -68,7 +68,7 @@ public class WanderingTraderSpawner implements CustomSpawner {
                     return 0;
                 } else {
                     int i = this.spawnChance;
-                    this.spawnChance = Mth.clamp((int)(this.spawnChance + 25), (int)25, (int)75);
+                    this.spawnChance = Mth.clamp(this.spawnChance + 25, 25, 75);
                     this.serverLevelData.setWanderingTraderSpawnChance(this.spawnChance);
                     if (this.random.nextInt(100) > i) {
                         return 0;

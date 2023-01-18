@@ -12,6 +12,7 @@ import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
+import io.netty.channel.ChannelPipeline;
 import io.netty.channel.DefaultEventLoopGroup;
 import io.netty.channel.EventLoopGroup;
 import io.netty.channel.SimpleChannelInboundHandler;
@@ -33,6 +34,7 @@ import javax.annotation.Nullable;
 import javax.crypto.Cipher;
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.BundlerInfo;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ClientboundDisconnectPacket;
@@ -102,6 +104,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
 
     public void setProtocol(ConnectionProtocol connectionProtocol) {
         this.channel.attr(ATTRIBUTE_PROTOCOL).set(connectionProtocol);
+        this.channel.attr(BundlerInfo.BUNDLER_PROVIDER).set(connectionProtocol);
         this.channel.config().setAutoRead(true);
         LOGGER.debug("Enabled auto read");
     }
@@ -185,6 +188,10 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         ConnectionProtocol connectionProtocol2 = this.getCurrentProtocol();
         ++this.sentPackets;
         if (connectionProtocol2 != connectionProtocol) {
+            if (connectionProtocol == null) {
+                throw new IllegalStateException("Encountered packet without set protocol: " + packet);
+            }
+
             LOGGER.debug("Disabled auto read");
             this.channel.config().setAutoRead(false);
         }
@@ -310,17 +317,25 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
                 } catch (ChannelException var3) {
                 }
 
-                channel.pipeline().addLast((String)"timeout", (ChannelHandler)(new ReadTimeoutHandler(30))).addLast((String)"splitter", (ChannelHandler)(new Varint21FrameDecoder())).addLast((String)"decoder", (ChannelHandler)(new PacketDecoder(PacketFlow.CLIENTBOUND))).addLast((String)"prepender", (ChannelHandler)(new Varint21LengthFieldPrepender())).addLast((String)"encoder", (ChannelHandler)(new PacketEncoder(PacketFlow.SERVERBOUND))).addLast((String)"packet_handler", (ChannelHandler)connection);
+                ChannelPipeline channelPipeline = channel.pipeline().addLast((String)"timeout", (ChannelHandler)(new ReadTimeoutHandler(30)));
+                Connection.configureSerialization(channelPipeline, PacketFlow.CLIENTBOUND);
+                channelPipeline.addLast((String)"packet_handler", (ChannelHandler)connection);
             }
         })).channel(class_2)).connect(inetSocketAddress.getAddress(), inetSocketAddress.getPort()).syncUninterruptibly();
         return connection;
+    }
+
+    public static void configureSerialization(ChannelPipeline channelPipeline, PacketFlow packetFlow) {
+        PacketFlow packetFlow2 = packetFlow.getOpposite();
+        channelPipeline.addLast((String)"splitter", (ChannelHandler)(new Varint21FrameDecoder())).addLast((String)"decoder", (ChannelHandler)(new PacketDecoder(packetFlow))).addLast((String)"prepender", (ChannelHandler)(new Varint21LengthFieldPrepender())).addLast((String)"encoder", (ChannelHandler)(new PacketEncoder(packetFlow2))).addLast((String)"unbundler", (ChannelHandler)(new PacketBundleUnpacker(packetFlow2))).addLast((String)"bundler", (ChannelHandler)(new PacketBundlePacker(packetFlow)));
     }
 
     public static Connection connectToLocalServer(SocketAddress socketAddress) {
         final Connection connection = new Connection(PacketFlow.CLIENTBOUND);
         ((Bootstrap)((Bootstrap)((Bootstrap)(new Bootstrap()).group((EventLoopGroup)LOCAL_WORKER_GROUP.get())).handler(new ChannelInitializer<Channel>() {
             protected void initChannel(Channel channel) {
-                channel.pipeline().addLast((String)"packet_handler", (ChannelHandler)connection);
+                ChannelPipeline channelPipeline = channel.pipeline();
+                channelPipeline.addLast((String)"packet_handler", (ChannelHandler)connection);
             }
         })).channel(LocalChannel.class)).connect(socketAddress).syncUninterruptibly();
         return connection;

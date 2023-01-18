@@ -64,7 +64,7 @@ public class DimensionDataStorage {
         try {
             File file = this.getDataFile(string);
             if (file.exists()) {
-                CompoundTag compoundTag = this.readTagFromDisk(string, SharedConstants.getCurrentVersion().getWorldVersion());
+                CompoundTag compoundTag = this.readTagFromDisk(string, SharedConstants.getCurrentVersion().getDataVersion().getVersion());
                 return (SavedData)function.apply(compoundTag.getCompound("data"));
             }
         } catch (Exception var5) {
@@ -108,8 +108,8 @@ public class DimensionDataStorage {
                     dataInputStream.close();
                 }
 
-                int j = compoundTag2.contains("DataVersion", 99) ? compoundTag2.getInt("DataVersion") : 1343;
-                var8 = NbtUtils.update(this.fixerUpper, DataFixTypes.SAVED_DATA, compoundTag2, j, i);
+                int j = NbtUtils.getDataVersion(compoundTag2, 1343);
+                var8 = DataFixTypes.SAVED_DATA.update(this.fixerUpper, compoundTag2, j, i);
             } catch (Throwable var14) {
                 try {
                     pushbackInputStream.close();

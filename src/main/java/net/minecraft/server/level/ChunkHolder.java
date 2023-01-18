@@ -435,7 +435,7 @@ public class ChunkHolder {
     }
 
     public static FullChunkStatus getFullChunkStatus(int i) {
-        return FULL_CHUNK_STATUSES[Mth.clamp((int)(33 - i + 1), (int)0, (int)(FULL_CHUNK_STATUSES.length - 1))];
+        return FULL_CHUNK_STATUSES[Mth.clamp(33 - i + 1, 0, FULL_CHUNK_STATUSES.length - 1)];
     }
 
     public boolean wasAccessibleSinceLastSave() {

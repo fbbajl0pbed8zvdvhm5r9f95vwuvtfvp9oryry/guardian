@@ -131,6 +131,7 @@ import net.minecraft.util.datafix.fixes.ObjectiveDisplayNameFix;
 import net.minecraft.util.datafix.fixes.ObjectiveRenderTypeFix;
 import net.minecraft.util.datafix.fixes.OminousBannerBlockEntityRenameFix;
 import net.minecraft.util.datafix.fixes.OminousBannerRenameFix;
+import net.minecraft.util.datafix.fixes.OptionsAccessibilityOnboardFix;
 import net.minecraft.util.datafix.fixes.OptionsAddTextBackgroundFix;
 import net.minecraft.util.datafix.fixes.OptionsAmbientOcclusionFix;
 import net.minecraft.util.datafix.fixes.OptionsForceVBOFix;
@@ -263,7 +264,7 @@ public class DataFixers {
     }
 
     private static synchronized DataFixer createFixerUpper() {
-        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(SharedConstants.getCurrentVersion().getWorldVersion());
+        DataFixerBuilder dataFixerBuilder = new DataFixerBuilder(SharedConstants.getCurrentVersion().getDataVersion().getVersion());
         addFixers(dataFixerBuilder);
         boolean var10000;
         switch (SharedConstants.DATAFIXER_OPTIMIZATION_OPTION) {
@@ -742,9 +743,9 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new CriteriaRenameFix(schema169, "Migrate cat variant advancement for british shorthair", "minecraft:husbandry/complete_catalogue", (string) -> {
             return (String)map.getOrDefault(string, string);
         }));
-        Set var183 = Set.of("minecraft:unemployed", "minecraft:nitwit");
-        Objects.requireNonNull(var183);
-        dataFixerBuilder.addFixer(new PoiTypeRemoveFix(schema169, "Remove unpopulated villager PoI types", var183::contains));
+        Set var184 = Set.of("minecraft:unemployed", "minecraft:nitwit");
+        Objects.requireNonNull(var184);
+        dataFixerBuilder.addFixer(new PoiTypeRemoveFix(schema169, "Remove unpopulated villager PoI types", var184::contains));
         Schema schema170 = dataFixerBuilder.addSchema(3108, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new BlendingDataRemoveFromNetherEndFix(schema170));
         Schema schema171 = dataFixerBuilder.addSchema(3201, SAME_NAMESPACED);
@@ -759,6 +760,8 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new ItemStackSpawnEggFix(schema175, false, "minecraft:pig_spawn_egg"));
         Schema schema176 = dataFixerBuilder.addSchema(3214, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new OptionsAmbientOcclusionFix(schema176));
+        Schema schema177 = dataFixerBuilder.addSchema(3319, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new OptionsAccessibilityOnboardFix(schema177));
     }
 
     private static UnaryOperator<String> createRenamer(Map<String, String> map) {

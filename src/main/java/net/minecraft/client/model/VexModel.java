@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.monster.Vex;
+import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class VexModel extends HierarchicalModel<Vex> implements ArmedModel {
@@ -51,31 +52,48 @@ public class VexModel extends HierarchicalModel<Vex> implements ArmedModel {
 
     public void setupAnim(Vex vex, float f, float g, float h, float i, float j) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
-        this.body.xRot = 6.440265F;
         this.head.yRot = i * 0.017453292F;
         this.head.xRot = j * 0.017453292F;
-        float k = 0.62831855F + Mth.cos(h * 5.5F * 0.017453292F) * 0.1F;
+        float k = Mth.cos(h * 5.5F * 0.017453292F) * 0.1F;
+        this.rightArm.zRot = 0.62831855F + k;
+        this.leftArm.zRot = -(0.62831855F + k);
         if (vex.isCharging()) {
             this.body.xRot = 0.0F;
-            this.rightArm.xRot = 3.6651914F;
-            this.rightArm.yRot = 0.2617994F;
-            this.rightArm.zRot = -0.47123888F;
+            this.setArmsCharging(vex.getMainHandItem(), vex.getOffhandItem(), k);
         } else {
             this.body.xRot = 0.15707964F;
-            this.rightArm.xRot = 0.0F;
-            this.rightArm.yRot = 0.0F;
-            this.rightArm.zRot = k;
         }
 
-        this.leftArm.zRot = -k;
-        this.rightWing.y = 1.0F;
-        this.leftWing.y = 1.0F;
         this.leftWing.yRot = 1.0995574F + Mth.cos(h * 45.836624F * 0.017453292F) * 0.017453292F * 16.2F;
         this.rightWing.yRot = -this.leftWing.yRot;
         this.leftWing.xRot = 0.47123888F;
         this.leftWing.zRot = -0.47123888F;
         this.rightWing.xRot = 0.47123888F;
         this.rightWing.zRot = 0.47123888F;
+    }
+
+    private void setArmsCharging(ItemStack itemStack, ItemStack itemStack2, float f) {
+        if (itemStack.isEmpty() && itemStack2.isEmpty()) {
+            this.rightArm.xRot = -1.2217305F;
+            this.rightArm.yRot = 0.2617994F;
+            this.rightArm.zRot = -0.47123888F - f;
+            this.leftArm.xRot = -1.2217305F;
+            this.leftArm.yRot = -0.2617994F;
+            this.leftArm.zRot = 0.47123888F + f;
+        } else {
+            if (!itemStack.isEmpty()) {
+                this.rightArm.xRot = 3.6651914F;
+                this.rightArm.yRot = 0.2617994F;
+                this.rightArm.zRot = -0.47123888F - f;
+            }
+
+            if (!itemStack2.isEmpty()) {
+                this.leftArm.xRot = 3.6651914F;
+                this.leftArm.yRot = -0.2617994F;
+                this.leftArm.zRot = 0.47123888F + f;
+            }
+
+        }
     }
 
     public ModelPart root() {

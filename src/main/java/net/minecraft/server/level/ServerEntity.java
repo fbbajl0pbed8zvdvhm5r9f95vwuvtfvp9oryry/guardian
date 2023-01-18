@@ -3,6 +3,7 @@ package net.minecraft.server.level;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
@@ -13,6 +14,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundRotateHeadPacket;
@@ -26,7 +28,6 @@ import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.network.protocol.game.VecDeltaCodec;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -207,13 +208,14 @@ public class ServerEntity {
     }
 
     public void addPairing(ServerPlayer serverPlayer) {
-        ServerGamePacketListenerImpl var10001 = serverPlayer.connection;
-        Objects.requireNonNull(var10001);
-        this.sendPairingData(var10001::send);
+        List<Packet<ClientGamePacketListener>> list = new ArrayList();
+        Objects.requireNonNull(list);
+        this.sendPairingData(list::add);
+        serverPlayer.connection.send(new ClientboundBundlePacket(list));
         this.entity.startSeenByPlayer(serverPlayer);
     }
 
-    public void sendPairingData(Consumer<Packet<?>> consumer) {
+    public void sendPairingData(Consumer<Packet<ClientGamePacketListener>> consumer) {
         if (this.entity.isRemoved()) {
             LOGGER.warn((String)"Fetching packet for removed entity {}", (Object)this.entity);
         }

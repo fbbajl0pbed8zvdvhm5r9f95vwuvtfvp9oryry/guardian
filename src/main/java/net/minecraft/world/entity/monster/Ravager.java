@@ -25,14 +25,11 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -41,8 +38,6 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
-import net.minecraft.world.level.pathfinder.PathFinder;
-import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -66,6 +61,7 @@ public class Ravager extends Raider {
         super(entityType, level);
         this.maxUpStep = 1.0F;
         this.xpReward = 20;
+        this.setPathfindingMalus(BlockPathTypes.LEAVES, 0.0F);
     }
 
     protected void registerGoals() {
@@ -112,10 +108,6 @@ public class Ravager extends Raider {
 
     public SoundEvent getCelebrateSound() {
         return SoundEvents.RAVAGER_CELEBRATE;
-    }
-
-    protected PathNavigation createNavigation(Level level) {
-        return new RavagerNavigation(this, level);
     }
 
     public int getMaxHeadYRot() {
@@ -329,26 +321,6 @@ public class Ravager extends Raider {
         protected double getAttackReachSqr(LivingEntity livingEntity) {
             float f = Ravager.this.getBbWidth() - 0.1F;
             return (double)(f * 2.0F * f * 2.0F + livingEntity.getBbWidth());
-        }
-    }
-
-    private static class RavagerNavigation extends GroundPathNavigation {
-        public RavagerNavigation(Mob mob, Level level) {
-            super(mob, level);
-        }
-
-        protected PathFinder createPathFinder(int i) {
-            this.nodeEvaluator = new RavagerNodeEvaluator();
-            return new PathFinder(this.nodeEvaluator, i);
-        }
-    }
-
-    private static class RavagerNodeEvaluator extends WalkNodeEvaluator {
-        RavagerNodeEvaluator() {
-        }
-
-        protected BlockPathTypes evaluateBlockPathType(BlockGetter blockGetter, boolean bl, boolean bl2, BlockPos blockPos, BlockPathTypes blockPathTypes) {
-            return blockPathTypes == BlockPathTypes.LEAVES ? BlockPathTypes.OPEN : super.evaluateBlockPathType(blockGetter, bl, bl2, blockPos, blockPathTypes);
         }
     }
 }

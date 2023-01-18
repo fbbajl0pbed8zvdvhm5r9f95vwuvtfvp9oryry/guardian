@@ -119,7 +119,7 @@ public class Util {
     }
 
     private static ExecutorService makeExecutor(String string) {
-        int i = Mth.clamp((int)(Runtime.getRuntime().availableProcessors() - 1), (int)1, (int)getMaxThreads());
+        int i = Mth.clamp(Runtime.getRuntime().availableProcessors() - 1, 1, getMaxThreads());
         Object executorService2;
         if (i <= 0) {
             executorService2 = MoreExecutors.newDirectExecutorService();
@@ -232,7 +232,7 @@ public class Util {
         Type<?> type = null;
 
         try {
-            type = DataFixers.getDataFixer().getSchema(DataFixUtils.makeKey(SharedConstants.getCurrentVersion().getWorldVersion())).getChoiceType(typeReference, string);
+            type = DataFixers.getDataFixer().getSchema(DataFixUtils.makeKey(SharedConstants.getCurrentVersion().getDataVersion().getVersion())).getChoiceType(typeReference, string);
         } catch (IllegalArgumentException var4) {
             LOGGER.error((String)"No data fixer registered for {}", (Object)string);
             if (SharedConstants.IS_RUNNING_IN_IDE) {
