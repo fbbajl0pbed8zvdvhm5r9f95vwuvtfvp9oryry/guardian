@@ -41,7 +41,6 @@ dependencies {
     implementation("com.mojang:blocklist:1.0.10")
     implementation("com.mojang:brigadier:1.0.18")
     implementation("com.mojang:datafixerupper:5.0.28")
-    implementation("com.mojang:javabridge:2.0.25")
     implementation("com.mojang:logging:1.1.1")
     implementation("com.mojang:patchy:2.2.10")
     implementation("com.mojang:text2speech:1.16.7")

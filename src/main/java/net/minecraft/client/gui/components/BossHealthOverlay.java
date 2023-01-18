@@ -35,7 +35,6 @@ public class BossHealthOverlay extends GuiComponent {
             for (LerpingBossEvent lerpingBossEvent : this.events.values()) {
                 int k = i / 2 - 91;
                 int l = j;
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 RenderSystem.setShaderTexture(0, GUI_BARS_LOCATION);
                 this.drawBar(poseStack, k, l, lerpingBossEvent);
                 Component component = lerpingBossEvent.getName();

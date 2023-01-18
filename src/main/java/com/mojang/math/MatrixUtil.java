@@ -42,7 +42,7 @@ public class MatrixUtil {
         float i = 2.0F * (f - h);
         float j = g;
         if (G * j * j < i * i) {
-            float k = Mth.fastInvSqrt(j * j + i * i);
+            float k = Mth.invSqrt(j * j + i * i);
             return Pair.of(k * j, k * i);
         } else {
             return Pair.of(SS, CS);
@@ -59,7 +59,7 @@ public class MatrixUtil {
             j = k;
         }
 
-        float l = Mth.fastInvSqrt(j * j + i * i);
+        float l = Mth.invSqrt(j * j + i * i);
         j *= l;
         i *= l;
         return Pair.of(i, j);

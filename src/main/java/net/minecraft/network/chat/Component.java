@@ -146,11 +146,19 @@ public interface Component extends Message, FormattedText {
     }
 
     static MutableComponent translatable(String string) {
-        return MutableComponent.create(new TranslatableContents(string));
+        return MutableComponent.create(new TranslatableContents(string, null, TranslatableContents.NO_ARGS));
     }
 
     static MutableComponent translatable(String string, Object... objects) {
-        return MutableComponent.create(new TranslatableContents(string, objects));
+        return MutableComponent.create(new TranslatableContents(string, null, objects));
+    }
+
+    static MutableComponent translatableWithFallback(String string, @Nullable String string2) {
+        return MutableComponent.create(new TranslatableContents(string, string2, TranslatableContents.NO_ARGS));
+    }
+
+    static MutableComponent translatableWithFallback(String string, @Nullable String string2, Object... objects) {
+        return MutableComponent.create(new TranslatableContents(string, string2, objects));
     }
 
     static MutableComponent empty() {
@@ -234,6 +242,7 @@ public interface Component extends Message, FormattedText {
                     mutableComponent = string.isEmpty() ? Component.empty() : Component.literal(string);
                 } else if (jsonObject.has("translate")) {
                     String string2 = GsonHelper.getAsString(jsonObject, "translate");
+                    String string3 = GsonHelper.getAsString(jsonObject, "fallback", null);
                     if (jsonObject.has("with")) {
                         JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "with");
                         Object[] objects = new Object[jsonArray.size()];
@@ -242,9 +251,9 @@ public interface Component extends Message, FormattedText {
                             objects[i] = unwrapTextArgument(this.deserialize(jsonArray.get(i), type, jsonDeserializationContext));
                         }
 
-                        mutableComponent = Component.translatable(string2, objects);
+                        mutableComponent = Component.translatableWithFallback(string2, string3, objects);
                     } else {
-                        mutableComponent = Component.translatable(string2);
+                        mutableComponent = Component.translatableWithFallback(string2, string3);
                     }
                 } else if (jsonObject.has("score")) {
                     JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "score");
@@ -263,7 +272,7 @@ public interface Component extends Message, FormattedText {
                         throw new JsonParseException("Don't know how to turn " + jsonElement + " into a Component");
                     }
 
-                    String string3 = GsonHelper.getAsString(jsonObject, "nbt");
+                    String string4 = GsonHelper.getAsString(jsonObject, "nbt");
                     Optional<Component> optional2 = this.parseSeparator(type, jsonDeserializationContext, jsonObject);
                     boolean bl = GsonHelper.getAsBoolean(jsonObject, "interpret", false);
                     DataSource dataSource;
@@ -279,7 +288,7 @@ public interface Component extends Message, FormattedText {
                         dataSource = new StorageDataSource(new ResourceLocation(GsonHelper.getAsString(jsonObject, "storage")));
                     }
 
-                    mutableComponent = Component.nbt(string3, bl, optional2, dataSource);
+                    mutableComponent = Component.nbt(string4, bl, optional2, dataSource);
                 }
 
                 if (jsonObject.has("extra")) {
@@ -347,6 +356,11 @@ public interface Component extends Message, FormattedText {
                 jsonObject.addProperty("text", literalContents.text());
             } else if (componentContents instanceof TranslatableContents translatableContents) {
                 jsonObject.addProperty("translate", translatableContents.getKey());
+                String string = translatableContents.getFallback();
+                if (string != null) {
+                    jsonObject.addProperty("fallback", string);
+                }
+
                 if (translatableContents.getArgs().length > 0) {
                     JsonArray jsonArray2 = new JsonArray();
 

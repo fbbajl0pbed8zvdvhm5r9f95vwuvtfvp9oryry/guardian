@@ -315,6 +315,10 @@ public class Guardian extends Monster {
         return (this.clientSideAttackTime + f) / this.getAttackDuration();
     }
 
+    public float getClientSideAttackTime() {
+        return this.clientSideAttackTime;
+    }
+
     @Override
     public boolean checkSpawnObstruction(LevelReader levelReader) {
         return levelReader.isUnobstructed(this);
