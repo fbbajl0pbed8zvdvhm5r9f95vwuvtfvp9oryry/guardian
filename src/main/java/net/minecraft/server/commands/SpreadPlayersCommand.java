@@ -240,7 +240,15 @@ public class SpreadPlayersCommand {
                 position = positions[j++];
             }
 
-            entity.teleportToWithTicket(Mth.floor(position.x) + 0.5, position.getSpawnY(serverLevel, i), Mth.floor(position.z) + 0.5);
+            entity.teleportTo(
+                serverLevel,
+                Mth.floor(position.x) + 0.5,
+                position.getSpawnY(serverLevel, i),
+                Mth.floor(position.z) + 0.5,
+                Set.of(),
+                entity.getYRot(),
+                entity.getXRot()
+            );
             double e = Double.MAX_VALUE;
 
             for (SpreadPlayersCommand.Position position3 : positions) {

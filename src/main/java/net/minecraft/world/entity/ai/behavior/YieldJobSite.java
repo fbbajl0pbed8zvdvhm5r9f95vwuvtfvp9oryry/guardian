@@ -32,7 +32,7 @@ public class YieldJobSite {
                             return false;
                         }
 
-                        if (villager.getVillagerData().getProfession() == VillagerProfession.NONE) {
+                        if (villager.getVillagerData().getProfession() != VillagerProfession.NONE) {
                             return false;
                         }
 

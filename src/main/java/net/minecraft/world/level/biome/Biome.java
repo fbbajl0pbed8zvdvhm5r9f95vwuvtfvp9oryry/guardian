@@ -94,12 +94,16 @@ public final class Biome {
         return this.mobSettings;
     }
 
-    public Biome.Precipitation getPrecipitation() {
-        return this.climateSettings.precipitation;
+    public boolean hasPrecipitation() {
+        return this.climateSettings.hasPrecipitation();
     }
 
-    public boolean isHumid() {
-        return this.getDownfall() > 0.85F;
+    public Biome.Precipitation getPrecipitationAt(BlockPos blockPos) {
+        if (!this.hasPrecipitation()) {
+            return Biome.Precipitation.NONE;
+        } else {
+            return this.coldEnoughToSnow(blockPos) ? Biome.Precipitation.SNOW : Biome.Precipitation.RAIN;
+        }
     }
 
     private float getHeightAdjustedTemperature(BlockPos blockPos) {
@@ -174,10 +178,6 @@ public final class Biome {
         return this.getTemperature(blockPos) > 0.1F;
     }
 
-    public boolean shouldSnowGolemBurn(BlockPos blockPos) {
-        return this.getTemperature(blockPos) > 1.0F;
-    }
-
     public boolean shouldSnow(LevelReader levelReader, BlockPos blockPos) {
         if (this.warmEnoughToRain(blockPos)) {
             return false;
@@ -224,10 +224,6 @@ public final class Biome {
         return FoliageColor.get(d, e);
     }
 
-    public float getDownfall() {
-        return this.climateSettings.downfall;
-    }
-
     public float getBaseTemperature() {
         return this.climateSettings.temperature;
     }
@@ -265,8 +261,7 @@ public final class Biome {
     }
 
     public static class BiomeBuilder {
-        @Nullable
-        private Biome.Precipitation precipitation;
+        private boolean hasPrecipitation = true;
         @Nullable
         private Float temperature;
         private Biome.TemperatureModifier temperatureModifier = Biome.TemperatureModifier.NONE;
@@ -279,8 +274,8 @@ public final class Biome {
         @Nullable
         private BiomeGenerationSettings generationSettings;
 
-        public Biome.BiomeBuilder precipitation(Biome.Precipitation precipitation) {
-            this.precipitation = precipitation;
+        public Biome.BiomeBuilder hasPrecipitation(boolean bl) {
+            this.hasPrecipitation = bl;
             return this;
         }
 
@@ -315,14 +310,13 @@ public final class Biome {
         }
 
         public Biome build() {
-            if (this.precipitation != null
-                && this.temperature != null
+            if (this.temperature != null
                 && this.downfall != null
                 && this.specialEffects != null
                 && this.mobSpawnSettings != null
                 && this.generationSettings != null) {
                 return new Biome(
-                    new Biome.ClimateSettings(this.precipitation, this.temperature, this.temperatureModifier, this.downfall),
+                    new Biome.ClimateSettings(this.hasPrecipitation, this.temperature, this.temperatureModifier, this.downfall),
                     this.specialEffects,
                     this.generationSettings,
                     this.mobSpawnSettings
@@ -334,8 +328,8 @@ public final class Biome {
 
         @Override
         public String toString() {
-            return "BiomeBuilder{\nprecipitation="
-                + this.precipitation
+            return "BiomeBuilder{\nhasPrecipitation="
+                + this.hasPrecipitation
                 + ",\ntemperature="
                 + this.temperature
                 + ",\ntemperatureModifier="
@@ -352,10 +346,10 @@ public final class Biome {
         }
     }
 
-    record ClimateSettings(Biome.Precipitation precipitation, float temperature, Biome.TemperatureModifier temperatureModifier, float downfall) {
+    record ClimateSettings(boolean hasPrecipitation, float temperature, Biome.TemperatureModifier temperatureModifier, float downfall) {
         public static final MapCodec<Biome.ClimateSettings> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
-                    Biome.Precipitation.CODEC.fieldOf("precipitation").forGetter(climateSettings -> climateSettings.precipitation),
+                    Codec.BOOL.fieldOf("has_precipitation").forGetter(climateSettings -> climateSettings.hasPrecipitation),
                     Codec.FLOAT.fieldOf("temperature").forGetter(climateSettings -> climateSettings.temperature),
                     Biome.TemperatureModifier.CODEC
                         .optionalFieldOf("temperature_modifier", Biome.TemperatureModifier.NONE)
@@ -366,26 +360,10 @@ public final class Biome {
         );
     }
 
-    public enum Precipitation implements StringRepresentable {
-        NONE("none"),
-        RAIN("rain"),
-        SNOW("snow");
-
-        public static final Codec<Biome.Precipitation> CODEC = StringRepresentable.fromEnum(Biome.Precipitation::values);
-        private final String name;
-
-        Precipitation(String string) {
-            this.name = string;
-        }
-
-        public String getName() {
-            return this.name;
-        }
-
-        @Override
-        public String getSerializedName() {
-            return this.name;
-        }
+    public enum Precipitation {
+        NONE,
+        RAIN,
+        SNOW;
     }
 
     public enum TemperatureModifier implements StringRepresentable {
