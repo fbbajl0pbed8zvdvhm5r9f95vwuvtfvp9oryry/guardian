@@ -22,26 +22,26 @@ public class MetricsData {
         }
     }
 
-    public long method_34912(int i) {
-        int j = (this.startIndex + i) % 240;
-        int k = this.startIndex;
+    public long average(int offset) {
+        int i = (this.startIndex + offset) % 240;
+        int j = this.startIndex;
         long l = 0L;
 
-        while (k != j) {
-            l += this.samples[k];
-            k++;
+        while (j != i) {
+            l += this.samples[j];
+            j++;
         }
 
-        return l / i;
+        return l / offset;
     }
 
-    public int method_34913(int i, int j) {
-        return this.method_15248(this.method_34912(i), j, 60);
+    public int method_34913(int offset, int i) {
+        return this.scaleSample(this.average(offset), i, 60);
     }
 
-    public int method_15248(long l, int i, int j) {
-        double d = (double)l / (1000000000L / j);
-        return (int)(d * i);
+    public int scaleSample(long sample, int destScale, int srcScale) {
+        double d = (double)sample / (1000000000L / srcScale);
+        return (int)(d * destScale);
     }
 
     public int getStartIndex() {

@@ -26,13 +26,13 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.EntityModelLoader;
-import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.text.OrderedText;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.SignType;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.RotationPropertyHelper;
@@ -158,11 +158,15 @@ public class SignBlockEntityRenderer implements BlockEntityRenderer<SignBlockEnt
 
     static int getColor(SignBlockEntity sign) {
         int i = sign.getTextColor().getSignColor();
+        if (i == DyeColor.BLACK.getSignColor() && sign.isGlowingText()) {
+            return -988212;
+        }
+
         double d = 0.4;
-        int j = (int)(NativeImage.getRed(i) * 0.4);
-        int k = (int)(NativeImage.getGreen(i) * 0.4);
-        int l = (int)(NativeImage.getBlue(i) * 0.4);
-        return i == DyeColor.BLACK.getSignColor() && sign.isGlowingText() ? -988212 : NativeImage.packColor(0, l, k, j);
+        int j = (int)(ColorHelper.Argb.getRed(i) * 0.4);
+        int k = (int)(ColorHelper.Argb.getGreen(i) * 0.4);
+        int l = (int)(ColorHelper.Argb.getBlue(i) * 0.4);
+        return ColorHelper.Argb.getArgb(0, j, k, l);
     }
 
     public static SignBlockEntityRenderer.SignModel createSignModel(EntityModelLoader entityModelLoader, SignType type) {

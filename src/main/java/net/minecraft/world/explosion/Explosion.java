@@ -225,8 +225,8 @@ public class Explosion {
                         double eb = (1.0 - y) * db;
                         entity.damage(this.getDamageSource(), (int)((eb * eb + eb) / 2.0 * 7.0 * q + 1.0));
                         double fb = eb;
-                        if (entity instanceof LivingEntity) {
-                            fb = ProtectionEnchantment.transformExplosionKnockback((LivingEntity)entity, eb);
+                        if (entity instanceof LivingEntity livingEntity) {
+                            fb = ProtectionEnchantment.transformExplosionKnockback(livingEntity, eb);
                         }
 
                         entity.setVelocity(entity.getVelocity().add(z * fb, ab * fb, bb * fb));
@@ -352,7 +352,7 @@ public class Explosion {
         if (this.entity == null) {
             return null;
         } else if (this.entity instanceof TntEntity tntEntity) {
-            return tntEntity.getCausingEntity();
+            return tntEntity.getOwner();
         } else if (this.entity instanceof LivingEntity livingEntity) {
             return livingEntity;
         } else {

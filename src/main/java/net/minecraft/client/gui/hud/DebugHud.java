@@ -550,7 +550,7 @@ public class DebugHud extends DrawableHelper {
         Matrix4f matrix4f = AffineTransformation.identity().getMatrix();
 
         while (k != j) {
-            int u = metricsData.method_15248(ls[k], showFps ? 30 : 60, showFps ? 60 : 20);
+            int u = metricsData.scaleSample(ls[k], showFps ? 30 : 60, showFps ? 60 : 20);
             int v = showFps ? 100 : 60;
             int w = this.getMetricsLineColor(MathHelper.clamp(u, 0, v), 0, v / 2, v);
             int y = w >> 24 & 0xFF;

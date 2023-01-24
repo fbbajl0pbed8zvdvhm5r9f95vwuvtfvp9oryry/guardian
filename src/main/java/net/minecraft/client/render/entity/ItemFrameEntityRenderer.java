@@ -113,7 +113,14 @@ public class ItemFrameEntityRenderer<T extends ItemFrameEntity> extends EntityRe
                 matrixStack.scale(0.5F, 0.5F, 0.5F);
                 this.itemRenderer
                     .renderItem(
-                        itemStack, ModelTransformation.Mode.FIXED, l, OverlayTexture.DEFAULT_UV, matrixStack, vertexConsumerProvider, itemFrameEntity.getId()
+                        itemStack,
+                        ModelTransformation.Mode.FIXED,
+                        l,
+                        OverlayTexture.DEFAULT_UV,
+                        matrixStack,
+                        vertexConsumerProvider,
+                        itemFrameEntity.world,
+                        itemFrameEntity.getId()
                     );
             }
         }

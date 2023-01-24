@@ -9,7 +9,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public class MatrixUtil {
-    private static final float field_40746 = 3.0F + 2.0F * (float)Math.sqrt(2.0);
+    private static final float COT_PI_OVER_8 = 3.0F + 2.0F * (float)Math.sqrt(2.0);
     private static final float COS_PI_OVER_8 = (float)Math.cos(Math.PI / 8);
     private static final float SIN_PI_OVER_8 = (float)Math.sin(Math.PI / 8);
 
@@ -37,38 +37,54 @@ public class MatrixUtil {
         );
     }
 
-    private static Pair<Float, Float> method_46411(float f, float g, float h) {
-        float i = 2.0F * (f - h);
-        float j = g;
-        if (field_40746 * j * j < i * i) {
-            float k = MathHelper.inverseSqrt(j * j + i * i);
-            return Pair.of(k * j, k * i);
+    /**
+     * Compute the approximate Givens rotation factors (c, s) = (cos(phi), sin(phi)) for a 2×2 matrix.
+     * 
+     * @return a pair (c, s) = (cos(phi), sin(phi))
+     * 
+     * @see Algorithm 2 of https://pages.cs.wisc.edu/~sifakis/papers/SVD_TR1690.pdf
+     * the top-left element of the matrix
+     * the average of the two elements on the minor diagonal
+     * the bottom-right element of the matrix
+     */
+    private static Pair<Float, Float> approximateGivensQuaternion(float a11, float a12, float a22) {
+        float f = 2.0F * (a11 - a22);
+        float g = a12;
+        if (COT_PI_OVER_8 * g * g < f * f) {
+            float h = MathHelper.inverseSqrt(g * g + f * f);
+            return Pair.of(h * g, h * f);
         } else {
             return Pair.of(SIN_PI_OVER_8, COS_PI_OVER_8);
         }
     }
 
-    private static Pair<Float, Float> method_46410(float f, float g) {
-        float h = (float)Math.hypot(f, g);
-        float i = h > 1.0E-6F ? g : 0.0F;
-        float j = Math.abs(f) + Math.max(h, 1.0E-6F);
-        if (f < 0.0F) {
-            float k = i;
-            i = j;
-            j = k;
+    /**
+     * Compute the Givens quaternion for a QR factorization.
+     * 
+     * @return a pair (c, s) = (cos(theta), sin(theta))
+     * @see Algorithm 4 of https://pages.cs.wisc.edu/~sifakis/papers/SVD_TR1690.pdf
+     */
+    private static Pair<Float, Float> qrGivensQuaternion(float a1, float a2) {
+        float f = (float)Math.hypot(a1, a2);
+        float g = f > 1.0E-6F ? a2 : 0.0F;
+        float h = Math.abs(a1) + Math.max(f, 1.0E-6F);
+        if (a1 < 0.0F) {
+            float i = g;
+            g = h;
+            h = i;
         }
 
-        float l = MathHelper.inverseSqrt(j * j + i * i);
-        j *= l;
-        i *= l;
-        return Pair.of(i, j);
+        float j = MathHelper.inverseSqrt(h * h + g * g);
+        h *= j;
+        g *= j;
+        return Pair.of(g, h);
     }
 
-    private static Quaternionf method_46415(Matrix3f matrix3f) {
-        Matrix3f matrix3f2 = new Matrix3f();
+    private static Quaternionf applyJacobiIteration(Matrix3f S) {
+        Matrix3f matrix3f = new Matrix3f();
         Quaternionf quaternionf = new Quaternionf();
-        if (matrix3f.m01 * matrix3f.m01 + matrix3f.m10 * matrix3f.m10 > 1.0E-6F) {
-            Pair<Float, Float> pair = method_46411(matrix3f.m00, 0.5F * (matrix3f.m01 + matrix3f.m10), matrix3f.m11);
+        if (S.m01 * S.m01 + S.m10 * S.m10 > 1.0E-6F) {
+            Pair<Float, Float> pair = approximateGivensQuaternion(S.m00, 0.5F * (S.m01 + S.m10), S.m11);
             Float float_ = pair.getFirst();
             Float float_2 = pair.getSecond();
             Quaternionf quaternionf2 = new Quaternionf(0.0F, 0.0F, float_, float_2);
@@ -76,19 +92,19 @@ public class MatrixUtil {
             float g = -2.0F * float_ * float_2;
             float h = float_2 * float_2 + float_ * float_;
             quaternionf.mul(quaternionf2);
-            matrix3f2.m00 = f;
-            matrix3f2.m11 = f;
-            matrix3f2.m01 = -g;
-            matrix3f2.m10 = g;
-            matrix3f2.m22 = h;
-            matrix3f.mul(matrix3f2);
-            matrix3f2.transpose();
-            matrix3f2.mul(matrix3f);
-            matrix3f.set(matrix3f2);
+            matrix3f.m00 = f;
+            matrix3f.m11 = f;
+            matrix3f.m01 = -g;
+            matrix3f.m10 = g;
+            matrix3f.m22 = h;
+            S.mul(matrix3f);
+            matrix3f.transpose();
+            matrix3f.mul(S);
+            S.set(matrix3f);
         }
 
-        if (matrix3f.m02 * matrix3f.m02 + matrix3f.m20 * matrix3f.m20 > 1.0E-6F) {
-            Pair<Float, Float> pair2 = method_46411(matrix3f.m00, 0.5F * (matrix3f.m02 + matrix3f.m20), matrix3f.m22);
+        if (S.m02 * S.m02 + S.m20 * S.m20 > 1.0E-6F) {
+            Pair<Float, Float> pair2 = approximateGivensQuaternion(S.m00, 0.5F * (S.m02 + S.m20), S.m22);
             float i = -pair2.getFirst();
             Float float_3 = pair2.getSecond();
             Quaternionf quaternionf3 = new Quaternionf(0.0F, i, 0.0F, float_3);
@@ -96,19 +112,19 @@ public class MatrixUtil {
             float k = -2.0F * i * float_3;
             float l = float_3 * float_3 + i * i;
             quaternionf.mul(quaternionf3);
-            matrix3f2.m00 = j;
-            matrix3f2.m22 = j;
-            matrix3f2.m02 = k;
-            matrix3f2.m20 = -k;
-            matrix3f2.m11 = l;
-            matrix3f.mul(matrix3f2);
-            matrix3f2.transpose();
-            matrix3f2.mul(matrix3f);
-            matrix3f.set(matrix3f2);
+            matrix3f.m00 = j;
+            matrix3f.m22 = j;
+            matrix3f.m02 = k;
+            matrix3f.m20 = -k;
+            matrix3f.m11 = l;
+            S.mul(matrix3f);
+            matrix3f.transpose();
+            matrix3f.mul(S);
+            S.set(matrix3f);
         }
 
-        if (matrix3f.m12 * matrix3f.m12 + matrix3f.m21 * matrix3f.m21 > 1.0E-6F) {
-            Pair<Float, Float> pair3 = method_46411(matrix3f.m11, 0.5F * (matrix3f.m12 + matrix3f.m21), matrix3f.m22);
+        if (S.m12 * S.m12 + S.m21 * S.m21 > 1.0E-6F) {
+            Pair<Float, Float> pair3 = approximateGivensQuaternion(S.m11, 0.5F * (S.m12 + S.m21), S.m22);
             Float float_4 = pair3.getFirst();
             Float float_5 = pair3.getSecond();
             Quaternionf quaternionf4 = new Quaternionf(float_4, 0.0F, 0.0F, float_5);
@@ -116,36 +132,41 @@ public class MatrixUtil {
             float n = -2.0F * float_4 * float_5;
             float o = float_5 * float_5 + float_4 * float_4;
             quaternionf.mul(quaternionf4);
-            matrix3f2.m11 = m;
-            matrix3f2.m22 = m;
-            matrix3f2.m12 = -n;
-            matrix3f2.m21 = n;
-            matrix3f2.m00 = o;
-            matrix3f.mul(matrix3f2);
-            matrix3f2.transpose();
-            matrix3f2.mul(matrix3f);
-            matrix3f.set(matrix3f2);
+            matrix3f.m11 = m;
+            matrix3f.m22 = m;
+            matrix3f.m12 = -n;
+            matrix3f.m21 = n;
+            matrix3f.m00 = o;
+            S.mul(matrix3f);
+            matrix3f.transpose();
+            matrix3f.mul(S);
+            S.set(matrix3f);
         }
 
         return quaternionf;
     }
 
-    public static Triple<Quaternionf, Vector3f, Quaternionf> svdDecompose(Matrix3f matrix3f) {
+    /**
+     * Performs an approximate singular value decomposition on a 3×3 matrix.
+     * 
+     * @see https://pages.cs.wisc.edu/~sifakis/papers/SVD_TR1690.pdf
+     */
+    public static Triple<Quaternionf, Vector3f, Quaternionf> svdDecompose(Matrix3f A) {
         Quaternionf quaternionf = new Quaternionf();
         Quaternionf quaternionf2 = new Quaternionf();
-        Matrix3f matrix3f2 = new Matrix3f(matrix3f);
-        matrix3f2.transpose();
-        matrix3f2.mul(matrix3f);
+        Matrix3f matrix3f = new Matrix3f(A);
+        matrix3f.transpose();
+        matrix3f.mul(A);
 
         for (int i = 0; i < 5; i++) {
-            quaternionf2.mul(method_46415(matrix3f2));
+            quaternionf2.mul(applyJacobiIteration(matrix3f));
         }
 
         quaternionf2.normalize();
-        Matrix3f matrix3f3 = new Matrix3f(matrix3f);
-        matrix3f3.rotate(quaternionf2);
+        Matrix3f matrix3f2 = new Matrix3f(A);
+        matrix3f2.rotate(quaternionf2);
         float f = 1.0F;
-        Pair<Float, Float> pair = method_46410(matrix3f3.m00, matrix3f3.m01);
+        Pair<Float, Float> pair = qrGivensQuaternion(matrix3f2.m00, matrix3f2.m01);
         Float float_ = pair.getFirst();
         Float float_2 = pair.getSecond();
         float g = float_2 * float_2 - float_ * float_;
@@ -153,15 +174,15 @@ public class MatrixUtil {
         float j = float_2 * float_2 + float_ * float_;
         Quaternionf quaternionf3 = new Quaternionf(0.0F, 0.0F, float_, float_2);
         quaternionf.mul(quaternionf3);
-        Matrix3f matrix3f4 = new Matrix3f();
-        matrix3f4.m00 = g;
-        matrix3f4.m11 = g;
-        matrix3f4.m01 = h;
-        matrix3f4.m10 = -h;
-        matrix3f4.m22 = j;
+        Matrix3f matrix3f3 = new Matrix3f();
+        matrix3f3.m00 = g;
+        matrix3f3.m11 = g;
+        matrix3f3.m01 = h;
+        matrix3f3.m10 = -h;
+        matrix3f3.m22 = j;
         f *= j;
-        matrix3f4.mul(matrix3f3);
-        pair = method_46410(matrix3f4.m00, matrix3f4.m02);
+        matrix3f3.mul(matrix3f2);
+        pair = qrGivensQuaternion(matrix3f3.m00, matrix3f3.m02);
         float k = -pair.getFirst();
         Float float_3 = pair.getSecond();
         float l = float_3 * float_3 - k * k;
@@ -169,15 +190,15 @@ public class MatrixUtil {
         float n = float_3 * float_3 + k * k;
         Quaternionf quaternionf4 = new Quaternionf(0.0F, k, 0.0F, float_3);
         quaternionf.mul(quaternionf4);
-        Matrix3f matrix3f5 = new Matrix3f();
-        matrix3f5.m00 = l;
-        matrix3f5.m22 = l;
-        matrix3f5.m02 = -m;
-        matrix3f5.m20 = m;
-        matrix3f5.m11 = n;
+        Matrix3f matrix3f4 = new Matrix3f();
+        matrix3f4.m00 = l;
+        matrix3f4.m22 = l;
+        matrix3f4.m02 = -m;
+        matrix3f4.m20 = m;
+        matrix3f4.m11 = n;
         f *= n;
-        matrix3f5.mul(matrix3f4);
-        pair = method_46410(matrix3f5.m11, matrix3f5.m12);
+        matrix3f4.mul(matrix3f3);
+        pair = qrGivensQuaternion(matrix3f4.m11, matrix3f4.m12);
         Float float_4 = pair.getFirst();
         Float float_5 = pair.getSecond();
         float o = float_5 * float_5 - float_4 * float_4;
@@ -185,17 +206,17 @@ public class MatrixUtil {
         float q = float_5 * float_5 + float_4 * float_4;
         Quaternionf quaternionf5 = new Quaternionf(float_4, 0.0F, 0.0F, float_5);
         quaternionf.mul(quaternionf5);
-        Matrix3f matrix3f6 = new Matrix3f();
-        matrix3f6.m11 = o;
-        matrix3f6.m22 = o;
-        matrix3f6.m12 = p;
-        matrix3f6.m21 = -p;
-        matrix3f6.m00 = q;
+        Matrix3f matrix3f5 = new Matrix3f();
+        matrix3f5.m11 = o;
+        matrix3f5.m22 = o;
+        matrix3f5.m12 = p;
+        matrix3f5.m21 = -p;
+        matrix3f5.m00 = q;
         f *= q;
-        matrix3f6.mul(matrix3f5);
+        matrix3f5.mul(matrix3f4);
         f = 1.0F / f;
         quaternionf.mul((float)Math.sqrt(f));
-        Vector3f vector3f = new Vector3f(matrix3f6.m00 * f, matrix3f6.m11 * f, matrix3f6.m22 * f);
+        Vector3f vector3f = new Vector3f(matrix3f5.m00 * f, matrix3f5.m11 * f, matrix3f5.m22 * f);
         return Triple.of(quaternionf, vector3f, quaternionf2);
     }
 

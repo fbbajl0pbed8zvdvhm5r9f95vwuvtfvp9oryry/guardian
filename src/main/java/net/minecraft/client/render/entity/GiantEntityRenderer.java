@@ -24,7 +24,8 @@ public class GiantEntityRenderer extends MobEntityRenderer<GiantEntity, BipedEnt
             new ArmorFeatureRenderer<>(
                 this,
                 new GiantEntityModel(ctx.getPart(EntityModelLayers.GIANT_INNER_ARMOR)),
-                new GiantEntityModel(ctx.getPart(EntityModelLayers.GIANT_OUTER_ARMOR))
+                new GiantEntityModel(ctx.getPart(EntityModelLayers.GIANT_OUTER_ARMOR)),
+                ctx.getModelManager()
             )
         );
     }

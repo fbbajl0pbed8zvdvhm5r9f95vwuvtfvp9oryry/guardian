@@ -31,7 +31,9 @@ public class PiglinEntityRenderer extends BipedEntityRenderer<MobEntity, PiglinE
     ) {
         super(ctx, getPiglinModel(ctx.getModelLoader(), mainLayer, zombie), 0.5F, 1.0019531F, 1.0F, 1.0019531F);
         this.addFeature(
-            new ArmorFeatureRenderer<>(this, new BipedEntityModel(ctx.getPart(innerArmorLayer)), new BipedEntityModel(ctx.getPart(outerArmorLayer)))
+            new ArmorFeatureRenderer<>(
+                this, new BipedEntityModel(ctx.getPart(innerArmorLayer)), new BipedEntityModel(ctx.getPart(outerArmorLayer)), ctx.getModelManager()
+            )
         );
     }
 
