@@ -19,9 +19,11 @@ import java.util.Base64;
 import java.util.EnumSet;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.IntUnaryOperator;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.FastColor;
 import org.apache.commons.io.IOUtils;
 import org.lwjgl.stb.STBIWriteCallback;
 import org.lwjgl.stb.STBImage;
@@ -36,10 +38,6 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public final class NativeImage implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final int OFFSET_A = 24;
-    private static final int OFFSET_B = 16;
-    private static final int OFFSET_G = 8;
-    private static final int OFFSET_R = 0;
     private static final Set<StandardOpenOption> OPEN_OPTIONS;
     private final Format format;
     private final int width;
@@ -220,6 +218,35 @@ public final class NativeImage implements AutoCloseable {
         }
     }
 
+    public NativeImage mappedCopy(IntUnaryOperator intUnaryOperator) {
+        if (this.format != NativeImage.Format.RGBA) {
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "function application only works on RGBA images; have %s", this.format));
+        } else {
+            this.checkAllocated();
+            NativeImage nativeImage = new NativeImage(this.width, this.height, false);
+            int i = this.width * this.height;
+            IntBuffer intBuffer = MemoryUtil.memIntBuffer(this.pixels, i);
+            IntBuffer intBuffer2 = MemoryUtil.memIntBuffer(nativeImage.pixels, i);
+
+            for(int j = 0; j < i; ++j) {
+                intBuffer2.put(j, intUnaryOperator.applyAsInt(intBuffer.get(j)));
+            }
+
+            return nativeImage;
+        }
+    }
+
+    public int[] getPixelsRGBA() {
+        if (this.format != NativeImage.Format.RGBA) {
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "getPixelsRGBA only works on RGBA images; have %s", this.format));
+        } else {
+            this.checkAllocated();
+            int[] is = new int[this.width * this.height];
+            MemoryUtil.memIntBuffer(this.pixels, this.width * this.height).get(is);
+            return is;
+        }
+    }
+
     public void setPixelLuminance(int i, int j, byte b) {
         RenderSystem.assertOnRenderThread();
         if (!this.format.hasLuminance()) {
@@ -285,14 +312,14 @@ public final class NativeImage implements AutoCloseable {
             throw new UnsupportedOperationException("Can only call blendPixel with RGBA format");
         } else {
             int l = this.getPixelRGBA(i, j);
-            float f = (float)getA(k) / 255.0F;
-            float g = (float)getB(k) / 255.0F;
-            float h = (float)getG(k) / 255.0F;
-            float m = (float)getR(k) / 255.0F;
-            float n = (float)getA(l) / 255.0F;
-            float o = (float)getB(l) / 255.0F;
-            float p = (float)getG(l) / 255.0F;
-            float q = (float)getR(l) / 255.0F;
+            float f = (float)FastColor.ABGR32.alpha(k) / 255.0F;
+            float g = (float)FastColor.ABGR32.blue(k) / 255.0F;
+            float h = (float)FastColor.ABGR32.green(k) / 255.0F;
+            float m = (float)FastColor.ABGR32.red(k) / 255.0F;
+            float n = (float)FastColor.ABGR32.alpha(l) / 255.0F;
+            float o = (float)FastColor.ABGR32.blue(l) / 255.0F;
+            float p = (float)FastColor.ABGR32.green(l) / 255.0F;
+            float q = (float)FastColor.ABGR32.red(l) / 255.0F;
             float s = 1.0F - f;
             float t = f * f + n * s;
             float u = g * f + o * s;
@@ -318,7 +345,7 @@ public final class NativeImage implements AutoCloseable {
             int y = (int)(u * 255.0F);
             int z = (int)(v * 255.0F);
             int ab = (int)(w * 255.0F);
-            this.setPixelRGBA(i, j, combine(x, y, z, ab));
+            this.setPixelRGBA(i, j, FastColor.ABGR32.color(x, y, z, ab));
         }
     }
 
@@ -334,12 +361,7 @@ public final class NativeImage implements AutoCloseable {
             for(int i = 0; i < this.getHeight(); ++i) {
                 for(int j = 0; j < this.getWidth(); ++j) {
                     int k = this.getPixelRGBA(j, i);
-                    int l = getA(k);
-                    int m = getB(k);
-                    int n = getG(k);
-                    int o = getR(k);
-                    int p = l << 24 | o << 16 | n << 8 | m;
-                    is[j + i * this.getWidth()] = p;
+                    is[j + i * this.getWidth()] = FastColor.ARGB32.color(FastColor.ABGR32.alpha(k), FastColor.ABGR32.red(k), FastColor.ABGR32.green(k), FastColor.ABGR32.blue(k));
                 }
             }
 
@@ -659,26 +681,6 @@ public final class NativeImage implements AutoCloseable {
         }
 
         return var4;
-    }
-
-    public static int getA(int i) {
-        return i >> 24 & 255;
-    }
-
-    public static int getR(int i) {
-        return i >> 0 & 255;
-    }
-
-    public static int getG(int i) {
-        return i >> 8 & 255;
-    }
-
-    public static int getB(int i) {
-        return i >> 16 & 255;
-    }
-
-    public static int combine(int i, int j, int k, int l) {
-        return (i & 255) << 24 | (j & 255) << 16 | (k & 255) << 8 | (l & 255) << 0;
     }
 
     static {

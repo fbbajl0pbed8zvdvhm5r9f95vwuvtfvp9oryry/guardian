@@ -14,9 +14,5 @@ public class ArrowFireEnchantment extends Enchantment {
     public int getMaxCost(int i) {
         return 50;
     }
-
-    public int getMaxLevel() {
-        return 1;
-    }
 }
 

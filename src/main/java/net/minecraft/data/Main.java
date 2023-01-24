@@ -29,6 +29,7 @@ import net.minecraft.data.recipes.packs.BundleRecipeProvider;
 import net.minecraft.data.recipes.packs.UpdateOneTwentyRecipeProvider;
 import net.minecraft.data.recipes.packs.VanillaRecipeProvider;
 import net.minecraft.data.registries.RegistriesDatapackGenerator;
+import net.minecraft.data.registries.UpdateOneTwentyRegistries;
 import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.data.structures.NbtToSnbt;
 import net.minecraft.data.structures.SnbtToNbt;
@@ -101,51 +102,53 @@ public class Main {
             return (new SnbtToNbt(packOutput, collection)).addFilter(new StructureUpdater());
         });
         CompletableFuture<HolderLookup.Provider> completableFuture = CompletableFuture.supplyAsync(VanillaRegistries::createLookup, Util.backgroundExecutor());
-        DataGenerator.PackGenerator packGenerator7 = dataGenerator.getVanillaPack(bl);
-        packGenerator7.addProvider(ModelProvider::new);
-        packGenerator7 = dataGenerator.getVanillaPack(bl2);
-        packGenerator7.addProvider(bindRegistries(RegistriesDatapackGenerator::new, completableFuture));
-        packGenerator7.addProvider(bindRegistries(VanillaAdvancementProvider::create, completableFuture));
-        packGenerator7.addProvider(VanillaLootTableProvider::create);
-        packGenerator7.addProvider(VanillaRecipeProvider::new);
-        TagsProvider<Block> tagsProvider2 = (TagsProvider)packGenerator7.addProvider(bindRegistries(VanillaBlockTagsProvider::new, completableFuture));
-        packGenerator7.addProvider((packOutput) -> {
-            return new VanillaItemTagsProvider(packOutput, completableFuture, tagsProvider2);
+        DataGenerator.PackGenerator packGenerator6 = dataGenerator.getVanillaPack(bl);
+        packGenerator6.addProvider(ModelProvider::new);
+        packGenerator6 = dataGenerator.getVanillaPack(bl2);
+        packGenerator6.addProvider(bindRegistries(RegistriesDatapackGenerator::new, completableFuture));
+        packGenerator6.addProvider(bindRegistries(VanillaAdvancementProvider::create, completableFuture));
+        packGenerator6.addProvider(VanillaLootTableProvider::create);
+        packGenerator6.addProvider(VanillaRecipeProvider::new);
+        TagsProvider<Block> tagsProvider = (TagsProvider)packGenerator6.addProvider(bindRegistries(VanillaBlockTagsProvider::new, completableFuture));
+        packGenerator6.addProvider((packOutput) -> {
+            return new VanillaItemTagsProvider(packOutput, completableFuture, tagsProvider);
         });
-        packGenerator7.addProvider(bindRegistries(BannerPatternTagsProvider::new, completableFuture));
-        packGenerator7.addProvider(bindRegistries(BiomeTagsProvider::new, completableFuture));
-        packGenerator7.addProvider(bindRegistries(CatVariantTagsProvider::new, completableFuture));
-        packGenerator7.addProvider(bindRegistries(EntityTypeTagsProvider::new, completableFuture));
-        packGenerator7.addProvider(bindRegistries(FlatLevelGeneratorPresetTagsProvider::new, completableFuture));
-        packGenerator7.addProvider(bindRegistries(FluidTagsProvider::new, completableFuture));
-        packGenerator7.addProvider(bindRegistries(GameEventTagsProvider::new, completableFuture));
-        packGenerator7.addProvider(bindRegistries(InstrumentTagsProvider::new, completableFuture));
-        packGenerator7.addProvider(bindRegistries(PaintingVariantTagsProvider::new, completableFuture));
-        packGenerator7.addProvider(bindRegistries(PoiTypeTagsProvider::new, completableFuture));
-        packGenerator7.addProvider(bindRegistries(StructureTagsProvider::new, completableFuture));
-        packGenerator7.addProvider(bindRegistries(WorldPresetTagsProvider::new, completableFuture));
-        packGenerator7 = dataGenerator.getVanillaPack(bl3);
-        packGenerator7.addProvider((packOutput) -> {
+        packGenerator6.addProvider(bindRegistries(BannerPatternTagsProvider::new, completableFuture));
+        packGenerator6.addProvider(bindRegistries(BiomeTagsProvider::new, completableFuture));
+        packGenerator6.addProvider(bindRegistries(CatVariantTagsProvider::new, completableFuture));
+        packGenerator6.addProvider(bindRegistries(EntityTypeTagsProvider::new, completableFuture));
+        packGenerator6.addProvider(bindRegistries(FlatLevelGeneratorPresetTagsProvider::new, completableFuture));
+        packGenerator6.addProvider(bindRegistries(FluidTagsProvider::new, completableFuture));
+        packGenerator6.addProvider(bindRegistries(GameEventTagsProvider::new, completableFuture));
+        packGenerator6.addProvider(bindRegistries(InstrumentTagsProvider::new, completableFuture));
+        packGenerator6.addProvider(bindRegistries(PaintingVariantTagsProvider::new, completableFuture));
+        packGenerator6.addProvider(bindRegistries(PoiTypeTagsProvider::new, completableFuture));
+        packGenerator6.addProvider(bindRegistries(StructureTagsProvider::new, completableFuture));
+        packGenerator6.addProvider(bindRegistries(WorldPresetTagsProvider::new, completableFuture));
+        packGenerator6 = dataGenerator.getVanillaPack(bl3);
+        packGenerator6.addProvider((packOutput) -> {
             return new NbtToSnbt(packOutput, collection);
         });
-        packGenerator7 = dataGenerator.getVanillaPack(bl4);
-        packGenerator7.addProvider(bindRegistries(BiomeParametersDumpReport::new, completableFuture));
-        packGenerator7.addProvider(BlockListReport::new);
-        packGenerator7.addProvider(bindRegistries(CommandsReport::new, completableFuture));
-        packGenerator7.addProvider(RegistryDumpReport::new);
-        packGenerator7 = dataGenerator.getBuiltinDatapack(bl2, "bundle");
-        packGenerator7.addProvider(BundleRecipeProvider::new);
-        packGenerator7.addProvider((packOutput) -> {
+        packGenerator6 = dataGenerator.getVanillaPack(bl4);
+        packGenerator6.addProvider(bindRegistries(BiomeParametersDumpReport::new, completableFuture));
+        packGenerator6.addProvider(BlockListReport::new);
+        packGenerator6.addProvider(bindRegistries(CommandsReport::new, completableFuture));
+        packGenerator6.addProvider(RegistryDumpReport::new);
+        packGenerator6 = dataGenerator.getBuiltinDatapack(bl2, "bundle");
+        packGenerator6.addProvider(BundleRecipeProvider::new);
+        packGenerator6.addProvider((packOutput) -> {
             return PackMetadataGenerator.forFeaturePack(packOutput, Component.translatable("dataPack.bundle.description"), FeatureFlagSet.of(FeatureFlags.BUNDLE));
         });
-        packGenerator7 = dataGenerator.getBuiltinDatapack(bl2, "update_1_20");
+        CompletableFuture<HolderLookup.Provider> completableFuture2 = CompletableFuture.supplyAsync(UpdateOneTwentyRegistries::createLookup, Util.backgroundExecutor());
+        DataGenerator.PackGenerator packGenerator7 = dataGenerator.getBuiltinDatapack(bl2, "update_1_20");
         packGenerator7.addProvider(UpdateOneTwentyRecipeProvider::new);
-        tagsProvider2 = (TagsProvider)packGenerator7.addProvider(bindRegistries(UpdateOneTwentyBlockTagsProvider::new, completableFuture));
+        TagsProvider<Block> tagsProvider2 = (TagsProvider)packGenerator7.addProvider(bindRegistries(UpdateOneTwentyBlockTagsProvider::new, completableFuture));
         packGenerator7.addProvider((packOutput) -> {
             return new UpdateOneTwentyItemTagsProvider(packOutput, completableFuture, tagsProvider2);
         });
         packGenerator7.addProvider(UpdateOneTwentyLootTableProvider::create);
         packGenerator7.addProvider(bindRegistries(UpdateOneTwentyVanillaAdvancementProvider::create, completableFuture));
+        packGenerator7.addProvider(bindRegistries(RegistriesDatapackGenerator::new, completableFuture2));
         packGenerator7.addProvider((packOutput) -> {
             return PackMetadataGenerator.forFeaturePack(packOutput, Component.translatable("dataPack.update_1_20.description"), FeatureFlagSet.of(FeatureFlags.UPDATE_1_20));
         });

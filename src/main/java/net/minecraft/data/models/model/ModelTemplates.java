@@ -127,6 +127,7 @@ public class ModelTemplates {
     public static final ModelTemplate FLAT_ITEM;
     public static final ModelTemplate FLAT_HANDHELD_ITEM;
     public static final ModelTemplate FLAT_HANDHELD_ROD_ITEM;
+    public static final ModelTemplate LAYERED_ITEM;
     public static final ModelTemplate SHULKER_BOX_INVENTORY;
     public static final ModelTemplate BED_INVENTORY;
     public static final ModelTemplate BANNER_INVENTORY;
@@ -281,6 +282,7 @@ public class ModelTemplates {
         FLAT_ITEM = createItem("generated", TextureSlot.LAYER0);
         FLAT_HANDHELD_ITEM = createItem("handheld", TextureSlot.LAYER0);
         FLAT_HANDHELD_ROD_ITEM = createItem("handheld_rod", TextureSlot.LAYER0);
+        LAYERED_ITEM = createItem("generated", TextureSlot.LAYER0, TextureSlot.LAYER1);
         SHULKER_BOX_INVENTORY = createItem("template_shulker_box", TextureSlot.PARTICLE);
         BED_INVENTORY = createItem("template_bed", TextureSlot.PARTICLE);
         BANNER_INVENTORY = createItem("template_banner");

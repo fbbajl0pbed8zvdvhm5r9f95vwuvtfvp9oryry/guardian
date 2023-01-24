@@ -18,9 +18,5 @@ public class MendingEnchantment extends Enchantment {
     public boolean isTreasureOnly() {
         return true;
     }
-
-    public int getMaxLevel() {
-        return 1;
-    }
 }
 

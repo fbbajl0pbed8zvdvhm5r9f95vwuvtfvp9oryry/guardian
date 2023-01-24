@@ -1,62 +1,107 @@
 package net.minecraft.world.item;
 
+import java.util.EnumMap;
 import java.util.function.Supplier;
+import net.minecraft.Util;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.LazyLoadedValue;
-import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.crafting.Ingredient;
 
-public enum ArmorMaterials implements ArmorMaterial {
-    LEATHER("leather", 5, new int[]{1, 2, 3, 1}, 15, SoundEvents.ARMOR_EQUIP_LEATHER, 0.0F, 0.0F, () -> {
+public enum ArmorMaterials implements StringRepresentable, ArmorMaterial {
+    LEATHER("leather", 5, (EnumMap)Util.make(new EnumMap(ArmorItem.Type.class), (enumMap) -> {
+        enumMap.put(ArmorItem.Type.BOOTS, 1);
+        enumMap.put(ArmorItem.Type.LEGGINGS, 2);
+        enumMap.put(ArmorItem.Type.CHESTPLATE, 3);
+        enumMap.put(ArmorItem.Type.HELMET, 1);
+    }), 15, SoundEvents.ARMOR_EQUIP_LEATHER, 0.0F, 0.0F, () -> {
         return Ingredient.of(Items.LEATHER);
-    }),
-    CHAIN("chainmail", 15, new int[]{1, 4, 5, 2}, 12, SoundEvents.ARMOR_EQUIP_CHAIN, 0.0F, 0.0F, () -> {
+    }, false),
+    CHAIN("chainmail", 15, (EnumMap)Util.make(new EnumMap(ArmorItem.Type.class), (enumMap) -> {
+        enumMap.put(ArmorItem.Type.BOOTS, 1);
+        enumMap.put(ArmorItem.Type.LEGGINGS, 4);
+        enumMap.put(ArmorItem.Type.CHESTPLATE, 5);
+        enumMap.put(ArmorItem.Type.HELMET, 2);
+    }), 12, SoundEvents.ARMOR_EQUIP_CHAIN, 0.0F, 0.0F, () -> {
         return Ingredient.of(Items.IRON_INGOT);
-    }),
-    IRON("iron", 15, new int[]{2, 5, 6, 2}, 9, SoundEvents.ARMOR_EQUIP_IRON, 0.0F, 0.0F, () -> {
+    }, true),
+    IRON("iron", 15, (EnumMap)Util.make(new EnumMap(ArmorItem.Type.class), (enumMap) -> {
+        enumMap.put(ArmorItem.Type.BOOTS, 2);
+        enumMap.put(ArmorItem.Type.LEGGINGS, 5);
+        enumMap.put(ArmorItem.Type.CHESTPLATE, 6);
+        enumMap.put(ArmorItem.Type.HELMET, 2);
+    }), 9, SoundEvents.ARMOR_EQUIP_IRON, 0.0F, 0.0F, () -> {
         return Ingredient.of(Items.IRON_INGOT);
-    }),
-    GOLD("gold", 7, new int[]{1, 3, 5, 2}, 25, SoundEvents.ARMOR_EQUIP_GOLD, 0.0F, 0.0F, () -> {
+    }, true),
+    GOLD("gold", 7, (EnumMap)Util.make(new EnumMap(ArmorItem.Type.class), (enumMap) -> {
+        enumMap.put(ArmorItem.Type.BOOTS, 1);
+        enumMap.put(ArmorItem.Type.LEGGINGS, 3);
+        enumMap.put(ArmorItem.Type.CHESTPLATE, 5);
+        enumMap.put(ArmorItem.Type.HELMET, 2);
+    }), 25, SoundEvents.ARMOR_EQUIP_GOLD, 0.0F, 0.0F, () -> {
         return Ingredient.of(Items.GOLD_INGOT);
-    }),
-    DIAMOND("diamond", 33, new int[]{3, 6, 8, 3}, 10, SoundEvents.ARMOR_EQUIP_DIAMOND, 2.0F, 0.0F, () -> {
+    }, true),
+    DIAMOND("diamond", 33, (EnumMap)Util.make(new EnumMap(ArmorItem.Type.class), (enumMap) -> {
+        enumMap.put(ArmorItem.Type.BOOTS, 3);
+        enumMap.put(ArmorItem.Type.LEGGINGS, 6);
+        enumMap.put(ArmorItem.Type.CHESTPLATE, 8);
+        enumMap.put(ArmorItem.Type.HELMET, 3);
+    }), 10, SoundEvents.ARMOR_EQUIP_DIAMOND, 2.0F, 0.0F, () -> {
         return Ingredient.of(Items.DIAMOND);
-    }),
-    TURTLE("turtle", 25, new int[]{2, 5, 6, 2}, 9, SoundEvents.ARMOR_EQUIP_TURTLE, 0.0F, 0.0F, () -> {
+    }, true),
+    TURTLE("turtle", 25, (EnumMap)Util.make(new EnumMap(ArmorItem.Type.class), (enumMap) -> {
+        enumMap.put(ArmorItem.Type.BOOTS, 2);
+        enumMap.put(ArmorItem.Type.LEGGINGS, 5);
+        enumMap.put(ArmorItem.Type.CHESTPLATE, 6);
+        enumMap.put(ArmorItem.Type.HELMET, 2);
+    }), 9, SoundEvents.ARMOR_EQUIP_TURTLE, 0.0F, 0.0F, () -> {
         return Ingredient.of(Items.SCUTE);
-    }),
-    NETHERITE("netherite", 37, new int[]{3, 6, 8, 3}, 15, SoundEvents.ARMOR_EQUIP_NETHERITE, 3.0F, 0.1F, () -> {
+    }, true),
+    NETHERITE("netherite", 37, (EnumMap)Util.make(new EnumMap(ArmorItem.Type.class), (enumMap) -> {
+        enumMap.put(ArmorItem.Type.BOOTS, 3);
+        enumMap.put(ArmorItem.Type.LEGGINGS, 6);
+        enumMap.put(ArmorItem.Type.CHESTPLATE, 8);
+        enumMap.put(ArmorItem.Type.HELMET, 3);
+    }), 15, SoundEvents.ARMOR_EQUIP_NETHERITE, 3.0F, 0.1F, () -> {
         return Ingredient.of(Items.NETHERITE_INGOT);
-    });
+    }, true);
 
-    private static final int[] HEALTH_PER_SLOT = new int[]{13, 15, 16, 11};
+    public static final StringRepresentable.EnumCodec<ArmorMaterials> CODEC = StringRepresentable.fromEnum(ArmorMaterials::values);
+    private static final EnumMap<ArmorItem.Type, Integer> HEALTH_FUNCTION_FOR_TYPE = (EnumMap)Util.make(new EnumMap(ArmorItem.Type.class), (enumMap) -> {
+        enumMap.put(ArmorItem.Type.BOOTS, 13);
+        enumMap.put(ArmorItem.Type.LEGGINGS, 15);
+        enumMap.put(ArmorItem.Type.CHESTPLATE, 16);
+        enumMap.put(ArmorItem.Type.HELMET, 11);
+    });
     private final String name;
     private final int durabilityMultiplier;
-    private final int[] slotProtections;
+    private final EnumMap<ArmorItem.Type, Integer> protectionFunctionForType;
     private final int enchantmentValue;
     private final SoundEvent sound;
     private final float toughness;
     private final float knockbackResistance;
     private final LazyLoadedValue<Ingredient> repairIngredient;
+    private final boolean canHaveTrims;
 
-    private ArmorMaterials(String string, int i, int[] is, int j, SoundEvent soundEvent, float f, float g, Supplier supplier) {
+    private ArmorMaterials(String string, int i, EnumMap enumMap, int j, SoundEvent soundEvent, float f, float g, Supplier supplier, boolean bl) {
         this.name = string;
         this.durabilityMultiplier = i;
-        this.slotProtections = is;
+        this.protectionFunctionForType = enumMap;
         this.enchantmentValue = j;
         this.sound = soundEvent;
         this.toughness = f;
         this.knockbackResistance = g;
         this.repairIngredient = new LazyLoadedValue(supplier);
+        this.canHaveTrims = bl;
     }
 
-    public int getDurabilityForSlot(EquipmentSlot equipmentSlot) {
-        return HEALTH_PER_SLOT[equipmentSlot.getIndex()] * this.durabilityMultiplier;
+    public int getDurabilityForType(ArmorItem.Type type) {
+        return (Integer)HEALTH_FUNCTION_FOR_TYPE.get(type) * this.durabilityMultiplier;
     }
 
-    public int getDefenseForSlot(EquipmentSlot equipmentSlot) {
-        return this.slotProtections[equipmentSlot.getIndex()];
+    public int getDefenseForType(ArmorItem.Type type) {
+        return (Integer)this.protectionFunctionForType.get(type);
     }
 
     public int getEnchantmentValue() {
@@ -81,6 +126,14 @@ public enum ArmorMaterials implements ArmorMaterial {
 
     public float getKnockbackResistance() {
         return this.knockbackResistance;
+    }
+
+    public boolean canHaveTrims() {
+        return this.canHaveTrims;
+    }
+
+    public String getSerializedName() {
+        return this.name;
     }
 }
 

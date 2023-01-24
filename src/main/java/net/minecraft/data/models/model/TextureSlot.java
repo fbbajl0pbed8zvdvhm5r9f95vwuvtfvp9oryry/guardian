@@ -37,6 +37,7 @@ public final class TextureSlot {
     public static final TextureSlot UNSTICKY;
     public static final TextureSlot TORCH;
     public static final TextureSlot LAYER0;
+    public static final TextureSlot LAYER1;
     public static final TextureSlot LIT_LOG;
     public static final TextureSlot CANDLE;
     public static final TextureSlot INSIDE;
@@ -106,6 +107,7 @@ public final class TextureSlot {
         UNSTICKY = create("unsticky");
         TORCH = create("torch");
         LAYER0 = create("layer0");
+        LAYER1 = create("layer1");
         LIT_LOG = create("lit_log");
         CANDLE = create("candle");
         INSIDE = create("inside");

@@ -518,7 +518,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.resourceManager.registerReloadListener(this.blockEntityRenderDispatcher);
         BlockEntityWithoutLevelRenderer blockEntityWithoutLevelRenderer = new BlockEntityWithoutLevelRenderer(this.blockEntityRenderDispatcher, this.entityModels);
         this.resourceManager.registerReloadListener(blockEntityWithoutLevelRenderer);
-        this.itemRenderer = new ItemRenderer(this.textureManager, this.modelManager, this.itemColors, blockEntityWithoutLevelRenderer);
+        this.itemRenderer = new ItemRenderer(this, this.textureManager, this.modelManager, this.itemColors, blockEntityWithoutLevelRenderer);
         this.resourceManager.registerReloadListener(this.itemRenderer);
         this.renderBuffers = new RenderBuffers();
         this.playerSocialManager = new PlayerSocialManager(this, this.userApiService);
@@ -765,7 +765,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.searchRegistry.register(SearchRegistry.RECIPE_COLLECTIONS, (list) -> {
             return new FullTextSearchTree((recipeCollection) -> {
                 return recipeCollection.getRecipes().stream().flatMap((recipe) -> {
-                    return recipe.getResultItem().getTooltipLines((Player)null, TooltipFlag.Default.NORMAL).stream();
+                    return recipe.getResultItem(recipeCollection.registryAccess()).getTooltipLines((Player)null, TooltipFlag.Default.NORMAL).stream();
                 }).map((component) -> {
                     return ChatFormatting.stripFormatting(component.getString()).trim();
                 }).filter((string) -> {
@@ -773,7 +773,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 });
             }, (recipeCollection) -> {
                 return recipeCollection.getRecipes().stream().map((recipe) -> {
-                    return BuiltInRegistries.ITEM.getKey(recipe.getResultItem().getItem());
+                    return BuiltInRegistries.ITEM.getKey(recipe.getResultItem(recipeCollection.registryAccess()).getItem());
                 });
             }, list);
         });

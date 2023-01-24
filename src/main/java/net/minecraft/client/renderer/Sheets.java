@@ -32,12 +32,14 @@ public class Sheets {
     public static final ResourceLocation SHIELD_SHEET = new ResourceLocation("textures/atlas/shield_patterns.png");
     public static final ResourceLocation SIGN_SHEET = new ResourceLocation("textures/atlas/signs.png");
     public static final ResourceLocation CHEST_SHEET = new ResourceLocation("textures/atlas/chest.png");
+    public static final ResourceLocation ARMOR_TRIMS_SHEET = new ResourceLocation("textures/atlas/armor_trims.png");
     private static final RenderType SHULKER_BOX_SHEET_TYPE;
     private static final RenderType BED_SHEET_TYPE;
     private static final RenderType BANNER_SHEET_TYPE;
     private static final RenderType SHIELD_SHEET_TYPE;
     private static final RenderType SIGN_SHEET_TYPE;
     private static final RenderType CHEST_SHEET_TYPE;
+    private static final RenderType ARMOR_TRIMS_SHEET_TYPE;
     private static final RenderType SOLID_BLOCK_SHEET;
     private static final RenderType CUTOUT_BLOCK_SHEET;
     private static final RenderType TRANSLUCENT_ITEM_CULL_BLOCK_SHEET;
@@ -86,6 +88,10 @@ public class Sheets {
 
     public static RenderType chestSheet() {
         return CHEST_SHEET_TYPE;
+    }
+
+    public static RenderType armorTrimsSheet() {
+        return ARMOR_TRIMS_SHEET_TYPE;
     }
 
     public static RenderType solidBlockSheet() {
@@ -196,6 +202,7 @@ public class Sheets {
         SHIELD_SHEET_TYPE = RenderType.entityNoOutline(SHIELD_SHEET);
         SIGN_SHEET_TYPE = RenderType.entityCutoutNoCull(SIGN_SHEET);
         CHEST_SHEET_TYPE = RenderType.entityCutout(CHEST_SHEET);
+        ARMOR_TRIMS_SHEET_TYPE = RenderType.armorCutoutNoCull(ARMOR_TRIMS_SHEET);
         SOLID_BLOCK_SHEET = RenderType.entitySolid(TextureAtlas.LOCATION_BLOCKS);
         CUTOUT_BLOCK_SHEET = RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS);
         TRANSLUCENT_ITEM_CULL_BLOCK_SHEET = RenderType.itemEntityTranslucentCull(TextureAtlas.LOCATION_BLOCKS);

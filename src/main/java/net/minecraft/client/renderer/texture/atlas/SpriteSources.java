@@ -10,6 +10,7 @@ import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.atlas.sources.DirectoryLister;
+import net.minecraft.client.renderer.texture.atlas.sources.PalettedPermutations;
 import net.minecraft.client.renderer.texture.atlas.sources.SingleFile;
 import net.minecraft.client.renderer.texture.atlas.sources.SourceFilter;
 import net.minecraft.client.renderer.texture.atlas.sources.Unstitcher;
@@ -22,6 +23,7 @@ public class SpriteSources {
     public static final SpriteSourceType DIRECTORY;
     public static final SpriteSourceType FILTER;
     public static final SpriteSourceType UNSTITCHER;
+    public static final SpriteSourceType PALETTED_PERMUTATIONS;
     public static Codec<SpriteSourceType> TYPE_CODEC;
     public static Codec<SpriteSource> CODEC;
     public static Codec<List<SpriteSource>> FILE_CODEC;
@@ -42,6 +44,7 @@ public class SpriteSources {
         DIRECTORY = register("directory", DirectoryLister.CODEC);
         FILTER = register("filter", SourceFilter.CODEC);
         UNSTITCHER = register("unstitch", Unstitcher.CODEC);
+        PALETTED_PERMUTATIONS = register("paletted_permutations", PalettedPermutations.CODEC);
         TYPE_CODEC = ResourceLocation.CODEC.flatXmap((resourceLocation) -> {
             SpriteSourceType spriteSourceType = (SpriteSourceType)TYPES.get(resourceLocation);
             return spriteSourceType != null ? DataResult.success(spriteSourceType) : DataResult.error("Unknown type " + resourceLocation);

@@ -69,6 +69,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -505,7 +506,7 @@ public class ExecuteCommand {
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> createRelationOperations(CommandNode<CommandSourceStack> commandNode, LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder) {
-        return (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)literalArgumentBuilder.then(Commands.literal("owner").fork(commandNode, expandOneToOneEntityRelation((entity) -> {
+        return (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)literalArgumentBuilder.then(Commands.literal("owner").fork(commandNode, expandOneToOneEntityRelation((entity) -> {
             Optional var10000;
             if (entity instanceof TamableAnimal tamableAnimal) {
                 var10000 = Optional.ofNullable(tamableAnimal.getOwner());
@@ -545,6 +546,15 @@ public class ExecuteCommand {
             return Optional.ofNullable(entity.getVehicle());
         })))).then(Commands.literal("controller").fork(commandNode, expandOneToOneEntityRelation((entity) -> {
             return Optional.ofNullable(entity.getControllingPassenger());
+        })))).then(Commands.literal("origin").fork(commandNode, expandOneToOneEntityRelation((entity) -> {
+            Optional var10000;
+            if (entity instanceof TraceableEntity traceableEntity) {
+                var10000 = Optional.ofNullable(traceableEntity.getOwner());
+            } else {
+                var10000 = Optional.empty();
+            }
+
+            return var10000;
         })))).then(Commands.literal("passengers").fork(commandNode, expandOneToManyEntityRelation((entity) -> {
             return entity.getPassengers().stream();
         })));

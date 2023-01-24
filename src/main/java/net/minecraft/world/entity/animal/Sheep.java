@@ -346,7 +346,7 @@ public class Sheep extends Animal implements Shearable {
         DyeColor dyeColor2 = ((Sheep)animal2).getColor();
         CraftingContainer craftingContainer = makeContainer(dyeColor, dyeColor2);
         Optional var10000 = this.level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, craftingContainer, this.level).map((craftingRecipe) -> {
-            return craftingRecipe.assemble(craftingContainer);
+            return craftingRecipe.assemble(craftingContainer, this.level.registryAccess());
         }).map(ItemStack::getItem);
         Objects.requireNonNull(DyeItem.class);
         var10000 = var10000.filter(DyeItem.class::isInstance);

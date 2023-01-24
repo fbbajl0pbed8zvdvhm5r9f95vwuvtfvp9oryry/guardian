@@ -15,10 +15,6 @@ public class MultiShotEnchantment extends Enchantment {
         return 50;
     }
 
-    public int getMaxLevel() {
-        return 1;
-    }
-
     public boolean checkCompatibility(Enchantment enchantment) {
         return super.checkCompatibility(enchantment) && enchantment != Enchantments.PIERCING;
     }

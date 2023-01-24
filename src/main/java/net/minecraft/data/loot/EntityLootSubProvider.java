@@ -32,11 +32,18 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 public abstract class EntityLootSubProvider implements LootTableSubProvider {
     protected static final EntityPredicate.Builder ENTITY_ON_FIRE = EntityPredicate.Builder.entity().flags(EntityFlagsPredicate.Builder.flags().setOnFire(true).build());
     private static final Set<EntityType<?>> SPECIAL_LOOT_TABLE_TYPES;
-    private final FeatureFlagSet enabledFeatures;
-    private final Map<EntityType<?>, Map<ResourceLocation, LootTable.Builder>> map = Maps.newHashMap();
+    private final FeatureFlagSet allowed;
+    private final FeatureFlagSet required;
+    private final Map<EntityType<?>, Map<ResourceLocation, LootTable.Builder>> map;
 
     protected EntityLootSubProvider(FeatureFlagSet featureFlagSet) {
-        this.enabledFeatures = featureFlagSet;
+        this(featureFlagSet, featureFlagSet);
+    }
+
+    protected EntityLootSubProvider(FeatureFlagSet featureFlagSet, FeatureFlagSet featureFlagSet2) {
+        this.map = Maps.newHashMap();
+        this.allowed = featureFlagSet;
+        this.required = featureFlagSet2;
     }
 
     protected static LootTable.Builder createSheepTable(ItemLike itemLike) {
@@ -50,12 +57,12 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
         Set<ResourceLocation> set = Sets.newHashSet();
         BuiltInRegistries.ENTITY_TYPE.holders().forEach((reference) -> {
             EntityType<?> entityType = (EntityType)reference.value();
-            if (entityType.isEnabled(this.enabledFeatures)) {
+            if (entityType.isEnabled(this.allowed)) {
                 Map map;
                 if (canHaveLootTable(entityType)) {
                     map = (Map)this.map.remove(entityType);
                     ResourceLocation resourceLocation = entityType.getDefaultLootTable();
-                    if (!resourceLocation.equals(BuiltInLootTables.EMPTY) && (map == null || !map.containsKey(resourceLocation))) {
+                    if (!resourceLocation.equals(BuiltInLootTables.EMPTY) && entityType.isEnabled(this.required) && (map == null || !map.containsKey(resourceLocation))) {
                         throw new IllegalStateException(String.format(Locale.ROOT, "Missing loottable '%s' for '%s'", resourceLocation, reference.key().location()));
                     }
 

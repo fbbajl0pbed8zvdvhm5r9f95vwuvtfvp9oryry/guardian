@@ -96,6 +96,7 @@ import net.minecraft.server.commands.SetBlockCommand;
 import net.minecraft.server.commands.SetPlayerIdleTimeoutCommand;
 import net.minecraft.server.commands.SetSpawnCommand;
 import net.minecraft.server.commands.SetWorldSpawnCommand;
+import net.minecraft.server.commands.SpawnArmorTrimsCommand;
 import net.minecraft.server.commands.SpectateCommand;
 import net.minecraft.server.commands.SpreadPlayersCommand;
 import net.minecraft.server.commands.StopCommand;
@@ -191,6 +192,7 @@ public class Commands {
 
         if (SharedConstants.IS_RUNNING_IN_IDE) {
             TestCommand.register(this.dispatcher);
+            SpawnArmorTrimsCommand.register(this.dispatcher);
         }
 
         if (commandSelection.includeDedicated) {
@@ -243,6 +245,7 @@ public class Commands {
         } catch (CommandRuntimeException var13) {
             commandSourceStack.sendFailure(var13.getComponent());
             var18 = 0;
+            return var18;
         } catch (CommandSyntaxException var14) {
             commandSourceStack.sendFailure(ComponentUtils.fromMessage(var14.getRawMessage()));
             if (var14.getInput() != null && var14.getCursor() >= 0) {
@@ -265,7 +268,6 @@ public class Commands {
             }
 
             var18 = 0;
-            return var18;
         } catch (Exception var15) {
             MutableComponent mutableComponent2 = Component.literal(var15.getMessage() == null ? var15.getClass().getName() : var15.getMessage());
             if (LOGGER.isDebugEnabled()) {

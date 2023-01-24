@@ -105,7 +105,7 @@ public class RecipeManager extends SimpleJsonResourceReloadListener {
         return (List)this.byType(recipeType).values().stream().filter((recipe) -> {
             return recipe.matches(container, level);
         }).sorted(Comparator.comparing((recipe) -> {
-            return recipe.getResultItem().getDescriptionId();
+            return recipe.getResultItem(level.registryAccess()).getDescriptionId();
         })).collect(Collectors.toList());
     }
 

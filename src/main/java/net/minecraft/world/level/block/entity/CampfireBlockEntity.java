@@ -52,7 +52,7 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
                 if (campfireBlockEntity.cookingProgress[i] >= campfireBlockEntity.cookingTime[i]) {
                     Container container = new SimpleContainer(new ItemStack[]{itemStack});
                     ItemStack itemStack2 = (ItemStack)campfireBlockEntity.quickCheck.getRecipeFor(container, level).map((campfireCookingRecipe) -> {
-                        return campfireCookingRecipe.assemble(container);
+                        return campfireCookingRecipe.assemble(container, level.registryAccess());
                     }).orElse(itemStack);
                     if (itemStack2.isItemEnabled(level.enabledFeatures())) {
                         Containers.dropItemStack(level, (double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ(), itemStack2);

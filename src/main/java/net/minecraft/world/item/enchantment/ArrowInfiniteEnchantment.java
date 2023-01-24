@@ -15,10 +15,6 @@ public class ArrowInfiniteEnchantment extends Enchantment {
         return 50;
     }
 
-    public int getMaxLevel() {
-        return 1;
-    }
-
     public boolean checkCompatibility(Enchantment enchantment) {
         return enchantment instanceof MendingEnchantment ? false : super.checkCompatibility(enchantment);
     }

@@ -73,19 +73,21 @@ public class ItemRenderer implements ResourceManagerReloadListener {
     private static final ModelResourceLocation SPYGLASS_MODEL;
     public static final ModelResourceLocation SPYGLASS_IN_HAND_MODEL;
     public float blitOffset;
+    private final Minecraft minecraft;
     private final ItemModelShaper itemModelShaper;
     private final TextureManager textureManager;
     private final ItemColors itemColors;
     private final BlockEntityWithoutLevelRenderer blockEntityRenderer;
 
-    public ItemRenderer(TextureManager textureManager, ModelManager modelManager, ItemColors itemColors, BlockEntityWithoutLevelRenderer blockEntityWithoutLevelRenderer) {
+    public ItemRenderer(Minecraft minecraft, TextureManager textureManager, ModelManager modelManager, ItemColors itemColors, BlockEntityWithoutLevelRenderer blockEntityWithoutLevelRenderer) {
+        this.minecraft = minecraft;
         this.textureManager = textureManager;
         this.itemModelShaper = new ItemModelShaper(modelManager);
         this.blockEntityRenderer = blockEntityWithoutLevelRenderer;
-        Iterator var5 = BuiltInRegistries.ITEM.iterator();
+        Iterator var6 = BuiltInRegistries.ITEM.iterator();
 
-        while(var5.hasNext()) {
-            Item item = (Item)var5.next();
+        while(var6.hasNext()) {
+            Item item = (Item)var6.next();
             if (!IGNORED.contains(item)) {
                 this.itemModelShaper.register(item, new ModelResourceLocation(BuiltInRegistries.ITEM.getKey(item), "inventory"));
             }
@@ -229,8 +231,8 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         return bakedModel4 == null ? this.itemModelShaper.getModelManager().getMissingModel() : bakedModel4;
     }
 
-    public void renderStatic(ItemStack itemStack, ItemTransforms.TransformType transformType, int i, int j, PoseStack poseStack, MultiBufferSource multiBufferSource, int k) {
-        this.renderStatic((LivingEntity)null, itemStack, transformType, false, poseStack, multiBufferSource, (Level)null, i, j, k);
+    public void renderStatic(ItemStack itemStack, ItemTransforms.TransformType transformType, int i, int j, PoseStack poseStack, MultiBufferSource multiBufferSource, @Nullable Level level, int k) {
+        this.renderStatic((LivingEntity)null, itemStack, transformType, false, poseStack, multiBufferSource, level, i, j, k);
     }
 
     public void renderStatic(@Nullable LivingEntity livingEntity, ItemStack itemStack, ItemTransforms.TransformType transformType, boolean bl, PoseStack poseStack, MultiBufferSource multiBufferSource, @Nullable Level level, int i, int j, int k) {
@@ -257,7 +259,7 @@ public class ItemRenderer implements ResourceManagerReloadListener {
         poseStack.scale(16.0F, 16.0F, 16.0F);
         RenderSystem.applyModelViewMatrix();
         PoseStack poseStack2 = new PoseStack();
-        MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
+        MultiBufferSource.BufferSource bufferSource = this.minecraft.renderBuffers().bufferSource();
         boolean bl = !bakedModel.usesBlockLight();
         if (bl) {
             Lighting.setupForFlatItems();
@@ -275,38 +277,38 @@ public class ItemRenderer implements ResourceManagerReloadListener {
     }
 
     public void renderAndDecorateItem(ItemStack itemStack, int i, int j) {
-        this.tryRenderGuiItem(Minecraft.getInstance().player, itemStack, i, j, 0);
+        this.tryRenderGuiItem(this.minecraft.player, this.minecraft.level, itemStack, i, j, 0);
     }
 
     public void renderAndDecorateItem(ItemStack itemStack, int i, int j, int k) {
-        this.tryRenderGuiItem(Minecraft.getInstance().player, itemStack, i, j, k);
+        this.tryRenderGuiItem(this.minecraft.player, this.minecraft.level, itemStack, i, j, k);
     }
 
     public void renderAndDecorateItem(ItemStack itemStack, int i, int j, int k, int l) {
-        this.tryRenderGuiItem(Minecraft.getInstance().player, itemStack, i, j, k, l);
+        this.tryRenderGuiItem(this.minecraft.player, this.minecraft.level, itemStack, i, j, k, l);
     }
 
     public void renderAndDecorateFakeItem(ItemStack itemStack, int i, int j) {
-        this.tryRenderGuiItem((LivingEntity)null, itemStack, i, j, 0);
+        this.tryRenderGuiItem((LivingEntity)null, this.minecraft.level, itemStack, i, j, 0);
     }
 
     public void renderAndDecorateItem(LivingEntity livingEntity, ItemStack itemStack, int i, int j, int k) {
-        this.tryRenderGuiItem(livingEntity, itemStack, i, j, k);
+        this.tryRenderGuiItem(livingEntity, livingEntity.level, itemStack, i, j, k);
     }
 
-    private void tryRenderGuiItem(@Nullable LivingEntity livingEntity, ItemStack itemStack, int i, int j, int k) {
-        this.tryRenderGuiItem(livingEntity, itemStack, i, j, k, 0);
+    private void tryRenderGuiItem(@Nullable LivingEntity livingEntity, @Nullable Level level, ItemStack itemStack, int i, int j, int k) {
+        this.tryRenderGuiItem(livingEntity, level, itemStack, i, j, k, 0);
     }
 
-    private void tryRenderGuiItem(@Nullable LivingEntity livingEntity, ItemStack itemStack, int i, int j, int k, int l) {
+    private void tryRenderGuiItem(@Nullable LivingEntity livingEntity, @Nullable Level level, ItemStack itemStack, int i, int j, int k, int l) {
         if (!itemStack.isEmpty()) {
-            BakedModel bakedModel = this.getModel(itemStack, (Level)null, livingEntity, k);
+            BakedModel bakedModel = this.getModel(itemStack, level, livingEntity, k);
             this.blitOffset = bakedModel.isGui3d() ? this.blitOffset + 50.0F + (float)l : this.blitOffset + 50.0F;
 
             try {
                 this.renderGuiItem(itemStack, i, j, bakedModel);
-            } catch (Throwable var11) {
-                CrashReport crashReport = CrashReport.forThrowable(var11, "Rendering item");
+            } catch (Throwable var12) {
+                CrashReport crashReport = CrashReport.forThrowable(var12, "Rendering item");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Item being rendered");
                 crashReportCategory.setDetail("Item Type", () -> {
                     return String.valueOf(itemStack.getItem());
@@ -355,8 +357,8 @@ public class ItemRenderer implements ResourceManagerReloadListener {
                 RenderSystem.enableDepthTest();
             }
 
-            LocalPlayer localPlayer = Minecraft.getInstance().player;
-            float f = localPlayer == null ? 0.0F : localPlayer.getCooldowns().getCooldownPercent(itemStack.getItem(), Minecraft.getInstance().getFrameTime());
+            LocalPlayer localPlayer = this.minecraft.player;
+            float f = localPlayer == null ? 0.0F : localPlayer.getCooldowns().getCooldownPercent(itemStack.getItem(), this.minecraft.getFrameTime());
             if (f > 0.0F) {
                 RenderSystem.disableDepthTest();
                 o = j + Mth.floor(16.0F * (1.0F - f));

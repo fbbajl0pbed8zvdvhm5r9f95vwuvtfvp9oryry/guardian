@@ -125,7 +125,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements VibrationLi
             }
 
             if (entity instanceof ItemEntity itemEntity) {
-                var3 = itemEntity.getThrowingEntity();
+                var3 = itemEntity.getOwner();
                 if (var3 instanceof ServerPlayer serverPlayer4) {
                     return serverPlayer4;
                 }

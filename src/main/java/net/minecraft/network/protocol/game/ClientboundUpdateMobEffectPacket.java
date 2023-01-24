@@ -2,6 +2,7 @@ package net.minecraft.network.protocol.game;
 
 import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.world.effect.MobEffect;
@@ -48,7 +49,7 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
         this.effectDurationTicks = friendlyByteBuf.readVarInt();
         this.flags = friendlyByteBuf.readByte();
         this.factorData = (MobEffectInstance.FactorData)friendlyByteBuf.readNullable((friendlyByteBufx) -> {
-            return (MobEffectInstance.FactorData)friendlyByteBufx.readWithCodec(MobEffectInstance.FactorData.CODEC);
+            return (MobEffectInstance.FactorData)friendlyByteBufx.readWithCodec(NbtOps.INSTANCE, MobEffectInstance.FactorData.CODEC);
         });
     }
 
@@ -59,7 +60,7 @@ public class ClientboundUpdateMobEffectPacket implements Packet<ClientGamePacket
         friendlyByteBuf.writeVarInt(this.effectDurationTicks);
         friendlyByteBuf.writeByte(this.flags);
         friendlyByteBuf.writeNullable(this.factorData, (friendlyByteBufx, factorData) -> {
-            friendlyByteBufx.writeWithCodec(MobEffectInstance.FactorData.CODEC, factorData);
+            friendlyByteBufx.writeWithCodec(NbtOps.INSTANCE, MobEffectInstance.FactorData.CODEC, factorData);
         });
     }
 

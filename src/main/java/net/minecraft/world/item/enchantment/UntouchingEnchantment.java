@@ -15,10 +15,6 @@ public class UntouchingEnchantment extends Enchantment {
         return super.getMinCost(i) + 50;
     }
 
-    public int getMaxLevel() {
-        return 1;
-    }
-
     public boolean checkCompatibility(Enchantment enchantment) {
         return super.checkCompatibility(enchantment) && enchantment != Enchantments.BLOCK_FORTUNE;
     }

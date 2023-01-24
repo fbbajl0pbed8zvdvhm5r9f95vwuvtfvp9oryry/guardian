@@ -6,6 +6,7 @@ import com.google.gson.JsonParseException;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Iterator;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -45,7 +46,7 @@ public class ShapelessRecipe implements CraftingRecipe {
         return this.category;
     }
 
-    public ItemStack getResultItem() {
+    public ItemStack getResultItem(RegistryAccess registryAccess) {
         return this.result;
     }
 
@@ -68,7 +69,7 @@ public class ShapelessRecipe implements CraftingRecipe {
         return i == this.ingredients.size() && stackedContents.canCraft(this, (IntList)null);
     }
 
-    public ItemStack assemble(CraftingContainer craftingContainer) {
+    public ItemStack assemble(CraftingContainer craftingContainer, RegistryAccess registryAccess) {
         return this.result.copy();
     }
 

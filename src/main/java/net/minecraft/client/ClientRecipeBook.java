@@ -16,6 +16,7 @@ import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.stats.RecipeBook;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
@@ -31,12 +32,14 @@ public class ClientRecipeBook extends RecipeBook {
     private Map<RecipeBookCategories, List<RecipeCollection>> collectionsByTab = ImmutableMap.of();
     private List<RecipeCollection> allCollections = ImmutableList.of();
 
-    public void setupCollections(Iterable<Recipe<?>> iterable) {
+    public void setupCollections(Iterable<Recipe<?>> iterable, RegistryAccess registryAccess) {
         Map<RecipeBookCategories, List<List<Recipe<?>>>> map = categorizeAndGroupRecipes(iterable);
         Map<RecipeBookCategories, List<RecipeCollection>> map2 = Maps.newHashMap();
         ImmutableList.Builder<RecipeCollection> builder = ImmutableList.builder();
         map.forEach((recipeBookCategories, list) -> {
-            Stream var10002 = list.stream().map(RecipeCollection::new);
+            Stream var10002 = list.stream().map((listx) -> {
+                return new RecipeCollection(registryAccess, listx);
+            });
             Objects.requireNonNull(builder);
             map2.put(recipeBookCategories, (List)var10002.peek(builder::add).collect(ImmutableList.toImmutableList()));
         });

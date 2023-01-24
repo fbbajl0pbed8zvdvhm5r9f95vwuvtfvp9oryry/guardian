@@ -1508,6 +1508,18 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.MOJANG_BANNER_PATTERN);
             output.accept((ItemLike)Items.GLOBE_BANNER_PATTERN);
             output.accept((ItemLike)Items.PIGLIN_BANNER_PATTERN);
+            output.accept((ItemLike)Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE);
+            output.accept((ItemLike)Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE);
+            output.accept((ItemLike)Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE);
+            output.accept((ItemLike)Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE);
+            output.accept((ItemLike)Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE);
+            output.accept((ItemLike)Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE);
+            output.accept((ItemLike)Items.EYE_ARMOR_TRIM_SMITHING_TEMPLATE);
+            output.accept((ItemLike)Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE);
+            output.accept((ItemLike)Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE);
+            output.accept((ItemLike)Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE);
+            output.accept((ItemLike)Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE);
+            output.accept((ItemLike)Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE);
             output.accept((ItemLike)Items.EXPERIENCE_BOTTLE);
             Set<EnchantmentCategory> set = EnumSet.allOf(EnchantmentCategory.class);
             generateEnchantmentBookTypesOnlyMaxLevel(output, set, CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
