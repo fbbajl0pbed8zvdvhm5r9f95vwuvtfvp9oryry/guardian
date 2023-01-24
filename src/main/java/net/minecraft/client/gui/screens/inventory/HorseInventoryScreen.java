@@ -48,7 +48,7 @@ public class HorseInventoryScreen extends AbstractContainerScreen<HorseInventory
             }
         }
 
-        InventoryScreen.renderEntityInInventory(k + 51, l + 60, 17, k + 51 - this.xMouse, l + 75 - 50 - this.yMouse, this.horse);
+        InventoryScreen.renderEntityInInventoryFollowsMouse(k + 51, l + 60, 17, k + 51 - this.xMouse, l + 75 - 50 - this.yMouse, this.horse);
     }
 
     @Override

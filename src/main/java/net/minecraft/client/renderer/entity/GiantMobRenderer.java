@@ -24,7 +24,8 @@ public class GiantMobRenderer extends MobRenderer<Giant, HumanoidModel<Giant>> {
             new HumanoidArmorLayer<>(
                 this,
                 new GiantZombieModel(context.bakeLayer(ModelLayers.GIANT_INNER_ARMOR)),
-                new GiantZombieModel(context.bakeLayer(ModelLayers.GIANT_OUTER_ARMOR))
+                new GiantZombieModel(context.bakeLayer(ModelLayers.GIANT_OUTER_ARMOR)),
+                context.getModelManager()
             )
         );
     }
