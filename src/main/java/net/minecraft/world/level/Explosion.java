@@ -219,8 +219,8 @@ public class Explosion {
                         double eb = (1.0 - y) * db;
                         entity.hurt(this.getDamageSource(), (int)((eb * eb + eb) / 2.0 * 7.0 * q + 1.0));
                         double fb = eb;
-                        if (entity instanceof LivingEntity) {
-                            fb = ProtectionEnchantment.getExplosionKnockbackAfterDampener((LivingEntity)entity, eb);
+                        if (entity instanceof LivingEntity livingEntity) {
+                            fb = ProtectionEnchantment.getExplosionKnockbackAfterDampener(livingEntity, eb);
                         }
 
                         entity.setDeltaMovement(entity.getDeltaMovement().add(z * fb, ab * fb, bb * fb));
