@@ -10,7 +10,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.Container;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.armortrim.ArmorTrim;
@@ -50,10 +49,6 @@ public class SmithingTrimRecipe implements SmithingRecipe {
                     return ItemStack.EMPTY;
                 }
 
-                if (this.isArmorMaterialIncompatible(itemStack, optional.get().value())) {
-                    return ItemStack.EMPTY;
-                }
-
                 ItemStack itemStack2 = itemStack.copy();
                 itemStack2.setCount(1);
                 ArmorTrim armorTrim = new ArmorTrim(optional.get(), optional2.get());
@@ -79,10 +74,6 @@ public class SmithingTrimRecipe implements SmithingRecipe {
         }
 
         return itemStack;
-    }
-
-    private boolean isArmorMaterialIncompatible(ItemStack itemStack, TrimMaterial trimMaterial) {
-        return itemStack.getItem() instanceof ArmorItem armorItem && armorItem.getMaterial() == trimMaterial.incompatibleArmorMaterial().orElse(null);
     }
 
     @Override

@@ -13,6 +13,8 @@ public class GridLayout extends AbstractLayout {
     private final List<LayoutElement> children = new ArrayList<>();
     private final List<GridLayout.CellInhabitant> cellInhabitants = new ArrayList<>();
     private final LayoutSettings defaultCellSettings = LayoutSettings.defaults();
+    private int rowSpacing = 0;
+    private int columnSpacing = 0;
 
     public GridLayout() {
         this(0, 0);
@@ -37,16 +39,18 @@ public class GridLayout extends AbstractLayout {
         int[] js = new int[i + 1];
 
         for (GridLayout.CellInhabitant cellInhabitant2 : this.cellInhabitants) {
-            Divisor divisor = new Divisor(cellInhabitant2.getHeight(), cellInhabitant2.occupiedRows);
+            int k = cellInhabitant2.getHeight() - (cellInhabitant2.occupiedRows - 1) * this.rowSpacing;
+            Divisor divisor = new Divisor(k, cellInhabitant2.occupiedRows);
 
-            for (int k = cellInhabitant2.row; k <= cellInhabitant2.getLastOccupiedRow(); k++) {
-                js[k] = Math.max(js[k], divisor.nextInt());
+            for (int l = cellInhabitant2.row; l <= cellInhabitant2.getLastOccupiedRow(); l++) {
+                js[l] = Math.max(js[l], divisor.nextInt());
             }
 
-            Divisor divisor2 = new Divisor(cellInhabitant2.getWidth(), cellInhabitant2.occupiedColumns);
+            int m = cellInhabitant2.getWidth() - (cellInhabitant2.occupiedColumns - 1) * this.columnSpacing;
+            Divisor divisor2 = new Divisor(m, cellInhabitant2.occupiedColumns);
 
-            for (int l = cellInhabitant2.column; l <= cellInhabitant2.getLastOccupiedColumn(); l++) {
-                is[l] = Math.max(is[l], divisor2.nextInt());
+            for (int n = cellInhabitant2.column; n <= cellInhabitant2.getLastOccupiedColumn(); n++) {
+                is[n] = Math.max(is[n], divisor2.nextInt());
             }
         }
 
@@ -54,31 +58,33 @@ public class GridLayout extends AbstractLayout {
         int[] ls = new int[i + 1];
         ks[0] = 0;
 
-        for (int m = 1; m <= j; m++) {
-            ks[m] = ks[m - 1] + is[m - 1];
+        for (int o = 1; o <= j; o++) {
+            ks[o] = ks[o - 1] + is[o - 1] + this.columnSpacing;
         }
 
         ls[0] = 0;
 
-        for (int n = 1; n <= i; n++) {
-            ls[n] = ls[n - 1] + js[n - 1];
+        for (int p = 1; p <= i; p++) {
+            ls[p] = ls[p - 1] + js[p - 1] + this.rowSpacing;
         }
 
         for (GridLayout.CellInhabitant cellInhabitant3 : this.cellInhabitants) {
-            int o = 0;
-
-            for (int p = cellInhabitant3.column; p <= cellInhabitant3.getLastOccupiedColumn(); p++) {
-                o += is[p];
-            }
-
-            cellInhabitant3.setX(this.getX() + ks[cellInhabitant3.column], o);
             int q = 0;
 
-            for (int r = cellInhabitant3.row; r <= cellInhabitant3.getLastOccupiedRow(); r++) {
-                q += js[r];
+            for (int r = cellInhabitant3.column; r <= cellInhabitant3.getLastOccupiedColumn(); r++) {
+                q += is[r];
             }
 
-            cellInhabitant3.setY(this.getY() + ls[cellInhabitant3.row], q);
+            q += this.columnSpacing * (cellInhabitant3.occupiedColumns - 1);
+            cellInhabitant3.setX(this.getX() + ks[cellInhabitant3.column], q);
+            int s = 0;
+
+            for (int t = cellInhabitant3.row; t <= cellInhabitant3.getLastOccupiedRow(); t++) {
+                s += js[t];
+            }
+
+            s += this.rowSpacing * (cellInhabitant3.occupiedRows - 1);
+            cellInhabitant3.setY(this.getY() + ls[cellInhabitant3.row], s);
         }
 
         this.width = ks[j] + is[j];
@@ -109,6 +115,20 @@ public class GridLayout extends AbstractLayout {
         this.cellInhabitants.add(new GridLayout.CellInhabitant(layoutElement, i, j, k, l, layoutSettings));
         this.children.add(layoutElement);
         return layoutElement;
+    }
+
+    public GridLayout columnSpacing(int i) {
+        this.columnSpacing = i;
+        return this;
+    }
+
+    public GridLayout rowSpacing(int i) {
+        this.rowSpacing = i;
+        return this;
+    }
+
+    public GridLayout spacing(int i) {
+        return this.columnSpacing(i).rowSpacing(i);
     }
 
     @Override
@@ -184,6 +204,10 @@ public class GridLayout extends AbstractLayout {
 
             this.index += i;
             return GridLayout.this.addChild(layoutElement, j, k, 1, i, layoutSettings);
+        }
+
+        public GridLayout getGrid() {
+            return GridLayout.this;
         }
 
         public LayoutSettings newCellSettings() {
