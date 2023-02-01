@@ -10,8 +10,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.Container;
-import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.armortrim.ArmorTrim;
@@ -49,10 +47,6 @@ public class SmithingTrimRecipe implements SmithingRecipe {
                     return ItemStack.EMPTY;
                 }
 
-                if (this.isArmorMaterialIncompatible(itemStack, (TrimMaterial)((Holder.Reference)optional.get()).value())) {
-                    return ItemStack.EMPTY;
-                }
-
                 ItemStack itemStack2 = itemStack.copy();
                 itemStack2.setCount(1);
                 ArmorTrim armorTrim = new ArmorTrim((Holder)optional.get(), (Holder)optional2.get());
@@ -77,20 +71,6 @@ public class SmithingTrimRecipe implements SmithingRecipe {
         }
 
         return itemStack;
-    }
-
-    private boolean isArmorMaterialIncompatible(ItemStack itemStack, TrimMaterial trimMaterial) {
-        Item var4 = itemStack.getItem();
-        boolean var10000;
-        if (var4 instanceof ArmorItem armorItem) {
-            if (armorItem.getMaterial() == trimMaterial.incompatibleArmorMaterial().orElse((Object)null)) {
-                var10000 = true;
-                return var10000;
-            }
-        }
-
-        var10000 = false;
-        return var10000;
     }
 
     public boolean isTemplateIngredient(ItemStack itemStack) {

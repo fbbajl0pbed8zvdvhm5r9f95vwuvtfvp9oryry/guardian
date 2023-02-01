@@ -7,10 +7,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.models.model.ModelLocationUtils;
 import net.minecraft.data.models.model.ModelTemplate;
@@ -19,6 +17,7 @@ import net.minecraft.data.models.model.TextureMapping;
 import net.minecraft.data.models.model.TextureSlot;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -61,23 +60,21 @@ public class ItemModelGenerators {
     }
 
     private void generateLayeredItem(ResourceLocation resourceLocation, ResourceLocation resourceLocation2, ResourceLocation resourceLocation3) {
-        ModelTemplates.LAYERED_ITEM.create(resourceLocation, TextureMapping.layered(resourceLocation2, resourceLocation3), this.output);
+        ModelTemplates.TWO_LAYERED_ITEM.create(resourceLocation, TextureMapping.layered(resourceLocation2, resourceLocation3), this.output);
+    }
+
+    private void generateLayeredItem(ResourceLocation resourceLocation, ResourceLocation resourceLocation2, ResourceLocation resourceLocation3, ResourceLocation resourceLocation4) {
+        ModelTemplates.THREE_LAYERED_ITEM.create(resourceLocation, TextureMapping.layered(resourceLocation2, resourceLocation3, resourceLocation4), this.output);
     }
 
     private ResourceLocation getItemModelForTrimMaterial(ResourceLocation resourceLocation, String string) {
         return resourceLocation.withSuffix("_" + string + "_trim");
     }
 
-    private List<TrimModelData> getCompatibleTrimModels(ArmorItem armorItem) {
-        return (List)GENERATED_TRIM_MODELS.stream().filter((trimModelData) -> {
-            return trimModelData.incompatibleArmorMaterial().isEmpty() || trimModelData.incompatibleArmorMaterial().get() != armorItem.getMaterial();
-        }).collect(Collectors.toList());
-    }
-
-    private JsonObject generateBaseArmorTrimTemplate(ResourceLocation resourceLocation, Map<TextureSlot, ResourceLocation> map, List<TrimModelData> list) {
-        JsonObject jsonObject = ModelTemplates.LAYERED_ITEM.createBaseTemplate(resourceLocation, map);
+    private JsonObject generateBaseArmorTrimTemplate(ResourceLocation resourceLocation, Map<TextureSlot, ResourceLocation> map, ArmorMaterial armorMaterial) {
+        JsonObject jsonObject = ModelTemplates.TWO_LAYERED_ITEM.createBaseTemplate(resourceLocation, map);
         JsonArray jsonArray = new JsonArray();
-        Iterator var6 = list.iterator();
+        Iterator var6 = GENERATED_TRIM_MODELS.iterator();
 
         while(var6.hasNext()) {
             TrimModelData trimModelData = (TrimModelData)var6.next();
@@ -85,7 +82,7 @@ public class ItemModelGenerators {
             JsonObject jsonObject3 = new JsonObject();
             jsonObject3.addProperty(TRIM_TYPE_PREDICATE_ID.getPath(), (Number)trimModelData.itemModelIndex());
             jsonObject2.add("predicate", jsonObject3);
-            jsonObject2.addProperty("model", this.getItemModelForTrimMaterial(resourceLocation, trimModelData.name()).toString());
+            jsonObject2.addProperty("model", this.getItemModelForTrimMaterial(resourceLocation, trimModelData.name(armorMaterial)).toString());
             jsonArray.add((JsonElement)jsonObject2);
         }
 
@@ -94,19 +91,33 @@ public class ItemModelGenerators {
     }
 
     private void generateArmorTrims(ArmorItem armorItem) {
-        List<TrimModelData> list = this.getCompatibleTrimModels(armorItem);
         ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation((Item)armorItem);
-        ModelTemplates.FLAT_ITEM.create(resourceLocation, TextureMapping.layer0(TextureMapping.getItemTexture(armorItem)), this.output, (resourceLocationx, map) -> {
-            return this.generateBaseArmorTrimTemplate(resourceLocationx, map, list);
-        });
-        Iterator var4 = list.iterator();
+        ResourceLocation resourceLocation2 = TextureMapping.getItemTexture(armorItem);
+        ResourceLocation resourceLocation3 = TextureMapping.getItemTexture(armorItem, "_overlay");
+        if (armorItem.getMaterial() == ArmorMaterials.LEATHER) {
+            ModelTemplates.TWO_LAYERED_ITEM.create(resourceLocation, TextureMapping.layered(resourceLocation2, resourceLocation3), this.output, (resourceLocationx, map) -> {
+                return this.generateBaseArmorTrimTemplate(resourceLocationx, map, armorItem.getMaterial());
+            });
+        } else {
+            ModelTemplates.FLAT_ITEM.create(resourceLocation, TextureMapping.layer0(resourceLocation2), this.output, (resourceLocationx, map) -> {
+                return this.generateBaseArmorTrimTemplate(resourceLocationx, map, armorItem.getMaterial());
+            });
+        }
 
-        while(var4.hasNext()) {
-            TrimModelData trimModelData = (TrimModelData)var4.next();
-            ResourceLocation resourceLocation2 = this.getItemModelForTrimMaterial(resourceLocation, trimModelData.name());
+        Iterator var5 = GENERATED_TRIM_MODELS.iterator();
+
+        while(var5.hasNext()) {
+            TrimModelData trimModelData = (TrimModelData)var5.next();
+            String string = trimModelData.name(armorItem.getMaterial());
+            ResourceLocation resourceLocation4 = this.getItemModelForTrimMaterial(resourceLocation, string);
             String var10000 = armorItem.getType().getName();
-            String string = var10000 + "_trim_" + trimModelData.name();
-            this.generateLayeredItem(resourceLocation2, TextureMapping.getItemTexture(armorItem), (new ResourceLocation(string)).withPrefix("trims/items/"));
+            String string2 = var10000 + "_trim_" + string;
+            ResourceLocation resourceLocation5 = (new ResourceLocation(string2)).withPrefix("trims/items/");
+            if (armorItem.getMaterial() == ArmorMaterials.LEATHER) {
+                this.generateLayeredItem(resourceLocation4, resourceLocation2, resourceLocation3, resourceLocation5);
+            } else {
+                this.generateLayeredItem(resourceLocation4, resourceLocation2, resourceLocation5);
+            }
         }
 
     }
@@ -358,23 +369,25 @@ public class ItemModelGenerators {
         while(var1.hasNext()) {
             Item item = (Item)var1.next();
             if (item instanceof ArmorItem armorItem) {
-                if (armorItem.getMaterial().canHaveTrims()) {
-                    this.generateArmorTrims(armorItem);
-                }
+                this.generateArmorTrims(armorItem);
             }
         }
 
     }
 
     static {
-        GENERATED_TRIM_MODELS = List.of(new TrimModelData("quartz", 0.1F, Optional.empty()), new TrimModelData("iron", 0.2F, Optional.of(ArmorMaterials.IRON)), new TrimModelData("netherite", 0.3F, Optional.of(ArmorMaterials.NETHERITE)), new TrimModelData("redstone", 0.4F, Optional.empty()), new TrimModelData("copper", 0.5F, Optional.empty()), new TrimModelData("gold", 0.6F, Optional.of(ArmorMaterials.GOLD)), new TrimModelData("emerald", 0.7F, Optional.empty()), new TrimModelData("diamond", 0.8F, Optional.of(ArmorMaterials.DIAMOND)), new TrimModelData("lapis", 0.9F, Optional.empty()), new TrimModelData("amethyst", 1.0F, Optional.empty()));
+        GENERATED_TRIM_MODELS = List.of(new TrimModelData("quartz", 0.1F, Map.of()), new TrimModelData("iron", 0.2F, Map.of(ArmorMaterials.IRON, "iron_darker")), new TrimModelData("netherite", 0.3F, Map.of(ArmorMaterials.NETHERITE, "netherite_darker")), new TrimModelData("redstone", 0.4F, Map.of()), new TrimModelData("copper", 0.5F, Map.of()), new TrimModelData("gold", 0.6F, Map.of(ArmorMaterials.GOLD, "gold_darker")), new TrimModelData("emerald", 0.7F, Map.of()), new TrimModelData("diamond", 0.8F, Map.of(ArmorMaterials.DIAMOND, "diamond_darker")), new TrimModelData("lapis", 0.9F, Map.of()), new TrimModelData("amethyst", 1.0F, Map.of()));
     }
 
-    private static record TrimModelData(String name, float itemModelIndex, Optional<ArmorMaterials> incompatibleArmorMaterial) {
-        TrimModelData(String string, float f, Optional<ArmorMaterials> optional) {
+    private static record TrimModelData(String name, float itemModelIndex, Map<ArmorMaterial, String> overrideArmorMaterials) {
+        TrimModelData(String string, float f, Map<ArmorMaterial, String> map) {
             this.name = string;
             this.itemModelIndex = f;
-            this.incompatibleArmorMaterial = optional;
+            this.overrideArmorMaterials = map;
+        }
+
+        public String name(ArmorMaterial armorMaterial) {
+            return (String)this.overrideArmorMaterials.getOrDefault(armorMaterial, this.name);
         }
 
         public String name() {
@@ -385,8 +398,8 @@ public class ItemModelGenerators {
             return this.itemModelIndex;
         }
 
-        public Optional<ArmorMaterials> incompatibleArmorMaterial() {
-            return this.incompatibleArmorMaterial;
+        public Map<ArmorMaterial, String> overrideArmorMaterials() {
+            return this.overrideArmorMaterials;
         }
     }
 }

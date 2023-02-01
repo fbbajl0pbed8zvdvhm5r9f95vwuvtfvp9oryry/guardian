@@ -157,9 +157,11 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
                     d = this.distanceToSqr(livingEntity);
                 } while(!(d < 16.0));
 
-                double e = 1.0 - Math.sqrt(d) / 4.0;
+                double f;
                 if (livingEntity == entity) {
-                    e = 1.0;
+                    f = 1.0;
+                } else {
+                    f = 1.0 - Math.sqrt(d) / 4.0;
                 }
 
                 Iterator var12 = list.iterator();
@@ -168,11 +170,14 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
                     MobEffectInstance mobEffectInstance = (MobEffectInstance)var12.next();
                     MobEffect mobEffect = mobEffectInstance.getEffect();
                     if (mobEffect.isInstantenous()) {
-                        mobEffect.applyInstantenousEffect(this, this.getOwner(), livingEntity, mobEffectInstance.getAmplifier(), e);
+                        mobEffect.applyInstantenousEffect(this, this.getOwner(), livingEntity, mobEffectInstance.getAmplifier(), f);
                     } else {
-                        int i = (int)(e * (double)mobEffectInstance.getDuration() + 0.5);
-                        if (i > 20) {
-                            livingEntity.addEffect(new MobEffectInstance(mobEffect, i, mobEffectInstance.getAmplifier(), mobEffectInstance.isAmbient(), mobEffectInstance.isVisible()), entity2);
+                        int i = mobEffectInstance.mapDuration((ix) -> {
+                            return (int)(f * (double)ix + 0.5);
+                        });
+                        MobEffectInstance mobEffectInstance2 = new MobEffectInstance(mobEffect, i, mobEffectInstance.getAmplifier(), mobEffectInstance.isAmbient(), mobEffectInstance.isVisible());
+                        if (!mobEffectInstance2.endsWithin(20)) {
+                            livingEntity.addEffect(mobEffectInstance2, entity2);
                         }
                     }
                 }

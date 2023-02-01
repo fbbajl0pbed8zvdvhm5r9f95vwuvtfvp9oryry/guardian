@@ -22,7 +22,7 @@ public class PageButton extends Button {
         this.playTurnSound = bl2;
     }
 
-    public void renderButton(PoseStack poseStack, int i, int j, float f) {
+    public void renderWidget(PoseStack poseStack, int i, int j, float f) {
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, BookViewScreen.BOOK_LOCATION);
         int k = 0;

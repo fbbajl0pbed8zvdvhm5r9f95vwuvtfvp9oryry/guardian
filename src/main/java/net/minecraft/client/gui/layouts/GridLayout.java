@@ -14,6 +14,8 @@ public class GridLayout extends AbstractLayout {
     private final List<LayoutElement> children;
     private final List<CellInhabitant> cellInhabitants;
     private final LayoutSettings defaultCellSettings;
+    private int rowSpacing;
+    private int columnSpacing;
 
     public GridLayout() {
         this(0, 0);
@@ -24,6 +26,8 @@ public class GridLayout extends AbstractLayout {
         this.children = new ArrayList();
         this.cellInhabitants = new ArrayList();
         this.defaultCellSettings = LayoutSettings.defaults();
+        this.rowSpacing = 0;
+        this.columnSpacing = 0;
     }
 
     public void arrangeElements() {
@@ -41,19 +45,23 @@ public class GridLayout extends AbstractLayout {
         int[] js = new int[i + 1];
         Iterator var5 = this.cellInhabitants.iterator();
 
-        int o;
+        int p;
+        int q;
+        int t;
         while(var5.hasNext()) {
             CellInhabitant cellInhabitant2 = (CellInhabitant)var5.next();
-            Divisor divisor = new Divisor(cellInhabitant2.getHeight(), cellInhabitant2.occupiedRows);
+            p = cellInhabitant2.getHeight() - (cellInhabitant2.occupiedRows - 1) * this.rowSpacing;
+            Divisor divisor = new Divisor(p, cellInhabitant2.occupiedRows);
 
-            for(int k = cellInhabitant2.row; k <= cellInhabitant2.getLastOccupiedRow(); ++k) {
-                js[k] = Math.max(js[k], divisor.nextInt());
+            for(q = cellInhabitant2.row; q <= cellInhabitant2.getLastOccupiedRow(); ++q) {
+                js[q] = Math.max(js[q], divisor.nextInt());
             }
 
-            Divisor divisor2 = new Divisor(cellInhabitant2.getWidth(), cellInhabitant2.occupiedColumns);
+            q = cellInhabitant2.getWidth() - (cellInhabitant2.occupiedColumns - 1) * this.columnSpacing;
+            Divisor divisor2 = new Divisor(q, cellInhabitant2.occupiedColumns);
 
-            for(o = cellInhabitant2.column; o <= cellInhabitant2.getLastOccupiedColumn(); ++o) {
-                is[o] = Math.max(is[o], divisor2.nextInt());
+            for(t = cellInhabitant2.column; t <= cellInhabitant2.getLastOccupiedColumn(); ++t) {
+                is[t] = Math.max(is[t], divisor2.nextInt());
             }
         }
 
@@ -61,36 +69,37 @@ public class GridLayout extends AbstractLayout {
         int[] ls = new int[i + 1];
         ks[0] = 0;
 
-        int n;
-        for(n = 1; n <= j; ++n) {
-            ks[n] = ks[n - 1] + is[n - 1];
+        for(p = 1; p <= j; ++p) {
+            ks[p] = ks[p - 1] + is[p - 1] + this.columnSpacing;
         }
 
         ls[0] = 0;
 
-        for(n = 1; n <= i; ++n) {
-            ls[n] = ls[n - 1] + js[n - 1];
+        for(p = 1; p <= i; ++p) {
+            ls[p] = ls[p - 1] + js[p - 1] + this.rowSpacing;
         }
 
-        Iterator var18 = this.cellInhabitants.iterator();
+        Iterator var17 = this.cellInhabitants.iterator();
 
-        while(var18.hasNext()) {
-            CellInhabitant cellInhabitant3 = (CellInhabitant)var18.next();
-            o = 0;
-
-            int q;
-            for(q = cellInhabitant3.column; q <= cellInhabitant3.getLastOccupiedColumn(); ++q) {
-                o += is[q];
-            }
-
-            cellInhabitant3.setX(this.getX() + ks[cellInhabitant3.column], o);
+        while(var17.hasNext()) {
+            CellInhabitant cellInhabitant3 = (CellInhabitant)var17.next();
             q = 0;
 
-            for(int r = cellInhabitant3.row; r <= cellInhabitant3.getLastOccupiedRow(); ++r) {
-                q += js[r];
+            int s;
+            for(s = cellInhabitant3.column; s <= cellInhabitant3.getLastOccupiedColumn(); ++s) {
+                q += is[s];
             }
 
-            cellInhabitant3.setY(this.getY() + ls[cellInhabitant3.row], q);
+            q += this.columnSpacing * (cellInhabitant3.occupiedColumns - 1);
+            cellInhabitant3.setX(this.getX() + ks[cellInhabitant3.column], q);
+            s = 0;
+
+            for(t = cellInhabitant3.row; t <= cellInhabitant3.getLastOccupiedRow(); ++t) {
+                s += js[t];
+            }
+
+            s += this.rowSpacing * (cellInhabitant3.occupiedRows - 1);
+            cellInhabitant3.setY(this.getY() + ls[cellInhabitant3.row], s);
         }
 
         this.width = ks[j] + is[j];
@@ -119,6 +128,20 @@ public class GridLayout extends AbstractLayout {
             this.children.add(layoutElement);
             return layoutElement;
         }
+    }
+
+    public GridLayout columnSpacing(int i) {
+        this.columnSpacing = i;
+        return this;
+    }
+
+    public GridLayout rowSpacing(int i) {
+        this.rowSpacing = i;
+        return this;
+    }
+
+    public GridLayout spacing(int i) {
+        return this.columnSpacing(i).rowSpacing(i);
     }
 
     protected void visitChildren(Consumer<LayoutElement> consumer) {
@@ -193,6 +216,10 @@ public class GridLayout extends AbstractLayout {
 
             this.index += i;
             return GridLayout.this.addChild(layoutElement, j, k, 1, i, layoutSettings);
+        }
+
+        public GridLayout getGrid() {
+            return GridLayout.this;
         }
 
         public LayoutSettings newCellSettings() {

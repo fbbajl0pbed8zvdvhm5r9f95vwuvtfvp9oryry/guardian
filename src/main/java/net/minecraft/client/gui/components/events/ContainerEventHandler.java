@@ -2,6 +2,7 @@ package net.minecraft.client.gui.components.events;
 
 import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
@@ -142,7 +143,10 @@ public interface ContainerEventHandler extends GuiEventListener {
     private ComponentPath handleTabNavigation(FocusNavigationEvent.TabNavigation tabNavigation) {
         boolean bl = tabNavigation.forward();
         GuiEventListener guiEventListener = this.getFocused();
-        List<? extends GuiEventListener> list = this.children();
+        List<? extends GuiEventListener> list = new ArrayList(this.children());
+        Collections.sort(list, Comparator.comparingInt((guiEventListenerx) -> {
+            return guiEventListenerx.getTabOrderGroup();
+        }));
         int i = list.indexOf(guiEventListener);
         int l;
         if (guiEventListener != null && i >= 0) {

@@ -57,6 +57,7 @@ import net.minecraft.util.datafix.fixes.ChunkToProtochunkFix;
 import net.minecraft.util.datafix.fixes.ColorlessShulkerEntityFix;
 import net.minecraft.util.datafix.fixes.CriteriaRenameFix;
 import net.minecraft.util.datafix.fixes.DyeItemRenameFix;
+import net.minecraft.util.datafix.fixes.EffectDurationFix;
 import net.minecraft.util.datafix.fixes.EntityArmorStandSilentFix;
 import net.minecraft.util.datafix.fixes.EntityBlockStateFix;
 import net.minecraft.util.datafix.fixes.EntityCatSplitFix;
@@ -743,9 +744,9 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new CriteriaRenameFix(schema169, "Migrate cat variant advancement for british shorthair", "minecraft:husbandry/complete_catalogue", (string) -> {
             return (String)map.getOrDefault(string, string);
         }));
-        Set var184 = Set.of("minecraft:unemployed", "minecraft:nitwit");
-        Objects.requireNonNull(var184);
-        dataFixerBuilder.addFixer(new PoiTypeRemoveFix(schema169, "Remove unpopulated villager PoI types", var184::contains));
+        Set var185 = Set.of("minecraft:unemployed", "minecraft:nitwit");
+        Objects.requireNonNull(var185);
+        dataFixerBuilder.addFixer(new PoiTypeRemoveFix(schema169, "Remove unpopulated villager PoI types", var185::contains));
         Schema schema170 = dataFixerBuilder.addSchema(3108, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new BlendingDataRemoveFromNetherEndFix(schema170));
         Schema schema171 = dataFixerBuilder.addSchema(3201, SAME_NAMESPACED);
@@ -762,6 +763,8 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new OptionsAmbientOcclusionFix(schema176));
         Schema schema177 = dataFixerBuilder.addSchema(3319, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new OptionsAccessibilityOnboardFix(schema177));
+        Schema schema178 = dataFixerBuilder.addSchema(3322, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new EffectDurationFix(schema178));
     }
 
     private static UnaryOperator<String> createRenamer(Map<String, String> map) {

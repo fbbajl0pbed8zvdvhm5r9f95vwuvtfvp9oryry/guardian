@@ -33,7 +33,7 @@ public class RemotePlayer extends AbstractClientPlayer {
 
     public void tick() {
         super.tick();
-        this.calculateEntityAnimation(this, false);
+        this.calculateEntityAnimation(false);
     }
 
     public void aiStep() {

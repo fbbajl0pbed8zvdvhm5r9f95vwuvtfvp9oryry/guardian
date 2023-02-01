@@ -17,7 +17,7 @@ public enum ArmorMaterials implements StringRepresentable, ArmorMaterial {
         enumMap.put(ArmorItem.Type.HELMET, 1);
     }), 15, SoundEvents.ARMOR_EQUIP_LEATHER, 0.0F, 0.0F, () -> {
         return Ingredient.of(Items.LEATHER);
-    }, false),
+    }),
     CHAIN("chainmail", 15, (EnumMap)Util.make(new EnumMap(ArmorItem.Type.class), (enumMap) -> {
         enumMap.put(ArmorItem.Type.BOOTS, 1);
         enumMap.put(ArmorItem.Type.LEGGINGS, 4);
@@ -25,7 +25,7 @@ public enum ArmorMaterials implements StringRepresentable, ArmorMaterial {
         enumMap.put(ArmorItem.Type.HELMET, 2);
     }), 12, SoundEvents.ARMOR_EQUIP_CHAIN, 0.0F, 0.0F, () -> {
         return Ingredient.of(Items.IRON_INGOT);
-    }, true),
+    }),
     IRON("iron", 15, (EnumMap)Util.make(new EnumMap(ArmorItem.Type.class), (enumMap) -> {
         enumMap.put(ArmorItem.Type.BOOTS, 2);
         enumMap.put(ArmorItem.Type.LEGGINGS, 5);
@@ -33,7 +33,7 @@ public enum ArmorMaterials implements StringRepresentable, ArmorMaterial {
         enumMap.put(ArmorItem.Type.HELMET, 2);
     }), 9, SoundEvents.ARMOR_EQUIP_IRON, 0.0F, 0.0F, () -> {
         return Ingredient.of(Items.IRON_INGOT);
-    }, true),
+    }),
     GOLD("gold", 7, (EnumMap)Util.make(new EnumMap(ArmorItem.Type.class), (enumMap) -> {
         enumMap.put(ArmorItem.Type.BOOTS, 1);
         enumMap.put(ArmorItem.Type.LEGGINGS, 3);
@@ -41,7 +41,7 @@ public enum ArmorMaterials implements StringRepresentable, ArmorMaterial {
         enumMap.put(ArmorItem.Type.HELMET, 2);
     }), 25, SoundEvents.ARMOR_EQUIP_GOLD, 0.0F, 0.0F, () -> {
         return Ingredient.of(Items.GOLD_INGOT);
-    }, true),
+    }),
     DIAMOND("diamond", 33, (EnumMap)Util.make(new EnumMap(ArmorItem.Type.class), (enumMap) -> {
         enumMap.put(ArmorItem.Type.BOOTS, 3);
         enumMap.put(ArmorItem.Type.LEGGINGS, 6);
@@ -49,7 +49,7 @@ public enum ArmorMaterials implements StringRepresentable, ArmorMaterial {
         enumMap.put(ArmorItem.Type.HELMET, 3);
     }), 10, SoundEvents.ARMOR_EQUIP_DIAMOND, 2.0F, 0.0F, () -> {
         return Ingredient.of(Items.DIAMOND);
-    }, true),
+    }),
     TURTLE("turtle", 25, (EnumMap)Util.make(new EnumMap(ArmorItem.Type.class), (enumMap) -> {
         enumMap.put(ArmorItem.Type.BOOTS, 2);
         enumMap.put(ArmorItem.Type.LEGGINGS, 5);
@@ -57,7 +57,7 @@ public enum ArmorMaterials implements StringRepresentable, ArmorMaterial {
         enumMap.put(ArmorItem.Type.HELMET, 2);
     }), 9, SoundEvents.ARMOR_EQUIP_TURTLE, 0.0F, 0.0F, () -> {
         return Ingredient.of(Items.SCUTE);
-    }, true),
+    }),
     NETHERITE("netherite", 37, (EnumMap)Util.make(new EnumMap(ArmorItem.Type.class), (enumMap) -> {
         enumMap.put(ArmorItem.Type.BOOTS, 3);
         enumMap.put(ArmorItem.Type.LEGGINGS, 6);
@@ -65,7 +65,7 @@ public enum ArmorMaterials implements StringRepresentable, ArmorMaterial {
         enumMap.put(ArmorItem.Type.HELMET, 3);
     }), 15, SoundEvents.ARMOR_EQUIP_NETHERITE, 3.0F, 0.1F, () -> {
         return Ingredient.of(Items.NETHERITE_INGOT);
-    }, true);
+    });
 
     public static final StringRepresentable.EnumCodec<ArmorMaterials> CODEC = StringRepresentable.fromEnum(ArmorMaterials::values);
     private static final EnumMap<ArmorItem.Type, Integer> HEALTH_FUNCTION_FOR_TYPE = (EnumMap)Util.make(new EnumMap(ArmorItem.Type.class), (enumMap) -> {
@@ -82,9 +82,8 @@ public enum ArmorMaterials implements StringRepresentable, ArmorMaterial {
     private final float toughness;
     private final float knockbackResistance;
     private final LazyLoadedValue<Ingredient> repairIngredient;
-    private final boolean canHaveTrims;
 
-    private ArmorMaterials(String string, int i, EnumMap enumMap, int j, SoundEvent soundEvent, float f, float g, Supplier supplier, boolean bl) {
+    private ArmorMaterials(String string, int i, EnumMap enumMap, int j, SoundEvent soundEvent, float f, float g, Supplier supplier) {
         this.name = string;
         this.durabilityMultiplier = i;
         this.protectionFunctionForType = enumMap;
@@ -93,7 +92,6 @@ public enum ArmorMaterials implements StringRepresentable, ArmorMaterial {
         this.toughness = f;
         this.knockbackResistance = g;
         this.repairIngredient = new LazyLoadedValue(supplier);
-        this.canHaveTrims = bl;
     }
 
     public int getDurabilityForType(ArmorItem.Type type) {
@@ -126,10 +124,6 @@ public enum ArmorMaterials implements StringRepresentable, ArmorMaterial {
 
     public float getKnockbackResistance() {
         return this.knockbackResistance;
-    }
-
-    public boolean canHaveTrims() {
-        return this.canHaveTrims;
     }
 
     public String getSerializedName() {

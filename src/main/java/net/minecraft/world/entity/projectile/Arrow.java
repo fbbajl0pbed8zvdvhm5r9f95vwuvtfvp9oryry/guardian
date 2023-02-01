@@ -196,7 +196,9 @@ public class Arrow extends AbstractArrow {
         MobEffectInstance mobEffectInstance2;
         while(var3.hasNext()) {
             mobEffectInstance2 = (MobEffectInstance)var3.next();
-            livingEntity.addEffect(new MobEffectInstance(mobEffectInstance2.getEffect(), Math.max(mobEffectInstance2.getDuration() / 8, 1), mobEffectInstance2.getAmplifier(), mobEffectInstance2.isAmbient(), mobEffectInstance2.isVisible()), entity);
+            livingEntity.addEffect(new MobEffectInstance(mobEffectInstance2.getEffect(), Math.max(mobEffectInstance2.mapDuration((i) -> {
+                return i / 8;
+            }), 1), mobEffectInstance2.getAmplifier(), mobEffectInstance2.isAmbient(), mobEffectInstance2.isVisible()), entity);
         }
 
         if (!this.effects.isEmpty()) {

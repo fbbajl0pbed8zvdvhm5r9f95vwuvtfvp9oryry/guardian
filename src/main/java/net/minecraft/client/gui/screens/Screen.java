@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -18,6 +17,8 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -39,6 +40,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.components.TabOrderedElement;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
@@ -80,6 +82,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     private final List<NarratableEntry> narratables = Lists.newArrayList();
     @Nullable
     protected Minecraft minecraft;
+    private boolean initialized;
     protected ItemRenderer itemRenderer;
     public int width;
     public int height;
@@ -299,11 +302,9 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
                 }
             }
 
-            int n = i + 12;
-            int o = j - 12;
-            Vector2ic vector2ic = clientTooltipPositioner.positionTooltip(this, n, o, k, l);
-            n = vector2ic.x();
-            o = vector2ic.y();
+            Vector2ic vector2ic = clientTooltipPositioner.positionTooltip(this, i, j, k, l);
+            int p = vector2ic.x();
+            int q = vector2ic.y();
             poseStack.pushPose();
             int r = true;
             float f = this.itemRenderer.blitOffset;
@@ -313,9 +314,9 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
             bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             Matrix4f matrix4f = poseStack.last().pose();
-            TooltipRenderUtil.renderTooltipBackground((matrix4fx, bufferBuilderx, ix, jx, kx, lx, mx, nx, ox) -> {
-                GuiComponent.fillGradient(matrix4fx, bufferBuilderx, ix, jx, kx, lx, mx, nx, ox);
-            }, matrix4f, bufferBuilder, n, o, k, l, 400);
+            TooltipRenderUtil.renderTooltipBackground((matrix4fx, bufferBuilderx, ix, jx, kx, lx, mx, n, o) -> {
+                GuiComponent.fillGradient(matrix4fx, bufferBuilderx, ix, jx, kx, lx, mx, n, o);
+            }, matrix4f, bufferBuilder, p, q, k, l, 400);
             RenderSystem.enableDepthTest();
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
@@ -323,23 +324,23 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
             RenderSystem.disableBlend();
             MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
             poseStack.translate(0.0F, 0.0F, 400.0F);
-            int s = o;
+            int s = q;
 
             int u;
             ClientTooltipComponent clientTooltipComponent3;
             for(u = 0; u < list.size(); ++u) {
                 clientTooltipComponent3 = (ClientTooltipComponent)list.get(u);
-                clientTooltipComponent3.renderText(this.font, n, s, matrix4f, bufferSource);
+                clientTooltipComponent3.renderText(this.font, p, s, matrix4f, bufferSource);
                 s += clientTooltipComponent3.getHeight() + (u == 0 ? 2 : 0);
             }
 
             bufferSource.endBatch();
             poseStack.popPose();
-            s = o;
+            s = q;
 
             for(u = 0; u < list.size(); ++u) {
                 clientTooltipComponent3 = (ClientTooltipComponent)list.get(u);
-                clientTooltipComponent3.renderImage(this.font, n, s, poseStack, this.itemRenderer, 400);
+                clientTooltipComponent3.renderImage(this.font, p, s, poseStack, this.itemRenderer, 400);
                 s += clientTooltipComponent3.getHeight() + (u == 0 ? 2 : 0);
             }
 
@@ -442,7 +443,13 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.font = minecraft.font;
         this.width = i;
         this.height = j;
-        this.rebuildWidgets();
+        if (!this.initialized) {
+            this.init();
+        } else {
+            this.repositionElements();
+        }
+
+        this.initialized = true;
         this.triggerImmediateNarration(false);
         this.suppressNarration(NARRATE_SUPPRESS_AFTER_INIT_TIME);
     }
@@ -532,8 +539,14 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return i == 65 && hasControlDown() && !hasShiftDown() && !hasAltDown();
     }
 
+    protected void repositionElements() {
+        this.rebuildWidgets();
+    }
+
     public void resize(Minecraft minecraft, int i, int j) {
-        this.init(minecraft, i, j);
+        this.width = i;
+        this.height = j;
+        this.repositionElements();
     }
 
     public static void wrapScreenError(Runnable runnable, String string, String string2) {
@@ -637,15 +650,16 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     protected void updateNarratedWidget(NarrationElementOutput narrationElementOutput) {
-        ImmutableList<NarratableEntry> immutableList = (ImmutableList)this.narratables.stream().filter(NarratableEntry::isActive).collect(ImmutableList.toImmutableList());
-        NarratableSearchResult narratableSearchResult = findNarratableWidget(immutableList, this.lastNarratable);
+        List<NarratableEntry> list = (List)this.narratables.stream().filter(NarratableEntry::isActive).collect(Collectors.toList());
+        Collections.sort(list, Comparator.comparingInt(TabOrderedElement::getTabOrderGroup));
+        NarratableSearchResult narratableSearchResult = findNarratableWidget(list, this.lastNarratable);
         if (narratableSearchResult != null) {
             if (narratableSearchResult.priority.isTerminal()) {
                 this.lastNarratable = narratableSearchResult.entry;
             }
 
-            if (immutableList.size() > 1) {
-                narrationElementOutput.add(NarratedElementType.POSITION, (Component)Component.translatable("narrator.position.screen", narratableSearchResult.index + 1, immutableList.size()));
+            if (list.size() > 1) {
+                narrationElementOutput.add(NarratedElementType.POSITION, (Component)Component.translatable("narrator.position.screen", narratableSearchResult.index + 1, list.size()));
                 if (narratableSearchResult.priority == NarratableEntry.NarrationPriority.FOCUSED) {
                     narrationElementOutput.add(NarratedElementType.USAGE, (Component)Component.translatable("narration.component_list.usage"));
                 }

@@ -38,7 +38,7 @@ public class EffectCommands {
             return clearEffects((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets"));
         })).then(Commands.argument("effect", ResourceArgument.resource(commandBuildContext, Registries.MOB_EFFECT)).executes((commandContext) -> {
             return clearEffect((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets"), ResourceArgument.getMobEffect(commandContext, "effect"));
-        }))))).then(Commands.literal("give").then(Commands.argument("targets", EntityArgument.entities()).then(((RequiredArgumentBuilder)Commands.argument("effect", ResourceArgument.resource(commandBuildContext, Registries.MOB_EFFECT)).executes((commandContext) -> {
+        }))))).then(Commands.literal("give").then(Commands.argument("targets", EntityArgument.entities()).then(((RequiredArgumentBuilder)((RequiredArgumentBuilder)Commands.argument("effect", ResourceArgument.resource(commandBuildContext, Registries.MOB_EFFECT)).executes((commandContext) -> {
             return giveEffect((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets"), ResourceArgument.getMobEffect(commandContext, "effect"), (Integer)null, 0, true);
         })).then(((RequiredArgumentBuilder)Commands.argument("seconds", IntegerArgumentType.integer(1, 1000000)).executes((commandContext) -> {
             return giveEffect((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets"), ResourceArgument.getMobEffect(commandContext, "effect"), IntegerArgumentType.getInteger(commandContext, "seconds"), 0, true);
@@ -46,23 +46,31 @@ public class EffectCommands {
             return giveEffect((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets"), ResourceArgument.getMobEffect(commandContext, "effect"), IntegerArgumentType.getInteger(commandContext, "seconds"), IntegerArgumentType.getInteger(commandContext, "amplifier"), true);
         })).then(Commands.argument("hideParticles", BoolArgumentType.bool()).executes((commandContext) -> {
             return giveEffect((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets"), ResourceArgument.getMobEffect(commandContext, "effect"), IntegerArgumentType.getInteger(commandContext, "seconds"), IntegerArgumentType.getInteger(commandContext, "amplifier"), !BoolArgumentType.getBool(commandContext, "hideParticles"));
+        }))))).then(((LiteralArgumentBuilder)Commands.literal("infinite").executes((commandContext) -> {
+            return giveEffect((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets"), ResourceArgument.getMobEffect(commandContext, "effect"), -1, 0, true);
+        })).then(((RequiredArgumentBuilder)Commands.argument("amplifier", IntegerArgumentType.integer(0, 255)).executes((commandContext) -> {
+            return giveEffect((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets"), ResourceArgument.getMobEffect(commandContext, "effect"), -1, IntegerArgumentType.getInteger(commandContext, "amplifier"), true);
+        })).then(Commands.argument("hideParticles", BoolArgumentType.bool()).executes((commandContext) -> {
+            return giveEffect((CommandSourceStack)commandContext.getSource(), EntityArgument.getEntities(commandContext, "targets"), ResourceArgument.getMobEffect(commandContext, "effect"), -1, IntegerArgumentType.getInteger(commandContext, "amplifier"), !BoolArgumentType.getBool(commandContext, "hideParticles"));
         }))))))));
     }
 
     private static int giveEffect(CommandSourceStack commandSourceStack, Collection<? extends Entity> collection, Holder<MobEffect> holder, @Nullable Integer integer, int i, boolean bl) throws CommandSyntaxException {
         MobEffect mobEffect = (MobEffect)holder.value();
         int j = 0;
-        int n;
+        int o;
         if (integer != null) {
             if (mobEffect.isInstantenous()) {
-                n = integer;
+                o = integer;
+            } else if (integer == -1) {
+                o = -1;
             } else {
-                n = integer * 20;
+                o = integer * 20;
             }
         } else if (mobEffect.isInstantenous()) {
-            n = 1;
+            o = 1;
         } else {
-            n = 600;
+            o = 600;
         }
 
         Iterator var9 = collection.iterator();
@@ -70,7 +78,7 @@ public class EffectCommands {
         while(var9.hasNext()) {
             Entity entity = (Entity)var9.next();
             if (entity instanceof LivingEntity) {
-                MobEffectInstance mobEffectInstance = new MobEffectInstance(mobEffect, n, i, false, bl);
+                MobEffectInstance mobEffectInstance = new MobEffectInstance(mobEffect, o, i, false, bl);
                 if (((LivingEntity)entity).addEffect(mobEffectInstance, commandSourceStack.getEntity())) {
                     ++j;
                 }
@@ -81,9 +89,9 @@ public class EffectCommands {
             throw ERROR_GIVE_FAILED.create();
         } else {
             if (collection.size() == 1) {
-                commandSourceStack.sendSuccess(Component.translatable("commands.effect.give.success.single", mobEffect.getDisplayName(), ((Entity)collection.iterator().next()).getDisplayName(), n / 20), true);
+                commandSourceStack.sendSuccess(Component.translatable("commands.effect.give.success.single", mobEffect.getDisplayName(), ((Entity)collection.iterator().next()).getDisplayName(), o / 20), true);
             } else {
-                commandSourceStack.sendSuccess(Component.translatable("commands.effect.give.success.multiple", mobEffect.getDisplayName(), collection.size(), n / 20), true);
+                commandSourceStack.sendSuccess(Component.translatable("commands.effect.give.success.multiple", mobEffect.getDisplayName(), collection.size(), o / 20), true);
             }
 
             return j;

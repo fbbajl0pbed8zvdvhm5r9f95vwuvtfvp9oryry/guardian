@@ -240,7 +240,9 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
 
                 while(var24.hasNext()) {
                     MobEffectInstance mobEffectInstance = (MobEffectInstance)var24.next();
-                    list.add(new MobEffectInstance(mobEffectInstance.getEffect(), mobEffectInstance.getDuration() / 4, mobEffectInstance.getAmplifier(), mobEffectInstance.isAmbient(), mobEffectInstance.isVisible()));
+                    list.add(new MobEffectInstance(mobEffectInstance.getEffect(), mobEffectInstance.mapDuration((i) -> {
+                        return i / 4;
+                    }), mobEffectInstance.getAmplifier(), mobEffectInstance.isAmbient(), mobEffectInstance.isVisible()));
                 }
 
                 list.addAll(this.effects);

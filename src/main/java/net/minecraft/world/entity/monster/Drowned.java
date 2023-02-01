@@ -217,6 +217,10 @@ public class Drowned extends Zombie implements RangedAttackMob {
 
     }
 
+    public boolean isVisuallySwimming() {
+        return this.isSwimming();
+    }
+
     protected boolean closeToNextPos() {
         Path path = this.getNavigation().getPath();
         if (path != null) {

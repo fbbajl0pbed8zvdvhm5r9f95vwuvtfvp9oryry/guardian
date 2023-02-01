@@ -28,17 +28,17 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
     private static final Component ERROR_TOOLTIP = Component.translatable("container.upgrade.error_tooltip");
     private static final List<ResourceLocation> EMPTY_SLOT_SMITHING_TEMPLATES;
     private static final int TITLE_LABEL_X = 44;
-    private static final int TITLE_LABEL_Y = 22;
+    private static final int TITLE_LABEL_Y = 15;
     private static final int ERROR_ICON_WIDTH = 28;
     private static final int ERROR_ICON_HEIGHT = 21;
-    private static final int ERROR_ICON_X = 95;
-    private static final int ERROR_ICON_Y = 45;
+    private static final int ERROR_ICON_X = 65;
+    private static final int ERROR_ICON_Y = 46;
     private static final int TOOLTIP_WIDTH = 115;
     public static final int ARMOR_STAND_Y_ROT = 210;
     public static final int ARMOR_STAND_X_ROT = 25;
     public static final Quaternionf ARMOR_STAND_ANGLE;
     public static final int ARMOR_STAND_SCALE = 25;
-    public static final int ARMOR_STAND_OFFSET_Y = 65;
+    public static final int ARMOR_STAND_OFFSET_Y = 75;
     public static final int ARMOR_STAND_OFFSET_X = 141;
     private final CyclingSlotBackground templateIcon = new CyclingSlotBackground(0);
     private final CyclingSlotBackground baseIcon = new CyclingSlotBackground(1);
@@ -49,7 +49,7 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
     public SmithingScreen(SmithingMenu smithingMenu, Inventory inventory, Component component) {
         super(smithingMenu, inventory, component, SMITHING_LOCATION);
         this.titleLabelX = 44;
-        this.titleLabelY = 22;
+        this.titleLabelY = 15;
     }
 
     protected void subInit() {
@@ -60,6 +60,7 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
         this.armorStandPreview.setXRot(25.0F);
         this.armorStandPreview.yHeadRot = this.armorStandPreview.getYRot();
         this.armorStandPreview.yHeadRotO = this.armorStandPreview.getYRot();
+        this.updateArmorStandPreview(((SmithingMenu)this.menu).getSlot(3).getItem());
     }
 
     public void containerTick() {
@@ -93,43 +94,50 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
         this.templateIcon.render(this.menu, poseStack, f, this.leftPos, this.topPos);
         this.baseIcon.render(this.menu, poseStack, f, this.leftPos, this.topPos);
         this.additionalIcon.render(this.menu, poseStack, f, this.leftPos, this.topPos);
-        InventoryScreen.renderEntityInInventory(this.leftPos + 141, this.topPos + 65, 25, ARMOR_STAND_ANGLE, (Quaternionf)null, this.armorStandPreview);
+        InventoryScreen.renderEntityInInventory(this.leftPos + 141, this.topPos + 75, 25, ARMOR_STAND_ANGLE, (Quaternionf)null, this.armorStandPreview);
     }
 
     public void slotChanged(AbstractContainerMenu abstractContainerMenu, int i, ItemStack itemStack) {
-        if (i == 3 && this.armorStandPreview != null) {
-            EquipmentSlot[] var4 = EquipmentSlot.values();
-            int var5 = var4.length;
+        if (i == 3) {
+            this.updateArmorStandPreview(itemStack);
+        }
 
-            for(int var6 = 0; var6 < var5; ++var6) {
-                EquipmentSlot equipmentSlot = var4[var6];
+    }
+
+    private void updateArmorStandPreview(ItemStack itemStack) {
+        if (this.armorStandPreview != null) {
+            EquipmentSlot[] var2 = EquipmentSlot.values();
+            int var3 = var2.length;
+
+            for(int var4 = 0; var4 < var3; ++var4) {
+                EquipmentSlot equipmentSlot = var2[var4];
                 this.armorStandPreview.setItemSlot(equipmentSlot, ItemStack.EMPTY);
             }
 
             if (!itemStack.isEmpty()) {
                 ItemStack itemStack2 = itemStack.copy();
-                Item var10 = itemStack.getItem();
-                if (var10 instanceof ArmorItem) {
-                    ArmorItem armorItem = (ArmorItem)var10;
+                Item var8 = itemStack.getItem();
+                if (var8 instanceof ArmorItem) {
+                    ArmorItem armorItem = (ArmorItem)var8;
                     this.armorStandPreview.setItemSlot(armorItem.getSlot(), itemStack2);
                 } else {
                     this.armorStandPreview.setItemSlot(EquipmentSlot.OFFHAND, itemStack2);
                 }
             }
-        }
 
+        }
     }
 
     protected void renderErrorIcon(PoseStack poseStack, int i, int j) {
         if (this.hasRecipeError()) {
-            this.blit(poseStack, i + 95, j + 45, this.imageWidth, 0, 28, 21);
+            this.blit(poseStack, i + 65, j + 46, this.imageWidth, 0, 28, 21);
         }
 
     }
 
     private void renderOnboardingTooltips(PoseStack poseStack, int i, int j) {
         Optional<Component> optional = Optional.empty();
-        if (this.hasRecipeError() && this.isHovering(95, 45, 28, 21, (double)i, (double)j)) {
+        if (this.hasRecipeError() && this.isHovering(65, 46, 28, 21, (double)i, (double)j)) {
             optional = Optional.of(ERROR_TOOLTIP);
         }
 

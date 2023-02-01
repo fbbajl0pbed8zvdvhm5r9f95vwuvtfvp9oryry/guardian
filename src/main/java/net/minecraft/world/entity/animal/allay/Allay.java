@@ -156,7 +156,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
             }
         }
 
-        this.calculateEntityAnimation(this, false);
+        this.calculateEntityAnimation(false);
     }
 
     protected float getStandingEyeHeight(Pose pose, EntityDimensions entityDimensions) {

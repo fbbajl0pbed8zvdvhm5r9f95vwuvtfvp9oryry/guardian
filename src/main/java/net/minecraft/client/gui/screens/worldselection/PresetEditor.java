@@ -35,11 +35,11 @@ public interface PresetEditor {
         HolderGetter<StructureSet> holderGetter2 = registryAccess.lookupOrThrow(Registries.STRUCTURE_SET);
         HolderGetter<PlacedFeature> holderGetter3 = registryAccess.lookupOrThrow(Registries.PLACED_FEATURE);
         return new CreateFlatWorldScreen(createWorldScreen, (flatLevelGeneratorSettings) -> {
-            createWorldScreen.worldGenSettingsComponent.updateSettings(flatWorldConfigurator(flatLevelGeneratorSettings));
+            createWorldScreen.getUiState().updateDimensions(flatWorldConfigurator(flatLevelGeneratorSettings));
         }, chunkGenerator instanceof FlatLevelSource ? ((FlatLevelSource)chunkGenerator).settings() : FlatLevelGeneratorSettings.getDefault(holderGetter, holderGetter2, holderGetter3));
     }, Optional.of(WorldPresets.SINGLE_BIOME_SURFACE), (createWorldScreen, worldCreationContext) -> {
         return new CreateBuffetWorldScreen(createWorldScreen, worldCreationContext, (holder) -> {
-            createWorldScreen.worldGenSettingsComponent.updateSettings(fixedBiomeConfigurator(holder));
+            createWorldScreen.getUiState().updateDimensions(fixedBiomeConfigurator(holder));
         });
     });
 

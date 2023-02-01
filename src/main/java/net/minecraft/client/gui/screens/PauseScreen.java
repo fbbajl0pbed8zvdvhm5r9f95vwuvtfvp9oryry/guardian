@@ -12,7 +12,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.CenteredStringWidget;
+import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
@@ -61,7 +61,7 @@ public class PauseScreen extends Screen {
         int var10004 = this.showPauseMenu ? 40 : 10;
         int var10005 = this.width;
         Objects.requireNonNull(this.font);
-        this.addRenderableWidget(new CenteredStringWidget(0, var10004, var10005, 9, this.title, this.font));
+        this.addRenderableWidget(new StringWidget(0, var10004, var10005, 9, this.title, this.font));
     }
 
     private void createPauseMenu() {

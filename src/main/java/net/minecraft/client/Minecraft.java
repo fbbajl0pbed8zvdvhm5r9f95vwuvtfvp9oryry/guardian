@@ -449,6 +449,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.toast = new ToastComponent(this);
         this.gameThread = Thread.currentThread();
         this.options = new Options(this, this.gameDirectory);
+        RenderSystem.setShaderGlintAlpha((Double)this.options.glintStrength().get());
         this.running = true;
         this.tutorial = new Tutorial(this, this.options);
         this.hotbarManager = new HotbarManager(this.gameDirectory, this.fixerUpper);
@@ -1410,8 +1411,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             } catch (Throwable var22) {
                 try {
                     fileZipper.close();
-                } catch (Throwable var20) {
-                    var22.addSuppressed(var20);
+                } catch (Throwable var19) {
+                    var22.addSuppressed(var19);
                 }
 
                 throw var22;
@@ -1428,8 +1429,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
                     try {
                         FileUtils.forceDelete(path4.toFile());
-                    } catch (IOException var19) {
-                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var19);
+                    } catch (IOException var20) {
+                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var20);
                     }
                 }
 

@@ -379,7 +379,7 @@ public class EditBox extends AbstractWidget implements Renderable {
         }
     }
 
-    public void renderButton(PoseStack poseStack, int i, int j, float f) {
+    public void renderWidget(PoseStack poseStack, int i, int j, float f) {
         if (this.isVisible()) {
             int l;
             if (this.isBordered()) {

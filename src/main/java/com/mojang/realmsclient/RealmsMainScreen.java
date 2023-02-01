@@ -1198,7 +1198,7 @@ public class RealmsMainScreen extends RealmsScreen {
             this.setMessage(RealmsMainScreen.this.numberOfPendingInvites == 0 ? RealmsMainScreen.NO_PENDING_INVITES_TEXT : RealmsMainScreen.PENDING_INVITES_TEXT);
         }
 
-        public void renderButton(PoseStack poseStack, int i, int j, float f) {
+        public void renderWidget(PoseStack poseStack, int i, int j, float f) {
             RealmsMainScreen.this.drawInvitationPendingIcon(poseStack, i, j, this.getX(), this.getY(), this.isHoveredOrFocused(), this.active);
         }
     }
@@ -1226,7 +1226,7 @@ public class RealmsMainScreen extends RealmsScreen {
             }, DEFAULT_NARRATION);
         }
 
-        public void renderButton(PoseStack poseStack, int i, int j, float f) {
+        public void renderWidget(PoseStack poseStack, int i, int j, float f) {
             RealmsMainScreen.this.renderNews(poseStack, i, j, RealmsMainScreen.this.hasUnreadNews, this.getX(), this.getY(), this.isHoveredOrFocused(), this.active);
         }
     }
@@ -1239,7 +1239,7 @@ public class RealmsMainScreen extends RealmsScreen {
             }, DEFAULT_NARRATION);
         }
 
-        public void renderButton(PoseStack poseStack, int i, int j, float f) {
+        public void renderWidget(PoseStack poseStack, int i, int j, float f) {
             RenderSystem.setShaderTexture(0, RealmsMainScreen.CROSS_ICON_LOCATION);
             float g = this.isHoveredOrFocused() ? 12.0F : 0.0F;
             blit(poseStack, this.getX(), this.getY(), 0.0F, g, 12, 12, 12, 24);

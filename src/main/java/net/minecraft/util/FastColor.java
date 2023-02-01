@@ -18,8 +18,12 @@ public class FastColor {
             return i >> 16 & 255;
         }
 
-        public static int bgr(int i) {
+        public static int transparent(int i) {
             return i & 16777215;
+        }
+
+        public static int opaque(int i) {
+            return i | -16777216;
         }
 
         public static int color(int i, int j, int k, int l) {

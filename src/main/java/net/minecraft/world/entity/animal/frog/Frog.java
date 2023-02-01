@@ -82,8 +82,6 @@ public class Frog extends Animal implements VariantHolder<FrogVariant> {
     public final AnimationState jumpAnimationState = new AnimationState();
     public final AnimationState croakAnimationState = new AnimationState();
     public final AnimationState tongueAnimationState = new AnimationState();
-    public final AnimationState walkAnimationState = new AnimationState();
-    public final AnimationState swimAnimationState = new AnimationState();
     public final AnimationState swimIdleAnimationState = new AnimationState();
 
     public Frog(EntityType<? extends Animal> entityType, Level level) {
@@ -162,14 +160,6 @@ public class Frog extends Animal implements VariantHolder<FrogVariant> {
         return true;
     }
 
-    private boolean isMovingOnLand() {
-        return this.onGround && this.getDeltaMovement().horizontalDistanceSqr() > 1.0E-6 && !this.isInWaterOrBubble();
-    }
-
-    private boolean isMovingInWater() {
-        return this.getDeltaMovement().horizontalDistanceSqr() > 1.0E-6 && this.isInWaterOrBubble();
-    }
-
     protected void customServerAiStep() {
         this.level.getProfiler().push("frogBrain");
         this.getBrain().tick((ServerLevel)this.level, this);
@@ -182,22 +172,7 @@ public class Frog extends Animal implements VariantHolder<FrogVariant> {
 
     public void tick() {
         if (this.level.isClientSide()) {
-            if (this.isMovingOnLand()) {
-                this.walkAnimationState.startIfStopped(this.tickCount);
-            } else {
-                this.walkAnimationState.stop();
-            }
-
-            if (this.isMovingInWater()) {
-                this.swimIdleAnimationState.stop();
-                this.swimAnimationState.startIfStopped(this.tickCount);
-            } else if (this.isInWaterOrBubble()) {
-                this.swimAnimationState.stop();
-                this.swimIdleAnimationState.startIfStopped(this.tickCount);
-            } else {
-                this.swimAnimationState.stop();
-                this.swimIdleAnimationState.stop();
-            }
+            this.swimIdleAnimationState.animateWhen(this.isInWaterOrBubble() && !this.walkAnimation.isMoving(), this.tickCount);
         }
 
         super.tick();
@@ -226,6 +201,17 @@ public class Frog extends Animal implements VariantHolder<FrogVariant> {
         }
 
         super.onSyncedDataUpdated(entityDataAccessor);
+    }
+
+    protected void updateWalkAnimation(float f) {
+        float h;
+        if (this.jumpAnimationState.isStarted()) {
+            h = 0.0F;
+        } else {
+            h = Math.min(f * 25.0F, 1.0F);
+        }
+
+        this.walkAnimation.update(h, 0.4F);
     }
 
     @Nullable

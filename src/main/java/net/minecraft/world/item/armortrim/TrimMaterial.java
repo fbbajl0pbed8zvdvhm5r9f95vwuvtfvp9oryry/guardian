@@ -3,7 +3,7 @@ package net.minecraft.world.item.armortrim;
 import com.mojang.datafixers.util.Function5;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.Optional;
+import java.util.Map;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -14,22 +14,22 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.Item;
 
-public record TrimMaterial(String assetName, Holder<Item> ingredient, float itemModelIndex, Optional<ArmorMaterials> incompatibleArmorMaterial, Component description) {
+public record TrimMaterial(String assetName, Holder<Item> ingredient, float itemModelIndex, Map<ArmorMaterials, String> overrideArmorMaterials, Component description) {
     public static final Codec<TrimMaterial> DIRECT_CODEC = RecordCodecBuilder.create((instance) -> {
-        return instance.group(Codec.STRING.fieldOf("asset_name").forGetter(TrimMaterial::assetName), RegistryFixedCodec.create(Registries.ITEM).fieldOf("ingredient").forGetter(TrimMaterial::ingredient), Codec.FLOAT.fieldOf("item_model_index").forGetter(TrimMaterial::itemModelIndex), ArmorMaterials.CODEC.optionalFieldOf("incompatible_armor_material").forGetter(TrimMaterial::incompatibleArmorMaterial), ExtraCodecs.COMPONENT.fieldOf("description").forGetter(TrimMaterial::description)).apply(instance, (Function5)(TrimMaterial::new));
+        return instance.group(Codec.STRING.fieldOf("asset_name").forGetter(TrimMaterial::assetName), RegistryFixedCodec.create(Registries.ITEM).fieldOf("ingredient").forGetter(TrimMaterial::ingredient), Codec.FLOAT.fieldOf("item_model_index").forGetter(TrimMaterial::itemModelIndex), Codec.unboundedMap(ArmorMaterials.CODEC, Codec.STRING).optionalFieldOf("override_armor_materials", Map.of()).forGetter(TrimMaterial::overrideArmorMaterials), ExtraCodecs.COMPONENT.fieldOf("description").forGetter(TrimMaterial::description)).apply(instance, (Function5)(TrimMaterial::new));
     });
     public static final Codec<Holder<TrimMaterial>> CODEC;
 
-    public TrimMaterial(String string, Holder<Item> holder, float f, Optional<ArmorMaterials> optional, Component component) {
+    public TrimMaterial(String string, Holder<Item> holder, float f, Map<ArmorMaterials, String> map, Component component) {
         this.assetName = string;
         this.ingredient = holder;
         this.itemModelIndex = f;
-        this.incompatibleArmorMaterial = optional;
+        this.overrideArmorMaterials = map;
         this.description = component;
     }
 
-    public static TrimMaterial create(String string, Item item, float f, Optional<ArmorMaterials> optional, Component component) {
-        return new TrimMaterial(string, BuiltInRegistries.ITEM.wrapAsHolder(item), f, optional, component);
+    public static TrimMaterial create(String string, Item item, float f, Component component, Map<ArmorMaterials, String> map) {
+        return new TrimMaterial(string, BuiltInRegistries.ITEM.wrapAsHolder(item), f, map, component);
     }
 
     public String assetName() {
@@ -44,8 +44,8 @@ public record TrimMaterial(String assetName, Holder<Item> ingredient, float item
         return this.itemModelIndex;
     }
 
-    public Optional<ArmorMaterials> incompatibleArmorMaterial() {
-        return this.incompatibleArmorMaterial;
+    public Map<ArmorMaterials, String> overrideArmorMaterials() {
+        return this.overrideArmorMaterials;
     }
 
     public Component description() {

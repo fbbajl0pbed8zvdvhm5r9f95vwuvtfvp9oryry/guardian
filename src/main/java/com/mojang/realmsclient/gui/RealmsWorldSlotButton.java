@@ -122,7 +122,7 @@ public class RealmsWorldSlotButton extends Button {
         }
     }
 
-    public void renderButton(PoseStack poseStack, int i, int j, float f) {
+    public void renderWidget(PoseStack poseStack, int i, int j, float f) {
         if (this.state != null) {
             this.drawSlotFrame(poseStack, this.getX(), this.getY(), i, j, this.state.isCurrentlyActiveSlot, this.state.slotName, this.slotIndex, this.state.imageId, this.state.image, this.state.empty, this.state.minigame, this.state.action, this.state.actionPrompt);
         }

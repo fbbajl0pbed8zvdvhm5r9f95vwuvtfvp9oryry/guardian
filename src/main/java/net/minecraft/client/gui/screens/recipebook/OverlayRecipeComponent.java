@@ -31,6 +31,7 @@ public class OverlayRecipeComponent extends GuiComponent implements Renderable, 
     private static final int MAX_ROW = 4;
     private static final int MAX_ROW_LARGE = 5;
     private static final float ITEM_RENDER_SCALE = 0.375F;
+    public static final int BUTTON_SIZE = 25;
     private final List<OverlayRecipeButton> recipeButtons = Lists.newArrayList();
     private boolean isVisible;
     private int x;
@@ -58,37 +59,36 @@ public class OverlayRecipeComponent extends GuiComponent implements Renderable, 
         int p = (int)Math.ceil((double)((float)n / (float)o));
         this.x = i;
         this.y = j;
-        int q = true;
         float g = (float)(this.x + Math.min(n, o) * 25);
         float h = (float)(k + 50);
         if (g > h) {
             this.x = (int)((float)this.x - f * (float)((int)((g - h) / f)));
         }
 
-        float r = (float)(this.y + p * 25);
-        float s = (float)(l + 50);
-        if (r > s) {
-            this.y = (int)((float)this.y - f * (float)Mth.ceil((r - s) / f));
+        float q = (float)(this.y + p * 25);
+        float r = (float)(l + 50);
+        if (q > r) {
+            this.y = (int)((float)this.y - f * (float)Mth.ceil((q - r) / f));
         }
 
-        float t = (float)this.y;
-        float u = (float)(l - 100);
-        if (t < u) {
-            this.y = (int)((float)this.y - f * (float)Mth.ceil((t - u) / f));
+        float s = (float)this.y;
+        float t = (float)(l - 100);
+        if (s < t) {
+            this.y = (int)((float)this.y - f * (float)Mth.ceil((s - t) / f));
         }
 
         this.isVisible = true;
         this.recipeButtons.clear();
 
-        for(int v = 0; v < n; ++v) {
-            boolean bl2 = v < m;
-            Recipe<?> recipe = bl2 ? (Recipe)list.get(v) : (Recipe)list2.get(v - m);
-            int w = this.x + 4 + 25 * (v % o);
-            int x = this.y + 5 + 25 * (v / o);
+        for(int u = 0; u < n; ++u) {
+            boolean bl2 = u < m;
+            Recipe<?> recipe = bl2 ? (Recipe)list.get(u) : (Recipe)list2.get(u - m);
+            int v = this.x + 4 + 25 * (u % o);
+            int w = this.y + 5 + 25 * (u / o);
             if (this.isFurnaceMenu) {
-                this.recipeButtons.add(new OverlaySmeltingRecipeButton(w, x, recipe, bl2));
+                this.recipeButtons.add(new OverlaySmeltingRecipeButton(v, w, recipe, bl2));
             } else {
-                this.recipeButtons.add(new OverlayRecipeButton(w, x, recipe, bl2));
+                this.recipeButtons.add(new OverlayRecipeButton(v, w, recipe, bl2));
             }
         }
 
@@ -139,52 +139,17 @@ public class OverlayRecipeComponent extends GuiComponent implements Renderable, 
             int l = Math.min(this.recipeButtons.size(), k);
             int m = Mth.ceil((float)this.recipeButtons.size() / (float)k);
             int n = true;
-            int o = true;
-            int p = true;
-            int q = true;
-            this.nineInchSprite(poseStack, l, m, 24, 4, 82, 208);
+            this.blitNineSliced(poseStack, this.x, this.y, l * 25 + 8, m * 25 + 8, 4, 32, 32, 82, 208);
             RenderSystem.disableBlend();
-            Iterator var12 = this.recipeButtons.iterator();
+            Iterator var9 = this.recipeButtons.iterator();
 
-            while(var12.hasNext()) {
-                OverlayRecipeButton overlayRecipeButton = (OverlayRecipeButton)var12.next();
+            while(var9.hasNext()) {
+                OverlayRecipeButton overlayRecipeButton = (OverlayRecipeButton)var9.next();
                 overlayRecipeButton.render(poseStack, i, j, f);
             }
 
             poseStack.popPose();
         }
-    }
-
-    private void nineInchSprite(PoseStack poseStack, int i, int j, int k, int l, int m, int n) {
-        this.blit(poseStack, this.x, this.y, m, n, l, l);
-        this.blit(poseStack, this.x + l * 2 + i * k, this.y, m + k + l, n, l, l);
-        this.blit(poseStack, this.x, this.y + l * 2 + j * k, m, n + k + l, l, l);
-        this.blit(poseStack, this.x + l * 2 + i * k, this.y + l * 2 + j * k, m + k + l, n + k + l, l, l);
-
-        for(int o = 0; o < i; ++o) {
-            this.blit(poseStack, this.x + l + o * k, this.y, m + l, n, k, l);
-            this.blit(poseStack, this.x + l + (o + 1) * k, this.y, m + l, n, l, l);
-
-            for(int p = 0; p < j; ++p) {
-                if (o == 0) {
-                    this.blit(poseStack, this.x, this.y + l + p * k, m, n + l, l, k);
-                    this.blit(poseStack, this.x, this.y + l + (p + 1) * k, m, n + l, l, l);
-                }
-
-                this.blit(poseStack, this.x + l + o * k, this.y + l + p * k, m + l, n + l, k, k);
-                this.blit(poseStack, this.x + l + (o + 1) * k, this.y + l + p * k, m + l, n + l, l, k);
-                this.blit(poseStack, this.x + l + o * k, this.y + l + (p + 1) * k, m + l, n + l, k, l);
-                this.blit(poseStack, this.x + l + (o + 1) * k - 1, this.y + l + (p + 1) * k - 1, m + l, n + l, l + 1, l + 1);
-                if (o == i - 1) {
-                    this.blit(poseStack, this.x + l * 2 + i * k, this.y + l + p * k, m + k + l, n + l, l, k);
-                    this.blit(poseStack, this.x + l * 2 + i * k, this.y + l + (p + 1) * k, m + k + l, n + l, l, l);
-                }
-            }
-
-            this.blit(poseStack, this.x + l + o * k, this.y + l * 2 + j * k, m + l, n + k + l, k, l);
-            this.blit(poseStack, this.x + l + (o + 1) * k, this.y + l * 2 + j * k, m + l, n + k + l, l, l);
-        }
-
     }
 
     public void setVisible(boolean bl) {
@@ -245,7 +210,7 @@ public class OverlayRecipeComponent extends GuiComponent implements Renderable, 
 
         }
 
-        public void renderButton(PoseStack poseStack, int i, int j, float f) {
+        public void renderWidget(PoseStack poseStack, int i, int j, float f) {
             RenderSystem.setShaderTexture(0, OverlayRecipeComponent.RECIPE_BOOK_LOCATION);
             int k = 152;
             if (!this.isCraftable) {
