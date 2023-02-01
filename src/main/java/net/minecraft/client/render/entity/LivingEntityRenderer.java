@@ -100,8 +100,8 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         float p = 0.0F;
         float q = 0.0F;
         if (!livingEntity.hasVehicle() && livingEntity.isAlive()) {
-            p = MathHelper.lerp(g, livingEntity.lastLimbDistance, livingEntity.limbDistance);
-            q = livingEntity.limbAngle - livingEntity.limbDistance * (1.0F - g);
+            p = livingEntity.limbAnimator.getSpeed(g);
+            q = livingEntity.limbAnimator.getPos(g);
             if (livingEntity.isBaby()) {
                 q *= 3.0F;
             }

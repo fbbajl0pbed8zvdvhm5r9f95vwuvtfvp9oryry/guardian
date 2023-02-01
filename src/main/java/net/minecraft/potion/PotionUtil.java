@@ -183,7 +183,7 @@ public class PotionUtil {
                     );
                 }
 
-                if (statusEffectInstance.getDuration() > 20) {
+                if (!statusEffectInstance.isDurationBelow(20)) {
                     mutableText = Text.translatable(
                         "potion.withDuration", mutableText, StatusEffectUtil.durationToString(statusEffectInstance, durationMultiplier)
                     );

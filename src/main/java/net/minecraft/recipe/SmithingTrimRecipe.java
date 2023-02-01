@@ -4,7 +4,6 @@ import com.google.gson.JsonObject;
 import java.util.Optional;
 import java.util.stream.Stream;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.trim.ArmorTrim;
@@ -50,10 +49,6 @@ public class SmithingTrimRecipe implements SmithingRecipe {
                     return ItemStack.EMPTY;
                 }
 
-                if (this.hasIncompatibleArmorMaterial(itemStack, optional.get().value())) {
-                    return ItemStack.EMPTY;
-                }
-
                 ItemStack itemStack2 = itemStack.copy();
                 itemStack2.setCount(1);
                 ArmorTrim armorTrim = new ArmorTrim(optional.get(), optional2.get());
@@ -80,10 +75,6 @@ public class SmithingTrimRecipe implements SmithingRecipe {
         }
 
         return itemStack;
-    }
-
-    private boolean hasIncompatibleArmorMaterial(ItemStack stack, ArmorTrimMaterial trimMaterial) {
-        return stack.getItem() instanceof ArmorItem armorItem && armorItem.getMaterial() == trimMaterial.incompatibleArmorMaterial().orElse(null);
     }
 
     @Override

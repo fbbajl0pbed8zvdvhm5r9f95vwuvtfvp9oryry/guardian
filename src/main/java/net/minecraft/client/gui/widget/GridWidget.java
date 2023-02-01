@@ -18,6 +18,8 @@ public class GridWidget extends WrapperWidget {
     private final List<Widget> children = new ArrayList<>();
     private final List<GridWidget.Element> grids = new ArrayList<>();
     private final Positioner mainPositioner = Positioner.create();
+    private int rowSpacing = 0;
+    private int columnSpacing = 0;
 
     public GridWidget() {
         this(0, 0);
@@ -42,16 +44,18 @@ public class GridWidget extends WrapperWidget {
         int[] js = new int[i + 1];
 
         for (GridWidget.Element element2 : this.grids) {
-            Divider divider = new Divider(element2.getHeight(), element2.occupiedRows);
+            int k = element2.getHeight() - (element2.occupiedRows - 1) * this.rowSpacing;
+            Divider divider = new Divider(k, element2.occupiedRows);
 
-            for (int k = element2.row; k <= element2.getRowEnd(); k++) {
-                js[k] = Math.max(js[k], divider.nextInt());
+            for (int l = element2.row; l <= element2.getRowEnd(); l++) {
+                js[l] = Math.max(js[l], divider.nextInt());
             }
 
-            Divider divider2 = new Divider(element2.getWidth(), element2.occupiedColumns);
+            int m = element2.getWidth() - (element2.occupiedColumns - 1) * this.columnSpacing;
+            Divider divider2 = new Divider(m, element2.occupiedColumns);
 
-            for (int l = element2.column; l <= element2.getColumnEnd(); l++) {
-                is[l] = Math.max(is[l], divider2.nextInt());
+            for (int n = element2.column; n <= element2.getColumnEnd(); n++) {
+                is[n] = Math.max(is[n], divider2.nextInt());
             }
         }
 
@@ -59,31 +63,33 @@ public class GridWidget extends WrapperWidget {
         int[] ls = new int[i + 1];
         ks[0] = 0;
 
-        for (int m = 1; m <= j; m++) {
-            ks[m] = ks[m - 1] + is[m - 1];
+        for (int o = 1; o <= j; o++) {
+            ks[o] = ks[o - 1] + is[o - 1] + this.columnSpacing;
         }
 
         ls[0] = 0;
 
-        for (int n = 1; n <= i; n++) {
-            ls[n] = ls[n - 1] + js[n - 1];
+        for (int p = 1; p <= i; p++) {
+            ls[p] = ls[p - 1] + js[p - 1] + this.rowSpacing;
         }
 
         for (GridWidget.Element element3 : this.grids) {
-            int o = 0;
-
-            for (int p = element3.column; p <= element3.getColumnEnd(); p++) {
-                o += is[p];
-            }
-
-            element3.setX(this.getX() + ks[element3.column], o);
             int q = 0;
 
-            for (int r = element3.row; r <= element3.getRowEnd(); r++) {
-                q += js[r];
+            for (int r = element3.column; r <= element3.getColumnEnd(); r++) {
+                q += is[r];
             }
 
-            element3.setY(this.getY() + ls[element3.row], q);
+            q += this.columnSpacing * (element3.occupiedColumns - 1);
+            element3.setX(this.getX() + ks[element3.column], q);
+            int s = 0;
+
+            for (int t = element3.row; t <= element3.getRowEnd(); t++) {
+                s += js[t];
+            }
+
+            s += this.rowSpacing * (element3.occupiedRows - 1);
+            element3.setY(this.getY() + ls[element3.row], s);
         }
 
         this.width = ks[j] + is[j];
@@ -114,6 +120,20 @@ public class GridWidget extends WrapperWidget {
         this.grids.add(new GridWidget.Element(widget, row, column, occupiedRows, occupiedColumns, positioner));
         this.children.add(widget);
         return widget;
+    }
+
+    public GridWidget setColumnSpacing(int columnSpacing) {
+        this.columnSpacing = columnSpacing;
+        return this;
+    }
+
+    public GridWidget setRowSpacing(int rowSpacing) {
+        this.rowSpacing = rowSpacing;
+        return this;
+    }
+
+    public GridWidget setSpacing(int spacing) {
+        return this.setColumnSpacing(spacing).setRowSpacing(spacing);
     }
 
     @Override
@@ -165,6 +185,10 @@ public class GridWidget extends WrapperWidget {
 
             this.totalOccupiedColumns += occupiedColumns;
             return GridWidget.this.add(widget, i, j, 1, occupiedColumns, positioner);
+        }
+
+        public GridWidget getGridWidget() {
+            return GridWidget.this;
         }
 
         public Positioner copyPositioner() {

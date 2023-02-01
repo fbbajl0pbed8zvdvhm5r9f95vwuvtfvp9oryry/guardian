@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -11,6 +10,8 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -31,6 +32,7 @@ import net.minecraft.client.gui.Selectable;
 import net.minecraft.client.gui.navigation.FocusedRect;
 import net.minecraft.client.gui.navigation.GuiNavigation;
 import net.minecraft.client.gui.navigation.GuiNavigationPath;
+import net.minecraft.client.gui.navigation.Navigable;
 import net.minecraft.client.gui.navigation.NavigationDirection;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
@@ -79,6 +81,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     private final List<Selectable> selectables = Lists.newArrayList();
     @Nullable
     protected MinecraftClient client;
+    private boolean screenInitialized;
     protected ItemRenderer itemRenderer;
     public int width;
     public int height;
@@ -290,13 +293,11 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
                 j += tooltipComponent.getHeight();
             }
 
-            int l = x + 12;
-            int m = y - 12;
-            int n = i;
-            int o = j;
-            Vector2ic vector2ic = positioner.getPosition(this, l, m, n, o);
-            l = vector2ic.x();
-            m = vector2ic.y();
+            int l = i;
+            int m = j;
+            Vector2ic vector2ic = positioner.getPosition(this, x, y, l, m);
+            int n = vector2ic.x();
+            int o = vector2ic.y();
             matrices.push();
             int p = 400;
             float f = this.itemRenderer.zOffset;
@@ -312,10 +313,10 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
                 ),
                 matrix4f,
                 bufferBuilder,
-                l,
-                m,
                 n,
                 o,
+                l,
+                m,
                 400
             );
             RenderSystem.enableDepthTest();
@@ -325,21 +326,21 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
             RenderSystem.disableBlend();
             VertexConsumerProvider.Immediate immediate = VertexConsumerProvider.immediate(Tessellator.getInstance().getBuffer());
             matrices.translate(0.0F, 0.0F, 400.0F);
-            int q = m;
+            int q = o;
 
             for (int r = 0; r < components.size(); r++) {
                 TooltipComponent tooltipComponent2 = components.get(r);
-                tooltipComponent2.drawText(this.textRenderer, l, q, matrix4f, immediate);
+                tooltipComponent2.drawText(this.textRenderer, n, q, matrix4f, immediate);
                 q += tooltipComponent2.getHeight() + (r == 0 ? 2 : 0);
             }
 
             immediate.draw();
             matrices.pop();
-            q = m;
+            q = o;
 
             for (int s = 0; s < components.size(); s++) {
                 TooltipComponent tooltipComponent3 = components.get(s);
-                tooltipComponent3.drawItems(this.textRenderer, l, q, matrices, this.itemRenderer, 400);
+                tooltipComponent3.drawItems(this.textRenderer, n, q, matrices, this.itemRenderer, 400);
                 q += tooltipComponent3.getHeight() + (s == 0 ? 2 : 0);
             }
 
@@ -440,7 +441,13 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         this.textRenderer = client.textRenderer;
         this.width = width;
         this.height = height;
-        this.clearAndInit();
+        if (!this.screenInitialized) {
+            this.init();
+        } else {
+            this.initTabNavigation();
+        }
+
+        this.screenInitialized = true;
         this.narrateScreenIfNarrationEnabled(false);
         this.setElementNarrationDelay(SCREEN_INIT_NARRATION_DELAY);
     }
@@ -548,8 +555,14 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         return code == 65 && hasControlDown() && !hasShiftDown() && !hasAltDown();
     }
 
+    protected void initTabNavigation() {
+        this.clearAndInit();
+    }
+
     public void resize(MinecraftClient client, int width, int height) {
-        this.init(client, width, height);
+        this.width = width;
+        this.height = height;
+        this.initTabNavigation();
     }
 
     public static void wrapScreenError(Runnable task, String errorTitle, String screenName) {
@@ -654,15 +667,16 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     }
 
     protected void addElementNarrations(NarrationMessageBuilder builder) {
-        ImmutableList<Selectable> immutableList = this.selectables.stream().filter(Selectable::isNarratable).collect(ImmutableList.toImmutableList());
-        Screen.SelectedElementNarrationData selectedElementNarrationData = findSelectedElementData(immutableList, this.selected);
+        List<Selectable> list = this.selectables.stream().filter(Selectable::isNarratable).collect(Collectors.toList());
+        Collections.sort(list, Comparator.comparingInt(Navigable::getNavigationOrder));
+        Screen.SelectedElementNarrationData selectedElementNarrationData = findSelectedElementData(list, this.selected);
         if (selectedElementNarrationData != null) {
             if (selectedElementNarrationData.selectType.isFocused()) {
                 this.selected = selectedElementNarrationData.selectable;
             }
 
-            if (immutableList.size() > 1) {
-                builder.put(NarrationPart.POSITION, Text.translatable("narrator.position.screen", selectedElementNarrationData.index + 1, immutableList.size()));
+            if (list.size() > 1) {
+                builder.put(NarrationPart.POSITION, Text.translatable("narrator.position.screen", selectedElementNarrationData.index + 1, list.size()));
                 if (selectedElementNarrationData.selectType == Selectable.SelectionType.FOCUSED) {
                     builder.put(NarrationPart.USAGE, Text.translatable("narration.component_list.usage"));
                 }

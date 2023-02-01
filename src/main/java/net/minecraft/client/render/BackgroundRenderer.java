@@ -279,7 +279,7 @@ public class BackgroundRenderer {
         public void applyStartEndModifier(
             BackgroundRenderer.FogData fogData, LivingEntity entity, StatusEffectInstance effect, float viewDistance, float tickDelta
         ) {
-            float f = MathHelper.lerp(Math.min(1.0F, effect.getDuration() / 20.0F), viewDistance, 5.0F);
+            float f = effect.isInfinite() ? 5.0F : MathHelper.lerp(Math.min(1.0F, effect.getDuration() / 20.0F), viewDistance, 5.0F);
             if (fogData.fogType == BackgroundRenderer.FogType.FOG_SKY) {
                 fogData.fogStart = 0.0F;
                 fogData.fogEnd = f * 0.8F;
@@ -345,7 +345,7 @@ public class BackgroundRenderer {
         default float applyColorModifier(LivingEntity entity, StatusEffectInstance effect, float f, float tickDelta) {
             StatusEffectInstance statusEffectInstance = entity.getStatusEffect(this.getStatusEffect());
             if (statusEffectInstance != null) {
-                if (statusEffectInstance.getDuration() < 20) {
+                if (statusEffectInstance.isDurationBelow(19)) {
                     f = 1.0F - statusEffectInstance.getDuration() / 20.0F;
                 } else {
                     f = 0.0F;
