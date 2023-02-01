@@ -49,7 +49,7 @@ public class CapeLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
                     - Mth.lerp(h, abstractClientPlayer.yo, abstractClientPlayer.getY());
                 double m = Mth.lerp(h, abstractClientPlayer.zCloakO, abstractClientPlayer.zCloak)
                     - Mth.lerp(h, abstractClientPlayer.zo, abstractClientPlayer.getZ());
-                float n = abstractClientPlayer.yBodyRotO + (abstractClientPlayer.yBodyRot - abstractClientPlayer.yBodyRotO);
+                float n = Mth.rotLerp(h, abstractClientPlayer.yBodyRotO, abstractClientPlayer.yBodyRot);
                 double o = Mth.sin(n * (float) (Math.PI / 180.0));
                 double p = -Mth.cos(n * (float) (Math.PI / 180.0));
                 float q = (float)e * 10.0F;

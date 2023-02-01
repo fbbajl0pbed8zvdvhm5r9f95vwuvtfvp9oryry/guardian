@@ -100,8 +100,8 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, M extends Ent
         float p = 0.0F;
         float q = 0.0F;
         if (!livingEntity.isPassenger() && livingEntity.isAlive()) {
-            p = Mth.lerp(g, livingEntity.animationSpeedOld, livingEntity.animationSpeed);
-            q = livingEntity.animationPosition - livingEntity.animationSpeed * (1.0F - g);
+            p = livingEntity.walkAnimation.speed(g);
+            q = livingEntity.walkAnimation.position(g);
             if (livingEntity.isBaby()) {
                 q *= 3.0F;
             }
