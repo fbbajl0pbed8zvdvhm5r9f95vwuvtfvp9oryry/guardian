@@ -5,12 +5,12 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.DiggerItem;
+import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.item.Vanishable;
-import net.minecraft.world.item.Wearable;
 import net.minecraft.world.level.block.Block;
 
 public enum EnchantmentCategory {
@@ -23,25 +23,25 @@ public enum EnchantmentCategory {
     ARMOR_FEET {
         @Override
         public boolean canEnchant(Item item) {
-            return item instanceof ArmorItem && ((ArmorItem)item).getSlot() == EquipmentSlot.FEET;
+            return item instanceof ArmorItem armorItem && armorItem.getEquipmentSlot() == EquipmentSlot.FEET;
         }
     },
     ARMOR_LEGS {
         @Override
         public boolean canEnchant(Item item) {
-            return item instanceof ArmorItem && ((ArmorItem)item).getSlot() == EquipmentSlot.LEGS;
+            return item instanceof ArmorItem armorItem && armorItem.getEquipmentSlot() == EquipmentSlot.LEGS;
         }
     },
     ARMOR_CHEST {
         @Override
         public boolean canEnchant(Item item) {
-            return item instanceof ArmorItem && ((ArmorItem)item).getSlot() == EquipmentSlot.CHEST;
+            return item instanceof ArmorItem armorItem && armorItem.getEquipmentSlot() == EquipmentSlot.CHEST;
         }
     },
     ARMOR_HEAD {
         @Override
         public boolean canEnchant(Item item) {
-            return item instanceof ArmorItem && ((ArmorItem)item).getSlot() == EquipmentSlot.HEAD;
+            return item instanceof ArmorItem armorItem && armorItem.getEquipmentSlot() == EquipmentSlot.HEAD;
         }
     },
     WEAPON {
@@ -83,7 +83,7 @@ public enum EnchantmentCategory {
     WEARABLE {
         @Override
         public boolean canEnchant(Item item) {
-            return item instanceof Wearable || Block.byItem(item) instanceof Wearable;
+            return item instanceof Equipable || Block.byItem(item) instanceof Equipable;
         }
     },
     CROSSBOW {

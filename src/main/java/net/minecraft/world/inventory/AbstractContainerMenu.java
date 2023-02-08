@@ -352,7 +352,7 @@ public abstract class AbstractContainerMenu {
                             }
 
                             m -= itemStack4.getCount() - n;
-                            slot2.set(itemStack4);
+                            slot2.setByPlayer(itemStack4);
                         }
                     }
 
@@ -421,7 +421,7 @@ public abstract class AbstractContainerMenu {
                                 this.setCarried(slot4.safeInsert(itemStack7, r));
                             } else if (itemStack7.getCount() <= slot4.getMaxStackSize(itemStack7)) {
                                 this.setCarried(itemStack6);
-                                slot4.set(itemStack7);
+                                slot4.setByPlayer(itemStack7);
                             }
                         } else if (ItemStack.isSameItemSameTags(itemStack6, itemStack7)) {
                             Optional<ItemStack> optional2 = slot4.tryRemove(itemStack6.getCount(), itemStack7.getMaxStackSize() - itemStack7.getCount(), player);
@@ -444,30 +444,30 @@ public abstract class AbstractContainerMenu {
                     if (slot5.mayPickup(player)) {
                         inventory.setItem(j, itemStack9);
                         slot5.onSwapCraft(itemStack9.getCount());
-                        slot5.set(ItemStack.EMPTY);
+                        slot5.setByPlayer(ItemStack.EMPTY);
                         slot5.onTake(player, itemStack9);
                     }
                 } else if (itemStack9.isEmpty()) {
                     if (slot5.mayPlace(itemStack8)) {
                         int s = slot5.getMaxStackSize(itemStack8);
                         if (itemStack8.getCount() > s) {
-                            slot5.set(itemStack8.split(s));
+                            slot5.setByPlayer(itemStack8.split(s));
                         } else {
                             inventory.setItem(j, ItemStack.EMPTY);
-                            slot5.set(itemStack8);
+                            slot5.setByPlayer(itemStack8);
                         }
                     }
                 } else if (slot5.mayPickup(player) && slot5.mayPlace(itemStack8)) {
                     int t = slot5.getMaxStackSize(itemStack8);
                     if (itemStack8.getCount() > t) {
-                        slot5.set(itemStack8.split(t));
+                        slot5.setByPlayer(itemStack8.split(t));
                         slot5.onTake(player, itemStack9);
                         if (!inventory.add(itemStack9)) {
                             player.drop(itemStack9, true);
                         }
                     } else {
                         inventory.setItem(j, itemStack9);
-                        slot5.set(itemStack8);
+                        slot5.setByPlayer(itemStack8);
                         slot5.onTake(player, itemStack9);
                     }
                 }
@@ -578,7 +578,7 @@ public abstract class AbstractContainerMenu {
 
     public void initializeContents(int i, List<ItemStack> list, ItemStack itemStack) {
         for (int j = 0; j < list.size(); j++) {
-            this.getSlot(j).initialize(list.get(j));
+            this.getSlot(j).set(list.get(j));
         }
 
         this.carried = itemStack;
@@ -637,9 +637,9 @@ public abstract class AbstractContainerMenu {
                 ItemStack itemStack3 = slot2.getItem();
                 if (itemStack3.isEmpty() && slot2.mayPlace(itemStack)) {
                     if (itemStack.getCount() > slot2.getMaxStackSize()) {
-                        slot2.set(itemStack.split(slot2.getMaxStackSize()));
+                        slot2.setByPlayer(itemStack.split(slot2.getMaxStackSize()));
                     } else {
-                        slot2.set(itemStack.split(itemStack.getCount()));
+                        slot2.setByPlayer(itemStack.split(itemStack.getCount()));
                     }
 
                     slot2.setChanged();

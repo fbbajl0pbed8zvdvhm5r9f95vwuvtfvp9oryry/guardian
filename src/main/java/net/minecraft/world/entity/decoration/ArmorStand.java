@@ -16,6 +16,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -401,7 +402,7 @@ public class ArmorStand extends LivingEntity {
             return false;
         }
 
-        if (DamageSource.OUT_OF_WORLD.equals(damageSource)) {
+        if (damageSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             this.kill();
             return false;
         }
@@ -410,13 +411,13 @@ public class ArmorStand extends LivingEntity {
             return false;
         }
 
-        if (damageSource.isExplosion()) {
+        if (damageSource.is(DamageTypeTags.IS_EXPLOSION)) {
             this.brokenByAnything(damageSource);
             this.kill();
             return false;
         }
 
-        if (DamageSource.IN_FIRE.equals(damageSource)) {
+        if (damageSource.is(DamageTypeTags.IGNITES_ARMOR_STANDS)) {
             if (this.isOnFire()) {
                 this.causeDamage(damageSource, 0.15F);
             } else {
@@ -424,42 +425,38 @@ public class ArmorStand extends LivingEntity {
             }
 
             return false;
+        } else if (damageSource.is(DamageTypeTags.BURNS_ARMOR_STANDS) && this.getHealth() > 0.5F) {
+            this.causeDamage(damageSource, 4.0F);
+            return false;
         } else {
-            if (DamageSource.ON_FIRE.equals(damageSource) && this.getHealth() > 0.5F) {
-                this.causeDamage(damageSource, 4.0F);
-                return false;
-            }
-
             boolean bl = damageSource.getDirectEntity() instanceof AbstractArrow;
             boolean bl2 = bl && ((AbstractArrow)damageSource.getDirectEntity()).getPierceLevel() > 0;
             boolean bl3 = "player".equals(damageSource.getMsgId());
             if (!bl3 && !bl) {
                 return false;
-            }
-
-            if (damageSource.getEntity() instanceof Player && !((Player)damageSource.getEntity()).getAbilities().mayBuild) {
+            } else if (damageSource.getEntity() instanceof Player player && !player.getAbilities().mayBuild) {
                 return false;
-            }
-
-            if (damageSource.isCreativePlayer()) {
-                this.playBrokenSound();
-                this.showBreakingParticles();
-                this.kill();
-                return bl2;
-            }
-
-            long l = this.level.getGameTime();
-            if (l - this.lastHit > 5L && !bl) {
-                this.level.broadcastEntityEvent(this, (byte)32);
-                this.gameEvent(GameEvent.ENTITY_DAMAGE, damageSource.getEntity());
-                this.lastHit = l;
             } else {
-                this.brokenByPlayer(damageSource);
-                this.showBreakingParticles();
-                this.kill();
-            }
+                if (damageSource.isCreativePlayer()) {
+                    this.playBrokenSound();
+                    this.showBreakingParticles();
+                    this.kill();
+                    return bl2;
+                }
 
-            return true;
+                long l = this.level.getGameTime();
+                if (l - this.lastHit > 5L && !bl) {
+                    this.level.broadcastEntityEvent(this, (byte)32);
+                    this.gameEvent(GameEvent.ENTITY_DAMAGE, damageSource.getEntity());
+                    this.lastHit = l;
+                } else {
+                    this.brokenByPlayer(damageSource);
+                    this.showBreakingParticles();
+                    this.kill();
+                }
+
+                return true;
+            }
         }
     }
 
