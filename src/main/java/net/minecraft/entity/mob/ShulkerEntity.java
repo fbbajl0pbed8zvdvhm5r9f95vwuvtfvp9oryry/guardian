@@ -38,6 +38,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.predicate.entity.EntityPredicates;
+import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -428,7 +429,7 @@ public class ShulkerEntity extends GolemEntity implements VariantHolder<Optional
 
         if (this.getHealth() < this.getMaxHealth() * 0.5 && this.random.nextInt(4) == 0) {
             this.tryTeleport();
-        } else if (source.isProjectile()) {
+        } else if (source.isIn(DamageTypeTags.IS_PROJECTILE)) {
             Entity entity2 = source.getSource();
             if (entity2 != null && entity2.getType() == EntityType.SHULKER_BULLET) {
                 this.spawnNewShulker();

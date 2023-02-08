@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.client.render.model.json.ModelTransformation;
+import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
@@ -47,7 +47,7 @@ public class FlyingItemEntityRenderer<T extends Entity & FlyingItemEntity> exten
             this.itemRenderer
                 .renderItem(
                     entity.getStack(),
-                    ModelTransformation.Mode.GROUND,
+                    ModelTransformationMode.GROUND,
                     light,
                     OverlayTexture.DEFAULT_UV,
                     matrices,

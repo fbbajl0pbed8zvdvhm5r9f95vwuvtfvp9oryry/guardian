@@ -3,10 +3,11 @@ package net.minecraft.block;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableList.Builder;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.entity.Dismounting;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.pathing.NavigationType;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.item.ItemStack;
@@ -31,6 +32,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.CollisionView;
 import net.minecraft.world.World;
+import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.explosion.ExplosionBehavior;
 
@@ -68,7 +70,7 @@ public class RespawnAnchorBlock extends Block {
         }
 
         if (isChargeItem(itemStack) && canCharge(state)) {
-            charge(world, pos, state);
+            charge(player, world, pos, state);
             if (!player.getAbilities().creativeMode) {
                 itemStack.decrement(1);
             }
@@ -149,15 +151,17 @@ public class RespawnAnchorBlock extends Block {
             }
         };
         Vec3d vec3d = explodedPos.toCenterPos();
-        world.createExplosion(null, DamageSource.badRespawnPoint(vec3d), explosionBehavior, vec3d, 5.0F, true, World.ExplosionSourceType.BLOCK);
+        world.createExplosion(null, world.getDamageSources().badRespawnPoint(vec3d), explosionBehavior, vec3d, 5.0F, true, World.ExplosionSourceType.BLOCK);
     }
 
     public static boolean isNether(World world) {
         return world.getDimension().respawnAnchorWorks();
     }
 
-    public static void charge(World world, BlockPos pos, BlockState state) {
-        world.setBlockState(pos, state.with(CHARGES, state.get(CHARGES) + 1), Block.NOTIFY_ALL);
+    public static void charge(@Nullable Entity charger, World world, BlockPos pos, BlockState state) {
+        BlockState blockState = state.with(CHARGES, state.get(CHARGES) + 1);
+        world.setBlockState(pos, blockState, Block.NOTIFY_ALL);
+        world.emitGameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Emitter.of(charger, blockState));
         world.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.BLOCK_RESPAWN_ANCHOR_CHARGE, SoundCategory.BLOCKS, 1.0F, 1.0F);
     }
 

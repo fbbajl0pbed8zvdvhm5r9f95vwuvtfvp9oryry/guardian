@@ -13,7 +13,6 @@ import net.minecraft.entity.attribute.AttributeContainer;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
@@ -56,10 +55,10 @@ public class StatusEffect {
             }
         } else if (this == StatusEffects.POISON) {
             if (entity.getHealth() > 1.0F) {
-                entity.damage(DamageSource.MAGIC, 1.0F);
+                entity.damage(entity.getDamageSources().magic(), 1.0F);
             }
         } else if (this == StatusEffects.WITHER) {
-            entity.damage(DamageSource.WITHER, 1.0F);
+            entity.damage(entity.getDamageSources().wither(), 1.0F);
         } else if (this == StatusEffects.HUNGER && entity instanceof PlayerEntity) {
             ((PlayerEntity)entity).addExhaustion(0.005F * (amplifier + 1));
         } else if (this == StatusEffects.SATURATION && entity instanceof PlayerEntity) {
@@ -68,7 +67,7 @@ public class StatusEffect {
             }
         } else if ((this != StatusEffects.INSTANT_HEALTH || entity.isUndead()) && (this != StatusEffects.INSTANT_DAMAGE || !entity.isUndead())) {
             if (this == StatusEffects.INSTANT_DAMAGE && !entity.isUndead() || this == StatusEffects.INSTANT_HEALTH && entity.isUndead()) {
-                entity.damage(DamageSource.MAGIC, 6 << amplifier);
+                entity.damage(entity.getDamageSources().magic(), 6 << amplifier);
             }
         } else {
             entity.heal(Math.max(4 << amplifier, 0));
@@ -80,9 +79,9 @@ public class StatusEffect {
             if (this == StatusEffects.INSTANT_DAMAGE && !target.isUndead() || this == StatusEffects.INSTANT_HEALTH && target.isUndead()) {
                 int j = (int)(proximity * (6 << amplifier) + 0.5);
                 if (source == null) {
-                    target.damage(DamageSource.MAGIC, j);
+                    target.damage(target.getDamageSources().magic(), j);
                 } else {
-                    target.damage(DamageSource.magic(source, attacker), j);
+                    target.damage(target.getDamageSources().indirectMagic(source, attacker), j);
                 }
             } else {
                 this.applyUpdateEffect(target, amplifier);

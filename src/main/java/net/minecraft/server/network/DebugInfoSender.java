@@ -29,7 +29,7 @@ import net.minecraft.entity.ai.brain.WalkTarget;
 import net.minecraft.entity.ai.brain.task.Task;
 import net.minecraft.entity.ai.goal.GoalSelector;
 import net.minecraft.entity.ai.pathing.Path;
-import net.minecraft.entity.damage.EntityDamageSource;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.WardenEntity;
 import net.minecraft.entity.passive.BeeEntity;
@@ -260,8 +260,8 @@ public class DebugInfoSender {
             return format(world, ((BlockPosLookTarget)object).getBlockPos());
         }
 
-        if (object instanceof EntityDamageSource) {
-            Entity entity2 = ((EntityDamageSource)object).getAttacker();
+        if (object instanceof DamageSource) {
+            Entity entity2 = ((DamageSource)object).getAttacker();
             return entity2 == null ? object.toString() : format(world, entity2);
         }
 

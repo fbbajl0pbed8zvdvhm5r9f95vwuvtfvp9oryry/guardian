@@ -1485,11 +1485,6 @@ public final class ItemStack {
         return this.getItem().getEatSound();
     }
 
-    @Nullable
-    public SoundEvent getEquipSound() {
-        return this.getItem().getEquipSound();
-    }
-
     public enum TooltipSection {
         ENCHANTMENTS,
         MODIFIERS,

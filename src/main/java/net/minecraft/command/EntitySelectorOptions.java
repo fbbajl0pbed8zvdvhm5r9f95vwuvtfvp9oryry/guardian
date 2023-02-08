@@ -307,18 +307,11 @@ public class EntitySelectorOptions {
                     }
                 }
             }, reader -> !reader.selectsEntityType(), Text.translatable("argument.entity.options.type.description"));
-            putOption(
-                "tag",
-                reader -> {
-                    boolean bl = reader.readNegationCharacter();
-                    String string = reader.getReader().readUnquotedString();
-                    reader.setPredicate(
-                        entity -> "".equals(string) ? entity.getScoreboardTags().isEmpty() != bl : entity.getScoreboardTags().contains(string) != bl
-                    );
-                },
-                reader -> true,
-                Text.translatable("argument.entity.options.tag.description")
-            );
+            putOption("tag", reader -> {
+                boolean bl = reader.readNegationCharacter();
+                String string = reader.getReader().readUnquotedString();
+                reader.setPredicate(entity -> "".equals(string) ? entity.getCommandTags().isEmpty() != bl : entity.getCommandTags().contains(string) != bl);
+            }, reader -> true, Text.translatable("argument.entity.options.tag.description"));
             putOption("nbt", reader -> {
                 boolean bl = reader.readNegationCharacter();
                 NbtCompound nbtCompound = new StringNbtReader(reader.getReader()).parseCompound();

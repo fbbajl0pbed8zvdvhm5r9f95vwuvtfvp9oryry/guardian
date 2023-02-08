@@ -468,7 +468,7 @@ public class EnchantmentHelper {
         for (Enchantment enchantment : Registries.ENCHANTMENT) {
             if ((!enchantment.isTreasure() || treasureAllowed)
                 && enchantment.isAvailableForRandomSelection()
-                && (enchantment.type.isAcceptableItem(item) || bl)) {
+                && (enchantment.target.isAcceptableItem(item) || bl)) {
                 for (int i = enchantment.getMaxLevel(); i > enchantment.getMinLevel() - 1; i--) {
                     if (power >= enchantment.getMinPower(i) && power <= enchantment.getMaxPower(i)) {
                         list.add(new EnchantmentLevelEntry(enchantment, i));

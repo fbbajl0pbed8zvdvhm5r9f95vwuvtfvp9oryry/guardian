@@ -47,7 +47,7 @@ public class SculkCatalystBlockEntity extends BlockEntity implements GameEventLi
             if (!livingEntity.isExperienceDroppingDisabled()) {
                 int i = livingEntity.getXpToDrop();
                 if (livingEntity.shouldDropXp() && i > 0) {
-                    this.spreadManager.spread(new BlockPos(emitterPos.withBias(Direction.UP, 0.5)), i);
+                    this.spreadManager.spread(new BlockPos(emitterPos.offset(Direction.UP, 0.5)), i);
                     this.triggerCriteria(livingEntity);
                 }
 
@@ -64,7 +64,7 @@ public class SculkCatalystBlockEntity extends BlockEntity implements GameEventLi
     private void triggerCriteria(LivingEntity deadEntity) {
         if (deadEntity.getAttacker() instanceof ServerPlayerEntity serverPlayerEntity) {
             DamageSource damageSource = deadEntity.getRecentDamageSource() == null
-                ? DamageSource.player(serverPlayerEntity)
+                ? this.world.getDamageSources().playerAttack(serverPlayerEntity)
                 : deadEntity.getRecentDamageSource();
             Criteria.KILL_MOB_NEAR_SCULK_CATALYST.trigger(serverPlayerEntity, deadEntity, damageSource);
         }

@@ -175,7 +175,7 @@ public class ZombifiedPiglinEntity extends ZombieEntity implements Angerable {
 
     @Override
     public void chooseRandomAngerTime() {
-        this.setTicksUntilWaterConversion(ANGER_TIME_RANGE.get(this.random));
+        this.setAngerTime(ANGER_TIME_RANGE.get(this.random));
     }
 
     public static boolean canSpawn(EntityType<ZombifiedPiglinEntity> type, WorldAccess world, SpawnReason spawnReason, BlockPos pos, Random random) {
@@ -200,8 +200,8 @@ public class ZombifiedPiglinEntity extends ZombieEntity implements Angerable {
     }
 
     @Override
-    public void setTicksUntilWaterConversion(int ticksUntilWaterConversion) {
-        this.angerTime = ticksUntilWaterConversion;
+    public void setAngerTime(int angerTime) {
+        this.angerTime = angerTime;
     }
 
     @Override

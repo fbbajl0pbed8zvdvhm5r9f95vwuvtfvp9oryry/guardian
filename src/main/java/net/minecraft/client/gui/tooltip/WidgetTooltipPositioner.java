@@ -42,7 +42,7 @@ public class WidgetTooltipPositioner implements TooltipPositioner {
 
     private static int getOffsetY(int tooltipY, int widgetY, int widgetHeight) {
         int i = Math.min(Math.abs(tooltipY - widgetY), widgetHeight);
-        return Math.round(MathHelper.lerp((float)i / widgetHeight, widgetHeight - 3, 5.0F));
+        return Math.round(MathHelper.lerp((float)i / widgetHeight, widgetHeight - 3, 5));
     }
 }
 

@@ -232,7 +232,9 @@ public class SlimeEntity extends MobEntity implements Monster {
     protected void damage(LivingEntity target) {
         if (this.isAlive()) {
             int i = this.getSize();
-            if (this.squaredDistanceTo(target) < 0.6 * i * (0.6 * i) && this.canSee(target) && target.damage(DamageSource.mob(this), this.getDamageAmount())) {
+            if (this.squaredDistanceTo(target) < 0.6 * i * (0.6 * i)
+                && this.canSee(target)
+                && target.damage(this.getDamageSources().mobAttack(this), this.getDamageAmount())) {
                 this.playSound(SoundEvents.ENTITY_SLIME_ATTACK, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
                 this.applyDamageEffects(this, target);
             }
