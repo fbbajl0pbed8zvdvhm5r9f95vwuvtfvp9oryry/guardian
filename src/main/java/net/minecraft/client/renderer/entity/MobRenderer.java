@@ -102,8 +102,8 @@ public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> exten
         boolean bl
     ) {
         float r = q / 24.0F;
-        int s = (int)Mth.lerp(r, i, j);
-        int t = (int)Mth.lerp(r, k, l);
+        int s = Mth.lerp(r, i, j);
+        int t = Mth.lerp(r, k, l);
         int u = LightTexture.pack(s, t);
         float v = q % 2 == (bl ? 1 : 0) ? 0.7F : 1.0F;
         float w = 0.5F * v;

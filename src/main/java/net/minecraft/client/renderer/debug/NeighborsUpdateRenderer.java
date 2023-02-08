@@ -72,7 +72,7 @@ public class NeighborsUpdateRenderer implements DebugRenderer.SimpleDebugRendere
         for (Entry<BlockPos, Integer> entry3 : map.entrySet()) {
             BlockPos blockPos2 = entry3.getKey();
             Integer integer2 = entry3.getValue();
-            DebugRenderer.renderFloatingText(String.valueOf(integer2), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ(), -1);
+            DebugRenderer.renderFloatingText(poseStack, multiBufferSource, String.valueOf(integer2), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ(), -1);
         }
     }
 }
