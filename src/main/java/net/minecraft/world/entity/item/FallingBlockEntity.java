@@ -228,7 +228,7 @@ public class FallingBlockEntity extends Entity {
                     damageSource3 = fallable.getFallDamageSource(this);
                 } else {
                     predicate2 = EntitySelector.NO_SPECTATORS;
-                    damageSource3 = DamageSource.fallingBlock(this);
+                    damageSource3 = this.damageSources().fallingBlock(this);
                 }
 
                 float h = (float)Math.min(Mth.floor((float)i * this.fallDamagePerDistance), this.fallDamageMax);

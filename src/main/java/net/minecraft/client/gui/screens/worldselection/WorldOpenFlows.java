@@ -268,21 +268,23 @@ public class WorldOpenFlows {
         }, component3, component4, false));
     }
 
-    public static void confirmWorldCreation(Minecraft minecraft, CreateWorldScreen createWorldScreen, Lifecycle lifecycle, Runnable runnable) {
-        BooleanConsumer booleanConsumer = (bl) -> {
-            if (bl) {
+    public static void confirmWorldCreation(Minecraft minecraft, CreateWorldScreen createWorldScreen, Lifecycle lifecycle, Runnable runnable, boolean bl) {
+        BooleanConsumer booleanConsumer = (blx) -> {
+            if (blx) {
                 runnable.run();
             } else {
                 minecraft.setScreen(createWorldScreen);
             }
 
         };
-        if (lifecycle == Lifecycle.stable()) {
-            runnable.run();
-        } else if (lifecycle == Lifecycle.experimental()) {
-            minecraft.setScreen(new ConfirmScreen(booleanConsumer, Component.translatable("selectWorld.warning.experimental.title"), Component.translatable("selectWorld.warning.experimental.question")));
+        if (!bl && lifecycle != Lifecycle.stable()) {
+            if (lifecycle == Lifecycle.experimental()) {
+                minecraft.setScreen(new ConfirmScreen(booleanConsumer, Component.translatable("selectWorld.warning.experimental.title"), Component.translatable("selectWorld.warning.experimental.question")));
+            } else {
+                minecraft.setScreen(new ConfirmScreen(booleanConsumer, Component.translatable("selectWorld.warning.deprecated.title"), Component.translatable("selectWorld.warning.deprecated.question")));
+            }
         } else {
-            minecraft.setScreen(new ConfirmScreen(booleanConsumer, Component.translatable("selectWorld.warning.deprecated.title"), Component.translatable("selectWorld.warning.deprecated.question")));
+            runnable.run();
         }
 
     }

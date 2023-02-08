@@ -1,20 +1,16 @@
 package net.minecraft.client.renderer.debug;
 
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.pathfinder.Node;
@@ -50,7 +46,7 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
                 Integer integer = (Integer)var11.next();
                 Path path = (Path)this.pathMap.get(integer);
                 float g = (Float)this.pathMaxDist.get(integer);
-                renderPath(path, g, true, true, d, e, f);
+                renderPath(poseStack, multiBufferSource, path, g, true, true, d, e, f);
             }
 
             Integer[] var15 = (Integer[])this.creationMap.keySet().toArray(new Integer[0]);
@@ -67,52 +63,44 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
     }
 
-    public static void renderPath(Path path, float f, boolean bl, boolean bl2, double d, double e, double g) {
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.lineWidth(6.0F);
-        doRenderPath(path, f, bl, bl2, d, e, g);
-        RenderSystem.disableBlend();
-    }
-
-    private static void doRenderPath(Path path, float f, boolean bl, boolean bl2, double d, double e, double g) {
-        renderPathLine(path, d, e, g);
+    public static void renderPath(PoseStack poseStack, MultiBufferSource multiBufferSource, Path path, float f, boolean bl, boolean bl2, double d, double e, double g) {
+        renderPathLine(poseStack, multiBufferSource.getBuffer(RenderType.debugLineStrip(6.0)), path, d, e, g);
         BlockPos blockPos = path.getTarget();
         int k;
         Node node4;
         if (distanceToCamera(blockPos, d, e, g) <= 80.0F) {
-            DebugRenderer.renderFilledBox((new AABB((double)((float)blockPos.getX() + 0.25F), (double)((float)blockPos.getY() + 0.25F), (double)blockPos.getZ() + 0.25, (double)((float)blockPos.getX() + 0.75F), (double)((float)blockPos.getY() + 0.75F), (double)((float)blockPos.getZ() + 0.75F))).move(-d, -e, -g), 0.0F, 1.0F, 0.0F, 0.5F);
+            DebugRenderer.renderFilledBox(poseStack, multiBufferSource, (new AABB((double)((float)blockPos.getX() + 0.25F), (double)((float)blockPos.getY() + 0.25F), (double)blockPos.getZ() + 0.25, (double)((float)blockPos.getX() + 0.75F), (double)((float)blockPos.getY() + 0.75F), (double)((float)blockPos.getZ() + 0.75F))).move(-d, -e, -g), 0.0F, 1.0F, 0.0F, 0.5F);
 
             for(k = 0; k < path.getNodeCount(); ++k) {
                 node4 = path.getNode(k);
                 if (distanceToCamera(node4.asBlockPos(), d, e, g) <= 80.0F) {
                     float h = k == path.getNextNodeIndex() ? 1.0F : 0.0F;
                     float j = k == path.getNextNodeIndex() ? 0.0F : 1.0F;
-                    DebugRenderer.renderFilledBox((new AABB((double)((float)node4.x + 0.5F - f), (double)((float)node4.y + 0.01F * (float)k), (double)((float)node4.z + 0.5F - f), (double)((float)node4.x + 0.5F + f), (double)((float)node4.y + 0.25F + 0.01F * (float)k), (double)((float)node4.z + 0.5F + f))).move(-d, -e, -g), h, 0.0F, j, 0.5F);
+                    DebugRenderer.renderFilledBox(poseStack, multiBufferSource, (new AABB((double)((float)node4.x + 0.5F - f), (double)((float)node4.y + 0.01F * (float)k), (double)((float)node4.z + 0.5F - f), (double)((float)node4.x + 0.5F + f), (double)((float)node4.y + 0.25F + 0.01F * (float)k), (double)((float)node4.z + 0.5F + f))).move(-d, -e, -g), h, 0.0F, j, 0.5F);
                 }
             }
         }
 
         if (bl) {
-            Node[] var15 = path.getClosedSet();
-            int var16 = var15.length;
+            Node[] var17 = path.getClosedSet();
+            int var18 = var17.length;
 
-            int var17;
+            int var19;
             Node node3;
-            for(var17 = 0; var17 < var16; ++var17) {
-                node3 = var15[var17];
+            for(var19 = 0; var19 < var18; ++var19) {
+                node3 = var17[var19];
                 if (distanceToCamera(node3.asBlockPos(), d, e, g) <= 80.0F) {
-                    DebugRenderer.renderFilledBox((new AABB((double)((float)node3.x + 0.5F - f / 2.0F), (double)((float)node3.y + 0.01F), (double)((float)node3.z + 0.5F - f / 2.0F), (double)((float)node3.x + 0.5F + f / 2.0F), (double)node3.y + 0.1, (double)((float)node3.z + 0.5F + f / 2.0F))).move(-d, -e, -g), 1.0F, 0.8F, 0.8F, 0.5F);
+                    DebugRenderer.renderFilledBox(poseStack, multiBufferSource, (new AABB((double)((float)node3.x + 0.5F - f / 2.0F), (double)((float)node3.y + 0.01F), (double)((float)node3.z + 0.5F - f / 2.0F), (double)((float)node3.x + 0.5F + f / 2.0F), (double)node3.y + 0.1, (double)((float)node3.z + 0.5F + f / 2.0F))).move(-d, -e, -g), 1.0F, 0.8F, 0.8F, 0.5F);
                 }
             }
 
-            var15 = path.getOpenSet();
-            var16 = var15.length;
+            var17 = path.getOpenSet();
+            var18 = var17.length;
 
-            for(var17 = 0; var17 < var16; ++var17) {
-                node3 = var15[var17];
+            for(var19 = 0; var19 < var18; ++var19) {
+                node3 = var17[var19];
                 if (distanceToCamera(node3.asBlockPos(), d, e, g) <= 80.0F) {
-                    DebugRenderer.renderFilledBox((new AABB((double)((float)node3.x + 0.5F - f / 2.0F), (double)((float)node3.y + 0.01F), (double)((float)node3.z + 0.5F - f / 2.0F), (double)((float)node3.x + 0.5F + f / 2.0F), (double)node3.y + 0.1, (double)((float)node3.z + 0.5F + f / 2.0F))).move(-d, -e, -g), 0.8F, 1.0F, 1.0F, 0.5F);
+                    DebugRenderer.renderFilledBox(poseStack, multiBufferSource, (new AABB((double)((float)node3.x + 0.5F - f / 2.0F), (double)((float)node3.y + 0.01F), (double)((float)node3.z + 0.5F - f / 2.0F), (double)((float)node3.x + 0.5F + f / 2.0F), (double)node3.y + 0.1, (double)((float)node3.z + 0.5F + f / 2.0F))).move(-d, -e, -g), 0.8F, 1.0F, 1.0F, 0.5F);
                 }
             }
         }
@@ -121,20 +109,15 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
             for(k = 0; k < path.getNodeCount(); ++k) {
                 node4 = path.getNode(k);
                 if (distanceToCamera(node4.asBlockPos(), d, e, g) <= 80.0F) {
-                    DebugRenderer.renderFloatingText(String.valueOf(node4.type), (double)node4.x + 0.5, (double)node4.y + 0.75, (double)node4.z + 0.5, -1, 0.02F, true, 0.0F, true);
-                    DebugRenderer.renderFloatingText(String.format(Locale.ROOT, "%.2f", node4.costMalus), (double)node4.x + 0.5, (double)node4.y + 0.25, (double)node4.z + 0.5, -1, 0.02F, true, 0.0F, true);
+                    DebugRenderer.renderFloatingText(poseStack, multiBufferSource, String.valueOf(node4.type), (double)node4.x + 0.5, (double)node4.y + 0.75, (double)node4.z + 0.5, -1, 0.02F, true, 0.0F, true);
+                    DebugRenderer.renderFloatingText(poseStack, multiBufferSource, String.format(Locale.ROOT, "%.2f", node4.costMalus), (double)node4.x + 0.5, (double)node4.y + 0.25, (double)node4.z + 0.5, -1, 0.02F, true, 0.0F, true);
                 }
             }
         }
 
     }
 
-    public static void renderPathLine(Path path, double d, double e, double f) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuilder();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        bufferBuilder.begin(VertexFormat.Mode.LINE_STRIP, DefaultVertexFormat.POSITION_COLOR);
-
+    public static void renderPathLine(PoseStack poseStack, VertexConsumer vertexConsumer, Path path, double d, double e, double f) {
         for(int i = 0; i < path.getNodeCount(); ++i) {
             Node node = path.getNode(i);
             if (!(distanceToCamera(node.asBlockPos(), d, e, f) > 80.0F)) {
@@ -143,11 +126,10 @@ public class PathfindingRenderer implements DebugRenderer.SimpleDebugRenderer {
                 int k = j >> 16 & 255;
                 int l = j >> 8 & 255;
                 int m = j & 255;
-                bufferBuilder.vertex((double)node.x - d + 0.5, (double)node.y - e + 0.5, (double)node.z - f + 0.5).color(k, l, m, 255).endVertex();
+                vertexConsumer.vertex(poseStack.last().pose(), (float)((double)node.x - d + 0.5), (float)((double)node.y - e + 0.5), (float)((double)node.z - f + 0.5)).color(k, l, m, 255).endVertex();
             }
         }
 
-        tesselator.end();
     }
 
     private static float distanceToCamera(BlockPos blockPos, double d, double e, double f) {

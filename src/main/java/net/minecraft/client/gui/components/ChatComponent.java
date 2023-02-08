@@ -12,7 +12,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
+import net.minecraft.Optionull;
 import net.minecraft.client.GuiMessage;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
@@ -199,7 +199,7 @@ public class ChatComponent extends GuiComponent {
 
     private void logChatMessage(Component component, @Nullable GuiMessageTag guiMessageTag) {
         String string = component.getString().replaceAll("\r", "\\\\r").replaceAll("\n", "\\\\n");
-        String string2 = (String)Util.mapNullable(guiMessageTag, GuiMessageTag::logTag);
+        String string2 = (String)Optionull.map(guiMessageTag, GuiMessageTag::logTag);
         if (string2 != null) {
             LOGGER.info((String)"[{}] [CHAT] {}", (Object)string2, (Object)string);
         } else {

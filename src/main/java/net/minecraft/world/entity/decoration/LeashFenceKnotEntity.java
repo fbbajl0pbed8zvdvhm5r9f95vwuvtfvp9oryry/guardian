@@ -22,6 +22,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -82,27 +83,32 @@ public class LeashFenceKnotEntity extends HangingEntity {
             List<Mob> list = this.level.getEntitiesOfClass(Mob.class, new AABB(this.getX() - 7.0, this.getY() - 7.0, this.getZ() - 7.0, this.getX() + 7.0, this.getY() + 7.0, this.getZ() + 7.0));
             Iterator var7 = list.iterator();
 
-            Mob mob2;
             while(var7.hasNext()) {
-                mob2 = (Mob)var7.next();
-                if (mob2.getLeashHolder() == player) {
-                    mob2.setLeashedTo(this, true);
+                Mob mob = (Mob)var7.next();
+                if (mob.getLeashHolder() == player) {
+                    mob.setLeashedTo(this, true);
                     bl = true;
                 }
             }
 
+            boolean bl2 = false;
             if (!bl) {
                 this.discard();
                 if (player.getAbilities().instabuild) {
-                    var7 = list.iterator();
+                    Iterator var11 = list.iterator();
 
-                    while(var7.hasNext()) {
-                        mob2 = (Mob)var7.next();
+                    while(var11.hasNext()) {
+                        Mob mob2 = (Mob)var11.next();
                         if (mob2.isLeashed() && mob2.getLeashHolder() == this) {
                             mob2.dropLeash(true, false);
+                            bl2 = true;
                         }
                     }
                 }
+            }
+
+            if (bl || bl2) {
+                this.gameEvent(GameEvent.BLOCK_ATTACH, player);
             }
 
             return InteractionResult.CONSUME;

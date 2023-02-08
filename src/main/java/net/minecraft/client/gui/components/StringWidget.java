@@ -5,14 +5,11 @@ import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 
 @Environment(EnvType.CLIENT)
-public class StringWidget extends AbstractWidget {
-    private int color;
-    private final Font font;
+public class StringWidget extends AbstractStringWidget {
     private float alignX;
 
     public StringWidget(Component component, Font font) {
@@ -26,15 +23,13 @@ public class StringWidget extends AbstractWidget {
     }
 
     public StringWidget(int i, int j, int k, int l, Component component, Font font) {
-        super(i, j, k, l, component);
-        this.color = 16777215;
+        super(i, j, k, l, component, font);
         this.alignX = 0.5F;
-        this.font = font;
         this.active = false;
     }
 
-    public StringWidget color(int i) {
-        this.color = i;
+    public StringWidget setColor(int i) {
+        super.setColor(i);
         return this;
     }
 
@@ -55,17 +50,15 @@ public class StringWidget extends AbstractWidget {
         return this.horizontalAlignment(1.0F);
     }
 
-    public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-    }
-
     public void renderWidget(PoseStack poseStack, int i, int j, float f) {
         Component component = this.getMessage();
-        int k = this.getX() + Math.round(this.alignX * (float)(this.getWidth() - this.font.width((FormattedText)component)));
+        Font font = this.getFont();
+        int k = this.getX() + Math.round(this.alignX * (float)(this.getWidth() - font.width((FormattedText)component)));
         int var10000 = this.getY();
         int var10001 = this.getHeight();
-        Objects.requireNonNull(this.font);
+        Objects.requireNonNull(font);
         int l = var10000 + (var10001 - 9) / 2;
-        drawString(poseStack, this.font, component, k, l, this.color);
+        drawString(poseStack, font, component, k, l, this.getColor());
     }
 }
 

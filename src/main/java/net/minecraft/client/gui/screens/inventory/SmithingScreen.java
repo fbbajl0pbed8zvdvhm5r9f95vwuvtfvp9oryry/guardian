@@ -119,7 +119,7 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
                 Item var8 = itemStack.getItem();
                 if (var8 instanceof ArmorItem) {
                     ArmorItem armorItem = (ArmorItem)var8;
-                    this.armorStandPreview.setItemSlot(armorItem.getSlot(), itemStack2);
+                    this.armorStandPreview.setItemSlot(armorItem.getEquipmentSlot(), itemStack2);
                 } else {
                     this.armorStandPreview.setItemSlot(EquipmentSlot.OFFHAND, itemStack2);
                 }

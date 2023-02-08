@@ -36,7 +36,7 @@ public class CaveVinesPlantBlock extends GrowingPlantBodyBlock implements Boneme
     }
 
     public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
-        return CaveVines.use(blockState, level, blockPos);
+        return CaveVines.use(player, blockState, level, blockPos);
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

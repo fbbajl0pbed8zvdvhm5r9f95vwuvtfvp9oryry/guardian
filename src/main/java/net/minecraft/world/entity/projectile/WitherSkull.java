@@ -51,7 +51,7 @@ public class WitherSkull extends AbstractHurtingProjectile {
             boolean bl2;
             if (entity2 instanceof LivingEntity) {
                 LivingEntity livingEntity = (LivingEntity)entity2;
-                bl2 = entity.hurt(DamageSource.witherSkull(this, livingEntity), 8.0F);
+                bl2 = entity.hurt(this.damageSources().witherSkull(this, livingEntity), 8.0F);
                 if (bl2) {
                     if (entity.isAlive()) {
                         this.doEnchantDamageEffects(livingEntity, entity);
@@ -60,7 +60,7 @@ public class WitherSkull extends AbstractHurtingProjectile {
                     }
                 }
             } else {
-                bl2 = entity.hurt(DamageSource.MAGIC, 5.0F);
+                bl2 = entity.hurt(this.damageSources().magic(), 5.0F);
             }
 
             if (bl2 && entity instanceof LivingEntity) {

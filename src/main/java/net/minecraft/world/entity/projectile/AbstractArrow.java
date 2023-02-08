@@ -318,9 +318,9 @@ public abstract class AbstractArrow extends Projectile {
         Entity entity2 = this.getOwner();
         DamageSource damageSource2;
         if (entity2 == null) {
-            damageSource2 = DamageSource.arrow(this, this);
+            damageSource2 = this.damageSources().arrow(this, this);
         } else {
-            damageSource2 = DamageSource.arrow(this, entity2);
+            damageSource2 = this.damageSources().arrow(this, entity2);
             if (entity2 instanceof LivingEntity) {
                 ((LivingEntity)entity2).setLastHurtMob(entity);
             }

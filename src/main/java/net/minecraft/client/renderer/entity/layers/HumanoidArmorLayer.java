@@ -53,7 +53,7 @@ public class HumanoidArmorLayer<T extends LivingEntity, M extends HumanoidModel<
         ItemStack itemStack = livingEntity.getItemBySlot(equipmentSlot);
         Item var9 = itemStack.getItem();
         if (var9 instanceof ArmorItem armorItem2) {
-            if (armorItem2.getSlot() == equipmentSlot) {
+            if (armorItem2.getEquipmentSlot() == equipmentSlot) {
                 ((HumanoidModel)this.getParentModel()).copyPropertiesTo(humanoidModel);
                 this.setPartVisibility(humanoidModel, equipmentSlot);
                 boolean bl = this.usesInnerModel(equipmentSlot);

@@ -144,7 +144,7 @@ public class GridLayout extends AbstractLayout {
         return this.columnSpacing(i).rowSpacing(i);
     }
 
-    protected void visitChildren(Consumer<LayoutElement> consumer) {
+    public void visitChildren(Consumer<LayoutElement> consumer) {
         this.children.forEach(consumer);
     }
 

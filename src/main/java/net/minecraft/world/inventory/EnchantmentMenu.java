@@ -260,11 +260,11 @@ public class EnchantmentMenu extends AbstractContainerMenu {
                 ItemStack itemStack3 = itemStack2.copy();
                 itemStack3.setCount(1);
                 itemStack2.shrink(1);
-                ((Slot)this.slots.get(0)).set(itemStack3);
+                ((Slot)this.slots.get(0)).setByPlayer(itemStack3);
             }
 
             if (itemStack2.isEmpty()) {
-                slot.set(ItemStack.EMPTY);
+                slot.setByPlayer(ItemStack.EMPTY);
             } else {
                 slot.setChanged();
             }

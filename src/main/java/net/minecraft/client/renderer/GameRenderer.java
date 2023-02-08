@@ -41,7 +41,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.MapRenderer;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
@@ -67,6 +66,7 @@ import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Spider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -221,9 +221,13 @@ public class GameRenderer implements AutoCloseable {
     @Nullable
     private static ShaderInstance rendertypeTextShader;
     @Nullable
+    private static ShaderInstance rendertypeTextBackgroundShader;
+    @Nullable
     private static ShaderInstance rendertypeTextIntensityShader;
     @Nullable
     private static ShaderInstance rendertypeTextSeeThroughShader;
+    @Nullable
+    private static ShaderInstance rendertypeTextBackgroundSeeThroughShader;
     @Nullable
     private static ShaderInstance rendertypeTextIntensitySeeThroughShader;
     @Nullable
@@ -583,11 +587,17 @@ public class GameRenderer implements AutoCloseable {
             list2.add(Pair.of(new ShaderInstance(resourceProvider, "rendertype_text", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP), (shaderInstance) -> {
                 rendertypeTextShader = shaderInstance;
             }));
+            list2.add(Pair.of(new ShaderInstance(resourceProvider, "rendertype_text_background", DefaultVertexFormat.POSITION_COLOR_LIGHTMAP), (shaderInstance) -> {
+                rendertypeTextBackgroundShader = shaderInstance;
+            }));
             list2.add(Pair.of(new ShaderInstance(resourceProvider, "rendertype_text_intensity", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP), (shaderInstance) -> {
                 rendertypeTextIntensityShader = shaderInstance;
             }));
             list2.add(Pair.of(new ShaderInstance(resourceProvider, "rendertype_text_see_through", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP), (shaderInstance) -> {
                 rendertypeTextSeeThroughShader = shaderInstance;
+            }));
+            list2.add(Pair.of(new ShaderInstance(resourceProvider, "rendertype_text_background_see_through", DefaultVertexFormat.POSITION_COLOR_LIGHTMAP), (shaderInstance) -> {
+                rendertypeTextBackgroundSeeThroughShader = shaderInstance;
             }));
             list2.add(Pair.of(new ShaderInstance(resourceProvider, "rendertype_text_intensity_see_through", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP), (shaderInstance) -> {
                 rendertypeTextIntensitySeeThroughShader = shaderInstance;
@@ -794,7 +804,8 @@ public class GameRenderer implements AutoCloseable {
             g = Mth.sin(g * g * g * g * 3.1415927F);
             i = livingEntity.getHurtDir();
             poseStack.mulPose(Axis.YP.rotationDegrees(-i));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(-g * 14.0F));
+            float j = (float)((double)(-g) * 14.0 * (Double)this.minecraft.options.damageTiltStrength().get());
+            poseStack.mulPose(Axis.ZP.rotationDegrees(j));
             poseStack.mulPose(Axis.YP.rotationDegrees(i));
         }
 
@@ -1160,7 +1171,7 @@ public class GameRenderer implements AutoCloseable {
             poseStack.mulPose(Axis.XP.rotationDegrees(6.0F * Mth.cos(g * 8.0F)));
             poseStack.mulPose(Axis.ZP.rotationDegrees(6.0F * Mth.cos(g * 8.0F)));
             MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
-            this.minecraft.getItemRenderer().renderStatic(this.itemActivationItem, ItemTransforms.TransformType.FIXED, 15728880, OverlayTexture.NO_OVERLAY, poseStack, bufferSource, this.minecraft.level, 0);
+            this.minecraft.getItemRenderer().renderStatic(this.itemActivationItem, ItemDisplayContext.FIXED, 15728880, OverlayTexture.NO_OVERLAY, poseStack, bufferSource, this.minecraft.level, 0);
             poseStack.popPose();
             bufferSource.endBatch();
             RenderSystem.enableCull();
@@ -1456,6 +1467,11 @@ public class GameRenderer implements AutoCloseable {
     }
 
     @Nullable
+    public static ShaderInstance getRendertypeTextBackgroundShader() {
+        return rendertypeTextBackgroundShader;
+    }
+
+    @Nullable
     public static ShaderInstance getRendertypeTextIntensityShader() {
         return rendertypeTextIntensityShader;
     }
@@ -1463,6 +1479,11 @@ public class GameRenderer implements AutoCloseable {
     @Nullable
     public static ShaderInstance getRendertypeTextSeeThroughShader() {
         return rendertypeTextSeeThroughShader;
+    }
+
+    @Nullable
+    public static ShaderInstance getRendertypeTextBackgroundSeeThroughShader() {
+        return rendertypeTextBackgroundSeeThroughShader;
     }
 
     @Nullable

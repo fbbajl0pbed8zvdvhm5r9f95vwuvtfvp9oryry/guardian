@@ -8,6 +8,7 @@ import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.world.item.ItemDisplayContext;
 
 @Environment(EnvType.CLIENT)
 public class ItemTransforms {
@@ -47,74 +48,69 @@ public class ItemTransforms {
         this.fixed = itemTransform8;
     }
 
-    public ItemTransform getTransform(TransformType transformType) {
-        switch (transformType) {
+    public ItemTransform getTransform(ItemDisplayContext itemDisplayContext) {
+        ItemTransform var10000;
+        switch (itemDisplayContext) {
             case THIRD_PERSON_LEFT_HAND:
-                return this.thirdPersonLeftHand;
+                var10000 = this.thirdPersonLeftHand;
+                break;
             case THIRD_PERSON_RIGHT_HAND:
-                return this.thirdPersonRightHand;
+                var10000 = this.thirdPersonRightHand;
+                break;
             case FIRST_PERSON_LEFT_HAND:
-                return this.firstPersonLeftHand;
+                var10000 = this.firstPersonLeftHand;
+                break;
             case FIRST_PERSON_RIGHT_HAND:
-                return this.firstPersonRightHand;
+                var10000 = this.firstPersonRightHand;
+                break;
             case HEAD:
-                return this.head;
+                var10000 = this.head;
+                break;
             case GUI:
-                return this.gui;
+                var10000 = this.gui;
+                break;
             case GROUND:
-                return this.ground;
+                var10000 = this.ground;
+                break;
             case FIXED:
-                return this.fixed;
+                var10000 = this.fixed;
+                break;
             default:
-                return ItemTransform.NO_TRANSFORM;
+                var10000 = ItemTransform.NO_TRANSFORM;
         }
+
+        return var10000;
     }
 
-    public boolean hasTransform(TransformType transformType) {
-        return this.getTransform(transformType) != ItemTransform.NO_TRANSFORM;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static enum TransformType {
-        NONE,
-        THIRD_PERSON_LEFT_HAND,
-        THIRD_PERSON_RIGHT_HAND,
-        FIRST_PERSON_LEFT_HAND,
-        FIRST_PERSON_RIGHT_HAND,
-        HEAD,
-        GUI,
-        GROUND,
-        FIXED;
-
-        public boolean firstPerson() {
-            return this == FIRST_PERSON_LEFT_HAND || this == FIRST_PERSON_RIGHT_HAND;
-        }
+    public boolean hasTransform(ItemDisplayContext itemDisplayContext) {
+        return this.getTransform(itemDisplayContext) != ItemTransform.NO_TRANSFORM;
     }
 
     @Environment(EnvType.CLIENT)
     protected static class Deserializer implements JsonDeserializer<ItemTransforms> {
         public ItemTransforms deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             JsonObject jsonObject = jsonElement.getAsJsonObject();
-            ItemTransform itemTransform = this.getTransform(jsonDeserializationContext, jsonObject, "thirdperson_righthand");
-            ItemTransform itemTransform2 = this.getTransform(jsonDeserializationContext, jsonObject, "thirdperson_lefthand");
+            ItemTransform itemTransform = this.getTransform(jsonDeserializationContext, jsonObject, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
+            ItemTransform itemTransform2 = this.getTransform(jsonDeserializationContext, jsonObject, ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
             if (itemTransform2 == ItemTransform.NO_TRANSFORM) {
                 itemTransform2 = itemTransform;
             }
 
-            ItemTransform itemTransform3 = this.getTransform(jsonDeserializationContext, jsonObject, "firstperson_righthand");
-            ItemTransform itemTransform4 = this.getTransform(jsonDeserializationContext, jsonObject, "firstperson_lefthand");
+            ItemTransform itemTransform3 = this.getTransform(jsonDeserializationContext, jsonObject, ItemDisplayContext.FIRST_PERSON_RIGHT_HAND);
+            ItemTransform itemTransform4 = this.getTransform(jsonDeserializationContext, jsonObject, ItemDisplayContext.FIRST_PERSON_LEFT_HAND);
             if (itemTransform4 == ItemTransform.NO_TRANSFORM) {
                 itemTransform4 = itemTransform3;
             }
 
-            ItemTransform itemTransform5 = this.getTransform(jsonDeserializationContext, jsonObject, "head");
-            ItemTransform itemTransform6 = this.getTransform(jsonDeserializationContext, jsonObject, "gui");
-            ItemTransform itemTransform7 = this.getTransform(jsonDeserializationContext, jsonObject, "ground");
-            ItemTransform itemTransform8 = this.getTransform(jsonDeserializationContext, jsonObject, "fixed");
+            ItemTransform itemTransform5 = this.getTransform(jsonDeserializationContext, jsonObject, ItemDisplayContext.HEAD);
+            ItemTransform itemTransform6 = this.getTransform(jsonDeserializationContext, jsonObject, ItemDisplayContext.GUI);
+            ItemTransform itemTransform7 = this.getTransform(jsonDeserializationContext, jsonObject, ItemDisplayContext.GROUND);
+            ItemTransform itemTransform8 = this.getTransform(jsonDeserializationContext, jsonObject, ItemDisplayContext.FIXED);
             return new ItemTransforms(itemTransform2, itemTransform, itemTransform4, itemTransform3, itemTransform5, itemTransform6, itemTransform7, itemTransform8);
         }
 
-        private ItemTransform getTransform(JsonDeserializationContext jsonDeserializationContext, JsonObject jsonObject, String string) {
+        private ItemTransform getTransform(JsonDeserializationContext jsonDeserializationContext, JsonObject jsonObject, ItemDisplayContext itemDisplayContext) {
+            String string = itemDisplayContext.getSerializedName();
             return jsonObject.has(string) ? (ItemTransform)jsonDeserializationContext.deserialize(jsonObject.get(string), ItemTransform.class) : ItemTransform.NO_TRANSFORM;
         }
     }

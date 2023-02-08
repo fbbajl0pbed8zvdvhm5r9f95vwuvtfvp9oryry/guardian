@@ -13,7 +13,6 @@ import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.core.Direction;
@@ -26,6 +25,7 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.SkullBlock;
@@ -60,8 +60,8 @@ public class CustomHeadLayer<T extends LivingEntity, M extends EntityModel<T> & 
             boolean bl = livingEntity instanceof Villager || livingEntity instanceof ZombieVillager;
             float o;
             if (livingEntity.isBaby() && !(livingEntity instanceof Villager)) {
-                o = 2.0F;
-                float n = 1.4F;
+                float m = 2.0F;
+                o = 1.4F;
                 poseStack.translate(0.0F, 0.03125F, 0.0F);
                 poseStack.scale(0.7F, 0.7F, 0.7F);
                 poseStack.translate(0.0F, 1.0F, 0.0F);
@@ -88,9 +88,18 @@ public class CustomHeadLayer<T extends LivingEntity, M extends EntityModel<T> & 
                 SkullModelBase skullModelBase = (SkullModelBase)this.skullModels.get(type);
                 RenderType renderType = SkullBlockRenderer.getRenderType(type, gameProfile);
                 SkullBlockRenderer.renderSkull((Direction)null, 180.0F, f, poseStack, multiBufferSource, i, skullModelBase, renderType);
-            } else if (!(item instanceof ArmorItem) || ((ArmorItem)item).getSlot() != EquipmentSlot.HEAD) {
-                translateToHead(poseStack, bl);
-                this.itemInHandRenderer.renderItem(livingEntity, itemStack, ItemTransforms.TransformType.HEAD, false, poseStack, multiBufferSource, i);
+            } else {
+                label55: {
+                    if (item instanceof ArmorItem) {
+                        ArmorItem armorItem = (ArmorItem)item;
+                        if (armorItem.getEquipmentSlot() == EquipmentSlot.HEAD) {
+                            break label55;
+                        }
+                    }
+
+                    translateToHead(poseStack, bl);
+                    this.itemInHandRenderer.renderItem(livingEntity, itemStack, ItemDisplayContext.HEAD, false, poseStack, multiBufferSource, i);
+                }
             }
 
             poseStack.popPose();

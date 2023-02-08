@@ -40,6 +40,7 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.commands.arguments.ObjectiveArgument;
 import net.minecraft.commands.arguments.RangeArgument;
+import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.arguments.ResourceOrTagArgument;
 import net.minecraft.commands.arguments.ScoreHolderArgument;
@@ -48,7 +49,9 @@ import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.RotationArgument;
 import net.minecraft.commands.arguments.coordinates.SwizzleArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
+import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.ByteTag;
@@ -66,9 +69,10 @@ import net.minecraft.server.commands.data.DataCommands;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -109,7 +113,7 @@ public class ExecuteCommand {
         LiteralCommandNode<CommandSourceStack> literalCommandNode = commandDispatcher.register((LiteralArgumentBuilder)Commands.literal("execute").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
         }));
-        commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("execute").requires((commandSourceStack) -> {
+        commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("execute").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
         })).then(Commands.literal("run").redirect(commandDispatcher.getRoot()))).then(addConditionals(literalCommandNode, Commands.literal("if"), true, commandBuildContext))).then(addConditionals(literalCommandNode, Commands.literal("unless"), false, commandBuildContext))).then(Commands.literal("as").then(Commands.argument("targets", EntityArgument.entities()).fork(literalCommandNode, (commandContext) -> {
             List<CommandSourceStack> list = Lists.newArrayList();
@@ -174,6 +178,8 @@ public class ExecuteCommand {
             return ((CommandSourceStack)commandContext.getSource()).withAnchor(EntityAnchorArgument.getAnchor(commandContext, "anchor"));
         })))).then(Commands.literal("in").then(Commands.argument("dimension", DimensionArgument.dimension()).redirect(literalCommandNode, (commandContext) -> {
             return ((CommandSourceStack)commandContext.getSource()).withLevel(DimensionArgument.getDimension(commandContext, "dimension"));
+        })))).then(Commands.literal("summon").then(Commands.argument("entity", ResourceArgument.resource(commandBuildContext, Registries.ENTITY_TYPE)).suggests(SuggestionProviders.SUMMONABLE_ENTITIES).redirect(literalCommandNode, (commandContext) -> {
+            return spawnEntityAndRedirect((CommandSourceStack)commandContext.getSource(), ResourceArgument.getSummonableEntityType(commandContext, "entity"));
         })))).then(createRelationOperations(literalCommandNode, Commands.literal("on"))));
     }
 
@@ -278,8 +284,8 @@ public class ExecuteCommand {
             return BlockPredicateArgument.getBlockPredicate(commandContext, "block").test(new BlockInWorld(((CommandSourceStack)commandContext.getSource()).getLevel(), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"), true));
         }))))).then(Commands.literal("biome").then(Commands.argument("pos", BlockPosArgument.blockPos()).then(addConditional(commandNode, Commands.argument("biome", ResourceOrTagArgument.resourceOrTag(commandBuildContext, Registries.BIOME)), bl, (commandContext) -> {
             return ResourceOrTagArgument.getResourceOrTag(commandContext, "biome", Registries.BIOME).test(((CommandSourceStack)commandContext.getSource()).getLevel().getBiome(BlockPosArgument.getLoadedBlockPos(commandContext, "pos")));
-        }))))).then(Commands.literal("loaded").then(Commands.argument("pos", BlockPosArgument.blockPos()).fork(commandNode, (commandContext) -> {
-            return expect(commandContext, bl, isChunkLoaded(((CommandSourceStack)commandContext.getSource()).getLevel(), BlockPosArgument.getBlockPos(commandContext, "pos")));
+        }))))).then(Commands.literal("loaded").then(addConditional(commandNode, Commands.argument("pos", BlockPosArgument.blockPos()), bl, (commandContext) -> {
+            return isChunkLoaded(((CommandSourceStack)commandContext.getSource()).getLevel(), BlockPosArgument.getBlockPos(commandContext, "pos"));
         })))).then(Commands.literal("dimension").then(addConditional(commandNode, Commands.argument("dimension", DimensionArgument.dimension()), bl, (commandContext) -> {
             return DimensionArgument.getDimension(commandContext, "dimension") == ((CommandSourceStack)commandContext.getSource()).getLevel();
         })))).then(Commands.literal("score").then(Commands.argument("target", ScoreHolderArgument.scoreHolder()).suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS).then(((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)((RequiredArgumentBuilder)Commands.argument("targetObjective", ObjectiveArgument.objective()).then(Commands.literal("=").then(Commands.argument("source", ScoreHolderArgument.scoreHolder()).suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS).then(addConditional(commandNode, Commands.argument("sourceObjective", ObjectiveArgument.objective()), bl, (commandContext) -> {
@@ -508,8 +514,8 @@ public class ExecuteCommand {
     private static LiteralArgumentBuilder<CommandSourceStack> createRelationOperations(CommandNode<CommandSourceStack> commandNode, LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder) {
         return (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)literalArgumentBuilder.then(Commands.literal("owner").fork(commandNode, expandOneToOneEntityRelation((entity) -> {
             Optional var10000;
-            if (entity instanceof TamableAnimal tamableAnimal) {
-                var10000 = Optional.ofNullable(tamableAnimal.getOwner());
+            if (entity instanceof OwnableEntity ownableEntity) {
+                var10000 = Optional.ofNullable(ownableEntity.getOwner());
             } else {
                 var10000 = Optional.empty();
             }
@@ -558,6 +564,11 @@ public class ExecuteCommand {
         })))).then(Commands.literal("passengers").fork(commandNode, expandOneToManyEntityRelation((entity) -> {
             return entity.getPassengers().stream();
         })));
+    }
+
+    private static CommandSourceStack spawnEntityAndRedirect(CommandSourceStack commandSourceStack, Holder.Reference<EntityType<?>> reference) throws CommandSyntaxException {
+        Entity entity = SummonCommand.createEntity(commandSourceStack, reference, commandSourceStack.getPosition(), new CompoundTag(), true);
+        return commandSourceStack.withEntity(entity);
     }
 
     @FunctionalInterface

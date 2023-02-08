@@ -1,8 +1,13 @@
 package com.mojang.math;
 
+import com.mojang.datafixers.util.Either;
+import com.mojang.datafixers.util.Function4;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
+import net.minecraft.util.ExtraCodecs;
 import org.apache.commons.lang3.tuple.Triple;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
@@ -16,6 +21,18 @@ import org.joml.Vector3fc;
 
 public final class Transformation {
     private final Matrix4f matrix;
+    public static final Codec<Transformation> CODEC = RecordCodecBuilder.create((instance) -> {
+        return instance.group(ExtraCodecs.VECTOR3F.fieldOf("translation").forGetter((transformation) -> {
+            return transformation.translation;
+        }), ExtraCodecs.QUATERNIONF.fieldOf("left_rotation").forGetter((transformation) -> {
+            return transformation.leftRotation;
+        }), ExtraCodecs.VECTOR3F.fieldOf("scale").forGetter((transformation) -> {
+            return transformation.scale;
+        }), ExtraCodecs.QUATERNIONF.fieldOf("right_rotation").forGetter((transformation) -> {
+            return transformation.rightRotation;
+        })).apply(instance, (Function4)(Transformation::new));
+    });
+    public static final Codec<Transformation> EXTENDED_CODEC;
     private boolean decomposed;
     @Nullable
     private Vector3f translation;
@@ -25,11 +42,7 @@ public final class Transformation {
     private Vector3f scale;
     @Nullable
     private Quaternionf rightRotation;
-    private static final Transformation IDENTITY = (Transformation)Util.make(() -> {
-        Transformation transformation = new Transformation(new Matrix4f());
-        transformation.getLeftRotation();
-        return transformation;
-    });
+    private static final Transformation IDENTITY;
 
     public Transformation(@Nullable Matrix4f matrix4f) {
         if (matrix4f == null) {
@@ -152,6 +165,21 @@ public final class Transformation {
         vector3f2.lerp(transformation.getScale(), f);
         quaternionf2.slerp(transformation.getRightRotation(), f);
         return new Transformation(vector3f, quaternionf, vector3f2, quaternionf2);
+    }
+
+    static {
+        EXTENDED_CODEC = Codec.either(CODEC, ExtraCodecs.MATRIX4F.xmap(Transformation::new, Transformation::getMatrix)).xmap((either) -> {
+            return (Transformation)either.map((transformation) -> {
+                return transformation;
+            }, (transformation) -> {
+                return transformation;
+            });
+        }, Either::left);
+        IDENTITY = (Transformation)Util.make(() -> {
+            Transformation transformation = new Transformation(new Matrix4f());
+            transformation.getLeftRotation();
+            return transformation;
+        });
     }
 }
 

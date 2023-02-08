@@ -76,7 +76,17 @@ public class ChestBoat extends Boat implements HasCustomInventoryScreen, Contain
     }
 
     public InteractionResult interact(Player player, InteractionHand interactionHand) {
-        return this.canAddPassenger(player) && !player.isSecondaryUseActive() ? super.interact(player, interactionHand) : this.interactWithChestVehicle(this::gameEvent, player);
+        if (this.canAddPassenger(player) && !player.isSecondaryUseActive()) {
+            return super.interact(player, interactionHand);
+        } else {
+            InteractionResult interactionResult = this.interactWithContainerVehicle(player);
+            if (interactionResult.consumesAction()) {
+                this.gameEvent(GameEvent.CONTAINER_OPEN, player);
+                PiglinAi.angerNearbyPiglins(player, true);
+            }
+
+            return interactionResult;
+        }
     }
 
     public void openCustomInventoryScreen(Player player) {
@@ -191,6 +201,10 @@ public class ChestBoat extends Boat implements HasCustomInventoryScreen, Contain
 
     public void clearItemStacks() {
         this.itemStacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
+    }
+
+    public void stopOpen(Player player) {
+        this.level.gameEvent(GameEvent.CONTAINER_CLOSE, this.position(), GameEvent.Context.of((Entity)player));
     }
 }
 

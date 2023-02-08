@@ -158,7 +158,7 @@ public class Ocelot extends Animal {
     }
 
     public boolean doHurtTarget(Entity entity) {
-        return entity.hurt(DamageSource.mobAttack(this), this.getAttackDamage());
+        return entity.hurt(this.damageSources().mobAttack(this), this.getAttackDamage());
     }
 
     public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {

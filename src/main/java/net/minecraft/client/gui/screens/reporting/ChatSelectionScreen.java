@@ -12,7 +12,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
+import net.minecraft.Optionull;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -250,7 +250,7 @@ public class ChatSelectionScreen extends Screen {
             public MessageEntry(int i, Component component, Component component2, @Nullable GuiMessageTag guiMessageTag, boolean bl, boolean bl2) {
                 super();
                 this.chatId = i;
-                this.tagIcon = (GuiMessageTag.Icon)Util.mapNullable(guiMessageTag, GuiMessageTag::icon);
+                this.tagIcon = (GuiMessageTag.Icon)Optionull.map(guiMessageTag, GuiMessageTag::icon);
                 this.tagHoverText = guiMessageTag != null && guiMessageTag.text() != null ? ChatSelectionScreen.this.font.split(guiMessageTag.text(), ChatSelectionList.this.getRowWidth()) : null;
                 this.canReport = bl;
                 this.playerMessage = bl2;

@@ -85,7 +85,7 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
     }
 
     public InteractionResult interact(Player player, InteractionHand interactionHand) {
-        return this.interactWithChestVehicle(this::gameEvent, player);
+        return this.interactWithContainerVehicle(player);
     }
 
     protected void applyNaturalSlowdown() {

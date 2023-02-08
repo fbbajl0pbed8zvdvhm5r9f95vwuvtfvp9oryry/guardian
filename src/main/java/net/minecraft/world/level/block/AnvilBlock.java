@@ -93,7 +93,7 @@ public class AnvilBlock extends FallingBlock {
     }
 
     public DamageSource getFallDamageSource(Entity entity) {
-        return DamageSource.anvil(entity);
+        return entity.damageSources().anvil(entity);
     }
 
     @Nullable

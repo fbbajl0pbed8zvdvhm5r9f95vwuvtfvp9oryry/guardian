@@ -2,15 +2,19 @@ package net.minecraft.world.item.alchemy;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 
 public class Potions {
-    public static final Potion EMPTY = register("empty", new Potion(new MobEffectInstance[0]));
-    public static final Potion WATER = register("water", new Potion(new MobEffectInstance[0]));
-    public static final Potion MUNDANE = register("mundane", new Potion(new MobEffectInstance[0]));
-    public static final Potion THICK = register("thick", new Potion(new MobEffectInstance[0]));
-    public static final Potion AWKWARD = register("awkward", new Potion(new MobEffectInstance[0]));
+    public static ResourceKey<Potion> EMPTY_ID;
+    public static final Potion EMPTY;
+    public static final Potion WATER;
+    public static final Potion MUNDANE;
+    public static final Potion THICK;
+    public static final Potion AWKWARD;
     public static final Potion NIGHT_VISION;
     public static final Potion LONG_NIGHT_VISION;
     public static final Potion INVISIBILITY;
@@ -54,7 +58,17 @@ public class Potions {
         return (Potion)Registry.register(BuiltInRegistries.POTION, (String)string, potion);
     }
 
+    private static Potion register(ResourceKey<Potion> resourceKey, Potion potion) {
+        return (Potion)Registry.register(BuiltInRegistries.POTION, (ResourceKey)resourceKey, potion);
+    }
+
     static {
+        EMPTY_ID = ResourceKey.create(Registries.POTION, new ResourceLocation("empty"));
+        EMPTY = register(EMPTY_ID, new Potion(new MobEffectInstance[0]));
+        WATER = register("water", new Potion(new MobEffectInstance[0]));
+        MUNDANE = register("mundane", new Potion(new MobEffectInstance[0]));
+        THICK = register("thick", new Potion(new MobEffectInstance[0]));
+        AWKWARD = register("awkward", new Potion(new MobEffectInstance[0]));
         NIGHT_VISION = register("night_vision", new Potion(new MobEffectInstance[]{new MobEffectInstance(MobEffects.NIGHT_VISION, 3600)}));
         LONG_NIGHT_VISION = register("long_night_vision", new Potion("night_vision", new MobEffectInstance[]{new MobEffectInstance(MobEffects.NIGHT_VISION, 9600)}));
         INVISIBILITY = register("invisibility", new Potion(new MobEffectInstance[]{new MobEffectInstance(MobEffects.INVISIBILITY, 3600)}));

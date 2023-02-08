@@ -27,6 +27,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -40,6 +41,7 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
     protected static final int BUTTON_TEXTURE_WIDTH = 200;
     protected static final int BUTTON_TEXTURE_HEIGHT = 20;
     protected static final int BUTTON_TEXTURE_BORDER = 4;
+    private static final int BUTTON_TEXT_MARGIN = 2;
     protected int width;
     protected int height;
     private int x;
@@ -150,7 +152,19 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         int k = this.active ? 16777215 : 10526880;
         Font font = minecraft.font;
-        this.renderString(poseStack, font, this.getX() + this.width / 2, this.getY() + (this.height - 8) / 2, k);
+        int l = font.width((FormattedText)this.message);
+        int m = this.width - 4;
+        if (l > m) {
+            double d = (double)Util.getMillis() / 1000.0;
+            double e = Math.sin(1.5707963267948966 * Math.cos(d));
+            int n = l - m;
+            enableScissor(this.x + 2, this.y + 2, this.x + this.width - 2, this.y + this.height - 2);
+            this.renderString(poseStack, font, this.getX() + this.width / 2 - (int)(e * (double)n), this.getY() + (this.height - 8) / 2, k);
+            disableScissor();
+        } else {
+            this.renderString(poseStack, font, this.getX() + this.width / 2, this.getY() + (this.height - 8) / 2, k);
+        }
+
     }
 
     public void renderString(PoseStack poseStack, Font font, int i, int j, int k) {

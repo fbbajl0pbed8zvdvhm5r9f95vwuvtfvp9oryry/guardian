@@ -26,7 +26,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.IndirectEntityDamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -337,29 +336,32 @@ public class EnderMan extends Monster implements NeutralMob {
     public boolean hurt(DamageSource damageSource, float f) {
         if (this.isInvulnerableTo(damageSource)) {
             return false;
-        } else if (damageSource instanceof IndirectEntityDamageSource) {
-            Entity entity = damageSource.getDirectEntity();
-            boolean bl2;
-            if (entity instanceof ThrownPotion) {
-                bl2 = this.hurtWithCleanWater(damageSource, (ThrownPotion)entity, f);
-            } else {
-                bl2 = false;
-            }
-
-            for(int i = 0; i < 64; ++i) {
-                if (this.teleport()) {
-                    return true;
-                }
-            }
-
-            return bl2;
         } else {
-            boolean bl3 = super.hurt(damageSource, f);
-            if (!this.level.isClientSide() && !(damageSource.getEntity() instanceof LivingEntity) && this.random.nextInt(10) != 0) {
-                this.teleport();
-            }
+            boolean bl2;
+            if (damageSource.isIndirect()) {
+                Entity var5 = damageSource.getDirectEntity();
+                if (var5 instanceof ThrownPotion) {
+                    ThrownPotion thrownPotion = (ThrownPotion)var5;
+                    bl2 = this.hurtWithCleanWater(damageSource, thrownPotion, f);
+                } else {
+                    bl2 = false;
+                }
 
-            return bl3;
+                for(int i = 0; i < 64; ++i) {
+                    if (this.teleport()) {
+                        return true;
+                    }
+                }
+
+                return bl2;
+            } else {
+                bl2 = super.hurt(damageSource, f);
+                if (!this.level.isClientSide() && !(damageSource.getEntity() instanceof LivingEntity) && this.random.nextInt(10) != 0) {
+                    this.teleport();
+                }
+
+                return bl2;
+            }
         }
     }
 
@@ -389,7 +391,7 @@ public class EnderMan extends Monster implements NeutralMob {
 
     static {
         SPEED_MODIFIER_ATTACKING = new AttributeModifier(SPEED_MODIFIER_ATTACKING_UUID, "Attacking speed boost", 0.15000000596046448, AttributeModifier.Operation.ADDITION);
-        DATA_CARRY_STATE = SynchedEntityData.defineId(EnderMan.class, EntityDataSerializers.BLOCK_STATE);
+        DATA_CARRY_STATE = SynchedEntityData.defineId(EnderMan.class, EntityDataSerializers.OPTIONAL_BLOCK_STATE);
         DATA_CREEPY = SynchedEntityData.defineId(EnderMan.class, EntityDataSerializers.BOOLEAN);
         DATA_STARED_AT = SynchedEntityData.defineId(EnderMan.class, EntityDataSerializers.BOOLEAN);
         PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
@@ -520,7 +522,7 @@ public class EnderMan extends Monster implements NeutralMob {
             super(enderMan, Player.class, 10, false, false, predicate);
             this.enderman = enderMan;
             this.isAngerInducing = (livingEntity) -> {
-                return enderMan.isLookingAtMe((Player)livingEntity) || enderMan.isAngryAt(livingEntity);
+                return (enderMan.isLookingAtMe((Player)livingEntity) || enderMan.isAngryAt(livingEntity)) && !enderMan.hasIndirectPassenger(livingEntity);
             };
             this.startAggroTargetConditions = TargetingConditions.forCombat().range(this.getFollowDistance()).selector(this.isAngerInducing);
         }
@@ -550,7 +552,17 @@ public class EnderMan extends Monster implements NeutralMob {
                     return true;
                 }
             } else {
-                return this.target != null && this.continueAggroTargetConditions.test(this.enderman, this.target) ? true : super.canContinueToUse();
+                if (this.target != null) {
+                    if (this.enderman.hasIndirectPassenger(this.target)) {
+                        return false;
+                    }
+
+                    if (this.continueAggroTargetConditions.test(this.enderman, this.target)) {
+                        return true;
+                    }
+                }
+
+                return super.canContinueToUse();
             }
         }
 

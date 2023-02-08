@@ -400,7 +400,7 @@ public abstract class AbstractContainerMenu {
                             }
 
                             m -= itemStack4.getCount() - n;
-                            slot2.set(itemStack4);
+                            slot2.setByPlayer(itemStack4);
                         }
                     }
                 }
@@ -465,7 +465,7 @@ public abstract class AbstractContainerMenu {
                                     this.setCarried(slot4.safeInsert(itemStack7, x));
                                 } else if (itemStack7.getCount() <= slot4.getMaxStackSize(itemStack7)) {
                                     this.setCarried(itemStack6);
-                                    slot4.set(itemStack7);
+                                    slot4.setByPlayer(itemStack7);
                                 }
                             } else if (ItemStack.isSameItemSameTags(itemStack6, itemStack7)) {
                                 Optional<ItemStack> optional2 = slot4.tryRemove(itemStack6.getCount(), itemStack7.getMaxStackSize() - itemStack7.getCount(), player);
@@ -491,30 +491,30 @@ public abstract class AbstractContainerMenu {
                             if (slot5.mayPickup(player)) {
                                 inventory.setItem(j, itemStack6);
                                 slot5.onSwapCraft(itemStack6.getCount());
-                                slot5.set(ItemStack.EMPTY);
+                                slot5.setByPlayer(ItemStack.EMPTY);
                                 slot5.onTake(player, itemStack6);
                             }
                         } else if (itemStack6.isEmpty()) {
                             if (slot5.mayPlace(itemStack2)) {
                                 w = slot5.getMaxStackSize(itemStack2);
                                 if (itemStack2.getCount() > w) {
-                                    slot5.set(itemStack2.split(w));
+                                    slot5.setByPlayer(itemStack2.split(w));
                                 } else {
                                     inventory.setItem(j, ItemStack.EMPTY);
-                                    slot5.set(itemStack2);
+                                    slot5.setByPlayer(itemStack2);
                                 }
                             }
                         } else if (slot5.mayPickup(player) && slot5.mayPlace(itemStack2)) {
                             w = slot5.getMaxStackSize(itemStack2);
                             if (itemStack2.getCount() > w) {
-                                slot5.set(itemStack2.split(w));
+                                slot5.setByPlayer(itemStack2.split(w));
                                 slot5.onTake(player, itemStack6);
                                 if (!inventory.add(itemStack6)) {
                                     player.drop(itemStack6, true);
                                 }
                             } else {
                                 inventory.setItem(j, itemStack6);
-                                slot5.set(itemStack2);
+                                slot5.setByPlayer(itemStack2);
                                 slot5.onTake(player, itemStack6);
                             }
                         }
@@ -628,7 +628,7 @@ public abstract class AbstractContainerMenu {
 
     public void initializeContents(int i, List<ItemStack> list, ItemStack itemStack) {
         for(int j = 0; j < list.size(); ++j) {
-            this.getSlot(j).initialize((ItemStack)list.get(j));
+            this.getSlot(j).set((ItemStack)list.get(j));
         }
 
         this.carried = itemStack;
@@ -705,9 +705,9 @@ public abstract class AbstractContainerMenu {
                 itemStack2 = slot2.getItem();
                 if (itemStack2.isEmpty() && slot2.mayPlace(itemStack)) {
                     if (itemStack.getCount() > slot2.getMaxStackSize()) {
-                        slot2.set(itemStack.split(slot2.getMaxStackSize()));
+                        slot2.setByPlayer(itemStack.split(slot2.getMaxStackSize()));
                     } else {
-                        slot2.set(itemStack.split(itemStack.getCount()));
+                        slot2.setByPlayer(itemStack.split(itemStack.getCount()));
                     }
 
                     slot2.setChanged();

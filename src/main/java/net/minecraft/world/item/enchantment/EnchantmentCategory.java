@@ -5,12 +5,12 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.DiggerItem;
+import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.item.Vanishable;
-import net.minecraft.world.item.Wearable;
 import net.minecraft.world.level.block.Block;
 
 public enum EnchantmentCategory {
@@ -21,22 +21,58 @@ public enum EnchantmentCategory {
     },
     ARMOR_FEET {
         public boolean canEnchant(Item item) {
-            return item instanceof ArmorItem && ((ArmorItem)item).getSlot() == EquipmentSlot.FEET;
+            boolean var10000;
+            if (item instanceof ArmorItem armorItem) {
+                if (armorItem.getEquipmentSlot() == EquipmentSlot.FEET) {
+                    var10000 = true;
+                    return var10000;
+                }
+            }
+
+            var10000 = false;
+            return var10000;
         }
     },
     ARMOR_LEGS {
         public boolean canEnchant(Item item) {
-            return item instanceof ArmorItem && ((ArmorItem)item).getSlot() == EquipmentSlot.LEGS;
+            boolean var10000;
+            if (item instanceof ArmorItem armorItem) {
+                if (armorItem.getEquipmentSlot() == EquipmentSlot.LEGS) {
+                    var10000 = true;
+                    return var10000;
+                }
+            }
+
+            var10000 = false;
+            return var10000;
         }
     },
     ARMOR_CHEST {
         public boolean canEnchant(Item item) {
-            return item instanceof ArmorItem && ((ArmorItem)item).getSlot() == EquipmentSlot.CHEST;
+            boolean var10000;
+            if (item instanceof ArmorItem armorItem) {
+                if (armorItem.getEquipmentSlot() == EquipmentSlot.CHEST) {
+                    var10000 = true;
+                    return var10000;
+                }
+            }
+
+            var10000 = false;
+            return var10000;
         }
     },
     ARMOR_HEAD {
         public boolean canEnchant(Item item) {
-            return item instanceof ArmorItem && ((ArmorItem)item).getSlot() == EquipmentSlot.HEAD;
+            boolean var10000;
+            if (item instanceof ArmorItem armorItem) {
+                if (armorItem.getEquipmentSlot() == EquipmentSlot.HEAD) {
+                    var10000 = true;
+                    return var10000;
+                }
+            }
+
+            var10000 = false;
+            return var10000;
         }
     },
     WEAPON {
@@ -71,7 +107,7 @@ public enum EnchantmentCategory {
     },
     WEARABLE {
         public boolean canEnchant(Item item) {
-            return item instanceof Wearable || Block.byItem(item) instanceof Wearable;
+            return item instanceof Equipable || Block.byItem(item) instanceof Equipable;
         }
     },
     CROSSBOW {

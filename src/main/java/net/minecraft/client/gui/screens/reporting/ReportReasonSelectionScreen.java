@@ -6,6 +6,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Optionull;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
@@ -51,7 +52,7 @@ public class ReportReasonSelectionScreen extends Screen {
         ReportReason var10000 = this.currentlySelectedReason;
         ReasonSelectionList var10001 = this.reasonSelectionList;
         Objects.requireNonNull(var10001);
-        ReasonSelectionList.Entry entry = (ReasonSelectionList.Entry)Util.mapNullable(var10000, var10001::findEntry);
+        ReasonSelectionList.Entry entry = (ReasonSelectionList.Entry)Optionull.map(var10000, var10001::findEntry);
         this.reasonSelectionList.setSelected(entry);
         int i = this.width / 2 - 150 - 5;
         this.addRenderableWidget(Button.builder(READ_INFO_LABEL, (button) -> {

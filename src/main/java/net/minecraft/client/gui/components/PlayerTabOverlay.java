@@ -16,7 +16,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
+import net.minecraft.Optionull;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
@@ -43,7 +43,7 @@ public class PlayerTabOverlay extends GuiComponent {
     private static final Comparator<PlayerInfo> PLAYER_COMPARATOR = Comparator.comparingInt((playerInfo) -> {
         return playerInfo.getGameMode() == GameType.SPECTATOR ? 1 : 0;
     }).thenComparing((playerInfo) -> {
-        return (String)Util.mapNullable(playerInfo.getTeam(), PlayerTeam::getName, "");
+        return (String)Optionull.mapOrDefault(playerInfo.getTeam(), PlayerTeam::getName, "");
     }).thenComparing((playerInfo) -> {
         return playerInfo.getProfile().getName();
     }, String::compareToIgnoreCase);

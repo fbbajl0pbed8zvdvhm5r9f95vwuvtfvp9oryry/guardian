@@ -13,7 +13,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
+import net.minecraft.Optionull;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineEditBox;
@@ -101,7 +101,7 @@ public class ChatReportScreen extends Screen {
                 this.onReportChanged();
             }));
         }).bounds(this.contentLeft(), this.selectChatTop(), 280, 20).build());
-        Component component3 = (Component)Util.mapNullable(reportReason, ReportReason::title, SELECT_REASON);
+        Component component3 = (Component)Optionull.mapOrDefault(reportReason, ReportReason::title, SELECT_REASON);
         this.addRenderableWidget(Button.builder(component3, (button) -> {
             this.minecraft.setScreen(new ReportReasonSelectionScreen(this, this.reportBuilder.reason(), (reportReason) -> {
                 this.reportBuilder.setReason(reportReason);
@@ -127,7 +127,7 @@ public class ChatReportScreen extends Screen {
     private void onReportChanged() {
         this.cannotBuildReason = this.reportBuilder.checkBuildable();
         this.sendButton.active = this.cannotBuildReason == null;
-        this.sendButton.setTooltip((Tooltip)Util.mapNullable(this.cannotBuildReason, (cannotBuildReason) -> {
+        this.sendButton.setTooltip((Tooltip)Optionull.map(this.cannotBuildReason, (cannotBuildReason) -> {
             return Tooltip.create(cannotBuildReason.message());
         }));
     }

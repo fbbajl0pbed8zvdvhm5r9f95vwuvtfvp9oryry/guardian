@@ -2,50 +2,104 @@ package net.minecraft.client.gui.components;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Objects;
+import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.SingleKeyCache;
 
 @Environment(EnvType.CLIENT)
-public class MultiLineTextWidget extends AbstractWidget {
-    private final MultiLineLabel multiLineLabel;
-    private final int lineHeight;
-    private final boolean centered;
+public class MultiLineTextWidget extends AbstractStringWidget {
+    private OptionalInt maxWidth;
+    private OptionalInt maxRows;
+    private final SingleKeyCache<CacheKey, MultiLineLabel> cache;
+    private boolean centered;
 
-    protected MultiLineTextWidget(MultiLineLabel multiLineLabel, Font font, Component component, boolean bl) {
-        int var10003 = multiLineLabel.getWidth();
-        int var10004 = multiLineLabel.getLineCount();
-        Objects.requireNonNull(font);
-        super(0, 0, var10003, var10004 * 9, component);
-        this.multiLineLabel = multiLineLabel;
-        Objects.requireNonNull(font);
-        this.lineHeight = 9;
-        this.centered = bl;
+    public MultiLineTextWidget(Component component, Font font) {
+        this(0, 0, component, font);
+    }
+
+    public MultiLineTextWidget(int i, int j, Component component, Font font) {
+        super(i, j, 0, 0, component, font);
+        this.maxWidth = OptionalInt.empty();
+        this.maxRows = OptionalInt.empty();
+        this.centered = false;
+        this.cache = Util.singleKeyCache((cacheKey) -> {
+            return cacheKey.maxRows.isPresent() ? MultiLineLabel.create(font, cacheKey.message, cacheKey.maxWidth, cacheKey.maxRows.getAsInt()) : MultiLineLabel.create(font, cacheKey.message, cacheKey.maxWidth);
+        });
         this.active = false;
     }
 
-    public static MultiLineTextWidget createCentered(int i, Font font, Component component) {
-        MultiLineLabel multiLineLabel = MultiLineLabel.create(font, component, i);
-        return new MultiLineTextWidget(multiLineLabel, font, component, true);
+    public MultiLineTextWidget setColor(int i) {
+        super.setColor(i);
+        return this;
     }
 
-    public static MultiLineTextWidget create(int i, Font font, Component component) {
-        MultiLineLabel multiLineLabel = MultiLineLabel.create(font, component, i);
-        return new MultiLineTextWidget(multiLineLabel, font, component, false);
+    public MultiLineTextWidget setMaxWidth(int i) {
+        this.maxWidth = OptionalInt.of(i);
+        return this;
     }
 
-    protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
+    public MultiLineTextWidget setMaxRows(int i) {
+        this.maxRows = OptionalInt.of(i);
+        return this;
+    }
+
+    public MultiLineTextWidget setCentered(boolean bl) {
+        this.centered = bl;
+        return this;
+    }
+
+    public int getWidth() {
+        return ((MultiLineLabel)this.cache.getValue(this.getFreshCacheKey())).getWidth();
+    }
+
+    public int getHeight() {
+        int var10000 = ((MultiLineLabel)this.cache.getValue(this.getFreshCacheKey())).getLineCount();
+        Objects.requireNonNull(this.getFont());
+        return var10000 * 9;
     }
 
     public void renderWidget(PoseStack poseStack, int i, int j, float f) {
+        MultiLineLabel multiLineLabel = (MultiLineLabel)this.cache.getValue(this.getFreshCacheKey());
+        int k = this.getX();
+        int l = this.getY();
+        Objects.requireNonNull(this.getFont());
+        int m = 9;
+        int n = this.getColor();
         if (this.centered) {
-            this.multiLineLabel.renderCentered(poseStack, this.getX() + this.getWidth() / 2, this.getY(), this.lineHeight, 16777215);
+            multiLineLabel.renderCentered(poseStack, k + this.getWidth() / 2, l, m, n);
         } else {
-            this.multiLineLabel.renderLeftAligned(poseStack, this.getX(), this.getY(), this.lineHeight, 16777215);
+            multiLineLabel.renderLeftAligned(poseStack, k, l, m, n);
         }
 
+    }
+
+    private CacheKey getFreshCacheKey() {
+        return new CacheKey(this.getMessage(), this.maxWidth.orElse(Integer.MAX_VALUE), this.maxRows);
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static record CacheKey(Component message, int maxWidth, OptionalInt maxRows) {
+        CacheKey(Component component, int i, OptionalInt optionalInt) {
+            this.message = component;
+            this.maxWidth = i;
+            this.maxRows = optionalInt;
+        }
+
+        public Component message() {
+            return this.message;
+        }
+
+        public int maxWidth() {
+            return this.maxWidth;
+        }
+
+        public OptionalInt maxRows() {
+            return this.maxRows;
+        }
     }
 }
 

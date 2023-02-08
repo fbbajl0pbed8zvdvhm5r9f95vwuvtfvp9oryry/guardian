@@ -127,7 +127,6 @@ public class Options {
     private final OptionInstance<HumanoidArm> mainHand;
     public int overrideWidth;
     public int overrideHeight;
-    public boolean heldItemTooltips;
     private final OptionInstance<Double> chatScale;
     private final OptionInstance<Double> chatWidth;
     private final OptionInstance<Double> chatHeightUnfocused;
@@ -229,6 +228,8 @@ public class Options {
     private final OptionInstance<Double> glintSpeed;
     private static final Component ACCESSIBILITY_TOOLTIP_GLINT_STRENGTH;
     private final OptionInstance<Double> glintStrength;
+    private static final Component ACCESSIBILITY_TOOLTIP_DAMAGE_TILT_STRENGTH;
+    private final OptionInstance<Double> damageTiltStrength;
     private final OptionInstance<Double> gamma;
     private final OptionInstance<Integer> guiScale;
     private final OptionInstance<ParticleStatus> particles;
@@ -502,6 +503,10 @@ public class Options {
         return this.glintStrength;
     }
 
+    public OptionInstance<Double> damageTiltStrength() {
+        return this.damageTiltStrength;
+    }
+
     public OptionInstance<Double> gamma() {
         return this.gamma;
     }
@@ -675,7 +680,6 @@ public class Options {
         })), HumanoidArm.RIGHT, (humanoidArm) -> {
             this.broadcastOptions();
         });
-        this.heldItemTooltips = true;
         this.chatScale = new OptionInstance("options.chat.scale", OptionInstance.noTooltip(), (component, double_) -> {
             return (Component)(double_ == 0.0 ? CommonComponents.optionStatus(component, false) : percentValueLabel(component, double_));
         }, OptionInstance.UnitDouble.INSTANCE, 1.0, (double_) -> {
@@ -894,6 +898,10 @@ public class Options {
         this.glintStrength = new OptionInstance("options.glintStrength", OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_GLINT_STRENGTH), (component, double_) -> {
             return double_ == 0.0 ? genericValueLabel(component, CommonComponents.OPTION_OFF) : percentValueLabel(component, double_);
         }, OptionInstance.UnitDouble.INSTANCE, 1.0, RenderSystem::setShaderGlintAlpha);
+        this.damageTiltStrength = new OptionInstance("options.damageTiltStrength", OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_DAMAGE_TILT_STRENGTH), (component, double_) -> {
+            return double_ == 0.0 ? genericValueLabel(component, CommonComponents.OPTION_OFF) : percentValueLabel(component, double_);
+        }, OptionInstance.UnitDouble.INSTANCE, 1.0, (double_) -> {
+        });
         this.gamma = new OptionInstance("options.gamma", OptionInstance.noTooltip(), (component, double_) -> {
             int i = (int)(double_ * 100.0);
             if (i == 0) {
@@ -1000,6 +1008,7 @@ public class Options {
         fieldAccess.process("darknessEffectScale", this.darknessEffectScale);
         fieldAccess.process("glintSpeed", this.glintSpeed);
         fieldAccess.process("glintStrength", this.glintStrength);
+        fieldAccess.process("damageTiltStrength", this.damageTiltStrength);
         fieldAccess.process("gamma", this.gamma);
         fieldAccess.process("renderDistance", this.renderDistance);
         fieldAccess.process("simulationDistance", this.simulationDistance);
@@ -1035,7 +1044,6 @@ public class Options {
         this.pauseOnLostFocus = fieldAccess.process("pauseOnLostFocus", this.pauseOnLostFocus);
         this.overrideWidth = fieldAccess.process("overrideWidth", this.overrideWidth);
         this.overrideHeight = fieldAccess.process("overrideHeight", this.overrideHeight);
-        this.heldItemTooltips = fieldAccess.process("heldItemTooltips", this.heldItemTooltips);
         fieldAccess.process("chatHeightFocused", this.chatHeightFocused);
         fieldAccess.process("chatDelay", this.chatDelay);
         fieldAccess.process("chatHeightUnfocused", this.chatHeightUnfocused);
@@ -1460,6 +1468,7 @@ public class Options {
         ACCESSIBILITY_TOOLTIP_DARKNESS_EFFECT = Component.translatable("options.darknessEffectScale.tooltip");
         ACCESSIBILITY_TOOLTIP_GLINT_SPEED = Component.translatable("options.glintSpeed.tooltip");
         ACCESSIBILITY_TOOLTIP_GLINT_STRENGTH = Component.translatable("options.glintStrength.tooltip");
+        ACCESSIBILITY_TOOLTIP_DAMAGE_TILT_STRENGTH = Component.translatable("options.damageTiltStrength.tooltip");
     }
 
     @Environment(EnvType.CLIENT)

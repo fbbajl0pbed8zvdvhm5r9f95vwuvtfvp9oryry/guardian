@@ -11,6 +11,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -132,7 +133,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     void onBookItemRemove() {
         this.page = 0;
         this.pageCount = 0;
-        LecternBlock.resetBookState(this.getLevel(), this.getBlockPos(), this.getBlockState(), false);
+        LecternBlock.resetBookState((Entity)null, this.getLevel(), this.getBlockPos(), this.getBlockState(), false);
     }
 
     public void setBook(ItemStack itemStack, @Nullable Player player) {

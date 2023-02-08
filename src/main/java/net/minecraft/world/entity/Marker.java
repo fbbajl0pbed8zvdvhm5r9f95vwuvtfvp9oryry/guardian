@@ -37,9 +37,12 @@ public class Marker extends Entity {
         return false;
     }
 
-    protected boolean addPassenger(Entity entity) {
-        entity.stopRiding();
+    protected boolean couldAcceptPassenger() {
         return false;
+    }
+
+    protected void addPassenger(Entity entity) {
+        throw new IllegalStateException("Should never addPassenger without checking couldAcceptPassenger()");
     }
 
     public PushReaction getPistonPushReaction() {

@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.debug;
 
 import com.google.common.collect.ImmutableMap;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
 import java.util.Map;
@@ -48,10 +47,6 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         if (this.data != null) {
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.lineWidth(2.0F);
-            RenderSystem.depthMask(false);
             Map<ChunkPos, String> map = (Map)this.data.serverData.getNow((Object)null);
             double h = this.minecraft.gameRenderer.getMainCamera().getPosition().y * 0.85;
             Iterator var14 = this.data.clientData.entrySet().iterator();
@@ -71,13 +66,10 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
                 for(int var22 = 0; var22 < var21; ++var22) {
                     String string2 = var20[var22];
-                    DebugRenderer.renderFloatingText(string2, (double)SectionPos.sectionToBlockCoord(chunkPos.x, 8), h + (double)i, (double)SectionPos.sectionToBlockCoord(chunkPos.z, 8), -1, 0.15F);
+                    DebugRenderer.renderFloatingText(poseStack, multiBufferSource, string2, (double)SectionPos.sectionToBlockCoord(chunkPos.x, 8), h + (double)i, (double)SectionPos.sectionToBlockCoord(chunkPos.z, 8), -1, 0.15F, true, 0.0F, true);
                     i -= 2;
                 }
             }
-
-            RenderSystem.depthMask(true);
-            RenderSystem.disableBlend();
         }
 
     }

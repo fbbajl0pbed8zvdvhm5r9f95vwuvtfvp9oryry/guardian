@@ -24,6 +24,8 @@ import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
 import com.mojang.serialization.codecs.PrimitiveCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.floats.FloatArrayList;
+import it.unimi.dsi.fastutil.floats.FloatList;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
@@ -50,12 +52,19 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.joml.AxisAngle4f;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public class ExtraCodecs {
     public static final Codec<JsonElement> JSON;
     public static final Codec<Component> COMPONENT;
     public static final Codec<Vector3f> VECTOR3F;
+    public static final Codec<Quaternionf> QUATERNIONF_COMPONENTS;
+    public static final Codec<AxisAngle4f> AXISANGLE4F;
+    public static final Codec<Quaternionf> QUATERNIONF;
+    public static Codec<Matrix4f> MATRIX4F;
     public static final Codec<Integer> NON_NEGATIVE_INT;
     public static final Codec<Integer> POSITIVE_INT;
     public static final Codec<Float> POSITIVE_FLOAT;
@@ -194,6 +203,12 @@ public class ExtraCodecs {
     private static Codec<Integer> intRangeWithMessage(int i, int j, Function<Integer, String> function) {
         return validate(Codec.INT, (integer) -> {
             return integer.compareTo(i) >= 0 && integer.compareTo(j) <= 0 ? DataResult.success(integer) : DataResult.error((String)function.apply(integer));
+        });
+    }
+
+    public static Codec<Integer> intRange(int i, int j) {
+        return intRangeWithMessage(i, j, (integer) -> {
+            return "Value must be within range [" + i + ";" + j + "]: " + integer;
         });
     }
 
@@ -336,7 +351,47 @@ public class ExtraCodecs {
                 return new Vector3f((Float)listx.get(0), (Float)listx.get(1), (Float)listx.get(2));
             });
         }, (vector3f) -> {
-            return ImmutableList.of(vector3f.x(), vector3f.y(), vector3f.z());
+            return List.of(vector3f.x(), vector3f.y(), vector3f.z());
+        });
+        QUATERNIONF_COMPONENTS = Codec.FLOAT.listOf().comapFlatMap((list) -> {
+            return Util.fixedSize((List)list, 4).map((listx) -> {
+                return new Quaternionf((Float)listx.get(0), (Float)listx.get(1), (Float)listx.get(2), (Float)listx.get(3));
+            });
+        }, (quaternionf) -> {
+            return List.of(quaternionf.x, quaternionf.y, quaternionf.z, quaternionf.w);
+        });
+        AXISANGLE4F = RecordCodecBuilder.create((instance) -> {
+            return instance.group(Codec.FLOAT.fieldOf("angle").forGetter((axisAngle4f) -> {
+                return axisAngle4f.angle;
+            }), VECTOR3F.fieldOf("axis").forGetter((axisAngle4f) -> {
+                return new Vector3f(axisAngle4f.x, axisAngle4f.y, axisAngle4f.z);
+            })).apply(instance, (BiFunction)(AxisAngle4f::new));
+        });
+        QUATERNIONF = Codec.either(QUATERNIONF_COMPONENTS, AXISANGLE4F.xmap(Quaternionf::new, AxisAngle4f::new)).xmap((either) -> {
+            return (Quaternionf)either.map((quaternionf) -> {
+                return quaternionf;
+            }, (quaternionf) -> {
+                return quaternionf;
+            });
+        }, Either::left);
+        MATRIX4F = Codec.FLOAT.listOf().comapFlatMap((list) -> {
+            return Util.fixedSize((List)list, 16).map((listx) -> {
+                Matrix4f matrix4f = new Matrix4f();
+
+                for(int i = 0; i < listx.size(); ++i) {
+                    matrix4f.setRowColumn(i >> 2, i & 3, (Float)listx.get(i));
+                }
+
+                return matrix4f.determineProperties();
+            });
+        }, (matrix4f) -> {
+            FloatList floatList = new FloatArrayList(16);
+
+            for(int i = 0; i < 16; ++i) {
+                floatList.add(matrix4f.getRowColumn(i >> 2, i & 3));
+            }
+
+            return floatList;
         });
         NON_NEGATIVE_INT = intRangeWithMessage(0, Integer.MAX_VALUE, (integer) -> {
             return "Value must be non-negative: " + integer;

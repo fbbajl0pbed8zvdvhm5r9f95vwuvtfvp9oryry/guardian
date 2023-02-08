@@ -17,6 +17,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
@@ -24,6 +25,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.MutableComponent;
 import org.apache.commons.lang3.ArrayUtils;
 
 @Environment(EnvType.CLIENT)
@@ -57,6 +59,15 @@ public class KeyBindsList extends ContainerObjectSelectionList<Entry> {
             this.addEntry(new KeyEntry(keyMapping, component));
         }
 
+    }
+
+    public void resetMappingAndUpdateButtons() {
+        KeyMapping.resetMapping();
+        this.refreshEntries();
+    }
+
+    public void refreshEntries() {
+        this.children().forEach(Entry::refreshEntry);
     }
 
     protected int getScrollbarPosition() {
@@ -107,7 +118,7 @@ public class KeyBindsList extends ContainerObjectSelectionList<Entry> {
             });
         }
 
-        void onMappingChanged() {
+        protected void refreshEntry() {
         }
     }
 
@@ -117,27 +128,27 @@ public class KeyBindsList extends ContainerObjectSelectionList<Entry> {
         private final Component name;
         private final Button changeButton;
         private final Button resetButton;
+        private boolean hasCollision = false;
 
         KeyEntry(KeyMapping keyMapping, Component component) {
             this.key = keyMapping;
             this.name = component;
             this.changeButton = Button.builder(component, (button) -> {
                 KeyBindsList.this.keyBindsScreen.selectedKey = keyMapping;
+                KeyBindsList.this.resetMappingAndUpdateButtons();
             }).bounds(0, 0, 75, 20).createNarration((supplier) -> {
                 return keyMapping.isUnbound() ? Component.translatable("narrator.controls.unbound", component) : Component.translatable("narrator.controls.bound", component, supplier.get());
             }).build();
             this.resetButton = Button.builder(Component.translatable("controls.reset"), (button) -> {
                 KeyBindsList.this.minecraft.options.setKey(keyMapping, keyMapping.getDefaultKey());
-                KeyMapping.resetMapping();
-                this.onMappingChanged();
+                KeyBindsList.this.resetMappingAndUpdateButtons();
             }).bounds(0, 0, 50, 20).createNarration((supplier) -> {
                 return Component.translatable("narrator.controls.reset", component);
             }).build();
-            this.onMappingChanged();
+            this.refreshEntry();
         }
 
         public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            boolean bl2 = KeyBindsList.this.keyBindsScreen.selectedKey == this.key;
             Font var10000 = KeyBindsList.this.minecraft.font;
             Component var10002 = this.name;
             float var10003 = (float)(k + 90 - KeyBindsList.this.maxNameWidth);
@@ -149,31 +160,9 @@ public class KeyBindsList extends ContainerObjectSelectionList<Entry> {
             this.resetButton.render(poseStack, n, o, f);
             this.changeButton.setX(k + 105);
             this.changeButton.setY(j);
-            this.changeButton.setMessage(this.key.getTranslatedKeyMessage());
-            boolean bl3 = false;
-            int q;
-            if (!this.key.isUnbound()) {
-                KeyMapping[] var13 = KeyBindsList.this.minecraft.options.keyMappings;
-                q = var13.length;
-
-                for(int var15 = 0; var15 < q; ++var15) {
-                    KeyMapping keyMapping = var13[var15];
-                    if (keyMapping != this.key && this.key.same(keyMapping)) {
-                        bl3 = true;
-                        break;
-                    }
-                }
-            }
-
-            if (bl2) {
-                this.changeButton.setMessage(Component.literal("> ").append((Component)this.changeButton.getMessage().copy().withStyle(ChatFormatting.WHITE, ChatFormatting.UNDERLINE)).append(" <").withStyle(ChatFormatting.YELLOW));
-            } else if (bl3) {
-                this.changeButton.setMessage(Component.literal("[ ").append((Component)this.changeButton.getMessage().copy().withStyle(ChatFormatting.WHITE)).append(" ]").withStyle(ChatFormatting.RED));
-            }
-
-            if (bl3) {
+            if (this.hasCollision) {
                 int p = true;
-                q = this.changeButton.getX() - 6;
+                int q = this.changeButton.getX() - 6;
                 GuiComponent.fill(poseStack, q, j + 2, q + 3, j + m + 2, ChatFormatting.RED.getColor() | -16777216);
             }
 
@@ -200,14 +189,45 @@ public class KeyBindsList extends ContainerObjectSelectionList<Entry> {
             return this.changeButton.mouseReleased(d, e, i) || this.resetButton.mouseReleased(d, e, i);
         }
 
-        void onMappingChanged() {
+        protected void refreshEntry() {
+            this.changeButton.setMessage(this.key.getTranslatedKeyMessage());
             this.resetButton.active = !this.key.isDefault();
+            this.hasCollision = false;
+            MutableComponent mutableComponent = Component.empty();
+            if (!this.key.isUnbound()) {
+                KeyMapping[] var2 = KeyBindsList.this.minecraft.options.keyMappings;
+                int var3 = var2.length;
+
+                for(int var4 = 0; var4 < var3; ++var4) {
+                    KeyMapping keyMapping = var2[var4];
+                    if (keyMapping != this.key && this.key.same(keyMapping)) {
+                        if (this.hasCollision) {
+                            mutableComponent.append(", ");
+                        }
+
+                        this.hasCollision = true;
+                        mutableComponent.append((Component)Component.translatable(keyMapping.getName()));
+                    }
+                }
+            }
+
+            if (this.hasCollision) {
+                this.changeButton.setMessage(Component.literal("[ ").append((Component)this.changeButton.getMessage().copy().withStyle(ChatFormatting.WHITE)).append(" ]").withStyle(ChatFormatting.RED));
+                this.changeButton.setTooltip(Tooltip.create(Component.translatable("controls.keybinds.duplicateKeybinds", mutableComponent)));
+            } else {
+                this.changeButton.setTooltip((Tooltip)null);
+            }
+
+            if (KeyBindsList.this.keyBindsScreen.selectedKey == this.key) {
+                this.changeButton.setMessage(Component.literal("> ").append((Component)this.changeButton.getMessage().copy().withStyle(ChatFormatting.WHITE, ChatFormatting.UNDERLINE)).append(" <").withStyle(ChatFormatting.YELLOW));
+            }
+
         }
     }
 
     @Environment(EnvType.CLIENT)
     public abstract static class Entry extends ContainerObjectSelectionList.Entry<Entry> {
-        abstract void onMappingChanged();
+        abstract void refreshEntry();
     }
 }
 

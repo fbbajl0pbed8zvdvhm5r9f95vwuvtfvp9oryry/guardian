@@ -182,7 +182,7 @@ public class IronGolem extends AbstractGolem implements NeutralMob {
         this.level.broadcastEntityEvent(this, (byte)4);
         float f = this.getAttackDamage();
         float g = (int)f > 0 ? f / 2.0F + (float)this.random.nextInt((int)f) : f;
-        boolean bl = entity.hurt(DamageSource.mobAttack(this), g);
+        boolean bl = entity.hurt(this.damageSources().mobAttack(this), g);
         if (bl) {
             double var10000;
             if (entity instanceof LivingEntity) {

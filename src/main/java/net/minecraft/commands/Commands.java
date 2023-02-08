@@ -48,6 +48,7 @@ import net.minecraft.server.commands.BanPlayerCommands;
 import net.minecraft.server.commands.BossBarCommands;
 import net.minecraft.server.commands.ClearInventoryCommands;
 import net.minecraft.server.commands.CloneCommands;
+import net.minecraft.server.commands.DamageCommand;
 import net.minecraft.server.commands.DataPackCommand;
 import net.minecraft.server.commands.DeOpCommands;
 import net.minecraft.server.commands.DebugCommand;
@@ -135,6 +136,7 @@ public class Commands {
         BossBarCommands.register(this.dispatcher);
         ClearInventoryCommands.register(this.dispatcher, commandBuildContext);
         CloneCommands.register(this.dispatcher, commandBuildContext);
+        DamageCommand.register(this.dispatcher, commandBuildContext);
         DataCommands.register(this.dispatcher);
         DataPackCommand.register(this.dispatcher);
         DebugCommand.register(this.dispatcher);
@@ -238,7 +240,6 @@ public class Commands {
             return "/" + string;
         });
 
-        byte var19;
         try {
             byte var18;
             try {
@@ -272,32 +273,30 @@ public class Commands {
                 var18 = 0;
                 return var18;
             } catch (Exception var15) {
-            }
+                MutableComponent mutableComponent2 = Component.literal(var15.getMessage() == null ? var15.getClass().getName() : var15.getMessage());
+                if (LOGGER.isDebugEnabled()) {
+                    LOGGER.error((String)"Command exception: /{}", (Object)string, (Object)var15);
+                    StackTraceElement[] stackTraceElements = var15.getStackTrace();
 
-            MutableComponent mutableComponent2 = Component.literal(var15.getMessage() == null ? var15.getClass().getName() : var15.getMessage());
-            if (LOGGER.isDebugEnabled()) {
-                LOGGER.error((String)"Command exception: /{}", (Object)string, (Object)var15);
-                StackTraceElement[] stackTraceElements = var15.getStackTrace();
-
-                for(int j = 0; j < Math.min(stackTraceElements.length, 3); ++j) {
-                    mutableComponent2.append("\n\n").append(stackTraceElements[j].getMethodName()).append("\n ").append(stackTraceElements[j].getFileName()).append(":").append(String.valueOf(stackTraceElements[j].getLineNumber()));
+                    for(int j = 0; j < Math.min(stackTraceElements.length, 3); ++j) {
+                        mutableComponent2.append("\n\n").append(stackTraceElements[j].getMethodName()).append("\n ").append(stackTraceElements[j].getFileName()).append(":").append(String.valueOf(stackTraceElements[j].getLineNumber()));
+                    }
                 }
-            }
 
-            commandSourceStack.sendFailure(Component.translatable("command.failed").withStyle((style) -> {
-                return style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, mutableComponent2));
-            }));
-            if (SharedConstants.IS_RUNNING_IN_IDE) {
-                commandSourceStack.sendFailure(Component.literal(Util.describeError(var15)));
-                LOGGER.error((String)"'/{}' threw an exception", (Object)string, (Object)var15);
-            }
+                commandSourceStack.sendFailure(Component.translatable("command.failed").withStyle((style) -> {
+                    return style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, mutableComponent2));
+                }));
+                if (SharedConstants.IS_RUNNING_IN_IDE) {
+                    commandSourceStack.sendFailure(Component.literal(Util.describeError(var15)));
+                    LOGGER.error((String)"'/{}' threw an exception", (Object)string, (Object)var15);
+                }
 
-            var19 = 0;
+                byte var19 = 0;
+                return var19;
+            }
         } finally {
             commandSourceStack.getServer().getProfiler().pop();
         }
-
-        return var19;
     }
 
     public void sendCommands(ServerPlayer serverPlayer) {

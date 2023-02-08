@@ -1,45 +1,30 @@
 package net.minecraft.advancements.critereon;
 
+import com.google.common.collect.ImmutableList;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.phys.Vec3;
 
 public class DamageSourcePredicate {
     public static final DamageSourcePredicate ANY = DamageSourcePredicate.Builder.damageType().build();
-    @Nullable
-    private final Boolean isProjectile;
-    @Nullable
-    private final Boolean isExplosion;
-    @Nullable
-    private final Boolean bypassesArmor;
-    @Nullable
-    private final Boolean bypassesInvulnerability;
-    @Nullable
-    private final Boolean bypassesMagic;
-    @Nullable
-    private final Boolean isFire;
-    @Nullable
-    private final Boolean isMagic;
-    @Nullable
-    private final Boolean isLightning;
+    private final List<TagPredicate<DamageType>> tags;
     private final EntityPredicate directEntity;
     private final EntityPredicate sourceEntity;
 
-    public DamageSourcePredicate(@Nullable Boolean boolean_, @Nullable Boolean boolean_2, @Nullable Boolean boolean_3, @Nullable Boolean boolean_4, @Nullable Boolean boolean_5, @Nullable Boolean boolean_6, @Nullable Boolean boolean_7, @Nullable Boolean boolean_8, EntityPredicate entityPredicate, EntityPredicate entityPredicate2) {
-        this.isProjectile = boolean_;
-        this.isExplosion = boolean_2;
-        this.bypassesArmor = boolean_3;
-        this.bypassesInvulnerability = boolean_4;
-        this.bypassesMagic = boolean_5;
-        this.isFire = boolean_6;
-        this.isMagic = boolean_7;
-        this.isLightning = boolean_8;
+    public DamageSourcePredicate(List<TagPredicate<DamageType>> list, EntityPredicate entityPredicate, EntityPredicate entityPredicate2) {
+        this.tags = list;
         this.directEntity = entityPredicate;
         this.sourceEntity = entityPredicate2;
     }
@@ -51,51 +36,53 @@ public class DamageSourcePredicate {
     public boolean matches(ServerLevel serverLevel, Vec3 vec3, DamageSource damageSource) {
         if (this == ANY) {
             return true;
-        } else if (this.isProjectile != null && this.isProjectile != damageSource.isProjectile()) {
-            return false;
-        } else if (this.isExplosion != null && this.isExplosion != damageSource.isExplosion()) {
-            return false;
-        } else if (this.bypassesArmor != null && this.bypassesArmor != damageSource.isBypassArmor()) {
-            return false;
-        } else if (this.bypassesInvulnerability != null && this.bypassesInvulnerability != damageSource.isBypassInvul()) {
-            return false;
-        } else if (this.bypassesMagic != null && this.bypassesMagic != damageSource.isBypassMagic()) {
-            return false;
-        } else if (this.isFire != null && this.isFire != damageSource.isFire()) {
-            return false;
-        } else if (this.isMagic != null && this.isMagic != damageSource.isMagic()) {
-            return false;
-        } else if (this.isLightning != null && this.isLightning != (damageSource == DamageSource.LIGHTNING_BOLT)) {
-            return false;
-        } else if (!this.directEntity.matches(serverLevel, vec3, damageSource.getDirectEntity())) {
-            return false;
         } else {
-            return this.sourceEntity.matches(serverLevel, vec3, damageSource.getEntity());
+            Iterator var4 = this.tags.iterator();
+
+            TagPredicate tagPredicate;
+            do {
+                if (!var4.hasNext()) {
+                    if (!this.directEntity.matches(serverLevel, vec3, damageSource.getDirectEntity())) {
+                        return false;
+                    }
+
+                    if (!this.sourceEntity.matches(serverLevel, vec3, damageSource.getEntity())) {
+                        return false;
+                    }
+
+                    return true;
+                }
+
+                tagPredicate = (TagPredicate)var4.next();
+            } while(tagPredicate.matches(damageSource.typeHolder()));
+
+            return false;
         }
     }
 
     public static DamageSourcePredicate fromJson(@Nullable JsonElement jsonElement) {
         if (jsonElement != null && !jsonElement.isJsonNull()) {
             JsonObject jsonObject = GsonHelper.convertToJsonObject(jsonElement, "damage type");
-            Boolean boolean_ = getOptionalBoolean(jsonObject, "is_projectile");
-            Boolean boolean_2 = getOptionalBoolean(jsonObject, "is_explosion");
-            Boolean boolean_3 = getOptionalBoolean(jsonObject, "bypasses_armor");
-            Boolean boolean_4 = getOptionalBoolean(jsonObject, "bypasses_invulnerability");
-            Boolean boolean_5 = getOptionalBoolean(jsonObject, "bypasses_magic");
-            Boolean boolean_6 = getOptionalBoolean(jsonObject, "is_fire");
-            Boolean boolean_7 = getOptionalBoolean(jsonObject, "is_magic");
-            Boolean boolean_8 = getOptionalBoolean(jsonObject, "is_lightning");
+            JsonArray jsonArray = GsonHelper.getAsJsonArray(jsonObject, "tags", (JsonArray)null);
+            Object list;
+            if (jsonArray != null) {
+                list = new ArrayList(jsonArray.size());
+                Iterator var4 = jsonArray.iterator();
+
+                while(var4.hasNext()) {
+                    JsonElement jsonElement2 = (JsonElement)var4.next();
+                    ((List)list).add(TagPredicate.fromJson(jsonElement2, Registries.DAMAGE_TYPE));
+                }
+            } else {
+                list = List.of();
+            }
+
             EntityPredicate entityPredicate = EntityPredicate.fromJson(jsonObject.get("direct_entity"));
             EntityPredicate entityPredicate2 = EntityPredicate.fromJson(jsonObject.get("source_entity"));
-            return new DamageSourcePredicate(boolean_, boolean_2, boolean_3, boolean_4, boolean_5, boolean_6, boolean_7, boolean_8, entityPredicate, entityPredicate2);
+            return new DamageSourcePredicate((List)list, entityPredicate, entityPredicate2);
         } else {
             return ANY;
         }
-    }
-
-    @Nullable
-    private static Boolean getOptionalBoolean(JsonObject jsonObject, String string) {
-        return jsonObject.has(string) ? GsonHelper.getAsBoolean(jsonObject, string) : null;
     }
 
     public JsonElement serializeToJson() {
@@ -103,44 +90,24 @@ public class DamageSourcePredicate {
             return JsonNull.INSTANCE;
         } else {
             JsonObject jsonObject = new JsonObject();
-            this.addOptionally(jsonObject, "is_projectile", this.isProjectile);
-            this.addOptionally(jsonObject, "is_explosion", this.isExplosion);
-            this.addOptionally(jsonObject, "bypasses_armor", this.bypassesArmor);
-            this.addOptionally(jsonObject, "bypasses_invulnerability", this.bypassesInvulnerability);
-            this.addOptionally(jsonObject, "bypasses_magic", this.bypassesMagic);
-            this.addOptionally(jsonObject, "is_fire", this.isFire);
-            this.addOptionally(jsonObject, "is_magic", this.isMagic);
-            this.addOptionally(jsonObject, "is_lightning", this.isLightning);
+            if (!this.tags.isEmpty()) {
+                JsonArray jsonArray = new JsonArray(this.tags.size());
+
+                for(int i = 0; i < this.tags.size(); ++i) {
+                    jsonArray.add(((TagPredicate)this.tags.get(i)).serializeToJson());
+                }
+
+                jsonObject.add("tags", jsonArray);
+            }
+
             jsonObject.add("direct_entity", this.directEntity.serializeToJson());
             jsonObject.add("source_entity", this.sourceEntity.serializeToJson());
             return jsonObject;
         }
     }
 
-    private void addOptionally(JsonObject jsonObject, String string, @Nullable Boolean boolean_) {
-        if (boolean_ != null) {
-            jsonObject.addProperty(string, boolean_);
-        }
-
-    }
-
     public static class Builder {
-        @Nullable
-        private Boolean isProjectile;
-        @Nullable
-        private Boolean isExplosion;
-        @Nullable
-        private Boolean bypassesArmor;
-        @Nullable
-        private Boolean bypassesInvulnerability;
-        @Nullable
-        private Boolean bypassesMagic;
-        @Nullable
-        private Boolean isFire;
-        @Nullable
-        private Boolean isMagic;
-        @Nullable
-        private Boolean isLightning;
+        private final ImmutableList.Builder<TagPredicate<DamageType>> tags = ImmutableList.builder();
         private EntityPredicate directEntity;
         private EntityPredicate sourceEntity;
 
@@ -153,43 +120,8 @@ public class DamageSourcePredicate {
             return new Builder();
         }
 
-        public Builder isProjectile(Boolean boolean_) {
-            this.isProjectile = boolean_;
-            return this;
-        }
-
-        public Builder isExplosion(Boolean boolean_) {
-            this.isExplosion = boolean_;
-            return this;
-        }
-
-        public Builder bypassesArmor(Boolean boolean_) {
-            this.bypassesArmor = boolean_;
-            return this;
-        }
-
-        public Builder bypassesInvulnerability(Boolean boolean_) {
-            this.bypassesInvulnerability = boolean_;
-            return this;
-        }
-
-        public Builder bypassesMagic(Boolean boolean_) {
-            this.bypassesMagic = boolean_;
-            return this;
-        }
-
-        public Builder isFire(Boolean boolean_) {
-            this.isFire = boolean_;
-            return this;
-        }
-
-        public Builder isMagic(Boolean boolean_) {
-            this.isMagic = boolean_;
-            return this;
-        }
-
-        public Builder isLightning(Boolean boolean_) {
-            this.isLightning = boolean_;
+        public Builder tag(TagPredicate<DamageType> tagPredicate) {
+            this.tags.add((Object)tagPredicate);
             return this;
         }
 
@@ -214,7 +146,7 @@ public class DamageSourcePredicate {
         }
 
         public DamageSourcePredicate build() {
-            return new DamageSourcePredicate(this.isProjectile, this.isExplosion, this.bypassesArmor, this.bypassesInvulnerability, this.bypassesMagic, this.isFire, this.isMagic, this.isLightning, this.directEntity, this.sourceEntity);
+            return new DamageSourcePredicate(this.tags.build(), this.directEntity, this.sourceEntity);
         }
     }
 }

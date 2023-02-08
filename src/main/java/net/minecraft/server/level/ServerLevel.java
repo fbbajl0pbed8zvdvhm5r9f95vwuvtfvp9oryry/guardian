@@ -52,6 +52,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundBlockDestructionPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockEventPacket;
+import net.minecraft.network.protocol.game.ClientboundDamageEventPacket;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
@@ -194,9 +195,10 @@ public class ServerLevel extends Level implements WorldGenLevel {
     private final boolean tickTime;
 
     public ServerLevel(MinecraftServer minecraftServer, Executor executor, LevelStorageSource.LevelStorageAccess levelStorageAccess, ServerLevelData serverLevelData, ResourceKey<Level> resourceKey, LevelStem levelStem, ChunkProgressListener chunkProgressListener, boolean bl, long l, List<CustomSpawner> list, boolean bl2) {
-        Holder var10003 = levelStem.type();
+        RegistryAccess.Frozen var10003 = minecraftServer.registryAccess();
+        Holder var10004 = levelStem.type();
         Objects.requireNonNull(minecraftServer);
-        super(serverLevelData, resourceKey, var10003, minecraftServer::getProfiler, false, bl, l, minecraftServer.getMaxChainedNeighborUpdates());
+        super(serverLevelData, resourceKey, var10003, var10004, minecraftServer::getProfiler, false, bl, l, minecraftServer.getMaxChainedNeighborUpdates());
         this.players = Lists.newArrayList();
         this.entityTickList = new EntityTickList();
         this.blockTicks = new LevelTicks(this::isPositionTickingWithEntitiesLoaded, this.getProfilerSupplier());
@@ -985,6 +987,10 @@ public class ServerLevel extends Level implements WorldGenLevel {
         this.getChunkSource().broadcastAndSend(entity, new ClientboundEntityEventPacket(entity, b));
     }
 
+    public void broadcastDamageEvent(Entity entity, DamageSource damageSource) {
+        this.getChunkSource().broadcastAndSend(entity, new ClientboundDamageEventPacket(entity, damageSource));
+    }
+
     public ServerChunkCache getChunkSource() {
         return this.chunkSource;
     }
@@ -1133,10 +1139,6 @@ public class ServerLevel extends Level implements WorldGenLevel {
         return this.noSave;
     }
 
-    public RegistryAccess registryAccess() {
-        return this.server.registryAccess();
-    }
-
     public DimensionDataStorage getDataStorage() {
         return this.getChunkSource().getDataStorage();
     }
@@ -1280,8 +1282,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer != null) {
                 try {
                     writer.close();
-                } catch (Throwable var16) {
-                    var22.addSuppressed(var16);
+                } catch (Throwable var15) {
+                    var22.addSuppressed(var15);
                 }
             }
 
@@ -1298,16 +1300,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             writer2.write(crashReport.getFriendlyReport());
-        } catch (Throwable var19) {
+        } catch (Throwable var21) {
             if (writer2 != null) {
                 try {
                     writer2.close();
-                } catch (Throwable var12) {
-                    var19.addSuppressed(var12);
+                } catch (Throwable var16) {
+                    var21.addSuppressed(var16);
                 }
             }
 
-            throw var19;
+            throw var21;
         }
 
         if (writer2 != null) {
@@ -1319,16 +1321,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             chunkMap.dumpChunks(writer3);
-        } catch (Throwable var20) {
+        } catch (Throwable var17) {
             if (writer3 != null) {
                 try {
                     writer3.close();
-                } catch (Throwable var14) {
-                    var20.addSuppressed(var14);
+                } catch (Throwable var12) {
+                    var17.addSuppressed(var12);
                 }
             }
 
-            throw var20;
+            throw var17;
         }
 
         if (writer3 != null) {
@@ -1340,16 +1342,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.entityManager.dumpSections(writer4);
-        } catch (Throwable var21) {
+        } catch (Throwable var18) {
             if (writer4 != null) {
                 try {
                     writer4.close();
-                } catch (Throwable var15) {
-                    var21.addSuppressed(var15);
+                } catch (Throwable var11) {
+                    var18.addSuppressed(var11);
                 }
             }
 
-            throw var21;
+            throw var18;
         }
 
         if (writer4 != null) {
@@ -1361,16 +1363,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var17) {
+        } catch (Throwable var20) {
             if (writer5 != null) {
                 try {
                     writer5.close();
-                } catch (Throwable var11) {
-                    var17.addSuppressed(var11);
+                } catch (Throwable var14) {
+                    var20.addSuppressed(var14);
                 }
             }
 
-            throw var17;
+            throw var20;
         }
 
         if (writer5 != null) {
@@ -1382,16 +1384,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var18) {
+        } catch (Throwable var19) {
             if (writer6 != null) {
                 try {
                     writer6.close();
                 } catch (Throwable var13) {
-                    var18.addSuppressed(var13);
+                    var19.addSuppressed(var13);
                 }
             }
 
-            throw var18;
+            throw var19;
         }
 
         if (writer6 != null) {
@@ -1573,11 +1575,17 @@ public class ServerLevel extends Level implements WorldGenLevel {
         }
 
         public void onTickingStart(Entity entity) {
-            ServerLevel.this.entityTickList.add(entity);
+            if (entity.getType().isTicking()) {
+                ServerLevel.this.entityTickList.add(entity);
+            }
+
         }
 
         public void onTickingEnd(Entity entity) {
-            ServerLevel.this.entityTickList.remove(entity);
+            if (entity.getType().isTicking()) {
+                ServerLevel.this.entityTickList.remove(entity);
+            }
+
         }
 
         public void onTrackingStart(Entity entity) {

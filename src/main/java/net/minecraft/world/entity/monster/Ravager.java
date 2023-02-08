@@ -230,7 +230,7 @@ public class Ravager extends Raider {
             for(Iterator var2 = list.iterator(); var2.hasNext(); this.strongKnockback(livingEntity)) {
                 livingEntity = (LivingEntity)var2.next();
                 if (!(livingEntity instanceof AbstractIllager)) {
-                    livingEntity.hurt(DamageSource.mobAttack(this), 6.0F);
+                    livingEntity.hurt(this.damageSources().mobAttack(this), 6.0F);
                 }
             }
 

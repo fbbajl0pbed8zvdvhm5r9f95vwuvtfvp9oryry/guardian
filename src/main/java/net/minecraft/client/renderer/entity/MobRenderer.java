@@ -88,8 +88,8 @@ public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> exten
 
     private static void addVertexPair(VertexConsumer vertexConsumer, Matrix4f matrix4f, float f, float g, float h, int i, int j, int k, int l, float m, float n, float o, float p, int q, boolean bl) {
         float r = (float)q / 24.0F;
-        int s = (int)Mth.lerp(r, (float)i, (float)j);
-        int t = (int)Mth.lerp(r, (float)k, (float)l);
+        int s = Mth.lerp(r, i, j);
+        int t = Mth.lerp(r, k, l);
         int u = LightTexture.pack(s, t);
         float v = q % 2 == (bl ? 1 : 0) ? 0.7F : 1.0F;
         float w = 0.5F * v;

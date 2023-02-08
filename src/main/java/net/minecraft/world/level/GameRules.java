@@ -77,6 +77,7 @@ public class GameRules {
     public static final Key<BooleanValue> RULE_WATER_SOURCE_CONVERSION;
     public static final Key<BooleanValue> RULE_LAVA_SOURCE_CONVERSION;
     public static final Key<BooleanValue> RULE_GLOBAL_SOUND_EVENTS;
+    public static final Key<BooleanValue> RULE_DO_VINES_SPREAD;
     private final Map<Key<?>, Value<?>> rules;
 
     private static <T extends Value<T>> Key<T> register(String string, Category category, Type<T> type) {
@@ -222,6 +223,7 @@ public class GameRules {
         RULE_WATER_SOURCE_CONVERSION = register("waterSourceConversion", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true));
         RULE_LAVA_SOURCE_CONVERSION = register("lavaSourceConversion", GameRules.Category.UPDATES, GameRules.BooleanValue.create(false));
         RULE_GLOBAL_SOUND_EVENTS = register("globalSoundEvents", GameRules.Category.MISC, GameRules.BooleanValue.create(true));
+        RULE_DO_VINES_SPREAD = register("doVinesSpread", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true));
     }
 
     public static final class Key<T extends Value<T>> {

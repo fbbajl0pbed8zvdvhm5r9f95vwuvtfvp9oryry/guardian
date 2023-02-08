@@ -36,6 +36,7 @@ import net.minecraft.world.phys.Vec3;
 public class Painting extends HangingEntity implements VariantHolder<Holder<PaintingVariant>> {
     private static final EntityDataAccessor<Holder<PaintingVariant>> DATA_PAINTING_VARIANT_ID;
     private static final ResourceKey<PaintingVariant> DEFAULT_VARIANT;
+    public static final String VARIANT_TAG = "variant";
 
     private static Holder<PaintingVariant> getDefaultVariant() {
         return BuiltInRegistries.PAINTING_VARIANT.getHolderOrThrow(DEFAULT_VARIANT);
@@ -112,24 +113,30 @@ public class Painting extends HangingEntity implements VariantHolder<Holder<Pain
     }
 
     public void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.putString("variant", ((ResourceKey)this.getVariant().unwrapKey().orElse(DEFAULT_VARIANT)).location().toString());
+        storeVariant(compoundTag, this.getVariant());
         compoundTag.putByte("facing", (byte)this.direction.get2DDataValue());
         super.addAdditionalSaveData(compoundTag);
     }
 
     public void readAdditionalSaveData(CompoundTag compoundTag) {
+        Holder<PaintingVariant> holder = (Holder)loadVariant(compoundTag).orElseGet(Painting::getDefaultVariant);
+        this.setVariant(holder);
+        this.direction = Direction.from2DDataValue(compoundTag.getByte("facing"));
+        super.readAdditionalSaveData(compoundTag);
+        this.setDirection(this.direction);
+    }
+
+    public static void storeVariant(CompoundTag compoundTag, Holder<PaintingVariant> holder) {
+        compoundTag.putString("variant", ((ResourceKey)holder.unwrapKey().orElse(DEFAULT_VARIANT)).location().toString());
+    }
+
+    public static Optional<Holder<PaintingVariant>> loadVariant(CompoundTag compoundTag) {
         Optional var10000 = Optional.ofNullable(ResourceLocation.tryParse(compoundTag.getString("variant"))).map((resourceLocation) -> {
             return ResourceKey.create(Registries.PAINTING_VARIANT, resourceLocation);
         });
         DefaultedRegistry var10001 = BuiltInRegistries.PAINTING_VARIANT;
         Objects.requireNonNull(var10001);
-        Holder<PaintingVariant> holder = (Holder)var10000.flatMap(var10001::getHolder).map((reference) -> {
-            return reference;
-        }).orElseGet(Painting::getDefaultVariant);
-        this.setVariant(holder);
-        this.direction = Direction.from2DDataValue(compoundTag.getByte("facing"));
-        super.readAdditionalSaveData(compoundTag);
-        this.setDirection(this.direction);
+        return var10000.flatMap(var10001::getHolder);
     }
 
     public int getWidth() {

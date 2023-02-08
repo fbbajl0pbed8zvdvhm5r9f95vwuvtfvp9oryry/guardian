@@ -1,18 +1,14 @@
 package net.minecraft.client.renderer.debug;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 
 @Environment(EnvType.CLIENT)
@@ -34,21 +30,15 @@ public class WorldGenAttemptRenderer implements DebugRenderer.SimpleDebugRendere
     }
 
     public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f) {
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuilder();
-        bufferBuilder.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.debugFilledBox());
 
         for(int i = 0; i < this.toRender.size(); ++i) {
             BlockPos blockPos = (BlockPos)this.toRender.get(i);
             Float float_ = (Float)this.scales.get(i);
             float g = float_ / 2.0F;
-            LevelRenderer.addChainedFilledBoxVertices(bufferBuilder, (double)((float)blockPos.getX() + 0.5F - g) - d, (double)((float)blockPos.getY() + 0.5F - g) - e, (double)((float)blockPos.getZ() + 0.5F - g) - f, (double)((float)blockPos.getX() + 0.5F + g) - d, (double)((float)blockPos.getY() + 0.5F + g) - e, (double)((float)blockPos.getZ() + 0.5F + g) - f, (Float)this.reds.get(i), (Float)this.greens.get(i), (Float)this.blues.get(i), (Float)this.alphas.get(i));
+            LevelRenderer.addChainedFilledBoxVertices(poseStack, vertexConsumer, (double)((float)blockPos.getX() + 0.5F - g) - d, (double)((float)blockPos.getY() + 0.5F - g) - e, (double)((float)blockPos.getZ() + 0.5F - g) - f, (double)((float)blockPos.getX() + 0.5F + g) - d, (double)((float)blockPos.getY() + 0.5F + g) - e, (double)((float)blockPos.getZ() + 0.5F + g) - f, (Float)this.reds.get(i), (Float)this.greens.get(i), (Float)this.blues.get(i), (Float)this.alphas.get(i));
         }
 
-        tesselator.end();
     }
 }
 

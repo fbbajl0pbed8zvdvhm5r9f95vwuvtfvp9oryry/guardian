@@ -994,11 +994,6 @@ public final class ItemStack {
         return this.getItem().getEatingSound();
     }
 
-    @Nullable
-    public SoundEvent getEquipSound() {
-        return this.getItem().getEquipSound();
-    }
-
     static {
         DISABLED_ITEM_TOOLTIP = Component.translatable("item.disabled").withStyle(ChatFormatting.RED);
         LORE_STYLE = Style.EMPTY.withColor(ChatFormatting.DARK_PURPLE).withItalic(true);

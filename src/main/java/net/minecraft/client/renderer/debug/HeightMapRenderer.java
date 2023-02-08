@@ -1,19 +1,15 @@
 package net.minecraft.client.renderer.debug;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Iterator;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
@@ -34,21 +30,16 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
 
     public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f) {
         LevelAccessor levelAccessor = this.minecraft.level;
-        RenderSystem.disableBlend();
-        RenderSystem.enableDepthTest();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.debugFilledBox());
         BlockPos blockPos = new BlockPos(d, 0.0, f);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuilder();
-        bufferBuilder.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
 
         for(int i = -2; i <= 2; ++i) {
             for(int j = -2; j <= 2; ++j) {
                 ChunkAccess chunkAccess = levelAccessor.getChunk(blockPos.offset(i * 16, 0, j * 16));
-                Iterator var16 = chunkAccess.getHeightmaps().iterator();
+                Iterator var15 = chunkAccess.getHeightmaps().iterator();
 
-                while(var16.hasNext()) {
-                    Map.Entry<Heightmap.Types, Heightmap> entry = (Map.Entry)var16.next();
+                while(var15.hasNext()) {
+                    Map.Entry<Heightmap.Types, Heightmap> entry = (Map.Entry)var15.next();
                     Heightmap.Types types = (Heightmap.Types)entry.getKey();
                     ChunkPos chunkPos = chunkAccess.getPos();
                     Vector3f vector3f = this.getColor(types);
@@ -58,33 +49,41 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
                             int m = SectionPos.sectionToBlockCoord(chunkPos.x, k);
                             int n = SectionPos.sectionToBlockCoord(chunkPos.z, l);
                             float g = (float)((double)((float)levelAccessor.getHeight(types, m, n) + (float)types.ordinal() * 0.09375F) - e);
-                            LevelRenderer.addChainedFilledBoxVertices(bufferBuilder, (double)((float)m + 0.25F) - d, (double)g, (double)((float)n + 0.25F) - f, (double)((float)m + 0.75F) - d, (double)(g + 0.09375F), (double)((float)n + 0.75F) - f, vector3f.x(), vector3f.y(), vector3f.z(), 1.0F);
+                            LevelRenderer.addChainedFilledBoxVertices(poseStack, vertexConsumer, (double)((float)m + 0.25F) - d, (double)g, (double)((float)n + 0.25F) - f, (double)((float)m + 0.75F) - d, (double)(g + 0.09375F), (double)((float)n + 0.75F) - f, vector3f.x(), vector3f.y(), vector3f.z(), 1.0F);
                         }
                     }
                 }
             }
         }
 
-        tesselator.end();
     }
 
     private Vector3f getColor(Heightmap.Types types) {
+        Vector3f var10000;
         switch (types) {
             case WORLD_SURFACE_WG:
-                return new Vector3f(1.0F, 1.0F, 0.0F);
+                var10000 = new Vector3f(1.0F, 1.0F, 0.0F);
+                break;
             case OCEAN_FLOOR_WG:
-                return new Vector3f(1.0F, 0.0F, 1.0F);
+                var10000 = new Vector3f(1.0F, 0.0F, 1.0F);
+                break;
             case WORLD_SURFACE:
-                return new Vector3f(0.0F, 0.7F, 0.0F);
+                var10000 = new Vector3f(0.0F, 0.7F, 0.0F);
+                break;
             case OCEAN_FLOOR:
-                return new Vector3f(0.0F, 0.0F, 0.5F);
+                var10000 = new Vector3f(0.0F, 0.0F, 0.5F);
+                break;
             case MOTION_BLOCKING:
-                return new Vector3f(0.0F, 0.3F, 0.3F);
+                var10000 = new Vector3f(0.0F, 0.3F, 0.3F);
+                break;
             case MOTION_BLOCKING_NO_LEAVES:
-                return new Vector3f(0.0F, 0.5F, 0.5F);
+                var10000 = new Vector3f(0.0F, 0.5F, 0.5F);
+                break;
             default:
-                return new Vector3f(0.0F, 0.0F, 0.0F);
+                throw new IncompatibleClassChangeError();
         }
+
+        return var10000;
     }
 }
 
