@@ -1,7 +1,9 @@
 package net.minecraft.world.item;
 
 import java.util.List;
+import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -37,30 +39,34 @@ public class BottleItem extends Item {
             areaEffectCloud.setRadius(areaEffectCloud.getRadius() - 0.5F);
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL_DRAGONBREATH, SoundSource.NEUTRAL, 1.0F, 1.0F);
             level.gameEvent(player, GameEvent.FLUID_PICKUP, player.position());
+            if (player instanceof ServerPlayer serverPlayer) {
+                CriteriaTriggers.PLAYER_INTERACTED_WITH_ENTITY.trigger(serverPlayer, itemStack, areaEffectCloud);
+            }
+
             return InteractionResultHolder.sidedSuccess(this.turnBottleIntoItem(itemStack, player, new ItemStack(Items.DRAGON_BREATH)), level.isClientSide());
-        }
-
-        HitResult hitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
-        if (hitResult.getType() == HitResult.Type.MISS) {
-            return InteractionResultHolder.pass(itemStack);
-        }
-
-        if (hitResult.getType() == HitResult.Type.BLOCK) {
-            BlockPos blockPos = ((BlockHitResult)hitResult).getBlockPos();
-            if (!level.mayInteract(player, blockPos)) {
+        } else {
+            HitResult hitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
+            if (hitResult.getType() == HitResult.Type.MISS) {
                 return InteractionResultHolder.pass(itemStack);
             }
 
-            if (level.getFluidState(blockPos).is(FluidTags.WATER)) {
-                level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
-                level.gameEvent(player, GameEvent.FLUID_PICKUP, blockPos);
-                return InteractionResultHolder.sidedSuccess(
-                    this.turnBottleIntoItem(itemStack, player, PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER)), level.isClientSide()
-                );
-            }
-        }
+            if (hitResult.getType() == HitResult.Type.BLOCK) {
+                BlockPos blockPos = ((BlockHitResult)hitResult).getBlockPos();
+                if (!level.mayInteract(player, blockPos)) {
+                    return InteractionResultHolder.pass(itemStack);
+                }
 
-        return InteractionResultHolder.pass(itemStack);
+                if (level.getFluidState(blockPos).is(FluidTags.WATER)) {
+                    level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.0F);
+                    level.gameEvent(player, GameEvent.FLUID_PICKUP, blockPos);
+                    return InteractionResultHolder.sidedSuccess(
+                        this.turnBottleIntoItem(itemStack, player, PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER)), level.isClientSide()
+                    );
+                }
+            }
+
+            return InteractionResultHolder.pass(itemStack);
+        }
     }
 
     protected ItemStack turnBottleIntoItem(ItemStack itemStack, Player player, ItemStack itemStack2) {

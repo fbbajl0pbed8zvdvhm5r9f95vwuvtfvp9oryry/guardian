@@ -148,7 +148,9 @@ public class MapRenderer implements AutoCloseable {
                         );
                         poseStack.scale(q, q, 1.0F);
                         poseStack.translate(0.0F, 0.0F, -0.1F);
-                        font.drawInBatch(component, 0.0F, 0.0F, -1, false, poseStack.last().pose(), multiBufferSource, false, Integer.MIN_VALUE, i);
+                        font.drawInBatch(
+                            component, 0.0F, 0.0F, -1, false, poseStack.last().pose(), multiBufferSource, Font.DisplayMode.NORMAL, Integer.MIN_VALUE, i
+                        );
                         poseStack.popPose();
                     }
 

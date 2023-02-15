@@ -216,14 +216,20 @@ public class Explosion {
                         double db = getSeenPercent(vec3, entity);
                         double eb = (1.0 - y) * db;
                         entity.hurt(this.getDamageSource(), (int)((eb * eb + eb) / 2.0 * 7.0 * q + 1.0));
-                        double fb = eb;
+                        double fb;
                         if (entity instanceof LivingEntity livingEntity) {
                             fb = ProtectionEnchantment.getExplosionKnockbackAfterDampener(livingEntity, eb);
+                        } else {
+                            fb = eb;
                         }
 
-                        entity.setDeltaMovement(entity.getDeltaMovement().add(z * fb, ab * fb, bb * fb));
+                        z *= fb;
+                        ab *= fb;
+                        bb *= fb;
+                        Vec3 vec32 = new Vec3(z, ab, bb);
+                        entity.setDeltaMovement(entity.getDeltaMovement().add(vec32));
                         if (entity instanceof Player player && !player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
-                            this.hitPlayers.put(player, new Vec3(z * eb, ab * eb, bb * eb));
+                            this.hitPlayers.put(player, vec32);
                         }
                     }
                 }

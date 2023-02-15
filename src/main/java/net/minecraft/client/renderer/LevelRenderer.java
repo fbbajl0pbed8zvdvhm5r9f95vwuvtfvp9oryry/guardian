@@ -91,6 +91,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ParticleUtils;
 import net.minecraft.util.RandomSource;
@@ -1229,11 +1230,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         OutlineBufferSource outlineBufferSource = this.renderBuffers.outlineBufferSource();
                         multiBufferSource = outlineBufferSource;
                         int i = entity.getTeamColor();
-                        int j = 255;
-                        int k = i >> 16 & 0xFF;
-                        int m = i >> 8 & 0xFF;
-                        int n = i & 0xFF;
-                        outlineBufferSource.setColor(k, m, n, 255);
+                        outlineBufferSource.setColor(FastColor.ARGB32.red(i), FastColor.ARGB32.green(i), FastColor.ARGB32.blue(i), 255);
                     } else {
                         multiBufferSource = bufferSource;
                     }
@@ -1261,11 +1258,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     poseStack.translate(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - g);
                     SortedSet<BlockDestructionProgress> sortedSet = this.destructionProgress.get(blockPos2.asLong());
                     if (sortedSet != null && !sortedSet.isEmpty()) {
-                        int o = sortedSet.last().getProgress();
-                        if (o >= 0) {
+                        int j = sortedSet.last().getProgress();
+                        if (j >= 0) {
                             PoseStack.Pose pose = poseStack.last();
                             VertexConsumer vertexConsumer = new SheetedDecalTextureGenerator(
-                                this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(o)), pose.pose(), pose.normal(), 1.0F
+                                this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(j)), pose.pose(), pose.normal(), 1.0F
                             );
                             multiBufferSource3 = renderType -> {
                                 VertexConsumer vertexConsumer2x = bufferSource.getBuffer(renderType);
@@ -1311,18 +1308,18 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         for (Entry<SortedSet<BlockDestructionProgress>> entry : this.destructionProgress.long2ObjectEntrySet()) {
             BlockPos blockPos4 = BlockPos.of(entry.getLongKey());
-            double p = blockPos4.getX() - d;
-            double q = blockPos4.getY() - e;
-            double r = blockPos4.getZ() - g;
-            if (!(p * p + q * q + r * r > 1024.0)) {
+            double k = blockPos4.getX() - d;
+            double m = blockPos4.getY() - e;
+            double n = blockPos4.getZ() - g;
+            if (!(k * k + m * m + n * n > 1024.0)) {
                 SortedSet<BlockDestructionProgress> sortedSet2 = entry.getValue();
                 if (sortedSet2 != null && !sortedSet2.isEmpty()) {
-                    int s = sortedSet2.last().getProgress();
+                    int o = sortedSet2.last().getProgress();
                     poseStack.pushPose();
                     poseStack.translate(blockPos4.getX() - d, blockPos4.getY() - e, blockPos4.getZ() - g);
                     PoseStack.Pose pose2 = poseStack.last();
                     VertexConsumer vertexConsumer2 = new SheetedDecalTextureGenerator(
-                        this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(s)), pose2.pose(), pose2.normal(), 1.0F
+                        this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(o)), pose2.pose(), pose2.normal(), 1.0F
                     );
                     this.minecraft
                         .getBlockRenderer()
@@ -2713,11 +2710,12 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 }
                 break;
             case 1010:
-                if (Item.byId(j) instanceof RecordItem) {
-                    this.playStreamingMusic(((RecordItem)Item.byId(j)).getSound(), blockPos);
-                } else {
-                    this.playStreamingMusic(null, blockPos);
+                if (Item.byId(j) instanceof RecordItem recordItem) {
+                    this.playStreamingMusic(recordItem.getSound(), blockPos);
                 }
+                break;
+            case 1011:
+                this.playStreamingMusic(null, blockPos);
                 break;
             case 1015:
                 this.level
@@ -3270,6 +3268,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         0.6F + this.level.random.nextFloat() * 0.4F,
                         false
                     );
+                break;
+            case 3008:
+                this.level.playLocalSound(blockPos, SoundEvents.BRUSH_BRUSH_SAND_COMPLETED, SoundSource.PLAYERS, 1.0F, 1.0F, false);
+                this.level.addDestroyBlockEffect(blockPos, Block.stateById(j));
         }
     }
 

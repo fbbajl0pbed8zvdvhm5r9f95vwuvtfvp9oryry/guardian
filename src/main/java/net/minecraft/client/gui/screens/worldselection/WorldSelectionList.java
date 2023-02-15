@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens.worldselection;
 
+import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
 import com.google.common.hash.Hashing;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -54,7 +55,6 @@ import net.minecraft.world.level.storage.LevelStorageException;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -585,8 +585,8 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
             if (bl) {
                 try (InputStream inputStream = Files.newInputStream(this.iconFile)) {
                     NativeImage nativeImage = NativeImage.read(inputStream);
-                    Validate.validState(nativeImage.getWidth() == 64, "Must be 64 pixels wide");
-                    Validate.validState(nativeImage.getHeight() == 64, "Must be 64 pixels high");
+                    Preconditions.checkState(nativeImage.getWidth() == 64, "Must be 64 pixels wide");
+                    Preconditions.checkState(nativeImage.getHeight() == 64, "Must be 64 pixels high");
                     DynamicTexture dynamicTexture = new DynamicTexture(nativeImage);
                     this.minecraft.getTextureManager().register(this.iconLocation, dynamicTexture);
                     return dynamicTexture;

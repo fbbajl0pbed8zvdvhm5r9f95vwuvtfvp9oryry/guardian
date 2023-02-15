@@ -42,6 +42,11 @@ public abstract class AbstractSoundInstance implements SoundInstance {
 
     @Override
     public WeighedSoundEvents resolve(SoundManager soundManager) {
+        if (this.location.equals(SoundManager.INTENTIONALLY_EMPTY_SOUND_LOCATION)) {
+            this.sound = SoundManager.INTENTIONALLY_EMPTY_SOUND;
+            return SoundManager.INTENTIONALLY_EMPTY_SOUND_EVENT;
+        }
+
         WeighedSoundEvents weighedSoundEvents = soundManager.getSoundEvent(this.location);
         if (weighedSoundEvents == null) {
             this.sound = SoundManager.EMPTY_SOUND;

@@ -226,9 +226,9 @@ public class WorldCreationUiState {
         this.altPresetList.addAll(getNonEmptyList(registry, WorldPresetTags.EXTENDED).orElse(this.normalPresetList));
         Holder<WorldPreset> holder = this.worldType.preset();
         if (holder != null) {
-            this.worldType = findPreset(this.getSettings(), holder.unwrapKey())
-                .map(WorldCreationUiState.WorldTypeEntry::new)
-                .orElse(this.normalPresetList.get(0));
+            this.setWorldType(
+                findPreset(this.getSettings(), holder.unwrapKey()).map(WorldCreationUiState.WorldTypeEntry::new).orElse(this.normalPresetList.get(0))
+            );
         }
     }
 
