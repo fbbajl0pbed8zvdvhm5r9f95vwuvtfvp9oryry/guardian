@@ -193,7 +193,7 @@ public class HopperBlockEntity extends LootableContainerBlockEntity implements H
 
     private static boolean extract(Hopper hopper, Inventory inventory, int slot, Direction side) {
         ItemStack itemStack = inventory.getStack(slot);
-        if (!itemStack.isEmpty() && canExtract(inventory, itemStack, slot, side)) {
+        if (!itemStack.isEmpty() && canExtract(hopper, inventory, itemStack, slot, side)) {
             ItemStack itemStack2 = itemStack.copy();
             ItemStack itemStack3 = transfer(inventory, hopper, inventory.removeStack(slot, 1), null);
             if (itemStack3.isEmpty()) {
@@ -222,8 +222,7 @@ public class HopperBlockEntity extends LootableContainerBlockEntity implements H
     }
 
     public static ItemStack transfer(@Nullable Inventory from, Inventory to, ItemStack stack, @Nullable Direction side) {
-        if (to instanceof SidedInventory && side != null) {
-            SidedInventory sidedInventory = (SidedInventory)to;
+        if (to instanceof SidedInventory sidedInventory && side != null) {
             int[] is = sidedInventory.getAvailableSlots(side);
 
             for (int i = 0; i < is.length && !stack.isEmpty(); i++) {
@@ -241,11 +240,13 @@ public class HopperBlockEntity extends LootableContainerBlockEntity implements H
     }
 
     private static boolean canInsert(Inventory inventory, ItemStack stack, int slot, @Nullable Direction side) {
-        return !inventory.isValid(slot, stack) ? false : !(inventory instanceof SidedInventory) || ((SidedInventory)inventory).canInsert(slot, stack, side);
+        return !inventory.isValid(slot, stack) ? false : !(inventory instanceof SidedInventory sidedInventory && !sidedInventory.canInsert(slot, stack, side));
     }
 
-    private static boolean canExtract(Inventory inv, ItemStack stack, int slot, Direction facing) {
-        return !(inv instanceof SidedInventory) || ((SidedInventory)inv).canExtract(slot, stack, facing);
+    private static boolean canExtract(Inventory hopperInventory, Inventory fromInventory, ItemStack stack, int slot, Direction facing) {
+        return !fromInventory.canTransferTo(hopperInventory, slot, stack)
+            ? false
+            : !(fromInventory instanceof SidedInventory sidedInventory && !sidedInventory.canExtract(slot, stack, facing));
     }
 
     private static ItemStack transfer(@Nullable Inventory from, Inventory to, ItemStack stack, int slot, @Nullable Direction side) {

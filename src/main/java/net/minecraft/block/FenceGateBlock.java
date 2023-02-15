@@ -6,7 +6,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.Properties;
@@ -46,14 +45,12 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     protected static final VoxelShape IN_WALL_X_AXIS_CULL_SHAPE = VoxelShapes.union(
         Block.createCuboidShape(7.0, 2.0, 0.0, 9.0, 13.0, 2.0), Block.createCuboidShape(7.0, 2.0, 14.0, 9.0, 13.0, 16.0)
     );
-    private final SoundEvent closeSound;
-    private final SoundEvent openSound;
+    private final WoodType type;
 
-    public FenceGateBlock(AbstractBlock.Settings settings, SoundEvent closeSound, SoundEvent openSound) {
-        super(settings);
+    public FenceGateBlock(AbstractBlock.Settings settings, WoodType type) {
+        super(settings.sounds(type.soundType()));
+        this.type = type;
         this.setDefaultState(this.stateManager.getDefaultState().with(OPEN, false).with(POWERED, false).with(IN_WALL, false));
-        this.closeSound = closeSound;
-        this.openSound = openSound;
     }
 
     @Override
@@ -124,7 +121,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
         World world = ctx.getWorld();
         BlockPos blockPos = ctx.getBlockPos();
         boolean bl = world.isReceivingRedstonePower(blockPos);
-        Direction direction = ctx.getPlayerFacing();
+        Direction direction = ctx.getHorizontalPlayerFacing();
         Direction.Axis axis = direction.getAxis();
         boolean bl2 = axis == Direction.Axis.Z && (this.isWall(world.getBlockState(blockPos.west())) || this.isWall(world.getBlockState(blockPos.east())))
             || axis == Direction.Axis.X && (this.isWall(world.getBlockState(blockPos.north())) || this.isWall(world.getBlockState(blockPos.south())));
@@ -151,7 +148,9 @@ public class FenceGateBlock extends HorizontalFacingBlock {
         }
 
         boolean bl = state.get(OPEN);
-        world.playSound(player, pos, bl ? this.openSound : this.closeSound, SoundCategory.BLOCKS, 1.0F, world.getRandom().nextFloat() * 0.1F + 0.9F);
+        world.playSound(
+            player, pos, bl ? this.type.fenceGateOpen() : this.type.fenceGateClose(), SoundCategory.BLOCKS, 1.0F, world.getRandom().nextFloat() * 0.1F + 0.9F
+        );
         world.emitGameEvent(player, bl ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
         return ActionResult.success(world.isClient);
     }
@@ -164,7 +163,12 @@ public class FenceGateBlock extends HorizontalFacingBlock {
                 world.setBlockState(pos, state.with(POWERED, bl).with(OPEN, bl), Block.NOTIFY_LISTENERS);
                 if (state.get(OPEN) != bl) {
                     world.playSound(
-                        (PlayerEntity)null, pos, bl ? this.openSound : this.closeSound, SoundCategory.BLOCKS, 1.0F, world.getRandom().nextFloat() * 0.1F + 0.9F
+                        (PlayerEntity)null,
+                        pos,
+                        bl ? this.type.fenceGateOpen() : this.type.fenceGateClose(),
+                        SoundCategory.BLOCKS,
+                        1.0F,
+                        world.getRandom().nextFloat() * 0.1F + 0.9F
                     );
                     world.emitGameEvent((Entity)null, bl ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
                 }

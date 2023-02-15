@@ -124,13 +124,13 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
 
     @Nullable
     @Override
-    public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) {
+    public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
         if (this.lootTableId != null && player.isSpectator()) {
             return null;
         }
 
-        this.generateInventoryLoot(inv.player);
-        return this.getScreenHandler(syncId, inv);
+        this.generateInventoryLoot(playerInventory.player);
+        return this.getScreenHandler(syncId, playerInventory);
     }
 
     protected abstract ScreenHandler getScreenHandler(int syncId, PlayerInventory playerInventory);

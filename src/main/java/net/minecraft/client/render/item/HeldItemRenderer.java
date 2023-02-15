@@ -286,6 +286,31 @@ public class HeldItemRenderer {
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(j * i * 30.0F));
     }
 
+    private void applyBrushTransformation(MatrixStack matrices, float tickDelta, Arm arm, ItemStack stack, float equipProgress) {
+        this.applyEquipOffset(matrices, arm, equipProgress);
+        float f = this.client.player.getItemUseTimeLeft() - tickDelta + 1.0F;
+        float g = 1.0F - f / stack.getMaxUseTime();
+        float h = -90.0F;
+        float i = 60.0F;
+        int j = 45;
+        float k = 150.0F;
+        float l = -15.0F;
+        float m = -15.0F + 75.0F * MathHelper.cos(g * 45.0F * (float) Math.PI);
+        if (arm != Arm.RIGHT) {
+            matrices.translate(0.1, 0.83, 0.35);
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-80.0F));
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-90.0F));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(m));
+            matrices.translate(-0.3, 0.22, 0.35);
+        } else {
+            matrices.translate(-0.25, 0.22, 0.35);
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-80.0F));
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(0.0F));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(m));
+        }
+    }
+
     private void applySwingOffset(MatrixStack matrices, Arm arm, float swingProgress) {
         int i = arm == Arm.RIGHT ? 1 : -1;
         float f = MathHelper.sin(swingProgress * swingProgress * (float) Math.PI);
@@ -492,6 +517,9 @@ public class HeldItemRenderer {
                             matrices.translate(0.0F, 0.0F, v * 0.2F);
                             matrices.scale(1.0F, 1.0F, 1.0F + v * 0.2F);
                             matrices.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(o * 45.0F));
+                            break;
+                        case BRUSH:
+                            this.applyBrushTransformation(matrices, tickDelta, arm, item, equipProgress);
                     }
                 } else if (player.isUsingRiptide()) {
                     this.applyEquipOffset(matrices, arm, equipProgress);

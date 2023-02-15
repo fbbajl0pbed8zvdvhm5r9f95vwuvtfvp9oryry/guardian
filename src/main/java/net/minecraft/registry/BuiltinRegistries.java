@@ -12,6 +12,7 @@ import net.minecraft.structure.pool.StructurePools;
 import net.minecraft.structure.processor.StructureProcessorLists;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
+import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BuiltinBiomes;
 import net.minecraft.world.dimension.DimensionTypeRegistrar;
 import net.minecraft.world.gen.FlatLevelGeneratorPresets;
@@ -48,12 +49,15 @@ public class BuiltinRegistries {
         .addRegistry(RegistryKeys.DAMAGE_TYPE, DamageTypes::bootstrap);
 
     private static void validate(RegistryWrapper.WrapperLookup wrapperLookup) {
-        RegistryEntryLookup<PlacedFeature> registryEntryLookup = wrapperLookup.getWrapperOrThrow(RegistryKeys.PLACED_FEATURE);
-        wrapperLookup.getWrapperOrThrow(RegistryKeys.BIOME).streamEntries().forEach(biome -> {
+        validate(wrapperLookup.getWrapperOrThrow(RegistryKeys.PLACED_FEATURE), wrapperLookup.getWrapperOrThrow(RegistryKeys.BIOME));
+    }
+
+    public static void validate(RegistryEntryLookup<PlacedFeature> placedFeatureLookup, RegistryWrapper<Biome> biomeLookup) {
+        biomeLookup.streamEntries().forEach(biome -> {
             Identifier identifier = biome.registryKey().getValue();
             List<RegistryEntryList<PlacedFeature>> list = biome.value().getGenerationSettings().getFeatures();
             list.stream().flatMap(RegistryEntryList::stream).forEach(placedFeature -> placedFeature.getKeyOrValue().ifLeft(key -> {
-                RegistryEntry.Reference<PlacedFeature> reference = registryEntryLookup.getOrThrow((RegistryKey<PlacedFeature>)key);
+                RegistryEntry.Reference<PlacedFeature> reference = placedFeatureLookup.getOrThrow((RegistryKey<PlacedFeature>)key);
                 if (!hasBiomePlacementModifier(reference.value())) {
                     Util.error("Placed feature " + key.getValue() + " in biome " + identifier + " is missing BiomeFilter.biome()");
                 }

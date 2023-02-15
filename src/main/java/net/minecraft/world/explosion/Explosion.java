@@ -224,16 +224,22 @@ public class Explosion {
                         double db = getExposure(vec3d, entity);
                         double eb = (1.0 - y) * db;
                         entity.damage(this.getDamageSource(), (int)((eb * eb + eb) / 2.0 * 7.0 * q + 1.0));
-                        double fb = eb;
+                        double fb;
                         if (entity instanceof LivingEntity livingEntity) {
                             fb = ProtectionEnchantment.transformExplosionKnockback(livingEntity, eb);
+                        } else {
+                            fb = eb;
                         }
 
-                        entity.setVelocity(entity.getVelocity().add(z * fb, ab * fb, bb * fb));
+                        z *= fb;
+                        ab *= fb;
+                        bb *= fb;
+                        Vec3d vec3d2 = new Vec3d(z, ab, bb);
+                        entity.setVelocity(entity.getVelocity().add(vec3d2));
                         if (entity instanceof PlayerEntity playerEntity
                             && !playerEntity.isSpectator()
                             && (!playerEntity.isCreative() || !playerEntity.getAbilities().flying)) {
-                            this.affectedPlayers.put(playerEntity, new Vec3d(z * eb, ab * eb, bb * eb));
+                            this.affectedPlayers.put(playerEntity, vec3d2);
                         }
                     }
                 }

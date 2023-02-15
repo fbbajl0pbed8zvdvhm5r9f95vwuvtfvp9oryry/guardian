@@ -104,6 +104,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
@@ -1231,11 +1232,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         OutlineVertexConsumerProvider outlineVertexConsumerProvider = this.bufferBuilders.getOutlineVertexConsumers();
                         vertexConsumerProvider = outlineVertexConsumerProvider;
                         int i = entity.getTeamColorValue();
-                        int j = 255;
-                        int k = i >> 16 & 0xFF;
-                        int l = i >> 8 & 0xFF;
-                        int m = i & 0xFF;
-                        outlineVertexConsumerProvider.setColor(k, l, m, 255);
+                        outlineVertexConsumerProvider.setColor(ColorHelper.Argb.getRed(i), ColorHelper.Argb.getGreen(i), ColorHelper.Argb.getBlue(i), 255);
                     } else {
                         vertexConsumerProvider = immediate;
                     }
@@ -1263,11 +1260,11 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     matrices.translate(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - f);
                     SortedSet<BlockBreakingInfo> sortedSet = this.blockBreakingProgressions.get(blockPos2.asLong());
                     if (sortedSet != null && !sortedSet.isEmpty()) {
-                        int n = sortedSet.last().getStage();
-                        if (n >= 0) {
+                        int j = sortedSet.last().getStage();
+                        if (j >= 0) {
                             MatrixStack.Entry entry = matrices.peek();
                             VertexConsumer vertexConsumer = new OverlayVertexConsumer(
-                                this.bufferBuilders.getEffectVertexConsumers().getBuffer(ModelLoader.BLOCK_DESTRUCTION_RENDER_LAYERS.get(n)),
+                                this.bufferBuilders.getEffectVertexConsumers().getBuffer(ModelLoader.BLOCK_DESTRUCTION_RENDER_LAYERS.get(j)),
                                 entry.getPositionMatrix(),
                                 entry.getNormalMatrix(),
                                 1.0F
@@ -1317,17 +1314,17 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         for (Entry<SortedSet<BlockBreakingInfo>> entry2 : this.blockBreakingProgressions.long2ObjectEntrySet()) {
             BlockPos blockPos4 = BlockPos.fromLong(entry2.getLongKey());
             double h = blockPos4.getX() - d;
-            double o = blockPos4.getY() - e;
-            double p = blockPos4.getZ() - f;
-            if (!(h * h + o * o + p * p > 1024.0)) {
+            double k = blockPos4.getY() - e;
+            double l = blockPos4.getZ() - f;
+            if (!(h * h + k * k + l * l > 1024.0)) {
                 SortedSet<BlockBreakingInfo> sortedSet2 = entry2.getValue();
                 if (sortedSet2 != null && !sortedSet2.isEmpty()) {
-                    int q = sortedSet2.last().getStage();
+                    int m = sortedSet2.last().getStage();
                     matrices.push();
                     matrices.translate(blockPos4.getX() - d, blockPos4.getY() - e, blockPos4.getZ() - f);
                     MatrixStack.Entry entry3 = matrices.peek();
                     VertexConsumer vertexConsumer2 = new OverlayVertexConsumer(
-                        this.bufferBuilders.getEffectVertexConsumers().getBuffer(ModelLoader.BLOCK_DESTRUCTION_RENDER_LAYERS.get(q)),
+                        this.bufferBuilders.getEffectVertexConsumers().getBuffer(ModelLoader.BLOCK_DESTRUCTION_RENDER_LAYERS.get(m)),
                         entry3.getPositionMatrix(),
                         entry3.getNormalMatrix(),
                         1.0F
@@ -2813,11 +2810,12 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 }
                 break;
             case 1010:
-                if (Item.byRawId(data) instanceof MusicDiscItem) {
-                    this.playSong(((MusicDiscItem)Item.byRawId(data)).getSound(), pos);
-                } else {
-                    this.playSong(null, pos);
+                if (Item.byRawId(data) instanceof MusicDiscItem musicDiscItem) {
+                    this.playSong(musicDiscItem.getSound(), pos);
                 }
+                break;
+            case 1011:
+                this.playSong(null, pos);
                 break;
             case 1015:
                 this.world
@@ -3326,6 +3324,10 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         0.6F + this.world.random.nextFloat() * 0.4F,
                         false
                     );
+                break;
+            case 3008:
+                this.world.playSoundAtBlockCenter(pos, SoundEvents.ITEM_BRUSH_BRUSH_SAND_COMPLETED, SoundCategory.PLAYERS, 1.0F, 1.0F, false);
+                this.world.addBlockBreakParticles(pos, Block.getStateFromRawId(data));
         }
     }
 

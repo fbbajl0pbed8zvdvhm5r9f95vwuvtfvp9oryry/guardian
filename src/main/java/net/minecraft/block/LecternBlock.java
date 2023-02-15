@@ -104,7 +104,7 @@ public class LecternBlock extends BlockWithEntity {
             }
         }
 
-        return this.getDefaultState().with(FACING, ctx.getPlayerFacing().getOpposite()).with(HAS_BOOK, bl);
+        return this.getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite()).with(HAS_BOOK, bl);
     }
 
     @Override

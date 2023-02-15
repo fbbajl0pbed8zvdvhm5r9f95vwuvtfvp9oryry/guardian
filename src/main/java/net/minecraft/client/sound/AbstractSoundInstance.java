@@ -40,6 +40,11 @@ public abstract class AbstractSoundInstance implements SoundInstance {
 
     @Override
     public WeightedSoundSet getSoundSet(SoundManager soundManager) {
+        if (this.id.equals(SoundManager.INTENTIONALLY_EMPTY_ID)) {
+            this.sound = SoundManager.INTENTIONALLY_EMPTY_SOUND;
+            return SoundManager.INTENTIONALLY_EMPTY_SOUND_SET;
+        }
+
         WeightedSoundSet weightedSoundSet = soundManager.get(this.id);
         if (weightedSoundSet == null) {
             this.sound = SoundManager.MISSING_SOUND;

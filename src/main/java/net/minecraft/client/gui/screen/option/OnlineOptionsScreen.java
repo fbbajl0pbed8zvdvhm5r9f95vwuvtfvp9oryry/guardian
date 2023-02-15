@@ -55,13 +55,13 @@ public class OnlineOptionsScreen extends SimpleOptionsScreen {
     protected void init() {
         super.init();
         if (this.difficulty != null) {
-            ClickableWidget clickableWidget = this.buttonList.getButtonFor(this.difficulty);
+            ClickableWidget clickableWidget = this.buttonList.getWidgetFor(this.difficulty);
             if (clickableWidget != null) {
                 clickableWidget.active = false;
             }
         }
 
-        ClickableWidget clickableWidget2 = this.buttonList.getButtonFor(this.gameOptions.getTelemetryOptInExtra());
+        ClickableWidget clickableWidget2 = this.buttonList.getWidgetFor(this.gameOptions.getTelemetryOptInExtra());
         if (clickableWidget2 != null) {
             clickableWidget2.active = this.client.isOptionalTelemetryEnabledByApi();
         }

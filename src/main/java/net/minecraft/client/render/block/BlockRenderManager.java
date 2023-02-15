@@ -91,7 +91,7 @@ public class BlockRenderManager implements SynchronousResourceReloader {
         return this.models.getModel(state);
     }
 
-    public void renderBlockAsEntity(BlockState state, MatrixStack matrices, VertexConsumerProvider vertexConsumer, int light, int overlay) {
+    public void renderBlockAsEntity(BlockState state, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay) {
         BlockRenderType blockRenderType = state.getRenderType();
         if (blockRenderType != BlockRenderType.INVISIBLE) {
             switch (blockRenderType) {
@@ -104,7 +104,7 @@ public class BlockRenderManager implements SynchronousResourceReloader {
                     this.blockModelRenderer
                         .render(
                             matrices.peek(),
-                            vertexConsumer.getBuffer(RenderLayers.getEntityBlockLayer(state, false)),
+                            vertexConsumers.getBuffer(RenderLayers.getEntityBlockLayer(state, false)),
                             state,
                             bakedModel,
                             f,
@@ -116,7 +116,7 @@ public class BlockRenderManager implements SynchronousResourceReloader {
                     break;
                 case ENTITYBLOCK_ANIMATED:
                     this.builtinModelItemRenderer
-                        .render(new ItemStack(state.getBlock()), ModelTransformationMode.NONE, matrices, vertexConsumer, light, overlay);
+                        .render(new ItemStack(state.getBlock()), ModelTransformationMode.NONE, matrices, vertexConsumers, light, overlay);
             }
         }
     }

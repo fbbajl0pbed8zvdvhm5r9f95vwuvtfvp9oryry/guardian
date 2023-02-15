@@ -35,9 +35,10 @@ public class ShapedRecipeJsonBuilder extends RecipeJsonBuilder implements Crafti
     private final Advancement.Builder advancementBuilder = Advancement.Builder.create();
     @Nullable
     private String group;
+    private boolean field_42956 = true;
 
-    public ShapedRecipeJsonBuilder(RecipeCategory category, ItemConvertible output, int count) {
-        this.category = category;
+    public ShapedRecipeJsonBuilder(RecipeCategory recipeCategory, ItemConvertible output, int count) {
+        this.category = recipeCategory;
         this.output = output.asItem();
         this.count = count;
     }
@@ -90,6 +91,11 @@ public class ShapedRecipeJsonBuilder extends RecipeJsonBuilder implements Crafti
         return this;
     }
 
+    public ShapedRecipeJsonBuilder method_49380(boolean bl) {
+        this.field_42956 = bl;
+        return this;
+    }
+
     @Override
     public Item getOutputItem() {
         return this.output;
@@ -113,7 +119,8 @@ public class ShapedRecipeJsonBuilder extends RecipeJsonBuilder implements Crafti
                 this.pattern,
                 this.inputs,
                 this.advancementBuilder,
-                recipeId.withPrefixedPath("recipes/" + this.category.getName() + "/")
+                recipeId.withPrefixedPath("recipes/" + this.category.getName() + "/"),
+                this.field_42956
             )
         );
     }
@@ -159,6 +166,7 @@ public class ShapedRecipeJsonBuilder extends RecipeJsonBuilder implements Crafti
         private final Map<Character, Ingredient> inputs;
         private final Advancement.Builder advancementBuilder;
         private final Identifier advancementId;
+        private final boolean field_42957;
 
         public ShapedRecipeJsonProvider(
             Identifier recipeId,
@@ -169,7 +177,8 @@ public class ShapedRecipeJsonBuilder extends RecipeJsonBuilder implements Crafti
             List<String> pattern,
             Map<Character, Ingredient> inputs,
             Advancement.Builder advancementBuilder,
-            Identifier advancementId
+            Identifier advancementId,
+            boolean bl
         ) {
             super(craftingCategory);
             this.recipeId = recipeId;
@@ -180,6 +189,7 @@ public class ShapedRecipeJsonBuilder extends RecipeJsonBuilder implements Crafti
             this.inputs = inputs;
             this.advancementBuilder = advancementBuilder;
             this.advancementId = advancementId;
+            this.field_42957 = bl;
         }
 
         @Override
@@ -210,6 +220,7 @@ public class ShapedRecipeJsonBuilder extends RecipeJsonBuilder implements Crafti
             }
 
             json.add("result", jsonObject2);
+            json.addProperty("show_notification", this.field_42957);
         }
 
         @Override

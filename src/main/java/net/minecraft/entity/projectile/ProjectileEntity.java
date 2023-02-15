@@ -210,12 +210,12 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
     }
 
     protected boolean canHit(Entity entity) {
-        if (!entity.isSpectator() && entity.isAlive() && entity.canHit()) {
-            Entity entity2 = this.getOwner();
-            return entity2 == null || this.leftOwner || !entity2.isConnectedThroughVehicle(entity);
-        } else {
+        if (!entity.canBeHitByProjectile()) {
             return false;
         }
+
+        Entity entity2 = this.getOwner();
+        return entity2 == null || this.leftOwner || !entity2.isConnectedThroughVehicle(entity);
     }
 
     protected void updateRotation() {

@@ -51,7 +51,7 @@ public class SmallDripleafBlock extends TallPlantBlock implements Fertilizable, 
     public BlockState getPlacementState(ItemPlacementContext ctx) {
         BlockState blockState = super.getPlacementState(ctx);
         return blockState != null
-            ? withWaterloggedState(ctx.getWorld(), ctx.getBlockPos(), blockState.with(FACING, ctx.getPlayerFacing().getOpposite()))
+            ? withWaterloggedState(ctx.getWorld(), ctx.getBlockPos(), blockState.with(FACING, ctx.getHorizontalPlayerFacing().getOpposite()))
             : null;
     }
 

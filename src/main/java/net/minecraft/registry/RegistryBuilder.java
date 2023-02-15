@@ -61,9 +61,16 @@ public class RegistryBuilder {
 
     public RegistryWrapper.WrapperLookup createWrapperLookup(DynamicRegistryManager baseRegistryManager, RegistryWrapper.WrapperLookup wrapperLookup) {
         RegistryBuilder.Registries registries = this.createBootstrappedRegistries(baseRegistryManager);
+        Map<RegistryKey<? extends Registry<?>>, RegistryBuilder.InitializedRegistry<?>> map = new HashMap<>();
+        registries.streamRegistries().forEach(registry -> map.put(registry.key, (RegistryBuilder.InitializedRegistry<?>)registry));
+        this.registries
+            .stream()
+            .map(info -> info.init(registries))
+            .forEach(registry -> map.put(registry.key, (RegistryBuilder.InitializedRegistry<?>)registry));
         Stream<RegistryWrapper.Impl<?>> stream = baseRegistryManager.streamAllRegistries().map(entry -> entry.value().getReadOnlyWrapper());
-        Stream<RegistryWrapper.Impl<?>> stream2 = this.registries.stream().map(info -> info.init(registries).toWrapper());
-        RegistryWrapper.WrapperLookup wrapperLookup2 = RegistryWrapper.WrapperLookup.of(Stream.concat(stream, stream2.peek(registries::addOwner)));
+        RegistryWrapper.WrapperLookup wrapperLookup2 = RegistryWrapper.WrapperLookup.of(
+            Stream.concat(stream, map.values().stream().map(RegistryBuilder.InitializedRegistry::toWrapper).peek(registries::addOwner))
+        );
         registries.setReferenceEntryValues(wrapperLookup);
         registries.validateReferences();
         registries.throwErrors();
@@ -109,7 +116,9 @@ public class RegistryBuilder {
         }
     }
 
-    record InitializedRegistry<T>(RegistryBuilder.RegistryInfo<T> stub, Map<RegistryKey<T>, RegistryBuilder.EntryAssociatedValue<T>> values) {
+    record InitializedRegistry<T>(
+        RegistryKey<? extends Registry<? extends T>> key, Lifecycle lifecycle, Map<RegistryKey<T>, RegistryBuilder.EntryAssociatedValue<T>> values
+    ) {
         public RegistryWrapper.Impl<T> toWrapper() {
             return new RegistryWrapper.Impl<T>() {
                 private final Map<RegistryKey<T>, RegistryEntry.Reference<T>> keysToEntries = InitializedRegistry.this.values
@@ -130,12 +139,12 @@ public class RegistryBuilder {
 
                 @Override
                 public RegistryKey<? extends Registry<? extends T>> getRegistryKey() {
-                    return InitializedRegistry.this.stub.key();
+                    return InitializedRegistry.this.key;
                 }
 
                 @Override
                 public Lifecycle getLifecycle() {
-                    return InitializedRegistry.this.stub.lifecycle();
+                    return InitializedRegistry.this.lifecycle;
                 }
 
                 @Override
@@ -243,6 +252,16 @@ public class RegistryBuilder {
                     });
             }
         }
+
+        public Stream<RegistryBuilder.InitializedRegistry<?>> streamRegistries() {
+            return this.lookup
+                .keysToEntries
+                .keySet()
+                .stream()
+                .map(RegistryKey::getRegistry)
+                .distinct()
+                .map(registry -> new RegistryBuilder.InitializedRegistry(RegistryKey.ofRegistry(registry), Lifecycle.stable(), Map.of()));
+        }
     }
 
     record RegistryInfo<T>(RegistryKey<? extends Registry<T>> key, Lifecycle lifecycle, RegistryBuilder.BootstrapFunction<T> bootstrap) {
@@ -266,7 +285,7 @@ public class RegistryBuilder {
                 }
             }
 
-            return new RegistryBuilder.InitializedRegistry<>(this, map);
+            return new RegistryBuilder.InitializedRegistry<>(this.key, this.lifecycle, map);
         }
     }
 

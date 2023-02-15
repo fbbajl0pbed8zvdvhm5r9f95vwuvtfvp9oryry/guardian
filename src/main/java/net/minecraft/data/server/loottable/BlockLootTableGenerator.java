@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 import net.minecraft.block.BeehiveBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -15,6 +16,7 @@ import net.minecraft.block.CandleBlock;
 import net.minecraft.block.CaveVines;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FlowerPotBlock;
+import net.minecraft.block.FlowerbedBlock;
 import net.minecraft.block.MultifaceGrowthBlock;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.block.SlabBlock;
@@ -548,10 +550,32 @@ public abstract class BlockLootTableGenerator implements LootTableGenerator {
                             ItemEntry.builder(candle)
                                 .apply(
                                     List.of(2, 3, 4),
-                                    integer -> SetCountLootFunction.builder(ConstantLootNumberProvider.create(integer.intValue()))
+                                    candles -> SetCountLootFunction.builder(ConstantLootNumberProvider.create(candles.intValue()))
                                         .conditionally(
                                             BlockStatePropertyLootCondition.builder(candle)
-                                                .properties(StatePredicate.Builder.create().exactMatch(CandleBlock.CANDLES, integer.intValue()))
+                                                .properties(StatePredicate.Builder.create().exactMatch(CandleBlock.CANDLES, candles.intValue()))
+                                        )
+                                )
+                        )
+                    )
+            );
+    }
+
+    protected LootTable.Builder flowerbedDrops(Block flowerbed) {
+        return LootTable.builder()
+            .pool(
+                LootPool.builder()
+                    .rolls(ConstantLootNumberProvider.create(1.0F))
+                    .with(
+                        (LootPoolEntry.Builder<?>)this.applyExplosionDecay(
+                            flowerbed,
+                            ItemEntry.builder(flowerbed)
+                                .apply(
+                                    IntStream.rangeClosed(1, 4).boxed().toList(),
+                                    flowerAmount -> SetCountLootFunction.builder(ConstantLootNumberProvider.create(flowerAmount.intValue()))
+                                        .conditionally(
+                                            BlockStatePropertyLootCondition.builder(flowerbed)
+                                                .properties(StatePredicate.Builder.create().exactMatch(FlowerbedBlock.FLOWER_AMOUNT, flowerAmount.intValue()))
                                         )
                                 )
                         )

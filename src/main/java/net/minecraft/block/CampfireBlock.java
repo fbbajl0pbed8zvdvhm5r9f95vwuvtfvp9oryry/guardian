@@ -117,7 +117,7 @@ public class CampfireBlock extends BlockWithEntity implements Waterloggable {
             .with(WATERLOGGED, bl)
             .with(SIGNAL_FIRE, this.isSignalFireBaseBlock(worldAccess.getBlockState(blockPos.down())))
             .with(LIT, !bl)
-            .with(FACING, ctx.getPlayerFacing());
+            .with(FACING, ctx.getHorizontalPlayerFacing());
     }
 
     @Override

@@ -59,6 +59,8 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
         new Identifier("shulker_boxes"),
         TexturedRenderLayers.ARMOR_TRIMS_ATLAS_TEXTURE,
         new Identifier("armor_trims"),
+        TexturedRenderLayers.DECORATED_POT_ATLAS_TEXTURE,
+        new Identifier("decorated_pot"),
         SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE,
         new Identifier("blocks")
     );
@@ -103,7 +105,12 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
         CompletableFuture<Map<Identifier, List<ModelLoader.SourceTrackedData>>> completableFuture2 = reloadBlockStates(manager, prepareExecutor);
         CompletableFuture<ModelLoader> completableFuture3 = completableFuture.thenCombineAsync(
             completableFuture2,
-            (mapx, map2) -> new ModelLoader(this.colorMap, prepareProfiler, mapx, (Map<Identifier, List<ModelLoader.SourceTrackedData>>)map2),
+            (jsonUnbakedModels, blockStates) -> new ModelLoader(
+                this.colorMap,
+                prepareProfiler,
+                (Map<Identifier, JsonUnbakedModel>)jsonUnbakedModels,
+                (Map<Identifier, List<ModelLoader.SourceTrackedData>>)blockStates
+            ),
             prepareExecutor
         );
         Map<Identifier, CompletableFuture<SpriteAtlasManager.AtlasPreparation>> map = this.atlasManager.reload(manager, this.mipmapLevels, prepareExecutor);
@@ -116,9 +123,9 @@ public class BakedModelManager implements ResourceReloader, AutoCloseable {
                 ),
                 prepareExecutor
             )
-            .thenCompose(bakingResult -> bakingResult.readyForUpload.thenApply(void_ -> (BakedModelManager.BakingResult)bakingResult))
+            .thenCompose(result -> result.readyForUpload.thenApply(void_ -> (BakedModelManager.BakingResult)result))
             .thenCompose(synchronizer::whenPrepared)
-            .thenAcceptAsync(bakingResult -> this.upload(bakingResult, applyProfiler), applyExecutor);
+            .thenAcceptAsync(result -> this.upload(result, applyProfiler), applyExecutor);
     }
 
     private static CompletableFuture<Map<Identifier, JsonUnbakedModel>> reloadModels(ResourceManager resourceManager, Executor executor) {

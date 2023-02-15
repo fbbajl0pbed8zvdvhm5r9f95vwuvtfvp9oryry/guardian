@@ -225,9 +225,9 @@ public class WorldCreator {
         this.extendedWorldTypes.addAll(getWorldPresetList(registry, WorldPresetTags.EXTENDED).orElse(this.normalWorldTypes));
         RegistryEntry<WorldPreset> registryEntry = this.worldType.preset();
         if (registryEntry != null) {
-            this.worldType = getWorldPreset(this.getGeneratorOptionsHolder(), registryEntry.getKey())
-                .map(WorldCreator.WorldType::new)
-                .orElse(this.normalWorldTypes.get(0));
+            this.setWorldType(
+                getWorldPreset(this.getGeneratorOptionsHolder(), registryEntry.getKey()).map(WorldCreator.WorldType::new).orElse(this.normalWorldTypes.get(0))
+            );
         }
     }
 

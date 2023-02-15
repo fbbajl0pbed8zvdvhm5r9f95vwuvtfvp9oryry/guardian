@@ -112,13 +112,7 @@ public class ChiseledBookshelfBlockEntity extends BlockEntity implements Invento
 
     @Override
     public boolean canPlayerUse(PlayerEntity player) {
-        if (this.world == null) {
-            return false;
-        } else {
-            return this.world.getBlockEntity(this.pos) != this
-                ? false
-                : !(player.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
-        }
+        return Inventory.canPlayerUse(this, player);
     }
 
     @Override

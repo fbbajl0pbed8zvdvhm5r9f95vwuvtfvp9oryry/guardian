@@ -83,11 +83,11 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
             return Optional.of(new NamedScreenHandlerFactory() {
                 @Nullable
                 @Override
-                public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) {
+                public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
                     if (chestBlockEntity.checkUnlocked(player) && chestBlockEntity2.checkUnlocked(player)) {
-                        chestBlockEntity.checkLootInteraction(inv.player);
-                        chestBlockEntity2.checkLootInteraction(inv.player);
-                        return GenericContainerScreenHandler.createGeneric9x6(syncId, inv, inventory);
+                        chestBlockEntity.checkLootInteraction(playerInventory.player);
+                        chestBlockEntity2.checkLootInteraction(playerInventory.player);
+                        return GenericContainerScreenHandler.createGeneric9x6(syncId, playerInventory, inventory);
                     } else {
                         return null;
                     }
@@ -182,7 +182,7 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
     @Override
     public BlockState getPlacementState(ItemPlacementContext ctx) {
         ChestType chestType = ChestType.SINGLE;
-        Direction direction = ctx.getPlayerFacing().getOpposite();
+        Direction direction = ctx.getHorizontalPlayerFacing().getOpposite();
         FluidState fluidState = ctx.getWorld().getFluidState(ctx.getBlockPos());
         boolean bl = ctx.shouldCancelInteraction();
         Direction direction2 = ctx.getSide();

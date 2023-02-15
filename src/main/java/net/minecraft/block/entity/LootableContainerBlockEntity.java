@@ -6,6 +6,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventories;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.context.LootContext;
@@ -130,9 +131,7 @@ public abstract class LootableContainerBlockEntity extends LockableContainerBloc
 
     @Override
     public boolean canPlayerUse(PlayerEntity player) {
-        return this.world.getBlockEntity(this.pos) != this
-            ? false
-            : !(player.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
+        return Inventory.canPlayerUse(this, player);
     }
 
     @Override
@@ -151,10 +150,10 @@ public abstract class LootableContainerBlockEntity extends LockableContainerBloc
 
     @Nullable
     @Override
-    public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) {
+    public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
         if (this.checkUnlocked(player)) {
-            this.checkLootInteraction(inv.player);
-            return this.createScreenHandler(syncId, inv);
+            this.checkLootInteraction(playerInventory.player);
+            return this.createScreenHandler(syncId, playerInventory);
         } else {
             return null;
         }

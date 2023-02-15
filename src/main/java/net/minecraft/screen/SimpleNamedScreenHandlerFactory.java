@@ -27,8 +27,8 @@ public final class SimpleNamedScreenHandlerFactory implements NamedScreenHandler
     }
 
     @Override
-    public ScreenHandler createMenu(int syncId, PlayerInventory inv, PlayerEntity player) {
-        return this.baseFactory.createMenu(syncId, inv, player);
+    public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
+        return this.baseFactory.createMenu(syncId, playerInventory, player);
     }
 }
 
