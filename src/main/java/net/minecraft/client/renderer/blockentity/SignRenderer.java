@@ -139,7 +139,7 @@ public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
                         false,
                         poseStack.last().pose(),
                         multiBufferSource,
-                        false,
+                        Font.DisplayMode.NORMAL,
                         0,
                         m
                     );

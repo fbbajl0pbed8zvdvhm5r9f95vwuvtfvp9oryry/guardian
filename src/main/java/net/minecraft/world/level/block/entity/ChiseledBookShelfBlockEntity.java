@@ -111,13 +111,7 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements Contain
 
     @Override
     public boolean stillValid(Player player) {
-        if (this.level == null) {
-            return false;
-        } else {
-            return this.level.getBlockEntity(this.worldPosition) != this
-                ? false
-                : !(player.distanceToSqr(this.worldPosition.getX() + 0.5, this.worldPosition.getY() + 0.5, this.worldPosition.getZ() + 0.5) > 64.0);
-        }
+        return Container.stillValidBlockEntity(this, player);
     }
 
     @Override

@@ -129,9 +129,7 @@ public class ReportReasonSelectionScreen extends Screen {
             );
 
             for (ReportReason reportReason : ReportReason.values()) {
-                if (reportReason.reportable()) {
-                    this.addEntry(new ReportReasonSelectionScreen.ReasonSelectionList.Entry(reportReason));
-                }
+                this.addEntry(new ReportReasonSelectionScreen.ReasonSelectionList.Entry(reportReason));
             }
         }
 
