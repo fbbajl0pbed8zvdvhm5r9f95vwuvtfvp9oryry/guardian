@@ -60,6 +60,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BannerPatterns;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.DecoratedPotPatterns;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.ChunkGenerators;
 import net.minecraft.world.level.chunk.ChunkStatus;
@@ -171,6 +172,7 @@ public class BuiltInRegistries {
     public static final Registry<FrogVariant> FROG_VARIANT;
     public static final Registry<BannerPattern> BANNER_PATTERN;
     public static final Registry<Instrument> INSTRUMENT;
+    public static final Registry<String> DECORATED_POT_PATTERNS;
     public static final Registry<? extends Registry<?>> REGISTRY;
 
     private static <T> Registry<T> registerSimple(ResourceKey<? extends Registry<T>> resourceKey, RegistryBootstrap<T> registryBootstrap) {
@@ -416,6 +418,7 @@ public class BuiltInRegistries {
         });
         BANNER_PATTERN = registerSimple(Registries.BANNER_PATTERN, BannerPatterns::bootstrap);
         INSTRUMENT = registerSimple(Registries.INSTRUMENT, Instruments::bootstrap);
+        DECORATED_POT_PATTERNS = registerSimple(Registries.DECORATED_POT_PATTERNS, DecoratedPotPatterns::bootstrap);
         REGISTRY = WRITABLE_REGISTRY;
     }
 

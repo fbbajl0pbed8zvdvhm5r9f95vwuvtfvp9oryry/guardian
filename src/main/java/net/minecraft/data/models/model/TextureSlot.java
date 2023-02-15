@@ -44,6 +44,7 @@ public final class TextureSlot {
     public static final TextureSlot INSIDE;
     public static final TextureSlot CONTENT;
     public static final TextureSlot INNER_TOP;
+    public static final TextureSlot FLOWERBED;
     private final String id;
     @Nullable
     private final TextureSlot parent;
@@ -115,6 +116,7 @@ public final class TextureSlot {
         INSIDE = create("inside");
         CONTENT = create("content");
         INNER_TOP = create("inner_top");
+        FLOWERBED = create("flowerbed");
     }
 }
 

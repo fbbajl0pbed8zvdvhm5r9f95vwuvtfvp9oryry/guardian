@@ -47,6 +47,7 @@ import net.minecraft.data.tags.PaintingVariantTagsProvider;
 import net.minecraft.data.tags.PoiTypeTagsProvider;
 import net.minecraft.data.tags.StructureTagsProvider;
 import net.minecraft.data.tags.TagsProvider;
+import net.minecraft.data.tags.UpdateOneTwentyBiomeTagsProvider;
 import net.minecraft.data.tags.UpdateOneTwentyBlockTagsProvider;
 import net.minecraft.data.tags.UpdateOneTwentyItemTagsProvider;
 import net.minecraft.data.tags.VanillaBlockTagsProvider;
@@ -141,15 +142,16 @@ public class Main {
         packGenerator6.addProvider((packOutput) -> {
             return PackMetadataGenerator.forFeaturePack(packOutput, Component.translatable("dataPack.bundle.description"), FeatureFlagSet.of(FeatureFlags.BUNDLE));
         });
-        CompletableFuture<HolderLookup.Provider> completableFuture2 = CompletableFuture.supplyAsync(UpdateOneTwentyRegistries::createLookup, Util.backgroundExecutor());
+        CompletableFuture<HolderLookup.Provider> completableFuture2 = UpdateOneTwentyRegistries.createLookup(completableFuture);
         DataGenerator.PackGenerator packGenerator7 = dataGenerator.getBuiltinDatapack(bl2, "update_1_20");
         packGenerator7.addProvider(UpdateOneTwentyRecipeProvider::new);
-        TagsProvider<Block> tagsProvider2 = (TagsProvider)packGenerator7.addProvider(bindRegistries(UpdateOneTwentyBlockTagsProvider::new, completableFuture));
+        TagsProvider<Block> tagsProvider2 = (TagsProvider)packGenerator7.addProvider(bindRegistries(UpdateOneTwentyBlockTagsProvider::new, completableFuture2));
         packGenerator7.addProvider((packOutput) -> {
-            return new UpdateOneTwentyItemTagsProvider(packOutput, completableFuture, tagsProvider2);
+            return new UpdateOneTwentyItemTagsProvider(packOutput, completableFuture2, tagsProvider2);
         });
+        packGenerator7.addProvider(bindRegistries(UpdateOneTwentyBiomeTagsProvider::new, completableFuture2));
         packGenerator7.addProvider(UpdateOneTwentyLootTableProvider::create);
-        packGenerator7.addProvider(bindRegistries(UpdateOneTwentyVanillaAdvancementProvider::create, completableFuture));
+        packGenerator7.addProvider(bindRegistries(UpdateOneTwentyVanillaAdvancementProvider::create, completableFuture2));
         packGenerator7.addProvider(bindRegistries(RegistriesDatapackGenerator::new, completableFuture2));
         packGenerator7.addProvider((packOutput) -> {
             return PackMetadataGenerator.forFeaturePack(packOutput, Component.translatable("dataPack.update_1_20.description"), FeatureFlagSet.of(FeatureFlags.UPDATE_1_20));

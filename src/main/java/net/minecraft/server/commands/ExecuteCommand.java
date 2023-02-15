@@ -68,11 +68,12 @@ import net.minecraft.server.commands.data.DataAccessor;
 import net.minecraft.server.commands.data.DataCommands;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Attackable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.Targeting;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -532,8 +533,8 @@ public class ExecuteCommand {
             return var10000;
         })))).then(Commands.literal("target").fork(commandNode, expandOneToOneEntityRelation((entity) -> {
             Optional var10000;
-            if (entity instanceof Mob mob) {
-                var10000 = Optional.ofNullable(mob.getTarget());
+            if (entity instanceof Targeting targeting) {
+                var10000 = Optional.ofNullable(targeting.getTarget());
             } else {
                 var10000 = Optional.empty();
             }
@@ -541,8 +542,8 @@ public class ExecuteCommand {
             return var10000;
         })))).then(Commands.literal("attacker").fork(commandNode, expandOneToOneEntityRelation((entity) -> {
             Optional var10000;
-            if (entity instanceof LivingEntity livingEntity) {
-                var10000 = Optional.ofNullable(livingEntity.getLastHurtByMob());
+            if (entity instanceof Attackable attackable) {
+                var10000 = Optional.ofNullable(attackable.getLastAttacker());
             } else {
                 var10000 = Optional.empty();
             }

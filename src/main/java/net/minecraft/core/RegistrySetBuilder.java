@@ -63,14 +63,21 @@ public class RegistrySetBuilder {
 
     public HolderLookup.Provider buildPatch(RegistryAccess registryAccess, HolderLookup.Provider provider) {
         BuildState buildState = this.createState(registryAccess);
+        Map<ResourceKey<? extends Registry<?>>, RegistryContents<?>> map = new HashMap();
+        buildState.collectReferencedRegistries().forEach((registryContents) -> {
+            map.put(registryContents.key, registryContents);
+        });
+        this.entries.stream().map((registryStub) -> {
+            return registryStub.collectChanges(buildState);
+        }).forEach((registryContents) -> {
+            map.put(registryContents.key, registryContents);
+        });
         Stream<HolderLookup.RegistryLookup<?>> stream = registryAccess.registries().map((registryEntry) -> {
             return registryEntry.value().asLookup();
         });
-        Stream<HolderLookup.RegistryLookup<?>> stream2 = this.entries.stream().map((registryStub) -> {
-            return registryStub.collectChanges(buildState).buildAsLookup();
-        });
+        Stream var10001 = map.values().stream().map(RegistryContents::buildAsLookup);
         Objects.requireNonNull(buildState);
-        HolderLookup.Provider provider2 = HolderLookup.Provider.create(Stream.concat(stream, stream2.peek(buildState::addOwner)));
+        HolderLookup.Provider provider2 = HolderLookup.Provider.create(Stream.concat(stream, var10001.peek(buildState::addOwner)));
         buildState.fillMissingHolders(provider);
         buildState.reportRemainingUnreferencedValues();
         buildState.throwOnError();
@@ -103,7 +110,7 @@ public class RegistrySetBuilder {
                 }
             }
 
-            return new RegistryContents(this, map);
+            return new RegistryContents(this.key, this.lifecycle, map);
         }
 
         public ResourceKey<? extends Registry<T>> key() {
@@ -215,6 +222,12 @@ public class RegistrySetBuilder {
 
         }
 
+        public Stream<RegistryContents<?>> collectReferencedRegistries() {
+            return this.lookup.holders.keySet().stream().map(ResourceKey::registry).distinct().map((resourceLocation) -> {
+                return new RegistryContents(ResourceKey.createRegistryKey(resourceLocation), Lifecycle.stable(), Map.of());
+            });
+        }
+
         public CompositeOwner owner() {
             return this.owner;
         }
@@ -236,9 +249,10 @@ public class RegistrySetBuilder {
         }
     }
 
-    private static record RegistryContents<T>(RegistryStub<T> stub, Map<ResourceKey<T>, ValueAndHolder<T>> values) {
-        RegistryContents(RegistryStub<T> registryStub, Map<ResourceKey<T>, ValueAndHolder<T>> map) {
-            this.stub = registryStub;
+    private static record RegistryContents<T>(ResourceKey<? extends Registry<? extends T>> key, Lifecycle lifecycle, Map<ResourceKey<T>, ValueAndHolder<T>> values) {
+        RegistryContents(ResourceKey<? extends Registry<? extends T>> resourceKey, Lifecycle lifecycle, Map<ResourceKey<T>, ValueAndHolder<T>> map) {
+            this.key = resourceKey;
+            this.lifecycle = lifecycle;
             this.values = map;
         }
 
@@ -258,11 +272,11 @@ public class RegistrySetBuilder {
                 }
 
                 public ResourceKey<? extends Registry<? extends T>> key() {
-                    return RegistryContents.this.stub.key();
+                    return RegistryContents.this.key;
                 }
 
                 public Lifecycle registryLifecycle() {
-                    return RegistryContents.this.stub.lifecycle();
+                    return RegistryContents.this.lifecycle;
                 }
 
                 public Optional<Holder.Reference<T>> get(ResourceKey<T> resourceKey) {
@@ -283,8 +297,12 @@ public class RegistrySetBuilder {
             };
         }
 
-        public RegistryStub<T> stub() {
-            return this.stub;
+        public ResourceKey<? extends Registry<? extends T>> key() {
+            return this.key;
+        }
+
+        public Lifecycle lifecycle() {
+            return this.lifecycle;
         }
 
         public Map<ResourceKey<T>, ValueAndHolder<T>> values() {

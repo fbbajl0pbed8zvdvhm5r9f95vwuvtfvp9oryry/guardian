@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.animal.horse;
 
+import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
@@ -22,6 +23,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.VariantHolder;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
@@ -41,9 +43,15 @@ public class Horse extends AbstractHorse implements VariantHolder<Variant> {
     }
 
     protected void randomizeAttributes(RandomSource randomSource) {
-        this.getAttribute(Attributes.MAX_HEALTH).setBaseValue((double)this.generateRandomMaxHealth(randomSource));
-        this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(this.generateRandomSpeed(randomSource));
-        this.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(this.generateRandomJumpStrength(randomSource));
+        AttributeInstance var10000 = this.getAttribute(Attributes.MAX_HEALTH);
+        Objects.requireNonNull(randomSource);
+        var10000.setBaseValue((double)generateMaxHealth(randomSource::nextInt));
+        var10000 = this.getAttribute(Attributes.MOVEMENT_SPEED);
+        Objects.requireNonNull(randomSource);
+        var10000.setBaseValue(generateSpeed(randomSource::nextDouble));
+        var10000 = this.getAttribute(Attributes.JUMP_STRENGTH);
+        Objects.requireNonNull(randomSource);
+        var10000.setBaseValue(generateJumpStrength(randomSource::nextDouble));
     }
 
     protected void defineSynchedData() {

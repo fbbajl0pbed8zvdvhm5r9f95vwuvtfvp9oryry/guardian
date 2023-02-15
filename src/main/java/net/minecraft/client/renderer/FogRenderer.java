@@ -64,9 +64,9 @@ public class FogRenderer {
             int p = previousBiomeFog >> 8 & 255;
             int q = previousBiomeFog & 255;
             bb = Mth.clamp((float)(l - biomeChangedTime) / 5000.0F, 0.0F, 1.0F);
-            eb = (float)Mth.lerp(bb, o, k);
-            ab = (float)Mth.lerp(bb, p, m);
-            float t = (float)Mth.lerp(bb, q, n);
+            eb = Mth.lerp(bb, (float)o, (float)k);
+            ab = Mth.lerp(bb, (float)p, (float)m);
+            float t = Mth.lerp(bb, (float)q, (float)n);
             fogRed = eb / 255.0F;
             fogGreen = ab / 255.0F;
             fogBlue = t / 255.0F;

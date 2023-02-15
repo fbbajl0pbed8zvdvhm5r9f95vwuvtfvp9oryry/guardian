@@ -92,6 +92,13 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
         this.tag(ItemTags.CLUSTER_MAX_HARVESTABLES).add((Object[])(Items.DIAMOND_PICKAXE, Items.GOLDEN_PICKAXE, Items.IRON_PICKAXE, Items.NETHERITE_PICKAXE, Items.STONE_PICKAXE, Items.WOODEN_PICKAXE));
         this.tag(ItemTags.COMPASSES).add((Object)Items.COMPASS).add((Object)Items.RECOVERY_COMPASS);
         this.tag(ItemTags.CREEPER_IGNITERS).add((Object)Items.FLINT_AND_STEEL).add((Object)Items.FIRE_CHARGE);
+        this.tag(ItemTags.SWORDS).add((Object)Items.DIAMOND_SWORD).add((Object)Items.STONE_SWORD).add((Object)Items.GOLDEN_SWORD).add((Object)Items.NETHERITE_SWORD).add((Object)Items.WOODEN_SWORD).add((Object)Items.IRON_SWORD);
+        this.tag(ItemTags.AXES).add((Object)Items.DIAMOND_AXE).add((Object)Items.STONE_AXE).add((Object)Items.GOLDEN_AXE).add((Object)Items.NETHERITE_AXE).add((Object)Items.WOODEN_AXE).add((Object)Items.IRON_AXE);
+        this.tag(ItemTags.PICKAXES).add((Object)Items.DIAMOND_PICKAXE).add((Object)Items.STONE_PICKAXE).add((Object)Items.GOLDEN_PICKAXE).add((Object)Items.NETHERITE_PICKAXE).add((Object)Items.WOODEN_PICKAXE).add((Object)Items.IRON_PICKAXE);
+        this.tag(ItemTags.SHOVELS).add((Object)Items.DIAMOND_SHOVEL).add((Object)Items.STONE_SHOVEL).add((Object)Items.GOLDEN_SHOVEL).add((Object)Items.NETHERITE_SHOVEL).add((Object)Items.WOODEN_SHOVEL).add((Object)Items.IRON_SHOVEL);
+        this.tag(ItemTags.HOES).add((Object)Items.DIAMOND_HOE).add((Object)Items.STONE_HOE).add((Object)Items.GOLDEN_HOE).add((Object)Items.NETHERITE_HOE).add((Object)Items.WOODEN_HOE).add((Object)Items.IRON_HOE);
+        this.tag(ItemTags.TOOLS).addTag(ItemTags.SWORDS).addTag(ItemTags.AXES).addTag(ItemTags.PICKAXES).addTag(ItemTags.SHOVELS).addTag(ItemTags.HOES).add((Object)Items.TRIDENT);
+        this.tag(ItemTags.BREAKS_DECORATED_POTS).addTag(ItemTags.TOOLS);
     }
 }
 

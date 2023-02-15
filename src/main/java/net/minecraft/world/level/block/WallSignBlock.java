@@ -28,7 +28,7 @@ public class WallSignBlock extends SignBlock {
     private static final Map<Direction, VoxelShape> AABBS;
 
     public WallSignBlock(BlockBehaviour.Properties properties, WoodType woodType) {
-        super(properties, woodType);
+        super(properties.sound(woodType.soundType()), woodType);
         this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(WATERLOGGED, false));
     }
 

@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
@@ -160,12 +161,12 @@ public abstract class AbstractSignEditScreen extends Screen {
                 }
 
                 float f = (float)(-this.minecraft.font.width(string2) / 2);
-                this.minecraft.font.drawInBatch(string2, f, (float)(n * this.sign.getTextLineHeight() - l), i, false, matrix4f, bufferSource, false, 0, 15728880, false);
+                this.minecraft.font.drawInBatch(string2, f, (float)(n * this.sign.getTextLineHeight() - l), i, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, 15728880, false);
                 if (n == this.line && j >= 0 && bl) {
                     s = this.minecraft.font.width(string2.substring(0, Math.max(Math.min(j, string2.length()), 0)));
                     t = s - this.minecraft.font.width(string2) / 2;
                     if (j >= string2.length()) {
-                        this.minecraft.font.drawInBatch("_", (float)t, (float)m, i, false, matrix4f, bufferSource, false, 0, 15728880, false);
+                        this.minecraft.font.drawInBatch("_", (float)t, (float)m, i, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, 15728880, false);
                     }
                 }
             }

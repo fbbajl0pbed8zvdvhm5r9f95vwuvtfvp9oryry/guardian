@@ -42,7 +42,7 @@ public class CeilingHangingSignBlock extends SignBlock {
     private static final Map<Integer, VoxelShape> AABBS;
 
     public CeilingHangingSignBlock(BlockBehaviour.Properties properties, WoodType woodType) {
-        super(properties, woodType);
+        super(properties.sound(woodType.hangingSignSoundType()), woodType);
         this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(ROTATION, 0)).setValue(ATTACHED, false)).setValue(WATERLOGGED, false));
     }
 

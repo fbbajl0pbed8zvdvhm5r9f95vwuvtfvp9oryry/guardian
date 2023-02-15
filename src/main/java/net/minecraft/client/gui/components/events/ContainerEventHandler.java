@@ -42,27 +42,23 @@ public interface ContainerEventHandler extends GuiEventListener {
     }
 
     default boolean mouseClicked(double d, double e, int i) {
-        GuiEventListener guiEventListener = null;
-        List<GuiEventListener> list = List.copyOf(this.children());
-        Iterator var8 = list.iterator();
+        Iterator var6 = this.children().iterator();
 
-        while(var8.hasNext()) {
-            GuiEventListener guiEventListener2 = (GuiEventListener)var8.next();
-            if (guiEventListener2.mouseClicked(d, e, i)) {
-                guiEventListener = guiEventListener2;
-            }
-        }
-
-        if (guiEventListener != null) {
-            this.setFocused(guiEventListener);
-            if (i == 0) {
-                this.setDragging(true);
+        GuiEventListener guiEventListener;
+        do {
+            if (!var6.hasNext()) {
+                return false;
             }
 
-            return true;
-        } else {
-            return false;
+            guiEventListener = (GuiEventListener)var6.next();
+        } while(!guiEventListener.mouseClicked(d, e, i));
+
+        this.setFocused(guiEventListener);
+        if (i == 0) {
+            this.setDragging(true);
         }
+
+        return true;
     }
 
     default boolean mouseReleased(double d, double e, int i) {

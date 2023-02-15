@@ -50,6 +50,7 @@ public final class Material {
     public static final Material POWDER_SNOW;
     public static final Material FROGSPAWN;
     public static final Material FROGLIGHT;
+    public static final Material DECORATED_POT;
     private final MaterialColor color;
     private final PushReaction pushReaction;
     private final boolean blocksMotion;
@@ -152,6 +153,7 @@ public final class Material {
         POWDER_SNOW = (new Builder(MaterialColor.SNOW)).nonSolid().noCollider().build();
         FROGSPAWN = (new Builder(MaterialColor.WATER)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().build();
         FROGLIGHT = (new Builder(MaterialColor.NONE)).build();
+        DECORATED_POT = (new Builder(MaterialColor.TERRACOTTA_RED)).destroyOnPush().build();
     }
 
     public static class Builder {

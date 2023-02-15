@@ -46,6 +46,7 @@ public class Items {
     public static final Item BIRCH_PLANKS;
     public static final Item JUNGLE_PLANKS;
     public static final Item ACACIA_PLANKS;
+    public static final Item CHERRY_PLANKS;
     public static final Item DARK_OAK_PLANKS;
     public static final Item MANGROVE_PLANKS;
     public static final Item BAMBOO_PLANKS;
@@ -57,10 +58,12 @@ public class Items {
     public static final Item BIRCH_SAPLING;
     public static final Item JUNGLE_SAPLING;
     public static final Item ACACIA_SAPLING;
+    public static final Item CHERRY_SAPLING;
     public static final Item DARK_OAK_SAPLING;
     public static final Item MANGROVE_PROPAGULE;
     public static final Item BEDROCK;
     public static final Item SAND;
+    public static final Item SUSPICIOUS_SAND;
     public static final Item RED_SAND;
     public static final Item GRAVEL;
     public static final Item COAL_ORE;
@@ -129,6 +132,7 @@ public class Items {
     public static final Item BIRCH_LOG;
     public static final Item JUNGLE_LOG;
     public static final Item ACACIA_LOG;
+    public static final Item CHERRY_LOG;
     public static final Item DARK_OAK_LOG;
     public static final Item MANGROVE_LOG;
     public static final Item MANGROVE_ROOTS;
@@ -141,6 +145,7 @@ public class Items {
     public static final Item STRIPPED_BIRCH_LOG;
     public static final Item STRIPPED_JUNGLE_LOG;
     public static final Item STRIPPED_ACACIA_LOG;
+    public static final Item STRIPPED_CHERRY_LOG;
     public static final Item STRIPPED_DARK_OAK_LOG;
     public static final Item STRIPPED_MANGROVE_LOG;
     public static final Item STRIPPED_CRIMSON_STEM;
@@ -150,6 +155,7 @@ public class Items {
     public static final Item STRIPPED_BIRCH_WOOD;
     public static final Item STRIPPED_JUNGLE_WOOD;
     public static final Item STRIPPED_ACACIA_WOOD;
+    public static final Item STRIPPED_CHERRY_WOOD;
     public static final Item STRIPPED_DARK_OAK_WOOD;
     public static final Item STRIPPED_MANGROVE_WOOD;
     public static final Item STRIPPED_CRIMSON_HYPHAE;
@@ -160,6 +166,7 @@ public class Items {
     public static final Item BIRCH_WOOD;
     public static final Item JUNGLE_WOOD;
     public static final Item ACACIA_WOOD;
+    public static final Item CHERRY_WOOD;
     public static final Item DARK_OAK_WOOD;
     public static final Item MANGROVE_WOOD;
     public static final Item CRIMSON_HYPHAE;
@@ -169,6 +176,7 @@ public class Items {
     public static final Item BIRCH_LEAVES;
     public static final Item JUNGLE_LEAVES;
     public static final Item ACACIA_LEAVES;
+    public static final Item CHERRY_LEAVES;
     public static final Item DARK_OAK_LEAVES;
     public static final Item MANGROVE_LEAVES;
     public static final Item AZALEA_LEAVES;
@@ -218,6 +226,7 @@ public class Items {
     public static final Item CORNFLOWER;
     public static final Item LILY_OF_THE_VALLEY;
     public static final Item WITHER_ROSE;
+    public static final Item TORCHFLOWER;
     public static final Item SPORE_BLOSSOM;
     public static final Item BROWN_MUSHROOM;
     public static final Item RED_MUSHROOM;
@@ -231,6 +240,7 @@ public class Items {
     public static final Item SUGAR_CANE;
     public static final Item KELP;
     public static final Item MOSS_CARPET;
+    public static final Item PINK_PETALS;
     public static final Item MOSS_BLOCK;
     public static final Item HANGING_ROOTS;
     public static final Item BIG_DRIPLEAF;
@@ -241,6 +251,7 @@ public class Items {
     public static final Item BIRCH_SLAB;
     public static final Item JUNGLE_SLAB;
     public static final Item ACACIA_SLAB;
+    public static final Item CHERRY_SLAB;
     public static final Item DARK_OAK_SLAB;
     public static final Item MANGROVE_SLAB;
     public static final Item BAMBOO_SLAB;
@@ -271,6 +282,7 @@ public class Items {
     public static final Item BRICKS;
     public static final Item BOOKSHELF;
     public static final Item CHISELED_BOOKSHELF;
+    public static final Item DECORATED_POT;
     public static final Item MOSSY_COBBLESTONE;
     public static final Item OBSIDIAN;
     public static final Item TORCH;
@@ -298,6 +310,7 @@ public class Items {
     public static final Item BIRCH_FENCE;
     public static final Item JUNGLE_FENCE;
     public static final Item ACACIA_FENCE;
+    public static final Item CHERRY_FENCE;
     public static final Item DARK_OAK_FENCE;
     public static final Item MANGROVE_FENCE;
     public static final Item BAMBOO_FENCE;
@@ -369,6 +382,7 @@ public class Items {
     public static final Item BIRCH_STAIRS;
     public static final Item JUNGLE_STAIRS;
     public static final Item ACACIA_STAIRS;
+    public static final Item CHERRY_STAIRS;
     public static final Item DARK_OAK_STAIRS;
     public static final Item MANGROVE_STAIRS;
     public static final Item BAMBOO_STAIRS;
@@ -667,6 +681,7 @@ public class Items {
     public static final Item BIRCH_BUTTON;
     public static final Item JUNGLE_BUTTON;
     public static final Item ACACIA_BUTTON;
+    public static final Item CHERRY_BUTTON;
     public static final Item DARK_OAK_BUTTON;
     public static final Item MANGROVE_BUTTON;
     public static final Item BAMBOO_BUTTON;
@@ -681,6 +696,7 @@ public class Items {
     public static final Item BIRCH_PRESSURE_PLATE;
     public static final Item JUNGLE_PRESSURE_PLATE;
     public static final Item ACACIA_PRESSURE_PLATE;
+    public static final Item CHERRY_PRESSURE_PLATE;
     public static final Item DARK_OAK_PRESSURE_PLATE;
     public static final Item MANGROVE_PRESSURE_PLATE;
     public static final Item BAMBOO_PRESSURE_PLATE;
@@ -692,6 +708,7 @@ public class Items {
     public static final Item BIRCH_DOOR;
     public static final Item JUNGLE_DOOR;
     public static final Item ACACIA_DOOR;
+    public static final Item CHERRY_DOOR;
     public static final Item DARK_OAK_DOOR;
     public static final Item MANGROVE_DOOR;
     public static final Item BAMBOO_DOOR;
@@ -703,6 +720,7 @@ public class Items {
     public static final Item BIRCH_TRAPDOOR;
     public static final Item JUNGLE_TRAPDOOR;
     public static final Item ACACIA_TRAPDOOR;
+    public static final Item CHERRY_TRAPDOOR;
     public static final Item DARK_OAK_TRAPDOOR;
     public static final Item MANGROVE_TRAPDOOR;
     public static final Item BAMBOO_TRAPDOOR;
@@ -713,6 +731,7 @@ public class Items {
     public static final Item BIRCH_FENCE_GATE;
     public static final Item JUNGLE_FENCE_GATE;
     public static final Item ACACIA_FENCE_GATE;
+    public static final Item CHERRY_FENCE_GATE;
     public static final Item DARK_OAK_FENCE_GATE;
     public static final Item MANGROVE_FENCE_GATE;
     public static final Item BAMBOO_FENCE_GATE;
@@ -741,6 +760,8 @@ public class Items {
     public static final Item JUNGLE_CHEST_BOAT;
     public static final Item ACACIA_BOAT;
     public static final Item ACACIA_CHEST_BOAT;
+    public static final Item CHERRY_BOAT;
+    public static final Item CHERRY_CHEST_BOAT;
     public static final Item DARK_OAK_BOAT;
     public static final Item DARK_OAK_CHEST_BOAT;
     public static final Item MANGROVE_BOAT;
@@ -844,6 +865,7 @@ public class Items {
     public static final Item BIRCH_SIGN;
     public static final Item JUNGLE_SIGN;
     public static final Item ACACIA_SIGN;
+    public static final Item CHERRY_SIGN;
     public static final Item DARK_OAK_SIGN;
     public static final Item MANGROVE_SIGN;
     public static final Item BAMBOO_SIGN;
@@ -854,6 +876,7 @@ public class Items {
     public static final Item BIRCH_HANGING_SIGN;
     public static final Item JUNGLE_HANGING_SIGN;
     public static final Item ACACIA_HANGING_SIGN;
+    public static final Item CHERRY_HANGING_SIGN;
     public static final Item DARK_OAK_HANGING_SIGN;
     public static final Item MANGROVE_HANGING_SIGN;
     public static final Item BAMBOO_HANGING_SIGN;
@@ -1011,6 +1034,7 @@ public class Items {
     public static final Item SKELETON_SPAWN_EGG;
     public static final Item SKELETON_HORSE_SPAWN_EGG;
     public static final Item SLIME_SPAWN_EGG;
+    public static final Item SNIFFER_SPAWN_EGG;
     public static final Item SNOW_GOLEM_SPAWN_EGG;
     public static final Item SPIDER_SPAWN_EGG;
     public static final Item SQUID_SPAWN_EGG;
@@ -1096,6 +1120,7 @@ public class Items {
     public static final Item END_CRYSTAL;
     public static final Item CHORUS_FRUIT;
     public static final Item POPPED_CHORUS_FRUIT;
+    public static final Item TORCHFLOWER_SEEDS;
     public static final Item BEETROOT;
     public static final Item BEETROOT_SEEDS;
     public static final Item BEETROOT_SOUP;
@@ -1204,6 +1229,7 @@ public class Items {
     public static final Item PEARLESCENT_FROGLIGHT;
     public static final Item FROGSPAWN;
     public static final Item ECHO_SHARD;
+    public static final Item BRUSH;
     public static final Item NETHERITE_UPGRADE_SMITHING_TEMPLATE;
     public static final Item SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE;
     public static final Item DUNE_ARMOR_TRIM_SMITHING_TEMPLATE;
@@ -1216,6 +1242,10 @@ public class Items {
     public static final Item SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE;
     public static final Item RIB_ARMOR_TRIM_SMITHING_TEMPLATE;
     public static final Item SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE;
+    public static final Item POTTERY_SHARD_ARCHER;
+    public static final Item POTTERY_SHARD_PRIZE;
+    public static final Item POTTERY_SHARD_ARMS_UP;
+    public static final Item POTTERY_SHARD_SKULL;
 
     private static Item registerBlock(Block block) {
         return registerBlock(new BlockItem(block, new Item.Properties()));
@@ -1283,6 +1313,7 @@ public class Items {
         BIRCH_PLANKS = registerBlock(Blocks.BIRCH_PLANKS);
         JUNGLE_PLANKS = registerBlock(Blocks.JUNGLE_PLANKS);
         ACACIA_PLANKS = registerBlock(Blocks.ACACIA_PLANKS);
+        CHERRY_PLANKS = registerBlock(Blocks.CHERRY_PLANKS);
         DARK_OAK_PLANKS = registerBlock(Blocks.DARK_OAK_PLANKS);
         MANGROVE_PLANKS = registerBlock(Blocks.MANGROVE_PLANKS);
         BAMBOO_PLANKS = registerBlock(Blocks.BAMBOO_PLANKS);
@@ -1294,10 +1325,12 @@ public class Items {
         BIRCH_SAPLING = registerBlock(Blocks.BIRCH_SAPLING);
         JUNGLE_SAPLING = registerBlock(Blocks.JUNGLE_SAPLING);
         ACACIA_SAPLING = registerBlock(Blocks.ACACIA_SAPLING);
+        CHERRY_SAPLING = registerBlock(Blocks.CHERRY_SAPLING);
         DARK_OAK_SAPLING = registerBlock(Blocks.DARK_OAK_SAPLING);
         MANGROVE_PROPAGULE = registerBlock(Blocks.MANGROVE_PROPAGULE);
         BEDROCK = registerBlock(Blocks.BEDROCK);
         SAND = registerBlock(Blocks.SAND);
+        SUSPICIOUS_SAND = registerBlock(new BlockItem(Blocks.SUSPICIOUS_SAND, (new Item.Properties()).requiredFeatures(FeatureFlags.UPDATE_1_20)));
         RED_SAND = registerBlock(Blocks.RED_SAND);
         GRAVEL = registerBlock(Blocks.GRAVEL);
         COAL_ORE = registerBlock(Blocks.COAL_ORE);
@@ -1366,6 +1399,7 @@ public class Items {
         BIRCH_LOG = registerBlock(Blocks.BIRCH_LOG);
         JUNGLE_LOG = registerBlock(Blocks.JUNGLE_LOG);
         ACACIA_LOG = registerBlock(Blocks.ACACIA_LOG);
+        CHERRY_LOG = registerBlock(Blocks.CHERRY_LOG);
         DARK_OAK_LOG = registerBlock(Blocks.DARK_OAK_LOG);
         MANGROVE_LOG = registerBlock(Blocks.MANGROVE_LOG);
         MANGROVE_ROOTS = registerBlock(Blocks.MANGROVE_ROOTS);
@@ -1378,6 +1412,7 @@ public class Items {
         STRIPPED_BIRCH_LOG = registerBlock(Blocks.STRIPPED_BIRCH_LOG);
         STRIPPED_JUNGLE_LOG = registerBlock(Blocks.STRIPPED_JUNGLE_LOG);
         STRIPPED_ACACIA_LOG = registerBlock(Blocks.STRIPPED_ACACIA_LOG);
+        STRIPPED_CHERRY_LOG = registerBlock(Blocks.STRIPPED_CHERRY_LOG);
         STRIPPED_DARK_OAK_LOG = registerBlock(Blocks.STRIPPED_DARK_OAK_LOG);
         STRIPPED_MANGROVE_LOG = registerBlock(Blocks.STRIPPED_MANGROVE_LOG);
         STRIPPED_CRIMSON_STEM = registerBlock(Blocks.STRIPPED_CRIMSON_STEM);
@@ -1387,6 +1422,7 @@ public class Items {
         STRIPPED_BIRCH_WOOD = registerBlock(Blocks.STRIPPED_BIRCH_WOOD);
         STRIPPED_JUNGLE_WOOD = registerBlock(Blocks.STRIPPED_JUNGLE_WOOD);
         STRIPPED_ACACIA_WOOD = registerBlock(Blocks.STRIPPED_ACACIA_WOOD);
+        STRIPPED_CHERRY_WOOD = registerBlock(Blocks.STRIPPED_CHERRY_WOOD);
         STRIPPED_DARK_OAK_WOOD = registerBlock(Blocks.STRIPPED_DARK_OAK_WOOD);
         STRIPPED_MANGROVE_WOOD = registerBlock(Blocks.STRIPPED_MANGROVE_WOOD);
         STRIPPED_CRIMSON_HYPHAE = registerBlock(Blocks.STRIPPED_CRIMSON_HYPHAE);
@@ -1397,6 +1433,7 @@ public class Items {
         BIRCH_WOOD = registerBlock(Blocks.BIRCH_WOOD);
         JUNGLE_WOOD = registerBlock(Blocks.JUNGLE_WOOD);
         ACACIA_WOOD = registerBlock(Blocks.ACACIA_WOOD);
+        CHERRY_WOOD = registerBlock(Blocks.CHERRY_WOOD);
         DARK_OAK_WOOD = registerBlock(Blocks.DARK_OAK_WOOD);
         MANGROVE_WOOD = registerBlock(Blocks.MANGROVE_WOOD);
         CRIMSON_HYPHAE = registerBlock(Blocks.CRIMSON_HYPHAE);
@@ -1406,6 +1443,7 @@ public class Items {
         BIRCH_LEAVES = registerBlock(Blocks.BIRCH_LEAVES);
         JUNGLE_LEAVES = registerBlock(Blocks.JUNGLE_LEAVES);
         ACACIA_LEAVES = registerBlock(Blocks.ACACIA_LEAVES);
+        CHERRY_LEAVES = registerBlock(Blocks.CHERRY_LEAVES);
         DARK_OAK_LEAVES = registerBlock(Blocks.DARK_OAK_LEAVES);
         MANGROVE_LEAVES = registerBlock(Blocks.MANGROVE_LEAVES);
         AZALEA_LEAVES = registerBlock(Blocks.AZALEA_LEAVES);
@@ -1455,6 +1493,7 @@ public class Items {
         CORNFLOWER = registerBlock(Blocks.CORNFLOWER);
         LILY_OF_THE_VALLEY = registerBlock(Blocks.LILY_OF_THE_VALLEY);
         WITHER_ROSE = registerBlock(Blocks.WITHER_ROSE);
+        TORCHFLOWER = registerBlock(Blocks.TORCHFLOWER);
         SPORE_BLOSSOM = registerBlock(Blocks.SPORE_BLOSSOM);
         BROWN_MUSHROOM = registerBlock(Blocks.BROWN_MUSHROOM);
         RED_MUSHROOM = registerBlock(Blocks.RED_MUSHROOM);
@@ -1468,6 +1507,7 @@ public class Items {
         SUGAR_CANE = registerBlock(Blocks.SUGAR_CANE);
         KELP = registerBlock(Blocks.KELP);
         MOSS_CARPET = registerBlock(Blocks.MOSS_CARPET);
+        PINK_PETALS = registerBlock(Blocks.PINK_PETALS);
         MOSS_BLOCK = registerBlock(Blocks.MOSS_BLOCK);
         HANGING_ROOTS = registerBlock(Blocks.HANGING_ROOTS);
         BIG_DRIPLEAF = registerBlock(Blocks.BIG_DRIPLEAF, Blocks.BIG_DRIPLEAF_STEM);
@@ -1478,6 +1518,7 @@ public class Items {
         BIRCH_SLAB = registerBlock(Blocks.BIRCH_SLAB);
         JUNGLE_SLAB = registerBlock(Blocks.JUNGLE_SLAB);
         ACACIA_SLAB = registerBlock(Blocks.ACACIA_SLAB);
+        CHERRY_SLAB = registerBlock(Blocks.CHERRY_SLAB);
         DARK_OAK_SLAB = registerBlock(Blocks.DARK_OAK_SLAB);
         MANGROVE_SLAB = registerBlock(Blocks.MANGROVE_SLAB);
         BAMBOO_SLAB = registerBlock(Blocks.BAMBOO_SLAB);
@@ -1508,6 +1549,7 @@ public class Items {
         BRICKS = registerBlock(Blocks.BRICKS);
         BOOKSHELF = registerBlock(Blocks.BOOKSHELF);
         CHISELED_BOOKSHELF = registerBlock(Blocks.CHISELED_BOOKSHELF);
+        DECORATED_POT = registerBlock(new BlockItem(Blocks.DECORATED_POT, (new Item.Properties()).stacksTo(1).requiredFeatures(FeatureFlags.UPDATE_1_20)));
         MOSSY_COBBLESTONE = registerBlock(Blocks.MOSSY_COBBLESTONE);
         OBSIDIAN = registerBlock(Blocks.OBSIDIAN);
         TORCH = registerBlock((BlockItem)(new StandingAndWallBlockItem(Blocks.TORCH, Blocks.WALL_TORCH, new Item.Properties(), Direction.DOWN)));
@@ -1535,6 +1577,7 @@ public class Items {
         BIRCH_FENCE = registerBlock(Blocks.BIRCH_FENCE);
         JUNGLE_FENCE = registerBlock(Blocks.JUNGLE_FENCE);
         ACACIA_FENCE = registerBlock(Blocks.ACACIA_FENCE);
+        CHERRY_FENCE = registerBlock(Blocks.CHERRY_FENCE);
         DARK_OAK_FENCE = registerBlock(Blocks.DARK_OAK_FENCE);
         MANGROVE_FENCE = registerBlock(Blocks.MANGROVE_FENCE);
         BAMBOO_FENCE = registerBlock(Blocks.BAMBOO_FENCE);
@@ -1606,6 +1649,7 @@ public class Items {
         BIRCH_STAIRS = registerBlock(Blocks.BIRCH_STAIRS);
         JUNGLE_STAIRS = registerBlock(Blocks.JUNGLE_STAIRS);
         ACACIA_STAIRS = registerBlock(Blocks.ACACIA_STAIRS);
+        CHERRY_STAIRS = registerBlock(Blocks.CHERRY_STAIRS);
         DARK_OAK_STAIRS = registerBlock(Blocks.DARK_OAK_STAIRS);
         MANGROVE_STAIRS = registerBlock(Blocks.MANGROVE_STAIRS);
         BAMBOO_STAIRS = registerBlock(Blocks.BAMBOO_STAIRS);
@@ -1904,6 +1948,7 @@ public class Items {
         BIRCH_BUTTON = registerBlock(Blocks.BIRCH_BUTTON);
         JUNGLE_BUTTON = registerBlock(Blocks.JUNGLE_BUTTON);
         ACACIA_BUTTON = registerBlock(Blocks.ACACIA_BUTTON);
+        CHERRY_BUTTON = registerBlock(Blocks.CHERRY_BUTTON);
         DARK_OAK_BUTTON = registerBlock(Blocks.DARK_OAK_BUTTON);
         MANGROVE_BUTTON = registerBlock(Blocks.MANGROVE_BUTTON);
         BAMBOO_BUTTON = registerBlock(Blocks.BAMBOO_BUTTON);
@@ -1918,6 +1963,7 @@ public class Items {
         BIRCH_PRESSURE_PLATE = registerBlock(Blocks.BIRCH_PRESSURE_PLATE);
         JUNGLE_PRESSURE_PLATE = registerBlock(Blocks.JUNGLE_PRESSURE_PLATE);
         ACACIA_PRESSURE_PLATE = registerBlock(Blocks.ACACIA_PRESSURE_PLATE);
+        CHERRY_PRESSURE_PLATE = registerBlock(Blocks.CHERRY_PRESSURE_PLATE);
         DARK_OAK_PRESSURE_PLATE = registerBlock(Blocks.DARK_OAK_PRESSURE_PLATE);
         MANGROVE_PRESSURE_PLATE = registerBlock(Blocks.MANGROVE_PRESSURE_PLATE);
         BAMBOO_PRESSURE_PLATE = registerBlock(Blocks.BAMBOO_PRESSURE_PLATE);
@@ -1929,6 +1975,7 @@ public class Items {
         BIRCH_DOOR = registerBlock((BlockItem)(new DoubleHighBlockItem(Blocks.BIRCH_DOOR, new Item.Properties())));
         JUNGLE_DOOR = registerBlock((BlockItem)(new DoubleHighBlockItem(Blocks.JUNGLE_DOOR, new Item.Properties())));
         ACACIA_DOOR = registerBlock((BlockItem)(new DoubleHighBlockItem(Blocks.ACACIA_DOOR, new Item.Properties())));
+        CHERRY_DOOR = registerBlock((BlockItem)(new DoubleHighBlockItem(Blocks.CHERRY_DOOR, new Item.Properties())));
         DARK_OAK_DOOR = registerBlock((BlockItem)(new DoubleHighBlockItem(Blocks.DARK_OAK_DOOR, new Item.Properties())));
         MANGROVE_DOOR = registerBlock((BlockItem)(new DoubleHighBlockItem(Blocks.MANGROVE_DOOR, new Item.Properties())));
         BAMBOO_DOOR = registerBlock((BlockItem)(new DoubleHighBlockItem(Blocks.BAMBOO_DOOR, new Item.Properties())));
@@ -1940,6 +1987,7 @@ public class Items {
         BIRCH_TRAPDOOR = registerBlock(Blocks.BIRCH_TRAPDOOR);
         JUNGLE_TRAPDOOR = registerBlock(Blocks.JUNGLE_TRAPDOOR);
         ACACIA_TRAPDOOR = registerBlock(Blocks.ACACIA_TRAPDOOR);
+        CHERRY_TRAPDOOR = registerBlock(Blocks.CHERRY_TRAPDOOR);
         DARK_OAK_TRAPDOOR = registerBlock(Blocks.DARK_OAK_TRAPDOOR);
         MANGROVE_TRAPDOOR = registerBlock(Blocks.MANGROVE_TRAPDOOR);
         BAMBOO_TRAPDOOR = registerBlock(Blocks.BAMBOO_TRAPDOOR);
@@ -1950,6 +1998,7 @@ public class Items {
         BIRCH_FENCE_GATE = registerBlock(Blocks.BIRCH_FENCE_GATE);
         JUNGLE_FENCE_GATE = registerBlock(Blocks.JUNGLE_FENCE_GATE);
         ACACIA_FENCE_GATE = registerBlock(Blocks.ACACIA_FENCE_GATE);
+        CHERRY_FENCE_GATE = registerBlock(Blocks.CHERRY_FENCE_GATE);
         DARK_OAK_FENCE_GATE = registerBlock(Blocks.DARK_OAK_FENCE_GATE);
         MANGROVE_FENCE_GATE = registerBlock(Blocks.MANGROVE_FENCE_GATE);
         BAMBOO_FENCE_GATE = registerBlock(Blocks.BAMBOO_FENCE_GATE);
@@ -1978,6 +2027,8 @@ public class Items {
         JUNGLE_CHEST_BOAT = registerItem((String)"jungle_chest_boat", new BoatItem(true, Boat.Type.JUNGLE, (new Item.Properties()).stacksTo(1)));
         ACACIA_BOAT = registerItem((String)"acacia_boat", new BoatItem(false, Boat.Type.ACACIA, (new Item.Properties()).stacksTo(1)));
         ACACIA_CHEST_BOAT = registerItem((String)"acacia_chest_boat", new BoatItem(true, Boat.Type.ACACIA, (new Item.Properties()).stacksTo(1)));
+        CHERRY_BOAT = registerItem((String)"cherry_boat", new BoatItem(false, Boat.Type.CHERRY, (new Item.Properties()).stacksTo(1).requiredFeatures(FeatureFlags.UPDATE_1_20)));
+        CHERRY_CHEST_BOAT = registerItem((String)"cherry_chest_boat", new BoatItem(true, Boat.Type.CHERRY, (new Item.Properties()).stacksTo(1).requiredFeatures(FeatureFlags.UPDATE_1_20)));
         DARK_OAK_BOAT = registerItem((String)"dark_oak_boat", new BoatItem(false, Boat.Type.DARK_OAK, (new Item.Properties()).stacksTo(1)));
         DARK_OAK_CHEST_BOAT = registerItem((String)"dark_oak_chest_boat", new BoatItem(true, Boat.Type.DARK_OAK, (new Item.Properties()).stacksTo(1)));
         MANGROVE_BOAT = registerItem((String)"mangrove_boat", new BoatItem(false, Boat.Type.MANGROVE, (new Item.Properties()).stacksTo(1)));
@@ -2081,6 +2132,7 @@ public class Items {
         BIRCH_SIGN = registerItem((String)"birch_sign", new SignItem((new Item.Properties()).stacksTo(16), Blocks.BIRCH_SIGN, Blocks.BIRCH_WALL_SIGN));
         JUNGLE_SIGN = registerItem((String)"jungle_sign", new SignItem((new Item.Properties()).stacksTo(16), Blocks.JUNGLE_SIGN, Blocks.JUNGLE_WALL_SIGN));
         ACACIA_SIGN = registerItem((String)"acacia_sign", new SignItem((new Item.Properties()).stacksTo(16), Blocks.ACACIA_SIGN, Blocks.ACACIA_WALL_SIGN));
+        CHERRY_SIGN = registerItem((String)"cherry_sign", new SignItem((new Item.Properties()).stacksTo(16), Blocks.CHERRY_SIGN, Blocks.CHERRY_WALL_SIGN));
         DARK_OAK_SIGN = registerItem((String)"dark_oak_sign", new SignItem((new Item.Properties()).stacksTo(16), Blocks.DARK_OAK_SIGN, Blocks.DARK_OAK_WALL_SIGN));
         MANGROVE_SIGN = registerItem((String)"mangrove_sign", new SignItem((new Item.Properties()).stacksTo(16), Blocks.MANGROVE_SIGN, Blocks.MANGROVE_WALL_SIGN));
         BAMBOO_SIGN = registerItem((String)"bamboo_sign", new SignItem((new Item.Properties()).stacksTo(16), Blocks.BAMBOO_SIGN, Blocks.BAMBOO_WALL_SIGN));
@@ -2091,6 +2143,7 @@ public class Items {
         BIRCH_HANGING_SIGN = registerItem((String)"birch_hanging_sign", new HangingSignItem(Blocks.BIRCH_HANGING_SIGN, Blocks.BIRCH_WALL_HANGING_SIGN, (new Item.Properties()).stacksTo(16)));
         JUNGLE_HANGING_SIGN = registerItem((String)"jungle_hanging_sign", new HangingSignItem(Blocks.JUNGLE_HANGING_SIGN, Blocks.JUNGLE_WALL_HANGING_SIGN, (new Item.Properties()).stacksTo(16)));
         ACACIA_HANGING_SIGN = registerItem((String)"acacia_hanging_sign", new HangingSignItem(Blocks.ACACIA_HANGING_SIGN, Blocks.ACACIA_WALL_HANGING_SIGN, (new Item.Properties()).stacksTo(16)));
+        CHERRY_HANGING_SIGN = registerItem((String)"cherry_hanging_sign", new HangingSignItem(Blocks.CHERRY_HANGING_SIGN, Blocks.CHERRY_WALL_HANGING_SIGN, (new Item.Properties()).stacksTo(16)));
         DARK_OAK_HANGING_SIGN = registerItem((String)"dark_oak_hanging_sign", new HangingSignItem(Blocks.DARK_OAK_HANGING_SIGN, Blocks.DARK_OAK_WALL_HANGING_SIGN, (new Item.Properties()).stacksTo(16)));
         MANGROVE_HANGING_SIGN = registerItem((String)"mangrove_hanging_sign", new HangingSignItem(Blocks.MANGROVE_HANGING_SIGN, Blocks.MANGROVE_WALL_HANGING_SIGN, (new Item.Properties()).stacksTo(16)));
         BAMBOO_HANGING_SIGN = registerItem((String)"bamboo_hanging_sign", new HangingSignItem(Blocks.BAMBOO_HANGING_SIGN, Blocks.BAMBOO_WALL_HANGING_SIGN, (new Item.Properties()).stacksTo(16)));
@@ -2248,6 +2301,7 @@ public class Items {
         SKELETON_SPAWN_EGG = registerItem((String)"skeleton_spawn_egg", new SpawnEggItem(EntityType.SKELETON, 12698049, 4802889, new Item.Properties()));
         SKELETON_HORSE_SPAWN_EGG = registerItem((String)"skeleton_horse_spawn_egg", new SpawnEggItem(EntityType.SKELETON_HORSE, 6842447, 15066584, new Item.Properties()));
         SLIME_SPAWN_EGG = registerItem((String)"slime_spawn_egg", new SpawnEggItem(EntityType.SLIME, 5349438, 8306542, new Item.Properties()));
+        SNIFFER_SPAWN_EGG = registerItem((String)"sniffer_spawn_egg", new SpawnEggItem(EntityType.SNIFFER, 9840944, 5085536, new Item.Properties()));
         SNOW_GOLEM_SPAWN_EGG = registerItem((String)"snow_golem_spawn_egg", new SpawnEggItem(EntityType.SNOW_GOLEM, 14283506, 8496292, new Item.Properties()));
         SPIDER_SPAWN_EGG = registerItem((String)"spider_spawn_egg", new SpawnEggItem(EntityType.SPIDER, 3419431, 11013646, new Item.Properties()));
         SQUID_SPAWN_EGG = registerItem((String)"squid_spawn_egg", new SpawnEggItem(EntityType.SQUID, 2243405, 7375001, new Item.Properties()));
@@ -2333,6 +2387,7 @@ public class Items {
         END_CRYSTAL = registerItem((String)"end_crystal", new EndCrystalItem((new Item.Properties()).rarity(Rarity.RARE)));
         CHORUS_FRUIT = registerItem((String)"chorus_fruit", new ChorusFruitItem((new Item.Properties()).food(Foods.CHORUS_FRUIT)));
         POPPED_CHORUS_FRUIT = registerItem("popped_chorus_fruit", new Item(new Item.Properties()));
+        TORCHFLOWER_SEEDS = registerItem((String)"torchflower_seeds", new ItemNameBlockItem(Blocks.TORCHFLOWER_CROP, new Item.Properties()));
         BEETROOT = registerItem("beetroot", new Item((new Item.Properties()).food(Foods.BEETROOT)));
         BEETROOT_SEEDS = registerItem((String)"beetroot_seeds", new ItemNameBlockItem(Blocks.BEETROOTS, new Item.Properties()));
         BEETROOT_SOUP = registerItem((String)"beetroot_soup", new BowlFoodItem((new Item.Properties()).stacksTo(1).food(Foods.BEETROOT_SOUP)));
@@ -2441,6 +2496,7 @@ public class Items {
         PEARLESCENT_FROGLIGHT = registerBlock(Blocks.PEARLESCENT_FROGLIGHT);
         FROGSPAWN = registerBlock((BlockItem)(new PlaceOnWaterBlockItem(Blocks.FROGSPAWN, new Item.Properties())));
         ECHO_SHARD = registerItem("echo_shard", new Item(new Item.Properties()));
+        BRUSH = registerItem((String)"brush", new BrushItem((new Item.Properties()).durability(64).requiredFeatures(FeatureFlags.UPDATE_1_20)));
         NETHERITE_UPGRADE_SMITHING_TEMPLATE = registerItem((String)"netherite_upgrade_smithing_template", SmithingTemplateItem.createNetheriteUpgradeTemplate());
         SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE = registerItem((String)"sentry_armor_trim_smithing_template", SmithingTemplateItem.createArmorTrimTemplate(TrimPatterns.SENTRY));
         DUNE_ARMOR_TRIM_SMITHING_TEMPLATE = registerItem((String)"dune_armor_trim_smithing_template", SmithingTemplateItem.createArmorTrimTemplate(TrimPatterns.DUNE));
@@ -2453,6 +2509,10 @@ public class Items {
         SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE = registerItem((String)"snout_armor_trim_smithing_template", SmithingTemplateItem.createArmorTrimTemplate(TrimPatterns.SNOUT));
         RIB_ARMOR_TRIM_SMITHING_TEMPLATE = registerItem((String)"rib_armor_trim_smithing_template", SmithingTemplateItem.createArmorTrimTemplate(TrimPatterns.RIB));
         SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE = registerItem((String)"spire_armor_trim_smithing_template", SmithingTemplateItem.createArmorTrimTemplate(TrimPatterns.SPIRE));
+        POTTERY_SHARD_ARCHER = registerItem("pottery_shard_archer", new Item((new Item.Properties()).requiredFeatures(FeatureFlags.UPDATE_1_20)));
+        POTTERY_SHARD_PRIZE = registerItem("pottery_shard_prize", new Item((new Item.Properties()).requiredFeatures(FeatureFlags.UPDATE_1_20)));
+        POTTERY_SHARD_ARMS_UP = registerItem("pottery_shard_arms_up", new Item((new Item.Properties()).requiredFeatures(FeatureFlags.UPDATE_1_20)));
+        POTTERY_SHARD_SKULL = registerItem("pottery_shard_skull", new Item((new Item.Properties()).requiredFeatures(FeatureFlags.UPDATE_1_20)));
     }
 }
 

@@ -1795,6 +1795,10 @@ public abstract class Player extends LivingEntity {
 
     public abstract boolean isSpectator();
 
+    public boolean canBeHitByProjectile() {
+        return !this.isSpectator() && super.canBeHitByProjectile();
+    }
+
     public boolean isSwimming() {
         return !this.abilities.flying && !this.isSpectator() && super.isSwimming();
     }

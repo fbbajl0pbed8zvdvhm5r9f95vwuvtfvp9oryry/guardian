@@ -41,6 +41,13 @@ public class BlockColors {
             return blockAndTintGetter != null && blockPos != null ? BiomeColors.getAverageGrassColor(blockAndTintGetter, blockPos) : GrassColor.get(0.5, 1.0);
         }, Blocks.GRASS_BLOCK, Blocks.FERN, Blocks.GRASS, Blocks.POTTED_FERN);
         blockColors.register((blockState, blockAndTintGetter, blockPos, i) -> {
+            if (i != 0) {
+                return blockAndTintGetter != null && blockPos != null ? BiomeColors.getAverageGrassColor(blockAndTintGetter, blockPos) : GrassColor.get(0.5, 1.0);
+            } else {
+                return -1;
+            }
+        }, Blocks.PINK_PETALS);
+        blockColors.register((blockState, blockAndTintGetter, blockPos, i) -> {
             return FoliageColor.getEvergreenColor();
         }, Blocks.SPRUCE_LEAVES);
         blockColors.register((blockState, blockAndTintGetter, blockPos, i) -> {

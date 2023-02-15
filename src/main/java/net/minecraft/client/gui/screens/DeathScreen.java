@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screens;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -38,19 +39,15 @@ public class DeathScreen extends Screen {
         this.delayTicker = 0;
         this.exitButtons.clear();
         Component component = this.hardcore ? Component.translatable("deathScreen.spectate") : Component.translatable("deathScreen.respawn");
-        this.exitButtons.add((Button)this.addRenderableWidget(Button.builder(component, (buttonx) -> {
+        this.exitButtons.add((Button)this.addRenderableWidget(Button.builder(component, (button) -> {
             this.minecraft.player.respawn();
+            button.active = false;
         }).bounds(this.width / 2 - 100, this.height / 4 + 72, 200, 20).build()));
-        this.exitToTitleButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("deathScreen.titleScreen"), (buttonx) -> {
+        this.exitToTitleButton = (Button)this.addRenderableWidget(Button.builder(Component.translatable("deathScreen.titleScreen"), (button) -> {
             this.minecraft.getReportingContext().draftReportHandled(this.minecraft, this, this::handleExitToTitleScreen, true);
         }).bounds(this.width / 2 - 100, this.height / 4 + 96, 200, 20).build());
         this.exitButtons.add(this.exitToTitleButton);
-
-        Button button;
-        for(Iterator var2 = this.exitButtons.iterator(); var2.hasNext(); button.active = false) {
-            button = (Button)var2.next();
-        }
-
+        this.setButtonsActive(false);
         this.deathScore = Component.translatable("deathScreen.score").append(": ").append((Component)Component.literal(Integer.toString(this.minecraft.player.getScore())).withStyle(ChatFormatting.YELLOW));
     }
 
@@ -62,7 +59,7 @@ public class DeathScreen extends Screen {
         if (this.hardcore) {
             this.exitToTitleScreen();
         } else {
-            ConfirmScreen confirmScreen = new ConfirmScreen((bl) -> {
+            ConfirmScreen confirmScreen = new TitleConfirmScreen((bl) -> {
                 if (bl) {
                     this.exitToTitleScreen();
                 } else {
@@ -146,13 +143,25 @@ public class DeathScreen extends Screen {
     public void tick() {
         super.tick();
         ++this.delayTicker;
-        Button button;
         if (this.delayTicker == 20) {
-            for(Iterator var1 = this.exitButtons.iterator(); var1.hasNext(); button.active = true) {
-                button = (Button)var1.next();
-            }
+            this.setButtonsActive(true);
         }
 
+    }
+
+    private void setButtonsActive(boolean bl) {
+        Button button;
+        for(Iterator var2 = this.exitButtons.iterator(); var2.hasNext(); button.active = bl) {
+            button = (Button)var2.next();
+        }
+
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class TitleConfirmScreen extends ConfirmScreen {
+        public TitleConfirmScreen(BooleanConsumer booleanConsumer, Component component, Component component2, Component component3, Component component4) {
+            super(booleanConsumer, component, component2, component3, component4);
+        }
     }
 }
 

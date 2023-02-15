@@ -132,9 +132,7 @@ public class ReportReasonSelectionScreen extends Screen {
 
             for(int var5 = 0; var5 < var4; ++var5) {
                 ReportReason reportReason = var3[var5];
-                if (reportReason.reportable()) {
-                    this.addEntry(new Entry(reportReason));
-                }
+                this.addEntry(new Entry(reportReason));
             }
 
         }

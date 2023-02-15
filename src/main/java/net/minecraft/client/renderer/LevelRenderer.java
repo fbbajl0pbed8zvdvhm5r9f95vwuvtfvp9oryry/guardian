@@ -91,6 +91,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ParticleUtils;
 import net.minecraft.util.RandomSource;
@@ -1213,7 +1214,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         while(true) {
             Entity entity;
-            int o;
             do {
                 BlockPos blockPos4;
                 do {
@@ -1269,17 +1269,17 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                                             while(var41.hasNext()) {
                                                 Long2ObjectMap.Entry<SortedSet<BlockDestructionProgress>> entry = (Long2ObjectMap.Entry)var41.next();
                                                 blockPos4 = BlockPos.of(entry.getLongKey());
-                                                double p = (double)blockPos4.getX() - d;
-                                                double q = (double)blockPos4.getY() - e;
-                                                double r = (double)blockPos4.getZ() - g;
-                                                if (!(p * p + q * q + r * r > 1024.0)) {
+                                                double k = (double)blockPos4.getX() - d;
+                                                double m = (double)blockPos4.getY() - e;
+                                                double n = (double)blockPos4.getZ() - g;
+                                                if (!(k * k + m * m + n * n > 1024.0)) {
                                                     SortedSet<BlockDestructionProgress> sortedSet2 = (SortedSet)entry.getValue();
                                                     if (sortedSet2 != null && !sortedSet2.isEmpty()) {
-                                                        int s = ((BlockDestructionProgress)sortedSet2.last()).getProgress();
+                                                        int o = ((BlockDestructionProgress)sortedSet2.last()).getProgress();
                                                         poseStack.pushPose();
                                                         poseStack.translate((double)blockPos4.getX() - d, (double)blockPos4.getY() - e, (double)blockPos4.getZ() - g);
                                                         PoseStack.Pose pose2 = poseStack.last();
-                                                        VertexConsumer vertexConsumer2 = new SheetedDecalTextureGenerator(this.renderBuffers.crumblingBufferSource().getBuffer((RenderType)ModelBakery.DESTROY_TYPES.get(s)), pose2.pose(), pose2.normal(), 1.0F);
+                                                        VertexConsumer vertexConsumer2 = new SheetedDecalTextureGenerator(this.renderBuffers.crumblingBufferSource().getBuffer((RenderType)ModelBakery.DESTROY_TYPES.get(o)), pose2.pose(), pose2.normal(), 1.0F);
                                                         this.minecraft.getBlockRenderer().renderBreakingTexture(this.level.getBlockState(blockPos4), blockPos4, this.level, poseStack, vertexConsumer2);
                                                         poseStack.popPose();
                                                     }
@@ -1401,10 +1401,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                                         poseStack.translate((double)blockPos2.getX() - d, (double)blockPos2.getY() - e, (double)blockPos2.getZ() - g);
                                         SortedSet<BlockDestructionProgress> sortedSet = (SortedSet)this.destructionProgress.get(blockPos2.asLong());
                                         if (sortedSet != null && !sortedSet.isEmpty()) {
-                                            o = ((BlockDestructionProgress)sortedSet.last()).getProgress();
-                                            if (o >= 0) {
+                                            int j = ((BlockDestructionProgress)sortedSet.last()).getProgress();
+                                            if (j >= 0) {
                                                 PoseStack.Pose pose = poseStack.last();
-                                                VertexConsumer vertexConsumer = new SheetedDecalTextureGenerator(this.renderBuffers.crumblingBufferSource().getBuffer((RenderType)ModelBakery.DESTROY_TYPES.get(o)), pose.pose(), pose.normal(), 1.0F);
+                                                VertexConsumer vertexConsumer = new SheetedDecalTextureGenerator(this.renderBuffers.crumblingBufferSource().getBuffer((RenderType)ModelBakery.DESTROY_TYPES.get(j)), pose.pose(), pose.normal(), 1.0F);
                                                 multiBufferSource3 = (renderType) -> {
                                                     VertexConsumer vertexConsumer2 = bufferSource.getBuffer(renderType);
                                                     return renderType.affectsCrumbling() ? VertexMultiConsumer.create(vertexConsumer, vertexConsumer2) : vertexConsumer2;
@@ -1439,11 +1439,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 OutlineBufferSource outlineBufferSource = this.renderBuffers.outlineBufferSource();
                 multiBufferSource2 = outlineBufferSource;
                 int i = entity.getTeamColor();
-                int j = true;
-                int k = i >> 16 & 255;
-                o = i >> 8 & 255;
-                int n = i & 255;
-                outlineBufferSource.setColor(k, o, n, 255);
+                outlineBufferSource.setColor(FastColor.ARGB32.red(i), FastColor.ARGB32.green(i), FastColor.ARGB32.blue(i), 255);
             } else {
                 multiBufferSource2 = bufferSource;
             }
@@ -2608,11 +2604,13 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 }
                 break;
             case 1010:
-                if (Item.byId(j) instanceof RecordItem) {
-                    this.playStreamingMusic(((RecordItem)Item.byId(j)).getSound(), blockPos);
-                } else {
-                    this.playStreamingMusic((SoundEvent)null, blockPos);
+                Item var44 = Item.byId(j);
+                if (var44 instanceof RecordItem recordItem) {
+                    this.playStreamingMusic(recordItem.getSound(), blockPos);
                 }
+                break;
+            case 1011:
+                this.playStreamingMusic((SoundEvent)null, blockPos);
                 break;
             case 1015:
                 this.level.playLocalSound(blockPos, SoundEvents.GHAST_WARN, SoundSource.HOSTILE, 10.0F, (randomSource.nextFloat() - randomSource.nextFloat()) * 0.2F + 1.0F, false);
@@ -2907,10 +2905,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
                         return;
                     } else {
-                        Iterator var47 = MultifaceBlock.unpack(b).iterator();
+                        Iterator var48 = MultifaceBlock.unpack(b).iterator();
 
-                        while(var47.hasNext()) {
-                            Direction direction3 = (Direction)var47.next();
+                        while(var48.hasNext()) {
+                            Direction direction3 = (Direction)var48.next();
                             tb = direction3 == Direction.UP ? 3.1415927F : 0.0F;
                             ub = 0.35;
                             ParticleUtils.spawnParticlesOnBlockFace(this.level, blockPos, new SculkChargeParticleOptions(tb), intProvider, direction3, supplier, 0.35);
@@ -2940,6 +2938,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 }
 
                 this.level.playLocalSound((double)blockPos.getX() + 0.5, (double)blockPos.getY() + SculkShriekerBlock.TOP_Y, (double)blockPos.getZ() + 0.5, SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.BLOCKS, 2.0F, 0.6F + this.level.random.nextFloat() * 0.4F, false);
+                break;
+            case 3008:
+                this.level.playLocalSound(blockPos, SoundEvents.BRUSH_BRUSH_SAND_COMPLETED, SoundSource.PLAYERS, 1.0F, 1.0F, false);
+                this.level.addDestroyBlockEffect(blockPos, Block.stateById(j));
         }
 
     }

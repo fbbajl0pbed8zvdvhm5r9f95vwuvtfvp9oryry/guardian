@@ -3,14 +3,14 @@ package com.mojang.blaze3d.platform;
 import com.mojang.blaze3d.DontObfuscate;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.nio.channels.Channels;
-import java.nio.channels.FileChannel;
 import java.nio.channels.ReadableByteChannel;
+import java.nio.channels.SeekableByteChannel;
 import java.nio.file.Path;
 import java.util.concurrent.ThreadLocalRandom;
 import net.fabricmc.api.EnvType;
@@ -78,28 +78,29 @@ public class TextureUtil {
     }
 
     public static ByteBuffer readResource(InputStream inputStream) throws IOException {
-        ByteBuffer byteBuffer2;
-        if (inputStream instanceof FileInputStream fileInputStream) {
-            FileChannel fileChannel = fileInputStream.getChannel();
-            byteBuffer2 = MemoryUtil.memAlloc((int)fileChannel.size() + 1);
-
-            while(true) {
-                if (fileChannel.read(byteBuffer2) != -1) {
-                    continue;
-                }
-            }
+        ReadableByteChannel readableByteChannel = Channels.newChannel(inputStream);
+        if (readableByteChannel instanceof SeekableByteChannel seekableByteChannel) {
+            return readResource(readableByteChannel, (int)seekableByteChannel.size() + 1);
         } else {
-            byteBuffer2 = MemoryUtil.memAlloc(8192);
-            ReadableByteChannel readableByteChannel = Channels.newChannel(inputStream);
+            return readResource(readableByteChannel, 8192);
+        }
+    }
 
-            while(readableByteChannel.read(byteBuffer2) != -1) {
-                if (byteBuffer2.remaining() == 0) {
-                    byteBuffer2 = MemoryUtil.memRealloc(byteBuffer2, byteBuffer2.capacity() * 2);
+    private static ByteBuffer readResource(ReadableByteChannel readableByteChannel, int i) throws IOException {
+        ByteBuffer byteBuffer = MemoryUtil.memAlloc(i);
+
+        try {
+            while(readableByteChannel.read(byteBuffer) != -1) {
+                if (!byteBuffer.hasRemaining()) {
+                    byteBuffer = MemoryUtil.memRealloc(byteBuffer, byteBuffer.capacity() * 2);
                 }
             }
-        }
 
-        return byteBuffer2;
+            return byteBuffer;
+        } catch (IOException var4) {
+            MemoryUtil.memFree((Buffer)byteBuffer);
+            throw var4;
+        }
     }
 
     public static void writeAsPNG(Path path, String string, int i, int j, int k, int l) {

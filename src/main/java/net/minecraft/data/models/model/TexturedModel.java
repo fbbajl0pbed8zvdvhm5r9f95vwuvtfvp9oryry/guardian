@@ -18,6 +18,10 @@ public class TexturedModel {
     public static final Provider ORIENTABLE_ONLY_TOP;
     public static final Provider ORIENTABLE;
     public static final Provider CARPET;
+    public static final Provider FLOWERBED_1;
+    public static final Provider FLOWERBED_2;
+    public static final Provider FLOWERBED_3;
+    public static final Provider FLOWERBED_4;
     public static final Provider GLAZED_TERRACOTTA;
     public static final Provider CORAL_FAN;
     public static final Provider PARTICLE_ONLY;
@@ -79,6 +83,10 @@ public class TexturedModel {
         ORIENTABLE_ONLY_TOP = createDefault(TextureMapping::orientableCubeOnlyTop, ModelTemplates.CUBE_ORIENTABLE);
         ORIENTABLE = createDefault(TextureMapping::orientableCube, ModelTemplates.CUBE_ORIENTABLE_TOP_BOTTOM);
         CARPET = createDefault(TextureMapping::wool, ModelTemplates.CARPET);
+        FLOWERBED_1 = createDefault(TextureMapping::flowerbed, ModelTemplates.FLOWERBED_1);
+        FLOWERBED_2 = createDefault(TextureMapping::flowerbed, ModelTemplates.FLOWERBED_2);
+        FLOWERBED_3 = createDefault(TextureMapping::flowerbed, ModelTemplates.FLOWERBED_3);
+        FLOWERBED_4 = createDefault(TextureMapping::flowerbed, ModelTemplates.FLOWERBED_4);
         GLAZED_TERRACOTTA = createDefault(TextureMapping::pattern, ModelTemplates.GLAZED_TERRACOTTA);
         CORAL_FAN = createDefault(TextureMapping::fan, ModelTemplates.CORAL_FAN);
         PARTICLE_ONLY = createDefault(TextureMapping::particle, ModelTemplates.PARTICLE_ONLY);

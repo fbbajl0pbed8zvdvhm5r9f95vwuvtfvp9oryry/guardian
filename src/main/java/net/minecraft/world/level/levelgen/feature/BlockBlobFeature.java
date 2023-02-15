@@ -41,7 +41,7 @@ public class BlockBlobFeature extends Feature<BlockStateConfiguration> {
                 while(var11.hasNext()) {
                     BlockPos blockPos2 = (BlockPos)var11.next();
                     if (blockPos2.distSqr(blockPos) <= (double)(f * f)) {
-                        worldGenLevel.setBlock(blockPos2, blockStateConfiguration.state, 4);
+                        worldGenLevel.setBlock(blockPos2, blockStateConfiguration.state, 3);
                     }
                 }
 

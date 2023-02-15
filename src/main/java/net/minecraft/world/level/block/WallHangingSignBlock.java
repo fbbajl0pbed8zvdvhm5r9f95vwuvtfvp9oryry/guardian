@@ -42,7 +42,7 @@ public class WallHangingSignBlock extends SignBlock {
     private static final Map<Direction, VoxelShape> AABBS;
 
     public WallHangingSignBlock(BlockBehaviour.Properties properties, WoodType woodType) {
-        super(properties, woodType);
+        super(properties.sound(woodType.hangingSignSoundType()), woodType);
         this.registerDefaultState((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(WATERLOGGED, false));
     }
 

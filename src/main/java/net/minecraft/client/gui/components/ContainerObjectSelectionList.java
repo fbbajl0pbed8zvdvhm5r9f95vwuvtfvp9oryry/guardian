@@ -36,23 +36,25 @@ public abstract class ContainerObjectSelectionList<E extends Entry<E>> extends A
             if (arrowNavigation.direction().getAxis() == ScreenAxis.HORIZONTAL && entry != null) {
                 return ComponentPath.path((ContainerEventHandler)this, (ComponentPath)entry.nextFocusPath(focusNavigationEvent));
             } else {
+                int i = -1;
                 ScreenDirection screenDirection = arrowNavigation.direction();
-                int l;
-                if (entry == null) {
+                if (entry != null) {
+                    i = entry.children().indexOf(entry.getFocused());
+                }
+
+                if (i == -1) {
                     switch (screenDirection) {
                         case LEFT:
-                            l = Integer.MAX_VALUE;
+                            i = Integer.MAX_VALUE;
                             screenDirection = ScreenDirection.DOWN;
                             break;
                         case RIGHT:
-                            l = 0;
+                            i = 0;
                             screenDirection = ScreenDirection.DOWN;
                             break;
                         default:
-                            l = 0;
+                            i = 0;
                     }
-                } else {
-                    l = entry.children().indexOf(entry.getFocused());
                 }
 
                 E entry2 = entry;
@@ -66,7 +68,7 @@ public abstract class ContainerObjectSelectionList<E extends Entry<E>> extends A
                         return null;
                     }
 
-                    componentPath = entry2.focusPathAtIndex(arrowNavigation, l);
+                    componentPath = entry2.focusPathAtIndex(arrowNavigation, i);
                 } while(componentPath == null);
 
                 return ComponentPath.path((ContainerEventHandler)this, (ComponentPath)componentPath);

@@ -285,6 +285,19 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.MANGROVE_TRAPDOOR);
             output.accept((ItemLike)Items.MANGROVE_PRESSURE_PLATE);
             output.accept((ItemLike)Items.MANGROVE_BUTTON);
+            output.accept((ItemLike)Items.CHERRY_LOG);
+            output.accept((ItemLike)Items.CHERRY_WOOD);
+            output.accept((ItemLike)Items.STRIPPED_CHERRY_LOG);
+            output.accept((ItemLike)Items.STRIPPED_CHERRY_WOOD);
+            output.accept((ItemLike)Items.CHERRY_PLANKS);
+            output.accept((ItemLike)Items.CHERRY_STAIRS);
+            output.accept((ItemLike)Items.CHERRY_SLAB);
+            output.accept((ItemLike)Items.CHERRY_FENCE);
+            output.accept((ItemLike)Items.CHERRY_FENCE_GATE);
+            output.accept((ItemLike)Items.CHERRY_DOOR);
+            output.accept((ItemLike)Items.CHERRY_TRAPDOOR);
+            output.accept((ItemLike)Items.CHERRY_PRESSURE_PLATE);
+            output.accept((ItemLike)Items.CHERRY_BUTTON);
             output.accept((ItemLike)Items.BAMBOO_BLOCK);
             output.accept((ItemLike)Items.STRIPPED_BAMBOO_BLOCK);
             output.accept((ItemLike)Items.BAMBOO_PLANKS);
@@ -757,6 +770,7 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.SNOW);
             output.accept((ItemLike)Items.MOSS_BLOCK);
             output.accept((ItemLike)Items.MOSS_CARPET);
+            output.accept((ItemLike)Items.PINK_PETALS);
             output.accept((ItemLike)Items.STONE);
             output.accept((ItemLike)Items.DEEPSLATE);
             output.accept((ItemLike)Items.GRANITE);
@@ -816,6 +830,7 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.ACACIA_LOG);
             output.accept((ItemLike)Items.DARK_OAK_LOG);
             output.accept((ItemLike)Items.MANGROVE_LOG);
+            output.accept((ItemLike)Items.CHERRY_LOG);
             output.accept((ItemLike)Items.MUSHROOM_STEM);
             output.accept((ItemLike)Items.CRIMSON_STEM);
             output.accept((ItemLike)Items.WARPED_STEM);
@@ -828,6 +843,7 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.MANGROVE_LEAVES);
             output.accept((ItemLike)Items.MANGROVE_ROOTS);
             output.accept((ItemLike)Items.MUDDY_MANGROVE_ROOTS);
+            output.accept((ItemLike)Items.CHERRY_LEAVES);
             output.accept((ItemLike)Items.AZALEA_LEAVES);
             output.accept((ItemLike)Items.FLOWERING_AZALEA_LEAVES);
             output.accept((ItemLike)Items.BROWN_MUSHROOM_BLOCK);
@@ -842,6 +858,7 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.ACACIA_SAPLING);
             output.accept((ItemLike)Items.DARK_OAK_SAPLING);
             output.accept((ItemLike)Items.MANGROVE_PROPAGULE);
+            output.accept((ItemLike)Items.CHERRY_SAPLING);
             output.accept((ItemLike)Items.AZALEA);
             output.accept((ItemLike)Items.FLOWERING_AZALEA);
             output.accept((ItemLike)Items.BROWN_MUSHROOM);
@@ -871,6 +888,7 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.CRIMSON_ROOTS);
             output.accept((ItemLike)Items.WARPED_ROOTS);
             output.accept((ItemLike)Items.NETHER_SPROUTS);
+            output.accept((ItemLike)Items.TORCHFLOWER);
             output.accept((ItemLike)Items.WEEPING_VINES);
             output.accept((ItemLike)Items.TWISTING_VINES);
             output.accept((ItemLike)Items.VINE);
@@ -896,6 +914,7 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.GLOW_BERRIES);
             output.accept((ItemLike)Items.SWEET_BERRIES);
             output.accept((ItemLike)Items.NETHER_WART);
+            output.accept((ItemLike)Items.TORCHFLOWER_SEEDS);
             output.accept((ItemLike)Items.LILY_PAD);
             output.accept((ItemLike)Items.SEAGRASS);
             output.accept((ItemLike)Items.SEA_PICKLE);
@@ -1003,8 +1022,10 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.SCAFFOLDING);
             output.accept((ItemLike)Items.BEE_NEST);
             output.accept((ItemLike)Items.BEEHIVE);
+            output.accept((ItemLike)Items.SUSPICIOUS_SAND);
             output.accept((ItemLike)Items.LIGHTNING_ROD);
             output.accept((ItemLike)Items.FLOWER_POT);
+            output.accept((ItemLike)Items.DECORATED_POT);
             output.accept((ItemLike)Items.ARMOR_STAND);
             output.accept((ItemLike)Items.ITEM_FRAME);
             output.accept((ItemLike)Items.GLOW_ITEM_FRAME);
@@ -1032,6 +1053,8 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.DARK_OAK_HANGING_SIGN);
             output.accept((ItemLike)Items.MANGROVE_SIGN);
             output.accept((ItemLike)Items.MANGROVE_HANGING_SIGN);
+            output.accept((ItemLike)Items.CHERRY_SIGN);
+            output.accept((ItemLike)Items.CHERRY_HANGING_SIGN);
             output.accept((ItemLike)Items.BAMBOO_SIGN);
             output.accept((ItemLike)Items.BAMBOO_HANGING_SIGN);
             output.accept((ItemLike)Items.CRIMSON_SIGN);
@@ -1250,6 +1273,7 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.FIRE_CHARGE);
             output.accept((ItemLike)Items.BONE_MEAL);
             output.accept((ItemLike)Items.SHEARS);
+            output.accept((ItemLike)Items.BRUSH);
             output.accept((ItemLike)Items.NAME_TAG);
             output.accept((ItemLike)Items.LEAD);
             if (itemDisplayParameters.enabledFeatures().contains(FeatureFlags.BUNDLE)) {
@@ -1283,6 +1307,8 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.DARK_OAK_CHEST_BOAT);
             output.accept((ItemLike)Items.MANGROVE_BOAT);
             output.accept((ItemLike)Items.MANGROVE_CHEST_BOAT);
+            output.accept((ItemLike)Items.CHERRY_BOAT);
+            output.accept((ItemLike)Items.CHERRY_CHEST_BOAT);
             output.accept((ItemLike)Items.BAMBOO_RAFT);
             output.accept((ItemLike)Items.BAMBOO_CHEST_RAFT);
             output.accept((ItemLike)Items.RAIL);
@@ -1521,6 +1547,10 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.MOJANG_BANNER_PATTERN);
             output.accept((ItemLike)Items.GLOBE_BANNER_PATTERN);
             output.accept((ItemLike)Items.PIGLIN_BANNER_PATTERN);
+            output.accept((ItemLike)Items.POTTERY_SHARD_ARCHER);
+            output.accept((ItemLike)Items.POTTERY_SHARD_PRIZE);
+            output.accept((ItemLike)Items.POTTERY_SHARD_ARMS_UP);
+            output.accept((ItemLike)Items.POTTERY_SHARD_SKULL);
             output.accept((ItemLike)Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE);
             output.accept((ItemLike)Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE);
             output.accept((ItemLike)Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE);
@@ -1596,6 +1626,7 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.SKELETON_SPAWN_EGG);
             output.accept((ItemLike)Items.SKELETON_HORSE_SPAWN_EGG);
             output.accept((ItemLike)Items.SLIME_SPAWN_EGG);
+            output.accept((ItemLike)Items.SNIFFER_SPAWN_EGG);
             output.accept((ItemLike)Items.SNOW_GOLEM_SPAWN_EGG);
             output.accept((ItemLike)Items.SPIDER_SPAWN_EGG);
             output.accept((ItemLike)Items.SQUID_SPAWN_EGG);

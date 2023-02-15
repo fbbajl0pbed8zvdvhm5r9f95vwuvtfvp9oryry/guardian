@@ -111,11 +111,11 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.DAMAGE_INDICATOR, (SpriteParticleRegistration)(CritParticle.DamageIndicatorProvider::new));
         this.register(ParticleTypes.DRAGON_BREATH, (SpriteParticleRegistration)(DragonBreathParticle.Provider::new));
         this.register(ParticleTypes.DOLPHIN, (SpriteParticleRegistration)(SuspendedTownParticle.DolphinSpeedProvider::new));
-        this.register(ParticleTypes.DRIPPING_LAVA, (SpriteParticleRegistration)(DripParticle.LavaHangProvider::new));
-        this.register(ParticleTypes.FALLING_LAVA, (SpriteParticleRegistration)(DripParticle.LavaFallProvider::new));
-        this.register(ParticleTypes.LANDING_LAVA, (SpriteParticleRegistration)(DripParticle.LavaLandProvider::new));
-        this.register(ParticleTypes.DRIPPING_WATER, (SpriteParticleRegistration)(DripParticle.WaterHangProvider::new));
-        this.register(ParticleTypes.FALLING_WATER, (SpriteParticleRegistration)(DripParticle.WaterFallProvider::new));
+        this.register(ParticleTypes.DRIPPING_LAVA, (ParticleProvider.Sprite)(DripParticle::createLavaHangParticle));
+        this.register(ParticleTypes.FALLING_LAVA, (ParticleProvider.Sprite)(DripParticle::createLavaFallParticle));
+        this.register(ParticleTypes.LANDING_LAVA, (ParticleProvider.Sprite)(DripParticle::createLavaLandParticle));
+        this.register(ParticleTypes.DRIPPING_WATER, (ParticleProvider.Sprite)(DripParticle::createWaterHangParticle));
+        this.register(ParticleTypes.FALLING_WATER, (ParticleProvider.Sprite)(DripParticle::createWaterFallParticle));
         this.register(ParticleTypes.DUST, DustParticle.Provider::new);
         this.register(ParticleTypes.DUST_COLOR_TRANSITION, DustColorTransitionParticle.Provider::new);
         this.register(ParticleTypes.EFFECT, (SpriteParticleRegistration)(SpellParticle.Provider::new));
@@ -161,25 +161,28 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.UNDERWATER, (SpriteParticleRegistration)(SuspendedParticle.UnderwaterProvider::new));
         this.register(ParticleTypes.SPLASH, (SpriteParticleRegistration)(SplashParticle.Provider::new));
         this.register(ParticleTypes.WITCH, (SpriteParticleRegistration)(SpellParticle.WitchProvider::new));
-        this.register(ParticleTypes.DRIPPING_HONEY, (SpriteParticleRegistration)(DripParticle.HoneyHangProvider::new));
-        this.register(ParticleTypes.FALLING_HONEY, (SpriteParticleRegistration)(DripParticle.HoneyFallProvider::new));
-        this.register(ParticleTypes.LANDING_HONEY, (SpriteParticleRegistration)(DripParticle.HoneyLandProvider::new));
-        this.register(ParticleTypes.FALLING_NECTAR, (SpriteParticleRegistration)(DripParticle.NectarFallProvider::new));
-        this.register(ParticleTypes.FALLING_SPORE_BLOSSOM, (SpriteParticleRegistration)(DripParticle.SporeBlossomFallProvider::new));
+        this.register(ParticleTypes.DRIPPING_HONEY, (ParticleProvider.Sprite)(DripParticle::createHoneyHangParticle));
+        this.register(ParticleTypes.FALLING_HONEY, (ParticleProvider.Sprite)(DripParticle::createHoneyFallParticle));
+        this.register(ParticleTypes.LANDING_HONEY, (ParticleProvider.Sprite)(DripParticle::createHoneyLandParticle));
+        this.register(ParticleTypes.FALLING_NECTAR, (ParticleProvider.Sprite)(DripParticle::createNectarFallParticle));
+        this.register(ParticleTypes.FALLING_SPORE_BLOSSOM, (ParticleProvider.Sprite)(DripParticle::createSporeBlossomFallParticle));
         this.register(ParticleTypes.SPORE_BLOSSOM_AIR, (SpriteParticleRegistration)(SuspendedParticle.SporeBlossomAirProvider::new));
         this.register(ParticleTypes.ASH, (SpriteParticleRegistration)(AshParticle.Provider::new));
         this.register(ParticleTypes.CRIMSON_SPORE, (SpriteParticleRegistration)(SuspendedParticle.CrimsonSporeProvider::new));
         this.register(ParticleTypes.WARPED_SPORE, (SpriteParticleRegistration)(SuspendedParticle.WarpedSporeProvider::new));
-        this.register(ParticleTypes.DRIPPING_OBSIDIAN_TEAR, (SpriteParticleRegistration)(DripParticle.ObsidianTearHangProvider::new));
-        this.register(ParticleTypes.FALLING_OBSIDIAN_TEAR, (SpriteParticleRegistration)(DripParticle.ObsidianTearFallProvider::new));
-        this.register(ParticleTypes.LANDING_OBSIDIAN_TEAR, (SpriteParticleRegistration)(DripParticle.ObsidianTearLandProvider::new));
+        this.register(ParticleTypes.DRIPPING_OBSIDIAN_TEAR, (ParticleProvider.Sprite)(DripParticle::createObsidianTearHangParticle));
+        this.register(ParticleTypes.FALLING_OBSIDIAN_TEAR, (ParticleProvider.Sprite)(DripParticle::createObsidianTearFallParticle));
+        this.register(ParticleTypes.LANDING_OBSIDIAN_TEAR, (ParticleProvider.Sprite)(DripParticle::createObsidianTearLandParticle));
         this.register(ParticleTypes.REVERSE_PORTAL, (SpriteParticleRegistration)(ReversePortalParticle.ReversePortalProvider::new));
         this.register(ParticleTypes.WHITE_ASH, (SpriteParticleRegistration)(WhiteAshParticle.Provider::new));
         this.register(ParticleTypes.SMALL_FLAME, (SpriteParticleRegistration)(FlameParticle.SmallFlameProvider::new));
-        this.register(ParticleTypes.DRIPPING_DRIPSTONE_WATER, (SpriteParticleRegistration)(DripParticle.DripstoneWaterHangProvider::new));
-        this.register(ParticleTypes.FALLING_DRIPSTONE_WATER, (SpriteParticleRegistration)(DripParticle.DripstoneWaterFallProvider::new));
-        this.register(ParticleTypes.DRIPPING_DRIPSTONE_LAVA, (SpriteParticleRegistration)(DripParticle.DripstoneLavaHangProvider::new));
-        this.register(ParticleTypes.FALLING_DRIPSTONE_LAVA, (SpriteParticleRegistration)(DripParticle.DripstoneLavaFallProvider::new));
+        this.register(ParticleTypes.DRIPPING_DRIPSTONE_WATER, (ParticleProvider.Sprite)(DripParticle::createDripstoneWaterHangParticle));
+        this.register(ParticleTypes.FALLING_DRIPSTONE_WATER, (ParticleProvider.Sprite)(DripParticle::createDripstoneWaterFallParticle));
+        this.register(ParticleTypes.DRIPPING_CHERRY_LEAVES, (ParticleProvider.Sprite)(DripParticle::createCherryLeavesHangParticle));
+        this.register(ParticleTypes.FALLING_CHERRY_LEAVES, (ParticleProvider.Sprite)(DripParticle::createCherryLeavesFallParticle));
+        this.register(ParticleTypes.LANDING_CHERRY_LEAVES, (ParticleProvider.Sprite)(DripParticle::createCherryLeavesLandParticle));
+        this.register(ParticleTypes.DRIPPING_DRIPSTONE_LAVA, (ParticleProvider.Sprite)(DripParticle::createDripstoneLavaHangParticle));
+        this.register(ParticleTypes.FALLING_DRIPSTONE_LAVA, (ParticleProvider.Sprite)(DripParticle::createDripstoneLavaFallParticle));
         this.register(ParticleTypes.VIBRATION, VibrationSignalParticle.Provider::new);
         this.register(ParticleTypes.GLOW_SQUID_INK, (SpriteParticleRegistration)(SquidInkParticle.GlowInkProvider::new));
         this.register(ParticleTypes.GLOW, (SpriteParticleRegistration)(GlowParticle.GlowSquidProvider::new));
@@ -192,6 +195,19 @@ public class ParticleEngine implements PreparableReloadListener {
 
     private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleProvider<T> particleProvider) {
         this.providers.put(BuiltInRegistries.PARTICLE_TYPE.getId(particleType), particleProvider);
+    }
+
+    private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleProvider.Sprite<T> sprite) {
+        this.register(particleType, (spriteSet) -> {
+            return (particleOptions, clientLevel, d, e, f, g, h, i) -> {
+                TextureSheetParticle textureSheetParticle = sprite.createParticle(particleOptions, clientLevel, d, e, f, g, h, i);
+                if (textureSheetParticle != null) {
+                    textureSheetParticle.pickSprite(spriteSet);
+                }
+
+                return textureSheetParticle;
+            };
+        });
     }
 
     private <T extends ParticleOptions> void register(ParticleType<T> particleType, SpriteParticleRegistration<T> spriteParticleRegistration) {
@@ -279,55 +295,37 @@ public class ParticleEngine implements PreparableReloadListener {
     }
 
     private Optional<List<ResourceLocation>> loadParticleDescription(ResourceLocation resourceLocation, Resource resource) {
-        try {
-            Reader reader = resource.openAsReader();
+        if (!this.spriteSets.containsKey(resourceLocation)) {
+            LOGGER.debug((String)"Redundant texture list for particle: {}", (Object)resourceLocation);
+            return Optional.empty();
+        } else {
+            try {
+                Reader reader = resource.openAsReader();
 
-            Optional var7;
-            label57: {
+                Optional var5;
                 try {
                     ParticleDescription particleDescription = ParticleDescription.fromJson(GsonHelper.parse((Reader)reader));
-                    List<ResourceLocation> list = particleDescription.getTextures();
-                    boolean bl = this.spriteSets.containsKey(resourceLocation);
-                    if (list == null) {
-                        if (bl) {
-                            throw new IllegalStateException("Missing texture list for particle " + resourceLocation);
-                        }
-
-                        var7 = Optional.empty();
-                        break label57;
-                    }
-
-                    if (!bl) {
-                        throw new IllegalStateException("Redundant texture list for particle " + resourceLocation);
-                    }
-
-                    var7 = Optional.of(list);
-                } catch (Throwable var9) {
+                    var5 = Optional.of(particleDescription.getTextures());
+                } catch (Throwable var7) {
                     if (reader != null) {
                         try {
                             reader.close();
-                        } catch (Throwable var8) {
-                            var9.addSuppressed(var8);
+                        } catch (Throwable var6) {
+                            var7.addSuppressed(var6);
                         }
                     }
 
-                    throw var9;
+                    throw var7;
                 }
 
                 if (reader != null) {
                     reader.close();
                 }
 
-                return var7;
+                return var5;
+            } catch (IOException var8) {
+                throw new IllegalStateException("Failed to load description for particle " + resourceLocation, var8);
             }
-
-            if (reader != null) {
-                reader.close();
-            }
-
-            return var7;
-        } catch (IOException var10) {
-            throw new IllegalStateException("Failed to load description for particle " + resourceLocation, var10);
         }
     }
 

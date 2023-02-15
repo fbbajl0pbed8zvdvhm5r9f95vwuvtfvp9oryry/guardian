@@ -70,6 +70,7 @@ import net.minecraft.network.protocol.game.ClientboundUpdateEnabledFeaturesPacke
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateTagsPacket;
+import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerAdvancements;
@@ -157,17 +158,17 @@ public abstract class PlayerList {
         String string = (String)optional.map(GameProfile::getName).orElse(gameProfile.getName());
         gameProfileCache.add(gameProfile);
         CompoundTag compoundTag = this.load(serverPlayer);
-        ResourceKey var23;
+        ResourceKey var24;
         if (compoundTag != null) {
             DataResult var10000 = DimensionType.parseLegacy(new Dynamic(NbtOps.INSTANCE, compoundTag.get("Dimension")));
             Logger var10001 = LOGGER;
             Objects.requireNonNull(var10001);
-            var23 = (ResourceKey)var10000.resultOrPartial(var10001::error).orElse(Level.OVERWORLD);
+            var24 = (ResourceKey)var10000.resultOrPartial(var10001::error).orElse(Level.OVERWORLD);
         } else {
-            var23 = Level.OVERWORLD;
+            var24 = Level.OVERWORLD;
         }
 
-        ResourceKey<Level> resourceKey = var23;
+        ResourceKey<Level> resourceKey = var24;
         ServerLevel serverLevel = this.server.getLevel(resourceKey);
         ServerLevel serverLevel3;
         if (serverLevel == null) {
@@ -212,7 +213,11 @@ public abstract class PlayerList {
 
         this.broadcastSystemMessage(mutableComponent2.withStyle(ChatFormatting.YELLOW), false);
         serverGamePacketListenerImpl.teleport(serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(), serverPlayer.getYRot(), serverPlayer.getXRot());
-        serverPlayer.sendServerStatus(this.server.getStatus());
+        ServerStatus serverStatus = this.server.getStatus();
+        if (serverStatus != null) {
+            serverPlayer.sendServerStatus(serverStatus);
+        }
+
         serverPlayer.connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(this.players));
         this.players.add(serverPlayer);
         this.playersByUUID.put(serverPlayer.getUUID(), serverPlayer);
@@ -223,10 +228,10 @@ public abstract class PlayerList {
         this.server.getServerResourcePack().ifPresent((serverResourcePackInfo) -> {
             serverPlayer.sendTexturePack(serverResourcePackInfo.url(), serverResourcePackInfo.hash(), serverResourcePackInfo.isRequired(), serverResourcePackInfo.prompt());
         });
-        Iterator var18 = serverPlayer.getActiveEffects().iterator();
+        Iterator var19 = serverPlayer.getActiveEffects().iterator();
 
-        while(var18.hasNext()) {
-            MobEffectInstance mobEffectInstance = (MobEffectInstance)var18.next();
+        while(var19.hasNext()) {
+            MobEffectInstance mobEffectInstance = (MobEffectInstance)var19.next();
             serverGamePacketListenerImpl.send(new ClientboundUpdateMobEffectPacket(serverPlayer.getId(), mobEffectInstance));
         }
 
@@ -243,15 +248,15 @@ public abstract class PlayerList {
                     uUID2 = null;
                 }
 
-                Iterator var21;
+                Iterator var22;
                 Entity entity3;
                 if (entity.getUUID().equals(uUID2)) {
                     serverPlayer.startRiding(entity, true);
                 } else {
-                    var21 = entity.getIndirectPassengers().iterator();
+                    var22 = entity.getIndirectPassengers().iterator();
 
-                    while(var21.hasNext()) {
-                        entity3 = (Entity)var21.next();
+                    while(var22.hasNext()) {
+                        entity3 = (Entity)var22.next();
                         if (entity3.getUUID().equals(uUID2)) {
                             serverPlayer.startRiding(entity3, true);
                             break;
@@ -262,10 +267,10 @@ public abstract class PlayerList {
                 if (!serverPlayer.isPassenger()) {
                     LOGGER.warn("Couldn't reattach entity to player");
                     entity.discard();
-                    var21 = entity.getIndirectPassengers().iterator();
+                    var22 = entity.getIndirectPassengers().iterator();
 
-                    while(var21.hasNext()) {
-                        entity3 = (Entity)var21.next();
+                    while(var22.hasNext()) {
+                        entity3 = (Entity)var22.next();
                         entity3.discard();
                     }
                 }

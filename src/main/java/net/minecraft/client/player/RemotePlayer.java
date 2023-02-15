@@ -8,11 +8,16 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class RemotePlayer extends AbstractClientPlayer {
+    private Vec3 lerpDeltaMovement;
+    private int lerpDeltaMovementSteps;
+
     public RemotePlayer(ClientLevel clientLevel, GameProfile gameProfile) {
         super(clientLevel, gameProfile);
+        this.lerpDeltaMovement = Vec3.ZERO;
         this.maxUpStep = 1.0F;
         this.noPhysics = true;
     }
@@ -53,6 +58,11 @@ public class RemotePlayer extends AbstractClientPlayer {
             --this.lerpHeadSteps;
         }
 
+        if (this.lerpDeltaMovementSteps > 0) {
+            this.addDeltaMovement(new Vec3((this.lerpDeltaMovement.x - this.getDeltaMovement().x) / (double)this.lerpDeltaMovementSteps, (this.lerpDeltaMovement.y - this.getDeltaMovement().y) / (double)this.lerpDeltaMovementSteps, (this.lerpDeltaMovement.z - this.getDeltaMovement().z) / (double)this.lerpDeltaMovementSteps));
+            --this.lerpDeltaMovementSteps;
+        }
+
         this.oBob = this.bob;
         this.updateSwingTime();
         float h;
@@ -66,6 +76,11 @@ public class RemotePlayer extends AbstractClientPlayer {
         this.level.getProfiler().push("push");
         this.pushEntities();
         this.level.getProfiler().pop();
+    }
+
+    public void lerpMotion(double d, double e, double f) {
+        this.lerpDeltaMovement = new Vec3(d, e, f);
+        this.lerpDeltaMovementSteps = this.getType().updateInterval() + 1;
     }
 
     protected void updatePlayerPose() {

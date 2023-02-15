@@ -3,8 +3,9 @@ package net.minecraft.world.level.levelgen.feature.foliageplacers;
 import com.mojang.datafixers.Products;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import java.util.function.BiConsumer;
+import java.util.Iterator;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
@@ -35,11 +36,11 @@ public abstract class FoliagePlacer {
 
     protected abstract FoliagePlacerType<?> type();
 
-    public void createFoliage(LevelSimulatedReader levelSimulatedReader, BiConsumer<BlockPos, BlockState> biConsumer, RandomSource randomSource, TreeConfiguration treeConfiguration, int i, FoliageAttachment foliageAttachment, int j, int k) {
-        this.createFoliage(levelSimulatedReader, biConsumer, randomSource, treeConfiguration, i, foliageAttachment, j, k, this.offset(randomSource));
+    public void createFoliage(LevelSimulatedReader levelSimulatedReader, FoliageSetter foliageSetter, RandomSource randomSource, TreeConfiguration treeConfiguration, int i, FoliageAttachment foliageAttachment, int j, int k) {
+        this.createFoliage(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, i, foliageAttachment, j, k, this.offset(randomSource));
     }
 
-    protected abstract void createFoliage(LevelSimulatedReader var1, BiConsumer<BlockPos, BlockState> var2, RandomSource var3, TreeConfiguration var4, int var5, FoliageAttachment var6, int var7, int var8, int var9);
+    protected abstract void createFoliage(LevelSimulatedReader var1, FoliageSetter var2, RandomSource var3, TreeConfiguration var4, int var5, FoliageAttachment var6, int var7, int var8, int var9);
 
     public abstract int foliageHeight(RandomSource var1, int var2, TreeConfiguration var3);
 
@@ -67,7 +68,7 @@ public abstract class FoliagePlacer {
         return this.shouldSkipLocation(randomSource, o, j, p, l, bl);
     }
 
-    protected void placeLeavesRow(LevelSimulatedReader levelSimulatedReader, BiConsumer<BlockPos, BlockState> biConsumer, RandomSource randomSource, TreeConfiguration treeConfiguration, BlockPos blockPos, int i, int j, boolean bl) {
+    protected void placeLeavesRow(LevelSimulatedReader levelSimulatedReader, FoliageSetter foliageSetter, RandomSource randomSource, TreeConfiguration treeConfiguration, BlockPos blockPos, int i, int j, boolean bl) {
         int k = bl ? 1 : 0;
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
@@ -75,15 +76,45 @@ public abstract class FoliagePlacer {
             for(int m = -i; m <= i + k; ++m) {
                 if (!this.shouldSkipLocationSigned(randomSource, l, j, m, i, bl)) {
                     mutableBlockPos.setWithOffset(blockPos, l, j, m);
-                    tryPlaceLeaf(levelSimulatedReader, biConsumer, randomSource, treeConfiguration, mutableBlockPos);
+                    tryPlaceLeaf(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, mutableBlockPos);
                 }
             }
         }
 
     }
 
-    protected static void tryPlaceLeaf(LevelSimulatedReader levelSimulatedReader, BiConsumer<BlockPos, BlockState> biConsumer, RandomSource randomSource, TreeConfiguration treeConfiguration, BlockPos blockPos) {
-        if (TreeFeature.validTreePos(levelSimulatedReader, blockPos)) {
+    protected final void placeLeavesRowWithHangingLeavesBelow(LevelSimulatedReader levelSimulatedReader, FoliageSetter foliageSetter, RandomSource randomSource, TreeConfiguration treeConfiguration, BlockPos blockPos, int i, int j, boolean bl, float f, float g) {
+        this.placeLeavesRow(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, blockPos, i, j, bl);
+        int k = bl ? 1 : 0;
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+        Iterator var13 = Direction.Plane.HORIZONTAL.iterator();
+
+        while(var13.hasNext()) {
+            Direction direction = (Direction)var13.next();
+            Direction direction2 = direction.getClockWise();
+            int l = direction2.getAxisDirection() == Direction.AxisDirection.POSITIVE ? i + k : i;
+            mutableBlockPos.setWithOffset(blockPos, 0, j - 1, 0).move(direction2, l).move(direction, -i);
+            int m = -i;
+
+            while(m < i + k) {
+                boolean bl2 = foliageSetter.isSet(mutableBlockPos.move(Direction.UP));
+                mutableBlockPos.move(Direction.DOWN);
+                if (bl2 && !(randomSource.nextFloat() > f) && tryPlaceLeaf(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, mutableBlockPos) && !(randomSource.nextFloat() > g)) {
+                    tryPlaceLeaf(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, mutableBlockPos.move(Direction.DOWN));
+                    mutableBlockPos.move(Direction.UP);
+                }
+
+                ++m;
+                mutableBlockPos.move(direction);
+            }
+        }
+
+    }
+
+    protected static boolean tryPlaceLeaf(LevelSimulatedReader levelSimulatedReader, FoliageSetter foliageSetter, RandomSource randomSource, TreeConfiguration treeConfiguration, BlockPos blockPos) {
+        if (!TreeFeature.validTreePos(levelSimulatedReader, blockPos)) {
+            return false;
+        } else {
             BlockState blockState = treeConfiguration.foliageProvider.getState(randomSource, blockPos);
             if (blockState.hasProperty(BlockStateProperties.WATERLOGGED)) {
                 blockState = (BlockState)blockState.setValue(BlockStateProperties.WATERLOGGED, levelSimulatedReader.isFluidAtPosition(blockPos, (fluidState) -> {
@@ -91,13 +122,19 @@ public abstract class FoliagePlacer {
                 }));
             }
 
-            biConsumer.accept(blockPos, blockState);
+            foliageSetter.set(blockPos, blockState);
+            return true;
         }
-
     }
 
     static {
         CODEC = BuiltInRegistries.FOLIAGE_PLACER_TYPE.byNameCodec().dispatch(FoliagePlacer::type, FoliagePlacerType::codec);
+    }
+
+    public interface FoliageSetter {
+        void set(BlockPos var1, BlockState var2);
+
+        boolean isSet(BlockPos var1);
     }
 
     public static final class FoliageAttachment {

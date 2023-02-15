@@ -207,7 +207,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
 
     private static boolean tryTakeInItemFromSlot(Hopper hopper, Container container, int i, Direction direction) {
         ItemStack itemStack = container.getItem(i);
-        if (!itemStack.isEmpty() && canTakeItemFromContainer(container, itemStack, i, direction)) {
+        if (!itemStack.isEmpty() && canTakeItemFromContainer(hopper, container, itemStack, i, direction)) {
             ItemStack itemStack2 = itemStack.copy();
             ItemStack itemStack3 = addItem(container, hopper, container.removeItem(i, 1), (Direction)null);
             if (itemStack3.isEmpty()) {
@@ -236,18 +236,23 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     public static ItemStack addItem(@Nullable Container container, Container container2, ItemStack itemStack, @Nullable Direction direction) {
-        if (container2 instanceof WorldlyContainer worldlyContainer && direction != null) {
-            int[] is = worldlyContainer.getSlotsForFace(direction);
+        int i;
+        if (container2 instanceof WorldlyContainer worldlyContainer) {
+            if (direction != null) {
+                int[] is = worldlyContainer.getSlotsForFace(direction);
 
-            for(int i = 0; i < is.length && !itemStack.isEmpty(); ++i) {
-                itemStack = tryMoveInItem(container, container2, itemStack, is[i], direction);
-            }
-        } else {
-            int j = container2.getContainerSize();
+                for(i = 0; i < is.length && !itemStack.isEmpty(); ++i) {
+                    itemStack = tryMoveInItem(container, container2, itemStack, is[i], direction);
+                }
 
-            for(int k = 0; k < j && !itemStack.isEmpty(); ++k) {
-                itemStack = tryMoveInItem(container, container2, itemStack, k, direction);
+                return itemStack;
             }
+        }
+
+        int j = container2.getContainerSize();
+
+        for(i = 0; i < j && !itemStack.isEmpty(); ++i) {
+            itemStack = tryMoveInItem(container, container2, itemStack, i, direction);
         }
 
         return itemStack;
@@ -257,12 +262,36 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         if (!container.canPlaceItem(i, itemStack)) {
             return false;
         } else {
-            return !(container instanceof WorldlyContainer) || ((WorldlyContainer)container).canPlaceItemThroughFace(i, itemStack, direction);
+            boolean var10000;
+            if (container instanceof WorldlyContainer) {
+                WorldlyContainer worldlyContainer = (WorldlyContainer)container;
+                if (!worldlyContainer.canPlaceItemThroughFace(i, itemStack, direction)) {
+                    var10000 = false;
+                    return var10000;
+                }
+            }
+
+            var10000 = true;
+            return var10000;
         }
     }
 
-    private static boolean canTakeItemFromContainer(Container container, ItemStack itemStack, int i, Direction direction) {
-        return !(container instanceof WorldlyContainer) || ((WorldlyContainer)container).canTakeItemThroughFace(i, itemStack, direction);
+    private static boolean canTakeItemFromContainer(Container container, Container container2, ItemStack itemStack, int i, Direction direction) {
+        if (!container2.canTakeItem(container, i, itemStack)) {
+            return false;
+        } else {
+            boolean var10000;
+            if (container2 instanceof WorldlyContainer) {
+                WorldlyContainer worldlyContainer = (WorldlyContainer)container2;
+                if (!worldlyContainer.canTakeItemThroughFace(i, itemStack, direction)) {
+                    var10000 = false;
+                    return var10000;
+                }
+            }
+
+            var10000 = true;
+            return var10000;
+        }
     }
 
     private static ItemStack tryMoveInItem(@Nullable Container container, Container container2, ItemStack itemStack, int i, @Nullable Direction direction) {
@@ -360,10 +389,8 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
             return false;
         } else if (itemStack.getDamageValue() != itemStack2.getDamageValue()) {
             return false;
-        } else if (itemStack.getCount() > itemStack.getMaxStackSize()) {
-            return false;
         } else {
-            return ItemStack.tagMatches(itemStack, itemStack2);
+            return itemStack.getCount() > itemStack.getMaxStackSize() ? false : ItemStack.tagMatches(itemStack, itemStack2);
         }
     }
 

@@ -603,8 +603,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             }, this.multiplayerBan()));
         } else if (this.options.onboardAccessibility) {
             this.setScreen(new AccessibilityOnboardingScreen(this.options));
-            this.options.onboardAccessibility = false;
-            this.options.save();
         } else {
             this.setScreen(new TitleScreen(true));
         }
@@ -687,9 +685,24 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.options.incompatibleResourcePacks.clear();
         this.options.save();
         this.reloadResourcePacks(true).thenRun(() -> {
-            ToastComponent toastComponent = this.getToasts();
-            SystemToast.addOrUpdate(toastComponent, SystemToast.SystemToastIds.PACK_LOAD_FAILURE, Component.translatable("resourcePack.load_fail"), component);
+            this.addResourcePackLoadFailToast(component);
         });
+    }
+
+    private void abortResourcePackRecovery() {
+        this.setOverlay((Overlay)null);
+        if (this.level != null) {
+            this.level.disconnect();
+            this.clearLevel();
+        }
+
+        this.setScreen(new TitleScreen());
+        this.addResourcePackLoadFailToast((Component)null);
+    }
+
+    private void addResourcePackLoadFailToast(@Nullable Component component) {
+        ToastComponent toastComponent = this.getToasts();
+        SystemToast.addOrUpdate(toastComponent, SystemToast.SystemToastIds.PACK_LOAD_FAILURE, Component.translatable("resourcePack.load_fail"), component);
     }
 
     public void run() {
@@ -871,7 +884,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 }
 
                 this.setOverlay(new LoadingOverlay(this, this.resourceManager.createReload(Util.backgroundExecutor(), this, RESOURCE_RELOAD_INITIAL_TASK, list), (optional) -> {
-                    Util.ifElse(optional, this::rollbackResourcePacks, () -> {
+                    Util.ifElse(optional, (throwable) -> {
+                        if (bl) {
+                            this.abortResourcePackRecovery();
+                        } else {
+                            this.rollbackResourcePacks(throwable);
+                        }
+
+                    }, () -> {
                         this.levelRenderer.allChanged();
                         this.reloadStateTracker.finishReload();
                         completableFuture.complete((Object)null);
@@ -1412,8 +1432,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             } catch (Throwable var22) {
                 try {
                     fileZipper.close();
-                } catch (Throwable var19) {
-                    var22.addSuppressed(var19);
+                } catch (Throwable var20) {
+                    var22.addSuppressed(var20);
                 }
 
                 throw var22;
@@ -1430,8 +1450,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
                     try {
                         FileUtils.forceDelete(path4.toFile());
-                    } catch (IOException var20) {
-                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var20);
+                    } catch (IOException var19) {
+                        LOGGER.warn((String)"Failed to delete temporary profiling result {}", (Object)path4, (Object)var19);
                     }
                 }
 

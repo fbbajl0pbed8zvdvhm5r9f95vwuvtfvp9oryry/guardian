@@ -113,6 +113,9 @@ public class ChestBoat extends Boat implements HasCustomInventoryScreen, Contain
             case ACACIA:
                 var10000 = Items.ACACIA_CHEST_BOAT;
                 break;
+            case CHERRY:
+                var10000 = Items.CHERRY_CHEST_BOAT;
+                break;
             case DARK_OAK:
                 var10000 = Items.DARK_OAK_CHEST_BOAT;
                 break;

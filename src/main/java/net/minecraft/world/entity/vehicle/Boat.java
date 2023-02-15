@@ -218,6 +218,9 @@ public class Boat extends Entity implements VariantHolder<Type> {
             case ACACIA:
                 var10000 = Items.ACACIA_BOAT;
                 break;
+            case CHERRY:
+                var10000 = Items.CHERRY_BOAT;
+                break;
             case DARK_OAK:
                 var10000 = Items.DARK_OAK_BOAT;
                 break;
@@ -325,7 +328,7 @@ public class Boat extends Entity implements VariantHolder<Type> {
             for(int j = 0; j < list.size(); ++j) {
                 Entity entity = (Entity)list.get(j);
                 if (!entity.hasPassenger((Entity)this)) {
-                    if (bl && this.getPassengers().size() < this.getMaxPassengers() && !entity.isPassenger() && entity.getBbWidth() < this.getBbWidth() && entity instanceof LivingEntity && !(entity instanceof WaterAnimal) && !(entity instanceof Player)) {
+                    if (bl && this.getPassengers().size() < this.getMaxPassengers() && !entity.isPassenger() && this.hasEnoughSpaceFor(entity) && entity instanceof LivingEntity && !(entity instanceof WaterAnimal) && !(entity instanceof Player)) {
                         entity.startRiding(this);
                     } else {
                         this.push(entity);
@@ -645,6 +648,10 @@ public class Boat extends Entity implements VariantHolder<Type> {
         return 0.0F;
     }
 
+    public boolean hasEnoughSpaceFor(Entity entity) {
+        return entity.getBbWidth() < this.getBbWidth();
+    }
+
     public void positionRider(Entity entity) {
         if (this.hasPassenger(entity)) {
             float f = this.getSinglePassengerXOffset();
@@ -877,6 +884,7 @@ public class Boat extends Entity implements VariantHolder<Type> {
         BIRCH(Blocks.BIRCH_PLANKS, "birch"),
         JUNGLE(Blocks.JUNGLE_PLANKS, "jungle"),
         ACACIA(Blocks.ACACIA_PLANKS, "acacia"),
+        CHERRY(Blocks.CHERRY_PLANKS, "cherry"),
         DARK_OAK(Blocks.DARK_OAK_PLANKS, "dark_oak"),
         MANGROVE(Blocks.MANGROVE_PLANKS, "mangrove"),
         BAMBOO(Blocks.BAMBOO_PLANKS, "bamboo");

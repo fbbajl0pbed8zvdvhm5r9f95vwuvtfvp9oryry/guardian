@@ -109,6 +109,9 @@ public class ItemProperties {
                 return livingEntity.getUseItem() != itemStack ? 0.0F : (float)(itemStack.getUseDuration() - livingEntity.getUseItemRemainingTicks()) / 20.0F;
             }
         });
+        register(Items.BRUSH, new ResourceLocation("brushing"), (itemStack, clientLevel, livingEntity, i) -> {
+            return livingEntity != null && livingEntity.getUseItem() == itemStack ? (float)(livingEntity.getUseItemRemainingTicks() % 10) / 10.0F : 0.0F;
+        });
         register(Items.BOW, new ResourceLocation("pulling"), (itemStack, clientLevel, livingEntity, i) -> {
             return livingEntity != null && livingEntity.isUsingItem() && livingEntity.getUseItem() == itemStack ? 1.0F : 0.0F;
         });

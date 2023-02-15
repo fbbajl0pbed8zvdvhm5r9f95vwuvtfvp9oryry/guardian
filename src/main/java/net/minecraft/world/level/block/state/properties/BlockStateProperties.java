@@ -34,7 +34,6 @@ public class BlockStateProperties {
     public static final BooleanProperty TRIGGERED = BooleanProperty.create("triggered");
     public static final BooleanProperty UNSTABLE = BooleanProperty.create("unstable");
     public static final BooleanProperty WATERLOGGED = BooleanProperty.create("waterlogged");
-    public static final BooleanProperty VINE_END = BooleanProperty.create("vine_end");
     public static final BooleanProperty BERRIES = BooleanProperty.create("berries");
     public static final BooleanProperty BLOOM = BooleanProperty.create("bloom");
     public static final BooleanProperty SHRIEKING = BooleanProperty.create("shrieking");
@@ -50,6 +49,7 @@ public class BlockStateProperties {
     public static final DirectionProperty FACING;
     public static final DirectionProperty FACING_HOPPER;
     public static final DirectionProperty HORIZONTAL_FACING;
+    public static final IntegerProperty FLOWER_AMOUNT;
     public static final EnumProperty<FrontAndTop> ORIENTATION;
     public static final EnumProperty<AttachFace> ATTACH_FACE;
     public static final EnumProperty<BellAttachType> BELL_ATTACHMENT;
@@ -130,6 +130,7 @@ public class BlockStateProperties {
     public static final BooleanProperty CHISELED_BOOKSHELF_SLOT_3_OCCUPIED;
     public static final BooleanProperty CHISELED_BOOKSHELF_SLOT_4_OCCUPIED;
     public static final BooleanProperty CHISELED_BOOKSHELF_SLOT_5_OCCUPIED;
+    public static final IntegerProperty DUSTED;
 
     static {
         HORIZONTAL_AXIS = EnumProperty.create("axis", Direction.Axis.class, (Enum[])(Direction.Axis.X, Direction.Axis.Z));
@@ -145,6 +146,7 @@ public class BlockStateProperties {
             return direction != Direction.UP;
         });
         HORIZONTAL_FACING = DirectionProperty.create("facing", (Predicate)Direction.Plane.HORIZONTAL);
+        FLOWER_AMOUNT = IntegerProperty.create("flower_amount", 1, 4);
         ORIENTATION = EnumProperty.create("orientation", FrontAndTop.class);
         ATTACH_FACE = EnumProperty.create("face", AttachFace.class);
         BELL_ATTACHMENT = EnumProperty.create("attachment", BellAttachType.class);
@@ -210,6 +212,7 @@ public class BlockStateProperties {
         CHISELED_BOOKSHELF_SLOT_3_OCCUPIED = BooleanProperty.create("slot_3_occupied");
         CHISELED_BOOKSHELF_SLOT_4_OCCUPIED = BooleanProperty.create("slot_4_occupied");
         CHISELED_BOOKSHELF_SLOT_5_OCCUPIED = BooleanProperty.create("slot_5_occupied");
+        DUSTED = IntegerProperty.create("dusted", 0, 3);
     }
 }
 

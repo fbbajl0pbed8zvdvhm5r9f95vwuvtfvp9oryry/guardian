@@ -49,6 +49,7 @@ import net.minecraft.world.level.block.entity.BedBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.ConduitBlockEntity;
+import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.entity.EnderChestBlockEntity;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
@@ -70,6 +71,7 @@ public class BlockEntityWithoutLevelRenderer implements ResourceManagerReloadLis
     private final BannerBlockEntity banner;
     private final BedBlockEntity bed;
     private final ConduitBlockEntity conduit;
+    private final DecoratedPotBlockEntity decoratedPot;
     private ShieldModel shieldModel;
     private TridentModel tridentModel;
     private Map<SkullBlock.Type, SkullModelBase> skullModels;
@@ -83,6 +85,7 @@ public class BlockEntityWithoutLevelRenderer implements ResourceManagerReloadLis
         this.banner = new BannerBlockEntity(BlockPos.ZERO, Blocks.WHITE_BANNER.defaultBlockState());
         this.bed = new BedBlockEntity(BlockPos.ZERO, Blocks.RED_BED.defaultBlockState());
         this.conduit = new ConduitBlockEntity(BlockPos.ZERO, Blocks.CONDUIT.defaultBlockState());
+        this.decoratedPot = new DecoratedPotBlockEntity(BlockPos.ZERO, Blocks.DECORATED_POT.defaultBlockState());
         this.blockEntityRenderDispatcher = blockEntityRenderDispatcher;
         this.entityModelSet = entityModelSet;
     }
@@ -118,21 +121,24 @@ public class BlockEntityWithoutLevelRenderer implements ResourceManagerReloadLis
                 SkullBlockRenderer.renderSkull((Direction)null, 180.0F, 0.0F, poseStack, multiBufferSource, i, skullModelBase, renderType);
             } else {
                 BlockState blockState = block.defaultBlockState();
-                Object blockEntity9;
+                Object blockEntity10;
                 if (block instanceof AbstractBannerBlock) {
                     this.banner.fromItem(itemStack, ((AbstractBannerBlock)block).getColor());
-                    blockEntity9 = this.banner;
+                    blockEntity10 = this.banner;
                 } else if (block instanceof BedBlock) {
                     this.bed.setColor(((BedBlock)block).getColor());
-                    blockEntity9 = this.bed;
+                    blockEntity10 = this.bed;
                 } else if (blockState.is(Blocks.CONDUIT)) {
-                    blockEntity9 = this.conduit;
+                    blockEntity10 = this.conduit;
                 } else if (blockState.is(Blocks.CHEST)) {
-                    blockEntity9 = this.chest;
+                    blockEntity10 = this.chest;
                 } else if (blockState.is(Blocks.ENDER_CHEST)) {
-                    blockEntity9 = this.enderChest;
+                    blockEntity10 = this.enderChest;
                 } else if (blockState.is(Blocks.TRAPPED_CHEST)) {
-                    blockEntity9 = this.trappedChest;
+                    blockEntity10 = this.trappedChest;
+                } else if (blockState.is(Blocks.DECORATED_POT)) {
+                    this.decoratedPot.setFromItem(itemStack);
+                    blockEntity10 = this.decoratedPot;
                 } else {
                     if (!(block instanceof ShulkerBoxBlock)) {
                         return;
@@ -140,13 +146,13 @@ public class BlockEntityWithoutLevelRenderer implements ResourceManagerReloadLis
 
                     DyeColor dyeColor = ShulkerBoxBlock.getColorFromItem(item);
                     if (dyeColor == null) {
-                        blockEntity9 = DEFAULT_SHULKER_BOX;
+                        blockEntity10 = DEFAULT_SHULKER_BOX;
                     } else {
-                        blockEntity9 = SHULKER_BOXES[dyeColor.getId()];
+                        blockEntity10 = SHULKER_BOXES[dyeColor.getId()];
                     }
                 }
 
-                this.blockEntityRenderDispatcher.renderItem((BlockEntity)blockEntity9, poseStack, multiBufferSource, i, j);
+                this.blockEntityRenderDispatcher.renderItem((BlockEntity)blockEntity10, poseStack, multiBufferSource, i, j);
             }
         } else {
             if (itemStack.is(Items.SHIELD)) {

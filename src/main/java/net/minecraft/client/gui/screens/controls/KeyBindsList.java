@@ -177,18 +177,6 @@ public class KeyBindsList extends ContainerObjectSelectionList<Entry> {
             return ImmutableList.of(this.changeButton, this.resetButton);
         }
 
-        public boolean mouseClicked(double d, double e, int i) {
-            if (this.changeButton.mouseClicked(d, e, i)) {
-                return true;
-            } else {
-                return this.resetButton.mouseClicked(d, e, i);
-            }
-        }
-
-        public boolean mouseReleased(double d, double e, int i) {
-            return this.changeButton.mouseReleased(d, e, i) || this.resetButton.mouseReleased(d, e, i);
-        }
-
         protected void refreshEntry() {
             this.changeButton.setMessage(this.key.getTranslatedKeyMessage());
             this.resetButton.active = !this.key.isDefault();

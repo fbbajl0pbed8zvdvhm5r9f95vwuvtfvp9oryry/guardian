@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.animal.horse;
 
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -11,6 +12,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobType;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -26,7 +28,9 @@ public class ZombieHorse extends AbstractHorse {
     }
 
     protected void randomizeAttributes(RandomSource randomSource) {
-        this.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(this.generateRandomJumpStrength(randomSource));
+        AttributeInstance var10000 = this.getAttribute(Attributes.JUMP_STRENGTH);
+        Objects.requireNonNull(randomSource);
+        var10000.setBaseValue(generateJumpStrength(randomSource::nextDouble));
     }
 
     public MobType getMobType() {

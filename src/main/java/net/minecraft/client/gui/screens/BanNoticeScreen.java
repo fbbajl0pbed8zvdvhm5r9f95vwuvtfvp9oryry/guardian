@@ -7,7 +7,7 @@ import java.time.Instant;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.multiplayer.chat.report.ReportReason;
+import net.minecraft.client.multiplayer.chat.report.BanReason;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -38,17 +38,17 @@ public class BanNoticeScreen {
         String string2 = banDetails.reasonMessage();
         if (StringUtils.isNumeric(string)) {
             int i = Integer.parseInt(string);
-            Component component = ReportReason.getTranslationById(i);
-            MutableComponent component;
-            if (component != null) {
-                component = ComponentUtils.mergeStyles(component.copy(), Style.EMPTY.withBold(true));
+            BanReason banReason = BanReason.byId(i);
+            MutableComponent component3;
+            if (banReason != null) {
+                component3 = ComponentUtils.mergeStyles(banReason.title().copy(), Style.EMPTY.withBold(true));
             } else if (string2 != null) {
-                component = Component.translatable("gui.banned.description.reason_id_message", i, string2).withStyle(ChatFormatting.BOLD);
+                component3 = Component.translatable("gui.banned.description.reason_id_message", i, string2).withStyle(ChatFormatting.BOLD);
             } else {
-                component = Component.translatable("gui.banned.description.reason_id", i).withStyle(ChatFormatting.BOLD);
+                component3 = Component.translatable("gui.banned.description.reason_id", i).withStyle(ChatFormatting.BOLD);
             }
 
-            return Component.translatable("gui.banned.description.reason", component);
+            return Component.translatable("gui.banned.description.reason", component3);
         } else {
             return Component.translatable("gui.banned.description.unknownreason");
         }

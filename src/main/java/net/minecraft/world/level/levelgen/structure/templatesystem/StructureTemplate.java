@@ -63,7 +63,6 @@ public class StructureTemplate {
     public static final String ENTITY_TAG_BLOCKPOS = "blockPos";
     public static final String ENTITY_TAG_NBT = "nbt";
     public static final String SIZE_TAG = "size";
-    static final int CHUNK_SIZE = 16;
     private final List<Palette> palettes = Lists.newArrayList();
     private final List<StructureEntityInfo> entityInfoList = Lists.newArrayList();
     private Vec3i size;
@@ -414,6 +413,13 @@ public class StructureTemplate {
             if (structureBlockInfo2 != null) {
                 list2.add(structureBlockInfo2);
             }
+        }
+
+        var6 = structurePlaceSettings.getProcessors().iterator();
+
+        while(var6.hasNext()) {
+            StructureProcessor structureProcessor = (StructureProcessor)var6.next();
+            structureProcessor.finalizeStructure(levelAccessor, blockPos, blockPos2, structurePlaceSettings, list2);
         }
 
         return list2;
