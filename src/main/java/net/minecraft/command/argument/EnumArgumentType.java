@@ -39,7 +39,11 @@ public class EnumArgumentType<T extends Enum<T> & StringIdentifiable> implements
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
         return CommandSource.suggestMatching(
-            Arrays.<Enum>stream((Enum[])this.valuesSupplier.get()).map(enum_ -> ((StringIdentifiable)enum_).asString()).collect(Collectors.toList()), builder
+            Arrays.<Enum>stream((Enum[])this.valuesSupplier.get())
+                .map(enum_ -> ((StringIdentifiable)enum_).asString())
+                .map(this::transformValueName)
+                .collect(Collectors.toList()),
+            builder
         );
     }
 
@@ -47,8 +51,13 @@ public class EnumArgumentType<T extends Enum<T> & StringIdentifiable> implements
     public Collection<String> getExamples() {
         return Arrays.<Enum>stream((Enum[])this.valuesSupplier.get())
             .map(enum_ -> ((StringIdentifiable)enum_).asString())
+            .map(this::transformValueName)
             .limit(2L)
             .collect(Collectors.toList());
+    }
+
+    protected String transformValueName(String name) {
+        return name;
     }
 }
 

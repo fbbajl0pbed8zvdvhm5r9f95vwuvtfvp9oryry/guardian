@@ -31,7 +31,7 @@ public class VibrationParticleEffect implements ParticleEffect {
             float h = (float)stringReader.readDouble();
             stringReader.expect(' ');
             int i = stringReader.readInt();
-            BlockPos blockPos = new BlockPos(f, g, h);
+            BlockPos blockPos = BlockPos.ofFloored(f, g, h);
             return new VibrationParticleEffect(new BlockPositionSource(blockPos), i);
         }
 

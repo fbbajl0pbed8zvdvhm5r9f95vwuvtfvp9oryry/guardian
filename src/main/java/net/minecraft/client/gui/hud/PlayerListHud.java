@@ -186,7 +186,6 @@ public class PlayerListHud extends DrawableHelper {
             int bb = t + z * 9;
             fill(matrices, ab, bb, ab + r, bb + 8, w);
             RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
             if (x < list.size()) {
                 PlayerListEntry playerListEntry2 = list.get(x);
                 GameProfile gameProfile = playerListEntry2.getProfile();
@@ -246,9 +245,10 @@ public class PlayerListHud extends DrawableHelper {
             j = 4;
         }
 
-        this.setZOffset(this.getZOffset() + 100);
-        this.drawTexture(matrices, x + width - 11, y, 0, 176 + j * 8, 10, 8);
-        this.setZOffset(this.getZOffset() - 100);
+        matrices.push();
+        matrices.translate(0.0F, 0.0F, 100.0F);
+        drawTexture(matrices, x + width - 11, y, 0, 176 + j * 8, 10, 8);
+        matrices.pop();
     }
 
     private void renderScoreboardObjective(ScoreboardObjective objective, int y, String player, int left, int right, UUID uuid, MatrixStack matrices) {
@@ -281,27 +281,27 @@ public class PlayerListHud extends DrawableHelper {
                 this.client.textRenderer.drawWithShadow(matrices, string, (right + left - this.client.textRenderer.getWidth(string)) / 2, y, l);
             } else {
                 for (int m = i; m < j; m++) {
-                    this.drawTexture(matrices, left + m * k, y, bl ? 25 : 16, 0, 9, 9);
+                    drawTexture(matrices, left + m * k, y, bl ? 25 : 16, 0, 9, 9);
                 }
 
                 for (int n = 0; n < i; n++) {
-                    this.drawTexture(matrices, left + n * k, y, bl ? 25 : 16, 0, 9, 9);
+                    drawTexture(matrices, left + n * k, y, bl ? 25 : 16, 0, 9, 9);
                     if (bl) {
                         if (n * 2 + 1 < heart.getPrevScore()) {
-                            this.drawTexture(matrices, left + n * k, y, 70, 0, 9, 9);
+                            drawTexture(matrices, left + n * k, y, 70, 0, 9, 9);
                         }
 
                         if (n * 2 + 1 == heart.getPrevScore()) {
-                            this.drawTexture(matrices, left + n * k, y, 79, 0, 9, 9);
+                            drawTexture(matrices, left + n * k, y, 79, 0, 9, 9);
                         }
                     }
 
                     if (n * 2 + 1 < score) {
-                        this.drawTexture(matrices, left + n * k, y, n >= 10 ? 160 : 52, 0, 9, 9);
+                        drawTexture(matrices, left + n * k, y, n >= 10 ? 160 : 52, 0, 9, 9);
                     }
 
                     if (n * 2 + 1 == score) {
-                        this.drawTexture(matrices, left + n * k, y, n >= 10 ? 169 : 61, 0, 9, 9);
+                        drawTexture(matrices, left + n * k, y, n >= 10 ? 169 : 61, 0, 9, 9);
                     }
                 }
             }

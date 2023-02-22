@@ -104,7 +104,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements VibrationLi
     public static ServerPlayerEntity findResponsiblePlayerFromEntity(@Nullable Entity entity) {
         if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
             return serverPlayerEntity;
-        } else if (entity != null && entity.getPrimaryPassenger() instanceof ServerPlayerEntity serverPlayerEntity2) {
+        } else if (entity != null && entity.getControllingPassenger() instanceof ServerPlayerEntity serverPlayerEntity2) {
             return serverPlayerEntity2;
         } else if (entity instanceof ProjectileEntity projectileEntity && projectileEntity.getOwner() instanceof ServerPlayerEntity serverPlayerEntity3) {
             return serverPlayerEntity3;

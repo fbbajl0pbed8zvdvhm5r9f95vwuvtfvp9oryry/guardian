@@ -715,7 +715,7 @@ public abstract class World implements WorldAccess, AutoCloseable {
         BlockPos blockPos = new BlockPos(this.properties.getSpawnX(), this.properties.getSpawnY(), this.properties.getSpawnZ());
         if (!this.getWorldBorder().contains(blockPos)) {
             blockPos = this.getTopPosition(
-                Heightmap.Type.MOTION_BLOCKING, new BlockPos(this.getWorldBorder().getCenterX(), 0.0, this.getWorldBorder().getCenterZ())
+                Heightmap.Type.MOTION_BLOCKING, BlockPos.ofFloored(this.getWorldBorder().getCenterX(), 0.0, this.getWorldBorder().getCenterZ())
             );
         }
 

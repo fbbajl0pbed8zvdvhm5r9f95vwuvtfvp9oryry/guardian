@@ -80,7 +80,7 @@ public class BlockFallingDustParticle extends SpriteBillboardParticle {
                 return null;
             }
 
-            BlockPos blockPos = new BlockPos(d, e, f);
+            BlockPos blockPos = BlockPos.ofFloored(d, e, f);
             int j = MinecraftClient.getInstance().getBlockColors().getParticleColor(blockState, clientWorld, blockPos);
             if (blockState.getBlock() instanceof FallingBlock) {
                 j = ((FallingBlock)blockState.getBlock()).getColor(blockState, clientWorld, blockPos);

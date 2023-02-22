@@ -39,11 +39,11 @@ public class FrostWalkerEnchantment extends Enchantment {
     public static void freezeWater(LivingEntity entity, World world, BlockPos blockPos, int level) {
         if (entity.isOnGround()) {
             BlockState blockState = Blocks.FROSTED_ICE.getDefaultState();
-            float f = Math.min(16, 2 + level);
+            int i = Math.min(16, 2 + level);
             BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-            for (BlockPos blockPos2 : BlockPos.iterate(blockPos.add(-f, -1.0, -f), blockPos.add(f, -1.0, f))) {
-                if (blockPos2.isWithinDistance(entity.getPos(), f)) {
+            for (BlockPos blockPos2 : BlockPos.iterate(blockPos.add(-i, -1, -i), blockPos.add(i, -1, i))) {
+                if (blockPos2.isWithinDistance(entity.getPos(), i)) {
                     mutable.set(blockPos2.getX(), blockPos2.getY() + 1, blockPos2.getZ());
                     BlockState blockState2 = world.getBlockState(mutable);
                     if (blockState2.isAir()) {

@@ -240,7 +240,7 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, ReadableC
         } else {
             Optional<LongStream> optional = serialized.storage();
             if (optional.isEmpty()) {
-                return DataResult.error("Missing values for non-zero storage");
+                return DataResult.error(() -> "Missing values for non-zero storage");
             }
 
             long[] ls = optional.get().toArray();
@@ -257,7 +257,7 @@ public class PalettedContainer<T> implements PaletteResizeListener<T>, ReadableC
                     paletteStorage = new PackedIntegerArray(dataProvider.bits(), i, ls);
                 }
             } catch (PackedIntegerArray.InvalidLengthException invalidLengthException) {
-                return DataResult.error("Failed to read PalettedContainer: " + invalidLengthException.getMessage());
+                return DataResult.error(() -> "Failed to read PalettedContainer: " + invalidLengthException.getMessage());
             }
         }
 

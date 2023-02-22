@@ -307,7 +307,7 @@ public class FishingBobberEntity extends ProjectileEntity {
                 double d = this.getX() + g * this.fishTravelCountdown * 0.1F;
                 double e = MathHelper.floor(this.getY()) + 1.0F;
                 double j = this.getZ() + h * this.fishTravelCountdown * 0.1F;
-                BlockState blockState = serverWorld.getBlockState(new BlockPos(d, e - 1.0, j));
+                BlockState blockState = serverWorld.getBlockState(BlockPos.ofFloored(d, e - 1.0, j));
                 if (blockState.isOf(Blocks.WATER)) {
                     if (this.random.nextFloat() < 0.15F) {
                         serverWorld.spawnParticles(ParticleTypes.BUBBLE, d, e - 0.1F, j, 1, g, 0.1, h, 0.0);
@@ -347,7 +347,7 @@ public class FishingBobberEntity extends ProjectileEntity {
                 double q = this.getX() + MathHelper.sin(o) * p * 0.1;
                 double r = MathHelper.floor(this.getY()) + 1.0F;
                 double s = this.getZ() + MathHelper.cos(o) * p * 0.1;
-                BlockState blockState2 = serverWorld.getBlockState(new BlockPos(q, r - 1.0, s));
+                BlockState blockState2 = serverWorld.getBlockState(BlockPos.ofFloored(q, r - 1.0, s));
                 if (blockState2.isOf(Blocks.WATER)) {
                     serverWorld.spawnParticles(ParticleTypes.SPLASH, q, r, s, 2 + this.random.nextInt(2), 0.1F, 0.0, 0.1F, 0.0);
                 }

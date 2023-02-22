@@ -47,7 +47,7 @@ public class SpiderNavigation extends MobNavigation {
                 if (!this.targetPos.isWithinDistance(this.entity.getPos(), this.entity.getWidth())
                     && (
                         !(this.entity.getY() > this.targetPos.getY())
-                            || !new BlockPos(this.targetPos.getX(), this.entity.getY(), this.targetPos.getZ())
+                            || !BlockPos.ofFloored(this.targetPos.getX(), this.entity.getY(), this.targetPos.getZ())
                                 .isWithinDistance(this.entity.getPos(), this.entity.getWidth())
                     )) {
                     this.entity.getMoveControl().moveTo(this.targetPos.getX(), this.targetPos.getY(), this.targetPos.getZ(), this.speed);

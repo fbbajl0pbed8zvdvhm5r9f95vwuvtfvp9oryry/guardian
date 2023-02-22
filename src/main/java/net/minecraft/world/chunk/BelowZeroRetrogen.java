@@ -28,7 +28,7 @@ public final class BelowZeroRetrogen {
     private static final Codec<ChunkStatus> STATUS_CODEC = Registries.CHUNK_STATUS
         .getCodec()
         .comapFlatMap(
-            status -> status == ChunkStatus.EMPTY ? DataResult.error("target_status cannot be empty") : DataResult.success((ChunkStatus)status),
+            status -> status == ChunkStatus.EMPTY ? DataResult.error(() -> "target_status cannot be empty") : DataResult.success((ChunkStatus)status),
             Function.identity()
         );
     public static final Codec<BelowZeroRetrogen> CODEC = RecordCodecBuilder.create(

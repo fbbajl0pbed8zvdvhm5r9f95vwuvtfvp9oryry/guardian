@@ -69,7 +69,7 @@ public class PlaceCommand {
                                     context -> executePlaceFeature(
                                         context.getSource(),
                                         RegistryKeyArgumentType.getConfiguredFeatureEntry(context, "feature"),
-                                        new BlockPos(context.getSource().getPosition())
+                                        BlockPos.ofFloored(context.getSource().getPosition())
                                     )
                                 )
                                 .then(
@@ -98,7 +98,7 @@ public class PlaceCommand {
                                                         RegistryKeyArgumentType.getStructurePoolEntry(context, "pool"),
                                                         IdentifierArgumentType.getIdentifier(context, "target"),
                                                         IntegerArgumentType.getInteger(context, "max_depth"),
-                                                        new BlockPos(context.getSource().getPosition())
+                                                        BlockPos.ofFloored(context.getSource().getPosition())
                                                     )
                                                 )
                                                 .then(
@@ -125,7 +125,7 @@ public class PlaceCommand {
                                     context -> executePlaceStructure(
                                         context.getSource(),
                                         RegistryKeyArgumentType.getStructureEntry(context, "structure"),
-                                        new BlockPos(context.getSource().getPosition())
+                                        BlockPos.ofFloored(context.getSource().getPosition())
                                     )
                                 )
                                 .then(
@@ -149,7 +149,7 @@ public class PlaceCommand {
                                     context -> executePlaceTemplate(
                                         context.getSource(),
                                         IdentifierArgumentType.getIdentifier(context, "template"),
-                                        new BlockPos(context.getSource().getPosition()),
+                                        BlockPos.ofFloored(context.getSource().getPosition()),
                                         BlockRotation.NONE,
                                         BlockMirror.NONE,
                                         1.0F,

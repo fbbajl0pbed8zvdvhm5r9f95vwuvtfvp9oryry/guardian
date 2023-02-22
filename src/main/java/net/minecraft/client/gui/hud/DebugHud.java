@@ -570,22 +570,22 @@ public class DebugHud extends DrawableHelper {
         if (showFps) {
             fill(matrices, x + 1, t - 30 + 1, x + 14, t - 30 + 10, -1873784752);
             this.textRenderer.draw(matrices, "60 FPS", x + 2, t - 30 + 2, 14737632);
-            this.drawHorizontalLine(matrices, x, x + n - 1, t - 30, -1);
+            drawHorizontalLine(matrices, x, x + n - 1, t - 30, -1);
             fill(matrices, x + 1, t - 60 + 1, x + 14, t - 60 + 10, -1873784752);
             this.textRenderer.draw(matrices, "30 FPS", x + 2, t - 60 + 2, 14737632);
-            this.drawHorizontalLine(matrices, x, x + n - 1, t - 60, -1);
+            drawHorizontalLine(matrices, x, x + n - 1, t - 60, -1);
         } else {
             fill(matrices, x + 1, t - 60 + 1, x + 14, t - 60 + 10, -1873784752);
             this.textRenderer.draw(matrices, "20 TPS", x + 2, t - 60 + 2, 14737632);
-            this.drawHorizontalLine(matrices, x, x + n - 1, t - 60, -1);
+            drawHorizontalLine(matrices, x, x + n - 1, t - 60, -1);
         }
 
-        this.drawHorizontalLine(matrices, x, x + n - 1, t - 1, -1);
-        this.drawVerticalLine(matrices, x, t - 60, t, -1);
-        this.drawVerticalLine(matrices, x + n - 1, t - 60, t, -1);
+        drawHorizontalLine(matrices, x, x + n - 1, t - 1, -1);
+        drawVerticalLine(matrices, x, t - 60, t, -1);
+        drawVerticalLine(matrices, x + n - 1, t - 60, t, -1);
         int cb = this.client.options.getMaxFps().getValue();
         if (showFps && cb > 0 && cb <= 250) {
-            this.drawHorizontalLine(matrices, x, x + n - 1, t - 1 - (int)(1800.0 / cb), -16711681);
+            drawHorizontalLine(matrices, x, x + n - 1, t - 1 - (int)(1800.0 / cb), -16711681);
         }
 
         String string = p + " ms min";

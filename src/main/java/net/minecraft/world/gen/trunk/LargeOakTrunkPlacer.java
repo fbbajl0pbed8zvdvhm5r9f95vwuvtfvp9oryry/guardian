@@ -58,7 +58,7 @@ public class LargeOakTrunkPlacer extends TrunkPlacer {
                     double h = random.nextFloat() * 2.0F * Math.PI;
                     double p = g * Math.sin(h) + 0.5;
                     double q = g * Math.cos(h) + 0.5;
-                    BlockPos blockPos = startPos.add(p, n - 1, q);
+                    BlockPos blockPos = startPos.add(MathHelper.floor(p), n - 1, MathHelper.floor(q));
                     BlockPos blockPos2 = blockPos.up(5);
                     if (this.makeOrCheckBranch(world, replacer, random, blockPos, blockPos2, false, config)) {
                         int r = startPos.getX() - blockPos.getX();
@@ -107,7 +107,7 @@ public class LargeOakTrunkPlacer extends TrunkPlacer {
         float h = (float)blockPos.getZ() / i;
 
         for (int j = 0; j <= i; j++) {
-            BlockPos blockPos2 = startPos.add(0.5F + j * f, 0.5F + j * g, 0.5F + j * h);
+            BlockPos blockPos2 = startPos.add(MathHelper.floor(0.5F + j * f), MathHelper.floor(0.5F + j * g), MathHelper.floor(0.5F + j * h));
             if (make) {
                 this.getAndSetState(
                     testableWorld, biConsumer, random, blockPos2, config, state -> state.withIfExists(PillarBlock.AXIS, this.getLogAxis(startPos, blockPos2))

@@ -50,7 +50,7 @@ public class BirdPathNodeMaker extends LandPathNodeMaker {
             i = MathHelper.floor(this.entity.getY() + 0.5);
         }
 
-        BlockPos blockPos = new BlockPos(this.entity.getX(), i, this.entity.getZ());
+        BlockPos blockPos = BlockPos.ofFloored(this.entity.getX(), i, this.entity.getZ());
         if (!this.canPathThrough(blockPos)) {
             for (BlockPos blockPos2 : this.getPotentialEscapePositions(this.entity)) {
                 if (this.canPathThrough(blockPos2)) {
@@ -353,10 +353,10 @@ public class BirdPathNodeMaker extends LandPathNodeMaker {
         boolean bl = box.getAverageSideLength() < 1.0;
         if (!bl) {
             return List.of(
-                new BlockPos(box.minX, entity.getBlockY(), box.minZ),
-                new BlockPos(box.minX, entity.getBlockY(), box.maxZ),
-                new BlockPos(box.maxX, entity.getBlockY(), box.minZ),
-                new BlockPos(box.maxX, entity.getBlockY(), box.maxZ)
+                BlockPos.ofFloored(box.minX, entity.getBlockY(), box.minZ),
+                BlockPos.ofFloored(box.minX, entity.getBlockY(), box.maxZ),
+                BlockPos.ofFloored(box.maxX, entity.getBlockY(), box.minZ),
+                BlockPos.ofFloored(box.maxX, entity.getBlockY(), box.maxZ)
             );
         }
 

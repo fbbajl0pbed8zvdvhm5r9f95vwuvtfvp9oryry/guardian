@@ -34,7 +34,6 @@ import net.minecraft.client.gui.screen.NoticeScreen;
 import net.minecraft.client.gui.screen.ProgressScreen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
-import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.texture.NativeImage;
@@ -340,7 +339,6 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
             this.client.textRenderer.draw(matrices, string, x + 32 + 3, y + 1, 16777215);
             this.client.textRenderer.draw(matrices, string2, x + 32 + 3, y + 9 + 3, 8421504);
             this.client.textRenderer.draw(matrices, text, x + 32 + 3, y + 9 + 9 + 3, 8421504);
-            RenderSystem.setShader(GameRenderer::getPositionTexProgram);
             RenderSystem.setShaderTexture(0, this.icon != null ? this.iconLocation : WorldListWidget.UNKNOWN_SERVER_LOCATION);
             RenderSystem.enableBlend();
             DrawableHelper.drawTexture(matrices, x, y, 0.0F, 0.0F, 32, 32, 32, 32);
@@ -348,7 +346,6 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
             if (this.client.options.getTouchscreen().getValue() || hovered) {
                 RenderSystem.setShaderTexture(0, WorldListWidget.WORLD_SELECTION_LOCATION);
                 DrawableHelper.fill(matrices, x, y, x + 32, y + 32, -1601138544);
-                RenderSystem.setShader(GameRenderer::getPositionTexProgram);
                 int i = mouseX - x;
                 boolean bl = i < 32;
                 int j = bl ? 32 : 0;

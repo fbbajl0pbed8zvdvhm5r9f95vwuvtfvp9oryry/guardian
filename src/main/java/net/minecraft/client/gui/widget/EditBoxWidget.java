@@ -137,7 +137,12 @@ public class EditBoxWidget extends ScrollableWidget {
         if (string.isEmpty() && !this.isFocused()) {
             this.textRenderer
                 .drawTrimmed(
-                    this.placeholder, this.getX() + this.getPadding(), this.getY() + this.getPadding(), this.width - this.getPaddingDoubled(), -857677600
+                    matrices,
+                    this.placeholder,
+                    this.getX() + this.getPadding(),
+                    this.getY() + this.getPadding(),
+                    this.width - this.getPaddingDoubled(),
+                    -857677600
                 );
         } else {
             int i = this.editBox.getCursor();

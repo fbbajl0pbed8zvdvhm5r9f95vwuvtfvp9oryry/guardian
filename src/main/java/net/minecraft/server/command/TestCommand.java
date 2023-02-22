@@ -230,7 +230,7 @@ public class TestCommand {
     private static int executeCreate(ServerCommandSource source, String testName, int x, int y, int z) {
         if (x <= 48 && y <= 48 && z <= 48) {
             ServerWorld serverWorld = source.getWorld();
-            BlockPos blockPos = new BlockPos(source.getPosition());
+            BlockPos blockPos = BlockPos.ofFloored(source.getPosition());
             BlockPos blockPos2 = new BlockPos(
                 blockPos.getX(), source.getWorld().getTopPosition(Heightmap.Type.WORLD_SURFACE, blockPos).getY(), blockPos.getZ() + 3
             );
@@ -286,7 +286,7 @@ public class TestCommand {
     }
 
     private static int executeRunThis(ServerCommandSource source) {
-        BlockPos blockPos = new BlockPos(source.getPosition());
+        BlockPos blockPos = BlockPos.ofFloored(source.getPosition());
         ServerWorld serverWorld = source.getWorld();
         BlockPos blockPos2 = StructureTestUtil.findNearestStructureBlock(blockPos, 15, serverWorld);
         if (blockPos2 == null) {
@@ -300,7 +300,7 @@ public class TestCommand {
     }
 
     private static int executeRunThese(ServerCommandSource source) {
-        BlockPos blockPos = new BlockPos(source.getPosition());
+        BlockPos blockPos = BlockPos.ofFloored(source.getPosition());
         ServerWorld serverWorld = source.getWorld();
         Collection<BlockPos> collection = StructureTestUtil.findStructureBlocks(blockPos, 200, serverWorld);
         if (collection.isEmpty()) {
@@ -327,7 +327,7 @@ public class TestCommand {
 
         beforeBatch(testFunction, world);
         Box box = StructureTestUtil.getStructureBoundingBox(structureBlockBlockEntity);
-        BlockPos blockPos = new BlockPos(box.minX, box.minY, box.minZ);
+        BlockPos blockPos = BlockPos.ofFloored(box.minX, box.minY, box.minZ);
         TestUtil.startTest(gameTestState, blockPos, TestManager.INSTANCE);
     }
 
@@ -349,9 +349,9 @@ public class TestCommand {
     private static int executeClearAll(ServerCommandSource source, int radius) {
         ServerWorld serverWorld = source.getWorld();
         TestUtil.clearDebugMarkers(serverWorld);
-        BlockPos blockPos = new BlockPos(
+        BlockPos blockPos = BlockPos.ofFloored(
             source.getPosition().x,
-            source.getWorld().getTopPosition(Heightmap.Type.WORLD_SURFACE, new BlockPos(source.getPosition())).getY(),
+            source.getWorld().getTopPosition(Heightmap.Type.WORLD_SURFACE, BlockPos.ofFloored(source.getPosition())).getY(),
             source.getPosition().z
         );
         TestUtil.clearTests(serverWorld, blockPos, TestManager.INSTANCE, MathHelper.clamp(radius, 0, 1024));
@@ -360,7 +360,7 @@ public class TestCommand {
 
     private static int executeRun(ServerCommandSource source, TestFunction testFunction, int rotationSteps) {
         ServerWorld serverWorld = source.getWorld();
-        BlockPos blockPos = new BlockPos(source.getPosition());
+        BlockPos blockPos = BlockPos.ofFloored(source.getPosition());
         int i = source.getWorld().getTopPosition(Heightmap.Type.WORLD_SURFACE, blockPos).getY();
         BlockPos blockPos2 = new BlockPos(blockPos.getX(), i, blockPos.getZ() + 3);
         TestUtil.clearDebugMarkers(serverWorld);
@@ -418,7 +418,7 @@ public class TestCommand {
     }
 
     private static void run(ServerCommandSource source, Collection<TestFunction> testFunctions, int rotationSteps, int i) {
-        BlockPos blockPos = new BlockPos(source.getPosition());
+        BlockPos blockPos = BlockPos.ofFloored(source.getPosition());
         BlockPos blockPos2 = new BlockPos(blockPos.getX(), source.getWorld().getTopPosition(Heightmap.Type.WORLD_SURFACE, blockPos).getY(), blockPos.getZ() + 3);
         ServerWorld serverWorld = source.getWorld();
         BlockRotation blockRotation = StructureTestUtil.getRotation(rotationSteps);
@@ -433,7 +433,7 @@ public class TestCommand {
     }
 
     private static int executeExport(ServerCommandSource source) {
-        BlockPos blockPos = new BlockPos(source.getPosition());
+        BlockPos blockPos = BlockPos.ofFloored(source.getPosition());
         ServerWorld serverWorld = source.getWorld();
         BlockPos blockPos2 = StructureTestUtil.findNearestStructureBlock(blockPos, 15, serverWorld);
         if (blockPos2 == null) {

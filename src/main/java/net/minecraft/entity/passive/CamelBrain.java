@@ -153,7 +153,7 @@ public class CamelBrain {
                 && camelEntity.getLastPoseTickDelta() >= this.lastPoseTickDelta
                 && !camelEntity.isLeashed()
                 && camelEntity.isOnGround()
-                && !camelEntity.hasPrimaryPassenger();
+                && !camelEntity.hasControllingPassenger();
         }
 
         protected void run(ServerWorld serverWorld, CamelEntity camelEntity, long l) {

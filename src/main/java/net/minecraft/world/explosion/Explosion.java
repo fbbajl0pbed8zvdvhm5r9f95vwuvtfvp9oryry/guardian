@@ -171,7 +171,7 @@ public class Explosion {
                         float p = 0.3F;
 
                         while (h > 0.0F) {
-                            BlockPos blockPos = new BlockPos(m, n, o);
+                            BlockPos blockPos = BlockPos.ofFloored(m, n, o);
                             BlockState blockState = this.world.getBlockState(blockPos);
                             FluidState fluidState = this.world.getFluidState(blockPos);
                             if (!this.world.isInBuildLimit(blockPos)) {

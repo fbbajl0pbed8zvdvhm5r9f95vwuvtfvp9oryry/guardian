@@ -21,7 +21,7 @@ public class SpawnPointCommand {
                     context -> execute(
                         context.getSource(),
                         Collections.singleton(context.getSource().getPlayerOrThrow()),
-                        new BlockPos(context.getSource().getPosition()),
+                        BlockPos.ofFloored(context.getSource().getPosition()),
                         0.0F
                     )
                 )
@@ -29,7 +29,10 @@ public class SpawnPointCommand {
                     CommandManager.argument("targets", EntityArgumentType.players())
                         .executes(
                             context -> execute(
-                                context.getSource(), EntityArgumentType.getPlayers(context, "targets"), new BlockPos(context.getSource().getPosition()), 0.0F
+                                context.getSource(),
+                                EntityArgumentType.getPlayers(context, "targets"),
+                                BlockPos.ofFloored(context.getSource().getPosition()),
+                                0.0F
                             )
                         )
                         .then(

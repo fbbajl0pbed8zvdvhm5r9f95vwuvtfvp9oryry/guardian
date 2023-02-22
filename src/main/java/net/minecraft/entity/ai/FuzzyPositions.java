@@ -41,7 +41,7 @@ public class FuzzyPositions {
         double h = f * Math.cos(e);
         if (!(Math.abs(g) > horizontalRange) && !(Math.abs(h) > horizontalRange)) {
             int i = random.nextInt(2 * verticalRange + 1) - verticalRange + startHeight;
-            return new BlockPos(g, i, h);
+            return BlockPos.ofFloored(g, i, h);
         } else {
             return null;
         }
@@ -157,7 +157,7 @@ public class FuzzyPositions {
             }
         }
 
-        return new BlockPos(i + entity.getX(), fuzz.getY() + entity.getY(), j + entity.getZ());
+        return BlockPos.ofFloored(i + entity.getX(), fuzz.getY() + entity.getY(), j + entity.getZ());
     }
 }
 

@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.widget;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.AbstractList;
 import java.util.Collection;
@@ -210,30 +209,24 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
 
         int l = this.getRowLeft();
         int m = this.top + 4 - (int)this.getScrollAmount();
+        this.enableScissor();
         if (this.renderHeader) {
             this.renderHeader(matrices, l, m);
         }
 
         this.renderList(matrices, mouseX, mouseY, delta);
+        disableScissor();
         if (this.renderHorizontalShadows) {
             RenderSystem.setShaderTexture(0, DrawableHelper.OPTIONS_BACKGROUND_TEXTURE);
-            RenderSystem.enableDepthTest();
-            RenderSystem.depthFunc(519);
             int n = 32;
             int o = -100;
             RenderSystem.setShaderColor(0.25F, 0.25F, 0.25F, 1.0F);
             drawTexture(matrices, this.left, 0, -100, 0.0F, 0.0F, this.width, this.top, 32, 32);
             drawTexture(matrices, this.left, this.bottom, -100, 0.0F, this.bottom, this.width, this.height - this.bottom, 32, 32);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.depthFunc(515);
-            RenderSystem.disableDepthTest();
-            RenderSystem.enableBlend();
-            RenderSystem.blendFuncSeparate(
-                GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SrcFactor.ZERO, GlStateManager.DstFactor.ONE
-            );
             int p = 4;
-            this.fillGradient(matrices, this.left, this.top, this.right, this.top + 4, -16777216, 0);
-            this.fillGradient(matrices, this.left, this.bottom - 4, this.right, this.bottom, 0, -16777216);
+            fillGradient(matrices, this.left, this.top, this.right, this.top + 4, -16777216, 0);
+            fillGradient(matrices, this.left, this.bottom - 4, this.right, this.bottom, 0, -16777216);
         }
 
         int q = this.getMaxScroll();
@@ -252,6 +245,10 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
 
         this.renderDecorations(matrices, mouseX, mouseY);
         RenderSystem.disableBlend();
+    }
+
+    protected void enableScissor() {
+        enableScissor(this.left, this.top, this.right, this.bottom);
     }
 
     protected void centerScrollOn(E entry) {
@@ -439,6 +436,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
 
     protected void renderEntry(MatrixStack matrices, int mouseX, int mouseY, float delta, int index, int x, int y, int entryWidth, int entryHeight) {
         E entry = this.getEntry(index);
+        entry.drawBorder(matrices, index, y, x, entryWidth, entryHeight, mouseX, mouseY, Objects.equals(this.hoveredEntry, entry), delta);
         if (this.renderSelection && this.isSelectedEntry(index)) {
             int i = this.isFocused() ? -1 : -8355712;
             this.drawSelectionHighlight(matrices, y, entryWidth, entryHeight, i, -16777216);
@@ -577,6 +575,11 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         public abstract void render(
             MatrixStack matrices, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
         );
+
+        public void drawBorder(
+            MatrixStack matrices, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickDelta
+        ) {
+        }
 
         @Override
         public boolean isMouseOver(double mouseX, double mouseY) {

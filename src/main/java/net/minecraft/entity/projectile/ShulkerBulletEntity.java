@@ -118,7 +118,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
             blockPos = this.getBlockPos().down();
         } else {
             d = this.target.getHeight() * 0.5;
-            blockPos = new BlockPos(this.target.getX(), this.target.getY() + d, this.target.getZ());
+            blockPos = BlockPos.ofFloored(this.target.getX(), this.target.getY() + d, this.target.getZ());
         }
 
         double e = blockPos.getX() + 0.5;

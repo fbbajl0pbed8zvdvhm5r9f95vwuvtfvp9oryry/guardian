@@ -34,7 +34,7 @@ public class SquidInkParticle extends AnimatedParticle {
                 this.setAlpha(1.0F - ((float)this.age - this.maxAge / 2) / this.maxAge);
             }
 
-            if (this.world.getBlockState(new BlockPos(this.x, this.y, this.z)).isAir()) {
+            if (this.world.getBlockState(BlockPos.ofFloored(this.x, this.y, this.z)).isAir()) {
                 this.velocityY -= 0.0074F;
             }
         }

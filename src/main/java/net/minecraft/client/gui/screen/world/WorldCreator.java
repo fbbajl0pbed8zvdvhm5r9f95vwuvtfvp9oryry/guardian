@@ -225,16 +225,14 @@ public class WorldCreator {
         this.extendedWorldTypes.addAll(getWorldPresetList(registry, WorldPresetTags.EXTENDED).orElse(this.normalWorldTypes));
         RegistryEntry<WorldPreset> registryEntry = this.worldType.preset();
         if (registryEntry != null) {
-            this.setWorldType(
-                getWorldPreset(this.getGeneratorOptionsHolder(), registryEntry.getKey()).map(WorldCreator.WorldType::new).orElse(this.normalWorldTypes.get(0))
-            );
+            this.worldType = getWorldPreset(this.getGeneratorOptionsHolder(), registryEntry.getKey())
+                .map(WorldCreator.WorldType::new)
+                .orElse(this.normalWorldTypes.get(0));
         }
     }
 
     private static Optional<RegistryEntry<WorldPreset>> getWorldPreset(GeneratorOptionsHolder generatorOptionsHolder, Optional<RegistryKey<WorldPreset>> key) {
-        return key.flatMap(
-            registryKey -> generatorOptionsHolder.getCombinedRegistryManager().get(RegistryKeys.WORLD_PRESET).getEntry((RegistryKey<WorldPreset>)registryKey)
-        );
+        return key.flatMap(key2 -> generatorOptionsHolder.getCombinedRegistryManager().get(RegistryKeys.WORLD_PRESET).getEntry((RegistryKey<WorldPreset>)key2));
     }
 
     private static Optional<List<WorldCreator.WorldType>> getWorldPresetList(Registry<WorldPreset> registry, TagKey<WorldPreset> tag) {

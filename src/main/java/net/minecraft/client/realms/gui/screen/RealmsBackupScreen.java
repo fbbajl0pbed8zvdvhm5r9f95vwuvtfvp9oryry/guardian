@@ -238,7 +238,7 @@ public class RealmsBackupScreen extends RealmsScreen {
             int i = mouseX + 12;
             int j = mouseY - 12;
             int k = this.textRenderer.getWidth(text);
-            this.fillGradient(matrices, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
+            fillGradient(matrices, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
             this.textRenderer.drawWithShadow(matrices, text, i, j, 16777215);
         }
     }
@@ -281,7 +281,7 @@ public class RealmsBackupScreen extends RealmsScreen {
                 int l = k / this.itemHeight;
                 if (mouseX >= i && mouseX <= j && l >= 0 && k >= 0 && l < this.getEntryCount()) {
                     this.setSelected(l);
-                    this.itemClicked(k, l, mouseX, mouseY, this.width);
+                    this.itemClicked(k, l, mouseX, mouseY, this.width, button);
                 }
 
                 return true;
@@ -296,18 +296,18 @@ public class RealmsBackupScreen extends RealmsScreen {
         }
 
         @Override
-        public void itemClicked(int cursorY, int selectionIndex, double mouseX, double mouseY, int listWidth) {
-            int i = this.width - 35;
-            int j = selectionIndex * this.itemHeight + 36 - (int)this.getScrollAmount();
-            int k = i + 10;
-            int l = j - 3;
-            if (mouseX >= i && mouseX <= i + 9 && mouseY >= j && mouseY <= j + 9) {
+        public void itemClicked(int cursorY, int selectionIndex, double mouseX, double mouseY, int listWidth, int i) {
+            int j = this.width - 35;
+            int k = selectionIndex * this.itemHeight + 36 - (int)this.getScrollAmount();
+            int l = j + 10;
+            int m = k - 3;
+            if (mouseX >= j && mouseX <= j + 9 && mouseY >= k && mouseY <= k + 9) {
                 if (!RealmsBackupScreen.this.backups.get(selectionIndex).changeList.isEmpty()) {
                     RealmsBackupScreen.this.selectedBackup = -1;
                     RealmsBackupScreen.lastScrollPosition = (int)this.getScrollAmount();
                     this.client.setScreen(new RealmsBackupInfoScreen(RealmsBackupScreen.this, RealmsBackupScreen.this.backups.get(selectionIndex)));
                 }
-            } else if (mouseX >= k && mouseX < k + 13 && mouseY >= l && mouseY < l + 15) {
+            } else if (mouseX >= l && mouseX < l + 13 && mouseY >= m && mouseY < m + 15) {
                 RealmsBackupScreen.lastScrollPosition = (int)this.getScrollAmount();
                 RealmsBackupScreen.this.restoreClicked(selectionIndex);
             }

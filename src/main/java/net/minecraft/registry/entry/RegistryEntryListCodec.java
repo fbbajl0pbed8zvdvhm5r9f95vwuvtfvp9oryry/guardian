@@ -77,7 +77,7 @@ public class RegistryEntryListCodec<E> implements Codec<RegistryEntryList<E>> {
             Optional<RegistryEntryOwner<E>> optional = registryOps.getOwner(this.registry);
             if (optional.isPresent()) {
                 if (!registryEntryList.ownerEquals(optional.get())) {
-                    return DataResult.error("HolderSet " + registryEntryList + " is not valid in current registry set");
+                    return DataResult.error(() -> "HolderSet " + registryEntryList + " is not valid in current registry set");
                 }
 
                 return this.entryListStorageCodec.encode(registryEntryList.getStorage().mapRight(List::copyOf), dynamicOps, object);
@@ -93,7 +93,7 @@ public class RegistryEntryListCodec<E> implements Codec<RegistryEntryList<E>> {
 
             for (RegistryEntry<E> registryEntry : pair.getFirst()) {
                 if (!(registryEntry instanceof RegistryEntry.Direct<E> direct)) {
-                    return DataResult.error("Can't decode element " + registryEntry + " without registry");
+                    return DataResult.error(() -> "Can't decode element " + registryEntry + " without registry");
                 }
 
                 list.add(direct);

@@ -45,7 +45,7 @@ public class SerializableRegistries {
         return Optional.ofNullable(REGISTRIES.get(registryRef))
             .map(info -> info.networkCodec())
             .map(DataResult::success)
-            .orElseGet(() -> DataResult.error("Unknown or not serializable registry: " + registryRef));
+            .orElseGet(() -> DataResult.error(() -> "Unknown or not serializable registry: " + registryRef));
     }
 
     private static <E> Codec<DynamicRegistryManager> createCodec() {
