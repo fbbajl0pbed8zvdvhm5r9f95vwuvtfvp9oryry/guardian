@@ -26,7 +26,7 @@ public abstract class RealmsObjectSelectionList<E extends ObjectSelectionList.En
         this.setSelectedItem(i);
     }
 
-    public void itemClicked(int i, int j, double d, double e, int k) {
+    public void itemClicked(int i, int j, double d, double e, int k, int l) {
     }
 
     public int getMaxPosition() {

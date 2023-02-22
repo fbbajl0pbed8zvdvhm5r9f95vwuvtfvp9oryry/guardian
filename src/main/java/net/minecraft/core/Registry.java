@@ -27,13 +27,17 @@ public interface Registry<T> extends Keyable, IdMap<T> {
     default Codec<T> byNameCodec() {
         Codec<T> codec = ResourceLocation.CODEC.flatXmap((resourceLocation) -> {
             return (DataResult)Optional.ofNullable(this.get(resourceLocation)).map(DataResult::success).orElseGet(() -> {
-                ResourceKey var10000 = this.key();
-                return DataResult.error("Unknown registry key in " + var10000 + ": " + resourceLocation);
+                return DataResult.error(() -> {
+                    ResourceKey var10000 = this.key();
+                    return "Unknown registry key in " + var10000 + ": " + resourceLocation;
+                });
             });
         }, (object) -> {
             return (DataResult)this.getResourceKey(object).map(ResourceKey::location).map(DataResult::success).orElseGet(() -> {
-                ResourceKey var10000 = this.key();
-                return DataResult.error("Unknown registry element in " + var10000 + ":" + object);
+                return DataResult.error(() -> {
+                    ResourceKey var10000 = this.key();
+                    return "Unknown registry element in " + var10000 + ":" + object;
+                });
             });
         });
         Codec<T> codec2 = ExtraCodecs.idResolverCodec((object) -> {
@@ -45,13 +49,17 @@ public interface Registry<T> extends Keyable, IdMap<T> {
     default Codec<Holder<T>> holderByNameCodec() {
         Codec<Holder<T>> codec = ResourceLocation.CODEC.flatXmap((resourceLocation) -> {
             return (DataResult)this.getHolder(ResourceKey.create(this.key(), resourceLocation)).map(DataResult::success).orElseGet(() -> {
-                ResourceKey var10000 = this.key();
-                return DataResult.error("Unknown registry key in " + var10000 + ": " + resourceLocation);
+                return DataResult.error(() -> {
+                    ResourceKey var10000 = this.key();
+                    return "Unknown registry key in " + var10000 + ": " + resourceLocation;
+                });
             });
         }, (holder) -> {
             return (DataResult)holder.unwrapKey().map(ResourceKey::location).map(DataResult::success).orElseGet(() -> {
-                ResourceKey var10000 = this.key();
-                return DataResult.error("Unknown registry element in " + var10000 + ":" + holder);
+                return DataResult.error(() -> {
+                    ResourceKey var10000 = this.key();
+                    return "Unknown registry element in " + var10000 + ":" + holder;
+                });
             });
         });
         return ExtraCodecs.overrideLifecycle(codec, (holder) -> {

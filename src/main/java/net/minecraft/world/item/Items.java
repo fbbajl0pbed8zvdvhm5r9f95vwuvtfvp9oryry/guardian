@@ -2301,7 +2301,7 @@ public class Items {
         SKELETON_SPAWN_EGG = registerItem((String)"skeleton_spawn_egg", new SpawnEggItem(EntityType.SKELETON, 12698049, 4802889, new Item.Properties()));
         SKELETON_HORSE_SPAWN_EGG = registerItem((String)"skeleton_horse_spawn_egg", new SpawnEggItem(EntityType.SKELETON_HORSE, 6842447, 15066584, new Item.Properties()));
         SLIME_SPAWN_EGG = registerItem((String)"slime_spawn_egg", new SpawnEggItem(EntityType.SLIME, 5349438, 8306542, new Item.Properties()));
-        SNIFFER_SPAWN_EGG = registerItem((String)"sniffer_spawn_egg", new SpawnEggItem(EntityType.SNIFFER, 9840944, 5085536, new Item.Properties()));
+        SNIFFER_SPAWN_EGG = registerItem((String)"sniffer_spawn_egg", new SpawnEggItem(EntityType.SNIFFER, 8855049, 2468720, new Item.Properties()));
         SNOW_GOLEM_SPAWN_EGG = registerItem((String)"snow_golem_spawn_egg", new SpawnEggItem(EntityType.SNOW_GOLEM, 14283506, 8496292, new Item.Properties()));
         SPIDER_SPAWN_EGG = registerItem((String)"spider_spawn_egg", new SpawnEggItem(EntityType.SPIDER, 3419431, 11013646, new Item.Properties()));
         SQUID_SPAWN_EGG = registerItem((String)"squid_spawn_egg", new SpawnEggItem(EntityType.SQUID, 2243405, 7375001, new Item.Properties()));

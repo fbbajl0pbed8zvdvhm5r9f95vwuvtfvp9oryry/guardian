@@ -15,7 +15,9 @@ public class RandomSpreadStructurePlacement extends StructurePlacement {
     public static final Codec<RandomSpreadStructurePlacement> CODEC = RecordCodecBuilder.mapCodec((instance) -> {
         return placementCodec(instance).and(instance.group(Codec.intRange(0, 4096).fieldOf("spacing").forGetter(RandomSpreadStructurePlacement::spacing), Codec.intRange(0, 4096).fieldOf("separation").forGetter(RandomSpreadStructurePlacement::separation), RandomSpreadType.CODEC.optionalFieldOf("spread_type", RandomSpreadType.LINEAR).forGetter(RandomSpreadStructurePlacement::spreadType))).apply(instance, (Function8)(RandomSpreadStructurePlacement::new));
     }).flatXmap((randomSpreadStructurePlacement) -> {
-        return randomSpreadStructurePlacement.spacing <= randomSpreadStructurePlacement.separation ? DataResult.error("Spacing has to be larger than separation") : DataResult.success(randomSpreadStructurePlacement);
+        return randomSpreadStructurePlacement.spacing <= randomSpreadStructurePlacement.separation ? DataResult.error(() -> {
+            return "Spacing has to be larger than separation";
+        }) : DataResult.success(randomSpreadStructurePlacement);
     }, DataResult::success).codec();
     private final int spacing;
     private final int separation;

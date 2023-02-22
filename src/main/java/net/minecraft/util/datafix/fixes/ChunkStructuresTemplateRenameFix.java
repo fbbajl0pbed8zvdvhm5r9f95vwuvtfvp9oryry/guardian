@@ -3,7 +3,6 @@ package net.minecraft.util.datafix.fixes;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFix;
-import com.mojang.datafixers.OpticFinder;
 import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
@@ -19,13 +18,16 @@ public class ChunkStructuresTemplateRenameFix extends DataFix {
 
     public TypeRewriteRule makeRule() {
         Type<?> type = this.getInputSchema().getType(References.STRUCTURE_FEATURE);
-        OpticFinder<?> opticFinder = type.findField("Children");
         return this.fixTypeEverywhereTyped("ChunkStructuresTemplateRenameFix", type, (typed) -> {
-            return typed.updateTyped(opticFinder, (typed2) -> {
-                return typed2.update(DSL.remainderFinder(), (dynamic) -> {
-                    return this.fixTag((Dynamic)typed.get(DSL.remainderFinder()), dynamic);
-                });
-            });
+            return typed.update(DSL.remainderFinder(), this::fixChildren);
+        });
+    }
+
+    private Dynamic<?> fixChildren(Dynamic<?> dynamic) {
+        return dynamic.update("Children", (dynamic2) -> {
+            return dynamic.createList(dynamic2.asStream().map((dynamic2x) -> {
+                return this.fixTag(dynamic, dynamic2x);
+            }));
         });
     }
 

@@ -20,7 +20,9 @@ public class ClampedNormalFloat extends FloatProvider {
             return clampedNormalFloat.max;
         })).apply(instance, (Function4)(ClampedNormalFloat::new));
     }).comapFlatMap((clampedNormalFloat) -> {
-        return clampedNormalFloat.max < clampedNormalFloat.min ? DataResult.error("Max must be larger than min: [" + clampedNormalFloat.min + ", " + clampedNormalFloat.max + "]") : DataResult.success(clampedNormalFloat);
+        return clampedNormalFloat.max < clampedNormalFloat.min ? DataResult.error(() -> {
+            return "Max must be larger than min: [" + clampedNormalFloat.min + ", " + clampedNormalFloat.max + "]";
+        }) : DataResult.success(clampedNormalFloat);
     }, Function.identity());
     private final float mean;
     private final float deviation;

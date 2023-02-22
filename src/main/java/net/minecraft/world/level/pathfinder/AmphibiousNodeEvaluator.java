@@ -46,7 +46,7 @@ public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
         BlockPathTypes blockPathTypes2 = this.getCachedBlockType(this.mob, node.x, node.y, node.z);
         int k;
         if (this.mob.getPathfindingMalus(blockPathTypes) >= 0.0F && blockPathTypes2 != BlockPathTypes.STICKY_HONEY) {
-            k = Mth.floor(Math.max(1.0F, this.mob.maxUpStep));
+            k = Mth.floor(Math.max(1.0F, this.mob.maxUpStep()));
         } else {
             k = 0;
         }

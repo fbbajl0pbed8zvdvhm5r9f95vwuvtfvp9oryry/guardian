@@ -75,7 +75,7 @@ public class MoveThroughVillageGoal extends Goal {
                     } else {
                         Optional<BlockPos> optional = serverLevel.getPoiManager().find((holder) -> {
                             return holder.is(PoiTypeTags.VILLAGE);
-                        }, this::hasNotVisited, new BlockPos(vec3), 10, PoiManager.Occupancy.IS_OCCUPIED);
+                        }, this::hasNotVisited, BlockPos.containing(vec3), 10, PoiManager.Occupancy.IS_OCCUPIED);
                         if (optional.isEmpty()) {
                             return false;
                         } else {

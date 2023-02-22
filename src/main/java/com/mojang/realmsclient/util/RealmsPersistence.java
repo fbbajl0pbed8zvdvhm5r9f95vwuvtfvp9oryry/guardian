@@ -49,7 +49,7 @@ public class RealmsPersistence {
         File file = getPathToData();
 
         try {
-            FileUtils.writeStringToFile(file, GSON.toJson(realmsPersistenceData), StandardCharsets.UTF_8);
+            FileUtils.writeStringToFile(file, GSON.toJson((ReflectionBasedSerialization)realmsPersistenceData), StandardCharsets.UTF_8);
         } catch (IOException var3) {
         }
 

@@ -9,8 +9,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
 public class UpdateOneTwentyBlockTagsProvider extends IntrinsicHolderTagsProvider<Block> {
-    public UpdateOneTwentyBlockTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
-        super(packOutput, Registries.BLOCK, completableFuture, (block) -> {
+    public UpdateOneTwentyBlockTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture, CompletableFuture<TagsProvider.TagLookup<Block>> completableFuture2) {
+        super(packOutput, Registries.BLOCK, completableFuture, completableFuture2, (block) -> {
             return block.builtInRegistryHolder().key();
         });
     }
@@ -34,6 +34,8 @@ public class UpdateOneTwentyBlockTagsProvider extends IntrinsicHolderTagsProvide
         this.tag(BlockTags.ALL_SIGNS).addTag(BlockTags.ALL_HANGING_SIGNS);
         this.tag(BlockTags.MINEABLE_WITH_AXE).addTag(BlockTags.ALL_HANGING_SIGNS).add((Object[])(Blocks.BAMBOO_MOSAIC, Blocks.BAMBOO_MOSAIC_SLAB, Blocks.BAMBOO_MOSAIC_STAIRS)).addTag(BlockTags.BAMBOO_BLOCKS).add((Object)Blocks.CHISELED_BOOKSHELF);
         this.tag(BlockTags.SNIFFER_DIGGABLE_BLOCK).add((Object[])(Blocks.DIRT, Blocks.GRASS_BLOCK, Blocks.PODZOL, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT, Blocks.MOSS_BLOCK, Blocks.MUD, Blocks.MUDDY_MANGROVE_ROOTS));
+        this.tag(BlockTags.SMALL_FLOWERS).add((Object)Blocks.TORCHFLOWER);
+        this.tag(BlockTags.CROPS).add((Object)Blocks.TORCHFLOWER_CROP);
         this.tag(BlockTags.CHERRY_LOGS).add((Object[])(Blocks.CHERRY_LOG, Blocks.CHERRY_WOOD, Blocks.STRIPPED_CHERRY_LOG, Blocks.STRIPPED_CHERRY_WOOD));
         this.tag(BlockTags.PLANKS).add((Object)Blocks.CHERRY_PLANKS);
         this.tag(BlockTags.WOODEN_BUTTONS).add((Object)Blocks.CHERRY_BUTTON);

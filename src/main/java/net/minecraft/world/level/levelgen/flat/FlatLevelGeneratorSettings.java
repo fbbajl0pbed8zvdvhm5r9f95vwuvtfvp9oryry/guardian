@@ -57,7 +57,9 @@ public class FlatLevelGeneratorSettings {
 
     private static DataResult<FlatLevelGeneratorSettings> validateHeight(FlatLevelGeneratorSettings flatLevelGeneratorSettings) {
         int i = flatLevelGeneratorSettings.layersInfo.stream().mapToInt(FlatLayerInfo::getHeight).sum();
-        return i > DimensionType.Y_SIZE ? DataResult.error("Sum of layer heights is > " + DimensionType.Y_SIZE, (Object)flatLevelGeneratorSettings) : DataResult.success(flatLevelGeneratorSettings);
+        return i > DimensionType.Y_SIZE ? DataResult.error(() -> {
+            return "Sum of layer heights is > " + DimensionType.Y_SIZE;
+        }, (Object)flatLevelGeneratorSettings) : DataResult.success(flatLevelGeneratorSettings);
     }
 
     private FlatLevelGeneratorSettings(Optional<HolderSet<StructureSet>> optional, List<FlatLayerInfo> list, boolean bl, boolean bl2, Optional<Holder<Biome>> optional2, Holder.Reference<Biome> reference, Holder<PlacedFeature> holder, Holder<PlacedFeature> holder2) {

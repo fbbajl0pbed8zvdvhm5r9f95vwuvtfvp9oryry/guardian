@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.components;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
@@ -110,10 +109,8 @@ public class ChatComponent extends GuiComponent {
                                     }
                                 }
 
-                                RenderSystem.enableBlend();
                                 poseStack.translate(0.0F, 0.0F, 50.0F);
                                 this.minecraft.font.drawShadow(poseStack, line.content(), 0.0F, (float)bb, 16777215 + (x << 24));
-                                RenderSystem.disableBlend();
                                 poseStack.popPose();
                             }
                         }
@@ -128,11 +125,9 @@ public class ChatComponent extends GuiComponent {
                     poseStack.pushPose();
                     poseStack.translate(0.0F, (float)p, 50.0F);
                     fill(poseStack, -2, 0, n + 4, 9, jb << 24);
-                    RenderSystem.enableBlend();
                     poseStack.translate(0.0F, 0.0F, 50.0F);
                     this.minecraft.font.drawShadow(poseStack, (Component)Component.translatable("chat.queue", fb), 0.0F, 1.0F, 16777215 + (ib << 24));
                     poseStack.popPose();
-                    RenderSystem.disableBlend();
                 }
 
                 if (bl) {

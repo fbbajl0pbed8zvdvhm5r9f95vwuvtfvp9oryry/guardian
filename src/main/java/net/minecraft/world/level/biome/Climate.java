@@ -7,6 +7,7 @@ import com.mojang.datafixers.util.Function7;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -14,6 +15,7 @@ import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.BiFunction;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -166,7 +168,9 @@ public class Climate {
 
     public static record Parameter(long min, long max) {
         public static final Codec<Parameter> CODEC = ExtraCodecs.intervalCodec(Codec.floatRange(-2.0F, 2.0F), "min", "max", (float_, float_2) -> {
-            return float_.compareTo(float_2) > 0 ? DataResult.error("Cannon construct interval, min > max (" + float_ + " > " + float_2 + ")") : DataResult.success(new Parameter(Climate.quantizeCoord(float_), Climate.quantizeCoord(float_2)));
+            return float_.compareTo(float_2) > 0 ? DataResult.error(() -> {
+                return "Cannon construct interval, min > max (" + float_ + " > " + float_2 + ")";
+            }) : DataResult.success(new Parameter(Climate.quantizeCoord(float_), Climate.quantizeCoord(float_2)));
         }, (parameter) -> {
             return Climate.unquantizeCoord(parameter.min());
         }, (parameter) -> {
@@ -345,6 +349,12 @@ public class Climate {
     public static class ParameterList<T> {
         private final List<Pair<ParameterPoint, T>> values;
         private final RTree<T> index;
+
+        public static <T> Codec<ParameterList<T>> codec(MapCodec<T> mapCodec) {
+            return ExtraCodecs.nonEmptyList(RecordCodecBuilder.create((instance) -> {
+                return instance.group(Climate.ParameterPoint.CODEC.fieldOf("parameters").forGetter(Pair::getFirst), mapCodec.forGetter(Pair::getSecond)).apply(instance, (BiFunction)(Pair::of));
+            }).listOf()).xmap(ParameterList::new, ParameterList::values);
+        }
 
         public ParameterList(List<Pair<ParameterPoint, T>> list) {
             this.values = list;

@@ -18,6 +18,11 @@ public abstract class IntrinsicHolderTagsProvider<T> extends TagsProvider<T> {
         this.keyExtractor = function;
     }
 
+    public IntrinsicHolderTagsProvider(PackOutput packOutput, ResourceKey<? extends Registry<T>> resourceKey, CompletableFuture<HolderLookup.Provider> completableFuture, CompletableFuture<TagsProvider.TagLookup<T>> completableFuture2, Function<T, ResourceKey<T>> function) {
+        super(packOutput, resourceKey, completableFuture, completableFuture2);
+        this.keyExtractor = function;
+    }
+
     protected IntrinsicTagAppender<T> tag(TagKey<T> tagKey) {
         TagBuilder tagBuilder = this.getOrCreateRawBuilder(tagKey);
         return new IntrinsicTagAppender(tagBuilder, this.keyExtractor);

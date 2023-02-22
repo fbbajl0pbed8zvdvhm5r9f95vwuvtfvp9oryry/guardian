@@ -16,7 +16,9 @@ public class UniformFloat extends FloatProvider {
             return uniformFloat.maxExclusive;
         })).apply(instance, (BiFunction)(UniformFloat::new));
     }).comapFlatMap((uniformFloat) -> {
-        return uniformFloat.maxExclusive <= uniformFloat.minInclusive ? DataResult.error("Max must be larger than min, min_inclusive: " + uniformFloat.minInclusive + ", max_exclusive: " + uniformFloat.maxExclusive) : DataResult.success(uniformFloat);
+        return uniformFloat.maxExclusive <= uniformFloat.minInclusive ? DataResult.error(() -> {
+            return "Max must be larger than min, min_inclusive: " + uniformFloat.minInclusive + ", max_exclusive: " + uniformFloat.maxExclusive;
+        }) : DataResult.success(uniformFloat);
     }, Function.identity());
     private final float minInclusive;
     private final float maxExclusive;

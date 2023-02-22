@@ -20,7 +20,9 @@ public class ClampedNormalInt extends IntProvider {
             return clampedNormalInt.max_inclusive;
         })).apply(instance, (Function4)(ClampedNormalInt::new));
     }).comapFlatMap((clampedNormalInt) -> {
-        return clampedNormalInt.max_inclusive < clampedNormalInt.min_inclusive ? DataResult.error("Max must be larger than min: [" + clampedNormalInt.min_inclusive + ", " + clampedNormalInt.max_inclusive + "]") : DataResult.success(clampedNormalInt);
+        return clampedNormalInt.max_inclusive < clampedNormalInt.min_inclusive ? DataResult.error(() -> {
+            return "Max must be larger than min: [" + clampedNormalInt.min_inclusive + ", " + clampedNormalInt.max_inclusive + "]";
+        }) : DataResult.success(clampedNormalInt);
     }, Function.identity());
     private final float mean;
     private final float deviation;

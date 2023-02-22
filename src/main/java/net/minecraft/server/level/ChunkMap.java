@@ -29,9 +29,11 @@ import java.io.Writer;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.BitSet;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Queue;
@@ -59,6 +61,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundChunksBiomesPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.network.protocol.game.ClientboundSetChunkCacheCenterPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityLinkPacket;
@@ -1267,25 +1270,33 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
     }
 
-    public void resendChunk(ChunkAccess chunkAccess) {
-        ChunkPos chunkPos = chunkAccess.getPos();
-        LevelChunk levelChunk3;
-        if (chunkAccess instanceof LevelChunk levelChunk) {
-            levelChunk3 = levelChunk;
-        } else {
-            levelChunk3 = this.level.getChunk(chunkPos.x, chunkPos.z);
-        }
+    public void resendBiomesForChunks(List<ChunkAccess> list) {
+        Map<ServerPlayer, List<LevelChunk>> map = new HashMap();
+        Iterator var3 = list.iterator();
 
-        MutableObject<ClientboundLevelChunkWithLightPacket> mutableObject = new MutableObject();
+        while(var3.hasNext()) {
+            ChunkAccess chunkAccess = (ChunkAccess)var3.next();
+            ChunkPos chunkPos = chunkAccess.getPos();
+            LevelChunk levelChunk3;
+            if (chunkAccess instanceof LevelChunk levelChunk) {
+                levelChunk3 = levelChunk;
+            } else {
+                levelChunk3 = this.level.getChunk(chunkPos.x, chunkPos.z);
+            }
 
-        ServerPlayer serverPlayer;
-        for(Iterator var5 = this.getPlayers(chunkPos, false).iterator(); var5.hasNext(); serverPlayer.trackChunk(chunkPos, (Packet)mutableObject.getValue())) {
-            serverPlayer = (ServerPlayer)var5.next();
-            if (mutableObject.getValue() == null) {
-                mutableObject.setValue(new ClientboundLevelChunkWithLightPacket(levelChunk3, this.lightEngine, (BitSet)null, (BitSet)null, true));
+            Iterator var9 = this.getPlayers(chunkPos, false).iterator();
+
+            while(var9.hasNext()) {
+                ServerPlayer serverPlayer = (ServerPlayer)var9.next();
+                ((List)map.computeIfAbsent(serverPlayer, (serverPlayerx) -> {
+                    return new ArrayList();
+                })).add(levelChunk3);
             }
         }
 
+        map.forEach((serverPlayerx, listx) -> {
+            serverPlayerx.connection.send(ClientboundChunksBiomesPacket.forChunks(listx));
+        });
     }
 
     private void playerLoadedChunk(ServerPlayer serverPlayer, MutableObject<ClientboundLevelChunkWithLightPacket> mutableObject, LevelChunk levelChunk) {

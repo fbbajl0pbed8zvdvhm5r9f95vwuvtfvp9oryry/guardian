@@ -184,8 +184,8 @@ public abstract class Mob extends LivingEntity implements Targeting {
     }
 
     public MoveControl getMoveControl() {
-        if (this.isPassenger() && this.getVehicle() instanceof Mob) {
-            Mob mob = (Mob)this.getVehicle();
+        Entity var2 = this.getVehicle();
+        if (var2 instanceof Mob mob) {
             return mob.getMoveControl();
         } else {
             return this.moveControl;
@@ -1319,10 +1319,6 @@ public abstract class Mob extends LivingEntity implements Targeting {
 
     }
 
-    public boolean isControlledByLocalInstance() {
-        return this.hasControllingPassenger() && super.isControlledByLocalInstance();
-    }
-
     public boolean isEffectiveAi() {
         return super.isEffectiveAi() && !this.isNoAi();
     }
@@ -1420,7 +1416,7 @@ public abstract class Mob extends LivingEntity implements Targeting {
     protected boolean isSunBurnTick() {
         if (this.level.isDay() && !this.level.isClientSide) {
             float f = this.getLightLevelDependentMagicValue();
-            BlockPos blockPos = new BlockPos(this.getX(), this.getEyeY(), this.getZ());
+            BlockPos blockPos = BlockPos.containing(this.getX(), this.getEyeY(), this.getZ());
             boolean bl = this.isInWaterRainOrBubble() || this.isInPowderSnow || this.wasInPowderSnow;
             if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && !bl && this.level.canSeeSky(blockPos)) {
                 return true;

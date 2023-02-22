@@ -95,7 +95,7 @@ public class ArmorStand extends LivingEntity {
         this.rightArmPose = DEFAULT_RIGHT_ARM_POSE;
         this.leftLegPose = DEFAULT_LEFT_LEG_POSE;
         this.rightLegPose = DEFAULT_RIGHT_LEG_POSE;
-        this.maxUpStep = 0.0F;
+        this.setMaxUpStep(0.0F);
     }
 
     public ArmorStand(Level level, double d, double e, double f) {
@@ -783,7 +783,7 @@ public class ArmorStand extends LivingEntity {
             AABB aABB = this.getDimensionsMarker(false).makeBoundingBox(this.position());
             BlockPos blockPos = this.blockPosition();
             int i = Integer.MIN_VALUE;
-            Iterator var5 = BlockPos.betweenClosed(new BlockPos(aABB.minX, aABB.minY, aABB.minZ), new BlockPos(aABB.maxX, aABB.maxY, aABB.maxZ)).iterator();
+            Iterator var5 = BlockPos.betweenClosed(BlockPos.containing(aABB.minX, aABB.minY, aABB.minZ), BlockPos.containing(aABB.maxX, aABB.maxY, aABB.maxZ)).iterator();
 
             while(var5.hasNext()) {
                 BlockPos blockPos2 = (BlockPos)var5.next();

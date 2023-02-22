@@ -23,6 +23,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.biome.TheEndBiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
@@ -134,7 +135,7 @@ public record WorldDimensions(Registry<LevelStem> dimensions) {
             BiomeSource var3 = levelStem.generator().getBiomeSource();
             if (var3 instanceof MultiNoiseBiomeSource) {
                 MultiNoiseBiomeSource multiNoiseBiomeSource = (MultiNoiseBiomeSource)var3;
-                if (!multiNoiseBiomeSource.stable(MultiNoiseBiomeSource.Preset.OVERWORLD)) {
+                if (!multiNoiseBiomeSource.stable(MultiNoiseBiomeSourceParameterLists.OVERWORLD)) {
                     return false;
                 }
             }
@@ -153,7 +154,7 @@ public record WorldDimensions(Registry<LevelStem> dimensions) {
                     BiomeSource var4 = noiseBasedChunkGenerator.getBiomeSource();
                     if (var4 instanceof MultiNoiseBiomeSource) {
                         MultiNoiseBiomeSource multiNoiseBiomeSource = (MultiNoiseBiomeSource)var4;
-                        if (multiNoiseBiomeSource.stable(MultiNoiseBiomeSource.Preset.NETHER)) {
+                        if (multiNoiseBiomeSource.stable(MultiNoiseBiomeSourceParameterLists.NETHER)) {
                             var10000 = true;
                             return var10000;
                         }

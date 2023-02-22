@@ -132,10 +132,6 @@ public class Ocelot extends Animal {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 10.0).add(Attributes.MOVEMENT_SPEED, 0.30000001192092896).add(Attributes.ATTACK_DAMAGE, 3.0);
     }
 
-    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
-        return false;
-    }
-
     @Nullable
     protected SoundEvent getAmbientSound() {
         return SoundEvents.OCELOT_AMBIENT;

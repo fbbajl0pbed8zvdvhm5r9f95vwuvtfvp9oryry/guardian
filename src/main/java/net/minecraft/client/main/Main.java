@@ -47,15 +47,8 @@ public class Main {
 
     @DontObfuscate
     public static void main(String[] strings) {
-        run(strings, true);
-    }
-
-    public static void run(String[] strings, boolean bl) {
         SharedConstants.tryDetectVersion();
-        if (bl) {
-            SharedConstants.enableDataFixerOptimizations();
-        }
-
+        SharedConstants.enableDataFixerOptimizations();
         OptionParser optionParser = new OptionParser();
         optionParser.allowsUnrecognizedOptions();
         optionParser.accepts("demo");
@@ -100,7 +93,7 @@ public class Main {
         if (string != null) {
             try {
                 proxy = new Proxy(Type.SOCKS, new InetSocketAddress(string, (Integer)parseArgument(optionSet, optionSpec8)));
-            } catch (Exception var78) {
+            } catch (Exception var77) {
             }
         }
 
@@ -118,10 +111,10 @@ public class Main {
         int j = (Integer)parseArgument(optionSet, optionSpec18);
         OptionalInt optionalInt = ofNullable((Integer)parseArgument(optionSet, optionSpec19));
         OptionalInt optionalInt2 = ofNullable((Integer)parseArgument(optionSet, optionSpec20));
-        boolean bl2 = optionSet.has("fullscreen");
-        boolean bl3 = optionSet.has("demo");
-        boolean bl4 = optionSet.has("disableMultiplayer");
-        boolean bl5 = optionSet.has("disableChat");
+        boolean bl = optionSet.has("fullscreen");
+        boolean bl2 = optionSet.has("demo");
+        boolean bl3 = optionSet.has("disableMultiplayer");
+        boolean bl4 = optionSet.has("disableChat");
         String string4 = (String)parseArgument(optionSet, optionSpec16);
         Gson gson = (new GsonBuilder()).registerTypeAdapter(PropertyMap.class, new PropertyMap.Serializer()).create();
         PropertyMap propertyMap = (PropertyMap)GsonHelper.fromJson(gson, (String)parseArgument(optionSet, optionSpec21), PropertyMap.class);
@@ -151,7 +144,7 @@ public class Main {
         }
 
         User user = new User((String)optionSpec11.value(optionSet), string6, (String)optionSpec15.value(optionSet), emptyStringToEmptyOptional(string8), emptyStringToEmptyOptional(string9), type);
-        GameConfig gameConfig = new GameConfig(new GameConfig.UserData(user, propertyMap, propertyMap2, proxy), new DisplayData(i, j, optionalInt, optionalInt2, bl2), new GameConfig.FolderData(file, file3, file2, string7), new GameConfig.GameData(bl3, string4, string5, bl4, bl5), new GameConfig.ServerData(string10, integer));
+        GameConfig gameConfig = new GameConfig(new GameConfig.UserData(user, propertyMap, propertyMap2, proxy), new DisplayData(i, j, optionalInt, optionalInt2, bl), new GameConfig.FolderData(file, file3, file2, string7), new GameConfig.GameData(bl2, string4, string5, bl3, bl4), new GameConfig.ServerData(string10, integer));
         Thread thread = new Thread("Client Shutdown Thread") {
             public void run() {
                 Minecraft minecraft = Minecraft.getInstance();
@@ -174,11 +167,11 @@ public class Main {
             RenderSystem.beginInitialization();
             minecraft2 = new Minecraft(gameConfig);
             RenderSystem.finishInitialization();
-        } catch (SilentInitException var76) {
-            LOGGER.warn((String)"Failed to create window: ", (Throwable)var76);
+        } catch (SilentInitException var75) {
+            LOGGER.warn((String)"Failed to create window: ", (Throwable)var75);
             return;
-        } catch (Throwable var77) {
-            CrashReport crashReport = CrashReport.forThrowable(var77, "Initializing game");
+        } catch (Throwable var76) {
+            CrashReport crashReport = CrashReport.forThrowable(var76, "Initializing game");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Initialization");
             NativeModuleLister.addCrashSection(crashReportCategory);
             Minecraft.fillReport((Minecraft)null, (LanguageManager)null, gameConfig.game.launchVersion, (Options)null, crashReport);
@@ -212,8 +205,8 @@ public class Main {
             try {
                 RenderSystem.initGameThread(false);
                 minecraft2.run();
-            } catch (Throwable var75) {
-                LOGGER.error("Unhandled game exception", var75);
+            } catch (Throwable var74) {
+                LOGGER.error("Unhandled game exception", var74);
             }
         }
 
@@ -224,8 +217,8 @@ public class Main {
             if (thread3 != null) {
                 thread3.join();
             }
-        } catch (InterruptedException var73) {
-            LOGGER.error((String)"Exception during client thread shutdown", (Throwable)var73);
+        } catch (InterruptedException var72) {
+            LOGGER.error((String)"Exception during client thread shutdown", (Throwable)var72);
         } finally {
             minecraft2.destroy();
         }

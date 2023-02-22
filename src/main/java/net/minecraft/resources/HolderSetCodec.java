@@ -68,7 +68,9 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
             Optional<HolderOwner<E>> optional = registryOps.owner(this.registryKey);
             if (optional.isPresent()) {
                 if (!holderSet.canSerializeIn((HolderOwner)optional.get())) {
-                    return DataResult.error("HolderSet " + holderSet + " is not valid in current registry set");
+                    return DataResult.error(() -> {
+                        return "HolderSet " + holderSet + " is not valid in current registry set";
+                    });
                 }
 
                 return this.registryAwareCodec.encode(holderSet.unwrap().mapRight(List::copyOf), dynamicOps, object);
@@ -86,7 +88,9 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
             while(var2.hasNext()) {
                 Holder<E> holder = (Holder)var2.next();
                 if (!(holder instanceof Holder.Direct)) {
-                    return DataResult.error("Can't decode element " + holder + " without registry");
+                    return DataResult.error(() -> {
+                        return "Can't decode element " + holder + " without registry";
+                    });
                 }
 
                 Holder.Direct<E> direct = (Holder.Direct)holder;

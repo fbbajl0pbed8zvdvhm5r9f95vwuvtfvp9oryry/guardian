@@ -13,9 +13,13 @@ public abstract class FloatProvider implements SampledFloat {
     public static Codec<FloatProvider> codec(float f, float g) {
         return ExtraCodecs.validate(CODEC, (floatProvider) -> {
             if (floatProvider.getMinValue() < f) {
-                return DataResult.error("Value provider too low: " + f + " [" + floatProvider.getMinValue() + "-" + floatProvider.getMaxValue() + "]");
+                return DataResult.error(() -> {
+                    return "Value provider too low: " + f + " [" + floatProvider.getMinValue() + "-" + floatProvider.getMaxValue() + "]";
+                });
             } else {
-                return floatProvider.getMaxValue() > g ? DataResult.error("Value provider too high: " + g + " [" + floatProvider.getMinValue() + "-" + floatProvider.getMaxValue() + "]") : DataResult.success(floatProvider);
+                return floatProvider.getMaxValue() > g ? DataResult.error(() -> {
+                    return "Value provider too high: " + g + " [" + floatProvider.getMinValue() + "-" + floatProvider.getMaxValue() + "]";
+                }) : DataResult.success(floatProvider);
             }
         });
     }

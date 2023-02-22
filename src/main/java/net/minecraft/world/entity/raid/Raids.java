@@ -102,7 +102,7 @@ public class Raids extends SavedData {
                 BlockPos blockPos4;
                 if (i > 0) {
                     vec3 = vec3.scale(1.0 / (double)i);
-                    blockPos4 = new BlockPos(vec3);
+                    blockPos4 = BlockPos.containing(vec3);
                 } else {
                     blockPos4 = blockPos;
                 }

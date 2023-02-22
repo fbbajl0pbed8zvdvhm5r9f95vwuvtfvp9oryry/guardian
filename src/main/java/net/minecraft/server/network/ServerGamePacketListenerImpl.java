@@ -972,19 +972,11 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         return true;
     }
 
-    public void dismount(double d, double e, double f, float g, float h) {
-        this.teleport(d, e, f, g, h, Collections.emptySet(), true);
-    }
-
     public void teleport(double d, double e, double f, float g, float h) {
-        this.teleport(d, e, f, g, h, Collections.emptySet(), false);
+        this.teleport(d, e, f, g, h, Collections.emptySet());
     }
 
     public void teleport(double d, double e, double f, float g, float h, Set<RelativeMovement> set) {
-        this.teleport(d, e, f, g, h, set, false);
-    }
-
-    public void teleport(double d, double e, double f, float g, float h, Set<RelativeMovement> set, boolean bl) {
         double i = set.contains(RelativeMovement.X) ? this.player.getX() : 0.0;
         double j = set.contains(RelativeMovement.Y) ? this.player.getY() : 0.0;
         double k = set.contains(RelativeMovement.Z) ? this.player.getZ() : 0.0;
@@ -997,7 +989,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
 
         this.awaitingTeleportTime = this.tickCount;
         this.player.absMoveTo(d, e, f, g, h);
-        this.player.connection.send(new ClientboundPlayerPositionPacket(d - i, e - j, f - k, g - l, h - m, set, this.awaitingTeleport, bl));
+        this.player.connection.send(new ClientboundPlayerPositionPacket(d - i, e - j, f - k, g - l, h - m, set, this.awaitingTeleport));
     }
 
     public void handlePlayerAction(ServerboundPlayerActionPacket serverboundPlayerActionPacket) {

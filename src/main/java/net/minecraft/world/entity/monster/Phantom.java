@@ -205,6 +205,10 @@ public class Phantom extends FlyingMob implements Enemy {
         return entityDimensions.scale(f);
     }
 
+    public double getPassengersRidingOffset() {
+        return (double)this.getEyeHeight();
+    }
+
     static {
         ID_SIZE = SynchedEntityData.defineId(Phantom.class, EntityDataSerializers.INT);
     }

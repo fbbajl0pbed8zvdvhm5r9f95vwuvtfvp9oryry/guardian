@@ -687,7 +687,7 @@ public class Boat extends Entity implements VariantHolder<Type> {
         Vec3 vec3 = getCollisionHorizontalEscapeVector((double)(this.getBbWidth() * Mth.SQRT_OF_TWO), (double)livingEntity.getBbWidth(), livingEntity.getYRot());
         double d = this.getX() + vec3.x;
         double e = this.getZ() + vec3.z;
-        BlockPos blockPos = new BlockPos(d, this.getBoundingBox().maxY, e);
+        BlockPos blockPos = BlockPos.containing(d, this.getBoundingBox().maxY, e);
         BlockPos blockPos2 = blockPos.below();
         if (!this.level.isWaterAt(blockPos2)) {
             List<Vec3> list = Lists.newArrayList();
@@ -849,8 +849,16 @@ public class Boat extends Entity implements VariantHolder<Type> {
     }
 
     @Nullable
-    public Entity getControllingPassenger() {
-        return this.getFirstPassenger();
+    public LivingEntity getControllingPassenger() {
+        Entity var2 = this.getFirstPassenger();
+        LivingEntity var10000;
+        if (var2 instanceof LivingEntity livingEntity) {
+            var10000 = livingEntity;
+        } else {
+            var10000 = null;
+        }
+
+        return var10000;
     }
 
     public void setInput(boolean bl, boolean bl2, boolean bl3, boolean bl4) {

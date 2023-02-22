@@ -17,6 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.IdMapper;
+import net.minecraft.core.Position;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -267,7 +268,7 @@ public class Block extends BlockBehaviour implements ItemLike {
 
     public static void dropResources(BlockState blockState, LootContext.Builder builder) {
         ServerLevel serverLevel = builder.getLevel();
-        BlockPos blockPos = new BlockPos((Vec3)builder.getParameter(LootContextParams.ORIGIN));
+        BlockPos blockPos = BlockPos.containing((Position)builder.getParameter(LootContextParams.ORIGIN));
         blockState.getDrops(builder).forEach((itemStack) -> {
             popResource(serverLevel, (BlockPos)blockPos, itemStack);
         });

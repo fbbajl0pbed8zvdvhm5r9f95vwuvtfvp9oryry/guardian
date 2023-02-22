@@ -15,7 +15,9 @@ public class BiasedToBottomInt extends IntProvider {
             return biasedToBottomInt.maxInclusive;
         })).apply(instance, (BiFunction)(BiasedToBottomInt::new));
     }).comapFlatMap((biasedToBottomInt) -> {
-        return biasedToBottomInt.maxInclusive < biasedToBottomInt.minInclusive ? DataResult.error("Max must be at least min, min_inclusive: " + biasedToBottomInt.minInclusive + ", max_inclusive: " + biasedToBottomInt.maxInclusive) : DataResult.success(biasedToBottomInt);
+        return biasedToBottomInt.maxInclusive < biasedToBottomInt.minInclusive ? DataResult.error(() -> {
+            return "Max must be at least min, min_inclusive: " + biasedToBottomInt.minInclusive + ", max_inclusive: " + biasedToBottomInt.maxInclusive;
+        }) : DataResult.success(biasedToBottomInt);
     }, Function.identity());
     private final int minInclusive;
     private final int maxInclusive;

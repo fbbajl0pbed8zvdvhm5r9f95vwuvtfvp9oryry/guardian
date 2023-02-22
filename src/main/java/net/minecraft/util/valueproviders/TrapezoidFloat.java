@@ -18,9 +18,13 @@ public class TrapezoidFloat extends FloatProvider {
         })).apply(instance, (Function3)(TrapezoidFloat::new));
     }).comapFlatMap((trapezoidFloat) -> {
         if (trapezoidFloat.max < trapezoidFloat.min) {
-            return DataResult.error("Max must be larger than min: [" + trapezoidFloat.min + ", " + trapezoidFloat.max + "]");
+            return DataResult.error(() -> {
+                return "Max must be larger than min: [" + trapezoidFloat.min + ", " + trapezoidFloat.max + "]";
+            });
         } else {
-            return trapezoidFloat.plateau > trapezoidFloat.max - trapezoidFloat.min ? DataResult.error("Plateau can at most be the full span: [" + trapezoidFloat.min + ", " + trapezoidFloat.max + "]") : DataResult.success(trapezoidFloat);
+            return trapezoidFloat.plateau > trapezoidFloat.max - trapezoidFloat.min ? DataResult.error(() -> {
+                return "Plateau can at most be the full span: [" + trapezoidFloat.min + ", " + trapezoidFloat.max + "]";
+            }) : DataResult.success(trapezoidFloat);
         }
     }, Function.identity());
     private final float min;

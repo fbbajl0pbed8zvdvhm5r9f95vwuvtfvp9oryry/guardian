@@ -21,7 +21,9 @@ public abstract class Property<T extends Comparable<T>> {
     protected Property(String string, Class<T> class_) {
         this.codec = Codec.STRING.comapFlatMap((stringx) -> {
             return (DataResult)this.getValue(stringx).map(DataResult::success).orElseGet(() -> {
-                return DataResult.error("Unable to read property: " + this + " with value: " + stringx);
+                return DataResult.error(() -> {
+                    return "Unable to read property: " + this + " with value: " + stringx;
+                });
             });
         }, this::getName);
         this.valueCodec = this.codec.xmap(this::value, Value::value);

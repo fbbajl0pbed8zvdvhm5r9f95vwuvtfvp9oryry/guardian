@@ -9,7 +9,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.biome.BiomeData;
 import net.minecraft.world.item.armortrim.TrimMaterials;
 import net.minecraft.world.item.armortrim.TrimPatterns;
-import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 
 public class UpdateOneTwentyRegistries {
     private static final RegistrySetBuilder BUILDER;
@@ -24,7 +24,7 @@ public class UpdateOneTwentyRegistries {
     }
 
     static {
-        BUILDER = (new RegistrySetBuilder()).add(Registries.TRIM_MATERIAL, TrimMaterials::nextUpdate).add(Registries.TRIM_PATTERN, TrimPatterns::nextUpdate).add(Registries.BIOME, BiomeData::nextUpdate).add(Registries.WORLD_PRESET, WorldPresets::nextUpdate);
+        BUILDER = (new RegistrySetBuilder()).add(Registries.TRIM_MATERIAL, TrimMaterials::nextUpdate).add(Registries.TRIM_PATTERN, TrimPatterns::nextUpdate).add(Registries.BIOME, BiomeData::nextUpdate).add(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST, MultiNoiseBiomeSourceParameterLists::nextUpdate);
     }
 }
 

@@ -100,7 +100,9 @@ public class TelemetryEventType {
     static {
         CODEC = Codec.STRING.comapFlatMap((string) -> {
             TelemetryEventType telemetryEventType = (TelemetryEventType)REGISTRY.get(string);
-            return telemetryEventType != null ? DataResult.success(telemetryEventType) : DataResult.error("No TelemetryEventType with key: '" + string + "'");
+            return telemetryEventType != null ? DataResult.success(telemetryEventType) : DataResult.error(() -> {
+                return "No TelemetryEventType with key: '" + string + "'";
+            });
         }, TelemetryEventType::id);
         GLOBAL_PROPERTIES = List.of(TelemetryProperty.USER_ID, TelemetryProperty.CLIENT_ID, TelemetryProperty.MINECRAFT_SESSION_ID, TelemetryProperty.GAME_VERSION, TelemetryProperty.OPERATING_SYSTEM, TelemetryProperty.PLATFORM, TelemetryProperty.CLIENT_MODDED, TelemetryProperty.EVENT_TIMESTAMP_UTC, TelemetryProperty.OPT_IN);
         WORLD_SESSION_PROPERTIES = Stream.concat(GLOBAL_PROPERTIES.stream(), Stream.of(TelemetryProperty.WORLD_SESSION_ID, TelemetryProperty.SERVER_MODDED, TelemetryProperty.SERVER_TYPE)).toList();

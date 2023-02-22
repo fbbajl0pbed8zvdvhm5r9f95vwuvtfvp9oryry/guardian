@@ -50,7 +50,9 @@ public class MultifaceGrowthConfiguration implements FeatureConfiguration {
         if (block instanceof MultifaceBlock multifaceBlock) {
             var10000 = DataResult.success(multifaceBlock);
         } else {
-            var10000 = DataResult.error("Growth block should be a multiface block");
+            var10000 = DataResult.error(() -> {
+                return "Growth block should be a multiface block";
+            });
         }
 
         return var10000;

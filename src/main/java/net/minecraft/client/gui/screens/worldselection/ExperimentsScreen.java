@@ -72,7 +72,7 @@ public class ExperimentsScreen extends Screen {
             this.onDone();
         }).build());
         rowHelper2.addChild(Button.builder(CommonComponents.GUI_CANCEL, (button) -> {
-            this.popScreen();
+            this.onClose();
         }).build());
         this.layout.visitWidgets((guiEventListener) -> {
             AbstractWidget var10000 = (AbstractWidget)this.addRenderableWidget(guiEventListener);
@@ -86,7 +86,7 @@ public class ExperimentsScreen extends Screen {
     }
 
     public void onClose() {
-        this.popScreen();
+        this.minecraft.setScreen(this.parent);
     }
 
     private void onDone() {
@@ -102,11 +102,6 @@ public class ExperimentsScreen extends Screen {
         list.addAll(Lists.reverse(list2));
         this.packRepository.setSelected(list.stream().map(Pack::getId).toList());
         this.output.accept(this.packRepository);
-        this.popScreen();
-    }
-
-    private void popScreen() {
-        this.minecraft.setScreen(this.parent);
     }
 
     protected void repositionElements() {

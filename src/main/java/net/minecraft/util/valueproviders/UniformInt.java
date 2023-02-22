@@ -16,7 +16,9 @@ public class UniformInt extends IntProvider {
             return uniformInt.maxInclusive;
         })).apply(instance, (BiFunction)(UniformInt::new));
     }).comapFlatMap((uniformInt) -> {
-        return uniformInt.maxInclusive < uniformInt.minInclusive ? DataResult.error("Max must be at least min, min_inclusive: " + uniformInt.minInclusive + ", max_inclusive: " + uniformInt.maxInclusive) : DataResult.success(uniformInt);
+        return uniformInt.maxInclusive < uniformInt.minInclusive ? DataResult.error(() -> {
+            return "Max must be at least min, min_inclusive: " + uniformInt.minInclusive + ", max_inclusive: " + uniformInt.maxInclusive;
+        }) : DataResult.success(uniformInt);
     }, Function.identity());
     private final int minInclusive;
     private final int maxInclusive;

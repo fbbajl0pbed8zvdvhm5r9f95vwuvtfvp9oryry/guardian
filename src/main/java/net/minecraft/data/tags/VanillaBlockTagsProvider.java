@@ -56,6 +56,7 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
         this.tag(BlockTags.CORALS).addTag(BlockTags.CORAL_PLANTS).add((Object[])(Blocks.TUBE_CORAL_FAN, Blocks.BRAIN_CORAL_FAN, Blocks.BUBBLE_CORAL_FAN, Blocks.FIRE_CORAL_FAN, Blocks.HORN_CORAL_FAN));
         this.tag(BlockTags.WALL_CORALS).add((Object[])(Blocks.TUBE_CORAL_WALL_FAN, Blocks.BRAIN_CORAL_WALL_FAN, Blocks.BUBBLE_CORAL_WALL_FAN, Blocks.FIRE_CORAL_WALL_FAN, Blocks.HORN_CORAL_WALL_FAN));
         this.tag(BlockTags.SAND).add((Object[])(Blocks.SAND, Blocks.RED_SAND));
+        this.tag(BlockTags.SMELTS_TO_GLASS).add((Object[])(Blocks.SAND, Blocks.RED_SAND));
         this.tag(BlockTags.RAILS).add((Object[])(Blocks.RAIL, Blocks.POWERED_RAIL, Blocks.DETECTOR_RAIL, Blocks.ACTIVATOR_RAIL));
         this.tag(BlockTags.CORAL_BLOCKS).add((Object[])(Blocks.TUBE_CORAL_BLOCK, Blocks.BRAIN_CORAL_BLOCK, Blocks.BUBBLE_CORAL_BLOCK, Blocks.FIRE_CORAL_BLOCK, Blocks.HORN_CORAL_BLOCK));
         this.tag(BlockTags.ICE).add((Object[])(Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.FROSTED_ICE));

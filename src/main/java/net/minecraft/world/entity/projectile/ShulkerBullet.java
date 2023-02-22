@@ -114,7 +114,7 @@ public class ShulkerBullet extends Projectile {
             blockPos2 = this.blockPosition().below();
         } else {
             d = (double)this.finalTarget.getBbHeight() * 0.5;
-            blockPos2 = new BlockPos(this.finalTarget.getX(), this.finalTarget.getY() + d, this.finalTarget.getZ());
+            blockPos2 = BlockPos.containing(this.finalTarget.getX(), this.finalTarget.getY() + d, this.finalTarget.getZ());
         }
 
         double e = (double)blockPos2.getX() + 0.5;

@@ -113,7 +113,9 @@ public class CherryTrunkPlacer extends TrunkPlacer {
 
     static {
         BRANCH_START_CODEC = ExtraCodecs.validate(UniformInt.CODEC, (uniformInt) -> {
-            return uniformInt.getMaxValue() - uniformInt.getMinValue() < 1 ? DataResult.error("Need at least 2 blocks variation for the branch starts to fit both branches") : DataResult.success(uniformInt);
+            return uniformInt.getMaxValue() - uniformInt.getMinValue() < 1 ? DataResult.error(() -> {
+                return "Need at least 2 blocks variation for the branch starts to fit both branches";
+            }) : DataResult.success(uniformInt);
         });
         CODEC = RecordCodecBuilder.create((instance) -> {
             return trunkPlacerParts(instance).and(instance.group(IntProvider.codec(1, 3).fieldOf("branch_count").forGetter((cherryTrunkPlacer) -> {

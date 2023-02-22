@@ -123,6 +123,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
+import net.minecraft.network.protocol.game.ClientboundChunksBiomesPacket;
 import net.minecraft.network.protocol.game.ClientboundClearTitlesPacket;
 import net.minecraft.network.protocol.game.ClientboundCommandSuggestionsPacket;
 import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
@@ -600,10 +601,6 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
     public void handleMovePlayer(ClientboundPlayerPositionPacket clientboundPlayerPositionPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundPlayerPositionPacket, this, (BlockableEventLoop)this.minecraft);
         Player player = this.minecraft.player;
-        if (clientboundPlayerPositionPacket.requestDismountVehicle()) {
-            player.removeVehicle();
-        }
-
         Vec3 vec3 = player.getDeltaMovement();
         boolean bl = clientboundPlayerPositionPacket.getRelativeArguments().contains(RelativeMovement.X);
         boolean bl2 = clientboundPlayerPositionPacket.getRelativeArguments().contains(RelativeMovement.Y);
@@ -686,6 +683,39 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
         PacketUtils.ensureRunningOnSameThread(clientboundLevelChunkWithLightPacket, this, (BlockableEventLoop)this.minecraft);
         this.updateLevelChunk(clientboundLevelChunkWithLightPacket.getX(), clientboundLevelChunkWithLightPacket.getZ(), clientboundLevelChunkWithLightPacket.getChunkData());
         this.queueLightUpdate(clientboundLevelChunkWithLightPacket.getX(), clientboundLevelChunkWithLightPacket.getZ(), clientboundLevelChunkWithLightPacket.getLightData());
+    }
+
+    public void handleChunksBiomes(ClientboundChunksBiomesPacket clientboundChunksBiomesPacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundChunksBiomesPacket, this, (BlockableEventLoop)this.minecraft);
+        Iterator var2 = clientboundChunksBiomesPacket.chunkBiomeData().iterator();
+
+        ClientboundChunksBiomesPacket.ChunkBiomeData chunkBiomeData3;
+        while(var2.hasNext()) {
+            chunkBiomeData3 = (ClientboundChunksBiomesPacket.ChunkBiomeData)var2.next();
+            this.level.getChunkSource().replaceBiomes(chunkBiomeData3.pos().x, chunkBiomeData3.pos().z, chunkBiomeData3.getReadBuffer());
+        }
+
+        var2 = clientboundChunksBiomesPacket.chunkBiomeData().iterator();
+
+        while(var2.hasNext()) {
+            chunkBiomeData3 = (ClientboundChunksBiomesPacket.ChunkBiomeData)var2.next();
+            this.level.onChunkLoaded(new ChunkPos(chunkBiomeData3.pos().x, chunkBiomeData3.pos().z));
+        }
+
+        var2 = clientboundChunksBiomesPacket.chunkBiomeData().iterator();
+
+        while(var2.hasNext()) {
+            chunkBiomeData3 = (ClientboundChunksBiomesPacket.ChunkBiomeData)var2.next();
+
+            for(int i = -1; i <= 1; ++i) {
+                for(int j = -1; j <= 1; ++j) {
+                    for(int k = this.level.getMinSection(); k < this.level.getMaxSection(); ++k) {
+                        this.minecraft.levelRenderer.setSectionDirty(chunkBiomeData3.pos().x + i, k, chunkBiomeData3.pos().z + j);
+                    }
+                }
+            }
+        }
+
     }
 
     private void updateLevelChunk(int i, int j, ClientboundLevelChunkPacketData clientboundLevelChunkPacketData) {

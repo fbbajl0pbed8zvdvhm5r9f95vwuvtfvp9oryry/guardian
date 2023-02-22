@@ -43,7 +43,9 @@ public class SinglePoolElement extends StructurePoolElement {
 
     private static <T> DataResult<T> encodeTemplate(Either<ResourceLocation, StructureTemplate> either, DynamicOps<T> dynamicOps, T object) {
         Optional<ResourceLocation> optional = either.left();
-        return !optional.isPresent() ? DataResult.error("Can not serialize a runtime pool element") : ResourceLocation.CODEC.encode((ResourceLocation)optional.get(), dynamicOps, object);
+        return !optional.isPresent() ? DataResult.error(() -> {
+            return "Can not serialize a runtime pool element";
+        }) : ResourceLocation.CODEC.encode((ResourceLocation)optional.get(), dynamicOps, object);
     }
 
     protected static <E extends SinglePoolElement> RecordCodecBuilder<E, Holder<StructureProcessorList>> processorsCodec() {

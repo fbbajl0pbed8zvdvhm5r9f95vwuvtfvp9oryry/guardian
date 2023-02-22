@@ -79,10 +79,6 @@ public class MagmaCube extends Slime {
 
     }
 
-    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
-        return false;
-    }
-
     protected boolean isDealsDamage() {
         return this.isEffectiveAi();
     }

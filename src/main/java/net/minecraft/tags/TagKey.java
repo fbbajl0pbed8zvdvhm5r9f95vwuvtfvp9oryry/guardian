@@ -29,7 +29,9 @@ public record TagKey<T>(ResourceKey<? extends Registry<T>> registry, ResourceLoc
         return Codec.STRING.comapFlatMap((string) -> {
             return string.startsWith("#") ? ResourceLocation.read(string.substring(1)).map((resourceLocation) -> {
                 return create(resourceKey, resourceLocation);
-            }) : DataResult.error("Not a tag id");
+            }) : DataResult.error(() -> {
+                return "Not a tag id";
+            });
         }, (tagKey) -> {
             return "#" + tagKey.location;
         });

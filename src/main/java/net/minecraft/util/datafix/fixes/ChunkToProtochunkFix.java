@@ -20,9 +20,9 @@ public class ChunkToProtochunkFix extends DataFix {
     }
 
     public TypeRewriteRule makeRule() {
-        return TypeRewriteRule.seq(this.writeFixAndRead("ChunkToProtoChunkFix", this.getInputSchema().getType(References.CHUNK), this.getOutputSchema().getType(References.CHUNK), (dynamic) -> {
+        return this.writeFixAndRead("ChunkToProtoChunkFix", this.getInputSchema().getType(References.CHUNK), this.getOutputSchema().getType(References.CHUNK), (dynamic) -> {
             return dynamic.update("Level", ChunkToProtochunkFix::fixChunkData);
-        }), this.writeAndRead("Structure biome inject", this.getInputSchema().getType(References.STRUCTURE_FEATURE), this.getOutputSchema().getType(References.STRUCTURE_FEATURE)));
+        });
     }
 
     private static <T> Dynamic<T> fixChunkData(Dynamic<T> dynamic) {

@@ -17,7 +17,7 @@ public class WalkTarget {
     }
 
     public WalkTarget(Vec3 vec3, float f, int i) {
-        this((PositionTracker)(new BlockPosTracker(new BlockPos(vec3))), f, i);
+        this((PositionTracker)(new BlockPosTracker(BlockPos.containing(vec3))), f, i);
     }
 
     public WalkTarget(Entity entity, float f, int i) {

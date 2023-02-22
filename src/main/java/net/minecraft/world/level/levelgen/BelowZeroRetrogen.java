@@ -107,7 +107,9 @@ public final class BelowZeroRetrogen {
             return LongStream.of(bitSet.toLongArray());
         });
         NON_EMPTY_CHUNK_STATUS = BuiltInRegistries.CHUNK_STATUS.byNameCodec().comapFlatMap((chunkStatus) -> {
-            return chunkStatus == ChunkStatus.EMPTY ? DataResult.error("target_status cannot be empty") : DataResult.success(chunkStatus);
+            return chunkStatus == ChunkStatus.EMPTY ? DataResult.error(() -> {
+                return "target_status cannot be empty";
+            }) : DataResult.success(chunkStatus);
         }, Function.identity());
         CODEC = RecordCodecBuilder.create((instance) -> {
             return instance.group(NON_EMPTY_CHUNK_STATUS.fieldOf("target_status").forGetter(BelowZeroRetrogen::targetStatus), BITSET_CODEC.optionalFieldOf("missing_bedrock").forGetter((belowZeroRetrogen) -> {

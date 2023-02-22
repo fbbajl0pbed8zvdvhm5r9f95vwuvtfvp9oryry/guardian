@@ -119,14 +119,18 @@ public record ServerStatus(Component description, Optional<Players> players, Opt
         static {
             CODEC = Codec.STRING.comapFlatMap((string) -> {
                 if (!string.startsWith("data:image/png;base64,")) {
-                    return DataResult.error("Unknown format");
+                    return DataResult.error(() -> {
+                        return "Unknown format";
+                    });
                 } else {
                     try {
                         String string2 = string.substring("data:image/png;base64,".length()).replaceAll("\n", "");
                         byte[] bs = Base64.getDecoder().decode(string2.getBytes(StandardCharsets.UTF_8));
                         return DataResult.success(new Favicon(bs));
                     } catch (IllegalArgumentException var3) {
-                        return DataResult.error("Malformed base64 server icon");
+                        return DataResult.error(() -> {
+                            return "Malformed base64 server icon";
+                        });
                     }
                 }
             }, (favicon) -> {

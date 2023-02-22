@@ -7,6 +7,7 @@ import com.mojang.datafixers.util.Function3;
 import com.mojang.datafixers.util.Function4;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -18,6 +19,7 @@ import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.random.Weight;
 import net.minecraft.util.random.WeightedEntry;
@@ -68,7 +70,7 @@ public class MobSpawnSettings {
         return this.creatureGenerationProbability;
     }
 
-    public static class MobSpawnCost {
+    public static record MobSpawnCost(double energyBudget, double charge) {
         public static final Codec<MobSpawnCost> CODEC = RecordCodecBuilder.create((instance) -> {
             return instance.group(Codec.DOUBLE.fieldOf("energy_budget").forGetter((mobSpawnCost) -> {
                 return mobSpawnCost.energyBudget;
@@ -76,32 +78,34 @@ public class MobSpawnSettings {
                 return mobSpawnCost.charge;
             })).apply(instance, (BiFunction)(MobSpawnCost::new));
         });
-        private final double energyBudget;
-        private final double charge;
 
-        MobSpawnCost(double d, double e) {
+        public MobSpawnCost(double d, double e) {
             this.energyBudget = d;
             this.charge = e;
         }
 
-        public double getEnergyBudget() {
+        public double energyBudget() {
             return this.energyBudget;
         }
 
-        public double getCharge() {
+        public double charge() {
             return this.charge;
         }
     }
 
     public static class SpawnerData extends WeightedEntry.IntrusiveBase {
-        public static final Codec<SpawnerData> CODEC = RecordCodecBuilder.create((instance) -> {
+        public static final Codec<SpawnerData> CODEC = ExtraCodecs.validate(RecordCodecBuilder.create((instance) -> {
             return instance.group(BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("type").forGetter((spawnerData) -> {
                 return spawnerData.type;
-            }), Weight.CODEC.fieldOf("weight").forGetter(WeightedEntry.IntrusiveBase::getWeight), Codec.INT.fieldOf("minCount").forGetter((spawnerData) -> {
+            }), Weight.CODEC.fieldOf("weight").forGetter(WeightedEntry.IntrusiveBase::getWeight), ExtraCodecs.POSITIVE_INT.fieldOf("minCount").forGetter((spawnerData) -> {
                 return spawnerData.minCount;
-            }), Codec.INT.fieldOf("maxCount").forGetter((spawnerData) -> {
+            }), ExtraCodecs.POSITIVE_INT.fieldOf("maxCount").forGetter((spawnerData) -> {
                 return spawnerData.maxCount;
             })).apply(instance, (Function4)(SpawnerData::new));
+        }), (spawnerData) -> {
+            return spawnerData.minCount > spawnerData.maxCount ? DataResult.error(() -> {
+                return "minCount needs to be smaller or equal to maxCount";
+            }) : DataResult.success(spawnerData);
         });
         public final EntityType<?> type;
         public final int minCount;

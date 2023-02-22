@@ -45,7 +45,6 @@ import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
 import net.minecraft.client.gui.screens.LoadingDotsText;
 import net.minecraft.client.gui.screens.ProgressScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.language.I18n;
@@ -333,7 +332,6 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
             int var10004 = j + 9;
             Objects.requireNonNull(this.minecraft.font);
             var17.draw(poseStack, component, var10003, (float)(var10004 + 9 + 3), 8421504);
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderTexture(0, this.icon != null ? this.iconLocation : WorldSelectionList.ICON_MISSING);
             RenderSystem.enableBlend();
             GuiComponent.blit(poseStack, k, j, 0.0F, 0.0F, 32, 32, 32, 32);
@@ -341,7 +339,6 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
             if ((Boolean)this.minecraft.options.touchscreen().get() || bl) {
                 RenderSystem.setShaderTexture(0, WorldSelectionList.ICON_OVERLAY_LOCATION);
                 GuiComponent.fill(poseStack, k, j, k + 32, j + 32, -1601138544);
-                RenderSystem.setShader(GameRenderer::getPositionTexShader);
                 int p = n - k;
                 boolean bl2 = p < 32;
                 int q = bl2 ? 32 : 0;

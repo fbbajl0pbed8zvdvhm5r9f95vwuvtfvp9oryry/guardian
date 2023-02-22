@@ -584,10 +584,6 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         return this.isBaby() ? entityDimensions.height * 0.5F : entityDimensions.height * 0.5F;
     }
 
-    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
-        return false;
-    }
-
     protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
     }
 
@@ -1183,7 +1179,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         public void start() {
             Vec3 vec3 = this.findPos();
             if (vec3 != null) {
-                Bee.this.navigation.moveTo(Bee.this.navigation.createPath((BlockPos)(new BlockPos(vec3)), 1), 1.0);
+                Bee.this.navigation.moveTo(Bee.this.navigation.createPath((BlockPos)BlockPos.containing(vec3), 1), 1.0);
             }
 
         }

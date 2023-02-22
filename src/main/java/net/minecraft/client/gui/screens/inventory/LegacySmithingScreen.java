@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens.inventory;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -23,14 +22,9 @@ public class LegacySmithingScreen extends ItemCombinerScreen<LegacySmithingMenu>
         this.titleLabelY = 18;
     }
 
-    protected void renderLabels(PoseStack poseStack, int i, int j) {
-        RenderSystem.disableBlend();
-        super.renderLabels(poseStack, i, j);
-    }
-
     protected void renderErrorIcon(PoseStack poseStack, int i, int j) {
         if ((((LegacySmithingMenu)this.menu).getSlot(0).hasItem() || ((LegacySmithingMenu)this.menu).getSlot(1).hasItem()) && !((LegacySmithingMenu)this.menu).getSlot(((LegacySmithingMenu)this.menu).getResultSlot()).hasItem()) {
-            this.blit(poseStack, i + 99, j + 45, this.imageWidth, 0, 28, 21);
+            blit(poseStack, i + 99, j + 45, this.imageWidth, 0, 28, 21);
         }
 
     }

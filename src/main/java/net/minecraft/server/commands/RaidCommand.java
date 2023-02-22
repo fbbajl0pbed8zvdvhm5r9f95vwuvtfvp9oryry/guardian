@@ -93,7 +93,7 @@ public class RaidCommand {
             raider.setPatrolLeader(true);
             raider.setItemSlot(EquipmentSlot.HEAD, Raid.getLeaderBannerInstance());
             raider.setPos(commandSourceStack.getPosition().x, commandSourceStack.getPosition().y, commandSourceStack.getPosition().z);
-            raider.finalizeSpawn(commandSourceStack.getLevel(), commandSourceStack.getLevel().getCurrentDifficultyAt(new BlockPos(commandSourceStack.getPosition())), MobSpawnType.COMMAND, (SpawnGroupData)null, (CompoundTag)null);
+            raider.finalizeSpawn(commandSourceStack.getLevel(), commandSourceStack.getLevel().getCurrentDifficultyAt(BlockPos.containing(commandSourceStack.getPosition())), MobSpawnType.COMMAND, (SpawnGroupData)null, (CompoundTag)null);
             commandSourceStack.getLevel().addFreshEntityWithPassengers(raider);
             return 1;
         }

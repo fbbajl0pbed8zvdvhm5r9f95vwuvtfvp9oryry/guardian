@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens.worldselection;
 
 import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonElement;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
@@ -59,12 +60,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.WorldLoader;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.RepositorySource;
 import net.minecraft.server.packs.repository.ServerPacksSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
@@ -100,6 +103,8 @@ public class CreateWorldScreen extends Screen {
     private static final Component PREPARING_WORLD_DATA = Component.translatable("createWorld.preparing");
     private static final int HORIZONTAL_BUTTON_SPACING = 10;
     private static final int VERTICAL_BUTTON_SPACING = 8;
+    public static final ResourceLocation HEADER_SEPERATOR = new ResourceLocation("textures/gui/header_separator.png");
+    public static final ResourceLocation FOOTER_SEPERATOR = new ResourceLocation("textures/gui/footer_separator.png");
     final WorldCreationUiState uiState;
     private final TabManager tabManager = new TabManager(this::addRenderableWidget, (guiEventListener) -> {
         this.removeWidget(guiEventListener);
@@ -169,7 +174,7 @@ public class CreateWorldScreen extends Screen {
     protected void init() {
         this.updateResultFolder(this.uiState.getName());
         this.tabNavigationBar = TabNavigationBar.builder(this.tabManager, this.width).addTabs(new GameTab(), new WorldTab(), new MoreTab()).build();
-        this.tabNavigationBar.visitWidgets(this::addRenderableWidget);
+        this.addRenderableWidget(this.tabNavigationBar);
         this.uiState.addListener((worldCreationUiState) -> {
             if (worldCreationUiState.nameChanged()) {
                 this.updateResultFolder(worldCreationUiState.getName());
@@ -201,7 +206,7 @@ public class CreateWorldScreen extends Screen {
             this.tabNavigationBar.arrangeElements();
             this.bottomButtons.arrangeElements();
             FrameLayout.centerInRectangle(this.bottomButtons, 0, this.height - 36, this.width, 36);
-            int i = this.tabNavigationBar.getY() + this.tabNavigationBar.getHeight();
+            int i = this.tabNavigationBar.getRectangle().bottom();
             ScreenRectangle screenRectangle = new ScreenRectangle(0, i, this.width, this.bottomButtons.getY() - i);
             this.tabManager.setTabArea(screenRectangle);
         }
@@ -292,7 +297,15 @@ public class CreateWorldScreen extends Screen {
 
     public void render(PoseStack poseStack, int i, int j, float f) {
         this.renderBackground(poseStack);
+        RenderSystem.setShaderTexture(0, FOOTER_SEPERATOR);
+        blit(poseStack, 0, Mth.roundToward(this.height - 36 - 2, 2), 0.0F, 0.0F, this.width, 2, 32, 2);
         super.render(poseStack, i, j, f);
+    }
+
+    public void renderDirtBackground(PoseStack poseStack) {
+        RenderSystem.setShaderTexture(0, LIGHT_DIRT_BACKGROUND);
+        int i = true;
+        blit(poseStack, 0, 0, 0, 0.0F, 0.0F, this.width, this.height, 32, 32);
     }
 
     protected <T extends GuiEventListener & NarratableEntry> T addWidget(T guiEventListener) {
@@ -331,7 +344,7 @@ public class CreateWorldScreen extends Screen {
     void openDataPackSelectionScreen(WorldDataConfiguration worldDataConfiguration) {
         Pair<Path, PackRepository> pair = this.getDataPackSelectionSettings(worldDataConfiguration);
         if (pair != null) {
-            this.minecraft.setScreen(new PackSelectionScreen(this, (PackRepository)pair.getSecond(), (packRepository) -> {
+            this.minecraft.setScreen(new PackSelectionScreen((PackRepository)pair.getSecond(), (packRepository) -> {
                 this.tryApplyNewDataPacks(packRepository, true, this::openDataPackSelectionScreen);
             }, (Path)pair.getFirst(), Component.translatable("dataPack.title")));
         }
@@ -344,19 +357,19 @@ public class CreateWorldScreen extends Screen {
             return !list.contains(string);
         }).collect(ImmutableList.toImmutableList());
         WorldDataConfiguration worldDataConfiguration = new WorldDataConfiguration(new DataPackConfig(list, list2), this.uiState.getSettings().dataConfiguration().enabledFeatures());
-        if (!this.uiState.tryUpdateDataConfiguration(worldDataConfiguration)) {
+        if (this.uiState.tryUpdateDataConfiguration(worldDataConfiguration)) {
+            this.minecraft.setScreen(this);
+        } else {
             FeatureFlagSet featureFlagSet = packRepository.getRequestedFeatureFlags();
             if (FeatureFlags.isExperimental(featureFlagSet) && bl) {
-                this.minecraft.tell(() -> {
-                    this.minecraft.setScreen(new ConfirmExperimentalFeaturesScreen(packRepository.getSelectedPacks(), (bl) -> {
-                        if (bl) {
-                            this.applyNewPackConfig(packRepository, worldDataConfiguration, consumer);
-                        } else {
-                            consumer.accept(this.uiState.getSettings().dataConfiguration());
-                        }
+                this.minecraft.setScreen(new ConfirmExperimentalFeaturesScreen(packRepository.getSelectedPacks(), (blx) -> {
+                    if (blx) {
+                        this.applyNewPackConfig(packRepository, worldDataConfiguration, consumer);
+                    } else {
+                        consumer.accept(this.uiState.getSettings().dataConfiguration());
+                    }
 
-                    }));
-                });
+                }));
             } else {
                 this.applyNewPackConfig(packRepository, worldDataConfiguration, consumer);
             }
@@ -365,9 +378,7 @@ public class CreateWorldScreen extends Screen {
     }
 
     private void applyNewPackConfig(PackRepository packRepository, WorldDataConfiguration worldDataConfiguration, Consumer<WorldDataConfiguration> consumer) {
-        this.minecraft.tell(() -> {
-            this.minecraft.setScreen(new GenericDirtMessageScreen(Component.translatable("dataPack.validation.working")));
-        });
+        this.minecraft.forceSetScreen(new GenericDirtMessageScreen(Component.translatable("dataPack.validation.working")));
         WorldLoader.InitConfig initConfig = createDefaultLoadConfig(packRepository, worldDataConfiguration);
         CompletableFuture var10000 = WorldLoader.load(initConfig, (dataLoadContext) -> {
             if (dataLoadContext.datapackWorldgen().registryOrThrow(Registries.WORLD_PRESET).size() == 0) {
@@ -396,20 +407,16 @@ public class CreateWorldScreen extends Screen {
         var10000.thenAcceptAsync(var10001::setSettings, this.minecraft).handle((void_, throwable) -> {
             if (throwable != null) {
                 LOGGER.warn("Failed to validate datapack", throwable);
-                this.minecraft.tell(() -> {
-                    this.minecraft.setScreen(new ConfirmScreen((bl) -> {
-                        if (bl) {
-                            consumer.accept(this.uiState.getSettings().dataConfiguration());
-                        } else {
-                            consumer.accept(WorldDataConfiguration.DEFAULT);
-                        }
+                this.minecraft.setScreen(new ConfirmScreen((bl) -> {
+                    if (bl) {
+                        consumer.accept(this.uiState.getSettings().dataConfiguration());
+                    } else {
+                        consumer.accept(WorldDataConfiguration.DEFAULT);
+                    }
 
-                    }, Component.translatable("dataPack.validation.failed"), CommonComponents.EMPTY, Component.translatable("dataPack.validation.back"), Component.translatable("dataPack.validation.reset")));
-                });
+                }, Component.translatable("dataPack.validation.failed"), CommonComponents.EMPTY, Component.translatable("dataPack.validation.back"), Component.translatable("dataPack.validation.reset")));
             } else {
-                this.minecraft.tell(() -> {
-                    this.minecraft.setScreen(this);
-                });
+                this.minecraft.setScreen(this);
             }
 
             return null;

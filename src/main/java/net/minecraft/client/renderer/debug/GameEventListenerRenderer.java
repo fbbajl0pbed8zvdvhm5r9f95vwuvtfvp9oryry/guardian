@@ -80,7 +80,7 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
                 trackedListener3 = (TrackedListener)var31.next();
                 trackedListener3.getPosition(level).ifPresent((vec3x) -> {
                     DebugRenderer.renderFloatingText(poseStack, multiBufferSource, "Listener Origin", vec3x.x(), vec3x.y() + 1.7999999523162842, vec3x.z(), -1, 0.025F);
-                    DebugRenderer.renderFloatingText(poseStack, multiBufferSource, (new BlockPos(vec3x)).toString(), vec3x.x(), vec3x.y() + 1.5, vec3x.z(), -6959665, 0.025F);
+                    DebugRenderer.renderFloatingText(poseStack, multiBufferSource, BlockPos.containing(vec3x).toString(), vec3x.x(), vec3x.y() + 1.5, vec3x.z(), -6959665, 0.025F);
                 });
             }
 

@@ -24,6 +24,7 @@ import net.minecraft.util.SpawnUtil;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.warden.Warden;
@@ -109,7 +110,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements VibrationLi
             return serverPlayer2;
         } else {
             if (entity != null) {
-                Entity var2 = entity.getControllingPassenger();
+                LivingEntity var2 = entity.getControllingPassenger();
                 if (var2 instanceof ServerPlayer) {
                     serverPlayer2 = (ServerPlayer)var2;
                     return serverPlayer2;

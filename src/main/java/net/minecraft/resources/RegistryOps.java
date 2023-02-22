@@ -64,10 +64,14 @@ public class RegistryOps<T> extends DelegatingOps<T> {
                 return (DataResult)registryOps.lookupProvider.lookup(resourceKey).map((registryInfo) -> {
                     return DataResult.success(registryInfo.getter(), registryInfo.elementsLifecycle());
                 }).orElseGet(() -> {
-                    return DataResult.error("Unknown registry: " + resourceKey);
+                    return DataResult.error(() -> {
+                        return "Unknown registry: " + resourceKey;
+                    });
                 });
             } else {
-                return DataResult.error("Not a registry ops");
+                return DataResult.error(() -> {
+                    return "Not a registry ops";
+                });
             }
         }).forGetter((object) -> {
             return null;
@@ -81,10 +85,14 @@ public class RegistryOps<T> extends DelegatingOps<T> {
                 return (DataResult)registryOps.lookupProvider.lookup(resourceKey2).flatMap((registryInfo) -> {
                     return registryInfo.getter().get(resourceKey);
                 }).map(DataResult::success).orElseGet(() -> {
-                    return DataResult.error("Can't find value: " + resourceKey);
+                    return DataResult.error(() -> {
+                        return "Can't find value: " + resourceKey;
+                    });
                 });
             } else {
-                return DataResult.error("Not a registry ops");
+                return DataResult.error(() -> {
+                    return "Not a registry ops";
+                });
             }
         }).forGetter((object) -> {
             return null;

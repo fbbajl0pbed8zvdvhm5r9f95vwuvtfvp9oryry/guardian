@@ -110,9 +110,9 @@ public class FillBiomeCommand {
                 chunkAccess = (ChunkAccess)var16.next();
                 chunkAccess.fillBiomesFromNoise(makeResolver(mutableInt, chunkAccess, boundingBox, reference, predicate), serverLevel.getChunkSource().randomState().sampler());
                 chunkAccess.setUnsaved(true);
-                serverLevel.getChunkSource().chunkMap.resendChunk(chunkAccess);
             }
 
+            serverLevel.getChunkSource().chunkMap.resendBiomesForChunks(list);
             commandSourceStack.sendSuccess(Component.translatable("commands.fillbiome.success.count", mutableInt.getValue(), boundingBox.minX(), boundingBox.minY(), boundingBox.minZ(), boundingBox.maxX(), boundingBox.maxY(), boundingBox.maxZ()), true);
             return mutableInt.getValue();
         }

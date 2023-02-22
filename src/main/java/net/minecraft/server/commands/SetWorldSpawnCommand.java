@@ -15,7 +15,7 @@ public class SetWorldSpawnCommand {
         commandDispatcher.register((LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("setworldspawn").requires((commandSourceStack) -> {
             return commandSourceStack.hasPermission(2);
         })).executes((commandContext) -> {
-            return setSpawn((CommandSourceStack)commandContext.getSource(), new BlockPos(((CommandSourceStack)commandContext.getSource()).getPosition()), 0.0F);
+            return setSpawn((CommandSourceStack)commandContext.getSource(), BlockPos.containing(((CommandSourceStack)commandContext.getSource()).getPosition()), 0.0F);
         })).then(((RequiredArgumentBuilder)Commands.argument("pos", BlockPosArgument.blockPos()).executes((commandContext) -> {
             return setSpawn((CommandSourceStack)commandContext.getSource(), BlockPosArgument.getSpawnablePos(commandContext, "pos"), 0.0F);
         })).then(Commands.argument("angle", AngleArgument.angle()).executes((commandContext) -> {

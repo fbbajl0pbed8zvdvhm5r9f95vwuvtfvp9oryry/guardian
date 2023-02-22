@@ -20,10 +20,16 @@ public interface StringRepresentable {
     String getSerializedName();
 
     static <E extends Enum<E> & StringRepresentable> EnumCodec<E> fromEnum(Supplier<E[]> supplier) {
+        return fromEnumWithMapping(supplier, (string) -> {
+            return string;
+        });
+    }
+
+    static <E extends Enum<E> & StringRepresentable> EnumCodec<E> fromEnumWithMapping(Supplier<E[]> supplier, Function<String, String> function) {
         E[] enums = (Enum[])supplier.get();
         if (enums.length > 16) {
-            Map<String, E> map = (Map)Arrays.stream(enums).collect(Collectors.toMap((object) -> {
-                return ((StringRepresentable)object).getSerializedName();
+            Map<String, E> map = (Map)Arrays.stream(enums).collect(Collectors.toMap((enum_) -> {
+                return (String)function.apply(((StringRepresentable)enum_).getSerializedName());
             }, (enum_) -> {
                 return enum_;
             }));
@@ -32,12 +38,12 @@ public interface StringRepresentable {
             });
         } else {
             return new EnumCodec(enums, (string) -> {
-                Enum[] var2 = enums;
-                int var3 = enums.length;
+                Enum[] var3 = enums;
+                int var4 = enums.length;
 
-                for(int var4 = 0; var4 < var3; ++var4) {
-                    E enum_ = var2[var4];
-                    if (((StringRepresentable)enum_).getSerializedName().equals(string)) {
+                for(int var5 = 0; var5 < var4; ++var5) {
+                    E enum_ = var3[var5];
+                    if (((String)function.apply(((StringRepresentable)enum_).getSerializedName())).equals(string)) {
                         return enum_;
                     }
                 }

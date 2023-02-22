@@ -87,7 +87,7 @@ public class CommandBlockEditScreen extends AbstractCommandBlockEditScreen {
     }
 
     protected void populateAndSendPacket(BaseCommandBlock baseCommandBlock) {
-        this.minecraft.getConnection().send((Packet)(new ServerboundSetCommandBlockPacket(new BlockPos(baseCommandBlock.getPosition()), this.commandEdit.getValue(), this.mode, baseCommandBlock.isTrackOutput(), this.conditional, this.autoexec)));
+        this.minecraft.getConnection().send((Packet)(new ServerboundSetCommandBlockPacket(BlockPos.containing(baseCommandBlock.getPosition()), this.commandEdit.getValue(), this.mode, baseCommandBlock.isTrackOutput(), this.conditional, this.autoexec)));
     }
 }
 

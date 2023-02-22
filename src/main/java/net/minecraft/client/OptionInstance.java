@@ -271,7 +271,9 @@ public final class OptionInstance<T> {
         public Codec<Integer> codec() {
             return ExtraCodecs.validate(Codec.INT, (integer) -> {
                 int i = this.maxSupplier.getAsInt() + 1;
-                return integer.compareTo(this.minInclusive) >= 0 && integer.compareTo(i) <= 0 ? DataResult.success(integer) : DataResult.error("Value " + integer + " outside of range [" + this.minInclusive + ":" + i + "]", (Object)integer);
+                return integer.compareTo(this.minInclusive) >= 0 && integer.compareTo(i) <= 0 ? DataResult.success(integer) : DataResult.error(() -> {
+                    return "Value " + integer + " outside of range [" + this.minInclusive + ":" + i + "]";
+                }, (Object)integer);
             });
         }
 

@@ -246,10 +246,6 @@ public class Parrot extends ShoulderRidingEntity implements VariantHolder<Varian
         return levelAccessor.getBlockState(blockPos.below()).is(BlockTags.PARROTS_SPAWNABLE_ON) && isBrightEnoughToSpawn(levelAccessor, blockPos);
     }
 
-    public boolean causeFallDamage(float f, float g, DamageSource damageSource) {
-        return false;
-    }
-
     protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
     }
 
@@ -378,7 +374,7 @@ public class Parrot extends ShoulderRidingEntity implements VariantHolder<Varian
             }
         };
         POISONOUS_FOOD = Items.COOKIE;
-        TAME_FOOD = Sets.newHashSet((Object[])(Items.WHEAT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.BEETROOT_SEEDS));
+        TAME_FOOD = Sets.newHashSet((Object[])(Items.WHEAT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.BEETROOT_SEEDS, Items.TORCHFLOWER_SEEDS));
         MOB_SOUND_MAP = (Map)Util.make(Maps.newHashMap(), (hashMap) -> {
             hashMap.put(EntityType.BLAZE, SoundEvents.PARROT_IMITATE_BLAZE);
             hashMap.put(EntityType.CAVE_SPIDER, SoundEvents.PARROT_IMITATE_SPIDER);

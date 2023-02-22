@@ -47,7 +47,9 @@ public class RegistrySynchronization {
         return (DataResult)Optional.ofNullable((NetworkedRegistryData)NETWORKABLE_REGISTRIES.get(resourceKey)).map((networkedRegistryData) -> {
             return networkedRegistryData.networkCodec();
         }).map(DataResult::success).orElseGet(() -> {
-            return DataResult.error("Unknown or not serializable registry: " + resourceKey);
+            return DataResult.error(() -> {
+                return "Unknown or not serializable registry: " + resourceKey;
+            });
         });
     }
 

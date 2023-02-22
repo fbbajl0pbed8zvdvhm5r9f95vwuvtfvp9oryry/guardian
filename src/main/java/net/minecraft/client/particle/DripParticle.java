@@ -53,7 +53,7 @@ public class DripParticle extends TextureSheetParticle {
                 this.yd *= 0.9800000190734863;
                 this.zd *= 0.9800000190734863;
                 if (this.type != Fluids.EMPTY) {
-                    BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
+                    BlockPos blockPos = BlockPos.containing(this.x, this.y, this.z);
                     FluidState fluidState = this.level.getFluidState(blockPos);
                     if (fluidState.getType() == this.type && this.y < (double)((float)blockPos.getY() + fluidState.getHeight(this.level, blockPos))) {
                         this.remove();

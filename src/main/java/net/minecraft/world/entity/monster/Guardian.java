@@ -298,18 +298,23 @@ public class Guardian extends Monster {
     }
 
     public boolean hurt(DamageSource damageSource, float f) {
-        if (!this.isMoving() && !damageSource.is(DamageTypeTags.AVOIDS_GUARDIAN_THORNS) && damageSource.getDirectEntity() instanceof LivingEntity) {
-            LivingEntity livingEntity = (LivingEntity)damageSource.getDirectEntity();
-            if (!damageSource.is(DamageTypeTags.IS_EXPLOSION)) {
-                livingEntity.hurt(this.damageSources().thorns(this), 2.0F);
+        if (this.level.isClientSide) {
+            return false;
+        } else {
+            if (!damageSource.is(DamageTypeTags.AVOIDS_GUARDIAN_THORNS)) {
+                Entity var4 = damageSource.getEntity();
+                if (var4 instanceof LivingEntity) {
+                    LivingEntity livingEntity = (LivingEntity)var4;
+                    livingEntity.hurt(this.damageSources().thorns(this), 2.0F);
+                }
             }
-        }
 
-        if (this.randomStrollGoal != null) {
-            this.randomStrollGoal.trigger();
-        }
+            if (this.randomStrollGoal != null) {
+                this.randomStrollGoal.trigger();
+            }
 
-        return super.hurt(damageSource, f);
+            return super.hurt(damageSource, f);
+        }
     }
 
     public int getMaxHeadXRot() {
@@ -317,7 +322,7 @@ public class Guardian extends Monster {
     }
 
     public void travel(Vec3 vec3) {
-        if (this.isEffectiveAi() && this.isInWater()) {
+        if (this.isControlledByLocalInstance() && this.isInWater()) {
             this.moveRelative(0.1F, vec3);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9));

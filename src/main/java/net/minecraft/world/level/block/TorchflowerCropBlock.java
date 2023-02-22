@@ -18,7 +18,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class TorchflowerCropBlock extends CropBlock {
     public static final int MAX_AGE = 2;
     public static final IntegerProperty AGE;
-    private static final float AABB_OFFSET = 4.0F;
+    private static final float AABB_OFFSET = 3.0F;
     private static final VoxelShape[] SHAPE_BY_AGE;
 
     public TorchflowerCropBlock(BlockBehaviour.Properties properties) {
@@ -45,6 +45,10 @@ public class TorchflowerCropBlock extends CropBlock {
         return Items.TORCHFLOWER_SEEDS;
     }
 
+    public BlockState getStateForAge(int i) {
+        return i == 2 ? Blocks.TORCHFLOWER.defaultBlockState() : super.getStateForAge(i);
+    }
+
     public void randomTick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
         if (randomSource.nextInt(3) != 0) {
             super.randomTick(blockState, serverLevel, blockPos, randomSource);
@@ -58,7 +62,7 @@ public class TorchflowerCropBlock extends CropBlock {
 
     static {
         AGE = BlockStateProperties.AGE_2;
-        SHAPE_BY_AGE = new VoxelShape[]{Block.box(4.0, 0.0, 4.0, 12.0, 10.0, 12.0), Block.box(4.0, 0.0, 4.0, 12.0, 10.0, 12.0), Block.box(4.0, 0.0, 4.0, 12.0, 10.0, 12.0)};
+        SHAPE_BY_AGE = new VoxelShape[]{Block.box(5.0, 0.0, 5.0, 11.0, 10.0, 11.0), Block.box(5.0, 0.0, 5.0, 11.0, 10.0, 11.0), Block.box(5.0, 0.0, 5.0, 11.0, 10.0, 11.0)};
     }
 }
 

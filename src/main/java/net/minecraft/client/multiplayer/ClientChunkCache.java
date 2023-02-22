@@ -82,6 +82,21 @@ public class ClientChunkCache extends ChunkSource {
         return this.level;
     }
 
+    public void replaceBiomes(int i, int j, FriendlyByteBuf friendlyByteBuf) {
+        if (!this.storage.inRange(i, j)) {
+            LOGGER.warn((String)"Ignoring chunk since it's not in the view range: {}, {}", (Object)i, (Object)j);
+        } else {
+            int k = this.storage.getIndex(i, j);
+            LevelChunk levelChunk = (LevelChunk)this.storage.chunks.get(k);
+            if (!isValidChunk(levelChunk, i, j)) {
+                LOGGER.warn((String)"Ignoring chunk since it's not present: {}, {}", (Object)i, (Object)j);
+            } else {
+                levelChunk.replaceBiomes(friendlyByteBuf);
+            }
+
+        }
+    }
+
     @Nullable
     public LevelChunk replaceWithPacketData(int i, int j, FriendlyByteBuf friendlyByteBuf, CompoundTag compoundTag, Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> consumer) {
         if (!this.storage.inRange(i, j)) {

@@ -79,7 +79,9 @@ public class FeatureFlagRegistry {
             Set<ResourceLocation> set = new HashSet();
             Objects.requireNonNull(set);
             FeatureFlagSet featureFlagSet = this.fromNames(list, set::add);
-            return !set.isEmpty() ? DataResult.error("Unknown feature ids: " + set, (Object)featureFlagSet) : DataResult.success(featureFlagSet);
+            return !set.isEmpty() ? DataResult.error(() -> {
+                return "Unknown feature ids: " + set;
+            }, (Object)featureFlagSet) : DataResult.success(featureFlagSet);
         }, (featureFlagSet) -> {
             return List.copyOf(this.toNames(featureFlagSet));
         });

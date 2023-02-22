@@ -26,7 +26,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -403,11 +402,10 @@ public class BookEditScreen extends Screen {
     public void render(PoseStack poseStack, int i, int j, float f) {
         this.renderBackground(poseStack);
         this.setFocused((GuiEventListener)null);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, BookViewScreen.BOOK_LOCATION);
         int k = (this.width - 192) / 2;
         int l = true;
-        this.blit(poseStack, k, 2, 0, 0, 192, 192);
+        blit(poseStack, k, 2, 0, 0, 192, 192);
         int n;
         int o;
         if (this.isSigning) {
@@ -419,7 +417,7 @@ public class BookEditScreen extends Screen {
             this.font.draw(poseStack, (FormattedCharSequence)formattedCharSequence, (float)(k + 36 + (114 - n) / 2), 50.0F, 0);
             o = this.font.width((FormattedText)this.ownerText);
             this.font.draw(poseStack, (Component)this.ownerText, (float)(k + 36 + (114 - o) / 2), 60.0F, 0);
-            this.font.drawWordWrap(FINALIZE_WARNING_LABEL, k + 36, 82, 114, 0);
+            this.font.drawWordWrap(poseStack, FINALIZE_WARNING_LABEL, k + 36, 82, 114, 0);
         } else {
             int p = this.font.width((FormattedText)this.pageMsg);
             this.font.draw(poseStack, (Component)this.pageMsg, (float)(k - p + 192 - 44), 18.0F, 0);

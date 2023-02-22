@@ -1,12 +1,14 @@
 package net.minecraft;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.datafixers.DSL;
 import io.netty.util.ResourceLeakDetector;
 import io.netty.util.ResourceLeakDetector.Level;
 import java.time.Duration;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.commands.BrigadierExceptions;
-import net.minecraft.util.datafix.DataFixerOptimizationOption;
+import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.ChunkPos;
 
 public class SharedConstants {
@@ -15,25 +17,25 @@ public class SharedConstants {
     public static final boolean SNAPSHOT = true;
     /** @deprecated */
     @Deprecated
-    public static final int WORLD_VERSION = 3329;
+    public static final int WORLD_VERSION = 3330;
     /** @deprecated */
     @Deprecated
     public static final String SERIES = "main";
     /** @deprecated */
     @Deprecated
-    public static final String VERSION_STRING = "23w07a";
+    public static final String VERSION_STRING = "1.19.4-pre1";
     /** @deprecated */
     @Deprecated
     public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 762;
     /** @deprecated */
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 119;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 120;
     public static final int SNBT_NAG_VERSION = 3318;
     private static final int SNAPSHOT_PROTOCOL_BIT = 30;
     public static final boolean THROW_ON_TASK_FAILURE = true;
     /** @deprecated */
     @Deprecated
-    public static final int RESOURCE_PACK_FORMAT = 12;
+    public static final int RESOURCE_PACK_FORMAT = 13;
     /** @deprecated */
     @Deprecated
     public static final int DATA_PACK_FORMAT = 12;
@@ -122,7 +124,7 @@ public class SharedConstants {
     public static final long MAXIMUM_TICK_TIME_NANOS;
     public static boolean CHECK_DATA_FIXER_SCHEMA;
     public static boolean IS_RUNNING_IN_IDE;
-    public static DataFixerOptimizationOption DATAFIXER_OPTIMIZATION_OPTION;
+    public static Set<DSL.TypeReference> DATA_FIX_TYPES_TO_OPTIMIZE;
     public static final int WORLD_RESOLUTION = 16;
     public static final int MAX_CHAT_LENGTH = 256;
     public static final int MAX_COMMAND_LENGTH = 32500;
@@ -188,7 +190,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 1073741943;
+        return 1073741944;
     }
 
     public static boolean debugVoidTerrain(ChunkPos chunkPos) {
@@ -202,25 +204,14 @@ public class SharedConstants {
     }
 
     public static void enableDataFixerOptimizations() {
-        DataFixerOptimizationOption var10000;
-        switch (DATAFIXER_OPTIMIZATION_OPTION) {
-            case INITIALIZED_UNOPTIMIZED:
-                throw new IllegalStateException("Tried to enable datafixer optimization after unoptimized initialization");
-            case INITIALIZED_OPTIMIZED:
-                var10000 = DataFixerOptimizationOption.INITIALIZED_OPTIMIZED;
-                break;
-            default:
-                var10000 = DataFixerOptimizationOption.UNINITIALIZED_OPTIMIZED;
-        }
-
-        DATAFIXER_OPTIMIZATION_OPTION = var10000;
+        DATA_FIX_TYPES_TO_OPTIMIZE = DataFixTypes.TYPES_FOR_LEVEL_LIST;
     }
 
     static {
         NETTY_LEAK_DETECTION = Level.DISABLED;
         MAXIMUM_TICK_TIME_NANOS = Duration.ofMillis(300L).toNanos();
         CHECK_DATA_FIXER_SCHEMA = true;
-        DATAFIXER_OPTIMIZATION_OPTION = DataFixerOptimizationOption.UNINITIALIZED_UNOPTIMIZED;
+        DATA_FIX_TYPES_TO_OPTIMIZE = Set.of();
         ILLEGAL_FILE_CHARACTERS = new char[]{'/', '\n', '\r', '\t', '\u0000', '\f', '`', '?', '*', '\\', '<', '>', '|', '"', ':'};
         ResourceLeakDetector.setLevel(NETTY_LEAK_DETECTION);
         CommandSyntaxException.ENABLE_COMMAND_STACK_TRACES = false;

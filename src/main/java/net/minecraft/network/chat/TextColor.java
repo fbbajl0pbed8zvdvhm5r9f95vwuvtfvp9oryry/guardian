@@ -87,7 +87,9 @@ public final class TextColor {
     static {
         CODEC = Codec.STRING.comapFlatMap((string) -> {
             TextColor textColor = parseColor(string);
-            return textColor != null ? DataResult.success(textColor) : DataResult.error("String is not a valid color name or hex color code");
+            return textColor != null ? DataResult.success(textColor) : DataResult.error(() -> {
+                return "String is not a valid color name or hex color code";
+            });
         }, TextColor::serialize);
         LEGACY_FORMAT_TO_COLOR = (Map)Stream.of(ChatFormatting.values()).filter(ChatFormatting::isColor).collect(ImmutableMap.toImmutableMap(Function.identity(), (chatFormatting) -> {
             return new TextColor(chatFormatting.getColor(), chatFormatting.getName());

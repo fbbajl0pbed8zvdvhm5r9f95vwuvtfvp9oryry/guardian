@@ -139,7 +139,7 @@ public class OverlayRecipeComponent extends GuiComponent implements Renderable, 
             int l = Math.min(this.recipeButtons.size(), k);
             int m = Mth.ceil((float)this.recipeButtons.size() / (float)k);
             int n = true;
-            this.blitNineSliced(poseStack, this.x, this.y, l * 25 + 8, m * 25 + 8, 4, 32, 32, 82, 208);
+            blitNineSliced(poseStack, this.x, this.y, l * 25 + 8, m * 25 + 8, 4, 32, 32, 82, 208);
             RenderSystem.disableBlend();
             Iterator var9 = this.recipeButtons.iterator();
 
@@ -222,25 +222,22 @@ public class OverlayRecipeComponent extends GuiComponent implements Renderable, 
                 l += 26;
             }
 
-            this.blit(poseStack, this.getX(), this.getY(), k, l, this.width, this.height);
-            PoseStack poseStack2 = RenderSystem.getModelViewStack();
-            poseStack2.pushPose();
-            poseStack2.translate((double)(this.getX() + 2), (double)(this.getY() + 2), 150.0);
-            Iterator var8 = this.ingredientPos.iterator();
+            blit(poseStack, this.getX(), this.getY(), k, l, this.width, this.height);
+            poseStack.pushPose();
+            poseStack.translate((double)(this.getX() + 2), (double)(this.getY() + 2), 150.0);
+            Iterator var7 = this.ingredientPos.iterator();
 
-            while(var8.hasNext()) {
-                Pos pos = (Pos)var8.next();
-                poseStack2.pushPose();
-                poseStack2.translate((double)pos.x, (double)pos.y, 0.0);
-                poseStack2.scale(0.375F, 0.375F, 1.0F);
-                poseStack2.translate(-8.0, -8.0, 0.0);
-                RenderSystem.applyModelViewMatrix();
-                OverlayRecipeComponent.this.minecraft.getItemRenderer().renderAndDecorateItem(pos.ingredients[Mth.floor(OverlayRecipeComponent.this.time / 30.0F) % pos.ingredients.length], 0, 0);
-                poseStack2.popPose();
+            while(var7.hasNext()) {
+                Pos pos = (Pos)var7.next();
+                poseStack.pushPose();
+                poseStack.translate((double)pos.x, (double)pos.y, 0.0);
+                poseStack.scale(0.375F, 0.375F, 1.0F);
+                poseStack.translate(-8.0, -8.0, 0.0);
+                OverlayRecipeComponent.this.minecraft.getItemRenderer().renderAndDecorateItem(poseStack, pos.ingredients[Mth.floor(OverlayRecipeComponent.this.time / 30.0F) % pos.ingredients.length], 0, 0);
+                poseStack.popPose();
             }
 
-            poseStack2.popPose();
-            RenderSystem.applyModelViewMatrix();
+            poseStack.popPose();
         }
 
         @Environment(EnvType.CLIENT)

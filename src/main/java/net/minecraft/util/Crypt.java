@@ -17,6 +17,7 @@ import java.security.spec.EncodedKeySpec;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
+import java.util.Objects;
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
@@ -192,14 +193,16 @@ public class Crypt {
             try {
                 return DataResult.success(stringToRsaPublicKey(string));
             } catch (CryptException var2) {
-                return DataResult.error(var2.getMessage());
+                Objects.requireNonNull(var2);
+                return DataResult.error(var2::getMessage);
             }
         }, Crypt::rsaPublicKeyToString);
         PRIVATE_KEY_CODEC = Codec.STRING.comapFlatMap((string) -> {
             try {
                 return DataResult.success(stringToPemRsaPrivateKey(string));
             } catch (CryptException var2) {
-                return DataResult.error(var2.getMessage());
+                Objects.requireNonNull(var2);
+                return DataResult.error(var2::getMessage);
             }
         }, Crypt::pemRsaPrivateKeyToString);
     }

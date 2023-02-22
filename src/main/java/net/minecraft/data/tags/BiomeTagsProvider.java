@@ -9,7 +9,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
-import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
 
 public class BiomeTagsProvider extends TagsProvider<Biome> {
     public BiomeTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
@@ -29,11 +29,11 @@ public class BiomeTagsProvider extends TagsProvider<Biome> {
         this.tag(BiomeTags.IS_FOREST).add(Biomes.FOREST).add(Biomes.FLOWER_FOREST).add(Biomes.BIRCH_FOREST).add(Biomes.OLD_GROWTH_BIRCH_FOREST).add(Biomes.DARK_FOREST).add(Biomes.GROVE);
         this.tag(BiomeTags.IS_SAVANNA).add(Biomes.SAVANNA).add(Biomes.SAVANNA_PLATEAU).add(Biomes.WINDSWEPT_SAVANNA);
         TagsProvider.TagAppender<Biome> tagAppender = this.tag(BiomeTags.IS_NETHER);
-        Stream var10000 = MultiNoiseBiomeSource.Preset.NETHER.possibleBiomes();
+        Stream var10000 = MultiNoiseBiomeSourceParameterList.Preset.NETHER.usedBiomes();
         Objects.requireNonNull(tagAppender);
         var10000.forEach(tagAppender::add);
         TagsProvider.TagAppender<Biome> tagAppender2 = this.tag(BiomeTags.IS_OVERWORLD);
-        var10000 = MultiNoiseBiomeSource.Preset.OVERWORLD.possibleBiomes();
+        var10000 = MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD.usedBiomes();
         Objects.requireNonNull(tagAppender2);
         var10000.forEach(tagAppender2::add);
         this.tag(BiomeTags.IS_END).add(Biomes.THE_END).add(Biomes.END_HIGHLANDS).add(Biomes.END_MIDLANDS).add(Biomes.SMALL_END_ISLANDS).add(Biomes.END_BARRENS);

@@ -28,7 +28,7 @@ public class GoToClosestVillage {
                                 return (double)(-poiManager.sectionsToVillage(SectionPos.of(blockPos)));
                             });
                             if (vec32 != null) {
-                                int m = poiManager.sectionsToVillage(SectionPos.of(new BlockPos(vec32)));
+                                int m = poiManager.sectionsToVillage(SectionPos.of(BlockPos.containing(vec32)));
                                 if (m < j) {
                                     vec3 = vec32;
                                     break;

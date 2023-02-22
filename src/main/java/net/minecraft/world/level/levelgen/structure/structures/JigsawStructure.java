@@ -62,7 +62,9 @@ public final class JigsawStructure extends Structure {
             }
 
             int i = var10000;
-            return jigsawStructure.maxDistanceFromCenter + i > 128 ? DataResult.error("Structure size including terrain adaptation must not exceed 128") : DataResult.success(jigsawStructure);
+            return jigsawStructure.maxDistanceFromCenter + i > 128 ? DataResult.error(() -> {
+                return "Structure size including terrain adaptation must not exceed 128";
+            }) : DataResult.success(jigsawStructure);
         };
     }
 

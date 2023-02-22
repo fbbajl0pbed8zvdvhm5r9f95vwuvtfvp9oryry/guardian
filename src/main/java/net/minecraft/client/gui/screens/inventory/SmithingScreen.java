@@ -94,7 +94,7 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
         this.templateIcon.render(this.menu, poseStack, f, this.leftPos, this.topPos);
         this.baseIcon.render(this.menu, poseStack, f, this.leftPos, this.topPos);
         this.additionalIcon.render(this.menu, poseStack, f, this.leftPos, this.topPos);
-        InventoryScreen.renderEntityInInventory(this.leftPos + 141, this.topPos + 75, 25, ARMOR_STAND_ANGLE, (Quaternionf)null, this.armorStandPreview);
+        InventoryScreen.renderEntityInInventory(poseStack, this.leftPos + 141, this.topPos + 75, 25, ARMOR_STAND_ANGLE, (Quaternionf)null, this.armorStandPreview);
     }
 
     public void slotChanged(AbstractContainerMenu abstractContainerMenu, int i, ItemStack itemStack) {
@@ -130,7 +130,7 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
 
     protected void renderErrorIcon(PoseStack poseStack, int i, int j) {
         if (this.hasRecipeError()) {
-            this.blit(poseStack, i + 65, j + 46, this.imageWidth, 0, 28, 21);
+            blit(poseStack, i + 65, j + 46, this.imageWidth, 0, 28, 21);
         }
 
     }

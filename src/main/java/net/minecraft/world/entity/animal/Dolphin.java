@@ -369,7 +369,7 @@ public class Dolphin extends WaterAnimal {
 
         public boolean canContinueToUse() {
             BlockPos blockPos = this.dolphin.getTreasurePos();
-            return !(new BlockPos((double)blockPos.getX(), this.dolphin.getY(), (double)blockPos.getZ())).closerToCenterThan(this.dolphin.position(), 4.0) && !this.stuck && this.dolphin.getAirSupply() >= 100;
+            return !BlockPos.containing((double)blockPos.getX(), this.dolphin.getY(), (double)blockPos.getZ()).closerToCenterThan(this.dolphin.position(), 4.0) && !this.stuck && this.dolphin.getAirSupply() >= 100;
         }
 
         public void start() {
@@ -390,7 +390,7 @@ public class Dolphin extends WaterAnimal {
 
         public void stop() {
             BlockPos blockPos = this.dolphin.getTreasurePos();
-            if ((new BlockPos((double)blockPos.getX(), this.dolphin.getY(), (double)blockPos.getZ())).closerToCenterThan(this.dolphin.position(), 4.0) || this.stuck) {
+            if (BlockPos.containing((double)blockPos.getX(), this.dolphin.getY(), (double)blockPos.getZ()).closerToCenterThan(this.dolphin.position(), 4.0) || this.stuck) {
                 this.dolphin.setGotFish(false);
             }
 
@@ -406,7 +406,7 @@ public class Dolphin extends WaterAnimal {
                 }
 
                 if (vec32 != null) {
-                    BlockPos blockPos = new BlockPos(vec32);
+                    BlockPos blockPos = BlockPos.containing(vec32);
                     if (!level.getFluidState(blockPos).is(FluidTags.WATER) || !level.getBlockState(blockPos).isPathfindable(level, blockPos, PathComputationType.WATER)) {
                         vec32 = DefaultRandomPos.getPosTowards(this.dolphin, 8, 5, vec3, 1.5707963705062866);
                     }

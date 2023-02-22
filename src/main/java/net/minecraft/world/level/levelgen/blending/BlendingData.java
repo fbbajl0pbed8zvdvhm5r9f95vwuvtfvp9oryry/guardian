@@ -58,7 +58,9 @@ public class BlendingData {
     public static final Codec<BlendingData> CODEC;
 
     private static DataResult<BlendingData> validateArraySize(BlendingData blendingData) {
-        return blendingData.heights.length != CELL_COLUMN_COUNT ? DataResult.error("heights has to be of length " + CELL_COLUMN_COUNT) : DataResult.success(blendingData);
+        return blendingData.heights.length != CELL_COLUMN_COUNT ? DataResult.error(() -> {
+            return "heights has to be of length " + CELL_COLUMN_COUNT;
+        }) : DataResult.success(blendingData);
     }
 
     private BlendingData(int i, int j, Optional<double[]> optional) {

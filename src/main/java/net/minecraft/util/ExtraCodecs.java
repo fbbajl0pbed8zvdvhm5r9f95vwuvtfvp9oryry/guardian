@@ -126,7 +126,9 @@ public class ExtraCodecs {
                 MutableObject<String> mutableObject = new MutableObject();
                 Objects.requireNonNull(mutableObject);
                 Optional<Pair<A, T>> optional = dataResult.resultOrPartial(mutableObject::setValue);
-                return optional.isPresent() ? dataResult : DataResult.error("(" + (String)mutableObject.getValue() + " -> using default)", (Object)Pair.of(object, objectx));
+                return optional.isPresent() ? dataResult : DataResult.error(() -> {
+                    return "(" + (String)mutableObject.getValue() + " -> using default)";
+                }, (Object)Pair.of(object, objectx));
             }
 
             public <T> DataResult<T> coApply(DynamicOps<T> dynamicOps, A objectx, DataResult<T> dataResult) {
@@ -142,22 +144,30 @@ public class ExtraCodecs {
     public static <E> Codec<E> idResolverCodec(ToIntFunction<E> toIntFunction, IntFunction<E> intFunction, int i) {
         return Codec.INT.flatXmap((integer) -> {
             return (DataResult)Optional.ofNullable(intFunction.apply(integer)).map(DataResult::success).orElseGet(() -> {
-                return DataResult.error("Unknown element id: " + integer);
+                return DataResult.error(() -> {
+                    return "Unknown element id: " + integer;
+                });
             });
         }, (object) -> {
             int j = toIntFunction.applyAsInt(object);
-            return j == i ? DataResult.error("Element with unknown id: " + object) : DataResult.success(j);
+            return j == i ? DataResult.error(() -> {
+                return "Element with unknown id: " + object;
+            }) : DataResult.success(j);
         });
     }
 
     public static <E> Codec<E> stringResolverCodec(Function<E, String> function, Function<String, E> function2) {
         return Codec.STRING.flatXmap((string) -> {
             return (DataResult)Optional.ofNullable(function2.apply(string)).map(DataResult::success).orElseGet(() -> {
-                return DataResult.error("Unknown element name:" + string);
+                return DataResult.error(() -> {
+                    return "Unknown element name:" + string;
+                });
             });
         }, (object) -> {
             return (DataResult)Optional.ofNullable((String)function.apply(object)).map(DataResult::success).orElseGet(() -> {
-                return DataResult.error("Element with unknown name: " + object);
+                return DataResult.error(() -> {
+                    return "Element with unknown name: " + object;
+                });
             });
         });
     }
@@ -202,7 +212,9 @@ public class ExtraCodecs {
 
     private static Codec<Integer> intRangeWithMessage(int i, int j, Function<Integer, String> function) {
         return validate(Codec.INT, (integer) -> {
-            return integer.compareTo(i) >= 0 && integer.compareTo(j) <= 0 ? DataResult.success(integer) : DataResult.error((String)function.apply(integer));
+            return integer.compareTo(i) >= 0 && integer.compareTo(j) <= 0 ? DataResult.success(integer) : DataResult.error(() -> {
+                return (String)function.apply(integer);
+            });
         });
     }
 
@@ -214,19 +226,25 @@ public class ExtraCodecs {
 
     private static Codec<Float> floatRangeMinExclusiveWithMessage(float f, float g, Function<Float, String> function) {
         return validate(Codec.FLOAT, (float_) -> {
-            return float_.compareTo(f) > 0 && float_.compareTo(g) <= 0 ? DataResult.success(float_) : DataResult.error((String)function.apply(float_));
+            return float_.compareTo(f) > 0 && float_.compareTo(g) <= 0 ? DataResult.success(float_) : DataResult.error(() -> {
+                return (String)function.apply(float_);
+            });
         });
     }
 
     public static <T> Codec<List<T>> nonEmptyList(Codec<List<T>> codec) {
         return validate(codec, (list) -> {
-            return list.isEmpty() ? DataResult.error("List must have contents") : DataResult.success(list);
+            return list.isEmpty() ? DataResult.error(() -> {
+                return "List must have contents";
+            }) : DataResult.success(list);
         });
     }
 
     public static <T> Codec<HolderSet<T>> nonEmptyHolderSet(Codec<HolderSet<T>> codec) {
         return validate(codec, (holderSet) -> {
-            return holderSet.unwrap().right().filter(List::isEmpty).isPresent() ? DataResult.error("List must have contents") : DataResult.success(holderSet);
+            return holderSet.unwrap().right().filter(List::isEmpty).isPresent() ? DataResult.error(() -> {
+                return "List must have contents";
+            }) : DataResult.success(holderSet);
         });
     }
 
@@ -266,7 +284,9 @@ public class ExtraCodecs {
                     E object2 = iterator.next();
                     T object3 = function.apply(object2);
                     if (object3 != object) {
-                        return DataResult.error("Mixed type list: element " + object2 + " had type " + object3 + ", but list is of type " + object);
+                        return DataResult.error(() -> {
+                            return "Mixed type list: element " + object2 + " had type " + object3 + ", but list is of type " + object;
+                        });
                     }
                 }
             }
@@ -281,7 +301,9 @@ public class ExtraCodecs {
                 try {
                     return codec.decode(dynamicOps, object);
                 } catch (Exception var4) {
-                    return DataResult.error("Cauch exception decoding " + object + ": " + var4.getMessage());
+                    return DataResult.error(() -> {
+                        return "Caught exception decoding " + object + ": " + var4.getMessage();
+                    });
                 }
             }
         }));
@@ -293,7 +315,8 @@ public class ExtraCodecs {
             try {
                 return DataResult.success(Instant.from(dateTimeFormatter.parse(string)));
             } catch (Exception var3) {
-                return DataResult.error(var3.getMessage());
+                Objects.requireNonNull(var3);
+                return DataResult.error(var3::getMessage);
             }
         };
         Objects.requireNonNull(dateTimeFormatter);
@@ -308,7 +331,8 @@ public class ExtraCodecs {
         try {
             return DataResult.success(new GameProfile((UUID)((Optional)pair.getFirst()).orElse((Object)null), (String)((Optional)pair.getSecond()).orElse((Object)null)));
         } catch (Throwable var2) {
-            return DataResult.error(var2.getMessage());
+            Objects.requireNonNull(var2);
+            return DataResult.error(var2::getMessage);
         }
     }
 
@@ -320,9 +344,13 @@ public class ExtraCodecs {
         return validate(Codec.STRING, (string) -> {
             int k = string.length();
             if (k < i) {
-                return DataResult.error("String \"" + string + "\" is too short: " + k + ", expected range [" + i + "-" + j + "]");
+                return DataResult.error(() -> {
+                    return "String \"" + string + "\" is too short: " + k + ", expected range [" + i + "-" + j + "]";
+                });
             } else {
-                return k > j ? DataResult.error("String \"" + string + "\" is too long: " + k + ", expected range [" + i + "-" + j + "]") : DataResult.success(string);
+                return k > j ? DataResult.error(() -> {
+                    return "String \"" + string + "\" is too long: " + k + ", expected range [" + i + "-" + j + "]";
+                }) : DataResult.success(string);
             }
         });
     }
@@ -337,13 +365,15 @@ public class ExtraCodecs {
             try {
                 return DataResult.success(Component.Serializer.fromJson(jsonElement));
             } catch (JsonParseException var2) {
-                return DataResult.error(var2.getMessage());
+                Objects.requireNonNull(var2);
+                return DataResult.error(var2::getMessage);
             }
         }, (component) -> {
             try {
                 return DataResult.success(Component.Serializer.toJsonTree(component));
             } catch (IllegalArgumentException var2) {
-                return DataResult.error(var2.getMessage());
+                Objects.requireNonNull(var2);
+                return DataResult.error(var2::getMessage);
             }
         });
         VECTOR3F = Codec.FLOAT.listOf().comapFlatMap((list) -> {
@@ -406,7 +436,9 @@ public class ExtraCodecs {
             try {
                 return DataResult.success(Pattern.compile(string));
             } catch (PatternSyntaxException var2) {
-                return DataResult.error("Invalid regex pattern '" + string + "': " + var2.getMessage());
+                return DataResult.error(() -> {
+                    return "Invalid regex pattern '" + string + "': " + var2.getMessage();
+                });
             }
         }, Pattern::pattern);
         INSTANT_ISO8601 = instantCodec(DateTimeFormatter.ISO_INSTANT);
@@ -414,7 +446,9 @@ public class ExtraCodecs {
             try {
                 return DataResult.success(Base64.getDecoder().decode(string));
             } catch (IllegalArgumentException var2) {
-                return DataResult.error("Malformed base64 string");
+                return DataResult.error(() -> {
+                    return "Malformed base64 string";
+                });
             }
         }, (bs) -> {
             return Base64.getEncoder().encodeToString(bs);
@@ -482,7 +516,9 @@ public class ExtraCodecs {
             }));
         });
         NON_EMPTY_STRING = validate(Codec.STRING, (string) -> {
-            return string.isEmpty() ? DataResult.error("Expected non-empty string") : DataResult.success(string);
+            return string.isEmpty() ? DataResult.error(() -> {
+                return "Expected non-empty string";
+            }) : DataResult.success(string);
         });
     }
 
@@ -505,7 +541,10 @@ public class ExtraCodecs {
             Optional<Pair<Either<F, S>, T>> optional = dataResult.result();
             Optional<Pair<Either<F, S>, T>> optional2 = dataResult2.result();
             if (optional.isPresent() && optional2.isPresent()) {
-                return DataResult.error("Both alternatives read successfully, can not pick the correct one; first: " + optional.get() + " second: " + optional2.get(), (Object)((Pair)optional.get()));
+                return DataResult.error(() -> {
+                    Object var10000 = optional.get();
+                    return "Both alternatives read successfully, can not pick the correct one; first: " + var10000 + " second: " + optional2.get();
+                }, (Object)((Pair)optional.get()));
             } else {
                 return optional.isPresent() ? dataResult : dataResult2;
             }

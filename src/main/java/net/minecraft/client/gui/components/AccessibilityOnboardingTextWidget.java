@@ -3,7 +3,6 @@ package net.minecraft.client.gui.components;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -29,7 +28,7 @@ public class AccessibilityOnboardingTextWidget extends MultiLineTextWidget {
         narrationElementOutput.add(NarratedElementType.TITLE, this.getMessage());
     }
 
-    protected void renderBg(PoseStack poseStack, Minecraft minecraft, int i, int j) {
+    public void renderWidget(PoseStack poseStack, int i, int j, float f) {
         int k = this.getX() - 3;
         int l = this.getY() - 3;
         int m = this.getX() + this.getWidth() + 3;
@@ -40,11 +39,6 @@ public class AccessibilityOnboardingTextWidget extends MultiLineTextWidget {
         fill(poseStack, k, l, m, l - 1, o);
         fill(poseStack, k, n, m, n + 1, o);
         fill(poseStack, k, l, m, n, 1426063360);
-        super.renderBg(poseStack, minecraft, i, j);
-    }
-
-    public void renderWidget(PoseStack poseStack, int i, int j, float f) {
-        this.renderBg(poseStack, Minecraft.getInstance(), i, j);
         super.renderWidget(poseStack, i, j, f);
     }
 

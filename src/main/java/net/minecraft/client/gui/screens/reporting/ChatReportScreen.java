@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.reporting;
 
 import com.mojang.authlib.minecraft.report.AbuseReportLimits;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntSet;
@@ -197,7 +196,6 @@ public class ChatReportScreen extends Screen {
 
     public void render(PoseStack poseStack, int i, int j, float f) {
         int k = this.width / 2;
-        RenderSystem.disableDepthTest();
         this.renderBackground(poseStack);
         drawCenteredString(poseStack, this.font, this.title, k, 10, 16777215);
         Font var10001 = this.font;
@@ -221,7 +219,6 @@ public class ChatReportScreen extends Screen {
         Objects.requireNonNull(this.font);
         drawString(poseStack, var10001, var10002, var10003, var10004 - 9 - 6, 16777215);
         super.render(poseStack, i, j, f);
-        RenderSystem.enableDepthTest();
     }
 
     public void tick() {

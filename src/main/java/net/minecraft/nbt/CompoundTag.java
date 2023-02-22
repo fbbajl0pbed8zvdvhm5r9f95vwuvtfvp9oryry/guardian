@@ -460,7 +460,9 @@ public class CompoundTag implements Tag {
     static {
         CODEC = Codec.PASSTHROUGH.comapFlatMap((dynamic) -> {
             Tag tag = (Tag)dynamic.convert(NbtOps.INSTANCE).getValue();
-            return tag instanceof CompoundTag ? DataResult.success((CompoundTag)tag) : DataResult.error("Not a compound tag: " + tag);
+            return tag instanceof CompoundTag ? DataResult.success((CompoundTag)tag) : DataResult.error(() -> {
+                return "Not a compound tag: " + tag;
+            });
         }, (compoundTag) -> {
             return new Dynamic(NbtOps.INSTANCE, compoundTag);
         });

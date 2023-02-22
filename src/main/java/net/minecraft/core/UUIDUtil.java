@@ -77,14 +77,18 @@ public final class UUIDUtil {
             try {
                 return DataResult.success(UUID.fromString(string), Lifecycle.stable());
             } catch (IllegalArgumentException var2) {
-                return DataResult.error("Invalid UUID " + string + ": " + var2.getMessage());
+                return DataResult.error(() -> {
+                    return "Invalid UUID " + string + ": " + var2.getMessage();
+                });
             }
         }, UUID::toString);
         AUTHLIB_CODEC = Codec.either(CODEC, Codec.STRING.comapFlatMap((string) -> {
             try {
                 return DataResult.success(UUIDTypeAdapter.fromString(string), Lifecycle.stable());
             } catch (IllegalArgumentException var2) {
-                return DataResult.error("Invalid UUID " + string + ": " + var2.getMessage());
+                return DataResult.error(() -> {
+                    return "Invalid UUID " + string + ": " + var2.getMessage();
+                });
             }
         }, UUIDTypeAdapter::fromUUID)).xmap((either) -> {
             return (UUID)either.map((uUID) -> {

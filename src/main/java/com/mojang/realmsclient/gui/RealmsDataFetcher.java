@@ -2,6 +2,7 @@ package com.mojang.realmsclient.gui;
 
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsNews;
+import com.mojang.realmsclient.dto.RealmsNotification;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.RealmsServerPlayerLists;
 import com.mojang.realmsclient.gui.task.DataFetcher;
@@ -18,6 +19,7 @@ import net.minecraft.Util;
 @Environment(EnvType.CLIENT)
 public class RealmsDataFetcher {
     public final DataFetcher dataFetcher;
+    public final DataFetcher.Task<List<RealmsNotification>> notificationsTask;
     public final DataFetcher.Task<List<RealmsServer>> serverListUpdateTask;
     public final DataFetcher.Task<RealmsServerPlayerLists> liveStatsTask;
     public final DataFetcher.Task<Integer> pendingInvitesTask;
@@ -43,6 +45,9 @@ public class RealmsDataFetcher {
         var10001 = this.dataFetcher;
         Objects.requireNonNull(realmsClient);
         this.newsTask = var10001.createTask("unread news", realmsClient::getNews, Duration.ofMinutes(5L), RepeatedDelayStrategy.CONSTANT);
+        var10001 = this.dataFetcher;
+        Objects.requireNonNull(realmsClient);
+        this.notificationsTask = var10001.createTask("notifications", realmsClient::getNotifications, Duration.ofMinutes(5L), RepeatedDelayStrategy.CONSTANT);
     }
 }
 

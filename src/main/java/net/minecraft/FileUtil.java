@@ -119,10 +119,14 @@ public class FileUtil {
                 case "":
                 case ".":
                 case "..":
-                    var10000 = DataResult.error("Invalid path '" + string + "'");
+                    var10000 = DataResult.error(() -> {
+                        return "Invalid path '" + string + "'";
+                    });
                     break;
                 default:
-                    var10000 = !isValidStrictPathSegment(string) ? DataResult.error("Invalid path '" + string + "'") : DataResult.success(List.of(string));
+                    var10000 = !isValidStrictPathSegment(string) ? DataResult.error(() -> {
+                        return "Invalid path '" + string + "'";
+                    }) : DataResult.success(List.of(string));
             }
 
             return var10000;
@@ -136,11 +140,15 @@ public class FileUtil {
                     case "":
                     case ".":
                     case "..":
-                        return DataResult.error("Invalid segment '" + string2 + "' in path '" + string + "'");
+                        return DataResult.error(() -> {
+                            return "Invalid segment '" + string2 + "' in path '" + string + "'";
+                        });
                 }
 
                 if (!isValidStrictPathSegment(string2)) {
-                    return DataResult.error("Invalid segment '" + string2 + "' in path '" + string + "'");
+                    return DataResult.error(() -> {
+                        return "Invalid segment '" + string2 + "' in path '" + string + "'";
+                    });
                 }
 
                 list.add(string2);

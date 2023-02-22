@@ -3,6 +3,7 @@ package net.minecraft.util.datafix;
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.serialization.Dynamic;
+import java.util.Set;
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -22,14 +23,11 @@ public enum DataFixTypes {
     WORLD_GEN_SETTINGS(References.WORLD_GEN_SETTINGS),
     ENTITY_CHUNK(References.ENTITY_CHUNK);
 
+    public static final Set<DSL.TypeReference> TYPES_FOR_LEVEL_LIST = Set.of(LEVEL.type);
     private final DSL.TypeReference type;
 
     private DataFixTypes(DSL.TypeReference typeReference) {
         this.type = typeReference;
-    }
-
-    public DSL.TypeReference getType() {
-        return this.type;
     }
 
     private static int currentVersion() {

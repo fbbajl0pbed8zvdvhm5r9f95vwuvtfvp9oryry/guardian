@@ -44,7 +44,7 @@ public class WaterDropParticle extends TextureSheetParticle {
                 this.zd *= 0.699999988079071;
             }
 
-            BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
+            BlockPos blockPos = BlockPos.containing(this.x, this.y, this.z);
             double d = Math.max(this.level.getBlockState(blockPos).getCollisionShape(this.level, blockPos).max(Direction.Axis.Y, this.x - (double)blockPos.getX(), this.z - (double)blockPos.getZ()), (double)this.level.getFluidState(blockPos).getHeight(this.level, blockPos));
             if (d > 0.0 && this.y < (double)blockPos.getY() + d) {
                 this.remove();

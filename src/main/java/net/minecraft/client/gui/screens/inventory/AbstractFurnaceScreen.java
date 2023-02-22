@@ -8,7 +8,6 @@ import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.screens.recipebook.AbstractFurnaceRecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.ResourceLocation;
@@ -65,19 +64,18 @@ public abstract class AbstractFurnaceScreen<T extends AbstractFurnaceMenu> exten
     }
 
     protected void renderBg(PoseStack poseStack, float f, int i, int j) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, this.texture);
         int k = this.leftPos;
         int l = this.topPos;
-        this.blit(poseStack, k, l, 0, 0, this.imageWidth, this.imageHeight);
+        blit(poseStack, k, l, 0, 0, this.imageWidth, this.imageHeight);
         int n;
         if (((AbstractFurnaceMenu)this.menu).isLit()) {
             n = ((AbstractFurnaceMenu)this.menu).getLitProgress();
-            this.blit(poseStack, k + 56, l + 36 + 12 - n, 176, 12 - n, 14, n + 1);
+            blit(poseStack, k + 56, l + 36 + 12 - n, 176, 12 - n, 14, n + 1);
         }
 
         n = ((AbstractFurnaceMenu)this.menu).getBurnProgress();
-        this.blit(poseStack, k + 79, l + 34, 176, 14, n + 1, 16);
+        blit(poseStack, k + 79, l + 34, 176, 14, n + 1, 16);
     }
 
     public boolean mouseClicked(double d, double e, int i) {

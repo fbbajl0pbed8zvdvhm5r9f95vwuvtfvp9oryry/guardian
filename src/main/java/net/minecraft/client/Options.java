@@ -3,6 +3,7 @@ package net.minecraft.client;
 import com.google.common.base.Charsets;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Splitter;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.common.io.Files;
@@ -30,6 +31,7 @@ import java.io.PrintWriter;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Iterator;
@@ -118,6 +120,8 @@ public class Options {
     private final OptionInstance<Double> chatLineSpacing;
     private final OptionInstance<Double> textBackgroundOpacity;
     private final OptionInstance<Double> panoramaSpeed;
+    private static final Component ACCESSIBILITY_TOOLTIP_CONTRAST_MODE;
+    private final OptionInstance<Boolean> highContrast;
     @Nullable
     public String fullscreenVideoModeString;
     public boolean hideServerAddress;
@@ -283,6 +287,30 @@ public class Options {
         return this.prioritizeChunkUpdates;
     }
 
+    public void updateResourcePacks(PackRepository packRepository) {
+        List<String> list = ImmutableList.copyOf((Collection)this.resourcePacks);
+        this.resourcePacks.clear();
+        this.incompatibleResourcePacks.clear();
+        Iterator var3 = packRepository.getSelectedPacks().iterator();
+
+        while(var3.hasNext()) {
+            Pack pack = (Pack)var3.next();
+            if (!pack.isFixedPosition()) {
+                this.resourcePacks.add(pack.getId());
+                if (!pack.getCompatibility().isCompatible()) {
+                    this.incompatibleResourcePacks.add(pack.getId());
+                }
+            }
+        }
+
+        this.save();
+        List<String> list2 = ImmutableList.copyOf((Collection)this.resourcePacks);
+        if (!list2.equals(list)) {
+            this.minecraft.reloadResourcePacks();
+        }
+
+    }
+
     public OptionInstance<ChatVisiblity> chatVisibility() {
         return this.chatVisibility;
     }
@@ -301,6 +329,10 @@ public class Options {
 
     public OptionInstance<Double> panoramaSpeed() {
         return this.panoramaSpeed;
+    }
+
+    public OptionInstance<Boolean> highContrast() {
+        return this.highContrast;
     }
 
     public OptionInstance<HumanoidArm> mainHand() {
@@ -671,6 +703,18 @@ public class Options {
         });
         this.panoramaSpeed = new OptionInstance("options.accessibility.panorama_speed", OptionInstance.noTooltip(), Options::percentValueLabel, OptionInstance.UnitDouble.INSTANCE, 1.0, (double_) -> {
         });
+        this.highContrast = OptionInstance.createBoolean("options.accessibility.high_contrast", OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_CONTRAST_MODE), false, (boolean_) -> {
+            PackRepository packRepository = Minecraft.getInstance().getResourcePackRepository();
+            boolean bl = packRepository.getSelectedIds().contains("high_contrast");
+            if (!bl && boolean_) {
+                packRepository.addPack("high_contrast");
+                this.updateResourcePacks(packRepository);
+            } else if (bl && !boolean_) {
+                packRepository.removePack("high_contrast");
+                this.updateResourcePacks(packRepository);
+            }
+
+        });
         this.pauseOnLostFocus = true;
         this.modelParts = EnumSet.allOf(PlayerModelPart.class);
         this.mainHand = new OptionInstance("options.mainHand", OptionInstance.noTooltip(), OptionInstance.forOptionEnum(), new OptionInstance.Enum(Arrays.asList(HumanoidArm.values()), Codec.STRING.xmap((string) -> {
@@ -897,7 +941,7 @@ public class Options {
         });
         this.glintStrength = new OptionInstance("options.glintStrength", OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_GLINT_STRENGTH), (component, double_) -> {
             return double_ == 0.0 ? genericValueLabel(component, CommonComponents.OPTION_OFF) : percentValueLabel(component, double_);
-        }, OptionInstance.UnitDouble.INSTANCE, 1.0, RenderSystem::setShaderGlintAlpha);
+        }, OptionInstance.UnitDouble.INSTANCE, 0.75, RenderSystem::setShaderGlintAlpha);
         this.damageTiltStrength = new OptionInstance("options.damageTiltStrength", OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_DAMAGE_TILT_STRENGTH), (component, double_) -> {
             return double_ == 0.0 ? genericValueLabel(component, CommonComponents.OPTION_OFF) : percentValueLabel(component, double_);
         }, OptionInstance.UnitDouble.INSTANCE, 1.0, (double_) -> {
@@ -1009,6 +1053,7 @@ public class Options {
         fieldAccess.process("glintSpeed", this.glintSpeed);
         fieldAccess.process("glintStrength", this.glintStrength);
         fieldAccess.process("damageTiltStrength", this.damageTiltStrength);
+        fieldAccess.process("highContrast", this.highContrast);
         fieldAccess.process("gamma", this.gamma);
         fieldAccess.process("renderDistance", this.renderDistance);
         fieldAccess.process("simulationDistance", this.simulationDistance);
@@ -1454,6 +1499,7 @@ public class Options {
         PRIORITIZE_CHUNK_TOOLTIP_NONE = Component.translatable("options.prioritizeChunkUpdates.none.tooltip");
         PRIORITIZE_CHUNK_TOOLTIP_PLAYER_AFFECTED = Component.translatable("options.prioritizeChunkUpdates.byPlayer.tooltip");
         PRIORITIZE_CHUNK_TOOLTIP_NEARBY = Component.translatable("options.prioritizeChunkUpdates.nearby.tooltip");
+        ACCESSIBILITY_TOOLTIP_CONTRAST_MODE = Component.translatable("options.accessibility.high_contrast.tooltip");
         ACCESSIBILITY_TOOLTIP_NOTIFICATION_DISPLAY_TIME = Component.translatable("options.notifications.display_time.tooltip");
         ALLOW_SERVER_LISTING_TOOLTIP = Component.translatable("options.allowServerListing.tooltip");
         DIRECTIONAL_AUDIO_TOOLTIP_ON = Component.translatable("options.directionalAudio.on.tooltip");

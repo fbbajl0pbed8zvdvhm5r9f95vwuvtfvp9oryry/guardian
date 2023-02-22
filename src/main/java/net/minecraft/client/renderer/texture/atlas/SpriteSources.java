@@ -4,9 +4,7 @@ import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.atlas.sources.DirectoryLister;
@@ -47,19 +45,17 @@ public class SpriteSources {
         PALETTED_PERMUTATIONS = register("paletted_permutations", PalettedPermutations.CODEC);
         TYPE_CODEC = ResourceLocation.CODEC.flatXmap((resourceLocation) -> {
             SpriteSourceType spriteSourceType = (SpriteSourceType)TYPES.get(resourceLocation);
-            return spriteSourceType != null ? DataResult.success(spriteSourceType) : DataResult.error("Unknown type " + resourceLocation);
+            return spriteSourceType != null ? DataResult.success(spriteSourceType) : DataResult.error(() -> {
+                return "Unknown type " + resourceLocation;
+            });
         }, (spriteSourceType) -> {
             ResourceLocation resourceLocation = (ResourceLocation)TYPES.inverse().get(spriteSourceType);
-            return spriteSourceType != null ? DataResult.success(resourceLocation) : DataResult.error("Unknown type " + resourceLocation);
+            return spriteSourceType != null ? DataResult.success(resourceLocation) : DataResult.error(() -> {
+                return "Unknown type " + resourceLocation;
+            });
         });
         CODEC = TYPE_CODEC.dispatch(SpriteSource::type, SpriteSourceType::codec);
-        FILE_CODEC = RecordCodecBuilder.create((instance) -> {
-            return instance.group(CODEC.listOf().fieldOf("sources").forGetter((list) -> {
-                return list;
-            })).apply(instance, (Function)((list) -> {
-                return list;
-            }));
-        });
+        FILE_CODEC = CODEC.listOf().fieldOf("sources").codec();
     }
 }
 

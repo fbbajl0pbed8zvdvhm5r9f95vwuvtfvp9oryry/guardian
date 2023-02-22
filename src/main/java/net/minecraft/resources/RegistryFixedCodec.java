@@ -27,18 +27,24 @@ public final class RegistryFixedCodec<E> implements Codec<Holder<E>> {
             Optional<HolderOwner<E>> optional = registryOps.owner(this.registryKey);
             if (optional.isPresent()) {
                 if (!holder.canSerializeIn((HolderOwner)optional.get())) {
-                    return DataResult.error("Element " + holder + " is not valid in current registry set");
+                    return DataResult.error(() -> {
+                        return "Element " + holder + " is not valid in current registry set";
+                    });
                 }
 
                 return (DataResult)holder.unwrap().map((resourceKey) -> {
                     return ResourceLocation.CODEC.encode(resourceKey.location(), dynamicOps, object);
                 }, (objectx) -> {
-                    return DataResult.error("Elements from registry " + this.registryKey + " can't be serialized to a value");
+                    return DataResult.error(() -> {
+                        return "Elements from registry " + this.registryKey + " can't be serialized to a value";
+                    });
                 });
             }
         }
 
-        return DataResult.error("Can't access registry " + this.registryKey);
+        return DataResult.error(() -> {
+            return "Can't access registry " + this.registryKey;
+        });
     }
 
     public <T> DataResult<Pair<Holder<E>, T>> decode(DynamicOps<T> dynamicOps, T object) {
@@ -48,7 +54,9 @@ public final class RegistryFixedCodec<E> implements Codec<Holder<E>> {
                 return ResourceLocation.CODEC.decode(dynamicOps, object).flatMap((pair) -> {
                     ResourceLocation resourceLocation = (ResourceLocation)pair.getFirst();
                     return ((DataResult)((HolderGetter)optional.get()).get(ResourceKey.create(this.registryKey, resourceLocation)).map(DataResult::success).orElseGet(() -> {
-                        return DataResult.error("Failed to get element " + resourceLocation);
+                        return DataResult.error(() -> {
+                            return "Failed to get element " + resourceLocation;
+                        });
                     })).map((reference) -> {
                         return Pair.of(reference, pair.getSecond());
                     }).setLifecycle(Lifecycle.stable());
@@ -56,7 +64,9 @@ public final class RegistryFixedCodec<E> implements Codec<Holder<E>> {
             }
         }
 
-        return DataResult.error("Can't access registry " + this.registryKey);
+        return DataResult.error(() -> {
+            return "Can't access registry " + this.registryKey;
+        });
     }
 
     public String toString() {

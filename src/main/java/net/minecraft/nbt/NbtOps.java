@@ -74,7 +74,9 @@ public class NbtOps implements DynamicOps<Tag> {
         if (tag instanceof NumericTag numericTag) {
             return DataResult.success(numericTag.getAsNumber());
         } else {
-            return DataResult.error("Not a number");
+            return DataResult.error(() -> {
+                return "Not a number";
+            });
         }
     }
 
@@ -114,7 +116,9 @@ public class NbtOps implements DynamicOps<Tag> {
         if (tag instanceof StringTag stringTag) {
             return DataResult.success(stringTag.getAsString());
         } else {
-            return DataResult.error("Not a string");
+            return DataResult.error(() -> {
+                return "Not a string";
+            });
         }
     }
 
@@ -126,7 +130,9 @@ public class NbtOps implements DynamicOps<Tag> {
         return (DataResult)createCollector(tag).map((listCollector) -> {
             return DataResult.success(listCollector.accept(tag2).result());
         }).orElseGet(() -> {
-            return DataResult.error("mergeToList called with not a list: " + tag, (Object)tag);
+            return DataResult.error(() -> {
+                return "mergeToList called with not a list: " + tag;
+            }, (Object)tag);
         });
     }
 
@@ -134,15 +140,21 @@ public class NbtOps implements DynamicOps<Tag> {
         return (DataResult)createCollector(tag).map((listCollector) -> {
             return DataResult.success(listCollector.acceptAll((Iterable)list).result());
         }).orElseGet(() -> {
-            return DataResult.error("mergeToList called with not a list: " + tag, (Object)tag);
+            return DataResult.error(() -> {
+                return "mergeToList called with not a list: " + tag;
+            }, (Object)tag);
         });
     }
 
     public DataResult<Tag> mergeToMap(Tag tag, Tag tag2, Tag tag3) {
         if (!(tag instanceof CompoundTag) && !(tag instanceof EndTag)) {
-            return DataResult.error("mergeToMap called with not a map: " + tag, (Object)tag);
+            return DataResult.error(() -> {
+                return "mergeToMap called with not a map: " + tag;
+            }, (Object)tag);
         } else if (!(tag2 instanceof StringTag)) {
-            return DataResult.error("key is not a string: " + tag2, (Object)tag);
+            return DataResult.error(() -> {
+                return "key is not a string: " + tag2;
+            }, (Object)tag);
         } else {
             CompoundTag compoundTag = new CompoundTag();
             if (tag instanceof CompoundTag) {
@@ -159,7 +171,9 @@ public class NbtOps implements DynamicOps<Tag> {
 
     public DataResult<Tag> mergeToMap(Tag tag, MapLike<Tag> mapLike) {
         if (!(tag instanceof CompoundTag) && !(tag instanceof EndTag)) {
-            return DataResult.error("mergeToMap called with not a map: " + tag, (Object)tag);
+            return DataResult.error(() -> {
+                return "mergeToMap called with not a map: " + tag;
+            }, (Object)tag);
         } else {
             CompoundTag compoundTag = new CompoundTag();
             if (tag instanceof CompoundTag) {
@@ -178,7 +192,9 @@ public class NbtOps implements DynamicOps<Tag> {
                     compoundTag.put(tag.getAsString(), (Tag)pair.getSecond());
                 }
             });
-            return !list.isEmpty() ? DataResult.error("some keys are not strings: " + list, (Object)compoundTag) : DataResult.success(compoundTag);
+            return !list.isEmpty() ? DataResult.error(() -> {
+                return "some keys are not strings: " + list;
+            }, (Object)compoundTag) : DataResult.success(compoundTag);
         }
     }
 
@@ -188,7 +204,9 @@ public class NbtOps implements DynamicOps<Tag> {
                 return Pair.of(this.createString(string), compoundTag.get(string));
             }));
         } else {
-            return DataResult.error("Not a map: " + tag);
+            return DataResult.error(() -> {
+                return "Not a map: " + tag;
+            });
         }
     }
 
@@ -200,7 +218,9 @@ public class NbtOps implements DynamicOps<Tag> {
                 });
             });
         } else {
-            return DataResult.error("Not a map: " + tag);
+            return DataResult.error(() -> {
+                return "Not a map: " + tag;
+            });
         }
     }
 
@@ -228,7 +248,9 @@ public class NbtOps implements DynamicOps<Tag> {
                 }
             });
         } else {
-            return DataResult.error("Not a map: " + tag);
+            return DataResult.error(() -> {
+                return "Not a map: " + tag;
+            });
         }
     }
 
@@ -261,7 +283,9 @@ public class NbtOps implements DynamicOps<Tag> {
                 return tagx;
             }));
         } else {
-            return DataResult.error("Not a list");
+            return DataResult.error(() -> {
+                return "Not a list";
+            });
         }
     }
 
@@ -281,7 +305,9 @@ public class NbtOps implements DynamicOps<Tag> {
             Objects.requireNonNull(collectionTag);
             return DataResult.success(collectionTag::forEach);
         } else {
-            return DataResult.error("Not a list: " + tag);
+            return DataResult.error(() -> {
+                return "Not a list: " + tag;
+            });
         }
     }
 
@@ -455,7 +481,9 @@ public class NbtOps implements DynamicOps<Tag> {
         protected DataResult<Tag> build(CompoundTag compoundTag, Tag tag) {
             if (tag != null && tag != EndTag.INSTANCE) {
                 if (!(tag instanceof CompoundTag)) {
-                    return DataResult.error("mergeToMap called with not a map: " + tag, (Object)tag);
+                    return DataResult.error(() -> {
+                        return "mergeToMap called with not a map: " + tag;
+                    }, (Object)tag);
                 } else {
                     CompoundTag compoundTag2 = (CompoundTag)tag;
                     CompoundTag compoundTag3 = new CompoundTag(Maps.newHashMap(compoundTag2.entries()));

@@ -11,7 +11,6 @@ import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.types.templates.CompoundList;
-import com.mojang.datafixers.types.templates.TaggedChoice;
 import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.datafixers.util.Unit;
@@ -38,16 +37,16 @@ public class MissingDimensionFix extends DataFix {
 
     protected TypeRewriteRule makeRule() {
         Schema schema = this.getInputSchema();
-        TaggedChoice.TaggedChoiceType<String> taggedChoiceType = new TaggedChoice.TaggedChoiceType("type", DSL.string(), ImmutableMap.of("minecraft:debug", DSL.remainderType(), "minecraft:flat", flatType(schema), "minecraft:noise", optionalFields("biome_source", DSL.taggedChoiceType("type", DSL.string(), ImmutableMap.of("minecraft:fixed", fields("biome", schema.getType(References.BIOME)), "minecraft:multi_noise", DSL.list(fields("biome", schema.getType(References.BIOME))), "minecraft:checkerboard", fields("biomes", DSL.list(schema.getType(References.BIOME))), "minecraft:vanilla_layered", DSL.remainderType(), "minecraft:the_end", DSL.remainderType())), "settings", DSL.or(DSL.string(), optionalFields("default_block", schema.getType(References.BLOCK_NAME), "default_fluid", schema.getType(References.BLOCK_NAME))))));
-        CompoundList.CompoundListType<String, ?> compoundListType = DSL.compoundList(NamespacedSchema.namespacedString(), fields("generator", taggedChoiceType));
-        Type<?> type = DSL.and((Type)compoundListType, (Type)DSL.remainderType());
-        Type<?> type2 = schema.getType(References.WORLD_GEN_SETTINGS);
-        FieldFinder<?> fieldFinder = new FieldFinder("dimensions", type);
-        if (!type2.findFieldType("dimensions").equals(type)) {
+        Type<?> type = DSL.taggedChoiceType("type", DSL.string(), ImmutableMap.of("minecraft:debug", DSL.remainderType(), "minecraft:flat", flatType(schema), "minecraft:noise", optionalFields("biome_source", DSL.taggedChoiceType("type", DSL.string(), ImmutableMap.of("minecraft:fixed", fields("biome", schema.getType(References.BIOME)), "minecraft:multi_noise", DSL.list(fields("biome", schema.getType(References.BIOME))), "minecraft:checkerboard", fields("biomes", DSL.list(schema.getType(References.BIOME))), "minecraft:vanilla_layered", DSL.remainderType(), "minecraft:the_end", DSL.remainderType())), "settings", DSL.or(DSL.string(), optionalFields("default_block", schema.getType(References.BLOCK_NAME), "default_fluid", schema.getType(References.BLOCK_NAME))))));
+        CompoundList.CompoundListType<String, ?> compoundListType = DSL.compoundList(NamespacedSchema.namespacedString(), fields("generator", type));
+        Type<?> type2 = DSL.and((Type)compoundListType, (Type)DSL.remainderType());
+        Type<?> type3 = schema.getType(References.WORLD_GEN_SETTINGS);
+        FieldFinder<?> fieldFinder = new FieldFinder("dimensions", type2);
+        if (!type3.findFieldType("dimensions").equals(type2)) {
             throw new IllegalStateException();
         } else {
             OpticFinder<? extends List<? extends Pair<String, ?>>> opticFinder = compoundListType.finder();
-            return this.fixTypeEverywhereTyped("MissingDimensionFix", type2, (typed) -> {
+            return this.fixTypeEverywhereTyped("MissingDimensionFix", type3, (typed) -> {
                 return typed.updateTyped(fieldFinder, (typed2) -> {
                     return typed2.updateTyped(opticFinder, (typed2x) -> {
                         if (!(typed2x.getValue() instanceof List)) {

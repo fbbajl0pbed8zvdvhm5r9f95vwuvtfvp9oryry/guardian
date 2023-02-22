@@ -50,7 +50,7 @@ public class FogRenderer {
         float lb;
         if (fogType == FogType.WATER) {
             long l = Util.getMillis();
-            int j = ((Biome)clientLevel.getBiome(new BlockPos(camera.getPosition())).value()).getWaterFogColor();
+            int j = ((Biome)clientLevel.getBiome(BlockPos.containing(camera.getPosition())).value()).getWaterFogColor();
             if (biomeChangedTime < 0L) {
                 targetBiomeFog = j;
                 previousBiomeFog = j;

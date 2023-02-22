@@ -45,7 +45,6 @@ public class CubeMap {
         RenderSystem.enableBlend();
         RenderSystem.disableCull();
         RenderSystem.depthMask(false);
-        RenderSystem.defaultBlendFunc();
         int i = true;
 
         for(int j = 0; j < 4; ++j) {

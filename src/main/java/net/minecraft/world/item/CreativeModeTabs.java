@@ -911,10 +911,10 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.PUMPKIN_SEEDS);
             output.accept((ItemLike)Items.MELON_SEEDS);
             output.accept((ItemLike)Items.BEETROOT_SEEDS);
+            output.accept((ItemLike)Items.TORCHFLOWER_SEEDS);
             output.accept((ItemLike)Items.GLOW_BERRIES);
             output.accept((ItemLike)Items.SWEET_BERRIES);
             output.accept((ItemLike)Items.NETHER_WART);
-            output.accept((ItemLike)Items.TORCHFLOWER_SEEDS);
             output.accept((ItemLike)Items.LILY_PAD);
             output.accept((ItemLike)Items.SEAGRASS);
             output.accept((ItemLike)Items.SEA_PICKLE);

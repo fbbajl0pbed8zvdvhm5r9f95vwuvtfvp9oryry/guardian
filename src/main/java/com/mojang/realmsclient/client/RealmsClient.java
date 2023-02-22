@@ -1,5 +1,7 @@
 package com.mojang.realmsclient.client;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.dto.BackupList;
 import com.mojang.realmsclient.dto.GuardedSerializer;
@@ -10,12 +12,14 @@ import com.mojang.realmsclient.dto.PingResult;
 import com.mojang.realmsclient.dto.PlayerInfo;
 import com.mojang.realmsclient.dto.RealmsDescriptionDto;
 import com.mojang.realmsclient.dto.RealmsNews;
+import com.mojang.realmsclient.dto.RealmsNotification;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.RealmsServerAddress;
 import com.mojang.realmsclient.dto.RealmsServerList;
 import com.mojang.realmsclient.dto.RealmsServerPlayerLists;
 import com.mojang.realmsclient.dto.RealmsWorldOptions;
 import com.mojang.realmsclient.dto.RealmsWorldResetDto;
+import com.mojang.realmsclient.dto.ReflectionBasedSerialization;
 import com.mojang.realmsclient.dto.ServerActivityList;
 import com.mojang.realmsclient.dto.Subscription;
 import com.mojang.realmsclient.dto.UploadInfo;
@@ -27,6 +31,8 @@ import com.mojang.realmsclient.exception.RetryCallException;
 import com.mojang.realmsclient.util.WorldGenerationInfo;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -52,6 +58,7 @@ public class RealmsClient {
     private static final String OPS_RESOURCE = "ops";
     private static final String REGIONS_RESOURCE = "regions/ping/stat";
     private static final String TRIALS_RESOURCE = "trial";
+    private static final String NOTIFICATIONS_RESOURCE = "notifications";
     private static final String PATH_INITIALIZE = "/$WORLD_ID/initialize";
     private static final String PATH_GET_ACTIVTIES = "/$WORLD_ID";
     private static final String PATH_GET_LIVESTATS = "/liveplayerlist";
@@ -81,6 +88,8 @@ public class RealmsClient {
     private static final String PATH_CLIENT_COMPATIBLE = "/client/compatible";
     private static final String PATH_TOS_AGREED = "/tos/agreed";
     private static final String PATH_NEWS = "/v1/news";
+    private static final String PATH_MARK_NOTIFICATIONS_SEEN = "/seen";
+    private static final String PATH_DISMISS_NOTIFICATIONS = "/dismiss";
     private static final String PATH_STAGE_AVAILABLE = "/stageAvailable";
     private static final GuardedSerializer GSON;
 
@@ -136,6 +145,37 @@ public class RealmsClient {
         return RealmsServerList.parse(string2);
     }
 
+    public List<RealmsNotification> getNotifications() throws RealmsServiceException {
+        String string = this.url("notifications");
+        String string2 = this.execute(Request.get(string));
+        List<RealmsNotification> list = RealmsNotification.parseList(string2);
+        return list.size() > 1 ? List.of((RealmsNotification)list.get(0)) : list;
+    }
+
+    private static JsonArray uuidListToJsonArray(List<UUID> list) {
+        JsonArray jsonArray = new JsonArray();
+        Iterator var2 = list.iterator();
+
+        while(var2.hasNext()) {
+            UUID uUID = (UUID)var2.next();
+            if (uUID != null) {
+                jsonArray.add(uUID.toString());
+            }
+        }
+
+        return jsonArray;
+    }
+
+    public void notificationsSeen(List<UUID> list) throws RealmsServiceException {
+        String string = this.url("notifications/seen");
+        this.execute(Request.post(string, GSON.toJson((JsonElement)uuidListToJsonArray(list))));
+    }
+
+    public void notificationsDismiss(List<UUID> list) throws RealmsServiceException {
+        String string = this.url("notifications/dismiss");
+        this.execute(Request.post(string, GSON.toJson((JsonElement)uuidListToJsonArray(list))));
+    }
+
     public RealmsServer getOwnWorld(long l) throws RealmsServiceException {
         String string = this.url("worlds" + "/$ID".replace("$ID", String.valueOf(l)));
         String string2 = this.execute(Request.get(string));
@@ -163,7 +203,7 @@ public class RealmsClient {
     public void initializeWorld(long l, String string, String string2) throws RealmsServiceException {
         RealmsDescriptionDto realmsDescriptionDto = new RealmsDescriptionDto(string, string2);
         String string3 = this.url("worlds" + "/$WORLD_ID/initialize".replace("$WORLD_ID", String.valueOf(l)));
-        String string4 = GSON.toJson(realmsDescriptionDto);
+        String string4 = GSON.toJson((ReflectionBasedSerialization)realmsDescriptionDto);
         this.execute(Request.post(string3, string4, 5000, 10000));
     }
 
@@ -205,7 +245,7 @@ public class RealmsClient {
         PlayerInfo playerInfo = new PlayerInfo();
         playerInfo.setName(string);
         String string2 = this.url("invites" + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(l)));
-        String string3 = this.execute(Request.post(string2, GSON.toJson(playerInfo)));
+        String string3 = this.execute(Request.post(string2, GSON.toJson((ReflectionBasedSerialization)playerInfo)));
         return RealmsServer.parse(string3);
     }
 
@@ -218,7 +258,7 @@ public class RealmsClient {
     public void update(long l, String string, String string2) throws RealmsServiceException {
         RealmsDescriptionDto realmsDescriptionDto = new RealmsDescriptionDto(string, string2);
         String string3 = this.url("worlds" + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(l)));
-        this.execute(Request.post(string3, GSON.toJson(realmsDescriptionDto)));
+        this.execute(Request.post(string3, GSON.toJson((ReflectionBasedSerialization)realmsDescriptionDto)));
     }
 
     public void updateSlot(long l, int i, RealmsWorldOptions realmsWorldOptions) throws RealmsServiceException {
@@ -277,14 +317,14 @@ public class RealmsClient {
     public Boolean resetWorldWithSeed(long l, WorldGenerationInfo worldGenerationInfo) throws RealmsServiceException {
         RealmsWorldResetDto realmsWorldResetDto = new RealmsWorldResetDto(worldGenerationInfo.getSeed(), -1L, worldGenerationInfo.getLevelType().getDtoIndex(), worldGenerationInfo.shouldGenerateStructures());
         String string = this.url("worlds" + "/$WORLD_ID/reset".replace("$WORLD_ID", String.valueOf(l)));
-        String string2 = this.execute(Request.post(string, GSON.toJson(realmsWorldResetDto), 30000, 80000));
+        String string2 = this.execute(Request.post(string, GSON.toJson((ReflectionBasedSerialization)realmsWorldResetDto), 30000, 80000));
         return Boolean.valueOf(string2);
     }
 
     public Boolean resetWorldWithTemplate(long l, String string) throws RealmsServiceException {
         RealmsWorldResetDto realmsWorldResetDto = new RealmsWorldResetDto((String)null, Long.valueOf(string), -1, false);
         String string2 = this.url("worlds" + "/$WORLD_ID/reset".replace("$WORLD_ID", String.valueOf(l)));
-        String string3 = this.execute(Request.post(string2, GSON.toJson(realmsWorldResetDto), 30000, 80000));
+        String string3 = this.execute(Request.post(string2, GSON.toJson((ReflectionBasedSerialization)realmsWorldResetDto), 30000, 80000));
         return Boolean.valueOf(string3);
     }
 
@@ -350,7 +390,7 @@ public class RealmsClient {
 
     public void sendPingResults(PingResult pingResult) throws RealmsServiceException {
         String string = this.url("regions/ping/stat");
-        this.execute(Request.post(string, GSON.toJson(pingResult)));
+        this.execute(Request.post(string, GSON.toJson((ReflectionBasedSerialization)pingResult)));
     }
 
     public Boolean trialAvailable() throws RealmsServiceException {

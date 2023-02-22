@@ -41,13 +41,17 @@ public class StringRepresentableArgument<T extends Enum<T> & StringRepresentable
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
         return SharedSuggestionProvider.suggest((Iterable)Arrays.stream((Enum[])this.values.get()).map((object) -> {
             return ((StringRepresentable)object).getSerializedName();
-        }).collect(Collectors.toList()), suggestionsBuilder);
+        }).map(this::convertId).collect(Collectors.toList()), suggestionsBuilder);
     }
 
     public Collection<String> getExamples() {
         return (Collection)Arrays.stream((Enum[])this.values.get()).map((object) -> {
             return ((StringRepresentable)object).getSerializedName();
-        }).limit(2L).collect(Collectors.toList());
+        }).map(this::convertId).limit(2L).collect(Collectors.toList());
+    }
+
+    protected String convertId(String string) {
+        return string;
     }
 }
 

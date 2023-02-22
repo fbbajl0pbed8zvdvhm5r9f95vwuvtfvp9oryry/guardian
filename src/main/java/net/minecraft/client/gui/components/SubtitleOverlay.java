@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.components;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
 import java.util.List;
@@ -40,8 +39,6 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
         }
 
         if (this.isListening && !this.subtitles.isEmpty()) {
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
             Vec3 vec3 = new Vec3(this.minecraft.player.getX(), this.minecraft.player.getEyeY(), this.minecraft.player.getZ());
             Vec3 vec32 = (new Vec3(0.0, 0.0, -1.0)).xRot(-this.minecraft.player.getXRot() * 0.017453292F).yRot(-this.minecraft.player.getYRot() * 0.017453292F);
             Vec3 vec33 = (new Vec3(0.0, 1.0, 0.0)).xRot(-this.minecraft.player.getXRot() * 0.017453292F).yRot(-this.minecraft.player.getYRot() * 0.017453292F);
@@ -83,7 +80,6 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
                 poseStack.translate((float)this.minecraft.getWindow().getGuiScaledWidth() - (float)l * 1.0F - 2.0F, (float)(this.minecraft.getWindow().getGuiScaledHeight() - 35) - (float)(i * (m + 1)) * 1.0F, 0.0F);
                 poseStack.scale(1.0F, 1.0F, 1.0F);
                 fill(poseStack, -l - 1, -n - 1, l + 1, n + 1, this.minecraft.options.getBackgroundColor(0.8F));
-                RenderSystem.enableBlend();
                 int r = q + -16777216;
                 if (!bl) {
                     if (e > 0.0) {
@@ -97,7 +93,6 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
                 poseStack.popPose();
             }
 
-            RenderSystem.disableBlend();
         }
     }
 

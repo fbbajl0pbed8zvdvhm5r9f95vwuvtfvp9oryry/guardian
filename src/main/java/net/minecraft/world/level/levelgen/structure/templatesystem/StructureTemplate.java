@@ -178,7 +178,7 @@ public class StructureTemplate {
             if (entity instanceof Painting) {
                 blockPos4 = ((Painting)entity).getPos().subtract(blockPos);
             } else {
-                blockPos4 = new BlockPos(vec3);
+                blockPos4 = BlockPos.containing(vec3);
             }
         }
 
@@ -454,7 +454,7 @@ public class StructureTemplate {
                 f += entity.mirror(mirror) - entity.getYRot();
                 entity.moveTo(vec32.x, vec32.y, vec32.z, f, entity.getXRot());
                 if (bl && entity instanceof Mob) {
-                    ((Mob)entity).finalizeSpawn(serverLevelAccessor, serverLevelAccessor.getCurrentDifficultyAt(new BlockPos(vec32)), MobSpawnType.STRUCTURE, (SpawnGroupData)null, compoundTag);
+                    ((Mob)entity).finalizeSpawn(serverLevelAccessor, serverLevelAccessor.getCurrentDifficultyAt(BlockPos.containing(vec32)), MobSpawnType.STRUCTURE, (SpawnGroupData)null, compoundTag);
                 }
 
                 serverLevelAccessor.addFreshEntityWithPassengers(entity);

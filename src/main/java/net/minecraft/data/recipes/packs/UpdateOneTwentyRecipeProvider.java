@@ -12,6 +12,7 @@ import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
 
 public class UpdateOneTwentyRecipeProvider extends RecipeProvider {
@@ -77,6 +78,8 @@ public class UpdateOneTwentyRecipeProvider extends RecipeProvider {
         woodenBoat(consumer, Items.CHERRY_BOAT, Blocks.CHERRY_PLANKS);
         chestBoat(consumer, Items.CHERRY_CHEST_BOAT, Items.CHERRY_BOAT);
         oneToOneConversionRecipe(consumer, Items.PINK_DYE, Items.PINK_PETALS, "pink_dye", 1);
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Items.BRUSH).define('X', (ItemLike)Items.FEATHER).define('#', (ItemLike)Items.COPPER_INGOT).define('I', (ItemLike)Items.STICK).pattern("X").pattern("#").pattern("I").unlockedBy("has_copper_ingot", has(Items.COPPER_INGOT)).save(consumer);
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, Items.DECORATED_POT).define('#', (ItemLike)Items.BRICK).pattern(" # ").pattern("# #").pattern(" # ").unlockedBy("has_brick", has(ItemTags.DECORATED_POT_SHARDS)).save(consumer, "decorated_pot_simple");
         SpecialRecipeBuilder.special(RecipeSerializer.DECORATED_POT_RECIPE).save(consumer, "decorated_pot");
     }
 }
