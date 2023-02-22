@@ -171,7 +171,6 @@ public class PlayerTabOverlay extends GuiComponent {
             int cb = u + ab * 9;
             fill(poseStack, bb, cb, bb + s, cb + 8, x);
             RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
             if (y < list.size()) {
                 PlayerInfo playerInfo2 = list.get(y);
                 GameProfile gameProfile = playerInfo2.getProfile();
@@ -229,9 +228,10 @@ public class PlayerTabOverlay extends GuiComponent {
             m = 4;
         }
 
-        this.setBlitOffset(this.getBlitOffset() + 100);
-        this.blit(poseStack, j + i - 11, k, 0, 176 + m * 8, 10, 8);
-        this.setBlitOffset(this.getBlitOffset() - 100);
+        poseStack.pushPose();
+        poseStack.translate(0.0F, 0.0F, 100.0F);
+        blit(poseStack, j + i - 11, k, 0, 176 + m * 8, 10, 8);
+        poseStack.popPose();
     }
 
     private void renderTablistScore(Objective objective, int i, String string, int j, int k, UUID uUID, PoseStack poseStack) {
@@ -264,27 +264,27 @@ public class PlayerTabOverlay extends GuiComponent {
                 this.minecraft.font.drawShadow(poseStack, string, (k + j - this.minecraft.font.width(string)) / 2, i, p);
             } else {
                 for (int q = m; q < n; q++) {
-                    this.blit(poseStack, j + q * o, i, bl ? 25 : 16, 0, 9, 9);
+                    blit(poseStack, j + q * o, i, bl ? 25 : 16, 0, 9, 9);
                 }
 
                 for (int r = 0; r < m; r++) {
-                    this.blit(poseStack, j + r * o, i, bl ? 25 : 16, 0, 9, 9);
+                    blit(poseStack, j + r * o, i, bl ? 25 : 16, 0, 9, 9);
                     if (bl) {
                         if (r * 2 + 1 < healthState.displayedValue()) {
-                            this.blit(poseStack, j + r * o, i, 70, 0, 9, 9);
+                            blit(poseStack, j + r * o, i, 70, 0, 9, 9);
                         }
 
                         if (r * 2 + 1 == healthState.displayedValue()) {
-                            this.blit(poseStack, j + r * o, i, 79, 0, 9, 9);
+                            blit(poseStack, j + r * o, i, 79, 0, 9, 9);
                         }
                     }
 
                     if (r * 2 + 1 < l) {
-                        this.blit(poseStack, j + r * o, i, r >= 10 ? 160 : 52, 0, 9, 9);
+                        blit(poseStack, j + r * o, i, r >= 10 ? 160 : 52, 0, 9, 9);
                     }
 
                     if (r * 2 + 1 == l) {
-                        this.blit(poseStack, j + r * o, i, r >= 10 ? 169 : 61, 0, 9, 9);
+                        blit(poseStack, j + r * o, i, r >= 10 ? 169 : 61, 0, 9, 9);
                     }
                 }
             }

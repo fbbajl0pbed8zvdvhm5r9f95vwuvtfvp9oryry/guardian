@@ -23,7 +23,7 @@ public class SetSpawnCommand {
                     commandContext -> setSpawn(
                         commandContext.getSource(),
                         Collections.singleton(commandContext.getSource().getPlayerOrException()),
-                        new BlockPos(commandContext.getSource().getPosition()),
+                        BlockPos.containing(commandContext.getSource().getPosition()),
                         0.0F
                     )
                 )
@@ -33,7 +33,7 @@ public class SetSpawnCommand {
                             commandContext -> setSpawn(
                                 commandContext.getSource(),
                                 EntityArgument.getPlayers(commandContext, "targets"),
-                                new BlockPos(commandContext.getSource().getPosition()),
+                                BlockPos.containing(commandContext.getSource().getPosition()),
                                 0.0F
                             )
                         )

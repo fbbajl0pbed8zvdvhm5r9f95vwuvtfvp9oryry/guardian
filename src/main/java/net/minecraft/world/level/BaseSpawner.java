@@ -103,7 +103,7 @@ public abstract class BaseSpawner {
                         ? listTag.getDouble(2)
                         : blockPos.getZ() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.spawnRange + 0.5;
                     if (serverLevel.noCollision(optional.get().getAABB(d, e, f))) {
-                        BlockPos blockPos2 = new BlockPos(d, e, f);
+                        BlockPos blockPos2 = BlockPos.containing(d, e, f);
                         if (spawnData.getCustomSpawnRules().isPresent()) {
                             if (!optional.get().getCategory().isFriendly() && serverLevel.getDifficulty() == Difficulty.PEACEFUL) {
                                 continue;

@@ -132,9 +132,9 @@ public class FillBiomeCommand {
                 makeResolver(mutableInt, chunkAccess2, boundingBox, reference, predicate), serverLevel.getChunkSource().randomState().sampler()
             );
             chunkAccess2.setUnsaved(true);
-            serverLevel.getChunkSource().chunkMap.resendChunk(chunkAccess2);
         }
 
+        serverLevel.getChunkSource().chunkMap.resendBiomesForChunks(list);
         commandSourceStack.sendSuccess(
             Component.translatable(
                 "commands.fillbiome.success.count",

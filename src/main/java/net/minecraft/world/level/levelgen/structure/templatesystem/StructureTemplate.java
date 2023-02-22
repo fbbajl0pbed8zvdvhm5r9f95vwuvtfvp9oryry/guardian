@@ -166,7 +166,7 @@ public class StructureTemplate {
             if (entity instanceof Painting) {
                 blockPos3 = ((Painting)entity).getPos().subtract(blockPos);
             } else {
-                blockPos3 = new BlockPos(vec3);
+                blockPos3 = BlockPos.containing(vec3);
             }
 
             this.entityInfoList.add(new StructureTemplate.StructureEntityInfo(vec3, blockPos3, compoundTag.copy()));
@@ -453,7 +453,7 @@ public class StructureTemplate {
                                 ((Mob)entity)
                                     .finalizeSpawn(
                                         serverLevelAccessor,
-                                        serverLevelAccessor.getCurrentDifficultyAt(new BlockPos(vec32)),
+                                        serverLevelAccessor.getCurrentDifficultyAt(BlockPos.containing(vec32)),
                                         MobSpawnType.STRUCTURE,
                                         null,
                                         compoundTag

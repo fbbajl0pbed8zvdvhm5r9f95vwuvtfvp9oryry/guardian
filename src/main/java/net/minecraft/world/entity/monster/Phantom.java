@@ -238,6 +238,11 @@ public class Phantom extends FlyingMob implements Enemy {
         return entityDimensions.scale(f);
     }
 
+    @Override
+    public double getPassengersRidingOffset() {
+        return this.getEyeHeight();
+    }
+
     enum AttackPhase {
         CIRCLE,
         SWOOP;

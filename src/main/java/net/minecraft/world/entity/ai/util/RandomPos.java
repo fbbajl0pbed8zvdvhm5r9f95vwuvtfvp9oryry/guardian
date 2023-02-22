@@ -30,7 +30,7 @@ public class RandomPos {
         double n = l * Math.cos(h);
         if (!(Math.abs(m) > i) && !(Math.abs(n) > i)) {
             int o = randomSource.nextInt(2 * j + 1) - j + k;
-            return new BlockPos(m, o, n);
+            return BlockPos.containing(m, o, n);
         } else {
             return null;
         }
@@ -123,7 +123,7 @@ public class RandomPos {
             }
         }
 
-        return new BlockPos(j + pathfinderMob.getX(), blockPos.getY() + pathfinderMob.getY(), k + pathfinderMob.getZ());
+        return BlockPos.containing(j + pathfinderMob.getX(), blockPos.getY() + pathfinderMob.getY(), k + pathfinderMob.getZ());
     }
 }
 
