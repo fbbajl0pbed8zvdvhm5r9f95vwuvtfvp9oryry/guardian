@@ -24,7 +24,7 @@ public class RandomSpreadStructurePlacement extends StructurePlacement {
         )
         .flatXmap(
             randomSpreadStructurePlacement -> randomSpreadStructurePlacement.spacing <= randomSpreadStructurePlacement.separation
-                ? DataResult.error("Spacing has to be larger than separation")
+                ? DataResult.error(() -> "Spacing has to be larger than separation")
                 : DataResult.success((RandomSpreadStructurePlacement)randomSpreadStructurePlacement),
             DataResult::success
         )

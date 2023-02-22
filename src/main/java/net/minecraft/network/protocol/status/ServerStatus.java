@@ -39,7 +39,7 @@ public record ServerStatus(
         private static final String PREFIX = "data:image/png;base64,";
         public static final Codec<ServerStatus.Favicon> CODEC = Codec.STRING.comapFlatMap(string -> {
             if (!string.startsWith("data:image/png;base64,")) {
-                return DataResult.error("Unknown format");
+                return DataResult.error(() -> "Unknown format");
             }
 
             try {
@@ -47,7 +47,7 @@ public record ServerStatus(
                 byte[] bs = Base64.getDecoder().decode(string2.getBytes(StandardCharsets.UTF_8));
                 return DataResult.success(new ServerStatus.Favicon(bs));
             } catch (IllegalArgumentException illegalArgumentException) {
-                return DataResult.error("Malformed base64 server icon");
+                return DataResult.error(() -> "Malformed base64 server icon");
             }
         }, favicon -> "data:image/png;base64," + new String(Base64.getEncoder().encode(favicon.iconBytes), StandardCharsets.UTF_8));
     }

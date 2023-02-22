@@ -106,7 +106,7 @@ public class Brain<E extends LivingEntity> {
                     private <T, U> DataResult<Brain.MemoryValue<U>> captureRead(MemoryModuleType<U> memoryModuleType, DynamicOps<T> dynamicOps, T object) {
                         return memoryModuleType.getCodec()
                             .map(DataResult::success)
-                            .orElseGet(() -> DataResult.error("No codec for memory: " + memoryModuleType))
+                            .orElseGet(() -> DataResult.error(() -> "No codec for memory: " + memoryModuleType))
                             .<ExpirableValue<U>>flatMap(codec -> codec.parse(dynamicOps, object))
                             .map(expirableValue -> new Brain.MemoryValue<>(memoryModuleType, Optional.of(expirableValue)));
                     }

@@ -107,7 +107,12 @@ public class MultiLineEditBox extends AbstractScrollWidget {
         if (string.isEmpty() && !this.isFocused()) {
             this.font
                 .drawWordWrap(
-                    this.placeholder, this.getX() + this.innerPadding(), this.getY() + this.innerPadding(), this.width - this.totalInnerPadding(), -857677600
+                    poseStack,
+                    this.placeholder,
+                    this.getX() + this.innerPadding(),
+                    this.getY() + this.innerPadding(),
+                    this.width - this.totalInnerPadding(),
+                    -857677600
                 );
         } else {
             int k = this.textField.cursor();

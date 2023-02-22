@@ -195,7 +195,7 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
         } else {
             Optional<LongStream> optional = packedData.storage();
             if (optional.isEmpty()) {
-                return DataResult.error("Missing values for non-zero storage");
+                return DataResult.error(() -> "Missing values for non-zero storage");
             }
 
             long[] ls = optional.get().toArray();
@@ -212,7 +212,7 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
                     bitStorage = new SimpleBitStorage(configuration.bits(), i, ls);
                 }
             } catch (SimpleBitStorage.InitializationException initializationException) {
-                return DataResult.error("Failed to read PalettedContainer: " + initializationException.getMessage());
+                return DataResult.error(() -> "Failed to read PalettedContainer: " + initializationException.getMessage());
             }
         }
 
