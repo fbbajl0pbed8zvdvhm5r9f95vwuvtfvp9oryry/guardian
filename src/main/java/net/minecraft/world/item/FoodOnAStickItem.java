@@ -26,23 +26,20 @@ public class FoodOnAStickItem<T extends Entity & ItemSteerable> extends Item {
             return InteractionResultHolder.pass(itemStack);
         }
 
-        Entity entity = player.getVehicle();
-        if (player.isPassenger() && entity instanceof ItemSteerable && entity.getType() == this.canInteractWith) {
-            ItemSteerable itemSteerable = (ItemSteerable)entity;
-            if (itemSteerable.boost()) {
-                itemStack.hurtAndBreak(this.consumeItemDamage, player, playerx -> playerx.broadcastBreakEvent(interactionHand));
-                if (itemStack.isEmpty()) {
-                    ItemStack itemStack2 = new ItemStack(Items.FISHING_ROD);
-                    itemStack2.setTag(itemStack.getTag());
-                    return InteractionResultHolder.success(itemStack2);
-                }
-
+        Entity entity = player.getControlledVehicle();
+        if (player.isPassenger() && entity instanceof ItemSteerable itemSteerable && entity.getType() == this.canInteractWith && itemSteerable.boost()) {
+            itemStack.hurtAndBreak(this.consumeItemDamage, player, playerx -> playerx.broadcastBreakEvent(interactionHand));
+            if (itemStack.isEmpty()) {
+                ItemStack itemStack2 = new ItemStack(Items.FISHING_ROD);
+                itemStack2.setTag(itemStack.getTag());
+                return InteractionResultHolder.success(itemStack2);
+            } else {
                 return InteractionResultHolder.success(itemStack);
             }
+        } else {
+            player.awardStat(Stats.ITEM_USED.get(this));
+            return InteractionResultHolder.pass(itemStack);
         }
-
-        player.awardStat(Stats.ITEM_USED.get(this));
-        return InteractionResultHolder.pass(itemStack);
     }
 }
 

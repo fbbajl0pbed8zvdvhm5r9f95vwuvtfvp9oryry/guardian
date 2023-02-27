@@ -38,8 +38,8 @@ public abstract class ItemTagsProvider extends IntrinsicHolderTagsProvider<Item>
     }
 
     @Override
-    protected CompletableFuture<HolderLookup.Provider> contentsProvider() {
-        return super.contentsProvider().thenCombineAsync(this.blockTags, (provider, tagLookup) -> {
+    protected CompletableFuture<HolderLookup.Provider> createContentsProvider() {
+        return super.createContentsProvider().thenCombineAsync(this.blockTags, (provider, tagLookup) -> {
             this.tagsToCopy.forEach((tagKey, tagKey2) -> {
                 TagBuilder tagBuilder = this.getOrCreateRawBuilder((TagKey<Item>)tagKey2);
                 Optional<TagBuilder> optional = tagLookup.apply((TagKey<? super TagKey<Block>>)tagKey);

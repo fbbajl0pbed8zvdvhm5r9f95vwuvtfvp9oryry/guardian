@@ -216,28 +216,27 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         if (this.renderTopAndBottom) {
             RenderSystem.setShaderTexture(0, GuiComponent.BACKGROUND_LOCATION);
             int p = 32;
-            int q = -100;
             RenderSystem.setShaderColor(0.25F, 0.25F, 0.25F, 1.0F);
-            blit(poseStack, this.x0, 0, -100, 0.0F, 0.0F, this.width, this.y0, 32, 32);
-            blit(poseStack, this.x0, this.y1, -100, 0.0F, this.y1, this.width, this.height - this.y1, 32, 32);
+            blit(poseStack, this.x0, 0, 0.0F, 0.0F, this.width, this.y0, 32, 32);
+            blit(poseStack, this.x0, this.y1, 0.0F, this.y1, this.width, this.height - this.y1, 32, 32);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            int r = 4;
+            int q = 4;
             fillGradient(poseStack, this.x0, this.y0, this.x1, this.y0 + 4, -16777216, 0);
             fillGradient(poseStack, this.x0, this.y1 - 4, this.x1, this.y1, 0, -16777216);
         }
 
-        int s = this.getMaxScroll();
-        if (s > 0) {
-            int t = (int)((float)((this.y1 - this.y0) * (this.y1 - this.y0)) / this.getMaxPosition());
-            t = Mth.clamp(t, 32, this.y1 - this.y0 - 8);
-            int u = (int)this.getScrollAmount() * (this.y1 - this.y0 - t) / s + this.y0;
-            if (u < this.y0) {
-                u = this.y0;
+        int r = this.getMaxScroll();
+        if (r > 0) {
+            int s = (int)((float)((this.y1 - this.y0) * (this.y1 - this.y0)) / this.getMaxPosition());
+            s = Mth.clamp(s, 32, this.y1 - this.y0 - 8);
+            int t = (int)this.getScrollAmount() * (this.y1 - this.y0 - s) / r + this.y0;
+            if (t < this.y0) {
+                t = this.y0;
             }
 
             fill(poseStack, k, this.y0, l, this.y1, -16777216);
-            fill(poseStack, k, u, l, u + t, -8355712);
-            fill(poseStack, k, u, l - 1, u + t - 1, -4144960);
+            fill(poseStack, k, t, l, t + s, -8355712);
+            fill(poseStack, k, t, l - 1, t + s - 1, -4144960);
         }
 
         this.renderDecorations(poseStack, i, j);
