@@ -541,7 +541,9 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                         .setScreen(
                             new ConfirmScreen(
                                 confirmed -> this.client
-                                    .setScreen(confirmed ? CreateWorldScreen.create(this.screen, levelInfo, generatorOptionsHolder, path) : this.screen),
+                                    .setScreen(
+                                        confirmed ? CreateWorldScreen.create(this.client, this.screen, levelInfo, generatorOptionsHolder, path) : this.screen
+                                    ),
                                 Text.translatable("selectWorld.recreate.customized.title"),
                                 Text.translatable("selectWorld.recreate.customized.text"),
                                 ScreenTexts.PROCEED,
@@ -549,7 +551,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                             )
                         );
                 } else {
-                    this.client.setScreen(CreateWorldScreen.create(this.screen, levelInfo, generatorOptionsHolder, path));
+                    this.client.setScreen(CreateWorldScreen.create(this.client, this.screen, levelInfo, generatorOptionsHolder, path));
                 }
             } catch (Exception exception) {
                 WorldListWidget.LOGGER.error("Unable to recreate world", exception);

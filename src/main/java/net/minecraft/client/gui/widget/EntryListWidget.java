@@ -219,28 +219,27 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         if (this.renderHorizontalShadows) {
             RenderSystem.setShaderTexture(0, DrawableHelper.OPTIONS_BACKGROUND_TEXTURE);
             int n = 32;
-            int o = -100;
             RenderSystem.setShaderColor(0.25F, 0.25F, 0.25F, 1.0F);
-            drawTexture(matrices, this.left, 0, -100, 0.0F, 0.0F, this.width, this.top, 32, 32);
-            drawTexture(matrices, this.left, this.bottom, -100, 0.0F, this.bottom, this.width, this.height - this.bottom, 32, 32);
+            drawTexture(matrices, this.left, 0, 0.0F, 0.0F, this.width, this.top, 32, 32);
+            drawTexture(matrices, this.left, this.bottom, 0.0F, this.bottom, this.width, this.height - this.bottom, 32, 32);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            int p = 4;
+            int o = 4;
             fillGradient(matrices, this.left, this.top, this.right, this.top + 4, -16777216, 0);
             fillGradient(matrices, this.left, this.bottom - 4, this.right, this.bottom, 0, -16777216);
         }
 
-        int q = this.getMaxScroll();
-        if (q > 0) {
-            int r = (int)((float)((this.bottom - this.top) * (this.bottom - this.top)) / this.getMaxPosition());
-            r = MathHelper.clamp(r, 32, this.bottom - this.top - 8);
-            int s = (int)this.getScrollAmount() * (this.bottom - this.top - r) / q + this.top;
-            if (s < this.top) {
-                s = this.top;
+        int p = this.getMaxScroll();
+        if (p > 0) {
+            int q = (int)((float)((this.bottom - this.top) * (this.bottom - this.top)) / this.getMaxPosition());
+            q = MathHelper.clamp(q, 32, this.bottom - this.top - 8);
+            int r = (int)this.getScrollAmount() * (this.bottom - this.top - q) / p + this.top;
+            if (r < this.top) {
+                r = this.top;
             }
 
             fill(matrices, i, this.top, j, this.bottom, -16777216);
-            fill(matrices, i, s, j, s + r, -8355712);
-            fill(matrices, i, s, j - 1, s + r - 1, -4144960);
+            fill(matrices, i, r, j, r + q, -8355712);
+            fill(matrices, i, r, j - 1, r + q - 1, -4144960);
         }
 
         this.renderDecorations(matrices, mouseX, mouseY);

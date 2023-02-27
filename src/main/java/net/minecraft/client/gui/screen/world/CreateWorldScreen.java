@@ -109,8 +109,6 @@ public class CreateWorldScreen extends Screen {
     @Nullable
     private final Screen parent;
     @Nullable
-    private String saveDirectoryName;
-    @Nullable
     private Path dataPackTempDir;
     @Nullable
     private ResourcePackManager packManager;
@@ -142,13 +140,14 @@ public class CreateWorldScreen extends Screen {
             client
         );
         client.runTasks(completableFuture::isDone);
-        client.setScreen(new CreateWorldScreen(parent, completableFuture.join(), Optional.of(WorldPresets.DEFAULT), OptionalLong.empty()));
+        client.setScreen(new CreateWorldScreen(client, parent, completableFuture.join(), Optional.of(WorldPresets.DEFAULT), OptionalLong.empty()));
     }
 
     public static CreateWorldScreen create(
-        @Nullable Screen parent, LevelInfo levelInfo, GeneratorOptionsHolder generatorOptionsHolder, @Nullable Path dataPackTempDir
+        MinecraftClient client, @Nullable Screen parent, LevelInfo levelInfo, GeneratorOptionsHolder generatorOptionsHolder, @Nullable Path dataPackTempDir
     ) {
         CreateWorldScreen createWorldScreen = new CreateWorldScreen(
+            client,
             parent,
             generatorOptionsHolder,
             WorldPresets.getWorldPreset(generatorOptionsHolder.selectedDimensions().dimensions()),
@@ -172,11 +171,15 @@ public class CreateWorldScreen extends Screen {
     }
 
     private CreateWorldScreen(
-        @Nullable Screen parent, GeneratorOptionsHolder generatorOptionsHolder, Optional<RegistryKey<WorldPreset>> defaultWorldType, OptionalLong seed
+        MinecraftClient client,
+        @Nullable Screen parent,
+        GeneratorOptionsHolder generatorOptionsHolder,
+        Optional<RegistryKey<WorldPreset>> defaultWorldType,
+        OptionalLong seed
     ) {
         super(Text.translatable("selectWorld.create"));
         this.parent = parent;
-        this.worldCreator = new WorldCreator(generatorOptionsHolder, defaultWorldType, seed);
+        this.worldCreator = new WorldCreator(client.getLevelStorage().getSavesDirectory(), generatorOptionsHolder, defaultWorldType, seed);
     }
 
     public WorldCreator getWorldCreator() {
@@ -190,20 +193,13 @@ public class CreateWorldScreen extends Screen {
 
     @Override
     protected void init() {
-        this.updateSaveFolderName(this.worldCreator.getWorldName());
         this.tabNavigation = TabNavigationWidget.builder(this.tabManager, this.width)
             .tabs(new CreateWorldScreen.GameTab(), new CreateWorldScreen.WorldTab(), new CreateWorldScreen.MoreTab())
             .build();
         this.addDrawableChild(this.tabNavigation);
-        this.worldCreator.addListener(creator -> {
-            if (creator.isNamed()) {
-                this.updateSaveFolderName(creator.getWorldName());
-            }
-        });
         this.grid = new GridWidget().setColumnSpacing(10);
         GridWidget.Adder adder = this.grid.createAdder(2);
-        ButtonWidget buttonWidget = adder.add(ButtonWidget.builder(Text.translatable("selectWorld.create"), button -> this.createLevel()).build());
-        this.worldCreator.addListener(creator -> buttonWidget.active = !this.worldCreator.getWorldName().isEmpty());
+        adder.add(ButtonWidget.builder(Text.translatable("selectWorld.create"), button -> this.createLevel()).build());
         adder.add(ButtonWidget.builder(ScreenTexts.CANCEL, button -> this.onCloseScreen()).build());
         this.grid.forEachChild(child -> {
             child.setNavigationOrder(1);
@@ -224,25 +220,6 @@ public class CreateWorldScreen extends Screen {
             int i = this.tabNavigation.getNavigationFocus().getBottom();
             FocusedRect focusedRect = new FocusedRect(0, i, this.width, this.grid.getY() - i);
             this.tabManager.setTabArea(focusedRect);
-        }
-    }
-
-    private void updateSaveFolderName(String saveDirectoryName) {
-        this.saveDirectoryName = saveDirectoryName.trim();
-        if (this.saveDirectoryName.isEmpty()) {
-            this.saveDirectoryName = "World";
-        }
-
-        try {
-            this.saveDirectoryName = PathUtil.getNextUniqueName(this.client.getLevelStorage().getSavesDirectory(), this.saveDirectoryName, "");
-        } catch (Exception exception) {
-            this.saveDirectoryName = "World";
-
-            try {
-                this.saveDirectoryName = PathUtil.getNextUniqueName(this.client.getLevelStorage().getSavesDirectory(), this.saveDirectoryName, "");
-            } catch (Exception exception2) {
-                throw new RuntimeException("Could not create save folder", exception2);
-            }
         }
     }
 
@@ -363,7 +340,7 @@ public class CreateWorldScreen extends Screen {
                 this.dataPackTempDir = Files.createTempDirectory("mcworld-");
             } catch (IOException iOException) {
                 LOGGER.warn("Failed to create temporary dir", iOException);
-                SystemToast.addPackCopyFailure(this.client, this.saveDirectoryName);
+                SystemToast.addPackCopyFailure(this.client, this.worldCreator.getWorldDirectoryName());
                 this.onCloseScreen();
             }
         }
@@ -519,8 +496,10 @@ public class CreateWorldScreen extends Screen {
     }
 
     private Optional<LevelStorage.Session> createSession() {
+        String string = this.worldCreator.getWorldDirectoryName();
+
         try {
-            LevelStorage.Session session = this.client.getLevelStorage().createSession(this.saveDirectoryName);
+            LevelStorage.Session session = this.client.getLevelStorage().createSession(string);
             if (this.dataPackTempDir == null) {
                 return Optional.of(session);
             }
@@ -531,14 +510,14 @@ public class CreateWorldScreen extends Screen {
                 stream.filter(pathx -> !pathx.equals(this.dataPackTempDir)).forEach(pathx -> copyDataPack(this.dataPackTempDir, path, pathx));
                 return Optional.of(session);
             } catch (IOException | UncheckedIOException exception) {
-                LOGGER.warn("Failed to copy datapacks to world {}", this.saveDirectoryName, exception);
+                LOGGER.warn("Failed to copy datapacks to world {}", string, exception);
                 session.close();
             }
         } catch (IOException | UncheckedIOException exception2) {
-            LOGGER.warn("Failed to create access for {}", this.saveDirectoryName, exception2);
+            LOGGER.warn("Failed to create access for {}", string, exception2);
         }
 
-        SystemToast.addPackCopyFailure(this.client, this.saveDirectoryName);
+        SystemToast.addPackCopyFailure(this.client, string);
         this.onCloseScreen();
         return Optional.empty();
     }
@@ -606,6 +585,15 @@ public class CreateWorldScreen extends Screen {
             );
             this.worldNameField.setText(CreateWorldScreen.this.worldCreator.getWorldName());
             this.worldNameField.setChangedListener(CreateWorldScreen.this.worldCreator::setWorldName);
+            CreateWorldScreen.this.worldCreator
+                .addListener(
+                    creator -> this.worldNameField
+                        .setTooltip(
+                            Tooltip.of(
+                                Text.translatable("selectWorld.targetFolder", Text.literal(creator.getWorldDirectoryName()).formatted(Formatting.ITALIC))
+                            )
+                        )
+                );
             CreateWorldScreen.this.setInitialFocus(this.worldNameField);
             adder.add(adder2.getGridWidget(), adder.copyPositioner().alignHorizontalCenter());
             CyclingButtonWidget<WorldCreator.Mode> cyclingButtonWidget = adder.add(

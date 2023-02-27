@@ -26,23 +26,20 @@ public class OnAStickItem<T extends Entity & ItemSteerable> extends Item {
             return TypedActionResult.pass(itemStack);
         }
 
-        Entity entity = user.getVehicle();
-        if (user.hasVehicle() && entity instanceof ItemSteerable && entity.getType() == this.target) {
-            ItemSteerable itemSteerable = (ItemSteerable)entity;
-            if (itemSteerable.consumeOnAStickItem()) {
-                itemStack.damage(this.damagePerUse, user, p -> p.sendToolBreakStatus(hand));
-                if (itemStack.isEmpty()) {
-                    ItemStack itemStack2 = new ItemStack(Items.FISHING_ROD);
-                    itemStack2.setNbt(itemStack.getNbt());
-                    return TypedActionResult.success(itemStack2);
-                }
-
+        Entity entity = user.getControllingVehicle();
+        if (user.hasVehicle() && entity instanceof ItemSteerable itemSteerable && entity.getType() == this.target && itemSteerable.consumeOnAStickItem()) {
+            itemStack.damage(this.damagePerUse, user, p -> p.sendToolBreakStatus(hand));
+            if (itemStack.isEmpty()) {
+                ItemStack itemStack2 = new ItemStack(Items.FISHING_ROD);
+                itemStack2.setNbt(itemStack.getNbt());
+                return TypedActionResult.success(itemStack2);
+            } else {
                 return TypedActionResult.success(itemStack);
             }
+        } else {
+            user.incrementStat(Stats.USED.getOrCreateStat(this));
+            return TypedActionResult.pass(itemStack);
         }
-
-        user.incrementStat(Stats.USED.getOrCreateStat(this));
-        return TypedActionResult.pass(itemStack);
     }
 }
 

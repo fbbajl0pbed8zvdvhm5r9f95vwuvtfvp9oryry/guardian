@@ -332,14 +332,15 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
             }
 
             immediate.draw();
-            matrices.pop();
             q = o;
 
             for (int s = 0; s < components.size(); s++) {
                 TooltipComponent tooltipComponent3 = components.get(s);
-                tooltipComponent3.drawItems(this.textRenderer, n, q, matrices, this.itemRenderer, 400);
+                tooltipComponent3.drawItems(this.textRenderer, n, q, matrices, this.itemRenderer);
                 q += tooltipComponent3.getHeight() + (s == 0 ? 2 : 0);
             }
+
+            matrices.pop();
         }
     }
 
