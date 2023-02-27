@@ -1,5 +1,7 @@
 package net.minecraft.client.gui.screens.worldselection;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -10,7 +12,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.FileUtil;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -28,9 +30,9 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
 @Environment(EnvType.CLIENT)
 public class WorldCreationUiState {
+    private static final Component DEFAULT_WORLD_NAME = Component.translatable("selectWorld.newWorld");
     private final List<Consumer<WorldCreationUiState>> listeners = new ArrayList();
-    private String name = I18n.get("selectWorld.newWorld");
-    private boolean nameChanged = true;
+    private String name;
     private SelectedGameMode gameMode;
     private Difficulty difficulty;
     @Nullable
@@ -38,24 +40,29 @@ public class WorldCreationUiState {
     private String seed;
     private boolean generateStructures;
     private boolean bonusChest;
+    private final Path savesFolder;
+    private String targetFolder;
     private WorldCreationContext settings;
     private WorldTypeEntry worldType;
     private final List<WorldTypeEntry> normalPresetList;
     private final List<WorldTypeEntry> altPresetList;
     private GameRules gameRules;
 
-    public WorldCreationUiState(WorldCreationContext worldCreationContext, Optional<ResourceKey<WorldPreset>> optional, OptionalLong optionalLong) {
+    public WorldCreationUiState(Path path, WorldCreationContext worldCreationContext, Optional<ResourceKey<WorldPreset>> optional, OptionalLong optionalLong) {
+        this.name = DEFAULT_WORLD_NAME.getString();
         this.gameMode = WorldCreationUiState.SelectedGameMode.SURVIVAL;
         this.difficulty = Difficulty.NORMAL;
         this.normalPresetList = new ArrayList();
         this.altPresetList = new ArrayList();
         this.gameRules = new GameRules();
+        this.savesFolder = path;
         this.settings = worldCreationContext;
         this.worldType = new WorldTypeEntry((Holder)findPreset(worldCreationContext, optional).orElse((Object)null));
         this.updatePresetLists();
         this.seed = optionalLong.isPresent() ? Long.toString(optionalLong.getAsLong()) : "";
         this.generateStructures = worldCreationContext.options().generateStructures();
         this.bonusChest = worldCreationContext.options().generateBonusChest();
+        this.targetFolder = this.findResultFolder(this.name);
     }
 
     public void addListener(Consumer<WorldCreationUiState> consumer) {
@@ -84,21 +91,34 @@ public class WorldCreationUiState {
             consumer.accept(this);
         }
 
-        this.nameChanged = false;
     }
 
     public void setName(String string) {
         this.name = string;
-        this.nameChanged = true;
+        this.targetFolder = this.findResultFolder(string);
         this.onChanged();
+    }
+
+    private String findResultFolder(String string) {
+        String string2 = string.trim();
+
+        try {
+            return FileUtil.findAvailableName(this.savesFolder, !string2.isEmpty() ? string2 : DEFAULT_WORLD_NAME.getString(), "");
+        } catch (Exception var5) {
+            try {
+                return FileUtil.findAvailableName(this.savesFolder, "World", "");
+            } catch (IOException var4) {
+                throw new RuntimeException("Could not create save folder", var4);
+            }
+        }
     }
 
     public String getName() {
         return this.name;
     }
 
-    public boolean nameChanged() {
-        return this.nameChanged;
+    public String getTargetFolder() {
+        return this.targetFolder;
     }
 
     public void setGameMode(SelectedGameMode selectedGameMode) {

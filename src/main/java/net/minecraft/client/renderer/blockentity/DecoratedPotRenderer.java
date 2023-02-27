@@ -13,6 +13,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -61,10 +62,12 @@ public class DecoratedPotRenderer implements BlockEntityRenderer<DecoratedPotBlo
     public static LayerDefinition createBaseLayer() {
         MeshDefinition meshDefinition = new MeshDefinition();
         PartDefinition partDefinition = meshDefinition.getRoot();
-        partDefinition.addOrReplaceChild("neck", CubeListBuilder.create().texOffs(0, 0).addBox(5.0F, 16.0F, 5.0F, 6.0F, 4.0F, 6.0F), PartPose.offsetAndRotation(0.0F, 36.0F, 16.0F, 3.1415927F, 0.0F, 0.0F));
-        CubeListBuilder cubeListBuilder = CubeListBuilder.create().texOffs(0, 10).addBox(0.0F, 0.0F, 0.0F, 14.0F, 14.0F, 0.0F);
-        partDefinition.addOrReplaceChild("top", cubeListBuilder, PartPose.offsetAndRotation(1.0F, 16.0F, 1.0F, 1.5707964F, 0.0F, 0.0F));
-        partDefinition.addOrReplaceChild("bottom", cubeListBuilder, PartPose.offsetAndRotation(15.0F, 0.0F, 1.0F, 1.5707964F, 0.0F, 3.1415927F));
+        CubeDeformation cubeDeformation = new CubeDeformation(0.2F);
+        CubeDeformation cubeDeformation2 = new CubeDeformation(-0.1F);
+        partDefinition.addOrReplaceChild("neck", CubeListBuilder.create().texOffs(0, 0).addBox(4.0F, 17.0F, 4.0F, 8.0F, 3.0F, 8.0F, cubeDeformation2).texOffs(0, 5).addBox(5.0F, 20.0F, 5.0F, 6.0F, 1.0F, 6.0F, cubeDeformation), PartPose.offsetAndRotation(0.0F, 37.0F, 16.0F, 3.1415927F, 0.0F, 0.0F));
+        CubeListBuilder cubeListBuilder = CubeListBuilder.create().texOffs(-14, 13).addBox(0.0F, 0.0F, 0.0F, 14.0F, 0.0F, 14.0F);
+        partDefinition.addOrReplaceChild("top", cubeListBuilder, PartPose.offsetAndRotation(1.0F, 16.0F, 1.0F, 0.0F, 0.0F, 0.0F));
+        partDefinition.addOrReplaceChild("bottom", cubeListBuilder, PartPose.offsetAndRotation(1.0F, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(meshDefinition, 32, 32);
     }
 

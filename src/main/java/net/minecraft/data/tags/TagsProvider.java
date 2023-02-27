@@ -32,7 +32,8 @@ import org.slf4j.Logger;
 public abstract class TagsProvider<T> implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
     protected final PackOutput.PathProvider pathProvider;
-    private final CompletableFuture<HolderLookup.Provider> contentsProvider;
+    private final CompletableFuture<HolderLookup.Provider> lookupProvider;
+    private final CompletableFuture<Void> contentsDone;
     private final CompletableFuture<TagLookup<T>> parentProvider;
     protected final ResourceKey<? extends Registry<T>> registryKey;
     private final Map<ResourceLocation, TagBuilder> builders;
@@ -42,15 +43,12 @@ public abstract class TagsProvider<T> implements DataProvider {
     }
 
     protected TagsProvider(PackOutput packOutput, ResourceKey<? extends Registry<T>> resourceKey, CompletableFuture<HolderLookup.Provider> completableFuture, CompletableFuture<TagLookup<T>> completableFuture2) {
+        this.contentsDone = new CompletableFuture();
         this.builders = Maps.newLinkedHashMap();
         this.pathProvider = packOutput.createPathProvider(PackOutput.Target.DATA_PACK, TagManager.getTagDir(resourceKey));
         this.registryKey = resourceKey;
         this.parentProvider = completableFuture2;
-        this.contentsProvider = completableFuture.thenApply((provider) -> {
-            this.builders.clear();
-            this.addTags(provider);
-            return provider;
-        });
+        this.lookupProvider = completableFuture;
     }
 
     public final String getName() {
@@ -60,7 +58,10 @@ public abstract class TagsProvider<T> implements DataProvider {
     protected abstract void addTags(HolderLookup.Provider var1);
 
     public CompletableFuture<?> run(CachedOutput cachedOutput) {
-        return this.contentsProvider().thenCombineAsync(this.parentProvider, (provider, tagLookup) -> {
+        return this.createContentsProvider().thenApply((provider) -> {
+            this.contentsDone.complete((Object)null);
+            return provider;
+        }).thenCombineAsync(this.parentProvider, (provider, tagLookup) -> {
             record CombinedData<T>(HolderLookup.Provider contents, TagLookup<T> parent) {
                 CombinedData(HolderLookup.Provider provider, TagLookup<T> tagLookup) {
                     this.contents = provider;
@@ -120,15 +121,19 @@ public abstract class TagsProvider<T> implements DataProvider {
     }
 
     public CompletableFuture<TagLookup<T>> contentsGetter() {
-        return this.contentsProvider().thenApply((provider) -> {
+        return this.contentsDone.thenApply((void_) -> {
             return (tagKey) -> {
                 return Optional.ofNullable((TagBuilder)this.builders.get(tagKey.location()));
             };
         });
     }
 
-    protected CompletableFuture<HolderLookup.Provider> contentsProvider() {
-        return this.contentsProvider;
+    protected CompletableFuture<HolderLookup.Provider> createContentsProvider() {
+        return this.lookupProvider.thenApply((provider) -> {
+            this.builders.clear();
+            this.addTags(provider);
+            return provider;
+        });
     }
 
     @FunctionalInterface

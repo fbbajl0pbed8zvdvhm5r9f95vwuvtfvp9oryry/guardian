@@ -332,15 +332,15 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
             }
 
             bufferSource.endBatch();
-            poseStack.popPose();
             s = q;
 
             for(u = 0; u < list.size(); ++u) {
                 clientTooltipComponent3 = (ClientTooltipComponent)list.get(u);
-                clientTooltipComponent3.renderImage(this.font, p, s, poseStack, this.itemRenderer, 400);
+                clientTooltipComponent3.renderImage(this.font, p, s, poseStack, this.itemRenderer);
                 s += clientTooltipComponent3.getHeight() + (u == 0 ? 2 : 0);
             }
 
+            poseStack.popPose();
         }
     }
 

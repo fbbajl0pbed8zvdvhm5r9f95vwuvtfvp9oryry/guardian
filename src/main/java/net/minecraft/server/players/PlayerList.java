@@ -222,9 +222,9 @@ public abstract class PlayerList {
         this.players.add(serverPlayer);
         this.playersByUUID.put(serverPlayer.getUUID(), serverPlayer);
         this.broadcastAll(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(serverPlayer)));
+        this.sendLevelInfo(serverPlayer, serverLevel3);
         serverLevel3.addNewPlayer(serverPlayer);
         this.server.getCustomBossEvents().onPlayerConnect(serverPlayer);
-        this.sendLevelInfo(serverPlayer, serverLevel3);
         this.server.getServerResourcePack().ifPresent((serverResourcePackInfo) -> {
             serverPlayer.sendTexturePack(serverResourcePackInfo.url(), serverResourcePackInfo.hash(), serverResourcePackInfo.isRequired(), serverResourcePackInfo.prompt());
         });

@@ -24,10 +24,10 @@ public class FoodOnAStickItem<T extends Entity & ItemSteerable> extends Item {
         if (level.isClientSide) {
             return InteractionResultHolder.pass(itemStack);
         } else {
-            Entity entity = player.getVehicle();
-            if (player.isPassenger() && entity instanceof ItemSteerable && entity.getType() == this.canInteractWith) {
+            Entity entity = player.getControlledVehicle();
+            if (player.isPassenger() && entity instanceof ItemSteerable) {
                 ItemSteerable itemSteerable = (ItemSteerable)entity;
-                if (itemSteerable.boost()) {
+                if (entity.getType() == this.canInteractWith && itemSteerable.boost()) {
                     itemStack.hurtAndBreak(this.consumeItemDamage, player, (playerx) -> {
                         playerx.broadcastBreakEvent(interactionHand);
                     });

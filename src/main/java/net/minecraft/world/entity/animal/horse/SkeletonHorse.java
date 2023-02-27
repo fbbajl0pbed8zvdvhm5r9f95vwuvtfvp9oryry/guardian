@@ -120,10 +120,6 @@ public class SkeletonHorse extends AbstractHorse {
         this.trapTime = compoundTag.getInt("SkeletonTrapTime");
     }
 
-    public boolean rideableUnderWater() {
-        return true;
-    }
-
     protected float getWaterSlowDown() {
         return 0.96F;
     }

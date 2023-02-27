@@ -243,8 +243,8 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
         return this.refuseToMove() ? Vec3.ZERO : super.getRiddenInput(livingEntity, vec3);
     }
 
-    public boolean canJump(Player player) {
-        return !this.refuseToMove() && this.getControllingPassenger() == player && super.canJump(player);
+    public boolean canJump() {
+        return !this.refuseToMove() && super.canJump();
     }
 
     public void onPlayerJump(int i) {

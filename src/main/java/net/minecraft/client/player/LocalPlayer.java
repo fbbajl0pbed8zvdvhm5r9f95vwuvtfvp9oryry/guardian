@@ -521,10 +521,10 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     @Nullable
     public PlayerRideableJumping jumpableVehicle() {
-        Entity var2 = this.getVehicle();
+        Entity var2 = this.getControlledVehicle();
         PlayerRideableJumping var10000;
         if (var2 instanceof PlayerRideableJumping playerRideableJumping) {
-            if (playerRideableJumping.canJump(this)) {
+            if (playerRideableJumping.canJump()) {
                 var10000 = playerRideableJumping;
                 return var10000;
             }
@@ -839,8 +839,8 @@ public class LocalPlayer extends AbstractClientPlayer {
     public void rideTick() {
         super.rideTick();
         this.handsBusy = false;
-        if (this.getVehicle() instanceof Boat) {
-            Boat boat = (Boat)this.getVehicle();
+        Entity var2 = this.getControlledVehicle();
+        if (var2 instanceof Boat boat) {
             boat.setInput(this.input.left, this.input.right, this.input.up, this.input.down);
             this.handsBusy |= this.input.left || this.input.right || this.input.up || this.input.down;
         }

@@ -319,10 +319,6 @@ public class Ravager extends Raider {
         return false;
     }
 
-    protected float getFlyingSpeed() {
-        return 0.02F;
-    }
-
     private class RavagerMeleeAttackGoal extends MeleeAttackGoal {
         public RavagerMeleeAttackGoal() {
             super(Ravager.this, 1.0, true);

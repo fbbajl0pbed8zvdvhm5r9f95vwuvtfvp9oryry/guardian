@@ -160,14 +160,20 @@ public abstract class Mob extends LivingEntity implements Targeting {
     }
 
     public float getPathfindingMalus(BlockPathTypes blockPathTypes) {
-        Mob mob2;
-        if (this.getVehicle() instanceof Mob && ((Mob)this.getVehicle()).shouldPassengersInheritMalus()) {
-            mob2 = (Mob)this.getVehicle();
-        } else {
-            mob2 = this;
+        Mob mob3;
+        label17: {
+            Entity var4 = this.getControlledVehicle();
+            if (var4 instanceof Mob mob) {
+                if (mob.shouldPassengersInheritMalus()) {
+                    mob3 = mob;
+                    break label17;
+                }
+            }
+
+            mob3 = this;
         }
 
-        Float float_ = (Float)mob2.pathfindingMalus.get(blockPathTypes);
+        Float float_ = (Float)mob3.pathfindingMalus.get(blockPathTypes);
         return float_ == null ? blockPathTypes.getMalus() : float_;
     }
 
@@ -184,7 +190,7 @@ public abstract class Mob extends LivingEntity implements Targeting {
     }
 
     public MoveControl getMoveControl() {
-        Entity var2 = this.getVehicle();
+        Entity var2 = this.getControlledVehicle();
         if (var2 instanceof Mob mob) {
             return mob.getMoveControl();
         } else {
@@ -197,12 +203,28 @@ public abstract class Mob extends LivingEntity implements Targeting {
     }
 
     public PathNavigation getNavigation() {
-        if (this.isPassenger() && this.getVehicle() instanceof Mob) {
-            Mob mob = (Mob)this.getVehicle();
+        Entity var2 = this.getControlledVehicle();
+        if (var2 instanceof Mob mob) {
             return mob.getNavigation();
         } else {
             return this.navigation;
         }
+    }
+
+    @Nullable
+    public LivingEntity getControllingPassenger() {
+        Mob var10000;
+        if (!this.isNoAi()) {
+            Entity var2 = this.getFirstPassenger();
+            if (var2 instanceof Mob) {
+                Mob mob = (Mob)var2;
+                var10000 = mob;
+                return var10000;
+            }
+        }
+
+        var10000 = null;
+        return var10000;
     }
 
     public Sensing getSensing() {
