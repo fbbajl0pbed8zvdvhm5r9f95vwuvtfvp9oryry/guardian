@@ -201,7 +201,7 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
 
     public void setSelected(@Nullable Entry entry) {
         super.setSelected(entry);
-        this.screen.updateButtonStatus(entry != null && entry.isSelectable());
+        this.screen.updateButtonStatus(entry != null && entry.isSelectable(), entry != null);
     }
 
     public Optional<WorldListEntry> getSelectedOpt() {
@@ -377,7 +377,6 @@ public class WorldSelectionList extends ObjectSelectionList<Entry> {
                 return true;
             } else {
                 WorldSelectionList.this.setSelected((Entry)this);
-                this.screen.updateButtonStatus(WorldSelectionList.this.getSelectedOpt().isPresent());
                 if (d - (double)WorldSelectionList.this.getRowLeft() <= 32.0) {
                     this.joinWorld();
                     return true;

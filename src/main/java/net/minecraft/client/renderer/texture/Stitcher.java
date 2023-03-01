@@ -56,8 +56,6 @@ public class Stitcher<T extends Entry> {
         Holder holder;
         do {
             if (!var2.hasNext()) {
-                this.storageX = Mth.smallestEncompassingPowerOfTwo(this.storageX);
-                this.storageY = Mth.smallestEncompassingPowerOfTwo(this.storageY);
                 return;
             }
 
@@ -120,14 +118,14 @@ public class Stitcher<T extends Entry> {
             Region region;
             if (bl6) {
                 if (this.storageY == 0) {
-                    this.storageY = holder.height;
+                    this.storageY = l;
                 }
 
-                region = new Region(this.storageX, 0, holder.width, this.storageY);
-                this.storageX += holder.width;
+                region = new Region(this.storageX, 0, k - this.storageX, this.storageY);
+                this.storageX = k;
             } else {
-                region = new Region(0, this.storageY, this.storageX, holder.height);
-                this.storageY += holder.height;
+                region = new Region(0, this.storageY, this.storageX, l - this.storageY);
+                this.storageY = l;
             }
 
             region.add(holder);

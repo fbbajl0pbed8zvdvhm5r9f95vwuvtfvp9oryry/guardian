@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -337,27 +338,22 @@ public class EnderMan extends Monster implements NeutralMob {
         if (this.isInvulnerableTo(damageSource)) {
             return false;
         } else {
+            boolean bl = damageSource.getDirectEntity() instanceof ThrownPotion;
             boolean bl2;
-            if (damageSource.isIndirect()) {
-                Entity var5 = damageSource.getDirectEntity();
-                if (var5 instanceof ThrownPotion) {
-                    ThrownPotion thrownPotion = (ThrownPotion)var5;
-                    bl2 = this.hurtWithCleanWater(damageSource, thrownPotion, f);
-                } else {
-                    bl2 = false;
+            if (!damageSource.is(DamageTypeTags.IS_PROJECTILE) && !bl) {
+                bl2 = super.hurt(damageSource, f);
+                if (!this.level.isClientSide() && !(damageSource.getEntity() instanceof LivingEntity) && this.random.nextInt(10) != 0) {
+                    this.teleport();
                 }
+
+                return bl2;
+            } else {
+                bl2 = bl && this.hurtWithCleanWater(damageSource, (ThrownPotion)damageSource.getDirectEntity(), f);
 
                 for(int i = 0; i < 64; ++i) {
                     if (this.teleport()) {
                         return true;
                     }
-                }
-
-                return bl2;
-            } else {
-                bl2 = super.hurt(damageSource, f);
-                if (!this.level.isClientSide() && !(damageSource.getEntity() instanceof LivingEntity) && this.random.nextInt(10) != 0) {
-                    this.teleport();
                 }
 
                 return bl2;

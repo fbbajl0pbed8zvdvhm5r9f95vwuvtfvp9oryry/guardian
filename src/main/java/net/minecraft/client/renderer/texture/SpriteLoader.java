@@ -35,14 +35,18 @@ public class SpriteLoader {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final ResourceLocation location;
     private final int maxSupportedTextureSize;
+    private final int minWidth;
+    private final int minHeight;
 
-    public SpriteLoader(ResourceLocation resourceLocation, int i) {
+    public SpriteLoader(ResourceLocation resourceLocation, int i, int j, int k) {
         this.location = resourceLocation;
         this.maxSupportedTextureSize = i;
+        this.minWidth = j;
+        this.minHeight = k;
     }
 
     public static SpriteLoader create(TextureAtlas textureAtlas) {
-        return new SpriteLoader(textureAtlas.location(), textureAtlas.maxSupportedTextureSize());
+        return new SpriteLoader(textureAtlas.location(), textureAtlas.maxSupportedTextureSize(), textureAtlas.getWidth(), textureAtlas.getHeight());
     }
 
     public Preparations stitch(List<SpriteContents> list, int i, Executor executor) {
@@ -74,17 +78,19 @@ public class SpriteLoader {
 
         try {
             stitcher.stitch();
-        } catch (StitcherException var14) {
-            CrashReport crashReport = CrashReport.forThrowable(var14, "Stitching");
+        } catch (StitcherException var16) {
+            CrashReport crashReport = CrashReport.forThrowable(var16, "Stitching");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Stitcher");
-            crashReportCategory.setDetail("Sprites", var14.getAllSprites().stream().map((entry) -> {
+            crashReportCategory.setDetail("Sprites", var16.getAllSprites().stream().map((entry) -> {
                 return String.format(Locale.ROOT, "%s[%dx%d]", entry.name(), entry.width(), entry.height());
             }).collect(Collectors.joining(",")));
             crashReportCategory.setDetail("Max Texture Size", (Object)j);
             throw new ReportedException(crashReport);
         }
 
-        Map<ResourceLocation, TextureAtlasSprite> map = this.getStitchedSprites(stitcher);
+        int r = Math.max(stitcher.getWidth(), this.minWidth);
+        int s = Math.max(stitcher.getHeight(), this.minHeight);
+        Map<ResourceLocation, TextureAtlasSprite> map = this.getStitchedSprites(stitcher, r, s);
         TextureAtlasSprite textureAtlasSprite = (TextureAtlasSprite)map.get(MissingTextureAtlasSprite.getLocation());
         CompletableFuture completableFuture2;
         if (q > 0) {
@@ -97,7 +103,7 @@ public class SpriteLoader {
             completableFuture2 = CompletableFuture.completedFuture((Object)null);
         }
 
-        return new Preparations(stitcher.getWidth(), stitcher.getHeight(), q, textureAtlasSprite, map, completableFuture2);
+        return new Preparations(r, s, q, textureAtlasSprite, map, completableFuture2);
     }
 
     public static CompletableFuture<List<SpriteContents>> runSpriteSuppliers(List<Supplier<SpriteContents>> list, Executor executor) {
@@ -165,10 +171,8 @@ public class SpriteLoader {
         }
     }
 
-    private Map<ResourceLocation, TextureAtlasSprite> getStitchedSprites(Stitcher<SpriteContents> stitcher) {
+    private Map<ResourceLocation, TextureAtlasSprite> getStitchedSprites(Stitcher<SpriteContents> stitcher, int i, int j) {
         Map<ResourceLocation, TextureAtlasSprite> map = new HashMap();
-        int i = stitcher.getWidth();
-        int j = stitcher.getHeight();
         stitcher.gatherSprites((spriteContents, k, l) -> {
             map.put(spriteContents.name(), new TextureAtlasSprite(this.location, spriteContents, i, j, k, l));
         });

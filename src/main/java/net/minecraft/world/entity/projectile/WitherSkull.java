@@ -49,14 +49,15 @@ public class WitherSkull extends AbstractHurtingProjectile {
             Entity entity = entityHitResult.getEntity();
             Entity entity2 = this.getOwner();
             boolean bl2;
+            LivingEntity livingEntity2;
             if (entity2 instanceof LivingEntity) {
-                LivingEntity livingEntity = (LivingEntity)entity2;
-                bl2 = entity.hurt(this.damageSources().witherSkull(this, livingEntity), 8.0F);
+                livingEntity2 = (LivingEntity)entity2;
+                bl2 = entity.hurt(this.damageSources().witherSkull(this, livingEntity2), 8.0F);
                 if (bl2) {
                     if (entity.isAlive()) {
-                        this.doEnchantDamageEffects(livingEntity, entity);
+                        this.doEnchantDamageEffects(livingEntity2, entity);
                     } else {
-                        livingEntity.heal(5.0F);
+                        livingEntity2.heal(5.0F);
                     }
                 }
             } else {
@@ -64,6 +65,7 @@ public class WitherSkull extends AbstractHurtingProjectile {
             }
 
             if (bl2 && entity instanceof LivingEntity) {
+                livingEntity2 = (LivingEntity)entity;
                 int i = 0;
                 if (this.level.getDifficulty() == Difficulty.NORMAL) {
                     i = 10;
@@ -72,7 +74,7 @@ public class WitherSkull extends AbstractHurtingProjectile {
                 }
 
                 if (i > 0) {
-                    ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.WITHER, 20 * i, 1), this.getEffectSource());
+                    livingEntity2.addEffect(new MobEffectInstance(MobEffects.WITHER, 20 * i, 1), this.getEffectSource());
                 }
             }
 

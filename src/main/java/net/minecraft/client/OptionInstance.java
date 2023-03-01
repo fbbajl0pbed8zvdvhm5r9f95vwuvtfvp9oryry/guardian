@@ -254,10 +254,11 @@ public final class OptionInstance<T> {
     }
 
     @Environment(EnvType.CLIENT)
-    public static record ClampingLazyMaxIntRange(int minInclusive, IntSupplier maxSupplier) implements IntRangeBase, SliderableOrCyclableValueSet<Integer> {
-        public ClampingLazyMaxIntRange(int i, IntSupplier intSupplier) {
+    public static record ClampingLazyMaxIntRange(int minInclusive, IntSupplier maxSupplier, int encodableMaxInclusive) implements IntRangeBase, SliderableOrCyclableValueSet<Integer> {
+        public ClampingLazyMaxIntRange(int i, IntSupplier intSupplier, int j) {
             this.minInclusive = i;
             this.maxSupplier = intSupplier;
+            this.encodableMaxInclusive = j;
         }
 
         public Optional<Integer> validateValue(Integer integer) {
@@ -270,7 +271,7 @@ public final class OptionInstance<T> {
 
         public Codec<Integer> codec() {
             return ExtraCodecs.validate(Codec.INT, (integer) -> {
-                int i = this.maxSupplier.getAsInt() + 1;
+                int i = this.encodableMaxInclusive + 1;
                 return integer.compareTo(this.minInclusive) >= 0 && integer.compareTo(i) <= 0 ? DataResult.success(integer) : DataResult.error(() -> {
                     return "Value " + integer + " outside of range [" + this.minInclusive + ":" + i + "]";
                 }, (Object)integer);
@@ -291,6 +292,10 @@ public final class OptionInstance<T> {
 
         public IntSupplier maxSupplier() {
             return this.maxSupplier;
+        }
+
+        public int encodableMaxInclusive() {
+            return this.encodableMaxInclusive;
         }
     }
 

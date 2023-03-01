@@ -235,6 +235,7 @@ public class Options {
     private static final Component ACCESSIBILITY_TOOLTIP_DAMAGE_TILT_STRENGTH;
     private final OptionInstance<Double> damageTiltStrength;
     private final OptionInstance<Double> gamma;
+    private static final int MAX_GUI_SCALE_INCLUSIVE = 2147483646;
     private final OptionInstance<Integer> guiScale;
     private final OptionInstance<ParticleStatus> particles;
     private final OptionInstance<NarratorStatus> narrator;
@@ -962,7 +963,7 @@ public class Options {
         }, new OptionInstance.ClampingLazyMaxIntRange(0, () -> {
             Minecraft minecraft = Minecraft.getInstance();
             return !minecraft.isRunning() ? 2147483646 : minecraft.getWindow().calculateScale(0, minecraft.isEnforceUnicode());
-        }), 0, (integer) -> {
+        }, 2147483646), 0, (integer) -> {
         });
         this.particles = new OptionInstance("options.particles", OptionInstance.noTooltip(), OptionInstance.forOptionEnum(), new OptionInstance.Enum(Arrays.asList(ParticleStatus.values()), Codec.INT.xmap(ParticleStatus::byId, ParticleStatus::getId)), ParticleStatus.ALL, (particleStatus) -> {
         });

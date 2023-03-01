@@ -267,7 +267,7 @@ public class Strider extends Animal implements ItemSteerable, Saddleable {
     }
 
     protected float getRiddenSpeed(LivingEntity livingEntity) {
-        return super.getRiddenSpeed(livingEntity) * (this.isSuffocating() ? 0.35F : 0.55F) * this.steering.boostFactor();
+        return (float)(this.getAttributeValue(Attributes.MOVEMENT_SPEED) * (double)(this.isSuffocating() ? 0.35F : 0.55F) * (double)this.steering.boostFactor());
     }
 
     protected float nextStep() {

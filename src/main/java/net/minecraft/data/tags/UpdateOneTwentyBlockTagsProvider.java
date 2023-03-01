@@ -46,7 +46,7 @@ public class UpdateOneTwentyBlockTagsProvider extends IntrinsicHolderTagsProvide
         this.tag(BlockTags.SAPLINGS).add((Object)Blocks.CHERRY_SAPLING);
         this.tag(BlockTags.LOGS_THAT_BURN).addTag(BlockTags.CHERRY_LOGS);
         this.tag(BlockTags.OVERWORLD_NATURAL_LOGS).add((Object)Blocks.CHERRY_LOG);
-        this.tag(BlockTags.FLOWER_POTS).add((Object)Blocks.FLOWER_POT);
+        this.tag(BlockTags.FLOWER_POTS).add((Object)Blocks.POTTED_CHERRY_SAPLING);
         this.tag(BlockTags.WOODEN_PRESSURE_PLATES).add((Object)Blocks.CHERRY_PRESSURE_PLATE);
         this.tag(BlockTags.LEAVES).add((Object)Blocks.CHERRY_LEAVES);
         this.tag(BlockTags.WOODEN_TRAPDOORS).add((Object)Blocks.CHERRY_TRAPDOOR);
