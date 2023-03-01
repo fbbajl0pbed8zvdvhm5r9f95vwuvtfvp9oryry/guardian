@@ -137,8 +137,13 @@ public class InventoryScreen extends AbstractInventoryScreen<PlayerScreenHandler
     public static void drawEntity(
         MatrixStack matrices, int x, int y, int size, Quaternionf quaternionf, @Nullable Quaternionf quaternionf2, LivingEntity entity
     ) {
+        double d = 1000.0;
+        MatrixStack matrixStack = RenderSystem.getModelViewStack();
+        matrixStack.push();
+        matrixStack.translate(0.0, 0.0, 1000.0);
+        RenderSystem.applyModelViewMatrix();
         matrices.push();
-        matrices.translate(x, y, 50.0F);
+        matrices.translate(x, y, -950.0);
         matrices.multiplyPositionMatrix(new Matrix4f().scaling(size, size, -size));
         matrices.multiply(quaternionf);
         DiffuseLighting.method_34742();
@@ -155,6 +160,8 @@ public class InventoryScreen extends AbstractInventoryScreen<PlayerScreenHandler
         entityRenderDispatcher.setRenderShadows(true);
         matrices.pop();
         DiffuseLighting.enableGuiDepthLighting();
+        matrixStack.pop();
+        RenderSystem.applyModelViewMatrix();
     }
 
     @Override
