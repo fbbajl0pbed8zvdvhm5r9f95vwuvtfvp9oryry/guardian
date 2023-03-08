@@ -17,7 +17,6 @@ import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
 public class BanNoticeScreen {
-    public static final String URL_MODERATION = "https://aka.ms/mcjavamoderation";
     private static final Component TEMPORARY_BAN_TITLE;
     private static final Component PERMANENT_BAN_TITLE;
 

@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Transformation;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -22,6 +23,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.Display;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
+import org.joml.Quaternionfc;
 
 @Environment(EnvType.CLIENT)
 public abstract class DisplayRenderer<T extends Display> extends EntityRenderer<T> {
@@ -46,7 +48,9 @@ public abstract class DisplayRenderer<T extends Display> extends EntityRenderer<
         super.render(display, f, g, poseStack, multiBufferSource, k);
         poseStack.pushPose();
         poseStack.mulPose(this.calculateOrientation(display));
-        poseStack.mulPoseMatrix(display.transformation(h).getMatrix());
+        Transformation transformation = display.transformation(h);
+        poseStack.mulPoseMatrix(transformation.getMatrix());
+        poseStack.last().normal().rotate((Quaternionfc)transformation.getLeftRotation()).rotate((Quaternionfc)transformation.getRightRotation());
         this.renderInner(display, poseStack, multiBufferSource, k, h);
         poseStack.popPose();
     }

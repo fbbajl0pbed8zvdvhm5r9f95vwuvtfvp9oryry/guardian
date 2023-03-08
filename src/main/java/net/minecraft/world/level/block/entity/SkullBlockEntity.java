@@ -137,17 +137,34 @@ public class SkullBlockEntity extends BlockEntity {
                     Util.ifElse(optional, (gameProfilex) -> {
                         Property property = (Property)Iterables.getFirst(gameProfilex.getProperties().get("textures"), (Object)null);
                         if (property == null) {
-                            gameProfilex = sessionService.fillProfileProperties(gameProfilex, true);
+                            MinecraftSessionService minecraftSessionService = sessionService;
+                            if (minecraftSessionService == null) {
+                                return;
+                            }
+
+                            gameProfilex = minecraftSessionService.fillProfileProperties(gameProfilex, true);
                         }
 
-                        mainThreadExecutor.execute(() -> {
-                            profileCache.add(gameProfilex);
-                            consumer.accept(gameProfilex);
-                        });
+                        Executor executor = mainThreadExecutor;
+                        if (executor != null) {
+                            executor.execute(() -> {
+                                GameProfileCache gameProfileCache = profileCache;
+                                if (gameProfileCache != null) {
+                                    gameProfileCache.add(gameProfilex);
+                                    consumer.accept(gameProfilex);
+                                }
+
+                            });
+                        }
+
                     }, () -> {
-                        mainThreadExecutor.execute(() -> {
-                            consumer.accept(gameProfile);
-                        });
+                        Executor executor = mainThreadExecutor;
+                        if (executor != null) {
+                            executor.execute(() -> {
+                                consumer.accept(gameProfile);
+                            });
+                        }
+
                     });
                 });
             });

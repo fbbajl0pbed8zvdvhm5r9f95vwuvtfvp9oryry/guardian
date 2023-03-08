@@ -42,7 +42,6 @@ public class SocialInteractionsScreen extends Screen {
     private static final Component EMPTY_HIDDEN;
     private static final Component EMPTY_BLOCKED;
     private static final Component BLOCKING_HINT;
-    private static final String BLOCK_LINK = "https://aka.ms/javablocking";
     private static final int BG_BORDER_SIZE = 8;
     private static final int BG_WIDTH = 236;
     private static final int SEARCH_HEIGHT = 16;
