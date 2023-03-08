@@ -352,24 +352,24 @@ public class EditBox extends AbstractWidget implements Renderable {
 
     @Override
     public boolean mouseClicked(double d, double e, int i) {
-        if (!this.isVisible()) {
-            return false;
-        }
-
-        boolean bl = d >= this.getX() && d < this.getX() + this.width && e >= this.getY() && e < this.getY() + this.height;
-        if (this.canLoseFocus) {
-            this.setFocused(bl);
-        }
-
-        if (this.isFocused() && bl && i == 0) {
-            int j = Mth.floor(d) - this.getX();
-            if (this.bordered) {
-                j -= 4;
+        if (this.isVisible() && i == 0) {
+            boolean bl = d >= this.getX() && d < this.getX() + this.width && e >= this.getY() && e < this.getY() + this.height;
+            if (this.canLoseFocus) {
+                this.setFocused(bl);
             }
 
-            String string = this.font.plainSubstrByWidth(this.value.substring(this.displayPos), this.getInnerWidth());
-            this.moveCursorTo(this.font.plainSubstrByWidth(string, j).length() + this.displayPos);
-            return true;
+            if (this.isFocused() && bl && i == 0) {
+                int j = Mth.floor(d) - this.getX();
+                if (this.bordered) {
+                    j -= 4;
+                }
+
+                String string = this.font.plainSubstrByWidth(this.value.substring(this.displayPos), this.getInnerWidth());
+                this.moveCursorTo(this.font.plainSubstrByWidth(string, j).length() + this.displayPos);
+                return true;
+            } else {
+                return false;
+            }
         } else {
             return false;
         }

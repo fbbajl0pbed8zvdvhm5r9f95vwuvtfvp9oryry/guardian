@@ -230,6 +230,10 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
 
         @Override
         public boolean mouseClicked(double d, double e, int i) {
+            if (i != 0) {
+                return false;
+            }
+
             double f = d - this.parent.getRowLeft();
             double g = e - this.parent.getRowTop(this.parent.children().indexOf(this));
             if (this.showHoverOverlay() && f <= 32.0) {
