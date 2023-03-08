@@ -358,24 +358,24 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (!this.isVisible()) {
-            return false;
-        }
-
-        boolean bl = mouseX >= this.getX() && mouseX < this.getX() + this.width && mouseY >= this.getY() && mouseY < this.getY() + this.height;
-        if (this.focusUnlocked) {
-            this.method_25365(bl);
-        }
-
-        if (this.isFocused() && bl && button == 0) {
-            int i = MathHelper.floor(mouseX) - this.getX();
-            if (this.drawsBackground) {
-                i -= 4;
+        if (this.isVisible() && button == 0) {
+            boolean bl = mouseX >= this.getX() && mouseX < this.getX() + this.width && mouseY >= this.getY() && mouseY < this.getY() + this.height;
+            if (this.focusUnlocked) {
+                this.method_25365(bl);
             }
 
-            String string = this.textRenderer.trimToWidth(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
-            this.setCursor(this.textRenderer.trimToWidth(string, i).length() + this.firstCharacterIndex);
-            return true;
+            if (this.isFocused() && bl && button == 0) {
+                int i = MathHelper.floor(mouseX) - this.getX();
+                if (this.drawsBackground) {
+                    i -= 4;
+                }
+
+                String string = this.textRenderer.trimToWidth(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
+                this.setCursor(this.textRenderer.trimToWidth(string, i).length() + this.firstCharacterIndex);
+                return true;
+            } else {
+                return false;
+            }
         } else {
             return false;
         }
