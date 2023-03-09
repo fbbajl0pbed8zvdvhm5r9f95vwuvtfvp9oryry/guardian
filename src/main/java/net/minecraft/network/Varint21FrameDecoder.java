@@ -24,12 +24,12 @@ public class Varint21FrameDecoder extends ByteToMessageDecoder {
 
                 try {
                     int j = friendlyByteBuf.readVarInt();
-                    if (byteBuf.readableBytes() >= j) {
-                        list.add(byteBuf.readBytes(j));
+                    if (byteBuf.readableBytes() < j) {
+                        byteBuf.resetReaderIndex();
                         return;
                     }
 
-                    byteBuf.resetReaderIndex();
+                    list.add(byteBuf.readBytes(j));
                 } finally {
                     friendlyByteBuf.release();
                 }

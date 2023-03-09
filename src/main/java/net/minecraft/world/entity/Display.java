@@ -48,9 +48,9 @@ import org.slf4j.Logger;
 
 public abstract class Display extends Entity {
     static final Logger LOGGER = LogUtils.getLogger();
-    private static final long NO_LAST_UPDATE = -1000L;
+    private static final float INITIAL_UPDATE_PROGRESS = Float.POSITIVE_INFINITY;
     public static final int NO_BRIGHTNESS_OVERRIDE = -1;
-    private static final EntityDataAccessor<Long> DATA_INTERPOLATION_START_TICKS_ID;
+    private static final EntityDataAccessor<Integer> DATA_INTERPOLATION_START_DELTA_TICKS_ID;
     private static final EntityDataAccessor<Integer> DATA_INTERPOLATION_DURATION_ID;
     private static final EntityDataAccessor<Vector3f> DATA_TRANSLATION_ID;
     private static final EntityDataAccessor<Vector3f> DATA_SCALE_ID;
@@ -68,7 +68,7 @@ public abstract class Display extends Entity {
     private static final float INITIAL_SHADOW_STRENGTH = 1.0F;
     private static final int NO_GLOW_COLOR_OVERRIDE = -1;
     public static final String TAG_INTERPOLATION_DURATION = "interpolation_duration";
-    public static final String TAG_INTERPOLATION_START = "interpolation_start";
+    public static final String TAG_START_INTERPOLATION = "start_interpolation";
     public static final String TAG_TRANSFORMATION = "transformation";
     public static final String TAG_BILLBOARD = "billboard";
     public static final String TAG_BRIGHTNESS = "brightness";
@@ -90,6 +90,8 @@ public abstract class Display extends Entity {
     private long interpolationStartClientTick;
     private float lastProgress;
     private AABB cullingBoundingBox;
+    private boolean updateInterpolators;
+    private boolean updateTime;
 
     public Display(EntityType<?> entityType, Level level) {
         super(entityType, level);
@@ -113,7 +115,12 @@ public abstract class Display extends Entity {
         }
 
         if (bl) {
-            this.interpolators.updateValues(this.lastProgress, this.entityData);
+            boolean bl2 = this.tickCount <= 0;
+            if (bl2) {
+                this.interpolators.updateValues(Float.POSITIVE_INFINITY, this.entityData);
+            } else {
+                this.updateInterpolators = true;
+            }
         }
 
     }
@@ -124,9 +131,8 @@ public abstract class Display extends Entity {
             this.updateCulling();
         }
 
-        if (DATA_INTERPOLATION_START_TICKS_ID.equals(entityDataAccessor)) {
-            long l = (Long)this.entityData.get(DATA_INTERPOLATION_START_TICKS_ID) - this.level.getGameTime();
-            this.interpolationStartClientTick = (long)this.tickCount + l;
+        if (DATA_INTERPOLATION_START_DELTA_TICKS_ID.equals(entityDataAccessor)) {
+            this.updateTime = true;
         }
 
     }
@@ -145,10 +151,23 @@ public abstract class Display extends Entity {
             this.stopRiding();
         }
 
+        if (this.level.isClientSide) {
+            if (this.updateTime) {
+                this.updateTime = false;
+                int i = this.getInterpolationDelay();
+                this.interpolationStartClientTick = (long)(this.tickCount + i);
+            }
+
+            if (this.updateInterpolators) {
+                this.updateInterpolators = false;
+                this.interpolators.updateValues(this.lastProgress, this.entityData);
+            }
+        }
+
     }
 
     protected void defineSynchedData() {
-        this.entityData.define(DATA_INTERPOLATION_START_TICKS_ID, -1000L);
+        this.entityData.define(DATA_INTERPOLATION_START_DELTA_TICKS_ID, 0);
         this.entityData.define(DATA_INTERPOLATION_DURATION_ID, 0);
         this.entityData.define(DATA_TRANSLATION_ID, new Vector3f());
         this.entityData.define(DATA_SCALE_ID, new Vector3f(1.0F, 1.0F, 1.0F));
@@ -176,19 +195,15 @@ public abstract class Display extends Entity {
             });
         }
 
+        int j;
         if (compoundTag.contains("interpolation_duration", 99)) {
-            int i = compoundTag.getInt("interpolation_duration");
-            this.setInterpolationDuration(i);
+            j = compoundTag.getInt("interpolation_duration");
+            this.setInterpolationDuration(j);
         }
 
-        if (compoundTag.contains("interpolation_start", 99)) {
-            long l = compoundTag.getLong("interpolation_start");
-            if (l < 0L) {
-                long m = -l - 1L;
-                this.setInterpolationStartTick(this.level.getGameTime() + m);
-            } else {
-                this.setInterpolationStartTick(l);
-            }
+        if (compoundTag.contains("start_interpolation", 99)) {
+            j = compoundTag.getInt("start_interpolation");
+            this.setInterpolationDelay(j);
         }
 
         if (compoundTag.contains("billboard", 8)) {
@@ -257,7 +272,6 @@ public abstract class Display extends Entity {
         compoundTag.putFloat("shadow_strength", this.getShadowStrength());
         compoundTag.putFloat("width", this.getWidth());
         compoundTag.putFloat("height", this.getHeight());
-        compoundTag.putLong("interpolation_start", this.getInterpolationStartTick());
         compoundTag.putInt("glow_color_override", this.getGlowColorOverride());
         Brightness brightness = this.getBrightnessOverride();
         if (brightness != null) {
@@ -296,12 +310,12 @@ public abstract class Display extends Entity {
         return (Integer)this.entityData.get(DATA_INTERPOLATION_DURATION_ID);
     }
 
-    private void setInterpolationStartTick(long l) {
-        this.entityData.set(DATA_INTERPOLATION_START_TICKS_ID, l);
+    private void setInterpolationDelay(int i) {
+        this.entityData.set(DATA_INTERPOLATION_START_DELTA_TICKS_ID, i, true);
     }
 
-    private long getInterpolationStartTick() {
-        return (Long)this.entityData.get(DATA_INTERPOLATION_START_TICKS_ID);
+    private int getInterpolationDelay() {
+        return (Integer)this.entityData.get(DATA_INTERPOLATION_START_DELTA_TICKS_ID);
     }
 
     private void setBillboardConstraints(BillboardConstraints billboardConstraints) {
@@ -440,7 +454,7 @@ public abstract class Display extends Entity {
     }
 
     static {
-        DATA_INTERPOLATION_START_TICKS_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.LONG);
+        DATA_INTERPOLATION_START_DELTA_TICKS_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.INT);
         DATA_INTERPOLATION_DURATION_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.INT);
         DATA_TRANSLATION_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.VECTOR3);
         DATA_SCALE_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.VECTOR3);
@@ -467,9 +481,8 @@ public abstract class Display extends Entity {
             return !((double)f >= 1.0) && this.lastValue != null ? this.interpolate(f, this.lastValue, this.currentValue) : this.currentValue;
         }
 
-        public void updateValue(float f, T object) {
-            this.lastValue = this.get(f);
-            this.currentValue = object;
+        protected T getGeneric(float f) {
+            return this.get(f);
         }
     }
 
@@ -486,9 +499,8 @@ public abstract class Display extends Entity {
             return !((double)f >= 1.0) && this.lastValue != null ? this.interpolate(f, (Float)this.lastValue, (Float)this.currentValue) : (Float)this.currentValue;
         }
 
-        public void updateValue(float f, Float float_) {
-            this.lastValue = this.get(f);
-            this.currentValue = float_;
+        protected Float getGeneric(float f) {
+            return this.get(f);
         }
     }
 
@@ -543,7 +555,15 @@ public abstract class Display extends Entity {
             this.currentValue = object;
         }
 
-        public abstract void updateValue(float var1, T var2);
+        protected abstract T getGeneric(float var1);
+
+        public void updateValue(float f, T object) {
+            if (f != Float.POSITIVE_INFINITY) {
+                this.lastValue = this.getGeneric(f);
+            }
+
+            this.currentValue = object;
+        }
     }
 
     public static enum BillboardConstraints implements StringRepresentable {
@@ -594,9 +614,8 @@ public abstract class Display extends Entity {
             return !((double)f >= 1.0) && this.lastValue != null ? this.interpolate(f, (Integer)this.lastValue, (Integer)this.currentValue) : (Integer)this.currentValue;
         }
 
-        public void updateValue(float f, Integer integer) {
-            this.lastValue = this.get(f);
-            this.currentValue = integer;
+        protected Integer getGeneric(float f) {
+            return this.get(f);
         }
     }
 
