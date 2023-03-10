@@ -27,11 +27,7 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
         boolean bl = true;
 
         try {
-            try {
-                if (byteBuf.readUnsignedByte() != 254) {
-                    return;
-                }
-
+            if (byteBuf.readUnsignedByte() == 254) {
                 InetSocketAddress inetSocketAddress = (InetSocketAddress)channelHandlerContext.channel().remoteAddress();
                 MinecraftServer minecraftServer = this.serverConnectionListener.getServer();
                 int i = byteBuf.readableBytes();
@@ -77,9 +73,10 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
 
                 byteBuf.release();
                 bl = false;
-            } catch (RuntimeException var21) {
+                return;
             }
-
+        } catch (RuntimeException var21) {
+            return;
         } finally {
             if (bl) {
                 byteBuf.resetReaderIndex();
@@ -88,6 +85,7 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
             }
 
         }
+
     }
 
     private void sendFlushAndClose(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf) {
