@@ -341,7 +341,8 @@ public class Guardian extends Monster {
             return false;
         }
 
-        if (!damageSource.is(DamageTypeTags.AVOIDS_GUARDIAN_THORNS)
+        if (!this.isMoving()
+            && !damageSource.is(DamageTypeTags.AVOIDS_GUARDIAN_THORNS)
             && !damageSource.is(DamageTypes.THORNS)
             && damageSource.getDirectEntity() instanceof LivingEntity livingEntity) {
             livingEntity.hurt(this.damageSources().thorns(this), 2.0F);
