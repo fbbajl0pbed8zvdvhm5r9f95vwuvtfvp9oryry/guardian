@@ -925,7 +925,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
             this.profiler.push(() -> serverWorld + " " + serverWorld.getRegistryKey().getValue());
             if (this.ticks % 20 == 0) {
                 this.profiler.push("timeSync");
-                this.method_49750(serverWorld);
+                this.sendTimeUpdatePackets(serverWorld);
                 this.profiler.pop();
             }
 
@@ -960,21 +960,19 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
         this.profiler.pop();
     }
 
-    private void method_49750(ServerWorld serverWorld) {
+    private void sendTimeUpdatePackets(ServerWorld world) {
         this.playerManager
             .sendToDimension(
-                new WorldTimeUpdateS2CPacket(
-                    serverWorld.getTime(), serverWorld.getTimeOfDay(), serverWorld.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE)
-                ),
-                serverWorld.getRegistryKey()
+                new WorldTimeUpdateS2CPacket(world.getTime(), world.getTimeOfDay(), world.getGameRules().getBoolean(GameRules.DO_DAYLIGHT_CYCLE)),
+                world.getRegistryKey()
             );
     }
 
-    public void method_49749() {
+    public void sendTimeUpdatePackets() {
         this.profiler.push("timeSync");
 
         for (ServerWorld serverWorld : this.getWorlds()) {
-            this.method_49750(serverWorld);
+            this.sendTimeUpdatePackets(serverWorld);
         }
 
         this.profiler.pop();

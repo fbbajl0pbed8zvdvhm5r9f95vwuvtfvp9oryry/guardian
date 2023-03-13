@@ -336,7 +336,10 @@ public class GuardianEntity extends HostileEntity {
             return false;
         }
 
-        if (!source.isIn(DamageTypeTags.AVOIDS_GUARDIAN_THORNS) && !source.isOf(DamageTypes.THORNS) && source.getSource() instanceof LivingEntity livingEntity) {
+        if (!this.areSpikesRetracted()
+            && !source.isIn(DamageTypeTags.AVOIDS_GUARDIAN_THORNS)
+            && !source.isOf(DamageTypes.THORNS)
+            && source.getSource() instanceof LivingEntity livingEntity) {
             livingEntity.damage(this.getDamageSources().thorns(this), 2.0F);
         }
 
