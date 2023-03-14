@@ -244,7 +244,7 @@ public class TestCommand {
     private static int createNewStructure(CommandSourceStack source, String structureName, int x, int y, int z) {
         if (x <= 48 && y <= 48 && z <= 48) {
             ServerLevel serverLevel = source.getLevel();
-            BlockPos blockPos = new BlockPos(source.getPosition());
+            BlockPos blockPos = BlockPos.containing(source.getPosition());
             BlockPos blockPos2 = new BlockPos(
                 blockPos.getX(), source.getLevel().getHeightmapPos(Heightmap.Types.WORLD_SURFACE, blockPos).getY(), blockPos.getZ() + 3
             );
@@ -298,7 +298,7 @@ public class TestCommand {
     }
 
     private static int runNearbyTest(CommandSourceStack source) {
-        BlockPos blockPos = new BlockPos(source.getPosition());
+        BlockPos blockPos = BlockPos.containing(source.getPosition());
         ServerLevel serverLevel = source.getLevel();
         BlockPos blockPos2 = StructureUtils.findNearestStructureBlock(blockPos, 15, serverLevel);
         if (blockPos2 == null) {
@@ -312,7 +312,7 @@ public class TestCommand {
     }
 
     private static int runAllNearbyTests(CommandSourceStack source) {
-        BlockPos blockPos = new BlockPos(source.getPosition());
+        BlockPos blockPos = BlockPos.containing(source.getPosition());
         ServerLevel serverLevel = source.getLevel();
         Collection<BlockPos> collection = StructureUtils.findStructureBlocks(blockPos, 200, serverLevel);
         if (collection.isEmpty()) {
@@ -339,7 +339,7 @@ public class TestCommand {
 
         runTestPreparation(testFunction, serverLevel);
         AABB aABB = StructureUtils.getStructureBounds(structureBlockEntity);
-        BlockPos blockPos = new BlockPos(aABB.minX, aABB.minY, aABB.minZ);
+        BlockPos blockPos = BlockPos.containing(aABB.minX, aABB.minY, aABB.minZ);
         GameTestRunner.runTest(gameTestInfo, blockPos, GameTestTicker.SINGLETON);
     }
 
@@ -361,9 +361,9 @@ public class TestCommand {
     private static int clearAllTests(CommandSourceStack source, int radius) {
         ServerLevel serverLevel = source.getLevel();
         GameTestRunner.clearMarkers(serverLevel);
-        BlockPos blockPos = new BlockPos(
+        BlockPos blockPos = BlockPos.containing(
             source.getPosition().x,
-            source.getLevel().getHeightmapPos(Heightmap.Types.WORLD_SURFACE, new BlockPos(source.getPosition())).getY(),
+            source.getLevel().getHeightmapPos(Heightmap.Types.WORLD_SURFACE, BlockPos.containing(source.getPosition())).getY(),
             source.getPosition().z
         );
         GameTestRunner.clearAllTests(serverLevel, blockPos, GameTestTicker.SINGLETON, Mth.clamp(radius, 0, 1024));
@@ -372,7 +372,7 @@ public class TestCommand {
 
     private static int runTest(CommandSourceStack source, TestFunction function, int rotationSteps) {
         ServerLevel serverLevel = source.getLevel();
-        BlockPos blockPos = new BlockPos(source.getPosition());
+        BlockPos blockPos = BlockPos.containing(source.getPosition());
         int i = source.getLevel().getHeightmapPos(Heightmap.Types.WORLD_SURFACE, blockPos).getY();
         BlockPos blockPos2 = new BlockPos(blockPos.getX(), i, blockPos.getZ() + 3);
         GameTestRunner.clearMarkers(serverLevel);
@@ -428,7 +428,7 @@ public class TestCommand {
     }
 
     private static void runTests(CommandSourceStack source, Collection<TestFunction> collection, int rotationSteps, int testsPerRow) {
-        BlockPos blockPos = new BlockPos(source.getPosition());
+        BlockPos blockPos = BlockPos.containing(source.getPosition());
         BlockPos blockPos2 = new BlockPos(
             blockPos.getX(), source.getLevel().getHeightmapPos(Heightmap.Types.WORLD_SURFACE, blockPos).getY(), blockPos.getZ() + 3
         );
@@ -445,7 +445,7 @@ public class TestCommand {
     }
 
     private static int exportNearestTestStructure(CommandSourceStack source) {
-        BlockPos blockPos = new BlockPos(source.getPosition());
+        BlockPos blockPos = BlockPos.containing(source.getPosition());
         ServerLevel serverLevel = source.getLevel();
         BlockPos blockPos2 = StructureUtils.findNearestStructureBlock(blockPos, 15, serverLevel);
         if (blockPos2 == null) {

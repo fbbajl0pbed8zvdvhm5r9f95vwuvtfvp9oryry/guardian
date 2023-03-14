@@ -12,7 +12,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.valueproviders.UniformInt;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.Brain;
@@ -74,12 +73,12 @@ public class RamTarget extends Behavior<Goat> {
         Brain<?> brain = owner.getBrain();
         if (!list.isEmpty()) {
             LivingEntity livingEntity = list.get(0);
-            livingEntity.hurt(DamageSource.mobAttack(owner).setNoAggro(), (float)owner.getAttributeValue(Attributes.ATTACK_DAMAGE));
+            livingEntity.hurt(level.damageSources().noAggroMobAttack(owner), (float)owner.getAttributeValue(Attributes.ATTACK_DAMAGE));
             int i = owner.hasEffect(MobEffects.MOVEMENT_SPEED) ? owner.getEffect(MobEffects.MOVEMENT_SPEED).getAmplifier() + 1 : 0;
             int j = owner.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) ? owner.getEffect(MobEffects.MOVEMENT_SLOWDOWN).getAmplifier() + 1 : 0;
             float f = 0.25F * (i - j);
             float g = Mth.clamp(owner.getSpeed() * 1.65F, 0.2F, 3.0F) + f;
-            float h = livingEntity.isDamageSourceBlocked(DamageSource.mobAttack(owner)) ? 0.5F : 1.0F;
+            float h = livingEntity.isDamageSourceBlocked(level.damageSources().mobAttack(owner)) ? 0.5F : 1.0F;
             livingEntity.knockback(h * g * this.getKnockbackForce.applyAsDouble(owner), this.ramDirection.x(), this.ramDirection.z());
             this.finishRam(level, owner);
             level.playSound(null, owner, this.getImpactSound.apply(owner), SoundSource.NEUTRAL, 1.0F, 1.0F);
@@ -103,7 +102,7 @@ public class RamTarget extends Behavior<Goat> {
 
     private boolean hasRammedHornBreakingBlock(ServerLevel level, Goat owner) {
         Vec3 vec3 = owner.getDeltaMovement().multiply(1.0, 0.0, 1.0).normalize();
-        BlockPos blockPos = new BlockPos(owner.position().add(vec3));
+        BlockPos blockPos = BlockPos.containing(owner.position().add(vec3));
         return level.getBlockState(blockPos).is(BlockTags.SNAPS_GOAT_HORN) || level.getBlockState(blockPos.above()).is(BlockTags.SNAPS_GOAT_HORN);
     }
 

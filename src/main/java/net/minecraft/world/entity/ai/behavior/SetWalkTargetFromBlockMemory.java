@@ -30,7 +30,7 @@ public class SetWalkTargetFromBlockMemory {
                             int l = 0;
                             int m = 1000;
 
-                            while (vec3 == null || new BlockPos(vec3).distManhattan(villager.blockPosition()) > tooFarDistance) {
+                            while (vec3 == null || BlockPos.containing(vec3).distManhattan(villager.blockPosition()) > tooFarDistance) {
                                 vec3 = DefaultRandomPos.getPosTowards(villager, 15, 7, Vec3.atBottomCenterOf(globalPos.pos()), (float) (Math.PI / 2));
                                 if (++l == 1000) {
                                     villager.releasePoi(blockTargetMemory);

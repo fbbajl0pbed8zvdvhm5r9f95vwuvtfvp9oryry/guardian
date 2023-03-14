@@ -23,6 +23,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -120,7 +121,7 @@ public class ShulkerBullet extends Projectile {
             blockPos = this.blockPosition().below();
         } else {
             d = this.finalTarget.getBbHeight() * 0.5;
-            blockPos = new BlockPos(this.finalTarget.getX(), this.finalTarget.getY() + d, this.finalTarget.getZ());
+            blockPos = BlockPos.containing(this.finalTarget.getX(), this.finalTarget.getY() + d, this.finalTarget.getZ());
         }
 
         double e = blockPos.getX() + 0.5;
@@ -295,11 +296,11 @@ public class ShulkerBullet extends Projectile {
         Entity entity = result.getEntity();
         Entity entity2 = this.getOwner();
         LivingEntity livingEntity = entity2 instanceof LivingEntity ? (LivingEntity)entity2 : null;
-        boolean bl = entity.hurt(DamageSource.indirectMobAttack(this, livingEntity).setProjectile(), 4.0F);
+        boolean bl = entity.hurt(this.damageSources().mobProjectile(this, livingEntity), 4.0F);
         if (bl) {
             this.doEnchantDamageEffects(livingEntity, entity);
-            if (entity instanceof LivingEntity) {
-                ((LivingEntity)entity).addEffect(new MobEffectInstance(MobEffects.LEVITATION, 200), MoreObjects.firstNonNull(entity2, this));
+            if (entity instanceof LivingEntity livingEntity2) {
+                livingEntity2.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 200), MoreObjects.firstNonNull(entity2, this));
             }
         }
     }
@@ -311,13 +312,18 @@ public class ShulkerBullet extends Projectile {
         this.playSound(SoundEvents.SHULKER_BULLET_HIT, 1.0F, 1.0F);
     }
 
+    private void destroy() {
+        this.discard();
+        this.level.gameEvent(GameEvent.ENTITY_DAMAGE, this.position(), GameEvent.Context.of(this));
+    }
+
     /**
      * Called when this EntityFireball hits a block or entity.
      */
     @Override
     protected void onHit(HitResult result) {
         super.onHit(result);
-        this.discard();
+        this.destroy();
     }
 
     /**
@@ -336,7 +342,7 @@ public class ShulkerBullet extends Projectile {
         if (!this.level.isClientSide) {
             this.playSound(SoundEvents.SHULKER_BULLET_HURT, 1.0F, 1.0F);
             ((ServerLevel)this.level).sendParticles(ParticleTypes.CRIT, this.getX(), this.getY(), this.getZ(), 15, 0.2, 0.2, 0.2, 0.0);
-            this.discard();
+            this.destroy();
         }
 
         return true;

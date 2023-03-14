@@ -8,7 +8,6 @@ import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.PendingInvite;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.gui.RowButton;
-import com.mojang.realmsclient.util.RealmsTextureManager;
 import com.mojang.realmsclient.util.RealmsUtil;
 import java.util.Arrays;
 import java.util.List;
@@ -19,7 +18,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
-import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -168,7 +166,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             int i = mouseX + 12;
             int j = mouseY - 12;
             int k = this.font.width(toolTip);
-            this.fillGradient(poseStack, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
+            fillGradient(poseStack, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
             this.font.drawShadow(poseStack, toolTip, i, j, 16777215);
         }
     }
@@ -211,10 +209,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             RealmsPendingInvitesScreen.this.font.draw(poseStack, pendingInvite.worldOwnerName, x + 38, y + 12, 7105644);
             RealmsPendingInvitesScreen.this.font.draw(poseStack, RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date), x + 38, y + 24, 7105644);
             RowButton.drawButtonsInRow(poseStack, this.rowButtons, RealmsPendingInvitesScreen.this.pendingInvitationSelectionList, x, y, i, j);
-            RealmsTextureManager.withBoundFace(pendingInvite.worldOwnerUuid, () -> {
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-                PlayerFaceRenderer.draw(poseStack, x, y, 32);
-            });
+            RealmsUtil.renderPlayerFace(poseStack, x, y, 32, pendingInvite.worldOwnerUuid);
         }
 
         @Override
@@ -236,7 +231,6 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             @Override
             protected void draw(PoseStack poseStack, int x, int y, boolean showTooltip) {
                 RenderSystem.setShaderTexture(0, RealmsPendingInvitesScreen.ACCEPT_ICON_LOCATION);
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 float f = showTooltip ? 19.0F : 0.0F;
                 GuiComponent.blit(poseStack, x, y, f, 0.0F, 18, 18, 37, 18);
                 if (showTooltip) {
@@ -259,7 +253,6 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             @Override
             protected void draw(PoseStack poseStack, int x, int y, boolean showTooltip) {
                 RenderSystem.setShaderTexture(0, RealmsPendingInvitesScreen.REJECT_ICON_LOCATION);
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 float f = showTooltip ? 19.0F : 0.0F;
                 GuiComponent.blit(poseStack, x, y, f, 0.0F, 18, 18, 37, 18);
                 if (showTooltip) {
@@ -292,11 +285,6 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         @Override
         public int getRowWidth() {
             return 260;
-        }
-
-        @Override
-        public boolean isFocused() {
-            return RealmsPendingInvitesScreen.this.getFocused() == this;
         }
 
         @Override

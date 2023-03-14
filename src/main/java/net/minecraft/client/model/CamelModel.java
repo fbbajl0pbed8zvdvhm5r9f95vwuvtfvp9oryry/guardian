@@ -17,9 +17,10 @@ import net.minecraft.world.entity.animal.camel.Camel;
 
 @Environment(EnvType.CLIENT)
 public class CamelModel<T extends Camel> extends HierarchicalModel<T> {
-    private static final float WALK_ANIMATION_SPEED_FACTOR = 400.0F;
-    private static final float MIN_WALK_ANIMATION_SPEED = 0.3F;
     private static final float MAX_WALK_ANIMATION_SPEED = 2.0F;
+    private static final float WALK_ANIMATION_SCALE_FACTOR = 2.5F;
+    private static final float BABY_SCALE = 0.45F;
+    private static final float BABY_Y_OFFSET = 29.35F;
     private static final String SADDLE = "saddle";
     private static final String BRIDLE = "bridle";
     private static final String REINS = "reins";
@@ -126,9 +127,7 @@ public class CamelModel<T extends Camel> extends HierarchicalModel<T> {
         this.root().getAllParts().forEach(ModelPart::resetPose);
         this.applyHeadRotation(entity, netHeadYaw, headPitch, ageInTicks);
         this.toggleInvisibleParts(entity);
-        float f = (float)entity.getDeltaMovement().horizontalDistanceSqr();
-        float g = Mth.clamp(f * 400.0F, 0.3F, 2.0F);
-        this.animate(entity.walkAnimationState, CamelAnimation.CAMEL_WALK, ageInTicks, g);
+        this.animateWalk(CamelAnimation.CAMEL_WALK, limbSwing, limbSwingAmount, 2.0F, 2.5F);
         this.animate(entity.sitAnimationState, CamelAnimation.CAMEL_SIT, ageInTicks, 1.0F);
         this.animate(entity.sitPoseAnimationState, CamelAnimation.CAMEL_SIT_POSE, ageInTicks, 1.0F);
         this.animate(entity.sitUpAnimationState, CamelAnimation.CAMEL_STANDUP, ageInTicks, 1.0F);
@@ -165,11 +164,9 @@ public class CamelModel<T extends Camel> extends HierarchicalModel<T> {
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
         if (this.young) {
-            float f = 2.0F;
-            float g = 1.1F;
             poseStack.pushPose();
-            poseStack.scale(0.45454544F, 0.41322312F, 0.45454544F);
-            poseStack.translate(0.0F, 2.0625F, 0.0F);
+            poseStack.scale(0.45F, 0.45F, 0.45F);
+            poseStack.translate(0.0F, 1.834375F, 0.0F);
             this.root().render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
             poseStack.popPose();
         } else {

@@ -99,7 +99,7 @@ public class Button extends AbstractButton {
 
     @Environment(EnvType.CLIENT)
     public interface CreateNarration {
-        MutableComponent createNarrationMessage(Supplier<MutableComponent> supplier);
+        MutableComponent createNarrationMessage(Supplier<MutableComponent> messageSupplier);
     }
 
     @Environment(EnvType.CLIENT)

@@ -180,7 +180,7 @@ public class Dolphin extends WaterAnimal {
 
     @Override
     public boolean doHurtTarget(Entity entity) {
-        boolean bl = entity.hurt(DamageSource.mobAttack(this), (int)this.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        boolean bl = entity.hurt(this.damageSources().mobAttack(this), (int)this.getAttributeValue(Attributes.ATTACK_DAMAGE));
         if (bl) {
             this.doEnchantDamageEffects(this, entity);
             this.playSound(SoundEvents.DOLPHIN_ATTACK, 1.0F, 1.0F);
@@ -259,7 +259,7 @@ public class Dolphin extends WaterAnimal {
             } else {
                 this.setMoisntessLevel(this.getMoistnessLevel() - 1);
                 if (this.getMoistnessLevel() <= 0) {
-                    this.hurt(DamageSource.DRY_OUT, 1.0F);
+                    this.hurt(this.damageSources().dryOut(), 1.0F);
                 }
 
                 if (this.onGround) {
@@ -407,7 +407,7 @@ public class Dolphin extends WaterAnimal {
         @Override
         public boolean canContinueToUse() {
             BlockPos blockPos = this.dolphin.getTreasurePos();
-            return !new BlockPos(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).closerToCenterThan(this.dolphin.position(), 4.0)
+            return !BlockPos.containing(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).closerToCenterThan(this.dolphin.position(), 4.0)
                 && !this.stuck
                 && this.dolphin.getAirSupply() >= 100;
         }
@@ -437,7 +437,7 @@ public class Dolphin extends WaterAnimal {
         @Override
         public void stop() {
             BlockPos blockPos = this.dolphin.getTreasurePos();
-            if (new BlockPos(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).closerToCenterThan(this.dolphin.position(), 4.0) || this.stuck) {
+            if (BlockPos.containing(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).closerToCenterThan(this.dolphin.position(), 4.0) || this.stuck) {
                 this.dolphin.setGotFish(false);
             }
         }
@@ -456,7 +456,7 @@ public class Dolphin extends WaterAnimal {
                 }
 
                 if (vec32 != null) {
-                    BlockPos blockPos = new BlockPos(vec32);
+                    BlockPos blockPos = BlockPos.containing(vec32);
                     if (!level.getFluidState(blockPos).is(FluidTags.WATER)
                         || !level.getBlockState(blockPos).isPathfindable(level, blockPos, PathComputationType.WATER)) {
                         vec32 = DefaultRandomPos.getPosTowards(this.dolphin, 8, 5, vec3, (float) (Math.PI / 2));

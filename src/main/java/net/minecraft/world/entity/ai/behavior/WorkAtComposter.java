@@ -35,7 +35,7 @@ public class WorkAtComposter extends WorkAtPoi {
     private void compostItems(ServerLevel level, Villager villager, GlobalPos global, BlockState state) {
         BlockPos blockPos = global.pos();
         if (state.getValue(ComposterBlock.LEVEL) == 8) {
-            state = ComposterBlock.extractProduce(state, level, blockPos);
+            state = ComposterBlock.extractProduce(villager, state, level, blockPos);
         }
 
         int i = 20;
@@ -57,7 +57,7 @@ public class WorkAtComposter extends WorkAtPoi {
                     i -= p;
 
                     for (int q = 0; q < p; q++) {
-                        blockState = ComposterBlock.insertItem(blockState, level, itemStack, blockPos);
+                        blockState = ComposterBlock.insertItem(villager, blockState, level, itemStack, blockPos);
                         if (blockState.getValue(ComposterBlock.LEVEL) == 7) {
                             this.spawnComposterFillEffects(level, state, blockPos, blockState);
                             return;

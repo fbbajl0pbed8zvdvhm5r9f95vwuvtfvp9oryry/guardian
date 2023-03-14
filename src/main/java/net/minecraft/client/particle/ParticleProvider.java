@@ -10,5 +10,11 @@ import net.minecraft.core.particles.ParticleOptions;
 public interface ParticleProvider<T extends ParticleOptions> {
     @Nullable
     Particle createParticle(T type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed);
+
+    @Environment(EnvType.CLIENT)
+    interface Sprite<T extends ParticleOptions> {
+        @Nullable
+        TextureSheetParticle createParticle(T type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed);
+    }
 }
 

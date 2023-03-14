@@ -8,7 +8,6 @@ import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Transformation;
 import java.util.List;
 import java.util.function.Function;
 import javax.annotation.Nullable;
@@ -101,14 +100,14 @@ public class Font {
         }
 
         MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-        int i = this.drawInBatch(text, x, y, color, dropShadow, matrix, bufferSource, false, 0, 15728880, transparent);
+        int i = this.drawInBatch(text, x, y, color, dropShadow, matrix, bufferSource, Font.DisplayMode.NORMAL, 0, 15728880, transparent);
         bufferSource.endBatch();
         return i;
     }
 
     private int drawInternal(FormattedCharSequence text, float x, float y, int color, Matrix4f matrix, boolean dropShadow) {
         MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-        int i = this.drawInBatch(text, x, y, color, dropShadow, matrix, bufferSource, false, 0, 15728880);
+        int i = this.drawInBatch(text, x, y, color, dropShadow, matrix, bufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
         bufferSource.endBatch();
         return i;
     }
@@ -120,12 +119,12 @@ public class Font {
         int color,
         boolean dropShadow,
         Matrix4f matrix,
-        MultiBufferSource bufferSource,
-        boolean transparent,
+        MultiBufferSource buffer,
+        Font.DisplayMode displayMode,
         int backgroundColor,
         int packedLightCoords
     ) {
-        return this.drawInBatch(text, x, y, color, dropShadow, matrix, bufferSource, transparent, backgroundColor, packedLightCoords, this.isBidirectional());
+        return this.drawInBatch(text, x, y, color, dropShadow, matrix, buffer, displayMode, backgroundColor, packedLightCoords, this.isBidirectional());
     }
 
     public int drawInBatch(
@@ -135,13 +134,13 @@ public class Font {
         int color,
         boolean dropShadow,
         Matrix4f matrix,
-        MultiBufferSource bufferSource,
-        boolean transparent,
+        MultiBufferSource buffer,
+        Font.DisplayMode displayMode,
         int backgroundColor,
         int packedLightCoords,
         boolean bidirectional
     ) {
-        return this.drawInternal(text, x, y, color, dropShadow, matrix, bufferSource, transparent, backgroundColor, packedLightCoords, bidirectional);
+        return this.drawInternal(text, x, y, color, dropShadow, matrix, buffer, displayMode, backgroundColor, packedLightCoords, bidirectional);
     }
 
     public int drawInBatch(
@@ -151,12 +150,12 @@ public class Font {
         int color,
         boolean dropShadow,
         Matrix4f matrix,
-        MultiBufferSource bufferSource,
-        boolean transparent,
+        MultiBufferSource buffer,
+        Font.DisplayMode displayMode,
         int backgroundColor,
         int packedLightCoords
     ) {
-        return this.drawInBatch(text.getVisualOrderText(), x, y, color, dropShadow, matrix, bufferSource, transparent, backgroundColor, packedLightCoords);
+        return this.drawInBatch(text.getVisualOrderText(), x, y, color, dropShadow, matrix, buffer, displayMode, backgroundColor, packedLightCoords);
     }
 
     public int drawInBatch(
@@ -166,12 +165,12 @@ public class Font {
         int color,
         boolean dropShadow,
         Matrix4f matrix,
-        MultiBufferSource bufferSource,
-        boolean transparent,
+        MultiBufferSource buffer,
+        Font.DisplayMode displayMode,
         int backgroundColor,
         int packedLightCoords
     ) {
-        return this.drawInternal(text, x, y, color, dropShadow, matrix, bufferSource, transparent, backgroundColor, packedLightCoords);
+        return this.drawInternal(text, x, y, color, dropShadow, matrix, buffer, displayMode, backgroundColor, packedLightCoords);
     }
 
     public void drawInBatch8xOutline(
@@ -219,24 +218,24 @@ public class Font {
         int color,
         boolean dropShadow,
         Matrix4f matrix,
-        MultiBufferSource bufferSource,
-        boolean transparent,
+        MultiBufferSource buffer,
+        Font.DisplayMode displayMode,
         int backgroundColor,
         int packedLightCoords,
-        boolean bidrectional
+        boolean bidirectional
     ) {
-        if (bidrectional) {
+        if (bidirectional) {
             text = this.bidirectionalShaping(text);
         }
 
         color = adjustColor(color);
         Matrix4f matrix4f = new Matrix4f(matrix);
         if (dropShadow) {
-            this.renderText(text, x, y, color, true, matrix, bufferSource, transparent, backgroundColor, packedLightCoords);
+            this.renderText(text, x, y, color, true, matrix, buffer, displayMode, backgroundColor, packedLightCoords);
             matrix4f.translate(SHADOW_OFFSET);
         }
 
-        x = this.renderText(text, x, y, color, false, matrix4f, bufferSource, transparent, backgroundColor, packedLightCoords);
+        x = this.renderText(text, x, y, color, false, matrix4f, buffer, displayMode, backgroundColor, packedLightCoords);
         return (int)x + (dropShadow ? 1 : 0);
     }
 
@@ -247,19 +246,19 @@ public class Font {
         int color,
         boolean dropShadow,
         Matrix4f matrix,
-        MultiBufferSource bufferSource,
-        boolean transparent,
+        MultiBufferSource buffer,
+        Font.DisplayMode displayMode,
         int backgroundColor,
         int packedLightCoords
     ) {
         color = adjustColor(color);
         Matrix4f matrix4f = new Matrix4f(matrix);
         if (dropShadow) {
-            this.renderText(text, x, y, color, true, matrix, bufferSource, transparent, backgroundColor, packedLightCoords);
+            this.renderText(text, x, y, color, true, matrix, buffer, displayMode, backgroundColor, packedLightCoords);
             matrix4f.translate(SHADOW_OFFSET);
         }
 
-        x = this.renderText(text, x, y, color, false, matrix4f, bufferSource, transparent, backgroundColor, packedLightCoords);
+        x = this.renderText(text, x, y, color, false, matrix4f, buffer, displayMode, backgroundColor, packedLightCoords);
         return (int)x + (dropShadow ? 1 : 0);
     }
 
@@ -270,12 +269,12 @@ public class Font {
         int color,
         boolean dropShadow,
         Matrix4f matrix,
-        MultiBufferSource bufferSource,
-        boolean transparent,
+        MultiBufferSource buffer,
+        Font.DisplayMode displayMode,
         int backgroundColor,
         int packedLightCoords
     ) {
-        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(bufferSource, x, y, color, dropShadow, matrix, transparent, packedLightCoords);
+        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(buffer, x, y, color, dropShadow, matrix, displayMode, packedLightCoords);
         StringDecomposer.iterateFormatted(text, Style.EMPTY, stringRenderOutput);
         return stringRenderOutput.finish(backgroundColor, x);
     }
@@ -287,12 +286,12 @@ public class Font {
         int color,
         boolean dropShadow,
         Matrix4f matrix,
-        MultiBufferSource bufferSource,
-        boolean transparent,
+        MultiBufferSource buffer,
+        Font.DisplayMode displayMode,
         int backgroundColor,
         int packedLightCoords
     ) {
-        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(bufferSource, x, y, color, dropShadow, matrix, transparent, packedLightCoords);
+        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(buffer, x, y, color, dropShadow, matrix, displayMode, packedLightCoords);
         text.accept(stringRenderOutput);
         return stringRenderOutput.finish(backgroundColor, x);
     }
@@ -345,8 +344,8 @@ public class Font {
         return this.splitter.headByWidth(text, maxWidth, Style.EMPTY);
     }
 
-    public void drawWordWrap(FormattedText text, int x, int y, int maxWidth, int color) {
-        Matrix4f matrix4f = Transformation.identity().getMatrix();
+    public void drawWordWrap(PoseStack poseStack, FormattedText text, int x, int y, int maxWidth, int color) {
+        Matrix4f matrix4f = poseStack.last().pose();
 
         for (FormattedCharSequence formattedCharSequence : this.split(text, maxWidth)) {
             this.drawInternal(formattedCharSequence, x, y, color, matrix4f, false);
@@ -410,12 +409,6 @@ public class Font {
             }
 
             this.effects.add(effect);
-        }
-
-        public StringRenderOutput(
-            MultiBufferSource bufferSource, float x, float y, int color, boolean dropShadow, Matrix4f pose, boolean transparent, int packedLightCoords
-        ) {
-            this(bufferSource, x, y, color, dropShadow, pose, transparent ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, packedLightCoords);
         }
 
         public StringRenderOutput(

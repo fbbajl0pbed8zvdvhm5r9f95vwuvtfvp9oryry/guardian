@@ -10,7 +10,6 @@ import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -65,10 +64,10 @@ public class MobEffect {
             }
         } else if (this == MobEffects.POISON) {
             if (livingEntity.getHealth() > 1.0F) {
-                livingEntity.hurt(DamageSource.MAGIC, 1.0F);
+                livingEntity.hurt(livingEntity.damageSources().magic(), 1.0F);
             }
         } else if (this == MobEffects.WITHER) {
-            livingEntity.hurt(DamageSource.WITHER, 1.0F);
+            livingEntity.hurt(livingEntity.damageSources().wither(), 1.0F);
         } else if (this == MobEffects.HUNGER && livingEntity instanceof Player) {
             ((Player)livingEntity).causeFoodExhaustion(0.005F * (amplifier + 1));
         } else if (this == MobEffects.SATURATION && livingEntity instanceof Player) {
@@ -77,7 +76,7 @@ public class MobEffect {
             }
         } else if ((this != MobEffects.HEAL || livingEntity.isInvertedHealAndHarm()) && (this != MobEffects.HARM || !livingEntity.isInvertedHealAndHarm())) {
             if (this == MobEffects.HARM && !livingEntity.isInvertedHealAndHarm() || this == MobEffects.HEAL && livingEntity.isInvertedHealAndHarm()) {
-                livingEntity.hurt(DamageSource.MAGIC, 6 << amplifier);
+                livingEntity.hurt(livingEntity.damageSources().magic(), 6 << amplifier);
             }
         } else {
             livingEntity.heal(Math.max(4 << amplifier, 0));
@@ -89,9 +88,9 @@ public class MobEffect {
             if (this == MobEffects.HARM && !livingEntity.isInvertedHealAndHarm() || this == MobEffects.HEAL && livingEntity.isInvertedHealAndHarm()) {
                 int j = (int)(health * (6 << amplifier) + 0.5);
                 if (source == null) {
-                    livingEntity.hurt(DamageSource.MAGIC, j);
+                    livingEntity.hurt(livingEntity.damageSources().magic(), j);
                 } else {
-                    livingEntity.hurt(DamageSource.indirectMagic(source, indirectSource), j);
+                    livingEntity.hurt(livingEntity.damageSources().indirectMagic(source, indirectSource), j);
                 }
             } else {
                 this.applyEffectTick(livingEntity, amplifier);

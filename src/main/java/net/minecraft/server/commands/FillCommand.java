@@ -20,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Clearable;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -27,7 +28,6 @@ import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class FillCommand {
-    private static final int MAX_FILL_AREA = 32768;
     private static final Dynamic2CommandExceptionType ERROR_AREA_TOO_LARGE = new Dynamic2CommandExceptionType(
         (object, object2) -> Component.translatable("commands.fill.toobig", object, object2)
     );
@@ -156,13 +156,14 @@ public class FillCommand {
         CommandSourceStack source, BoundingBox area, BlockInput newBlock, FillCommand.Mode mode, @Nullable Predicate<BlockInWorld> replacingPredicate
     ) throws CommandSyntaxException {
         int i = area.getXSpan() * area.getYSpan() * area.getZSpan();
-        if (i > 32768) {
-            throw ERROR_AREA_TOO_LARGE.create(32768, i);
+        int j = source.getLevel().getGameRules().getInt(GameRules.RULE_COMMAND_MODIFICATION_BLOCK_LIMIT);
+        if (i > j) {
+            throw ERROR_AREA_TOO_LARGE.create(j, i);
         }
 
         List<BlockPos> list = Lists.newArrayList();
         ServerLevel serverLevel = source.getLevel();
-        int j = 0;
+        int k = 0;
 
         for (BlockPos blockPos : BlockPos.betweenClosed(area.minX(), area.minY(), area.minZ(), area.maxX(), area.maxY(), area.maxZ())) {
             if (replacingPredicate == null || replacingPredicate.test(new BlockInWorld(serverLevel, blockPos, true))) {
@@ -172,7 +173,7 @@ public class FillCommand {
                     Clearable.tryClear(blockEntity);
                     if (blockInput.place(serverLevel, blockPos, 2)) {
                         list.add(blockPos.immutable());
-                        j++;
+                        k++;
                     }
                 }
             }
@@ -183,12 +184,12 @@ public class FillCommand {
             serverLevel.blockUpdated(blockPos2, block);
         }
 
-        if (j == 0) {
+        if (k == 0) {
             throw ERROR_FAILED.create();
         }
 
-        source.sendSuccess(Component.translatable("commands.fill.success", j), true);
-        return j;
+        source.sendSuccess(Component.translatable("commands.fill.success", k), true);
+        return k;
     }
 
     enum Mode {

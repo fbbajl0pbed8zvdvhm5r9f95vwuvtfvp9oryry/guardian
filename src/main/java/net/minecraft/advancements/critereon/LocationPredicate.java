@@ -139,7 +139,7 @@ public class LocationPredicate {
             return false;
         }
 
-        BlockPos blockPos = new BlockPos(x, y, z);
+        BlockPos blockPos = BlockPos.containing(x, y, z);
         boolean bl = level.isLoaded(blockPos);
         if (this.biome == null || bl && level.getBiome(blockPos).is(this.biome)) {
             if (this.structure == null || bl && level.structureManager().getStructureWithPieceAt(blockPos, this.structure).isValid()) {

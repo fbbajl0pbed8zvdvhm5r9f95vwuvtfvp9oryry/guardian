@@ -3,8 +3,8 @@ package net.minecraft.util.valueproviders;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import java.util.function.Function;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 
 public abstract class IntProvider {
@@ -22,16 +22,26 @@ public abstract class IntProvider {
      * Creates a codec for an IntProvider that only accepts numbers in the given range.
      */
     public static Codec<IntProvider> codec(int minInclusive, int maxInclusive) {
-        Function<IntProvider, DataResult<IntProvider>> function = intProvider -> {
-            if (intProvider.getMinValue() < minInclusive) {
-                return DataResult.error("Value provider too low: " + minInclusive + " [" + intProvider.getMinValue() + "-" + intProvider.getMaxValue() + "]");
-            } else {
-                return intProvider.getMaxValue() > maxInclusive
-                    ? DataResult.error("Value provider too high: " + maxInclusive + " [" + intProvider.getMinValue() + "-" + intProvider.getMaxValue() + "]")
-                    : DataResult.success(intProvider);
+        return codec(minInclusive, maxInclusive, CODEC);
+    }
+
+    public static <T extends IntProvider> Codec<T> codec(int minInclusive, int maxInclusive, Codec<T> codec) {
+        return ExtraCodecs.validate(
+            codec,
+            intProvider -> {
+                if (intProvider.getMinValue() < minInclusive) {
+                    return DataResult.error(
+                        () -> "Value provider too low: " + minInclusive + " [" + intProvider.getMinValue() + "-" + intProvider.getMaxValue() + "]"
+                    );
+                } else {
+                    return intProvider.getMaxValue() > maxInclusive
+                        ? DataResult.error(
+                            () -> "Value provider too high: " + maxInclusive + " [" + intProvider.getMinValue() + "-" + intProvider.getMaxValue() + "]"
+                        )
+                        : DataResult.success(intProvider);
+                }
             }
-        };
-        return CODEC.flatXmap(function, function);
+        );
     }
 
     public abstract int sample(RandomSource random);

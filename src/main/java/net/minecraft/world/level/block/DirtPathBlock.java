@@ -44,7 +44,7 @@ public class DirtPathBlock extends Block {
 
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        FarmBlock.turnToDirt(state, level, pos);
+        FarmBlock.turnToDirt(null, state, level, pos);
     }
 
     @Override

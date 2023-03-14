@@ -16,6 +16,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -427,7 +428,7 @@ public class EnderDragon extends Mob implements Enemy {
                 double h = Math.max(f * f + g * g, 0.1);
                 entity.push(f / h * 4.0, 0.2F, g / h * 4.0);
                 if (!this.phaseManager.getCurrentPhase().isSitting() && ((LivingEntity)entity).getLastHurtByMobTimestamp() < entity.tickCount - 2) {
-                    entity.hurt(DamageSource.mobAttack(this), 5.0F);
+                    entity.hurt(this.damageSources().mobAttack(this), 5.0F);
                     this.doEnchantDamageEffects(this, entity);
                 }
             }
@@ -440,7 +441,7 @@ public class EnderDragon extends Mob implements Enemy {
     private void hurt(List<Entity> entities) {
         for (Entity entity : entities) {
             if (entity instanceof LivingEntity) {
-                entity.hurt(DamageSource.mobAttack(this), 10.0F);
+                entity.hurt(this.damageSources().mobAttack(this), 10.0F);
                 this.doEnchantDamageEffects(this, entity);
             }
         }
@@ -504,7 +505,7 @@ public class EnderDragon extends Mob implements Enemy {
             return false;
         }
 
-        if (source.getEntity() instanceof Player || source.isExplosion()) {
+        if (source.getEntity() instanceof Player || source.is(DamageTypeTags.ALWAYS_HURTS_ENDER_DRAGONS)) {
             float f = this.getHealth();
             this.reallyHurt(source, damage);
             if (this.isDeadOrDying() && !this.phaseManager.getCurrentPhase().isSitting()) {
@@ -586,8 +587,6 @@ public class EnderDragon extends Mob implements Enemy {
         }
 
         this.move(MoverType.SELF, new Vec3(0.0, 0.1F, 0.0));
-        this.setYRot(this.getYRot() + 20.0F);
-        this.yBodyRot = this.getYRot();
         if (this.dragonDeathTime == 200 && this.level instanceof ServerLevel) {
             if (bl) {
                 ExperienceOrb.award((ServerLevel)this.level, this.position(), Mth.floor(i * 0.2F));
@@ -909,7 +908,7 @@ public class EnderDragon extends Mob implements Enemy {
         }
 
         if (crystal == this.nearestCrystal) {
-            this.hurt(this.head, DamageSource.explosion(crystal, player), 10.0F);
+            this.hurt(this.head, this.damageSources().explosion(crystal, player), 10.0F);
         }
 
         this.phaseManager.getCurrentPhase().onCrystalDestroyed(crystal, pos, damageSource, player);
@@ -964,6 +963,14 @@ public class EnderDragon extends Mob implements Enemy {
     @Override
     public boolean canAttack(LivingEntity target) {
         return target.canBeSeenAsEnemy();
+    }
+
+    /**
+     * Returns the Y offset from the entity's position for any entity riding this one.
+     */
+    @Override
+    public double getPassengersRidingOffset() {
+        return this.body.getBbHeight();
     }
 }
 

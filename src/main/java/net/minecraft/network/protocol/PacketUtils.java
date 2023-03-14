@@ -27,7 +27,7 @@ public class PacketUtils {
     public static <T extends PacketListener> void ensureRunningOnSameThread(Packet<T> packet, T processor, BlockableEventLoop<?> executor) throws RunningOnDifferentThreadException {
         if (!executor.isSameThread()) {
             executor.executeIfPossible(() -> {
-                if (processor.getConnection().isConnected()) {
+                if (processor.isAcceptingMessages()) {
                     try {
                         packet.handle(processor);
                     } catch (Exception exception) {

@@ -16,9 +16,12 @@ public class ChatLog {
     public static Codec<ChatLog> codec(int size) {
         return Codec.list(LoggedChatEvent.CODEC)
             .comapFlatMap(
-                events -> events.size() > size
-                    ? DataResult.error("Expected: a buffer of size less than or equal to " + size + " but: " + events.size() + " is greater than " + size)
-                    : DataResult.success(new ChatLog(size, (List<LoggedChatEvent>)events)),
+                list -> {
+                    int j = list.size();
+                    return j > size
+                        ? DataResult.error(() -> "Expected: a buffer of size less than or equal to " + size + " but: " + j + " is greater than " + size)
+                        : DataResult.success(new ChatLog(size, (List<LoggedChatEvent>)list));
+                },
                 ChatLog::loggedChatEvents
             );
     }

@@ -98,11 +98,6 @@ public class MagmaCube extends Slime {
         }
     }
 
-    @Override
-    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
-        return false;
-    }
-
     /**
      * Indicates weather the slime is able to damage the player (based upon the slime's size)
      */

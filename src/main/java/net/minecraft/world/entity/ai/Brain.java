@@ -104,7 +104,7 @@ public class Brain<E extends LivingEntity> {
                     private <T, U> DataResult<Brain.MemoryValue<U>> captureRead(MemoryModuleType<U> memoryModuleType, DynamicOps<T> dynamicOps, T object) {
                         return memoryModuleType.getCodec()
                             .map(DataResult::success)
-                            .orElseGet(() -> DataResult.error("No codec for memory: " + memoryModuleType))
+                            .orElseGet(() -> DataResult.error(() -> "No codec for memory: " + memoryModuleType))
                             .<ExpirableValue<U>>flatMap(codec -> codec.parse(dynamicOps, object))
                             .map(expirableValue -> new Brain.MemoryValue<>(memoryModuleType, Optional.of(expirableValue)));
                     }
@@ -157,6 +157,10 @@ public class Brain<E extends LivingEntity> {
 
     public boolean hasMemoryValue(MemoryModuleType<?> type) {
         return this.checkMemory(type, MemoryStatus.VALUE_PRESENT);
+    }
+
+    public void clearMemories() {
+        this.memories.keySet().forEach(memoryModuleType -> this.memories.put((MemoryModuleType<?>)memoryModuleType, Optional.empty()));
     }
 
     public <U> void eraseMemory(MemoryModuleType<U> type) {
@@ -212,7 +216,7 @@ public class Brain<E extends LivingEntity> {
     }
 
     public <U> boolean isMemoryValue(MemoryModuleType<U> memoryType, U memory) {
-        return !this.hasMemoryValue(memoryType) ? false : this.getMemory(memoryType).filter(memoryEntry -> memoryEntry.equals(memory)).isPresent();
+        return !this.hasMemoryValue(memoryType) ? false : this.getMemory(memoryType).filter(object2 -> object2.equals(memory)).isPresent();
     }
 
     public boolean checkMemory(MemoryModuleType<?> memoryType, MemoryStatus memoryStatus) {
@@ -364,7 +368,7 @@ public class Brain<E extends LivingEntity> {
 
         for (Pair<Integer, ? extends BehaviorControl<? super E>> pair : tasks) {
             this.availableBehaviorsByPriority
-                .computeIfAbsent(pair.getFirst(), priority -> Maps.newHashMap())
+                .computeIfAbsent(pair.getFirst(), integer -> Maps.newHashMap())
                 .computeIfAbsent(activity, activityx -> Sets.newLinkedHashSet())
                 .add((BehaviorControl<? super E>)pair.getSecond());
         }

@@ -8,7 +8,6 @@ import com.mojang.serialization.DynamicOps;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderOwner;
@@ -24,8 +23,7 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
     private final Codec<Either<TagKey<E>, List<Holder<E>>>> registryAwareCodec;
 
     private static <E> Codec<List<Holder<E>>> homogenousList(Codec<Holder<E>> holderCodec, boolean disallowInline) {
-        Function<List<Holder<E>>, DataResult<List<Holder<E>>>> function = ExtraCodecs.ensureHomogenous(Holder::kind);
-        Codec<List<Holder<E>>> codec = holderCodec.listOf().flatXmap(function, function);
+        Codec<List<Holder<E>>> codec = ExtraCodecs.validate(holderCodec.listOf(), ExtraCodecs.ensureHomogenous(Holder::kind));
         return disallowInline
             ? codec
             : Codec.either(codec, holderCodec)
@@ -63,7 +61,7 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
             Optional<HolderOwner<E>> optional = registryOps.owner(this.registryKey);
             if (optional.isPresent()) {
                 if (!holderSet.canSerializeIn(optional.get())) {
-                    return DataResult.error("HolderSet " + holderSet + " is not valid in current registry set");
+                    return DataResult.error(() -> "HolderSet " + holderSet + " is not valid in current registry set");
                 }
 
                 return this.registryAwareCodec.encode(holderSet.unwrap().mapRight(List::copyOf), dynamicOps, object);
@@ -79,7 +77,7 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
 
             for (Holder<E> holder : pair.getFirst()) {
                 if (!(holder instanceof Holder.Direct<E> direct)) {
-                    return DataResult.error("Can't decode element " + holder + " without registry");
+                    return DataResult.error(() -> "Can't decode element " + holder + " without registry");
                 }
 
                 list.add(direct);

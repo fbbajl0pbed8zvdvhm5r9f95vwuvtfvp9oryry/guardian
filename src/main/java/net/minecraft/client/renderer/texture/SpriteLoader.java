@@ -34,14 +34,18 @@ public class SpriteLoader {
     private static final Logger LOGGER = LogUtils.getLogger();
     private final ResourceLocation location;
     private final int maxSupportedTextureSize;
+    private final int minWidth;
+    private final int minHeight;
 
-    public SpriteLoader(ResourceLocation location, int maxSupportedTextureSize) {
+    public SpriteLoader(ResourceLocation location, int maxSupportedTextureSize, int minWidth, int minHeight) {
         this.location = location;
         this.maxSupportedTextureSize = maxSupportedTextureSize;
+        this.minWidth = minWidth;
+        this.minHeight = minHeight;
     }
 
     public static SpriteLoader create(TextureAtlas atlas) {
-        return new SpriteLoader(atlas.location(), atlas.maxSupportedTextureSize());
+        return new SpriteLoader(atlas.location(), atlas.maxSupportedTextureSize(), atlas.getWidth(), atlas.getHeight());
     }
 
     public SpriteLoader.Preparations stitch(List<SpriteContents> contents, int mipLevel, Executor executor) {
@@ -94,7 +98,9 @@ public class SpriteLoader {
             throw new ReportedException(crashReport);
         }
 
-        Map<ResourceLocation, TextureAtlasSprite> map = this.getStitchedSprites(stitcher);
+        int q = Math.max(stitcher.getWidth(), this.minWidth);
+        int r = Math.max(stitcher.getHeight(), this.minHeight);
+        Map<ResourceLocation, TextureAtlasSprite> map = this.getStitchedSprites(stitcher, q, r);
         TextureAtlasSprite textureAtlasSprite = map.get(MissingTextureAtlasSprite.getLocation());
         CompletableFuture<Void> completableFuture;
         if (o > 0) {
@@ -105,7 +111,7 @@ public class SpriteLoader {
             completableFuture = CompletableFuture.completedFuture(null);
         }
 
-        return new SpriteLoader.Preparations(stitcher.getWidth(), stitcher.getHeight(), o, textureAtlasSprite, map, completableFuture);
+        return new SpriteLoader.Preparations(q, r, o, textureAtlasSprite, map, completableFuture);
     }
 
     public static CompletableFuture<List<SpriteContents>> runSpriteSuppliers(List<Supplier<SpriteContents>> spriteSuppliers, Executor executor) {
@@ -144,7 +150,7 @@ public class SpriteLoader {
         }
 
         FrameSize frameSize = animationMetadataSection.calculateFrameSize(nativeImage.getWidth(), nativeImage.getHeight());
-        if (Mth.isDivisionInteger(nativeImage.getWidth(), frameSize.width()) && Mth.isDivisionInteger(nativeImage.getHeight(), frameSize.height())) {
+        if (Mth.isMultipleOf(nativeImage.getWidth(), frameSize.width()) && Mth.isMultipleOf(nativeImage.getHeight(), frameSize.height())) {
             return new SpriteContents(location, frameSize, nativeImage, animationMetadataSection);
         }
 
@@ -160,11 +166,9 @@ public class SpriteLoader {
         return null;
     }
 
-    private Map<ResourceLocation, TextureAtlasSprite> getStitchedSprites(Stitcher<SpriteContents> stitcher) {
+    private Map<ResourceLocation, TextureAtlasSprite> getStitchedSprites(Stitcher<SpriteContents> stitcher, int x, int y) {
         Map<ResourceLocation, TextureAtlasSprite> map = new HashMap<>();
-        int i = stitcher.getWidth();
-        int j = stitcher.getHeight();
-        stitcher.gatherSprites((spriteContents, k, l) -> map.put(spriteContents.name(), new TextureAtlasSprite(this.location, spriteContents, i, j, k, l)));
+        stitcher.gatherSprites((spriteContents, k, l) -> map.put(spriteContents.name(), new TextureAtlasSprite(this.location, spriteContents, x, y, k, l)));
         return map;
     }
 

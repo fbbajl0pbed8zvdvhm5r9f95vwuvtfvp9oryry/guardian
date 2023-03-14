@@ -26,7 +26,7 @@ public class CollisionBoxRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
         double d = Util.getNanos();
         if (d - this.lastUpdateTime > 1.0E8) {
             this.lastUpdateTime = d;
@@ -34,7 +34,7 @@ public class CollisionBoxRenderer implements DebugRenderer.SimpleDebugRenderer {
             this.shapes = ImmutableList.copyOf(entity.level.getCollisions(entity, entity.getBoundingBox().inflate(6.0)));
         }
 
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
+        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.lines());
 
         for (VoxelShape voxelShape : this.shapes) {
             LevelRenderer.renderVoxelShape(poseStack, vertexConsumer, voxelShape, -camX, -camY, -camZ, 1.0F, 1.0F, 1.0F, 1.0F);

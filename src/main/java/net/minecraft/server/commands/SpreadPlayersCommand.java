@@ -247,7 +247,15 @@ public class SpreadPlayersCommand {
                 position = positions[i++];
             }
 
-            entity.teleportToWithTicket(Mth.floor(position.x) + 0.5, position.getSpawnY(level, maxHeight), Mth.floor(position.z) + 0.5);
+            entity.teleportTo(
+                level,
+                Mth.floor(position.x) + 0.5,
+                position.getSpawnY(level, maxHeight),
+                Mth.floor(position.z) + 0.5,
+                Set.of(),
+                entity.getYRot(),
+                entity.getXRot()
+            );
             double e = Double.MAX_VALUE;
 
             for (SpreadPlayersCommand.Position position3 : positions) {
@@ -342,7 +350,7 @@ public class SpreadPlayersCommand {
         }
 
         public boolean isSafe(BlockGetter level, int y) {
-            BlockPos blockPos = new BlockPos(this.x, this.getSpawnY(level, y) - 1, this.z);
+            BlockPos blockPos = BlockPos.containing(this.x, this.getSpawnY(level, y) - 1, this.z);
             BlockState blockState = level.getBlockState(blockPos);
             Material material = blockState.getMaterial();
             return blockPos.getY() < y && !material.isLiquid() && material != Material.FIRE;

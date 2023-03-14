@@ -44,7 +44,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
     private static final RandomSource RANDOM = RandomSource.create();
     private final byte[] challenge;
     final MinecraftServer server;
-    public final Connection connection;
+    final Connection connection;
     ServerLoginPacketListenerImpl.State state = ServerLoginPacketListenerImpl.State.HELLO;
     /**
      * How long has player been trying to login into the server.
@@ -80,12 +80,9 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
         }
     }
 
-    /**
-     * Returns this the NetworkManager instance registered with this NetworkHandlerPlayClient
-     */
     @Override
-    public Connection getConnection() {
-        return this.connection;
+    public boolean isAcceptingMessages() {
+        return this.connection.isConnected();
     }
 
     public void disconnect(Component reason) {

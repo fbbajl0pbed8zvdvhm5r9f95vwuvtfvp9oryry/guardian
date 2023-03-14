@@ -2,12 +2,16 @@ package net.minecraft.client.model.geom.builders;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.core.Direction;
 
 @Environment(EnvType.CLIENT)
 public class CubeListBuilder {
+    private static final Set<Direction> ALL_VISIBLE = EnumSet.allOf(Direction.class);
     private final List<CubeDefinition> cubes = Lists.newArrayList();
     private int xTexOffs;
     private int yTexOffs;
@@ -56,7 +60,8 @@ public class CubeListBuilder {
                     cubeDeformation,
                     this.mirror,
                     1.0F,
-                    1.0F
+                    1.0F,
+                    ALL_VISIBLE
                 )
             );
         return this;
@@ -81,7 +86,8 @@ public class CubeListBuilder {
                     CubeDeformation.NONE,
                     this.mirror,
                     1.0F,
-                    1.0F
+                    1.0F,
+                    ALL_VISIBLE
                 )
             );
         return this;
@@ -103,7 +109,33 @@ public class CubeListBuilder {
                     CubeDeformation.NONE,
                     this.mirror,
                     1.0F,
-                    1.0F
+                    1.0F,
+                    ALL_VISIBLE
+                )
+            );
+        return this;
+    }
+
+    public CubeListBuilder addBox(
+        float originX, float originY, float originZ, float dimensionX, float dimensionY, float dimensionZ, Set<Direction> visibleFaces
+    ) {
+        this.cubes
+            .add(
+                new CubeDefinition(
+                    null,
+                    this.xTexOffs,
+                    this.yTexOffs,
+                    originX,
+                    originY,
+                    originZ,
+                    dimensionX,
+                    dimensionY,
+                    dimensionZ,
+                    CubeDeformation.NONE,
+                    this.mirror,
+                    1.0F,
+                    1.0F,
+                    visibleFaces
                 )
             );
         return this;
@@ -125,7 +157,8 @@ public class CubeListBuilder {
                     CubeDeformation.NONE,
                     this.mirror,
                     1.0F,
-                    1.0F
+                    1.0F,
+                    ALL_VISIBLE
                 )
             );
         return this;
@@ -149,7 +182,8 @@ public class CubeListBuilder {
                     cubeDeformation,
                     this.mirror,
                     1.0F,
-                    1.0F
+                    1.0F,
+                    ALL_VISIBLE
                 )
             );
         return this;
@@ -159,7 +193,20 @@ public class CubeListBuilder {
         this.cubes
             .add(
                 new CubeDefinition(
-                    null, this.xTexOffs, this.yTexOffs, originX, originY, originZ, dimensionX, dimensionY, dimensionZ, CubeDeformation.NONE, mirror, 1.0F, 1.0F
+                    null,
+                    this.xTexOffs,
+                    this.yTexOffs,
+                    originX,
+                    originY,
+                    originZ,
+                    dimensionX,
+                    dimensionY,
+                    dimensionZ,
+                    CubeDeformation.NONE,
+                    mirror,
+                    1.0F,
+                    1.0F,
+                    ALL_VISIBLE
                 )
             );
         return this;
@@ -191,7 +238,8 @@ public class CubeListBuilder {
                     cubeDeformation,
                     this.mirror,
                     texScaleU,
-                    texScaleV
+                    texScaleV,
+                    ALL_VISIBLE
                 )
             );
         return this;
@@ -203,7 +251,20 @@ public class CubeListBuilder {
         this.cubes
             .add(
                 new CubeDefinition(
-                    null, this.xTexOffs, this.yTexOffs, originX, originY, originZ, dimensionX, dimensionY, dimensionZ, cubeDeformation, this.mirror, 1.0F, 1.0F
+                    null,
+                    this.xTexOffs,
+                    this.yTexOffs,
+                    originX,
+                    originY,
+                    originZ,
+                    dimensionX,
+                    dimensionY,
+                    dimensionZ,
+                    cubeDeformation,
+                    this.mirror,
+                    1.0F,
+                    1.0F,
+                    ALL_VISIBLE
                 )
             );
         return this;

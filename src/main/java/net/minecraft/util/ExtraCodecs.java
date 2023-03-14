@@ -22,6 +22,8 @@ import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
 import com.mojang.serialization.Codec.ResultFunction;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.floats.FloatArrayList;
+import it.unimi.dsi.fastutil.floats.FloatList;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
@@ -48,6 +50,9 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.lang3.mutable.MutableObject;
+import org.joml.AxisAngle4f;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public class ExtraCodecs {
@@ -57,21 +62,54 @@ public class ExtraCodecs {
         try {
             return DataResult.success(Component.Serializer.fromJson(jsonElement));
         } catch (JsonParseException jsonParseException) {
-            return DataResult.error(jsonParseException.getMessage());
+            return DataResult.error(jsonParseException::getMessage);
         }
     }, component -> {
         try {
             return DataResult.success(Component.Serializer.toJsonTree(component));
         } catch (IllegalArgumentException illegalArgumentException) {
-            return DataResult.error(illegalArgumentException.getMessage());
+            return DataResult.error(illegalArgumentException::getMessage);
         }
     });
     public static final Codec<Vector3f> VECTOR3F = Codec.FLOAT
         .listOf()
         .comapFlatMap(
             list -> Util.fixedSize((List<Float>)list, 3).map(listx -> new Vector3f((Float)listx.get(0), (Float)listx.get(1), (Float)listx.get(2))),
-            vector3f -> ImmutableList.of(vector3f.x(), vector3f.y(), vector3f.z())
+            vector3f -> List.of(vector3f.x(), vector3f.y(), vector3f.z())
         );
+    public static final Codec<Quaternionf> QUATERNIONF_COMPONENTS = Codec.FLOAT
+        .listOf()
+        .comapFlatMap(
+            list -> Util.fixedSize((List<Float>)list, 4)
+                .map(listx -> new Quaternionf((Float)listx.get(0), (Float)listx.get(1), (Float)listx.get(2), (Float)listx.get(3))),
+            quaternionf -> List.of(quaternionf.x, quaternionf.y, quaternionf.z, quaternionf.w)
+        );
+    public static final Codec<AxisAngle4f> AXISANGLE4F = RecordCodecBuilder.create(
+        instance -> instance.group(
+                Codec.FLOAT.fieldOf("angle").forGetter(axisAngle4f -> axisAngle4f.angle),
+                VECTOR3F.fieldOf("axis").forGetter(axisAngle4f -> new Vector3f(axisAngle4f.x, axisAngle4f.y, axisAngle4f.z))
+            )
+            .apply(instance, AxisAngle4f::new)
+    );
+    public static final Codec<Quaternionf> QUATERNIONF = Codec.either(QUATERNIONF_COMPONENTS, AXISANGLE4F.xmap(Quaternionf::new, AxisAngle4f::new))
+        .xmap(either -> either.map(quaternionf -> (Quaternionf)quaternionf, quaternionf -> (Quaternionf)quaternionf), Either::left);
+    public static Codec<Matrix4f> MATRIX4F = Codec.FLOAT.listOf().comapFlatMap(list -> Util.fixedSize((List<Float>)list, 16).map(listx -> {
+        Matrix4f matrix4f = new Matrix4f();
+
+        for (int i = 0; i < listx.size(); i++) {
+            matrix4f.setRowColumn(i >> 2, i & 3, (Float)listx.get(i));
+        }
+
+        return matrix4f.determineProperties();
+    }), matrix4f -> {
+        FloatList floatList = new FloatArrayList(16);
+
+        for (int i = 0; i < 16; i++) {
+            floatList.add(matrix4f.getRowColumn(i >> 2, i & 3));
+        }
+
+        return floatList;
+    });
     public static final Codec<Integer> NON_NEGATIVE_INT = intRangeWithMessage(0, Integer.MAX_VALUE, integer -> "Value must be non-negative: " + integer);
     public static final Codec<Integer> POSITIVE_INT = intRangeWithMessage(1, Integer.MAX_VALUE, integer -> "Value must be positive: " + integer);
     public static final Codec<Float> POSITIVE_FLOAT = floatRangeMinExclusiveWithMessage(0.0F, Float.MAX_VALUE, float_ -> "Value must be positive: " + float_);
@@ -79,7 +117,7 @@ public class ExtraCodecs {
         try {
             return DataResult.success(Pattern.compile(string));
         } catch (PatternSyntaxException patternSyntaxException) {
-            return DataResult.error("Invalid regex pattern '" + string + "': " + patternSyntaxException.getMessage());
+            return DataResult.error(() -> "Invalid regex pattern '" + string + "': " + patternSyntaxException.getMessage());
         }
     }, Pattern::pattern);
     public static final Codec<Instant> INSTANT_ISO8601 = instantCodec(DateTimeFormatter.ISO_INSTANT);
@@ -87,7 +125,7 @@ public class ExtraCodecs {
         try {
             return DataResult.success(Base64.getDecoder().decode(string));
         } catch (IllegalArgumentException illegalArgumentException) {
-            return DataResult.error("Malformed base64 string");
+            return DataResult.error(() -> "Malformed base64 string");
         }
     }, bs -> Base64.getEncoder().encodeToString(bs));
     public static final Codec<ExtraCodecs.TagOrElementLocation> TAG_OR_ELEMENT_ID = Codec.STRING
@@ -141,6 +179,9 @@ public class ExtraCodecs {
                 return gameProfile;
             })
     );
+    public static final Codec<String> NON_EMPTY_STRING = validate(
+        Codec.STRING, string -> string.isEmpty() ? DataResult.error(() -> "Expected non-empty string") : DataResult.success(string)
+    );
 
     public static <F, S> Codec<Either<F, S>> xor(Codec<F> first, Codec<S> second) {
         return new ExtraCodecs.XorCodec<>(first, second);
@@ -173,15 +214,15 @@ public class ExtraCodecs {
     public static <A> ResultFunction<A> orElsePartial(final A object) {
         return new ResultFunction<A>() {
             @Override
-            public <T> DataResult<Pair<A, T>> apply(DynamicOps<T> dynamicOps, T objectx, DataResult<Pair<A, T>> dataResult) {
+            public <T> DataResult<Pair<A, T>> apply(DynamicOps<T> ops, T input, DataResult<Pair<A, T>> a) {
                 MutableObject<String> mutableObject = new MutableObject<>();
-                Optional<Pair<A, T>> optional = dataResult.resultOrPartial(mutableObject::setValue);
-                return optional.isPresent() ? dataResult : DataResult.error("(" + mutableObject.getValue() + " -> using default)", Pair.of(object, object));
+                Optional<Pair<A, T>> optional = a.resultOrPartial(mutableObject::setValue);
+                return optional.isPresent() ? a : DataResult.error(() -> "(" + mutableObject.getValue() + " -> using default)", Pair.of(object, input));
             }
 
             @Override
-            public <T> DataResult<T> coApply(DynamicOps<T> dynamicOps, A objectx, DataResult<T> dataResult) {
-                return dataResult;
+            public <T> DataResult<T> coApply(DynamicOps<T> ops, A input, DataResult<T> t) {
+                return t;
             }
 
             @Override
@@ -196,10 +237,10 @@ public class ExtraCodecs {
             .flatXmap(
                 integer -> Optional.ofNullable(intFunction.apply(integer))
                     .map(DataResult::success)
-                    .orElseGet(() -> DataResult.error("Unknown element id: " + integer)),
+                    .orElseGet(() -> DataResult.error(() -> "Unknown element id: " + integer)),
                 object -> {
                     int j = toIntFunction.applyAsInt((E)object);
-                    return j == i ? DataResult.error("Element with unknown id: " + object) : DataResult.success(j);
+                    return j == i ? DataResult.error(() -> "Element with unknown id: " + object) : DataResult.success(j);
                 }
             );
     }
@@ -209,28 +250,28 @@ public class ExtraCodecs {
             .flatXmap(
                 string -> Optional.ofNullable(function2.apply(string))
                     .map(DataResult::success)
-                    .orElseGet(() -> DataResult.error("Unknown element name:" + string)),
+                    .orElseGet(() -> DataResult.error(() -> "Unknown element name:" + string)),
                 object -> Optional.ofNullable(function.apply((E)object))
                     .map(DataResult::success)
-                    .orElseGet(() -> DataResult.error("Element with unknown name: " + object))
+                    .orElseGet(() -> DataResult.error(() -> "Element with unknown name: " + object))
             );
     }
 
-    public static <E> Codec<E> orCompressed(final Codec<E> codec, final Codec<E> codec2) {
+    public static <E> Codec<E> orCompressed(final Codec<E> first, final Codec<E> second) {
         return new Codec<E>() {
             @Override
-            public <T> DataResult<T> encode(E object, DynamicOps<T> dynamicOps, T object2) {
-                return dynamicOps.compressMaps() ? codec2.encode(object, dynamicOps, object2) : codec.encode(object, dynamicOps, object2);
+            public <T> DataResult<T> encode(E input, DynamicOps<T> ops, T prefix) {
+                return ops.compressMaps() ? second.encode(input, ops, prefix) : first.encode(input, ops, prefix);
             }
 
             @Override
-            public <T> DataResult<Pair<E, T>> decode(DynamicOps<T> dynamicOps, T object) {
-                return dynamicOps.compressMaps() ? codec2.decode(dynamicOps, object) : codec.decode(dynamicOps, object);
+            public <T> DataResult<Pair<E, T>> decode(DynamicOps<T> ops, T input) {
+                return ops.compressMaps() ? second.decode(ops, input) : first.decode(ops, input);
             }
 
             @Override
             public String toString() {
-                return codec + " orCompressed " + codec2;
+                return first + " orCompressed " + second;
             }
         };
     }
@@ -238,13 +279,13 @@ public class ExtraCodecs {
     public static <E> Codec<E> overrideLifecycle(Codec<E> codec, final Function<E, Lifecycle> function, final Function<E, Lifecycle> function2) {
         return codec.mapResult(new ResultFunction<E>() {
             @Override
-            public <T> DataResult<Pair<E, T>> apply(DynamicOps<T> dynamicOps, T object, DataResult<Pair<E, T>> dataResult) {
-                return dataResult.result().map(pair -> dataResult.setLifecycle(function.apply(pair.getFirst()))).orElse(dataResult);
+            public <T> DataResult<Pair<E, T>> apply(DynamicOps<T> ops, T input, DataResult<Pair<E, T>> a) {
+                return a.result().map(pair -> a.setLifecycle(function.apply(pair.getFirst()))).orElse(a);
             }
 
             @Override
-            public <T> DataResult<T> coApply(DynamicOps<T> dynamicOps, E object, DataResult<T> dataResult) {
-                return dataResult.setLifecycle(function2.apply(object));
+            public <T> DataResult<T> coApply(DynamicOps<T> ops, E input, DataResult<T> t) {
+                return t.setLifecycle(function2.apply(input));
             }
 
             @Override
@@ -254,62 +295,57 @@ public class ExtraCodecs {
         });
     }
 
-    private static <N extends Number & Comparable<N>> Function<N, DataResult<N>> checkRangeWithMessage(N min, N max, Function<N, String> errorMessage) {
-        return number3 -> number3.compareTo(min) >= 0 && number3.compareTo(max) <= 0
-            ? DataResult.success(number3)
-            : DataResult.error(errorMessage.apply(number3));
+    public static <T> Codec<T> validate(Codec<T> codec, Function<T, DataResult<T>> function) {
+        return codec.flatXmap(function, function);
     }
 
     private static Codec<Integer> intRangeWithMessage(int min, int max, Function<Integer, String> errorMessage) {
-        Function<Integer, DataResult<Integer>> function = checkRangeWithMessage(min, max, errorMessage);
-        return Codec.INT.flatXmap(function, function);
+        return validate(
+            Codec.INT,
+            integer -> integer.compareTo(min) >= 0 && integer.compareTo(max) <= 0
+                ? DataResult.success(integer)
+                : DataResult.error(() -> errorMessage.apply(integer))
+        );
     }
 
-    private static <N extends Number & Comparable<N>> Function<N, DataResult<N>> checkRangeMinExclusiveWithMessage(
-        N number, N number2, Function<N, String> function
-    ) {
-        return number3 -> number3.compareTo(number) > 0 && number3.compareTo(number2) <= 0
-            ? DataResult.success(number3)
-            : DataResult.error(function.apply(number3));
+    public static Codec<Integer> intRange(int min, int max) {
+        return intRangeWithMessage(min, max, integer -> "Value must be within range [" + min + ";" + max + "]: " + integer);
     }
 
-    private static Codec<Float> floatRangeMinExclusiveWithMessage(float f, float g, Function<Float, String> function) {
-        Function<Float, DataResult<Float>> function2 = checkRangeMinExclusiveWithMessage(f, g, function);
-        return Codec.FLOAT.flatXmap(function2, function2);
-    }
-
-    public static <T> Function<List<T>, DataResult<List<T>>> nonEmptyListCheck() {
-        return list -> list.isEmpty() ? DataResult.error("List must have contents") : DataResult.success(list);
+    private static Codec<Float> floatRangeMinExclusiveWithMessage(float min, float max, Function<Float, String> errorMessage) {
+        return validate(
+            Codec.FLOAT,
+            float_ -> float_.compareTo(min) > 0 && float_.compareTo(max) <= 0 ? DataResult.success(float_) : DataResult.error(() -> errorMessage.apply(float_))
+        );
     }
 
     public static <T> Codec<List<T>> nonEmptyList(Codec<List<T>> codec) {
-        return codec.flatXmap(nonEmptyListCheck(), nonEmptyListCheck());
-    }
-
-    public static <T> Function<HolderSet<T>, DataResult<HolderSet<T>>> nonEmptyHolderSetCheck() {
-        return holderSet -> holderSet.unwrap().right().filter(List::isEmpty).isPresent()
-            ? DataResult.error("List must have contents")
-            : DataResult.success(holderSet);
+        return validate(codec, list -> list.isEmpty() ? DataResult.error(() -> "List must have contents") : DataResult.success(list));
     }
 
     public static <T> Codec<HolderSet<T>> nonEmptyHolderSet(Codec<HolderSet<T>> codec) {
-        return codec.flatXmap(nonEmptyHolderSetCheck(), nonEmptyHolderSetCheck());
+        return validate(
+            codec,
+            holderSet -> holderSet.unwrap().right().filter(List::isEmpty).isPresent()
+                ? DataResult.error(() -> "List must have contents")
+                : DataResult.success(holderSet)
+        );
     }
 
-    public static <A> Codec<A> lazyInitializedCodec(Supplier<Codec<A>> supplier) {
-        return new ExtraCodecs.LazyInitializedCodec<>(supplier);
+    public static <A> Codec<A> lazyInitializedCodec(Supplier<Codec<A>> delegate) {
+        return new ExtraCodecs.LazyInitializedCodec<>(delegate);
     }
 
     public static <E> MapCodec<E> retrieveContext(final Function<DynamicOps<?>, DataResult<E>> function) {
         class ContextRetrievalCodec extends MapCodec<E> {
             @Override
-            public <T> RecordBuilder<T> encode(E object, DynamicOps<T> dynamicOps, RecordBuilder<T> recordBuilder) {
-                return recordBuilder;
+            public <T> RecordBuilder<T> encode(E input, DynamicOps<T> ops, RecordBuilder<T> prefix) {
+                return prefix;
             }
 
             @Override
-            public <T> DataResult<E> decode(DynamicOps<T> dynamicOps, MapLike<T> mapLike) {
-                return function.apply(dynamicOps);
+            public <T> DataResult<E> decode(DynamicOps<T> ops, MapLike<T> input) {
+                return function.apply(ops);
             }
 
             @Override
@@ -318,7 +354,7 @@ public class ExtraCodecs {
             }
 
             @Override
-            public <T> Stream<T> keys(DynamicOps<T> dynamicOps) {
+            public <T> Stream<T> keys(DynamicOps<T> ops) {
                 return Stream.empty();
             }
         }
@@ -336,7 +372,7 @@ public class ExtraCodecs {
                     E object2 = iterator.next();
                     T object3 = function.apply(object2);
                     if (object3 != object) {
-                        return DataResult.error("Mixed type list: element " + object2 + " had type " + object3 + ", but list is of type " + object);
+                        return DataResult.error(() -> "Mixed type list: element " + object2 + " had type " + object3 + ", but list is of type " + object);
                     }
                 }
             }
@@ -348,11 +384,11 @@ public class ExtraCodecs {
     public static <A> Codec<A> catchDecoderException(final Codec<A> codec) {
         return Codec.of(codec, new Decoder<A>() {
             @Override
-            public <T> DataResult<Pair<A, T>> decode(DynamicOps<T> dynamicOps, T object) {
+            public <T> DataResult<Pair<A, T>> decode(DynamicOps<T> ops, T input) {
                 try {
-                    return codec.decode(dynamicOps, object);
+                    return codec.decode(ops, input);
                 } catch (Exception exception) {
-                    return DataResult.error("Cauch exception decoding " + object + ": " + exception.getMessage());
+                    return DataResult.error(() -> "Caught exception decoding " + input + ": " + exception.getMessage());
                 }
             }
         });
@@ -363,7 +399,7 @@ public class ExtraCodecs {
             try {
                 return DataResult.success(Instant.from(dateTimeFormatter.parse(string)));
             } catch (Exception exception) {
-                return DataResult.error(exception.getMessage());
+                return DataResult.error(exception::getMessage);
             }
         }, dateTimeFormatter::format);
     }
@@ -372,16 +408,32 @@ public class ExtraCodecs {
         return mapCodec.xmap(toOptionalLong, fromOptionalLong);
     }
 
-    private static DataResult<GameProfile> mapIdNameToGameProfile(Pair<Optional<UUID>, Optional<String>> pair) {
+    private static DataResult<GameProfile> mapIdNameToGameProfile(Pair<Optional<UUID>, Optional<String>> idName) {
         try {
-            return DataResult.success(new GameProfile(pair.getFirst().orElse(null), pair.getSecond().orElse(null)));
+            return DataResult.success(new GameProfile(idName.getFirst().orElse(null), idName.getSecond().orElse(null)));
         } catch (Throwable throwable) {
-            return DataResult.error(throwable.getMessage());
+            return DataResult.error(throwable::getMessage);
         }
     }
 
     private static DataResult<Pair<Optional<UUID>, Optional<String>>> mapGameProfileToIdName(GameProfile gameProfile) {
         return DataResult.success(Pair.of(Optional.ofNullable(gameProfile.getId()), Optional.ofNullable(gameProfile.getName())));
+    }
+
+    public static Codec<String> sizeLimitedString(int minSize, int maxSize) {
+        return validate(
+            Codec.STRING,
+            string -> {
+                int k = string.length();
+                if (k < minSize) {
+                    return DataResult.error(() -> "String \"" + string + "\" is too short: " + k + ", expected range [" + minSize + "-" + maxSize + "]");
+                } else {
+                    return k > maxSize
+                        ? DataResult.error(() -> "String \"" + string + "\" is too long: " + k + ", expected range [" + minSize + "-" + maxSize + "]")
+                        : DataResult.success(string);
+                }
+            }
+        );
     }
 
     static final class EitherCodec<F, S> implements Codec<Either<F, S>> {
@@ -394,26 +446,26 @@ public class ExtraCodecs {
         }
 
         @Override
-        public <T> DataResult<Pair<Either<F, S>, T>> decode(DynamicOps<T> dynamicOps, T object) {
-            DataResult<Pair<Either<F, S>, T>> dataResult = this.first.decode(dynamicOps, object).map(pair -> pair.mapFirst(Either::left));
+        public <T> DataResult<Pair<Either<F, S>, T>> decode(DynamicOps<T> ops, T input) {
+            DataResult<Pair<Either<F, S>, T>> dataResult = this.first.decode(ops, input).map(pair -> pair.mapFirst(Either::left));
             if (!dataResult.error().isPresent()) {
                 return dataResult;
             }
 
-            DataResult<Pair<Either<F, S>, T>> dataResult2 = this.second.decode(dynamicOps, object).map(pair -> pair.mapFirst(Either::right));
+            DataResult<Pair<Either<F, S>, T>> dataResult2 = this.second.decode(ops, input).map(pair -> pair.mapFirst(Either::right));
             return !dataResult2.error().isPresent() ? dataResult2 : dataResult.apply2((pair, pair2) -> pair2, dataResult2);
         }
 
-        public <T> DataResult<T> encode(Either<F, S> either, DynamicOps<T> dynamicOps, T object) {
-            return either.map(object2 -> this.first.encode((F)object2, dynamicOps, object), object2 -> this.second.encode((S)object2, dynamicOps, object));
+        public <T> DataResult<T> encode(Either<F, S> input, DynamicOps<T> ops, T prefix) {
+            return input.map(object2 -> this.first.encode((F)object2, ops, prefix), object2 -> this.second.encode((S)object2, ops, prefix));
         }
 
         @Override
-        public boolean equals(Object object) {
-            if (this == object) {
+        public boolean equals(Object other) {
+            if (this == other) {
                 return true;
-            } else if (object != null && this.getClass() == object.getClass()) {
-                ExtraCodecs.EitherCodec<?, ?> eitherCodec = (ExtraCodecs.EitherCodec<?, ?>)object;
+            } else if (other != null && this.getClass() == other.getClass()) {
+                ExtraCodecs.EitherCodec<?, ?> eitherCodec = (ExtraCodecs.EitherCodec<?, ?>)other;
                 return Objects.equals(this.first, eitherCodec.first) && Objects.equals(this.second, eitherCodec.second);
             } else {
                 return false;
@@ -437,13 +489,13 @@ public class ExtraCodecs {
         }
 
         @Override
-        public <T> DataResult<Pair<A, T>> decode(DynamicOps<T> dynamicOps, T object) {
-            return this.delegate.get().decode(dynamicOps, object);
+        public <T> DataResult<Pair<A, T>> decode(DynamicOps<T> ops, T input) {
+            return this.delegate.get().decode(ops, input);
         }
 
         @Override
-        public <T> DataResult<T> encode(A object, DynamicOps<T> dynamicOps, T object2) {
-            return this.delegate.get().encode(object, dynamicOps, object2);
+        public <T> DataResult<T> encode(A input, DynamicOps<T> ops, T prefix) {
+            return this.delegate.get().encode(input, ops, prefix);
         }
     }
 
@@ -475,7 +527,7 @@ public class ExtraCodecs {
             Optional<Pair<Either<F, S>, T>> optional2 = dataResult2.result();
             if (optional.isPresent() && optional2.isPresent()) {
                 return DataResult.error(
-                    "Both alternatives read successfully, can not pick the correct one; first: " + optional.get() + " second: " + optional2.get(),
+                    () -> "Both alternatives read successfully, can not pick the correct one; first: " + optional.get() + " second: " + optional2.get(),
                     optional.get()
                 );
             } else {

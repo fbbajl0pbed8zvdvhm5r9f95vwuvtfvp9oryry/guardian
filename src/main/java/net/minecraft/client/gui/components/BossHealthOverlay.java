@@ -35,7 +35,6 @@ public class BossHealthOverlay extends GuiComponent {
             for (LerpingBossEvent lerpingBossEvent : this.events.values()) {
                 int k = i / 2 - 91;
                 int l = j;
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 RenderSystem.setShaderTexture(0, GUI_BARS_LOCATION);
                 this.drawBar(poseStack, k, l, lerpingBossEvent);
                 Component component = lerpingBossEvent.getName();
@@ -60,11 +59,10 @@ public class BossHealthOverlay extends GuiComponent {
     }
 
     private void drawBar(PoseStack poseStack, int x, int y, BossEvent bossEvent, int i, int j) {
-        this.blit(poseStack, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2 + j, i, 5);
+        blit(poseStack, x, y, 0, bossEvent.getColor().ordinal() * 5 * 2 + j, i, 5);
         if (bossEvent.getOverlay() != BossEvent.BossBarOverlay.PROGRESS) {
             RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            this.blit(poseStack, x, y, 0, 80 + (bossEvent.getOverlay().ordinal() - 1) * 5 * 2 + j, i, 5);
+            blit(poseStack, x, y, 0, 80 + (bossEvent.getOverlay().ordinal() - 1) * 5 * 2 + j, i, 5);
             RenderSystem.disableBlend();
         }
     }

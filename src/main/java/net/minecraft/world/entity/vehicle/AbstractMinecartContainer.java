@@ -115,7 +115,7 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
-        return this.interactWithChestVehicle(this::gameEvent, player);
+        return this.interactWithContainerVehicle(player);
     }
 
     @Override

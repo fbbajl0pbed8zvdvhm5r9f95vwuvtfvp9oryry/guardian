@@ -3,11 +3,7 @@ package net.minecraft.client.gui.screens.inventory;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Arrays;
@@ -27,7 +23,6 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -434,12 +429,10 @@ public class BookEditScreen extends Screen {
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(poseStack);
         this.setFocused(null);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, BookViewScreen.BOOK_LOCATION);
         int i = (this.width - 192) / 2;
         int j = 2;
-        this.blit(poseStack, i, 2, 0, 0, 192, 192);
+        blit(poseStack, i, 2, 0, 0, 192, 192);
         if (this.isSigning) {
             boolean bl = this.frameTick / 6 % 2 == 0;
             FormattedCharSequence formattedCharSequence = FormattedCharSequence.composite(
@@ -451,7 +444,7 @@ public class BookEditScreen extends Screen {
             this.font.draw(poseStack, formattedCharSequence, i + 36 + (114 - l) / 2, 50.0F, 0);
             int m = this.font.width(this.ownerText);
             this.font.draw(poseStack, this.ownerText, i + 36 + (114 - m) / 2, 60.0F, 0);
-            this.font.drawWordWrap(FINALIZE_WARNING_LABEL, i + 36, 82, 114, 0);
+            this.font.drawWordWrap(poseStack, FINALIZE_WARNING_LABEL, i + 36, 82, 114, 0);
         } else {
             int n = this.font.width(this.pageMsg);
             this.font.draw(poseStack, this.pageMsg, i - n + 192 - 44, 18.0F, 0);
@@ -461,7 +454,7 @@ public class BookEditScreen extends Screen {
                 this.font.draw(poseStack, lineInfo.asComponent, lineInfo.x, lineInfo.y, -16777216);
             }
 
-            this.renderHighlight(displayCache.selection);
+            this.renderHighlight(poseStack, displayCache.selection);
             this.renderCursor(poseStack, displayCache.cursor, displayCache.cursorAtEnd);
         }
 
@@ -479,30 +472,19 @@ public class BookEditScreen extends Screen {
         }
     }
 
-    private void renderHighlight(Rect2i[] selected) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuilder();
-        RenderSystem.setShader(GameRenderer::getPositionShader);
-        RenderSystem.setShaderColor(0.0F, 0.0F, 255.0F, 255.0F);
-        RenderSystem.disableTexture();
+    private void renderHighlight(PoseStack poseStack, Rect2i[] highlightAreas) {
         RenderSystem.enableColorLogicOp();
         RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
 
-        for (Rect2i rect2i : selected) {
+        for (Rect2i rect2i : highlightAreas) {
             int i = rect2i.getX();
             int j = rect2i.getY();
             int k = i + rect2i.getWidth();
             int l = j + rect2i.getHeight();
-            bufferBuilder.vertex(i, l, 0.0).endVertex();
-            bufferBuilder.vertex(k, l, 0.0).endVertex();
-            bufferBuilder.vertex(k, j, 0.0).endVertex();
-            bufferBuilder.vertex(i, j, 0.0).endVertex();
+            fill(poseStack, i, j, k, l, -16776961);
         }
 
-        tesselator.end();
         RenderSystem.disableColorLogicOp();
-        RenderSystem.enableTexture();
     }
 
     private BookEditScreen.Pos2i convertScreenToLocal(BookEditScreen.Pos2i screenPos) {

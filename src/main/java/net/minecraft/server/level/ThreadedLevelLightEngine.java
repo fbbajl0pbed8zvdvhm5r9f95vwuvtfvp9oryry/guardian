@@ -108,13 +108,13 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
     }
 
     @Override
-    public void queueSectionData(LightLayer type, SectionPos pos, @Nullable DataLayer array, boolean bl) {
+    public void queueSectionData(LightLayer type, SectionPos pos, @Nullable DataLayer array, boolean isQueueEmpty) {
         this.addTask(
             pos.x(),
             pos.z(),
             () -> 0,
             ThreadedLevelLightEngine.TaskType.PRE_UPDATE,
-            Util.name(() -> super.queueSectionData(type, pos, array, bl), () -> "queueData " + pos)
+            Util.name(() -> super.queueSectionData(type, pos, array, isQueueEmpty), () -> "queueData " + pos)
         );
     }
 
@@ -138,11 +138,11 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
         );
     }
 
-    public CompletableFuture<ChunkAccess> retainData(ChunkAccess chunkAccess) {
-        ChunkPos chunkPos = chunkAccess.getPos();
+    public CompletableFuture<ChunkAccess> retainData(ChunkAccess chunk) {
+        ChunkPos chunkPos = chunk.getPos();
         return CompletableFuture.supplyAsync(Util.name(() -> {
             super.retainData(chunkPos, true);
-            return chunkAccess;
+            return chunk;
         }, () -> "retainData: " + chunkPos), runnable -> this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, runnable));
     }
 

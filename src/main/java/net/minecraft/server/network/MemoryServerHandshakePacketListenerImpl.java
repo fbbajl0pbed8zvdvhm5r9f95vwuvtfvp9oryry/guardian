@@ -31,12 +31,9 @@ public class MemoryServerHandshakePacketListenerImpl implements ServerHandshakeP
     public void onDisconnect(Component reason) {
     }
 
-    /**
-     * Returns this the NetworkManager instance registered with this NetworkHandlerPlayClient
-     */
     @Override
-    public Connection getConnection() {
-        return this.connection;
+    public boolean isAcceptingMessages() {
+        return this.connection.isConnected();
     }
 }
 

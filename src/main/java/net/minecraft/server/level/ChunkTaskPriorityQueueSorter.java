@@ -29,10 +29,10 @@ public class ChunkTaskPriorityQueueSorter implements ChunkHolder.LevelChangeList
     private final Set<ProcessorHandle<?>> sleeping;
     private final ProcessorMailbox<StrictQueue.IntRunnable> mailbox;
 
-    public ChunkTaskPriorityQueueSorter(List<ProcessorHandle<?>> list, Executor task, int maxTasks) {
-        this.queues = list.stream()
+    public ChunkTaskPriorityQueueSorter(List<ProcessorHandle<?>> queues, Executor task, int maxTasks) {
+        this.queues = queues.stream()
             .collect(Collectors.toMap(Function.identity(), processorHandle -> new ChunkTaskPriorityQueue<>(processorHandle.name() + "_queue", maxTasks)));
-        this.sleeping = Sets.newHashSet(list);
+        this.sleeping = Sets.newHashSet(queues);
         this.mailbox = new ProcessorMailbox<>(new StrictQueue.FixedPriorityQueue(4), task, "sorter");
     }
 
@@ -63,17 +63,17 @@ public class ChunkTaskPriorityQueueSorter implements ChunkHolder.LevelChangeList
         return new ChunkTaskPriorityQueueSorter.Release(task, pos, clearQueue);
     }
 
-    public <T> ProcessorHandle<ChunkTaskPriorityQueueSorter.Message<T>> getProcessor(ProcessorHandle<T> processorHandle, boolean bl) {
+    public <T> ProcessorHandle<ChunkTaskPriorityQueueSorter.Message<T>> getProcessor(ProcessorHandle<T> processor, boolean bl) {
         return this.mailbox
             .<ProcessorHandle<ChunkTaskPriorityQueueSorter.Message<T>>>ask(
                 processorHandle2 -> new StrictQueue.IntRunnable(
                     0,
                     () -> {
-                        this.getQueue(processorHandle);
+                        this.getQueue(processor);
                         processorHandle2.tell(
                             ProcessorHandle.of(
-                                "chunk priority sorter around " + processorHandle.name(),
-                                message -> this.submit(processorHandle, message.task, message.pos, message.level, bl)
+                                "chunk priority sorter around " + processor.name(),
+                                message -> this.submit(processor, message.task, message.pos, message.level, bl)
                             )
                         );
                     }
@@ -82,15 +82,15 @@ public class ChunkTaskPriorityQueueSorter implements ChunkHolder.LevelChangeList
             .join();
     }
 
-    public ProcessorHandle<ChunkTaskPriorityQueueSorter.Release> getReleaseProcessor(ProcessorHandle<Runnable> processorHandle) {
+    public ProcessorHandle<ChunkTaskPriorityQueueSorter.Release> getReleaseProcessor(ProcessorHandle<Runnable> processor) {
         return this.mailbox
             .<ProcessorHandle<ChunkTaskPriorityQueueSorter.Release>>ask(
                 processorHandle2 -> new StrictQueue.IntRunnable(
                     0,
                     () -> processorHandle2.tell(
                         ProcessorHandle.of(
-                            "chunk priority sorter around " + processorHandle.name(),
-                            release -> this.release(processorHandle, release.pos, release.task, release.clearQueue)
+                            "chunk priority sorter around " + processor.name(),
+                            release -> this.release(processor, release.pos, release.task, release.clearQueue)
                         )
                     )
                 )
@@ -107,29 +107,29 @@ public class ChunkTaskPriorityQueueSorter implements ChunkHolder.LevelChangeList
         }));
     }
 
-    private <T> void release(ProcessorHandle<T> processorHandle, long chunkPos, Runnable runnable, boolean fullClear) {
+    private <T> void release(ProcessorHandle<T> processor, long chunkPos, Runnable runnable, boolean fullClear) {
         this.mailbox.tell(new StrictQueue.IntRunnable(1, () -> {
-            ChunkTaskPriorityQueue<Function<ProcessorHandle<Unit>, T>> chunkTaskPriorityQueue = this.getQueue(processorHandle);
+            ChunkTaskPriorityQueue<Function<ProcessorHandle<Unit>, T>> chunkTaskPriorityQueue = this.getQueue(processor);
             chunkTaskPriorityQueue.release(chunkPos, fullClear);
-            if (this.sleeping.remove(processorHandle)) {
-                this.pollTask(chunkTaskPriorityQueue, processorHandle);
+            if (this.sleeping.remove(processor)) {
+                this.pollTask(chunkTaskPriorityQueue, processor);
             }
 
             runnable.run();
         }));
     }
 
-    private <T> void submit(ProcessorHandle<T> processorHandle, Function<ProcessorHandle<Unit>, T> task, long chunkPos, IntSupplier intSupplier, boolean bl) {
+    private <T> void submit(ProcessorHandle<T> processor, Function<ProcessorHandle<Unit>, T> task, long chunkPos, IntSupplier intSupplier, boolean bl) {
         this.mailbox.tell(new StrictQueue.IntRunnable(2, () -> {
-            ChunkTaskPriorityQueue<Function<ProcessorHandle<Unit>, T>> chunkTaskPriorityQueue = this.getQueue(processorHandle);
+            ChunkTaskPriorityQueue<Function<ProcessorHandle<Unit>, T>> chunkTaskPriorityQueue = this.getQueue(processor);
             int i = intSupplier.getAsInt();
             chunkTaskPriorityQueue.submit(Optional.of(task), chunkPos, i);
             if (bl) {
                 chunkTaskPriorityQueue.submit(Optional.empty(), chunkPos, i);
             }
 
-            if (this.sleeping.remove(processorHandle)) {
-                this.pollTask(chunkTaskPriorityQueue, processorHandle);
+            if (this.sleeping.remove(processor)) {
+                this.pollTask(chunkTaskPriorityQueue, processor);
             }
         }));
     }
@@ -148,10 +148,10 @@ public class ChunkTaskPriorityQueueSorter implements ChunkHolder.LevelChangeList
         }));
     }
 
-    private <T> ChunkTaskPriorityQueue<Function<ProcessorHandle<Unit>, T>> getQueue(ProcessorHandle<T> processorHandle) {
-        ChunkTaskPriorityQueue<? extends Function<ProcessorHandle<Unit>, ?>> chunkTaskPriorityQueue = this.queues.get(processorHandle);
+    private <T> ChunkTaskPriorityQueue<Function<ProcessorHandle<Unit>, T>> getQueue(ProcessorHandle<T> processor) {
+        ChunkTaskPriorityQueue<? extends Function<ProcessorHandle<Unit>, ?>> chunkTaskPriorityQueue = this.queues.get(processor);
         if (chunkTaskPriorityQueue == null) {
-            throw (IllegalArgumentException)Util.pauseInIde(new IllegalArgumentException("No queue for: " + processorHandle));
+            throw (IllegalArgumentException)Util.pauseInIde(new IllegalArgumentException("No queue for: " + processor));
         } else {
             return (ChunkTaskPriorityQueue<Function<ProcessorHandle<Unit>, T>>)chunkTaskPriorityQueue;
         }

@@ -279,14 +279,14 @@ public class ChunkHolder {
         this.playerProvider.getPlayers(this.pos, boundaryOnly).forEach(serverPlayer -> serverPlayer.connection.send(packet));
     }
 
-    public CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> getOrScheduleFuture(ChunkStatus chunkStatus, ChunkMap chunkMap) {
-        int i = chunkStatus.getIndex();
+    public CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> getOrScheduleFuture(ChunkStatus status, ChunkMap map) {
+        int i = status.getIndex();
         CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completableFuture = this.futures.get(i);
         if (completableFuture != null) {
             Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure> either = completableFuture.getNow(NOT_DONE_YET);
             if (either == null) {
-                String string = "value in future for status: " + chunkStatus + " was incorrectly set to null at chunk: " + this.pos;
-                throw chunkMap.debugFuturesAndCreateReportedException(new IllegalStateException("null value previously set for chunk status"), string);
+                String string = "value in future for status: " + status + " was incorrectly set to null at chunk: " + this.pos;
+                throw map.debugFuturesAndCreateReportedException(new IllegalStateException("null value previously set for chunk status"), string);
             }
 
             if (either == NOT_DONE_YET || either.right().isEmpty()) {
@@ -294,9 +294,9 @@ public class ChunkHolder {
             }
         }
 
-        if (getStatus(this.ticketLevel).isOrAfter(chunkStatus)) {
-            CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completableFuture2 = chunkMap.schedule(this, chunkStatus);
-            this.updateChunkToSave(completableFuture2, "schedule " + chunkStatus);
+        if (getStatus(this.ticketLevel).isOrAfter(status)) {
+            CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completableFuture2 = map.schedule(this, status);
+            this.updateChunkToSave(completableFuture2, "schedule " + status);
             this.futures.set(i, completableFuture2);
             return completableFuture2;
         } else {
@@ -304,22 +304,21 @@ public class ChunkHolder {
         }
     }
 
-    protected void addSaveDependency(String string, CompletableFuture<?> completableFuture) {
+    protected void addSaveDependency(String source, CompletableFuture<?> future) {
         if (this.chunkToSaveHistory != null) {
-            this.chunkToSaveHistory.push(new ChunkHolder.ChunkSaveDebug(Thread.currentThread(), completableFuture, string));
+            this.chunkToSaveHistory.push(new ChunkHolder.ChunkSaveDebug(Thread.currentThread(), future, source));
         }
 
-        this.chunkToSave = this.chunkToSave
-            .thenCombine((CompletionStage<? extends Object>)completableFuture, (chunkAccess, object) -> (ChunkAccess)chunkAccess);
+        this.chunkToSave = this.chunkToSave.thenCombine((CompletionStage<? extends Object>)future, (chunkAccess, object) -> (ChunkAccess)chunkAccess);
     }
 
-    private void updateChunkToSave(CompletableFuture<? extends Either<? extends ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completableFuture, String string) {
+    private void updateChunkToSave(CompletableFuture<? extends Either<? extends ChunkAccess, ChunkHolder.ChunkLoadingFailure>> feature, String source) {
         if (this.chunkToSaveHistory != null) {
-            this.chunkToSaveHistory.push(new ChunkHolder.ChunkSaveDebug(Thread.currentThread(), completableFuture, string));
+            this.chunkToSaveHistory.push(new ChunkHolder.ChunkSaveDebug(Thread.currentThread(), feature, source));
         }
 
         this.chunkToSave = this.chunkToSave
-            .thenCombine(completableFuture, (chunkAccess, either) -> either.map(chunkAccessx -> chunkAccessx, chunkLoadingFailure -> (ChunkAccess)chunkAccess));
+            .thenCombine(feature, (chunkAccess, either) -> either.map(chunkAccessx -> chunkAccessx, chunkLoadingFailure -> (ChunkAccess)chunkAccess));
     }
 
     public ChunkHolder.FullChunkStatus getFullStatus() {
@@ -348,15 +347,15 @@ public class ChunkHolder {
 
     private void scheduleFullChunkPromotion(
         ChunkMap chunkMap,
-        CompletableFuture<Either<LevelChunk, ChunkHolder.ChunkLoadingFailure>> completableFuture,
+        CompletableFuture<Either<LevelChunk, ChunkHolder.ChunkLoadingFailure>> future,
         Executor executor,
         ChunkHolder.FullChunkStatus fullChunkStatus
     ) {
         this.pendingFullStateConfirmation.cancel(false);
-        CompletableFuture<Void> completableFuture2 = new CompletableFuture<>();
-        completableFuture2.thenRunAsync(() -> chunkMap.onFullChunkStatusChange(this.pos, fullChunkStatus), executor);
-        this.pendingFullStateConfirmation = completableFuture2;
-        completableFuture.thenAccept(either -> either.ifLeft(levelChunk -> completableFuture2.complete(null)));
+        CompletableFuture<Void> completableFuture = new CompletableFuture<>();
+        completableFuture.thenRunAsync(() -> chunkMap.onFullChunkStatusChange(this.pos, fullChunkStatus), executor);
+        this.pendingFullStateConfirmation = completableFuture;
+        future.thenAccept(either -> either.ifLeft(levelChunk -> completableFuture.complete(null)));
     }
 
     private void demoteFullChunk(ChunkMap chunkMap, ChunkHolder.FullChunkStatus fullChunkStatus) {

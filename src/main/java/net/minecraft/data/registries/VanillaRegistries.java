@@ -17,12 +17,17 @@ import net.minecraft.data.worldgen.Pools;
 import net.minecraft.data.worldgen.ProcessorLists;
 import net.minecraft.data.worldgen.StructureSets;
 import net.minecraft.data.worldgen.Structures;
-import net.minecraft.data.worldgen.biome.Biomes;
+import net.minecraft.data.worldgen.biome.BiomeData;
 import net.minecraft.data.worldgen.features.FeatureUtils;
 import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.item.armortrim.TrimMaterials;
+import net.minecraft.world.item.armortrim.TrimPatterns;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.NoiseRouterData;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorPresets;
@@ -40,21 +45,28 @@ public class VanillaRegistries {
         .add(Registries.STRUCTURE_SET, StructureSets::bootstrap)
         .add(Registries.PROCESSOR_LIST, ProcessorLists::bootstrap)
         .add(Registries.TEMPLATE_POOL, Pools::bootstrap)
-        .add(Registries.BIOME, Biomes::bootstrap)
+        .add(Registries.BIOME, BiomeData::bootstrap)
+        .add(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST, MultiNoiseBiomeSourceParameterLists::bootstrap)
         .add(Registries.NOISE, NoiseData::bootstrap)
         .add(Registries.DENSITY_FUNCTION, NoiseRouterData::bootstrap)
         .add(Registries.NOISE_SETTINGS, NoiseGeneratorSettings::bootstrap)
         .add(Registries.WORLD_PRESET, WorldPresets::bootstrap)
         .add(Registries.FLAT_LEVEL_GENERATOR_PRESET, FlatLevelGeneratorPresets::bootstrap)
-        .add(Registries.CHAT_TYPE, ChatType::bootstrap);
+        .add(Registries.CHAT_TYPE, ChatType::bootstrap)
+        .add(Registries.TRIM_PATTERN, TrimPatterns::bootstrap)
+        .add(Registries.TRIM_MATERIAL, TrimMaterials::bootstrap)
+        .add(Registries.DAMAGE_TYPE, DamageTypes::bootstrap);
 
     private static void validateThatAllBiomeFeaturesHaveBiomeFilter(HolderLookup.Provider provider) {
-        HolderGetter<PlacedFeature> holderGetter = provider.lookupOrThrow(Registries.PLACED_FEATURE);
-        provider.lookupOrThrow(Registries.BIOME).listElements().forEach(reference -> {
+        validateThatAllBiomeFeaturesHaveBiomeFilter(provider.lookupOrThrow(Registries.PLACED_FEATURE), provider.lookupOrThrow(Registries.BIOME));
+    }
+
+    public static void validateThatAllBiomeFeaturesHaveBiomeFilter(HolderGetter<PlacedFeature> features, HolderLookup<Biome> biomes) {
+        biomes.listElements().forEach(reference -> {
             ResourceLocation resourceLocation = reference.key().location();
             List<HolderSet<PlacedFeature>> list = reference.value().getGenerationSettings().features();
             list.stream().flatMap(HolderSet::stream).forEach(holder -> holder.unwrap().ifLeft(resourceKey -> {
-                Holder.Reference<PlacedFeature> referencexx = holderGetter.getOrThrow((ResourceKey<PlacedFeature>)resourceKey);
+                Holder.Reference<PlacedFeature> referencexx = features.getOrThrow((ResourceKey<PlacedFeature>)resourceKey);
                 if (!validatePlacedFeature(referencexx.value())) {
                     Util.logAndPauseIfInIde("Placed feature " + resourceKey.location() + " in biome " + resourceLocation + " is missing BiomeFilter.biome()");
                 }
@@ -66,8 +78,8 @@ public class VanillaRegistries {
         });
     }
 
-    private static boolean validatePlacedFeature(PlacedFeature placedFeature) {
-        return placedFeature.placement().contains(BiomeFilter.biome());
+    private static boolean validatePlacedFeature(PlacedFeature feature) {
+        return feature.placement().contains(BiomeFilter.biome());
     }
 
     public static HolderLookup.Provider createLookup() {

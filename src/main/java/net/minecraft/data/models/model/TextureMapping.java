@@ -106,6 +106,10 @@ public class TextureMapping {
         return singleSlot(TextureSlot.WOOL, getBlockTexture(woolBlock));
     }
 
+    public static TextureMapping flowerbed(Block flowerbedBlock) {
+        return new TextureMapping().put(TextureSlot.FLOWERBED, getBlockTexture(flowerbedBlock)).put(TextureSlot.STEM, getBlockTexture(flowerbedBlock, "_stem"));
+    }
+
     public static TextureMapping wool(ResourceLocation woolTextureLocation) {
         return singleSlot(TextureSlot.WOOL, woolTextureLocation);
     }
@@ -157,11 +161,11 @@ public class TextureMapping {
         return new TextureMapping().put(TextureSlot.SIDE, sideTextureLocation).put(TextureSlot.END, endTextureLocation);
     }
 
-    public static TextureMapping fence(Block block) {
+    public static TextureMapping fence(Block fenceBlock) {
         return new TextureMapping()
-            .put(TextureSlot.TEXTURE, getBlockTexture(block))
-            .put(TextureSlot.SIDE, getBlockTexture(block, "_side"))
-            .put(TextureSlot.TOP, getBlockTexture(block, "_top"));
+            .put(TextureSlot.TEXTURE, getBlockTexture(fenceBlock))
+            .put(TextureSlot.SIDE, getBlockTexture(fenceBlock, "_side"))
+            .put(TextureSlot.TOP, getBlockTexture(fenceBlock, "_top"));
     }
 
     public static TextureMapping customParticle(Block block) {
@@ -313,8 +317,8 @@ public class TextureMapping {
             .put(TextureSlot.CONTENT, cauldronContentTextureLocation);
     }
 
-    public static TextureMapping sculkShrieker(boolean bl) {
-        String string = bl ? "_can_summon" : "";
+    public static TextureMapping sculkShrieker(boolean canSummon) {
+        String string = canSummon ? "_can_summon" : "";
         return new TextureMapping()
             .put(TextureSlot.PARTICLE, getBlockTexture(Blocks.SCULK_SHRIEKER, "_bottom"))
             .put(TextureSlot.SIDE, getBlockTexture(Blocks.SCULK_SHRIEKER, "_side"))
@@ -333,6 +337,14 @@ public class TextureMapping {
 
     public static TextureMapping layer0(ResourceLocation layerZeroTextureLocation) {
         return new TextureMapping().put(TextureSlot.LAYER0, layerZeroTextureLocation);
+    }
+
+    public static TextureMapping layered(ResourceLocation layer0, ResourceLocation layer1) {
+        return new TextureMapping().put(TextureSlot.LAYER0, layer0).put(TextureSlot.LAYER1, layer1);
+    }
+
+    public static TextureMapping layered(ResourceLocation layer0, ResourceLocation layer1, ResourceLocation layer2) {
+        return new TextureMapping().put(TextureSlot.LAYER0, layer0).put(TextureSlot.LAYER1, layer1).put(TextureSlot.LAYER2, layer2);
     }
 
     public static ResourceLocation getBlockTexture(Block block) {

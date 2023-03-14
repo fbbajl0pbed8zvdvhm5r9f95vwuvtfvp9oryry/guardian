@@ -308,6 +308,34 @@ public class BlockModelGenerators {
         this.blockStateOutput.accept(createRotatedVariant(block, resourceLocation));
     }
 
+    private void createSuspiciousSandBlock() {
+        this.blockStateOutput
+            .accept(
+                MultiVariantGenerator.multiVariant(Blocks.SUSPICIOUS_SAND)
+                    .with(
+                        PropertyDispatch.property(BlockStateProperties.DUSTED)
+                            .generate(
+                                integer -> {
+                                    String string = "_" + integer;
+                                    ResourceLocation resourceLocation = TextureMapping.getBlockTexture(Blocks.SUSPICIOUS_SAND, string);
+                                    return Variant.variant()
+                                        .with(
+                                            VariantProperties.MODEL,
+                                            ModelTemplates.CUBE_ALL
+                                                .createWithSuffix(
+                                                    Blocks.SUSPICIOUS_SAND,
+                                                    string,
+                                                    new TextureMapping().put(TextureSlot.ALL, resourceLocation),
+                                                    this.modelOutput
+                                                )
+                                        );
+                                }
+                            )
+                    )
+            );
+        this.delegateItemModel(Blocks.SUSPICIOUS_SAND, TextureMapping.getBlockTexture(Blocks.SUSPICIOUS_SAND, "_0"));
+    }
+
     static BlockStateGenerator createButton(Block buttonBlock, ResourceLocation unpoweredModelLocation, ResourceLocation poweredModelLocation) {
         return MultiVariantGenerator.multiVariant(buttonBlock)
             .with(
@@ -510,30 +538,30 @@ public class BlockModelGenerators {
     }
 
     static BlockStateGenerator createCustomFence(
-        Block block,
-        ResourceLocation resourceLocation,
-        ResourceLocation resourceLocation2,
-        ResourceLocation resourceLocation3,
-        ResourceLocation resourceLocation4,
-        ResourceLocation resourceLocation5
+        Block customFenceBlock,
+        ResourceLocation postModelId,
+        ResourceLocation northModelId,
+        ResourceLocation eastModelId,
+        ResourceLocation southModelId,
+        ResourceLocation westModelId
     ) {
-        return MultiPartGenerator.multiPart(block)
-            .with(Variant.variant().with(VariantProperties.MODEL, resourceLocation))
+        return MultiPartGenerator.multiPart(customFenceBlock)
+            .with(Variant.variant().with(VariantProperties.MODEL, postModelId))
             .with(
                 Condition.condition().term(BlockStateProperties.NORTH, true),
-                Variant.variant().with(VariantProperties.MODEL, resourceLocation2).with(VariantProperties.UV_LOCK, false)
+                Variant.variant().with(VariantProperties.MODEL, northModelId).with(VariantProperties.UV_LOCK, false)
             )
             .with(
                 Condition.condition().term(BlockStateProperties.EAST, true),
-                Variant.variant().with(VariantProperties.MODEL, resourceLocation3).with(VariantProperties.UV_LOCK, false)
+                Variant.variant().with(VariantProperties.MODEL, eastModelId).with(VariantProperties.UV_LOCK, false)
             )
             .with(
                 Condition.condition().term(BlockStateProperties.SOUTH, true),
-                Variant.variant().with(VariantProperties.MODEL, resourceLocation4).with(VariantProperties.UV_LOCK, false)
+                Variant.variant().with(VariantProperties.MODEL, southModelId).with(VariantProperties.UV_LOCK, false)
             )
             .with(
                 Condition.condition().term(BlockStateProperties.WEST, true),
-                Variant.variant().with(VariantProperties.MODEL, resourceLocation5).with(VariantProperties.UV_LOCK, false)
+                Variant.variant().with(VariantProperties.MODEL, westModelId).with(VariantProperties.UV_LOCK, false)
             );
     }
 
@@ -1372,6 +1400,21 @@ public class BlockModelGenerators {
         this.blockStateOutput.accept(createSimpleBlock(crossBlock, resourceLocation));
     }
 
+    private void createCrossBlock(Block crossBlock, BlockModelGenerators.TintState tintState, Property<Integer> property, int... is) {
+        if (property.getPossibleValues().size() != is.length) {
+            throw new IllegalArgumentException("missing values for property: " + property);
+        }
+
+        PropertyDispatch propertyDispatch = PropertyDispatch.property(property).generate(integer -> {
+            String string = "_stage" + is[integer];
+            TextureMapping textureMapping = TextureMapping.cross(TextureMapping.getBlockTexture(crossBlock, string));
+            ResourceLocation resourceLocation = tintState.getCross().createWithSuffix(crossBlock, string, textureMapping, this.modelOutput);
+            return Variant.variant().with(VariantProperties.MODEL, resourceLocation);
+        });
+        this.createSimpleFlatItemModel(crossBlock.asItem());
+        this.blockStateOutput.accept(MultiVariantGenerator.multiVariant(crossBlock).with(propertyDispatch));
+    }
+
     private void createPlant(Block plantBlock, Block pottedPlantBlock, BlockModelGenerators.TintState tintState) {
         this.createCrossBlockWithDefaultItem(plantBlock, tintState);
         TextureMapping textureMapping = TextureMapping.plant(plantBlock);
@@ -1606,6 +1649,86 @@ public class BlockModelGenerators {
         this.createTrivialCube(fullBlock);
         ResourceLocation resourceLocation = TexturedModel.CARPET.get(fullBlock).create(carpetBlock, this.modelOutput);
         this.blockStateOutput.accept(createSimpleBlock(carpetBlock, resourceLocation));
+    }
+
+    private void createFlowerBed(Block flowerBedBlock) {
+        this.createSimpleFlatItemModel(flowerBedBlock.asItem());
+        ResourceLocation resourceLocation = TexturedModel.FLOWERBED_1.create(flowerBedBlock, this.modelOutput);
+        ResourceLocation resourceLocation2 = TexturedModel.FLOWERBED_2.create(flowerBedBlock, this.modelOutput);
+        ResourceLocation resourceLocation3 = TexturedModel.FLOWERBED_3.create(flowerBedBlock, this.modelOutput);
+        ResourceLocation resourceLocation4 = TexturedModel.FLOWERBED_4.create(flowerBedBlock, this.modelOutput);
+        this.blockStateOutput
+            .accept(
+                MultiPartGenerator.multiPart(flowerBedBlock)
+                    .with(
+                        Condition.condition()
+                            .term(BlockStateProperties.FLOWER_AMOUNT, 1, 2, 3, 4)
+                            .term(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH),
+                        Variant.variant().with(VariantProperties.MODEL, resourceLocation)
+                    )
+                    .with(
+                        Condition.condition().term(BlockStateProperties.FLOWER_AMOUNT, 1, 2, 3, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST),
+                        Variant.variant().with(VariantProperties.MODEL, resourceLocation).with(VariantProperties.Y_ROT, VariantProperties.Rotation.R90)
+                    )
+                    .with(
+                        Condition.condition()
+                            .term(BlockStateProperties.FLOWER_AMOUNT, 1, 2, 3, 4)
+                            .term(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH),
+                        Variant.variant().with(VariantProperties.MODEL, resourceLocation).with(VariantProperties.Y_ROT, VariantProperties.Rotation.R180)
+                    )
+                    .with(
+                        Condition.condition().term(BlockStateProperties.FLOWER_AMOUNT, 1, 2, 3, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST),
+                        Variant.variant().with(VariantProperties.MODEL, resourceLocation).with(VariantProperties.Y_ROT, VariantProperties.Rotation.R270)
+                    )
+                    .with(
+                        Condition.condition().term(BlockStateProperties.FLOWER_AMOUNT, 2, 3, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH),
+                        Variant.variant().with(VariantProperties.MODEL, resourceLocation2)
+                    )
+                    .with(
+                        Condition.condition().term(BlockStateProperties.FLOWER_AMOUNT, 2, 3, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST),
+                        Variant.variant().with(VariantProperties.MODEL, resourceLocation2).with(VariantProperties.Y_ROT, VariantProperties.Rotation.R90)
+                    )
+                    .with(
+                        Condition.condition().term(BlockStateProperties.FLOWER_AMOUNT, 2, 3, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH),
+                        Variant.variant().with(VariantProperties.MODEL, resourceLocation2).with(VariantProperties.Y_ROT, VariantProperties.Rotation.R180)
+                    )
+                    .with(
+                        Condition.condition().term(BlockStateProperties.FLOWER_AMOUNT, 2, 3, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST),
+                        Variant.variant().with(VariantProperties.MODEL, resourceLocation2).with(VariantProperties.Y_ROT, VariantProperties.Rotation.R270)
+                    )
+                    .with(
+                        Condition.condition().term(BlockStateProperties.FLOWER_AMOUNT, 3, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH),
+                        Variant.variant().with(VariantProperties.MODEL, resourceLocation3)
+                    )
+                    .with(
+                        Condition.condition().term(BlockStateProperties.FLOWER_AMOUNT, 3, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST),
+                        Variant.variant().with(VariantProperties.MODEL, resourceLocation3).with(VariantProperties.Y_ROT, VariantProperties.Rotation.R90)
+                    )
+                    .with(
+                        Condition.condition().term(BlockStateProperties.FLOWER_AMOUNT, 3, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH),
+                        Variant.variant().with(VariantProperties.MODEL, resourceLocation3).with(VariantProperties.Y_ROT, VariantProperties.Rotation.R180)
+                    )
+                    .with(
+                        Condition.condition().term(BlockStateProperties.FLOWER_AMOUNT, 3, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST),
+                        Variant.variant().with(VariantProperties.MODEL, resourceLocation3).with(VariantProperties.Y_ROT, VariantProperties.Rotation.R270)
+                    )
+                    .with(
+                        Condition.condition().term(BlockStateProperties.FLOWER_AMOUNT, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH),
+                        Variant.variant().with(VariantProperties.MODEL, resourceLocation4)
+                    )
+                    .with(
+                        Condition.condition().term(BlockStateProperties.FLOWER_AMOUNT, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.EAST),
+                        Variant.variant().with(VariantProperties.MODEL, resourceLocation4).with(VariantProperties.Y_ROT, VariantProperties.Rotation.R90)
+                    )
+                    .with(
+                        Condition.condition().term(BlockStateProperties.FLOWER_AMOUNT, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH),
+                        Variant.variant().with(VariantProperties.MODEL, resourceLocation4).with(VariantProperties.Y_ROT, VariantProperties.Rotation.R180)
+                    )
+                    .with(
+                        Condition.condition().term(BlockStateProperties.FLOWER_AMOUNT, 4).term(BlockStateProperties.HORIZONTAL_FACING, Direction.WEST),
+                        Variant.variant().with(VariantProperties.MODEL, resourceLocation4).with(VariantProperties.Y_ROT, VariantProperties.Rotation.R270)
+                    )
+            );
     }
 
     private void createColoredBlockWithRandomRotations(TexturedModel.Provider modelProvider, Block... coloredBlocks) {
@@ -4065,9 +4188,7 @@ public class BlockModelGenerators {
         CHISELED_BOOKSHELF_SLOT_MODEL_CACHE.clear();
     }
 
-    private void addSlotStateAndRotationVariants(
-        MultiPartGenerator multiPartGenerator, Condition.TerminalCondition terminalCondition, VariantProperties.Rotation rotation
-    ) {
+    private void addSlotStateAndRotationVariants(MultiPartGenerator generator, Condition.TerminalCondition condition, VariantProperties.Rotation rotation) {
         Map.of(
                 BlockStateProperties.CHISELED_BOOKSHELF_SLOT_0_OCCUPIED,
                 ModelTemplates.CHISELED_BOOKSHELF_SLOT_TOP_LEFT,
@@ -4083,14 +4204,14 @@ public class BlockModelGenerators {
                 ModelTemplates.CHISELED_BOOKSHELF_SLOT_BOTTOM_RIGHT
             )
             .forEach((booleanProperty, modelTemplate) -> {
-                this.addBookSlotModel(multiPartGenerator, terminalCondition, rotation, booleanProperty, modelTemplate, true);
-                this.addBookSlotModel(multiPartGenerator, terminalCondition, rotation, booleanProperty, modelTemplate, false);
+                this.addBookSlotModel(generator, condition, rotation, booleanProperty, modelTemplate, true);
+                this.addBookSlotModel(generator, condition, rotation, booleanProperty, modelTemplate, false);
             });
     }
 
     private void addBookSlotModel(
-        MultiPartGenerator multiPartGenerator,
-        Condition.TerminalCondition terminalCondition,
+        MultiPartGenerator generator,
+        Condition.TerminalCondition condition,
         VariantProperties.Rotation rotation,
         BooleanProperty booleanProperty,
         ModelTemplate modelTemplate,
@@ -4103,8 +4224,8 @@ public class BlockModelGenerators {
             bookSlotModelCacheKey,
             bookSlotModelCacheKeyx -> modelTemplate.createWithSuffix(Blocks.CHISELED_BOOKSHELF, string, textureMapping, this.modelOutput)
         );
-        multiPartGenerator.with(
-            Condition.and(terminalCondition, Condition.condition().term(booleanProperty, bl)),
+        generator.with(
+            Condition.and(condition, Condition.condition().term(booleanProperty, bl)),
             Variant.variant().with(VariantProperties.MODEL, resourceLocation).with(VariantProperties.Y_ROT, rotation)
         );
     }
@@ -4308,6 +4429,7 @@ public class BlockModelGenerators {
         this.createPottedAzalea(Blocks.POTTED_FLOWERING_AZALEA);
         this.createCaveVines();
         this.createFullAndCarpetBlocks(Blocks.MOSS_BLOCK, Blocks.MOSS_CARPET);
+        this.createFlowerBed(Blocks.PINK_PETALS);
         this.createAirLikeBlock(Blocks.BARRIER, Items.BARRIER);
         this.createSimpleFlatItemModel(Items.BARRIER);
         this.createLightBlock();
@@ -4471,6 +4593,7 @@ public class BlockModelGenerators {
         this.createRotatedVariantBlock(Blocks.DIRT);
         this.createRotatedVariantBlock(Blocks.ROOTED_DIRT);
         this.createRotatedVariantBlock(Blocks.SAND);
+        this.createSuspiciousSandBlock();
         this.createRotatedVariantBlock(Blocks.RED_SAND);
         this.createRotatedMirroredVariantBlock(Blocks.BEDROCK);
         this.createTrivialBlock(Blocks.REINFORCED_DEEPSLATE, TexturedModel.CUBE_TOP_BOTTOM);
@@ -4489,6 +4612,8 @@ public class BlockModelGenerators {
         this.createCropBlock(Blocks.NETHER_WART, BlockStateProperties.AGE_3, 0, 1, 1, 2);
         this.createCropBlock(Blocks.POTATOES, BlockStateProperties.AGE_7, 0, 0, 1, 1, 2, 2, 2, 3);
         this.createCropBlock(Blocks.WHEAT, BlockStateProperties.AGE_7, 0, 1, 2, 3, 4, 5, 6, 7);
+        this.createCrossBlock(Blocks.TORCHFLOWER_CROP, BlockModelGenerators.TintState.NOT_TINTED, BlockStateProperties.AGE_2, 0, 1, 2);
+        this.blockEntityModels(ModelLocationUtils.decorateBlockModelLocation("decorated_pot"), Blocks.TERRACOTTA).createWithoutBlockItem(Blocks.DECORATED_POT);
         this.blockEntityModels(ModelLocationUtils.decorateBlockModelLocation("banner"), Blocks.OAK_PLANKS)
             .createWithCustomBlockItemModel(
                 ModelTemplates.BANNER_INVENTORY,
@@ -4731,6 +4856,7 @@ public class BlockModelGenerators {
         this.createPlant(Blocks.RED_MUSHROOM, Blocks.POTTED_RED_MUSHROOM, BlockModelGenerators.TintState.NOT_TINTED);
         this.createPlant(Blocks.BROWN_MUSHROOM, Blocks.POTTED_BROWN_MUSHROOM, BlockModelGenerators.TintState.NOT_TINTED);
         this.createPlant(Blocks.DEAD_BUSH, Blocks.POTTED_DEAD_BUSH, BlockModelGenerators.TintState.NOT_TINTED);
+        this.createPlant(Blocks.TORCHFLOWER, Blocks.POTTED_TORCHFLOWER, BlockModelGenerators.TintState.NOT_TINTED);
         this.createPointedDripstone();
         this.createMushroomBlock(Blocks.BROWN_MUSHROOM_BLOCK);
         this.createMushroomBlock(Blocks.RED_MUSHROOM_BLOCK);
@@ -4824,6 +4950,11 @@ public class BlockModelGenerators {
         this.createHangingSign(Blocks.STRIPPED_ACACIA_LOG, Blocks.ACACIA_HANGING_SIGN, Blocks.ACACIA_WALL_HANGING_SIGN);
         this.createPlant(Blocks.ACACIA_SAPLING, Blocks.POTTED_ACACIA_SAPLING, BlockModelGenerators.TintState.NOT_TINTED);
         this.createTrivialBlock(Blocks.ACACIA_LEAVES, TexturedModel.LEAVES);
+        this.woodProvider(Blocks.CHERRY_LOG).logUVLocked(Blocks.CHERRY_LOG).wood(Blocks.CHERRY_WOOD);
+        this.woodProvider(Blocks.STRIPPED_CHERRY_LOG).logUVLocked(Blocks.STRIPPED_CHERRY_LOG).wood(Blocks.STRIPPED_CHERRY_WOOD);
+        this.createHangingSign(Blocks.STRIPPED_CHERRY_LOG, Blocks.CHERRY_HANGING_SIGN, Blocks.CHERRY_WALL_HANGING_SIGN);
+        this.createPlant(Blocks.CHERRY_SAPLING, Blocks.POTTED_CHERRY_SAPLING, BlockModelGenerators.TintState.NOT_TINTED);
+        this.createTrivialBlock(Blocks.CHERRY_LEAVES, TexturedModel.LEAVES);
         this.woodProvider(Blocks.BIRCH_LOG).logWithHorizontal(Blocks.BIRCH_LOG).wood(Blocks.BIRCH_WOOD);
         this.woodProvider(Blocks.STRIPPED_BIRCH_LOG).logWithHorizontal(Blocks.STRIPPED_BIRCH_LOG).wood(Blocks.STRIPPED_BIRCH_WOOD);
         this.createHangingSign(Blocks.STRIPPED_BIRCH_LOG, Blocks.BIRCH_HANGING_SIGN, Blocks.BIRCH_WALL_HANGING_SIGN);
@@ -5050,19 +5181,26 @@ public class BlockModelGenerators {
             return this;
         }
 
-        public BlockModelGenerators.BlockFamilyProvider customFence(Block block) {
-            TextureMapping textureMapping = TextureMapping.customParticle(block);
-            ResourceLocation resourceLocation = ModelTemplates.CUSTOM_FENCE_POST.create(block, textureMapping, BlockModelGenerators.this.modelOutput);
-            ResourceLocation resourceLocation2 = ModelTemplates.CUSTOM_FENCE_SIDE_NORTH.create(block, textureMapping, BlockModelGenerators.this.modelOutput);
-            ResourceLocation resourceLocation3 = ModelTemplates.CUSTOM_FENCE_SIDE_EAST.create(block, textureMapping, BlockModelGenerators.this.modelOutput);
-            ResourceLocation resourceLocation4 = ModelTemplates.CUSTOM_FENCE_SIDE_SOUTH.create(block, textureMapping, BlockModelGenerators.this.modelOutput);
-            ResourceLocation resourceLocation5 = ModelTemplates.CUSTOM_FENCE_SIDE_WEST.create(block, textureMapping, BlockModelGenerators.this.modelOutput);
+        public BlockModelGenerators.BlockFamilyProvider customFence(Block fenceBlock) {
+            TextureMapping textureMapping = TextureMapping.customParticle(fenceBlock);
+            ResourceLocation resourceLocation = ModelTemplates.CUSTOM_FENCE_POST.create(fenceBlock, textureMapping, BlockModelGenerators.this.modelOutput);
+            ResourceLocation resourceLocation2 = ModelTemplates.CUSTOM_FENCE_SIDE_NORTH
+                .create(fenceBlock, textureMapping, BlockModelGenerators.this.modelOutput);
+            ResourceLocation resourceLocation3 = ModelTemplates.CUSTOM_FENCE_SIDE_EAST
+                .create(fenceBlock, textureMapping, BlockModelGenerators.this.modelOutput);
+            ResourceLocation resourceLocation4 = ModelTemplates.CUSTOM_FENCE_SIDE_SOUTH
+                .create(fenceBlock, textureMapping, BlockModelGenerators.this.modelOutput);
+            ResourceLocation resourceLocation5 = ModelTemplates.CUSTOM_FENCE_SIDE_WEST
+                .create(fenceBlock, textureMapping, BlockModelGenerators.this.modelOutput);
             BlockModelGenerators.this.blockStateOutput
                 .accept(
-                    BlockModelGenerators.createCustomFence(block, resourceLocation, resourceLocation2, resourceLocation3, resourceLocation4, resourceLocation5)
+                    BlockModelGenerators.createCustomFence(
+                        fenceBlock, resourceLocation, resourceLocation2, resourceLocation3, resourceLocation4, resourceLocation5
+                    )
                 );
-            ResourceLocation resourceLocation6 = ModelTemplates.CUSTOM_FENCE_INVENTORY.create(block, textureMapping, BlockModelGenerators.this.modelOutput);
-            BlockModelGenerators.this.delegateItemModel(block, resourceLocation6);
+            ResourceLocation resourceLocation6 = ModelTemplates.CUSTOM_FENCE_INVENTORY
+                .create(fenceBlock, textureMapping, BlockModelGenerators.this.modelOutput);
+            BlockModelGenerators.this.delegateItemModel(fenceBlock, resourceLocation6);
             return this;
         }
 
@@ -5238,9 +5376,9 @@ public class BlockModelGenerators {
             return this;
         }
 
-        public BlockModelGenerators.WoodProvider logUVLocked(Block block) {
+        public BlockModelGenerators.WoodProvider logUVLocked(Block logBlock) {
             BlockModelGenerators.this.blockStateOutput
-                .accept(BlockModelGenerators.createPillarBlockUVLocked(block, this.logMapping, BlockModelGenerators.this.modelOutput));
+                .accept(BlockModelGenerators.createPillarBlockUVLocked(logBlock, this.logMapping, BlockModelGenerators.this.modelOutput));
             return this;
         }
     }

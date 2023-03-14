@@ -9,7 +9,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.ModelManager;
@@ -20,6 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
@@ -105,7 +105,7 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T> {
                 int k = this.getLightVal(entity, 15728880, packedLight);
                 matrixStack.scale(0.5F, 0.5F, 0.5F);
                 this.itemRenderer
-                    .renderStatic(itemStack, ItemTransforms.TransformType.FIXED, k, OverlayTexture.NO_OVERLAY, matrixStack, buffer, entity.getId());
+                    .renderStatic(itemStack, ItemDisplayContext.FIXED, k, OverlayTexture.NO_OVERLAY, matrixStack, buffer, entity.level, entity.getId());
             }
         }
 

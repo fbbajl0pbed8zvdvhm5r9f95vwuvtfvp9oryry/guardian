@@ -1,7 +1,8 @@
 package net.minecraft.world.entity.animal.horse;
 
-import java.util.Optional;
 import java.util.UUID;
+import java.util.function.DoubleSupplier;
+import java.util.function.IntUnaryOperator;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -38,11 +39,13 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.Saddleable;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
@@ -70,13 +73,24 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
-public abstract class AbstractHorse extends Animal implements ContainerListener, HasCustomInventoryScreen, PlayerRideableJumping, Saddleable {
+public abstract class AbstractHorse extends Animal implements ContainerListener, HasCustomInventoryScreen, OwnableEntity, PlayerRideableJumping, Saddleable {
     public static final int EQUIPMENT_SLOT_OFFSET = 400;
     public static final int CHEST_SLOT_OFFSET = 499;
     public static final int INVENTORY_SLOT_OFFSET = 500;
-    private static final Predicate<LivingEntity> PARENT_HORSE_SELECTOR = entity -> entity instanceof AbstractHorse && ((AbstractHorse)entity).isBred();
+    public static final double BREEDING_CROSS_FACTOR = 0.15;
+    private static final float MIN_MOVEMENT_SPEED = (float)generateSpeed(() -> 0.0);
+    private static final float MAX_MOVEMENT_SPEED = (float)generateSpeed(() -> 1.0);
+    private static final float MIN_JUMP_STRENGTH = (float)generateJumpStrength(() -> 0.0);
+    private static final float MAX_JUMP_STRENGTH = (float)generateJumpStrength(() -> 1.0);
+    private static final float MIN_HEALTH = generateMaxHealth(i -> 0);
+    private static final float MAX_HEALTH = generateMaxHealth(i -> i - 1);
+    private static final float BACKWARDS_MOVE_SPEED_FACTOR = 0.25F;
+    private static final float SIDEWAYS_MOVE_SPEED_FACTOR = 0.5F;
+    private static final Predicate<LivingEntity> PARENT_HORSE_SELECTOR = livingEntity -> livingEntity instanceof AbstractHorse
+        && ((AbstractHorse)livingEntity).isBred();
     private static final TargetingConditions MOMMY_TARGETING = TargetingConditions.forNonCombat()
         .range(16.0)
         .ignoreLineOfSight()
@@ -85,9 +99,6 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         Items.WHEAT, Items.SUGAR, Blocks.HAY_BLOCK.asItem(), Items.APPLE, Items.GOLDEN_CARROT, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE
     );
     private static final EntityDataAccessor<Byte> DATA_ID_FLAGS = SynchedEntityData.defineId(AbstractHorse.class, EntityDataSerializers.BYTE);
-    private static final EntityDataAccessor<Optional<UUID>> DATA_ID_OWNER_UUID = SynchedEntityData.defineId(
-        AbstractHorse.class, EntityDataSerializers.OPTIONAL_UUID
-    );
     private static final int FLAG_TAME = 2;
     private static final int FLAG_SADDLE = 4;
     private static final int FLAG_BRED = 8;
@@ -121,10 +132,12 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
      * Used to determine the sound that the horse should make when it steps
      */
     protected int gallopSoundCounter;
+    @Nullable
+    private UUID owner;
 
     protected AbstractHorse(EntityType<? extends AbstractHorse> entityType, Level level) {
         super(entityType, level);
-        this.maxUpStep = 1.0F;
+        this.setMaxUpStep(1.0F);
         this.createInventory();
     }
 
@@ -153,7 +166,6 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_ID_FLAGS, (byte)0);
-        this.entityData.define(DATA_ID_OWNER_UUID, Optional.empty());
     }
 
     protected boolean getFlag(int flagId) {
@@ -174,12 +186,13 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     @Nullable
+    @Override
     public UUID getOwnerUUID() {
-        return this.entityData.get(DATA_ID_OWNER_UUID).orElse(null);
+        return this.owner;
     }
 
     public void setOwnerUUID(@Nullable UUID uuid) {
-        this.entityData.set(DATA_ID_OWNER_UUID, Optional.ofNullable(uuid));
+        this.owner = uuid;
     }
 
     public boolean isJumping() {
@@ -230,11 +243,11 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         }
     }
 
-    public void equipArmor(Player player, ItemStack itemStack) {
-        if (this.isArmor(itemStack)) {
-            this.inventory.setItem(1, new ItemStack(itemStack.getItem()));
+    public void equipArmor(Player player, ItemStack armor) {
+        if (this.isArmor(armor)) {
+            this.inventory.setItem(1, new ItemStack(armor.getItem()));
             if (!player.getAbilities().instabuild) {
-                itemStack.shrink(1);
+                armor.shrink(1);
             }
         }
     }
@@ -633,7 +646,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
             this.setFlag(64, false);
         }
 
-        if ((this.isControlledByLocalInstance() || this.isEffectiveAi()) && this.standCounter > 0 && ++this.standCounter > 20) {
+        if (this.isEffectiveAi() && this.standCounter > 0 && ++this.standCounter > 20) {
             this.standCounter = 0;
             this.setStanding(false);
         }
@@ -745,7 +758,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     public void standIfPossible() {
-        if (this.canPerformRearing() && this.isControlledByLocalInstance() || this.isEffectiveAi()) {
+        if (this.canPerformRearing() && this.isEffectiveAi()) {
             this.standCounter = 1;
             this.setStanding(true);
         }
@@ -773,70 +786,62 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     @Override
-    public void travel(Vec3 travelVector) {
-        if (this.isAlive()) {
-            LivingEntity livingEntity = this.getControllingPassenger();
-            if (this.isVehicle() && livingEntity != null && !this.mountIgnoresControllerInput(livingEntity)) {
-                this.setRot(livingEntity.getYRot(), livingEntity.getXRot() * 0.5F);
-                this.yRotO = this.yBodyRot = this.yHeadRot = this.getYRot();
-                float f = livingEntity.xxa * 0.5F;
-                float g = livingEntity.zza;
-                if (g <= 0.0F) {
-                    g *= 0.25F;
-                    this.gallopSoundCounter = 0;
+    protected void tickRidden(LivingEntity entity, Vec3 travelVector) {
+        super.tickRidden(entity, travelVector);
+        Vec2 vec2 = this.getRiddenRotation(entity);
+        this.setRot(vec2.y, vec2.x);
+        this.yRotO = this.yBodyRot = this.yHeadRot = this.getYRot();
+        if (this.isControlledByLocalInstance()) {
+            if (travelVector.z <= 0.0) {
+                this.gallopSoundCounter = 0;
+            }
+
+            if (this.onGround) {
+                this.setIsJumping(false);
+                if (this.playerJumpPendingScale > 0.0F && !this.isJumping()) {
+                    this.executeRidersJump(this.playerJumpPendingScale, travelVector);
                 }
 
-                if (this.onGround && this.playerJumpPendingScale == 0.0F && this.isStanding() && !this.allowStandSliding) {
-                    f = 0.0F;
-                    g = 0.0F;
-                }
-
-                if (this.playerJumpPendingScale > 0.0F && !this.isJumping() && this.onGround) {
-                    this.executeRidersJump(this.playerJumpPendingScale, f, g);
-                    this.playerJumpPendingScale = 0.0F;
-                }
-
-                this.flyingSpeed = this.getSpeed() * 0.1F;
-                if (this.isControlledByLocalInstance()) {
-                    this.setSpeed(this.getDrivenMovementSpeed(livingEntity));
-                    super.travel(new Vec3(f, travelVector.y, g));
-                } else if (livingEntity instanceof Player) {
-                    this.setDeltaMovement(this.getX() - this.xOld, this.getY() - this.yOld, this.getZ() - this.zOld);
-                }
-
-                if (this.onGround) {
-                    this.playerJumpPendingScale = 0.0F;
-                    this.setIsJumping(false);
-                }
-
-                this.calculateEntityAnimation(this, false);
-                this.tryCheckInsideBlocks();
-            } else {
-                this.flyingSpeed = 0.02F;
-                super.travel(travelVector);
+                this.playerJumpPendingScale = 0.0F;
             }
         }
     }
 
-    protected float getDrivenMovementSpeed(LivingEntity entity) {
+    protected Vec2 getRiddenRotation(LivingEntity entity) {
+        return new Vec2(entity.getXRot() * 0.5F, entity.getYRot());
+    }
+
+    @Override
+    protected Vec3 getRiddenInput(LivingEntity entity, Vec3 travelVector) {
+        if (this.onGround && this.playerJumpPendingScale == 0.0F && this.isStanding() && !this.allowStandSliding) {
+            return Vec3.ZERO;
+        }
+
+        float f = entity.xxa * 0.5F;
+        float g = entity.zza;
+        if (g <= 0.0F) {
+            g *= 0.25F;
+        }
+
+        return new Vec3(f, 0.0, g);
+    }
+
+    @Override
+    protected float getRiddenSpeed(LivingEntity entity) {
         return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED);
     }
 
-    protected boolean mountIgnoresControllerInput(LivingEntity entity) {
-        return false;
-    }
-
-    protected void executeRidersJump(float riderJumpScale, float f, float g) {
-        double d = this.getCustomJump() * riderJumpScale * this.getBlockJumpFactor();
+    protected void executeRidersJump(float f, Vec3 vec3) {
+        double d = this.getCustomJump() * f * this.getBlockJumpFactor();
         double e = d + this.getJumpBoostPower();
-        Vec3 vec3 = this.getDeltaMovement();
-        this.setDeltaMovement(vec3.x, e, vec3.z);
+        Vec3 vec32 = this.getDeltaMovement();
+        this.setDeltaMovement(vec32.x, e, vec32.z);
         this.setIsJumping(true);
         this.hasImpulse = true;
-        if (g > 0.0F) {
-            float h = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0));
-            float i = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0));
-            this.setDeltaMovement(this.getDeltaMovement().add(-0.4F * h * riderJumpScale, 0.0, 0.4F * i * riderJumpScale));
+        if (vec3.z > 0.0) {
+            float g = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0));
+            float h = Mth.cos(this.getYRot() * (float) (Math.PI / 180.0));
+            this.setDeltaMovement(this.getDeltaMovement().add(-0.4F * g * f, 0.0, 0.4F * h * f));
         }
     }
 
@@ -914,18 +919,37 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     protected void setOffspringAttributes(AgeableMob parent, AbstractHorse child) {
-        double d = this.getAttributeBaseValue(Attributes.MAX_HEALTH)
-            + parent.getAttributeBaseValue(Attributes.MAX_HEALTH)
-            + this.generateRandomMaxHealth(this.random);
-        child.getAttribute(Attributes.MAX_HEALTH).setBaseValue(d / 3.0);
-        double e = this.getAttributeBaseValue(Attributes.JUMP_STRENGTH)
-            + parent.getAttributeBaseValue(Attributes.JUMP_STRENGTH)
-            + this.generateRandomJumpStrength(this.random);
-        child.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(e / 3.0);
-        double f = this.getAttributeBaseValue(Attributes.MOVEMENT_SPEED)
-            + parent.getAttributeBaseValue(Attributes.MOVEMENT_SPEED)
-            + this.generateRandomSpeed(this.random);
-        child.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(f / 3.0);
+        this.setOffspringAttribute(parent, child, Attributes.MAX_HEALTH, MIN_HEALTH, MAX_HEALTH);
+        this.setOffspringAttribute(parent, child, Attributes.JUMP_STRENGTH, MIN_JUMP_STRENGTH, MAX_JUMP_STRENGTH);
+        this.setOffspringAttribute(parent, child, Attributes.MOVEMENT_SPEED, MIN_MOVEMENT_SPEED, MAX_MOVEMENT_SPEED);
+    }
+
+    private void setOffspringAttribute(AgeableMob otherParent, AbstractHorse child, Attribute attribute, double min, double max) {
+        double d = createOffspringAttribute(this.getAttributeBaseValue(attribute), otherParent.getAttributeBaseValue(attribute), min, max, this.random);
+        child.getAttribute(attribute).setBaseValue(d);
+    }
+
+    static double createOffspringAttribute(double value1, double value2, double min, double max, RandomSource random) {
+        if (max <= min) {
+            throw new IllegalArgumentException("Incorrect range for an attribute");
+        } else {
+            value1 = Mth.clamp(value1, min, max);
+            value2 = Mth.clamp(value2, min, max);
+            double d = 0.15 * (max - min);
+            double e = Math.abs(value1 - value2) + d * 2.0;
+            double f = (value1 + value2) / 2.0;
+            double g = (random.nextDouble() + random.nextDouble() + random.nextDouble()) / 3.0 - 0.5;
+            double h = f + e * g;
+            if (h > max) {
+                double i = h - max;
+                return max - i;
+            } else if (h < min) {
+                double j = min - h;
+                return min + j;
+            } else {
+                return h;
+            }
+        }
     }
 
     public float getEatAnim(float partialTick) {
@@ -959,7 +983,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     @Override
-    public boolean canJump(Player player) {
+    public boolean canJump() {
         return this.isSaddled();
     }
 
@@ -1023,16 +1047,16 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         }
     }
 
-    protected float generateRandomMaxHealth(RandomSource random) {
-        return 15.0F + random.nextInt(8) + random.nextInt(9);
+    protected static float generateMaxHealth(IntUnaryOperator operator) {
+        return 15.0F + operator.applyAsInt(8) + operator.applyAsInt(9);
     }
 
-    protected double generateRandomJumpStrength(RandomSource random) {
-        return 0.4F + random.nextDouble() * 0.2 + random.nextDouble() * 0.2 + random.nextDouble() * 0.2;
+    protected static double generateJumpStrength(DoubleSupplier supplier) {
+        return 0.4F + supplier.getAsDouble() * 0.2 + supplier.getAsDouble() * 0.2 + supplier.getAsDouble() * 0.2;
     }
 
-    protected double generateRandomSpeed(RandomSource random) {
-        return (0.45F + random.nextDouble() * 0.3 + random.nextDouble() * 0.3 + random.nextDouble() * 0.3) * 0.25;
+    protected static double generateSpeed(DoubleSupplier supplier) {
+        return (0.45F + supplier.getAsDouble() * 0.3 + supplier.getAsDouble() * 0.3 + supplier.getAsDouble() * 0.3) * 0.25;
     }
 
     /**
@@ -1085,7 +1109,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         int i = slot - 400;
         if (i >= 0 && i < 2 && i < this.inventory.getContainerSize()) {
             if (i == 0) {
-                return this.createEquipmentSlotAccess(i, stack -> stack.isEmpty() || stack.is(Items.SADDLE));
+                return this.createEquipmentSlotAccess(i, itemStack -> itemStack.isEmpty() || itemStack.is(Items.SADDLE));
             }
 
             if (i == 1) {
@@ -1093,7 +1117,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
                     return SlotAccess.NULL;
                 }
 
-                return this.createEquipmentSlotAccess(i, stack -> stack.isEmpty() || this.isArmor(stack));
+                return this.createEquipmentSlotAccess(i, itemStack -> itemStack.isEmpty() || this.isArmor(itemStack));
             }
         }
 
@@ -1105,6 +1129,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
      * For vehicles, the first passenger is generally considered the controller and "drives" the vehicle. For example, Pigs, Horses, and Boats are generally "steered" by the controlling passenger.
      */
     @Nullable
+    @Override
     public LivingEntity getControllingPassenger() {
         return this.isSaddled() && this.getFirstPassenger() instanceof LivingEntity livingEntity ? livingEntity : null;
     }

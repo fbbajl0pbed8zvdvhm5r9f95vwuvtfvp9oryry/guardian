@@ -10,32 +10,32 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class ParticleUtils {
-    public static void spawnParticlesOnBlockFaces(Level level, BlockPos blockPos, ParticleOptions particleOptions, IntProvider intProvider) {
+    public static void spawnParticlesOnBlockFaces(Level level, BlockPos pos, ParticleOptions particle, IntProvider count) {
         for (Direction direction : Direction.values()) {
-            spawnParticlesOnBlockFace(level, blockPos, particleOptions, intProvider, direction, () -> getRandomSpeedRanges(level.random), 0.55);
+            spawnParticlesOnBlockFace(level, pos, particle, count, direction, () -> getRandomSpeedRanges(level.random), 0.55);
         }
     }
 
     public static void spawnParticlesOnBlockFace(
-        Level level, BlockPos blockPos, ParticleOptions particleOptions, IntProvider intProvider, Direction direction, Supplier<Vec3> supplier, double d
+        Level level, BlockPos pos, ParticleOptions particle, IntProvider count, Direction direction, Supplier<Vec3> supplier, double d
     ) {
-        int i = intProvider.sample(level.random);
+        int i = count.sample(level.random);
 
         for (int j = 0; j < i; j++) {
-            spawnParticleOnFace(level, blockPos, direction, particleOptions, supplier.get(), d);
+            spawnParticleOnFace(level, pos, direction, particle, supplier.get(), d);
         }
     }
 
-    private static Vec3 getRandomSpeedRanges(RandomSource randomSource) {
-        return new Vec3(Mth.nextDouble(randomSource, -0.5, 0.5), Mth.nextDouble(randomSource, -0.5, 0.5), Mth.nextDouble(randomSource, -0.5, 0.5));
+    private static Vec3 getRandomSpeedRanges(RandomSource random) {
+        return new Vec3(Mth.nextDouble(random, -0.5, 0.5), Mth.nextDouble(random, -0.5, 0.5), Mth.nextDouble(random, -0.5, 0.5));
     }
 
-    public static void spawnParticlesAlongAxis(Direction.Axis axis, Level level, BlockPos pos, double d, ParticleOptions particle, UniformInt uniformInt) {
+    public static void spawnParticlesAlongAxis(Direction.Axis axis, Level level, BlockPos pos, double d, ParticleOptions particle, UniformInt count) {
         Vec3 vec3 = Vec3.atCenterOf(pos);
         boolean bl = axis == Direction.Axis.X;
         boolean bl2 = axis == Direction.Axis.Y;
         boolean bl3 = axis == Direction.Axis.Z;
-        int i = uniformInt.sample(level.random);
+        int i = count.sample(level.random);
 
         for (int j = 0; j < i; j++) {
             double e = vec3.x + Mth.nextDouble(level.random, -1.0, 1.0) * (bl ? 0.5 : d);
@@ -48,8 +48,8 @@ public class ParticleUtils {
         }
     }
 
-    public static void spawnParticleOnFace(Level level, BlockPos blockPos, Direction direction, ParticleOptions particleOptions, Vec3 vec3, double d) {
-        Vec3 vec32 = Vec3.atCenterOf(blockPos);
+    public static void spawnParticleOnFace(Level level, BlockPos pos, Direction direction, ParticleOptions particle, Vec3 vec3, double d) {
+        Vec3 vec32 = Vec3.atCenterOf(pos);
         int i = direction.getStepX();
         int j = direction.getStepY();
         int k = direction.getStepZ();
@@ -59,7 +59,14 @@ public class ParticleUtils {
         double h = i == 0 ? vec3.x() : 0.0;
         double l = j == 0 ? vec3.y() : 0.0;
         double m = k == 0 ? vec3.z() : 0.0;
-        level.addParticle(particleOptions, e, f, g, h, l, m);
+        level.addParticle(particle, e, f, g, h, l, m);
+    }
+
+    public static void spawnParticleBelow(Level level, BlockPos pos, RandomSource random, ParticleOptions particle) {
+        double d = pos.getX() + random.nextDouble();
+        double e = pos.getY() - 0.05;
+        double f = pos.getZ() + random.nextDouble();
+        level.addParticle(particle, d, e, f, 0.0, 0.0, 0.0);
     }
 }
 

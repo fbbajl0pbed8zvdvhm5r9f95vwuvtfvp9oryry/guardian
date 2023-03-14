@@ -1,10 +1,5 @@
 package net.minecraft.server;
 
-import com.google.common.base.Charsets;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
-import com.google.common.io.Files;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -16,22 +11,19 @@ import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
-import java.io.StringReader;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
-import java.util.Comparator;
-import java.util.List;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.FileUtil;
 import net.minecraft.SharedConstants;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
@@ -44,6 +36,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSelectAdvancementsTabPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.advancements.AdvancementVisibilityEvaluator;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -52,7 +45,6 @@ import org.slf4j.Logger;
 
 public class PlayerAdvancements {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final int VISIBILITY_DEPTH = 2;
     private static final Gson GSON = new GsonBuilder()
         .registerTypeAdapter(AdvancementProgress.class, new AdvancementProgress.Serializer())
         .registerTypeAdapter(ResourceLocation.class, new ResourceLocation.Serializer())
@@ -61,24 +53,22 @@ public class PlayerAdvancements {
     private static final TypeToken<Map<ResourceLocation, AdvancementProgress>> TYPE_TOKEN = new TypeToken<Map<ResourceLocation, AdvancementProgress>>() {};
     private final DataFixer dataFixer;
     private final PlayerList playerList;
-    private final File file;
-    private final Map<Advancement, AdvancementProgress> advancements = Maps.newLinkedHashMap();
-    private final Set<Advancement> visible = Sets.newLinkedHashSet();
-    private final Set<Advancement> visibilityChanged = Sets.newLinkedHashSet();
-    private final Set<Advancement> progressChanged = Sets.newLinkedHashSet();
+    private final Path playerSavePath;
+    private final Map<Advancement, AdvancementProgress> progress = new LinkedHashMap<>();
+    private final Set<Advancement> visible = new HashSet<>();
+    private final Set<Advancement> progressChanged = new HashSet<>();
+    private final Set<Advancement> rootsToUpdate = new HashSet<>();
     private ServerPlayer player;
     @Nullable
     private Advancement lastSelectedTab;
     private boolean isFirstPacket = true;
 
-    public PlayerAdvancements(
-        DataFixer dataFixer, PlayerList playerList, ServerAdvancementManager serverAdvancementManager, File file, ServerPlayer serverPlayer
-    ) {
+    public PlayerAdvancements(DataFixer dataFixer, PlayerList playerList, ServerAdvancementManager manager, Path playerSavePath, ServerPlayer player) {
         this.dataFixer = dataFixer;
         this.playerList = playerList;
-        this.file = file;
-        this.player = serverPlayer;
-        this.load(serverAdvancementManager);
+        this.playerSavePath = playerSavePath;
+        this.player = player;
+        this.load(manager);
     }
 
     public void setPlayer(ServerPlayer player) {
@@ -93,9 +83,9 @@ public class PlayerAdvancements {
 
     public void reload(ServerAdvancementManager manager) {
         this.stopListening();
-        this.advancements.clear();
+        this.progress.clear();
         this.visible.clear();
-        this.visibilityChanged.clear();
+        this.rootsToUpdate.clear();
         this.progressChanged.clear();
         this.isFirstPacket = true;
         this.lastSelectedTab = null;
@@ -105,21 +95,6 @@ public class PlayerAdvancements {
     private void registerListeners(ServerAdvancementManager manager) {
         for (Advancement advancement : manager.getAllAdvancements()) {
             this.registerListeners(advancement);
-        }
-    }
-
-    private void ensureAllVisible() {
-        List<Advancement> list = Lists.newArrayList();
-
-        for (Entry<Advancement, AdvancementProgress> entry : this.advancements.entrySet()) {
-            if (entry.getValue().isDone()) {
-                list.add(entry.getKey());
-                this.progressChanged.add(entry.getKey());
-            }
-        }
-
-        for (Advancement advancement : list) {
-            this.ensureVisibility(advancement);
         }
     }
 
@@ -133,73 +108,60 @@ public class PlayerAdvancements {
     }
 
     private void load(ServerAdvancementManager manager) {
-        if (this.file.isFile()) {
-            try (JsonReader jsonReader = new JsonReader(new StringReader(Files.toString(this.file, StandardCharsets.UTF_8)))) {
+        if (Files.isRegularFile(this.playerSavePath)) {
+            try (JsonReader jsonReader = new JsonReader(Files.newBufferedReader(this.playerSavePath, StandardCharsets.UTF_8))) {
                 jsonReader.setLenient(false);
                 Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, Streams.parse(jsonReader));
-                if (!dynamic.get("DataVersion").asNumber().result().isPresent()) {
-                    dynamic = dynamic.set("DataVersion", dynamic.createInt(1343));
-                }
-
-                dynamic = this.dataFixer
-                    .update(
-                        DataFixTypes.ADVANCEMENTS.getType(),
-                        dynamic,
-                        dynamic.get("DataVersion").asInt(0),
-                        SharedConstants.getCurrentVersion().getWorldVersion()
-                    );
+                int i = dynamic.get("DataVersion").asInt(1343);
                 dynamic = dynamic.remove("DataVersion");
+                dynamic = DataFixTypes.ADVANCEMENTS.updateToCurrentVersion(this.dataFixer, dynamic, i);
                 Map<ResourceLocation, AdvancementProgress> map = GSON.getAdapter(TYPE_TOKEN).fromJsonTree(dynamic.getValue());
                 if (map == null) {
                     throw new JsonParseException("Found null for advancements");
                 }
 
-                Stream<Entry<ResourceLocation, AdvancementProgress>> stream = map.entrySet().stream().sorted(Comparator.comparing(Entry::getValue));
-
-                for (Entry<ResourceLocation, AdvancementProgress> entry : stream.collect(Collectors.toList())) {
+                map.entrySet().stream().sorted(Entry.comparingByValue()).forEach(entry -> {
                     Advancement advancement = manager.getAdvancement(entry.getKey());
                     if (advancement == null) {
-                        LOGGER.warn("Ignored advancement '{}' in progress file {} - it doesn't exist anymore?", entry.getKey(), this.file);
+                        LOGGER.warn("Ignored advancement '{}' in progress file {} - it doesn't exist anymore?", entry.getKey(), this.playerSavePath);
                     } else {
                         this.startProgress(advancement, entry.getValue());
+                        this.progressChanged.add(advancement);
+                        this.markForVisibilityUpdate(advancement);
                     }
-                }
+                });
             } catch (JsonParseException jsonParseException) {
-                LOGGER.error("Couldn't parse player advancements in {}", this.file, jsonParseException);
+                LOGGER.error("Couldn't parse player advancements in {}", this.playerSavePath, jsonParseException);
             } catch (IOException iOException) {
-                LOGGER.error("Couldn't access player advancements in {}", this.file, iOException);
+                LOGGER.error("Couldn't access player advancements in {}", this.playerSavePath, iOException);
             }
         }
 
         this.checkForAutomaticTriggers(manager);
-        this.ensureAllVisible();
         this.registerListeners(manager);
     }
 
     public void save() {
-        Map<ResourceLocation, AdvancementProgress> map = Maps.newHashMap();
+        Map<ResourceLocation, AdvancementProgress> map = new LinkedHashMap<>();
 
-        for (Entry<Advancement, AdvancementProgress> entry : this.advancements.entrySet()) {
+        for (Entry<Advancement, AdvancementProgress> entry : this.progress.entrySet()) {
             AdvancementProgress advancementProgress = entry.getValue();
             if (advancementProgress.hasProgress()) {
                 map.put(entry.getKey().getId(), advancementProgress);
             }
         }
 
-        if (this.file.getParentFile() != null) {
-            this.file.getParentFile().mkdirs();
-        }
-
         JsonElement jsonElement = GSON.toJsonTree(map);
-        jsonElement.getAsJsonObject().addProperty("DataVersion", SharedConstants.getCurrentVersion().getWorldVersion());
+        jsonElement.getAsJsonObject().addProperty("DataVersion", SharedConstants.getCurrentVersion().getDataVersion().getVersion());
 
-        try (
-            OutputStream outputStream = new FileOutputStream(this.file);
-            Writer writer = new OutputStreamWriter(outputStream, Charsets.UTF_8.newEncoder());
-        ) {
-            GSON.toJson(jsonElement, writer);
+        try {
+            FileUtil.createDirectoriesSafe(this.playerSavePath.getParent());
+
+            try (Writer writer = Files.newBufferedWriter(this.playerSavePath, StandardCharsets.UTF_8)) {
+                GSON.toJson(jsonElement, writer);
+            }
         } catch (IOException iOException) {
-            LOGGER.error("Couldn't save player advancements to {}", this.file, iOException);
+            LOGGER.error("Couldn't save player advancements to {}", this.playerSavePath, iOException);
         }
     }
 
@@ -229,8 +191,8 @@ public class PlayerAdvancements {
             }
         }
 
-        if (advancementProgress.isDone()) {
-            this.ensureVisibility(advancement);
+        if (!bl2 && advancementProgress.isDone()) {
+            this.markForVisibilityUpdate(advancement);
         }
 
         return bl;
@@ -239,17 +201,22 @@ public class PlayerAdvancements {
     public boolean revoke(Advancement advancement, String criterionKey) {
         boolean bl = false;
         AdvancementProgress advancementProgress = this.getOrStartProgress(advancement);
+        boolean bl2 = advancementProgress.isDone();
         if (advancementProgress.revokeProgress(criterionKey)) {
             this.registerListeners(advancement);
             this.progressChanged.add(advancement);
             bl = true;
         }
 
-        if (!advancementProgress.hasProgress()) {
-            this.ensureVisibility(advancement);
+        if (bl2 && !advancementProgress.isDone()) {
+            this.markForVisibilityUpdate(advancement);
         }
 
         return bl;
+    }
+
+    private void markForVisibilityUpdate(Advancement advancement) {
+        this.rootsToUpdate.add(advancement.getRoot());
     }
 
     private void registerListeners(Advancement advancement) {
@@ -288,29 +255,26 @@ public class PlayerAdvancements {
     }
 
     public void flushDirty(ServerPlayer serverPlayer) {
-        if (this.isFirstPacket || !this.visibilityChanged.isEmpty() || !this.progressChanged.isEmpty()) {
-            Map<ResourceLocation, AdvancementProgress> map = Maps.newHashMap();
-            Set<Advancement> set = Sets.newLinkedHashSet();
-            Set<ResourceLocation> set2 = Sets.newLinkedHashSet();
+        if (this.isFirstPacket || !this.rootsToUpdate.isEmpty() || !this.progressChanged.isEmpty()) {
+            Map<ResourceLocation, AdvancementProgress> map = new HashMap<>();
+            Set<Advancement> set = new HashSet<>();
+            Set<ResourceLocation> set2 = new HashSet<>();
 
-            for (Advancement advancement : this.progressChanged) {
-                if (this.visible.contains(advancement)) {
-                    map.put(advancement.getId(), this.advancements.get(advancement));
-                }
+            for (Advancement advancement : this.rootsToUpdate) {
+                this.updateTreeVisibility(advancement, set, set2);
             }
 
-            for (Advancement advancement2 : this.visibilityChanged) {
+            this.rootsToUpdate.clear();
+
+            for (Advancement advancement2 : this.progressChanged) {
                 if (this.visible.contains(advancement2)) {
-                    set.add(advancement2);
-                } else {
-                    set2.add(advancement2.getId());
+                    map.put(advancement2.getId(), this.progress.get(advancement2));
                 }
             }
 
-            if (this.isFirstPacket || !map.isEmpty() || !set.isEmpty() || !set2.isEmpty()) {
+            this.progressChanged.clear();
+            if (!map.isEmpty() || !set.isEmpty() || !set2.isEmpty()) {
                 serverPlayer.connection.send(new ClientboundUpdateAdvancementsPacket(this.isFirstPacket, set, set2, map));
-                this.visibilityChanged.clear();
-                this.progressChanged.clear();
             }
         }
 
@@ -331,7 +295,7 @@ public class PlayerAdvancements {
     }
 
     public AdvancementProgress getOrStartProgress(Advancement advancement) {
-        AdvancementProgress advancementProgress = this.advancements.get(advancement);
+        AdvancementProgress advancementProgress = this.progress.get(advancement);
         if (advancementProgress == null) {
             advancementProgress = new AdvancementProgress();
             this.startProgress(advancement, advancementProgress);
@@ -342,70 +306,22 @@ public class PlayerAdvancements {
 
     private void startProgress(Advancement advancement, AdvancementProgress progress) {
         progress.update(advancement.getCriteria(), advancement.getRequirements());
-        this.advancements.put(advancement, progress);
+        this.progress.put(advancement, progress);
     }
 
-    private void ensureVisibility(Advancement advancement) {
-        boolean bl = this.shouldBeVisible(advancement);
-        boolean bl2 = this.visible.contains(advancement);
-        if (bl && !bl2) {
-            this.visible.add(advancement);
-            this.visibilityChanged.add(advancement);
-            if (this.advancements.containsKey(advancement)) {
-                this.progressChanged.add(advancement);
+    private void updateTreeVisibility(Advancement advancement, Set<Advancement> set, Set<ResourceLocation> set2) {
+        AdvancementVisibilityEvaluator.evaluateVisibility(advancement, advancementx -> this.getOrStartProgress(advancementx).isDone(), (advancementx, bl) -> {
+            if (bl) {
+                if (this.visible.add(advancementx)) {
+                    set.add(advancementx);
+                    if (this.progress.containsKey(advancementx)) {
+                        this.progressChanged.add(advancementx);
+                    }
+                }
+            } else if (this.visible.remove(advancementx)) {
+                set2.add(advancementx.getId());
             }
-        } else if (!bl && bl2) {
-            this.visible.remove(advancement);
-            this.visibilityChanged.add(advancement);
-        }
-
-        if (bl != bl2 && advancement.getParent() != null) {
-            this.ensureVisibility(advancement.getParent());
-        }
-
-        for (Advancement advancement2 : advancement.getChildren()) {
-            this.ensureVisibility(advancement2);
-        }
-    }
-
-    private boolean shouldBeVisible(Advancement advancement) {
-        for (int i = 0; advancement != null && i <= 2; i++) {
-            if (i == 0 && this.hasCompletedChildrenOrSelf(advancement)) {
-                return true;
-            }
-
-            if (advancement.getDisplay() == null) {
-                return false;
-            }
-
-            AdvancementProgress advancementProgress = this.getOrStartProgress(advancement);
-            if (advancementProgress.isDone()) {
-                return true;
-            }
-
-            if (advancement.getDisplay().isHidden()) {
-                return false;
-            }
-
-            advancement = advancement.getParent();
-        }
-
-        return false;
-    }
-
-    private boolean hasCompletedChildrenOrSelf(Advancement advancement) {
-        AdvancementProgress advancementProgress = this.getOrStartProgress(advancement);
-        if (advancementProgress.isDone()) {
-            return true;
-        }
-
-        for (Advancement advancement2 : advancement.getChildren()) {
-            if (this.hasCompletedChildrenOrSelf(advancement2)) {
-                return true;
-            }
-        }
-
-        return false;
+        });
     }
 }
 

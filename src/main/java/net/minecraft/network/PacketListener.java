@@ -11,10 +11,7 @@ public interface PacketListener {
      */
     void onDisconnect(Component reason);
 
-    /**
-     * Returns this the Connection instance registered with this PacketListener
-     */
-    Connection getConnection();
+    boolean isAcceptingMessages();
 
     default boolean shouldPropagateHandlingExceptions() {
         return true;

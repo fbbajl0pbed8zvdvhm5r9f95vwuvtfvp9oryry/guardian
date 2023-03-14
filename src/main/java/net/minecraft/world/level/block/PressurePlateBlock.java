@@ -2,15 +2,13 @@ package net.minecraft.world.level.block;
 
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.AABB;
@@ -18,15 +16,11 @@ import net.minecraft.world.phys.AABB;
 public class PressurePlateBlock extends BasePressurePlateBlock {
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     private final PressurePlateBlock.Sensitivity sensitivity;
-    private final SoundEvent soundOff;
-    private final SoundEvent soundOn;
 
-    protected PressurePlateBlock(PressurePlateBlock.Sensitivity sensitivity, BlockBehaviour.Properties properties, SoundEvent soundOff, SoundEvent soundOn) {
-        super(properties);
+    protected PressurePlateBlock(PressurePlateBlock.Sensitivity sensitivity, BlockBehaviour.Properties properties, BlockSetType type) {
+        super(properties, type);
         this.registerDefaultState(this.stateDefinition.any().setValue(POWERED, false));
         this.sensitivity = sensitivity;
-        this.soundOff = soundOff;
-        this.soundOn = soundOn;
     }
 
     /**
@@ -43,16 +37,6 @@ public class PressurePlateBlock extends BasePressurePlateBlock {
     @Override
     protected BlockState setSignalForState(BlockState state, int strength) {
         return state.setValue(POWERED, strength > 0);
-    }
-
-    @Override
-    protected void playOnSound(LevelAccessor level, BlockPos pos) {
-        level.playSound(null, pos, this.soundOn, SoundSource.BLOCKS);
-    }
-
-    @Override
-    protected void playOffSound(LevelAccessor level, BlockPos pos) {
-        level.playSound(null, pos, this.soundOff, SoundSource.BLOCKS);
     }
 
     /**

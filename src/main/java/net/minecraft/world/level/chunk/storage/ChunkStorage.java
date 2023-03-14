@@ -43,7 +43,7 @@ public class ChunkStorage implements AutoCloseable {
     ) {
         int i = getVersion(chunkData);
         if (i < 1493) {
-            chunkData = NbtUtils.update(this.fixerUpper, DataFixTypes.CHUNK, chunkData, i, 1493);
+            chunkData = DataFixTypes.CHUNK.update(this.fixerUpper, chunkData, i, 1493);
             if (chunkData.getCompound("Level").getBoolean("hasLegacyStructureData")) {
                 LegacyStructureDataHandler legacyStructureDataHandler = this.getLegacyStructureHandler(levelKey, storage);
                 chunkData = legacyStructureDataHandler.updateFromLegacy(chunkData);
@@ -51,9 +51,9 @@ public class ChunkStorage implements AutoCloseable {
         }
 
         injectDatafixingContext(chunkData, levelKey, chunkGeneratorKey);
-        chunkData = NbtUtils.update(this.fixerUpper, DataFixTypes.CHUNK, chunkData, Math.max(1493, i));
-        if (i < SharedConstants.getCurrentVersion().getWorldVersion()) {
-            chunkData.putInt("DataVersion", SharedConstants.getCurrentVersion().getWorldVersion());
+        chunkData = DataFixTypes.CHUNK.updateToCurrentVersion(this.fixerUpper, chunkData, Math.max(1493, i));
+        if (i < SharedConstants.getCurrentVersion().getDataVersion().getVersion()) {
+            NbtUtils.addCurrentDataVersion(chunkData);
         }
 
         chunkData.remove("__context");
@@ -84,7 +84,7 @@ public class ChunkStorage implements AutoCloseable {
     }
 
     public static int getVersion(CompoundTag chunkData) {
-        return chunkData.contains("DataVersion", 99) ? chunkData.getInt("DataVersion") : -1;
+        return NbtUtils.getDataVersion(chunkData, -1);
     }
 
     public CompletableFuture<Optional<CompoundTag>> read(ChunkPos chunkPos) {

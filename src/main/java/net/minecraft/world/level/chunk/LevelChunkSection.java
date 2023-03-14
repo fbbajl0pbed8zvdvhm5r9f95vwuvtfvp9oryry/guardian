@@ -179,6 +179,12 @@ public class LevelChunkSection {
         this.biomes = palettedContainer;
     }
 
+    public void readBiomes(FriendlyByteBuf buffer) {
+        PalettedContainer<Holder<Biome>> palettedContainer = this.biomes.recreate();
+        palettedContainer.read(buffer);
+        this.biomes = palettedContainer;
+    }
+
     public void write(FriendlyByteBuf buffer) {
         buffer.writeShort(this.nonEmptyBlockCount);
         this.states.write(buffer);

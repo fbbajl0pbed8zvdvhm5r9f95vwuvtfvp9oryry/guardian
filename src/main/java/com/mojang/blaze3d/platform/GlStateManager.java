@@ -493,16 +493,6 @@ public class GlStateManager {
         }
     }
 
-    public static void _enableTexture() {
-        RenderSystem.assertOnRenderThreadOrInit();
-        TEXTURES[activeTexture].enable = true;
-    }
-
-    public static void _disableTexture() {
-        RenderSystem.assertOnRenderThread();
-        TEXTURES[activeTexture].enable = false;
-    }
-
     public static void _texParameter(int target, int parameterName, float parameter) {
         RenderSystem.assertOnRenderThreadOrInit();
         GL11.glTexParameterf(target, parameterName, parameter);
@@ -559,10 +549,6 @@ public class GlStateManager {
             TEXTURES[activeTexture].binding = texture;
             GL11.glBindTexture(3553, texture);
         }
-    }
-
-    public static int _getTextureId(int textureId) {
-        return textureId >= 0 && textureId < 12 && TEXTURES[textureId].enable ? TEXTURES[textureId].binding : 0;
     }
 
     public static int _getActiveTexture() {
@@ -896,7 +882,6 @@ public class GlStateManager {
 
     @Environment(EnvType.CLIENT)
     static class TextureState {
-        public boolean enable;
         public int binding;
     }
 

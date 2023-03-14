@@ -40,7 +40,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -49,6 +48,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundBlockDestructionPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockEventPacket;
+import net.minecraft.network.protocol.game.ClientboundDamageEventPacket;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
@@ -72,6 +72,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.Unit;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.util.valueproviders.IntProvider;
+import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -154,14 +156,10 @@ import org.slf4j.Logger;
 
 public class ServerLevel extends Level implements WorldGenLevel {
     public static final BlockPos END_SPAWN_POINT = new BlockPos(100, 50, 0);
-    private static final int MIN_RAIN_DELAY_TIME = 12000;
-    private static final int MAX_RAIN_DELAY_TIME = 180000;
-    private static final int MIN_RAIN_TIME = 12000;
-    private static final int MAX_RAIN_TIME = 24000;
-    private static final int MIN_THUNDER_DELAY_TIME = 12000;
-    private static final int MAX_THUNDER_DELAY_TIME = 180000;
-    private static final int MIN_THUNDER_TIME = 3600;
-    private static final int MAX_THUNDER_TIME = 15600;
+    public static final IntProvider RAIN_DELAY = UniformInt.of(12000, 180000);
+    public static final IntProvider RAIN_DURATION = UniformInt.of(12000, 24000);
+    private static final IntProvider THUNDER_DELAY = UniformInt.of(12000, 180000);
+    public static final IntProvider THUNDER_DURATION = UniformInt.of(3600, 15600);
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int EMPTY_TIME_NO_TICK = 300;
     private static final int MAX_SCHEDULED_TICKS_PER_TICK = 65536;
@@ -205,7 +203,17 @@ public class ServerLevel extends Level implements WorldGenLevel {
         List<CustomSpawner> customSpawners,
         boolean tickTime
     ) {
-        super(serverLevelData, dimensionKey, levelStem.type(), server::getProfiler, false, isDebug, seed, server.getMaxChainedNeighborUpdates());
+        super(
+            serverLevelData,
+            dimensionKey,
+            server.registryAccess(),
+            levelStem.type(),
+            server::getProfiler,
+            false,
+            isDebug,
+            seed,
+            server.getMaxChainedNeighborUpdates()
+        );
         this.tickTime = tickTime;
         this.server = server;
         this.customSpawners = customSpawners;
@@ -468,13 +476,11 @@ public class ServerLevel extends Level implements WorldGenLevel {
                     }
                 }
 
-                BlockState blockState3 = this.getBlockState(blockPos3);
-                Biome.Precipitation precipitation = biome.getPrecipitation();
-                if (precipitation == Biome.Precipitation.RAIN && biome.coldEnoughToSnow(blockPos3)) {
-                    precipitation = Biome.Precipitation.SNOW;
+                Biome.Precipitation precipitation = biome.getPrecipitationAt(blockPos3);
+                if (precipitation != Biome.Precipitation.NONE) {
+                    BlockState blockState3 = this.getBlockState(blockPos3);
+                    blockState3.getBlock().handlePrecipitation(blockState3, this, blockPos3, precipitation);
                 }
-
-                blockState3.getBlock().handlePrecipitation(blockState3, this, blockPos3, precipitation);
             }
         }
 
@@ -600,9 +606,9 @@ public class ServerLevel extends Level implements WorldGenLevel {
                             bl2 = !bl2;
                         }
                     } else if (bl2) {
-                        j = Mth.randomBetweenInclusive(this.random, 3600, 15600);
+                        j = THUNDER_DURATION.sample(this.random);
                     } else {
-                        j = Mth.randomBetweenInclusive(this.random, 12000, 180000);
+                        j = THUNDER_DELAY.sample(this.random);
                     }
 
                     if (k > 0) {
@@ -610,9 +616,9 @@ public class ServerLevel extends Level implements WorldGenLevel {
                             bl3 = !bl3;
                         }
                     } else if (bl3) {
-                        k = Mth.randomBetweenInclusive(this.random, 12000, 24000);
+                        k = RAIN_DURATION.sample(this.random);
                     } else {
-                        k = Mth.randomBetweenInclusive(this.random, 12000, 180000);
+                        k = RAIN_DELAY.sample(this.random);
                     }
                 }
 
@@ -1018,6 +1024,11 @@ public class ServerLevel extends Level implements WorldGenLevel {
         this.getChunkSource().broadcastAndSend(entity, new ClientboundEntityEventPacket(entity, state));
     }
 
+    @Override
+    public void broadcastDamageEvent(Entity entity, DamageSource damageSource) {
+        this.getChunkSource().broadcastAndSend(entity, new ClientboundDamageEventPacket(entity, damageSource));
+    }
+
     /**
      * Gets the world's chunk provider
      */
@@ -1215,11 +1226,6 @@ public class ServerLevel extends Level implements WorldGenLevel {
     @Override
     public boolean noSave() {
         return this.noSave;
-    }
-
-    @Override
-    public RegistryAccess registryAccess() {
-        return this.server.registryAccess();
     }
 
     public DimensionDataStorage getDataStorage() {

@@ -82,11 +82,7 @@ public class ServerStatsCounter extends StatsCounter {
             JsonElement jsonElement = Streams.parse(jsonReader);
             if (!jsonElement.isJsonNull()) {
                 CompoundTag compoundTag = fromJson(jsonElement.getAsJsonObject());
-                if (!compoundTag.contains("DataVersion", 99)) {
-                    compoundTag.putInt("DataVersion", 1343);
-                }
-
-                compoundTag = NbtUtils.update(fixerUpper, DataFixTypes.STATS, compoundTag, compoundTag.getInt("DataVersion"));
+                compoundTag = DataFixTypes.STATS.updateToCurrentVersion(fixerUpper, compoundTag, NbtUtils.getDataVersion(compoundTag, 1343));
                 if (compoundTag.contains("stats", 10)) {
                     CompoundTag compoundTag2 = compoundTag.getCompound("stats");
 
@@ -165,7 +161,7 @@ public class ServerStatsCounter extends StatsCounter {
 
         JsonObject jsonObject2 = new JsonObject();
         jsonObject2.add("stats", jsonObject);
-        jsonObject2.addProperty("DataVersion", SharedConstants.getCurrentVersion().getWorldVersion());
+        jsonObject2.addProperty("DataVersion", SharedConstants.getCurrentVersion().getDataVersion().getVersion());
         return jsonObject2.toString();
     }
 

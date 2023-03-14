@@ -110,8 +110,8 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         this.cellWidth = noiseSettings.getCellWidth();
         this.cellHeight = noiseSettings.getCellHeight();
         this.cellCountXZ = cellCountXZ;
-        this.cellCountY = Mth.intFloorDiv(noiseSettings.height(), this.cellHeight);
-        this.cellNoiseMinY = Mth.intFloorDiv(noiseSettings.minY(), this.cellHeight);
+        this.cellCountY = Mth.floorDiv(noiseSettings.height(), this.cellHeight);
+        this.cellNoiseMinY = Mth.floorDiv(noiseSettings.minY(), this.cellHeight);
         this.firstCellX = Math.floorDiv(i, this.cellWidth);
         this.firstCellZ = Math.floorDiv(j, this.cellWidth);
         this.interpolators = Lists.newArrayList();

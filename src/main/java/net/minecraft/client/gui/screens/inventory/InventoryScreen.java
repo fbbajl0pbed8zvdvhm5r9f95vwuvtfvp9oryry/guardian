@@ -3,13 +3,13 @@ package net.minecraft.client.gui.screens.inventory;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.recipebook.RecipeUpdateListener;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.network.chat.Component;
@@ -19,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
 @Environment(EnvType.CLIENT)
@@ -108,57 +109,65 @@ public class InventoryScreen extends EffectRenderingInventoryScreen<InventoryMen
 
     @Override
     protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, INVENTORY_LOCATION);
         int i = this.leftPos;
         int j = this.topPos;
-        this.blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
-        renderEntityInInventory(i + 51, j + 75, 30, i + 51 - this.xMouse, j + 75 - 50 - this.yMouse, this.minecraft.player);
+        blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        renderEntityInInventoryFollowsMouse(poseStack, i + 51, j + 75, 30, i + 51 - this.xMouse, j + 75 - 50 - this.yMouse, this.minecraft.player);
     }
 
-    public static void renderEntityInInventory(int posX, int posY, int scale, float mouseX, float mouseY, LivingEntity livingEntity) {
-        float f = (float)Math.atan(mouseX / 40.0F);
-        float g = (float)Math.atan(mouseY / 40.0F);
-        PoseStack poseStack = RenderSystem.getModelViewStack();
-        poseStack.pushPose();
-        poseStack.translate(posX, posY, 1050.0F);
-        poseStack.scale(1.0F, 1.0F, -1.0F);
-        RenderSystem.applyModelViewMatrix();
-        PoseStack poseStack2 = new PoseStack();
-        poseStack2.translate(0.0F, 0.0F, 1000.0F);
-        poseStack2.scale(scale, scale, scale);
+    public static void renderEntityInInventoryFollowsMouse(PoseStack poseStack, int x, int y, int scale, float f, float g, LivingEntity entity) {
+        float h = (float)Math.atan(f / 40.0F);
+        float i = (float)Math.atan(g / 40.0F);
         Quaternionf quaternionf = new Quaternionf().rotateZ((float) Math.PI);
-        Quaternionf quaternionf2 = new Quaternionf().rotateX(g * 20.0F * (float) (Math.PI / 180.0));
+        Quaternionf quaternionf2 = new Quaternionf().rotateX(i * 20.0F * (float) (Math.PI / 180.0));
         quaternionf.mul(quaternionf2);
-        poseStack2.mulPose(quaternionf);
-        float h = livingEntity.yBodyRot;
-        float i = livingEntity.getYRot();
-        float j = livingEntity.getXRot();
-        float k = livingEntity.yHeadRotO;
-        float l = livingEntity.yHeadRot;
-        livingEntity.yBodyRot = 180.0F + f * 20.0F;
-        livingEntity.setYRot(180.0F + f * 40.0F);
-        livingEntity.setXRot(-g * 20.0F);
-        livingEntity.yHeadRot = livingEntity.getYRot();
-        livingEntity.yHeadRotO = livingEntity.getYRot();
+        float j = entity.yBodyRot;
+        float k = entity.getYRot();
+        float l = entity.getXRot();
+        float m = entity.yHeadRotO;
+        float n = entity.yHeadRot;
+        entity.yBodyRot = 180.0F + h * 20.0F;
+        entity.setYRot(180.0F + h * 40.0F);
+        entity.setXRot(-i * 20.0F);
+        entity.yHeadRot = entity.getYRot();
+        entity.yHeadRotO = entity.getYRot();
+        renderEntityInInventory(poseStack, x, y, scale, quaternionf, quaternionf2, entity);
+        entity.yBodyRot = j;
+        entity.setYRot(k);
+        entity.setXRot(l);
+        entity.yHeadRotO = m;
+        entity.yHeadRot = n;
+    }
+
+    public static void renderEntityInInventory(
+        PoseStack poseStack, int x, int y, int scale, Quaternionf quaternionf, @Nullable Quaternionf cameraOrientation, LivingEntity entity
+    ) {
+        double d = 1000.0;
+        PoseStack poseStack2 = RenderSystem.getModelViewStack();
+        poseStack2.pushPose();
+        poseStack2.translate(0.0, 0.0, 1000.0);
+        RenderSystem.applyModelViewMatrix();
+        poseStack.pushPose();
+        poseStack.translate(x, y, -950.0);
+        poseStack.mulPoseMatrix(new Matrix4f().scaling(scale, scale, -scale));
+        poseStack.mulPose(quaternionf);
         Lighting.setupForEntityInInventory();
         EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
-        quaternionf2.conjugate();
-        entityRenderDispatcher.overrideCameraOrientation(quaternionf2);
+        if (cameraOrientation != null) {
+            cameraOrientation.conjugate();
+            entityRenderDispatcher.overrideCameraOrientation(cameraOrientation);
+        }
+
         entityRenderDispatcher.setRenderShadow(false);
         MultiBufferSource.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
-        RenderSystem.runAsFancy(() -> entityRenderDispatcher.render(livingEntity, 0.0, 0.0, 0.0, 0.0F, 1.0F, poseStack2, bufferSource, 15728880));
+        RenderSystem.runAsFancy(() -> entityRenderDispatcher.render(entity, 0.0, 0.0, 0.0, 0.0F, 1.0F, poseStack, bufferSource, 15728880));
         bufferSource.endBatch();
         entityRenderDispatcher.setRenderShadow(true);
-        livingEntity.yBodyRot = h;
-        livingEntity.setYRot(i);
-        livingEntity.setXRot(j);
-        livingEntity.yHeadRotO = k;
-        livingEntity.yHeadRot = l;
         poseStack.popPose();
-        RenderSystem.applyModelViewMatrix();
         Lighting.setupFor3DItems();
+        poseStack2.popPose();
+        RenderSystem.applyModelViewMatrix();
     }
 
     @Override

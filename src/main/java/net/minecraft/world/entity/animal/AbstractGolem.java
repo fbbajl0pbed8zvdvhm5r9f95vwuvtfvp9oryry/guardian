@@ -12,11 +12,6 @@ public abstract class AbstractGolem extends PathfinderMob {
         super(entityType, level);
     }
 
-    @Override
-    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
-        return false;
-    }
-
     @Nullable
     @Override
     protected SoundEvent getAmbientSound() {

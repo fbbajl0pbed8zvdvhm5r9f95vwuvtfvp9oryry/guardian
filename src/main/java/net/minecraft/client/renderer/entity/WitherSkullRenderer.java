@@ -43,7 +43,7 @@ public class WitherSkullRenderer extends EntityRenderer<WitherSkull> {
     public void render(WitherSkull entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
         matrixStack.pushPose();
         matrixStack.scale(-1.0F, -1.0F, 1.0F);
-        float f = Mth.rotlerp(entity.yRotO, entity.getYRot(), partialTicks);
+        float f = Mth.rotLerp(partialTicks, entity.yRotO, entity.getYRot());
         float g = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
         VertexConsumer vertexConsumer = buffer.getBuffer(this.model.renderType(this.getTextureLocation(entity)));
         this.model.setupAnim(0.0F, f, g);

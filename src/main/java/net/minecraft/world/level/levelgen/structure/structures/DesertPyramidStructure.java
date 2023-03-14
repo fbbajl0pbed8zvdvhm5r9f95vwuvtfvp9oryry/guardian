@@ -1,15 +1,73 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.mojang.serialization.Codec;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import java.util.Set;
+import net.minecraft.Util;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.data.loot.packs.UpdateOneTwentyBuiltInLootTables;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.SortedArraySet;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.SinglePieceStructure;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 
 public class DesertPyramidStructure extends SinglePieceStructure {
     public static final Codec<DesertPyramidStructure> CODEC = simpleCodec(DesertPyramidStructure::new);
 
     public DesertPyramidStructure(Structure.StructureSettings structureSettings) {
         super(DesertPyramidPiece::new, 21, 21, structureSettings);
+    }
+
+    @Override
+    public void afterPlace(
+        WorldGenLevel level,
+        StructureManager structureManager,
+        ChunkGenerator chunkGenerator,
+        RandomSource random,
+        BoundingBox boundingBox,
+        ChunkPos chunkPos,
+        PiecesContainer pieces
+    ) {
+        if (level.enabledFeatures().contains(FeatureFlags.UPDATE_1_20)) {
+            Set<BlockPos> set = SortedArraySet.create(Vec3i::compareTo);
+
+            for (StructurePiece structurePiece : pieces.pieces()) {
+                if (structurePiece instanceof DesertPyramidPiece desertPyramidPiece) {
+                    set.addAll(desertPyramidPiece.getPotentialSuspiciousSandWorldPositions());
+                }
+            }
+
+            ObjectArrayList<BlockPos> objectArrayList = new ObjectArrayList<>(set.stream().toList());
+            Util.shuffle(objectArrayList, random);
+            int i = Math.min(set.size(), random.nextInt(5, 8));
+
+            for (BlockPos blockPos : objectArrayList) {
+                if (i > 0) {
+                    i--;
+                    level.setBlock(blockPos, Blocks.SUSPICIOUS_SAND.defaultBlockState(), 2);
+                    level.getBlockEntity(blockPos, BlockEntityType.SUSPICIOUS_SAND)
+                        .ifPresent(
+                            suspiciousSandBlockEntity -> suspiciousSandBlockEntity.setLootTable(
+                                UpdateOneTwentyBuiltInLootTables.DESERT_PYRAMID_ARCHAEOLOGY, blockPos.asLong()
+                            )
+                        );
+                } else {
+                    level.setBlock(blockPos, Blocks.SAND.defaultBlockState(), 2);
+                }
+            }
+        }
     }
 
     @Override

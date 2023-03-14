@@ -96,9 +96,9 @@ public class ViewArea {
 
     @Nullable
     protected ChunkRenderDispatcher.RenderChunk getRenderChunkAt(BlockPos pos) {
-        int i = Mth.intFloorDiv(pos.getX(), 16);
-        int j = Mth.intFloorDiv(pos.getY() - this.level.getMinBuildHeight(), 16);
-        int k = Mth.intFloorDiv(pos.getZ(), 16);
+        int i = Mth.floorDiv(pos.getX(), 16);
+        int j = Mth.floorDiv(pos.getY() - this.level.getMinBuildHeight(), 16);
+        int k = Mth.floorDiv(pos.getZ(), 16);
         if (j >= 0 && j < this.chunkGridSizeY) {
             i = Mth.positiveModulo(i, this.chunkGridSizeX);
             k = Mth.positiveModulo(k, this.chunkGridSizeZ);

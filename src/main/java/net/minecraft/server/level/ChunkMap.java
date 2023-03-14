@@ -28,8 +28,10 @@ import java.io.IOException;
 import java.io.Writer;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Queue;
@@ -55,6 +57,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientboundChunksBiomesPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.network.protocol.game.ClientboundSetChunkCacheCenterPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityLinkPacket;
@@ -368,7 +371,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         return completableFuture3;
     }
 
-    public ReportedException debugFuturesAndCreateReportedException(IllegalStateException illegalStateException, String string) {
+    public ReportedException debugFuturesAndCreateReportedException(IllegalStateException exception, String details) {
         StringBuilder stringBuilder = new StringBuilder();
         Consumer<ChunkHolder> consumer = chunkHolder -> chunkHolder.getAllFutures()
             .forEach(
@@ -389,9 +392,9 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         this.updatingChunkMap.values().forEach(consumer);
         stringBuilder.append("Visible:").append(System.lineSeparator());
         this.visibleChunkMap.values().forEach(consumer);
-        CrashReport crashReport = CrashReport.forThrowable(illegalStateException, "Chunk loading");
+        CrashReport crashReport = CrashReport.forThrowable(exception, "Chunk loading");
         CrashReportCategory crashReportCategory = crashReport.addCategory("Chunk loading");
-        crashReportCategory.setDetail("Details", string);
+        crashReportCategory.setDetail("Details", details);
         crashReportCategory.setDetail("Futures", stringBuilder);
         return new ReportedException(crashReport);
     }
@@ -719,30 +722,30 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         return chunkStatus2;
     }
 
-    private static void postLoadProtoChunk(ServerLevel level, List<CompoundTag> list) {
-        if (!list.isEmpty()) {
-            level.addWorldGenChunkEntities(EntityType.loadEntitiesRecursive(list, level));
+    private static void postLoadProtoChunk(ServerLevel level, List<CompoundTag> tags) {
+        if (!tags.isEmpty()) {
+            level.addWorldGenChunkEntities(EntityType.loadEntitiesRecursive(tags, level));
         }
     }
 
-    private CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> protoChunkToFullChunk(ChunkHolder chunkHolder) {
-        CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completableFuture = chunkHolder.getFutureIfPresentUnchecked(
+    private CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> protoChunkToFullChunk(ChunkHolder holder) {
+        CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completableFuture = holder.getFutureIfPresentUnchecked(
             ChunkStatus.FULL.getParent()
         );
         return completableFuture.thenApplyAsync(either -> {
-            ChunkStatus chunkStatus = ChunkHolder.getStatus(chunkHolder.getTicketLevel());
+            ChunkStatus chunkStatus = ChunkHolder.getStatus(holder.getTicketLevel());
             return !chunkStatus.isOrAfter(ChunkStatus.FULL) ? ChunkHolder.UNLOADED_CHUNK : either.mapLeft(chunkAccess -> {
-                ChunkPos chunkPos = chunkHolder.getPos();
+                ChunkPos chunkPos = holder.getPos();
                 ProtoChunk protoChunk = (ProtoChunk)chunkAccess;
                 LevelChunk levelChunk;
                 if (protoChunk instanceof ImposterProtoChunk) {
                     levelChunk = ((ImposterProtoChunk)protoChunk).getWrapped();
                 } else {
                     levelChunk = new LevelChunk(this.level, protoChunk, levelChunkx -> postLoadProtoChunk(this.level, protoChunk.getEntities()));
-                    chunkHolder.replaceProtoChunk(new ImposterProtoChunk(levelChunk, false));
+                    holder.replaceProtoChunk(new ImposterProtoChunk(levelChunk, false));
                 }
 
-                levelChunk.setFullStatus(() -> ChunkHolder.getFullChunkStatus(chunkHolder.getTicketLevel()));
+                levelChunk.setFullStatus(() -> ChunkHolder.getFullChunkStatus(holder.getTicketLevel()));
                 levelChunk.runPostLoad();
                 if (this.entitiesInLevel.add(chunkPos.toLong())) {
                     levelChunk.setLoaded(true);
@@ -752,7 +755,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
 
                 return levelChunk;
             });
-        }, runnable -> this.mainThreadMailbox.tell(ChunkTaskPriorityQueueSorter.message(runnable, chunkHolder.getPos().toLong(), chunkHolder::getTicketLevel)));
+        }, runnable -> this.mainThreadMailbox.tell(ChunkTaskPriorityQueueSorter.message(runnable, holder.getPos().toLong(), holder::getTicketLevel)));
     }
 
     public CompletableFuture<Either<LevelChunk, ChunkHolder.ChunkLoadingFailure>> prepareTickingChunk(ChunkHolder holder) {
@@ -979,9 +982,9 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         }
     }
 
-    private static String printFuture(CompletableFuture<Either<LevelChunk, ChunkHolder.ChunkLoadingFailure>> completableFuture) {
+    private static String printFuture(CompletableFuture<Either<LevelChunk, ChunkHolder.ChunkLoadingFailure>> future) {
         try {
-            Either<LevelChunk, ChunkHolder.ChunkLoadingFailure> either = completableFuture.getNow(null);
+            Either<LevelChunk, ChunkHolder.ChunkLoadingFailure> either = future.getNow(null);
             return either != null ? either.map(levelChunk -> "done", chunkLoadingFailure -> "unloaded") : "not completed";
         } catch (CompletionException completionException) {
             return "failed " + completionException.getCause().getMessage();
@@ -1262,24 +1265,24 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         }
     }
 
-    public void resendChunk(ChunkAccess chunkAccess) {
-        ChunkPos chunkPos = chunkAccess.getPos();
-        LevelChunk levelChunk2;
-        if (chunkAccess instanceof LevelChunk levelChunk) {
-            levelChunk2 = levelChunk;
-        } else {
-            levelChunk2 = this.level.getChunk(chunkPos.x, chunkPos.z);
-        }
+    public void resendBiomesForChunks(List<ChunkAccess> list) {
+        Map<ServerPlayer, List<LevelChunk>> map = new HashMap<>();
 
-        MutableObject<ClientboundLevelChunkWithLightPacket> mutableObject = new MutableObject<>();
-
-        for (ServerPlayer serverPlayer : this.getPlayers(chunkPos, false)) {
-            if (mutableObject.getValue() == null) {
-                mutableObject.setValue(new ClientboundLevelChunkWithLightPacket(levelChunk2, this.lightEngine, null, null, true));
+        for (ChunkAccess chunkAccess : list) {
+            ChunkPos chunkPos = chunkAccess.getPos();
+            LevelChunk levelChunk2;
+            if (chunkAccess instanceof LevelChunk levelChunk) {
+                levelChunk2 = levelChunk;
+            } else {
+                levelChunk2 = this.level.getChunk(chunkPos.x, chunkPos.z);
             }
 
-            serverPlayer.trackChunk(chunkPos, mutableObject.getValue());
+            for (ServerPlayer serverPlayer : this.getPlayers(chunkPos, false)) {
+                map.computeIfAbsent(serverPlayer, serverPlayerx -> new ArrayList<>()).add(levelChunk2);
+            }
         }
+
+        map.forEach((serverPlayerx, listx) -> serverPlayerx.connection.send(ClientboundChunksBiomesPacket.forChunks(listx)));
     }
 
     private void playerLoadedChunk(ServerPlayer player, MutableObject<ClientboundLevelChunkWithLightPacket> packetCache, LevelChunk chunk) {

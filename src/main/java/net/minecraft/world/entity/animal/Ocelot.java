@@ -138,11 +138,6 @@ public class Ocelot extends Animal {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 10.0).add(Attributes.MOVEMENT_SPEED, 0.3F).add(Attributes.ATTACK_DAMAGE, 3.0);
     }
 
-    @Override
-    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
-        return false;
-    }
-
     @Nullable
     @Override
     protected SoundEvent getAmbientSound() {
@@ -173,7 +168,7 @@ public class Ocelot extends Animal {
 
     @Override
     public boolean doHurtTarget(Entity entity) {
-        return entity.hurt(DamageSource.mobAttack(this), this.getAttackDamage());
+        return entity.hurt(this.damageSources().mobAttack(this), this.getAttackDamage());
     }
 
     @Override

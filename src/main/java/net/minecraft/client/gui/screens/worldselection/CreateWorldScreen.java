@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens.worldselection;
 
 import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonElement;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
@@ -18,26 +19,35 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.ChatFormatting;
 import net.minecraft.FileUtil;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.tabs.GridLayoutTab;
+import net.minecraft.client.gui.components.tabs.TabManager;
+import net.minecraft.client.gui.components.tabs.TabNavigationBar;
 import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.layouts.FrameLayout;
+import net.minecraft.client.gui.layouts.GridLayout;
+import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -45,10 +55,13 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.WorldLoader;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.ServerPacksSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
@@ -60,6 +73,7 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldDimensions;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPreset;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
@@ -70,54 +84,34 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class CreateWorldScreen extends Screen {
+    private static final int GROUP_BOTTOM = 1;
+    private static final int TAB_COLUMN_WIDTH = 210;
+    private static final int FOOTER_HEIGHT = 36;
+    private static final int TEXT_INDENT = 1;
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String TEMP_WORLD_PREFIX = "mcworld-";
-    private static final Component GAME_MODEL_LABEL = Component.translatable("selectWorld.gameMode");
-    private static final Component SEED_LABEL = Component.translatable("selectWorld.enterSeed");
-    private static final Component SEED_INFO = Component.translatable("selectWorld.seedInfo");
-    private static final Component NAME_LABEL = Component.translatable("selectWorld.enterName");
-    private static final Component OUTPUT_DIR_INFO = Component.translatable("selectWorld.resultFolder");
-    private static final Component COMMANDS_INFO = Component.translatable("selectWorld.allowCommands.info");
+    static final Component GAME_MODEL_LABEL = Component.translatable("selectWorld.gameMode");
+    static final Component NAME_LABEL = Component.translatable("selectWorld.enterName");
+    static final Component EXPERIMENTS_LABEL = Component.translatable("selectWorld.experiments");
+    static final Component ALLOW_CHEATS_INFO = Component.translatable("selectWorld.allowCommands.info");
     private static final Component PREPARING_WORLD_DATA = Component.translatable("createWorld.preparing");
+    private static final int HORIZONTAL_BUTTON_SPACING = 10;
+    private static final int VERTICAL_BUTTON_SPACING = 8;
+    public static final ResourceLocation HEADER_SEPERATOR = new ResourceLocation("textures/gui/header_separator.png");
+    public static final ResourceLocation FOOTER_SEPERATOR = new ResourceLocation("textures/gui/footer_separator.png");
+    final WorldCreationUiState uiState;
+    private final TabManager tabManager = new TabManager(this::addRenderableWidget, guiEventListener -> this.removeWidget(guiEventListener));
+    private boolean recreated;
     @Nullable
     private final Screen lastScreen;
-    private EditBox nameEdit;
-    String resultFolder;
-    private CreateWorldScreen.SelectedGameMode gameMode = CreateWorldScreen.SelectedGameMode.SURVIVAL;
-    @Nullable
-    private CreateWorldScreen.SelectedGameMode oldGameMode;
-    private Difficulty difficulty = Difficulty.NORMAL;
-    /**
-     * If cheats are allowed
-     */
-    private boolean commands;
-    /**
-     * User explicitly clicked "Allow Cheats" at some point
-     * Prevents value changes due to changing game mode
-     */
-    private boolean commandsChanged;
-    /**
-     * Set to true when "hardcore" is the currently-selected gamemode
-     */
-    public boolean hardCore;
-    protected WorldDataConfiguration dataConfiguration;
     @Nullable
     private Path tempDataPackDir;
     @Nullable
     private PackRepository tempDataPackRepository;
-    private boolean worldGenSettingsVisible;
-    private Button createButton;
-    private CycleButton<CreateWorldScreen.SelectedGameMode> modeButton;
-    private CycleButton<Difficulty> difficultyButton;
-    private Button moreOptionsButton;
-    private Button gameRulesButton;
-    private Button dataPacksButton;
-    private CycleButton<Boolean> commandsButton;
-    private Component gameModeHelp1;
-    private Component gameModeHelp2;
-    private String initName;
-    private GameRules gameRules = new GameRules();
-    public final WorldGenSettingsComponent worldGenSettingsComponent;
+    @Nullable
+    private GridLayout bottomButtons;
+    @Nullable
+    private TabNavigationBar tabNavigationBar;
 
     public static void openFresh(Minecraft minecraft, @Nullable Screen lastScreen) {
         queueLoadScreen(minecraft, PREPARING_WORLD_DATA);
@@ -142,169 +136,78 @@ public class CreateWorldScreen extends Screen {
             minecraft
         );
         minecraft.managedBlock(completableFuture::isDone);
-        minecraft.setScreen(
-            new CreateWorldScreen(
-                lastScreen,
-                WorldDataConfiguration.DEFAULT,
-                new WorldGenSettingsComponent(completableFuture.join(), Optional.of(WorldPresets.NORMAL), OptionalLong.empty())
-            )
-        );
+        minecraft.setScreen(new CreateWorldScreen(minecraft, lastScreen, completableFuture.join(), Optional.of(WorldPresets.NORMAL), OptionalLong.empty()));
     }
 
     public static CreateWorldScreen createFromExisting(
-        @Nullable Screen lastScreen, LevelSettings levelSettings, WorldCreationContext creationContext, @Nullable Path tempDataPackDir
+        Minecraft minecraft, @Nullable Screen lastScreen, LevelSettings levelSettings, WorldCreationContext settings, @Nullable Path tempDataPackDir
     ) {
         CreateWorldScreen createWorldScreen = new CreateWorldScreen(
-            lastScreen,
-            creationContext.dataConfiguration(),
-            new WorldGenSettingsComponent(
-                creationContext,
-                WorldPresets.fromSettings(creationContext.selectedDimensions().dimensions()),
-                OptionalLong.of(creationContext.options().seed())
-            )
+            minecraft, lastScreen, settings, WorldPresets.fromSettings(settings.selectedDimensions().dimensions()), OptionalLong.of(settings.options().seed())
         );
-        createWorldScreen.initName = levelSettings.levelName();
-        createWorldScreen.commands = levelSettings.allowCommands();
-        createWorldScreen.commandsChanged = true;
-        createWorldScreen.difficulty = levelSettings.difficulty();
-        createWorldScreen.gameRules.assignFrom(levelSettings.gameRules(), null);
+        createWorldScreen.recreated = true;
+        createWorldScreen.uiState.setName(levelSettings.levelName());
+        createWorldScreen.uiState.setAllowCheats(levelSettings.allowCommands());
+        createWorldScreen.uiState.setDifficulty(levelSettings.difficulty());
+        createWorldScreen.uiState.getGameRules().assignFrom(levelSettings.gameRules(), null);
         if (levelSettings.hardcore()) {
-            createWorldScreen.gameMode = CreateWorldScreen.SelectedGameMode.HARDCORE;
+            createWorldScreen.uiState.setGameMode(WorldCreationUiState.SelectedGameMode.HARDCORE);
         } else if (levelSettings.gameType().isSurvival()) {
-            createWorldScreen.gameMode = CreateWorldScreen.SelectedGameMode.SURVIVAL;
+            createWorldScreen.uiState.setGameMode(WorldCreationUiState.SelectedGameMode.SURVIVAL);
         } else if (levelSettings.gameType().isCreative()) {
-            createWorldScreen.gameMode = CreateWorldScreen.SelectedGameMode.CREATIVE;
+            createWorldScreen.uiState.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
         }
 
         createWorldScreen.tempDataPackDir = tempDataPackDir;
         return createWorldScreen;
     }
 
-    private CreateWorldScreen(@Nullable Screen lastScreen, WorldDataConfiguration dataConfiguration, WorldGenSettingsComponent worldGenSettingsComponent) {
+    private CreateWorldScreen(
+        Minecraft minecraft, @Nullable Screen lastScreen, WorldCreationContext settings, Optional<ResourceKey<WorldPreset>> preset, OptionalLong seed
+    ) {
         super(Component.translatable("selectWorld.create"));
         this.lastScreen = lastScreen;
-        this.initName = I18n.get("selectWorld.newWorld");
-        this.dataConfiguration = dataConfiguration;
-        this.worldGenSettingsComponent = worldGenSettingsComponent;
+        this.uiState = new WorldCreationUiState(minecraft.getLevelSource().getBaseDir(), settings, preset, seed);
+    }
+
+    public WorldCreationUiState getUiState() {
+        return this.uiState;
     }
 
     @Override
     public void tick() {
-        this.nameEdit.tick();
-        this.worldGenSettingsComponent.tick();
+        this.tabManager.tickCurrent();
     }
 
     @Override
     protected void init() {
-        this.nameEdit = new EditBox(this.font, this.width / 2 - 100, 60, 200, 20, Component.translatable("selectWorld.enterName")) {
-            @Override
-            protected MutableComponent createNarrationMessage() {
-                return CommonComponents.joinForNarration(super.createNarrationMessage(), Component.translatable("selectWorld.resultFolder"))
-                    .append(" ")
-                    .append(CreateWorldScreen.this.resultFolder);
-            }
-        };
-        this.nameEdit.setValue(this.initName);
-        this.nameEdit.setResponder(string -> {
-            this.initName = string;
-            this.createButton.active = !this.nameEdit.getValue().isEmpty();
-            this.updateResultFolder();
+        this.tabNavigationBar = TabNavigationBar.builder(this.tabManager, this.width)
+            .addTabs(new CreateWorldScreen.GameTab(), new CreateWorldScreen.WorldTab(), new CreateWorldScreen.MoreTab())
+            .build();
+        this.addRenderableWidget(this.tabNavigationBar);
+        this.bottomButtons = new GridLayout().columnSpacing(10);
+        GridLayout.RowHelper rowHelper = this.bottomButtons.createRowHelper(2);
+        rowHelper.addChild(Button.builder(Component.translatable("selectWorld.create"), button -> this.onCreate()).build());
+        rowHelper.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> this.popScreen()).build());
+        this.bottomButtons.visitWidgets(abstractWidget -> {
+            abstractWidget.setTabOrderGroup(1);
+            this.addRenderableWidget(abstractWidget);
         });
-        this.addWidget(this.nameEdit);
-        int i = this.width / 2 - 155;
-        int j = this.width / 2 + 5;
-        this.modeButton = this.addRenderableWidget(
-            CycleButton.builder(CreateWorldScreen.SelectedGameMode::getDisplayName)
-                .withValues(
-                    CreateWorldScreen.SelectedGameMode.SURVIVAL, CreateWorldScreen.SelectedGameMode.HARDCORE, CreateWorldScreen.SelectedGameMode.CREATIVE
-                )
-                .withInitialValue(this.gameMode)
-                .withCustomNarration(
-                    cycleButton -> AbstractWidget.wrapDefaultNarrationMessage(cycleButton.getMessage())
-                        .append(CommonComponents.NARRATION_SEPARATOR)
-                        .append(this.gameModeHelp1)
-                        .append(" ")
-                        .append(this.gameModeHelp2)
-                )
-                .create(i, 100, 150, 20, GAME_MODEL_LABEL, (cycleButton, selectedGameMode) -> this.setGameMode(selectedGameMode))
-        );
-        this.difficultyButton = this.addRenderableWidget(
-            CycleButton.builder(Difficulty::getDisplayName)
-                .withValues(Difficulty.values())
-                .withInitialValue(this.getEffectiveDifficulty())
-                .create(j, 100, 150, 20, Component.translatable("options.difficulty"), (cycleButton, difficulty) -> this.difficulty = difficulty)
-        );
-        this.commandsButton = this.addRenderableWidget(
-            CycleButton.onOffBuilder(this.commands && !this.hardCore)
-                .withCustomNarration(
-                    cycleButton -> CommonComponents.joinForNarration(
-                        cycleButton.createDefaultNarrationMessage(), Component.translatable("selectWorld.allowCommands.info")
-                    )
-                )
-                .create(i, 151, 150, 20, Component.translatable("selectWorld.allowCommands"), (cycleButton, boolean_) -> {
-                    this.commandsChanged = true;
-                    this.commands = boolean_;
-                })
-        );
-        this.dataPacksButton = this.addRenderableWidget(
-            Button.builder(Component.translatable("selectWorld.dataPacks"), button -> this.openDataPackSelectionScreen()).bounds(j, 151, 150, 20).build()
-        );
-        this.gameRulesButton = this.addRenderableWidget(
-            Button.builder(
-                    Component.translatable("selectWorld.gameRules"),
-                    button -> this.minecraft.setScreen(new EditGameRulesScreen(this.gameRules.copy(), optional -> {
-                        this.minecraft.setScreen(this);
-                        optional.ifPresent(gameRules -> this.gameRules = gameRules);
-                    }))
-                )
-                .bounds(i, 185, 150, 20)
-                .build()
-        );
-        this.worldGenSettingsComponent.init(this, this.minecraft, this.font);
-        this.moreOptionsButton = this.addRenderableWidget(
-            Button.builder(Component.translatable("selectWorld.moreWorldOptions"), button -> this.toggleWorldGenSettingsVisibility())
-                .bounds(j, 185, 150, 20)
-                .build()
-        );
-        this.createButton = this.addRenderableWidget(
-            Button.builder(Component.translatable("selectWorld.create"), button -> this.onCreate()).bounds(i, this.height - 28, 150, 20).build()
-        );
-        this.createButton.active = !this.initName.isEmpty();
-        this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> this.popScreen()).bounds(j, this.height - 28, 150, 20).build());
-        this.refreshWorldGenSettingsVisibility();
-        this.setInitialFocus(this.nameEdit);
-        this.setGameMode(this.gameMode);
-        this.updateResultFolder();
+        this.tabNavigationBar.selectTab(0, false);
+        this.uiState.onChanged();
+        this.repositionElements();
     }
 
-    private Difficulty getEffectiveDifficulty() {
-        return this.gameMode == CreateWorldScreen.SelectedGameMode.HARDCORE ? Difficulty.HARD : this.difficulty;
-    }
-
-    private void updateGameModeHelp() {
-        this.gameModeHelp1 = Component.translatable("selectWorld.gameMode." + this.gameMode.name + ".line1");
-        this.gameModeHelp2 = Component.translatable("selectWorld.gameMode." + this.gameMode.name + ".line2");
-    }
-
-    /**
-     * Determine a save-directory name from the world name
-     */
-    private void updateResultFolder() {
-        this.resultFolder = this.nameEdit.getValue().trim();
-        if (this.resultFolder.isEmpty()) {
-            this.resultFolder = "World";
-        }
-
-        try {
-            this.resultFolder = FileUtil.findAvailableName(this.minecraft.getLevelSource().getBaseDir(), this.resultFolder, "");
-        } catch (Exception exception) {
-            this.resultFolder = "World";
-
-            try {
-                this.resultFolder = FileUtil.findAvailableName(this.minecraft.getLevelSource().getBaseDir(), this.resultFolder, "");
-            } catch (Exception exception2) {
-                throw new RuntimeException("Could not create save folder", exception2);
-            }
+    @Override
+    public void repositionElements() {
+        if (this.tabNavigationBar != null && this.bottomButtons != null) {
+            this.tabNavigationBar.setWidth(this.width);
+            this.tabNavigationBar.arrangeElements();
+            this.bottomButtons.arrangeElements();
+            FrameLayout.centerInRectangle(this.bottomButtons, 0, this.height - 36, this.width, 36);
+            int i = this.tabNavigationBar.getRectangle().bottom();
+            ScreenRectangle screenRectangle = new ScreenRectangle(0, i, this.width, this.bottomButtons.getY() - i);
+            this.tabManager.setTabArea(screenRectangle);
         }
     }
 
@@ -313,7 +216,7 @@ public class CreateWorldScreen extends Screen {
     }
 
     private void onCreate() {
-        WorldCreationContext worldCreationContext = this.worldGenSettingsComponent.settings();
+        WorldCreationContext worldCreationContext = this.uiState.getSettings();
         WorldDimensions.Complete complete = worldCreationContext.selectedDimensions().bake(worldCreationContext.datapackDimensions());
         LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess = worldCreationContext.worldgenRegistries()
             .replaceFrom(RegistryLayer.DIMENSIONS, complete.dimensionsRegistryAccess());
@@ -322,8 +225,9 @@ public class CreateWorldScreen extends Screen {
             : Lifecycle.stable();
         Lifecycle lifecycle2 = layeredRegistryAccess.compositeAccess().allRegistriesLifecycle();
         Lifecycle lifecycle3 = lifecycle2.add(lifecycle);
+        boolean bl = !this.recreated && lifecycle2 == Lifecycle.stable();
         WorldOpenFlows.confirmWorldCreation(
-            this.minecraft, this, lifecycle3, () -> this.createNewWorld(complete.specialWorldProperty(), layeredRegistryAccess, lifecycle3)
+            this.minecraft, this, lifecycle3, () -> this.createNewWorld(complete.specialWorldProperty(), layeredRegistryAccess, lifecycle3), bl
         );
     }
 
@@ -337,10 +241,9 @@ public class CreateWorldScreen extends Screen {
         if (!optional.isEmpty()) {
             this.removeTempDataPackDir();
             boolean bl = specialWorldProperty == PrimaryLevelData.SpecialWorldProperty.DEBUG;
-            WorldCreationContext worldCreationContext = this.worldGenSettingsComponent.settings();
-            WorldOptions worldOptions = this.worldGenSettingsComponent.createFinalOptions(bl, this.hardCore);
+            WorldCreationContext worldCreationContext = this.uiState.getSettings();
             LevelSettings levelSettings = this.createLevelSettings(bl);
-            WorldData worldData = new PrimaryLevelData(levelSettings, worldOptions, specialWorldProperty, worldGenSettingsLifecycle);
+            WorldData worldData = new PrimaryLevelData(levelSettings, worldCreationContext.options(), specialWorldProperty, worldGenSettingsLifecycle);
             this.minecraft
                 .createWorldOpenFlows()
                 .createLevelFromExistingSettings(optional.get(), worldCreationContext.dataPackResources(), layeredRegistryAccess, worldData);
@@ -348,7 +251,7 @@ public class CreateWorldScreen extends Screen {
     }
 
     private LevelSettings createLevelSettings(boolean debug) {
-        String string = this.nameEdit.getValue().trim();
+        String string = this.uiState.getName().trim();
         if (debug) {
             GameRules gameRules = new GameRules();
             gameRules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
@@ -356,86 +259,22 @@ public class CreateWorldScreen extends Screen {
         } else {
             return new LevelSettings(
                 string,
-                this.gameMode.gameType,
-                this.hardCore,
-                this.getEffectiveDifficulty(),
-                this.commands && !this.hardCore,
-                this.gameRules,
-                this.dataConfiguration
+                this.uiState.getGameMode().gameType,
+                this.uiState.isHardcore(),
+                this.uiState.getDifficulty(),
+                this.uiState.isAllowCheats(),
+                this.uiState.getGameRules(),
+                this.uiState.getSettings().dataConfiguration()
             );
         }
     }
 
-    private void toggleWorldGenSettingsVisibility() {
-        this.setWorldGenSettingsVisible(!this.worldGenSettingsVisible);
-    }
-
-    private void setGameMode(CreateWorldScreen.SelectedGameMode gameMode) {
-        if (!this.commandsChanged) {
-            this.commands = gameMode == CreateWorldScreen.SelectedGameMode.CREATIVE;
-            this.commandsButton.setValue(this.commands);
-        }
-
-        if (gameMode == CreateWorldScreen.SelectedGameMode.HARDCORE) {
-            this.hardCore = true;
-            this.commandsButton.active = false;
-            this.commandsButton.setValue(false);
-            this.worldGenSettingsComponent.switchToHardcore();
-            this.difficultyButton.setValue(Difficulty.HARD);
-            this.difficultyButton.active = false;
-        } else {
-            this.hardCore = false;
-            this.commandsButton.active = true;
-            this.commandsButton.setValue(this.commands);
-            this.worldGenSettingsComponent.switchOutOfHardcode();
-            this.difficultyButton.setValue(this.difficulty);
-            this.difficultyButton.active = true;
-        }
-
-        this.gameMode = gameMode;
-        this.updateGameModeHelp();
-    }
-
-    public void refreshWorldGenSettingsVisibility() {
-        this.setWorldGenSettingsVisible(this.worldGenSettingsVisible);
-    }
-
-    private void setWorldGenSettingsVisible(boolean worldGenSettingsVisible) {
-        this.worldGenSettingsVisible = worldGenSettingsVisible;
-        this.modeButton.visible = !worldGenSettingsVisible;
-        this.difficultyButton.visible = !worldGenSettingsVisible;
-        if (this.worldGenSettingsComponent.isDebug()) {
-            this.dataPacksButton.visible = false;
-            this.modeButton.active = false;
-            if (this.oldGameMode == null) {
-                this.oldGameMode = this.gameMode;
-            }
-
-            this.setGameMode(CreateWorldScreen.SelectedGameMode.DEBUG);
-            this.commandsButton.visible = false;
-        } else {
-            this.modeButton.active = true;
-            if (this.oldGameMode != null) {
-                this.setGameMode(this.oldGameMode);
-            }
-
-            this.commandsButton.visible = !worldGenSettingsVisible;
-            this.dataPacksButton.visible = !worldGenSettingsVisible;
-        }
-
-        this.worldGenSettingsComponent.setVisibility(worldGenSettingsVisible);
-        this.nameEdit.setVisible(!worldGenSettingsVisible);
-        if (worldGenSettingsVisible) {
-            this.moreOptionsButton.setMessage(CommonComponents.GUI_DONE);
-        } else {
-            this.moreOptionsButton.setMessage(Component.translatable("selectWorld.moreWorldOptions"));
-        }
-
-        this.gameRulesButton.visible = !worldGenSettingsVisible;
-    }
-
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (this.tabNavigationBar.keyPressed(keyCode)) {
+            return true;
+        }
+
         if (super.keyPressed(keyCode, scanCode, modifiers)) {
             return true;
         }
@@ -450,11 +289,7 @@ public class CreateWorldScreen extends Screen {
 
     @Override
     public void onClose() {
-        if (this.worldGenSettingsVisible) {
-            this.setWorldGenSettingsVisible(false);
-        } else {
-            this.popScreen();
-        }
+        this.popScreen();
     }
 
     public void popScreen() {
@@ -465,25 +300,16 @@ public class CreateWorldScreen extends Screen {
     @Override
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.renderBackground(poseStack);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 20, -1);
-        if (this.worldGenSettingsVisible) {
-            drawString(poseStack, this.font, SEED_LABEL, this.width / 2 - 100, 47, -6250336);
-            drawString(poseStack, this.font, SEED_INFO, this.width / 2 - 100, 85, -6250336);
-            this.worldGenSettingsComponent.render(poseStack, mouseX, mouseY, partialTick);
-        } else {
-            drawString(poseStack, this.font, NAME_LABEL, this.width / 2 - 100, 47, -6250336);
-            drawString(
-                poseStack, this.font, Component.empty().append(OUTPUT_DIR_INFO).append(" ").append(this.resultFolder), this.width / 2 - 100, 85, -6250336
-            );
-            this.nameEdit.render(poseStack, mouseX, mouseY, partialTick);
-            drawString(poseStack, this.font, this.gameModeHelp1, this.width / 2 - 150, 122, -6250336);
-            drawString(poseStack, this.font, this.gameModeHelp2, this.width / 2 - 150, 134, -6250336);
-            if (this.commandsButton.visible) {
-                drawString(poseStack, this.font, COMMANDS_INFO, this.width / 2 - 150, 172, -6250336);
-            }
-        }
-
+        RenderSystem.setShaderTexture(0, FOOTER_SEPERATOR);
+        blit(poseStack, 0, Mth.roundToward(this.height - 36 - 2, 2), 0.0F, 0.0F, this.width, 2, 32, 2);
         super.render(poseStack, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public void renderDirtBackground(PoseStack poseStack) {
+        RenderSystem.setShaderTexture(0, LIGHT_DIRT_BACKGROUND);
+        int i = 32;
+        blit(poseStack, 0, 0, 0, 0.0F, 0.0F, this.width, this.height, 32, 32);
     }
 
     @Override
@@ -503,7 +329,7 @@ public class CreateWorldScreen extends Screen {
                 this.tempDataPackDir = Files.createTempDirectory("mcworld-");
             } catch (IOException iOException) {
                 LOGGER.warn("Failed to create temporary dir", iOException);
-                SystemToast.onPackCopyFailure(this.minecraft, this.resultFolder);
+                SystemToast.onPackCopyFailure(this.minecraft, this.uiState.getTargetFolder());
                 this.popScreen();
             }
         }
@@ -511,41 +337,60 @@ public class CreateWorldScreen extends Screen {
         return this.tempDataPackDir;
     }
 
-    private void openDataPackSelectionScreen() {
-        Pair<Path, PackRepository> pair = this.getDataPackSelectionSettings();
+    void openExperimentsScreen(WorldDataConfiguration worldDataConfiguration) {
+        Pair<Path, PackRepository> pair = this.getDataPackSelectionSettings(worldDataConfiguration);
         if (pair != null) {
             this.minecraft
                 .setScreen(
-                    new PackSelectionScreen(this, pair.getSecond(), this::tryApplyNewDataPacks, pair.getFirst(), Component.translatable("dataPack.title"))
+                    new ExperimentsScreen(
+                        this, pair.getSecond(), packRepository -> this.tryApplyNewDataPacks(packRepository, false, this::openExperimentsScreen)
+                    )
                 );
         }
     }
 
-    private void tryApplyNewDataPacks(PackRepository repository) {
-        List<String> list = ImmutableList.copyOf(repository.getSelectedIds());
-        List<String> list2 = repository.getAvailableIds().stream().filter(string -> !list.contains(string)).collect(ImmutableList.toImmutableList());
-        WorldDataConfiguration worldDataConfiguration = new WorldDataConfiguration(new DataPackConfig(list, list2), this.dataConfiguration.enabledFeatures());
-        if (list.equals(this.dataConfiguration.dataPacks().getEnabled())) {
-            this.dataConfiguration = worldDataConfiguration;
+    void openDataPackSelectionScreen(WorldDataConfiguration worldDataConfiguration) {
+        Pair<Path, PackRepository> pair = this.getDataPackSelectionSettings(worldDataConfiguration);
+        if (pair != null) {
+            this.minecraft
+                .setScreen(
+                    new PackSelectionScreen(
+                        pair.getSecond(),
+                        packRepository -> this.tryApplyNewDataPacks(packRepository, true, this::openDataPackSelectionScreen),
+                        pair.getFirst(),
+                        Component.translatable("dataPack.title")
+                    )
+                );
+        }
+    }
+
+    private void tryApplyNewDataPacks(PackRepository packRepository, boolean shouldConfirm, Consumer<WorldDataConfiguration> consumer) {
+        List<String> list = ImmutableList.copyOf(packRepository.getSelectedIds());
+        List<String> list2 = packRepository.getAvailableIds().stream().filter(string -> !list.contains(string)).collect(ImmutableList.toImmutableList());
+        WorldDataConfiguration worldDataConfiguration = new WorldDataConfiguration(
+            new DataPackConfig(list, list2), this.uiState.getSettings().dataConfiguration().enabledFeatures()
+        );
+        if (this.uiState.tryUpdateDataConfiguration(worldDataConfiguration)) {
+            this.minecraft.setScreen(this);
         } else {
-            FeatureFlagSet featureFlagSet = repository.getRequestedFeatureFlags();
-            if (FeatureFlags.isExperimental(featureFlagSet)) {
-                this.minecraft.tell(() -> this.minecraft.setScreen(new ConfirmExperimentalFeaturesScreen(repository.getSelectedPacks(), bl -> {
+            FeatureFlagSet featureFlagSet = packRepository.getRequestedFeatureFlags();
+            if (FeatureFlags.isExperimental(featureFlagSet) && shouldConfirm) {
+                this.minecraft.setScreen(new ConfirmExperimentalFeaturesScreen(packRepository.getSelectedPacks(), bl -> {
                     if (bl) {
-                        this.applyNewPackConfig(repository, worldDataConfiguration);
+                        this.applyNewPackConfig(packRepository, worldDataConfiguration, consumer);
                     } else {
-                        this.openDataPackSelectionScreen();
+                        consumer.accept(this.uiState.getSettings().dataConfiguration());
                     }
-                })));
+                }));
             } else {
-                this.applyNewPackConfig(repository, worldDataConfiguration);
+                this.applyNewPackConfig(packRepository, worldDataConfiguration, consumer);
             }
         }
     }
 
-    private void applyNewPackConfig(PackRepository packRepository, WorldDataConfiguration initialDataConfig) {
-        this.minecraft.tell(() -> this.minecraft.setScreen(new GenericDirtMessageScreen(Component.translatable("dataPack.validation.working"))));
-        WorldLoader.InitConfig initConfig = createDefaultLoadConfig(packRepository, initialDataConfig);
+    private void applyNewPackConfig(PackRepository packRepository, WorldDataConfiguration worldDataConfiguration, Consumer<WorldDataConfiguration> consumer) {
+        this.minecraft.forceSetScreen(new GenericDirtMessageScreen(Component.translatable("dataPack.validation.working")));
+        WorldLoader.InitConfig initConfig = createDefaultLoadConfig(packRepository, worldDataConfiguration);
         WorldLoader.<CreateWorldScreen.DataPackReloadCookie, WorldCreationContext>load(
                 initConfig,
                 dataLoadContext -> {
@@ -557,7 +402,7 @@ public class CreateWorldScreen extends Screen {
                         throw new IllegalStateException("Needs at least one biome continue");
                     }
 
-                    WorldCreationContext worldCreationContext = this.worldGenSettingsComponent.settings();
+                    WorldCreationContext worldCreationContext = this.uiState.getSettings();
                     DynamicOps<JsonElement> dynamicOps = RegistryOps.create(JsonOps.INSTANCE, worldCreationContext.worldgenLoadContext());
                     DataResult<JsonElement> dataResult = WorldGenSettings.encode(
                             dynamicOps, worldCreationContext.options(), worldCreationContext.selectedDimensions()
@@ -581,37 +426,29 @@ public class CreateWorldScreen extends Screen {
                 Util.backgroundExecutor(),
                 this.minecraft
             )
-            .thenAcceptAsync(worldCreationContext -> {
-                this.dataConfiguration = worldCreationContext.dataConfiguration();
-                this.worldGenSettingsComponent.updateSettings(worldCreationContext);
-                this.rebuildWidgets();
-            }, this.minecraft)
+            .thenAcceptAsync(this.uiState::setSettings, this.minecraft)
             .handle(
                 (void_, throwable) -> {
                     if (throwable != null) {
                         LOGGER.warn("Failed to validate datapack", throwable);
                         this.minecraft
-                            .tell(
-                                () -> this.minecraft
-                                    .setScreen(
-                                        new ConfirmScreen(
-                                            bl -> {
-                                                if (bl) {
-                                                    this.openDataPackSelectionScreen();
-                                                } else {
-                                                    this.dataConfiguration = WorldDataConfiguration.DEFAULT;
-                                                    this.minecraft.setScreen(this);
-                                                }
-                                            },
-                                            Component.translatable("dataPack.validation.failed"),
-                                            CommonComponents.EMPTY,
-                                            Component.translatable("dataPack.validation.back"),
-                                            Component.translatable("dataPack.validation.reset")
-                                        )
-                                    )
+                            .setScreen(
+                                new ConfirmScreen(
+                                    bl -> {
+                                        if (bl) {
+                                            consumer.accept(this.uiState.getSettings().dataConfiguration());
+                                        } else {
+                                            consumer.accept(WorldDataConfiguration.DEFAULT);
+                                        }
+                                    },
+                                    Component.translatable("dataPack.validation.failed"),
+                                    CommonComponents.EMPTY,
+                                    Component.translatable("dataPack.validation.back"),
+                                    Component.translatable("dataPack.validation.reset")
+                                )
                             );
                     } else {
-                        this.minecraft.tell(() -> this.minecraft.setScreen(this));
+                        this.minecraft.setScreen(this);
                     }
 
                     return null;
@@ -652,8 +489,10 @@ public class CreateWorldScreen extends Screen {
     }
 
     private Optional<LevelStorageSource.LevelStorageAccess> createNewWorldDirectory() {
+        String string = this.uiState.getTargetFolder();
+
         try {
-            LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess(this.resultFolder);
+            LevelStorageSource.LevelStorageAccess levelStorageAccess = this.minecraft.getLevelSource().createAccess(string);
             if (this.tempDataPackDir == null) {
                 return Optional.of(levelStorageAccess);
             }
@@ -664,14 +503,14 @@ public class CreateWorldScreen extends Screen {
                 stream.filter(pathx -> !pathx.equals(this.tempDataPackDir)).forEach(path2 -> copyBetweenDirs(this.tempDataPackDir, path, path2));
                 return Optional.of(levelStorageAccess);
             } catch (IOException | UncheckedIOException exception) {
-                LOGGER.warn("Failed to copy datapacks to world {}", this.resultFolder, exception);
+                LOGGER.warn("Failed to copy datapacks to world {}", string, exception);
                 levelStorageAccess.close();
             }
         } catch (IOException | UncheckedIOException exception2) {
-            LOGGER.warn("Failed to create access for {}", this.resultFolder, exception2);
+            LOGGER.warn("Failed to create access for {}", string, exception2);
         }
 
-        SystemToast.onPackCopyFailure(this.minecraft, this.resultFolder);
+        SystemToast.onPackCopyFailure(this.minecraft, string);
         this.popScreen();
         return Optional.empty();
     }
@@ -706,7 +545,7 @@ public class CreateWorldScreen extends Screen {
     }
 
     @Nullable
-    private Pair<Path, PackRepository> getDataPackSelectionSettings() {
+    private Pair<Path, PackRepository> getDataPackSelectionSettings(WorldDataConfiguration worldDataConfiguration) {
         Path path = this.getTempDataPackDir();
         if (path != null) {
             if (this.tempDataPackRepository == null) {
@@ -714,7 +553,7 @@ public class CreateWorldScreen extends Screen {
                 this.tempDataPackRepository.reload();
             }
 
-            this.tempDataPackRepository.setSelected(this.dataConfiguration.dataPacks().getEnabled());
+            this.tempDataPackRepository.setSelected(worldDataConfiguration.dataPacks().getEnabled());
             return Pair.of(path, this.tempDataPackRepository);
         } else {
             return null;
@@ -726,24 +565,233 @@ public class CreateWorldScreen extends Screen {
     }
 
     @Environment(EnvType.CLIENT)
-    enum SelectedGameMode {
-        SURVIVAL("survival", GameType.SURVIVAL),
-        HARDCORE("hardcore", GameType.SURVIVAL),
-        CREATIVE("creative", GameType.CREATIVE),
-        DEBUG("spectator", GameType.SPECTATOR);
+    class GameTab extends GridLayoutTab {
+        private static final Component TITLE = Component.translatable("createWorld.tab.game.title");
+        private static final Component ALLOW_CHEATS = Component.translatable("selectWorld.allowCommands");
+        private final EditBox nameEdit;
 
-        final String name;
-        final GameType gameType;
-        private final Component displayName;
-
-        SelectedGameMode(String name, GameType gameType) {
-            this.name = name;
-            this.gameType = gameType;
-            this.displayName = Component.translatable("selectWorld.gameMode." + name);
+        GameTab() {
+            super(TITLE);
+            GridLayout.RowHelper rowHelper = this.layout.rowSpacing(8).createRowHelper(1);
+            LayoutSettings layoutSettings = rowHelper.newCellSettings();
+            GridLayout.RowHelper rowHelper2 = new GridLayout().rowSpacing(4).createRowHelper(1);
+            rowHelper2.addChild(
+                new StringWidget(CreateWorldScreen.NAME_LABEL, CreateWorldScreen.this.minecraft.font), rowHelper2.newCellSettings().paddingLeft(1)
+            );
+            this.nameEdit = rowHelper2.addChild(
+                new EditBox(CreateWorldScreen.this.font, 0, 0, 208, 20, Component.translatable("selectWorld.enterName")),
+                rowHelper2.newCellSettings().padding(1)
+            );
+            this.nameEdit.setValue(CreateWorldScreen.this.uiState.getName());
+            this.nameEdit.setResponder(CreateWorldScreen.this.uiState::setName);
+            CreateWorldScreen.this.uiState
+                .addListener(
+                    worldCreationUiState -> this.nameEdit
+                        .setTooltip(
+                            Tooltip.create(
+                                Component.translatable(
+                                    "selectWorld.targetFolder", Component.literal(worldCreationUiState.getTargetFolder()).withStyle(ChatFormatting.ITALIC)
+                                )
+                            )
+                        )
+                );
+            CreateWorldScreen.this.setInitialFocus(this.nameEdit);
+            rowHelper.addChild(rowHelper2.getGrid(), rowHelper.newCellSettings().alignHorizontallyCenter());
+            CycleButton<WorldCreationUiState.SelectedGameMode> cycleButton = rowHelper.addChild(
+                CycleButton.<WorldCreationUiState.SelectedGameMode>builder(selectedGameMode -> selectedGameMode.displayName)
+                    .withValues(
+                        WorldCreationUiState.SelectedGameMode.SURVIVAL,
+                        WorldCreationUiState.SelectedGameMode.HARDCORE,
+                        WorldCreationUiState.SelectedGameMode.CREATIVE
+                    )
+                    .create(
+                        0,
+                        0,
+                        210,
+                        20,
+                        CreateWorldScreen.GAME_MODEL_LABEL,
+                        (cycleButtonx, selectedGameMode) -> CreateWorldScreen.this.uiState.setGameMode(selectedGameMode)
+                    ),
+                layoutSettings
+            );
+            CreateWorldScreen.this.uiState.addListener(worldCreationUiState -> {
+                cycleButton.setValue(worldCreationUiState.getGameMode());
+                cycleButton.active = !worldCreationUiState.isDebug();
+                cycleButton.setTooltip(Tooltip.create(worldCreationUiState.getGameMode().getInfo()));
+            });
+            CycleButton<Difficulty> cycleButton2 = rowHelper.addChild(
+                CycleButton.builder(Difficulty::getDisplayName)
+                    .withValues(Difficulty.values())
+                    .create(
+                        0,
+                        0,
+                        210,
+                        20,
+                        Component.translatable("options.difficulty"),
+                        (cycleButtonx, difficulty) -> CreateWorldScreen.this.uiState.setDifficulty(difficulty)
+                    ),
+                layoutSettings
+            );
+            CreateWorldScreen.this.uiState.addListener(worldCreationUiState -> {
+                cycleButton2.setValue(CreateWorldScreen.this.uiState.getDifficulty());
+                cycleButton2.active = !CreateWorldScreen.this.uiState.isHardcore();
+                cycleButton2.setTooltip(Tooltip.create(CreateWorldScreen.this.uiState.getDifficulty().getInfo()));
+            });
+            CycleButton<Boolean> cycleButton3 = rowHelper.addChild(
+                CycleButton.onOffBuilder()
+                    .withTooltip(boolean_ -> Tooltip.create(CreateWorldScreen.ALLOW_CHEATS_INFO))
+                    .create(0, 0, 210, 20, ALLOW_CHEATS, (cycleButtonx, boolean_) -> CreateWorldScreen.this.uiState.setAllowCheats(boolean_))
+            );
+            CreateWorldScreen.this.uiState.addListener(worldCreationUiState -> {
+                cycleButton3.setValue(CreateWorldScreen.this.uiState.isAllowCheats());
+                cycleButton3.active = !CreateWorldScreen.this.uiState.isDebug() && !CreateWorldScreen.this.uiState.isHardcore();
+            });
         }
 
-        public Component getDisplayName() {
-            return this.displayName;
+        @Override
+        public void tick() {
+            this.nameEdit.tick();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class MoreTab extends GridLayoutTab {
+        private static final Component TITLE = Component.translatable("createWorld.tab.more.title");
+        private static final Component GAME_RULES_LABEL = Component.translatable("selectWorld.gameRules");
+        private static final Component DATA_PACKS_LABEL = Component.translatable("selectWorld.dataPacks");
+
+        MoreTab() {
+            super(TITLE);
+            GridLayout.RowHelper rowHelper = this.layout.rowSpacing(8).createRowHelper(1);
+            rowHelper.addChild(Button.builder(GAME_RULES_LABEL, button -> this.openGameRulesScreen()).width(210).build());
+            rowHelper.addChild(
+                Button.builder(
+                        CreateWorldScreen.EXPERIMENTS_LABEL,
+                        button -> CreateWorldScreen.this.openExperimentsScreen(CreateWorldScreen.this.uiState.getSettings().dataConfiguration())
+                    )
+                    .width(210)
+                    .build()
+            );
+            rowHelper.addChild(
+                Button.builder(
+                        DATA_PACKS_LABEL,
+                        button -> CreateWorldScreen.this.openDataPackSelectionScreen(CreateWorldScreen.this.uiState.getSettings().dataConfiguration())
+                    )
+                    .width(210)
+                    .build()
+            );
+        }
+
+        private void openGameRulesScreen() {
+            CreateWorldScreen.this.minecraft.setScreen(new EditGameRulesScreen(CreateWorldScreen.this.uiState.getGameRules().copy(), optional -> {
+                CreateWorldScreen.this.minecraft.setScreen(CreateWorldScreen.this);
+                optional.ifPresent(CreateWorldScreen.this.uiState::setGameRules);
+            }));
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class WorldTab extends GridLayoutTab {
+        private static final Component TITLE = Component.translatable("createWorld.tab.world.title");
+        private static final Component AMPLIFIED_HELP_TEXT = Component.translatable("generator.minecraft.amplified.info");
+        private static final Component GENERATE_STRUCTURES = Component.translatable("selectWorld.mapFeatures");
+        private static final Component GENERATE_STRUCTURES_INFO = Component.translatable("selectWorld.mapFeatures.info");
+        private static final Component BONUS_CHEST = Component.translatable("selectWorld.bonusItems");
+        private static final Component SEED_LABEL = Component.translatable("selectWorld.enterSeed");
+        static final Component SEED_EMPTY_HINT = Component.translatable("selectWorld.seedInfo").withStyle(ChatFormatting.DARK_GRAY);
+        private static final int WORLD_TAB_WIDTH = 310;
+        private final EditBox seedEdit;
+        private final Button customizeTypeButton;
+
+        WorldTab() {
+            super(TITLE);
+            GridLayout.RowHelper rowHelper = this.layout.columnSpacing(10).rowSpacing(8).createRowHelper(2);
+            CycleButton<WorldCreationUiState.WorldTypeEntry> cycleButton = rowHelper.addChild(
+                CycleButton.builder(WorldCreationUiState.WorldTypeEntry::describePreset)
+                    .withValues(this.createWorldTypeValueSupplier())
+                    .withCustomNarration(CreateWorldScreen.WorldTab::createTypeButtonNarration)
+                    .create(
+                        0,
+                        0,
+                        150,
+                        20,
+                        Component.translatable("selectWorld.mapType"),
+                        (cycleButtonx, worldTypeEntry) -> CreateWorldScreen.this.uiState.setWorldType(worldTypeEntry)
+                    )
+            );
+            cycleButton.setValue(CreateWorldScreen.this.uiState.getWorldType());
+            CreateWorldScreen.this.uiState.addListener(worldCreationUiState -> {
+                WorldCreationUiState.WorldTypeEntry worldTypeEntry = worldCreationUiState.getWorldType();
+                cycleButton.setValue(worldTypeEntry);
+                if (worldTypeEntry.isAmplified()) {
+                    cycleButton.setTooltip(Tooltip.create(AMPLIFIED_HELP_TEXT));
+                } else {
+                    cycleButton.setTooltip(null);
+                }
+
+                cycleButton.active = CreateWorldScreen.this.uiState.getWorldType().preset() != null;
+            });
+            this.customizeTypeButton = rowHelper.addChild(
+                Button.builder(Component.translatable("selectWorld.customizeType"), button -> this.openPresetEditor()).build()
+            );
+            CreateWorldScreen.this.uiState
+                .addListener(
+                    worldCreationUiState -> this.customizeTypeButton.active = !worldCreationUiState.isDebug() && worldCreationUiState.getPresetEditor() != null
+                );
+            GridLayout.RowHelper rowHelper2 = new GridLayout().rowSpacing(4).createRowHelper(1);
+            rowHelper2.addChild(new StringWidget(SEED_LABEL, CreateWorldScreen.this.font).alignLeft());
+            this.seedEdit = rowHelper2.addChild(new EditBox(CreateWorldScreen.this.font, 0, 0, 308, 20, Component.translatable("selectWorld.enterSeed")) {
+                @Override
+                protected MutableComponent createNarrationMessage() {
+                    return super.createNarrationMessage().append(CommonComponents.NARRATION_SEPARATOR).append(CreateWorldScreen.WorldTab.SEED_EMPTY_HINT);
+                }
+            }, rowHelper.newCellSettings().padding(1));
+            this.seedEdit.setHint(SEED_EMPTY_HINT);
+            this.seedEdit.setValue(CreateWorldScreen.this.uiState.getSeed());
+            this.seedEdit.setResponder(string -> CreateWorldScreen.this.uiState.setSeed(this.seedEdit.getValue()));
+            rowHelper.addChild(rowHelper2.getGrid(), 2);
+            SwitchGrid.Builder builder = SwitchGrid.builder(310).withPaddingLeft(1);
+            builder.addSwitch(GENERATE_STRUCTURES, CreateWorldScreen.this.uiState::isGenerateStructures, CreateWorldScreen.this.uiState::setGenerateStructures)
+                .withIsActiveCondition(() -> !CreateWorldScreen.this.uiState.isDebug())
+                .withInfo(GENERATE_STRUCTURES_INFO);
+            builder.addSwitch(BONUS_CHEST, CreateWorldScreen.this.uiState::isBonusChest, CreateWorldScreen.this.uiState::setBonusChest)
+                .withIsActiveCondition(() -> !CreateWorldScreen.this.uiState.isHardcore() && !CreateWorldScreen.this.uiState.isDebug());
+            SwitchGrid switchGrid = builder.build(layoutElement -> rowHelper.addChild(layoutElement, 2));
+            CreateWorldScreen.this.uiState.addListener(worldCreationUiState -> switchGrid.refreshStates());
+        }
+
+        private void openPresetEditor() {
+            PresetEditor presetEditor = CreateWorldScreen.this.uiState.getPresetEditor();
+            if (presetEditor != null) {
+                CreateWorldScreen.this.minecraft.setScreen(presetEditor.createEditScreen(CreateWorldScreen.this, CreateWorldScreen.this.uiState.getSettings()));
+            }
+        }
+
+        private CycleButton.ValueListSupplier<WorldCreationUiState.WorldTypeEntry> createWorldTypeValueSupplier() {
+            return new CycleButton.ValueListSupplier<WorldCreationUiState.WorldTypeEntry>() {
+                @Override
+                public List<WorldCreationUiState.WorldTypeEntry> getSelectedList() {
+                    return CycleButton.DEFAULT_ALT_LIST_SELECTOR.getAsBoolean()
+                        ? CreateWorldScreen.this.uiState.getAltPresetList()
+                        : CreateWorldScreen.this.uiState.getNormalPresetList();
+                }
+
+                @Override
+                public List<WorldCreationUiState.WorldTypeEntry> getDefaultList() {
+                    return CreateWorldScreen.this.uiState.getNormalPresetList();
+                }
+            };
+        }
+
+        private static MutableComponent createTypeButtonNarration(CycleButton<WorldCreationUiState.WorldTypeEntry> button) {
+            return button.getValue().isAmplified()
+                ? CommonComponents.joinForNarration(button.createDefaultNarrationMessage(), AMPLIFIED_HELP_TEXT)
+                : button.createDefaultNarrationMessage();
+        }
+
+        @Override
+        public void tick() {
+            this.seedEdit.tick();
         }
     }
 }

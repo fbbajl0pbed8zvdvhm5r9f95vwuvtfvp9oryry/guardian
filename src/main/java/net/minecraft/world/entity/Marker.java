@@ -39,8 +39,18 @@ public class Marker extends Entity {
     }
 
     @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        return false;
+    }
+
+    @Override
+    protected boolean couldAcceptPassenger() {
+        return false;
+    }
+
+    @Override
     protected void addPassenger(Entity passenger) {
-        passenger.stopRiding();
+        throw new IllegalStateException("Should never addPassenger without checking couldAcceptPassenger()");
     }
 
     @Override

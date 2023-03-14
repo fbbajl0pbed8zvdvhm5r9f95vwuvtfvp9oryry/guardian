@@ -15,7 +15,6 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.Component;
@@ -76,7 +75,6 @@ public class GameModeSwitcherScreen extends Screen {
     @Override
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (!this.checkToClose()) {
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
             poseStack.pushPose();
             RenderSystem.enableBlend();
             RenderSystem.setShaderTexture(0, GAMEMODE_SWITCHER_LOCATION);
@@ -165,8 +163,8 @@ public class GameModeSwitcherScreen extends Screen {
             this.renderStack = renderStack;
         }
 
-        void drawIcon(ItemRenderer itemRenderer, int x, int y) {
-            itemRenderer.renderAndDecorateItem(this.renderStack, x, y);
+        void drawIcon(PoseStack poseStack, ItemRenderer itemRenderer, int x, int y) {
+            itemRenderer.renderAndDecorateItem(poseStack, this.renderStack, x, y);
         }
 
         Component getName() {
@@ -217,10 +215,10 @@ public class GameModeSwitcherScreen extends Screen {
         }
 
         @Override
-        public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
             Minecraft minecraft = Minecraft.getInstance();
             this.drawSlot(poseStack, minecraft.getTextureManager());
-            this.icon.drawIcon(GameModeSwitcherScreen.this.itemRenderer, this.getX() + 5, this.getY() + 5);
+            this.icon.drawIcon(poseStack, GameModeSwitcherScreen.this.itemRenderer, this.getX() + 5, this.getY() + 5);
             if (this.isSelected) {
                 this.drawSelection(poseStack, minecraft.getTextureManager());
             }
@@ -241,7 +239,6 @@ public class GameModeSwitcherScreen extends Screen {
         }
 
         private void drawSlot(PoseStack poseStack, TextureManager textureManager) {
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderTexture(0, GameModeSwitcherScreen.GAMEMODE_SWITCHER_LOCATION);
             poseStack.pushPose();
             poseStack.translate(this.getX(), this.getY(), 0.0F);
@@ -250,7 +247,6 @@ public class GameModeSwitcherScreen extends Screen {
         }
 
         private void drawSelection(PoseStack poseStack, TextureManager textureManager) {
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderTexture(0, GameModeSwitcherScreen.GAMEMODE_SWITCHER_LOCATION);
             poseStack.pushPose();
             poseStack.translate(this.getX(), this.getY(), 0.0F);

@@ -9,7 +9,15 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 public class UpdateOneTwentyLootTableProvider {
     public static LootTableProvider create(PackOutput output) {
         return new LootTableProvider(
-            output, Set.of(), List.of(new LootTableProvider.SubProviderEntry(UpdateOneTwentyBlockLoot::new, LootContextParamSets.BLOCK))
+            output,
+            Set.of(),
+            List.of(
+                new LootTableProvider.SubProviderEntry(UpdateOneTwentyFishingLoot::new, LootContextParamSets.FISHING),
+                new LootTableProvider.SubProviderEntry(UpdateOneTwentyBlockLoot::new, LootContextParamSets.BLOCK),
+                new LootTableProvider.SubProviderEntry(UpdateOneTwentyChestLoot::new, LootContextParamSets.CHEST),
+                new LootTableProvider.SubProviderEntry(UpdateOneTwentyEntityLoot::new, LootContextParamSets.ENTITY),
+                new LootTableProvider.SubProviderEntry(UpdateOneTwentyArchaeologyLoot::new, LootContextParamSets.ARCHAEOLOGY)
+            )
         );
     }
 }

@@ -1,5 +1,6 @@
 package net.minecraft.world.item.crafting;
 
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
@@ -52,15 +53,12 @@ public class ShieldDecorationRecipe extends CustomRecipe {
         return !itemStack.isEmpty() && !itemStack2.isEmpty();
     }
 
-    /**
-     * Returns an Item that is the result of this recipe
-     */
-    public ItemStack assemble(CraftingContainer inv) {
+    public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
         ItemStack itemStack = ItemStack.EMPTY;
         ItemStack itemStack2 = ItemStack.EMPTY;
 
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack itemStack3 = inv.getItem(i);
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack itemStack3 = container.getItem(i);
             if (!itemStack3.isEmpty()) {
                 if (itemStack3.getItem() instanceof BannerItem) {
                     itemStack = itemStack3;

@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.monster.Vex;
+import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class VexModel extends HierarchicalModel<Vex> implements ArmedModel {
@@ -25,9 +26,9 @@ public class VexModel extends HierarchicalModel<Vex> implements ArmedModel {
     private final ModelPart leftWing;
     private final ModelPart head;
 
-    public VexModel(ModelPart modelPart) {
+    public VexModel(ModelPart root) {
         super(RenderType::entityTranslucent);
-        this.root = modelPart.getChild("root");
+        this.root = root.getChild("root");
         this.body = this.root.getChild("body");
         this.rightArm = this.body.getChild("right_arm");
         this.leftArm = this.body.getChild("left_arm");
@@ -82,31 +83,47 @@ public class VexModel extends HierarchicalModel<Vex> implements ArmedModel {
      */
     public void setupAnim(Vex entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.root().getAllParts().forEach(ModelPart::resetPose);
-        this.body.xRot = 6.440265F;
         this.head.yRot = netHeadYaw * (float) (Math.PI / 180.0);
         this.head.xRot = headPitch * (float) (Math.PI / 180.0);
-        float f = (float) (Math.PI / 5) + Mth.cos(ageInTicks * 5.5F * (float) (Math.PI / 180.0)) * 0.1F;
+        float f = Mth.cos(ageInTicks * 5.5F * (float) (Math.PI / 180.0)) * 0.1F;
+        this.rightArm.zRot = (float) (Math.PI / 5) + f;
+        this.leftArm.zRot = -((float) (Math.PI / 5) + f);
         if (entity.isCharging()) {
             this.body.xRot = 0.0F;
-            this.rightArm.xRot = (float) (Math.PI * 7.0 / 6.0);
-            this.rightArm.yRot = (float) (Math.PI / 12);
-            this.rightArm.zRot = -0.47123888F;
+            this.setArmsCharging(entity.getMainHandItem(), entity.getOffhandItem(), f);
         } else {
             this.body.xRot = (float) (Math.PI / 20);
-            this.rightArm.xRot = 0.0F;
-            this.rightArm.yRot = 0.0F;
-            this.rightArm.zRot = f;
         }
 
-        this.leftArm.zRot = -f;
-        this.rightWing.y = 1.0F;
-        this.leftWing.y = 1.0F;
         this.leftWing.yRot = 1.0995574F + Mth.cos(ageInTicks * 45.836624F * (float) (Math.PI / 180.0)) * (float) (Math.PI / 180.0) * 16.2F;
         this.rightWing.yRot = -this.leftWing.yRot;
         this.leftWing.xRot = 0.47123888F;
         this.leftWing.zRot = -0.47123888F;
         this.rightWing.xRot = 0.47123888F;
         this.rightWing.zRot = 0.47123888F;
+    }
+
+    private void setArmsCharging(ItemStack rightHandItem, ItemStack leftHandItem, float f) {
+        if (rightHandItem.isEmpty() && leftHandItem.isEmpty()) {
+            this.rightArm.xRot = -1.2217305F;
+            this.rightArm.yRot = (float) (Math.PI / 12);
+            this.rightArm.zRot = -0.47123888F - f;
+            this.leftArm.xRot = -1.2217305F;
+            this.leftArm.yRot = (float) (-Math.PI / 12);
+            this.leftArm.zRot = 0.47123888F + f;
+        } else {
+            if (!rightHandItem.isEmpty()) {
+                this.rightArm.xRot = (float) (Math.PI * 7.0 / 6.0);
+                this.rightArm.yRot = (float) (Math.PI / 12);
+                this.rightArm.zRot = -0.47123888F - f;
+            }
+
+            if (!leftHandItem.isEmpty()) {
+                this.leftArm.xRot = (float) (Math.PI * 7.0 / 6.0);
+                this.leftArm.yRot = (float) (-Math.PI / 12);
+                this.leftArm.zRot = 0.47123888F + f;
+            }
+        }
     }
 
     @Override

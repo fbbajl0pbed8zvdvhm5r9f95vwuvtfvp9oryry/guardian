@@ -10,14 +10,10 @@ public class V700 extends Schema {
         super(versionKey, parent);
     }
 
-    protected static void registerMob(Schema schema, Map<String, Supplier<TypeTemplate>> map, String name) {
-        schema.register(map, name, () -> V100.equipment(schema));
-    }
-
     @Override
     public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
-        registerMob(schema, map, "ElderGuardian");
+        schema.register(map, "ElderGuardian", () -> V100.equipment(schema));
         return map;
     }
 }

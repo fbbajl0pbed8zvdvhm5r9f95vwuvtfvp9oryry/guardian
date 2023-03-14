@@ -16,6 +16,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -454,7 +455,7 @@ public class Shulker extends AbstractGolem implements VariantHolder<Optional<Dye
 
         if (this.getHealth() < this.getMaxHealth() * 0.5 && this.random.nextInt(4) == 0) {
             this.teleportSomewhere();
-        } else if (source.isProjectile()) {
+        } else if (source.is(DamageTypeTags.IS_PROJECTILE)) {
             Entity entity2 = source.getDirectEntity();
             if (entity2 != null && entity2.getType() == EntityType.SHULKER_BULLET) {
                 this.hitByShulkerBullet();

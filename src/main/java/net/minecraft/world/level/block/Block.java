@@ -25,7 +25,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -311,7 +310,7 @@ public class Block extends BlockBehaviour implements ItemLike {
 
     public static void dropResources(BlockState state, LootContext.Builder lootContextBuilder) {
         ServerLevel serverLevel = lootContextBuilder.getLevel();
-        BlockPos blockPos = new BlockPos(lootContextBuilder.getParameter(LootContextParams.ORIGIN));
+        BlockPos blockPos = BlockPos.containing(lootContextBuilder.getParameter(LootContextParams.ORIGIN));
         state.getDrops(lootContextBuilder).forEach(drop -> popResource(serverLevel, blockPos, drop));
         state.spawnAfterBreak(serverLevel, blockPos, ItemStack.EMPTY, true);
     }
@@ -341,26 +340,26 @@ public class Block extends BlockBehaviour implements ItemLike {
      * Spawns the given stack into the Level at the given position, respecting the doTileDrops gamerule
      */
     public static void popResource(Level level, BlockPos pos, ItemStack stack) {
-        float f = EntityType.ITEM.getHeight() / 2.0F;
-        double d = pos.getX() + 0.5F + Mth.nextDouble(level.random, -0.25, 0.25);
-        double e = pos.getY() + 0.5F + Mth.nextDouble(level.random, -0.25, 0.25) - f;
-        double g = pos.getZ() + 0.5F + Mth.nextDouble(level.random, -0.25, 0.25);
-        popResource(level, () -> new ItemEntity(level, d, e, g, stack), stack);
+        double d = EntityType.ITEM.getHeight() / 2.0;
+        double e = pos.getX() + 0.5 + Mth.nextDouble(level.random, -0.25, 0.25);
+        double f = pos.getY() + 0.5 + Mth.nextDouble(level.random, -0.25, 0.25) - d;
+        double g = pos.getZ() + 0.5 + Mth.nextDouble(level.random, -0.25, 0.25);
+        popResource(level, () -> new ItemEntity(level, e, f, g, stack), stack);
     }
 
     public static void popResourceFromFace(Level level, BlockPos pos, Direction direction, ItemStack stack) {
         int i = direction.getStepX();
         int j = direction.getStepY();
         int k = direction.getStepZ();
-        float f = EntityType.ITEM.getWidth() / 2.0F;
-        float g = EntityType.ITEM.getHeight() / 2.0F;
-        double d = pos.getX() + 0.5F + (i == 0 ? Mth.nextDouble(level.random, -0.25, 0.25) : i * (0.5F + f));
-        double e = pos.getY() + 0.5F + (j == 0 ? Mth.nextDouble(level.random, -0.25, 0.25) : j * (0.5F + g)) - g;
-        double h = pos.getZ() + 0.5F + (k == 0 ? Mth.nextDouble(level.random, -0.25, 0.25) : k * (0.5F + f));
+        double d = EntityType.ITEM.getWidth() / 2.0;
+        double e = EntityType.ITEM.getHeight() / 2.0;
+        double f = pos.getX() + 0.5 + (i == 0 ? Mth.nextDouble(level.random, -0.25, 0.25) : i * (0.5 + d));
+        double g = pos.getY() + 0.5 + (j == 0 ? Mth.nextDouble(level.random, -0.25, 0.25) : j * (0.5 + e)) - e;
+        double h = pos.getZ() + 0.5 + (k == 0 ? Mth.nextDouble(level.random, -0.25, 0.25) : k * (0.5 + d));
         double l = i == 0 ? Mth.nextDouble(level.random, -0.1, 0.1) : i * 0.1;
         double m = j == 0 ? Mth.nextDouble(level.random, 0.0, 0.1) : j * 0.1 + 0.1;
         double n = k == 0 ? Mth.nextDouble(level.random, -0.1, 0.1) : k * 0.1;
-        popResource(level, () -> new ItemEntity(level, d, e, h, stack, l, m, n), stack);
+        popResource(level, () -> new ItemEntity(level, f, g, h, stack, l, m, n), stack);
     }
 
     private static void popResource(Level level, Supplier<ItemEntity> itemEntitySupplier, ItemStack stack) {
@@ -439,7 +438,7 @@ public class Block extends BlockBehaviour implements ItemLike {
     }
 
     public void fallOn(Level level, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
-        entity.causeFallDamage(fallDistance, 1.0F, DamageSource.FALL);
+        entity.causeFallDamage(fallDistance, 1.0F, entity.damageSources().fall());
     }
 
     /**

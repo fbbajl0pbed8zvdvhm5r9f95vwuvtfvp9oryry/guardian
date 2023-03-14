@@ -49,11 +49,11 @@ public class FrostWalkerEnchantment extends Enchantment {
     public static void onEntityMoved(LivingEntity living, Level level, BlockPos pos, int levelConflicting) {
         if (living.isOnGround()) {
             BlockState blockState = Blocks.FROSTED_ICE.defaultBlockState();
-            float f = Math.min(16, 2 + levelConflicting);
+            int i = Math.min(16, 2 + levelConflicting);
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-            for (BlockPos blockPos : BlockPos.betweenClosed(pos.offset(-f, -1.0, -f), pos.offset(f, -1.0, f))) {
-                if (blockPos.closerToCenterThan(living.position(), f)) {
+            for (BlockPos blockPos : BlockPos.betweenClosed(pos.offset(-i, -1, -i), pos.offset(i, -1, i))) {
+                if (blockPos.closerToCenterThan(living.position(), i)) {
                     mutableBlockPos.set(blockPos.getX(), blockPos.getY() + 1, blockPos.getZ());
                     BlockState blockState2 = level.getBlockState(mutableBlockPos);
                     if (blockState2.isAir()) {

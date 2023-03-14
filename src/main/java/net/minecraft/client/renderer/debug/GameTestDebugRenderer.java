@@ -1,8 +1,6 @@
 package net.minecraft.client.renderer.debug;
 
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
@@ -29,32 +27,20 @@ public class GameTestDebugRenderer implements DebugRenderer.SimpleDebugRenderer 
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
         long l = Util.getMillis();
         this.markers.entrySet().removeIf(marker -> l > marker.getValue().removeAtTime);
-        this.markers.forEach(this::renderMarker);
+        this.markers.forEach((blockPos, marker) -> this.renderMarker(poseStack, buffer, blockPos, marker));
     }
 
-    private void renderMarker(BlockPos pos, GameTestDebugRenderer.Marker marker) {
-        RenderSystem.enableBlend();
-        RenderSystem.blendFuncSeparate(
-            GlStateManager.SourceFactor.SRC_ALPHA,
-            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
-            GlStateManager.SourceFactor.ONE,
-            GlStateManager.DestFactor.ZERO
-        );
-        RenderSystem.setShaderColor(0.0F, 1.0F, 0.0F, 0.75F);
-        RenderSystem.disableTexture();
-        DebugRenderer.renderFilledBox(pos, 0.02F, marker.getR(), marker.getG(), marker.getB(), marker.getA());
+    private void renderMarker(PoseStack poseStack, MultiBufferSource buffer, BlockPos pos, GameTestDebugRenderer.Marker marker) {
+        DebugRenderer.renderFilledBox(poseStack, buffer, pos, 0.02F, marker.getR(), marker.getG(), marker.getB(), marker.getA() * 0.75F);
         if (!marker.text.isEmpty()) {
             double d = pos.getX() + 0.5;
             double e = pos.getY() + 1.2;
             double f = pos.getZ() + 0.5;
-            DebugRenderer.renderFloatingText(marker.text, d, e, f, -1, 0.01F, true, 0.0F, true);
+            DebugRenderer.renderFloatingText(poseStack, buffer, marker.text, d, e, f, -1, 0.01F, true, 0.0F, true);
         }
-
-        RenderSystem.enableTexture();
-        RenderSystem.disableBlend();
     }
 
     @Environment(EnvType.CLIENT)

@@ -3,6 +3,7 @@ package net.minecraft.client;
 import com.google.common.base.Charsets;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Splitter;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.common.io.Files;
@@ -14,6 +15,7 @@ import com.google.gson.stream.JsonReader;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
@@ -54,7 +56,6 @@ import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -253,6 +254,20 @@ public class Options {
     private final OptionInstance<Double> panoramaSpeed = new OptionInstance<>(
         "options.accessibility.panorama_speed", OptionInstance.noTooltip(), Options::percentValueLabel, OptionInstance.UnitDouble.INSTANCE, 1.0, double_ -> {}
     );
+    private static final Component ACCESSIBILITY_TOOLTIP_CONTRAST_MODE = Component.translatable("options.accessibility.high_contrast.tooltip");
+    private final OptionInstance<Boolean> highContrast = OptionInstance.createBoolean(
+        "options.accessibility.high_contrast", OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_CONTRAST_MODE), false, boolean_ -> {
+            PackRepository packRepository = Minecraft.getInstance().getResourcePackRepository();
+            boolean blx = packRepository.getSelectedIds().contains("high_contrast");
+            if (!blx && boolean_) {
+                if (packRepository.addPack("high_contrast")) {
+                    this.updateResourcePacks(packRepository);
+                }
+            } else if (blx && !boolean_ && packRepository.removePack("high_contrast")) {
+                this.updateResourcePacks(packRepository);
+            }
+        }
+    );
     @Nullable
     public String fullscreenVideoModeString;
     public boolean hideServerAddress;
@@ -273,7 +288,6 @@ public class Options {
     );
     public int overrideWidth;
     public int overrideHeight;
-    public boolean heldItemTooltips = true;
     private final OptionInstance<Double> chatScale = new OptionInstance<>(
         "options.chat.scale",
         OptionInstance.noTooltip(),
@@ -317,6 +331,16 @@ public class Options {
         0.0,
         double_ -> Minecraft.getInstance().getChatListener().setMessageDelay(double_)
     );
+    private static final Component ACCESSIBILITY_TOOLTIP_NOTIFICATION_DISPLAY_TIME = Component.translatable("options.notifications.display_time.tooltip");
+    private final OptionInstance<Double> notificationDisplayTime = new OptionInstance<>(
+        "options.notifications.display_time",
+        OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_NOTIFICATION_DISPLAY_TIME),
+        (component, double_) -> genericValueLabel(component, Component.translatable("options.multiplier", double_)),
+        new OptionInstance.IntRange(5, 100).xmap(i -> i / 10.0, double_ -> (int)(double_ * 10.0)),
+        Codec.doubleRange(0.5, 10.0),
+        1.0,
+        double_ -> {}
+    );
     private final OptionInstance<Integer> mipmapLevels = new OptionInstance<>(
         "options.mipmapLevels",
         OptionInstance.noTooltip(),
@@ -359,7 +383,7 @@ public class Options {
         }
     });
     public int glDebugVerbosity = 1;
-    private final OptionInstance<Boolean> autoJump = OptionInstance.createBoolean("options.autoJump", true);
+    private final OptionInstance<Boolean> autoJump = OptionInstance.createBoolean("options.autoJump", false);
     private final OptionInstance<Boolean> operatorItemsTab = OptionInstance.createBoolean("options.operatorItemsTab", false);
     private final OptionInstance<Boolean> autoSuggestions = OptionInstance.createBoolean("options.autoSuggestCommands", true);
     private final OptionInstance<Boolean> chatColors = OptionInstance.createBoolean("options.chat.color", true);
@@ -589,6 +613,33 @@ public class Options {
         1.0,
         double_ -> {}
     );
+    private static final Component ACCESSIBILITY_TOOLTIP_GLINT_SPEED = Component.translatable("options.glintSpeed.tooltip");
+    private final OptionInstance<Double> glintSpeed = new OptionInstance<>(
+        "options.glintSpeed",
+        OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_GLINT_SPEED),
+        (component, double_) -> double_ == 0.0 ? genericValueLabel(component, CommonComponents.OPTION_OFF) : percentValueLabel(component, double_),
+        OptionInstance.UnitDouble.INSTANCE,
+        0.5,
+        double_ -> {}
+    );
+    private static final Component ACCESSIBILITY_TOOLTIP_GLINT_STRENGTH = Component.translatable("options.glintStrength.tooltip");
+    private final OptionInstance<Double> glintStrength = new OptionInstance<>(
+        "options.glintStrength",
+        OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_GLINT_STRENGTH),
+        (component, double_) -> double_ == 0.0 ? genericValueLabel(component, CommonComponents.OPTION_OFF) : percentValueLabel(component, double_),
+        OptionInstance.UnitDouble.INSTANCE,
+        0.75,
+        RenderSystem::setShaderGlintAlpha
+    );
+    private static final Component ACCESSIBILITY_TOOLTIP_DAMAGE_TILT_STRENGTH = Component.translatable("options.damageTiltStrength.tooltip");
+    private final OptionInstance<Double> damageTiltStrength = new OptionInstance<>(
+        "options.damageTiltStrength",
+        OptionInstance.cachedConstantTooltip(ACCESSIBILITY_TOOLTIP_DAMAGE_TILT_STRENGTH),
+        (component, double_) -> double_ == 0.0 ? genericValueLabel(component, CommonComponents.OPTION_OFF) : percentValueLabel(component, double_),
+        OptionInstance.UnitDouble.INSTANCE,
+        1.0,
+        double_ -> {}
+    );
     private final OptionInstance<Double> gamma = new OptionInstance<>("options.gamma", OptionInstance.noTooltip(), (component, double_) -> {
         int i = (int)(double_ * 100.0);
         if (i == 0) {
@@ -599,6 +650,7 @@ public class Options {
             return i == 100 ? genericValueLabel(component, Component.translatable("options.gamma.max")) : genericValueLabel(component, i);
         }
     }, OptionInstance.UnitDouble.INSTANCE, 0.5, double_ -> {});
+    private static final int MAX_GUI_SCALE_INCLUSIVE = 2147483646;
     private final OptionInstance<Integer> guiScale = new OptionInstance<>(
         "options.guiScale",
         OptionInstance.noTooltip(),
@@ -606,7 +658,7 @@ public class Options {
         new OptionInstance.ClampingLazyMaxIntRange(0, () -> {
             Minecraft minecraftx = Minecraft.getInstance();
             return !minecraftx.isRunning() ? 2147483646 : minecraftx.getWindow().calculateScale(0, minecraftx.isEnforceUnicode());
-        }),
+        }, 2147483646),
         0,
         integer -> {}
     );
@@ -657,6 +709,7 @@ public class Options {
             soundManager.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         }
     );
+    public boolean onboardAccessibility = true;
     public boolean syncWrites;
 
     public OptionInstance<Boolean> darkMojangStudiosBackground() {
@@ -703,6 +756,27 @@ public class Options {
         return this.prioritizeChunkUpdates;
     }
 
+    public void updateResourcePacks(PackRepository packRepository) {
+        List<String> list = ImmutableList.copyOf(this.resourcePacks);
+        this.resourcePacks.clear();
+        this.incompatibleResourcePacks.clear();
+
+        for (Pack pack : packRepository.getSelectedPacks()) {
+            if (!pack.isFixedPosition()) {
+                this.resourcePacks.add(pack.getId());
+                if (!pack.getCompatibility().isCompatible()) {
+                    this.incompatibleResourcePacks.add(pack.getId());
+                }
+            }
+        }
+
+        this.save();
+        List<String> list2 = ImmutableList.copyOf(this.resourcePacks);
+        if (!list2.equals(list)) {
+            this.minecraft.reloadResourcePacks();
+        }
+    }
+
     public OptionInstance<ChatVisiblity> chatVisibility() {
         return this.chatVisibility;
     }
@@ -721,6 +795,10 @@ public class Options {
 
     public OptionInstance<Double> panoramaSpeed() {
         return this.panoramaSpeed;
+    }
+
+    public OptionInstance<Boolean> highContrast() {
+        return this.highContrast;
     }
 
     public OptionInstance<HumanoidArm> mainHand() {
@@ -745,6 +823,10 @@ public class Options {
 
     public OptionInstance<Double> chatDelay() {
         return this.chatDelay;
+    }
+
+    public OptionInstance<Double> notificationDisplayTime() {
+        return this.notificationDisplayTime;
     }
 
     public OptionInstance<Integer> mipmapLevels() {
@@ -839,9 +921,9 @@ public class Options {
         return Objects.requireNonNull(this.soundSourceVolumes.get(soundSource));
     }
 
-    private OptionInstance<Double> createSoundSliderOptionInstance(String string, SoundSource soundSource) {
+    private OptionInstance<Double> createSoundSliderOptionInstance(String text, SoundSource soundSource) {
         return new OptionInstance<>(
-            string,
+            text,
             OptionInstance.noTooltip(),
             (component, double_) -> double_ == 0.0 ? genericValueLabel(component, CommonComponents.OPTION_OFF) : percentValueLabel(component, double_),
             OptionInstance.UnitDouble.INSTANCE,
@@ -912,6 +994,18 @@ public class Options {
 
     public OptionInstance<Double> darknessEffectScale() {
         return this.darknessEffectScale;
+    }
+
+    public OptionInstance<Double> glintSpeed() {
+        return this.glintSpeed;
+    }
+
+    public OptionInstance<Double> glintStrength() {
+        return this.glintStrength;
+    }
+
+    public OptionInstance<Double> damageTiltStrength() {
+        return this.damageTiltStrength;
     }
 
     public OptionInstance<Double> gamma() {
@@ -1004,6 +1098,10 @@ public class Options {
         accessor.process("screenEffectScale", this.screenEffectScale);
         accessor.process("fovEffectScale", this.fovEffectScale);
         accessor.process("darknessEffectScale", this.darknessEffectScale);
+        accessor.process("glintSpeed", this.glintSpeed);
+        accessor.process("glintStrength", this.glintStrength);
+        accessor.process("damageTiltStrength", this.damageTiltStrength);
+        accessor.process("highContrast", this.highContrast);
         accessor.process("gamma", this.gamma);
         accessor.process("renderDistance", this.renderDistance);
         accessor.process("simulationDistance", this.simulationDistance);
@@ -1031,12 +1129,12 @@ public class Options {
         this.pauseOnLostFocus = accessor.process("pauseOnLostFocus", this.pauseOnLostFocus);
         this.overrideWidth = accessor.process("overrideWidth", this.overrideWidth);
         this.overrideHeight = accessor.process("overrideHeight", this.overrideHeight);
-        this.heldItemTooltips = accessor.process("heldItemTooltips", this.heldItemTooltips);
         accessor.process("chatHeightFocused", this.chatHeightFocused);
         accessor.process("chatDelay", this.chatDelay);
         accessor.process("chatHeightUnfocused", this.chatHeightUnfocused);
         accessor.process("chatScale", this.chatScale);
         accessor.process("chatWidth", this.chatWidth);
+        accessor.process("notificationDisplayTime", this.notificationDisplayTime);
         accessor.process("mipmapLevels", this.mipmapLevels);
         this.useNativeTransport = accessor.process("useNativeTransport", this.useNativeTransport);
         accessor.process("mainHand", this.mainHand);
@@ -1057,6 +1155,7 @@ public class Options {
         accessor.process("onlyShowSecureChat", this.onlyShowSecureChat);
         accessor.process("panoramaScrollSpeed", this.panoramaSpeed);
         accessor.process("telemetryOptInExtra", this.telemetryOptInExtra);
+        this.onboardAccessibility = accessor.process("onboardAccessibility", this.onboardAccessibility);
 
         for (KeyMapping keyMapping : this.keyMappings) {
             String string = keyMapping.saveString();
@@ -1113,8 +1212,8 @@ public class Options {
             this.processOptions(
                 new Options.FieldAccess() {
                     @Nullable
-                    private String getValueOrNull(String string) {
-                        return compoundTag2.contains(string) ? compoundTag2.getString(string) : null;
+                    private String getValueOrNull(String name) {
+                        return compoundTag2.contains(name) ? compoundTag2.getString(name) : null;
                     }
 
                     @Override
@@ -1218,7 +1317,7 @@ public class Options {
         } catch (RuntimeException var4) {
         }
 
-        return NbtUtils.update(this.minecraft.getFixerUpper(), DataFixTypes.OPTIONS, nbt, i);
+        return DataFixTypes.OPTIONS.updateToCurrentVersion(this.minecraft.getFixerUpper(), nbt, i);
     }
 
     /**
@@ -1226,10 +1325,10 @@ public class Options {
      */
     public void save() {
         try (final PrintWriter printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.optionsFile), StandardCharsets.UTF_8))) {
-            printWriter.println("version:" + SharedConstants.getCurrentVersion().getWorldVersion());
+            printWriter.println("version:" + SharedConstants.getCurrentVersion().getDataVersion().getVersion());
             this.processOptions(new Options.FieldAccess() {
-                public void writePrefix(String string) {
-                    printWriter.print(string);
+                public void writePrefix(String prefix) {
+                    printWriter.print(prefix);
                     printWriter.print(':');
                 }
 
@@ -1401,6 +1500,8 @@ public class Options {
             .add(Pair.of("fov", this.fov.get()))
             .add(Pair.of("fovEffectScale", this.fovEffectScale.get()))
             .add(Pair.of("darknessEffectScale", this.darknessEffectScale.get()))
+            .add(Pair.of("glintSpeed", this.glintSpeed.get()))
+            .add(Pair.of("glintStrength", this.glintStrength.get()))
             .add(Pair.of("prioritizeChunkUpdates", this.prioritizeChunkUpdates.get()))
             .add(Pair.of("fullscreen", this.fullscreen.get()))
             .add(Pair.of("fullscreenResolution", String.valueOf(this.fullscreenVideoModeString)))
@@ -1435,20 +1536,20 @@ public class Options {
         return this.serverRenderDistance > 0 ? Math.min(this.renderDistance.get(), this.serverRenderDistance) : this.renderDistance.get();
     }
 
-    private static Component pixelValueLabel(Component component, int i) {
-        return Component.translatable("options.pixel_value", component, i);
+    private static Component pixelValueLabel(Component text, int value) {
+        return Component.translatable("options.pixel_value", text, value);
     }
 
-    private static Component percentValueLabel(Component component, double d) {
-        return Component.translatable("options.percent_value", component, (int)(d * 100.0));
+    private static Component percentValueLabel(Component text, double value) {
+        return Component.translatable("options.percent_value", text, (int)(value * 100.0));
     }
 
-    public static Component genericValueLabel(Component component, Component component2) {
-        return Component.translatable("options.generic_value", component, component2);
+    public static Component genericValueLabel(Component text, Component value) {
+        return Component.translatable("options.generic_value", text, value);
     }
 
-    public static Component genericValueLabel(Component component, int i) {
-        return genericValueLabel(component, Component.literal(Integer.toString(i)));
+    public static Component genericValueLabel(Component text, int value) {
+        return genericValueLabel(text, Component.literal(Integer.toString(value)));
     }
 
     @Environment(EnvType.CLIENT)

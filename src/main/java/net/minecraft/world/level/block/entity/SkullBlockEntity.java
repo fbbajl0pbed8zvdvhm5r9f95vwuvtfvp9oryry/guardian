@@ -138,15 +138,31 @@ public class SkullBlockEntity extends BlockEntity {
             profileCache.getAsync(profile.getName(), optional -> Util.backgroundExecutor().execute(() -> Util.ifElse(optional, optionalProfile -> {
                 Property property = Iterables.getFirst(optionalProfile.getProperties().get("textures"), null);
                 if (property == null) {
-                    optionalProfile = sessionService.fillProfileProperties(optionalProfile, true);
+                    MinecraftSessionService minecraftSessionService = sessionService;
+                    if (minecraftSessionService == null) {
+                        return;
+                    }
+
+                    optionalProfile = minecraftSessionService.fillProfileProperties(optionalProfile, true);
                 }
 
                 GameProfile gameProfile = optionalProfile;
-                mainThreadExecutor.execute(() -> {
-                    profileCache.add(gameProfile);
-                    profileConsumer.accept(gameProfile);
-                });
-            }, () -> mainThreadExecutor.execute(() -> profileConsumer.accept(profile)))));
+                Executor executor = mainThreadExecutor;
+                if (executor != null) {
+                    executor.execute(() -> {
+                        GameProfileCache gameProfileCache = profileCache;
+                        if (gameProfileCache != null) {
+                            gameProfileCache.add(gameProfile);
+                            profileConsumer.accept(gameProfile);
+                        }
+                    });
+                }
+            }, () -> {
+                Executor executor = mainThreadExecutor;
+                if (executor != null) {
+                    executor.execute(() -> profileConsumer.accept(profile));
+                }
+            })));
         } else {
             profileConsumer.accept(profile);
         }

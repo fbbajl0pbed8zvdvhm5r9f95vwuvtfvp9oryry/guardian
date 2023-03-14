@@ -1,12 +1,7 @@
 package net.minecraft.client.renderer.debug;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.math.Transformation;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -15,9 +10,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -126,89 +121,111 @@ public class DebugRenderer {
         }
     }
 
-    public static void renderFilledBox(BlockPos start, BlockPos end, float red, float green, float blue, float alpha) {
+    public static void renderFilledBox(
+        PoseStack poseStack, MultiBufferSource buffer, BlockPos startPos, BlockPos endPos, float red, float green, float blue, float alpha
+    ) {
         Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         if (camera.isInitialized()) {
             Vec3 vec3 = camera.getPosition().reverse();
-            AABB aABB = new AABB(start, end).move(vec3);
-            renderFilledBox(aABB, red, green, blue, alpha);
+            AABB aABB = new AABB(startPos, endPos).move(vec3);
+            renderFilledBox(poseStack, buffer, aABB, red, green, blue, alpha);
         }
-    }
-
-    public static void renderFilledBox(BlockPos pos, float size, float red, float green, float blue, float alpha) {
-        Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
-        if (camera.isInitialized()) {
-            Vec3 vec3 = camera.getPosition().reverse();
-            AABB aABB = new AABB(pos).move(vec3).inflate(size);
-            renderFilledBox(aABB, red, green, blue, alpha);
-        }
-    }
-
-    public static void renderFilledBox(AABB box, float red, float green, float blue, float alpha) {
-        renderFilledBox(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, red, green, blue, alpha);
     }
 
     public static void renderFilledBox(
-        double minX, double minY, double minZ, double maxX, double maxY, double maxZ, float red, float green, float blue, float alpha
+        PoseStack poseStack, MultiBufferSource buffer, BlockPos pos, float scale, float red, float green, float blue, float alpha
     ) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuilder();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        bufferBuilder.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
-        LevelRenderer.addChainedFilledBoxVertices(bufferBuilder, minX, minY, minZ, maxX, maxY, maxZ, red, green, blue, alpha);
-        tesselator.end();
+        Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+        if (camera.isInitialized()) {
+            Vec3 vec3 = camera.getPosition().reverse();
+            AABB aABB = new AABB(pos).move(vec3).inflate(scale);
+            renderFilledBox(poseStack, buffer, aABB, red, green, blue, alpha);
+        }
     }
 
-    public static void renderFloatingText(String text, int x, int y, int z, int color) {
-        renderFloatingText(text, x + 0.5, y + 0.5, z + 0.5, color);
+    public static void renderFilledBox(PoseStack poseStack, MultiBufferSource buffer, AABB boundingBox, float red, float green, float blue, float alpha) {
+        renderFilledBox(
+            poseStack,
+            buffer,
+            boundingBox.minX,
+            boundingBox.minY,
+            boundingBox.minZ,
+            boundingBox.maxX,
+            boundingBox.maxY,
+            boundingBox.maxZ,
+            red,
+            green,
+            blue,
+            alpha
+        );
     }
 
-    public static void renderFloatingText(String text, double x, double y, double z, int color) {
-        renderFloatingText(text, x, y, z, color, 0.02F);
+    public static void renderFilledBox(
+        PoseStack poseStack,
+        MultiBufferSource buffer,
+        double minX,
+        double minY,
+        double minZ,
+        double maxX,
+        double maxY,
+        double maxZ,
+        float red,
+        float green,
+        float blue,
+        float alpha
+    ) {
+        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.debugFilledBox());
+        LevelRenderer.addChainedFilledBoxVertices(poseStack, vertexConsumer, minX, minY, minZ, maxX, maxY, maxZ, red, green, blue, alpha);
     }
 
-    public static void renderFloatingText(String text, double x, double y, double z, int color, float scale) {
-        renderFloatingText(text, x, y, z, color, scale, true, 0.0F, false);
+    public static void renderFloatingText(PoseStack poseStack, MultiBufferSource buffer, String text, int x, int y, int z, int color) {
+        renderFloatingText(poseStack, buffer, text, x + 0.5, y + 0.5, z + 0.5, color);
     }
 
-    public static void renderFloatingText(String text, double x, double y, double z, int color, float scale, boolean center, float xOffset, boolean transparent) {
+    public static void renderFloatingText(PoseStack poseStack, MultiBufferSource buffer, String text, double x, double y, double z, int color) {
+        renderFloatingText(poseStack, buffer, text, x, y, z, color, 0.02F);
+    }
+
+    public static void renderFloatingText(PoseStack poseStack, MultiBufferSource buffer, String text, double x, double y, double z, int color, float scale) {
+        renderFloatingText(poseStack, buffer, text, x, y, z, color, scale, true, 0.0F, false);
+    }
+
+    public static void renderFloatingText(
+        PoseStack poseStack,
+        MultiBufferSource buffer,
+        String text,
+        double x,
+        double y,
+        double z,
+        int color,
+        float scale,
+        boolean bl,
+        float f,
+        boolean transparent
+    ) {
         Minecraft minecraft = Minecraft.getInstance();
         Camera camera = minecraft.gameRenderer.getMainCamera();
         if (camera.isInitialized() && minecraft.getEntityRenderDispatcher().options != null) {
             Font font = minecraft.font;
             double d = camera.getPosition().x;
             double e = camera.getPosition().y;
-            double f = camera.getPosition().z;
-            PoseStack poseStack = RenderSystem.getModelViewStack();
+            double g = camera.getPosition().z;
             poseStack.pushPose();
-            poseStack.translate((float)(x - d), (float)(y - e) + 0.07F, (float)(z - f));
+            poseStack.translate((float)(x - d), (float)(y - e) + 0.07F, (float)(z - g));
             poseStack.mulPoseMatrix(new Matrix4f().rotation(camera.rotation()));
-            poseStack.scale(scale, -scale, scale);
-            RenderSystem.enableTexture();
-            if (transparent) {
-                RenderSystem.disableDepthTest();
-            } else {
-                RenderSystem.enableDepthTest();
-            }
-
-            RenderSystem.depthMask(true);
-            poseStack.scale(-1.0F, 1.0F, 1.0F);
-            RenderSystem.applyModelViewMatrix();
-            float g = center ? -font.width(text) / 2.0F : 0.0F;
-            g -= xOffset / scale;
-            MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
-            font.drawInBatch(text, g, 0.0F, color, false, Transformation.identity().getMatrix(), bufferSource, transparent, 0, 15728880);
-            bufferSource.endBatch();
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.enableDepthTest();
+            poseStack.scale(-scale, -scale, scale);
+            float h = bl ? -font.width(text) / 2.0F : 0.0F;
+            h -= f / scale;
+            font.drawInBatch(
+                text, h, 0.0F, color, false, poseStack.last().pose(), buffer, transparent ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, 0, 15728880
+            );
             poseStack.popPose();
-            RenderSystem.applyModelViewMatrix();
         }
     }
 
     @Environment(EnvType.CLIENT)
     public interface SimpleDebugRenderer {
-        void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ);
+        void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ);
 
         default void clear() {
         }

@@ -1,13 +1,21 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import java.util.stream.Stream;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.data.loot.packs.UpdateOneTwentyBuiltInLootTables;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.predicate.BlockStatePredicate;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import org.apache.commons.lang3.mutable.MutableInt;
 
 public class DesertWellFeature extends Feature<NoneFeatureConfiguration> {
     private static final BlockStatePredicate IS_SAND = BlockStatePredicate.forBlock(Blocks.SAND);
@@ -19,6 +27,12 @@ public class DesertWellFeature extends Feature<NoneFeatureConfiguration> {
         super(codec);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel worldGenLevel = context.level();
@@ -47,6 +61,10 @@ public class DesertWellFeature extends Feature<NoneFeatureConfiguration> {
                     worldGenLevel.setBlock(blockPos.offset(l, k, m), this.sandstone, 2);
                 }
             }
+        }
+
+        if (worldGenLevel.enabledFeatures().contains(FeatureFlags.UPDATE_1_20)) {
+            placeSandFloor(worldGenLevel, blockPos, context.random());
         }
 
         worldGenLevel.setBlock(blockPos, this.water, 2);
@@ -86,6 +104,34 @@ public class DesertWellFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         return true;
+    }
+
+    private static void placeSandFloor(WorldGenLevel level, BlockPos pos, RandomSource random) {
+        BlockPos blockPos = pos.offset(0, -1, 0);
+        ObjectArrayList<BlockPos> objectArrayList = Util.make(new ObjectArrayList<>(), objectArrayListx -> {
+            objectArrayListx.add(blockPos.east());
+            objectArrayListx.add(blockPos.south());
+            objectArrayListx.add(blockPos.west());
+            objectArrayListx.add(blockPos.north());
+        });
+        Util.shuffle(objectArrayList, random);
+        MutableInt mutableInt = new MutableInt(random.nextInt(2, 4));
+        Stream.concat(Stream.of(blockPos), objectArrayList.stream())
+            .forEach(
+                blockPosx -> {
+                    if (mutableInt.getAndDecrement() > 0) {
+                        level.setBlock(blockPosx, Blocks.SUSPICIOUS_SAND.defaultBlockState(), 3);
+                        level.getBlockEntity(blockPosx, BlockEntityType.SUSPICIOUS_SAND)
+                            .ifPresent(
+                                suspiciousSandBlockEntity -> suspiciousSandBlockEntity.setLootTable(
+                                    UpdateOneTwentyBuiltInLootTables.DESERT_WELL_ARCHAEOLOGY, blockPosx.asLong()
+                                )
+                            );
+                    } else {
+                        level.setBlock(blockPosx, Blocks.SAND.defaultBlockState(), 3);
+                    }
+                }
+            );
     }
 }
 

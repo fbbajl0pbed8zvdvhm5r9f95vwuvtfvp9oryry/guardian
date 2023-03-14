@@ -11,7 +11,7 @@ public interface Coordinates {
     Vec2 getRotation(CommandSourceStack source);
 
     default BlockPos getBlockPos(CommandSourceStack source) {
-        return new BlockPos(this.getPosition(source));
+        return BlockPos.containing(this.getPosition(source));
     }
 
     boolean isXRelative();

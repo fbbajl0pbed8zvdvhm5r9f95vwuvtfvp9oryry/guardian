@@ -32,7 +32,7 @@ enum AdvancementTabType {
         return this.max;
     }
 
-    public void draw(PoseStack poseStack, GuiComponent abstractGui, int offsetX, int offsetY, boolean isSelected, int index) {
+    public void draw(PoseStack poseStack, int offsetX, int offsetY, boolean isSelected, int index) {
         int i = this.textureX;
         if (index > 0) {
             i += this.width;
@@ -43,12 +43,12 @@ enum AdvancementTabType {
         }
 
         int j = isSelected ? this.textureY + this.height : this.textureY;
-        abstractGui.blit(poseStack, offsetX + this.getX(index), offsetY + this.getY(index), i, j, this.width, this.height);
+        GuiComponent.blit(poseStack, offsetX + this.getX(index), offsetY + this.getY(index), i, j, this.width, this.height);
     }
 
-    public void drawIcon(int offsetX, int offsetY, int index, ItemRenderer renderItem, ItemStack stack) {
-        int i = offsetX + this.getX(index);
-        int j = offsetY + this.getY(index);
+    public void drawIcon(PoseStack poseStack, int offsetX, int offsetY, int inex, ItemRenderer itemRenderer, ItemStack stack) {
+        int i = offsetX + this.getX(inex);
+        int j = offsetY + this.getY(inex);
         switch (this) {
             case ABOVE:
                 i += 6;
@@ -67,7 +67,7 @@ enum AdvancementTabType {
                 j += 5;
         }
 
-        renderItem.renderAndDecorateFakeItem(stack, i, j);
+        itemRenderer.renderAndDecorateFakeItem(poseStack, stack, i, j);
     }
 
     public int getX(int index) {

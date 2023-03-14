@@ -29,6 +29,14 @@ public abstract class AbstractContainerEventHandler extends GuiComponent impleme
 
     @Override
     public void setFocused(@Nullable GuiEventListener listener) {
+        if (this.focused != null) {
+            this.focused.setFocused(false);
+        }
+
+        if (listener != null) {
+            listener.setFocused(true);
+        }
+
         this.focused = listener;
     }
 }

@@ -40,7 +40,7 @@ public class SmeltItemFunction extends LootItemConditionalFunction {
             .getRecipeManager()
             .getRecipeFor(RecipeType.SMELTING, new SimpleContainer(stack), context.getLevel());
         if (optional.isPresent()) {
-            ItemStack itemStack = optional.get().getResultItem();
+            ItemStack itemStack = optional.get().getResultItem(context.getLevel().registryAccess());
             if (!itemStack.isEmpty()) {
                 ItemStack itemStack2 = itemStack.copy();
                 itemStack2.setCount(stack.getCount());

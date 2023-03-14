@@ -1,13 +1,17 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -21,6 +25,7 @@ public class DesertPyramidPiece extends ScatteredFeaturePiece {
     public static final int WIDTH = 21;
     public static final int DEPTH = 21;
     private final boolean[] hasPlacedChest = new boolean[4];
+    private final List<BlockPos> potentialSuspiciousSandWorldPositions = new ArrayList<>();
 
     public DesertPyramidPiece(RandomSource random, int x, int z) {
         super(StructurePieceType.DESERT_PYRAMID_PIECE, x, 64, z, 21, 15, 21, getRandomHorizontalDirection(random));
@@ -290,7 +295,132 @@ public class DesertPyramidPiece extends ScatteredFeaturePiece {
                     );
                 }
             }
+
+            if (level.enabledFeatures().contains(FeatureFlags.UPDATE_1_20)) {
+                this.addCellar(level, box);
+            }
         }
+    }
+
+    private void addCellar(WorldGenLevel level, BoundingBox box) {
+        BlockPos blockPos = new BlockPos(16, -4, 13);
+        this.addCellarStairs(blockPos, level, box);
+        this.addCellarRoom(blockPos, level, box);
+    }
+
+    private void addCellarStairs(BlockPos pos, WorldGenLevel level, BoundingBox box) {
+        int i = pos.getX();
+        int j = pos.getY();
+        int k = pos.getZ();
+        BlockState blockState = Blocks.SANDSTONE_STAIRS.defaultBlockState();
+        this.placeBlock(level, blockState.rotate(Rotation.COUNTERCLOCKWISE_90), 12, 0, 17, box);
+        this.placeBlock(level, blockState.rotate(Rotation.COUNTERCLOCKWISE_90), 13, -1, 17, box);
+        this.placeBlock(level, blockState.rotate(Rotation.COUNTERCLOCKWISE_90), 14, -2, 17, box);
+        this.placeBlock(level, blockState.rotate(Rotation.COUNTERCLOCKWISE_90), 15, -3, 17, box);
+        BlockState blockState2 = Blocks.SAND.defaultBlockState();
+        BlockState blockState3 = Blocks.SANDSTONE.defaultBlockState();
+        boolean bl = level.getRandom().nextBoolean();
+        this.placeBlock(level, blockState2, i - 4, j + 4, k + 4, box);
+        this.placeBlock(level, blockState2, i - 3, j + 4, k + 4, box);
+        this.placeBlock(level, blockState2, i - 2, j + 4, k + 4, box);
+        this.placeBlock(level, blockState2, i - 1, j + 4, k + 4, box);
+        this.placeBlock(level, blockState2, i, j + 4, k + 4, box);
+        this.placeBlock(level, blockState2, i - 2, j + 3, k + 4, box);
+        this.placeBlock(level, blockState2, i - 1, j + 3, k + 4, box);
+        this.placeBlock(level, blockState2, i, j + 3, k + 4, box);
+        this.placeBlock(level, blockState2, i - 1, j + 2, k + 4, box);
+        this.placeBlock(level, bl ? blockState2 : blockState3, i, j + 2, k + 4, box);
+        this.placeBlock(level, bl ? blockState2 : blockState3, i, j + 1, k + 4, box);
+    }
+
+    private void addCellarRoom(BlockPos pos, WorldGenLevel level, BoundingBox box) {
+        int i = pos.getX();
+        int j = pos.getY();
+        int k = pos.getZ();
+        BlockState blockState = Blocks.CUT_SANDSTONE.defaultBlockState();
+        BlockState blockState2 = Blocks.CHISELED_SANDSTONE.defaultBlockState();
+        this.generateBox(level, box, i - 3, j + 1, k - 3, i - 3, j + 1, k + 2, blockState, blockState, true);
+        this.generateBox(level, box, i + 3, j + 1, k - 3, i + 3, j + 1, k + 2, blockState, blockState, true);
+        this.generateBox(level, box, i - 3, j + 1, k - 3, i + 3, j + 1, k - 2, blockState, blockState, true);
+        this.generateBox(level, box, i - 3, j + 1, k + 3, i + 3, j + 1, k + 3, blockState, blockState, true);
+        this.generateBox(level, box, i - 3, j + 2, k - 3, i - 3, j + 2, k + 2, blockState2, blockState2, true);
+        this.generateBox(level, box, i + 3, j + 2, k - 3, i + 3, j + 2, k + 2, blockState2, blockState2, true);
+        this.generateBox(level, box, i - 3, j + 2, k - 3, i + 3, j + 2, k - 2, blockState2, blockState2, true);
+        this.generateBox(level, box, i - 3, j + 2, k + 3, i + 3, j + 2, k + 3, blockState2, blockState2, true);
+        this.generateBox(level, box, i - 3, -1, k - 3, i - 3, -1, k + 2, blockState, blockState, true);
+        this.generateBox(level, box, i + 3, -1, k - 3, i + 3, -1, k + 2, blockState, blockState, true);
+        this.generateBox(level, box, i - 3, -1, k - 3, i + 3, -1, k - 2, blockState, blockState, true);
+        this.generateBox(level, box, i - 3, -1, k + 3, i + 3, -1, k + 3, blockState, blockState, true);
+        this.placeSandBox(box, i - 2, j + 1, k - 2, i + 2, j + 3, k + 2);
+        this.placeCollapsedRoof(level, box, i - 2, j + 4, k - 2, i + 2, k + 2);
+        BlockState blockState3 = Blocks.ORANGE_TERRACOTTA.defaultBlockState();
+        BlockState blockState4 = Blocks.BLUE_TERRACOTTA.defaultBlockState();
+        this.placeBlock(level, blockState4, i, j, k, box);
+        this.placeBlock(level, blockState3, i + 1, j, k - 1, box);
+        this.placeBlock(level, blockState3, i + 1, j, k + 1, box);
+        this.placeBlock(level, blockState3, i - 1, j, k - 1, box);
+        this.placeBlock(level, blockState3, i - 1, j, k + 1, box);
+        this.placeBlock(level, blockState3, i + 2, j, k, box);
+        this.placeBlock(level, blockState3, i - 2, j, k, box);
+        this.placeBlock(level, blockState3, i, j, k + 2, box);
+        this.placeBlock(level, blockState3, i, j, k - 2, box);
+        this.placeBlock(level, blockState3, i + 3, j, k, box);
+        this.placeSand(i + 3, j + 1, k, box);
+        this.placeSand(i + 3, j + 2, k, box);
+        this.placeBlock(level, blockState, i + 4, j + 1, k, box);
+        this.placeBlock(level, blockState2, i + 4, j + 2, k, box);
+        this.placeBlock(level, blockState3, i - 3, j, k, box);
+        this.placeSand(i - 3, j + 1, k, box);
+        this.placeSand(i - 3, j + 2, k, box);
+        this.placeBlock(level, blockState, i - 4, j + 1, k, box);
+        this.placeBlock(level, blockState2, i - 4, j + 2, k, box);
+        this.placeBlock(level, blockState3, i, j, k + 3, box);
+        this.placeSand(i, j + 1, k + 3, box);
+        this.placeSand(i, j + 2, k + 3, box);
+        this.placeBlock(level, blockState3, i, j, k - 3, box);
+        this.placeSand(i, j + 1, k - 3, box);
+        this.placeSand(i, j + 2, k - 3, box);
+        this.placeBlock(level, blockState, i, j + 1, k - 4, box);
+        this.placeBlock(level, blockState2, i, -2, k - 4, box);
+    }
+
+    private void placeSand(int x, int y, int z, BoundingBox box) {
+        BlockPos blockPos = this.getWorldPos(x, y, z);
+        if (box.isInside(blockPos)) {
+            this.potentialSuspiciousSandWorldPositions.add(blockPos);
+        }
+    }
+
+    private void placeSandBox(BoundingBox box, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+        for (int i = minY; i <= maxY; i++) {
+            for (int j = minX; j <= maxX; j++) {
+                for (int k = minZ; k <= maxZ; k++) {
+                    this.placeSand(j, i, k, box);
+                }
+            }
+        }
+    }
+
+    private void placeCollapsedRoofPiece(WorldGenLevel level, int x, int y, int z, BoundingBox box) {
+        if (level.getRandom().nextBoolean()) {
+            BlockState blockState = Blocks.SANDSTONE.defaultBlockState();
+            this.placeBlock(level, blockState, x, y, z, box);
+        } else {
+            BlockState blockState2 = Blocks.SAND.defaultBlockState();
+            this.placeBlock(level, blockState2, x, y, z, box);
+        }
+    }
+
+    private void placeCollapsedRoof(WorldGenLevel level, BoundingBox box, int minX, int y, int minZ, int maxX, int maxZ) {
+        for (int i = minX; i <= maxX; i++) {
+            for (int j = minZ; j <= maxZ; j++) {
+                this.placeCollapsedRoofPiece(level, i, y, j, box);
+            }
+        }
+    }
+
+    public List<BlockPos> getPotentialSuspiciousSandWorldPositions() {
+        return this.potentialSuspiciousSandWorldPositions;
     }
 }
 

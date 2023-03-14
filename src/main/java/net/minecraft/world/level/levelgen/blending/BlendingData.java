@@ -83,7 +83,7 @@ public class BlendingData {
 
     private static DataResult<BlendingData> validateArraySize(BlendingData blendingData) {
         return blendingData.heights.length != CELL_COLUMN_COUNT
-            ? DataResult.error("heights has to be of length " + CELL_COLUMN_COUNT)
+            ? DataResult.error(() -> "heights has to be of length " + CELL_COLUMN_COUNT)
             : DataResult.success(blendingData);
     }
 
@@ -223,7 +223,7 @@ public class BlendingData {
             d = f;
         }
 
-        int k = this.getCellYIndex(Mth.intFloorDiv(i, 8));
+        int k = this.getCellYIndex(Mth.floorDiv(i, 8));
         if (k >= 0 && k < ds.length - 1) {
             double g = (i + 0.5) % 8.0 / 8.0;
             double h = (1.0 - g) / g;

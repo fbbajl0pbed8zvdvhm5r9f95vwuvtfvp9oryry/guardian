@@ -2,6 +2,7 @@ package net.minecraft.world.entity.ai.behavior;
 
 import com.google.common.collect.ImmutableMap;
 import java.util.Optional;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -21,11 +22,24 @@ public class AnimalPanic extends Behavior<PathfinderMob> {
     private static final int PANIC_MAX_DURATION = 120;
     private static final int PANIC_DISTANCE_HORIZONTAL = 5;
     private static final int PANIC_DISTANCE_VERTICAL = 4;
+    private static final Predicate<PathfinderMob> DEFAULT_SHOULD_PANIC_PREDICATE = pathfinderMob -> pathfinderMob.getLastHurtByMob() != null
+        || pathfinderMob.isFreezing()
+        || pathfinderMob.isOnFire();
     private final float speedMultiplier;
+    private final Predicate<PathfinderMob> shouldPanic;
 
     public AnimalPanic(float speedMultiplier) {
+        this(speedMultiplier, DEFAULT_SHOULD_PANIC_PREDICATE);
+    }
+
+    public AnimalPanic(float speedMultiplier, Predicate<PathfinderMob> shouldPanic) {
         super(ImmutableMap.of(MemoryModuleType.IS_PANICKING, MemoryStatus.REGISTERED, MemoryModuleType.HURT_BY, MemoryStatus.VALUE_PRESENT), 100, 120);
         this.speedMultiplier = speedMultiplier;
+        this.shouldPanic = shouldPanic;
+    }
+
+    protected boolean checkExtraStartConditions(ServerLevel level, PathfinderMob owner) {
+        return this.shouldPanic.test(owner);
     }
 
     protected boolean canStillUse(ServerLevel level, PathfinderMob entity, long gameTime) {
@@ -67,7 +81,7 @@ public class AnimalPanic extends Behavior<PathfinderMob> {
         BlockPos blockPos = entity.blockPosition();
         return !level.getBlockState(blockPos).getCollisionShape(level, blockPos).isEmpty()
             ? Optional.empty()
-            : BlockPos.findClosestMatch(blockPos, 5, 1, pos -> level.getFluidState(pos).is(FluidTags.WATER));
+            : BlockPos.findClosestMatch(blockPos, 5, 1, blockPosx -> level.getFluidState(blockPosx).is(FluidTags.WATER));
     }
 }
 

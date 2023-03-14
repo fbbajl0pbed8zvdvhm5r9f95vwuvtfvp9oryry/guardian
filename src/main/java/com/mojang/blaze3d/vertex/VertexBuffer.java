@@ -136,6 +136,10 @@ public class VertexBuffer implements AutoCloseable {
             shader.COLOR_MODULATOR.set(RenderSystem.getShaderColor());
         }
 
+        if (shader.GLINT_ALPHA != null) {
+            shader.GLINT_ALPHA.set(RenderSystem.getShaderGlintAlpha());
+        }
+
         if (shader.FOG_START != null) {
             shader.FOG_START.set(RenderSystem.getShaderFogStart());
         }

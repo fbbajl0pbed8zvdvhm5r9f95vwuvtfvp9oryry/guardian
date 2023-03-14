@@ -4,6 +4,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.level.Level;
@@ -34,7 +35,9 @@ public class FireworkStarItem extends Item {
 
         int[] js = compound.getIntArray("FadeColors");
         if (js.length > 0) {
-            tooltipComponents.add(appendColors(Component.translatable("item.minecraft.firework_star.fade_to").append(" ").withStyle(ChatFormatting.GRAY), js));
+            tooltipComponents.add(
+                appendColors(Component.translatable("item.minecraft.firework_star.fade_to").append(CommonComponents.SPACE).withStyle(ChatFormatting.GRAY), js)
+            );
         }
 
         if (compound.getBoolean("Trail")) {

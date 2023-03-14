@@ -8,6 +8,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -400,7 +401,7 @@ public class CrossbowItem extends ProjectileWeaponItem implements Vanishable {
         List<ItemStack> list = getChargedProjectiles(stack);
         if (isCharged(stack) && !list.isEmpty()) {
             ItemStack itemStack = list.get(0);
-            tooltip.add(Component.translatable("item.minecraft.crossbow.projectile").append(" ").append(itemStack.getDisplayName()));
+            tooltip.add(Component.translatable("item.minecraft.crossbow.projectile").append(CommonComponents.SPACE).append(itemStack.getDisplayName()));
             if (flag.isAdvanced() && itemStack.is(Items.FIREWORK_ROCKET)) {
                 List<Component> list2 = Lists.newArrayList();
                 Items.FIREWORK_ROCKET.appendHoverText(itemStack, level, list2, flag);

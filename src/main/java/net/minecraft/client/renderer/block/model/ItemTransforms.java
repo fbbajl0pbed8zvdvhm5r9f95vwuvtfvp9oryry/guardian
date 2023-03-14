@@ -8,6 +8,7 @@ import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.world.item.ItemDisplayContext;
 
 @Environment(EnvType.CLIENT)
 public class ItemTransforms {
@@ -65,77 +66,52 @@ public class ItemTransforms {
         this.fixed = fixed;
     }
 
-    public ItemTransform getTransform(ItemTransforms.TransformType type) {
-        switch (type) {
-            case THIRD_PERSON_LEFT_HAND:
-                return this.thirdPersonLeftHand;
-            case THIRD_PERSON_RIGHT_HAND:
-                return this.thirdPersonRightHand;
-            case FIRST_PERSON_LEFT_HAND:
-                return this.firstPersonLeftHand;
-            case FIRST_PERSON_RIGHT_HAND:
-                return this.firstPersonRightHand;
-            case HEAD:
-                return this.head;
-            case GUI:
-                return this.gui;
-            case GROUND:
-                return this.ground;
-            case FIXED:
-                return this.fixed;
-            default:
-                return ItemTransform.NO_TRANSFORM;
-        }
+    public ItemTransform getTransform(ItemDisplayContext displayContext) {
+        return switch (displayContext) {
+            case THIRD_PERSON_LEFT_HAND -> this.thirdPersonLeftHand;
+            case THIRD_PERSON_RIGHT_HAND -> this.thirdPersonRightHand;
+            case FIRST_PERSON_LEFT_HAND -> this.firstPersonLeftHand;
+            case FIRST_PERSON_RIGHT_HAND -> this.firstPersonRightHand;
+            case HEAD -> this.head;
+            case GUI -> this.gui;
+            case GROUND -> this.ground;
+            case FIXED -> this.fixed;
+            default -> ItemTransform.NO_TRANSFORM;
+        };
     }
 
-    public boolean hasTransform(ItemTransforms.TransformType type) {
-        return this.getTransform(type) != ItemTransform.NO_TRANSFORM;
+    public boolean hasTransform(ItemDisplayContext displayContext) {
+        return this.getTransform(displayContext) != ItemTransform.NO_TRANSFORM;
     }
 
     @Environment(EnvType.CLIENT)
     protected static class Deserializer implements JsonDeserializer<ItemTransforms> {
         public ItemTransforms deserialize(JsonElement json, Type type, JsonDeserializationContext context) throws JsonParseException {
             JsonObject jsonObject = json.getAsJsonObject();
-            ItemTransform itemTransform = this.getTransform(context, jsonObject, "thirdperson_righthand");
-            ItemTransform itemTransform2 = this.getTransform(context, jsonObject, "thirdperson_lefthand");
+            ItemTransform itemTransform = this.getTransform(context, jsonObject, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
+            ItemTransform itemTransform2 = this.getTransform(context, jsonObject, ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
             if (itemTransform2 == ItemTransform.NO_TRANSFORM) {
                 itemTransform2 = itemTransform;
             }
 
-            ItemTransform itemTransform3 = this.getTransform(context, jsonObject, "firstperson_righthand");
-            ItemTransform itemTransform4 = this.getTransform(context, jsonObject, "firstperson_lefthand");
+            ItemTransform itemTransform3 = this.getTransform(context, jsonObject, ItemDisplayContext.FIRST_PERSON_RIGHT_HAND);
+            ItemTransform itemTransform4 = this.getTransform(context, jsonObject, ItemDisplayContext.FIRST_PERSON_LEFT_HAND);
             if (itemTransform4 == ItemTransform.NO_TRANSFORM) {
                 itemTransform4 = itemTransform3;
             }
 
-            ItemTransform itemTransform5 = this.getTransform(context, jsonObject, "head");
-            ItemTransform itemTransform6 = this.getTransform(context, jsonObject, "gui");
-            ItemTransform itemTransform7 = this.getTransform(context, jsonObject, "ground");
-            ItemTransform itemTransform8 = this.getTransform(context, jsonObject, "fixed");
+            ItemTransform itemTransform5 = this.getTransform(context, jsonObject, ItemDisplayContext.HEAD);
+            ItemTransform itemTransform6 = this.getTransform(context, jsonObject, ItemDisplayContext.GUI);
+            ItemTransform itemTransform7 = this.getTransform(context, jsonObject, ItemDisplayContext.GROUND);
+            ItemTransform itemTransform8 = this.getTransform(context, jsonObject, ItemDisplayContext.FIXED);
             return new ItemTransforms(
                 itemTransform2, itemTransform, itemTransform4, itemTransform3, itemTransform5, itemTransform6, itemTransform7, itemTransform8
             );
         }
 
-        private ItemTransform getTransform(JsonDeserializationContext context, JsonObject json, String name) {
-            return json.has(name) ? context.deserialize(json.get(name), ItemTransform.class) : ItemTransform.NO_TRANSFORM;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public enum TransformType {
-        NONE,
-        THIRD_PERSON_LEFT_HAND,
-        THIRD_PERSON_RIGHT_HAND,
-        FIRST_PERSON_LEFT_HAND,
-        FIRST_PERSON_RIGHT_HAND,
-        HEAD,
-        GUI,
-        GROUND,
-        FIXED;
-
-        public boolean firstPerson() {
-            return this == FIRST_PERSON_LEFT_HAND || this == FIRST_PERSON_RIGHT_HAND;
+        private ItemTransform getTransform(JsonDeserializationContext deserializationContext, JsonObject json, ItemDisplayContext displayContext) {
+            String string = displayContext.getSerializedName();
+            return json.has(string) ? deserializationContext.deserialize(json.get(string), ItemTransform.class) : ItemTransform.NO_TRANSFORM;
         }
     }
 }

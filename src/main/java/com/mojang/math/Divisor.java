@@ -45,8 +45,8 @@ public class Divisor implements IntIterator {
     }
 
     @VisibleForTesting
-    public static Iterable<Integer> asIterable(int i, int j) {
-        return () -> new Divisor(i, j);
+    public static Iterable<Integer> asIterable(int numerator, int denominator) {
+        return () -> new Divisor(numerator, denominator);
     }
 }
 

@@ -19,7 +19,7 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ObjectSelectionList;
-import net.minecraft.client.gui.screens.worldselection.WorldGenSettingsComponent;
+import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.RegistryAccess;
@@ -185,9 +185,9 @@ public class PresetFlatWorldScreen extends Screen {
         this.listText = Component.translatable("createWorld.customize.presets.list");
         this.export = new EditBox(this.font, 50, 40, this.width - 100, 20, this.shareText);
         this.export.setMaxLength(1230);
-        WorldGenSettingsComponent worldGenSettingsComponent = this.parent.parent.worldGenSettingsComponent;
-        RegistryAccess registryAccess = worldGenSettingsComponent.registryHolder();
-        FeatureFlagSet featureFlagSet = worldGenSettingsComponent.settings().dataConfiguration().enabledFeatures();
+        WorldCreationContext worldCreationContext = this.parent.parent.getUiState().getSettings();
+        RegistryAccess registryAccess = worldCreationContext.worldgenLoadContext();
+        FeatureFlagSet featureFlagSet = worldCreationContext.dataConfiguration().enabledFeatures();
         HolderGetter<Biome> holderGetter = registryAccess.lookupOrThrow(Registries.BIOME);
         HolderGetter<StructureSet> holderGetter2 = registryAccess.lookupOrThrow(Registries.STRUCTURE_SET);
         HolderGetter<PlacedFeature> holderGetter3 = registryAccess.lookupOrThrow(Registries.PLACED_FEATURE);
@@ -300,11 +300,6 @@ public class PresetFlatWorldScreen extends Screen {
         }
 
         @Override
-        protected boolean isFocused() {
-            return PresetFlatWorldScreen.this.getFocused() == this;
-        }
-
-        @Override
         public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
             if (super.keyPressed(keyCode, scanCode, modifiers)) {
                 return true;
@@ -355,13 +350,12 @@ public class PresetFlatWorldScreen extends Screen {
 
             private void blitSlot(PoseStack poseStack, int x, int y, Item item) {
                 this.blitSlotBg(poseStack, x + 1, y + 1);
-                PresetFlatWorldScreen.this.itemRenderer.renderGuiItem(new ItemStack(item), x + 2, y + 2);
+                PresetFlatWorldScreen.this.itemRenderer.renderGuiItem(poseStack, new ItemStack(item), x + 2, y + 2);
             }
 
             private void blitSlotBg(PoseStack poseStack, int x, int y) {
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 RenderSystem.setShaderTexture(0, GuiComponent.STATS_ICON_LOCATION);
-                GuiComponent.blit(poseStack, x, y, PresetFlatWorldScreen.this.getBlitOffset(), 0.0F, 0.0F, 18, 18, 128, 128);
+                GuiComponent.blit(poseStack, x, y, 0, 0.0F, 0.0F, 18, 18, 128, 128);
             }
 
             @Override

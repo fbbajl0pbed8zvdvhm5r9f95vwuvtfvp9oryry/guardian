@@ -46,18 +46,6 @@ public class BlockPos extends Vec3i {
         super(x, y, z);
     }
 
-    public BlockPos(double x, double y, double z) {
-        super(x, y, z);
-    }
-
-    public BlockPos(Vec3 vector) {
-        this(vector.x, vector.y, vector.z);
-    }
-
-    public BlockPos(Position pos) {
-        this(pos.x(), pos.y(), pos.z());
-    }
-
     public BlockPos(Vec3i vector) {
         this(vector.getX(), vector.getY(), vector.getZ());
     }
@@ -86,6 +74,14 @@ public class BlockPos extends Vec3i {
         return new BlockPos(getX(packedPos), getY(packedPos), getZ(packedPos));
     }
 
+    public static BlockPos containing(double x, double y, double z) {
+        return new BlockPos(Mth.floor(x), Mth.floor(y), Mth.floor(z));
+    }
+
+    public static BlockPos containing(Position position) {
+        return containing(position.x(), position.y(), position.z());
+    }
+
     public long asLong() {
         return asLong(this.getX(), this.getY(), this.getZ());
     }
@@ -99,10 +95,6 @@ public class BlockPos extends Vec3i {
 
     public static long getFlatIndex(long packedPos) {
         return packedPos & -16L;
-    }
-
-    public BlockPos offset(double dx, double dy, double dz) {
-        return dx == 0.0 && dy == 0.0 && dz == 0.0 ? this : new BlockPos(this.getX() + dx, this.getY() + dy, this.getZ() + dz);
     }
 
     public BlockPos offset(int dx, int dy, int dz) {
@@ -474,11 +466,6 @@ public class BlockPos extends Vec3i {
 
         public MutableBlockPos(double x, double y, double z) {
             this(Mth.floor(x), Mth.floor(y), Mth.floor(z));
-        }
-
-        @Override
-        public BlockPos offset(double dx, double dy, double dz) {
-            return super.offset(dx, dy, dz).immutable();
         }
 
         @Override

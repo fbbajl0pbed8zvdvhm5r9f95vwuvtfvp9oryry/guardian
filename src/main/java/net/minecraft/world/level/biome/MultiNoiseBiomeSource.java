@@ -1,68 +1,50 @@
 package net.minecraft.world.level.biome;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Maps;
-import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.datafixers.util.Either;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
+import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderGetter;
 import net.minecraft.core.QuartPos;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.level.levelgen.NoiseRouterData;
 
 public class MultiNoiseBiomeSource extends BiomeSource {
-    public static final MapCodec<MultiNoiseBiomeSource> DIRECT_CODEC = RecordCodecBuilder.mapCodec(
-        directInstance -> directInstance.group(
-                ExtraCodecs.<Pair<Climate.ParameterPoint, T>>nonEmptyList(
-                        RecordCodecBuilder.create(
-                                instance -> instance.group(
-                                        Climate.ParameterPoint.CODEC.fieldOf("parameters").forGetter(Pair::getFirst),
-                                        Biome.CODEC.fieldOf("biome").forGetter(Pair::getSecond)
-                                    )
-                                    .apply(instance, Pair::of)
-                            )
-                            .listOf()
-                    )
-                    .xmap(Climate.ParameterList::new, Climate.ParameterList::values)
-                    .fieldOf("biomes")
-                    .forGetter(multiSource -> multiSource.parameters)
-            )
-            .apply(directInstance, MultiNoiseBiomeSource::new)
-    );
-    public static final Codec<MultiNoiseBiomeSource> CODEC = Codec.mapEither(MultiNoiseBiomeSource.PresetInstance.CODEC, DIRECT_CODEC)
-        .xmap(
-            either -> either.map(MultiNoiseBiomeSource.PresetInstance::biomeSource, Function.identity()),
-            biomeSource -> biomeSource.preset().map(Either::left).orElseGet(() -> Either.right(biomeSource))
-        )
+    private static final MapCodec<Holder<Biome>> ENTRY_CODEC = Biome.CODEC.fieldOf("biome");
+    public static final MapCodec<Climate.ParameterList<Holder<Biome>>> DIRECT_CODEC = Climate.ParameterList.codec(ENTRY_CODEC).fieldOf("biomes");
+    private static final MapCodec<Holder<MultiNoiseBiomeSourceParameterList>> PRESET_CODEC = MultiNoiseBiomeSourceParameterList.CODEC
+        .fieldOf("preset")
+        .withLifecycle(Lifecycle.stable());
+    public static final Codec<MultiNoiseBiomeSource> CODEC = Codec.mapEither(DIRECT_CODEC, PRESET_CODEC)
+        .xmap(MultiNoiseBiomeSource::new, multiNoiseBiomeSource -> multiNoiseBiomeSource.parameters)
         .codec();
-    private final Climate.ParameterList<Holder<Biome>> parameters;
-    private final Optional<MultiNoiseBiomeSource.PresetInstance> preset;
+    private final Either<Climate.ParameterList<Holder<Biome>>, Holder<MultiNoiseBiomeSourceParameterList>> parameters;
 
-    private MultiNoiseBiomeSource(Climate.ParameterList<Holder<Biome>> parameters) {
-        this(parameters, Optional.empty());
+    private MultiNoiseBiomeSource(Either<Climate.ParameterList<Holder<Biome>>, Holder<MultiNoiseBiomeSourceParameterList>> either) {
+        this.parameters = either;
     }
 
-    MultiNoiseBiomeSource(Climate.ParameterList<Holder<Biome>> parameters, Optional<MultiNoiseBiomeSource.PresetInstance> preset) {
-        super(parameters.values().stream().map(Pair::getSecond));
-        this.preset = preset;
-        this.parameters = parameters;
+    public static MultiNoiseBiomeSource createFromList(Climate.ParameterList<Holder<Biome>> parameterList) {
+        return new MultiNoiseBiomeSource(Either.left(parameterList));
+    }
+
+    public static MultiNoiseBiomeSource createFromPreset(Holder<MultiNoiseBiomeSourceParameterList> holder) {
+        return new MultiNoiseBiomeSource(Either.right(holder));
+    }
+
+    private Climate.ParameterList<Holder<Biome>> parameters() {
+        return this.parameters.map(parameterList -> parameterList, holder -> holder.value().parameters());
+    }
+
+    @Override
+    protected Stream<Holder<Biome>> collectPossibleBiomes() {
+        return this.parameters().values().stream().map(Pair::getSecond);
     }
 
     @Override
@@ -70,12 +52,9 @@ public class MultiNoiseBiomeSource extends BiomeSource {
         return CODEC;
     }
 
-    private Optional<MultiNoiseBiomeSource.PresetInstance> preset() {
-        return this.preset;
-    }
-
-    public boolean stable(MultiNoiseBiomeSource.Preset preset) {
-        return this.preset.isPresent() && Objects.equals(this.preset.get().preset(), preset);
+    public boolean stable(ResourceKey<MultiNoiseBiomeSourceParameterList> resourceKey) {
+        Optional<Holder<MultiNoiseBiomeSourceParameterList>> optional = this.parameters.right();
+        return optional.isPresent() && optional.get().is(resourceKey);
     }
 
     @Override
@@ -85,7 +64,7 @@ public class MultiNoiseBiomeSource extends BiomeSource {
 
     @VisibleForDebug
     public Holder<Biome> getNoiseBiome(Climate.TargetPoint targetPoint) {
-        return this.parameters.findValue(targetPoint);
+        return this.parameters().findValue(targetPoint);
     }
 
     @Override
@@ -113,80 +92,6 @@ public class MultiNoiseBiomeSource extends BiomeSource {
                 + " H: "
                 + overworldBiomeBuilder.getDebugStringForHumidity(l)
         );
-    }
-
-    public static class Preset {
-        static final Map<ResourceLocation, MultiNoiseBiomeSource.Preset> BY_NAME = Maps.newHashMap();
-        public static final MultiNoiseBiomeSource.Preset NETHER = new MultiNoiseBiomeSource.Preset(
-            new ResourceLocation("nether"),
-            holderGetter -> new Climate.ParameterList<>(
-                ImmutableList.of(
-                    Pair.of(Climate.parameters(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), holderGetter.getOrThrow(Biomes.NETHER_WASTES)),
-                    Pair.of(Climate.parameters(0.0F, -0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), holderGetter.getOrThrow(Biomes.SOUL_SAND_VALLEY)),
-                    Pair.of(Climate.parameters(0.4F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), holderGetter.getOrThrow(Biomes.CRIMSON_FOREST)),
-                    Pair.of(Climate.parameters(0.0F, 0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.375F), holderGetter.getOrThrow(Biomes.WARPED_FOREST)),
-                    Pair.of(Climate.parameters(-0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.175F), holderGetter.getOrThrow(Biomes.BASALT_DELTAS))
-                )
-            )
-        );
-        public static final MultiNoiseBiomeSource.Preset OVERWORLD = new MultiNoiseBiomeSource.Preset(new ResourceLocation("overworld"), holderGetter -> {
-            Builder<Pair<Climate.ParameterPoint, Holder<Biome>>> builder = ImmutableList.builder();
-            new OverworldBiomeBuilder().addBiomes(pair -> builder.add(pair.mapSecond(holderGetter::getOrThrow)));
-            return new Climate.ParameterList<>(builder.build());
-        });
-        final ResourceLocation name;
-        private final Function<HolderGetter<Biome>, Climate.ParameterList<Holder<Biome>>> parameterSource;
-
-        public Preset(ResourceLocation name, Function<HolderGetter<Biome>, Climate.ParameterList<Holder<Biome>>> parameterSource) {
-            this.name = name;
-            this.parameterSource = parameterSource;
-            BY_NAME.put(name, this);
-        }
-
-        @VisibleForDebug
-        public static Stream<Pair<ResourceLocation, MultiNoiseBiomeSource.Preset>> getPresets() {
-            return BY_NAME.entrySet().stream().map(entry -> Pair.of(entry.getKey(), entry.getValue()));
-        }
-
-        MultiNoiseBiomeSource biomeSource(MultiNoiseBiomeSource.PresetInstance presetInstance, boolean hasParams) {
-            Climate.ParameterList<Holder<Biome>> parameterList = this.parameterSource.apply(presetInstance.biomes());
-            return new MultiNoiseBiomeSource(parameterList, hasParams ? Optional.of(presetInstance) : Optional.empty());
-        }
-
-        public MultiNoiseBiomeSource biomeSource(HolderGetter<Biome> holderGetter, boolean bl) {
-            return this.biomeSource(new MultiNoiseBiomeSource.PresetInstance(this, holderGetter), bl);
-        }
-
-        public MultiNoiseBiomeSource biomeSource(HolderGetter<Biome> holderGetter) {
-            return this.biomeSource(holderGetter, true);
-        }
-
-        public Stream<ResourceKey<Biome>> possibleBiomes(HolderGetter<Biome> holderGetter) {
-            return this.biomeSource(holderGetter).possibleBiomes().stream().flatMap(holder -> holder.unwrapKey().stream());
-        }
-    }
-
-    record PresetInstance(MultiNoiseBiomeSource.Preset preset, HolderGetter<Biome> biomes) {
-        public static final MapCodec<MultiNoiseBiomeSource.PresetInstance> CODEC = RecordCodecBuilder.mapCodec(
-            codec -> codec.group(
-                    ResourceLocation.CODEC
-                        .flatXmap(
-                            id -> Optional.ofNullable(MultiNoiseBiomeSource.Preset.BY_NAME.get(id))
-                                .map(DataResult::success)
-                                .orElseGet(() -> DataResult.error("Unknown preset: " + id)),
-                            data -> DataResult.success(data.name)
-                        )
-                        .fieldOf("preset")
-                        .stable()
-                        .forGetter(MultiNoiseBiomeSource.PresetInstance::preset),
-                    RegistryOps.retrieveGetter(Registries.BIOME)
-                )
-                .apply(codec, codec.stable(MultiNoiseBiomeSource.PresetInstance::new))
-        );
-
-        public MultiNoiseBiomeSource biomeSource() {
-            return this.preset.biomeSource(this, true);
-        }
     }
 }
 

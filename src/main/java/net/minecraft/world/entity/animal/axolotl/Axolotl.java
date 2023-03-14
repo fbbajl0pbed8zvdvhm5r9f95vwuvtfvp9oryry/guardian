@@ -110,7 +110,7 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
         this.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
         this.moveControl = new Axolotl.AxolotlMoveControl(this);
         this.lookControl = new Axolotl.AxolotlLookControl(this, 20);
-        this.maxUpStep = 1.0F;
+        this.setMaxUpStep(1.0F);
     }
 
     @Override
@@ -201,7 +201,7 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
             this.setAirSupply(airSupply - 1);
             if (this.getAirSupply() == -20) {
                 this.setAirSupply(0);
-                this.hurt(DamageSource.DRY_OUT, 2.0F);
+                this.hurt(this.damageSources().dryOut(), 2.0F);
             }
         } else {
             this.setAirSupply(this.getMaxAirSupply());
@@ -330,7 +330,7 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
 
     @Override
     public boolean doHurtTarget(Entity entity) {
-        boolean bl = entity.hurt(DamageSource.mobAttack(this), (int)this.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        boolean bl = entity.hurt(this.damageSources().mobAttack(this), (int)this.getAttributeValue(Attributes.ATTACK_DAMAGE));
         if (bl) {
             this.doEnchantDamageEffects(this, entity);
             this.playSound(SoundEvents.AXOLOTL_ATTACK, 1.0F, 1.0F);
@@ -441,10 +441,10 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
 
     public void applySupportingEffects(Player player) {
         MobEffectInstance mobEffectInstance = player.getEffect(MobEffects.REGENERATION);
-        int i = mobEffectInstance != null ? mobEffectInstance.getDuration() : 0;
-        if (i < 2400) {
-            i = Math.min(2400, 100 + i);
-            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, i, 0), this);
+        if (mobEffectInstance == null || mobEffectInstance.endsWithin(2399)) {
+            int i = mobEffectInstance != null ? mobEffectInstance.getDuration() : 0;
+            int j = Math.min(2400, 100 + i);
+            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, j, 0), this);
         }
 
         player.removeEffect(MobEffects.DIG_SLOWDOWN);
@@ -505,7 +505,7 @@ public class Axolotl extends Animal implements LerpingModel, VariantHolder<Axolo
 
     @Override
     public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWater()) {
+        if (this.isControlledByLocalInstance() && this.isInWater()) {
             this.moveRelative(this.getSpeed(), travelVector);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9));

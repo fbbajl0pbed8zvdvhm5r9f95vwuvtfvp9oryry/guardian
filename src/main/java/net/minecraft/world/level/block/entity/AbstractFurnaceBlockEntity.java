@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -252,7 +253,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
             }
 
             int i = blockEntity.getMaxStackSize();
-            if (!blockEntity.isLit() && canBurn(recipe, blockEntity.items, i)) {
+            if (!blockEntity.isLit() && canBurn(level.registryAccess(), recipe, blockEntity.items, i)) {
                 blockEntity.litTime = blockEntity.getBurnDuration(itemStack);
                 blockEntity.litDuration = blockEntity.litTime;
                 if (blockEntity.isLit()) {
@@ -268,12 +269,12 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
                 }
             }
 
-            if (blockEntity.isLit() && canBurn(recipe, blockEntity.items, i)) {
+            if (blockEntity.isLit() && canBurn(level.registryAccess(), recipe, blockEntity.items, i)) {
                 blockEntity.cookingProgress++;
                 if (blockEntity.cookingProgress == blockEntity.cookingTotalTime) {
                     blockEntity.cookingProgress = 0;
                     blockEntity.cookingTotalTime = getTotalCookTime(level, blockEntity);
-                    if (burn(recipe, blockEntity.items, i)) {
+                    if (burn(level.registryAccess(), recipe, blockEntity.items, i)) {
                         blockEntity.setRecipeUsed(recipe);
                     }
 
@@ -297,19 +298,19 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         }
     }
 
-    private static boolean canBurn(@Nullable Recipe<?> recipe, NonNullList<ItemStack> stacks, int stackSize) {
-        if (!stacks.get(0).isEmpty() && recipe != null) {
-            ItemStack itemStack = recipe.getResultItem();
+    private static boolean canBurn(RegistryAccess registryAccess, @Nullable Recipe<?> recipe, NonNullList<ItemStack> inventory, int maxStackSize) {
+        if (!inventory.get(0).isEmpty() && recipe != null) {
+            ItemStack itemStack = recipe.getResultItem(registryAccess);
             if (itemStack.isEmpty()) {
                 return false;
             } else {
-                ItemStack itemStack2 = stacks.get(2);
+                ItemStack itemStack2 = inventory.get(2);
                 if (itemStack2.isEmpty()) {
                     return true;
                 } else if (!itemStack2.sameItem(itemStack)) {
                     return false;
                 } else {
-                    return itemStack2.getCount() < stackSize && itemStack2.getCount() < itemStack2.getMaxStackSize()
+                    return itemStack2.getCount() < maxStackSize && itemStack2.getCount() < itemStack2.getMaxStackSize()
                         ? true
                         : itemStack2.getCount() < itemStack.getMaxStackSize();
                 }
@@ -319,19 +320,19 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         }
     }
 
-    private static boolean burn(@Nullable Recipe<?> recipe, NonNullList<ItemStack> stacks, int stackSize) {
-        if (recipe != null && canBurn(recipe, stacks, stackSize)) {
-            ItemStack itemStack = stacks.get(0);
-            ItemStack itemStack2 = recipe.getResultItem();
-            ItemStack itemStack3 = stacks.get(2);
+    private static boolean burn(RegistryAccess registryAccess, @Nullable Recipe<?> recipe, NonNullList<ItemStack> inventory, int maxStackSize) {
+        if (recipe != null && canBurn(registryAccess, recipe, inventory, maxStackSize)) {
+            ItemStack itemStack = inventory.get(0);
+            ItemStack itemStack2 = recipe.getResultItem(registryAccess);
+            ItemStack itemStack3 = inventory.get(2);
             if (itemStack3.isEmpty()) {
-                stacks.set(2, itemStack2.copy());
+                inventory.set(2, itemStack2.copy());
             } else if (itemStack3.is(itemStack2.getItem())) {
                 itemStack3.grow(1);
             }
 
-            if (itemStack.is(Blocks.WET_SPONGE.asItem()) && !stacks.get(1).isEmpty() && stacks.get(1).is(Items.BUCKET)) {
-                stacks.set(1, new ItemStack(Items.WATER_BUCKET));
+            if (itemStack.is(Blocks.WET_SPONGE.asItem()) && !inventory.get(1).isEmpty() && inventory.get(1).is(Items.BUCKET)) {
+                inventory.set(1, new ItemStack(Items.WATER_BUCKET));
             }
 
             itemStack.shrink(1);
@@ -450,9 +451,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
      */
     @Override
     public boolean stillValid(Player player) {
-        return this.level.getBlockEntity(this.worldPosition) != this
-            ? false
-            : player.distanceToSqr(this.worldPosition.getX() + 0.5, this.worldPosition.getY() + 0.5, this.worldPosition.getZ() + 0.5) <= 64.0;
+        return Container.stillValidBlockEntity(this, player);
     }
 
     /**

@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.ItemLike;
@@ -97,9 +98,9 @@ public class CreativeModeTab {
         return this.type;
     }
 
-    public void buildContents(FeatureFlagSet enabledFeatures, boolean displayOperatorCreativeTab) {
-        CreativeModeTab.ItemDisplayBuilder itemDisplayBuilder = new CreativeModeTab.ItemDisplayBuilder(this, enabledFeatures);
-        this.displayItemsGenerator.accept(enabledFeatures, itemDisplayBuilder, displayOperatorCreativeTab);
+    public void buildContents(CreativeModeTab.ItemDisplayParameters parameters) {
+        CreativeModeTab.ItemDisplayBuilder itemDisplayBuilder = new CreativeModeTab.ItemDisplayBuilder(this, parameters.enabledFeatures);
+        this.displayItemsGenerator.accept(parameters, itemDisplayBuilder);
         this.displayItems = itemDisplayBuilder.tabContents;
         this.displayItemsSearchTab = itemDisplayBuilder.searchTabContents;
         this.rebuildSearchTree();
@@ -128,7 +129,7 @@ public class CreativeModeTab {
     }
 
     public static class Builder {
-        private static final CreativeModeTab.DisplayItemsGenerator EMPTY_GENERATOR = (enabledFeatures, output, displayOperatorCreativeTab) -> {};
+        private static final CreativeModeTab.DisplayItemsGenerator EMPTY_GENERATOR = (parameters, output) -> {};
         private final CreativeModeTab.Row row;
         private final int column;
         private Component displayName = Component.empty();
@@ -201,8 +202,9 @@ public class CreativeModeTab {
         }
     }
 
+    @FunctionalInterface
     public interface DisplayItemsGenerator {
-        void accept(FeatureFlagSet enabledFeatures, CreativeModeTab.Output output, boolean displayOperatorCreativeTab);
+        void accept(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output);
     }
 
     static class ItemDisplayBuilder implements CreativeModeTab.Output {
@@ -245,6 +247,12 @@ public class CreativeModeTab {
                         this.searchTabContents.add(stack);
                 }
             }
+        }
+    }
+
+    public record ItemDisplayParameters(FeatureFlagSet enabledFeatures, boolean hasPermissions, HolderLookup.Provider holders) {
+        public boolean needsUpdate(FeatureFlagSet enabledFeatures, boolean hasPermissions, HolderLookup.Provider holders) {
+            return !this.enabledFeatures.equals(enabledFeatures) || this.hasPermissions != hasPermissions || this.holders != holders;
         }
     }
 

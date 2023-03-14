@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.LavaSlimeModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -27,6 +28,11 @@ public class MagmaCubeRenderer extends MobRenderer<MagmaCube, LavaSlimeModel<Mag
      */
     public ResourceLocation getTextureLocation(MagmaCube entity) {
         return MAGMACUBE_LOCATION;
+    }
+
+    public void render(MagmaCube entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
+        this.shadowRadius = 0.25F * entity.getSize();
+        super.render(entity, entityYaw, partialTicks, matrixStack, buffer, packedLight);
     }
 
     protected void scale(MagmaCube livingEntity, PoseStack matrixStack, float partialTickTime) {

@@ -19,13 +19,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.IndirectEntityDamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -77,7 +77,7 @@ public class EnderMan extends Monster implements NeutralMob {
     private static final int DELAY_BETWEEN_CREEPY_STARE_SOUND = 400;
     private static final int MIN_DEAGGRESSION_TIME = 600;
     private static final EntityDataAccessor<Optional<BlockState>> DATA_CARRY_STATE = SynchedEntityData.defineId(
-        EnderMan.class, EntityDataSerializers.BLOCK_STATE
+        EnderMan.class, EntityDataSerializers.OPTIONAL_BLOCK_STATE
     );
     private static final EntityDataAccessor<Boolean> DATA_CREEPY = SynchedEntityData.defineId(EnderMan.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_STARED_AT = SynchedEntityData.defineId(EnderMan.class, EntityDataSerializers.BOOLEAN);
@@ -90,7 +90,7 @@ public class EnderMan extends Monster implements NeutralMob {
 
     public EnderMan(EntityType<? extends EnderMan> entityType, Level level) {
         super(entityType, level);
-        this.maxUpStep = 1.0F;
+        this.setMaxUpStep(1.0F);
         this.setPathfindingMalus(BlockPathTypes.WATER, -1.0F);
     }
 
@@ -397,14 +397,16 @@ public class EnderMan extends Monster implements NeutralMob {
             return false;
         }
 
-        if (source instanceof IndirectEntityDamageSource) {
-            Entity entity = source.getDirectEntity();
-            boolean bl;
-            if (entity instanceof ThrownPotion) {
-                bl = this.hurtWithCleanWater(source, (ThrownPotion)entity, amount);
-            } else {
-                bl = false;
+        boolean bl = source.getDirectEntity() instanceof ThrownPotion;
+        if (!source.is(DamageTypeTags.IS_PROJECTILE) && !bl) {
+            boolean bl3 = super.hurt(source, amount);
+            if (!this.level.isClientSide() && !(source.getEntity() instanceof LivingEntity) && this.random.nextInt(10) != 0) {
+                this.teleport();
             }
+
+            return bl3;
+        } else {
+            boolean bl2 = bl && this.hurtWithCleanWater(source, (ThrownPotion)source.getDirectEntity(), amount);
 
             for (int i = 0; i < 64; i++) {
                 if (this.teleport()) {
@@ -412,14 +414,7 @@ public class EnderMan extends Monster implements NeutralMob {
                 }
             }
 
-            return bl;
-        } else {
-            boolean bl3 = super.hurt(source, amount);
-            if (!this.level.isClientSide() && !(source.getEntity() instanceof LivingEntity) && this.random.nextInt(10) != 0) {
-                this.teleport();
-            }
-
-            return bl3;
+            return bl2;
         }
     }
 
@@ -568,7 +563,7 @@ public class EnderMan extends Monster implements NeutralMob {
         public EndermanLookForPlayerGoal(EnderMan enderman, @Nullable Predicate<LivingEntity> selectionPredicate) {
             super(enderman, Player.class, 10, false, false, selectionPredicate);
             this.enderman = enderman;
-            this.isAngerInducing = entity -> enderman.isLookingAtMe((Player)entity) || enderman.isAngryAt(entity);
+            this.isAngerInducing = entity -> (enderman.isLookingAtMe((Player)entity) || enderman.isAngryAt(entity)) && !enderman.hasIndirectPassenger(entity);
             this.startAggroTargetConditions = TargetingConditions.forCombat().range(this.getFollowDistance()).selector(this.isAngerInducing);
         }
 
@@ -613,7 +608,17 @@ public class EnderMan extends Monster implements NeutralMob {
                 this.enderman.lookAt(this.pendingTarget, 10.0F, 10.0F);
                 return true;
             } else {
-                return this.target != null && this.continueAggroTargetConditions.test(this.enderman, this.target) ? true : super.canContinueToUse();
+                if (this.target != null) {
+                    if (this.enderman.hasIndirectPassenger(this.target)) {
+                        return false;
+                    }
+
+                    if (this.continueAggroTargetConditions.test(this.enderman, this.target)) {
+                        return true;
+                    }
+                }
+
+                return super.canContinueToUse();
             }
         }
 

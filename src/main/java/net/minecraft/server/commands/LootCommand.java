@@ -27,7 +27,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -290,19 +289,19 @@ public class LootCommand {
         }
     }
 
-    private static int blockDistribute(CommandSourceStack source, BlockPos pos, List<ItemStack> list, LootCommand.Callback callback) throws CommandSyntaxException {
+    private static int blockDistribute(CommandSourceStack source, BlockPos pos, List<ItemStack> items, LootCommand.Callback callback) throws CommandSyntaxException {
         Container container = getContainer(source, pos);
-        List<ItemStack> list2 = Lists.newArrayListWithCapacity(list.size());
+        List<ItemStack> list = Lists.newArrayListWithCapacity(items.size());
 
-        for (ItemStack itemStack : list) {
+        for (ItemStack itemStack : items) {
             if (distributeToContainer(container, itemStack.copy())) {
                 container.setChanged();
-                list2.add(itemStack);
+                list.add(itemStack);
             }
         }
 
-        callback.accept(list2);
-        return list2.size();
+        callback.accept(list);
+        return list.size();
     }
 
     private static boolean distributeToContainer(Container container, ItemStack item) {
@@ -330,17 +329,17 @@ public class LootCommand {
         return bl;
     }
 
-    private static int blockReplace(CommandSourceStack source, BlockPos pos, int i, int j, List<ItemStack> items, LootCommand.Callback callback) throws CommandSyntaxException {
+    private static int blockReplace(CommandSourceStack source, BlockPos pos, int slot, int i, List<ItemStack> items, LootCommand.Callback callback) throws CommandSyntaxException {
         Container container = getContainer(source, pos);
-        int k = container.getContainerSize();
-        if (i >= 0 && i < k) {
+        int j = container.getContainerSize();
+        if (slot >= 0 && slot < j) {
             List<ItemStack> list = Lists.newArrayListWithCapacity(items.size());
 
-            for (int l = 0; l < j; l++) {
-                int m = i + l;
-                ItemStack itemStack = l < items.size() ? items.get(l) : ItemStack.EMPTY;
-                if (container.canPlaceItem(m, itemStack)) {
-                    container.setItem(m, itemStack);
+            for (int k = 0; k < i; k++) {
+                int l = slot + k;
+                ItemStack itemStack = k < items.size() ? items.get(k) : ItemStack.EMPTY;
+                if (container.canPlaceItem(l, itemStack)) {
+                    container.setItem(l, itemStack);
                     list.add(itemStack);
                 }
             }
@@ -348,7 +347,7 @@ public class LootCommand {
             callback.accept(list);
             return list.size();
         } else {
-            throw ItemCommands.ERROR_TARGET_INAPPLICABLE_SLOT.create(i);
+            throw ItemCommands.ERROR_TARGET_INAPPLICABLE_SLOT.create(slot);
         }
     }
 
@@ -374,12 +373,12 @@ public class LootCommand {
         return list.size();
     }
 
-    private static void setSlots(Entity target, List<ItemStack> list, int i, int j, List<ItemStack> list2) {
-        for (int k = 0; k < j; k++) {
-            ItemStack itemStack = k < list.size() ? list.get(k) : ItemStack.EMPTY;
-            SlotAccess slotAccess = target.getSlot(i + k);
+    private static void setSlots(Entity target, List<ItemStack> items, int startSlot, int i, List<ItemStack> list) {
+        for (int j = 0; j < i; j++) {
+            ItemStack itemStack = j < items.size() ? items.get(j) : ItemStack.EMPTY;
+            SlotAccess slotAccess = target.getSlot(startSlot + j);
             if (slotAccess != SlotAccess.NULL && slotAccess.set(itemStack.copy())) {
-                list2.add(itemStack);
+                list.add(itemStack);
             }
         }
     }
@@ -468,7 +467,7 @@ public class LootCommand {
             builder.withParameter(LootContextParams.LAST_DAMAGE_PLAYER, (Player)entity2);
         }
 
-        builder.withParameter(LootContextParams.DAMAGE_SOURCE, DamageSource.MAGIC);
+        builder.withParameter(LootContextParams.DAMAGE_SOURCE, entity.damageSources().magic());
         builder.withOptionalParameter(LootContextParams.DIRECT_KILLER_ENTITY, entity2);
         builder.withOptionalParameter(LootContextParams.KILLER_ENTITY, entity2);
         builder.withParameter(LootContextParams.THIS_ENTITY, entity);
@@ -509,7 +508,7 @@ public class LootCommand {
 
     @FunctionalInterface
     interface Callback {
-        void accept(List<ItemStack> list) throws CommandSyntaxException;
+        void accept(List<ItemStack> items) throws CommandSyntaxException;
     }
 
     @FunctionalInterface

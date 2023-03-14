@@ -6,11 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
@@ -23,7 +19,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.gui.components.LogoRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -34,13 +30,10 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class WinScreen extends Screen {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final ResourceLocation LOGO_LOCATION = new ResourceLocation("textures/gui/title/minecraft.png");
-    private static final ResourceLocation EDITION_LOCATION = new ResourceLocation("textures/gui/title/edition.png");
     private static final ResourceLocation VIGNETTE_LOCATION = new ResourceLocation("textures/misc/vignette.png");
     private static final Component SECTION_HEADING = Component.literal("============").withStyle(ChatFormatting.WHITE);
     private static final String NAME_PREFIX = "           ";
     private static final String OBFUSCATE_TOKEN = "" + ChatFormatting.WHITE + ChatFormatting.OBFUSCATED + ChatFormatting.GREEN + ChatFormatting.AQUA;
-    private static final int LOGO_WIDTH = 274;
     private static final float SPEEDUP_FACTOR = 5.0F;
     private static final float SPEEDUP_FACTOR_FAST = 15.0F;
     private final boolean poem;
@@ -53,6 +46,7 @@ public class WinScreen extends Screen {
     private final IntSet speedupModifiers = new IntOpenHashSet();
     private float scrollSpeed;
     private final float unmodifiedScrollSpeed;
+    private final LogoRenderer logoRenderer = new LogoRenderer(false);
 
     public WinScreen(boolean poem, Runnable onFinished) {
         super(GameNarrator.NO_TITLE);
@@ -112,7 +106,6 @@ public class WinScreen extends Screen {
 
     private void respawn() {
         this.onFinished.run();
-        this.minecraft.setScreen(null);
     }
 
     @Override
@@ -208,56 +201,40 @@ public class WinScreen extends Screen {
         this.lines.add(creditsLine.getVisualOrderText());
     }
 
-    private void renderBg() {
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+    private void renderBg(PoseStack poseStack) {
         RenderSystem.setShaderTexture(0, GuiComponent.BACKGROUND_LOCATION);
         int i = this.width;
-        float f = -this.scroll * 0.5F;
-        float g = this.height - 0.5F * this.scroll;
-        float h = 0.015625F;
-        float j = this.scroll / this.unmodifiedScrollSpeed;
-        float k = j * 0.02F;
-        float l = (this.totalScrollLength + this.height + this.height + 24) / this.unmodifiedScrollSpeed;
-        float m = (l - 20.0F - j) * 0.005F;
-        if (m < k) {
-            k = m;
+        float f = this.scroll * 0.5F;
+        int j = 64;
+        float g = this.scroll / this.unmodifiedScrollSpeed;
+        float h = g * 0.02F;
+        float k = (this.totalScrollLength + this.height + this.height + 24) / this.unmodifiedScrollSpeed;
+        float l = (k - 20.0F - g) * 0.005F;
+        if (l < h) {
+            h = l;
         }
 
-        if (k > 1.0F) {
-            k = 1.0F;
+        if (h > 1.0F) {
+            h = 1.0F;
         }
 
-        k *= k;
-        k = k * 96.0F / 255.0F;
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuilder();
-        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(0.0, this.height, this.getBlitOffset()).uv(0.0F, f * 0.015625F).color(k, k, k, 1.0F).endVertex();
-        bufferBuilder.vertex(i, this.height, this.getBlitOffset()).uv(i * 0.015625F, f * 0.015625F).color(k, k, k, 1.0F).endVertex();
-        bufferBuilder.vertex(i, 0.0, this.getBlitOffset()).uv(i * 0.015625F, g * 0.015625F).color(k, k, k, 1.0F).endVertex();
-        bufferBuilder.vertex(0.0, 0.0, this.getBlitOffset()).uv(0.0F, g * 0.015625F).color(k, k, k, 1.0F).endVertex();
-        tesselator.end();
+        h *= h;
+        h = h * 96.0F / 255.0F;
+        RenderSystem.setShaderColor(h, h, h, 1.0F);
+        blit(poseStack, 0, 0, 0, 0.0F, f, i, this.height, 64, 64);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     @Override
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.scroll = this.scroll + partialTick * this.scrollSpeed;
-        this.renderBg();
+        this.renderBg(poseStack);
         int i = this.width / 2 - 137;
         int j = this.height + 50;
         float f = -this.scroll;
         poseStack.pushPose();
         poseStack.translate(0.0F, f, 0.0F);
-        RenderSystem.setShaderTexture(0, LOGO_LOCATION);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.enableBlend();
-        this.blitOutlineBlack(i, j, (x, y) -> {
-            this.blit(poseStack, x + 0, y, 0, 0, 155, 44);
-            this.blit(poseStack, x + 155, y, 0, 45, 155, 44);
-        });
-        RenderSystem.disableBlend();
-        RenderSystem.setShaderTexture(0, EDITION_LOCATION);
-        blit(poseStack, i + 88, j + 37, 0.0F, 0.0F, 98, 14, 128, 16);
+        this.logoRenderer.renderLogo(poseStack, this.width, 1.0F, j);
         int k = j + 100;
 
         for (int l = 0; l < this.lines.size(); l++) {
@@ -281,21 +258,12 @@ public class WinScreen extends Screen {
         }
 
         poseStack.popPose();
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, VIGNETTE_LOCATION);
         RenderSystem.enableBlend();
         RenderSystem.blendFunc(GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR);
-        int m = this.width;
-        int n = this.height;
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuilder();
-        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(0.0, n, this.getBlitOffset()).uv(0.0F, 1.0F).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
-        bufferBuilder.vertex(m, n, this.getBlitOffset()).uv(1.0F, 1.0F).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
-        bufferBuilder.vertex(m, 0.0, this.getBlitOffset()).uv(1.0F, 0.0F).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
-        bufferBuilder.vertex(0.0, 0.0, this.getBlitOffset()).uv(0.0F, 0.0F).color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
-        tesselator.end();
+        blit(poseStack, 0, 0, 0, 0.0F, 0.0F, this.width, this.height, this.width, this.height);
         RenderSystem.disableBlend();
+        RenderSystem.defaultBlendFunc();
         super.render(poseStack, mouseX, mouseY, partialTick);
     }
 

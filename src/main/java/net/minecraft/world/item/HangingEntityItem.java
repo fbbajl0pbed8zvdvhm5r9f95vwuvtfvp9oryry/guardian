@@ -1,9 +1,14 @@
 package net.minecraft.world.item;
 
+import java.util.List;
 import java.util.Optional;
+import javax.annotation.Nullable;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.decoration.GlowItemFrame;
@@ -16,6 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 
 public class HangingEntityItem extends Item {
+    private static final Component TOOLTIP_RANDOM_VARIANT = Component.translatable("painting.random").withStyle(ChatFormatting.GRAY);
     private final EntityType<? extends HangingEntity> type;
 
     public HangingEntityItem(EntityType<? extends HangingEntity> type, Item.Properties properties) {
@@ -77,6 +83,46 @@ public class HangingEntityItem extends Item {
 
     protected boolean mayPlace(Player player, Direction direction, ItemStack hangingEntityStack, BlockPos pos) {
         return !direction.getAxis().isVertical() && player.mayUseItemAt(pos, direction, hangingEntityStack);
+    }
+
+    /**
+     * Allows items to add custom lines of information to the mouseover description.
+     */
+    @Override
+    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
+        super.appendHoverText(stack, level, tooltipComponents, isAdvanced);
+        if (this.type == EntityType.PAINTING) {
+            CompoundTag compoundTag = stack.getTag();
+            if (compoundTag != null && compoundTag.contains("EntityTag", 10)) {
+                CompoundTag compoundTag2 = compoundTag.getCompound("EntityTag");
+                Painting.loadVariant(compoundTag2)
+                    .ifPresentOrElse(
+                        holder -> {
+                            holder.unwrapKey()
+                                .ifPresent(
+                                    resourceKey -> {
+                                        tooltipComponents.add(
+                                            Component.translatable(resourceKey.location().toLanguageKey("painting", "title")).withStyle(ChatFormatting.YELLOW)
+                                        );
+                                        tooltipComponents.add(
+                                            Component.translatable(resourceKey.location().toLanguageKey("painting", "author")).withStyle(ChatFormatting.GRAY)
+                                        );
+                                    }
+                                );
+                            tooltipComponents.add(
+                                Component.translatable(
+                                    "painting.dimensions",
+                                    Mth.positiveCeilDiv(holder.value().getWidth(), 16),
+                                    Mth.positiveCeilDiv(holder.value().getHeight(), 16)
+                                )
+                            );
+                        },
+                        () -> tooltipComponents.add(TOOLTIP_RANDOM_VARIANT)
+                    );
+            } else if (isAdvanced.isCreative()) {
+                tooltipComponents.add(TOOLTIP_RANDOM_VARIANT);
+            }
+        }
     }
 }
 

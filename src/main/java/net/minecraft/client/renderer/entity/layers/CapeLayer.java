@@ -46,7 +46,7 @@ public class CapeLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
                 double d = Mth.lerp(partialTicks, livingEntity.xCloakO, livingEntity.xCloak) - Mth.lerp(partialTicks, livingEntity.xo, livingEntity.getX());
                 double e = Mth.lerp(partialTicks, livingEntity.yCloakO, livingEntity.yCloak) - Mth.lerp(partialTicks, livingEntity.yo, livingEntity.getY());
                 double f = Mth.lerp(partialTicks, livingEntity.zCloakO, livingEntity.zCloak) - Mth.lerp(partialTicks, livingEntity.zo, livingEntity.getZ());
-                float g = livingEntity.yBodyRotO + (livingEntity.yBodyRot - livingEntity.yBodyRotO);
+                float g = Mth.rotLerp(partialTicks, livingEntity.yBodyRotO, livingEntity.yBodyRot);
                 double h = Mth.sin(g * (float) (Math.PI / 180.0));
                 double i = -Mth.cos(g * (float) (Math.PI / 180.0));
                 float j = (float)e * 10.0F;

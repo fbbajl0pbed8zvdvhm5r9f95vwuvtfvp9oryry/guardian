@@ -31,7 +31,7 @@ public abstract class EntityRenderer<T extends Entity> {
     }
 
     public final int getPackedLightCoords(T entity, float partialTicks) {
-        BlockPos blockPos = new BlockPos(entity.getLightProbePosition(partialTicks));
+        BlockPos blockPos = BlockPos.containing(entity.getLightProbePosition(partialTicks));
         return LightTexture.pack(this.getBlockLightLevel(entity, blockPos), this.getSkyLightLevel(entity, blockPos));
     }
 
@@ -108,9 +108,9 @@ public abstract class EntityRenderer<T extends Entity> {
             int j = (int)(g * 255.0F) << 24;
             Font font = this.getFont();
             float h = -font.width(displayName) / 2;
-            font.drawInBatch(displayName, h, i, 553648127, false, matrix4f, buffer, bl, j, packedLight);
+            font.drawInBatch(displayName, h, i, 553648127, false, matrix4f, buffer, bl ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, j, packedLight);
             if (bl) {
-                font.drawInBatch(displayName, h, i, -1, false, matrix4f, buffer, false, 0, packedLight);
+                font.drawInBatch(displayName, h, i, -1, false, matrix4f, buffer, Font.DisplayMode.NORMAL, 0, packedLight);
             }
 
             matrixStack.popPose();

@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.reporting;
 
 import com.mojang.authlib.minecraft.report.AbuseReportLimits;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntSet;
@@ -12,7 +11,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
+import net.minecraft.Optionull;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.components.MultiLineLabel;
@@ -105,7 +104,7 @@ public class ChatReportScreen extends Screen {
                 .bounds(this.contentLeft(), this.selectChatTop(), 280, 20)
                 .build()
         );
-        Component component3 = Util.mapNullable(reportReason, ReportReason::title, SELECT_REASON);
+        Component component3 = Optionull.mapOrDefault(reportReason, ReportReason::title, SELECT_REASON);
         this.addRenderableWidget(
             Button.builder(component3, button -> this.minecraft.setScreen(new ReportReasonSelectionScreen(this, this.reportBuilder.reason(), reportReasonx -> {
                 this.reportBuilder.setReason(reportReasonx);
@@ -141,7 +140,7 @@ public class ChatReportScreen extends Screen {
     private void onReportChanged() {
         this.cannotBuildReason = this.reportBuilder.checkBuildable();
         this.sendButton.active = this.cannotBuildReason == null;
-        this.sendButton.setTooltip(Util.mapNullable(this.cannotBuildReason, cannotBuildReason -> Tooltip.create(cannotBuildReason.message())));
+        this.sendButton.setTooltip(Optionull.map(this.cannotBuildReason, cannotBuildReason -> Tooltip.create(cannotBuildReason.message())));
     }
 
     private void sendReport() {
@@ -206,7 +205,6 @@ public class ChatReportScreen extends Screen {
     @Override
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         int i = this.width / 2;
-        RenderSystem.disableDepthTest();
         this.renderBackground(poseStack);
         drawCenteredString(poseStack, this.font, this.title, i, 10, 16777215);
         drawCenteredString(poseStack, this.font, OBSERVED_WHAT_LABEL, i, this.selectChatTop() - 9 - 6, 16777215);
@@ -216,7 +214,6 @@ public class ChatReportScreen extends Screen {
 
         drawString(poseStack, this.font, MORE_COMMENTS_LABEL, this.contentLeft(), this.commentBoxTop() - 9 - 6, 16777215);
         super.render(poseStack, mouseX, mouseY, partialTick);
-        RenderSystem.enableDepthTest();
     }
 
     @Override

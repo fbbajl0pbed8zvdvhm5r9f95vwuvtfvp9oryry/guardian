@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
@@ -42,14 +43,11 @@ public class RepairItemRecipe extends CustomRecipe {
         return list.size() == 2;
     }
 
-    /**
-     * Returns an Item that is the result of this recipe
-     */
-    public ItemStack assemble(CraftingContainer inv) {
+    public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
         List<ItemStack> list = Lists.newArrayList();
 
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack itemStack = inv.getItem(i);
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack itemStack = container.getItem(i);
             if (!itemStack.isEmpty()) {
                 list.add(itemStack);
                 if (list.size() > 1) {

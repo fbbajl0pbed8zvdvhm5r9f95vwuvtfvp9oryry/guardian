@@ -21,14 +21,6 @@ public class ArrowInfiniteEnchantment extends Enchantment {
     }
 
     /**
-     * Returns the maximum level that the enchantment can have.
-     */
-    @Override
-    public int getMaxLevel() {
-        return 1;
-    }
-
-    /**
      * Determines if the enchantment passed can be applied together with this enchantment.
      * 
      * @param ench The other enchantment to test compatibility with.

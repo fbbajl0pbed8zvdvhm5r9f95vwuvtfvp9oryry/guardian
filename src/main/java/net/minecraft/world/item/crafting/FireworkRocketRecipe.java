@@ -1,5 +1,6 @@
 package net.minecraft.world.item.crafting;
 
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
@@ -46,17 +47,14 @@ public class FireworkRocketRecipe extends CustomRecipe {
         return bl && i >= 1;
     }
 
-    /**
-     * Returns an Item that is the result of this recipe
-     */
-    public ItemStack assemble(CraftingContainer inv) {
+    public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
         ItemStack itemStack = new ItemStack(Items.FIREWORK_ROCKET, 3);
         CompoundTag compoundTag = itemStack.getOrCreateTagElement("Fireworks");
         ListTag listTag = new ListTag();
         int i = 0;
 
-        for (int j = 0; j < inv.getContainerSize(); j++) {
-            ItemStack itemStack2 = inv.getItem(j);
+        for (int j = 0; j < container.getContainerSize(); j++) {
+            ItemStack itemStack2 = container.getItem(j);
             if (!itemStack2.isEmpty()) {
                 if (GUNPOWDER_INGREDIENT.test(itemStack2)) {
                     i++;
@@ -85,11 +83,8 @@ public class FireworkRocketRecipe extends CustomRecipe {
         return width * height >= 2;
     }
 
-    /**
-     * Get the result of this recipe, usually for display purposes (e.g. recipe book). If your recipe has more than one possible result (e.g. it's dynamic and depends on its inputs), then return an empty stack.
-     */
     @Override
-    public ItemStack getResultItem() {
+    public ItemStack getResultItem(RegistryAccess registryAccess) {
         return new ItemStack(Items.FIREWORK_ROCKET);
     }
 

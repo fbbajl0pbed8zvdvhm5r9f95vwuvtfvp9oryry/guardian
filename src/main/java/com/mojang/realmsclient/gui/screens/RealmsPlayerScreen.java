@@ -1,26 +1,20 @@
 package com.mojang.realmsclient.gui.screens;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.Ops;
 import com.mojang.realmsclient.dto.PlayerInfo;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.exception.RealmsServiceException;
-import com.mojang.realmsclient.util.RealmsTextureManager;
+import com.mojang.realmsclient.util.RealmsUtil;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
-import net.minecraft.client.gui.components.PlayerFaceRenderer;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsObjectSelectionList;
@@ -206,18 +200,10 @@ public class RealmsPlayerScreen extends RealmsScreen {
 
         drawCenteredString(poseStack, this.font, this.title, this.width / 2, 17, 16777215);
         int i = row(12) + 20;
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuilder();
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, OPTIONS_BACKGROUND);
+        RenderSystem.setShaderColor(0.25F, 0.25F, 0.25F, 1.0F);
+        blit(poseStack, 0, i, 0.0F, 0.0F, this.width, this.height - i, 32, 32);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        float f = 32.0F;
-        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(0.0, this.height, 0.0).uv(0.0F, (this.height - i) / 32.0F + 0.0F).color(64, 64, 64, 255).endVertex();
-        bufferBuilder.vertex(this.width, this.height, 0.0).uv(this.width / 32.0F, (this.height - i) / 32.0F + 0.0F).color(64, 64, 64, 255).endVertex();
-        bufferBuilder.vertex(this.width, i, 0.0).uv(this.width / 32.0F, 0.0F).color(64, 64, 64, 255).endVertex();
-        bufferBuilder.vertex(0.0, i, 0.0).uv(0.0F, 0.0F).color(64, 64, 64, 255).endVertex();
-        tesselator.end();
         if (this.serverData != null && this.serverData.players != null) {
             this.font
                 .draw(
@@ -242,7 +228,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
             int i = mouseX + 12;
             int j = mouseY - 12;
             int k = this.font.width(tooltip);
-            this.fillGradient(poseStack, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
+            fillGradient(poseStack, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
             this.font.drawShadow(poseStack, tooltip, i, j, 16777215);
         }
     }
@@ -250,7 +236,6 @@ public class RealmsPlayerScreen extends RealmsScreen {
     void drawRemoveIcon(PoseStack poseStack, int x, int y, int i, int j) {
         boolean bl = i >= x && i <= x + 9 && j >= y && j <= y + 9 && j < row(12) + 20 && j > row(1);
         RenderSystem.setShaderTexture(0, CROSS_ICON_LOCATION);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         float f = bl ? 7.0F : 0.0F;
         GuiComponent.blit(poseStack, x, y, 0.0F, f, 8, 7, 8, 14);
         if (bl) {
@@ -262,7 +247,6 @@ public class RealmsPlayerScreen extends RealmsScreen {
     void drawOpped(PoseStack poseStack, int x, int y, int i, int j) {
         boolean bl = i >= x && i <= x + 9 && j >= y && j <= y + 9 && j < row(12) + 20 && j > row(1);
         RenderSystem.setShaderTexture(0, OP_ICON_LOCATION);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         float f = bl ? 8.0F : 0.0F;
         GuiComponent.blit(poseStack, x, y, 0.0F, f, 8, 8, 8, 16);
         if (bl) {
@@ -274,7 +258,6 @@ public class RealmsPlayerScreen extends RealmsScreen {
     void drawNormal(PoseStack poseStack, int x, int y, int i, int j) {
         boolean bl = i >= x && i <= x + 9 && j >= y && j <= y + 9 && j < row(12) + 20 && j > row(1);
         RenderSystem.setShaderTexture(0, USER_ICON_LOCATION);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         float f = bl ? 8.0F : 0.0F;
         GuiComponent.blit(poseStack, x, y, 0.0F, f, 8, 8, 8, 16);
         if (bl) {
@@ -322,10 +305,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
             RealmsPlayerScreen.this.drawRemoveIcon(
                 poseStack, RealmsPlayerScreen.this.column1X + RealmsPlayerScreen.this.columnWidth - 22, top + 2, mouseX, mouseY
             );
-            RealmsTextureManager.withBoundFace(playerInfo.getUuid(), () -> {
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-                PlayerFaceRenderer.draw(poseStack, RealmsPlayerScreen.this.column1X + 2 + 2, top + 1, 8);
-            });
+            RealmsUtil.renderPlayerFace(poseStack, RealmsPlayerScreen.this.column1X + 2 + 2, top + 1, 8, playerInfo.getUuid());
         }
 
         @Override
@@ -350,11 +330,6 @@ public class RealmsPlayerScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean isFocused() {
-            return RealmsPlayerScreen.this.getFocused() == this;
-        }
-
-        @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             if (button == 0 && mouseX < this.getScrollbarPosition() && mouseY >= this.y0 && mouseY <= this.y1) {
                 int i = RealmsPlayerScreen.this.column1X;
@@ -363,7 +338,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
                 int l = k / this.itemHeight;
                 if (mouseX >= i && mouseX <= j && l >= 0 && k >= 0 && l < this.getItemCount()) {
                     this.selectItem(l);
-                    this.itemClicked(k, l, mouseX, mouseY, this.width);
+                    this.itemClicked(k, l, mouseX, mouseY, this.width, button);
                 }
 
                 return true;
@@ -373,18 +348,18 @@ public class RealmsPlayerScreen extends RealmsScreen {
         }
 
         @Override
-        public void itemClicked(int i, int j, double d, double e, int k) {
-            if (j >= 0
-                && j <= RealmsPlayerScreen.this.serverData.players.size()
+        public void itemClicked(int i, int index, double mouseX, double mouseY, int j, int button) {
+            if (index >= 0
+                && index <= RealmsPlayerScreen.this.serverData.players.size()
                 && RealmsPlayerScreen.this.hoveredUserAction != RealmsPlayerScreen.UserAction.NONE) {
                 if (RealmsPlayerScreen.this.hoveredUserAction == RealmsPlayerScreen.UserAction.TOGGLE_OP) {
-                    if (RealmsPlayerScreen.this.serverData.players.get(j).isOperator()) {
-                        RealmsPlayerScreen.this.deop(j);
+                    if (RealmsPlayerScreen.this.serverData.players.get(index).isOperator()) {
+                        RealmsPlayerScreen.this.deop(index);
                     } else {
-                        RealmsPlayerScreen.this.op(j);
+                        RealmsPlayerScreen.this.op(index);
                     }
                 } else if (RealmsPlayerScreen.this.hoveredUserAction == RealmsPlayerScreen.UserAction.REMOVE) {
-                    RealmsPlayerScreen.this.uninvite(j);
+                    RealmsPlayerScreen.this.uninvite(index);
                 }
             }
         }

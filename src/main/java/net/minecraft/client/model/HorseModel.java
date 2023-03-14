@@ -213,8 +213,8 @@ public class HorseModel<T extends AbstractHorse> extends AgeableListModel<T> {
 
     public void prepareMobModel(T entity, float limbSwing, float limbSwingAmount, float partialTick) {
         super.prepareMobModel(entity, limbSwing, limbSwingAmount, partialTick);
-        float f = Mth.rotlerp(entity.yBodyRotO, entity.yBodyRot, partialTick);
-        float g = Mth.rotlerp(entity.yHeadRotO, entity.yHeadRot, partialTick);
+        float f = Mth.rotLerp(partialTick, entity.yBodyRotO, entity.yBodyRot);
+        float g = Mth.rotLerp(partialTick, entity.yHeadRotO, entity.yHeadRot);
         float h = Mth.lerp(partialTick, entity.xRotO, entity.getXRot());
         float i = g - f;
         float j = h * (float) (Math.PI / 180.0);
@@ -227,7 +227,7 @@ public class HorseModel<T extends AbstractHorse> extends AgeableListModel<T> {
         }
 
         if (limbSwingAmount > 0.2F) {
-            j += Mth.cos(limbSwing * 0.4F) * 0.15F * limbSwingAmount;
+            j += Mth.cos(limbSwing * 0.8F) * 0.15F * limbSwingAmount;
         }
 
         float k = entity.getEatAnim(partialTick);

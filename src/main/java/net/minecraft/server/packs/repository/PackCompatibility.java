@@ -23,7 +23,7 @@ public enum PackCompatibility {
     }
 
     public static PackCompatibility forFormat(int version, PackType type) {
-        int i = type.getVersion(SharedConstants.getCurrentVersion());
+        int i = SharedConstants.getCurrentVersion().getPackVersion(type);
         if (version < i) {
             return TOO_OLD;
         } else {

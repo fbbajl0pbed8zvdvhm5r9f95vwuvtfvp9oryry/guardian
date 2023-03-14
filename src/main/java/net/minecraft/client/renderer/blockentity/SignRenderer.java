@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.blockentity;
 
 import com.google.common.collect.ImmutableMap;
-import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -25,6 +24,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -130,7 +130,16 @@ public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
             } else {
                 this.font
                     .drawInBatch(
-                        formattedCharSequence, g, o * blockEntity.getTextLineHeight() - j, k, false, poseStack.last().pose(), bufferSource, false, 0, l
+                        formattedCharSequence,
+                        g,
+                        o * blockEntity.getTextLineHeight() - j,
+                        k,
+                        false,
+                        poseStack.last().pose(),
+                        bufferSource,
+                        Font.DisplayMode.NORMAL,
+                        0,
+                        l
                     );
             }
         }
@@ -159,11 +168,15 @@ public class SignRenderer implements BlockEntityRenderer<SignBlockEntity> {
 
     static int getDarkColor(SignBlockEntity blockEntity) {
         int i = blockEntity.getColor().getTextColor();
+        if (i == DyeColor.BLACK.getTextColor() && blockEntity.hasGlowingText()) {
+            return -988212;
+        }
+
         double d = 0.4;
-        int j = (int)(NativeImage.getR(i) * 0.4);
-        int k = (int)(NativeImage.getG(i) * 0.4);
-        int l = (int)(NativeImage.getB(i) * 0.4);
-        return i == DyeColor.BLACK.getTextColor() && blockEntity.hasGlowingText() ? -988212 : NativeImage.combine(0, l, k, j);
+        int j = (int)(FastColor.ARGB32.red(i) * 0.4);
+        int k = (int)(FastColor.ARGB32.green(i) * 0.4);
+        int l = (int)(FastColor.ARGB32.blue(i) * 0.4);
+        return FastColor.ARGB32.color(0, j, k, l);
     }
 
     public static SignRenderer.SignModel createSignModel(EntityModelSet entityModelSet, WoodType woodType) {

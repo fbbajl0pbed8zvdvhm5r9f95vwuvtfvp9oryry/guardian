@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
@@ -734,7 +735,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
             double h = f == 0.0 ? e * (j / 6.0F) : g / f;
 
             for (int k = 1; k < 4; k++) {
-                if (!fox.level.getBlockState(new BlockPos(fox.getX() + h, fox.getY() + k, fox.getZ() + g)).canBeReplaced()) {
+                if (!fox.level.getBlockState(BlockPos.containing(fox.getX() + h, fox.getY() + k, fox.getZ() + g)).canBeReplaced()) {
                     return false;
                 }
             }
@@ -871,7 +872,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
             .selector(Fox.this.new FoxAlertableEntitiesSelector());
 
         protected boolean hasShelter() {
-            BlockPos blockPos = new BlockPos(Fox.this.getX(), Fox.this.getBoundingBox().maxY, Fox.this.getZ());
+            BlockPos blockPos = BlockPos.containing(Fox.this.getX(), Fox.this.getBoundingBox().maxY, Fox.this.getZ());
             return !Fox.this.level.canSeeSky(blockPos) && Fox.this.getWalkTargetValue(blockPos) >= 0.0F;
         }
 
@@ -998,7 +999,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         }
 
         private void pickGlowBerry(BlockState state) {
-            CaveVines.use(state, Fox.this.level, this.blockPos);
+            CaveVines.use(Fox.this, state, Fox.this.level, this.blockPos);
         }
 
         private void pickSweetBerries(BlockState state) {
@@ -1296,7 +1297,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
             if (!Fox.this.isFaceplanted()) {
                 Vec3 vec3 = Fox.this.getDeltaMovement();
                 if (vec3.y * vec3.y < 0.03F && Fox.this.getXRot() != 0.0F) {
-                    Fox.this.setXRot(Mth.rotlerp(Fox.this.getXRot(), 0.0F, 0.2F));
+                    Fox.this.setXRot(Mth.rotLerp(0.2F, Fox.this.getXRot(), 0.0F));
                 } else {
                     double d = vec3.horizontalDistance();
                     double e = Math.signum(-vec3.y) * Math.acos(d / vec3.length()) * 180.0F / (float)Math.PI;
@@ -1680,7 +1681,7 @@ public class Fox extends Animal implements VariantHolder<Fox.Type> {
         }
 
         public static Fox.Type byBiome(Holder<Biome> biome) {
-            return biome.value().getPrecipitation() == Biome.Precipitation.SNOW ? SNOW : RED;
+            return biome.is(BiomeTags.SPAWNS_SNOW_FOXES) ? SNOW : RED;
         }
     }
 }

@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -18,7 +17,6 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -173,14 +171,12 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
 
     void blitSlot(PoseStack poseStack, int x, int y, Item item) {
         this.blitSlotIcon(poseStack, x + 1, y + 1, 0, 0);
-        this.itemRenderer.renderGuiItem(item.getDefaultInstance(), x + 2, y + 2);
+        this.itemRenderer.renderGuiItem(poseStack, item.getDefaultInstance(), x + 2, y + 2);
     }
 
     void blitSlotIcon(PoseStack poseStack, int x, int y, int uOffset, int vOffset) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, STATS_ICON_LOCATION);
-        blit(poseStack, x, y, this.getBlitOffset(), uOffset, vOffset, 18, 18, 128, 128);
+        blit(poseStack, x, y, 0, uOffset, vOffset, 18, 18, 128, 128);
     }
 
     @Environment(EnvType.CLIENT)
@@ -232,7 +228,9 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
 
             @Override
             public Component getNarration() {
-                return Component.translatable("narrator.select", Component.empty().append(this.statDisplay).append(" ").append(this.getValueText()));
+                return Component.translatable(
+                    "narrator.select", Component.empty().append(this.statDisplay).append(CommonComponents.SPACE).append(this.getValueText())
+                );
             }
         }
     }
@@ -292,24 +290,24 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
         }
 
         @Override
-        protected void renderHeader(PoseStack poseStack, int x, int y, Tesselator tesselator) {
+        protected void renderHeader(PoseStack posStack, int x, int y) {
             if (!this.minecraft.mouseHandler.isLeftPressed()) {
                 this.headerPressed = -1;
             }
 
             for (int i = 0; i < this.iconOffsets.length; i++) {
-                StatsScreen.this.blitSlotIcon(poseStack, x + StatsScreen.this.getColumnX(i) - 18, y + 1, 0, this.headerPressed == i ? 0 : 18);
+                StatsScreen.this.blitSlotIcon(posStack, x + StatsScreen.this.getColumnX(i) - 18, y + 1, 0, this.headerPressed == i ? 0 : 18);
             }
 
             if (this.sortColumn != null) {
                 int j = StatsScreen.this.getColumnX(this.getColumnIndex(this.sortColumn)) - 36;
                 int k = this.sortOrder == 1 ? 2 : 1;
-                StatsScreen.this.blitSlotIcon(poseStack, x + j, y + 1, 18 * k, 0);
+                StatsScreen.this.blitSlotIcon(posStack, x + j, y + 1, 18 * k, 0);
             }
 
             for (int l = 0; l < this.iconOffsets.length; l++) {
                 int m = this.headerPressed == l ? 1 : 0;
-                StatsScreen.this.blitSlotIcon(poseStack, x + StatsScreen.this.getColumnX(l) - 18 + m, y + 1 + m, 18 * this.iconOffsets[l], 18);
+                StatsScreen.this.blitSlotIcon(posStack, x + StatsScreen.this.getColumnX(l) - 18 + m, y + 1 + m, 18 * this.iconOffsets[l], 18);
             }
         }
 
@@ -394,7 +392,7 @@ public class StatsScreen extends Screen implements StatsUpdateListener {
                 int i = mouseX + 12;
                 int j = mouseY - 12;
                 int k = StatsScreen.this.font.width(component);
-                this.fillGradient(poseStack, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
+                fillGradient(poseStack, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
                 poseStack.pushPose();
                 poseStack.translate(0.0F, 0.0F, 400.0F);
                 StatsScreen.this.font.drawShadow(poseStack, component, i, j, -1);

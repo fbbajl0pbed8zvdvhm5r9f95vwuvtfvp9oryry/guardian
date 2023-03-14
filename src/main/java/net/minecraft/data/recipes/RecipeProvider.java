@@ -153,10 +153,31 @@ public abstract class RecipeProvider implements DataProvider {
         }
     }
 
+    @Deprecated
+    protected static void legacyNetheriteSmithing(Consumer<FinishedRecipe> finishedRecipeConsumer, Item ingredientItem, RecipeCategory category, Item reultItem) {
+        LegacyUpgradeRecipeBuilder.smithing(Ingredient.of(ingredientItem), Ingredient.of(Items.NETHERITE_INGOT), category, reultItem)
+            .unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT))
+            .save(finishedRecipeConsumer, getItemName(reultItem) + "_smithing");
+    }
+
     protected static void netheriteSmithing(Consumer<FinishedRecipe> finishedRecipeConsumer, Item ingredientItem, RecipeCategory category, Item resultItem) {
-        UpgradeRecipeBuilder.smithing(Ingredient.of(ingredientItem), Ingredient.of(Items.NETHERITE_INGOT), category, resultItem)
+        SmithingTransformRecipeBuilder.smithing(
+                Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
+                Ingredient.of(ingredientItem),
+                Ingredient.of(Items.NETHERITE_INGOT),
+                category,
+                resultItem
+            )
             .unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT))
             .save(finishedRecipeConsumer, getItemName(resultItem) + "_smithing");
+    }
+
+    protected static void trimSmithing(Consumer<FinishedRecipe> finishedRecipeConsumer, Item template) {
+        SmithingTrimRecipeBuilder.smithingTrim(
+                Ingredient.of(template), Ingredient.of(ItemTags.TRIMMABLE_ARMOR), Ingredient.of(ItemTags.TRIM_MATERIALS), RecipeCategory.MISC
+            )
+            .unlocks("has_smithing_trim_template", has(template))
+            .save(finishedRecipeConsumer, getItemName(template) + "_smithing_trim");
     }
 
     protected static void twoByTwoPacker(Consumer<FinishedRecipe> finishedRecipeConsumer, RecipeCategory category, ItemLike packed, ItemLike unpacked) {
@@ -540,6 +561,30 @@ public abstract class RecipeProvider implements DataProvider {
             .group(packedGroup)
             .unlockedBy(getHasName(unpacked), has(unpacked))
             .save(finishedRecipeConsumer, new ResourceLocation(packedName));
+    }
+
+    protected static void copySmithingTemplate(Consumer<FinishedRecipe> finishedRecipeConsumer, ItemLike result, TagKey<Item> baseItem) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, result, 2)
+            .define('#', Items.DIAMOND)
+            .define('C', baseItem)
+            .define('S', result)
+            .pattern("#S#")
+            .pattern("#C#")
+            .pattern("###")
+            .unlockedBy(getHasName(result), has(result))
+            .save(finishedRecipeConsumer);
+    }
+
+    protected static void copySmithingTemplate(Consumer<FinishedRecipe> finishedRecipeConsumer, ItemLike result, ItemLike baseItem) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, result, 2)
+            .define('#', Items.DIAMOND)
+            .define('C', baseItem)
+            .define('S', result)
+            .pattern("#S#")
+            .pattern("#C#")
+            .pattern("###")
+            .unlockedBy(getHasName(result), has(result))
+            .save(finishedRecipeConsumer);
     }
 
     protected static void cookRecipes(

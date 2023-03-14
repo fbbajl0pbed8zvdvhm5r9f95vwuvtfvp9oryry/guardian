@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
@@ -21,10 +22,12 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.Entity;
 
 public class TranslatableContents implements ComponentContents {
-    private static final Object[] NO_ARGS = new Object[0];
+    public static final Object[] NO_ARGS = new Object[0];
     private static final FormattedText TEXT_PERCENT = FormattedText.of("%");
     private static final FormattedText TEXT_NULL = FormattedText.of("null");
     private final String key;
+    @Nullable
+    private final String fallback;
     private final Object[] args;
     @Nullable
     private Language decomposedWith;
@@ -34,13 +37,9 @@ public class TranslatableContents implements ComponentContents {
     private List<FormattedText> decomposedParts = ImmutableList.of();
     private static final Pattern FORMAT_PATTERN = Pattern.compile("%(?:(\\d+)\\$)?([A-Za-z%]|$)");
 
-    public TranslatableContents(String key) {
+    public TranslatableContents(String key, @Nullable String fallback, Object[] args) {
         this.key = key;
-        this.args = NO_ARGS;
-    }
-
-    public TranslatableContents(String key, Object... args) {
-        this.key = key;
+        this.fallback = fallback;
         this.args = args;
     }
 
@@ -51,7 +50,7 @@ public class TranslatableContents implements ComponentContents {
         Language language = Language.getInstance();
         if (language != this.decomposedWith) {
             this.decomposedWith = language;
-            String string = language.getOrDefault(this.key);
+            String string = this.fallback != null ? language.getOrDefault(this.key, this.fallback) : language.getOrDefault(this.key);
 
             try {
                 Builder<FormattedText> builder = ImmutableList.builder();
@@ -113,17 +112,15 @@ public class TranslatableContents implements ComponentContents {
     }
 
     private FormattedText getArgument(int index) {
-        if (index < 0) {
-            throw new TranslatableFormatException(this, index);
-        } else if (index >= this.args.length) {
-            return Component.EMPTY;
-        } else {
+        if (index >= 0 && index < this.args.length) {
             Object object = this.args[index];
             if (object instanceof Component) {
                 return (Component)object;
             } else {
                 return object == null ? TEXT_NULL : FormattedText.of(object.toString());
             }
+        } else {
+            throw new TranslatableFormatException(this, index);
         }
     }
 
@@ -168,7 +165,7 @@ public class TranslatableContents implements ComponentContents {
             }
         }
 
-        return MutableComponent.create(new TranslatableContents(this.key, objects));
+        return MutableComponent.create(new TranslatableContents(this.key, this.fallback, objects));
     }
 
     @Override
@@ -176,23 +173,36 @@ public class TranslatableContents implements ComponentContents {
         return this == other
             ? true
             : other instanceof TranslatableContents translatableContents
-                && this.key.equals(translatableContents.key)
+                && Objects.equals(this.key, translatableContents.key)
+                && Objects.equals(this.fallback, translatableContents.fallback)
                 && Arrays.equals(this.args, translatableContents.args);
     }
 
     @Override
     public int hashCode() {
-        int i = this.key.hashCode();
+        int i = Objects.hashCode(this.key);
+        i = 31 * i + Objects.hashCode(this.fallback);
         return 31 * i + Arrays.hashCode(this.args);
     }
 
     @Override
     public String toString() {
-        return "translation{key='" + this.key + "', args=" + Arrays.toString(this.args) + "}";
+        return "translation{key='"
+            + this.key
+            + "'"
+            + (this.fallback != null ? ", fallback='" + this.fallback + "'" : "")
+            + ", args="
+            + Arrays.toString(this.args)
+            + "}";
     }
 
     public String getKey() {
         return this.key;
+    }
+
+    @Nullable
+    public String getFallback() {
+        return this.fallback;
     }
 
     public Object[] getArgs() {

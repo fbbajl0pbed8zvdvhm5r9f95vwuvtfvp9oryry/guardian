@@ -16,6 +16,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -89,7 +90,7 @@ public class ArmorStand extends LivingEntity {
 
     public ArmorStand(EntityType<? extends ArmorStand> entityType, Level level) {
         super(entityType, level);
-        this.maxUpStep = 0.0F;
+        this.setMaxUpStep(0.0F);
     }
 
     public ArmorStand(Level level, double x, double y, double z) {
@@ -419,7 +420,7 @@ public class ArmorStand extends LivingEntity {
             return false;
         }
 
-        if (DamageSource.OUT_OF_WORLD.equals(source)) {
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             this.kill();
             return false;
         }
@@ -428,13 +429,13 @@ public class ArmorStand extends LivingEntity {
             return false;
         }
 
-        if (source.isExplosion()) {
+        if (source.is(DamageTypeTags.IS_EXPLOSION)) {
             this.brokenByAnything(source);
             this.kill();
             return false;
         }
 
-        if (DamageSource.IN_FIRE.equals(source)) {
+        if (source.is(DamageTypeTags.IGNITES_ARMOR_STANDS)) {
             if (this.isOnFire()) {
                 this.causeDamage(source, 0.15F);
             } else {
@@ -442,42 +443,38 @@ public class ArmorStand extends LivingEntity {
             }
 
             return false;
+        } else if (source.is(DamageTypeTags.BURNS_ARMOR_STANDS) && this.getHealth() > 0.5F) {
+            this.causeDamage(source, 4.0F);
+            return false;
         } else {
-            if (DamageSource.ON_FIRE.equals(source) && this.getHealth() > 0.5F) {
-                this.causeDamage(source, 4.0F);
-                return false;
-            }
-
             boolean bl = source.getDirectEntity() instanceof AbstractArrow;
             boolean bl2 = bl && ((AbstractArrow)source.getDirectEntity()).getPierceLevel() > 0;
             boolean bl3 = "player".equals(source.getMsgId());
             if (!bl3 && !bl) {
                 return false;
-            }
-
-            if (source.getEntity() instanceof Player && !((Player)source.getEntity()).getAbilities().mayBuild) {
+            } else if (source.getEntity() instanceof Player player && !player.getAbilities().mayBuild) {
                 return false;
-            }
-
-            if (source.isCreativePlayer()) {
-                this.playBrokenSound();
-                this.showBreakingParticles();
-                this.kill();
-                return bl2;
-            }
-
-            long l = this.level.getGameTime();
-            if (l - this.lastHit > 5L && !bl) {
-                this.level.broadcastEntityEvent(this, (byte)32);
-                this.gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity());
-                this.lastHit = l;
             } else {
-                this.brokenByPlayer(source);
-                this.showBreakingParticles();
-                this.kill();
-            }
+                if (source.isCreativePlayer()) {
+                    this.playBrokenSound();
+                    this.showBreakingParticles();
+                    this.kill();
+                    return bl2;
+                }
 
-            return true;
+                long l = this.level.getGameTime();
+                if (l - this.lastHit > 5L && !bl) {
+                    this.level.broadcastEntityEvent(this, (byte)32);
+                    this.gameEvent(GameEvent.ENTITY_DAMAGE, source.getEntity());
+                    this.lastHit = l;
+                } else {
+                    this.brokenByPlayer(source);
+                    this.showBreakingParticles();
+                    this.kill();
+                }
+
+                return true;
+            }
         }
     }
 
@@ -540,7 +537,12 @@ public class ArmorStand extends LivingEntity {
     }
 
     private void brokenByPlayer(DamageSource damageSource) {
-        Block.popResource(this.level, this.blockPosition(), new ItemStack(Items.ARMOR_STAND));
+        ItemStack itemStack = new ItemStack(Items.ARMOR_STAND);
+        if (this.hasCustomName()) {
+            itemStack.setHoverName(this.getCustomName());
+        }
+
+        Block.popResource(this.level, this.blockPosition(), itemStack);
         this.brokenByAnything(damageSource);
     }
 
@@ -700,7 +702,7 @@ public class ArmorStand extends LivingEntity {
         return (this.entityData.get(DATA_CLIENT_FLAGS) & 1) != 0;
     }
 
-    private void setShowArms(boolean showArms) {
+    public void setShowArms(boolean showArms) {
         this.entityData.set(DATA_CLIENT_FLAGS, this.setBit(this.entityData.get(DATA_CLIENT_FLAGS), 4, showArms));
     }
 
@@ -708,7 +710,7 @@ public class ArmorStand extends LivingEntity {
         return (this.entityData.get(DATA_CLIENT_FLAGS) & 4) != 0;
     }
 
-    private void setNoBasePlate(boolean noBasePlate) {
+    public void setNoBasePlate(boolean noBasePlate) {
         this.entityData.set(DATA_CLIENT_FLAGS, this.setBit(this.entityData.get(DATA_CLIENT_FLAGS), 8, noBasePlate));
     }
 
@@ -879,7 +881,9 @@ public class ArmorStand extends LivingEntity {
             BlockPos blockPos = this.blockPosition();
             int i = Integer.MIN_VALUE;
 
-            for (BlockPos blockPos2 : BlockPos.betweenClosed(new BlockPos(aABB.minX, aABB.minY, aABB.minZ), new BlockPos(aABB.maxX, aABB.maxY, aABB.maxZ))) {
+            for (BlockPos blockPos2 : BlockPos.betweenClosed(
+                BlockPos.containing(aABB.minX, aABB.minY, aABB.minZ), BlockPos.containing(aABB.maxX, aABB.maxY, aABB.maxZ)
+            )) {
                 int j = Math.max(this.level.getBrightness(LightLayer.BLOCK, blockPos2), this.level.getBrightness(LightLayer.SKY, blockPos2));
                 if (j == 15) {
                     return Vec3.atCenterOf(blockPos2);

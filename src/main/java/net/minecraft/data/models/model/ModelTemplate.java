@@ -44,24 +44,39 @@ public class ModelTemplate {
     public ResourceLocation create(
         ResourceLocation modelLocation, TextureMapping textureMapping, BiConsumer<ResourceLocation, Supplier<JsonElement>> modelOutput
     ) {
-        Map<TextureSlot, ResourceLocation> map = this.createMap(textureMapping);
-        modelOutput.accept(modelLocation, () -> {
-            JsonObject jsonObject = new JsonObject();
-            this.model.ifPresent(resourceLocation -> jsonObject.addProperty("parent", resourceLocation.toString()));
-            if (!map.isEmpty()) {
-                JsonObject jsonObject2 = new JsonObject();
-                map.forEach((textureSlot, resourceLocation) -> jsonObject2.addProperty(textureSlot.getId(), resourceLocation.toString()));
-                jsonObject.add("textures", jsonObject2);
-            }
+        return this.create(modelLocation, textureMapping, modelOutput, this::createBaseTemplate);
+    }
 
-            return jsonObject;
-        });
+    public ResourceLocation create(
+        ResourceLocation modelLocation,
+        TextureMapping textureMapping,
+        BiConsumer<ResourceLocation, Supplier<JsonElement>> modelOutput,
+        ModelTemplate.JsonFactory factory
+    ) {
+        Map<TextureSlot, ResourceLocation> map = this.createMap(textureMapping);
+        modelOutput.accept(modelLocation, () -> factory.create(modelLocation, map));
         return modelLocation;
+    }
+
+    public JsonObject createBaseTemplate(ResourceLocation modelLocation, Map<TextureSlot, ResourceLocation> map) {
+        JsonObject jsonObject = new JsonObject();
+        this.model.ifPresent(resourceLocation -> jsonObject.addProperty("parent", resourceLocation.toString()));
+        if (!map.isEmpty()) {
+            JsonObject jsonObject2 = new JsonObject();
+            map.forEach((textureSlot, resourceLocation) -> jsonObject2.addProperty(textureSlot.getId(), resourceLocation.toString()));
+            jsonObject.add("textures", jsonObject2);
+        }
+
+        return jsonObject;
     }
 
     private Map<TextureSlot, ResourceLocation> createMap(TextureMapping textureMapping) {
         return Streams.concat(this.requiredSlots.stream(), textureMapping.getForced())
             .collect(ImmutableMap.toImmutableMap(Function.identity(), textureMapping::get));
+    }
+
+    public interface JsonFactory {
+        JsonObject create(ResourceLocation resourceLocation, Map<TextureSlot, ResourceLocation> map);
     }
 }
 

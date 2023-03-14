@@ -8,6 +8,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import org.joml.Vector3f;
 
 public class Vec3 implements Position {
@@ -30,31 +31,35 @@ public class Vec3 implements Position {
     }
 
     /**
-     * Copies the coordinates of an Int vector and centers them.
-     */
-    public static Vec3 atCenterOf(Vec3i toCopy) {
-        return new Vec3(toCopy.getX() + 0.5, toCopy.getY() + 0.5, toCopy.getZ() + 0.5);
-    }
-
-    /**
      * Copies the coordinates of an int vector exactly.
      */
     public static Vec3 atLowerCornerOf(Vec3i toCopy) {
         return new Vec3(toCopy.getX(), toCopy.getY(), toCopy.getZ());
     }
 
+    public static Vec3 atLowerCornerWithOffset(Vec3i toCopy, double offsetX, double offsetY, double offsetZ) {
+        return new Vec3(toCopy.getX() + offsetX, toCopy.getY() + offsetY, toCopy.getZ() + offsetZ);
+    }
+
+    /**
+     * Copies the coordinates of an Int vector and centers them.
+     */
+    public static Vec3 atCenterOf(Vec3i toCopy) {
+        return atLowerCornerWithOffset(toCopy, 0.5, 0.5, 0.5);
+    }
+
     /**
      * Copies the coordinates of an int vector and centers them horizontally (x and z)
      */
     public static Vec3 atBottomCenterOf(Vec3i toCopy) {
-        return new Vec3(toCopy.getX() + 0.5, toCopy.getY(), toCopy.getZ() + 0.5);
+        return atLowerCornerWithOffset(toCopy, 0.5, 0.0, 0.5);
     }
 
     /**
      * Copies the coordinates of an int vector and centers them horizontally and applies a vertical offset.
      */
     public static Vec3 upFromBottomCenterOf(Vec3i toCopy, double verticalOffset) {
-        return new Vec3(toCopy.getX() + 0.5, toCopy.getY() + verticalOffset, toCopy.getZ() + 0.5);
+        return atLowerCornerWithOffset(toCopy, 0.5, verticalOffset, 0.5);
     }
 
     public Vec3(double x, double y, double z) {
@@ -160,6 +165,10 @@ public class Vec3 implements Position {
 
     public Vec3 multiply(double factorX, double factorY, double factorZ) {
         return new Vec3(this.x * factorX, this.y * factorY, this.z * factorZ);
+    }
+
+    public Vec3 offsetRandom(RandomSource random, float factor) {
+        return this.add((random.nextFloat() - 0.5F) * factor, (random.nextFloat() - 0.5F) * factor, (random.nextFloat() - 0.5F) * factor);
     }
 
     /**

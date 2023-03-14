@@ -26,6 +26,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.toasts.SystemToast;
@@ -52,7 +53,6 @@ public class PackSelectionScreen extends Screen {
     private static final int RELOAD_COOLDOWN = 20;
     private static final ResourceLocation DEFAULT_ICON = new ResourceLocation("textures/misc/unknown_pack.png");
     private final PackSelectionModel model;
-    private final Screen lastScreen;
     @Nullable
     private PackSelectionScreen.Watcher watcher;
     private long ticksToReload;
@@ -62,9 +62,8 @@ public class PackSelectionScreen extends Screen {
     private Button doneButton;
     private final Map<String, ResourceLocation> packIcons = Maps.newHashMap();
 
-    public PackSelectionScreen(Screen lastScreen, PackRepository repository, Consumer<PackRepository> output, Path packDir, Component title) {
+    public PackSelectionScreen(PackRepository repository, Consumer<PackRepository> output, Path packDir, Component title) {
         super(title);
-        this.lastScreen = lastScreen;
         this.model = new PackSelectionModel(this::populateLists, this::getPackIcon, repository, output);
         this.packDir = packDir;
         this.watcher = PackSelectionScreen.Watcher.create(packDir);
@@ -73,7 +72,6 @@ public class PackSelectionScreen extends Screen {
     @Override
     public void onClose() {
         this.model.commit();
-        this.minecraft.setScreen(this.lastScreen);
         this.closeWatcher();
     }
 
@@ -133,8 +131,26 @@ public class PackSelectionScreen extends Screen {
 
     private void updateList(TransferableSelectionList selection, Stream<PackSelectionModel.Entry> models) {
         selection.children().clear();
+        TransferableSelectionList.PackEntry packEntry = selection.getSelected();
+        String string = packEntry == null ? "" : packEntry.getPackId();
         selection.setSelected(null);
-        models.forEach(model -> selection.children().add(new TransferableSelectionList.PackEntry(this.minecraft, selection, this, model)));
+        models.forEach(entry -> {
+            TransferableSelectionList.PackEntry packEntryx = new TransferableSelectionList.PackEntry(this.minecraft, selection, entry);
+            selection.children().add(packEntryx);
+            if (entry.getId().equals(string)) {
+                selection.setSelected(packEntryx);
+            }
+        });
+    }
+
+    public void updateFocus(TransferableSelectionList selection) {
+        TransferableSelectionList transferableSelectionList = this.selectedPackList == selection ? this.availablePackList : this.selectedPackList;
+        this.changeFocus(ComponentPath.path(transferableSelectionList.getFirstElement(), transferableSelectionList, this));
+    }
+
+    public void clearSelected() {
+        this.selectedPackList.setSelected(null);
+        this.availablePackList.setSelected(null);
     }
 
     private void reload() {
@@ -146,7 +162,7 @@ public class PackSelectionScreen extends Screen {
 
     @Override
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderDirtBackground(0);
+        this.renderDirtBackground(poseStack);
         this.availablePackList.render(poseStack, mouseX, mouseY, partialTick);
         this.selectedPackList.render(poseStack, mouseX, mouseY, partialTick);
         drawCenteredString(poseStack, this.font, this.title, this.width / 2, 8, 16777215);

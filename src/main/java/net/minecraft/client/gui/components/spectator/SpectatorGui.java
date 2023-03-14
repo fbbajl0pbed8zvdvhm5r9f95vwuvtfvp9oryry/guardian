@@ -52,25 +52,26 @@ public class SpectatorGui extends GuiComponent implements SpectatorMenuListener 
                 this.menu.exit();
             } else {
                 int i = this.minecraft.getWindow().getGuiScaledWidth() / 2;
-                int j = this.getBlitOffset();
-                this.setBlitOffset(-90);
-                int k = Mth.floor(this.minecraft.getWindow().getGuiScaledHeight() - 22.0F * f);
+                poseStack.pushPose();
+                poseStack.translate(0.0F, 0.0F, -90.0F);
+                int j = Mth.floor(this.minecraft.getWindow().getGuiScaledHeight() - 22.0F * f);
                 SpectatorPage spectatorPage = this.menu.getCurrentPage();
-                this.renderPage(poseStack, f, i, k, spectatorPage);
-                this.setBlitOffset(j);
+                this.renderPage(poseStack, f, i, j, spectatorPage);
+                poseStack.popPose();
             }
         }
     }
 
     protected void renderPage(PoseStack poseStack, float alpha, int x, int y, SpectatorPage spectatorPage) {
         RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
         RenderSystem.setShaderTexture(0, WIDGETS_LOCATION);
-        this.blit(poseStack, x - 91, y, 0, 0, 182, 22);
+        blit(poseStack, x - 91, y, 0, 0, 182, 22);
         if (spectatorPage.getSelectedSlot() >= 0) {
-            this.blit(poseStack, x - 91 - 1 + spectatorPage.getSelectedSlot() * 20, y - 1, 0, 22, 24, 22);
+            blit(poseStack, x - 91 - 1 + spectatorPage.getSelectedSlot() * 20, y - 1, 0, 22, 24, 22);
         }
+
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
         for (int i = 0; i < 9; i++) {
             this.renderSlot(poseStack, i, this.minecraft.getWindow().getGuiScaledWidth() / 2 - 90 + i * 20 + 2, y + 3, alpha, spectatorPage.getItem(i));
@@ -88,6 +89,7 @@ public class SpectatorGui extends GuiComponent implements SpectatorMenuListener 
             float f = spectatorMenuItem.isEnabled() ? 1.0F : 0.25F;
             RenderSystem.setShaderColor(f, f, f, alpha);
             spectatorMenuItem.renderIcon(poseStack, f, i);
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             poseStack.popPose();
             if (i > 3 && spectatorMenuItem.isEnabled()) {
                 Component component = this.minecraft.options.keyHotbarSlots[slot].getTranslatedKeyMessage();
@@ -104,10 +106,7 @@ public class SpectatorGui extends GuiComponent implements SpectatorMenuListener 
             if (component != null) {
                 int j = (this.minecraft.getWindow().getGuiScaledWidth() - this.minecraft.font.width(component)) / 2;
                 int k = this.minecraft.getWindow().getGuiScaledHeight() - 35;
-                RenderSystem.enableBlend();
-                RenderSystem.defaultBlendFunc();
                 this.minecraft.font.drawShadow(poseStack, component, j, k, 16777215 + (i << 24));
-                RenderSystem.disableBlend();
             }
         }
     }

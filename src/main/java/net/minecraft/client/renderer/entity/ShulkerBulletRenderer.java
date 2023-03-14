@@ -32,7 +32,7 @@ public class ShulkerBulletRenderer extends EntityRenderer<ShulkerBullet> {
 
     public void render(ShulkerBullet entity, float entityYaw, float partialTicks, PoseStack matrixStack, MultiBufferSource buffer, int packedLight) {
         matrixStack.pushPose();
-        float f = Mth.rotlerp(entity.yRotO, entity.getYRot(), partialTicks);
+        float f = Mth.rotLerp(partialTicks, entity.yRotO, entity.getYRot());
         float g = Mth.lerp(partialTicks, entity.xRotO, entity.getXRot());
         float h = entity.tickCount + partialTicks;
         matrixStack.translate(0.0F, 0.15F, 0.0F);

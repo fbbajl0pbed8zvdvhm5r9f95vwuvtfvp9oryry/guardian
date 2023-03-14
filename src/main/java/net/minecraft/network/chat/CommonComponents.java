@@ -12,12 +12,19 @@ public class CommonComponents {
     public static final Component GUI_YES = Component.translatable("gui.yes");
     public static final Component GUI_NO = Component.translatable("gui.no");
     public static final Component GUI_PROCEED = Component.translatable("gui.proceed");
+    public static final Component GUI_CONTINUE = Component.translatable("gui.continue");
     public static final Component GUI_BACK = Component.translatable("gui.back");
+    public static final Component GUI_TO_TITLE = Component.translatable("gui.toTitle");
     public static final Component GUI_ACKNOWLEDGE = Component.translatable("gui.acknowledge");
     public static final Component CONNECT_FAILED = Component.translatable("connect.failed");
     public static final Component NEW_LINE = Component.literal("\n");
     public static final Component NARRATION_SEPARATOR = Component.literal(". ");
     public static final Component ELLIPSIS = Component.literal("...");
+    public static final Component SPACE = space();
+
+    public static MutableComponent space() {
+        return Component.literal(" ");
+    }
 
     public static MutableComponent days(long days) {
         return Component.translatable("gui.days", days);
@@ -43,8 +50,17 @@ public class CommonComponents {
         return Component.translatable("options.generic_value", caption, valueMessage);
     }
 
-    public static MutableComponent joinForNarration(Component firstComponent, Component secondComponent) {
-        return Component.empty().append(firstComponent).append(NARRATION_SEPARATOR).append(secondComponent);
+    public static MutableComponent joinForNarration(Component... components) {
+        MutableComponent mutableComponent = Component.empty();
+
+        for (int i = 0; i < components.length; i++) {
+            mutableComponent.append(components[i]);
+            if (i != components.length - 1) {
+                mutableComponent.append(NARRATION_SEPARATOR);
+            }
+        }
+
+        return mutableComponent;
     }
 
     public static Component joinLines(Component... lines) {

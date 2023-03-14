@@ -10,11 +10,13 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
@@ -319,6 +321,10 @@ public class Guardian extends Monster {
         return (this.clientSideAttackTime + partialTick) / this.getAttackDuration();
     }
 
+    public float getClientSideAttackTime() {
+        return this.clientSideAttackTime;
+    }
+
     @Override
     public boolean checkSpawnObstruction(LevelReader level) {
         return level.isUnobstructed(this);
@@ -338,11 +344,15 @@ public class Guardian extends Monster {
      */
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (!this.isMoving() && !source.isMagic() && source.getDirectEntity() instanceof LivingEntity) {
-            LivingEntity livingEntity = (LivingEntity)source.getDirectEntity();
-            if (!source.isExplosion()) {
-                livingEntity.hurt(DamageSource.thorns(this), 2.0F);
-            }
+        if (this.level.isClientSide) {
+            return false;
+        }
+
+        if (!this.isMoving()
+            && !source.is(DamageTypeTags.AVOIDS_GUARDIAN_THORNS)
+            && !source.is(DamageTypes.THORNS)
+            && source.getDirectEntity() instanceof LivingEntity livingEntity) {
+            livingEntity.hurt(this.damageSources().thorns(this), 2.0F);
         }
 
         if (this.randomStrollGoal != null) {
@@ -362,7 +372,7 @@ public class Guardian extends Monster {
 
     @Override
     public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWater()) {
+        if (this.isControlledByLocalInstance() && this.isInWater()) {
             this.moveRelative(0.1F, travelVector);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
@@ -461,8 +471,10 @@ public class Guardian extends Monster {
                             f += 2.0F;
                         }
 
-                        livingEntity.hurt(DamageSource.indirectMagic(this.guardian, this.guardian), f);
-                        livingEntity.hurt(DamageSource.mobAttack(this.guardian), (float)this.guardian.getAttributeValue(Attributes.ATTACK_DAMAGE));
+                        livingEntity.hurt(this.guardian.damageSources().indirectMagic(this.guardian, this.guardian), f);
+                        livingEntity.hurt(
+                            this.guardian.damageSources().mobAttack(this.guardian), (float)this.guardian.getAttributeValue(Attributes.ATTACK_DAMAGE)
+                        );
                         this.guardian.setTarget(null);
                     }
 

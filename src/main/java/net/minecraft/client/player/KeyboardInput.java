@@ -21,7 +21,7 @@ public class KeyboardInput extends Input {
     }
 
     @Override
-    public void tick(boolean bl, float f) {
+    public void tick(boolean isSneaking, float sneakingSpeedMultiplier) {
         this.up = this.options.keyUp.isDown();
         this.down = this.options.keyDown.isDown();
         this.left = this.options.keyLeft.isDown();
@@ -30,9 +30,9 @@ public class KeyboardInput extends Input {
         this.leftImpulse = calculateImpulse(this.left, this.right);
         this.jumping = this.options.keyJump.isDown();
         this.shiftKeyDown = this.options.keyShift.isDown();
-        if (bl) {
-            this.leftImpulse *= f;
-            this.forwardImpulse *= f;
+        if (isSneaking) {
+            this.leftImpulse *= sneakingSpeedMultiplier;
+            this.forwardImpulse *= sneakingSpeedMultiplier;
         }
     }
 }

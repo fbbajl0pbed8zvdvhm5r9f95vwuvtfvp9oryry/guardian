@@ -17,7 +17,7 @@ public class EndBiomes {
         MobSpawnSettings.Builder builder = new MobSpawnSettings.Builder();
         BiomeDefaultFeatures.endSpawns(builder);
         return new Biome.BiomeBuilder()
-            .precipitation(Biome.Precipitation.NONE)
+            .hasPrecipitation(false)
             .temperature(0.5F)
             .downfall(0.5F)
             .specialEffects(

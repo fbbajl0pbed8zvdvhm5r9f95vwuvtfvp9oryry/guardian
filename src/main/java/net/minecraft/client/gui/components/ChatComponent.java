@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.components;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
@@ -11,7 +10,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
+import net.minecraft.Optionull;
 import net.minecraft.client.GuiMessage;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
@@ -112,10 +111,8 @@ public class ChatComponent extends GuiComponent {
                                     }
                                 }
 
-                                RenderSystem.enableBlend();
                                 poseStack.translate(0.0F, 0.0F, 50.0F);
                                 this.minecraft.font.drawShadow(poseStack, line.content(), 0.0F, y, 16777215 + (u << 24));
-                                RenderSystem.disableBlend();
                                 poseStack.popPose();
                             }
                         }
@@ -129,11 +126,9 @@ public class ChatComponent extends GuiComponent {
                     poseStack.pushPose();
                     poseStack.translate(0.0F, m, 50.0F);
                     fill(poseStack, -2, 0, k + 4, 9, eb << 24);
-                    RenderSystem.enableBlend();
                     poseStack.translate(0.0F, 0.0F, 50.0F);
                     this.minecraft.font.drawShadow(poseStack, Component.translatable("chat.queue", cb), 0.0F, 1.0F, 16777215 + (db << 24));
                     poseStack.popPose();
-                    RenderSystem.disableBlend();
                 }
 
                 if (bl) {
@@ -203,7 +198,7 @@ public class ChatComponent extends GuiComponent {
 
     private void logChatMessage(Component chatComponent, @Nullable GuiMessageTag tag) {
         String string = chatComponent.getString().replaceAll("\r", "\\\\r").replaceAll("\n", "\\\\n");
-        String string2 = Util.mapNullable(tag, GuiMessageTag::logTag);
+        String string2 = Optionull.map(tag, GuiMessageTag::logTag);
         if (string2 != null) {
             LOGGER.info("[{}] [CHAT] {}", string2, string);
         } else {

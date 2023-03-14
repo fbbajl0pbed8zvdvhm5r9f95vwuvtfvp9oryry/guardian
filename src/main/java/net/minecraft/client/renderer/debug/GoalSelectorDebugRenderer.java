@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.debug;
 
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import java.util.Map;
@@ -36,26 +35,21 @@ public class GoalSelectorDebugRenderer implements DebugRenderer.SimpleDebugRende
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
         Camera camera = this.minecraft.gameRenderer.getMainCamera();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableTexture();
-        BlockPos blockPos = new BlockPos(camera.getPosition().x, 0.0, camera.getPosition().z);
-        this.goalSelectors.forEach((mobId, goals) -> {
-            for (int i = 0; i < goals.size(); i++) {
-                GoalSelectorDebugRenderer.DebugGoal debugGoal = goals.get(i);
+        BlockPos blockPos = BlockPos.containing(camera.getPosition().x, 0.0, camera.getPosition().z);
+        this.goalSelectors.forEach((integer, list) -> {
+            for (int i = 0; i < list.size(); i++) {
+                GoalSelectorDebugRenderer.DebugGoal debugGoal = list.get(i);
                 if (blockPos.closerThan(debugGoal.pos, 160.0)) {
                     double d = debugGoal.pos.getX() + 0.5;
                     double e = debugGoal.pos.getY() + 2.0 + i * 0.25;
                     double f = debugGoal.pos.getZ() + 0.5;
                     int j = debugGoal.isRunning ? -16711936 : -3355444;
-                    DebugRenderer.renderFloatingText(debugGoal.name, d, e, f, j);
+                    DebugRenderer.renderFloatingText(poseStack, buffer, debugGoal.name, d, e, f, j);
                 }
             }
         });
-        RenderSystem.enableDepthTest();
-        RenderSystem.enableTexture();
     }
 
     @Environment(EnvType.CLIENT)

@@ -186,10 +186,10 @@ public class Spider extends Monster {
             }
         }
 
-        if (spawnData instanceof Spider.SpiderEffectsGroupData) {
-            MobEffect mobEffect = ((Spider.SpiderEffectsGroupData)spawnData).effect;
+        if (spawnData instanceof Spider.SpiderEffectsGroupData spiderEffectsGroupData) {
+            MobEffect mobEffect = spiderEffectsGroupData.effect;
             if (mobEffect != null) {
-                this.addEffect(new MobEffectInstance(mobEffect, Integer.MAX_VALUE));
+                this.addEffect(new MobEffectInstance(mobEffect, -1));
             }
         }
 

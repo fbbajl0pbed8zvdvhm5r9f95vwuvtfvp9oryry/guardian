@@ -1,6 +1,5 @@
 package com.mojang.blaze3d.platform;
 
-import com.google.common.base.Charsets;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import java.io.ByteArrayOutputStream;
@@ -14,13 +13,14 @@ import java.nio.channels.WritableByteChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import java.util.Base64;
 import java.util.EnumSet;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.IntUnaryOperator;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.FastColor;
 import org.apache.commons.io.IOUtils;
 import org.lwjgl.stb.STBIWriteCallback;
 import org.lwjgl.stb.STBImage;
@@ -35,10 +35,6 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public final class NativeImage implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final int OFFSET_A = 24;
-    private static final int OFFSET_B = 16;
-    private static final int OFFSET_G = 8;
-    private static final int OFFSET_R = 0;
     private static final Set<StandardOpenOption> OPEN_OPTIONS = EnumSet.of(
         StandardOpenOption.WRITE, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING
     );
@@ -111,6 +107,15 @@ public final class NativeImage implements AutoCloseable {
 
     public static NativeImage read(ByteBuffer textureData) throws IOException {
         return read(NativeImage.Format.RGBA, textureData);
+    }
+
+    public static NativeImage read(byte[] bytes) throws IOException {
+        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
+            ByteBuffer byteBuffer = memoryStack.malloc(bytes.length);
+            byteBuffer.put(bytes);
+            byteBuffer.rewind();
+            return read(byteBuffer);
+        }
     }
 
     public static NativeImage read(@Nullable NativeImage.Format format, ByteBuffer textureData) throws IOException {
@@ -211,6 +216,35 @@ public final class NativeImage implements AutoCloseable {
         MemoryUtil.memPutInt(this.pixels + l, abgrColor);
     }
 
+    public NativeImage mappedCopy(IntUnaryOperator intUnaryOperator) {
+        if (this.format != NativeImage.Format.RGBA) {
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "function application only works on RGBA images; have %s", this.format));
+        }
+
+        this.checkAllocated();
+        NativeImage nativeImage = new NativeImage(this.width, this.height, false);
+        int i = this.width * this.height;
+        IntBuffer intBuffer = MemoryUtil.memIntBuffer(this.pixels, i);
+        IntBuffer intBuffer2 = MemoryUtil.memIntBuffer(nativeImage.pixels, i);
+
+        for (int j = 0; j < i; j++) {
+            intBuffer2.put(j, intUnaryOperator.applyAsInt(intBuffer.get(j)));
+        }
+
+        return nativeImage;
+    }
+
+    public int[] getPixelsRGBA() {
+        if (this.format != NativeImage.Format.RGBA) {
+            throw new IllegalArgumentException(String.format(Locale.ROOT, "getPixelsRGBA only works on RGBA images; have %s", this.format));
+        }
+
+        this.checkAllocated();
+        int[] is = new int[this.width * this.height];
+        MemoryUtil.memIntBuffer(this.pixels, this.width * this.height).get(is);
+        return is;
+    }
+
     public void setPixelLuminance(int x, int y, byte luminance) {
         RenderSystem.assertOnRenderThread();
         if (!this.format.hasLuminance()) {
@@ -287,14 +321,14 @@ public final class NativeImage implements AutoCloseable {
         }
 
         int i = this.getPixelRGBA(x, y);
-        float f = getA(abgrColor) / 255.0F;
-        float g = getB(abgrColor) / 255.0F;
-        float h = getG(abgrColor) / 255.0F;
-        float j = getR(abgrColor) / 255.0F;
-        float k = getA(i) / 255.0F;
-        float l = getB(i) / 255.0F;
-        float m = getG(i) / 255.0F;
-        float n = getR(i) / 255.0F;
+        float f = FastColor.ABGR32.alpha(abgrColor) / 255.0F;
+        float g = FastColor.ABGR32.blue(abgrColor) / 255.0F;
+        float h = FastColor.ABGR32.green(abgrColor) / 255.0F;
+        float j = FastColor.ABGR32.red(abgrColor) / 255.0F;
+        float k = FastColor.ABGR32.alpha(i) / 255.0F;
+        float l = FastColor.ABGR32.blue(i) / 255.0F;
+        float m = FastColor.ABGR32.green(i) / 255.0F;
+        float n = FastColor.ABGR32.red(i) / 255.0F;
         float o = f;
         float p = 1.0F - f;
         float q = f * o + k * p;
@@ -321,7 +355,7 @@ public final class NativeImage implements AutoCloseable {
         int v = (int)(r * 255.0F);
         int w = (int)(s * 255.0F);
         int z = (int)(t * 255.0F);
-        this.setPixelRGBA(x, y, combine(u, v, w, z));
+        this.setPixelRGBA(x, y, FastColor.ABGR32.color(u, v, w, z));
     }
 
     @Deprecated
@@ -336,12 +370,9 @@ public final class NativeImage implements AutoCloseable {
         for (int i = 0; i < this.getHeight(); i++) {
             for (int j = 0; j < this.getWidth(); j++) {
                 int k = this.getPixelRGBA(j, i);
-                int l = getA(k);
-                int m = getB(k);
-                int n = getG(k);
-                int o = getR(k);
-                int p = l << 24 | o << 16 | n << 8 | m;
-                is[j + i * this.getWidth()] = p;
+                is[j + i * this.getWidth()] = FastColor.ARGB32.color(
+                    FastColor.ABGR32.alpha(k), FastColor.ABGR32.red(k), FastColor.ABGR32.green(k), FastColor.ABGR32.blue(k)
+                );
             }
         }
 
@@ -592,37 +623,6 @@ public final class NativeImage implements AutoCloseable {
 
     public void untrack() {
         DebugMemoryUntracker.untrack(this.pixels);
-    }
-
-    public static NativeImage fromBase64(String string) throws IOException {
-        byte[] bs = Base64.getDecoder().decode(string.replaceAll("\n", "").getBytes(Charsets.UTF_8));
-
-        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            ByteBuffer byteBuffer = memoryStack.malloc(bs.length);
-            byteBuffer.put(bs);
-            byteBuffer.rewind();
-            return read(byteBuffer);
-        }
-    }
-
-    public static int getA(int abgrColor) {
-        return abgrColor >> 24 & 0xFF;
-    }
-
-    public static int getR(int abgrColor) {
-        return abgrColor >> 0 & 0xFF;
-    }
-
-    public static int getG(int abgrColor) {
-        return abgrColor >> 8 & 0xFF;
-    }
-
-    public static int getB(int abgrColor) {
-        return abgrColor >> 16 & 0xFF;
-    }
-
-    public static int combine(int alpha, int blue, int green, int red) {
-        return (alpha & 0xFF) << 24 | (blue & 0xFF) << 16 | (green & 0xFF) << 8 | (red & 0xFF) << 0;
     }
 
     @Environment(EnvType.CLIENT)

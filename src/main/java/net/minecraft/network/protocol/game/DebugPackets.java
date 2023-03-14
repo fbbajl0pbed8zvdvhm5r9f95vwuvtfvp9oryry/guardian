@@ -25,7 +25,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.Container;
 import net.minecraft.world.Nameable;
-import net.minecraft.world.damagesource.EntityDamageSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -259,8 +259,8 @@ public class DebugPackets {
             return getShortDescription(level, ((BlockPosTracker)object).currentBlockPosition());
         }
 
-        if (object instanceof EntityDamageSource) {
-            Entity entity2 = ((EntityDamageSource)object).getEntity();
+        if (object instanceof DamageSource) {
+            Entity entity2 = ((DamageSource)object).getEntity();
             return entity2 == null ? object.toString() : getShortDescription(level, entity2);
         }
 

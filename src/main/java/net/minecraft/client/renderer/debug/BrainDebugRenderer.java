@@ -4,7 +4,6 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import java.util.Collection;
@@ -108,14 +107,9 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableTexture();
+    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
         this.clearRemovedEntities();
-        this.doRender(camX, camY, camZ);
-        RenderSystem.enableTexture();
-        RenderSystem.disableBlend();
+        this.doRender(poseStack, buffer, camX, camY, camZ);
         if (!this.minecraft.player.isSpectator()) {
             this.updateLastLookedAtUuid();
         }
@@ -128,88 +122,86 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         });
     }
 
-    private void doRender(double x, double y, double z) {
-        BlockPos blockPos = new BlockPos(x, y, z);
+    private void doRender(PoseStack poseStack, MultiBufferSource buffer, double x, double y, double z) {
+        BlockPos blockPos = BlockPos.containing(x, y, z);
         this.brainDumpsPerEntity.values().forEach(brainDump -> {
             if (this.isPlayerCloseEnoughToMob(brainDump)) {
-                this.renderBrainInfo(brainDump, x, y, z);
+                this.renderBrainInfo(poseStack, buffer, brainDump, x, y, z);
             }
         });
 
         for (BlockPos blockPos2 : this.pois.keySet()) {
             if (blockPos.closerThan(blockPos2, 30.0)) {
-                highlightPoi(blockPos2);
+                highlightPoi(poseStack, buffer, blockPos2);
             }
         }
 
         this.pois.values().forEach(poiInfo -> {
             if (blockPos.closerThan(poiInfo.pos, 30.0)) {
-                this.renderPoiInfo(poiInfo);
+                this.renderPoiInfo(poseStack, buffer, poiInfo);
             }
         });
-        this.getGhostPois().forEach((pos, names) -> {
-            if (blockPos.closerThan(pos, 30.0)) {
-                this.renderGhostPoi(pos, (List<String>)names);
+        this.getGhostPois().forEach((blockPos2x, list) -> {
+            if (blockPos.closerThan(blockPos2x, 30.0)) {
+                this.renderGhostPoi(poseStack, buffer, blockPos2x, (List<String>)list);
             }
         });
     }
 
-    private static void highlightPoi(BlockPos pos) {
+    private static void highlightPoi(PoseStack poseStack, MultiBufferSource buffer, BlockPos pos) {
         float f = 0.05F;
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        DebugRenderer.renderFilledBox(pos, 0.05F, 0.2F, 0.2F, 1.0F, 0.3F);
+        DebugRenderer.renderFilledBox(poseStack, buffer, pos, 0.05F, 0.2F, 0.2F, 1.0F, 0.3F);
     }
 
-    private void renderGhostPoi(BlockPos pos, List<String> names) {
+    private void renderGhostPoi(PoseStack poseStack, MultiBufferSource buffer, BlockPos pos, List<String> list) {
         float f = 0.05F;
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        DebugRenderer.renderFilledBox(pos, 0.05F, 0.2F, 0.2F, 1.0F, 0.3F);
-        renderTextOverPos(names + "", pos, 0, -256);
-        renderTextOverPos("Ghost POI", pos, 1, -65536);
+        DebugRenderer.renderFilledBox(poseStack, buffer, pos, 0.05F, 0.2F, 0.2F, 1.0F, 0.3F);
+        renderTextOverPos(poseStack, buffer, list + "", pos, 0, -256);
+        renderTextOverPos(poseStack, buffer, "Ghost POI", pos, 1, -65536);
     }
 
-    private void renderPoiInfo(BrainDebugRenderer.PoiInfo poiInfo) {
+    private void renderPoiInfo(PoseStack poseStack, MultiBufferSource buffer, BrainDebugRenderer.PoiInfo poiInfo) {
         int i = 0;
         Set<String> set = this.getTicketHolderNames(poiInfo);
         if (set.size() < 4) {
-            renderTextOverPoi("Owners: " + set, poiInfo, i, -256);
+            renderTextOverPoi(poseStack, buffer, "Owners: " + set, poiInfo, i, -256);
         } else {
-            renderTextOverPoi(set.size() + " ticket holders", poiInfo, i, -256);
+            renderTextOverPoi(poseStack, buffer, set.size() + " ticket holders", poiInfo, i, -256);
         }
 
         i++;
         Set<String> set2 = this.getPotentialTicketHolderNames(poiInfo);
         if (set2.size() < 4) {
-            renderTextOverPoi("Candidates: " + set2, poiInfo, i, -23296);
+            renderTextOverPoi(poseStack, buffer, "Candidates: " + set2, poiInfo, i, -23296);
         } else {
-            renderTextOverPoi(set2.size() + " potential owners", poiInfo, i, -23296);
+            renderTextOverPoi(poseStack, buffer, set2.size() + " potential owners", poiInfo, i, -23296);
         }
 
-        renderTextOverPoi("Free tickets: " + poiInfo.freeTicketCount, poiInfo, ++i, -256);
-        renderTextOverPoi(poiInfo.type, poiInfo, ++i, -1);
+        renderTextOverPoi(poseStack, buffer, "Free tickets: " + poiInfo.freeTicketCount, poiInfo, ++i, -256);
+        renderTextOverPoi(poseStack, buffer, poiInfo.type, poiInfo, ++i, -1);
     }
 
-    private void renderPath(BrainDebugRenderer.BrainDump brainDump, double x, double y, double z) {
+    private void renderPath(PoseStack poseStack, MultiBufferSource buffer, BrainDebugRenderer.BrainDump brainDump, double x, double y, double z) {
         if (brainDump.path != null) {
-            PathfindingRenderer.renderPath(brainDump.path, 0.5F, false, false, x, y, z);
+            PathfindingRenderer.renderPath(poseStack, buffer, brainDump.path, 0.5F, false, false, x, y, z);
         }
     }
 
-    private void renderBrainInfo(BrainDebugRenderer.BrainDump brainDump, double x, double y, double z) {
+    private void renderBrainInfo(PoseStack poseStack, MultiBufferSource buffer, BrainDebugRenderer.BrainDump brainDump, double x, double y, double z) {
         boolean bl = this.isMobSelected(brainDump);
         int i = 0;
-        renderTextOverMob(brainDump.pos, i, brainDump.name, -1, 0.03F);
+        renderTextOverMob(poseStack, buffer, brainDump.pos, i, brainDump.name, -1, 0.03F);
         i++;
         if (bl) {
-            renderTextOverMob(brainDump.pos, i, brainDump.profession + " " + brainDump.xp + " xp", -1, 0.02F);
+            renderTextOverMob(poseStack, buffer, brainDump.pos, i, brainDump.profession + " " + brainDump.xp + " xp", -1, 0.02F);
             i++;
         }
 
         if (bl) {
             int j = brainDump.health < brainDump.maxHealth ? -23296 : -1;
             renderTextOverMob(
+                poseStack,
+                buffer,
                 brainDump.pos,
                 i,
                 "health: " + String.format(Locale.ROOT, "%.1f", brainDump.health) + " / " + String.format(Locale.ROOT, "%.1f", brainDump.maxHealth),
@@ -220,40 +212,40 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         if (bl && !brainDump.inventory.equals("")) {
-            renderTextOverMob(brainDump.pos, i, brainDump.inventory, -98404, 0.02F);
+            renderTextOverMob(poseStack, buffer, brainDump.pos, i, brainDump.inventory, -98404, 0.02F);
             i++;
         }
 
         if (bl) {
             for (String string : brainDump.behaviors) {
-                renderTextOverMob(brainDump.pos, i, string, -16711681, 0.02F);
+                renderTextOverMob(poseStack, buffer, brainDump.pos, i, string, -16711681, 0.02F);
                 i++;
             }
         }
 
         if (bl) {
             for (String string2 : brainDump.activities) {
-                renderTextOverMob(brainDump.pos, i, string2, -16711936, 0.02F);
+                renderTextOverMob(poseStack, buffer, brainDump.pos, i, string2, -16711936, 0.02F);
                 i++;
             }
         }
 
         if (brainDump.wantsGolem) {
-            renderTextOverMob(brainDump.pos, i, "Wants Golem", -23296, 0.02F);
+            renderTextOverMob(poseStack, buffer, brainDump.pos, i, "Wants Golem", -23296, 0.02F);
             i++;
         }
 
         if (bl && brainDump.angerLevel != -1) {
-            renderTextOverMob(brainDump.pos, i, "Anger Level: " + brainDump.angerLevel, -98404, 0.02F);
+            renderTextOverMob(poseStack, buffer, brainDump.pos, i, "Anger Level: " + brainDump.angerLevel, -98404, 0.02F);
             i++;
         }
 
         if (bl) {
             for (String string3 : brainDump.gossips) {
                 if (string3.startsWith(brainDump.name)) {
-                    renderTextOverMob(brainDump.pos, i, string3, -1, 0.02F);
+                    renderTextOverMob(poseStack, buffer, brainDump.pos, i, string3, -1, 0.02F);
                 } else {
-                    renderTextOverMob(brainDump.pos, i, string3, -23296, 0.02F);
+                    renderTextOverMob(poseStack, buffer, brainDump.pos, i, string3, -23296, 0.02F);
                 }
 
                 i++;
@@ -262,39 +254,38 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
         if (bl) {
             for (String string4 : Lists.reverse(brainDump.memories)) {
-                renderTextOverMob(brainDump.pos, i, string4, -3355444, 0.02F);
+                renderTextOverMob(poseStack, buffer, brainDump.pos, i, string4, -3355444, 0.02F);
                 i++;
             }
         }
 
         if (bl) {
-            this.renderPath(brainDump, x, y, z);
+            this.renderPath(poseStack, buffer, brainDump, x, y, z);
         }
     }
 
-    private static void renderTextOverPoi(String text, BrainDebugRenderer.PoiInfo poiInfo, int yScale, int color) {
-        BlockPos blockPos = poiInfo.pos;
-        renderTextOverPos(text, blockPos, yScale, color);
+    private static void renderTextOverPoi(PoseStack poseStack, MultiBufferSource buffer, String text, BrainDebugRenderer.PoiInfo poiInfo, int layer, int color) {
+        renderTextOverPos(poseStack, buffer, text, poiInfo.pos, layer, color);
     }
 
-    private static void renderTextOverPos(String text, BlockPos pos, int yScale, int color) {
+    private static void renderTextOverPos(PoseStack poseStack, MultiBufferSource buffer, String text, BlockPos pos, int layer, int color) {
         double d = 1.3;
         double e = 0.2;
         double f = pos.getX() + 0.5;
-        double g = pos.getY() + 1.3 + yScale * 0.2;
+        double g = pos.getY() + 1.3 + layer * 0.2;
         double h = pos.getZ() + 0.5;
-        DebugRenderer.renderFloatingText(text, f, g, h, color, 0.02F, true, 0.0F, true);
+        DebugRenderer.renderFloatingText(poseStack, buffer, text, f, g, h, color, 0.02F, true, 0.0F, true);
     }
 
-    private static void renderTextOverMob(Position pos, int yScale, String text, int color, float scale) {
+    private static void renderTextOverMob(PoseStack poseStack, MultiBufferSource buffer, Position pos, int layer, String text, int color, float scale) {
         double d = 2.4;
         double e = 0.25;
-        BlockPos blockPos = new BlockPos(pos);
+        BlockPos blockPos = BlockPos.containing(pos);
         double f = blockPos.getX() + 0.5;
-        double g = pos.y() + 2.4 + yScale * 0.25;
+        double g = pos.y() + 2.4 + layer * 0.25;
         double h = blockPos.getZ() + 0.5;
         float i = 0.5F;
-        DebugRenderer.renderFloatingText(text, f, g, h, color, scale, false, 0.5F, true);
+        DebugRenderer.renderFloatingText(poseStack, buffer, text, f, g, h, color, scale, false, 0.5F, true);
     }
 
     private Set<String> getTicketHolderNames(BrainDebugRenderer.PoiInfo poiInfo) {
@@ -311,8 +302,8 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
     private boolean isPlayerCloseEnoughToMob(BrainDebugRenderer.BrainDump brainDump) {
         Player player = this.minecraft.player;
-        BlockPos blockPos = new BlockPos(player.getX(), brainDump.pos.y(), player.getZ());
-        BlockPos blockPos2 = new BlockPos(brainDump.pos);
+        BlockPos blockPos = BlockPos.containing(player.getX(), brainDump.pos.y(), player.getZ());
+        BlockPos blockPos2 = BlockPos.containing(brainDump.pos);
         return blockPos.closerThan(blockPos2, 30.0);
     }
 

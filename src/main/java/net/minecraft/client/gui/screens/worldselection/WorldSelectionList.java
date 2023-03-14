@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens.worldselection;
 
+import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
 import com.google.common.hash.Hashing;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -29,7 +30,6 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -40,7 +40,6 @@ import net.minecraft.client.gui.screens.ErrorScreen;
 import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
 import net.minecraft.client.gui.screens.LoadingDotsText;
 import net.minecraft.client.gui.screens.ProgressScreen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -55,7 +54,6 @@ import net.minecraft.world.level.storage.LevelStorageException;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -204,19 +202,9 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
         return super.getRowWidth() + 50;
     }
 
-    @Override
-    protected boolean isFocused() {
-        return this.screen.getFocused() == this;
-    }
-
     public void setSelected(@Nullable WorldSelectionList.Entry selected) {
         super.setSelected(selected);
-        this.screen.updateButtonStatus(selected != null && selected.isSelectable());
-    }
-
-    @Override
-    protected void moveSelection(AbstractSelectionList.SelectionDirection ordering) {
-        this.moveSelection(ordering, WorldSelectionList.Entry::isSelectable);
+        this.screen.updateButtonStatus(selected != null && selected.isSelectable(), selected != null);
     }
 
     public Optional<WorldSelectionList.WorldListEntry> getSelectedOpt() {
@@ -351,8 +339,6 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
             this.minecraft.font.draw(poseStack, string, left + 32 + 3, top + 1, 16777215);
             this.minecraft.font.draw(poseStack, string2, left + 32 + 3, top + 9 + 3, 8421504);
             this.minecraft.font.draw(poseStack, component, left + 32 + 3, top + 9 + 9 + 3, 8421504);
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.setShaderTexture(0, this.icon != null ? this.iconLocation : WorldSelectionList.ICON_MISSING);
             RenderSystem.enableBlend();
             GuiComponent.blit(poseStack, left, top, 0.0F, 0.0F, 32, 32, 32, 32);
@@ -360,8 +346,6 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
             if (this.minecraft.options.touchscreen().get() || isMouseOver) {
                 RenderSystem.setShaderTexture(0, WorldSelectionList.ICON_OVERLAY_LOCATION);
                 GuiComponent.fill(poseStack, left, top, left + 32, top + 32, -1601138544);
-                RenderSystem.setShader(GameRenderer::getPositionTexShader);
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 int i = mouseX - left;
                 boolean bl = i < 32;
                 int j = bl ? 32 : 0;
@@ -411,7 +395,6 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                 return true;
             } else {
                 WorldSelectionList.this.setSelected(this);
-                this.screen.updateButtonStatus(WorldSelectionList.this.getSelectedOpt().isPresent());
                 if (mouseX - WorldSelectionList.this.getRowLeft() <= 32.0) {
                     this.joinWorld();
                     return true;
@@ -420,7 +403,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                     return true;
                 } else {
                     this.lastClickTime = Util.getMillis();
-                    return false;
+                    return true;
                 }
             }
         }
@@ -561,7 +544,11 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                         .setScreen(
                             new ConfirmScreen(
                                 bl -> this.minecraft
-                                    .setScreen(bl ? CreateWorldScreen.createFromExisting(this.screen, levelSettings, worldCreationContext, path) : this.screen),
+                                    .setScreen(
+                                        bl
+                                            ? CreateWorldScreen.createFromExisting(this.minecraft, this.screen, levelSettings, worldCreationContext, path)
+                                            : this.screen
+                                    ),
                                 Component.translatable("selectWorld.recreate.customized.title"),
                                 Component.translatable("selectWorld.recreate.customized.text"),
                                 CommonComponents.GUI_PROCEED,
@@ -569,7 +556,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                             )
                         );
                 } else {
-                    this.minecraft.setScreen(CreateWorldScreen.createFromExisting(this.screen, levelSettings, worldCreationContext, path));
+                    this.minecraft.setScreen(CreateWorldScreen.createFromExisting(this.minecraft, this.screen, levelSettings, worldCreationContext, path));
                 }
             } catch (Exception exception) {
                 WorldSelectionList.LOGGER.error("Unable to recreate world", exception);
@@ -602,8 +589,8 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
             if (bl) {
                 try (InputStream inputStream = Files.newInputStream(this.iconFile)) {
                     NativeImage nativeImage = NativeImage.read(inputStream);
-                    Validate.validState(nativeImage.getWidth() == 64, "Must be 64 pixels wide");
-                    Validate.validState(nativeImage.getHeight() == 64, "Must be 64 pixels high");
+                    Preconditions.checkState(nativeImage.getWidth() == 64, "Must be 64 pixels wide");
+                    Preconditions.checkState(nativeImage.getHeight() == 64, "Must be 64 pixels high");
                     DynamicTexture dynamicTexture = new DynamicTexture(nativeImage);
                     this.minecraft.getTextureManager().register(this.iconLocation, dynamicTexture);
                     return dynamicTexture;

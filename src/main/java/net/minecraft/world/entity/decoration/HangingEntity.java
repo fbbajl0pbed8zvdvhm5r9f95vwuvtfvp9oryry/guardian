@@ -159,7 +159,7 @@ public abstract class HangingEntity extends Entity {
     @Override
     public boolean skipAttackInteraction(Entity entity) {
         if (entity instanceof Player player) {
-            return !this.level.mayInteract(player, this.pos) ? true : this.hurt(DamageSource.playerAttack(player), 0.0F);
+            return !this.level.mayInteract(player, this.pos) ? true : this.hurt(this.damageSources().playerAttack(player), 0.0F);
         } else {
             return false;
         }
@@ -265,7 +265,7 @@ public abstract class HangingEntity extends Entity {
      */
     @Override
     public void setPos(double x, double y, double z) {
-        this.pos = new BlockPos(x, y, z);
+        this.pos = BlockPos.containing(x, y, z);
         this.recalculateBoundingBox();
         this.hasImpulse = true;
     }

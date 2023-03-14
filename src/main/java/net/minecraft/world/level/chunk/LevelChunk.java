@@ -464,6 +464,12 @@ public class LevelChunk extends ChunkAccess {
         });
     }
 
+    public void replaceBiomes(FriendlyByteBuf buffer) {
+        for (LevelChunkSection levelChunkSection : this.sections) {
+            levelChunkSection.readBiomes(buffer);
+        }
+    }
+
     public void setLoaded(boolean loaded) {
         this.loaded = loaded;
     }

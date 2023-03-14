@@ -6,7 +6,6 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -55,19 +54,17 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
     @Override
     protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
         this.renderBackground(poseStack);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, BG_LOCATION);
         int i = this.leftPos;
         int j = this.topPos;
-        this.blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
         int k = (int)(41.0F * this.scrollOffs);
-        this.blit(poseStack, i + 119, j + 15 + k, 176 + (this.isScrollBarActive() ? 0 : 12), 0, 12, 15);
+        blit(poseStack, i + 119, j + 15 + k, 176 + (this.isScrollBarActive() ? 0 : 12), 0, 12, 15);
         int l = this.leftPos + 52;
         int m = this.topPos + 14;
         int n = this.startIndex + 12;
         this.renderButtons(poseStack, x, y, l, m, n);
-        this.renderRecipes(l, m, n);
+        this.renderRecipes(poseStack, l, m, n);
     }
 
     @Override
@@ -84,7 +81,7 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
                 int n = i + m % 4 * 16;
                 int o = j + m / 4 * 18 + 2;
                 if (x >= n && x < n + 16 && y >= o && y < o + 18) {
-                    this.renderTooltip(poseStack, list.get(l).getResultItem(), x, y);
+                    this.renderTooltip(poseStack, list.get(l).getResultItem(this.minecraft.level.registryAccess()), x, y);
                 }
             }
         }
@@ -103,19 +100,19 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
                 n += 36;
             }
 
-            this.blit(poseStack, k, m - 1, 0, n, 16, 18);
+            blit(poseStack, k, m - 1, 0, n, 16, 18);
         }
     }
 
-    private void renderRecipes(int left, int top, int recipeIndexOffsetMax) {
+    private void renderRecipes(PoseStack poseStack, int x, int y, int startIndex) {
         List<StonecutterRecipe> list = this.menu.getRecipes();
 
-        for (int i = this.startIndex; i < recipeIndexOffsetMax && i < this.menu.getNumRecipes(); i++) {
+        for (int i = this.startIndex; i < startIndex && i < this.menu.getNumRecipes(); i++) {
             int j = i - this.startIndex;
-            int k = left + j % 4 * 16;
+            int k = x + j % 4 * 16;
             int l = j / 4;
-            int m = top + l * 18 + 2;
-            this.minecraft.getItemRenderer().renderAndDecorateItem(list.get(i).getResultItem(), k, m);
+            int m = y + l * 18 + 2;
+            this.minecraft.getItemRenderer().renderAndDecorateItem(poseStack, list.get(i).getResultItem(this.minecraft.level.registryAccess()), k, m);
         }
     }
 

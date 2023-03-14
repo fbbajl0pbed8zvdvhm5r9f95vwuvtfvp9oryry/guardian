@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens.inventory;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -83,7 +82,6 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
 
     @Override
     protected void renderLabels(PoseStack poseStack, int x, int y) {
-        RenderSystem.disableBlend();
         super.renderLabels(poseStack, x, y);
         int i = this.menu.getCost();
         if (i > 0) {
@@ -111,8 +109,21 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
     }
 
     @Override
+    protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
+        super.renderBg(poseStack, partialTick, x, y);
+        blit(poseStack, this.leftPos + 59, this.topPos + 20, 0, this.imageHeight + (this.menu.getSlot(0).hasItem() ? 0 : 16), 110, 16);
+    }
+
+    @Override
     public void renderFg(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         this.name.render(poseStack, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    protected void renderErrorIcon(PoseStack poseStack, int x, int y) {
+        if ((this.menu.getSlot(0).hasItem() || this.menu.getSlot(1).hasItem()) && !this.menu.getSlot(this.menu.getResultSlot()).hasItem()) {
+            blit(poseStack, x + 99, y + 45, this.imageWidth, 0, 28, 21);
+        }
     }
 
     /**

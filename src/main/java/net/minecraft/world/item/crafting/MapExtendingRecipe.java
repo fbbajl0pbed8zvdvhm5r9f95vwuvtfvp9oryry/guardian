@@ -1,6 +1,7 @@
 package net.minecraft.world.item.crafting;
 
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
@@ -63,15 +64,12 @@ public class MapExtendingRecipe extends ShapedRecipe {
         }
     }
 
-    /**
-     * Returns an Item that is the result of this recipe
-     */
     @Override
-    public ItemStack assemble(CraftingContainer inv) {
+    public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
         ItemStack itemStack = ItemStack.EMPTY;
 
-        for (int i = 0; i < inv.getContainerSize() && itemStack.isEmpty(); i++) {
-            ItemStack itemStack2 = inv.getItem(i);
+        for (int i = 0; i < container.getContainerSize() && itemStack.isEmpty(); i++) {
+            ItemStack itemStack2 = container.getItem(i);
             if (itemStack2.is(Items.FILLED_MAP)) {
                 itemStack = itemStack2;
             }

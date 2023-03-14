@@ -149,7 +149,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     ) {
         this(
             null,
-            SharedConstants.getCurrentVersion().getWorldVersion(),
+            SharedConstants.getCurrentVersion().getDataVersion().getVersion(),
             null,
             false,
             0,
@@ -181,8 +181,8 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         );
     }
 
-    public static PrimaryLevelData parse(
-        Dynamic<Tag> dynamic,
+    public static <T> PrimaryLevelData parse(
+        Dynamic<T> dynamic,
         DataFixer fixerUpper,
         int playerDataVersion,
         @Nullable CompoundTag loadedPlayerTag,
@@ -195,8 +195,9 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         long l = dynamic.get("Time").asLong(0L);
         CompoundTag compoundTag = (CompoundTag)dynamic.get("DragonFight")
             .result()
-            .map(Dynamic::getValue)
-            .orElseGet(() -> dynamic.get("DimensionData").get("1").get("DragonFight").orElseEmptyMap().getValue());
+            .orElseGet(() -> dynamic.get("DimensionData").get("1").get("DragonFight").orElseEmptyMap())
+            .convert(NbtOps.INSTANCE)
+            .getValue();
         return new PrimaryLevelData(
             fixerUpper,
             playerDataVersion,
@@ -257,7 +258,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         compoundTag.putBoolean("Snapshot", !SharedConstants.getCurrentVersion().isStable());
         compoundTag.putString("Series", SharedConstants.getCurrentVersion().getDataVersion().getSeries());
         nbt.put("Version", compoundTag);
-        nbt.putInt("DataVersion", SharedConstants.getCurrentVersion().getWorldVersion());
+        NbtUtils.addCurrentDataVersion(nbt);
         DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, registry);
         WorldGenSettings.encode(dynamicOps, this.worldOptions, registry)
             .resultOrPartial(Util.prefix("WorldGenSettings: ", LOGGER::error))
@@ -349,14 +350,14 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
 
     private void updatePlayerTag() {
         if (!this.upgradedPlayerTag && this.loadedPlayerTag != null) {
-            if (this.playerDataVersion < SharedConstants.getCurrentVersion().getWorldVersion()) {
+            if (this.playerDataVersion < SharedConstants.getCurrentVersion().getDataVersion().getVersion()) {
                 if (this.fixerUpper == null) {
                     throw (NullPointerException)Util.pauseInIde(
                         new NullPointerException("Fixer Upper not set inside LevelData, and the player tag is not upgraded.")
                     );
                 }
 
-                this.loadedPlayerTag = NbtUtils.update(this.fixerUpper, DataFixTypes.PLAYER, this.loadedPlayerTag, this.playerDataVersion);
+                this.loadedPlayerTag = DataFixTypes.PLAYER.updateToCurrentVersion(this.fixerUpper, this.loadedPlayerTag, this.playerDataVersion);
             }
 
             this.upgradedPlayerTag = true;

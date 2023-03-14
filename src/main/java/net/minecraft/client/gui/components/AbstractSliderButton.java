@@ -4,26 +4,47 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.InputType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSliderButton extends AbstractWidget {
+    private static final ResourceLocation SLIDER_LOCATION = new ResourceLocation("textures/gui/slider.png");
+    protected static final int TEXTURE_WIDTH = 200;
+    protected static final int TEXTURE_HEIGHT = 20;
+    protected static final int TEXTURE_BORDER_X = 20;
+    protected static final int TEXTURE_BORDER_Y = 4;
+    protected static final int TEXT_MARGIN = 2;
+    private static final int HEIGHT = 20;
+    private static final int HANDLE_HALF_WIDTH = 4;
+    private static final int HANDLE_WIDTH = 8;
+    private static final int BACKGROUND = 0;
+    private static final int BACKGROUND_FOCUSED = 1;
+    private static final int HANDLE = 2;
+    private static final int HANDLE_FOCUSED = 3;
     protected double value;
+    private boolean canChangeValue;
 
     public AbstractSliderButton(int x, int y, int width, int height, Component message, double value) {
         super(x, y, width, height, message);
         this.value = value;
     }
 
-    @Override
-    protected int getYImage(boolean isHovered) {
-        return 0;
+    private int getTextureY() {
+        int i = this.isFocused() && !this.canChangeValue ? 1 : 0;
+        return i * 20;
+    }
+
+    private int getHandleTextureY() {
+        int i = !this.isHovered && !this.canChangeValue ? 2 : 3;
+        return i * 20;
     }
 
     @Override
@@ -44,12 +65,18 @@ public abstract class AbstractSliderButton extends AbstractWidget {
     }
 
     @Override
-    protected void renderBg(PoseStack poseStack, Minecraft minecraft, int mouseX, int mouseY) {
-        RenderSystem.setShaderTexture(0, WIDGETS_LOCATION);
+    public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        Minecraft minecraft = Minecraft.getInstance();
+        RenderSystem.setShaderTexture(0, SLIDER_LOCATION);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, this.alpha);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.enableDepthTest();
+        blitNineSliced(poseStack, this.getX(), this.getY(), this.getWidth(), this.getHeight(), 20, 4, 200, 20, 0, this.getTextureY());
+        blitNineSliced(poseStack, this.getX() + (int)(this.value * (this.width - 8)), this.getY(), 8, 20, 20, 4, 200, 20, 0, this.getHandleTextureY());
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        int i = (this.isHoveredOrFocused() ? 2 : 1) * 20;
-        this.blit(poseStack, this.getX() + (int)(this.value * (this.width - 8)), this.getY(), 0, 46 + i, 4, 20);
-        this.blit(poseStack, this.getX() + (int)(this.value * (this.width - 8)) + 4, this.getY(), 196, 46 + i, 4, 20);
+        int i = this.active ? 16777215 : 10526880;
+        this.renderScrollingString(poseStack, minecraft.font, 2, i | Mth.ceil(this.alpha * 255.0F) << 24);
     }
 
     @Override
@@ -58,14 +85,35 @@ public abstract class AbstractSliderButton extends AbstractWidget {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        boolean bl = keyCode == 263;
-        if (bl || keyCode == 262) {
-            float f = bl ? -1.0F : 1.0F;
-            this.setValue(this.value + f / (this.width - 8));
+    public void setFocused(boolean focused) {
+        super.setFocused(focused);
+        if (!focused) {
+            this.canChangeValue = false;
+        } else {
+            InputType inputType = Minecraft.getInstance().getLastInputType();
+            if (inputType == InputType.MOUSE || inputType == InputType.KEYBOARD_TAB) {
+                this.canChangeValue = true;
+            }
         }
+    }
 
-        return false;
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode != 32 && keyCode != 257 && keyCode != 335) {
+            if (this.canChangeValue) {
+                boolean bl = keyCode == 263;
+                if (bl || keyCode == 262) {
+                    float f = bl ? -1.0F : 1.0F;
+                    this.setValue(this.value + f / (this.width - 8));
+                    return true;
+                }
+            }
+
+            return false;
+        } else {
+            this.canChangeValue = !this.canChangeValue;
+            return true;
+        }
     }
 
     private void setValueFromMouse(double mouseX) {

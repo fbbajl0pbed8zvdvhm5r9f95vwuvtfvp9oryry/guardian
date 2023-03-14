@@ -249,6 +249,14 @@ public class Phantom extends FlyingMob implements Enemy {
         return entityDimensions.scale(f);
     }
 
+    /**
+     * Returns the Y offset from the entity's position for any entity riding this one.
+     */
+    @Override
+    public double getPassengersRidingOffset() {
+        return this.getEyeHeight();
+    }
+
     enum AttackPhase {
         CIRCLE,
         SWOOP;

@@ -49,8 +49,8 @@ public abstract class Language {
         final Map<String, String> map = builder.build();
         return new Language() {
             @Override
-            public String getOrDefault(String id) {
-                return map.getOrDefault(id, id);
+            public String getOrDefault(String key, String defaultValue) {
+                return map.getOrDefault(key, defaultValue);
             }
 
             @Override
@@ -76,12 +76,12 @@ public abstract class Language {
         };
     }
 
-    public static void loadFromJson(InputStream inputStream, BiConsumer<String, String> biConsumer) {
-        JsonObject jsonObject = GSON.fromJson(new InputStreamReader(inputStream, StandardCharsets.UTF_8), JsonObject.class);
+    public static void loadFromJson(InputStream stream, BiConsumer<String, String> output) {
+        JsonObject jsonObject = GSON.fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), JsonObject.class);
 
         for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
             String string = UNSUPPORTED_FORMAT_PATTERN.matcher(GsonHelper.convertToString(entry.getValue(), entry.getKey())).replaceAll("%$1s");
-            biConsumer.accept(entry.getKey(), string);
+            output.accept(entry.getKey(), string);
         }
     }
 
@@ -92,11 +92,15 @@ public abstract class Language {
         return instance;
     }
 
-    public static void inject(Language language) {
-        instance = language;
+    public static void inject(Language instance) {
+        Language.instance = instance;
     }
 
-    public abstract String getOrDefault(String id);
+    public String getOrDefault(String id) {
+        return this.getOrDefault(id, id);
+    }
+
+    public abstract String getOrDefault(String key, String defaultValue);
 
     public abstract boolean has(String id);
 
@@ -104,8 +108,8 @@ public abstract class Language {
 
     public abstract FormattedCharSequence getVisualOrder(FormattedText text);
 
-    public List<FormattedCharSequence> getVisualOrder(List<FormattedText> list) {
-        return list.stream().map(this::getVisualOrder).collect(ImmutableList.toImmutableList());
+    public List<FormattedCharSequence> getVisualOrder(List<FormattedText> text) {
+        return text.stream().map(this::getVisualOrder).collect(ImmutableList.toImmutableList());
     }
 }
 

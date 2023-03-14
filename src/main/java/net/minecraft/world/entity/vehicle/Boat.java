@@ -233,6 +233,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
             case BIRCH -> Items.BIRCH_BOAT;
             case JUNGLE -> Items.JUNGLE_BOAT;
             case ACACIA -> Items.ACACIA_BOAT;
+            case CHERRY -> Items.CHERRY_BOAT;
             case DARK_OAK -> Items.DARK_OAK_BOAT;
             case MANGROVE -> Items.MANGROVE_BOAT;
             case BAMBOO -> Items.BAMBOO_RAFT;
@@ -240,11 +241,8 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
         };
     }
 
-    /**
-     * Setups the entity to do the hurt animation. Only used by packets in multiplayer.
-     */
     @Override
-    public void animateHurt() {
+    public void animateHurt(float yaw) {
         this.setHurtDir(-this.getHurtDir());
         this.setHurtTime(10);
         this.setDamage(this.getDamage() * 11.0F);
@@ -365,7 +363,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
                     if (bl
                         && this.getPassengers().size() < this.getMaxPassengers()
                         && !entity.isPassenger()
-                        && entity.getBbWidth() < this.getBbWidth()
+                        && this.hasEnoughSpaceFor(entity)
                         && entity instanceof LivingEntity
                         && !(entity instanceof WaterAnimal)
                         && !(entity instanceof Player)) {
@@ -697,6 +695,10 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
         return 0.0F;
     }
 
+    public boolean hasEnoughSpaceFor(Entity entity) {
+        return entity.getBbWidth() < this.getBbWidth();
+    }
+
     @Override
     public void positionRider(Entity passenger) {
         if (this.hasPassenger(passenger)) {
@@ -733,7 +735,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
         Vec3 vec3 = getCollisionHorizontalEscapeVector(this.getBbWidth() * Mth.SQRT_OF_TWO, livingEntity.getBbWidth(), livingEntity.getYRot());
         double d = this.getX() + vec3.x;
         double e = this.getZ() + vec3.z;
-        BlockPos blockPos = new BlockPos(d, this.getBoundingBox().maxY, e);
+        BlockPos blockPos = BlockPos.containing(d, this.getBoundingBox().maxY, e);
         BlockPos blockPos2 = blockPos.below();
         if (!this.level.isWaterAt(blockPos2)) {
             List<Vec3> list = Lists.newArrayList();
@@ -823,7 +825,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
                         return;
                     }
 
-                    this.causeFallDamage(this.fallDistance, 1.0F, DamageSource.FALL);
+                    this.causeFallDamage(this.fallDistance, 1.0F, this.damageSources().fall());
                     if (!this.level.isClientSide && !this.isRemoved()) {
                         this.kill();
                         if (this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
@@ -920,13 +922,10 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
         return 2;
     }
 
-    /**
-     * For vehicles, the first passenger is generally considered the controller and "drives" the vehicle. For example, Pigs, Horses, and Boats are generally "steered" by the controlling passenger.
-     */
     @Nullable
     @Override
-    public Entity getControllingPassenger() {
-        return this.getFirstPassenger();
+    public LivingEntity getControllingPassenger() {
+        return this.getFirstPassenger() instanceof LivingEntity livingEntity ? livingEntity : null;
     }
 
     public void setInput(boolean inputLeft, boolean inputRight, boolean inputUp, boolean inputDown) {
@@ -960,6 +959,7 @@ public class Boat extends Entity implements VariantHolder<Boat.Type> {
         BIRCH(Blocks.BIRCH_PLANKS, "birch"),
         JUNGLE(Blocks.JUNGLE_PLANKS, "jungle"),
         ACACIA(Blocks.ACACIA_PLANKS, "acacia"),
+        CHERRY(Blocks.CHERRY_PLANKS, "cherry"),
         DARK_OAK(Blocks.DARK_OAK_PLANKS, "dark_oak"),
         MANGROVE(Blocks.MANGROVE_PLANKS, "mangrove"),
         BAMBOO(Blocks.BAMBOO_PLANKS, "bamboo");

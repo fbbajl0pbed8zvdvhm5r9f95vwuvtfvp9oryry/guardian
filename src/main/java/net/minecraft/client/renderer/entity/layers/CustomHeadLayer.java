@@ -13,7 +13,6 @@ import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.nbt.CompoundTag;
@@ -25,6 +24,7 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.SkullBlock;
@@ -99,9 +99,9 @@ public class CustomHeadLayer<T extends LivingEntity, M extends EntityModel<T> & 
                 SkullModelBase skullModelBase = this.skullModels.get(type);
                 RenderType renderType = SkullBlockRenderer.getRenderType(type, gameProfile);
                 SkullBlockRenderer.renderSkull(null, 180.0F, limbSwing, matrixStack, buffer, packedLight, skullModelBase, renderType);
-            } else if (!(item instanceof ArmorItem) || ((ArmorItem)item).getSlot() != EquipmentSlot.HEAD) {
+            } else if (!(item instanceof ArmorItem armorItem && armorItem.getEquipmentSlot() == EquipmentSlot.HEAD)) {
                 translateToHead(matrixStack, bl);
-                this.itemInHandRenderer.renderItem(livingEntity, itemStack, ItemTransforms.TransformType.HEAD, false, matrixStack, buffer, packedLight);
+                this.itemInHandRenderer.renderItem(livingEntity, itemStack, ItemDisplayContext.HEAD, false, matrixStack, buffer, packedLight);
             }
 
             matrixStack.popPose();

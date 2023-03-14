@@ -212,8 +212,8 @@ public class EnchantmentHelper {
         return i;
     }
 
-    public static float getSneakingSpeedBonus(LivingEntity livingEntity) {
-        return getEnchantmentLevel(Enchantments.SWIFT_SNEAK, livingEntity) * 0.15F;
+    public static float getSneakingSpeedBonus(LivingEntity entity) {
+        return getEnchantmentLevel(Enchantments.SWIFT_SNEAK, entity) * 0.15F;
     }
 
     /**
@@ -276,6 +276,10 @@ public class EnchantmentHelper {
 
     public static boolean hasVanishingCurse(ItemStack stack) {
         return getItemEnchantmentLevel(Enchantments.VANISHING_CURSE, stack) > 0;
+    }
+
+    public static boolean hasSilkTouch(ItemStack stack) {
+        return getItemEnchantmentLevel(Enchantments.SILK_TOUCH, stack) > 0;
     }
 
     public static int getLoyalty(ItemStack stack) {

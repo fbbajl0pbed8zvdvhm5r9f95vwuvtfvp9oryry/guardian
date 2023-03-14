@@ -241,7 +241,7 @@ public class RealmsBackupScreen extends RealmsScreen {
             int i = mouseX + 12;
             int j = mouseY - 12;
             int k = this.font.width(tooltip);
-            this.fillGradient(poseStack, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
+            fillGradient(poseStack, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
             this.font.drawShadow(poseStack, tooltip, i, j, 16777215);
         }
     }
@@ -259,11 +259,6 @@ public class RealmsBackupScreen extends RealmsScreen {
         @Override
         public int getRowWidth() {
             return (int)(this.width * 0.93);
-        }
-
-        @Override
-        public boolean isFocused() {
-            return RealmsBackupScreen.this.getFocused() == this;
         }
 
         @Override
@@ -289,7 +284,7 @@ public class RealmsBackupScreen extends RealmsScreen {
                 int l = k / this.itemHeight;
                 if (mouseX >= i && mouseX <= j && l >= 0 && k >= 0 && l < this.getItemCount()) {
                     this.selectItem(l);
-                    this.itemClicked(k, l, mouseX, mouseY, this.width);
+                    this.itemClicked(k, l, mouseX, mouseY, this.width, button);
                 }
 
                 return true;
@@ -304,20 +299,20 @@ public class RealmsBackupScreen extends RealmsScreen {
         }
 
         @Override
-        public void itemClicked(int i, int j, double d, double e, int k) {
-            int l = this.width - 35;
-            int m = j * this.itemHeight + 36 - (int)this.getScrollAmount();
-            int n = l + 10;
-            int o = m - 3;
-            if (d >= l && d <= l + 9 && e >= m && e <= m + 9) {
-                if (!RealmsBackupScreen.this.backups.get(j).changeList.isEmpty()) {
+        public void itemClicked(int i, int index, double mouseX, double mouseY, int j, int button) {
+            int k = this.width - 35;
+            int l = index * this.itemHeight + 36 - (int)this.getScrollAmount();
+            int m = k + 10;
+            int n = l - 3;
+            if (mouseX >= k && mouseX <= k + 9 && mouseY >= l && mouseY <= l + 9) {
+                if (!RealmsBackupScreen.this.backups.get(index).changeList.isEmpty()) {
                     RealmsBackupScreen.this.selectedBackup = -1;
                     RealmsBackupScreen.lastScrollPosition = (int)this.getScrollAmount();
-                    this.minecraft.setScreen(new RealmsBackupInfoScreen(RealmsBackupScreen.this, RealmsBackupScreen.this.backups.get(j)));
+                    this.minecraft.setScreen(new RealmsBackupInfoScreen(RealmsBackupScreen.this, RealmsBackupScreen.this.backups.get(index)));
                 }
-            } else if (d >= n && d < n + 13 && e >= o && e < o + 15) {
+            } else if (mouseX >= m && mouseX < m + 13 && mouseY >= n && mouseY < n + 15) {
                 RealmsBackupScreen.lastScrollPosition = (int)this.getScrollAmount();
-                RealmsBackupScreen.this.restoreClicked(j);
+                RealmsBackupScreen.this.restoreClicked(index);
             }
         }
 
@@ -379,7 +374,6 @@ public class RealmsBackupScreen extends RealmsScreen {
         private void drawRestore(PoseStack poseStack, int x, int y, int i, int j) {
             boolean bl = i >= x && i <= x + 12 && j >= y && j <= y + 14 && j < RealmsBackupScreen.this.height - 15 && j > 32;
             RenderSystem.setShaderTexture(0, RealmsBackupScreen.RESTORE_ICON_LOCATION);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             poseStack.pushPose();
             poseStack.scale(0.5F, 0.5F, 0.5F);
             float f = bl ? 28.0F : 0.0F;
@@ -393,7 +387,6 @@ public class RealmsBackupScreen extends RealmsScreen {
         private void drawInfo(PoseStack poseStack, int x, int y, int i, int j) {
             boolean bl = i >= x && i <= x + 8 && j >= y && j <= y + 8 && j < RealmsBackupScreen.this.height - 15 && j > 32;
             RenderSystem.setShaderTexture(0, RealmsBackupScreen.PLUS_ICON_LOCATION);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             poseStack.pushPose();
             poseStack.scale(0.5F, 0.5F, 0.5F);
             float f = bl ? 15.0F : 0.0F;

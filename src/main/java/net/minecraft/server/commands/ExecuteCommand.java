@@ -3,6 +3,7 @@ package net.minecraft.server.commands;
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.RedirectModifier;
 import com.mojang.brigadier.ResultConsumer;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
@@ -18,10 +19,13 @@ import com.mojang.brigadier.tree.LiteralCommandNode;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.BiPredicate;
 import java.util.function.BinaryOperator;
+import java.util.function.Function;
 import java.util.function.IntFunction;
+import java.util.stream.Stream;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -30,9 +34,11 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.HeightmapTypeArgument;
 import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.commands.arguments.ObjectiveArgument;
 import net.minecraft.commands.arguments.RangeArgument;
+import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.arguments.ResourceOrTagArgument;
 import net.minecraft.commands.arguments.ScoreHolderArgument;
@@ -41,7 +47,10 @@ import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.coordinates.RotationArgument;
 import net.minecraft.commands.arguments.coordinates.SwizzleArgument;
 import net.minecraft.commands.arguments.coordinates.Vec3Argument;
+import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.CompoundTag;
@@ -55,18 +64,28 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.bossevents.CustomBossEvent;
 import net.minecraft.server.commands.data.DataAccessor;
 import net.minecraft.server.commands.data.DataCommands;
+import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Attackable;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.Targeting;
+import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.PredicateManager;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
@@ -158,6 +177,21 @@ public class ExecuteCommand {
 
                             return list;
                         })))
+                        .then(
+                            Commands.literal("over")
+                                .then(Commands.argument("heightmap", HeightmapTypeArgument.heightmap()).redirect(literalCommandNode, commandContext -> {
+                                    Vec3 vec3 = commandContext.getSource().getPosition();
+                                    ServerLevel serverLevel = commandContext.getSource().getLevel();
+                                    double d = vec3.x();
+                                    double e = vec3.z();
+                                    if (!serverLevel.hasChunk(SectionPos.blockToSectionCoord(d), SectionPos.blockToSectionCoord(e))) {
+                                        throw BlockPosArgument.ERROR_NOT_LOADED.create();
+                                    }
+
+                                    int i = serverLevel.getHeight(HeightmapTypeArgument.getHeightmap(commandContext, "heightmap"), Mth.floor(d), Mth.floor(e));
+                                    return commandContext.getSource().withPosition(new Vec3(d, i, e));
+                                }))
+                        )
                 )
                 .then(
                     Commands.literal("rotated")
@@ -233,6 +267,20 @@ public class ExecuteCommand {
                                 )
                         )
                 )
+                .then(
+                    Commands.literal("summon")
+                        .then(
+                            Commands.argument("entity", ResourceArgument.resource(context, Registries.ENTITY_TYPE))
+                                .suggests(SuggestionProviders.SUMMONABLE_ENTITIES)
+                                .redirect(
+                                    literalCommandNode,
+                                    commandContext -> spawnEntityAndRedirect(
+                                        commandContext.getSource(), ResourceArgument.getSummonableEntityType(commandContext, "entity")
+                                    )
+                                )
+                        )
+                )
+                .then(createRelationOperations(literalCommandNode, Commands.literal("on")))
         );
     }
 
@@ -424,6 +472,13 @@ public class ExecuteCommand {
         }, CALLBACK_CHAINER);
     }
 
+    private static boolean isChunkLoaded(ServerLevel level, BlockPos pos) {
+        int i = SectionPos.blockToSectionCoord(pos.getX());
+        int j = SectionPos.blockToSectionCoord(pos.getZ());
+        LevelChunk levelChunk = level.getChunkSource().getChunkNow(i, j);
+        return levelChunk != null ? levelChunk.getFullStatus() == ChunkHolder.FullChunkStatus.ENTITY_TICKING : false;
+    }
+
     private static ArgumentBuilder<CommandSourceStack, ?> addConditionals(
         CommandNode<CommandSourceStack> parent, LiteralArgumentBuilder<CommandSourceStack> literal, boolean isIf, CommandBuildContext context
     ) {
@@ -459,6 +514,28 @@ public class ExecuteCommand {
                                         .test(commandContext.getSource().getLevel().getBiome(BlockPosArgument.getLoadedBlockPos(commandContext, "pos")))
                                 )
                             )
+                    )
+            )
+            .then(
+                Commands.literal("loaded")
+                    .then(
+                        addConditional(
+                            parent,
+                            Commands.argument("pos", BlockPosArgument.blockPos()),
+                            isIf,
+                            commandContext -> isChunkLoaded(commandContext.getSource().getLevel(), BlockPosArgument.getBlockPos(commandContext, "pos"))
+                        )
+                    )
+            )
+            .then(
+                Commands.literal("dimension")
+                    .then(
+                        addConditional(
+                            parent,
+                            Commands.argument("dimension", DimensionArgument.dimension()),
+                            isIf,
+                            commandContext -> DimensionArgument.getDimension(commandContext, "dimension") == commandContext.getSource().getLevel()
+                        )
                     )
             )
             .then(
@@ -626,9 +703,9 @@ public class ExecuteCommand {
         return literal;
     }
 
-    private static Command<CommandSourceStack> createNumericConditionalHandler(boolean bl, ExecuteCommand.CommandNumericPredicate commandNumericPredicate) {
+    private static Command<CommandSourceStack> createNumericConditionalHandler(boolean bl, ExecuteCommand.CommandNumericPredicate predicate) {
         return bl ? commandContext -> {
-            int i = commandNumericPredicate.test(commandContext);
+            int i = predicate.test(commandContext);
             if (i > 0) {
                 commandContext.getSource().sendSuccess(Component.translatable("commands.execute.conditional.pass_count", i), false);
                 return i;
@@ -636,7 +713,7 @@ public class ExecuteCommand {
                 throw ERROR_CONDITIONAL_FAILED.create();
             }
         } : commandContext -> {
-            int i = commandNumericPredicate.test(commandContext);
+            int i = predicate.test(commandContext);
             if (i == 0) {
                 commandContext.getSource().sendSuccess(Component.translatable("commands.execute.conditional.pass"), false);
                 return 1;
@@ -786,6 +863,82 @@ public class ExecuteCommand {
         }
 
         return OptionalInt.of(j);
+    }
+
+    private static RedirectModifier<CommandSourceStack> expandOneToOneEntityRelation(Function<Entity, Optional<Entity>> relation) {
+        return commandContext -> {
+            CommandSourceStack commandSourceStack = commandContext.getSource();
+            Entity entity = commandSourceStack.getEntity();
+            return entity == null
+                ? List.of()
+                : relation.apply(entity)
+                    .filter(entityx -> !entityx.isRemoved())
+                    .map(entityx -> List.of(commandSourceStack.withEntity(entityx)))
+                    .orElse(List.of());
+        };
+    }
+
+    private static RedirectModifier<CommandSourceStack> expandOneToManyEntityRelation(Function<Entity, Stream<Entity>> relation) {
+        return commandContext -> {
+            CommandSourceStack commandSourceStack = commandContext.getSource();
+            Entity entity = commandSourceStack.getEntity();
+            return entity == null ? List.of() : relation.apply(entity).filter(entityx -> !entityx.isRemoved()).map(commandSourceStack::withEntity).toList();
+        };
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> createRelationOperations(
+        CommandNode<CommandSourceStack> node, LiteralArgumentBuilder<CommandSourceStack> argumentBuilder
+    ) {
+        return argumentBuilder.then(
+                Commands.literal("owner")
+                    .fork(
+                        node,
+                        expandOneToOneEntityRelation(
+                            target -> target instanceof OwnableEntity ownableEntity ? Optional.ofNullable(ownableEntity.getOwner()) : Optional.empty()
+                        )
+                    )
+            )
+            .then(
+                Commands.literal("leasher")
+                    .fork(
+                        node, expandOneToOneEntityRelation(target -> target instanceof Mob mob ? Optional.ofNullable(mob.getLeashHolder()) : Optional.empty())
+                    )
+            )
+            .then(
+                Commands.literal("target")
+                    .fork(
+                        node,
+                        expandOneToOneEntityRelation(
+                            target -> target instanceof Targeting targeting ? Optional.ofNullable(targeting.getTarget()) : Optional.empty()
+                        )
+                    )
+            )
+            .then(
+                Commands.literal("attacker")
+                    .fork(
+                        node,
+                        expandOneToOneEntityRelation(
+                            target -> target instanceof Attackable attackable ? Optional.ofNullable(attackable.getLastAttacker()) : Optional.empty()
+                        )
+                    )
+            )
+            .then(Commands.literal("vehicle").fork(node, expandOneToOneEntityRelation(entity -> Optional.ofNullable(entity.getVehicle()))))
+            .then(Commands.literal("controller").fork(node, expandOneToOneEntityRelation(entity -> Optional.ofNullable(entity.getControllingPassenger()))))
+            .then(
+                Commands.literal("origin")
+                    .fork(
+                        node,
+                        expandOneToOneEntityRelation(
+                            entity -> entity instanceof TraceableEntity traceableEntity ? Optional.ofNullable(traceableEntity.getOwner()) : Optional.empty()
+                        )
+                    )
+            )
+            .then(Commands.literal("passengers").fork(node, expandOneToManyEntityRelation(entity -> entity.getPassengers().stream())));
+    }
+
+    private static CommandSourceStack spawnEntityAndRedirect(CommandSourceStack commandSourceStack, Holder.Reference<EntityType<?>> reference) throws CommandSyntaxException {
+        Entity entity = SummonCommand.createEntity(commandSourceStack, reference, commandSourceStack.getPosition(), new CompoundTag(), true);
+        return commandSourceStack.withEntity(entity);
     }
 
     @FunctionalInterface

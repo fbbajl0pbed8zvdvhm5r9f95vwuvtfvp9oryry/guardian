@@ -40,7 +40,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.MapRenderer;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
@@ -56,6 +55,7 @@ import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -65,6 +65,7 @@ import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Spider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -243,9 +244,13 @@ public class GameRenderer implements AutoCloseable {
     @Nullable
     private static ShaderInstance rendertypeTextShader;
     @Nullable
+    private static ShaderInstance rendertypeTextBackgroundShader;
+    @Nullable
     private static ShaderInstance rendertypeTextIntensityShader;
     @Nullable
     private static ShaderInstance rendertypeTextSeeThroughShader;
+    @Nullable
+    private static ShaderInstance rendertypeTextBackgroundSeeThroughShader;
     @Nullable
     private static ShaderInstance rendertypeTextIntensitySeeThroughShader;
     @Nullable
@@ -678,6 +683,12 @@ public class GameRenderer implements AutoCloseable {
             );
             list2.add(
                 Pair.of(
+                    new ShaderInstance(resourceProvider, "rendertype_text_background", DefaultVertexFormat.POSITION_COLOR_LIGHTMAP),
+                    shader -> rendertypeTextBackgroundShader = shader
+                )
+            );
+            list2.add(
+                Pair.of(
                     new ShaderInstance(resourceProvider, "rendertype_text_intensity", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP),
                     shader -> rendertypeTextIntensityShader = shader
                 )
@@ -686,6 +697,12 @@ public class GameRenderer implements AutoCloseable {
                 Pair.of(
                     new ShaderInstance(resourceProvider, "rendertype_text_see_through", DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP),
                     shader -> rendertypeTextSeeThroughShader = shader
+                )
+            );
+            list2.add(
+                Pair.of(
+                    new ShaderInstance(resourceProvider, "rendertype_text_background_see_through", DefaultVertexFormat.POSITION_COLOR_LIGHTMAP),
+                    shader -> rendertypeTextBackgroundSeeThroughShader = shader
                 )
             );
             list2.add(
@@ -716,11 +733,14 @@ public class GameRenderer implements AutoCloseable {
             list2.add(
                 Pair.of(
                     new ShaderInstance(resourceProvider, "rendertype_lines", DefaultVertexFormat.POSITION_COLOR_NORMAL),
-                    shader -> rendertypeLinesShader = shader
+                    shaderInstance -> rendertypeLinesShader = shaderInstance
                 )
             );
             list2.add(
-                Pair.of(new ShaderInstance(resourceProvider, "rendertype_crumbling", DefaultVertexFormat.BLOCK), shader -> rendertypeCrumblingShader = shader)
+                Pair.of(
+                    new ShaderInstance(resourceProvider, "rendertype_crumbling", DefaultVertexFormat.BLOCK),
+                    shaderInstance -> rendertypeCrumblingShader = shaderInstance
+                )
             );
         } catch (IOException iOException) {
             list2.forEach(pair -> pair.getFirst().close());
@@ -827,14 +847,14 @@ public class GameRenderer implements AutoCloseable {
                 float f = 1.0F;
                 AABB aABB = entity.getBoundingBox().expandTowards(vec32.scale(d)).inflate(1.0, 1.0, 1.0);
                 EntityHitResult entityHitResult = ProjectileUtil.getEntityHitResult(
-                    entity, vec3, vec33, aABB, player -> !player.isSpectator() && player.isPickable(), e
+                    entity, vec3, vec33, aABB, entityx -> !entityx.isSpectator() && entityx.isPickable(), e
                 );
                 if (entityHitResult != null) {
                     Entity entity2 = entityHitResult.getEntity();
                     Vec3 vec34 = entityHitResult.getLocation();
                     double g = vec3.distanceToSqr(vec34);
                     if (bl && g > 9.0) {
-                        this.minecraft.hitResult = BlockHitResult.miss(vec34, Direction.getNearest(vec32.x, vec32.y, vec32.z), new BlockPos(vec34));
+                        this.minecraft.hitResult = BlockHitResult.miss(vec34, Direction.getNearest(vec32.x, vec32.y, vec32.z), BlockPos.containing(vec34));
                     } else if (g < e || this.minecraft.hitResult == null) {
                         this.minecraft.hitResult = entityHitResult;
                         if (entity2 instanceof LivingEntity || entity2 instanceof ItemFrame) {
@@ -908,9 +928,10 @@ public class GameRenderer implements AutoCloseable {
 
             f /= livingEntity.hurtDuration;
             f = Mth.sin(f * f * f * f * (float) Math.PI);
-            float h = livingEntity.hurtDir;
+            float h = livingEntity.getHurtDir();
             matrixStack.mulPose(Axis.YP.rotationDegrees(-h));
-            matrixStack.mulPose(Axis.ZP.rotationDegrees(-f * 14.0F));
+            float i = (float)(-f * 14.0 * this.minecraft.options.damageTiltStrength().get());
+            matrixStack.mulPose(Axis.ZP.rotationDegrees(i));
             matrixStack.mulPose(Axis.YP.rotationDegrees(h));
         }
     }
@@ -1007,8 +1028,8 @@ public class GameRenderer implements AutoCloseable {
     }
 
     public static float getNightVisionScale(LivingEntity livingEntity, float nanoTime) {
-        int i = livingEntity.getEffect(MobEffects.NIGHT_VISION).getDuration();
-        return i > 200 ? 1.0F : 0.7F + Mth.sin((i - nanoTime) * (float) Math.PI * 0.2F) * 0.3F;
+        MobEffectInstance mobEffectInstance = livingEntity.getEffect(MobEffects.NIGHT_VISION);
+        return !mobEffectInstance.endsWithin(200) ? 1.0F : 0.7F + Mth.sin((mobEffectInstance.getDuration() - nanoTime) * (float) Math.PI * 0.2F) * 0.3F;
     }
 
     public void render(float partialTicks, long nanoTime, boolean renderLevel) {
@@ -1034,7 +1055,6 @@ public class GameRenderer implements AutoCloseable {
                 if (this.postEffect != null && this.effectActive) {
                     RenderSystem.disableBlend();
                     RenderSystem.disableDepthTest();
-                    RenderSystem.enableTexture();
                     RenderSystem.resetTextureMatrix();
                     this.postEffect.process(partialTicks);
                 }
@@ -1048,6 +1068,7 @@ public class GameRenderer implements AutoCloseable {
                 .setOrtho(0.0F, (float)(window.getWidth() / window.getGuiScale()), (float)(window.getHeight() / window.getGuiScale()), 0.0F, 1000.0F, 3000.0F);
             RenderSystem.setProjectionMatrix(matrix4f);
             PoseStack poseStack = RenderSystem.getModelViewStack();
+            poseStack.pushPose();
             poseStack.setIdentity();
             poseStack.translate(0.0F, 0.0F, -2000.0F);
             RenderSystem.applyModelViewMatrix();
@@ -1122,6 +1143,12 @@ public class GameRenderer implements AutoCloseable {
                     throw new ReportedException(crashReport3);
                 }
             }
+
+            this.minecraft.getProfiler().push("toasts");
+            this.minecraft.getToasts().render(poseStack2);
+            this.minecraft.getProfiler().pop();
+            poseStack.popPose();
+            RenderSystem.applyModelViewMatrix();
         }
     }
 
@@ -1132,11 +1159,11 @@ public class GameRenderer implements AutoCloseable {
                 this.lastScreenshotAttempt = l;
                 IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
                 if (integratedServer != null && !integratedServer.isStopped()) {
-                    integratedServer.getWorldScreenshotFile().ifPresent(file -> {
-                        if (Files.isRegularFile(file)) {
+                    integratedServer.getWorldScreenshotFile().ifPresent(path -> {
+                        if (Files.isRegularFile(path)) {
                             this.hasWorldScreenshot = true;
                         } else {
-                            this.takeAutoScreenshot(file);
+                            this.takeAutoScreenshot(path);
                         }
                     });
                 }
@@ -1302,7 +1329,9 @@ public class GameRenderer implements AutoCloseable {
             MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
             this.minecraft
                 .getItemRenderer()
-                .renderStatic(this.itemActivationItem, ItemTransforms.TransformType.FIXED, 15728880, OverlayTexture.NO_OVERLAY, poseStack, bufferSource, 0);
+                .renderStatic(
+                    this.itemActivationItem, ItemDisplayContext.FIXED, 15728880, OverlayTexture.NO_OVERLAY, poseStack, bufferSource, this.minecraft.level, 0
+                );
             poseStack.popPose();
             bufferSource.endBatch();
             RenderSystem.enableCull();
@@ -1600,6 +1629,11 @@ public class GameRenderer implements AutoCloseable {
     }
 
     @Nullable
+    public static ShaderInstance getRendertypeTextBackgroundShader() {
+        return rendertypeTextBackgroundShader;
+    }
+
+    @Nullable
     public static ShaderInstance getRendertypeTextIntensityShader() {
         return rendertypeTextIntensityShader;
     }
@@ -1607,6 +1641,11 @@ public class GameRenderer implements AutoCloseable {
     @Nullable
     public static ShaderInstance getRendertypeTextSeeThroughShader() {
         return rendertypeTextSeeThroughShader;
+    }
+
+    @Nullable
+    public static ShaderInstance getRendertypeTextBackgroundSeeThroughShader() {
+        return rendertypeTextBackgroundSeeThroughShader;
     }
 
     @Nullable

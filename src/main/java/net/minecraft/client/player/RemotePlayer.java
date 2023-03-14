@@ -8,12 +8,16 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class RemotePlayer extends AbstractClientPlayer {
+    private Vec3 lerpDeltaMovement = Vec3.ZERO;
+    private int lerpDeltaMovementSteps;
+
     public RemotePlayer(ClientLevel clientLevel, GameProfile gameProfile) {
         super(clientLevel, gameProfile);
-        this.maxUpStep = 1.0F;
+        this.setMaxUpStep(1.0F);
         this.noPhysics = true;
     }
 
@@ -45,7 +49,7 @@ public class RemotePlayer extends AbstractClientPlayer {
     @Override
     public void tick() {
         super.tick();
-        this.calculateEntityAnimation(this, false);
+        this.calculateEntityAnimation(false);
     }
 
     /**
@@ -69,6 +73,17 @@ public class RemotePlayer extends AbstractClientPlayer {
             this.lerpHeadSteps--;
         }
 
+        if (this.lerpDeltaMovementSteps > 0) {
+            this.addDeltaMovement(
+                new Vec3(
+                    (this.lerpDeltaMovement.x - this.getDeltaMovement().x) / this.lerpDeltaMovementSteps,
+                    (this.lerpDeltaMovement.y - this.getDeltaMovement().y) / this.lerpDeltaMovementSteps,
+                    (this.lerpDeltaMovement.z - this.getDeltaMovement().z) / this.lerpDeltaMovementSteps
+                )
+            );
+            this.lerpDeltaMovementSteps--;
+        }
+
         this.oBob = this.bob;
         this.updateSwingTime();
         float h;
@@ -82,6 +97,15 @@ public class RemotePlayer extends AbstractClientPlayer {
         this.level.getProfiler().push("push");
         this.pushEntities();
         this.level.getProfiler().pop();
+    }
+
+    /**
+     * Updates the entity motion clientside, called by packets from the server
+     */
+    @Override
+    public void lerpMotion(double x, double y, double z) {
+        this.lerpDeltaMovement = new Vec3(x, y, z);
+        this.lerpDeltaMovementSteps = this.getType().updateInterval() + 1;
     }
 
     @Override

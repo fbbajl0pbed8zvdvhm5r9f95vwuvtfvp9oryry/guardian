@@ -52,12 +52,14 @@ public interface BlockGetter extends LevelHeightAccessor {
                 BlockState blockState = this.getBlockState(traversePos);
                 Vec3 vec3 = traverseContext.getFrom().subtract(traverseContext.getTo());
                 return traverseContext.isTargetBlock().test(blockState)
-                    ? new BlockHitResult(traverseContext.getTo(), Direction.getNearest(vec3.x, vec3.y, vec3.z), new BlockPos(traverseContext.getTo()), false)
+                    ? new BlockHitResult(
+                        traverseContext.getTo(), Direction.getNearest(vec3.x, vec3.y, vec3.z), BlockPos.containing(traverseContext.getTo()), false
+                    )
                     : null;
             },
             failContext -> {
                 Vec3 vec3 = failContext.getFrom().subtract(failContext.getTo());
-                return BlockHitResult.miss(failContext.getTo(), Direction.getNearest(vec3.x, vec3.y, vec3.z), new BlockPos(failContext.getTo()));
+                return BlockHitResult.miss(failContext.getTo(), Direction.getNearest(vec3.x, vec3.y, vec3.z), BlockPos.containing(failContext.getTo()));
             }
         );
     }
@@ -81,7 +83,7 @@ public interface BlockGetter extends LevelHeightAccessor {
             return d <= e ? blockHitResult : blockHitResult2;
         }, failContext -> {
             Vec3 vec3 = failContext.getFrom().subtract(failContext.getTo());
-            return BlockHitResult.miss(failContext.getTo(), Direction.getNearest(vec3.x, vec3.y, vec3.z), new BlockPos(failContext.getTo()));
+            return BlockHitResult.miss(failContext.getTo(), Direction.getNearest(vec3.x, vec3.y, vec3.z), BlockPos.containing(failContext.getTo()));
         });
     }
 

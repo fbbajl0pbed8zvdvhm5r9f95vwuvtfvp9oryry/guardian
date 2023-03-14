@@ -3,10 +3,10 @@ package net.minecraft.core;
 import com.google.common.base.MoreObjects;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import java.util.function.Function;
 import java.util.stream.IntStream;
 import javax.annotation.concurrent.Immutable;
 import net.minecraft.Util;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 
 @Immutable
@@ -24,24 +24,19 @@ public class Vec3i implements Comparable<Vec3i> {
     private int y;
     private int z;
 
-    private static Function<Vec3i, DataResult<Vec3i>> checkOffsetAxes(int i) {
-        return vec3i -> Math.abs(vec3i.getX()) < i && Math.abs(vec3i.getY()) < i && Math.abs(vec3i.getZ()) < i
-            ? DataResult.success(vec3i)
-            : DataResult.error("Position out of range, expected at most " + i + ": " + vec3i);
-    }
-
     public static Codec<Vec3i> offsetCodec(int i) {
-        return CODEC.flatXmap(checkOffsetAxes(i), checkOffsetAxes(i));
+        return ExtraCodecs.validate(
+            CODEC,
+            vec3i -> Math.abs(vec3i.getX()) < i && Math.abs(vec3i.getY()) < i && Math.abs(vec3i.getZ()) < i
+                ? DataResult.success(vec3i)
+                : DataResult.error(() -> "Position out of range, expected at most " + i + ": " + vec3i)
+        );
     }
 
     public Vec3i(int x, int y, int z) {
         this.x = x;
         this.y = y;
         this.z = z;
-    }
-
-    public Vec3i(double x, double y, double z) {
-        this(Mth.floor(x), Mth.floor(y), Mth.floor(z));
     }
 
     @Override
@@ -95,10 +90,6 @@ public class Vec3i implements Comparable<Vec3i> {
     protected Vec3i setZ(int z) {
         this.z = z;
         return this;
-    }
-
-    public Vec3i offset(double dx, double dy, double dz) {
-        return dx == 0.0 && dy == 0.0 && dz == 0.0 ? this : new Vec3i(this.getX() + dx, this.getY() + dy, this.getZ() + dz);
     }
 
     public Vec3i offset(int dx, int dy, int dz) {

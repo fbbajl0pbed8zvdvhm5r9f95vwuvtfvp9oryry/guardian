@@ -115,11 +115,11 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.DAMAGE_INDICATOR, CritParticle.DamageIndicatorProvider::new);
         this.register(ParticleTypes.DRAGON_BREATH, DragonBreathParticle.Provider::new);
         this.register(ParticleTypes.DOLPHIN, SuspendedTownParticle.DolphinSpeedProvider::new);
-        this.register(ParticleTypes.DRIPPING_LAVA, DripParticle.LavaHangProvider::new);
-        this.register(ParticleTypes.FALLING_LAVA, DripParticle.LavaFallProvider::new);
-        this.register(ParticleTypes.LANDING_LAVA, DripParticle.LavaLandProvider::new);
-        this.register(ParticleTypes.DRIPPING_WATER, DripParticle.WaterHangProvider::new);
-        this.register(ParticleTypes.FALLING_WATER, DripParticle.WaterFallProvider::new);
+        this.register(ParticleTypes.DRIPPING_LAVA, DripParticle::createLavaHangParticle);
+        this.register(ParticleTypes.FALLING_LAVA, DripParticle::createLavaFallParticle);
+        this.register(ParticleTypes.LANDING_LAVA, DripParticle::createLavaLandParticle);
+        this.register(ParticleTypes.DRIPPING_WATER, DripParticle::createWaterHangParticle);
+        this.register(ParticleTypes.FALLING_WATER, DripParticle::createWaterFallParticle);
         this.register(ParticleTypes.DUST, DustParticle.Provider::new);
         this.register(ParticleTypes.DUST_COLOR_TRANSITION, DustColorTransitionParticle.Provider::new);
         this.register(ParticleTypes.EFFECT, SpellParticle.Provider::new);
@@ -165,25 +165,28 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.UNDERWATER, SuspendedParticle.UnderwaterProvider::new);
         this.register(ParticleTypes.SPLASH, SplashParticle.Provider::new);
         this.register(ParticleTypes.WITCH, SpellParticle.WitchProvider::new);
-        this.register(ParticleTypes.DRIPPING_HONEY, DripParticle.HoneyHangProvider::new);
-        this.register(ParticleTypes.FALLING_HONEY, DripParticle.HoneyFallProvider::new);
-        this.register(ParticleTypes.LANDING_HONEY, DripParticle.HoneyLandProvider::new);
-        this.register(ParticleTypes.FALLING_NECTAR, DripParticle.NectarFallProvider::new);
-        this.register(ParticleTypes.FALLING_SPORE_BLOSSOM, DripParticle.SporeBlossomFallProvider::new);
+        this.register(ParticleTypes.DRIPPING_HONEY, DripParticle::createHoneyHangParticle);
+        this.register(ParticleTypes.FALLING_HONEY, DripParticle::createHoneyFallParticle);
+        this.register(ParticleTypes.LANDING_HONEY, DripParticle::createHoneyLandParticle);
+        this.register(ParticleTypes.FALLING_NECTAR, DripParticle::createNectarFallParticle);
+        this.register(ParticleTypes.FALLING_SPORE_BLOSSOM, DripParticle::createSporeBlossomFallParticle);
         this.register(ParticleTypes.SPORE_BLOSSOM_AIR, SuspendedParticle.SporeBlossomAirProvider::new);
         this.register(ParticleTypes.ASH, AshParticle.Provider::new);
         this.register(ParticleTypes.CRIMSON_SPORE, SuspendedParticle.CrimsonSporeProvider::new);
         this.register(ParticleTypes.WARPED_SPORE, SuspendedParticle.WarpedSporeProvider::new);
-        this.register(ParticleTypes.DRIPPING_OBSIDIAN_TEAR, DripParticle.ObsidianTearHangProvider::new);
-        this.register(ParticleTypes.FALLING_OBSIDIAN_TEAR, DripParticle.ObsidianTearFallProvider::new);
-        this.register(ParticleTypes.LANDING_OBSIDIAN_TEAR, DripParticle.ObsidianTearLandProvider::new);
+        this.register(ParticleTypes.DRIPPING_OBSIDIAN_TEAR, DripParticle::createObsidianTearHangParticle);
+        this.register(ParticleTypes.FALLING_OBSIDIAN_TEAR, DripParticle::createObsidianTearFallParticle);
+        this.register(ParticleTypes.LANDING_OBSIDIAN_TEAR, DripParticle::createObsidianTearLandParticle);
         this.register(ParticleTypes.REVERSE_PORTAL, ReversePortalParticle.ReversePortalProvider::new);
         this.register(ParticleTypes.WHITE_ASH, WhiteAshParticle.Provider::new);
         this.register(ParticleTypes.SMALL_FLAME, FlameParticle.SmallFlameProvider::new);
-        this.register(ParticleTypes.DRIPPING_DRIPSTONE_WATER, DripParticle.DripstoneWaterHangProvider::new);
-        this.register(ParticleTypes.FALLING_DRIPSTONE_WATER, DripParticle.DripstoneWaterFallProvider::new);
-        this.register(ParticleTypes.DRIPPING_DRIPSTONE_LAVA, DripParticle.DripstoneLavaHangProvider::new);
-        this.register(ParticleTypes.FALLING_DRIPSTONE_LAVA, DripParticle.DripstoneLavaFallProvider::new);
+        this.register(ParticleTypes.DRIPPING_DRIPSTONE_WATER, DripParticle::createDripstoneWaterHangParticle);
+        this.register(ParticleTypes.FALLING_DRIPSTONE_WATER, DripParticle::createDripstoneWaterFallParticle);
+        this.register(ParticleTypes.DRIPPING_CHERRY_LEAVES, DripParticle::createCherryLeavesHangParticle);
+        this.register(ParticleTypes.FALLING_CHERRY_LEAVES, DripParticle::createCherryLeavesFallParticle);
+        this.register(ParticleTypes.LANDING_CHERRY_LEAVES, DripParticle::createCherryLeavesLandParticle);
+        this.register(ParticleTypes.DRIPPING_DRIPSTONE_LAVA, DripParticle::createDripstoneLavaHangParticle);
+        this.register(ParticleTypes.FALLING_DRIPSTONE_LAVA, DripParticle::createDripstoneLavaFallParticle);
         this.register(ParticleTypes.VIBRATION, VibrationSignalParticle.Provider::new);
         this.register(ParticleTypes.GLOW_SQUID_INK, SquidInkParticle.GlowInkProvider::new);
         this.register(ParticleTypes.GLOW, GlowParticle.GlowSquidProvider::new);
@@ -196,6 +199,17 @@ public class ParticleEngine implements PreparableReloadListener {
 
     private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleProvider<T> particleFactory) {
         this.providers.put(BuiltInRegistries.PARTICLE_TYPE.getId(particleType), particleFactory);
+    }
+
+    private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleProvider.Sprite<T> sprite) {
+        this.register(particleType, spriteSet -> (particleOptions, clientLevel, d, e, f, g, h, i) -> {
+            TextureSheetParticle textureSheetParticle = sprite.createParticle(particleOptions, clientLevel, d, e, f, g, h, i);
+            if (textureSheetParticle != null) {
+                textureSheetParticle.pickSprite(spriteSet);
+            }
+
+            return textureSheetParticle;
+        });
     }
 
     private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleEngine.SpriteParticleRegistration<T> particleMetaFactory) {
@@ -285,21 +299,14 @@ public class ParticleEngine implements PreparableReloadListener {
     }
 
     private Optional<List<ResourceLocation>> loadParticleDescription(ResourceLocation registryName, Resource resource) {
+        if (!this.spriteSets.containsKey(registryName)) {
+            LOGGER.debug("Redundant texture list for particle: {}", registryName);
+            return Optional.empty();
+        }
+
         try (Reader reader = resource.openAsReader()) {
             ParticleDescription particleDescription = ParticleDescription.fromJson(GsonHelper.parse(reader));
-            List<ResourceLocation> list = particleDescription.getTextures();
-            boolean bl = this.spriteSets.containsKey(registryName);
-            if (list == null) {
-                if (bl) {
-                    throw new IllegalStateException("Missing texture list for particle " + registryName);
-                } else {
-                    return Optional.empty();
-                }
-            } else if (!bl) {
-                throw new IllegalStateException("Redundant texture list for particle " + registryName);
-            } else {
-                return Optional.of(list);
-            }
+            return Optional.of(particleDescription.getTextures());
         } catch (IOException iOException) {
             throw new IllegalStateException("Failed to load description for particle " + registryName, iOException);
         }
@@ -343,9 +350,9 @@ public class ParticleEngine implements PreparableReloadListener {
     }
 
     public void tick() {
-        this.particles.forEach((renderType, particles) -> {
-            this.level.getProfiler().push(renderType.toString());
-            this.tickParticleList(particles);
+        this.particles.forEach((particleRenderType, queue) -> {
+            this.level.getProfiler().push(particleRenderType.toString());
+            this.tickParticleList(queue);
             this.level.getProfiler().pop();
         });
         if (!this.trackingEmitters.isEmpty()) {
@@ -364,7 +371,7 @@ public class ParticleEngine implements PreparableReloadListener {
         Particle particle;
         if (!this.particlesToAdd.isEmpty()) {
             while ((particle = this.particlesToAdd.poll()) != null) {
-                this.particles.computeIfAbsent(particle.getRenderType(), renderType -> EvictingQueue.create(16384)).add(particle);
+                this.particles.computeIfAbsent(particle.getRenderType(), particleRenderType -> EvictingQueue.create(16384)).add(particle);
             }
         }
     }
@@ -377,7 +384,7 @@ public class ParticleEngine implements PreparableReloadListener {
                 Particle particle = iterator.next();
                 this.tickParticle(particle);
                 if (!particle.isAlive()) {
-                    particle.getParticleGroup().ifPresent(group -> this.updateCount(group, -1));
+                    particle.getParticleGroup().ifPresent(particleGroup -> this.updateCount(particleGroup, -1));
                     iterator.remove();
                 }
             }
@@ -412,7 +419,6 @@ public class ParticleEngine implements PreparableReloadListener {
             Iterable<Particle> iterable = this.particles.get(particleRenderType);
             if (iterable != null) {
                 RenderSystem.setShader(GameRenderer::getParticleShader);
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 Tesselator tesselator = Tesselator.getInstance();
                 BufferBuilder bufferBuilder = tesselator.getBuilder();
                 particleRenderType.begin(bufferBuilder, this.textureManager);
@@ -450,24 +456,24 @@ public class ParticleEngine implements PreparableReloadListener {
         if (!state.isAir() && state.shouldSpawnParticlesOnBreak()) {
             VoxelShape voxelShape = state.getShape(this.level, pos);
             double d = 0.25;
-            voxelShape.forAllBoxes((minX, minY, minZ, maxX, maxY, maxZ) -> {
-                double dx = Math.min(1.0, maxX - minX);
-                double e = Math.min(1.0, maxY - minY);
-                double f = Math.min(1.0, maxZ - minZ);
-                int i = Math.max(2, Mth.ceil(dx / 0.25));
-                int j = Math.max(2, Mth.ceil(e / 0.25));
-                int k = Math.max(2, Mth.ceil(f / 0.25));
+            voxelShape.forAllBoxes((dx, e, f, g, h, i) -> {
+                double j = Math.min(1.0, g - dx);
+                double k = Math.min(1.0, h - e);
+                double l = Math.min(1.0, i - f);
+                int m = Math.max(2, Mth.ceil(j / 0.25));
+                int n = Math.max(2, Mth.ceil(k / 0.25));
+                int o = Math.max(2, Mth.ceil(l / 0.25));
 
-                for (int l = 0; l < i; l++) {
-                    for (int m = 0; m < j; m++) {
-                        for (int n = 0; n < k; n++) {
-                            double g = (l + 0.5) / i;
-                            double h = (m + 0.5) / j;
-                            double o = (n + 0.5) / k;
-                            double p = g * dx + minX;
-                            double q = h * e + minY;
-                            double r = o * f + minZ;
-                            this.add(new TerrainParticle(this.level, pos.getX() + p, pos.getY() + q, pos.getZ() + r, g - 0.5, h - 0.5, o - 0.5, state, pos));
+                for (int p = 0; p < m; p++) {
+                    for (int q = 0; q < n; q++) {
+                        for (int r = 0; r < o; r++) {
+                            double s = (p + 0.5) / m;
+                            double t = (q + 0.5) / n;
+                            double u = (r + 0.5) / o;
+                            double v = s * j + dx;
+                            double w = t * k + e;
+                            double x = u * l + f;
+                            this.add(new TerrainParticle(this.level, pos.getX() + v, pos.getY() + w, pos.getZ() + x, s - 0.5, t - 0.5, u - 0.5, state, pos));
                         }
                     }
                 }
@@ -527,6 +533,8 @@ public class ParticleEngine implements PreparableReloadListener {
 
     private void clearParticles() {
         this.particles.clear();
+        this.particlesToAdd.clear();
+        this.trackingEmitters.clear();
         this.trackedParticleCounts.clear();
     }
 

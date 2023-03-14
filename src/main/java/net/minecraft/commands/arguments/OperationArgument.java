@@ -84,7 +84,7 @@ public class OperationArgument implements ArgumentType<OperationArgument.Operati
                     if (sourceScore == 0) {
                         throw ERROR_DIVIDE_BY_ZERO.create();
                     } else {
-                        return Mth.intFloorDiv(targetScore, sourceScore);
+                        return Mth.floorDiv(targetScore, sourceScore);
                     }
                 };
             case "%=":

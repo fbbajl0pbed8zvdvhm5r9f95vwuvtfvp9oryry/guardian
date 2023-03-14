@@ -13,7 +13,6 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -122,19 +121,18 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
 
     @Override
     protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, BEACON_LOCATION);
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        this.blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
-        this.itemRenderer.blitOffset = 100.0F;
-        this.itemRenderer.renderAndDecorateItem(new ItemStack(Items.NETHERITE_INGOT), i + 20, j + 109);
-        this.itemRenderer.renderAndDecorateItem(new ItemStack(Items.EMERALD), i + 41, j + 109);
-        this.itemRenderer.renderAndDecorateItem(new ItemStack(Items.DIAMOND), i + 41 + 22, j + 109);
-        this.itemRenderer.renderAndDecorateItem(new ItemStack(Items.GOLD_INGOT), i + 42 + 44, j + 109);
-        this.itemRenderer.renderAndDecorateItem(new ItemStack(Items.IRON_INGOT), i + 42 + 66, j + 109);
-        this.itemRenderer.blitOffset = 0.0F;
+        blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        poseStack.pushPose();
+        poseStack.translate(0.0F, 0.0F, 100.0F);
+        this.itemRenderer.renderAndDecorateItem(poseStack, new ItemStack(Items.NETHERITE_INGOT), i + 20, j + 109);
+        this.itemRenderer.renderAndDecorateItem(poseStack, new ItemStack(Items.EMERALD), i + 41, j + 109);
+        this.itemRenderer.renderAndDecorateItem(poseStack, new ItemStack(Items.DIAMOND), i + 41 + 22, j + 109);
+        this.itemRenderer.renderAndDecorateItem(poseStack, new ItemStack(Items.GOLD_INGOT), i + 42 + 44, j + 109);
+        this.itemRenderer.renderAndDecorateItem(poseStack, new ItemStack(Items.IRON_INGOT), i + 42 + 66, j + 109);
+        poseStack.popPose();
     }
 
     @Override
@@ -225,7 +223,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         @Override
         protected void renderIcon(PoseStack poseStack) {
             RenderSystem.setShaderTexture(0, this.sprite.atlasLocation());
-            blit(poseStack, this.getX() + 2, this.getY() + 2, this.getBlitOffset(), 18, 18, this.sprite);
+            blit(poseStack, this.getX() + 2, this.getY() + 2, 0, 18, 18, this.sprite);
         }
 
         @Override
@@ -253,10 +251,8 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         }
 
         @Override
-        public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
+        public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
             RenderSystem.setShaderTexture(0, BeaconScreen.BEACON_LOCATION);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             int i = 219;
             int j = 0;
             if (!this.active) {
@@ -267,7 +263,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
                 j += this.width * 3;
             }
 
-            this.blit(poseStack, this.getX(), this.getY(), j, 219, this.width, this.height);
+            blit(poseStack, this.getX(), this.getY(), j, 219, this.width, this.height);
             this.renderIcon(poseStack);
         }
 
@@ -300,7 +296,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
 
         @Override
         protected void renderIcon(PoseStack poseStack) {
-            this.blit(poseStack, this.getX() + 2, this.getY() + 2, this.iconX, this.iconY, 18, 18);
+            blit(poseStack, this.getX() + 2, this.getY() + 2, this.iconX, this.iconY, 18, 18);
         }
     }
 

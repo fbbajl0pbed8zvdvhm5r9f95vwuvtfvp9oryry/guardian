@@ -24,7 +24,7 @@ public abstract class RealmsObjectSelectionList<E extends ObjectSelectionList.En
         this.setSelectedItem(index);
     }
 
-    public void itemClicked(int i, int j, double d, double e, int k) {
+    public void itemClicked(int i, int index, double mouseX, double mouseY, int j, int button) {
     }
 
     @Override

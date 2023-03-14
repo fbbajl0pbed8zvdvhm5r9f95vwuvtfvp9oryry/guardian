@@ -51,7 +51,7 @@ public class PlayTagWithOtherKids {
                     } else {
                         for (int i = 0; i < 10; i++) {
                             Vec3 vec3 = LandRandomPos.getPos(mob, 20, 8);
-                            if (vec3 != null && level.isVillage(new BlockPos(vec3))) {
+                            if (vec3 != null && level.isVillage(BlockPos.containing(vec3))) {
                                 walkTarget.set(new WalkTarget(vec3, 0.6F, 0));
                                 break;
                             }

@@ -7,7 +7,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
+import net.minecraft.Optionull;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.RemoteChatSession;
@@ -151,7 +151,7 @@ public class ClientboundPlayerInfoUpdatePacket implements Packet<ClientGamePacke
                 player.latency,
                 player.gameMode.getGameModeForPlayer(),
                 player.getTabListDisplayName(),
-                Util.mapNullable(player.getChatSession(), RemoteChatSession::asData)
+                Optionull.map(player.getChatSession(), RemoteChatSession::asData)
             );
         }
     }

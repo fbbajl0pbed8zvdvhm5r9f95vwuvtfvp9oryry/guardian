@@ -10,14 +10,10 @@ public class V2571 extends NamespacedSchema {
         super(versionKey, parent);
     }
 
-    protected static void registerMob(Schema schema, Map<String, Supplier<TypeTemplate>> map, String name) {
-        schema.register(map, name, () -> V100.equipment(schema));
-    }
-
     @Override
     public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
-        registerMob(schema, map, "minecraft:goat");
+        schema.register(map, "minecraft:goat", () -> V100.equipment(schema));
         return map;
     }
 }

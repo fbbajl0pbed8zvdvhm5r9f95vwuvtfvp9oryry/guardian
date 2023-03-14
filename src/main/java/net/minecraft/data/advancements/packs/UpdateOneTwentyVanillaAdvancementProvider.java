@@ -8,7 +8,7 @@ import net.minecraft.data.advancements.AdvancementProvider;
 
 public class UpdateOneTwentyVanillaAdvancementProvider {
     public static AdvancementProvider create(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        return new AdvancementProvider(output, registries, List.of(new UpdateOneTwentyAdvancements()));
+        return new AdvancementProvider(output, registries, List.of(new UpdateOneTwentyAdventureAdvancements(), new UpdateOneTwentyHusbandryAdvancements()));
     }
 }
 

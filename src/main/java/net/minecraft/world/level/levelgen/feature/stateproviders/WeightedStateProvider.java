@@ -15,7 +15,9 @@ public class WeightedStateProvider extends BlockStateProvider {
     private final SimpleWeightedRandomList<BlockState> weightedList;
 
     private static DataResult<WeightedStateProvider> create(SimpleWeightedRandomList<BlockState> weightedList) {
-        return weightedList.isEmpty() ? DataResult.error("WeightedStateProvider with no states") : DataResult.success(new WeightedStateProvider(weightedList));
+        return weightedList.isEmpty()
+            ? DataResult.error(() -> "WeightedStateProvider with no states")
+            : DataResult.success(new WeightedStateProvider(weightedList));
     }
 
     public WeightedStateProvider(SimpleWeightedRandomList<BlockState> weightedList) {

@@ -4,6 +4,7 @@ import com.google.common.base.Functions;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.Collection;
 import java.util.List;
@@ -43,6 +44,30 @@ public class PackRepository {
 
     public void setSelected(Collection<String> ids) {
         this.selected = this.rebuildSelected(ids);
+    }
+
+    public boolean addPack(String id) {
+        Pack pack = this.available.get(id);
+        if (pack != null && !this.selected.contains(pack)) {
+            List<Pack> list = Lists.newArrayList(this.selected);
+            list.add(pack);
+            this.selected = list;
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public boolean removePack(String id) {
+        Pack pack = this.available.get(id);
+        if (pack != null && this.selected.contains(pack)) {
+            List<Pack> list = Lists.newArrayList(this.selected);
+            list.remove(pack);
+            this.selected = list;
+            return true;
+        } else {
+            return false;
+        }
     }
 
     private List<Pack> rebuildSelected(Collection<String> ids) {

@@ -36,6 +36,7 @@ public class Painting extends HangingEntity implements VariantHolder<Holder<Pain
         Painting.class, EntityDataSerializers.PAINTING_VARIANT
     );
     private static final ResourceKey<PaintingVariant> DEFAULT_VARIANT = PaintingVariants.KEBAB;
+    public static final String VARIANT_TAG = "variant";
 
     private static Holder<PaintingVariant> getDefaultVariant() {
         return BuiltInRegistries.PAINTING_VARIANT.getHolderOrThrow(DEFAULT_VARIANT);
@@ -110,7 +111,7 @@ public class Painting extends HangingEntity implements VariantHolder<Holder<Pain
 
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
-        compound.putString("variant", this.getVariant().unwrapKey().orElse(DEFAULT_VARIANT).location().toString());
+        storeVariant(compound, this.getVariant());
         compound.putByte("facing", (byte)this.direction.get2DDataValue());
         super.addAdditionalSaveData(compound);
     }
@@ -120,15 +121,21 @@ public class Painting extends HangingEntity implements VariantHolder<Holder<Pain
      */
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
-        Holder<PaintingVariant> holder = Optional.ofNullable(ResourceLocation.tryParse(compound.getString("variant")))
-            .map(resourceLocation -> ResourceKey.create(Registries.PAINTING_VARIANT, resourceLocation))
-            .flatMap(BuiltInRegistries.PAINTING_VARIANT::getHolder)
-            .map(reference -> (Holder<PaintingVariant>)reference)
-            .orElseGet(Painting::getDefaultVariant);
+        Holder<PaintingVariant> holder = loadVariant(compound).orElseGet(Painting::getDefaultVariant);
         this.setVariant(holder);
         this.direction = Direction.from2DDataValue(compound.getByte("facing"));
         super.readAdditionalSaveData(compound);
         this.setDirection(this.direction);
+    }
+
+    public static void storeVariant(CompoundTag tag, Holder<PaintingVariant> variant) {
+        tag.putString("variant", variant.unwrapKey().orElse(DEFAULT_VARIANT).location().toString());
+    }
+
+    public static Optional<Holder<PaintingVariant>> loadVariant(CompoundTag tag) {
+        return Optional.ofNullable(ResourceLocation.tryParse(tag.getString("variant")))
+            .map(resourceLocation -> ResourceKey.create(Registries.PAINTING_VARIANT, resourceLocation))
+            .flatMap(BuiltInRegistries.PAINTING_VARIANT::getHolder);
     }
 
     @Override

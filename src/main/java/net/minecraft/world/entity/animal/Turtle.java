@@ -55,6 +55,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.TurtleEggBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.Vec3;
 
@@ -76,7 +77,7 @@ public class Turtle extends Animal {
         this.setPathfindingMalus(BlockPathTypes.DOOR_WOOD_CLOSED, -1.0F);
         this.setPathfindingMalus(BlockPathTypes.DOOR_OPEN, -1.0F);
         this.moveControl = new Turtle.TurtleMoveControl(this);
-        this.maxUpStep = 1.0F;
+        this.setMaxUpStep(1.0F);
     }
 
     public void setHomePos(BlockPos homePos) {
@@ -323,7 +324,7 @@ public class Turtle extends Animal {
 
     @Override
     public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWater()) {
+        if (this.isControlledByLocalInstance() && this.isInWater()) {
             this.moveRelative(0.1F, travelVector);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
@@ -342,7 +343,7 @@ public class Turtle extends Animal {
 
     @Override
     public void thunderHit(ServerLevel level, LightningBolt lightning) {
-        this.hurt(DamageSource.LIGHTNING_BOLT, Float.MAX_VALUE);
+        this.hurt(this.damageSources().lightningBolt(), Float.MAX_VALUE);
     }
 
     static class TurtleBreedGoal extends BreedGoal {
@@ -463,7 +464,7 @@ public class Turtle extends Animal {
                     vec32 = DefaultRandomPos.getPosTowards(this.turtle, 8, 7, vec3, (float) (Math.PI / 2));
                 }
 
-                if (vec32 != null && !bl && !this.turtle.level.getBlockState(new BlockPos(vec32)).is(Blocks.WATER)) {
+                if (vec32 != null && !bl && !this.turtle.level.getBlockState(BlockPos.containing(vec32)).is(Blocks.WATER)) {
                     vec32 = DefaultRandomPos.getPosTowards(this.turtle, 16, 5, vec3, (float) (Math.PI / 2));
                 }
 
@@ -558,9 +559,10 @@ public class Turtle extends Animal {
                 } else if (this.turtle.layEggCounter > this.adjustedTickDelay(200)) {
                     Level level = this.turtle.level;
                     level.playSound((Player)null, blockPos, SoundEvents.TURTLE_LAY_EGG, SoundSource.BLOCKS, 0.3F, 0.9F + level.random.nextFloat() * 0.2F);
-                    level.setBlock(
-                        this.blockPos.above(), Blocks.TURTLE_EGG.defaultBlockState().setValue(TurtleEggBlock.EGGS, this.turtle.random.nextInt(4) + 1), 3
-                    );
+                    BlockPos blockPos2 = this.blockPos.above();
+                    BlockState blockState = Blocks.TURTLE_EGG.defaultBlockState().setValue(TurtleEggBlock.EGGS, this.turtle.random.nextInt(4) + 1);
+                    level.setBlock(blockPos2, blockState, 3);
+                    level.gameEvent(GameEvent.BLOCK_PLACE, blockPos2, GameEvent.Context.of(this.turtle, blockState));
                     this.turtle.setHasEgg(false);
                     this.turtle.setLayingEgg(false);
                     this.turtle.setInLoveTime(600);
@@ -612,13 +614,17 @@ public class Turtle extends Animal {
                 double e = this.wantedY - this.turtle.getY();
                 double f = this.wantedZ - this.turtle.getZ();
                 double g = Math.sqrt(d * d + e * e + f * f);
-                e /= g;
-                float h = (float)(Mth.atan2(f, d) * 180.0F / (float)Math.PI) - 90.0F;
-                this.turtle.setYRot(this.rotlerp(this.turtle.getYRot(), h, 90.0F));
-                this.turtle.yBodyRot = this.turtle.getYRot();
-                float i = (float)(this.speedModifier * this.turtle.getAttributeValue(Attributes.MOVEMENT_SPEED));
-                this.turtle.setSpeed(Mth.lerp(0.125F, this.turtle.getSpeed(), i));
-                this.turtle.setDeltaMovement(this.turtle.getDeltaMovement().add(0.0, this.turtle.getSpeed() * e * 0.1, 0.0));
+                if (g < 1.0E-5F) {
+                    this.mob.setSpeed(0.0F);
+                } else {
+                    e /= g;
+                    float h = (float)(Mth.atan2(f, d) * 180.0F / (float)Math.PI) - 90.0F;
+                    this.turtle.setYRot(this.rotlerp(this.turtle.getYRot(), h, 90.0F));
+                    this.turtle.yBodyRot = this.turtle.getYRot();
+                    float i = (float)(this.speedModifier * this.turtle.getAttributeValue(Attributes.MOVEMENT_SPEED));
+                    this.turtle.setSpeed(Mth.lerp(0.125F, this.turtle.getSpeed(), i));
+                    this.turtle.setDeltaMovement(this.turtle.getDeltaMovement().add(0.0, this.turtle.getSpeed() * e * 0.1, 0.0));
+                }
             } else {
                 this.turtle.setSpeed(0.0F);
             }
@@ -714,7 +720,7 @@ public class Turtle extends Animal {
                 l = 0;
             }
 
-            BlockPos blockPos = new BlockPos(k + this.turtle.getX(), l + this.turtle.getY(), m + this.turtle.getZ());
+            BlockPos blockPos = BlockPos.containing(k + this.turtle.getX(), l + this.turtle.getY(), m + this.turtle.getZ());
             this.turtle.setTravelPos(blockPos);
             this.turtle.setTravelling(true);
             this.stuck = false;

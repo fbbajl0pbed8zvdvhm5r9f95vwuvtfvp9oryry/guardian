@@ -72,8 +72,8 @@ public class SummonCommand {
         );
     }
 
-    private static int spawnEntity(CommandSourceStack source, Holder.Reference<EntityType<?>> type, Vec3 pos, CompoundTag tag, boolean randomizeProperties) throws CommandSyntaxException {
-        BlockPos blockPos = new BlockPos(pos);
+    public static Entity createEntity(CommandSourceStack source, Holder.Reference<EntityType<?>> type, Vec3 pos, CompoundTag tag, boolean randomizeProperties) throws CommandSyntaxException {
+        BlockPos blockPos = BlockPos.containing(pos);
         if (!Level.isInSpawnableBounds(blockPos)) {
             throw INVALID_POSITION.create();
         }
@@ -95,8 +95,13 @@ public class SummonCommand {
 
         if (!serverLevel.tryAddFreshEntityWithPassengers(entity)) {
             throw ERROR_DUPLICATE_UUID.create();
+        } else {
+            return entity;
         }
+    }
 
+    private static int spawnEntity(CommandSourceStack source, Holder.Reference<EntityType<?>> type, Vec3 pos, CompoundTag tag, boolean randomizeProperties) throws CommandSyntaxException {
+        Entity entity = createEntity(source, type, pos, tag, randomizeProperties);
         source.sendSuccess(Component.translatable("commands.summon.success", entity.getDisplayName()), true);
         return 1;
     }

@@ -75,7 +75,7 @@ public class BiomeAmbientSoundsHandler implements AmbientSoundHandler {
                 settings -> {
                     Level level = this.player.level;
                     int i = settings.getBlockSearchExtent() * 2 + 1;
-                    BlockPos blockPos = new BlockPos(
+                    BlockPos blockPos = BlockPos.containing(
                         this.player.getX() + this.random.nextInt(i) - settings.getBlockSearchExtent(),
                         this.player.getEyeY() + this.random.nextInt(i) - settings.getBlockSearchExtent(),
                         this.player.getZ() + this.random.nextInt(i) - settings.getBlockSearchExtent()

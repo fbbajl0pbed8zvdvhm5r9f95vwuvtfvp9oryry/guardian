@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.AreaEffectCloud;
@@ -116,7 +115,7 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
             double d = this.distanceToSqr(livingEntity);
             if (d < 16.0) {
                 if (livingEntity.isSensitiveToWater()) {
-                    livingEntity.hurt(DamageSource.indirectMagic(this, this.getOwner()), 1.0F);
+                    livingEntity.hurt(this.damageSources().indirectMagic(this, this.getOwner()), 1.0F);
                 }
 
                 if (livingEntity.isOnFire() && livingEntity.isAlive()) {
@@ -140,9 +139,11 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
                 if (livingEntity.isAffectedByPotions()) {
                     double d = this.distanceToSqr(livingEntity);
                     if (d < 16.0) {
-                        double e = 1.0 - Math.sqrt(d) / 4.0;
+                        double e;
                         if (livingEntity == target) {
                             e = 1.0;
+                        } else {
+                            e = 1.0 - Math.sqrt(d) / 4.0;
                         }
 
                         for (MobEffectInstance mobEffectInstance : effectInstances) {
@@ -150,14 +151,12 @@ public class ThrownPotion extends ThrowableItemProjectile implements ItemSupplie
                             if (mobEffect.isInstantenous()) {
                                 mobEffect.applyInstantenousEffect(this, this.getOwner(), livingEntity, mobEffectInstance.getAmplifier(), e);
                             } else {
-                                int i = (int)(e * mobEffectInstance.getDuration() + 0.5);
-                                if (i > 20) {
-                                    livingEntity.addEffect(
-                                        new MobEffectInstance(
-                                            mobEffect, i, mobEffectInstance.getAmplifier(), mobEffectInstance.isAmbient(), mobEffectInstance.isVisible()
-                                        ),
-                                        entity
-                                    );
+                                int i = mobEffectInstance.mapDuration(ix -> (int)(e * ix + 0.5));
+                                MobEffectInstance mobEffectInstance2 = new MobEffectInstance(
+                                    mobEffect, i, mobEffectInstance.getAmplifier(), mobEffectInstance.isAmbient(), mobEffectInstance.isVisible()
+                                );
+                                if (!mobEffectInstance2.endsWithin(20)) {
+                                    livingEntity.addEffect(mobEffectInstance2, entity);
                                 }
                             }
                         }

@@ -62,7 +62,7 @@ public class CraftingMenu extends RecipeBookMenu<CraftingContainer> {
             if (optional.isPresent()) {
                 CraftingRecipe craftingRecipe = optional.get();
                 if (result.setRecipeUsed(level, serverPlayer, craftingRecipe)) {
-                    ItemStack itemStack2 = craftingRecipe.assemble(container);
+                    ItemStack itemStack2 = craftingRecipe.assemble(container, level.registryAccess());
                     if (itemStack2.isItemEnabled(level.enabledFeatures())) {
                         itemStack = itemStack2;
                     }
@@ -148,7 +148,7 @@ public class CraftingMenu extends RecipeBookMenu<CraftingContainer> {
             }
 
             if (itemStack2.isEmpty()) {
-                slot.set(ItemStack.EMPTY);
+                slot.setByPlayer(ItemStack.EMPTY);
             } else {
                 slot.setChanged();
             }

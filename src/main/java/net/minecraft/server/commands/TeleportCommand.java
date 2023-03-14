@@ -20,15 +20,13 @@ import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.commands.arguments.coordinates.WorldCoordinates;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.TicketType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -167,7 +165,7 @@ public class TeleportCommand {
                 destination.getX(),
                 destination.getY(),
                 destination.getZ(),
-                EnumSet.noneOf(ClientboundPlayerPositionPacket.RelativeArgument.class),
+                EnumSet.noneOf(RelativeMovement.class),
                 destination.getYRot(),
                 destination.getXRot(),
                 null
@@ -196,29 +194,29 @@ public class TeleportCommand {
     ) throws CommandSyntaxException {
         Vec3 vec3 = position.getPosition(source);
         Vec2 vec2 = rotation == null ? null : rotation.getRotation(source);
-        Set<ClientboundPlayerPositionPacket.RelativeArgument> set = EnumSet.noneOf(ClientboundPlayerPositionPacket.RelativeArgument.class);
+        Set<RelativeMovement> set = EnumSet.noneOf(RelativeMovement.class);
         if (position.isXRelative()) {
-            set.add(ClientboundPlayerPositionPacket.RelativeArgument.X);
+            set.add(RelativeMovement.X);
         }
 
         if (position.isYRelative()) {
-            set.add(ClientboundPlayerPositionPacket.RelativeArgument.Y);
+            set.add(RelativeMovement.Y);
         }
 
         if (position.isZRelative()) {
-            set.add(ClientboundPlayerPositionPacket.RelativeArgument.Z);
+            set.add(RelativeMovement.Z);
         }
 
         if (rotation == null) {
-            set.add(ClientboundPlayerPositionPacket.RelativeArgument.X_ROT);
-            set.add(ClientboundPlayerPositionPacket.RelativeArgument.Y_ROT);
+            set.add(RelativeMovement.X_ROT);
+            set.add(RelativeMovement.Y_ROT);
         } else {
             if (rotation.isXRelative()) {
-                set.add(ClientboundPlayerPositionPacket.RelativeArgument.X_ROT);
+                set.add(RelativeMovement.X_ROT);
             }
 
             if (rotation.isYRelative()) {
-                set.add(ClientboundPlayerPositionPacket.RelativeArgument.Y_ROT);
+                set.add(RelativeMovement.Y_ROT);
             }
         }
 
@@ -264,65 +262,31 @@ public class TeleportCommand {
         double x,
         double y,
         double z,
-        Set<ClientboundPlayerPositionPacket.RelativeArgument> relativeList,
+        Set<RelativeMovement> relativeList,
         float yaw,
         float pitch,
         @Nullable TeleportCommand.LookAt facing
     ) throws CommandSyntaxException {
-        BlockPos blockPos = new BlockPos(x, y, z);
+        BlockPos blockPos = BlockPos.containing(x, y, z);
         if (!Level.isInSpawnableBounds(blockPos)) {
             throw INVALID_POSITION.create();
         }
 
         float f = Mth.wrapDegrees(yaw);
         float g = Mth.wrapDegrees(pitch);
-        if (entity instanceof ServerPlayer) {
-            ChunkPos chunkPos = new ChunkPos(new BlockPos(x, y, z));
-            level.getChunkSource().addRegionTicket(TicketType.POST_TELEPORT, chunkPos, 1, entity.getId());
-            entity.stopRiding();
-            if (((ServerPlayer)entity).isSleeping()) {
-                ((ServerPlayer)entity).stopSleepInBed(true, true);
+        if (entity.teleportTo(level, x, y, z, relativeList, f, g)) {
+            if (facing != null) {
+                facing.perform(source, entity);
             }
 
-            if (level == entity.level) {
-                ((ServerPlayer)entity).connection.teleport(x, y, z, f, g, relativeList);
-            } else {
-                ((ServerPlayer)entity).teleportTo(level, x, y, z, f, g);
+            if (!(entity instanceof LivingEntity livingEntity && livingEntity.isFallFlying())) {
+                entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.0, 0.0, 1.0));
+                entity.setOnGround(true);
             }
 
-            entity.setYHeadRot(f);
-        } else {
-            float h = Mth.clamp(g, -90.0F, 90.0F);
-            if (level == entity.level) {
-                entity.moveTo(x, y, z, f, h);
-                entity.setYHeadRot(f);
-            } else {
-                entity.unRide();
-                Entity entity2 = entity;
-                entity = entity2.getType().create(level);
-                if (entity == null) {
-                    return;
-                }
-
-                entity.restoreFrom(entity2);
-                entity.moveTo(x, y, z, f, h);
-                entity.setYHeadRot(f);
-                entity2.setRemoved(Entity.RemovalReason.CHANGED_DIMENSION);
-                level.addDuringTeleport(entity);
+            if (entity instanceof PathfinderMob pathfinderMob) {
+                pathfinderMob.getNavigation().stop();
             }
-        }
-
-        if (facing != null) {
-            facing.perform(source, entity);
-        }
-
-        if (!(entity instanceof LivingEntity) || !((LivingEntity)entity).isFallFlying()) {
-            entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.0, 0.0, 1.0));
-            entity.setOnGround(true);
-        }
-
-        if (entity instanceof PathfinderMob) {
-            ((PathfinderMob)entity).getNavigation().stop();
         }
     }
 

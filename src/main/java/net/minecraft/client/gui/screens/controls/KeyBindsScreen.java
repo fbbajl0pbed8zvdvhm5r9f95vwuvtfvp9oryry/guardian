@@ -35,7 +35,7 @@ public class KeyBindsScreen extends OptionsSubScreen {
                 keyMapping.setKey(keyMapping.getDefaultKey());
             }
 
-            KeyMapping.resetMapping();
+            this.keyBindsList.resetMappingAndUpdateButtons();
         }).bounds(this.width / 2 - 155, this.height - 29, 150, 20).build());
         this.addRenderableWidget(
             Button.builder(CommonComponents.GUI_DONE, button -> this.minecraft.setScreen(this.lastScreen))
@@ -49,7 +49,7 @@ public class KeyBindsScreen extends OptionsSubScreen {
         if (this.selectedKey != null) {
             this.options.setKey(this.selectedKey, InputConstants.Type.MOUSE.getOrCreate(button));
             this.selectedKey = null;
-            KeyMapping.resetMapping();
+            this.keyBindsList.resetMappingAndUpdateButtons();
             return true;
         } else {
             return super.mouseClicked(mouseX, mouseY, button);
@@ -67,7 +67,7 @@ public class KeyBindsScreen extends OptionsSubScreen {
 
             this.selectedKey = null;
             this.lastKeySelection = Util.getMillis();
-            KeyMapping.resetMapping();
+            this.keyBindsList.resetMappingAndUpdateButtons();
             return true;
         } else {
             return super.keyPressed(keyCode, scanCode, modifiers);

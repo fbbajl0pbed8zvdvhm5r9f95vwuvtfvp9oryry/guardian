@@ -23,8 +23,8 @@ public abstract class HierarchicalModel<E extends Entity> extends EntityModel<E>
         this(RenderType::entityCutoutNoCull);
     }
 
-    public HierarchicalModel(Function<ResourceLocation, RenderType> function) {
-        super(function);
+    public HierarchicalModel(Function<ResourceLocation, RenderType> renderType) {
+        super(renderType);
     }
 
     @Override
@@ -34,18 +34,24 @@ public abstract class HierarchicalModel<E extends Entity> extends EntityModel<E>
 
     public abstract ModelPart root();
 
-    public Optional<ModelPart> getAnyDescendantWithName(String string) {
-        return string.equals("root")
+    public Optional<ModelPart> getAnyDescendantWithName(String name) {
+        return name.equals("root")
             ? Optional.of(this.root())
-            : this.root().getAllParts().filter(modelPart -> modelPart.hasChild(string)).findFirst().map(modelPart -> modelPart.getChild(string));
+            : this.root().getAllParts().filter(modelPart -> modelPart.hasChild(name)).findFirst().map(modelPart -> modelPart.getChild(name));
     }
 
-    protected void animate(AnimationState animationState, AnimationDefinition animationDefinition, float f) {
-        this.animate(animationState, animationDefinition, f, 1.0F);
+    protected void animate(AnimationState animationState, AnimationDefinition animationDefinition, float ageInTicks) {
+        this.animate(animationState, animationDefinition, ageInTicks, 1.0F);
     }
 
-    protected void animate(AnimationState animationState, AnimationDefinition animationDefinition, float f, float g) {
-        animationState.updateTime(f, g);
+    protected void animateWalk(AnimationDefinition animationDefinition, float f, float g, float h, float i) {
+        long l = (long)(f * 50.0F * h);
+        float j = Math.min(g * i, 1.0F);
+        KeyframeAnimations.animate(this, animationDefinition, l, j, ANIMATION_VECTOR_CACHE);
+    }
+
+    protected void animate(AnimationState animationState, AnimationDefinition animationDefinition, float ageInTicks, float speed) {
+        animationState.updateTime(ageInTicks, speed);
         animationState.ifStarted(
             animationStatex -> KeyframeAnimations.animate(this, animationDefinition, animationStatex.getAccumulatedTime(), 1.0F, ANIMATION_VECTOR_CACHE)
         );

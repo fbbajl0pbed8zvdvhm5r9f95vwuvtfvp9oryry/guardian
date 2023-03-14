@@ -8,7 +8,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.LegacySmithingMenu;
 import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -25,7 +27,10 @@ public class SmithingTableBlock extends CraftingTableBlock {
     @Override
     public MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
         return new SimpleMenuProvider(
-            (containerId, inventory, player) -> new SmithingMenu(containerId, inventory, ContainerLevelAccess.create(level, pos)), CONTAINER_TITLE
+            (containerId, inventory, player) -> level.enabledFeatures().contains(FeatureFlags.UPDATE_1_20)
+                ? new SmithingMenu(containerId, inventory, ContainerLevelAccess.create(level, pos))
+                : new LegacySmithingMenu(containerId, inventory, ContainerLevelAccess.create(level, pos)),
+            CONTAINER_TITLE
         );
     }
 

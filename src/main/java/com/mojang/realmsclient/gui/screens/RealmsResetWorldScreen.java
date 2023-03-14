@@ -231,21 +231,14 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         RenderSystem.setShaderTexture(0, resourceLocation);
         if (bl) {
             RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
-        } else {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
         GuiComponent.blit(poseStack, x + 2, y + 14, 0.0F, 0.0F, 56, 56, 56, 56);
         RenderSystem.setShaderTexture(0, SLOT_FRAME_LOCATION);
-        if (bl) {
-            RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
-        } else {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        }
-
         GuiComponent.blit(poseStack, x, y + 12, 0.0F, 0.0F, 60, 60, 60, 60);
         int i = bl ? 10526880 : 16777215;
         drawCenteredString(poseStack, this.font, text, x + 30, y, i);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private void startTask(LongRunningTask task) {
@@ -288,7 +281,7 @@ public class RealmsResetWorldScreen extends RealmsScreen {
         }
 
         @Override
-        public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
             RealmsResetWorldScreen.this.drawFrame(
                 poseStack, this.getX(), this.getY(), this.getMessage(), this.image, this.isHoveredOrFocused(), this.isMouseOver(mouseX, mouseY)
             );

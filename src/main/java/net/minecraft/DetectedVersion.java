@@ -2,7 +2,6 @@ package net.minecraft;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.mojang.bridge.game.PackType;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStream;
@@ -10,6 +9,7 @@ import java.io.InputStreamReader;
 import java.time.ZonedDateTime;
 import java.util.Date;
 import java.util.UUID;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.storage.DataVersion;
 import org.slf4j.Logger;
@@ -28,12 +28,12 @@ public class DetectedVersion implements WorldVersion {
 
     private DetectedVersion() {
         this.id = UUID.randomUUID().toString().replaceAll("-", "");
-        this.name = "1.19.3";
+        this.name = "1.19.4";
         this.stable = true;
-        this.worldVersion = new DataVersion(3218, "main");
+        this.worldVersion = new DataVersion(3337, "main");
         this.protocolVersion = SharedConstants.getProtocolVersion();
-        this.resourcePackVersion = 12;
-        this.dataPackVersion = 10;
+        this.resourcePackVersion = 13;
+        this.dataPackVersion = 12;
         this.buildTime = new Date();
     }
 
@@ -90,8 +90,8 @@ public class DetectedVersion implements WorldVersion {
     }
 
     @Override
-    public int getPackVersion(PackType type) {
-        return type == PackType.DATA ? this.dataPackVersion : this.resourcePackVersion;
+    public int getPackVersion(PackType packType) {
+        return packType == PackType.SERVER_DATA ? this.dataPackVersion : this.resourcePackVersion;
     }
 
     @Override

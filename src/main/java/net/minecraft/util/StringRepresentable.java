@@ -20,14 +20,20 @@ public interface StringRepresentable {
     String getSerializedName();
 
     static <E extends Enum<E> & StringRepresentable> StringRepresentable.EnumCodec<E> fromEnum(Supplier<E[]> elementsSupplier) {
-        E[] enums = (E[])elementsSupplier.get();
+        return fromEnumWithMapping(elementsSupplier, string -> string);
+    }
+
+    static <E extends Enum<E> & StringRepresentable> StringRepresentable.EnumCodec<E> fromEnumWithMapping(
+        Supplier<E[]> supplier, Function<String, String> function
+    ) {
+        E[] enums = (E[])supplier.get();
         if (enums.length > 16) {
-            Map<String, E> map = Arrays.stream(enums).collect(Collectors.toMap(object -> object.getSerializedName(), enum_ -> (E)enum_));
+            Map<String, E> map = Arrays.stream(enums).collect(Collectors.toMap(enum_ -> function.apply(enum_.getSerializedName()), enum_ -> (E)enum_));
             return new StringRepresentable.EnumCodec<>(enums, string -> string == null ? null : map.get(string));
         } else {
             return new StringRepresentable.EnumCodec<>(enums, string -> {
                 for (E enum_ : enums) {
-                    if (enum_.getSerializedName().equals(string)) {
+                    if (function.apply(enum_.getSerializedName()).equals(string)) {
                         return enum_;
                     }
                 }
@@ -40,8 +46,8 @@ public interface StringRepresentable {
     static Keyable keys(final StringRepresentable[] serializables) {
         return new Keyable() {
             @Override
-            public <T> Stream<T> keys(DynamicOps<T> dynamicOps) {
-                return Arrays.stream(serializables).map(StringRepresentable::getSerializedName).map(dynamicOps::createString);
+            public <T> Stream<T> keys(DynamicOps<T> ops) {
+                return Arrays.stream(serializables).map(StringRepresentable::getSerializedName).map(ops::createString);
             }
         };
     }
@@ -73,8 +79,8 @@ public interface StringRepresentable {
             return this.resolver.apply(name);
         }
 
-        public E byName(@Nullable String string, E enum_) {
-            return Objects.requireNonNullElse(this.byName(string), enum_);
+        public E byName(@Nullable String name, E defaultValue) {
+            return Objects.requireNonNullElse(this.byName(name), defaultValue);
         }
     }
 }

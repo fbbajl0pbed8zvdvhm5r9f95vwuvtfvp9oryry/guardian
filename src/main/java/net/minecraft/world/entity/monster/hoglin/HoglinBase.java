@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.monster.hoglin;
 
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
@@ -19,7 +18,7 @@ public interface HoglinBase {
             g = f;
         }
 
-        boolean bl = target.hurt(DamageSource.mobAttack(hoglin), g);
+        boolean bl = target.hurt(hoglin.damageSources().mobAttack(hoglin), g);
         if (bl) {
             hoglin.doEnchantDamageEffects(hoglin, target);
             if (!hoglin.isBaby()) {

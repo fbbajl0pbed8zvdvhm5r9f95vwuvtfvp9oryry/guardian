@@ -6,14 +6,18 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.Holder;
+import net.minecraft.data.models.ItemModelGenerators;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.CompassItem;
 import net.minecraft.world.item.CrossbowItem;
@@ -22,6 +26,8 @@ import net.minecraft.world.item.FishingRodItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.armortrim.ArmorTrim;
+import net.minecraft.world.item.armortrim.TrimMaterial;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LightBlock;
 
@@ -79,6 +85,22 @@ public class ItemProperties {
             new ResourceLocation("cooldown"),
             (stack, level, entity, seed) -> entity instanceof Player ? ((Player)entity).getCooldowns().getCooldownPercent(stack.getItem(), 0.0F) : 0.0F
         );
+        ClampedItemPropertyFunction clampedItemPropertyFunction = (stack, level, entity, seed) -> {
+            if (!stack.is(ItemTags.TRIMMABLE_ARMOR)) {
+                return Float.NEGATIVE_INFINITY;
+            } else if (level == null) {
+                return 0.0F;
+            } else {
+                return !level.enabledFeatures().contains(FeatureFlags.UPDATE_1_20)
+                    ? Float.NEGATIVE_INFINITY
+                    : ArmorTrim.getTrim(level.registryAccess(), stack)
+                        .map(ArmorTrim::material)
+                        .map(Holder::value)
+                        .map(TrimMaterial::itemModelIndex)
+                        .orElse(0.0F);
+            }
+        };
+        registerGeneric(ItemModelGenerators.TRIM_TYPE_PREDICATE_ID, clampedItemPropertyFunction);
         registerCustomModelData((stack, level, entity, seed) -> stack.hasTag() ? stack.getTag().getInt("CustomModelData") : 0.0F);
         register(Items.BOW, new ResourceLocation("pull"), (stack, level, entity, seed) -> {
             if (entity == null) {
@@ -88,11 +110,18 @@ public class ItemProperties {
             }
         });
         register(
+            Items.BRUSH,
+            new ResourceLocation("brushing"),
+            (stack, level, entity, seed) -> entity != null && entity.getUseItem() == stack ? entity.getUseItemRemainingTicks() % 10 / 10.0F : 0.0F
+        );
+        register(
             Items.BOW,
             new ResourceLocation("pulling"),
-            (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F
+            (itemStack, clientLevel, livingEntity, i) -> livingEntity != null && livingEntity.isUsingItem() && livingEntity.getUseItem() == itemStack
+                ? 1.0F
+                : 0.0F
         );
-        register(Items.BUNDLE, new ResourceLocation("filled"), (stack, level, entity, seed) -> BundleItem.getFullnessDisplay(stack));
+        register(Items.BUNDLE, new ResourceLocation("filled"), (itemStack, clientLevel, livingEntity, i) -> BundleItem.getFullnessDisplay(itemStack));
         register(Items.CLOCK, new ResourceLocation("time"), new ClampedItemPropertyFunction() {
             private double rotation;
             private double rota;
@@ -173,34 +202,32 @@ public class ItemProperties {
                 ? 1.0F
                 : 0.0F
         );
-        register(Items.CROSSBOW, new ResourceLocation("charged"), (stack, level, entity, seed) -> entity != null && CrossbowItem.isCharged(stack) ? 1.0F : 0.0F);
+        register(Items.CROSSBOW, new ResourceLocation("charged"), (stack, level, entity, seed) -> CrossbowItem.isCharged(stack) ? 1.0F : 0.0F);
         register(
             Items.CROSSBOW,
             new ResourceLocation("firework"),
-            (stack, level, entity, seed) -> entity != null
-                    && CrossbowItem.isCharged(stack)
-                    && CrossbowItem.containsChargedProjectile(stack, Items.FIREWORK_ROCKET)
-                ? 1.0F
-                : 0.0F
+            (stack, level, entity, seed) -> CrossbowItem.isCharged(stack) && CrossbowItem.containsChargedProjectile(stack, Items.FIREWORK_ROCKET) ? 1.0F : 0.0F
         );
         register(Items.ELYTRA, new ResourceLocation("broken"), (stack, level, entity, seed) -> ElytraItem.isFlyEnabled(stack) ? 0.0F : 1.0F);
-        register(Items.FISHING_ROD, new ResourceLocation("cast"), (stack, level, entity, seed) -> {
-            if (entity == null) {
+        register(Items.FISHING_ROD, new ResourceLocation("cast"), (itemStack, clientLevel, livingEntity, i) -> {
+            if (livingEntity == null) {
                 return 0.0F;
             }
 
-            boolean bl = entity.getMainHandItem() == stack;
-            boolean bl2 = entity.getOffhandItem() == stack;
-            if (entity.getMainHandItem().getItem() instanceof FishingRodItem) {
+            boolean bl = livingEntity.getMainHandItem() == itemStack;
+            boolean bl2 = livingEntity.getOffhandItem() == itemStack;
+            if (livingEntity.getMainHandItem().getItem() instanceof FishingRodItem) {
                 bl2 = false;
             }
 
-            return (bl || bl2) && entity instanceof Player && ((Player)entity).fishing != null ? 1.0F : 0.0F;
+            return (bl || bl2) && livingEntity instanceof Player && ((Player)livingEntity).fishing != null ? 1.0F : 0.0F;
         });
         register(
             Items.SHIELD,
             new ResourceLocation("blocking"),
-            (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F
+            (itemStack, clientLevel, livingEntity, i) -> livingEntity != null && livingEntity.isUsingItem() && livingEntity.getUseItem() == itemStack
+                ? 1.0F
+                : 0.0F
         );
         register(
             Items.TRIDENT,

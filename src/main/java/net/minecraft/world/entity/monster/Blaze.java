@@ -135,11 +135,6 @@ public class Blaze extends Monster {
         super.customServerAiStep();
     }
 
-    @Override
-    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
-        return false;
-    }
-
     /**
      * Returns {@code true} if the entity is on fire. Used by render to add the fire effect on rendering.
      */

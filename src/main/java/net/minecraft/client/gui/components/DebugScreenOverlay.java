@@ -544,7 +544,6 @@ public class DebugScreenOverlay extends GuiComponent {
         RenderSystem.setShader(GameRenderer::getPositionColorShader);
         BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
         RenderSystem.enableBlend();
-        RenderSystem.disableTexture();
         RenderSystem.defaultBlendFunc();
         bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         Matrix4f matrix4f = Transformation.identity().getMatrix();
@@ -566,27 +565,26 @@ public class DebugScreenOverlay extends GuiComponent {
         }
 
         BufferUploader.drawWithShader(bufferBuilder.end());
-        RenderSystem.enableTexture();
         RenderSystem.disableBlend();
         if (drawForFps) {
             fill(poseStack, i + 1, v - 30 + 1, i + 14, v - 30 + 10, -1873784752);
             this.font.draw(poseStack, "60 FPS", i + 2, v - 30 + 2, 14737632);
-            this.hLine(poseStack, i, i + p - 1, v - 30, -1);
+            hLine(poseStack, i, i + p - 1, v - 30, -1);
             fill(poseStack, i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
             this.font.draw(poseStack, "30 FPS", i + 2, v - 60 + 2, 14737632);
-            this.hLine(poseStack, i, i + p - 1, v - 60, -1);
+            hLine(poseStack, i, i + p - 1, v - 60, -1);
         } else {
             fill(poseStack, i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
             this.font.draw(poseStack, "20 TPS", i + 2, v - 60 + 2, 14737632);
-            this.hLine(poseStack, i, i + p - 1, v - 60, -1);
+            hLine(poseStack, i, i + p - 1, v - 60, -1);
         }
 
-        this.hLine(poseStack, i, i + p - 1, v - 1, -1);
-        this.vLine(poseStack, i, v - 60, v, -1);
-        this.vLine(poseStack, i + p - 1, v - 60, v, -1);
+        hLine(poseStack, i, i + p - 1, v - 1, -1);
+        vLine(poseStack, i, v - 60, v, -1);
+        vLine(poseStack, i + p - 1, v - 60, v, -1);
         int db = this.minecraft.options.framerateLimit().get();
         if (drawForFps && db > 0 && db <= 250) {
-            this.hLine(poseStack, i, i + p - 1, v - 1 - (int)(1800.0 / db), -16711681);
+            hLine(poseStack, i, i + p - 1, v - 1 - (int)(1800.0 / db), -16711681);
         }
 
         String string = r + " ms min";

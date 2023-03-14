@@ -1,18 +1,14 @@
 package net.minecraft.client.renderer.debug;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 
 @Environment(EnvType.CLIENT)
@@ -34,21 +30,16 @@ public class WorldGenAttemptRenderer implements DebugRenderer.SimpleDebugRendere
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableTexture();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuilder();
-        bufferBuilder.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.debugFilledBox());
 
         for (int i = 0; i < this.toRender.size(); i++) {
             BlockPos blockPos = this.toRender.get(i);
             Float float_ = this.scales.get(i);
             float f = float_ / 2.0F;
             LevelRenderer.addChainedFilledBoxVertices(
-                bufferBuilder,
+                poseStack,
+                vertexConsumer,
                 blockPos.getX() + 0.5F - f - camX,
                 blockPos.getY() + 0.5F - f - camY,
                 blockPos.getZ() + 0.5F - f - camZ,
@@ -61,9 +52,6 @@ public class WorldGenAttemptRenderer implements DebugRenderer.SimpleDebugRendere
                 this.alphas.get(i)
             );
         }
-
-        tesselator.end();
-        RenderSystem.enableTexture();
     }
 }
 

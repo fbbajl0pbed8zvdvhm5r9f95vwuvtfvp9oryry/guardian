@@ -30,6 +30,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -106,10 +107,12 @@ public class SoundEngine {
         ONLY_WARN_ONCE.clear();
 
         for (SoundEvent soundEvent : BuiltInRegistries.SOUND_EVENT) {
-            ResourceLocation resourceLocation = soundEvent.getLocation();
-            if (this.soundManager.getSoundEvent(resourceLocation) == null) {
-                LOGGER.warn("Missing sound for event: {}", BuiltInRegistries.SOUND_EVENT.getKey(soundEvent));
-                ONLY_WARN_ONCE.add(resourceLocation);
+            if (soundEvent != SoundEvents.EMPTY) {
+                ResourceLocation resourceLocation = soundEvent.getLocation();
+                if (this.soundManager.getSoundEvent(resourceLocation) == null) {
+                    LOGGER.warn("Missing sound for event: {}", BuiltInRegistries.SOUND_EVENT.getKey(soundEvent));
+                    ONLY_WARN_ONCE.add(resourceLocation);
+                }
             }
         }
 
@@ -358,79 +361,81 @@ public class SoundEngine {
                     }
                 } else {
                     Sound sound2 = sound.getSound();
-                    if (sound2 == SoundManager.EMPTY_SOUND) {
-                        if (ONLY_WARN_ONCE.add(resourceLocation)) {
-                            LOGGER.warn(MARKER, "Unable to play empty soundEvent: {}", resourceLocation);
-                        }
-                    } else {
-                        float f = sound.getVolume();
-                        float g = Math.max(f, 1.0F) * sound2.getAttenuationDistance();
-                        SoundSource soundSource = sound.getSource();
-                        float h = this.calculateVolume(f, soundSource);
-                        float i = this.calculatePitch(sound);
-                        SoundInstance.Attenuation attenuation = sound.getAttenuation();
-                        boolean bl = sound.isRelative();
-                        if (h == 0.0F && !sound.canStartSilent()) {
-                            LOGGER.debug(MARKER, "Skipped playing sound {}, volume was zero.", sound2.getLocation());
-                        } else {
-                            Vec3 vec3 = new Vec3(sound.getX(), sound.getY(), sound.getZ());
-                            if (!this.listeners.isEmpty()) {
-                                boolean bl2 = bl
-                                    || attenuation == SoundInstance.Attenuation.NONE
-                                    || this.listener.getListenerPosition().distanceToSqr(vec3) < g * g;
-                                if (bl2) {
-                                    for (SoundEventListener soundEventListener : this.listeners) {
-                                        soundEventListener.onPlaySound(sound, weighedSoundEvents);
-                                    }
-                                } else {
-                                    LOGGER.debug(MARKER, "Did not notify listeners of soundEvent: {}, it is too far away to hear", resourceLocation);
-                                }
+                    if (sound2 != SoundManager.INTENTIONALLY_EMPTY_SOUND) {
+                        if (sound2 == SoundManager.EMPTY_SOUND) {
+                            if (ONLY_WARN_ONCE.add(resourceLocation)) {
+                                LOGGER.warn(MARKER, "Unable to play empty soundEvent: {}", resourceLocation);
                             }
-
-                            if (this.listener.getGain() <= 0.0F) {
-                                LOGGER.debug(MARKER, "Skipped playing soundEvent: {}, master volume was zero", resourceLocation);
+                        } else {
+                            float f = sound.getVolume();
+                            float g = Math.max(f, 1.0F) * sound2.getAttenuationDistance();
+                            SoundSource soundSource = sound.getSource();
+                            float h = this.calculateVolume(f, soundSource);
+                            float i = this.calculatePitch(sound);
+                            SoundInstance.Attenuation attenuation = sound.getAttenuation();
+                            boolean bl = sound.isRelative();
+                            if (h == 0.0F && !sound.canStartSilent()) {
+                                LOGGER.debug(MARKER, "Skipped playing sound {}, volume was zero.", sound2.getLocation());
                             } else {
-                                boolean bl3 = shouldLoopAutomatically(sound);
-                                boolean bl4 = sound2.shouldStream();
-                                CompletableFuture<ChannelAccess.ChannelHandle> completableFuture = this.channelAccess
-                                    .createHandle(sound2.shouldStream() ? Library.Pool.STREAMING : Library.Pool.STATIC);
-                                ChannelAccess.ChannelHandle channelHandle = completableFuture.join();
-                                if (channelHandle == null) {
-                                    if (SharedConstants.IS_RUNNING_IN_IDE) {
-                                        LOGGER.warn("Failed to create new sound handle");
+                                Vec3 vec3 = new Vec3(sound.getX(), sound.getY(), sound.getZ());
+                                if (!this.listeners.isEmpty()) {
+                                    boolean bl2 = bl
+                                        || attenuation == SoundInstance.Attenuation.NONE
+                                        || this.listener.getListenerPosition().distanceToSqr(vec3) < g * g;
+                                    if (bl2) {
+                                        for (SoundEventListener soundEventListener : this.listeners) {
+                                            soundEventListener.onPlaySound(sound, weighedSoundEvents);
+                                        }
+                                    } else {
+                                        LOGGER.debug(MARKER, "Did not notify listeners of soundEvent: {}, it is too far away to hear", resourceLocation);
                                     }
+                                }
+
+                                if (this.listener.getGain() <= 0.0F) {
+                                    LOGGER.debug(MARKER, "Skipped playing soundEvent: {}, master volume was zero", resourceLocation);
                                 } else {
-                                    LOGGER.debug(MARKER, "Playing sound {} for event {}", sound2.getLocation(), resourceLocation);
-                                    this.soundDeleteTime.put(sound, this.tickCount + 20);
-                                    this.instanceToChannel.put(sound, channelHandle);
-                                    this.instanceBySource.put(soundSource, sound);
-                                    channelHandle.execute(channel -> {
-                                        channel.setPitch(i);
-                                        channel.setVolume(h);
-                                        if (attenuation == SoundInstance.Attenuation.LINEAR) {
-                                            channel.linearAttenuation(g);
+                                    boolean bl3 = shouldLoopAutomatically(sound);
+                                    boolean bl4 = sound2.shouldStream();
+                                    CompletableFuture<ChannelAccess.ChannelHandle> completableFuture = this.channelAccess
+                                        .createHandle(sound2.shouldStream() ? Library.Pool.STREAMING : Library.Pool.STATIC);
+                                    ChannelAccess.ChannelHandle channelHandle = completableFuture.join();
+                                    if (channelHandle == null) {
+                                        if (SharedConstants.IS_RUNNING_IN_IDE) {
+                                            LOGGER.warn("Failed to create new sound handle");
+                                        }
+                                    } else {
+                                        LOGGER.debug(MARKER, "Playing sound {} for event {}", sound2.getLocation(), resourceLocation);
+                                        this.soundDeleteTime.put(sound, this.tickCount + 20);
+                                        this.instanceToChannel.put(sound, channelHandle);
+                                        this.instanceBySource.put(soundSource, sound);
+                                        channelHandle.execute(channel -> {
+                                            channel.setPitch(i);
+                                            channel.setVolume(h);
+                                            if (attenuation == SoundInstance.Attenuation.LINEAR) {
+                                                channel.linearAttenuation(g);
+                                            } else {
+                                                channel.disableAttenuation();
+                                            }
+
+                                            channel.setLooping(bl3 && !bl4);
+                                            channel.setSelfPosition(vec3);
+                                            channel.setRelative(bl);
+                                        });
+                                        if (!bl4) {
+                                            this.soundBuffers.getCompleteBuffer(sound2.getPath()).thenAccept(soundBuffer -> channelHandle.execute(channel -> {
+                                                channel.attachStaticBuffer(soundBuffer);
+                                                channel.play();
+                                            }));
                                         } else {
-                                            channel.disableAttenuation();
+                                            this.soundBuffers.getStream(sound2.getPath(), bl3).thenAccept(audioStream -> channelHandle.execute(channel -> {
+                                                channel.attachBufferStream(audioStream);
+                                                channel.play();
+                                            }));
                                         }
 
-                                        channel.setLooping(bl3 && !bl4);
-                                        channel.setSelfPosition(vec3);
-                                        channel.setRelative(bl);
-                                    });
-                                    if (!bl4) {
-                                        this.soundBuffers.getCompleteBuffer(sound2.getPath()).thenAccept(soundBuffer -> channelHandle.execute(channel -> {
-                                            channel.attachStaticBuffer(soundBuffer);
-                                            channel.play();
-                                        }));
-                                    } else {
-                                        this.soundBuffers.getStream(sound2.getPath(), bl3).thenAccept(audioStream -> channelHandle.execute(channel -> {
-                                            channel.attachBufferStream(audioStream);
-                                            channel.play();
-                                        }));
-                                    }
-
-                                    if (sound instanceof TickableSoundInstance) {
-                                        this.tickingSounds.add((TickableSoundInstance)sound);
+                                        if (sound instanceof TickableSoundInstance) {
+                                            this.tickingSounds.add((TickableSoundInstance)sound);
+                                        }
                                     }
                                 }
                             }

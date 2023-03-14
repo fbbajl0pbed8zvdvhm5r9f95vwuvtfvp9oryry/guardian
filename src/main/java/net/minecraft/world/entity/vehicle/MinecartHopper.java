@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.vehicle;
 
-import java.util.List;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
@@ -18,10 +16,7 @@ import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class MinecartHopper extends AbstractMinecartContainer implements Hopper {
-    public static final int MOVE_ITEM_SPEED = 4;
     private boolean enabled = true;
-    private int cooldownTime = -1;
-    private final BlockPos lastPosition = BlockPos.ZERO;
 
     public MinecartHopper(EntityType<? extends MinecartHopper> entityType, Level level) {
         super(entityType, level);
@@ -109,21 +104,8 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
     @Override
     public void tick() {
         super.tick();
-        if (!this.level.isClientSide && this.isAlive() && this.isEnabled()) {
-            BlockPos blockPos = this.blockPosition();
-            if (blockPos.equals(this.lastPosition)) {
-                this.cooldownTime--;
-            } else {
-                this.setCooldown(0);
-            }
-
-            if (!this.isOnCooldown()) {
-                this.setCooldown(0);
-                if (this.suckInItems()) {
-                    this.setCooldown(4);
-                    this.setChanged();
-                }
-            }
+        if (!this.level.isClientSide && this.isAlive() && this.isEnabled() && this.suckInItems()) {
+            this.setChanged();
         }
     }
 
@@ -132,10 +114,11 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
             return true;
         }
 
-        List<ItemEntity> list = this.level
-            .getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(0.25, 0.0, 0.25), EntitySelector.ENTITY_STILL_ALIVE);
-        if (!list.isEmpty()) {
-            HopperBlockEntity.addItem(this, list.get(0));
+        for (ItemEntity itemEntity : this.level
+            .getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(0.25, 0.0, 0.25), EntitySelector.ENTITY_STILL_ALIVE)) {
+            if (HopperBlockEntity.addItem(this, itemEntity)) {
+                return true;
+            }
         }
 
         return false;
@@ -149,7 +132,6 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
     @Override
     protected void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        compound.putInt("TransferCooldown", this.cooldownTime);
         compound.putBoolean("Enabled", this.enabled);
     }
 
@@ -159,22 +141,7 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.cooldownTime = compound.getInt("TransferCooldown");
         this.enabled = compound.contains("Enabled") ? compound.getBoolean("Enabled") : true;
-    }
-
-    /**
-     * Sets the transfer ticker, used to determine the delay between transfers.
-     */
-    public void setCooldown(int cooldownTime) {
-        this.cooldownTime = cooldownTime;
-    }
-
-    /**
-     * Returns whether the hopper cart can currently transfer an item.
-     */
-    public boolean isOnCooldown() {
-        return this.cooldownTime > 0;
     }
 
     @Override

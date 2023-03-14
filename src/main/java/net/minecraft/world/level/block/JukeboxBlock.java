@@ -2,19 +2,17 @@ package net.minecraft.world.level.block;
 
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.RecordItem;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -24,7 +22,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class JukeboxBlock extends BaseEntityBlock {
@@ -49,51 +46,21 @@ public class JukeboxBlock extends BaseEntityBlock {
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (state.getValue(HAS_RECORD)) {
-            this.dropRecording(level, pos);
-            state = state.setValue(HAS_RECORD, false);
-            level.gameEvent(GameEvent.JUKEBOX_STOP_PLAY, pos, GameEvent.Context.of(state));
-            level.setBlock(pos, state, 2);
-            level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(player, state));
+        if (state.getValue(HAS_RECORD) && level.getBlockEntity(pos) instanceof JukeboxBlockEntity jukeboxBlockEntity) {
+            jukeboxBlockEntity.popOutRecord();
             return InteractionResult.sidedSuccess(level.isClientSide);
         } else {
             return InteractionResult.PASS;
         }
     }
 
-    public void setRecord(@Nullable Entity entity, LevelAccessor level, BlockPos pos, BlockState state, ItemStack stack) {
-        if (level.getBlockEntity(pos) instanceof JukeboxBlockEntity jukeboxBlockEntity) {
-            jukeboxBlockEntity.setRecord(stack.copy());
-            jukeboxBlockEntity.playRecord();
-            level.setBlock(pos, state.setValue(HAS_RECORD, true), 2);
-            level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(entity, state));
-        }
-    }
-
-    private void dropRecording(Level level, BlockPos pos) {
-        if (!level.isClientSide) {
-            if (level.getBlockEntity(pos) instanceof JukeboxBlockEntity jukeboxBlockEntity) {
-                ItemStack itemStack = jukeboxBlockEntity.getRecord();
-                if (!itemStack.isEmpty()) {
-                    level.levelEvent(1010, pos, 0);
-                    jukeboxBlockEntity.clearContent();
-                    float f = 0.7F;
-                    double d = level.random.nextFloat() * 0.7F + 0.15F;
-                    double e = level.random.nextFloat() * 0.7F + 0.060000002F + 0.6;
-                    double g = level.random.nextFloat() * 0.7F + 0.15F;
-                    ItemStack itemStack2 = itemStack.copy();
-                    ItemEntity itemEntity = new ItemEntity(level, pos.getX() + d, pos.getY() + e, pos.getZ() + g, itemStack2);
-                    itemEntity.setDefaultPickUpDelay();
-                    level.addFreshEntity(itemEntity);
-                }
-            }
-        }
-    }
-
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         if (!state.is(newState.getBlock())) {
-            this.dropRecording(level, pos);
+            if (level.getBlockEntity(pos) instanceof JukeboxBlockEntity jukeboxBlockEntity) {
+                jukeboxBlockEntity.popOutRecord();
+            }
+
             super.onRemove(state, level, pos, newState, isMoving);
         }
     }
@@ -101,6 +68,30 @@ public class JukeboxBlock extends BaseEntityBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new JukeboxBlockEntity(pos, state);
+    }
+
+    /**
+     * Returns whether this block is capable of emitting redstone signals.
+     * 
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#isSignalSource} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public boolean isSignalSource(BlockState state) {
+        return true;
+    }
+
+    /**
+     * Returns the signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     * 
+     * @deprecated call via {@link net.minecraft.world.level.block.state.BlockBehaviour.BlockStateBase#getSignal} whenever possible. Implementing/overriding is fine.
+     */
+    @Override
+    public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        return level.getBlockEntity(pos) instanceof JukeboxBlockEntity jukeboxBlockEntity && jukeboxBlockEntity.isRecordPlaying() ? 15 : 0;
     }
 
     /**
@@ -118,15 +109,10 @@ public class JukeboxBlock extends BaseEntityBlock {
      */
     @Override
     public int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (blockEntity instanceof JukeboxBlockEntity) {
-            Item item = ((JukeboxBlockEntity)blockEntity).getRecord().getItem();
-            if (item instanceof RecordItem) {
-                return ((RecordItem)item).getAnalogOutput();
-            }
-        }
-
-        return 0;
+        return level.getBlockEntity(pos) instanceof JukeboxBlockEntity jukeboxBlockEntity
+                && jukeboxBlockEntity.getFirstItem().getItem() instanceof RecordItem recordItem
+            ? recordItem.getAnalogOutput()
+            : 0;
     }
 
     /**

@@ -4,7 +4,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -37,7 +36,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
     @Override
     protected void onHitEntity(EntityHitResult result) {
         super.onHitEntity(result);
-        result.getEntity().hurt(DamageSource.thrown(this, this.getOwner()), 0.0F);
+        result.getEntity().hurt(this.damageSources().thrown(this, this.getOwner()), 0.0F);
     }
 
     /**
@@ -63,7 +62,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
         if (!this.level.isClientSide && !this.isRemoved()) {
             Entity entity = this.getOwner();
             if (entity instanceof ServerPlayer serverPlayer) {
-                if (serverPlayer.connection.getConnection().isConnected() && serverPlayer.level == this.level && !serverPlayer.isSleeping()) {
+                if (serverPlayer.connection.isAcceptingMessages() && serverPlayer.level == this.level && !serverPlayer.isSleeping()) {
                     if (this.random.nextFloat() < 0.05F && this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
                         Endermite endermite = EntityType.ENDERMITE.create(this.level);
                         if (endermite != null) {
@@ -79,7 +78,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
                     }
 
                     entity.resetFallDistance();
-                    entity.hurt(DamageSource.FALL, 5.0F);
+                    entity.hurt(this.damageSources().fall(), 5.0F);
                 }
             } else if (entity != null) {
                 entity.teleportTo(this.getX(), this.getY(), this.getZ());

@@ -51,6 +51,12 @@ public class PoseStack {
         pose.normal.rotate(quaternion);
     }
 
+    public void rotateAround(Quaternionf quaternion, float x, float y, float z) {
+        PoseStack.Pose pose = this.poseStack.getLast();
+        pose.pose.rotateAround(quaternion, x, y, z);
+        pose.normal.rotate(quaternion);
+    }
+
     public void pushPose() {
         PoseStack.Pose pose = this.poseStack.getLast();
         this.poseStack.addLast(new PoseStack.Pose(new Matrix4f(pose.pose), new Matrix3f(pose.normal)));

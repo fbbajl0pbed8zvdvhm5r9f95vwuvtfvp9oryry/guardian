@@ -118,7 +118,7 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
         try {
             return DataResult.success(new ResourceLocation(location));
         } catch (ResourceLocationException resourceLocationException) {
-            return DataResult.error("Not a valid resource location: " + location + " " + resourceLocationException.getMessage());
+            return DataResult.error(() -> "Not a valid resource location: " + location + " " + resourceLocationException.getMessage());
         }
     }
 
@@ -140,6 +140,10 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
 
     public ResourceLocation withPrefix(String pathPrefix) {
         return this.withPath(pathPrefix + this.path);
+    }
+
+    public ResourceLocation withSuffix(String pathSuffix) {
+        return this.withPath(this.path + pathSuffix);
     }
 
     @Override
@@ -186,6 +190,10 @@ public class ResourceLocation implements Comparable<ResourceLocation> {
 
     public String toLanguageKey(String type) {
         return type + "." + this.toLanguageKey();
+    }
+
+    public String toLanguageKey(String type, String string) {
+        return type + "." + this.toLanguageKey() + "." + string;
     }
 
     public static ResourceLocation read(StringReader reader) throws CommandSyntaxException {

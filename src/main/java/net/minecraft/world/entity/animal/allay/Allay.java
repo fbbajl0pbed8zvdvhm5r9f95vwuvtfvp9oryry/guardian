@@ -166,7 +166,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
 
     @Override
     public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() || this.isControlledByLocalInstance()) {
+        if (this.isControlledByLocalInstance()) {
             if (this.isInWater()) {
                 this.moveRelative(0.02F, travelVector);
                 this.move(MoverType.SELF, this.getDeltaMovement());
@@ -182,17 +182,12 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
             }
         }
 
-        this.calculateEntityAnimation(this, false);
+        this.calculateEntityAnimation(false);
     }
 
     @Override
     protected float getStandingEyeHeight(Pose pose, EntityDimensions dimensions) {
         return dimensions.height * 0.6F;
-    }
-
-    @Override
-    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
-        return false;
     }
 
     /**
@@ -395,18 +390,18 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
             && this.allayConsidersItemEqual(itemStack, stack);
     }
 
-    private boolean allayConsidersItemEqual(ItemStack itemStack, ItemStack itemStack2) {
-        return itemStack.sameItem(itemStack2) && !this.hasNonMatchingPotion(itemStack, itemStack2);
+    private boolean allayConsidersItemEqual(ItemStack first, ItemStack second) {
+        return first.sameItem(second) && !this.hasNonMatchingPotion(first, second);
     }
 
-    private boolean hasNonMatchingPotion(ItemStack itemStack, ItemStack itemStack2) {
-        CompoundTag compoundTag = itemStack.getTag();
+    private boolean hasNonMatchingPotion(ItemStack first, ItemStack second) {
+        CompoundTag compoundTag = first.getTag();
         boolean bl = compoundTag != null && compoundTag.contains("Potion");
         if (!bl) {
             return false;
         }
 
-        CompoundTag compoundTag2 = itemStack2.getTag();
+        CompoundTag compoundTag2 = second.getTag();
         boolean bl2 = compoundTag2 != null && compoundTag2.contains("Potion");
         if (!bl2) {
             return true;
@@ -478,8 +473,8 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
     }
 
     @Override
-    public boolean equipmentHasChanged(ItemStack itemStack, ItemStack itemStack2) {
-        return !this.allayConsidersItemEqual(itemStack, itemStack2);
+    public boolean equipmentHasChanged(ItemStack oldItem, ItemStack newItem) {
+        return !this.allayConsidersItemEqual(oldItem, newItem);
     }
 
     @Override
@@ -672,10 +667,10 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
         @Override
         public boolean handleGameEvent(ServerLevel level, GameEvent gameEvent, GameEvent.Context context, Vec3 pos) {
             if (gameEvent == GameEvent.JUKEBOX_PLAY) {
-                Allay.this.setJukeboxPlaying(new BlockPos(pos), true);
+                Allay.this.setJukeboxPlaying(BlockPos.containing(pos), true);
                 return true;
             } else if (gameEvent == GameEvent.JUKEBOX_STOP_PLAY) {
-                Allay.this.setJukeboxPlaying(new BlockPos(pos), false);
+                Allay.this.setJukeboxPlaying(BlockPos.containing(pos), false);
                 return true;
             } else {
                 return false;

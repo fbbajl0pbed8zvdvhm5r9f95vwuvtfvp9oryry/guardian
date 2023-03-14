@@ -186,7 +186,7 @@ public class Evoker extends SpellcasterIllager {
         }
 
         private void createSpellEntity(double x, double z, double minY, double maxY, float yRot, int warmupDelay) {
-            BlockPos blockPos = new BlockPos(x, maxY, z);
+            BlockPos blockPos = BlockPos.containing(x, maxY, z);
             boolean bl = false;
             double d = 0.0;
 

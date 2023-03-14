@@ -9,7 +9,6 @@ import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.RecipeBookCategories;
 import net.minecraft.client.gui.components.StateSwitchingButton;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.world.inventory.RecipeBookMenu;
 import net.minecraft.world.item.ItemStack;
@@ -43,7 +42,7 @@ public class RecipeBookTabButton extends StateSwitchingButton {
     }
 
     @Override
-    public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (this.animationTime > 0.0F) {
             float f = 1.0F + 0.1F * (float)Math.sin(this.animationTime / 15.0F * (float) Math.PI);
             poseStack.pushPose();
@@ -53,7 +52,6 @@ public class RecipeBookTabButton extends StateSwitchingButton {
         }
 
         Minecraft minecraft = Minecraft.getInstance();
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, this.resourceLocation);
         RenderSystem.disableDepthTest();
         int i = this.xTexStart;
@@ -71,24 +69,23 @@ public class RecipeBookTabButton extends StateSwitchingButton {
             k -= 2;
         }
 
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        this.blit(poseStack, k, this.getY(), i, j, this.width, this.height);
+        blit(poseStack, k, this.getY(), i, j, this.width, this.height);
         RenderSystem.enableDepthTest();
-        this.renderIcon(minecraft.getItemRenderer());
+        this.renderIcon(poseStack, minecraft.getItemRenderer());
         if (this.animationTime > 0.0F) {
             poseStack.popPose();
             this.animationTime -= partialTick;
         }
     }
 
-    private void renderIcon(ItemRenderer itemRenderer) {
+    private void renderIcon(PoseStack poseStack, ItemRenderer itemRenderer) {
         List<ItemStack> list = this.category.getIconItems();
         int i = this.isStateTriggered ? -2 : 0;
         if (list.size() == 1) {
-            itemRenderer.renderAndDecorateFakeItem(list.get(0), this.getX() + 9 + i, this.getY() + 5);
+            itemRenderer.renderAndDecorateFakeItem(poseStack, list.get(0), this.getX() + 9 + i, this.getY() + 5);
         } else if (list.size() == 2) {
-            itemRenderer.renderAndDecorateFakeItem(list.get(0), this.getX() + 3 + i, this.getY() + 5);
-            itemRenderer.renderAndDecorateFakeItem(list.get(1), this.getX() + 14 + i, this.getY() + 5);
+            itemRenderer.renderAndDecorateFakeItem(poseStack, list.get(0), this.getX() + 3 + i, this.getY() + 5);
+            itemRenderer.renderAndDecorateFakeItem(poseStack, list.get(1), this.getX() + 14 + i, this.getY() + 5);
         }
     }
 

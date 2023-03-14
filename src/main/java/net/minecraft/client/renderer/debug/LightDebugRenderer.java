@@ -1,6 +1,5 @@
 package net.minecraft.client.renderer.debug;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -24,12 +23,9 @@ public class LightDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
         Level level = this.minecraft.level;
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableTexture();
-        BlockPos blockPos = new BlockPos(camX, camY, camZ);
+        BlockPos blockPos = BlockPos.containing(camX, camY, camZ);
         LongSet longSet = new LongOpenHashSet();
 
         for (BlockPos blockPos2 : BlockPos.betweenClosed(blockPos.offset(-10, -10, -10), blockPos.offset(10, 10, 10))) {
@@ -39,6 +35,8 @@ public class LightDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             long l = SectionPos.blockToSection(blockPos2.asLong());
             if (longSet.add(l)) {
                 DebugRenderer.renderFloatingText(
+                    poseStack,
+                    buffer,
                     level.getChunkSource().getLightEngine().getDebugData(LightLayer.SKY, SectionPos.of(l)),
                     SectionPos.sectionToBlockCoord(SectionPos.x(l), 8),
                     SectionPos.sectionToBlockCoord(SectionPos.y(l), 8),
@@ -49,11 +47,11 @@ public class LightDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             }
 
             if (i != 15) {
-                DebugRenderer.renderFloatingText(String.valueOf(i), blockPos2.getX() + 0.5, blockPos2.getY() + 0.25, blockPos2.getZ() + 0.5, j);
+                DebugRenderer.renderFloatingText(
+                    poseStack, buffer, String.valueOf(i), blockPos2.getX() + 0.5, blockPos2.getY() + 0.25, blockPos2.getZ() + 0.5, j
+                );
             }
         }
-
-        RenderSystem.enableTexture();
     }
 }
 

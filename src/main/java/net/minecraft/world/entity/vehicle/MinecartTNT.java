@@ -7,6 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -68,7 +69,7 @@ public class MinecartTNT extends AbstractMinecart {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (source.getDirectEntity() instanceof AbstractArrow abstractArrow && abstractArrow.isOnFire()) {
-            DamageSource damageSource = DamageSource.explosion(this, source.getEntity());
+            DamageSource damageSource = this.damageSources().explosion(this, source.getEntity());
             this.explode(damageSource, abstractArrow.getDeltaMovement().lengthSqr());
         }
 
@@ -78,7 +79,7 @@ public class MinecartTNT extends AbstractMinecart {
     @Override
     public void destroy(DamageSource source) {
         double d = this.getDeltaMovement().horizontalDistanceSqr();
-        if (!source.isFire() && !source.isExplosion() && !(d >= 0.01F)) {
+        if (!source.is(DamageTypeTags.IS_FIRE) && !source.is(DamageTypeTags.IS_EXPLOSION) && !(d >= 0.01F)) {
             super.destroy(source);
         } else {
             if (this.fuse < 0) {

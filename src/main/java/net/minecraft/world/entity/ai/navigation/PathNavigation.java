@@ -17,6 +17,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.NodeEvaluator;
 import net.minecraft.world.level.pathfinder.Path;
@@ -105,7 +106,7 @@ public abstract class PathNavigation {
      */
     @Nullable
     public final Path createPath(double x, double y, double z, int accuracy) {
-        return this.createPath(new BlockPos(x, y, z), accuracy);
+        return this.createPath(BlockPos.containing(x, y, z), accuracy);
     }
 
     /**
@@ -261,7 +262,7 @@ public abstract class PathNavigation {
     }
 
     protected double getGroundY(Vec3 vec) {
-        BlockPos blockPos = new BlockPos(vec);
+        BlockPos blockPos = BlockPos.containing(vec);
         return this.level.getBlockState(blockPos.below()).isAir() ? vec.y : WalkNodeEvaluator.getFloorLevel(this.level, blockPos);
     }
 
@@ -273,7 +274,7 @@ public abstract class PathNavigation {
         double e = Math.abs(this.mob.getY() - vec3i.getY());
         double f = Math.abs(this.mob.getZ() - (vec3i.getZ() + 0.5));
         boolean bl = d < this.maxDistanceToWaypoint && f < this.maxDistanceToWaypoint && e < 1.0;
-        if (bl || this.mob.canCutCorner(this.path.getNextNode().type) && this.shouldTargetNextNodeInDirection(vec3)) {
+        if (bl || this.canCutCorner(this.path.getNextNode().type) && this.shouldTargetNextNodeInDirection(vec3)) {
             this.path.advance();
         }
 
@@ -415,6 +416,10 @@ public abstract class PathNavigation {
      */
     protected boolean canMoveDirectly(Vec3 posVec31, Vec3 posVec32) {
         return false;
+    }
+
+    public boolean canCutCorner(BlockPathTypes pathType) {
+        return pathType != BlockPathTypes.DANGER_FIRE && pathType != BlockPathTypes.DANGER_OTHER && pathType != BlockPathTypes.WALKABLE_DOOR;
     }
 
     protected static boolean isClearForMovementBetween(Mob mob, Vec3 vec3, Vec3 vec32, boolean bl) {

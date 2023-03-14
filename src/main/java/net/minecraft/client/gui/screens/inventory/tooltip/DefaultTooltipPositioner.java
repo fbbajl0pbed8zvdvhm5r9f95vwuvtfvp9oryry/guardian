@@ -15,7 +15,7 @@ public class DefaultTooltipPositioner implements ClientTooltipPositioner {
 
     @Override
     public Vector2ic positionTooltip(Screen screen, int mouseX, int mouseY, int width, int height) {
-        Vector2i vector2i = new Vector2i(mouseX, mouseY);
+        Vector2i vector2i = new Vector2i(mouseX, mouseY).add(12, -12);
         this.positionTooltip(screen, vector2i, width, height);
         return vector2i;
     }

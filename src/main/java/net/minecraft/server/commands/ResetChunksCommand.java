@@ -58,7 +58,7 @@ public class ResetChunksCommand {
         ServerChunkCache serverChunkCache = serverLevel.getChunkSource();
         serverChunkCache.chunkMap.debugReloadGenerator();
         Vec3 vec3 = source.getPosition();
-        ChunkPos chunkPos = new ChunkPos(new BlockPos(vec3));
+        ChunkPos chunkPos = new ChunkPos(BlockPos.containing(vec3));
         int i = chunkPos.z - range;
         int j = chunkPos.z + range;
         int k = chunkPos.x - range;

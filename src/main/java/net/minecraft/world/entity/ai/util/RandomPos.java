@@ -45,7 +45,7 @@ public class RandomPos {
         double h = f * Math.cos(e);
         if (!(Math.abs(g) > maxHorizontalDifference) && !(Math.abs(h) > maxHorizontalDifference)) {
             int i = random.nextInt(2 * yRange + 1) - yRange + y;
-            return new BlockPos(g, i, h);
+            return BlockPos.containing(g, i, h);
         } else {
             return null;
         }
@@ -152,7 +152,7 @@ public class RandomPos {
             }
         }
 
-        return new BlockPos(i + mob.getX(), pos.getY() + mob.getY(), j + mob.getZ());
+        return BlockPos.containing(i + mob.getX(), pos.getY() + mob.getY(), j + mob.getZ());
     }
 }
 

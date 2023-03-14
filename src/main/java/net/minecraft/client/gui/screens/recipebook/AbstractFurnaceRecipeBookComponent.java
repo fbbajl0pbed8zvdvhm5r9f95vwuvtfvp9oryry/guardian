@@ -33,14 +33,16 @@ public abstract class AbstractFurnaceRecipeBookComponent extends RecipeBookCompo
 
     @Override
     public void setupGhostRecipe(Recipe<?> recipe, List<Slot> slots) {
-        ItemStack itemStack = recipe.getResultItem();
+        ItemStack itemStack = recipe.getResultItem(this.minecraft.level.registryAccess());
         this.ghostRecipe.setRecipe(recipe);
         this.ghostRecipe.addIngredient(Ingredient.of(itemStack), slots.get(2).x, slots.get(2).y);
         NonNullList<Ingredient> nonNullList = recipe.getIngredients();
         Slot slot = slots.get(1);
         if (slot.getItem().isEmpty()) {
             if (this.fuels == null) {
-                this.fuels = Ingredient.of(this.getFuelItems().stream().map(ItemStack::new));
+                this.fuels = Ingredient.of(
+                    this.getFuelItems().stream().filter(item -> item.isEnabled(this.minecraft.level.enabledFeatures())).map(ItemStack::new)
+                );
             }
 
             this.ghostRecipe.addIngredient(this.fuels, slot.x, slot.y);

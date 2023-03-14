@@ -3,7 +3,6 @@ package net.minecraft.world.entity.item;
 import java.util.Objects;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -13,6 +12,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
@@ -20,6 +20,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +29,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 
-public class ItemEntity extends Entity {
+public class ItemEntity extends Entity implements TraceableEntity {
     private static final EntityDataAccessor<ItemStack> DATA_ITEM = SynchedEntityData.defineId(ItemEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final int LIFETIME = 6000;
     private static final int INFINITE_PICKUP_DELAY = 32767;
@@ -39,7 +40,7 @@ public class ItemEntity extends Entity {
     @Nullable
     private UUID thrower;
     @Nullable
-    private UUID owner;
+    private UUID target;
     public final float bobOffs;
 
     public ItemEntity(EntityType<? extends ItemEntity> entityType, Level level) {
@@ -72,8 +73,10 @@ public class ItemEntity extends Entity {
         return this.getItem().is(ItemTags.DAMPENS_VIBRATIONS);
     }
 
-    public Entity getThrowingEntity() {
-        return Util.mapNullable(this.getThrower(), this.level::getPlayerByUUID);
+    @Nullable
+    @Override
+    public Entity getOwner() {
+        return this.thrower != null && this.level instanceof ServerLevel serverLevel ? serverLevel.getEntity(this.thrower) : null;
     }
 
     @Override
@@ -125,7 +128,7 @@ public class ItemEntity extends Entity {
                 this.move(MoverType.SELF, this.getDeltaMovement());
                 float g = 0.98F;
                 if (this.onGround) {
-                    g = this.level.getBlockState(new BlockPos(this.getX(), this.getY() - 1.0, this.getZ())).getBlock().getFriction() * 0.98F;
+                    g = this.level.getBlockState(BlockPos.containing(this.getX(), this.getY() - 1.0, this.getZ())).getBlock().getFriction() * 0.98F;
                 }
 
                 this.setDeltaMovement(this.getDeltaMovement().multiply(g, 0.98, g));
@@ -198,7 +201,7 @@ public class ItemEntity extends Entity {
     private void tryToMerge(ItemEntity itemEntity) {
         ItemStack itemStack = this.getItem();
         ItemStack itemStack2 = itemEntity.getItem();
-        if (Objects.equals(this.getOwner(), itemEntity.getOwner()) && areMergable(itemStack, itemStack2)) {
+        if (Objects.equals(this.target, itemEntity.target) && areMergable(itemStack, itemStack2)) {
             if (itemStack2.getCount() < itemStack.getCount()) {
                 merge(this, itemStack, itemEntity, itemStack2);
             } else {
@@ -253,7 +256,7 @@ public class ItemEntity extends Entity {
             return false;
         }
 
-        if (!this.getItem().isEmpty() && this.getItem().is(Items.NETHER_STAR) && source.isExplosion()) {
+        if (!this.getItem().isEmpty() && this.getItem().is(Items.NETHER_STAR) && source.is(DamageTypeTags.IS_EXPLOSION)) {
             return false;
         }
 
@@ -281,12 +284,12 @@ public class ItemEntity extends Entity {
         compound.putShort("Health", (short)this.health);
         compound.putShort("Age", (short)this.age);
         compound.putShort("PickupDelay", (short)this.pickupDelay);
-        if (this.getThrower() != null) {
-            compound.putUUID("Thrower", this.getThrower());
+        if (this.thrower != null) {
+            compound.putUUID("Thrower", this.thrower);
         }
 
-        if (this.getOwner() != null) {
-            compound.putUUID("Owner", this.getOwner());
+        if (this.target != null) {
+            compound.putUUID("Owner", this.target);
         }
 
         if (!this.getItem().isEmpty()) {
@@ -306,7 +309,7 @@ public class ItemEntity extends Entity {
         }
 
         if (compound.hasUUID("Owner")) {
-            this.owner = compound.getUUID("Owner");
+            this.target = compound.getUUID("Owner");
         }
 
         if (compound.hasUUID("Thrower")) {
@@ -329,7 +332,7 @@ public class ItemEntity extends Entity {
             ItemStack itemStack = this.getItem();
             Item item = itemStack.getItem();
             int i = itemStack.getCount();
-            if (this.pickupDelay == 0 && (this.owner == null || this.owner.equals(entity.getUUID())) && entity.getInventory().add(itemStack)) {
+            if (this.pickupDelay == 0 && (this.target == null || this.target.equals(entity.getUUID())) && entity.getInventory().add(itemStack)) {
                 entity.take(this, i);
                 if (itemStack.isEmpty()) {
                     this.discard();
@@ -389,18 +392,8 @@ public class ItemEntity extends Entity {
         }
     }
 
-    @Nullable
-    public UUID getOwner() {
-        return this.owner;
-    }
-
-    public void setOwner(@Nullable UUID owner) {
-        this.owner = owner;
-    }
-
-    @Nullable
-    public UUID getThrower() {
-        return this.thrower;
+    public void setTarget(@Nullable UUID target) {
+        this.target = target;
     }
 
     public void setThrower(@Nullable UUID thrower) {

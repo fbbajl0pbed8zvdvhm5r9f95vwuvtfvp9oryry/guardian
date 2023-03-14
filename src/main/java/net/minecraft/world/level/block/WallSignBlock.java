@@ -39,7 +39,7 @@ public class WallSignBlock extends SignBlock {
     );
 
     public WallSignBlock(BlockBehaviour.Properties properties, WoodType type) {
-        super(properties, type);
+        super(properties.sound(type.soundType()), type);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
     }
 

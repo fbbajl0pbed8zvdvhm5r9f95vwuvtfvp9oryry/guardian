@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.debug;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableMap.Builder;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -37,7 +36,7 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
         double d = Util.getNanos();
         if (d - this.lastUpdateTime > 3.0E9) {
             this.lastUpdateTime = d;
@@ -50,11 +49,6 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         }
 
         if (this.data != null) {
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.lineWidth(2.0F);
-            RenderSystem.disableTexture();
-            RenderSystem.depthMask(false);
             Map<ChunkPos, String> map = this.data.serverData.getNow(null);
             double e = this.minecraft.gameRenderer.getMainCamera().getPosition().y * 0.85;
 
@@ -70,15 +64,21 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
 
                 for (String string2 : strings) {
                     DebugRenderer.renderFloatingText(
-                        string2, SectionPos.sectionToBlockCoord(chunkPos.x, 8), e + i, SectionPos.sectionToBlockCoord(chunkPos.z, 8), -1, 0.15F
+                        poseStack,
+                        buffer,
+                        string2,
+                        SectionPos.sectionToBlockCoord(chunkPos.x, 8),
+                        e + i,
+                        SectionPos.sectionToBlockCoord(chunkPos.z, 8),
+                        -1,
+                        0.15F,
+                        true,
+                        0.0F,
+                        true
                     );
                     i -= 2;
                 }
             }
-
-            RenderSystem.depthMask(true);
-            RenderSystem.enableTexture();
-            RenderSystem.disableBlend();
         }
     }
 

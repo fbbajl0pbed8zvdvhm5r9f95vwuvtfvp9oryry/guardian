@@ -584,8 +584,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     }
 
     @Override
-    public int getScaledTrackingDistance(int i) {
-        return this.getProperties().entityBroadcastRangePercentage * i / 100;
+    public int getScaledTrackingDistance(int trackingDistance) {
+        return this.getProperties().entityBroadcastRangePercentage * trackingDistance / 100;
     }
 
     @Override

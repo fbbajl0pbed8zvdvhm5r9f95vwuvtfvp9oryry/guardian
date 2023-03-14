@@ -29,12 +29,12 @@ public class DataFetcher {
         this.timeSource = timeSource;
     }
 
-    public <T> DataFetcher.Task<T> createTask(String string, Callable<T> callable, Duration duration, RepeatedDelayStrategy repeatedDelayStrategy) {
-        long l = this.resolution.convert(duration);
+    public <T> DataFetcher.Task<T> createTask(String id, Callable<T> updater, Duration period, RepeatedDelayStrategy repeatStrategy) {
+        long l = this.resolution.convert(period);
         if (l == 0L) {
-            throw new IllegalArgumentException("Period of " + duration + " too short for selected resolution of " + this.resolution);
+            throw new IllegalArgumentException("Period of " + period + " too short for selected resolution of " + this.resolution);
         } else {
-            return new DataFetcher.Task<>(string, callable, l, repeatedDelayStrategy);
+            return new DataFetcher.Task<>(id, updater, l, repeatStrategy);
         }
     }
 
@@ -52,9 +52,9 @@ public class DataFetcher {
         private final Consumer<T> output;
         private long lastCheckTime = -1L;
 
-        SubscribedTask(DataFetcher.Task<T> task, Consumer<T> consumer) {
+        SubscribedTask(DataFetcher.Task<T> task, Consumer<T> output) {
             this.task = task;
-            this.output = consumer;
+            this.output = output;
         }
 
         void update(long l) {
@@ -88,8 +88,8 @@ public class DataFetcher {
     public class Subscription {
         private final List<DataFetcher.SubscribedTask<?>> subscriptions = new ArrayList<>();
 
-        public <T> void subscribe(DataFetcher.Task<T> task, Consumer<T> consumer) {
-            DataFetcher.SubscribedTask<T> subscribedTask = DataFetcher.this.new SubscribedTask<>(task, consumer);
+        public <T> void subscribe(DataFetcher.Task<T> task, Consumer<T> output) {
+            DataFetcher.SubscribedTask<T> subscribedTask = DataFetcher.this.new SubscribedTask<>(task, output);
             this.subscriptions.add(subscribedTask);
             subscribedTask.runCallbackIfNeeded();
         }
@@ -129,11 +129,11 @@ public class DataFetcher {
         DataFetcher.SuccessfulComputationResult<T> lastResult;
         private long nextUpdate = -1L;
 
-        Task(String string, Callable<T> callable, long l, RepeatedDelayStrategy repeatedDelayStrategy) {
-            this.id = string;
-            this.updater = callable;
-            this.period = l;
-            this.repeatStrategy = repeatedDelayStrategy;
+        Task(String id, Callable<T> updater, long period, RepeatedDelayStrategy repeatStrategy) {
+            this.id = id;
+            this.updater = updater;
+            this.period = period;
+            this.repeatStrategy = repeatStrategy;
         }
 
         void updateIfNeeded(long l) {
@@ -169,7 +169,7 @@ public class DataFetcher {
             }
         }
 
-        void reset() {
+        public void reset() {
             this.pendingTask = null;
             this.lastResult = null;
             this.nextUpdate = -1L;

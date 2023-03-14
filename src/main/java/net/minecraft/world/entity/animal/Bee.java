@@ -227,7 +227,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
 
     @Override
     public boolean doHurtTarget(Entity entity) {
-        boolean bl = entity.hurt(DamageSource.sting(this), (int)this.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        boolean bl = entity.hurt(this.damageSources().sting(this), (int)this.getAttributeValue(Attributes.ATTACK_DAMAGE));
         if (bl) {
             this.doEnchantDamageEffects(this, entity);
             if (entity instanceof LivingEntity) {
@@ -364,13 +364,13 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         }
 
         if (this.underWaterTicks > 20) {
-            this.hurt(DamageSource.DROWN, 1.0F);
+            this.hurt(this.damageSources().drown(), 1.0F);
         }
 
         if (bl) {
             this.timeSinceSting++;
             if (this.timeSinceSting % 5 == 0 && this.random.nextInt(Mth.clamp(1200 - this.timeSinceSting, 1, 1200)) == 0) {
-                this.hurt(DamageSource.GENERIC, this.getHealth());
+                this.hurt(this.damageSources().generic(), this.getHealth());
             }
         }
 
@@ -622,11 +622,6 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     @Override
     protected float getStandingEyeHeight(Pose pose, EntityDimensions size) {
         return this.isBaby() ? size.height * 0.5F : size.height * 0.5F;
-    }
-
-    @Override
-    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
-        return false;
     }
 
     @Override
@@ -1358,7 +1353,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         public void start() {
             Vec3 vec3 = this.findPos();
             if (vec3 != null) {
-                Bee.this.navigation.moveTo(Bee.this.navigation.createPath(new BlockPos(vec3), 1), 1.0);
+                Bee.this.navigation.moveTo(Bee.this.navigation.createPath(BlockPos.containing(vec3), 1), 1.0);
             }
         }
 

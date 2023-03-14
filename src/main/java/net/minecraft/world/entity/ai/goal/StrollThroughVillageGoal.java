@@ -49,7 +49,7 @@ public class StrollThroughVillageGoal extends Goal {
         }
 
         Vec3 vec3 = LandRandomPos.getPos(this.mob, 15, 7, pos -> -serverLevel.sectionsToVillage(SectionPos.of(pos)));
-        this.wantedPos = vec3 == null ? null : new BlockPos(vec3);
+        this.wantedPos = vec3 == null ? null : BlockPos.containing(vec3);
         return this.wantedPos != null;
     }
 
@@ -74,7 +74,7 @@ public class StrollThroughVillageGoal extends Goal {
                 Vec3 vec33 = vec32.subtract(vec3);
                 vec3 = vec33.scale(0.4).add(vec3);
                 Vec3 vec34 = vec3.subtract(vec32).normalize().scale(10.0).add(vec32);
-                BlockPos blockPos = new BlockPos(vec34);
+                BlockPos blockPos = BlockPos.containing(vec34);
                 blockPos = this.mob.level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, blockPos);
                 if (!pathNavigation.moveTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 1.0)) {
                     this.moveRandomly();

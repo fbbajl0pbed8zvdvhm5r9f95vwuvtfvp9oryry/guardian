@@ -51,7 +51,7 @@ public class SwimNodeEvaluator extends NodeEvaluator {
     }
 
     @Override
-    public int getNeighbors(Node[] nodes, Node node) {
+    public int getNeighbors(Node[] outputArray, Node node) {
         int i = 0;
         Map<Direction, Node> map = Maps.newEnumMap(Direction.class);
 
@@ -59,7 +59,7 @@ public class SwimNodeEvaluator extends NodeEvaluator {
             Node node2 = this.findAcceptedNode(node.x + direction.getStepX(), node.y + direction.getStepY(), node.z + direction.getStepZ());
             map.put(direction, node2);
             if (this.isNodeValid(node2)) {
-                nodes[i++] = node2;
+                outputArray[i++] = node2;
             }
         }
 
@@ -69,7 +69,7 @@ public class SwimNodeEvaluator extends NodeEvaluator {
                 node.x + direction2.getStepX() + direction3.getStepX(), node.y, node.z + direction2.getStepZ() + direction3.getStepZ()
             );
             if (this.isDiagonalNodeValid(node3, map.get(direction2), map.get(direction3))) {
-                nodes[i++] = node3;
+                outputArray[i++] = node3;
             }
         }
 
@@ -112,26 +112,19 @@ public class SwimNodeEvaluator extends NodeEvaluator {
      */
     @Override
     public BlockPathTypes getBlockPathType(BlockGetter level, int x, int y, int z) {
-        return this.getBlockPathType(level, x, y, z, this.mob, this.entityWidth, this.entityHeight, this.entityDepth, this.canOpenDoors(), this.canPassDoors());
+        return this.getBlockPathType(level, x, y, z, this.mob);
     }
 
-    /**
-     * Returns the significant (e.g. {@code LAVA} if the entity were half in lava) node type at the location taking the surroundings and the entity size in account
-     */
     @Override
-    public BlockPathTypes getBlockPathType(
-        BlockGetter blockaccess, int x, int y, int z, Mob entityliving, int xSize, int ySize, int zSize, boolean canBreakDoors, boolean canEnterDoors
-    ) {
+    public BlockPathTypes getBlockPathType(BlockGetter level, int x, int y, int z, Mob mob) {
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-        for (int i = x; i < x + xSize; i++) {
-            for (int j = y; j < y + ySize; j++) {
-                for (int k = z; k < z + zSize; k++) {
-                    FluidState fluidState = blockaccess.getFluidState(mutableBlockPos.set(i, j, k));
-                    BlockState blockState = blockaccess.getBlockState(mutableBlockPos.set(i, j, k));
-                    if (fluidState.isEmpty()
-                        && blockState.isPathfindable(blockaccess, mutableBlockPos.below(), PathComputationType.WATER)
-                        && blockState.isAir()) {
+        for (int i = x; i < x + this.entityWidth; i++) {
+            for (int j = y; j < y + this.entityHeight; j++) {
+                for (int k = z; k < z + this.entityDepth; k++) {
+                    FluidState fluidState = level.getFluidState(mutableBlockPos.set(i, j, k));
+                    BlockState blockState = level.getBlockState(mutableBlockPos.set(i, j, k));
+                    if (fluidState.isEmpty() && blockState.isPathfindable(level, mutableBlockPos.below(), PathComputationType.WATER) && blockState.isAir()) {
                         return BlockPathTypes.BREACH;
                     }
 
@@ -142,8 +135,8 @@ public class SwimNodeEvaluator extends NodeEvaluator {
             }
         }
 
-        BlockState blockState2 = blockaccess.getBlockState(mutableBlockPos);
-        return blockState2.isPathfindable(blockaccess, mutableBlockPos, PathComputationType.WATER) ? BlockPathTypes.WATER : BlockPathTypes.BLOCKED;
+        BlockState blockState2 = level.getBlockState(mutableBlockPos);
+        return blockState2.isPathfindable(level, mutableBlockPos, PathComputationType.WATER) ? BlockPathTypes.WATER : BlockPathTypes.BLOCKED;
     }
 }
 

@@ -216,12 +216,9 @@ public class StructureTemplateManager {
     }
 
     public StructureTemplate readStructure(CompoundTag nbt) {
-        if (!nbt.contains("DataVersion", 99)) {
-            nbt.putInt("DataVersion", 500);
-        }
-
         StructureTemplate structureTemplate = new StructureTemplate();
-        structureTemplate.load(this.blockLookup, NbtUtils.update(this.fixerUpper, DataFixTypes.STRUCTURE, nbt, nbt.getInt("DataVersion")));
+        int i = NbtUtils.getDataVersion(nbt, 500);
+        structureTemplate.load(this.blockLookup, DataFixTypes.STRUCTURE.updateToCurrentVersion(this.fixerUpper, nbt, i));
         return structureTemplate;
     }
 

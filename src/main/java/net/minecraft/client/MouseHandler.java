@@ -45,6 +45,10 @@ public class MouseHandler {
      */
     private void onPress(long windowPointer, int button, int action, int modifiers) {
         if (windowPointer == this.minecraft.getWindow().getWindow()) {
+            if (this.minecraft.screen != null) {
+                this.minecraft.setLastInputType(InputType.MOUSE);
+            }
+
             boolean bl = action == 1;
             if (Minecraft.ON_OSX && button == 0) {
                 if (bl) {

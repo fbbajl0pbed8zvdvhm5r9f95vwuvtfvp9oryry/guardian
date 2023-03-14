@@ -208,7 +208,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
      */
     private static boolean tryTakeInItemFromSlot(Hopper hopper, Container container, int slot, Direction direction) {
         ItemStack itemStack = container.getItem(slot);
-        if (!itemStack.isEmpty() && canTakeItemFromContainer(container, itemStack, slot, direction)) {
+        if (!itemStack.isEmpty() && canTakeItemFromContainer(hopper, container, itemStack, slot, direction)) {
             ItemStack itemStack2 = itemStack.copy();
             ItemStack itemStack3 = addItem(container, hopper, container.removeItem(slot, 1), null);
             if (itemStack3.isEmpty()) {
@@ -241,8 +241,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
      * @return any leftover stack
      */
     public static ItemStack addItem(@Nullable Container source, Container destination, ItemStack stack, @Nullable Direction direction) {
-        if (destination instanceof WorldlyContainer && direction != null) {
-            WorldlyContainer worldlyContainer = (WorldlyContainer)destination;
+        if (destination instanceof WorldlyContainer worldlyContainer && direction != null) {
             int[] is = worldlyContainer.getSlotsForFace(direction);
 
             for (int i = 0; i < is.length && !stack.isEmpty(); i++) {
@@ -262,11 +261,13 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     private static boolean canPlaceItemInContainer(Container container, ItemStack stack, int slot, @Nullable Direction direction) {
         return !container.canPlaceItem(slot, stack)
             ? false
-            : !(container instanceof WorldlyContainer) || ((WorldlyContainer)container).canPlaceItemThroughFace(slot, stack, direction);
+            : !(container instanceof WorldlyContainer worldlyContainer && !worldlyContainer.canPlaceItemThroughFace(slot, stack, direction));
     }
 
-    private static boolean canTakeItemFromContainer(Container container, ItemStack stack, int slot, Direction direction) {
-        return !(container instanceof WorldlyContainer) || ((WorldlyContainer)container).canTakeItemThroughFace(slot, stack, direction);
+    private static boolean canTakeItemFromContainer(Container source, Container destination, ItemStack stack, int slot, Direction direction) {
+        return !destination.canTakeItem(source, slot, stack)
+            ? false
+            : !(destination instanceof WorldlyContainer worldlyContainer && !worldlyContainer.canTakeItemThroughFace(slot, stack, direction));
     }
 
     private static ItemStack tryMoveInItem(@Nullable Container source, Container destination, ItemStack stack, int slot, @Nullable Direction direction) {
@@ -340,7 +341,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     @Nullable
     private static Container getContainerAt(Level level, double x, double y, double z) {
         Container container = null;
-        BlockPos blockPos = new BlockPos(x, y, z);
+        BlockPos blockPos = BlockPos.containing(x, y, z);
         BlockState blockState = level.getBlockState(blockPos);
         Block block = blockState.getBlock();
         if (block instanceof WorldlyContainerHolder) {

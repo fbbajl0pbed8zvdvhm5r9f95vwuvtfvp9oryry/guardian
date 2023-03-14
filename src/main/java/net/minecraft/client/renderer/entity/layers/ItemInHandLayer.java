@@ -8,10 +8,10 @@ import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
@@ -46,12 +46,8 @@ public class ItemInHandLayer<T extends LivingEntity, M extends EntityModel<T> & 
                 matrixStack.scale(0.5F, 0.5F, 0.5F);
             }
 
-            this.renderArmWithItem(
-                livingEntity, itemStack2, ItemTransforms.TransformType.THIRD_PERSON_RIGHT_HAND, HumanoidArm.RIGHT, matrixStack, buffer, packedLight
-            );
-            this.renderArmWithItem(
-                livingEntity, itemStack, ItemTransforms.TransformType.THIRD_PERSON_LEFT_HAND, HumanoidArm.LEFT, matrixStack, buffer, packedLight
-            );
+            this.renderArmWithItem(livingEntity, itemStack2, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, HumanoidArm.RIGHT, matrixStack, buffer, packedLight);
+            this.renderArmWithItem(livingEntity, itemStack, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, HumanoidArm.LEFT, matrixStack, buffer, packedLight);
             matrixStack.popPose();
         }
     }
@@ -59,7 +55,7 @@ public class ItemInHandLayer<T extends LivingEntity, M extends EntityModel<T> & 
     protected void renderArmWithItem(
         LivingEntity livingEntity,
         ItemStack itemStack,
-        ItemTransforms.TransformType transformType,
+        ItemDisplayContext displayContext,
         HumanoidArm arm,
         PoseStack poseStack,
         MultiBufferSource buffer,
@@ -72,7 +68,7 @@ public class ItemInHandLayer<T extends LivingEntity, M extends EntityModel<T> & 
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
             boolean bl = arm == HumanoidArm.LEFT;
             poseStack.translate((bl ? -1 : 1) / 16.0F, 0.125F, -0.625F);
-            this.itemInHandRenderer.renderItem(livingEntity, itemStack, transformType, bl, poseStack, buffer, packedLight);
+            this.itemInHandRenderer.renderItem(livingEntity, itemStack, displayContext, bl, poseStack, buffer, packedLight);
             poseStack.popPose();
         }
     }

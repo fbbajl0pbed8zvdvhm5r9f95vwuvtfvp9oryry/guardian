@@ -13,7 +13,6 @@ import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -121,18 +120,18 @@ public class AdvancementWidget extends GuiComponent {
             int m = y + this.y + 13;
             int n = dropShadow ? -16777216 : -1;
             if (dropShadow) {
-                this.hLine(poseStack, j, i, k - 1, n);
-                this.hLine(poseStack, j + 1, i, k, n);
-                this.hLine(poseStack, j, i, k + 1, n);
-                this.hLine(poseStack, l, j - 1, m - 1, n);
-                this.hLine(poseStack, l, j - 1, m, n);
-                this.hLine(poseStack, l, j - 1, m + 1, n);
-                this.vLine(poseStack, j - 1, m, k, n);
-                this.vLine(poseStack, j + 1, m, k, n);
+                hLine(poseStack, j, i, k - 1, n);
+                hLine(poseStack, j + 1, i, k, n);
+                hLine(poseStack, j, i, k + 1, n);
+                hLine(poseStack, l, j - 1, m - 1, n);
+                hLine(poseStack, l, j - 1, m, n);
+                hLine(poseStack, l, j - 1, m + 1, n);
+                vLine(poseStack, j - 1, m, k, n);
+                vLine(poseStack, j + 1, m, k, n);
             } else {
-                this.hLine(poseStack, j, i, k, n);
-                this.hLine(poseStack, l, j, m, n);
-                this.vLine(poseStack, j, m, k, n);
+                hLine(poseStack, j, i, k, n);
+                hLine(poseStack, l, j, m, n);
+                vLine(poseStack, j, m, k, n);
             }
         }
 
@@ -151,10 +150,9 @@ public class AdvancementWidget extends GuiComponent {
                 advancementWidgetType = AdvancementWidgetType.UNOBTAINED;
             }
 
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderTexture(0, WIDGETS_LOCATION);
-            this.blit(poseStack, x + this.x + 3, y + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType.getIndex() * 26, 26, 26);
-            this.minecraft.getItemRenderer().renderAndDecorateFakeItem(this.display.getIcon(), x + this.x + 8, y + this.y + 5);
+            blit(poseStack, x + this.x + 3, y + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType.getIndex() * 26, 26, 26);
+            this.minecraft.getItemRenderer().renderAndDecorateFakeItem(poseStack, this.display.getIcon(), x + this.x + 8, y + this.y + 5);
         }
 
         for (AdvancementWidget advancementWidget : this.children) {
@@ -206,9 +204,7 @@ public class AdvancementWidget extends GuiComponent {
         }
 
         int k = this.width - j;
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, WIDGETS_LOCATION);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableBlend();
         int l = y + this.y;
         int m;
@@ -221,15 +217,15 @@ public class AdvancementWidget extends GuiComponent {
         int o = 32 + this.description.size() * 9;
         if (!this.description.isEmpty()) {
             if (bl2) {
-                this.render9Sprite(poseStack, m, l + 26 - o, this.width, o, 10, 200, 26, 0, 52);
+                blitNineSliced(poseStack, m, l + 26 - o, this.width, o, 10, 200, 26, 0, 52);
             } else {
-                this.render9Sprite(poseStack, m, l, this.width, o, 10, 200, 26, 0, 52);
+                blitNineSliced(poseStack, m, l, this.width, o, 10, 200, 26, 0, 52);
             }
         }
 
-        this.blit(poseStack, m, l, 0, advancementWidgetType.getIndex() * 26, j, 26);
-        this.blit(poseStack, m + j, l, 200 - k, advancementWidgetType2.getIndex() * 26, k, 26);
-        this.blit(poseStack, x + this.x + 3, y + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType3.getIndex() * 26, 26, 26);
+        blit(poseStack, m, l, 0, advancementWidgetType.getIndex() * 26, j, 26);
+        blit(poseStack, m + j, l, 200 - k, advancementWidgetType2.getIndex() * 26, k, 26);
+        blit(poseStack, x + this.x + 3, y + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType3.getIndex() * 26, 26, 26);
         if (bl) {
             this.minecraft.font.drawShadow(poseStack, this.title, m + 5, y + this.y + 9, -1);
             if (string != null) {
@@ -252,68 +248,7 @@ public class AdvancementWidget extends GuiComponent {
             }
         }
 
-        this.minecraft.getItemRenderer().renderAndDecorateFakeItem(this.display.getIcon(), x + this.x + 8, y + this.y + 5);
-    }
-
-    protected void render9Sprite(PoseStack poseStack, int x, int y, int width, int height, int padding, int uWidth, int vHeight, int uOffset, int vOffset) {
-        this.blit(poseStack, x, y, uOffset, vOffset, padding, padding);
-        this.renderRepeating(poseStack, x + padding, y, width - padding - padding, padding, uOffset + padding, vOffset, uWidth - padding - padding, vHeight);
-        this.blit(poseStack, x + width - padding, y, uOffset + uWidth - padding, vOffset, padding, padding);
-        this.blit(poseStack, x, y + height - padding, uOffset, vOffset + vHeight - padding, padding, padding);
-        this.renderRepeating(
-            poseStack,
-            x + padding,
-            y + height - padding,
-            width - padding - padding,
-            padding,
-            uOffset + padding,
-            vOffset + vHeight - padding,
-            uWidth - padding - padding,
-            vHeight
-        );
-        this.blit(poseStack, x + width - padding, y + height - padding, uOffset + uWidth - padding, vOffset + vHeight - padding, padding, padding);
-        this.renderRepeating(poseStack, x, y + padding, padding, height - padding - padding, uOffset, vOffset + padding, uWidth, vHeight - padding - padding);
-        this.renderRepeating(
-            poseStack,
-            x + padding,
-            y + padding,
-            width - padding - padding,
-            height - padding - padding,
-            uOffset + padding,
-            vOffset + padding,
-            uWidth - padding - padding,
-            vHeight - padding - padding
-        );
-        this.renderRepeating(
-            poseStack,
-            x + width - padding,
-            y + padding,
-            padding,
-            height - padding - padding,
-            uOffset + uWidth - padding,
-            vOffset + padding,
-            uWidth,
-            vHeight - padding - padding
-        );
-    }
-
-    protected void renderRepeating(PoseStack poseStack, int x, int y, int borderToU, int borderToV, int uOffset, int vOffset, int uWidth, int vHeight) {
-        int i = 0;
-
-        while (i < borderToU) {
-            int j = x + i;
-            int k = Math.min(uWidth, borderToU - i);
-            int l = 0;
-
-            while (l < borderToV) {
-                int m = y + l;
-                int n = Math.min(vHeight, borderToV - l);
-                this.blit(poseStack, j, m, uOffset, vOffset, k, n);
-                l += vHeight;
-            }
-
-            i += uWidth;
-        }
+        this.minecraft.getItemRenderer().renderAndDecorateFakeItem(poseStack, this.display.getIcon(), x + this.x + 8, y + this.y + 5);
     }
 
     public boolean isMouseOver(int x, int y, int mouseX, int mouseY) {

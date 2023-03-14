@@ -106,8 +106,6 @@ public class Frog extends Animal implements VariantHolder<FrogVariant> {
     public final AnimationState jumpAnimationState = new AnimationState();
     public final AnimationState croakAnimationState = new AnimationState();
     public final AnimationState tongueAnimationState = new AnimationState();
-    public final AnimationState walkAnimationState = new AnimationState();
-    public final AnimationState swimAnimationState = new AnimationState();
     public final AnimationState swimIdleAnimationState = new AnimationState();
 
     public Frog(EntityType<? extends Animal> entityType, Level level) {
@@ -116,7 +114,7 @@ public class Frog extends Animal implements VariantHolder<FrogVariant> {
         this.setPathfindingMalus(BlockPathTypes.WATER, 4.0F);
         this.setPathfindingMalus(BlockPathTypes.TRAPDOOR, -1.0F);
         this.moveControl = new SmoothSwimmingMoveControl(this, 85, 10, 0.02F, 0.1F, true);
-        this.maxUpStep = 1.0F;
+        this.setMaxUpStep(1.0F);
     }
 
     @Override
@@ -194,14 +192,6 @@ public class Frog extends Animal implements VariantHolder<FrogVariant> {
         return true;
     }
 
-    private boolean isMovingOnLand() {
-        return this.onGround && this.getDeltaMovement().horizontalDistanceSqr() > 1.0E-6 && !this.isInWaterOrBubble();
-    }
-
-    private boolean isMovingInWater() {
-        return this.getDeltaMovement().horizontalDistanceSqr() > 1.0E-6 && this.isInWaterOrBubble();
-    }
-
     @Override
     protected void customServerAiStep() {
         this.level.getProfiler().push("frogBrain");
@@ -219,22 +209,7 @@ public class Frog extends Animal implements VariantHolder<FrogVariant> {
     @Override
     public void tick() {
         if (this.level.isClientSide()) {
-            if (this.isMovingOnLand()) {
-                this.walkAnimationState.startIfStopped(this.tickCount);
-            } else {
-                this.walkAnimationState.stop();
-            }
-
-            if (this.isMovingInWater()) {
-                this.swimIdleAnimationState.stop();
-                this.swimAnimationState.startIfStopped(this.tickCount);
-            } else if (this.isInWaterOrBubble()) {
-                this.swimAnimationState.stop();
-                this.swimIdleAnimationState.startIfStopped(this.tickCount);
-            } else {
-                this.swimAnimationState.stop();
-                this.swimIdleAnimationState.stop();
-            }
+            this.swimIdleAnimationState.animateWhen(this.isInWaterOrBubble() && !this.walkAnimation.isMoving(), this.tickCount);
         }
 
         super.tick();
@@ -264,6 +239,18 @@ public class Frog extends Animal implements VariantHolder<FrogVariant> {
         }
 
         super.onSyncedDataUpdated(key);
+    }
+
+    @Override
+    protected void updateWalkAnimation(float partialTick) {
+        float f;
+        if (this.jumpAnimationState.isStarted()) {
+            f = 0.0F;
+        } else {
+            f = Math.min(partialTick * 25.0F, 1.0F);
+        }
+
+        this.walkAnimation.update(f, 0.4F);
     }
 
     @Nullable
@@ -377,18 +364,13 @@ public class Frog extends Animal implements VariantHolder<FrogVariant> {
 
     @Override
     public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWater()) {
+        if (this.isControlledByLocalInstance() && this.isInWater()) {
             this.moveRelative(this.getSpeed(), travelVector);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
         } else {
             super.travel(travelVector);
         }
-    }
-
-    @Override
-    public boolean canCutCorner(BlockPathTypes pathType) {
-        return super.canCutCorner(pathType) && pathType != BlockPathTypes.WATER_BORDER;
     }
 
     public static boolean canEat(LivingEntity entity) {
@@ -454,6 +436,11 @@ public class Frog extends Animal implements VariantHolder<FrogVariant> {
     static class FrogPathNavigation extends AmphibiousPathNavigation {
         FrogPathNavigation(Frog mob, Level level) {
             super(mob, level);
+        }
+
+        @Override
+        public boolean canCutCorner(BlockPathTypes pathType) {
+            return pathType != BlockPathTypes.WATER_BORDER && super.canCutCorner(pathType);
         }
 
         @Override

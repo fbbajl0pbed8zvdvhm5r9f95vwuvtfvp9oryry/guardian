@@ -12,10 +12,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.AbstractScrollWidget;
-import net.minecraft.client.gui.components.GridWidget;
-import net.minecraft.client.gui.components.LayoutSettings;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
-import net.minecraft.client.gui.components.SpacerWidget;
+import net.minecraft.client.gui.layouts.GridLayout;
+import net.minecraft.client.gui.layouts.LayoutSettings;
+import net.minecraft.client.gui.layouts.SpacerElement;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.telemetry.TelemetryEventType;
@@ -97,7 +97,7 @@ public class TelemetryEventWidget extends AbstractScrollWidget {
         int j = this.getX() + this.innerPadding();
         poseStack.pushPose();
         poseStack.translate(j, i, 0.0);
-        this.content.container().render(poseStack, mouseX, mouseY, partialTick);
+        this.content.container().visitWidgets(abstractWidget -> abstractWidget.render(poseStack, mouseX, mouseY, partialTick));
         poseStack.popPose();
     }
 
@@ -126,23 +126,23 @@ public class TelemetryEventWidget extends AbstractScrollWidget {
     }
 
     @Environment(EnvType.CLIENT)
-    record Content(GridWidget container, Component narration) {
+    record Content(GridLayout container, Component narration) {
     }
 
     @Environment(EnvType.CLIENT)
     static class ContentBuilder {
         private final int width;
-        private final GridWidget grid;
-        private final GridWidget.RowHelper helper;
+        private final GridLayout grid;
+        private final GridLayout.RowHelper helper;
         private final LayoutSettings alignHeader;
         private final MutableComponent narration = Component.empty();
 
         public ContentBuilder(int width) {
             this.width = width;
-            this.grid = new GridWidget();
+            this.grid = new GridLayout();
             this.grid.defaultCellSetting().alignHorizontallyLeft();
             this.helper = this.grid.createRowHelper(1);
-            this.helper.addChild(SpacerWidget.width(width));
+            this.helper.addChild(SpacerElement.width(width));
             this.alignHeader = this.helper.newCellSettings().alignHorizontallyCenter().paddingHorizontal(32);
         }
 
@@ -151,21 +151,21 @@ public class TelemetryEventWidget extends AbstractScrollWidget {
         }
 
         public void addLine(Font font, Component message, int padding) {
-            this.helper.addChild(MultiLineTextWidget.create(this.width, font, message), this.helper.newCellSettings().paddingBottom(padding));
+            this.helper.addChild(new MultiLineTextWidget(message, font).setMaxWidth(this.width), this.helper.newCellSettings().paddingBottom(padding));
             this.narration.append(message).append("\n");
         }
 
         public void addHeader(Font font, Component message) {
-            this.helper.addChild(MultiLineTextWidget.createCentered(this.width - 64, font, message), this.alignHeader);
+            this.helper.addChild(new MultiLineTextWidget(message, font).setMaxWidth(this.width - 64).setCentered(true), this.alignHeader);
             this.narration.append(message).append("\n");
         }
 
         public void addSpacer(int height) {
-            this.helper.addChild(SpacerWidget.height(height));
+            this.helper.addChild(SpacerElement.height(height));
         }
 
         public TelemetryEventWidget.Content build() {
-            this.grid.pack();
+            this.grid.arrangeElements();
             return new TelemetryEventWidget.Content(this.grid, this.narration);
         }
     }

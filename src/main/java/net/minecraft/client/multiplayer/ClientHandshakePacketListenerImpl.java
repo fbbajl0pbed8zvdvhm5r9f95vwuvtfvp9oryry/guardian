@@ -159,12 +159,9 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         }
     }
 
-    /**
-     * Returns this the NetworkManager instance registered with this NetworkHandlerPlayClient
-     */
     @Override
-    public Connection getConnection() {
-        return this.connection;
+    public boolean isAcceptingMessages() {
+        return this.connection.isConnected();
     }
 
     @Override

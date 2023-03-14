@@ -61,7 +61,7 @@ public class FancyTrunkPlacer extends TrunkPlacer {
                     double h = random.nextFloat() * 2.0F * Math.PI;
                     double p = g * Math.sin(h) + 0.5;
                     double q = g * Math.cos(h) + 0.5;
-                    BlockPos blockPos = pos.offset(p, n - 1, q);
+                    BlockPos blockPos = pos.offset(Mth.floor(p), n - 1, Mth.floor(q));
                     BlockPos blockPos2 = blockPos.above(5);
                     if (this.makeLimb(level, blockSetter, random, blockPos, blockPos2, false, config)) {
                         int r = pos.getX() - blockPos.getX();
@@ -110,7 +110,7 @@ public class FancyTrunkPlacer extends TrunkPlacer {
         float h = (float)blockPos.getZ() / i;
 
         for (int j = 0; j <= i; j++) {
-            BlockPos blockPos2 = basePos.offset(0.5F + j * f, 0.5F + j * g, 0.5F + j * h);
+            BlockPos blockPos2 = basePos.offset(Mth.floor(0.5F + j * f), Mth.floor(0.5F + j * g), Mth.floor(0.5F + j * h));
             if (bl) {
                 this.placeLog(
                     level,

@@ -23,14 +23,11 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -39,8 +36,6 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
-import net.minecraft.world.level.pathfinder.PathFinder;
-import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -60,8 +55,9 @@ public class Ravager extends Raider {
 
     public Ravager(EntityType<? extends Ravager> entityType, Level level) {
         super(entityType, level);
-        this.maxUpStep = 1.0F;
+        this.setMaxUpStep(1.0F);
         this.xpReward = 20;
+        this.setPathfindingMalus(BlockPathTypes.LEAVES, 0.0F);
     }
 
     @Override
@@ -126,11 +122,6 @@ public class Ravager extends Raider {
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
-        return new Ravager.RavagerNavigation(this, level);
-    }
-
-    @Override
     public int getMaxHeadYRot() {
         return 45;
     }
@@ -143,18 +134,10 @@ public class Ravager extends Raider {
         return 2.1;
     }
 
-    /**
-     * For vehicles, the first passenger is generally considered the controller and "drives" the vehicle. For example, Pigs, Horses, and Boats are generally "steered" by the controlling passenger.
-     */
     @Nullable
     @Override
-    public Entity getControllingPassenger() {
-        Entity entity = this.getFirstPassenger();
-        return entity != null && this.canBeControlledBy(entity) ? entity : null;
-    }
-
-    private boolean canBeControlledBy(Entity entity) {
-        return !this.isNoAi() && entity instanceof LivingEntity;
+    public LivingEntity getControllingPassenger() {
+        return !this.isNoAi() && this.getFirstPassenger() instanceof LivingEntity livingEntity ? livingEntity : null;
     }
 
     /**
@@ -255,7 +238,7 @@ public class Ravager extends Raider {
         if (this.isAlive()) {
             for (LivingEntity livingEntity : this.level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0), NO_RAVAGER_AND_ALIVE)) {
                 if (!(livingEntity instanceof AbstractIllager)) {
-                    livingEntity.hurt(DamageSource.mobAttack(this), 6.0F);
+                    livingEntity.hurt(this.damageSources().mobAttack(this), 6.0F);
                 }
 
                 this.strongKnockback(livingEntity);
@@ -360,28 +343,6 @@ public class Ravager extends Raider {
         protected double getAttackReachSqr(LivingEntity attackTarget) {
             float f = Ravager.this.getBbWidth() - 0.1F;
             return f * 2.0F * (f * 2.0F) + attackTarget.getBbWidth();
-        }
-    }
-
-    static class RavagerNavigation extends GroundPathNavigation {
-        public RavagerNavigation(Mob mob, Level level) {
-            super(mob, level);
-        }
-
-        @Override
-        protected PathFinder createPathFinder(int maxVisitedNodes) {
-            this.nodeEvaluator = new Ravager.RavagerNodeEvaluator();
-            return new PathFinder(this.nodeEvaluator, maxVisitedNodes);
-        }
-    }
-
-    static class RavagerNodeEvaluator extends WalkNodeEvaluator {
-        /**
-         * Returns the exact path node type according to abilities and settings of the entity
-         */
-        @Override
-        protected BlockPathTypes evaluateBlockPathType(BlockGetter level, boolean canOpenDoors, boolean canEnterDoors, BlockPos pos, BlockPathTypes nodeType) {
-            return nodeType == BlockPathTypes.LEAVES ? BlockPathTypes.OPEN : super.evaluateBlockPathType(level, canOpenDoors, canEnterDoors, pos, nodeType);
         }
     }
 }

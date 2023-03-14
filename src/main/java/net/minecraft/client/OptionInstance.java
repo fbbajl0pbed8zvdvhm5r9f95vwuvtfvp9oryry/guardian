@@ -27,6 +27,7 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.util.OptionEnum;
 import org.slf4j.Logger;
@@ -138,16 +139,16 @@ public final class OptionInstance<T> {
         return this.caption.getString();
     }
 
-    public void set(T object) {
-        T object2 = this.values.validateValue(object).orElseGet(() -> {
-            LOGGER.error("Illegal option value " + object + " for " + this.caption);
+    public void set(T value) {
+        T object = this.values.validateValue(value).orElseGet(() -> {
+            LOGGER.error("Illegal option value " + value + " for " + this.caption);
             return this.initialValue;
         });
         if (!Minecraft.getInstance().isRunning()) {
-            this.value = object2;
+            this.value = object;
         } else {
-            if (!Objects.equals(this.value, object2)) {
-                this.value = object2;
+            if (!Objects.equals(this.value, object)) {
+                this.value = object;
                 this.onValueUpdate.accept(this.value);
             }
         }
@@ -174,11 +175,11 @@ public final class OptionInstance<T> {
 
     @Environment(EnvType.CLIENT)
     public interface CaptionBasedToString<T> {
-        Component toString(Component caption, T object);
+        Component toString(Component caption, T value);
     }
 
     @Environment(EnvType.CLIENT)
-    public record ClampingLazyMaxIntRange(int minInclusive, IntSupplier maxSupplier)
+    public record ClampingLazyMaxIntRange(int minInclusive, IntSupplier maxSupplier, int encodableMaxInclusive)
         implements OptionInstance.IntRangeBase,
         OptionInstance.SliderableOrCyclableValueSet<Integer> {
         public Optional<Integer> validateValue(Integer integer) {
@@ -192,13 +193,15 @@ public final class OptionInstance<T> {
 
         @Override
         public Codec<Integer> codec() {
-            Function<Integer, DataResult<Integer>> function = integer -> {
-                int i = this.maxSupplier.getAsInt() + 1;
-                return integer.compareTo(this.minInclusive) >= 0 && integer.compareTo(i) <= 0
-                    ? DataResult.success(integer)
-                    : DataResult.error("Value " + integer + " outside of range [" + this.minInclusive + ":" + i + "]", integer);
-            };
-            return Codec.INT.flatXmap(function, function);
+            return ExtraCodecs.validate(
+                Codec.INT,
+                integer -> {
+                    int i = this.encodableMaxInclusive + 1;
+                    return integer.compareTo(this.minInclusive) >= 0 && integer.compareTo(i) <= 0
+                        ? DataResult.success(integer)
+                        : DataResult.error(() -> "Value " + integer + " outside of range [" + this.minInclusive + ":" + i + "]", integer);
+                }
+            );
         }
 
         @Override
@@ -237,7 +240,7 @@ public final class OptionInstance<T> {
 
         @Environment(EnvType.CLIENT)
         interface ValueSetter<T> {
-            void set(OptionInstance<T> optionInstance, T object);
+            void set(OptionInstance<T> instance, T value);
         }
     }
 

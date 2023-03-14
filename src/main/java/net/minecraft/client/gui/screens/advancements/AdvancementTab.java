@@ -11,7 +11,6 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.Component;
@@ -74,32 +73,24 @@ public class AdvancementTab extends GuiComponent {
     }
 
     public void drawTab(PoseStack poseStack, int offsetX, int offsetY, boolean isSelected) {
-        this.type.draw(poseStack, this, offsetX, offsetY, isSelected, this.index);
+        this.type.draw(poseStack, offsetX, offsetY, isSelected, this.index);
     }
 
-    public void drawIcon(int offsetX, int offsetY, ItemRenderer renderer) {
-        this.type.drawIcon(offsetX, offsetY, this.index, renderer, this.icon);
+    public void drawIcon(PoseStack poseStack, int offsetX, int offsetY, ItemRenderer itemRenderer) {
+        this.type.drawIcon(poseStack, offsetX, offsetY, this.index, itemRenderer, this.icon);
     }
 
-    public void drawContents(PoseStack poseStack) {
+    public void drawContents(PoseStack poseStack, int x, int y) {
         if (!this.centered) {
             this.scrollX = 117 - (this.maxX + this.minX) / 2;
             this.scrollY = 56 - (this.maxY + this.minY) / 2;
             this.centered = true;
         }
 
+        enableScissor(x, y, x + 234, y + 113);
         poseStack.pushPose();
-        poseStack.translate(0.0F, 0.0F, 950.0F);
-        RenderSystem.enableDepthTest();
-        RenderSystem.colorMask(false, false, false, false);
-        fill(poseStack, 4680, 2260, -4680, -2260, -16777216);
-        RenderSystem.colorMask(true, true, true, true);
-        poseStack.translate(0.0F, 0.0F, -950.0F);
-        RenderSystem.depthFunc(518);
-        fill(poseStack, 234, 113, 0, 0, -16777216);
-        RenderSystem.depthFunc(515);
+        poseStack.translate(x, y, 0.0F);
         ResourceLocation resourceLocation = this.display.getBackground();
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         if (resourceLocation != null) {
             RenderSystem.setShaderTexture(0, resourceLocation);
         } else {
@@ -120,13 +111,8 @@ public class AdvancementTab extends GuiComponent {
         this.root.drawConnectivity(poseStack, i, j, true);
         this.root.drawConnectivity(poseStack, i, j, false);
         this.root.draw(poseStack, i, j);
-        RenderSystem.depthFunc(518);
-        poseStack.translate(0.0F, 0.0F, -950.0F);
-        RenderSystem.colorMask(false, false, false, false);
-        fill(poseStack, 4680, 2260, -4680, -2260, -16777216);
-        RenderSystem.colorMask(true, true, true, true);
-        RenderSystem.depthFunc(515);
         poseStack.popPose();
+        disableScissor();
     }
 
     public void drawTooltips(PoseStack poseStack, int mouseX, int mouseY, int width, int height) {

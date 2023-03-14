@@ -27,7 +27,7 @@ public class ClientTextTooltip implements ClientTooltipComponent {
 
     @Override
     public void renderText(Font font, int mouseX, int mouseY, Matrix4f matrix, MultiBufferSource.BufferSource bufferSource) {
-        font.drawInBatch(this.text, mouseX, mouseY, -1, true, matrix, bufferSource, false, 0, 15728880);
+        font.drawInBatch(this.text, mouseX, mouseY, -1, true, matrix, bufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
     }
 }
 

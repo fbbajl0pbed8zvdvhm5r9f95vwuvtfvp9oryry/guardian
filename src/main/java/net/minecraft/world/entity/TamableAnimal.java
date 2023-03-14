@@ -160,16 +160,6 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
         }
     }
 
-    @Nullable
-    public LivingEntity getOwner() {
-        try {
-            UUID uUID = this.getOwnerUUID();
-            return uUID == null ? null : this.level.getPlayerByUUID(uUID);
-        } catch (IllegalArgumentException illegalArgumentException) {
-            return null;
-        }
-    }
-
     @Override
     public boolean canAttack(LivingEntity target) {
         return this.isOwnedBy(target) ? false : super.canAttack(target);

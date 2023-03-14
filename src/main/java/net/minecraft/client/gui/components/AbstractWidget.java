@@ -2,22 +2,26 @@ package net.minecraft.client.gui.components;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.navigation.FocusNavigationEvent;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.BelowOrAboveWidgetTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
-import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.gui.screens.inventory.tooltip.MenuTooltipPositioner;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
@@ -27,8 +31,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public abstract class AbstractWidget extends GuiComponent implements Renderable, GuiEventListener, NarratableEntry {
+public abstract class AbstractWidget extends GuiComponent implements Renderable, GuiEventListener, LayoutElement, NarratableEntry {
     public static final ResourceLocation WIDGETS_LOCATION = new ResourceLocation("textures/gui/widgets.png");
+    public static final ResourceLocation ACCESSIBILITY_TEXTURE = new ResourceLocation("textures/gui/accessibility.png");
+    private static final double PERIOD_PER_SCROLLED_PIXEL = 0.5;
+    private static final double MIN_SCROLL_PERIOD = 3.0;
     protected int width;
     protected int height;
     private int x;
@@ -38,6 +45,7 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
     public boolean active = true;
     public boolean visible = true;
     protected float alpha = 1.0F;
+    private int tabOrderGroup;
     private boolean focused;
     @Nullable
     private Tooltip tooltip;
@@ -53,33 +61,23 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
         this.message = message;
     }
 
+    @Override
     public int getHeight() {
         return this.height;
-    }
-
-    protected int getYImage(boolean isHovered) {
-        int i = 1;
-        if (!this.active) {
-            i = 0;
-        } else if (isHovered) {
-            i = 2;
-        }
-
-        return i;
     }
 
     @Override
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (this.visible) {
             this.isHovered = mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
-            this.renderButton(poseStack, mouseX, mouseY, partialTick);
+            this.renderWidget(poseStack, mouseX, mouseY, partialTick);
             this.updateTooltip();
         }
     }
 
     private void updateTooltip() {
         if (this.tooltip != null) {
-            boolean bl = this.isHoveredOrFocused();
+            boolean bl = this.isHovered || this.isFocused() && Minecraft.getInstance().getLastInputType().isKeyboard();
             if (bl != this.wasHoveredOrFocused) {
                 if (bl) {
                     this.hoverOrFocusedStartTime = Util.getMillis();
@@ -98,7 +96,9 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
     }
 
     protected ClientTooltipPositioner createTooltipPositioner() {
-        return this.isFocused() ? new BelowOrAboveWidgetTooltipPositioner(this) : DefaultTooltipPositioner.INSTANCE;
+        return !this.isHovered && this.isFocused() && Minecraft.getInstance().getLastInputType().isKeyboard()
+            ? new BelowOrAboveWidgetTooltipPositioner(this)
+            : new MenuTooltipPositioner(this);
     }
 
     public void setTooltip(@Nullable Tooltip tooltip) {
@@ -117,26 +117,55 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
         return Component.translatable("gui.narrate.button", message);
     }
 
-    public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        Minecraft minecraft = Minecraft.getInstance();
-        Font font = minecraft.font;
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, WIDGETS_LOCATION);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, this.alpha);
-        int i = this.getYImage(this.isHoveredOrFocused());
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.enableDepthTest();
-        this.blit(poseStack, this.getX(), this.getY(), 0, 46 + i * 20, this.width / 2, this.height);
-        this.blit(poseStack, this.getX() + this.width / 2, this.getY(), 200 - this.width / 2, 46 + i * 20, this.width / 2, this.height);
-        this.renderBg(poseStack, minecraft, mouseX, mouseY);
-        int j = this.active ? 16777215 : 10526880;
-        drawCenteredString(
-            poseStack, font, this.getMessage(), this.getX() + this.width / 2, this.getY() + (this.height - 8) / 2, j | Mth.ceil(this.alpha * 255.0F) << 24
-        );
+    public abstract void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick);
+
+    protected static void renderScrollingString(PoseStack poseStack, Font font, Component text, int minX, int minY, int maxX, int maxY, int color) {
+        int i = font.width(text);
+        int j = (minY + maxY - 9) / 2 + 1;
+        int k = maxX - minX;
+        if (i > k) {
+            int l = i - k;
+            double d = Util.getMillis() / 1000.0;
+            double e = Math.max(l * 0.5, 3.0);
+            double f = Math.sin((Math.PI / 2) * Math.cos((Math.PI * 2) * d / e)) / 2.0 + 0.5;
+            double g = Mth.lerp(f, 0.0, l);
+            enableScissor(minX, minY, maxX, maxY);
+            drawString(poseStack, font, text, minX - (int)g, j, color);
+            disableScissor();
+        } else {
+            drawCenteredString(poseStack, font, text, (minX + maxX) / 2, j, color);
+        }
     }
 
-    protected void renderBg(PoseStack poseStack, Minecraft minecraft, int mouseX, int mouseY) {
+    protected void renderScrollingString(PoseStack poseStack, Font font, int i, int color) {
+        int j = this.getX() + i;
+        int k = this.getX() + this.getWidth() - i;
+        renderScrollingString(poseStack, font, this.getMessage(), j, this.getY(), k, this.getY() + this.getHeight(), color);
+    }
+
+    public void renderTexture(
+        PoseStack poseStack,
+        ResourceLocation texture,
+        int x,
+        int y,
+        int uOffset,
+        int vOffset,
+        int i,
+        int width,
+        int height,
+        int textureWidth,
+        int textureHeight
+    ) {
+        RenderSystem.setShaderTexture(0, texture);
+        int j = vOffset;
+        if (!this.isActive()) {
+            j += i * 2;
+        } else if (this.isHoveredOrFocused()) {
+            j += i;
+        }
+
+        RenderSystem.enableDepthTest();
+        blit(poseStack, x, y, uOffset, j, width, height, textureWidth, textureHeight);
     }
 
     public void onClick(double mouseX, double mouseY) {
@@ -199,22 +228,14 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
             && mouseY < this.getY() + this.height;
     }
 
-    public boolean isHoveredOrFocused() {
-        return this.isHovered || this.focused;
-    }
-
+    @Nullable
     @Override
-    public boolean changeFocus(boolean focus) {
-        if (this.active && this.visible) {
-            this.focused = !this.focused;
-            this.onFocusedChanged(this.focused);
-            return this.focused;
+    public ComponentPath nextFocusPath(FocusNavigationEvent event) {
+        if (!this.active || !this.visible) {
+            return null;
         } else {
-            return false;
+            return !this.isFocused() ? ComponentPath.leaf(this) : null;
         }
-    }
-
-    protected void onFocusedChanged(boolean focused) {
     }
 
     @Override
@@ -231,6 +252,7 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
         handler.play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
+    @Override
     public int getWidth() {
         return this.width;
     }
@@ -251,8 +273,17 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
         return this.message;
     }
 
+    @Override
     public boolean isFocused() {
         return this.focused;
+    }
+
+    public boolean isHovered() {
+        return this.isHovered;
+    }
+
+    public boolean isHoveredOrFocused() {
+        return this.isHovered() || this.isFocused();
     }
 
     @Override
@@ -260,13 +291,14 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
         return this.visible && this.active;
     }
 
-    protected void setFocused(boolean focused) {
+    @Override
+    public void setFocused(boolean focused) {
         this.focused = focused;
     }
 
     @Override
     public NarratableEntry.NarrationPriority narrationPriority() {
-        if (this.focused) {
+        if (this.isFocused()) {
             return NarratableEntry.NarrationPriority.FOCUSED;
         } else {
             return this.isHovered ? NarratableEntry.NarrationPriority.HOVERED : NarratableEntry.NarrationPriority.NONE;
@@ -294,25 +326,43 @@ public abstract class AbstractWidget extends GuiComponent implements Renderable,
         }
     }
 
+    @Override
     public int getX() {
         return this.x;
     }
 
+    @Override
     public void setX(int x) {
         this.x = x;
     }
 
-    public void setPosition(int x, int y) {
-        this.setX(x);
-        this.setY(y);
-    }
-
+    @Override
     public int getY() {
         return this.y;
     }
 
+    @Override
     public void setY(int y) {
         this.y = y;
+    }
+
+    @Override
+    public void visitWidgets(Consumer<AbstractWidget> consumer) {
+        consumer.accept(this);
+    }
+
+    @Override
+    public ScreenRectangle getRectangle() {
+        return LayoutElement.super.getRectangle();
+    }
+
+    @Override
+    public int getTabOrderGroup() {
+        return this.tabOrderGroup;
+    }
+
+    public void setTabOrderGroup(int tabOrderGroup) {
+        this.tabOrderGroup = tabOrderGroup;
     }
 }
 

@@ -98,7 +98,7 @@ public class RaidCommand {
             raider.setItemSlot(EquipmentSlot.HEAD, Raid.getLeaderBannerInstance());
             raider.setPos(source.getPosition().x, source.getPosition().y, source.getPosition().z);
             raider.finalizeSpawn(
-                source.getLevel(), source.getLevel().getCurrentDifficultyAt(new BlockPos(source.getPosition())), MobSpawnType.COMMAND, null, null
+                source.getLevel(), source.getLevel().getCurrentDifficultyAt(BlockPos.containing(source.getPosition())), MobSpawnType.COMMAND, null, null
             );
             source.getLevel().addFreshEntityWithPassengers(raider);
             return 1;

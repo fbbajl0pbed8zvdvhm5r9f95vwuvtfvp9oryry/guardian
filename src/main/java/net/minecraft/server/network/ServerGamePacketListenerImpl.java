@@ -9,6 +9,7 @@ import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import java.net.SocketAddress;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Collections;
@@ -140,6 +141,7 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PlayerRideableJumping;
+import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.entity.player.Inventory;
@@ -186,7 +188,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
     private static final int NO_BLOCK_UPDATES_TO_ACK = -1;
     private static final int TRACKED_MESSAGE_DISCONNECT_THRESHOLD = 4096;
     private static final Component CHAT_VALIDATION_FAILED = Component.translatable("multiplayer.disconnect.chat_validation_failed");
-    public final Connection connection;
+    private final Connection connection;
     private final MinecraftServer server;
     public ServerPlayer player;
     private int tickCount;
@@ -263,7 +265,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         this.player.absMoveTo(this.firstGoodX, this.firstGoodY, this.firstGoodZ, this.player.getYRot(), this.player.getXRot());
         this.tickCount++;
         this.knownMovePacketCount = this.receivedMovePacketCount;
-        if (this.clientIsFloating && !this.player.isSleeping() && !this.player.isPassenger()) {
+        if (this.clientIsFloating && !this.player.isSleeping() && !this.player.isPassenger() && !this.player.isDeadOrDying()) {
             if (++this.aboveGroundTickCount > 80) {
                 LOGGER.warn("{} was kicked for floating too long!", this.player.getName().getString());
                 this.disconnect(Component.translatable("multiplayer.disconnect.flying"));
@@ -336,12 +338,9 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         this.lastGoodZ = this.player.getZ();
     }
 
-    /**
-     * Returns this the NetworkManager instance registered with this NetworkHandlerPlayClient
-     */
     @Override
-    public Connection getConnection() {
-        return this.connection;
+    public boolean isAcceptingMessages() {
+        return this.connection.isConnected();
     }
 
     private boolean isSingleplayerOwner() {
@@ -359,7 +358,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
 
     private <T, R> CompletableFuture<R> filterTextPacket(T message, BiFunction<TextFilter, T, CompletableFuture<R>> processor) {
         return processor.apply(this.player.getTextFilter(), message).thenApply(object -> {
-            if (!this.getConnection().isConnected()) {
+            if (!this.isAcceptingMessages()) {
                 LOGGER.debug("Ignoring packet due to disconnection");
                 throw new CancellationException("disconnected");
             } else {
@@ -997,29 +996,19 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         return false;
     }
 
-    public void dismount(double x, double y, double z, float yaw, float pitch) {
-        this.teleport(x, y, z, yaw, pitch, Collections.emptySet(), true);
-    }
-
     public void teleport(double x, double y, double z, float yaw, float pitch) {
-        this.teleport(x, y, z, yaw, pitch, Collections.emptySet(), false);
+        this.teleport(x, y, z, yaw, pitch, Collections.emptySet());
     }
 
     /**
      * Teleports the player position to the (relative) values specified, and syncs to the client
      */
-    public void teleport(double x, double y, double z, float yaw, float pitch, Set<ClientboundPlayerPositionPacket.RelativeArgument> relativeSet) {
-        this.teleport(x, y, z, yaw, pitch, relativeSet, false);
-    }
-
-    public void teleport(
-        double x, double y, double z, float yaw, float pitch, Set<ClientboundPlayerPositionPacket.RelativeArgument> relativeSet, boolean dismountVehicle
-    ) {
-        double d = relativeSet.contains(ClientboundPlayerPositionPacket.RelativeArgument.X) ? this.player.getX() : 0.0;
-        double e = relativeSet.contains(ClientboundPlayerPositionPacket.RelativeArgument.Y) ? this.player.getY() : 0.0;
-        double f = relativeSet.contains(ClientboundPlayerPositionPacket.RelativeArgument.Z) ? this.player.getZ() : 0.0;
-        float g = relativeSet.contains(ClientboundPlayerPositionPacket.RelativeArgument.Y_ROT) ? this.player.getYRot() : 0.0F;
-        float h = relativeSet.contains(ClientboundPlayerPositionPacket.RelativeArgument.X_ROT) ? this.player.getXRot() : 0.0F;
+    public void teleport(double x, double y, double z, float yaw, float pitch, Set<RelativeMovement> relativeSet) {
+        double d = relativeSet.contains(RelativeMovement.X) ? this.player.getX() : 0.0;
+        double e = relativeSet.contains(RelativeMovement.Y) ? this.player.getY() : 0.0;
+        double f = relativeSet.contains(RelativeMovement.Z) ? this.player.getZ() : 0.0;
+        float g = relativeSet.contains(RelativeMovement.Y_ROT) ? this.player.getYRot() : 0.0F;
+        float h = relativeSet.contains(RelativeMovement.X_ROT) ? this.player.getXRot() : 0.0F;
         this.awaitingPositionFromClient = new Vec3(x, y, z);
         if (++this.awaitingTeleport == Integer.MAX_VALUE) {
             this.awaitingTeleport = 0;
@@ -1027,9 +1016,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
 
         this.awaitingTeleportTime = this.tickCount;
         this.player.absMoveTo(x, y, z, yaw, pitch);
-        this.player
-            .connection
-            .send(new ClientboundPlayerPositionPacket(x - d, y - e, z - f, yaw - g, pitch - h, relativeSet, this.awaitingTeleport, dismountVehicle));
+        this.player.connection.send(new ClientboundPlayerPositionPacket(x - d, y - e, z - f, yaw - g, pitch - h, relativeSet, this.awaitingTeleport));
     }
 
     /**
@@ -1188,9 +1175,8 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
     @Override
     public void handlePaddleBoat(ServerboundPaddleBoatPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.player.getLevel());
-        Entity entity = this.player.getVehicle();
-        if (entity instanceof Boat) {
-            ((Boat)entity).setPaddleState(packet.getLeft(), packet.getRight());
+        if (this.player.getControlledVehicle() instanceof Boat boat) {
+            boat.setPaddleState(packet.getLeft(), packet.getRight());
         }
     }
 
@@ -1366,13 +1352,15 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
             LOGGER.warn("{} sent out-of-order chat: '{}'", this.player.getName().getString(), message);
             this.disconnect(Component.translatable("multiplayer.disconnect.out_of_order_chat"));
             return Optional.empty();
-        } else if (this.player.getChatVisibility() == ChatVisiblity.HIDDEN) {
-            this.send(new ClientboundSystemChatPacket(Component.translatable("chat.disabled.options").withStyle(ChatFormatting.RED), false));
-            return Optional.empty();
         } else {
             Optional<LastSeenMessages> optional = this.unpackAndApplyLastSeen(update);
-            this.player.resetLastActionTime();
-            return optional;
+            if (this.player.getChatVisibility() == ChatVisiblity.HIDDEN) {
+                this.send(new ClientboundSystemChatPacket(Component.translatable("chat.disabled.options").withStyle(ChatFormatting.RED), false));
+                return Optional.empty();
+            } else {
+                this.player.resetLastActionTime();
+                return optional;
+            }
         }
     }
 
@@ -1471,17 +1459,15 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
                 }
                 break;
             case START_RIDING_JUMP:
-                if (this.player.getVehicle() instanceof PlayerRideableJumping) {
-                    PlayerRideableJumping playerRideableJumping = (PlayerRideableJumping)this.player.getVehicle();
+                if (this.player.getControlledVehicle() instanceof PlayerRideableJumping playerRideableJumping) {
                     int i = packet.getData();
-                    if (playerRideableJumping.canJump(this.player) && i > 0) {
+                    if (playerRideableJumping.canJump() && i > 0) {
                         playerRideableJumping.handleStartJump(i);
                     }
                 }
                 break;
             case STOP_RIDING_JUMP:
-                if (this.player.getVehicle() instanceof PlayerRideableJumping) {
-                    PlayerRideableJumping playerRideableJumping2 = (PlayerRideableJumping)this.player.getVehicle();
+                if (this.player.getControlledVehicle() instanceof PlayerRideableJumping playerRideableJumping2) {
                     playerRideableJumping2.handleStopJump();
                 }
                 break;
@@ -1535,6 +1521,10 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         this.send(new ClientboundDisguisedChatPacket(message, boundType.toNetwork(this.player.level.registryAccess())));
     }
 
+    public SocketAddress getRemoteAddress() {
+        return this.connection.getRemoteAddress();
+    }
+
     /**
      * Processes left and right clicks on entities
      */
@@ -1550,7 +1540,8 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
                 return;
             }
 
-            if (entity.distanceToSqr(this.player.getEyePosition()) < MAX_INTERACTION_DISTANCE) {
+            AABB aABB = entity.getBoundingBox();
+            if (aABB.distanceToSqr(this.player.getEyePosition()) < MAX_INTERACTION_DISTANCE) {
                 packet.dispatch(
                     new ServerboundInteractPacket.Handler() {
                         private void performInteraction(InteractionHand hand, ServerGamePacketListenerImpl.EntityInteraction entityInteraction) {
@@ -1744,7 +1735,7 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
             boolean bl2 = packet.getSlotNum() >= 1 && packet.getSlotNum() <= 45;
             boolean bl3 = itemStack.isEmpty() || itemStack.getDamageValue() >= 0 && itemStack.getCount() <= 64 && !itemStack.isEmpty();
             if (bl2 && bl3) {
-                this.player.inventoryMenu.getSlot(packet.getSlotNum()).set(itemStack);
+                this.player.inventoryMenu.getSlot(packet.getSlotNum()).setByPlayer(itemStack);
                 this.player.inventoryMenu.broadcastChanges();
             } else if (bl && bl3 && this.dropSpamTickCount < 200) {
                 this.dropSpamTickCount += 20;

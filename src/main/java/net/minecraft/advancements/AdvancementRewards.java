@@ -70,7 +70,7 @@ public class AdvancementRewards {
                     ItemEntity itemEntity = player.drop(itemStack, false);
                     if (itemEntity != null) {
                         itemEntity.setNoPickUpDelay();
-                        itemEntity.setOwner(player.getUUID());
+                        itemEntity.setTarget(player.getUUID());
                     }
                 }
             }

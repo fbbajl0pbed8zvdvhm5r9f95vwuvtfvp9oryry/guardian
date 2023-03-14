@@ -68,7 +68,7 @@ public class TreeFeature extends Feature<TreeConfiguration> {
         BlockPos pos,
         BiConsumer<BlockPos, BlockState> rootBlockSetter,
         BiConsumer<BlockPos, BlockState> trunkBlockSetter,
-        BiConsumer<BlockPos, BlockState> foliageBlockSetter,
+        FoliagePlacer.FoliageSetter foliageBlockSetter,
         TreeConfiguration config
     ) {
         int i = config.trunkPlacer.getTreeHeight(random);
@@ -129,13 +129,13 @@ public class TreeFeature extends Feature<TreeConfiguration> {
      */
     @Override
     public final boolean place(FeaturePlaceContext<TreeConfiguration> context) {
-        WorldGenLevel worldGenLevel = context.level();
+        final WorldGenLevel worldGenLevel = context.level();
         RandomSource randomSource = context.random();
         BlockPos blockPos = context.origin();
         TreeConfiguration treeConfiguration = context.config();
         Set<BlockPos> set = Sets.newHashSet();
         Set<BlockPos> set2 = Sets.newHashSet();
-        Set<BlockPos> set3 = Sets.newHashSet();
+        final Set<BlockPos> set3 = Sets.newHashSet();
         Set<BlockPos> set4 = Sets.newHashSet();
         BiConsumer<BlockPos, BlockState> biConsumer = (blockPosx, blockState) -> {
             set.add(blockPosx.immutable());
@@ -145,18 +145,26 @@ public class TreeFeature extends Feature<TreeConfiguration> {
             set2.add(blockPosx.immutable());
             worldGenLevel.setBlock(blockPosx, blockState, 19);
         };
-        BiConsumer<BlockPos, BlockState> biConsumer3 = (blockPosx, blockState) -> {
-            set3.add(blockPosx.immutable());
-            worldGenLevel.setBlock(blockPosx, blockState, 19);
+        FoliagePlacer.FoliageSetter foliageSetter = new FoliagePlacer.FoliageSetter() {
+            @Override
+            public void set(BlockPos pos, BlockState state) {
+                set3.add(pos.immutable());
+                worldGenLevel.setBlock(pos, state, 19);
+            }
+
+            @Override
+            public boolean isSet(BlockPos pos) {
+                return set3.contains(pos);
+            }
         };
-        BiConsumer<BlockPos, BlockState> biConsumer4 = (blockPosx, blockState) -> {
+        BiConsumer<BlockPos, BlockState> biConsumer3 = (blockPosx, blockState) -> {
             set4.add(blockPosx.immutable());
             worldGenLevel.setBlock(blockPosx, blockState, 19);
         };
-        boolean bl = this.doPlace(worldGenLevel, randomSource, blockPos, biConsumer, biConsumer2, biConsumer3, treeConfiguration);
+        boolean bl = this.doPlace(worldGenLevel, randomSource, blockPos, biConsumer, biConsumer2, foliageSetter, treeConfiguration);
         if (bl && (!set2.isEmpty() || !set3.isEmpty())) {
             if (!treeConfiguration.decorators.isEmpty()) {
-                TreeDecorator.Context context2 = new TreeDecorator.Context(worldGenLevel, biConsumer4, randomSource, set2, set3, set);
+                TreeDecorator.Context context2 = new TreeDecorator.Context(worldGenLevel, biConsumer3, randomSource, set2, set3, set);
                 treeConfiguration.decorators.forEach(treeDecorator -> treeDecorator.place(context2));
             }
 

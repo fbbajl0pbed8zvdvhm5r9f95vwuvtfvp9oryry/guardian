@@ -54,13 +54,13 @@ public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
     }
 
     @Override
-    public int getNeighbors(Node[] nodes, Node node) {
-        int i = super.getNeighbors(nodes, node);
+    public int getNeighbors(Node[] outputArray, Node node) {
+        int i = super.getNeighbors(outputArray, node);
         BlockPathTypes blockPathTypes = this.getCachedBlockType(this.mob, node.x, node.y + 1, node.z);
         BlockPathTypes blockPathTypes2 = this.getCachedBlockType(this.mob, node.x, node.y, node.z);
         int j;
         if (this.mob.getPathfindingMalus(blockPathTypes) >= 0.0F && blockPathTypes2 != BlockPathTypes.STICKY_HONEY) {
-            j = Mth.floor(Math.max(1.0F, this.mob.maxUpStep));
+            j = Mth.floor(Math.max(1.0F, this.mob.maxUpStep()));
         } else {
             j = 0;
         }
@@ -69,15 +69,15 @@ public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
         Node node2 = this.findAcceptedNode(node.x, node.y + 1, node.z, Math.max(0, j - 1), d, Direction.UP, blockPathTypes2);
         Node node3 = this.findAcceptedNode(node.x, node.y - 1, node.z, j, d, Direction.DOWN, blockPathTypes2);
         if (this.isVerticalNeighborValid(node2, node)) {
-            nodes[i++] = node2;
+            outputArray[i++] = node2;
         }
 
         if (this.isVerticalNeighborValid(node3, node) && blockPathTypes2 != BlockPathTypes.TRAPDOOR) {
-            nodes[i++] = node3;
+            outputArray[i++] = node3;
         }
 
         for (int l = 0; l < i; l++) {
-            Node node4 = nodes[l];
+            Node node4 = outputArray[l];
             if (node4.type == BlockPathTypes.WATER && this.prefersShallowSwimming && node4.y < this.mob.level.getSeaLevel() - 10) {
                 node4.costMalus++;
             }

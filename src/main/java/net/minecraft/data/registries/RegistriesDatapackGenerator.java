@@ -47,7 +47,7 @@ public class RegistriesDatapackGenerator implements DataProvider {
     }
 
     private <T> Optional<CompletableFuture<?>> dumpRegistryCap(
-        CachedOutput output, HolderLookup.Provider registries, DynamicOps<JsonElement> dynamicOps, RegistryDataLoader.RegistryData<T> registryData
+        CachedOutput output, HolderLookup.Provider registries, DynamicOps<JsonElement> ops, RegistryDataLoader.RegistryData<T> registryData
     ) {
         ResourceKey<? extends Registry<T>> resourceKey = registryData.key();
         return registries.lookup(resourceKey)
@@ -58,7 +58,7 @@ public class RegistriesDatapackGenerator implements DataProvider {
                         registryLookup.listElements()
                             .map(
                                 reference -> dumpValue(
-                                    pathProvider.json(reference.key().location()), output, dynamicOps, registryData.elementCodec(), reference.value()
+                                    pathProvider.json(reference.key().location()), output, ops, registryData.elementCodec(), reference.value()
                                 )
                             )
                             .toArray(CompletableFuture[]::new)
@@ -67,8 +67,8 @@ public class RegistriesDatapackGenerator implements DataProvider {
             );
     }
 
-    private static <E> CompletableFuture<?> dumpValue(Path valuePath, CachedOutput output, DynamicOps<JsonElement> dynamicOps, Encoder<E> encoder, E object) {
-        Optional<JsonElement> optional = encoder.encodeStart(dynamicOps, object)
+    private static <E> CompletableFuture<?> dumpValue(Path valuePath, CachedOutput output, DynamicOps<JsonElement> ops, Encoder<E> encoder, E value) {
+        Optional<JsonElement> optional = encoder.encodeStart(ops, value)
             .resultOrPartial(string -> LOGGER.error("Couldn't serialize element {}: {}", valuePath, string));
         return optional.isPresent() ? DataProvider.saveStable(output, optional.get(), valuePath) : CompletableFuture.completedFuture(null);
     }

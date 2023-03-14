@@ -13,7 +13,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -126,18 +125,13 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         this.renderBg(poseStack, partialTick, mouseX, mouseY);
         RenderSystem.disableDepthTest();
         super.render(poseStack, mouseX, mouseY, partialTick);
-        PoseStack poseStack2 = RenderSystem.getModelViewStack();
-        poseStack2.pushPose();
-        poseStack2.translate(i, j, 0.0F);
-        RenderSystem.applyModelViewMatrix();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        poseStack.pushPose();
+        poseStack.translate(i, j, 0.0F);
         this.hoveredSlot = null;
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
         for (int k = 0; k < this.menu.slots.size(); k++) {
             Slot slot = this.menu.slots.get(k);
             if (slot.isActive()) {
-                RenderSystem.setShader(GameRenderer::getPositionTexShader);
                 this.renderSlot(poseStack, slot);
             }
 
@@ -145,7 +139,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                 this.hoveredSlot = slot;
                 int l = slot.x;
                 int m = slot.y;
-                renderSlotHighlight(poseStack, l, m, this.getBlitOffset());
+                renderSlotHighlight(poseStack, l, m, 0);
             }
         }
 
@@ -166,7 +160,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                 }
             }
 
-            this.renderFloatingItem(itemStack, mouseX - i - 8, mouseY - j - o, string);
+            this.renderFloatingItem(poseStack, itemStack, mouseX - i - 8, mouseY - j - o, string);
         }
 
         if (!this.snapbackItem.isEmpty()) {
@@ -180,11 +174,10 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             int q = this.snapbackEnd.y - this.snapbackStartY;
             int r = this.snapbackStartX + (int)(p * f);
             int s = this.snapbackStartY + (int)(q * f);
-            this.renderFloatingItem(this.snapbackItem, r, s, null);
+            this.renderFloatingItem(poseStack, this.snapbackItem, r, s, null);
         }
 
-        poseStack2.popPose();
-        RenderSystem.applyModelViewMatrix();
+        poseStack.popPose();
         RenderSystem.enableDepthTest();
     }
 
@@ -202,21 +195,12 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         }
     }
 
-    /**
-     * Draws an ItemStack.
-     * 
-     * The z index is increased by 32 (and not decreased afterwards), and the item is then rendered at z=200.
-     */
-    private void renderFloatingItem(ItemStack stack, int x, int y, String altText) {
-        PoseStack poseStack = RenderSystem.getModelViewStack();
-        poseStack.translate(0.0F, 0.0F, 32.0F);
-        RenderSystem.applyModelViewMatrix();
-        this.setBlitOffset(200);
-        this.itemRenderer.blitOffset = 200.0F;
-        this.itemRenderer.renderAndDecorateItem(stack, x, y);
-        this.itemRenderer.renderGuiItemDecorations(this.font, stack, x, y - (this.draggingItem.isEmpty() ? 0 : 8), altText);
-        this.setBlitOffset(0);
-        this.itemRenderer.blitOffset = 0.0F;
+    private void renderFloatingItem(PoseStack poseStack, ItemStack stack, int x, int y, String text) {
+        poseStack.pushPose();
+        poseStack.translate(0.0F, 0.0F, 232.0F);
+        this.itemRenderer.renderAndDecorateItem(poseStack, stack, x, y);
+        this.itemRenderer.renderGuiItemDecorations(poseStack, this.font, stack, x, y - (this.draggingItem.isEmpty() ? 0 : 8), text);
+        poseStack.popPose();
     }
 
     protected void renderLabels(PoseStack poseStack, int mouseX, int mouseY) {
@@ -259,14 +243,14 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             }
         }
 
-        this.setBlitOffset(100);
-        this.itemRenderer.blitOffset = 100.0F;
+        poseStack.pushPose();
+        poseStack.translate(0.0F, 0.0F, 100.0F);
         if (itemStack.isEmpty() && slot.isActive()) {
             Pair<ResourceLocation, ResourceLocation> pair = slot.getNoItemIcon();
             if (pair != null) {
                 TextureAtlasSprite textureAtlasSprite = this.minecraft.getTextureAtlas(pair.getFirst()).apply(pair.getSecond());
                 RenderSystem.setShaderTexture(0, textureAtlasSprite.atlasLocation());
-                blit(poseStack, i, j, this.getBlitOffset(), 16, 16, textureAtlasSprite);
+                blit(poseStack, i, j, 0, 16, 16, textureAtlasSprite);
                 bl2 = true;
             }
         }
@@ -276,13 +260,11 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                 fill(poseStack, i, j, i + 16, j + 16, -2130706433);
             }
 
-            RenderSystem.enableDepthTest();
-            this.itemRenderer.renderAndDecorateItem(this.minecraft.player, itemStack, i, j, slot.x + slot.y * this.imageWidth);
-            this.itemRenderer.renderGuiItemDecorations(this.font, itemStack, i, j, string);
+            this.itemRenderer.renderAndDecorateItem(poseStack, this.minecraft.player, itemStack, i, j, slot.x + slot.y * this.imageWidth);
+            this.itemRenderer.renderGuiItemDecorations(poseStack, this.font, itemStack, i, j, string);
         }
 
-        this.itemRenderer.blitOffset = 0.0F;
-        this.setBlitOffset(0);
+        poseStack.popPose();
     }
 
     private void recalculateQuickCraftRemaining() {

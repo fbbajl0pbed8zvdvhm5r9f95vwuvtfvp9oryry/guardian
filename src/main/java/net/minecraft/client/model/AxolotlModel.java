@@ -93,11 +93,7 @@ public class AxolotlModel<T extends Axolotl & LerpingModel> extends AgeableListM
             this.setupPlayDeadAnimation(netHeadYaw);
             this.saveAnimationValues(entity);
         } else {
-            boolean bl = entity.getDeltaMovement().horizontalDistanceSqr() > 1.0E-7
-                || entity.getXRot() != entity.xRotO
-                || entity.getYRot() != entity.yRotO
-                || entity.xOld != entity.getX()
-                || entity.zOld != entity.getZ();
+            boolean bl = limbSwingAmount > 1.0E-5F || entity.getXRot() != entity.xRotO || entity.getYRot() != entity.yRotO;
             if (entity.isInWaterOrBubble()) {
                 if (bl) {
                     this.setupSwimmingAnimation(ageInTicks, headPitch);

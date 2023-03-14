@@ -19,7 +19,7 @@ public class StandingSignBlock extends SignBlock {
     public static final IntegerProperty ROTATION = BlockStateProperties.ROTATION_16;
 
     public StandingSignBlock(BlockBehaviour.Properties properties, WoodType type) {
-        super(properties, type);
+        super(properties.sound(type.soundType()), type);
         this.registerDefaultState(this.stateDefinition.any().setValue(ROTATION, 0).setValue(WATERLOGGED, false));
     }
 
@@ -32,7 +32,7 @@ public class StandingSignBlock extends SignBlock {
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         FluidState fluidState = context.getLevel().getFluidState(context.getClickedPos());
         return this.defaultBlockState()
-            .setValue(ROTATION, RotationSegment.convertToSegment(context.getRotation()))
+            .setValue(ROTATION, RotationSegment.convertToSegment(context.getRotation() + 180.0F))
             .setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
     }
 

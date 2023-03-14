@@ -60,6 +60,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
@@ -69,6 +70,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Boat;
@@ -177,7 +179,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     public double xOld;
     public double yOld;
     public double zOld;
-    public float maxUpStep;
+    private float maxUpStep;
     public boolean noPhysics;
     protected final RandomSource random = RandomSource.create();
     public int tickCount;
@@ -461,7 +463,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
                 }
             } else {
                 if (this.remainingFireTicks % 20 == 0 && !this.isInLava()) {
-                    this.hurt(DamageSource.ON_FIRE, 1.0F);
+                    this.hurt(this.damageSources().onFire(), 1.0F);
                 }
 
                 this.setRemainingFireTicks(this.remainingFireTicks - 1);
@@ -527,7 +529,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     public void lavaHurt() {
         if (!this.fireImmune()) {
             this.setSecondsOnFire(15);
-            if (this.hurt(DamageSource.LAVA, 4.0F)) {
+            if (this.hurt(this.damageSources().lava(), 4.0F)) {
                 this.playSound(SoundEvents.GENERIC_BURN, 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
             }
         }
@@ -805,7 +807,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     protected BlockPos getBlockPosBelowThatAffectsMyMovement() {
-        return new BlockPos(this.position.x, this.getBoundingBox().minY - 0.5000001, this.position.z);
+        return BlockPos.containing(this.position.x, this.getBoundingBox().minY - 0.5000001, this.position.z);
     }
 
     protected Vec3 maybeBackOffFromEdge(Vec3 vec, MoverType mover) {
@@ -856,10 +858,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         boolean bl2 = vec.y != vec3.y;
         boolean bl3 = vec.z != vec3.z;
         boolean bl4 = this.onGround || bl2 && vec.y < 0.0;
-        if (this.maxUpStep > 0.0F && bl4 && (bl || bl3)) {
-            Vec3 vec32 = collideBoundingBox(this, new Vec3(vec.x, this.maxUpStep, vec.z), aABB, this.level, list);
-            Vec3 vec33 = collideBoundingBox(this, new Vec3(0.0, this.maxUpStep, 0.0), aABB.expandTowards(vec.x, 0.0, vec.z), this.level, list);
-            if (vec33.y < this.maxUpStep) {
+        if (this.maxUpStep() > 0.0F && bl4 && (bl || bl3)) {
+            Vec3 vec32 = collideBoundingBox(this, new Vec3(vec.x, this.maxUpStep(), vec.z), aABB, this.level, list);
+            Vec3 vec33 = collideBoundingBox(this, new Vec3(0.0, this.maxUpStep(), 0.0), aABB.expandTowards(vec.x, 0.0, vec.z), this.level, list);
+            if (vec33.y < this.maxUpStep()) {
                 Vec3 vec34 = collideBoundingBox(this, new Vec3(vec.x, 0.0, vec.z), aABB.move(vec33), this.level, list).add(vec33);
                 if (vec34.horizontalDistanceSqr() > vec32.horizontalDistanceSqr()) {
                     vec32 = vec34;
@@ -945,8 +947,8 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     protected void checkInsideBlocks() {
         AABB aABB = this.getBoundingBox();
-        BlockPos blockPos = new BlockPos(aABB.minX + 1.0E-7, aABB.minY + 1.0E-7, aABB.minZ + 1.0E-7);
-        BlockPos blockPos2 = new BlockPos(aABB.maxX - 1.0E-7, aABB.maxY - 1.0E-7, aABB.maxZ - 1.0E-7);
+        BlockPos blockPos = BlockPos.containing(aABB.minX + 1.0E-7, aABB.minY + 1.0E-7, aABB.minZ + 1.0E-7);
+        BlockPos blockPos2 = BlockPos.containing(aABB.maxX - 1.0E-7, aABB.maxY - 1.0E-7, aABB.maxZ - 1.0E-7);
         if (this.level.hasChunksAt(blockPos, blockPos2)) {
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
@@ -1073,6 +1075,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
+        if (this.type.is(EntityTypeTags.FALL_DAMAGE_IMMUNE)) {
+            return false;
+        }
+
         if (this.isVehicle()) {
             for (Entity entity : this.getPassengers()) {
                 entity.causeFallDamage(fallDistance, multiplier, source);
@@ -1091,7 +1097,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     private boolean isInRain() {
         BlockPos blockPos = this.blockPosition();
-        return this.level.isRainingAt(blockPos) || this.level.isRainingAt(new BlockPos(blockPos.getX(), this.getBoundingBox().maxY, blockPos.getZ()));
+        return this.level.isRainingAt(blockPos) || this.level.isRainingAt(BlockPos.containing(blockPos.getX(), this.getBoundingBox().maxY, blockPos.getZ()));
     }
 
     private boolean isInBubbleColumn() {
@@ -1156,7 +1162,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         this.fluidOnEyes.clear();
         double d = this.getEyeY() - 0.11111111F;
         if (!(this.getVehicle() instanceof Boat boat && !boat.isUnderWater() && boat.getBoundingBox().maxY >= d && boat.getBoundingBox().minY <= d)) {
-            BlockPos blockPos = new BlockPos(this.getX(), d, this.getZ());
+            BlockPos blockPos = BlockPos.containing(this.getX(), d, this.getZ());
             FluidState fluidState = this.level.getFluidState(blockPos);
             double e = blockPos.getY() + fluidState.getHeight(this.level, blockPos);
             if (e > d) {
@@ -1258,7 +1264,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     @Deprecated
     public float getLightLevelDependentMagicValue() {
         return this.level.hasChunkAt(this.getBlockX(), this.getBlockZ())
-            ? this.level.getLightLevelDependentMagicValue(new BlockPos(this.getX(), this.getEyeY(), this.getZ()))
+            ? this.level.getLightLevelDependentMagicValue(BlockPos.containing(this.getX(), this.getEyeY(), this.getZ()))
             : 0.0F;
     }
 
@@ -1489,6 +1495,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         Vec3 vec32 = this.getViewVector(partialTicks);
         Vec3 vec33 = vec3.add(vec32.x * hitDistance, vec32.y * hitDistance, vec32.z * hitDistance);
         return this.level.clip(new ClipContext(vec3, vec33, ClipContext.Block.OUTLINE, hitFluids ? ClipContext.Fluid.ANY : ClipContext.Fluid.NONE, this));
+    }
+
+    public boolean canBeHitByProjectile() {
+        return this.isAlive() && this.isPickable();
     }
 
     /**
@@ -1913,6 +1923,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
             return false;
         }
 
+        if (!vehicle.couldAcceptPassenger()) {
+            return false;
+        }
+
         for (Entity entity = vehicle; entity.vehicle != null; entity = entity.vehicle) {
             if (entity.vehicle == this) {
                 return false;
@@ -1961,10 +1975,6 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         }
     }
 
-    public boolean allowsDismounting(Entity entity) {
-        return true;
-    }
-
     /**
      * Dismounts this entity from the entity it is riding.
      */
@@ -1981,7 +1991,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
             this.passengers = ImmutableList.of(passenger);
         } else {
             List<Entity> list = Lists.newArrayList(this.passengers);
-            if (!this.level.isClientSide && passenger instanceof Player && !(this.getControllingPassenger() instanceof Player)) {
+            if (!this.level.isClientSide && passenger instanceof Player && !(this.getFirstPassenger() instanceof Player)) {
                 list.add(0, passenger);
             } else {
                 list.add(passenger);
@@ -1989,6 +1999,8 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
             this.passengers = ImmutableList.copyOf(list);
         }
+
+        this.gameEvent(GameEvent.ENTITY_MOUNT, passenger);
     }
 
     protected void removePassenger(Entity passenger) {
@@ -2003,10 +2015,15 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         }
 
         passenger.boardingCooldown = 60;
+        this.gameEvent(GameEvent.ENTITY_DISMOUNT, passenger);
     }
 
     protected boolean canAddPassenger(Entity passenger) {
         return this.passengers.isEmpty();
+    }
+
+    protected boolean couldAcceptPassenger() {
+        return true;
     }
 
     /**
@@ -2113,6 +2130,9 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         this.setDeltaMovement(x, y, z);
     }
 
+    public void handleDamageEvent(DamageSource damageSource) {
+    }
+
     /**
      * Handles an entity event received from a {@link net.minecraft.network.protocol.game.ClientboundEntityEventPacket}.
      */
@@ -2123,10 +2143,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         }
     }
 
-    /**
-     * Setups the entity to do the hurt animation. Only used by packets in multiplayer.
-     */
-    public void animateHurt() {
+    public void animateHurt(float yaw) {
     }
 
     public Iterable<ItemStack> getHandSlots() {
@@ -2163,8 +2180,8 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return !this.passengers.isEmpty();
     }
 
-    public boolean rideableUnderWater() {
-        return true;
+    public boolean dismountsUnderwater() {
+        return this.getType().is(EntityTypeTags.DISMOUNTS_UNDERWATER);
     }
 
     public void setShiftKeyDown(boolean keyDown) {
@@ -2340,7 +2357,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
             this.setSecondsOnFire(8);
         }
 
-        this.hurt(DamageSource.LIGHTNING_BOLT, 5.0F);
+        this.hurt(this.damageSources().lightningBolt(), 5.0F);
     }
 
     public void onAboveBubbleCol(boolean downwards) {
@@ -2378,7 +2395,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public void checkSlowFallDistance() {
-        if (this.deltaMovement.y() > -0.5 && this.fallDistance > 1.0F) {
+        if (this.getDeltaMovement().y() > -0.5 && this.fallDistance > 1.0F) {
             this.fallDistance = 1.0F;
         }
     }
@@ -2388,7 +2405,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     protected void moveTowardsClosestSpace(double x, double y, double z) {
-        BlockPos blockPos = new BlockPos(x, y, z);
+        BlockPos blockPos = BlockPos.containing(x, y, z);
         Vec3 vec3 = new Vec3(x - blockPos.getX(), y - blockPos.getY(), z - blockPos.getZ());
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
         Direction direction = Direction.UP;
@@ -2514,8 +2531,9 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
      */
     public boolean isInvulnerableTo(DamageSource source) {
         return this.isRemoved()
-            || this.invulnerable && source != DamageSource.OUT_OF_WORLD && !source.isCreativePlayer()
-            || source.isFire() && this.fireImmune();
+            || this.invulnerable && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !source.isCreativePlayer()
+            || source.is(DamageTypeTags.IS_FIRE) && this.fireImmune()
+            || source.is(DamageTypeTags.IS_FALL) && this.getType().is(EntityTypeTags.FALL_DAMAGE_IMMUNE);
     }
 
     public boolean isInvulnerable() {
@@ -2648,7 +2666,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
      * Returns false if this Entity can't move between dimensions. True if it can.
      */
     public boolean canChangeDimensions() {
-        return true;
+        return !this.isPassenger() && !this.isVehicle();
     }
 
     /**
@@ -2766,11 +2784,33 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
      */
     public final void teleportToWithTicket(double x, double y, double z) {
         if (this.level instanceof ServerLevel) {
-            ChunkPos chunkPos = new ChunkPos(new BlockPos(x, y, z));
+            ChunkPos chunkPos = new ChunkPos(BlockPos.containing(x, y, z));
             ((ServerLevel)this.level).getChunkSource().addRegionTicket(TicketType.POST_TELEPORT, chunkPos, 0, this.getId());
             this.level.getChunk(chunkPos.x, chunkPos.z);
             this.teleportTo(x, y, z);
         }
+    }
+
+    public boolean teleportTo(ServerLevel level, double x, double y, double z, Set<RelativeMovement> relativeMovements, float yRot, float xRot) {
+        float f = Mth.clamp(xRot, -90.0F, 90.0F);
+        if (level == this.level) {
+            this.moveTo(x, y, z, yRot, f);
+            this.setYHeadRot(yRot);
+        } else {
+            this.unRide();
+            Entity entity = this.getType().create(level);
+            if (entity == null) {
+                return false;
+            }
+
+            entity.restoreFrom(this);
+            entity.moveTo(x, y, z, yRot, f);
+            entity.setYHeadRot(yRot);
+            this.setRemoved(Entity.RemovalReason.CHANGED_DIMENSION);
+            level.addDuringTeleport(entity);
+        }
+
+        return true;
     }
 
     public void dismountTo(double x, double y, double z) {
@@ -2797,6 +2837,9 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     public boolean shouldShowName() {
         return this.isCustomNameVisible();
+    }
+
+    public void onSyncedDataUpdated(List<SynchedEntityData.DataValue<?>> dataValues) {
     }
 
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
@@ -2996,11 +3039,8 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         return false;
     }
 
-    /**
-     * For vehicles, the first passenger is generally considered the controller and "drives" the vehicle. For example, Pigs, Horses, and Boats are generally "steered" by the controlling passenger.
-     */
     @Nullable
-    public Entity getControllingPassenger() {
+    public LivingEntity getControllingPassenger() {
         return null;
     }
 
@@ -3068,12 +3108,20 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public boolean hasIndirectPassenger(Entity entity) {
-        return this.getIndirectPassengersStream().anyMatch(passenger -> passenger == entity);
+        if (!entity.isPassenger()) {
+            return false;
+        }
+
+        Entity entity2 = entity.getVehicle();
+        return entity2 == this ? true : this.hasIndirectPassenger(entity2);
     }
 
     public boolean isControlledByLocalInstance() {
-        Entity entity = this.getControllingPassenger();
-        return entity instanceof Player ? ((Player)entity).isLocalPlayer() : !this.level.isClientSide;
+        return this.getControllingPassenger() instanceof Player player ? player.isLocalPlayer() : this.isEffectiveAi();
+    }
+
+    public boolean isEffectiveAi() {
+        return !this.level.isClientSide;
     }
 
     protected static Vec3 getCollisionHorizontalEscapeVector(double vehicleWidth, double passengerWidth, float yRot) {
@@ -3094,6 +3142,11 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     @Nullable
     public Entity getVehicle() {
         return this.vehicle;
+    }
+
+    @Nullable
+    public Entity getControlledVehicle() {
+        return this.vehicle != null && this.vehicle.getControllingPassenger() == this ? this.vehicle : null;
     }
 
     public PushReaction getPistonPushReaction() {
@@ -3292,7 +3345,7 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
     }
 
     public void addDeltaMovement(Vec3 addend) {
-        this.deltaMovement = this.deltaMovement.add(addend);
+        this.setDeltaMovement(this.getDeltaMovement().add(addend));
     }
 
     public void setDeltaMovement(double x, double y, double z) {
@@ -3440,6 +3493,18 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
         }
     }
 
+    public boolean canSprint() {
+        return false;
+    }
+
+    public float maxUpStep() {
+        return this.maxUpStep;
+    }
+
+    public void setMaxUpStep(float maxUpStep) {
+        this.maxUpStep = maxUpStep;
+    }
+
     public final boolean isRemoved() {
         return this.removalReason != null;
     }
@@ -3492,6 +3557,10 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
 
     public Level getLevel() {
         return this.level;
+    }
+
+    public DamageSources damageSources() {
+        return this.level.damageSources();
     }
 
     @FunctionalInterface

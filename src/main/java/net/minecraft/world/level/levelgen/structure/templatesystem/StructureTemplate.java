@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
@@ -63,7 +62,6 @@ public class StructureTemplate {
     public static final String ENTITY_TAG_BLOCKPOS = "blockPos";
     public static final String ENTITY_TAG_NBT = "nbt";
     public static final String SIZE_TAG = "size";
-    static final int CHUNK_SIZE = 16;
     private final List<StructureTemplate.Palette> palettes = Lists.newArrayList();
     private final List<StructureTemplate.StructureEntityInfo> entityInfoList = Lists.newArrayList();
     private Vec3i size = Vec3i.ZERO;
@@ -169,7 +167,7 @@ public class StructureTemplate {
             if (entity instanceof Painting) {
                 blockPos = ((Painting)entity).getPos().subtract(startPos);
             } else {
-                blockPos = new BlockPos(vec3);
+                blockPos = BlockPos.containing(vec3);
             }
 
             this.entityInfoList.add(new StructureTemplate.StructureEntityInfo(vec3, blockPos, compoundTag.copy()));
@@ -396,6 +394,10 @@ public class StructureTemplate {
             }
         }
 
+        for (StructureProcessor structureProcessor : settings.getProcessors()) {
+            structureProcessor.finalizeStructure(level, blockPos, blockPos2, settings, list);
+        }
+
         return list;
     }
 
@@ -429,7 +431,7 @@ public class StructureTemplate {
                             if (withEntities && entity instanceof Mob) {
                                 ((Mob)entity)
                                     .finalizeSpawn(
-                                        serverLevel, serverLevel.getCurrentDifficultyAt(new BlockPos(vec32)), MobSpawnType.STRUCTURE, null, compoundTag
+                                        serverLevel, serverLevel.getCurrentDifficultyAt(BlockPos.containing(vec32)), MobSpawnType.STRUCTURE, null, compoundTag
                                     );
                             }
 
@@ -638,8 +640,7 @@ public class StructureTemplate {
 
         tag.put("entities", listTag5);
         tag.put("size", this.newIntegerList(this.size.getX(), this.size.getY(), this.size.getZ()));
-        tag.putInt("DataVersion", SharedConstants.getCurrentVersion().getWorldVersion());
-        return tag;
+        return NbtUtils.addCurrentDataVersion(tag);
     }
 
     public void load(HolderGetter<Block> blockGetter, CompoundTag tag) {

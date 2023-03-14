@@ -5,6 +5,7 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.ints.Int2IntFunction;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
@@ -16,8 +17,9 @@ import org.slf4j.Logger;
 
 public class MobEffectInstance implements Comparable<MobEffectInstance> {
     private static final Logger LOGGER = LogUtils.getLogger();
+    public static final int INFINITE_DURATION = -1;
     private final MobEffect effect;
-    int duration;
+    private int duration;
     private int amplifier;
     private boolean ambient;
     private boolean visible;
@@ -95,7 +97,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         int i = this.duration;
         boolean bl = false;
         if (other.amplifier > this.amplifier) {
-            if (other.duration < this.duration) {
+            if (other.isShorterDurationThan(this)) {
                 MobEffectInstance mobEffectInstance = this.hiddenEffect;
                 this.hiddenEffect = new MobEffectInstance(this);
                 this.hiddenEffect.hiddenEffect = mobEffectInstance;
@@ -104,7 +106,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
             this.amplifier = other.amplifier;
             this.duration = other.duration;
             bl = true;
-        } else if (other.duration > this.duration) {
+        } else if (this.isShorterDurationThan(other)) {
             if (other.amplifier == this.amplifier) {
                 this.duration = other.duration;
                 bl = true;
@@ -130,12 +132,23 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
             bl = true;
         }
 
-        if (i != this.duration) {
-            this.factorData.ifPresent(factorData -> factorData.effectChangedTimestamp = factorData.effectChangedTimestamp + (this.duration - i));
-            bl = true;
-        }
-
         return bl;
+    }
+
+    private boolean isShorterDurationThan(MobEffectInstance other) {
+        return !this.isInfiniteDuration() && (this.duration < other.duration || other.isInfiniteDuration());
+    }
+
+    public boolean isInfiniteDuration() {
+        return this.duration == -1;
+    }
+
+    public boolean endsWithin(int duration) {
+        return !this.isInfiniteDuration() && this.duration <= duration;
+    }
+
+    public int mapDuration(Int2IntFunction mapper) {
+        return !this.isInfiniteDuration() && this.duration != 0 ? mapper.applyAsInt(this.duration) : this.duration;
     }
 
     public MobEffect getEffect() {
@@ -169,8 +182,9 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
     }
 
     public boolean tick(LivingEntity entity, Runnable onExpirationRunnable) {
-        if (this.duration > 0) {
-            if (this.effect.isDurationEffectTick(this.duration, this.amplifier)) {
+        if (this.hasRemainingDuration()) {
+            int i = this.isInfiniteDuration() ? entity.tickCount : this.duration;
+            if (this.effect.isDurationEffectTick(i, this.amplifier)) {
                 this.applyEffect(entity);
             }
 
@@ -182,8 +196,12 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
             }
         }
 
-        this.factorData.ifPresent(factorData -> factorData.update(this));
-        return this.duration > 0;
+        this.factorData.ifPresent(factorData -> factorData.tick(this));
+        return this.hasRemainingDuration();
+    }
+
+    private boolean hasRemainingDuration() {
+        return this.isInfiniteDuration() || this.duration > 0;
     }
 
     private int tickDownDuration() {
@@ -191,11 +209,11 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
             this.hiddenEffect.tickDownDuration();
         }
 
-        return --this.duration;
+        return this.duration = this.mapDuration(i -> i - 1);
     }
 
     public void applyEffect(LivingEntity entity) {
-        if (this.duration > 0) {
+        if (this.hasRemainingDuration()) {
             this.effect.applyEffectTick(entity, this.amplifier);
         }
     }
@@ -208,9 +226,9 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
     public String toString() {
         String string;
         if (this.amplifier > 0) {
-            string = this.getDescriptionId() + " x " + (this.amplifier + 1) + ", Duration: " + this.duration;
+            string = this.getDescriptionId() + " x " + (this.amplifier + 1) + ", Duration: " + this.describeDuration();
         } else {
-            string = this.getDescriptionId() + ", Duration: " + this.duration;
+            string = this.getDescriptionId() + ", Duration: " + this.describeDuration();
         }
 
         if (!this.visible) {
@@ -222,6 +240,10 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         }
 
         return string;
+    }
+
+    private String describeDuration() {
+        return this.isInfiniteDuration() ? "infinite" : Integer.toString(this.duration);
     }
 
     @Override
@@ -321,7 +343,8 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         int i = 32147;
         return (this.getDuration() <= 32147 || other.getDuration() <= 32147) && (!this.isAmbient() || !other.isAmbient())
             ? ComparisonChain.start()
-                .compare(this.isAmbient(), other.isAmbient())
+                .compareFalseFirst(this.isAmbient(), other.isAmbient())
+                .compareFalseFirst(this.isInfiniteDuration(), other.isInfiniteDuration())
                 .compare(this.getDuration(), other.getDuration())
                 .compare(this.getEffect().getColor(), other.getEffect().getColor())
                 .result()
@@ -335,7 +358,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
                     Codec.FLOAT.fieldOf("factor_start").orElse(0.0F).forGetter(factorData -> factorData.factorStart),
                     Codec.FLOAT.fieldOf("factor_target").orElse(1.0F).forGetter(factorData -> factorData.factorTarget),
                     Codec.FLOAT.fieldOf("factor_current").orElse(0.0F).forGetter(factorData -> factorData.factorCurrent),
-                    ExtraCodecs.NON_NEGATIVE_INT.fieldOf("effect_changed_timestamp").orElse(0).forGetter(factorData -> factorData.effectChangedTimestamp),
+                    ExtraCodecs.NON_NEGATIVE_INT.fieldOf("ticks_active").orElse(0).forGetter(factorData -> factorData.ticksActive),
                     Codec.FLOAT.fieldOf("factor_previous_frame").orElse(0.0F).forGetter(factorData -> factorData.factorPreviousFrame),
                     Codec.BOOL.fieldOf("had_effect_last_tick").orElse(false).forGetter(factorData -> factorData.hadEffectLastTick)
                 )
@@ -345,7 +368,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
         private float factorStart;
         private float factorTarget;
         private float factorCurrent;
-        int effectChangedTimestamp;
+        private int ticksActive;
         private float factorPreviousFrame;
         private boolean hadEffectLastTick;
 
@@ -362,7 +385,7 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
             this.factorStart = factorStart;
             this.factorTarget = factorTarget;
             this.factorCurrent = factorCurrent;
-            this.effectChangedTimestamp = effectChangedTimestamp;
+            this.ticksActive = effectChangedTimestamp;
             this.factorPreviousFrame = factorPreviousFrame;
             this.hadEffectLastTick = hadEffectLastTick;
         }
@@ -371,17 +394,18 @@ public class MobEffectInstance implements Comparable<MobEffectInstance> {
             this(paddingDuration, 0.0F, 1.0F, 0.0F, 0, 0.0F, false);
         }
 
-        public void update(MobEffectInstance effect) {
+        public void tick(MobEffectInstance effect) {
             this.factorPreviousFrame = this.factorCurrent;
-            boolean bl = effect.duration > this.paddingDuration;
+            boolean bl = !effect.endsWithin(this.paddingDuration);
+            this.ticksActive++;
             if (this.hadEffectLastTick != bl) {
                 this.hadEffectLastTick = bl;
-                this.effectChangedTimestamp = effect.duration;
+                this.ticksActive = 0;
                 this.factorStart = this.factorCurrent;
                 this.factorTarget = bl ? 1.0F : 0.0F;
             }
 
-            float f = Mth.clamp(((float)this.effectChangedTimestamp - effect.duration) / this.paddingDuration, 0.0F, 1.0F);
+            float f = Mth.clamp((float)this.ticksActive / this.paddingDuration, 0.0F, 1.0F);
             this.factorCurrent = Mth.lerp(f, this.factorStart, this.factorTarget);
         }
 

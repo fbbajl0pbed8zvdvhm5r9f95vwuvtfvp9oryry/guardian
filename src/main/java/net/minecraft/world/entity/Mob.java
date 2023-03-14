@@ -72,7 +72,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.storage.loot.LootContext;
 
-public abstract class Mob extends LivingEntity {
+public abstract class Mob extends LivingEntity implements Targeting {
     private static final EntityDataAccessor<Byte> DATA_MOB_FLAGS_ID = SynchedEntityData.defineId(Mob.class, EntityDataSerializers.BYTE);
     private static final int MOB_FLAG_NO_AI = 1;
     private static final int MOB_FLAG_LEFTHANDED = 2;
@@ -150,26 +150,19 @@ public abstract class Mob extends LivingEntity {
     }
 
     public float getPathfindingMalus(BlockPathTypes nodeType) {
-        Mob mob;
-        if (this.getVehicle() instanceof Mob && ((Mob)this.getVehicle()).shouldPassengersInheritMalus()) {
-            mob = (Mob)this.getVehicle();
+        Mob mob2;
+        if (this.getControlledVehicle() instanceof Mob mob && mob.shouldPassengersInheritMalus()) {
+            mob2 = mob;
         } else {
-            mob = this;
+            mob2 = this;
         }
 
-        Float float_ = mob.pathfindingMalus.get(nodeType);
+        Float float_ = mob2.pathfindingMalus.get(nodeType);
         return float_ == null ? nodeType.getMalus() : float_;
     }
 
     public void setPathfindingMalus(BlockPathTypes nodeType, float malus) {
         this.pathfindingMalus.put(nodeType, malus);
-    }
-
-    public boolean canCutCorner(BlockPathTypes pathType) {
-        return pathType != BlockPathTypes.DANGER_FIRE
-            && pathType != BlockPathTypes.DANGER_CACTUS
-            && pathType != BlockPathTypes.DANGER_OTHER
-            && pathType != BlockPathTypes.WALKABLE_DOOR;
     }
 
     protected BodyRotationControl createBodyControl() {
@@ -181,12 +174,7 @@ public abstract class Mob extends LivingEntity {
     }
 
     public MoveControl getMoveControl() {
-        if (this.isPassenger() && this.getVehicle() instanceof Mob) {
-            Mob mob = (Mob)this.getVehicle();
-            return mob.getMoveControl();
-        } else {
-            return this.moveControl;
-        }
+        return this.getControlledVehicle() instanceof Mob mob ? mob.getMoveControl() : this.moveControl;
     }
 
     public JumpControl getJumpControl() {
@@ -194,12 +182,13 @@ public abstract class Mob extends LivingEntity {
     }
 
     public PathNavigation getNavigation() {
-        if (this.isPassenger() && this.getVehicle() instanceof Mob) {
-            Mob mob = (Mob)this.getVehicle();
-            return mob.getNavigation();
-        } else {
-            return this.navigation;
-        }
+        return this.getControlledVehicle() instanceof Mob mob ? mob.getNavigation() : this.navigation;
+    }
+
+    @Nullable
+    @Override
+    public LivingEntity getControllingPassenger() {
+        return !this.isNoAi() && this.getFirstPassenger() instanceof Mob mob ? mob : null;
     }
 
     public Sensing getSensing() {
@@ -210,6 +199,7 @@ public abstract class Mob extends LivingEntity {
      * Gets the active target the Goal system uses for tracking
      */
     @Nullable
+    @Override
     public LivingEntity getTarget() {
         return this.target;
     }
@@ -589,9 +579,15 @@ public abstract class Mob extends LivingEntity {
     }
 
     public ItemStack equipItemIfPossible(ItemStack stack) {
-        EquipmentSlot equipmentSlot = this.getEquipmentSlotForItemStack(stack);
+        EquipmentSlot equipmentSlot = getEquipmentSlotForItem(stack);
         ItemStack itemStack = this.getItemBySlot(equipmentSlot);
         boolean bl = this.canReplaceCurrentItem(stack, itemStack);
+        if (equipmentSlot.isArmor() && !bl) {
+            equipmentSlot = EquipmentSlot.MAINHAND;
+            itemStack = this.getItemBySlot(equipmentSlot);
+            bl = this.canReplaceCurrentItem(stack, itemStack);
+        }
+
         if (bl && this.canHoldItem(stack)) {
             double d = this.getEquipmentDropChance(equipmentSlot);
             if (!itemStack.isEmpty() && Math.max(this.random.nextFloat() - 0.1F, 0.0F) < d) {
@@ -609,12 +605,6 @@ public abstract class Mob extends LivingEntity {
         } else {
             return ItemStack.EMPTY;
         }
-    }
-
-    private EquipmentSlot getEquipmentSlotForItemStack(ItemStack itemStack) {
-        EquipmentSlot equipmentSlot = getEquipmentSlotForItem(itemStack);
-        boolean bl = this.getItemBySlot(equipmentSlot).isEmpty();
-        return equipmentSlot.isArmor() && !bl ? EquipmentSlot.MAINHAND : equipmentSlot;
     }
 
     protected void setItemSlotAndDropWhenKilled(EquipmentSlot slot, ItemStack stack) {
@@ -1143,15 +1133,17 @@ public abstract class Mob extends LivingEntity {
             return InteractionResult.PASS;
         } else if (this.getLeashHolder() == player) {
             this.dropLeash(true, !player.getAbilities().instabuild);
+            this.gameEvent(GameEvent.ENTITY_INTERACT, player);
             return InteractionResult.sidedSuccess(this.level.isClientSide);
         } else {
             InteractionResult interactionResult = this.checkAndHandleImportantInteractions(player, hand);
             if (interactionResult.consumesAction()) {
+                this.gameEvent(GameEvent.ENTITY_INTERACT, player);
                 return interactionResult;
             } else {
                 interactionResult = this.mobInteract(player, hand);
                 if (interactionResult.consumesAction()) {
-                    this.gameEvent(GameEvent.ENTITY_INTERACT);
+                    this.gameEvent(GameEvent.ENTITY_INTERACT, player);
                     return interactionResult;
                 } else {
                     return super.interact(player, hand);
@@ -1376,11 +1368,6 @@ public abstract class Mob extends LivingEntity {
         }
     }
 
-    @Override
-    public boolean isControlledByLocalInstance() {
-        return this.hasControllingPassenger() && super.isControlledByLocalInstance();
-    }
-
     /**
      * Returns whether the entity is in a server world
      */
@@ -1460,7 +1447,7 @@ public abstract class Mob extends LivingEntity {
             entity.setSecondsOnFire(i * 4);
         }
 
-        boolean bl = entity.hurt(DamageSource.mobAttack(this), f);
+        boolean bl = entity.hurt(this.damageSources().mobAttack(this), f);
         if (bl) {
             if (g > 0.0F && entity instanceof LivingEntity) {
                 ((LivingEntity)entity)
@@ -1492,7 +1479,7 @@ public abstract class Mob extends LivingEntity {
     protected boolean isSunBurnTick() {
         if (this.level.isDay() && !this.level.isClientSide) {
             float f = this.getLightLevelDependentMagicValue();
-            BlockPos blockPos = new BlockPos(this.getX(), this.getEyeY(), this.getZ());
+            BlockPos blockPos = BlockPos.containing(this.getX(), this.getEyeY(), this.getZ());
             boolean bl = this.isInWaterRainOrBubble() || this.isInPowderSnow || this.wasInPowderSnow;
             if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && !bl && this.level.canSeeSky(blockPos)) {
                 return true;

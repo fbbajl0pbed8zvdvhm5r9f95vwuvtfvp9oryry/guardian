@@ -91,6 +91,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ParticleUtils;
 import net.minecraft.util.RandomSource;
@@ -284,7 +285,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             BufferBuilder bufferBuilder = tesselator.getBuilder();
             RenderSystem.disableCull();
             RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
             RenderSystem.enableDepthTest();
             int l = 5;
             if (Minecraft.useFancyGraphics()) {
@@ -295,7 +295,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             int m = -1;
             float g = this.ticks + partialTick;
             RenderSystem.setShader(GameRenderer::getParticleShader);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
             for (int n = k - l; n <= k + l; n++) {
@@ -305,7 +304,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     double e = this.rainSizeZ[p] * 0.5;
                     mutableBlockPos.set(o, camY, n);
                     Biome biome = level.getBiome(mutableBlockPos).value();
-                    if (biome.getPrecipitation() != Biome.Precipitation.NONE) {
+                    if (biome.hasPrecipitation()) {
                         int q = level.getHeight(Heightmap.Types.MOTION_BLOCKING, o, n);
                         int r = j - l;
                         int s = j + l;
@@ -325,7 +324,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         if (r != s) {
                             RandomSource randomSource = RandomSource.create(o * o * 3121 + o * 45238971 ^ n * n * 418711 + n * 13761);
                             mutableBlockPos.set(o, r, n);
-                            if (biome.warmEnoughToRain(mutableBlockPos)) {
+                            Biome.Precipitation precipitation = biome.getPrecipitationAt(mutableBlockPos);
+                            if (precipitation == Biome.Precipitation.RAIN) {
                                 if (m != 0) {
                                     if (m >= 0) {
                                         tesselator.end();
@@ -364,7 +364,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                                     .color(1.0F, 1.0F, 1.0F, y)
                                     .uv2(z)
                                     .endVertex();
-                            } else {
+                            } else if (precipitation == Biome.Precipitation.SNOW) {
                                 if (m != 1) {
                                     if (m >= 0) {
                                         tesselator.end();
@@ -429,7 +429,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         if (!(f <= 0.0F)) {
             RandomSource randomSource = RandomSource.create(this.ticks * 312987231L);
             LevelReader levelReader = this.minecraft.level;
-            BlockPos blockPos = new BlockPos(camera.getPosition());
+            BlockPos blockPos = BlockPos.containing(camera.getPosition());
             BlockPos blockPos2 = null;
             int i = (int)(100.0F * f * f) / (this.minecraft.options.particles().get() == ParticleStatus.DECREASED ? 2 : 1);
 
@@ -437,31 +437,29 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 int k = randomSource.nextInt(21) - 10;
                 int l = randomSource.nextInt(21) - 10;
                 BlockPos blockPos3 = levelReader.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockPos.offset(k, 0, l));
-                Biome biome = levelReader.getBiome(blockPos3).value();
-                if (blockPos3.getY() > levelReader.getMinBuildHeight()
-                    && blockPos3.getY() <= blockPos.getY() + 10
-                    && blockPos3.getY() >= blockPos.getY() - 10
-                    && biome.getPrecipitation() == Biome.Precipitation.RAIN
-                    && biome.warmEnoughToRain(blockPos3)) {
-                    blockPos2 = blockPos3.below();
-                    if (this.minecraft.options.particles().get() == ParticleStatus.MINIMAL) {
-                        break;
-                    }
+                if (blockPos3.getY() > levelReader.getMinBuildHeight() && blockPos3.getY() <= blockPos.getY() + 10 && blockPos3.getY() >= blockPos.getY() - 10) {
+                    Biome biome = levelReader.getBiome(blockPos3).value();
+                    if (biome.getPrecipitationAt(blockPos3) == Biome.Precipitation.RAIN) {
+                        blockPos2 = blockPos3.below();
+                        if (this.minecraft.options.particles().get() == ParticleStatus.MINIMAL) {
+                            break;
+                        }
 
-                    double d = randomSource.nextDouble();
-                    double e = randomSource.nextDouble();
-                    BlockState blockState = levelReader.getBlockState(blockPos2);
-                    FluidState fluidState = levelReader.getFluidState(blockPos2);
-                    VoxelShape voxelShape = blockState.getCollisionShape(levelReader, blockPos2);
-                    double g = voxelShape.max(Direction.Axis.Y, d, e);
-                    double h = fluidState.getHeight(levelReader, blockPos2);
-                    double m = Math.max(g, h);
-                    ParticleOptions particleOptions = !fluidState.is(FluidTags.LAVA)
-                            && !blockState.is(Blocks.MAGMA_BLOCK)
-                            && !CampfireBlock.isLitCampfire(blockState)
-                        ? ParticleTypes.RAIN
-                        : ParticleTypes.SMOKE;
-                    this.minecraft.level.addParticle(particleOptions, blockPos2.getX() + d, blockPos2.getY() + m, blockPos2.getZ() + e, 0.0, 0.0, 0.0);
+                        double d = randomSource.nextDouble();
+                        double e = randomSource.nextDouble();
+                        BlockState blockState = levelReader.getBlockState(blockPos2);
+                        FluidState fluidState = levelReader.getFluidState(blockPos2);
+                        VoxelShape voxelShape = blockState.getCollisionShape(levelReader, blockPos2);
+                        double g = voxelShape.max(Direction.Axis.Y, d, e);
+                        double h = fluidState.getHeight(levelReader, blockPos2);
+                        double m = Math.max(g, h);
+                        ParticleOptions particleOptions = !fluidState.is(FluidTags.LAVA)
+                                && !blockState.is(Blocks.MAGMA_BLOCK)
+                                && !CampfireBlock.isLitCampfire(blockState)
+                            ? ParticleTypes.RAIN
+                            : ParticleTypes.SMOKE;
+                        this.minecraft.level.addParticle(particleOptions, blockPos2.getX() + d, blockPos2.getY() + m, blockPos2.getZ() + e, 0.0, 0.0, 0.0);
+                    }
                 }
             }
 
@@ -592,6 +590,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             );
             this.entityTarget.blitToScreen(this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight(), false);
             RenderSystem.disableBlend();
+            RenderSystem.defaultBlendFunc();
         }
     }
 
@@ -1060,7 +1059,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                                 break;
                             }
 
-                            ChunkRenderDispatcher.RenderChunk renderChunk3 = this.viewArea.getRenderChunkAt(new BlockPos(vec3.x, vec3.y, vec3.z));
+                            ChunkRenderDispatcher.RenderChunk renderChunk3 = this.viewArea.getRenderChunkAt(BlockPos.containing(vec3.x, vec3.y, vec3.z));
                             if (renderChunk3 == null || infoMap.get(renderChunk3) == null) {
                                 bl3 = false;
                                 break;
@@ -1263,11 +1262,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         OutlineBufferSource outlineBufferSource = this.renderBuffers.outlineBufferSource();
                         multiBufferSource = outlineBufferSource;
                         int i = entity.getTeamColor();
-                        int j = 255;
-                        int k = i >> 16 & 0xFF;
-                        int l = i >> 8 & 0xFF;
-                        int m = i & 0xFF;
-                        outlineBufferSource.setColor(k, l, m, 255);
+                        outlineBufferSource.setColor(FastColor.ARGB32.red(i), FastColor.ARGB32.green(i), FastColor.ARGB32.blue(i), 255);
                     } else {
                         multiBufferSource = bufferSource;
                     }
@@ -1295,11 +1290,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     poseStack.translate(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - f);
                     SortedSet<BlockDestructionProgress> sortedSet = this.destructionProgress.get(blockPos2.asLong());
                     if (sortedSet != null && !sortedSet.isEmpty()) {
-                        int n = sortedSet.last().getProgress();
-                        if (n >= 0) {
+                        int j = sortedSet.last().getProgress();
+                        if (j >= 0) {
                             PoseStack.Pose pose = poseStack.last();
                             VertexConsumer vertexConsumer = new SheetedDecalTextureGenerator(
-                                this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(n)), pose.pose(), pose.normal(), 1.0F
+                                this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(j)), pose.pose(), pose.normal(), 1.0F
                             );
                             multiBufferSource3 = renderType -> {
                                 VertexConsumer vertexConsumer2x = bufferSource.getBuffer(renderType);
@@ -1346,17 +1341,17 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         for (Entry<SortedSet<BlockDestructionProgress>> entry : this.destructionProgress.long2ObjectEntrySet()) {
             BlockPos blockPos4 = BlockPos.of(entry.getLongKey());
             double h = blockPos4.getX() - d;
-            double o = blockPos4.getY() - e;
-            double p = blockPos4.getZ() - f;
-            if (!(h * h + o * o + p * p > 1024.0)) {
+            double k = blockPos4.getY() - e;
+            double l = blockPos4.getZ() - f;
+            if (!(h * h + k * k + l * l > 1024.0)) {
                 SortedSet<BlockDestructionProgress> sortedSet2 = entry.getValue();
                 if (sortedSet2 != null && !sortedSet2.isEmpty()) {
-                    int q = sortedSet2.last().getProgress();
+                    int m = sortedSet2.last().getProgress();
                     poseStack.pushPose();
                     poseStack.translate(blockPos4.getX() - d, blockPos4.getY() - e, blockPos4.getZ() - f);
                     PoseStack.Pose pose2 = poseStack.last();
                     VertexConsumer vertexConsumer2 = new SheetedDecalTextureGenerator(
-                        this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(q)), pose2.pose(), pose2.normal(), 1.0F
+                        this.renderBuffers.crumblingBufferSource().getBuffer(ModelBakery.DESTROY_TYPES.get(m)), pose2.pose(), pose2.normal(), 1.0F
                     );
                     this.minecraft
                         .getBlockRenderer()
@@ -1378,12 +1373,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             }
         }
 
-        PoseStack poseStack2 = RenderSystem.getModelViewStack();
-        poseStack2.pushPose();
-        poseStack2.mulPoseMatrix(poseStack.last().pose());
-        RenderSystem.applyModelViewMatrix();
         this.minecraft.debugRenderer.render(poseStack, bufferSource, d, e, f);
-        poseStack2.popPose();
+        bufferSource.endLastBatch();
+        PoseStack poseStack2 = RenderSystem.getModelViewStack();
         RenderSystem.applyModelViewMatrix();
         bufferSource.endBatch(Sheets.translucentCullBlockSheet());
         bufferSource.endBatch(Sheets.bannerSheet());
@@ -1460,11 +1452,12 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             RenderSystem.depthMask(true);
         }
 
-        this.renderDebug(camera);
-        RenderSystem.depthMask(true);
-        RenderSystem.disableBlend();
         poseStack2.popPose();
         RenderSystem.applyModelViewMatrix();
+        this.renderDebug(poseStack, bufferSource, camera);
+        bufferSource.endLastBatch();
+        RenderSystem.depthMask(true);
+        RenderSystem.disableBlend();
         FogRenderer.setupNoFog();
     }
 
@@ -1506,14 +1499,22 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             double e = camY - this.yTransparentOld;
             double f = camZ - this.zTransparentOld;
             if (d * d + e * e + f * f > 1.0) {
+                int i = SectionPos.posToSectionCoord(camX);
+                int j = SectionPos.posToSectionCoord(camY);
+                int k = SectionPos.posToSectionCoord(camZ);
+                boolean bl = i != SectionPos.posToSectionCoord(this.xTransparentOld)
+                    || k != SectionPos.posToSectionCoord(this.zTransparentOld)
+                    || j != SectionPos.posToSectionCoord(this.yTransparentOld);
                 this.xTransparentOld = camX;
                 this.yTransparentOld = camY;
                 this.zTransparentOld = camZ;
-                int i = 0;
+                int l = 0;
 
                 for (LevelRenderer.RenderChunkInfo renderChunkInfo : this.renderChunksInFrustum) {
-                    if (i < 15 && renderChunkInfo.chunk.resortTransparency(renderType, this.chunkRenderDispatcher)) {
-                        i++;
+                    if (l < 15
+                        && (bl || renderChunkInfo.isAxisAlignedWith(i, j, k))
+                        && renderChunkInfo.chunk.resortTransparency(renderType, this.chunkRenderDispatcher)) {
+                        l++;
                     }
                 }
             }
@@ -1523,14 +1524,14 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         this.minecraft.getProfiler().push("filterempty");
         this.minecraft.getProfiler().popPush(() -> "render_" + renderType);
-        boolean bl = renderType != RenderType.translucent();
+        boolean bl2 = renderType != RenderType.translucent();
         ObjectListIterator<LevelRenderer.RenderChunkInfo> objectListIterator = this.renderChunksInFrustum
-            .listIterator(bl ? 0 : this.renderChunksInFrustum.size());
+            .listIterator(bl2 ? 0 : this.renderChunksInFrustum.size());
         ShaderInstance shaderInstance = RenderSystem.getShader();
 
-        for (int j = 0; j < 12; j++) {
-            int k = RenderSystem.getShaderTexture(j);
-            shaderInstance.setSampler("Sampler" + j, k);
+        for (int m = 0; m < 12; m++) {
+            int n = RenderSystem.getShaderTexture(m);
+            shaderInstance.setSampler("Sampler" + m, n);
         }
 
         if (shaderInstance.MODEL_VIEW_MATRIX != null) {
@@ -1543,6 +1544,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         if (shaderInstance.COLOR_MODULATOR != null) {
             shaderInstance.COLOR_MODULATOR.set(RenderSystem.getShaderColor());
+        }
+
+        if (shaderInstance.GLINT_ALPHA != null) {
+            shaderInstance.GLINT_ALPHA.set(RenderSystem.getShaderGlintAlpha());
         }
 
         if (shaderInstance.FOG_START != null) {
@@ -1573,8 +1578,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         shaderInstance.apply();
         Uniform uniform = shaderInstance.CHUNK_OFFSET;
 
-        while (bl ? objectListIterator.hasNext() : objectListIterator.hasPrevious()) {
-            LevelRenderer.RenderChunkInfo renderChunkInfo2 = bl ? objectListIterator.next() : objectListIterator.previous();
+        while (bl2 ? objectListIterator.hasNext() : objectListIterator.hasPrevious()) {
+            LevelRenderer.RenderChunkInfo renderChunkInfo2 = bl2 ? objectListIterator.next() : objectListIterator.previous();
             ChunkRenderDispatcher.RenderChunk renderChunk = renderChunkInfo2.chunk;
             if (!renderChunk.getCompiledChunk().isEmpty(renderType)) {
                 VertexBuffer vertexBuffer = renderChunk.getBuffer(renderType);
@@ -1599,31 +1604,20 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         renderType.clearRenderState();
     }
 
-    private void renderDebug(Camera camera) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuilder();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+    private void renderDebug(PoseStack poseStack, MultiBufferSource buffer, Camera camera) {
         if (this.minecraft.chunkPath || this.minecraft.chunkVisibility) {
             double d = camera.getPosition().x();
             double e = camera.getPosition().y();
             double f = camera.getPosition().z();
-            RenderSystem.depthMask(true);
-            RenderSystem.disableCull();
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.disableTexture();
 
             for (LevelRenderer.RenderChunkInfo renderChunkInfo : this.renderChunksInFrustum) {
                 ChunkRenderDispatcher.RenderChunk renderChunk = renderChunkInfo.chunk;
                 BlockPos blockPos = renderChunk.getOrigin();
-                PoseStack poseStack = RenderSystem.getModelViewStack();
                 poseStack.pushPose();
                 poseStack.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - f);
-                RenderSystem.applyModelViewMatrix();
-                RenderSystem.setShader(GameRenderer::getRendertypeLinesShader);
+                Matrix4f matrix4f = poseStack.last().pose();
                 if (this.minecraft.chunkPath) {
-                    bufferBuilder.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
-                    RenderSystem.lineWidth(5.0F);
+                    VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.lines());
                     int i = renderChunkInfo.step == 0 ? 0 : Mth.hsvToRgb(renderChunkInfo.step / 50.0F, 0.9F, 0.9F);
                     int j = i >> 16 & 0xFF;
                     int k = i >> 8 & 0xFF;
@@ -1632,25 +1626,20 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     for (int m = 0; m < DIRECTIONS.length; m++) {
                         if (renderChunkInfo.hasSourceDirection(m)) {
                             Direction direction = DIRECTIONS[m];
-                            bufferBuilder.vertex(8.0, 8.0, 8.0)
+                            vertexConsumer.vertex(matrix4f, 8.0F, 8.0F, 8.0F)
                                 .color(j, k, l, 255)
                                 .normal(direction.getStepX(), direction.getStepY(), direction.getStepZ())
                                 .endVertex();
-                            bufferBuilder.vertex(8 - 16 * direction.getStepX(), 8 - 16 * direction.getStepY(), 8 - 16 * direction.getStepZ())
+                            vertexConsumer.vertex(matrix4f, 8 - 16 * direction.getStepX(), 8 - 16 * direction.getStepY(), 8 - 16 * direction.getStepZ())
                                 .color(j, k, l, 255)
                                 .normal(direction.getStepX(), direction.getStepY(), direction.getStepZ())
                                 .endVertex();
                         }
                     }
-
-                    tesselator.end();
-                    RenderSystem.lineWidth(1.0F);
                 }
 
                 if (this.minecraft.chunkVisibility && !renderChunk.getCompiledChunk().hasNoRenderableLayers()) {
-                    bufferBuilder.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
-                    RenderSystem.setShader(GameRenderer::getRendertypeLinesShader);
-                    RenderSystem.lineWidth(5.0F);
+                    VertexConsumer vertexConsumer2 = buffer.getBuffer(RenderType.lines());
                     int n = 0;
 
                     for (Direction direction2 : DIRECTIONS) {
@@ -1658,11 +1647,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                             boolean bl = renderChunk.getCompiledChunk().facesCanSeeEachother(direction2, direction3);
                             if (!bl) {
                                 n++;
-                                bufferBuilder.vertex(8 + 8 * direction2.getStepX(), 8 + 8 * direction2.getStepY(), 8 + 8 * direction2.getStepZ())
+                                vertexConsumer2.vertex(matrix4f, 8 + 8 * direction2.getStepX(), 8 + 8 * direction2.getStepY(), 8 + 8 * direction2.getStepZ())
                                     .color(255, 0, 0, 255)
                                     .normal(direction2.getStepX(), direction2.getStepY(), direction2.getStepZ())
                                     .endVertex();
-                                bufferBuilder.vertex(8 + 8 * direction3.getStepX(), 8 + 8 * direction3.getStepY(), 8 + 8 * direction3.getStepZ())
+                                vertexConsumer2.vertex(matrix4f, 8 + 8 * direction3.getStepX(), 8 + 8 * direction3.getStepY(), 8 + 8 * direction3.getStepZ())
                                     .color(255, 0, 0, 255)
                                     .normal(direction3.getStepX(), direction3.getStepY(), direction3.getStepZ())
                                     .endVertex();
@@ -1670,133 +1659,104 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         }
                     }
 
-                    tesselator.end();
-                    RenderSystem.lineWidth(1.0F);
-                    RenderSystem.setShader(GameRenderer::getPositionColorShader);
                     if (n > 0) {
-                        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+                        VertexConsumer vertexConsumer3 = buffer.getBuffer(RenderType.debugQuads());
                         float g = 0.5F;
                         float h = 0.2F;
-                        bufferBuilder.vertex(0.5, 15.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(15.5, 15.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(15.5, 15.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(0.5, 15.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(0.5, 0.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(15.5, 0.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(15.5, 0.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(0.5, 0.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(0.5, 15.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(0.5, 15.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(0.5, 0.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(0.5, 0.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(15.5, 0.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(15.5, 0.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(15.5, 15.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(15.5, 15.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(0.5, 0.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(15.5, 0.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(15.5, 15.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(0.5, 15.5, 0.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(0.5, 15.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(15.5, 15.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(15.5, 0.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        bufferBuilder.vertex(0.5, 0.5, 15.5).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
-                        tesselator.end();
+                        vertexConsumer3.vertex(matrix4f, 0.5F, 15.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 15.5F, 15.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 15.5F, 15.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 0.5F, 15.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 0.5F, 0.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 15.5F, 0.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 15.5F, 0.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 0.5F, 0.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 0.5F, 15.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 0.5F, 15.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 0.5F, 0.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 0.5F, 0.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 15.5F, 0.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 15.5F, 0.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 15.5F, 15.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 15.5F, 15.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 0.5F, 0.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 15.5F, 0.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 15.5F, 15.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 0.5F, 15.5F, 0.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 0.5F, 15.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 15.5F, 15.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 15.5F, 0.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
+                        vertexConsumer3.vertex(matrix4f, 0.5F, 0.5F, 15.5F).color(0.9F, 0.9F, 0.0F, 0.2F).endVertex();
                     }
                 }
 
                 poseStack.popPose();
-                RenderSystem.applyModelViewMatrix();
             }
-
-            RenderSystem.depthMask(true);
-            RenderSystem.disableBlend();
-            RenderSystem.enableCull();
-            RenderSystem.enableTexture();
         }
 
         if (this.capturedFrustum != null) {
-            RenderSystem.disableCull();
-            RenderSystem.disableTexture();
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.lineWidth(5.0F);
-            RenderSystem.setShader(GameRenderer::getPositionColorShader);
-            PoseStack poseStack2 = RenderSystem.getModelViewStack();
-            poseStack2.pushPose();
-            poseStack2.translate(
+            poseStack.pushPose();
+            poseStack.translate(
                 (float)(this.frustumPos.x - camera.getPosition().x),
                 (float)(this.frustumPos.y - camera.getPosition().y),
                 (float)(this.frustumPos.z - camera.getPosition().z)
             );
-            RenderSystem.applyModelViewMatrix();
-            RenderSystem.depthMask(true);
-            bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-            this.addFrustumQuad(bufferBuilder, 0, 1, 2, 3, 0, 1, 1);
-            this.addFrustumQuad(bufferBuilder, 4, 5, 6, 7, 1, 0, 0);
-            this.addFrustumQuad(bufferBuilder, 0, 1, 5, 4, 1, 1, 0);
-            this.addFrustumQuad(bufferBuilder, 2, 3, 7, 6, 0, 0, 1);
-            this.addFrustumQuad(bufferBuilder, 0, 4, 7, 3, 0, 1, 0);
-            this.addFrustumQuad(bufferBuilder, 1, 5, 6, 2, 1, 0, 1);
-            tesselator.end();
-            RenderSystem.depthMask(false);
-            RenderSystem.setShader(GameRenderer::getRendertypeLinesShader);
-            bufferBuilder.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            this.addFrustumVertex(bufferBuilder, 0);
-            this.addFrustumVertex(bufferBuilder, 1);
-            this.addFrustumVertex(bufferBuilder, 1);
-            this.addFrustumVertex(bufferBuilder, 2);
-            this.addFrustumVertex(bufferBuilder, 2);
-            this.addFrustumVertex(bufferBuilder, 3);
-            this.addFrustumVertex(bufferBuilder, 3);
-            this.addFrustumVertex(bufferBuilder, 0);
-            this.addFrustumVertex(bufferBuilder, 4);
-            this.addFrustumVertex(bufferBuilder, 5);
-            this.addFrustumVertex(bufferBuilder, 5);
-            this.addFrustumVertex(bufferBuilder, 6);
-            this.addFrustumVertex(bufferBuilder, 6);
-            this.addFrustumVertex(bufferBuilder, 7);
-            this.addFrustumVertex(bufferBuilder, 7);
-            this.addFrustumVertex(bufferBuilder, 4);
-            this.addFrustumVertex(bufferBuilder, 0);
-            this.addFrustumVertex(bufferBuilder, 4);
-            this.addFrustumVertex(bufferBuilder, 1);
-            this.addFrustumVertex(bufferBuilder, 5);
-            this.addFrustumVertex(bufferBuilder, 2);
-            this.addFrustumVertex(bufferBuilder, 6);
-            this.addFrustumVertex(bufferBuilder, 3);
-            this.addFrustumVertex(bufferBuilder, 7);
-            tesselator.end();
-            poseStack2.popPose();
-            RenderSystem.applyModelViewMatrix();
-            RenderSystem.depthMask(true);
-            RenderSystem.disableBlend();
-            RenderSystem.enableCull();
-            RenderSystem.enableTexture();
-            RenderSystem.lineWidth(1.0F);
+            Matrix4f matrix4f2 = poseStack.last().pose();
+            VertexConsumer vertexConsumer4 = buffer.getBuffer(RenderType.debugQuads());
+            this.addFrustumQuad(vertexConsumer4, matrix4f2, 0, 1, 2, 3, 0, 1, 1);
+            this.addFrustumQuad(vertexConsumer4, matrix4f2, 4, 5, 6, 7, 1, 0, 0);
+            this.addFrustumQuad(vertexConsumer4, matrix4f2, 0, 1, 5, 4, 1, 1, 0);
+            this.addFrustumQuad(vertexConsumer4, matrix4f2, 2, 3, 7, 6, 0, 0, 1);
+            this.addFrustumQuad(vertexConsumer4, matrix4f2, 0, 4, 7, 3, 0, 1, 0);
+            this.addFrustumQuad(vertexConsumer4, matrix4f2, 1, 5, 6, 2, 1, 0, 1);
+            VertexConsumer vertexConsumer5 = buffer.getBuffer(RenderType.lines());
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 0);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 1);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 1);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 2);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 2);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 3);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 3);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 0);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 4);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 5);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 5);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 6);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 6);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 7);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 7);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 4);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 0);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 4);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 1);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 5);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 2);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 6);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 3);
+            this.addFrustumVertex(vertexConsumer5, matrix4f2, 7);
+            poseStack.popPose();
         }
     }
 
-    private void addFrustumVertex(VertexConsumer consumer, int vertex) {
-        consumer.vertex(this.frustumPoints[vertex].x(), this.frustumPoints[vertex].y(), this.frustumPoints[vertex].z())
+    private void addFrustumVertex(VertexConsumer consumer, Matrix4f matrix, int vertexIndex) {
+        consumer.vertex(matrix, this.frustumPoints[vertexIndex].x(), this.frustumPoints[vertexIndex].y(), this.frustumPoints[vertexIndex].z())
             .color(0, 0, 0, 255)
             .normal(0.0F, 0.0F, -1.0F)
             .endVertex();
     }
 
-    private void addFrustumQuad(VertexConsumer consumer, int vertex1, int vertex2, int vertex3, int vertex4, int red, int green, int blue) {
+    private void addFrustumQuad(VertexConsumer consumer, Matrix4f matrix, int index1, int index2, int index3, int index4, int red, int green, int blue) {
         float f = 0.25F;
-        consumer.vertex(this.frustumPoints[vertex1].x(), this.frustumPoints[vertex1].y(), this.frustumPoints[vertex1].z())
+        consumer.vertex(matrix, this.frustumPoints[index1].x(), this.frustumPoints[index1].y(), this.frustumPoints[index1].z())
             .color(red, green, blue, 0.25F)
             .endVertex();
-        consumer.vertex(this.frustumPoints[vertex2].x(), this.frustumPoints[vertex2].y(), this.frustumPoints[vertex2].z())
+        consumer.vertex(matrix, this.frustumPoints[index2].x(), this.frustumPoints[index2].y(), this.frustumPoints[index2].z())
             .color(red, green, blue, 0.25F)
             .endVertex();
-        consumer.vertex(this.frustumPoints[vertex3].x(), this.frustumPoints[vertex3].y(), this.frustumPoints[vertex3].z())
+        consumer.vertex(matrix, this.frustumPoints[index3].x(), this.frustumPoints[index3].y(), this.frustumPoints[index3].z())
             .color(red, green, blue, 0.25F)
             .endVertex();
-        consumer.vertex(this.frustumPoints[vertex4].x(), this.frustumPoints[vertex4].y(), this.frustumPoints[vertex4].z())
+        consumer.vertex(matrix, this.frustumPoints[index4].x(), this.frustumPoints[index4].y(), this.frustumPoints[index4].z())
             .color(red, green, blue, 0.25F)
             .endVertex();
     }
@@ -1836,7 +1796,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     private void renderEndSky(PoseStack poseStack) {
         RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
         RenderSystem.depthMask(false);
         RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
         RenderSystem.setShaderTexture(0, END_SKY_LOCATION);
@@ -1876,7 +1835,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
 
         RenderSystem.depthMask(true);
-        RenderSystem.enableTexture();
         RenderSystem.disableBlend();
     }
 
@@ -1888,7 +1846,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 if (this.minecraft.level.effects().skyType() == DimensionSpecialEffects.SkyType.END) {
                     this.renderEndSky(poseStack);
                 } else if (this.minecraft.level.effects().skyType() == DimensionSpecialEffects.SkyType.NORMAL) {
-                    RenderSystem.disableTexture();
                     Vec3 vec3 = this.level.getSkyColor(this.minecraft.gameRenderer.getMainCamera().getPosition(), partialTick);
                     float f = (float)vec3.x;
                     float g = (float)vec3.y;
@@ -1902,11 +1859,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     this.skyBuffer.drawWithShader(poseStack.last().pose(), projectionMatrix, shaderInstance);
                     VertexBuffer.unbind();
                     RenderSystem.enableBlend();
-                    RenderSystem.defaultBlendFunc();
                     float[] fs = this.level.effects().getSunriseColor(this.level.getTimeOfDay(partialTick), partialTick);
                     if (fs != null) {
                         RenderSystem.setShader(GameRenderer::getPositionColorShader);
-                        RenderSystem.disableTexture();
                         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                         poseStack.pushPose();
                         poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
@@ -1932,7 +1887,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         poseStack.popPose();
                     }
 
-                    RenderSystem.enableTexture();
                     RenderSystem.blendFuncSeparate(
                         GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
                     );
@@ -1966,7 +1920,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     bufferBuilder.vertex(matrix4f2, s, -100.0F, -s).uv(w, x).endVertex();
                     bufferBuilder.vertex(matrix4f2, -s, -100.0F, -s).uv(y, x).endVertex();
                     BufferUploader.drawWithShader(bufferBuilder.end());
-                    RenderSystem.disableTexture();
                     float ab = this.level.getStarBrightness(partialTick) * r;
                     if (ab > 0.0F) {
                         RenderSystem.setShaderColor(ab, ab, ab, ab);
@@ -1979,8 +1932,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
                     RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                     RenderSystem.disableBlend();
+                    RenderSystem.defaultBlendFunc();
                     poseStack.popPose();
-                    RenderSystem.disableTexture();
                     RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
                     double d = this.minecraft.player.getEyePosition(partialTick).y - this.level.getLevelData().getHorizonHeight(this.level);
                     if (d < 0.0) {
@@ -1992,13 +1945,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         poseStack.popPose();
                     }
 
-                    if (this.level.effects().hasGround()) {
-                        RenderSystem.setShaderColor(f * 0.2F + 0.04F, g * 0.2F + 0.04F, h * 0.6F + 0.1F, 1.0F);
-                    } else {
-                        RenderSystem.setShaderColor(f, g, h, 1.0F);
-                    }
-
-                    RenderSystem.enableTexture();
+                    RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                     RenderSystem.depthMask(true);
                 }
             }
@@ -2092,9 +2039,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             }
 
             poseStack.popPose();
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.enableCull();
             RenderSystem.disableBlend();
+            RenderSystem.defaultBlendFunc();
         }
     }
 
@@ -2451,8 +2398,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             RenderSystem.polygonOffset(0.0F, 0.0F);
             RenderSystem.disablePolygonOffset();
             RenderSystem.disableBlend();
+            RenderSystem.defaultBlendFunc();
             poseStack.popPose();
             RenderSystem.applyModelViewMatrix();
+            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.depthMask(true);
         }
     }
@@ -2595,38 +2544,67 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     }
 
     public static void addChainedFilledBoxVertices(
-        BufferBuilder builder, double minX, double minY, double minZ, double maxX, double maxY, double maxZ, float red, float green, float blue, float alpha
+        PoseStack poseStack,
+        VertexConsumer consumer,
+        double minX,
+        double minY,
+        double minZ,
+        double maxX,
+        double maxY,
+        double maxZ,
+        float red,
+        float green,
+        float blue,
+        float alpha
     ) {
-        builder.vertex(minX, minY, minZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(minX, minY, minZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(minX, minY, minZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(minX, minY, maxZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(minX, maxY, minZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(minX, maxY, maxZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(minX, maxY, maxZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(minX, minY, maxZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(maxX, maxY, maxZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(maxX, minY, maxZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(maxX, minY, maxZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(maxX, minY, minZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(maxX, maxY, maxZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(maxX, maxY, minZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(maxX, maxY, minZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(maxX, minY, minZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(minX, maxY, minZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(minX, minY, minZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(minX, minY, minZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(maxX, minY, minZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(minX, minY, maxZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(maxX, minY, maxZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(maxX, minY, maxZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(minX, maxY, minZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(minX, maxY, minZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(minX, maxY, maxZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(maxX, maxY, minZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(maxX, maxY, maxZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(maxX, maxY, maxZ).color(red, green, blue, alpha).endVertex();
-        builder.vertex(maxX, maxY, maxZ).color(red, green, blue, alpha).endVertex();
+        addChainedFilledBoxVertices(poseStack, consumer, (float)minX, (float)minY, (float)minZ, (float)maxX, (float)maxY, (float)maxZ, red, green, blue, alpha);
+    }
+
+    public static void addChainedFilledBoxVertices(
+        PoseStack poseStack,
+        VertexConsumer consumer,
+        float minX,
+        float minY,
+        float minZ,
+        float maxX,
+        float maxY,
+        float maxZ,
+        float red,
+        float green,
+        float blue,
+        float alpha
+    ) {
+        Matrix4f matrix4f = poseStack.last().pose();
+        consumer.vertex(matrix4f, minX, minY, minZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, minX, minY, minZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, minX, minY, minZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, minX, minY, maxZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, minX, maxY, minZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, minX, maxY, maxZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, minX, maxY, maxZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, minX, minY, maxZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, maxX, maxY, maxZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, maxX, minY, maxZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, maxX, minY, maxZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, maxX, minY, minZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, maxX, maxY, maxZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, maxX, maxY, minZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, maxX, maxY, minZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, maxX, minY, minZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, minX, maxY, minZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, minX, minY, minZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, minX, minY, minZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, maxX, minY, minZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, minX, minY, maxZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, maxX, minY, maxZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, maxX, minY, maxZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, minX, maxY, minZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, minX, maxY, minZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, minX, maxY, maxZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, maxX, maxY, minZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, maxX, maxY, maxZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, maxX, maxY, maxZ).color(red, green, blue, alpha).endVertex();
+        consumer.vertex(matrix4f, maxX, maxY, maxZ).color(red, green, blue, alpha).endVertex();
     }
 
     public void blockChanged(BlockGetter level, BlockPos pos, BlockState oldState, BlockState newState, int flags) {
@@ -2873,11 +2851,12 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 }
                 break;
             case 1010:
-                if (Item.byId(data) instanceof RecordItem) {
-                    this.playStreamingMusic(((RecordItem)Item.byId(data)).getSound(), pos);
-                } else {
-                    this.playStreamingMusic(null, pos);
+                if (Item.byId(data) instanceof RecordItem recordItem) {
+                    this.playStreamingMusic(recordItem.getSound(), pos);
                 }
+                break;
+            case 1011:
+                this.playStreamingMusic(null, pos);
                 break;
             case 1015:
                 this.level
@@ -3383,6 +3362,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         0.6F + this.level.random.nextFloat() * 0.4F,
                         false
                     );
+                break;
+            case 3008:
+                this.level.playLocalSound(pos, SoundEvents.BRUSH_BRUSH_SAND_COMPLETED, SoundSource.PLAYERS, 1.0F, 1.0F, false);
+                this.level.addDestroyBlockEffect(pos, Block.stateById(data));
         }
     }
 
@@ -3516,6 +3499,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         public boolean hasSourceDirections() {
             return this.sourceDirections != 0;
+        }
+
+        public boolean isAxisAlignedWith(int x, int y, int z) {
+            BlockPos blockPos = this.chunk.getOrigin();
+            return x == blockPos.getX() / 16 || z == blockPos.getZ() / 16 || y == blockPos.getY() / 16;
         }
 
         @Override

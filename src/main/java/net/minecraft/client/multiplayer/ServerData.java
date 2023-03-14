@@ -1,6 +1,7 @@
 package net.minecraft.client.multiplayer;
 
-import java.text.ParseException;
+import com.mojang.logging.LogUtils;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -9,13 +10,18 @@ import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.status.ServerStatus;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ServerData {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public String name;
     public String ip;
     public Component status;
     public Component motd;
+    @Nullable
+    public ServerStatus.Players players;
     public long ping;
     public int protocol = SharedConstants.getCurrentVersion().getProtocolVersion();
     public Component version = Component.literal(SharedConstants.getCurrentVersion().getName());
@@ -23,7 +29,7 @@ public class ServerData {
     public List<Component> playerList = Collections.emptyList();
     private ServerData.ServerPackStatus packStatus = ServerData.ServerPackStatus.PROMPT;
     @Nullable
-    private String iconB64;
+    private byte[] iconBytes;
     /**
      * True if the server is a LAN server
      */
@@ -43,8 +49,8 @@ public class ServerData {
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putString("name", this.name);
         compoundTag.putString("ip", this.ip);
-        if (this.iconB64 != null) {
-            compoundTag.putString("icon", this.iconB64);
+        if (this.iconBytes != null) {
+            compoundTag.putString("icon", Base64.getEncoder().encodeToString(this.iconBytes));
         }
 
         if (this.packStatus == ServerData.ServerPackStatus.ENABLED) {
@@ -70,7 +76,11 @@ public class ServerData {
     public static ServerData read(CompoundTag nbtCompound) {
         ServerData serverData = new ServerData(nbtCompound.getString("name"), nbtCompound.getString("ip"), false);
         if (nbtCompound.contains("icon", 8)) {
-            serverData.setIconB64(nbtCompound.getString("icon"));
+            try {
+                serverData.setIconBytes(Base64.getDecoder().decode(nbtCompound.getString("icon")));
+            } catch (IllegalArgumentException illegalArgumentException) {
+                LOGGER.warn("Malformed base64 server icon", illegalArgumentException);
+            }
         }
 
         if (nbtCompound.contains("acceptTextures", 1)) {
@@ -86,24 +96,13 @@ public class ServerData {
         return serverData;
     }
 
-    /**
-     * Returns the base-64 encoded representation of the server's icon, or null if not available
-     */
     @Nullable
-    public String getIconB64() {
-        return this.iconB64;
+    public byte[] getIconBytes() {
+        return this.iconBytes;
     }
 
-    public static String parseFavicon(String string) throws ParseException {
-        if (string.startsWith("data:image/png;base64,")) {
-            return string.substring("data:image/png;base64,".length());
-        } else {
-            throw new ParseException("Unknown format", 0);
-        }
-    }
-
-    public void setIconB64(@Nullable String iconB64) {
-        this.iconB64 = iconB64;
+    public void setIconBytes(@Nullable byte[] bs) {
+        this.iconBytes = bs;
     }
 
     /**
@@ -124,7 +123,7 @@ public class ServerData {
     public void copyNameIconFrom(ServerData other) {
         this.ip = other.ip;
         this.name = other.name;
-        this.iconB64 = other.iconB64;
+        this.iconBytes = other.iconBytes;
     }
 
     public void copyFrom(ServerData serverData) {

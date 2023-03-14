@@ -1,13 +1,8 @@
 package net.minecraft.client.renderer.debug;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
@@ -15,7 +10,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -28,7 +22,6 @@ import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
-import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRenderer {
@@ -43,7 +36,7 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
         Level level = this.minecraft.level;
         if (level == null) {
             this.trackedGameEvents.clear();
@@ -51,12 +44,8 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
         } else {
             Vec3 vec3 = new Vec3(camX, 0.0, camZ);
             this.trackedGameEvents.removeIf(GameEventListenerRenderer.TrackedGameEvent::isExpired);
-            this.trackedListeners.removeIf(trackedListener -> trackedListener.isExpired(level, vec3));
-            RenderSystem.disableTexture();
-            RenderSystem.enableDepthTest();
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
+            this.trackedListeners.removeIf(trackedListenerx -> trackedListenerx.isExpired(level, vec3));
+            VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.lines());
 
             for (GameEventListenerRenderer.TrackedListener trackedListener : this.trackedListeners) {
                 trackedListener.getPosition(level)
@@ -68,61 +57,45 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
                             double jx = pos.x() + trackedListener.getListenerRadius();
                             double k = pos.y() + trackedListener.getListenerRadius();
                             double l = pos.z() + trackedListener.getListenerRadius();
-                            Vector3f vector3f = new Vector3f(1.0F, 1.0F, 0.0F);
                             LevelRenderer.renderVoxelShape(
-                                poseStack,
-                                vertexConsumer,
-                                Shapes.create(new AABB(gx, hx, ix, jx, k, l)),
-                                -camX,
-                                -camY,
-                                -camZ,
-                                vector3f.x(),
-                                vector3f.y(),
-                                vector3f.z(),
-                                0.35F
+                                poseStack, vertexConsumer, Shapes.create(new AABB(gx, hx, ix, jx, k, l)), -camX, -camY, -camZ, 1.0F, 1.0F, 0.0F, 0.35F
                             );
                         }
                     );
             }
 
-            RenderSystem.setShader(GameRenderer::getPositionColorShader);
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferBuilder = tesselator.getBuilder();
-            bufferBuilder.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+            VertexConsumer vertexConsumer2 = buffer.getBuffer(RenderType.debugFilledBox());
 
             for (GameEventListenerRenderer.TrackedListener trackedListener2 : this.trackedListeners) {
                 trackedListener2.getPosition(level)
                     .ifPresent(
-                        pos -> {
-                            Vector3f vector3f = new Vector3f(1.0F, 1.0F, 0.0F);
-                            LevelRenderer.addChainedFilledBoxVertices(
-                                bufferBuilder,
-                                pos.x() - 0.25 - camX,
-                                pos.y() - camY,
-                                pos.z() - 0.25 - camZ,
-                                pos.x() + 0.25 - camX,
-                                pos.y() - camY + 1.0,
-                                pos.z() + 0.25 - camZ,
-                                vector3f.x(),
-                                vector3f.y(),
-                                vector3f.z(),
-                                0.35F
-                            );
-                        }
+                        vec3x -> LevelRenderer.addChainedFilledBoxVertices(
+                            poseStack,
+                            vertexConsumer2,
+                            vec3x.x() - 0.25 - camX,
+                            vec3x.y() - camY,
+                            vec3x.z() - 0.25 - camZ,
+                            vec3x.x() + 0.25 - camX,
+                            vec3x.y() - camY + 1.0,
+                            vec3x.z() + 0.25 - camZ,
+                            1.0F,
+                            1.0F,
+                            0.0F,
+                            0.35F
+                        )
                     );
             }
 
-            tesselator.end();
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            RenderSystem.lineWidth(2.0F);
-            RenderSystem.depthMask(false);
-
             for (GameEventListenerRenderer.TrackedListener trackedListener3 : this.trackedListeners) {
-                trackedListener3.getPosition(level).ifPresent(pos -> {
-                    DebugRenderer.renderFloatingText("Listener Origin", pos.x(), pos.y() + 1.8F, pos.z(), -1, 0.025F);
-                    DebugRenderer.renderFloatingText(new BlockPos(pos).toString(), pos.x(), pos.y() + 1.5, pos.z(), -6959665, 0.025F);
-                });
+                trackedListener3.getPosition(level)
+                    .ifPresent(
+                        vec3x -> {
+                            DebugRenderer.renderFloatingText(poseStack, buffer, "Listener Origin", vec3x.x(), vec3x.y() + 1.8F, vec3x.z(), -1, 0.025F);
+                            DebugRenderer.renderFloatingText(
+                                poseStack, buffer, BlockPos.containing(vec3x).toString(), vec3x.x(), vec3x.y() + 1.5, vec3x.z(), -6959665, 0.025F
+                            );
+                        }
+                    );
             }
 
             for (GameEventListenerRenderer.TrackedGameEvent trackedGameEvent : this.trackedGameEvents) {
@@ -134,23 +107,17 @@ public class GameEventListenerRenderer implements DebugRenderer.SimpleDebugRende
                 double h = vec32.x + 0.2F;
                 double i = vec32.y + 0.2F + 0.5;
                 double j = vec32.z + 0.2F;
-                renderTransparentFilledBox(new AABB(e, f, g, h, i, j), 1.0F, 1.0F, 1.0F, 0.2F);
-                DebugRenderer.renderFloatingText(trackedGameEvent.gameEvent.getName(), vec32.x, vec32.y + 0.85F, vec32.z, -7564911, 0.0075F);
+                renderFilledBox(poseStack, buffer, new AABB(e, f, g, h, i, j), 1.0F, 1.0F, 1.0F, 0.2F);
+                DebugRenderer.renderFloatingText(poseStack, buffer, trackedGameEvent.gameEvent.getName(), vec32.x, vec32.y + 0.85F, vec32.z, -7564911, 0.0075F);
             }
-
-            RenderSystem.depthMask(true);
-            RenderSystem.enableTexture();
-            RenderSystem.disableBlend();
         }
     }
 
-    private static void renderTransparentFilledBox(AABB box, float red, float green, float blue, float alpha) {
+    private static void renderFilledBox(PoseStack poseStack, MultiBufferSource buffer, AABB boundingBox, float red, float green, float blue, float alpha) {
         Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         if (camera.isInitialized()) {
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
             Vec3 vec3 = camera.getPosition().reverse();
-            DebugRenderer.renderFilledBox(box.move(vec3), red, green, blue, alpha);
+            DebugRenderer.renderFilledBox(poseStack, buffer, boundingBox.move(vec3), red, green, blue, alpha);
         }
     }
 

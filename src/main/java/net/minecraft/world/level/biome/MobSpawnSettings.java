@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
@@ -14,6 +15,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.util.random.Weight;
 import net.minecraft.util.random.WeightedEntry;
@@ -102,45 +104,33 @@ public class MobSpawnSettings {
         }
     }
 
-    public static class MobSpawnCost {
+    /**
+     * @param energyBudget Determines the total amount of entities that can spawn in a location based on their current cost (e.g. a cost of 0.1 and a max total of 1 means at most ten entities can spawn in the given location).
+     * @param charge Determines the cost per entity towards the maximum spawn cap.
+     */
+    public record MobSpawnCost(double energyBudget, double charge) {
         public static final Codec<MobSpawnSettings.MobSpawnCost> CODEC = RecordCodecBuilder.create(
             codec -> codec.group(
                     Codec.DOUBLE.fieldOf("energy_budget").forGetter(cost -> cost.energyBudget), Codec.DOUBLE.fieldOf("charge").forGetter(cost -> cost.charge)
                 )
                 .apply(codec, MobSpawnSettings.MobSpawnCost::new)
         );
-        /**
-         * Determines the total amount of entities that can spawn in a location based on their current cost (e.g. a cost of 0.1 and a max total of 1 means at most ten entities can spawn in the given location).
-         */
-        private final double energyBudget;
-        /**
-         * Determines the cost per entity towards the maximum spawn cap.
-         */
-        private final double charge;
-
-        MobSpawnCost(double energyBudget, double charge) {
-            this.energyBudget = energyBudget;
-            this.charge = charge;
-        }
-
-        public double getEnergyBudget() {
-            return this.energyBudget;
-        }
-
-        public double getCharge() {
-            return this.charge;
-        }
     }
 
     public static class SpawnerData extends WeightedEntry.IntrusiveBase {
-        public static final Codec<MobSpawnSettings.SpawnerData> CODEC = RecordCodecBuilder.create(
-            codec -> codec.group(
-                    BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("type").forGetter(data -> data.type),
-                    Weight.CODEC.fieldOf("weight").forGetter(WeightedEntry.IntrusiveBase::getWeight),
-                    Codec.INT.fieldOf("minCount").forGetter(data -> data.minCount),
-                    Codec.INT.fieldOf("maxCount").forGetter(data -> data.maxCount)
-                )
-                .apply(codec, MobSpawnSettings.SpawnerData::new)
+        public static final Codec<MobSpawnSettings.SpawnerData> CODEC = ExtraCodecs.validate(
+            RecordCodecBuilder.create(
+                codec -> codec.group(
+                        BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf("type").forGetter(data -> data.type),
+                        Weight.CODEC.fieldOf("weight").forGetter(WeightedEntry.IntrusiveBase::getWeight),
+                        ExtraCodecs.POSITIVE_INT.fieldOf("minCount").forGetter(data -> data.minCount),
+                        ExtraCodecs.POSITIVE_INT.fieldOf("maxCount").forGetter(data -> data.maxCount)
+                    )
+                    .apply(codec, MobSpawnSettings.SpawnerData::new)
+            ),
+            spawnerData -> spawnerData.minCount > spawnerData.maxCount
+                ? DataResult.error(() -> "minCount needs to be smaller or equal to maxCount")
+                : DataResult.success(spawnerData)
         );
         public final EntityType<?> type;
         public final int minCount;

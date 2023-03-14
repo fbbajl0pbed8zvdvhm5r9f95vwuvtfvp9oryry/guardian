@@ -8,6 +8,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedContents;
+import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -55,10 +56,9 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
             final EquipmentSlot equipmentSlot = SLOT_IDS[k];
             this.addSlot(new Slot(playerInventory, 39 - k, 8, 8 + k * 18) {
                 @Override
-                public void set(ItemStack stack) {
-                    ItemStack itemStack = this.getItem();
-                    super.set(stack);
-                    owner.onEquipItem(equipmentSlot, itemStack, stack);
+                public void setByPlayer(ItemStack stack) {
+                    InventoryMenu.onEquipItem(owner, equipmentSlot, stack, this.getItem());
+                    super.setByPlayer(stack);
                 }
 
                 @Override
@@ -96,10 +96,23 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
 
         this.addSlot(new Slot(playerInventory, 40, 77, 62) {
             @Override
+            public void setByPlayer(ItemStack stack) {
+                InventoryMenu.onEquipItem(owner, EquipmentSlot.OFFHAND, stack, this.getItem());
+                super.setByPlayer(stack);
+            }
+
+            @Override
             public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
                 return Pair.of(InventoryMenu.BLOCK_ATLAS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD);
             }
         });
+    }
+
+    static void onEquipItem(Player player, EquipmentSlot slot, ItemStack newItem, ItemStack oldItem) {
+        Equipable equipable = Equipable.get(newItem);
+        if (equipable != null) {
+            player.onEquipItem(slot, oldItem, newItem);
+        }
     }
 
     public static boolean isHotbarSlot(int index) {
@@ -157,7 +170,7 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
     public ItemStack quickMoveStack(Player player, int index) {
         ItemStack itemStack = ItemStack.EMPTY;
         Slot slot = this.slots.get(index);
-        if (slot != null && slot.hasItem()) {
+        if (slot.hasItem()) {
             ItemStack itemStack2 = slot.getItem();
             itemStack = itemStack2.copy();
             EquipmentSlot equipmentSlot = Mob.getEquipmentSlotForItem(itemStack);
@@ -197,7 +210,7 @@ public class InventoryMenu extends RecipeBookMenu<CraftingContainer> {
             }
 
             if (itemStack2.isEmpty()) {
-                slot.set(ItemStack.EMPTY);
+                slot.setByPlayer(ItemStack.EMPTY);
             } else {
                 slot.setChanged();
             }

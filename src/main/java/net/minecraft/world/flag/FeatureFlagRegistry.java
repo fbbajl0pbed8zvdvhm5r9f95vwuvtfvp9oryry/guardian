@@ -68,11 +68,11 @@ public class FeatureFlagRegistry {
     }
 
     public Codec<FeatureFlagSet> codec() {
-        return ResourceLocation.CODEC.listOf().comapFlatMap(names -> {
+        return ResourceLocation.CODEC.listOf().comapFlatMap(list -> {
             Set<ResourceLocation> set = new HashSet<>();
-            FeatureFlagSet featureFlagSet = this.fromNames(names, set::add);
-            return !set.isEmpty() ? DataResult.error("Unknown feature ids: " + set, featureFlagSet) : DataResult.success(featureFlagSet);
-        }, set -> List.copyOf(this.toNames(set)));
+            FeatureFlagSet featureFlagSet = this.fromNames(list, set::add);
+            return !set.isEmpty() ? DataResult.error(() -> "Unknown feature ids: " + set, featureFlagSet) : DataResult.success(featureFlagSet);
+        }, featureFlagSet -> List.copyOf(this.toNames(featureFlagSet)));
     }
 
     public static class Builder {

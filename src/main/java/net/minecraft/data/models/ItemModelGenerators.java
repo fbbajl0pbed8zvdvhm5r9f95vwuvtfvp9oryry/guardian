@@ -1,18 +1,40 @@
 package net.minecraft.data.models;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.models.model.ModelLocationUtils;
 import net.minecraft.data.models.model.ModelTemplate;
 import net.minecraft.data.models.model.ModelTemplates;
 import net.minecraft.data.models.model.TextureMapping;
+import net.minecraft.data.models.model.TextureSlot;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.ArmorMaterials;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
 public class ItemModelGenerators {
+    public static final ResourceLocation TRIM_TYPE_PREDICATE_ID = new ResourceLocation("trim_type");
+    private static final List<ItemModelGenerators.TrimModelData> GENERATED_TRIM_MODELS = List.of(
+        new ItemModelGenerators.TrimModelData("quartz", 0.1F, Map.of()),
+        new ItemModelGenerators.TrimModelData("iron", 0.2F, Map.of(ArmorMaterials.IRON, "iron_darker")),
+        new ItemModelGenerators.TrimModelData("netherite", 0.3F, Map.of(ArmorMaterials.NETHERITE, "netherite_darker")),
+        new ItemModelGenerators.TrimModelData("redstone", 0.4F, Map.of()),
+        new ItemModelGenerators.TrimModelData("copper", 0.5F, Map.of()),
+        new ItemModelGenerators.TrimModelData("gold", 0.6F, Map.of(ArmorMaterials.GOLD, "gold_darker")),
+        new ItemModelGenerators.TrimModelData("emerald", 0.7F, Map.of()),
+        new ItemModelGenerators.TrimModelData("diamond", 0.8F, Map.of(ArmorMaterials.DIAMOND, "diamond_darker")),
+        new ItemModelGenerators.TrimModelData("lapis", 0.9F, Map.of()),
+        new ItemModelGenerators.TrimModelData("amethyst", 1.0F, Map.of())
+    );
     private final BiConsumer<ResourceLocation, Supplier<JsonElement>> output;
 
     public ItemModelGenerators(BiConsumer<ResourceLocation, Supplier<JsonElement>> output) {
@@ -49,9 +71,75 @@ public class ItemModelGenerators {
         }
     }
 
+    private void generateLayeredItem(ResourceLocation modelLocation, ResourceLocation layer0, ResourceLocation layer1) {
+        ModelTemplates.TWO_LAYERED_ITEM.create(modelLocation, TextureMapping.layered(layer0, layer1), this.output);
+    }
+
+    private void generateLayeredItem(ResourceLocation modelLocation, ResourceLocation layer0, ResourceLocation layer1, ResourceLocation layer2) {
+        ModelTemplates.THREE_LAYERED_ITEM.create(modelLocation, TextureMapping.layered(layer0, layer1, layer2), this.output);
+    }
+
+    private ResourceLocation getItemModelForTrimMaterial(ResourceLocation modelLocation, String trimId) {
+        return modelLocation.withSuffix("_" + trimId + "_trim");
+    }
+
+    private JsonObject generateBaseArmorTrimTemplate(ResourceLocation modelLocation, Map<TextureSlot, ResourceLocation> map, ArmorMaterial armorMaterial) {
+        JsonObject jsonObject = ModelTemplates.TWO_LAYERED_ITEM.createBaseTemplate(modelLocation, map);
+        JsonArray jsonArray = new JsonArray();
+
+        for (ItemModelGenerators.TrimModelData trimModelData : GENERATED_TRIM_MODELS) {
+            JsonObject jsonObject2 = new JsonObject();
+            JsonObject jsonObject3 = new JsonObject();
+            jsonObject3.addProperty(TRIM_TYPE_PREDICATE_ID.getPath(), trimModelData.itemModelIndex());
+            jsonObject2.add("predicate", jsonObject3);
+            jsonObject2.addProperty("model", this.getItemModelForTrimMaterial(modelLocation, trimModelData.name(armorMaterial)).toString());
+            jsonArray.add(jsonObject2);
+        }
+
+        jsonObject.add("overrides", jsonArray);
+        return jsonObject;
+    }
+
+    private void generateArmorTrims(ArmorItem armorItem) {
+        ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(armorItem);
+        ResourceLocation resourceLocation2 = TextureMapping.getItemTexture(armorItem);
+        ResourceLocation resourceLocation3 = TextureMapping.getItemTexture(armorItem, "_overlay");
+        if (armorItem.getMaterial() == ArmorMaterials.LEATHER) {
+            ModelTemplates.TWO_LAYERED_ITEM
+                .create(
+                    resourceLocation,
+                    TextureMapping.layered(resourceLocation2, resourceLocation3),
+                    this.output,
+                    (resourceLocationx, map) -> this.generateBaseArmorTrimTemplate(resourceLocationx, map, armorItem.getMaterial())
+                );
+        } else {
+            ModelTemplates.FLAT_ITEM
+                .create(
+                    resourceLocation,
+                    TextureMapping.layer0(resourceLocation2),
+                    this.output,
+                    (resourceLocationx, map) -> this.generateBaseArmorTrimTemplate(resourceLocationx, map, armorItem.getMaterial())
+                );
+        }
+
+        for (ItemModelGenerators.TrimModelData trimModelData : GENERATED_TRIM_MODELS) {
+            String string = trimModelData.name(armorItem.getMaterial());
+            ResourceLocation resourceLocation4 = this.getItemModelForTrimMaterial(resourceLocation, string);
+            String string2 = armorItem.getType().getName() + "_trim_" + string;
+            ResourceLocation resourceLocation5 = new ResourceLocation(string2).withPrefix("trims/items/");
+            if (armorItem.getMaterial() == ArmorMaterials.LEATHER) {
+                this.generateLayeredItem(resourceLocation4, resourceLocation2, resourceLocation3, resourceLocation5);
+            } else {
+                this.generateLayeredItem(resourceLocation4, resourceLocation2, resourceLocation5);
+            }
+        }
+    }
+
     public void run() {
         this.generateFlatItem(Items.ACACIA_BOAT, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.CHERRY_BOAT, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.ACACIA_CHEST_BOAT, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.CHERRY_CHEST_BOAT, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.AMETHYST_SHARD, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.APPLE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.ARMOR_STAND, ModelTemplates.FLAT_ITEM);
@@ -76,10 +164,6 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.BUCKET, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.CARROT_ON_A_STICK, ModelTemplates.FLAT_HANDHELD_ROD_ITEM);
         this.generateFlatItem(Items.WARPED_FUNGUS_ON_A_STICK, ModelTemplates.FLAT_HANDHELD_ROD_ITEM);
-        this.generateFlatItem(Items.CHAINMAIL_BOOTS, ModelTemplates.FLAT_ITEM);
-        this.generateFlatItem(Items.CHAINMAIL_CHESTPLATE, ModelTemplates.FLAT_ITEM);
-        this.generateFlatItem(Items.CHAINMAIL_HELMET, ModelTemplates.FLAT_ITEM);
-        this.generateFlatItem(Items.CHAINMAIL_LEGGINGS, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.CHARCOAL, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.CHEST_MINECART, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.CHICKEN, ModelTemplates.FLAT_ITEM);
@@ -107,12 +191,8 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.DARK_OAK_CHEST_BOAT, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.DIAMOND, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.DIAMOND_AXE, ModelTemplates.FLAT_HANDHELD_ITEM);
-        this.generateFlatItem(Items.DIAMOND_BOOTS, ModelTemplates.FLAT_ITEM);
-        this.generateFlatItem(Items.DIAMOND_CHESTPLATE, ModelTemplates.FLAT_ITEM);
-        this.generateFlatItem(Items.DIAMOND_HELMET, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.DIAMOND_HOE, ModelTemplates.FLAT_HANDHELD_ITEM);
         this.generateFlatItem(Items.DIAMOND_HORSE_ARMOR, ModelTemplates.FLAT_ITEM);
-        this.generateFlatItem(Items.DIAMOND_LEGGINGS, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.DIAMOND_PICKAXE, ModelTemplates.FLAT_HANDHELD_ITEM);
         this.generateFlatItem(Items.DIAMOND_SHOVEL, ModelTemplates.FLAT_HANDHELD_ITEM);
         this.generateFlatItem(Items.DIAMOND_SWORD, ModelTemplates.FLAT_HANDHELD_ITEM);
@@ -143,13 +223,9 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.RAW_GOLD, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.GOLDEN_APPLE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.GOLDEN_AXE, ModelTemplates.FLAT_HANDHELD_ITEM);
-        this.generateFlatItem(Items.GOLDEN_BOOTS, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.GOLDEN_CARROT, ModelTemplates.FLAT_ITEM);
-        this.generateFlatItem(Items.GOLDEN_CHESTPLATE, ModelTemplates.FLAT_ITEM);
-        this.generateFlatItem(Items.GOLDEN_HELMET, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.GOLDEN_HOE, ModelTemplates.FLAT_HANDHELD_ITEM);
         this.generateFlatItem(Items.GOLDEN_HORSE_ARMOR, ModelTemplates.FLAT_ITEM);
-        this.generateFlatItem(Items.GOLDEN_LEGGINGS, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.GOLDEN_PICKAXE, ModelTemplates.FLAT_HANDHELD_ITEM);
         this.generateFlatItem(Items.GOLDEN_SHOVEL, ModelTemplates.FLAT_HANDHELD_ITEM);
         this.generateFlatItem(Items.GOLDEN_SWORD, ModelTemplates.FLAT_HANDHELD_ITEM);
@@ -165,13 +241,9 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.INK_SAC, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.RAW_IRON, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.IRON_AXE, ModelTemplates.FLAT_HANDHELD_ITEM);
-        this.generateFlatItem(Items.IRON_BOOTS, ModelTemplates.FLAT_ITEM);
-        this.generateFlatItem(Items.IRON_CHESTPLATE, ModelTemplates.FLAT_ITEM);
-        this.generateFlatItem(Items.IRON_HELMET, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.IRON_HOE, ModelTemplates.FLAT_HANDHELD_ITEM);
         this.generateFlatItem(Items.IRON_HORSE_ARMOR, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.IRON_INGOT, ModelTemplates.FLAT_ITEM);
-        this.generateFlatItem(Items.IRON_LEGGINGS, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.IRON_NUGGET, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.IRON_PICKAXE, ModelTemplates.FLAT_HANDHELD_ITEM);
         this.generateFlatItem(Items.IRON_SHOVEL, ModelTemplates.FLAT_HANDHELD_ITEM);
@@ -219,12 +291,8 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.NAME_TAG, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.NAUTILUS_SHELL, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.NETHERITE_AXE, ModelTemplates.FLAT_HANDHELD_ITEM);
-        this.generateFlatItem(Items.NETHERITE_BOOTS, ModelTemplates.FLAT_ITEM);
-        this.generateFlatItem(Items.NETHERITE_CHESTPLATE, ModelTemplates.FLAT_ITEM);
-        this.generateFlatItem(Items.NETHERITE_HELMET, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.NETHERITE_HOE, ModelTemplates.FLAT_HANDHELD_ITEM);
         this.generateFlatItem(Items.NETHERITE_INGOT, ModelTemplates.FLAT_ITEM);
-        this.generateFlatItem(Items.NETHERITE_LEGGINGS, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.NETHERITE_PICKAXE, ModelTemplates.FLAT_HANDHELD_ITEM);
         this.generateFlatItem(Items.NETHERITE_SCRAP, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.NETHERITE_SHOVEL, ModelTemplates.FLAT_HANDHELD_ITEM);
@@ -286,7 +354,6 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.TROPICAL_FISH_BUCKET, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.AXOLOTL_BUCKET, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.TADPOLE_BUCKET, ModelTemplates.FLAT_ITEM);
-        this.generateFlatItem(Items.TURTLE_HELMET, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.WATER_BUCKET, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.WHEAT, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.WHITE_DYE, ModelTemplates.FLAT_ITEM);
@@ -298,8 +365,37 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.WRITABLE_BOOK, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.WRITTEN_BOOK, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.YELLOW_DYE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.EYE_ARMOR_TRIM_SMITHING_TEMPLATE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.DEBUG_STICK, Items.STICK, ModelTemplates.FLAT_HANDHELD_ITEM);
         this.generateFlatItem(Items.ENCHANTED_GOLDEN_APPLE, Items.GOLDEN_APPLE, ModelTemplates.FLAT_ITEM);
+
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (item instanceof ArmorItem armorItem) {
+                this.generateArmorTrims(armorItem);
+            }
+        }
+
+        this.generateFlatItem(Items.POTTERY_SHARD_ARCHER, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.POTTERY_SHARD_PRIZE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.POTTERY_SHARD_ARMS_UP, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.POTTERY_SHARD_SKULL, ModelTemplates.FLAT_ITEM);
+    }
+
+    record TrimModelData(String name, float itemModelIndex, Map<ArmorMaterial, String> overrideArmorMaterials) {
+        public String name(ArmorMaterial armorMaterial) {
+            return this.overrideArmorMaterials.getOrDefault(armorMaterial, this.name);
+        }
     }
 }
 

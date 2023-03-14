@@ -32,6 +32,7 @@ public final class OverworldBiomeBuilder {
     public static final float EROSION_INDEX_2_START = -0.375F;
     private static final float EROSION_DEEP_DARK_DRYNESS_THRESHOLD = -0.225F;
     private static final float DEPTH_DEEP_DARK_DRYNESS_THRESHOLD = 0.9F;
+    private final OverworldBiomeBuilder.Modifier modifier;
     private final Climate.Parameter FULL_RANGE = Climate.Parameter.span(-1.0F, 1.0F);
     private final Climate.Parameter[] temperatures = new Climate.Parameter[]{
         Climate.Parameter.span(-1.0F, -0.45F),
@@ -93,8 +94,8 @@ public final class OverworldBiomeBuilder {
     };
     private final ResourceKey<Biome>[][] PLATEAU_BIOMES_VARIANT = new ResourceKey[][]{
         {Biomes.ICE_SPIKES, null, null, null, null},
-        {null, null, Biomes.MEADOW, Biomes.MEADOW, Biomes.OLD_GROWTH_PINE_TAIGA},
-        {null, null, Biomes.FOREST, Biomes.BIRCH_FOREST, null},
+        {Biomes.CHERRY_GROVE, null, Biomes.MEADOW, Biomes.MEADOW, Biomes.OLD_GROWTH_PINE_TAIGA},
+        {Biomes.CHERRY_GROVE, Biomes.CHERRY_GROVE, Biomes.FOREST, Biomes.BIRCH_FOREST, null},
         {null, null, null, null, null},
         {Biomes.ERODED_BADLANDS, Biomes.ERODED_BADLANDS, null, null, null}
     };
@@ -105,6 +106,14 @@ public final class OverworldBiomeBuilder {
         {null, null, null, null, null},
         {null, null, null, null, null}
     };
+
+    public OverworldBiomeBuilder() {
+        this(OverworldBiomeBuilder.Modifier.NONE);
+    }
+
+    public OverworldBiomeBuilder(OverworldBiomeBuilder.Modifier modifier) {
+        this.modifier = modifier;
+    }
 
     public List<Climate.ParameterPoint> spawnTarget() {
         Climate.Parameter parameter = Climate.Parameter.point(0.0F);
@@ -141,13 +150,13 @@ public final class OverworldBiomeBuilder {
         }
     }
 
-    private void addDebugBiomes(Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> consumer) {
+    private void addDebugBiomes(Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> key) {
         HolderLookup.Provider provider = VanillaRegistries.createLookup();
         HolderGetter<DensityFunction> holderGetter = provider.lookupOrThrow(Registries.DENSITY_FUNCTION);
         DensityFunctions.Spline.Coordinate coordinate = new DensityFunctions.Spline.Coordinate(holderGetter.getOrThrow(NoiseRouterData.CONTINENTS));
         DensityFunctions.Spline.Coordinate coordinate2 = new DensityFunctions.Spline.Coordinate(holderGetter.getOrThrow(NoiseRouterData.EROSION));
         DensityFunctions.Spline.Coordinate coordinate3 = new DensityFunctions.Spline.Coordinate(holderGetter.getOrThrow(NoiseRouterData.RIDGES_FOLDED));
-        consumer.accept(
+        key.accept(
             Pair.of(
                 Climate.parameters(this.FULL_RANGE, this.FULL_RANGE, this.FULL_RANGE, this.FULL_RANGE, Climate.Parameter.point(0.0F), this.FULL_RANGE, 0.01F),
                 Biomes.PLAINS
@@ -159,7 +168,7 @@ public final class OverworldBiomeBuilder {
             ResourceKey<Biome> resourceKey = Biomes.DESERT;
 
             for (float f : multipoint.locations()) {
-                consumer.accept(
+                key.accept(
                     Pair.of(
                         Climate.parameters(
                             this.FULL_RANGE, this.FULL_RANGE, this.FULL_RANGE, Climate.Parameter.point(f), Climate.Parameter.point(0.0F), this.FULL_RANGE, 0.0F
@@ -173,7 +182,7 @@ public final class OverworldBiomeBuilder {
 
         if (TerrainProvider.overworldOffset(coordinate, coordinate2, coordinate3, false) instanceof CubicSpline.Multipoint<?, ?> multipoint2) {
             for (float g : multipoint2.locations()) {
-                consumer.accept(
+                key.accept(
                     Pair.of(
                         Climate.parameters(
                             this.FULL_RANGE, this.FULL_RANGE, Climate.Parameter.point(g), this.FULL_RANGE, Climate.Parameter.point(0.0F), this.FULL_RANGE, 0.0F
@@ -893,12 +902,10 @@ public final class OverworldBiomeBuilder {
     }
 
     private ResourceKey<Biome> pickPlateauBiome(int temperature, int humidity, Climate.Parameter param) {
-        if (param.max() < 0L) {
-            return this.PLATEAU_BIOMES[temperature][humidity];
-        }
-
         ResourceKey<Biome> resourceKey = this.PLATEAU_BIOMES_VARIANT[temperature][humidity];
-        return resourceKey == null ? this.PLATEAU_BIOMES[temperature][humidity] : resourceKey;
+        return param.max() >= 0L && resourceKey != null && (resourceKey != Biomes.CHERRY_GROVE || this.modifier == OverworldBiomeBuilder.Modifier.UPDATE_1_20)
+            ? resourceKey
+            : this.PLATEAU_BIOMES[temperature][humidity];
     }
 
     private ResourceKey<Biome> pickPeakBiome(int temperature, int humidity, Climate.Parameter param) {
@@ -951,15 +958,15 @@ public final class OverworldBiomeBuilder {
 
     private void addBottomBiome(
         Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> consumer,
-        Climate.Parameter parameter,
-        Climate.Parameter parameter2,
-        Climate.Parameter parameter3,
-        Climate.Parameter parameter4,
-        Climate.Parameter parameter5,
-        float f,
-        ResourceKey<Biome> resourceKey
+        Climate.Parameter temerature,
+        Climate.Parameter humidity,
+        Climate.Parameter continentalness,
+        Climate.Parameter erosion,
+        Climate.Parameter depth,
+        float weirdness,
+        ResourceKey<Biome> key
     ) {
-        consumer.accept(Pair.of(Climate.parameters(parameter, parameter2, parameter3, parameter4, Climate.Parameter.point(1.1F), parameter5, f), resourceKey));
+        consumer.accept(Pair.of(Climate.parameters(temerature, humidity, continentalness, erosion, Climate.Parameter.point(1.1F), depth, weirdness), key));
     }
 
     public static boolean isDeepDarkRegion(DensityFunction densityFunction, DensityFunction densityFunction2, DensityFunction.FunctionContext functionContext) {
@@ -1061,6 +1068,11 @@ public final class OverworldBiomeBuilder {
     @VisibleForDebug
     public Climate.Parameter[] getWeirdnessThresholds() {
         return new Climate.Parameter[]{Climate.Parameter.span(-2.0F, 0.0F), Climate.Parameter.span(0.0F, 2.0F)};
+    }
+
+    public enum Modifier {
+        NONE,
+        UPDATE_1_20;
     }
 }
 

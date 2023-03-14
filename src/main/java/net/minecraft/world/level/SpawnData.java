@@ -57,13 +57,15 @@ public record SpawnData(CompoundTag entityToSpawn, Optional<SpawnData.CustomSpaw
                     InclusiveRange.INT
                         .optionalFieldOf("sky_light_limit", LIGHT_RANGE)
                         .flatXmap(SpawnData.CustomSpawnRules::checkLightBoundaries, SpawnData.CustomSpawnRules::checkLightBoundaries)
-                        .forGetter(rules -> rules.skyLightLimit)
+                        .forGetter(customSpawnRules -> customSpawnRules.skyLightLimit)
                 )
                 .apply(instance, SpawnData.CustomSpawnRules::new)
         );
 
         private static DataResult<InclusiveRange<Integer>> checkLightBoundaries(InclusiveRange<Integer> lightValues) {
-            return !LIGHT_RANGE.contains(lightValues) ? DataResult.error("Light values must be withing range " + LIGHT_RANGE) : DataResult.success(lightValues);
+            return !LIGHT_RANGE.contains(lightValues)
+                ? DataResult.error(() -> "Light values must be withing range " + LIGHT_RANGE)
+                : DataResult.success(lightValues);
         }
     }
 }

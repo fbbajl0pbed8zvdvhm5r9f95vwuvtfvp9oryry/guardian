@@ -78,7 +78,7 @@ public class FallingDustParticle extends TextureSheetParticle {
                 return null;
             }
 
-            BlockPos blockPos = new BlockPos(x, y, z);
+            BlockPos blockPos = BlockPos.containing(x, y, z);
             int i = Minecraft.getInstance().getBlockColors().getColor(blockState, level, blockPos);
             if (blockState.getBlock() instanceof FallingBlock) {
                 i = ((FallingBlock)blockState.getBlock()).getDustColor(blockState, level, blockPos);

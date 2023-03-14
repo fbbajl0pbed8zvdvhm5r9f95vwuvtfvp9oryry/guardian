@@ -5,6 +5,7 @@ import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.Util;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
@@ -98,17 +99,14 @@ public class FireworkStarRecipe extends CustomRecipe {
         return bl && bl2;
     }
 
-    /**
-     * Returns an Item that is the result of this recipe
-     */
-    public ItemStack assemble(CraftingContainer inv) {
+    public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
         ItemStack itemStack = new ItemStack(Items.FIREWORK_STAR);
         CompoundTag compoundTag = itemStack.getOrCreateTagElement("Explosion");
         FireworkRocketItem.Shape shape = FireworkRocketItem.Shape.SMALL_BALL;
         List<Integer> list = Lists.newArrayList();
 
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack itemStack2 = inv.getItem(i);
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack itemStack2 = container.getItem(i);
             if (!itemStack2.isEmpty()) {
                 if (SHAPE_INGREDIENT.test(itemStack2)) {
                     shape = SHAPE_BY_ITEM.get(itemStack2.getItem());
@@ -135,11 +133,8 @@ public class FireworkStarRecipe extends CustomRecipe {
         return width * height >= 2;
     }
 
-    /**
-     * Get the result of this recipe, usually for display purposes (e.g. recipe book). If your recipe has more than one possible result (e.g. it's dynamic and depends on its inputs), then return an empty stack.
-     */
     @Override
-    public ItemStack getResultItem() {
+    public ItemStack getResultItem(RegistryAccess registryAccess) {
         return new ItemStack(Items.FIREWORK_STAR);
     }
 

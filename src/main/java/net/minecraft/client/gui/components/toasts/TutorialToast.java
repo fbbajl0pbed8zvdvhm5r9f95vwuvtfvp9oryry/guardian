@@ -38,9 +38,8 @@ public class TutorialToast implements Toast {
     @Override
     public Toast.Visibility render(PoseStack poseStack, ToastComponent toastComponent, long timeSinceLastVisible) {
         RenderSystem.setShaderTexture(0, TEXTURE);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        toastComponent.blit(poseStack, 0, 0, 0, 96, this.width(), this.height());
-        this.icon.render(poseStack, toastComponent, 6, 6);
+        GuiComponent.blit(poseStack, 0, 0, 0, 96, this.width(), this.height());
+        this.icon.render(poseStack, 6, 6);
         if (this.message == null) {
             toastComponent.getMinecraft().font.draw(poseStack, this.title, 30.0F, 12.0F, -11534256);
         } else {
@@ -92,10 +91,9 @@ public class TutorialToast implements Toast {
             this.y = y;
         }
 
-        public void render(PoseStack poseStack, GuiComponent guiComponent, int x, int y) {
+        public void render(PoseStack poseStack, int x, int y) {
             RenderSystem.enableBlend();
-            guiComponent.blit(poseStack, x, y, 176 + this.x * 20, this.y * 20, 20, 20);
-            RenderSystem.enableBlend();
+            GuiComponent.blit(poseStack, x, y, 176 + this.x * 20, this.y * 20, 20, 20);
         }
     }
 }

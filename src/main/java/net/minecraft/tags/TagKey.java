@@ -16,30 +16,30 @@ public record TagKey<T>(ResourceKey<? extends Registry<T>> registry, ResourceLoc
     public TagKey {
     }
 
-    public static <T> Codec<TagKey<T>> codec(ResourceKey<? extends Registry<T>> resourceKey) {
-        return ResourceLocation.CODEC.xmap(resourceLocation -> create(resourceKey, resourceLocation), TagKey::location);
+    public static <T> Codec<TagKey<T>> codec(ResourceKey<? extends Registry<T>> registry) {
+        return ResourceLocation.CODEC.xmap(resourceLocation -> create(registry, resourceLocation), TagKey::location);
     }
 
-    public static <T> Codec<TagKey<T>> hashedCodec(ResourceKey<? extends Registry<T>> resourceKey) {
+    public static <T> Codec<TagKey<T>> hashedCodec(ResourceKey<? extends Registry<T>> registry) {
         return Codec.STRING
             .comapFlatMap(
                 string -> string.startsWith("#")
-                    ? ResourceLocation.read(string.substring(1)).map(resourceLocation -> create(resourceKey, resourceLocation))
-                    : DataResult.error("Not a tag id"),
+                    ? ResourceLocation.read(string.substring(1)).map(resourceLocation -> create(registry, resourceLocation))
+                    : DataResult.error(() -> "Not a tag id"),
                 tagKey -> "#" + tagKey.location
             );
     }
 
-    public static <T> TagKey<T> create(ResourceKey<? extends Registry<T>> resourceKey, ResourceLocation resourceLocation) {
-        return (TagKey<T>)VALUES.intern(new TagKey<>(resourceKey, resourceLocation));
+    public static <T> TagKey<T> create(ResourceKey<? extends Registry<T>> registry, ResourceLocation location) {
+        return (TagKey<T>)VALUES.intern(new TagKey<>(registry, location));
     }
 
-    public boolean isFor(ResourceKey<? extends Registry<?>> resourceKey) {
-        return this.registry == resourceKey;
+    public boolean isFor(ResourceKey<? extends Registry<?>> registry) {
+        return this.registry == registry;
     }
 
-    public <E> Optional<TagKey<E>> cast(ResourceKey<? extends Registry<E>> resourceKey) {
-        return this.isFor(resourceKey) ? Optional.of((TagKey<E>)this) : Optional.empty();
+    public <E> Optional<TagKey<E>> cast(ResourceKey<? extends Registry<E>> registry) {
+        return this.isFor(registry) ? Optional.of((TagKey<E>)this) : Optional.empty();
     }
 
     @Override

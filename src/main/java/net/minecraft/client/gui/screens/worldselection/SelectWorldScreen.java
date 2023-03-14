@@ -86,7 +86,7 @@ public class SelectWorldScreen extends Screen {
                 .bounds(this.width / 2 + 82, this.height - 28, 72, 20)
                 .build()
         );
-        this.updateButtonStatus(false);
+        this.updateButtonStatus(false, false);
         this.setInitialFocus(this.searchBox);
     }
 
@@ -113,11 +113,11 @@ public class SelectWorldScreen extends Screen {
         super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
-    public void updateButtonStatus(boolean active) {
-        this.selectButton.active = active;
-        this.deleteButton.active = active;
-        this.renameButton.active = active;
-        this.copyButton.active = active;
+    public void updateButtonStatus(boolean buttonsActive, boolean deleteButtonActive) {
+        this.selectButton.active = buttonsActive;
+        this.renameButton.active = buttonsActive;
+        this.copyButton.active = buttonsActive;
+        this.deleteButton.active = deleteButtonActive;
     }
 
     @Override

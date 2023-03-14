@@ -198,7 +198,7 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
         } else {
             Optional<LongStream> optional = packedData.storage();
             if (optional.isEmpty()) {
-                return DataResult.error("Missing values for non-zero storage");
+                return DataResult.error(() -> "Missing values for non-zero storage");
             }
 
             long[] ls = optional.get().toArray();
@@ -215,7 +215,7 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
                     bitStorage = new SimpleBitStorage(configuration.bits(), i, ls);
                 }
             } catch (SimpleBitStorage.InitializationException initializationException) {
-                return DataResult.error("Failed to read PalettedContainer: " + initializationException.getMessage());
+                return DataResult.error(() -> "Failed to read PalettedContainer: " + initializationException.getMessage());
             }
         }
 
@@ -231,7 +231,7 @@ public class PalettedContainer<T> implements PaletteResize<T>, PalettedContainer
             int i = strategy.size();
             int[] is = new int[i];
             this.data.storage.unpack(is);
-            swapPalette(is, key -> hashMapPalette.idFor(this.data.palette.valueFor(key)));
+            swapPalette(is, ix -> hashMapPalette.idFor(this.data.palette.valueFor(ix)));
             int j = strategy.calculateBitsForSerialization(idMap, hashMapPalette.getSize());
             Optional<LongStream> optional;
             if (j != 0) {

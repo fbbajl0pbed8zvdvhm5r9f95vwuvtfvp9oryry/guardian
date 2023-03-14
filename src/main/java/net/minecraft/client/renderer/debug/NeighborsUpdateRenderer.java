@@ -34,13 +34,13 @@ public class NeighborsUpdateRenderer implements DebugRenderer.SimpleDebugRendere
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
         long l = this.minecraft.level.getGameTime();
         int i = 200;
         double d = 0.0025;
         Set<BlockPos> set = Sets.newHashSet();
         Map<BlockPos, Integer> map = Maps.newHashMap();
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
+        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.lines());
         Iterator<Entry<Long, Map<BlockPos, Integer>>> iterator = this.lastUpdate.entrySet().iterator();
 
         while (iterator.hasNext()) {
@@ -72,7 +72,7 @@ public class NeighborsUpdateRenderer implements DebugRenderer.SimpleDebugRendere
         for (Entry<BlockPos, Integer> entry3 : map.entrySet()) {
             BlockPos blockPos2 = entry3.getKey();
             Integer integer2 = entry3.getValue();
-            DebugRenderer.renderFloatingText(String.valueOf(integer2), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ(), -1);
+            DebugRenderer.renderFloatingText(poseStack, buffer, String.valueOf(integer2), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ(), -1);
         }
     }
 }

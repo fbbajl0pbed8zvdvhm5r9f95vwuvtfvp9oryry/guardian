@@ -46,7 +46,7 @@ public class FogRenderer {
         Entity entity = activeRenderInfo.getEntity();
         if (fogType == FogType.WATER) {
             long l = Util.getMillis();
-            int i = level.getBiome(new BlockPos(activeRenderInfo.getPosition())).value().getWaterFogColor();
+            int i = level.getBiome(BlockPos.containing(activeRenderInfo.getPosition())).value().getWaterFogColor();
             if (biomeChangedTime < 0L) {
                 targetBiomeFog = i;
                 previousBiomeFog = i;
@@ -279,7 +279,7 @@ public class FogRenderer {
 
         @Override
         public void setupFog(FogRenderer.FogData fogData, LivingEntity entity, MobEffectInstance effectInstance, float f, float g) {
-            float h = Mth.lerp(Math.min(1.0F, effectInstance.getDuration() / 20.0F), f, 5.0F);
+            float h = effectInstance.isInfiniteDuration() ? 5.0F : Mth.lerp(Math.min(1.0F, effectInstance.getDuration() / 20.0F), f, 5.0F);
             if (fogData.mode == FogRenderer.FogMode.FOG_SKY) {
                 fogData.start = 0.0F;
                 fogData.end = h * 0.8F;
@@ -343,7 +343,7 @@ public class FogRenderer {
         default float getModifiedVoidDarkness(LivingEntity entity, MobEffectInstance effectInstance, float f, float g) {
             MobEffectInstance mobEffectInstance = entity.getEffect(this.getMobEffect());
             if (mobEffectInstance != null) {
-                if (mobEffectInstance.getDuration() < 20) {
+                if (mobEffectInstance.endsWithin(19)) {
                     f = 1.0F - mobEffectInstance.getDuration() / 20.0F;
                 } else {
                     f = 0.0F;

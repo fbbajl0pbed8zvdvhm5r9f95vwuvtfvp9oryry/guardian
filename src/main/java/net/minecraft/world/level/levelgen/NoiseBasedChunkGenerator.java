@@ -154,8 +154,8 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         NoiseSettings noiseSettings = this.settings.value().noiseSettings().clampToHeightAccessor(level);
         int i = noiseSettings.getCellHeight();
         int j = noiseSettings.minY();
-        int k = Mth.intFloorDiv(j, i);
-        int l = Mth.intFloorDiv(noiseSettings.height(), i);
+        int k = Mth.floorDiv(j, i);
+        int l = Mth.floorDiv(noiseSettings.height(), i);
         if (l <= 0) {
             return OptionalInt.empty();
         }
@@ -297,8 +297,8 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
     ) {
         NoiseSettings noiseSettings = this.settings.value().noiseSettings().clampToHeightAccessor(chunk.getHeightAccessorForGeneration());
         int i = noiseSettings.minY();
-        int j = Mth.intFloorDiv(i, noiseSettings.getCellHeight());
-        int k = Mth.intFloorDiv(noiseSettings.height(), noiseSettings.getCellHeight());
+        int j = Mth.floorDiv(i, noiseSettings.getCellHeight());
+        int k = Mth.floorDiv(noiseSettings.height(), noiseSettings.getCellHeight());
         if (k <= 0) {
             return CompletableFuture.completedFuture(chunk);
         }

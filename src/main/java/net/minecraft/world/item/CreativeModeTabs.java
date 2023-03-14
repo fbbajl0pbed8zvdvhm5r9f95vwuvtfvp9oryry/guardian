@@ -1,17 +1,25 @@
 package net.minecraft.world.item;
 
 import com.mojang.datafixers.util.Pair;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.InstrumentTags;
+import net.minecraft.tags.PaintingVariantTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.decoration.Painting;
+import net.minecraft.world.entity.decoration.PaintingVariant;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
@@ -29,348 +37,361 @@ public class CreativeModeTabs {
     private static final CreativeModeTab BUILDING_BLOCKS = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
         .title(Component.translatable("itemGroup.buildingBlocks"))
         .icon(() -> new ItemStack(Blocks.BRICKS))
-        .displayItems((enabledFeatures, output, displayOperatorCreativeTab) -> {
-            output.accept(Items.OAK_LOG);
-            output.accept(Items.OAK_WOOD);
-            output.accept(Items.STRIPPED_OAK_LOG);
-            output.accept(Items.STRIPPED_OAK_WOOD);
-            output.accept(Items.OAK_PLANKS);
-            output.accept(Items.OAK_STAIRS);
-            output.accept(Items.OAK_SLAB);
-            output.accept(Items.OAK_FENCE);
-            output.accept(Items.OAK_FENCE_GATE);
-            output.accept(Items.OAK_DOOR);
-            output.accept(Items.OAK_TRAPDOOR);
-            output.accept(Items.OAK_PRESSURE_PLATE);
-            output.accept(Items.OAK_BUTTON);
-            output.accept(Items.SPRUCE_LOG);
-            output.accept(Items.SPRUCE_WOOD);
-            output.accept(Items.STRIPPED_SPRUCE_LOG);
-            output.accept(Items.STRIPPED_SPRUCE_WOOD);
-            output.accept(Items.SPRUCE_PLANKS);
-            output.accept(Items.SPRUCE_STAIRS);
-            output.accept(Items.SPRUCE_SLAB);
-            output.accept(Items.SPRUCE_FENCE);
-            output.accept(Items.SPRUCE_FENCE_GATE);
-            output.accept(Items.SPRUCE_DOOR);
-            output.accept(Items.SPRUCE_TRAPDOOR);
-            output.accept(Items.SPRUCE_PRESSURE_PLATE);
-            output.accept(Items.SPRUCE_BUTTON);
-            output.accept(Items.BIRCH_LOG);
-            output.accept(Items.BIRCH_WOOD);
-            output.accept(Items.STRIPPED_BIRCH_LOG);
-            output.accept(Items.STRIPPED_BIRCH_WOOD);
-            output.accept(Items.BIRCH_PLANKS);
-            output.accept(Items.BIRCH_STAIRS);
-            output.accept(Items.BIRCH_SLAB);
-            output.accept(Items.BIRCH_FENCE);
-            output.accept(Items.BIRCH_FENCE_GATE);
-            output.accept(Items.BIRCH_DOOR);
-            output.accept(Items.BIRCH_TRAPDOOR);
-            output.accept(Items.BIRCH_PRESSURE_PLATE);
-            output.accept(Items.BIRCH_BUTTON);
-            output.accept(Items.JUNGLE_LOG);
-            output.accept(Items.JUNGLE_WOOD);
-            output.accept(Items.STRIPPED_JUNGLE_LOG);
-            output.accept(Items.STRIPPED_JUNGLE_WOOD);
-            output.accept(Items.JUNGLE_PLANKS);
-            output.accept(Items.JUNGLE_STAIRS);
-            output.accept(Items.JUNGLE_SLAB);
-            output.accept(Items.JUNGLE_FENCE);
-            output.accept(Items.JUNGLE_FENCE_GATE);
-            output.accept(Items.JUNGLE_DOOR);
-            output.accept(Items.JUNGLE_TRAPDOOR);
-            output.accept(Items.JUNGLE_PRESSURE_PLATE);
-            output.accept(Items.JUNGLE_BUTTON);
-            output.accept(Items.ACACIA_LOG);
-            output.accept(Items.ACACIA_WOOD);
-            output.accept(Items.STRIPPED_ACACIA_LOG);
-            output.accept(Items.STRIPPED_ACACIA_WOOD);
-            output.accept(Items.ACACIA_PLANKS);
-            output.accept(Items.ACACIA_STAIRS);
-            output.accept(Items.ACACIA_SLAB);
-            output.accept(Items.ACACIA_FENCE);
-            output.accept(Items.ACACIA_FENCE_GATE);
-            output.accept(Items.ACACIA_DOOR);
-            output.accept(Items.ACACIA_TRAPDOOR);
-            output.accept(Items.ACACIA_PRESSURE_PLATE);
-            output.accept(Items.ACACIA_BUTTON);
-            output.accept(Items.DARK_OAK_LOG);
-            output.accept(Items.DARK_OAK_WOOD);
-            output.accept(Items.STRIPPED_DARK_OAK_LOG);
-            output.accept(Items.STRIPPED_DARK_OAK_WOOD);
-            output.accept(Items.DARK_OAK_PLANKS);
-            output.accept(Items.DARK_OAK_STAIRS);
-            output.accept(Items.DARK_OAK_SLAB);
-            output.accept(Items.DARK_OAK_FENCE);
-            output.accept(Items.DARK_OAK_FENCE_GATE);
-            output.accept(Items.DARK_OAK_DOOR);
-            output.accept(Items.DARK_OAK_TRAPDOOR);
-            output.accept(Items.DARK_OAK_PRESSURE_PLATE);
-            output.accept(Items.DARK_OAK_BUTTON);
-            output.accept(Items.MANGROVE_LOG);
-            output.accept(Items.MANGROVE_WOOD);
-            output.accept(Items.STRIPPED_MANGROVE_LOG);
-            output.accept(Items.STRIPPED_MANGROVE_WOOD);
-            output.accept(Items.MANGROVE_PLANKS);
-            output.accept(Items.MANGROVE_STAIRS);
-            output.accept(Items.MANGROVE_SLAB);
-            output.accept(Items.MANGROVE_FENCE);
-            output.accept(Items.MANGROVE_FENCE_GATE);
-            output.accept(Items.MANGROVE_DOOR);
-            output.accept(Items.MANGROVE_TRAPDOOR);
-            output.accept(Items.MANGROVE_PRESSURE_PLATE);
-            output.accept(Items.MANGROVE_BUTTON);
-            output.accept(Items.BAMBOO_BLOCK);
-            output.accept(Items.STRIPPED_BAMBOO_BLOCK);
-            output.accept(Items.BAMBOO_PLANKS);
-            output.accept(Items.BAMBOO_MOSAIC);
-            output.accept(Items.BAMBOO_STAIRS);
-            output.accept(Items.BAMBOO_MOSAIC_STAIRS);
-            output.accept(Items.BAMBOO_SLAB);
-            output.accept(Items.BAMBOO_MOSAIC_SLAB);
-            output.accept(Items.BAMBOO_FENCE);
-            output.accept(Items.BAMBOO_FENCE_GATE);
-            output.accept(Items.BAMBOO_DOOR);
-            output.accept(Items.BAMBOO_TRAPDOOR);
-            output.accept(Items.BAMBOO_PRESSURE_PLATE);
-            output.accept(Items.BAMBOO_BUTTON);
-            output.accept(Items.CRIMSON_STEM);
-            output.accept(Items.CRIMSON_HYPHAE);
-            output.accept(Items.STRIPPED_CRIMSON_STEM);
-            output.accept(Items.STRIPPED_CRIMSON_HYPHAE);
-            output.accept(Items.CRIMSON_PLANKS);
-            output.accept(Items.CRIMSON_STAIRS);
-            output.accept(Items.CRIMSON_SLAB);
-            output.accept(Items.CRIMSON_FENCE);
-            output.accept(Items.CRIMSON_FENCE_GATE);
-            output.accept(Items.CRIMSON_DOOR);
-            output.accept(Items.CRIMSON_TRAPDOOR);
-            output.accept(Items.CRIMSON_PRESSURE_PLATE);
-            output.accept(Items.CRIMSON_BUTTON);
-            output.accept(Items.WARPED_STEM);
-            output.accept(Items.WARPED_HYPHAE);
-            output.accept(Items.STRIPPED_WARPED_STEM);
-            output.accept(Items.STRIPPED_WARPED_HYPHAE);
-            output.accept(Items.WARPED_PLANKS);
-            output.accept(Items.WARPED_STAIRS);
-            output.accept(Items.WARPED_SLAB);
-            output.accept(Items.WARPED_FENCE);
-            output.accept(Items.WARPED_FENCE_GATE);
-            output.accept(Items.WARPED_DOOR);
-            output.accept(Items.WARPED_TRAPDOOR);
-            output.accept(Items.WARPED_PRESSURE_PLATE);
-            output.accept(Items.WARPED_BUTTON);
-            output.accept(Items.STONE);
-            output.accept(Items.STONE_STAIRS);
-            output.accept(Items.STONE_SLAB);
-            output.accept(Items.STONE_PRESSURE_PLATE);
-            output.accept(Items.STONE_BUTTON);
-            output.accept(Items.COBBLESTONE);
-            output.accept(Items.COBBLESTONE_STAIRS);
-            output.accept(Items.COBBLESTONE_SLAB);
-            output.accept(Items.COBBLESTONE_WALL);
-            output.accept(Items.MOSSY_COBBLESTONE);
-            output.accept(Items.MOSSY_COBBLESTONE_STAIRS);
-            output.accept(Items.MOSSY_COBBLESTONE_SLAB);
-            output.accept(Items.MOSSY_COBBLESTONE_WALL);
-            output.accept(Items.SMOOTH_STONE);
-            output.accept(Items.SMOOTH_STONE_SLAB);
-            output.accept(Items.STONE_BRICKS);
-            output.accept(Items.CRACKED_STONE_BRICKS);
-            output.accept(Items.STONE_BRICK_STAIRS);
-            output.accept(Items.STONE_BRICK_SLAB);
-            output.accept(Items.STONE_BRICK_WALL);
-            output.accept(Items.CHISELED_STONE_BRICKS);
-            output.accept(Items.MOSSY_STONE_BRICKS);
-            output.accept(Items.MOSSY_STONE_BRICK_STAIRS);
-            output.accept(Items.MOSSY_STONE_BRICK_SLAB);
-            output.accept(Items.MOSSY_STONE_BRICK_WALL);
-            output.accept(Items.GRANITE);
-            output.accept(Items.GRANITE_STAIRS);
-            output.accept(Items.GRANITE_SLAB);
-            output.accept(Items.GRANITE_WALL);
-            output.accept(Items.POLISHED_GRANITE);
-            output.accept(Items.POLISHED_GRANITE_STAIRS);
-            output.accept(Items.POLISHED_GRANITE_SLAB);
-            output.accept(Items.DIORITE);
-            output.accept(Items.DIORITE_STAIRS);
-            output.accept(Items.DIORITE_SLAB);
-            output.accept(Items.DIORITE_WALL);
-            output.accept(Items.POLISHED_DIORITE);
-            output.accept(Items.POLISHED_DIORITE_STAIRS);
-            output.accept(Items.POLISHED_DIORITE_SLAB);
-            output.accept(Items.ANDESITE);
-            output.accept(Items.ANDESITE_STAIRS);
-            output.accept(Items.ANDESITE_SLAB);
-            output.accept(Items.ANDESITE_WALL);
-            output.accept(Items.POLISHED_ANDESITE);
-            output.accept(Items.POLISHED_ANDESITE_STAIRS);
-            output.accept(Items.POLISHED_ANDESITE_SLAB);
-            output.accept(Items.DEEPSLATE);
-            output.accept(Items.COBBLED_DEEPSLATE);
-            output.accept(Items.COBBLED_DEEPSLATE_STAIRS);
-            output.accept(Items.COBBLED_DEEPSLATE_SLAB);
-            output.accept(Items.COBBLED_DEEPSLATE_WALL);
-            output.accept(Items.CHISELED_DEEPSLATE);
-            output.accept(Items.POLISHED_DEEPSLATE);
-            output.accept(Items.POLISHED_DEEPSLATE_STAIRS);
-            output.accept(Items.POLISHED_DEEPSLATE_SLAB);
-            output.accept(Items.POLISHED_DEEPSLATE_WALL);
-            output.accept(Items.DEEPSLATE_BRICKS);
-            output.accept(Items.CRACKED_DEEPSLATE_BRICKS);
-            output.accept(Items.DEEPSLATE_BRICK_STAIRS);
-            output.accept(Items.DEEPSLATE_BRICK_SLAB);
-            output.accept(Items.DEEPSLATE_BRICK_WALL);
-            output.accept(Items.DEEPSLATE_TILES);
-            output.accept(Items.CRACKED_DEEPSLATE_TILES);
-            output.accept(Items.DEEPSLATE_TILE_STAIRS);
-            output.accept(Items.DEEPSLATE_TILE_SLAB);
-            output.accept(Items.DEEPSLATE_TILE_WALL);
-            output.accept(Items.REINFORCED_DEEPSLATE);
-            output.accept(Items.BRICKS);
-            output.accept(Items.BRICK_STAIRS);
-            output.accept(Items.BRICK_SLAB);
-            output.accept(Items.BRICK_WALL);
-            output.accept(Items.PACKED_MUD);
-            output.accept(Items.MUD_BRICKS);
-            output.accept(Items.MUD_BRICK_STAIRS);
-            output.accept(Items.MUD_BRICK_SLAB);
-            output.accept(Items.MUD_BRICK_WALL);
-            output.accept(Items.SANDSTONE);
-            output.accept(Items.SANDSTONE_STAIRS);
-            output.accept(Items.SANDSTONE_SLAB);
-            output.accept(Items.SANDSTONE_WALL);
-            output.accept(Items.CHISELED_SANDSTONE);
-            output.accept(Items.SMOOTH_SANDSTONE);
-            output.accept(Items.SMOOTH_SANDSTONE_STAIRS);
-            output.accept(Items.SMOOTH_SANDSTONE_SLAB);
-            output.accept(Items.CUT_SANDSTONE);
-            output.accept(Items.CUT_STANDSTONE_SLAB);
-            output.accept(Items.RED_SANDSTONE);
-            output.accept(Items.RED_SANDSTONE_STAIRS);
-            output.accept(Items.RED_SANDSTONE_SLAB);
-            output.accept(Items.RED_SANDSTONE_WALL);
-            output.accept(Items.CHISELED_RED_SANDSTONE);
-            output.accept(Items.SMOOTH_RED_SANDSTONE);
-            output.accept(Items.SMOOTH_RED_SANDSTONE_STAIRS);
-            output.accept(Items.SMOOTH_RED_SANDSTONE_SLAB);
-            output.accept(Items.CUT_RED_SANDSTONE);
-            output.accept(Items.CUT_RED_SANDSTONE_SLAB);
-            output.accept(Items.SEA_LANTERN);
-            output.accept(Items.PRISMARINE);
-            output.accept(Items.PRISMARINE_STAIRS);
-            output.accept(Items.PRISMARINE_SLAB);
-            output.accept(Items.PRISMARINE_WALL);
-            output.accept(Items.PRISMARINE_BRICKS);
-            output.accept(Items.PRISMARINE_BRICK_STAIRS);
-            output.accept(Items.PRISMARINE_BRICK_SLAB);
-            output.accept(Items.DARK_PRISMARINE);
-            output.accept(Items.DARK_PRISMARINE_STAIRS);
-            output.accept(Items.DARK_PRISMARINE_SLAB);
-            output.accept(Items.NETHERRACK);
-            output.accept(Items.NETHER_BRICKS);
-            output.accept(Items.CRACKED_NETHER_BRICKS);
-            output.accept(Items.NETHER_BRICK_STAIRS);
-            output.accept(Items.NETHER_BRICK_SLAB);
-            output.accept(Items.NETHER_BRICK_WALL);
-            output.accept(Items.NETHER_BRICK_FENCE);
-            output.accept(Items.CHISELED_NETHER_BRICKS);
-            output.accept(Items.RED_NETHER_BRICKS);
-            output.accept(Items.RED_NETHER_BRICK_STAIRS);
-            output.accept(Items.RED_NETHER_BRICK_SLAB);
-            output.accept(Items.RED_NETHER_BRICK_WALL);
-            output.accept(Items.BASALT);
-            output.accept(Items.SMOOTH_BASALT);
-            output.accept(Items.POLISHED_BASALT);
-            output.accept(Items.BLACKSTONE);
-            output.accept(Items.GILDED_BLACKSTONE);
-            output.accept(Items.BLACKSTONE_STAIRS);
-            output.accept(Items.BLACKSTONE_SLAB);
-            output.accept(Items.BLACKSTONE_WALL);
-            output.accept(Items.CHISELED_POLISHED_BLACKSTONE);
-            output.accept(Items.POLISHED_BLACKSTONE);
-            output.accept(Items.POLISHED_BLACKSTONE_STAIRS);
-            output.accept(Items.POLISHED_BLACKSTONE_SLAB);
-            output.accept(Items.POLISHED_BLACKSTONE_WALL);
-            output.accept(Items.POLISHED_BLACKSTONE_PRESSURE_PLATE);
-            output.accept(Items.POLISHED_BLACKSTONE_BUTTON);
-            output.accept(Items.POLISHED_BLACKSTONE_BRICKS);
-            output.accept(Items.CRACKED_POLISHED_BLACKSTONE_BRICKS);
-            output.accept(Items.POLISHED_BLACKSTONE_BRICK_STAIRS);
-            output.accept(Items.POLISHED_BLACKSTONE_BRICK_SLAB);
-            output.accept(Items.POLISHED_BLACKSTONE_BRICK_WALL);
-            output.accept(Items.END_STONE);
-            output.accept(Items.END_STONE_BRICKS);
-            output.accept(Items.END_STONE_BRICK_STAIRS);
-            output.accept(Items.END_STONE_BRICK_SLAB);
-            output.accept(Items.END_STONE_BRICK_WALL);
-            output.accept(Items.PURPUR_BLOCK);
-            output.accept(Items.PURPUR_PILLAR);
-            output.accept(Items.PURPUR_STAIRS);
-            output.accept(Items.PURPUR_SLAB);
-            output.accept(Items.COAL_BLOCK);
-            output.accept(Items.IRON_BLOCK);
-            output.accept(Items.IRON_BARS);
-            output.accept(Items.IRON_DOOR);
-            output.accept(Items.IRON_TRAPDOOR);
-            output.accept(Items.HEAVY_WEIGHTED_PRESSURE_PLATE);
-            output.accept(Items.CHAIN);
-            output.accept(Items.GOLD_BLOCK);
-            output.accept(Items.LIGHT_WEIGHTED_PRESSURE_PLATE);
-            output.accept(Items.REDSTONE_BLOCK);
-            output.accept(Items.EMERALD_BLOCK);
-            output.accept(Items.LAPIS_BLOCK);
-            output.accept(Items.DIAMOND_BLOCK);
-            output.accept(Items.NETHERITE_BLOCK);
-            output.accept(Items.QUARTZ_BLOCK);
-            output.accept(Items.QUARTZ_STAIRS);
-            output.accept(Items.QUARTZ_SLAB);
-            output.accept(Items.CHISELED_QUARTZ_BLOCK);
-            output.accept(Items.QUARTZ_BRICKS);
-            output.accept(Items.QUARTZ_PILLAR);
-            output.accept(Items.SMOOTH_QUARTZ);
-            output.accept(Items.SMOOTH_QUARTZ_STAIRS);
-            output.accept(Items.SMOOTH_QUARTZ_SLAB);
-            output.accept(Items.AMETHYST_BLOCK);
-            output.accept(Items.COPPER_BLOCK);
-            output.accept(Items.CUT_COPPER);
-            output.accept(Items.CUT_COPPER_STAIRS);
-            output.accept(Items.CUT_COPPER_SLAB);
-            output.accept(Items.EXPOSED_COPPER);
-            output.accept(Items.EXPOSED_CUT_COPPER);
-            output.accept(Items.EXPOSED_CUT_COPPER_STAIRS);
-            output.accept(Items.EXPOSED_CUT_COPPER_SLAB);
-            output.accept(Items.WEATHERED_COPPER);
-            output.accept(Items.WEATHERED_CUT_COPPER);
-            output.accept(Items.WEATHERED_CUT_COPPER_STAIRS);
-            output.accept(Items.WEATHERED_CUT_COPPER_SLAB);
-            output.accept(Items.OXIDIZED_COPPER);
-            output.accept(Items.OXIDIZED_CUT_COPPER);
-            output.accept(Items.OXIDIZED_CUT_COPPER_STAIRS);
-            output.accept(Items.OXIDIZED_CUT_COPPER_SLAB);
-            output.accept(Items.WAXED_COPPER_BLOCK);
-            output.accept(Items.WAXED_CUT_COPPER);
-            output.accept(Items.WAXED_CUT_COPPER_STAIRS);
-            output.accept(Items.WAXED_CUT_COPPER_SLAB);
-            output.accept(Items.WAXED_EXPOSED_COPPER);
-            output.accept(Items.WAXED_EXPOSED_CUT_COPPER);
-            output.accept(Items.WAXED_EXPOSED_CUT_COPPER_STAIRS);
-            output.accept(Items.WAXED_EXPOSED_CUT_COPPER_SLAB);
-            output.accept(Items.WAXED_WEATHERED_COPPER);
-            output.accept(Items.WAXED_WEATHERED_CUT_COPPER);
-            output.accept(Items.WAXED_WEATHERED_CUT_COPPER_STAIRS);
-            output.accept(Items.WAXED_WEATHERED_CUT_COPPER_SLAB);
-            output.accept(Items.WAXED_OXIDIZED_COPPER);
-            output.accept(Items.WAXED_OXIDIZED_CUT_COPPER);
-            output.accept(Items.WAXED_OXIDIZED_CUT_COPPER_STAIRS);
-            output.accept(Items.WAXED_OXIDIZED_CUT_COPPER_SLAB);
+        .displayItems((itemDisplayParameters, map) -> {
+            map.accept(Items.OAK_LOG);
+            map.accept(Items.OAK_WOOD);
+            map.accept(Items.STRIPPED_OAK_LOG);
+            map.accept(Items.STRIPPED_OAK_WOOD);
+            map.accept(Items.OAK_PLANKS);
+            map.accept(Items.OAK_STAIRS);
+            map.accept(Items.OAK_SLAB);
+            map.accept(Items.OAK_FENCE);
+            map.accept(Items.OAK_FENCE_GATE);
+            map.accept(Items.OAK_DOOR);
+            map.accept(Items.OAK_TRAPDOOR);
+            map.accept(Items.OAK_PRESSURE_PLATE);
+            map.accept(Items.OAK_BUTTON);
+            map.accept(Items.SPRUCE_LOG);
+            map.accept(Items.SPRUCE_WOOD);
+            map.accept(Items.STRIPPED_SPRUCE_LOG);
+            map.accept(Items.STRIPPED_SPRUCE_WOOD);
+            map.accept(Items.SPRUCE_PLANKS);
+            map.accept(Items.SPRUCE_STAIRS);
+            map.accept(Items.SPRUCE_SLAB);
+            map.accept(Items.SPRUCE_FENCE);
+            map.accept(Items.SPRUCE_FENCE_GATE);
+            map.accept(Items.SPRUCE_DOOR);
+            map.accept(Items.SPRUCE_TRAPDOOR);
+            map.accept(Items.SPRUCE_PRESSURE_PLATE);
+            map.accept(Items.SPRUCE_BUTTON);
+            map.accept(Items.BIRCH_LOG);
+            map.accept(Items.BIRCH_WOOD);
+            map.accept(Items.STRIPPED_BIRCH_LOG);
+            map.accept(Items.STRIPPED_BIRCH_WOOD);
+            map.accept(Items.BIRCH_PLANKS);
+            map.accept(Items.BIRCH_STAIRS);
+            map.accept(Items.BIRCH_SLAB);
+            map.accept(Items.BIRCH_FENCE);
+            map.accept(Items.BIRCH_FENCE_GATE);
+            map.accept(Items.BIRCH_DOOR);
+            map.accept(Items.BIRCH_TRAPDOOR);
+            map.accept(Items.BIRCH_PRESSURE_PLATE);
+            map.accept(Items.BIRCH_BUTTON);
+            map.accept(Items.JUNGLE_LOG);
+            map.accept(Items.JUNGLE_WOOD);
+            map.accept(Items.STRIPPED_JUNGLE_LOG);
+            map.accept(Items.STRIPPED_JUNGLE_WOOD);
+            map.accept(Items.JUNGLE_PLANKS);
+            map.accept(Items.JUNGLE_STAIRS);
+            map.accept(Items.JUNGLE_SLAB);
+            map.accept(Items.JUNGLE_FENCE);
+            map.accept(Items.JUNGLE_FENCE_GATE);
+            map.accept(Items.JUNGLE_DOOR);
+            map.accept(Items.JUNGLE_TRAPDOOR);
+            map.accept(Items.JUNGLE_PRESSURE_PLATE);
+            map.accept(Items.JUNGLE_BUTTON);
+            map.accept(Items.ACACIA_LOG);
+            map.accept(Items.ACACIA_WOOD);
+            map.accept(Items.STRIPPED_ACACIA_LOG);
+            map.accept(Items.STRIPPED_ACACIA_WOOD);
+            map.accept(Items.ACACIA_PLANKS);
+            map.accept(Items.ACACIA_STAIRS);
+            map.accept(Items.ACACIA_SLAB);
+            map.accept(Items.ACACIA_FENCE);
+            map.accept(Items.ACACIA_FENCE_GATE);
+            map.accept(Items.ACACIA_DOOR);
+            map.accept(Items.ACACIA_TRAPDOOR);
+            map.accept(Items.ACACIA_PRESSURE_PLATE);
+            map.accept(Items.ACACIA_BUTTON);
+            map.accept(Items.DARK_OAK_LOG);
+            map.accept(Items.DARK_OAK_WOOD);
+            map.accept(Items.STRIPPED_DARK_OAK_LOG);
+            map.accept(Items.STRIPPED_DARK_OAK_WOOD);
+            map.accept(Items.DARK_OAK_PLANKS);
+            map.accept(Items.DARK_OAK_STAIRS);
+            map.accept(Items.DARK_OAK_SLAB);
+            map.accept(Items.DARK_OAK_FENCE);
+            map.accept(Items.DARK_OAK_FENCE_GATE);
+            map.accept(Items.DARK_OAK_DOOR);
+            map.accept(Items.DARK_OAK_TRAPDOOR);
+            map.accept(Items.DARK_OAK_PRESSURE_PLATE);
+            map.accept(Items.DARK_OAK_BUTTON);
+            map.accept(Items.MANGROVE_LOG);
+            map.accept(Items.MANGROVE_WOOD);
+            map.accept(Items.STRIPPED_MANGROVE_LOG);
+            map.accept(Items.STRIPPED_MANGROVE_WOOD);
+            map.accept(Items.MANGROVE_PLANKS);
+            map.accept(Items.MANGROVE_STAIRS);
+            map.accept(Items.MANGROVE_SLAB);
+            map.accept(Items.MANGROVE_FENCE);
+            map.accept(Items.MANGROVE_FENCE_GATE);
+            map.accept(Items.MANGROVE_DOOR);
+            map.accept(Items.MANGROVE_TRAPDOOR);
+            map.accept(Items.MANGROVE_PRESSURE_PLATE);
+            map.accept(Items.MANGROVE_BUTTON);
+            map.accept(Items.CHERRY_LOG);
+            map.accept(Items.CHERRY_WOOD);
+            map.accept(Items.STRIPPED_CHERRY_LOG);
+            map.accept(Items.STRIPPED_CHERRY_WOOD);
+            map.accept(Items.CHERRY_PLANKS);
+            map.accept(Items.CHERRY_STAIRS);
+            map.accept(Items.CHERRY_SLAB);
+            map.accept(Items.CHERRY_FENCE);
+            map.accept(Items.CHERRY_FENCE_GATE);
+            map.accept(Items.CHERRY_DOOR);
+            map.accept(Items.CHERRY_TRAPDOOR);
+            map.accept(Items.CHERRY_PRESSURE_PLATE);
+            map.accept(Items.CHERRY_BUTTON);
+            map.accept(Items.BAMBOO_BLOCK);
+            map.accept(Items.STRIPPED_BAMBOO_BLOCK);
+            map.accept(Items.BAMBOO_PLANKS);
+            map.accept(Items.BAMBOO_MOSAIC);
+            map.accept(Items.BAMBOO_STAIRS);
+            map.accept(Items.BAMBOO_MOSAIC_STAIRS);
+            map.accept(Items.BAMBOO_SLAB);
+            map.accept(Items.BAMBOO_MOSAIC_SLAB);
+            map.accept(Items.BAMBOO_FENCE);
+            map.accept(Items.BAMBOO_FENCE_GATE);
+            map.accept(Items.BAMBOO_DOOR);
+            map.accept(Items.BAMBOO_TRAPDOOR);
+            map.accept(Items.BAMBOO_PRESSURE_PLATE);
+            map.accept(Items.BAMBOO_BUTTON);
+            map.accept(Items.CRIMSON_STEM);
+            map.accept(Items.CRIMSON_HYPHAE);
+            map.accept(Items.STRIPPED_CRIMSON_STEM);
+            map.accept(Items.STRIPPED_CRIMSON_HYPHAE);
+            map.accept(Items.CRIMSON_PLANKS);
+            map.accept(Items.CRIMSON_STAIRS);
+            map.accept(Items.CRIMSON_SLAB);
+            map.accept(Items.CRIMSON_FENCE);
+            map.accept(Items.CRIMSON_FENCE_GATE);
+            map.accept(Items.CRIMSON_DOOR);
+            map.accept(Items.CRIMSON_TRAPDOOR);
+            map.accept(Items.CRIMSON_PRESSURE_PLATE);
+            map.accept(Items.CRIMSON_BUTTON);
+            map.accept(Items.WARPED_STEM);
+            map.accept(Items.WARPED_HYPHAE);
+            map.accept(Items.STRIPPED_WARPED_STEM);
+            map.accept(Items.STRIPPED_WARPED_HYPHAE);
+            map.accept(Items.WARPED_PLANKS);
+            map.accept(Items.WARPED_STAIRS);
+            map.accept(Items.WARPED_SLAB);
+            map.accept(Items.WARPED_FENCE);
+            map.accept(Items.WARPED_FENCE_GATE);
+            map.accept(Items.WARPED_DOOR);
+            map.accept(Items.WARPED_TRAPDOOR);
+            map.accept(Items.WARPED_PRESSURE_PLATE);
+            map.accept(Items.WARPED_BUTTON);
+            map.accept(Items.STONE);
+            map.accept(Items.STONE_STAIRS);
+            map.accept(Items.STONE_SLAB);
+            map.accept(Items.STONE_PRESSURE_PLATE);
+            map.accept(Items.STONE_BUTTON);
+            map.accept(Items.COBBLESTONE);
+            map.accept(Items.COBBLESTONE_STAIRS);
+            map.accept(Items.COBBLESTONE_SLAB);
+            map.accept(Items.COBBLESTONE_WALL);
+            map.accept(Items.MOSSY_COBBLESTONE);
+            map.accept(Items.MOSSY_COBBLESTONE_STAIRS);
+            map.accept(Items.MOSSY_COBBLESTONE_SLAB);
+            map.accept(Items.MOSSY_COBBLESTONE_WALL);
+            map.accept(Items.SMOOTH_STONE);
+            map.accept(Items.SMOOTH_STONE_SLAB);
+            map.accept(Items.STONE_BRICKS);
+            map.accept(Items.CRACKED_STONE_BRICKS);
+            map.accept(Items.STONE_BRICK_STAIRS);
+            map.accept(Items.STONE_BRICK_SLAB);
+            map.accept(Items.STONE_BRICK_WALL);
+            map.accept(Items.CHISELED_STONE_BRICKS);
+            map.accept(Items.MOSSY_STONE_BRICKS);
+            map.accept(Items.MOSSY_STONE_BRICK_STAIRS);
+            map.accept(Items.MOSSY_STONE_BRICK_SLAB);
+            map.accept(Items.MOSSY_STONE_BRICK_WALL);
+            map.accept(Items.GRANITE);
+            map.accept(Items.GRANITE_STAIRS);
+            map.accept(Items.GRANITE_SLAB);
+            map.accept(Items.GRANITE_WALL);
+            map.accept(Items.POLISHED_GRANITE);
+            map.accept(Items.POLISHED_GRANITE_STAIRS);
+            map.accept(Items.POLISHED_GRANITE_SLAB);
+            map.accept(Items.DIORITE);
+            map.accept(Items.DIORITE_STAIRS);
+            map.accept(Items.DIORITE_SLAB);
+            map.accept(Items.DIORITE_WALL);
+            map.accept(Items.POLISHED_DIORITE);
+            map.accept(Items.POLISHED_DIORITE_STAIRS);
+            map.accept(Items.POLISHED_DIORITE_SLAB);
+            map.accept(Items.ANDESITE);
+            map.accept(Items.ANDESITE_STAIRS);
+            map.accept(Items.ANDESITE_SLAB);
+            map.accept(Items.ANDESITE_WALL);
+            map.accept(Items.POLISHED_ANDESITE);
+            map.accept(Items.POLISHED_ANDESITE_STAIRS);
+            map.accept(Items.POLISHED_ANDESITE_SLAB);
+            map.accept(Items.DEEPSLATE);
+            map.accept(Items.COBBLED_DEEPSLATE);
+            map.accept(Items.COBBLED_DEEPSLATE_STAIRS);
+            map.accept(Items.COBBLED_DEEPSLATE_SLAB);
+            map.accept(Items.COBBLED_DEEPSLATE_WALL);
+            map.accept(Items.CHISELED_DEEPSLATE);
+            map.accept(Items.POLISHED_DEEPSLATE);
+            map.accept(Items.POLISHED_DEEPSLATE_STAIRS);
+            map.accept(Items.POLISHED_DEEPSLATE_SLAB);
+            map.accept(Items.POLISHED_DEEPSLATE_WALL);
+            map.accept(Items.DEEPSLATE_BRICKS);
+            map.accept(Items.CRACKED_DEEPSLATE_BRICKS);
+            map.accept(Items.DEEPSLATE_BRICK_STAIRS);
+            map.accept(Items.DEEPSLATE_BRICK_SLAB);
+            map.accept(Items.DEEPSLATE_BRICK_WALL);
+            map.accept(Items.DEEPSLATE_TILES);
+            map.accept(Items.CRACKED_DEEPSLATE_TILES);
+            map.accept(Items.DEEPSLATE_TILE_STAIRS);
+            map.accept(Items.DEEPSLATE_TILE_SLAB);
+            map.accept(Items.DEEPSLATE_TILE_WALL);
+            map.accept(Items.REINFORCED_DEEPSLATE);
+            map.accept(Items.BRICKS);
+            map.accept(Items.BRICK_STAIRS);
+            map.accept(Items.BRICK_SLAB);
+            map.accept(Items.BRICK_WALL);
+            map.accept(Items.PACKED_MUD);
+            map.accept(Items.MUD_BRICKS);
+            map.accept(Items.MUD_BRICK_STAIRS);
+            map.accept(Items.MUD_BRICK_SLAB);
+            map.accept(Items.MUD_BRICK_WALL);
+            map.accept(Items.SANDSTONE);
+            map.accept(Items.SANDSTONE_STAIRS);
+            map.accept(Items.SANDSTONE_SLAB);
+            map.accept(Items.SANDSTONE_WALL);
+            map.accept(Items.CHISELED_SANDSTONE);
+            map.accept(Items.SMOOTH_SANDSTONE);
+            map.accept(Items.SMOOTH_SANDSTONE_STAIRS);
+            map.accept(Items.SMOOTH_SANDSTONE_SLAB);
+            map.accept(Items.CUT_SANDSTONE);
+            map.accept(Items.CUT_STANDSTONE_SLAB);
+            map.accept(Items.RED_SANDSTONE);
+            map.accept(Items.RED_SANDSTONE_STAIRS);
+            map.accept(Items.RED_SANDSTONE_SLAB);
+            map.accept(Items.RED_SANDSTONE_WALL);
+            map.accept(Items.CHISELED_RED_SANDSTONE);
+            map.accept(Items.SMOOTH_RED_SANDSTONE);
+            map.accept(Items.SMOOTH_RED_SANDSTONE_STAIRS);
+            map.accept(Items.SMOOTH_RED_SANDSTONE_SLAB);
+            map.accept(Items.CUT_RED_SANDSTONE);
+            map.accept(Items.CUT_RED_SANDSTONE_SLAB);
+            map.accept(Items.SEA_LANTERN);
+            map.accept(Items.PRISMARINE);
+            map.accept(Items.PRISMARINE_STAIRS);
+            map.accept(Items.PRISMARINE_SLAB);
+            map.accept(Items.PRISMARINE_WALL);
+            map.accept(Items.PRISMARINE_BRICKS);
+            map.accept(Items.PRISMARINE_BRICK_STAIRS);
+            map.accept(Items.PRISMARINE_BRICK_SLAB);
+            map.accept(Items.DARK_PRISMARINE);
+            map.accept(Items.DARK_PRISMARINE_STAIRS);
+            map.accept(Items.DARK_PRISMARINE_SLAB);
+            map.accept(Items.NETHERRACK);
+            map.accept(Items.NETHER_BRICKS);
+            map.accept(Items.CRACKED_NETHER_BRICKS);
+            map.accept(Items.NETHER_BRICK_STAIRS);
+            map.accept(Items.NETHER_BRICK_SLAB);
+            map.accept(Items.NETHER_BRICK_WALL);
+            map.accept(Items.NETHER_BRICK_FENCE);
+            map.accept(Items.CHISELED_NETHER_BRICKS);
+            map.accept(Items.RED_NETHER_BRICKS);
+            map.accept(Items.RED_NETHER_BRICK_STAIRS);
+            map.accept(Items.RED_NETHER_BRICK_SLAB);
+            map.accept(Items.RED_NETHER_BRICK_WALL);
+            map.accept(Items.BASALT);
+            map.accept(Items.SMOOTH_BASALT);
+            map.accept(Items.POLISHED_BASALT);
+            map.accept(Items.BLACKSTONE);
+            map.accept(Items.GILDED_BLACKSTONE);
+            map.accept(Items.BLACKSTONE_STAIRS);
+            map.accept(Items.BLACKSTONE_SLAB);
+            map.accept(Items.BLACKSTONE_WALL);
+            map.accept(Items.CHISELED_POLISHED_BLACKSTONE);
+            map.accept(Items.POLISHED_BLACKSTONE);
+            map.accept(Items.POLISHED_BLACKSTONE_STAIRS);
+            map.accept(Items.POLISHED_BLACKSTONE_SLAB);
+            map.accept(Items.POLISHED_BLACKSTONE_WALL);
+            map.accept(Items.POLISHED_BLACKSTONE_PRESSURE_PLATE);
+            map.accept(Items.POLISHED_BLACKSTONE_BUTTON);
+            map.accept(Items.POLISHED_BLACKSTONE_BRICKS);
+            map.accept(Items.CRACKED_POLISHED_BLACKSTONE_BRICKS);
+            map.accept(Items.POLISHED_BLACKSTONE_BRICK_STAIRS);
+            map.accept(Items.POLISHED_BLACKSTONE_BRICK_SLAB);
+            map.accept(Items.POLISHED_BLACKSTONE_BRICK_WALL);
+            map.accept(Items.END_STONE);
+            map.accept(Items.END_STONE_BRICKS);
+            map.accept(Items.END_STONE_BRICK_STAIRS);
+            map.accept(Items.END_STONE_BRICK_SLAB);
+            map.accept(Items.END_STONE_BRICK_WALL);
+            map.accept(Items.PURPUR_BLOCK);
+            map.accept(Items.PURPUR_PILLAR);
+            map.accept(Items.PURPUR_STAIRS);
+            map.accept(Items.PURPUR_SLAB);
+            map.accept(Items.COAL_BLOCK);
+            map.accept(Items.IRON_BLOCK);
+            map.accept(Items.IRON_BARS);
+            map.accept(Items.IRON_DOOR);
+            map.accept(Items.IRON_TRAPDOOR);
+            map.accept(Items.HEAVY_WEIGHTED_PRESSURE_PLATE);
+            map.accept(Items.CHAIN);
+            map.accept(Items.GOLD_BLOCK);
+            map.accept(Items.LIGHT_WEIGHTED_PRESSURE_PLATE);
+            map.accept(Items.REDSTONE_BLOCK);
+            map.accept(Items.EMERALD_BLOCK);
+            map.accept(Items.LAPIS_BLOCK);
+            map.accept(Items.DIAMOND_BLOCK);
+            map.accept(Items.NETHERITE_BLOCK);
+            map.accept(Items.QUARTZ_BLOCK);
+            map.accept(Items.QUARTZ_STAIRS);
+            map.accept(Items.QUARTZ_SLAB);
+            map.accept(Items.CHISELED_QUARTZ_BLOCK);
+            map.accept(Items.QUARTZ_BRICKS);
+            map.accept(Items.QUARTZ_PILLAR);
+            map.accept(Items.SMOOTH_QUARTZ);
+            map.accept(Items.SMOOTH_QUARTZ_STAIRS);
+            map.accept(Items.SMOOTH_QUARTZ_SLAB);
+            map.accept(Items.AMETHYST_BLOCK);
+            map.accept(Items.COPPER_BLOCK);
+            map.accept(Items.CUT_COPPER);
+            map.accept(Items.CUT_COPPER_STAIRS);
+            map.accept(Items.CUT_COPPER_SLAB);
+            map.accept(Items.EXPOSED_COPPER);
+            map.accept(Items.EXPOSED_CUT_COPPER);
+            map.accept(Items.EXPOSED_CUT_COPPER_STAIRS);
+            map.accept(Items.EXPOSED_CUT_COPPER_SLAB);
+            map.accept(Items.WEATHERED_COPPER);
+            map.accept(Items.WEATHERED_CUT_COPPER);
+            map.accept(Items.WEATHERED_CUT_COPPER_STAIRS);
+            map.accept(Items.WEATHERED_CUT_COPPER_SLAB);
+            map.accept(Items.OXIDIZED_COPPER);
+            map.accept(Items.OXIDIZED_CUT_COPPER);
+            map.accept(Items.OXIDIZED_CUT_COPPER_STAIRS);
+            map.accept(Items.OXIDIZED_CUT_COPPER_SLAB);
+            map.accept(Items.WAXED_COPPER_BLOCK);
+            map.accept(Items.WAXED_CUT_COPPER);
+            map.accept(Items.WAXED_CUT_COPPER_STAIRS);
+            map.accept(Items.WAXED_CUT_COPPER_SLAB);
+            map.accept(Items.WAXED_EXPOSED_COPPER);
+            map.accept(Items.WAXED_EXPOSED_CUT_COPPER);
+            map.accept(Items.WAXED_EXPOSED_CUT_COPPER_STAIRS);
+            map.accept(Items.WAXED_EXPOSED_CUT_COPPER_SLAB);
+            map.accept(Items.WAXED_WEATHERED_COPPER);
+            map.accept(Items.WAXED_WEATHERED_CUT_COPPER);
+            map.accept(Items.WAXED_WEATHERED_CUT_COPPER_STAIRS);
+            map.accept(Items.WAXED_WEATHERED_CUT_COPPER_SLAB);
+            map.accept(Items.WAXED_OXIDIZED_COPPER);
+            map.accept(Items.WAXED_OXIDIZED_CUT_COPPER);
+            map.accept(Items.WAXED_OXIDIZED_CUT_COPPER_STAIRS);
+            map.accept(Items.WAXED_OXIDIZED_CUT_COPPER_SLAB);
         })
         .build();
     private static final CreativeModeTab COLORED_BLOCKS = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 1)
         .title(Component.translatable("itemGroup.coloredBlocks"))
         .icon(() -> new ItemStack(Blocks.CYAN_WOOL))
-        .displayItems((enabledFeatures, output, displayOperatorCreativeTab) -> {
+        .displayItems((itemDisplayParameters, output) -> {
             output.accept(Items.WHITE_WOOL);
             output.accept(Items.LIGHT_GRAY_WOOL);
             output.accept(Items.GRAY_WOOL);
@@ -574,7 +595,7 @@ public class CreativeModeTabs {
     private static final CreativeModeTab NATURAL_BLOCKS = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 2)
         .title(Component.translatable("itemGroup.natural"))
         .icon(() -> new ItemStack(Blocks.GRASS_BLOCK))
-        .displayItems((enabledFeatures, output, displayOperatorCreativeTab) -> {
+        .displayItems((parameters, output) -> {
             output.accept(Items.GRASS_BLOCK);
             output.accept(Items.PODZOL);
             output.accept(Items.MYCELIUM);
@@ -597,6 +618,7 @@ public class CreativeModeTabs {
             output.accept(Items.SNOW);
             output.accept(Items.MOSS_BLOCK);
             output.accept(Items.MOSS_CARPET);
+            output.accept(Items.PINK_PETALS);
             output.accept(Items.STONE);
             output.accept(Items.DEEPSLATE);
             output.accept(Items.GRANITE);
@@ -656,6 +678,7 @@ public class CreativeModeTabs {
             output.accept(Items.ACACIA_LOG);
             output.accept(Items.DARK_OAK_LOG);
             output.accept(Items.MANGROVE_LOG);
+            output.accept(Items.CHERRY_LOG);
             output.accept(Items.MUSHROOM_STEM);
             output.accept(Items.CRIMSON_STEM);
             output.accept(Items.WARPED_STEM);
@@ -668,6 +691,7 @@ public class CreativeModeTabs {
             output.accept(Items.MANGROVE_LEAVES);
             output.accept(Items.MANGROVE_ROOTS);
             output.accept(Items.MUDDY_MANGROVE_ROOTS);
+            output.accept(Items.CHERRY_LEAVES);
             output.accept(Items.AZALEA_LEAVES);
             output.accept(Items.FLOWERING_AZALEA_LEAVES);
             output.accept(Items.BROWN_MUSHROOM_BLOCK);
@@ -682,6 +706,7 @@ public class CreativeModeTabs {
             output.accept(Items.ACACIA_SAPLING);
             output.accept(Items.DARK_OAK_SAPLING);
             output.accept(Items.MANGROVE_PROPAGULE);
+            output.accept(Items.CHERRY_SAPLING);
             output.accept(Items.AZALEA);
             output.accept(Items.FLOWERING_AZALEA);
             output.accept(Items.BROWN_MUSHROOM);
@@ -711,6 +736,7 @@ public class CreativeModeTabs {
             output.accept(Items.CRIMSON_ROOTS);
             output.accept(Items.WARPED_ROOTS);
             output.accept(Items.NETHER_SPROUTS);
+            output.accept(Items.TORCHFLOWER);
             output.accept(Items.WEEPING_VINES);
             output.accept(Items.TWISTING_VINES);
             output.accept(Items.VINE);
@@ -733,6 +759,7 @@ public class CreativeModeTabs {
             output.accept(Items.PUMPKIN_SEEDS);
             output.accept(Items.MELON_SEEDS);
             output.accept(Items.BEETROOT_SEEDS);
+            output.accept(Items.TORCHFLOWER_SEEDS);
             output.accept(Items.GLOW_BERRIES);
             output.accept(Items.SWEET_BERRIES);
             output.accept(Items.NETHER_WART);
@@ -797,178 +824,194 @@ public class CreativeModeTabs {
     private static final CreativeModeTab FUNCTIONAL_BLOCKS = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 3)
         .title(Component.translatable("itemGroup.functional"))
         .icon(() -> new ItemStack(Items.OAK_SIGN))
-        .displayItems((enabledFeatures, output, displayOperatorCreativeTab) -> {
-            output.accept(Items.TORCH);
-            output.accept(Items.SOUL_TORCH);
-            output.accept(Items.REDSTONE_TORCH);
-            output.accept(Items.LANTERN);
-            output.accept(Items.SOUL_LANTERN);
-            output.accept(Items.CHAIN);
-            output.accept(Items.END_ROD);
-            output.accept(Items.SEA_LANTERN);
-            output.accept(Items.REDSTONE_LAMP);
-            output.accept(Items.GLOWSTONE);
-            output.accept(Items.SHROOMLIGHT);
-            output.accept(Items.OCHRE_FROGLIGHT);
-            output.accept(Items.VERDANT_FROGLIGHT);
-            output.accept(Items.PEARLESCENT_FROGLIGHT);
-            output.accept(Items.CRYING_OBSIDIAN);
-            output.accept(Items.GLOW_LICHEN);
-            output.accept(Items.MAGMA_BLOCK);
-            output.accept(Items.CRAFTING_TABLE);
-            output.accept(Items.STONECUTTER);
-            output.accept(Items.CARTOGRAPHY_TABLE);
-            output.accept(Items.FLETCHING_TABLE);
-            output.accept(Items.SMITHING_TABLE);
-            output.accept(Items.GRINDSTONE);
-            output.accept(Items.LOOM);
-            output.accept(Items.FURNACE);
-            output.accept(Items.SMOKER);
-            output.accept(Items.BLAST_FURNACE);
-            output.accept(Items.CAMPFIRE);
-            output.accept(Items.SOUL_CAMPFIRE);
-            output.accept(Items.ANVIL);
-            output.accept(Items.CHIPPED_ANVIL);
-            output.accept(Items.DAMAGED_ANVIL);
-            output.accept(Items.COMPOSTER);
-            output.accept(Items.NOTE_BLOCK);
-            output.accept(Items.JUKEBOX);
-            output.accept(Items.ENCHANTING_TABLE);
-            output.accept(Items.END_CRYSTAL);
-            output.accept(Items.BREWING_STAND);
-            output.accept(Items.CAULDRON);
-            output.accept(Items.BELL);
-            output.accept(Items.BEACON);
-            output.accept(Items.CONDUIT);
-            output.accept(Items.LODESTONE);
-            output.accept(Items.LADDER);
-            output.accept(Items.SCAFFOLDING);
-            output.accept(Items.BEE_NEST);
-            output.accept(Items.BEEHIVE);
-            output.accept(Items.LIGHTNING_ROD);
-            output.accept(Items.FLOWER_POT);
-            output.accept(Items.ARMOR_STAND);
-            output.accept(Items.ITEM_FRAME);
-            output.accept(Items.GLOW_ITEM_FRAME);
-            output.accept(Items.PAINTING);
-            output.accept(Items.BOOKSHELF);
-            output.accept(Items.CHISELED_BOOKSHELF);
-            output.accept(Items.LECTERN);
-            output.accept(Items.TINTED_GLASS);
-            output.accept(Items.OAK_SIGN);
-            output.accept(Items.OAK_HANGING_SIGN);
-            output.accept(Items.SPRUCE_SIGN);
-            output.accept(Items.SPRUCE_HANGING_SIGN);
-            output.accept(Items.BIRCH_SIGN);
-            output.accept(Items.BIRCH_HANGING_SIGN);
-            output.accept(Items.JUNGLE_SIGN);
-            output.accept(Items.JUNGLE_HANGING_SIGN);
-            output.accept(Items.ACACIA_SIGN);
-            output.accept(Items.ACACIA_HANGING_SIGN);
-            output.accept(Items.DARK_OAK_SIGN);
-            output.accept(Items.DARK_OAK_HANGING_SIGN);
-            output.accept(Items.MANGROVE_SIGN);
-            output.accept(Items.MANGROVE_HANGING_SIGN);
-            output.accept(Items.BAMBOO_SIGN);
-            output.accept(Items.BAMBOO_HANGING_SIGN);
-            output.accept(Items.CRIMSON_SIGN);
-            output.accept(Items.CRIMSON_HANGING_SIGN);
-            output.accept(Items.WARPED_SIGN);
-            output.accept(Items.WARPED_HANGING_SIGN);
-            output.accept(Items.CHEST);
-            output.accept(Items.BARREL);
-            output.accept(Items.ENDER_CHEST);
-            output.accept(Items.SHULKER_BOX);
-            output.accept(Items.WHITE_SHULKER_BOX);
-            output.accept(Items.LIGHT_GRAY_SHULKER_BOX);
-            output.accept(Items.GRAY_SHULKER_BOX);
-            output.accept(Items.BLACK_SHULKER_BOX);
-            output.accept(Items.BROWN_SHULKER_BOX);
-            output.accept(Items.RED_SHULKER_BOX);
-            output.accept(Items.ORANGE_SHULKER_BOX);
-            output.accept(Items.YELLOW_SHULKER_BOX);
-            output.accept(Items.LIME_SHULKER_BOX);
-            output.accept(Items.GREEN_SHULKER_BOX);
-            output.accept(Items.CYAN_SHULKER_BOX);
-            output.accept(Items.LIGHT_BLUE_SHULKER_BOX);
-            output.accept(Items.BLUE_SHULKER_BOX);
-            output.accept(Items.PURPLE_SHULKER_BOX);
-            output.accept(Items.MAGENTA_SHULKER_BOX);
-            output.accept(Items.PINK_SHULKER_BOX);
-            output.accept(Items.RESPAWN_ANCHOR);
-            output.accept(Items.WHITE_BED);
-            output.accept(Items.LIGHT_GRAY_BED);
-            output.accept(Items.GRAY_BED);
-            output.accept(Items.BLACK_BED);
-            output.accept(Items.BROWN_BED);
-            output.accept(Items.RED_BED);
-            output.accept(Items.ORANGE_BED);
-            output.accept(Items.YELLOW_BED);
-            output.accept(Items.LIME_BED);
-            output.accept(Items.GREEN_BED);
-            output.accept(Items.CYAN_BED);
-            output.accept(Items.LIGHT_BLUE_BED);
-            output.accept(Items.BLUE_BED);
-            output.accept(Items.PURPLE_BED);
-            output.accept(Items.MAGENTA_BED);
-            output.accept(Items.PINK_BED);
-            output.accept(Items.CANDLE);
-            output.accept(Items.WHITE_CANDLE);
-            output.accept(Items.LIGHT_GRAY_CANDLE);
-            output.accept(Items.GRAY_CANDLE);
-            output.accept(Items.BLACK_CANDLE);
-            output.accept(Items.BROWN_CANDLE);
-            output.accept(Items.RED_CANDLE);
-            output.accept(Items.ORANGE_CANDLE);
-            output.accept(Items.YELLOW_CANDLE);
-            output.accept(Items.LIME_CANDLE);
-            output.accept(Items.GREEN_CANDLE);
-            output.accept(Items.CYAN_CANDLE);
-            output.accept(Items.LIGHT_BLUE_CANDLE);
-            output.accept(Items.BLUE_CANDLE);
-            output.accept(Items.PURPLE_CANDLE);
-            output.accept(Items.MAGENTA_CANDLE);
-            output.accept(Items.PINK_CANDLE);
-            output.accept(Items.WHITE_BANNER);
-            output.accept(Items.LIGHT_GRAY_BANNER);
-            output.accept(Items.GRAY_BANNER);
-            output.accept(Items.BLACK_BANNER);
-            output.accept(Items.BROWN_BANNER);
-            output.accept(Items.RED_BANNER);
-            output.accept(Items.ORANGE_BANNER);
-            output.accept(Items.YELLOW_BANNER);
-            output.accept(Items.LIME_BANNER);
-            output.accept(Items.GREEN_BANNER);
-            output.accept(Items.CYAN_BANNER);
-            output.accept(Items.LIGHT_BLUE_BANNER);
-            output.accept(Items.BLUE_BANNER);
-            output.accept(Items.PURPLE_BANNER);
-            output.accept(Items.MAGENTA_BANNER);
-            output.accept(Items.PINK_BANNER);
-            output.accept(Raid.getLeaderBannerInstance());
-            output.accept(Items.SKELETON_SKULL);
-            output.accept(Items.WITHER_SKELETON_SKULL);
-            output.accept(Items.PLAYER_HEAD);
-            output.accept(Items.ZOMBIE_HEAD);
-            output.accept(Items.CREEPER_HEAD);
-            output.accept(Items.PIGLIN_HEAD);
-            output.accept(Items.DRAGON_HEAD);
-            output.accept(Items.DRAGON_EGG);
-            output.accept(Items.END_PORTAL_FRAME);
-            output.accept(Items.ENDER_EYE);
-            output.accept(Items.INFESTED_STONE);
-            output.accept(Items.INFESTED_COBBLESTONE);
-            output.accept(Items.INFESTED_STONE_BRICKS);
-            output.accept(Items.INFESTED_MOSSY_STONE_BRICKS);
-            output.accept(Items.INFESTED_CRACKED_STONE_BRICKS);
-            output.accept(Items.INFESTED_CHISELED_STONE_BRICKS);
-            output.accept(Items.INFESTED_DEEPSLATE);
-        })
+        .displayItems(
+            (parameters, output) -> {
+                output.accept(Items.TORCH);
+                output.accept(Items.SOUL_TORCH);
+                output.accept(Items.REDSTONE_TORCH);
+                output.accept(Items.LANTERN);
+                output.accept(Items.SOUL_LANTERN);
+                output.accept(Items.CHAIN);
+                output.accept(Items.END_ROD);
+                output.accept(Items.SEA_LANTERN);
+                output.accept(Items.REDSTONE_LAMP);
+                output.accept(Items.GLOWSTONE);
+                output.accept(Items.SHROOMLIGHT);
+                output.accept(Items.OCHRE_FROGLIGHT);
+                output.accept(Items.VERDANT_FROGLIGHT);
+                output.accept(Items.PEARLESCENT_FROGLIGHT);
+                output.accept(Items.CRYING_OBSIDIAN);
+                output.accept(Items.GLOW_LICHEN);
+                output.accept(Items.MAGMA_BLOCK);
+                output.accept(Items.CRAFTING_TABLE);
+                output.accept(Items.STONECUTTER);
+                output.accept(Items.CARTOGRAPHY_TABLE);
+                output.accept(Items.FLETCHING_TABLE);
+                output.accept(Items.SMITHING_TABLE);
+                output.accept(Items.GRINDSTONE);
+                output.accept(Items.LOOM);
+                output.accept(Items.FURNACE);
+                output.accept(Items.SMOKER);
+                output.accept(Items.BLAST_FURNACE);
+                output.accept(Items.CAMPFIRE);
+                output.accept(Items.SOUL_CAMPFIRE);
+                output.accept(Items.ANVIL);
+                output.accept(Items.CHIPPED_ANVIL);
+                output.accept(Items.DAMAGED_ANVIL);
+                output.accept(Items.COMPOSTER);
+                output.accept(Items.NOTE_BLOCK);
+                output.accept(Items.JUKEBOX);
+                output.accept(Items.ENCHANTING_TABLE);
+                output.accept(Items.END_CRYSTAL);
+                output.accept(Items.BREWING_STAND);
+                output.accept(Items.CAULDRON);
+                output.accept(Items.BELL);
+                output.accept(Items.BEACON);
+                output.accept(Items.CONDUIT);
+                output.accept(Items.LODESTONE);
+                output.accept(Items.LADDER);
+                output.accept(Items.SCAFFOLDING);
+                output.accept(Items.BEE_NEST);
+                output.accept(Items.BEEHIVE);
+                output.accept(Items.SUSPICIOUS_SAND);
+                output.accept(Items.LIGHTNING_ROD);
+                output.accept(Items.FLOWER_POT);
+                output.accept(Items.DECORATED_POT);
+                output.accept(Items.ARMOR_STAND);
+                output.accept(Items.ITEM_FRAME);
+                output.accept(Items.GLOW_ITEM_FRAME);
+                output.accept(Items.PAINTING);
+                parameters.holders()
+                    .lookup(Registries.PAINTING_VARIANT)
+                    .ifPresent(
+                        registryLookup -> generatePresetPaintings(
+                            output,
+                            (HolderLookup.RegistryLookup<PaintingVariant>)registryLookup,
+                            holder -> holder.is(PaintingVariantTags.PLACEABLE),
+                            CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
+                        )
+                    );
+                output.accept(Items.BOOKSHELF);
+                output.accept(Items.CHISELED_BOOKSHELF);
+                output.accept(Items.LECTERN);
+                output.accept(Items.TINTED_GLASS);
+                output.accept(Items.OAK_SIGN);
+                output.accept(Items.OAK_HANGING_SIGN);
+                output.accept(Items.SPRUCE_SIGN);
+                output.accept(Items.SPRUCE_HANGING_SIGN);
+                output.accept(Items.BIRCH_SIGN);
+                output.accept(Items.BIRCH_HANGING_SIGN);
+                output.accept(Items.JUNGLE_SIGN);
+                output.accept(Items.JUNGLE_HANGING_SIGN);
+                output.accept(Items.ACACIA_SIGN);
+                output.accept(Items.ACACIA_HANGING_SIGN);
+                output.accept(Items.DARK_OAK_SIGN);
+                output.accept(Items.DARK_OAK_HANGING_SIGN);
+                output.accept(Items.MANGROVE_SIGN);
+                output.accept(Items.MANGROVE_HANGING_SIGN);
+                output.accept(Items.CHERRY_SIGN);
+                output.accept(Items.CHERRY_HANGING_SIGN);
+                output.accept(Items.BAMBOO_SIGN);
+                output.accept(Items.BAMBOO_HANGING_SIGN);
+                output.accept(Items.CRIMSON_SIGN);
+                output.accept(Items.CRIMSON_HANGING_SIGN);
+                output.accept(Items.WARPED_SIGN);
+                output.accept(Items.WARPED_HANGING_SIGN);
+                output.accept(Items.CHEST);
+                output.accept(Items.BARREL);
+                output.accept(Items.ENDER_CHEST);
+                output.accept(Items.SHULKER_BOX);
+                output.accept(Items.WHITE_SHULKER_BOX);
+                output.accept(Items.LIGHT_GRAY_SHULKER_BOX);
+                output.accept(Items.GRAY_SHULKER_BOX);
+                output.accept(Items.BLACK_SHULKER_BOX);
+                output.accept(Items.BROWN_SHULKER_BOX);
+                output.accept(Items.RED_SHULKER_BOX);
+                output.accept(Items.ORANGE_SHULKER_BOX);
+                output.accept(Items.YELLOW_SHULKER_BOX);
+                output.accept(Items.LIME_SHULKER_BOX);
+                output.accept(Items.GREEN_SHULKER_BOX);
+                output.accept(Items.CYAN_SHULKER_BOX);
+                output.accept(Items.LIGHT_BLUE_SHULKER_BOX);
+                output.accept(Items.BLUE_SHULKER_BOX);
+                output.accept(Items.PURPLE_SHULKER_BOX);
+                output.accept(Items.MAGENTA_SHULKER_BOX);
+                output.accept(Items.PINK_SHULKER_BOX);
+                output.accept(Items.RESPAWN_ANCHOR);
+                output.accept(Items.WHITE_BED);
+                output.accept(Items.LIGHT_GRAY_BED);
+                output.accept(Items.GRAY_BED);
+                output.accept(Items.BLACK_BED);
+                output.accept(Items.BROWN_BED);
+                output.accept(Items.RED_BED);
+                output.accept(Items.ORANGE_BED);
+                output.accept(Items.YELLOW_BED);
+                output.accept(Items.LIME_BED);
+                output.accept(Items.GREEN_BED);
+                output.accept(Items.CYAN_BED);
+                output.accept(Items.LIGHT_BLUE_BED);
+                output.accept(Items.BLUE_BED);
+                output.accept(Items.PURPLE_BED);
+                output.accept(Items.MAGENTA_BED);
+                output.accept(Items.PINK_BED);
+                output.accept(Items.CANDLE);
+                output.accept(Items.WHITE_CANDLE);
+                output.accept(Items.LIGHT_GRAY_CANDLE);
+                output.accept(Items.GRAY_CANDLE);
+                output.accept(Items.BLACK_CANDLE);
+                output.accept(Items.BROWN_CANDLE);
+                output.accept(Items.RED_CANDLE);
+                output.accept(Items.ORANGE_CANDLE);
+                output.accept(Items.YELLOW_CANDLE);
+                output.accept(Items.LIME_CANDLE);
+                output.accept(Items.GREEN_CANDLE);
+                output.accept(Items.CYAN_CANDLE);
+                output.accept(Items.LIGHT_BLUE_CANDLE);
+                output.accept(Items.BLUE_CANDLE);
+                output.accept(Items.PURPLE_CANDLE);
+                output.accept(Items.MAGENTA_CANDLE);
+                output.accept(Items.PINK_CANDLE);
+                output.accept(Items.WHITE_BANNER);
+                output.accept(Items.LIGHT_GRAY_BANNER);
+                output.accept(Items.GRAY_BANNER);
+                output.accept(Items.BLACK_BANNER);
+                output.accept(Items.BROWN_BANNER);
+                output.accept(Items.RED_BANNER);
+                output.accept(Items.ORANGE_BANNER);
+                output.accept(Items.YELLOW_BANNER);
+                output.accept(Items.LIME_BANNER);
+                output.accept(Items.GREEN_BANNER);
+                output.accept(Items.CYAN_BANNER);
+                output.accept(Items.LIGHT_BLUE_BANNER);
+                output.accept(Items.BLUE_BANNER);
+                output.accept(Items.PURPLE_BANNER);
+                output.accept(Items.MAGENTA_BANNER);
+                output.accept(Items.PINK_BANNER);
+                output.accept(Raid.getLeaderBannerInstance());
+                output.accept(Items.SKELETON_SKULL);
+                output.accept(Items.WITHER_SKELETON_SKULL);
+                output.accept(Items.PLAYER_HEAD);
+                output.accept(Items.ZOMBIE_HEAD);
+                output.accept(Items.CREEPER_HEAD);
+                output.accept(Items.PIGLIN_HEAD);
+                output.accept(Items.DRAGON_HEAD);
+                output.accept(Items.DRAGON_EGG);
+                output.accept(Items.END_PORTAL_FRAME);
+                output.accept(Items.ENDER_EYE);
+                output.accept(Items.INFESTED_STONE);
+                output.accept(Items.INFESTED_COBBLESTONE);
+                output.accept(Items.INFESTED_STONE_BRICKS);
+                output.accept(Items.INFESTED_MOSSY_STONE_BRICKS);
+                output.accept(Items.INFESTED_CRACKED_STONE_BRICKS);
+                output.accept(Items.INFESTED_CHISELED_STONE_BRICKS);
+                output.accept(Items.INFESTED_DEEPSLATE);
+            }
+        )
         .build();
     private static final CreativeModeTab REDSTONE_BLOCKS = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 4)
         .title(Component.translatable("itemGroup.redstone"))
         .icon(() -> new ItemStack(Items.REDSTONE))
-        .displayItems((enabledFeatures, output, displayOperatorCreativeTab) -> {
+        .displayItems((parameters, output) -> {
             output.accept(Items.REDSTONE);
             output.accept(Items.REDSTONE_TORCH);
             output.accept(Items.REDSTONE_BLOCK);
@@ -1038,7 +1081,7 @@ public class CreativeModeTabs {
     private static final CreativeModeTab SEARCH = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 6)
         .title(Component.translatable("itemGroup.search"))
         .icon(() -> new ItemStack(Items.COMPASS))
-        .displayItems((enabledFeatures, output, displayOperatorCreativeTab) -> {
+        .displayItems((parameters, output) -> {
             Set<ItemStack> set = ItemStackLinkedSet.createTypeAndTagSet();
 
             for (CreativeModeTab creativeModeTab : CreativeModeTabs.TABS) {
@@ -1056,173 +1099,192 @@ public class CreativeModeTabs {
     private static final CreativeModeTab TOOLS_AND_UTILITIES = CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 0)
         .title(Component.translatable("itemGroup.tools"))
         .icon(() -> new ItemStack(Items.DIAMOND_PICKAXE))
-        .displayItems((enabledFeatures, output, displayOperatorCreativeTab) -> {
-            output.accept(Items.WOODEN_SHOVEL);
-            output.accept(Items.WOODEN_PICKAXE);
-            output.accept(Items.WOODEN_AXE);
-            output.accept(Items.WOODEN_HOE);
-            output.accept(Items.STONE_SHOVEL);
-            output.accept(Items.STONE_PICKAXE);
-            output.accept(Items.STONE_AXE);
-            output.accept(Items.STONE_HOE);
-            output.accept(Items.IRON_SHOVEL);
-            output.accept(Items.IRON_PICKAXE);
-            output.accept(Items.IRON_AXE);
-            output.accept(Items.IRON_HOE);
-            output.accept(Items.GOLDEN_SHOVEL);
-            output.accept(Items.GOLDEN_PICKAXE);
-            output.accept(Items.GOLDEN_AXE);
-            output.accept(Items.GOLDEN_HOE);
-            output.accept(Items.DIAMOND_SHOVEL);
-            output.accept(Items.DIAMOND_PICKAXE);
-            output.accept(Items.DIAMOND_AXE);
-            output.accept(Items.DIAMOND_HOE);
-            output.accept(Items.NETHERITE_SHOVEL);
-            output.accept(Items.NETHERITE_PICKAXE);
-            output.accept(Items.NETHERITE_AXE);
-            output.accept(Items.NETHERITE_HOE);
-            output.accept(Items.BUCKET);
-            output.accept(Items.WATER_BUCKET);
-            output.accept(Items.PUFFERFISH_BUCKET);
-            output.accept(Items.SALMON_BUCKET);
-            output.accept(Items.COD_BUCKET);
-            output.accept(Items.TROPICAL_FISH_BUCKET);
-            output.accept(Items.AXOLOTL_BUCKET);
-            output.accept(Items.TADPOLE_BUCKET);
-            output.accept(Items.LAVA_BUCKET);
-            output.accept(Items.POWDER_SNOW_BUCKET);
-            output.accept(Items.MILK_BUCKET);
-            output.accept(Items.FISHING_ROD);
-            output.accept(Items.FLINT_AND_STEEL);
-            output.accept(Items.FIRE_CHARGE);
-            output.accept(Items.BONE_MEAL);
-            output.accept(Items.SHEARS);
-            output.accept(Items.NAME_TAG);
-            output.accept(Items.LEAD);
-            if (enabledFeatures.contains(FeatureFlags.BUNDLE)) {
-                output.accept(Items.BUNDLE);
-            }
+        .displayItems(
+            (parameters, output) -> {
+                output.accept(Items.WOODEN_SHOVEL);
+                output.accept(Items.WOODEN_PICKAXE);
+                output.accept(Items.WOODEN_AXE);
+                output.accept(Items.WOODEN_HOE);
+                output.accept(Items.STONE_SHOVEL);
+                output.accept(Items.STONE_PICKAXE);
+                output.accept(Items.STONE_AXE);
+                output.accept(Items.STONE_HOE);
+                output.accept(Items.IRON_SHOVEL);
+                output.accept(Items.IRON_PICKAXE);
+                output.accept(Items.IRON_AXE);
+                output.accept(Items.IRON_HOE);
+                output.accept(Items.GOLDEN_SHOVEL);
+                output.accept(Items.GOLDEN_PICKAXE);
+                output.accept(Items.GOLDEN_AXE);
+                output.accept(Items.GOLDEN_HOE);
+                output.accept(Items.DIAMOND_SHOVEL);
+                output.accept(Items.DIAMOND_PICKAXE);
+                output.accept(Items.DIAMOND_AXE);
+                output.accept(Items.DIAMOND_HOE);
+                output.accept(Items.NETHERITE_SHOVEL);
+                output.accept(Items.NETHERITE_PICKAXE);
+                output.accept(Items.NETHERITE_AXE);
+                output.accept(Items.NETHERITE_HOE);
+                output.accept(Items.BUCKET);
+                output.accept(Items.WATER_BUCKET);
+                output.accept(Items.PUFFERFISH_BUCKET);
+                output.accept(Items.SALMON_BUCKET);
+                output.accept(Items.COD_BUCKET);
+                output.accept(Items.TROPICAL_FISH_BUCKET);
+                output.accept(Items.AXOLOTL_BUCKET);
+                output.accept(Items.TADPOLE_BUCKET);
+                output.accept(Items.LAVA_BUCKET);
+                output.accept(Items.POWDER_SNOW_BUCKET);
+                output.accept(Items.MILK_BUCKET);
+                output.accept(Items.FISHING_ROD);
+                output.accept(Items.FLINT_AND_STEEL);
+                output.accept(Items.FIRE_CHARGE);
+                output.accept(Items.BONE_MEAL);
+                output.accept(Items.SHEARS);
+                output.accept(Items.BRUSH);
+                output.accept(Items.NAME_TAG);
+                output.accept(Items.LEAD);
+                if (parameters.enabledFeatures().contains(FeatureFlags.BUNDLE)) {
+                    output.accept(Items.BUNDLE);
+                }
 
-            output.accept(Items.COMPASS);
-            output.accept(Items.RECOVERY_COMPASS);
-            output.accept(Items.CLOCK);
-            output.accept(Items.SPYGLASS);
-            output.accept(Items.MAP);
-            output.accept(Items.WRITABLE_BOOK);
-            output.accept(Items.ENDER_PEARL);
-            output.accept(Items.ENDER_EYE);
-            output.accept(Items.ELYTRA);
-            generateFireworksAllDurations(output, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-            output.accept(Items.SADDLE);
-            output.accept(Items.CARROT_ON_A_STICK);
-            output.accept(Items.WARPED_FUNGUS_ON_A_STICK);
-            output.accept(Items.OAK_BOAT);
-            output.accept(Items.OAK_CHEST_BOAT);
-            output.accept(Items.SPRUCE_BOAT);
-            output.accept(Items.SPRUCE_CHEST_BOAT);
-            output.accept(Items.BIRCH_BOAT);
-            output.accept(Items.BIRCH_CHEST_BOAT);
-            output.accept(Items.JUNGLE_BOAT);
-            output.accept(Items.JUNGLE_CHEST_BOAT);
-            output.accept(Items.ACACIA_BOAT);
-            output.accept(Items.ACACIA_CHEST_BOAT);
-            output.accept(Items.DARK_OAK_BOAT);
-            output.accept(Items.DARK_OAK_CHEST_BOAT);
-            output.accept(Items.MANGROVE_BOAT);
-            output.accept(Items.MANGROVE_CHEST_BOAT);
-            output.accept(Items.BAMBOO_RAFT);
-            output.accept(Items.BAMBOO_CHEST_RAFT);
-            output.accept(Items.RAIL);
-            output.accept(Items.POWERED_RAIL);
-            output.accept(Items.DETECTOR_RAIL);
-            output.accept(Items.ACTIVATOR_RAIL);
-            output.accept(Items.MINECART);
-            output.accept(Items.HOPPER_MINECART);
-            output.accept(Items.CHEST_MINECART);
-            output.accept(Items.FURNACE_MINECART);
-            output.accept(Items.TNT_MINECART);
-            generateInstrumentTypes(output, Items.GOAT_HORN, InstrumentTags.GOAT_HORNS, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-            output.accept(Items.MUSIC_DISC_13);
-            output.accept(Items.MUSIC_DISC_CAT);
-            output.accept(Items.MUSIC_DISC_BLOCKS);
-            output.accept(Items.MUSIC_DISC_CHIRP);
-            output.accept(Items.MUSIC_DISC_FAR);
-            output.accept(Items.MUSIC_DISC_MALL);
-            output.accept(Items.MUSIC_DISC_MELLOHI);
-            output.accept(Items.MUSIC_DISC_STAL);
-            output.accept(Items.MUSIC_DISC_STRAD);
-            output.accept(Items.MUSIC_DISC_WARD);
-            output.accept(Items.MUSIC_DISC_11);
-            output.accept(Items.MUSIC_DISC_WAIT);
-            output.accept(Items.MUSIC_DISC_OTHERSIDE);
-            output.accept(Items.MUSIC_DISC_5);
-            output.accept(Items.MUSIC_DISC_PIGSTEP);
-        })
+                output.accept(Items.COMPASS);
+                output.accept(Items.RECOVERY_COMPASS);
+                output.accept(Items.CLOCK);
+                output.accept(Items.SPYGLASS);
+                output.accept(Items.MAP);
+                output.accept(Items.WRITABLE_BOOK);
+                output.accept(Items.ENDER_PEARL);
+                output.accept(Items.ENDER_EYE);
+                output.accept(Items.ELYTRA);
+                generateFireworksAllDurations(output, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+                output.accept(Items.SADDLE);
+                output.accept(Items.CARROT_ON_A_STICK);
+                output.accept(Items.WARPED_FUNGUS_ON_A_STICK);
+                output.accept(Items.OAK_BOAT);
+                output.accept(Items.OAK_CHEST_BOAT);
+                output.accept(Items.SPRUCE_BOAT);
+                output.accept(Items.SPRUCE_CHEST_BOAT);
+                output.accept(Items.BIRCH_BOAT);
+                output.accept(Items.BIRCH_CHEST_BOAT);
+                output.accept(Items.JUNGLE_BOAT);
+                output.accept(Items.JUNGLE_CHEST_BOAT);
+                output.accept(Items.ACACIA_BOAT);
+                output.accept(Items.ACACIA_CHEST_BOAT);
+                output.accept(Items.DARK_OAK_BOAT);
+                output.accept(Items.DARK_OAK_CHEST_BOAT);
+                output.accept(Items.MANGROVE_BOAT);
+                output.accept(Items.MANGROVE_CHEST_BOAT);
+                output.accept(Items.CHERRY_BOAT);
+                output.accept(Items.CHERRY_CHEST_BOAT);
+                output.accept(Items.BAMBOO_RAFT);
+                output.accept(Items.BAMBOO_CHEST_RAFT);
+                output.accept(Items.RAIL);
+                output.accept(Items.POWERED_RAIL);
+                output.accept(Items.DETECTOR_RAIL);
+                output.accept(Items.ACTIVATOR_RAIL);
+                output.accept(Items.MINECART);
+                output.accept(Items.HOPPER_MINECART);
+                output.accept(Items.CHEST_MINECART);
+                output.accept(Items.FURNACE_MINECART);
+                output.accept(Items.TNT_MINECART);
+                parameters.holders()
+                    .lookup(Registries.INSTRUMENT)
+                    .ifPresent(
+                        registryLookup -> generateInstrumentTypes(
+                            output, registryLookup, Items.GOAT_HORN, InstrumentTags.GOAT_HORNS, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
+                        )
+                    );
+                output.accept(Items.MUSIC_DISC_13);
+                output.accept(Items.MUSIC_DISC_CAT);
+                output.accept(Items.MUSIC_DISC_BLOCKS);
+                output.accept(Items.MUSIC_DISC_CHIRP);
+                output.accept(Items.MUSIC_DISC_FAR);
+                output.accept(Items.MUSIC_DISC_MALL);
+                output.accept(Items.MUSIC_DISC_MELLOHI);
+                output.accept(Items.MUSIC_DISC_STAL);
+                output.accept(Items.MUSIC_DISC_STRAD);
+                output.accept(Items.MUSIC_DISC_WARD);
+                output.accept(Items.MUSIC_DISC_11);
+                output.accept(Items.MUSIC_DISC_WAIT);
+                output.accept(Items.MUSIC_DISC_OTHERSIDE);
+                output.accept(Items.MUSIC_DISC_5);
+                output.accept(Items.MUSIC_DISC_PIGSTEP);
+            }
+        )
         .build();
     private static final CreativeModeTab COMBAT = CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 1)
         .title(Component.translatable("itemGroup.combat"))
         .icon(() -> new ItemStack(Items.NETHERITE_SWORD))
-        .displayItems((enabledFeatures, output, displayOperatorCreativeTab) -> {
-            output.accept(Items.WOODEN_SWORD);
-            output.accept(Items.STONE_SWORD);
-            output.accept(Items.IRON_SWORD);
-            output.accept(Items.GOLDEN_SWORD);
-            output.accept(Items.DIAMOND_SWORD);
-            output.accept(Items.NETHERITE_SWORD);
-            output.accept(Items.WOODEN_AXE);
-            output.accept(Items.STONE_AXE);
-            output.accept(Items.IRON_AXE);
-            output.accept(Items.GOLDEN_AXE);
-            output.accept(Items.DIAMOND_AXE);
-            output.accept(Items.NETHERITE_AXE);
-            output.accept(Items.TRIDENT);
-            output.accept(Items.SHIELD);
-            output.accept(Items.LEATHER_HELMET);
-            output.accept(Items.LEATHER_CHESTPLATE);
-            output.accept(Items.LEATHER_LEGGINGS);
-            output.accept(Items.LEATHER_BOOTS);
-            output.accept(Items.CHAINMAIL_HELMET);
-            output.accept(Items.CHAINMAIL_CHESTPLATE);
-            output.accept(Items.CHAINMAIL_LEGGINGS);
-            output.accept(Items.CHAINMAIL_BOOTS);
-            output.accept(Items.IRON_HELMET);
-            output.accept(Items.IRON_CHESTPLATE);
-            output.accept(Items.IRON_LEGGINGS);
-            output.accept(Items.IRON_BOOTS);
-            output.accept(Items.GOLDEN_HELMET);
-            output.accept(Items.GOLDEN_CHESTPLATE);
-            output.accept(Items.GOLDEN_LEGGINGS);
-            output.accept(Items.GOLDEN_BOOTS);
-            output.accept(Items.DIAMOND_HELMET);
-            output.accept(Items.DIAMOND_CHESTPLATE);
-            output.accept(Items.DIAMOND_LEGGINGS);
-            output.accept(Items.DIAMOND_BOOTS);
-            output.accept(Items.NETHERITE_HELMET);
-            output.accept(Items.NETHERITE_CHESTPLATE);
-            output.accept(Items.NETHERITE_LEGGINGS);
-            output.accept(Items.NETHERITE_BOOTS);
-            output.accept(Items.TURTLE_HELMET);
-            output.accept(Items.LEATHER_HORSE_ARMOR);
-            output.accept(Items.IRON_HORSE_ARMOR);
-            output.accept(Items.GOLDEN_HORSE_ARMOR);
-            output.accept(Items.DIAMOND_HORSE_ARMOR);
-            output.accept(Items.TOTEM_OF_UNDYING);
-            output.accept(Items.TNT);
-            output.accept(Items.END_CRYSTAL);
-            output.accept(Items.SNOWBALL);
-            output.accept(Items.EGG);
-            output.accept(Items.BOW);
-            output.accept(Items.CROSSBOW);
-            generateFireworksAllDurations(output, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-            output.accept(Items.ARROW);
-            output.accept(Items.SPECTRAL_ARROW);
-            generatePotionEffectTypes(output, Items.TIPPED_ARROW, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-        })
+        .displayItems(
+            (parameters, output) -> {
+                output.accept(Items.WOODEN_SWORD);
+                output.accept(Items.STONE_SWORD);
+                output.accept(Items.IRON_SWORD);
+                output.accept(Items.GOLDEN_SWORD);
+                output.accept(Items.DIAMOND_SWORD);
+                output.accept(Items.NETHERITE_SWORD);
+                output.accept(Items.WOODEN_AXE);
+                output.accept(Items.STONE_AXE);
+                output.accept(Items.IRON_AXE);
+                output.accept(Items.GOLDEN_AXE);
+                output.accept(Items.DIAMOND_AXE);
+                output.accept(Items.NETHERITE_AXE);
+                output.accept(Items.TRIDENT);
+                output.accept(Items.SHIELD);
+                output.accept(Items.LEATHER_HELMET);
+                output.accept(Items.LEATHER_CHESTPLATE);
+                output.accept(Items.LEATHER_LEGGINGS);
+                output.accept(Items.LEATHER_BOOTS);
+                output.accept(Items.CHAINMAIL_HELMET);
+                output.accept(Items.CHAINMAIL_CHESTPLATE);
+                output.accept(Items.CHAINMAIL_LEGGINGS);
+                output.accept(Items.CHAINMAIL_BOOTS);
+                output.accept(Items.IRON_HELMET);
+                output.accept(Items.IRON_CHESTPLATE);
+                output.accept(Items.IRON_LEGGINGS);
+                output.accept(Items.IRON_BOOTS);
+                output.accept(Items.GOLDEN_HELMET);
+                output.accept(Items.GOLDEN_CHESTPLATE);
+                output.accept(Items.GOLDEN_LEGGINGS);
+                output.accept(Items.GOLDEN_BOOTS);
+                output.accept(Items.DIAMOND_HELMET);
+                output.accept(Items.DIAMOND_CHESTPLATE);
+                output.accept(Items.DIAMOND_LEGGINGS);
+                output.accept(Items.DIAMOND_BOOTS);
+                output.accept(Items.NETHERITE_HELMET);
+                output.accept(Items.NETHERITE_CHESTPLATE);
+                output.accept(Items.NETHERITE_LEGGINGS);
+                output.accept(Items.NETHERITE_BOOTS);
+                output.accept(Items.TURTLE_HELMET);
+                output.accept(Items.LEATHER_HORSE_ARMOR);
+                output.accept(Items.IRON_HORSE_ARMOR);
+                output.accept(Items.GOLDEN_HORSE_ARMOR);
+                output.accept(Items.DIAMOND_HORSE_ARMOR);
+                output.accept(Items.TOTEM_OF_UNDYING);
+                output.accept(Items.TNT);
+                output.accept(Items.END_CRYSTAL);
+                output.accept(Items.SNOWBALL);
+                output.accept(Items.EGG);
+                output.accept(Items.BOW);
+                output.accept(Items.CROSSBOW);
+                generateFireworksAllDurations(output, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+                output.accept(Items.ARROW);
+                output.accept(Items.SPECTRAL_ARROW);
+                parameters.holders()
+                    .lookup(Registries.POTION)
+                    .ifPresent(
+                        registryLookup -> generatePotionEffectTypes(
+                            output, registryLookup, Items.TIPPED_ARROW, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
+                        )
+                    );
+            }
+        )
         .build();
     private static final CreativeModeTab FOOD_AND_DRINKS = CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 2)
         .title(Component.translatable("itemGroup.foodAndDrink"))
         .icon(() -> new ItemStack(Items.GOLDEN_APPLE))
-        .displayItems((enabledFeatures, output, displayOperatorCreativeTab) -> {
+        .displayItems((parameters, output) -> {
             output.accept(Items.APPLE);
             output.accept(Items.GOLDEN_APPLE);
             output.accept(Items.ENCHANTED_GOLDEN_APPLE);
@@ -1265,15 +1327,17 @@ public class CreativeModeTabs {
             generateSuspiciousStews(output, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             output.accept(Items.MILK_BUCKET);
             output.accept(Items.HONEY_BOTTLE);
-            generatePotionEffectTypes(output, Items.POTION, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-            generatePotionEffectTypes(output, Items.SPLASH_POTION, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-            generatePotionEffectTypes(output, Items.LINGERING_POTION, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            parameters.holders().lookup(Registries.POTION).ifPresent(registryLookup -> {
+                generatePotionEffectTypes(output, registryLookup, Items.POTION, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+                generatePotionEffectTypes(output, registryLookup, Items.SPLASH_POTION, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+                generatePotionEffectTypes(output, registryLookup, Items.LINGERING_POTION, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+            });
         })
         .build();
     private static final CreativeModeTab INGREDIENTS = CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 3)
         .title(Component.translatable("itemGroup.ingredients"))
         .icon(() -> new ItemStack(Items.IRON_INGOT))
-        .displayItems((enabledFeatures, output, displayOperatorCreativeTab) -> {
+        .displayItems((parameters, output) -> {
             output.accept(Items.COAL);
             output.accept(Items.CHARCOAL);
             output.accept(Items.RAW_IRON);
@@ -1313,6 +1377,7 @@ public class CreativeModeTabs {
             output.accept(Items.PRISMARINE_CRYSTALS);
             output.accept(Items.NAUTILUS_SHELL);
             output.accept(Items.HEART_OF_THE_SEA);
+            output.accept(Items.FIRE_CHARGE);
             output.accept(Items.BLAZE_ROD);
             output.accept(Items.NETHER_STAR);
             output.accept(Items.ENDER_PEARL);
@@ -1367,16 +1432,34 @@ public class CreativeModeTabs {
             output.accept(Items.MOJANG_BANNER_PATTERN);
             output.accept(Items.GLOBE_BANNER_PATTERN);
             output.accept(Items.PIGLIN_BANNER_PATTERN);
+            output.accept(Items.POTTERY_SHARD_ARCHER);
+            output.accept(Items.POTTERY_SHARD_PRIZE);
+            output.accept(Items.POTTERY_SHARD_ARMS_UP);
+            output.accept(Items.POTTERY_SHARD_SKULL);
+            output.accept(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE);
+            output.accept(Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE);
+            output.accept(Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE);
+            output.accept(Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE);
+            output.accept(Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE);
+            output.accept(Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE);
+            output.accept(Items.EYE_ARMOR_TRIM_SMITHING_TEMPLATE);
+            output.accept(Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE);
+            output.accept(Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE);
+            output.accept(Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE);
+            output.accept(Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE);
+            output.accept(Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE);
             output.accept(Items.EXPERIENCE_BOTTLE);
             Set<EnchantmentCategory> set = EnumSet.allOf(EnchantmentCategory.class);
-            generateEnchantmentBookTypesOnlyMaxLevel(output, set, CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
-            generateEnchantmentBookTypesAllLevels(output, set, CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
+            parameters.holders().lookup(Registries.ENCHANTMENT).ifPresent(registryLookup -> {
+                generateEnchantmentBookTypesOnlyMaxLevel(output, registryLookup, set, CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
+                generateEnchantmentBookTypesAllLevels(output, registryLookup, set, CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
+            });
         })
         .build();
     private static final CreativeModeTab SPAWN_EGGS = CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 4)
         .title(Component.translatable("itemGroup.spawnEggs"))
         .icon(() -> new ItemStack(Items.PIG_SPAWN_EGG))
-        .displayItems((enabledFeatures, output, displayOperatorCreativeTab) -> {
+        .displayItems((parameters, output) -> {
             output.accept(Items.SPAWNER);
             output.accept(Items.ALLAY_SPAWN_EGG);
             output.accept(Items.AXOLOTL_SPAWN_EGG);
@@ -1430,6 +1513,7 @@ public class CreativeModeTabs {
             output.accept(Items.SKELETON_SPAWN_EGG);
             output.accept(Items.SKELETON_HORSE_SPAWN_EGG);
             output.accept(Items.SLIME_SPAWN_EGG);
+            output.accept(Items.SNIFFER_SPAWN_EGG);
             output.accept(Items.SNOW_GOLEM_SPAWN_EGG);
             output.accept(Items.SPIDER_SPAWN_EGG);
             output.accept(Items.SQUID_SPAWN_EGG);
@@ -1458,23 +1542,36 @@ public class CreativeModeTabs {
         .title(Component.translatable("itemGroup.op"))
         .icon(() -> new ItemStack(Items.COMMAND_BLOCK))
         .alignedRight()
-        .displayItems((enabledFeatures, output, displayOperatorCreativeTab) -> {
-            if (displayOperatorCreativeTab) {
-                output.accept(Items.COMMAND_BLOCK);
-                output.accept(Items.CHAIN_COMMAND_BLOCK);
-                output.accept(Items.REPEATING_COMMAND_BLOCK);
-                output.accept(Items.COMMAND_BLOCK_MINECART);
-                output.accept(Items.JIGSAW);
-                output.accept(Items.STRUCTURE_BLOCK);
-                output.accept(Items.STRUCTURE_VOID);
-                output.accept(Items.BARRIER);
-                output.accept(Items.DEBUG_STICK);
+        .displayItems(
+            (parameters, output) -> {
+                if (parameters.hasPermissions()) {
+                    output.accept(Items.COMMAND_BLOCK);
+                    output.accept(Items.CHAIN_COMMAND_BLOCK);
+                    output.accept(Items.REPEATING_COMMAND_BLOCK);
+                    output.accept(Items.COMMAND_BLOCK_MINECART);
+                    output.accept(Items.JIGSAW);
+                    output.accept(Items.STRUCTURE_BLOCK);
+                    output.accept(Items.STRUCTURE_VOID);
+                    output.accept(Items.BARRIER);
+                    output.accept(Items.DEBUG_STICK);
 
-                for (int i = 15; i >= 0; i--) {
-                    output.accept(LightBlock.setLightOnStack(new ItemStack(Items.LIGHT), i));
+                    for (int i = 15; i >= 0; i--) {
+                        output.accept(LightBlock.setLightOnStack(new ItemStack(Items.LIGHT), i));
+                    }
+
+                    parameters.holders()
+                        .lookup(Registries.PAINTING_VARIANT)
+                        .ifPresent(
+                            registryLookup -> generatePresetPaintings(
+                                output,
+                                (HolderLookup.RegistryLookup<PaintingVariant>)registryLookup,
+                                holder -> !holder.is(PaintingVariantTags.PLACEABLE),
+                                CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
+                            )
+                        );
                 }
             }
-        })
+        )
         .build();
     private static final CreativeModeTab INVENTORY = CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 6)
         .title(Component.translatable("itemGroup.inventory"))
@@ -1501,9 +1598,13 @@ public class CreativeModeTabs {
         OP_BLOCKS,
         INVENTORY
     );
+    private static final Comparator<Holder<PaintingVariant>> PAINTING_COMPARATOR = Comparator.comparing(
+        Holder::value,
+        Comparator.<PaintingVariant>comparingInt(paintingVariant -> paintingVariant.getHeight() * paintingVariant.getWidth())
+            .thenComparing(PaintingVariant::getWidth)
+    );
     @Nullable
-    public static FeatureFlagSet CACHED_ENABLED_FEATURES;
-    public static boolean CACHED_HAS_PERMISSIONS = false;
+    private static CreativeModeTab.ItemDisplayParameters CACHED_PARAMETERS;
 
     private static List<CreativeModeTab> checkTabs(CreativeModeTab... tabs) {
         Map<Pair<CreativeModeTab.Row, Integer>, String> map = new HashMap<>();
@@ -1523,42 +1624,51 @@ public class CreativeModeTabs {
         return BUILDING_BLOCKS;
     }
 
-    private static void generatePotionEffectTypes(CreativeModeTab.Output output, Item item, CreativeModeTab.TabVisibility tabVisibility) {
-        for (Potion potion : BuiltInRegistries.POTION) {
-            if (potion != Potions.EMPTY) {
-                output.accept(PotionUtils.setPotion(new ItemStack(item), potion), tabVisibility);
-            }
-        }
+    private static void generatePotionEffectTypes(
+        CreativeModeTab.Output output, HolderLookup<Potion> potions, Item potionItem, CreativeModeTab.TabVisibility tabVisibility
+    ) {
+        potions.listElements()
+            .filter(reference -> !reference.is(Potions.EMPTY_ID))
+            .map(reference -> PotionUtils.setPotion(new ItemStack(potionItem), reference.value()))
+            .forEach(itemStack -> output.accept(itemStack, tabVisibility));
     }
 
     private static void generateEnchantmentBookTypesOnlyMaxLevel(
-        CreativeModeTab.Output output, Set<EnchantmentCategory> enchantmentCategories, CreativeModeTab.TabVisibility tabVisibility
+        CreativeModeTab.Output output, HolderLookup<Enchantment> enchantments, Set<EnchantmentCategory> categories, CreativeModeTab.TabVisibility tabVisibility
     ) {
-        for (Enchantment enchantment : BuiltInRegistries.ENCHANTMENT) {
-            if (enchantmentCategories.contains(enchantment.category)) {
-                output.accept(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, enchantment.getMaxLevel())), tabVisibility);
-            }
-        }
+        enchantments.listElements()
+            .map(Holder::value)
+            .filter(enchantment -> categories.contains(enchantment.category))
+            .map(enchantment -> EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, enchantment.getMaxLevel())))
+            .forEach(itemStack -> output.accept(itemStack, tabVisibility));
     }
 
     private static void generateEnchantmentBookTypesAllLevels(
-        CreativeModeTab.Output output, Set<EnchantmentCategory> enchantmentCategories, CreativeModeTab.TabVisibility tabVisibility
+        CreativeModeTab.Output output, HolderLookup<Enchantment> enchantments, Set<EnchantmentCategory> categories, CreativeModeTab.TabVisibility tabVisibility
     ) {
-        for (Enchantment enchantment : BuiltInRegistries.ENCHANTMENT) {
-            if (enchantmentCategories.contains(enchantment.category)) {
-                for (int i = enchantment.getMinLevel(); i <= enchantment.getMaxLevel(); i++) {
-                    output.accept(EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, i)), tabVisibility);
-                }
-            }
-        }
+        enchantments.listElements()
+            .map(Holder::value)
+            .filter(enchantment -> categories.contains(enchantment.category))
+            .flatMap(
+                enchantment -> IntStream.rangeClosed(enchantment.getMinLevel(), enchantment.getMaxLevel())
+                    .mapToObj(i -> EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, i)))
+            )
+            .forEach(itemStack -> output.accept(itemStack, tabVisibility));
     }
 
     private static void generateInstrumentTypes(
-        CreativeModeTab.Output output, Item item, TagKey<Instrument> instrumentTag, CreativeModeTab.TabVisibility tabVisibility
+        CreativeModeTab.Output output,
+        HolderLookup<Instrument> instruments,
+        Item item,
+        TagKey<Instrument> instrument,
+        CreativeModeTab.TabVisibility tabVisibility
     ) {
-        for (Holder<Instrument> holder : BuiltInRegistries.INSTRUMENT.getTagOrEmpty(instrumentTag)) {
-            output.accept(InstrumentItem.create(item, holder), tabVisibility);
-        }
+        instruments.get(instrument)
+            .ifPresent(
+                named -> named.stream()
+                    .map(holder -> InstrumentItem.create(item, (Holder<Instrument>)holder))
+                    .forEach(itemStack -> output.accept(itemStack, tabVisibility))
+            );
     }
 
     private static void generateSuspiciousStews(CreativeModeTab.Output output, CreativeModeTab.TabVisibility tabVisibility) {
@@ -1582,6 +1692,20 @@ public class CreativeModeTabs {
         }
     }
 
+    private static void generatePresetPaintings(
+        CreativeModeTab.Output output,
+        HolderLookup.RegistryLookup<PaintingVariant> paintingVariants,
+        Predicate<Holder<PaintingVariant>> predicate,
+        CreativeModeTab.TabVisibility tabVisibility
+    ) {
+        paintingVariants.listElements().filter(predicate).sorted(PAINTING_COMPARATOR).forEach(reference -> {
+            ItemStack itemStack = new ItemStack(Items.PAINTING);
+            CompoundTag compoundTag = itemStack.getOrCreateTagElement("EntityTag");
+            Painting.storeVariant(compoundTag, reference);
+            output.accept(itemStack, tabVisibility);
+        });
+    }
+
     public static List<CreativeModeTab> tabs() {
         return TABS.stream().filter(CreativeModeTab::shouldDisplay).toList();
     }
@@ -1594,27 +1718,22 @@ public class CreativeModeTabs {
         return SEARCH;
     }
 
-    private static void buildAllTabContents(FeatureFlagSet enabledFeatures, boolean displayOperatorCreativeTab) {
+    private static void buildAllTabContents(CreativeModeTab.ItemDisplayParameters parameters) {
         TABS.stream()
-            .filter(tab -> tab.getType() == CreativeModeTab.Type.CATEGORY)
-            .forEach(tab -> tab.buildContents(enabledFeatures, displayOperatorCreativeTab));
+            .filter(creativeModeTab -> creativeModeTab.getType() == CreativeModeTab.Type.CATEGORY)
+            .forEach(creativeModeTab -> creativeModeTab.buildContents(parameters));
         TABS.stream()
-            .filter(tab -> tab.getType() != CreativeModeTab.Type.CATEGORY)
-            .forEach(tab -> tab.buildContents(enabledFeatures, displayOperatorCreativeTab));
+            .filter(creativeModeTab -> creativeModeTab.getType() != CreativeModeTab.Type.CATEGORY)
+            .forEach(creativeModeTab -> creativeModeTab.buildContents(parameters));
     }
 
-    private static boolean wouldRebuildSameContents(FeatureFlagSet enabledFeatures, boolean displayOperatorCreativeTab) {
-        return CACHED_HAS_PERMISSIONS == displayOperatorCreativeTab && enabledFeatures.equals(CACHED_ENABLED_FEATURES);
-    }
-
-    public static boolean tryRebuildTabContents(FeatureFlagSet enabledFeatures, boolean displayOperatorCreativeTab) {
-        if (wouldRebuildSameContents(enabledFeatures, displayOperatorCreativeTab)) {
+    public static boolean tryRebuildTabContents(FeatureFlagSet enabledFeatures, boolean hasPermissions, HolderLookup.Provider holders) {
+        if (CACHED_PARAMETERS != null && !CACHED_PARAMETERS.needsUpdate(enabledFeatures, hasPermissions, holders)) {
             return false;
         }
 
-        CACHED_ENABLED_FEATURES = enabledFeatures;
-        CACHED_HAS_PERMISSIONS = displayOperatorCreativeTab;
-        buildAllTabContents(CACHED_ENABLED_FEATURES, CACHED_HAS_PERMISSIONS);
+        CACHED_PARAMETERS = new CreativeModeTab.ItemDisplayParameters(enabledFeatures, hasPermissions, holders);
+        buildAllTabContents(CACHED_PARAMETERS);
         return true;
     }
 }

@@ -84,9 +84,17 @@ public class ChestBoat extends Boat implements HasCustomInventoryScreen, Contain
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
-        return this.canAddPassenger(player) && !player.isSecondaryUseActive()
-            ? super.interact(player, hand)
-            : this.interactWithChestVehicle(this::gameEvent, player);
+        if (this.canAddPassenger(player) && !player.isSecondaryUseActive()) {
+            return super.interact(player, hand);
+        }
+
+        InteractionResult interactionResult = this.interactWithContainerVehicle(player);
+        if (interactionResult.consumesAction()) {
+            this.gameEvent(GameEvent.CONTAINER_OPEN, player);
+            PiglinAi.angerNearbyPiglins(player, true);
+        }
+
+        return interactionResult;
     }
 
     @Override
@@ -105,6 +113,7 @@ public class ChestBoat extends Boat implements HasCustomInventoryScreen, Contain
             case BIRCH -> Items.BIRCH_CHEST_BOAT;
             case JUNGLE -> Items.JUNGLE_CHEST_BOAT;
             case ACACIA -> Items.ACACIA_CHEST_BOAT;
+            case CHERRY -> Items.CHERRY_CHEST_BOAT;
             case DARK_OAK -> Items.DARK_OAK_CHEST_BOAT;
             case MANGROVE -> Items.MANGROVE_CHEST_BOAT;
             case BAMBOO -> Items.BAMBOO_CHEST_RAFT;
@@ -221,6 +230,11 @@ public class ChestBoat extends Boat implements HasCustomInventoryScreen, Contain
     @Override
     public void clearItemStacks() {
         this.itemStacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
+    }
+
+    @Override
+    public void stopOpen(Player player) {
+        this.level.gameEvent(GameEvent.CONTAINER_CLOSE, this.position(), GameEvent.Context.of(player));
     }
 }
 

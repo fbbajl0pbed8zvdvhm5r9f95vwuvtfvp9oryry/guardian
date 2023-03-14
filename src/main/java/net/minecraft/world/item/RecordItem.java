@@ -16,7 +16,9 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.JukeboxBlock;
+import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
 
 public class RecordItem extends Item {
     private static final Map<SoundEvent, RecordItem> BY_NAME = Maps.newHashMap();
@@ -43,10 +45,13 @@ public class RecordItem extends Item {
         if (blockState.is(Blocks.JUKEBOX) && !blockState.getValue(JukeboxBlock.HAS_RECORD)) {
             ItemStack itemStack = context.getItemInHand();
             if (!level.isClientSide) {
-                ((JukeboxBlock)Blocks.JUKEBOX).setRecord(context.getPlayer(), level, blockPos, blockState, itemStack);
-                level.levelEvent(null, 1010, blockPos, Item.getId(this));
-                itemStack.shrink(1);
                 Player player = context.getPlayer();
+                if (level.getBlockEntity(blockPos) instanceof JukeboxBlockEntity jukeboxBlockEntity) {
+                    jukeboxBlockEntity.setFirstItem(itemStack.copy());
+                    level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, blockState));
+                }
+
+                itemStack.shrink(1);
                 if (player != null) {
                     player.awardStat(Stats.PLAY_RECORD);
                 }

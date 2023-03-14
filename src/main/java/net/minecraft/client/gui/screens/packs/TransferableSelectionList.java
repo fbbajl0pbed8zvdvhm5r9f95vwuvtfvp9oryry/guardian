@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens.packs;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
@@ -12,7 +11,6 @@ import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -26,9 +24,9 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
     static final Component INCOMPATIBLE_TITLE = Component.translatable("pack.incompatible");
     static final Component INCOMPATIBLE_CONFIRM_TITLE = Component.translatable("pack.incompatible.confirm.title");
     private final Component title;
-    private final Screen screen;
+    final PackSelectionScreen screen;
 
-    public TransferableSelectionList(Minecraft minecraft, Screen screen, int width, int height, Component title) {
+    public TransferableSelectionList(Minecraft minecraft, PackSelectionScreen screen, int width, int height, Component title) {
         super(minecraft, width, height, 32, height - 55 + 4, 36);
         this.screen = screen;
         this.title = title;
@@ -37,9 +35,9 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
     }
 
     @Override
-    protected void renderHeader(PoseStack poseStack, int x, int y, Tesselator tesselator) {
+    protected void renderHeader(PoseStack posStack, int x, int y) {
         Component component = Component.empty().append(this.title).withStyle(ChatFormatting.UNDERLINE, ChatFormatting.BOLD);
-        this.minecraft.font.draw(poseStack, component, x + this.width / 2 - this.minecraft.font.width(component) / 2, Math.min(this.y0 + 3, y), 16777215);
+        this.minecraft.font.draw(posStack, component, x + this.width / 2 - this.minecraft.font.width(component) / 2, Math.min(this.y0 + 3, y), 16777215);
     }
 
     @Override
@@ -53,8 +51,28 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
     }
 
     @Override
-    protected boolean isFocused() {
-        return this.screen.getFocused() == this;
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (this.getSelected() != null) {
+            switch (keyCode) {
+                case 32:
+                case 257:
+                    this.getSelected().keyboardSelection();
+                    return true;
+                default:
+                    if (Screen.hasShiftDown()) {
+                        switch (keyCode) {
+                            case 264:
+                                this.getSelected().keyboardMoveDown();
+                                return true;
+                            case 265:
+                                this.getSelected().keyboardMoveUp();
+                                return true;
+                        }
+                    }
+            }
+        }
+
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Environment(EnvType.CLIENT)
@@ -70,16 +88,14 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
         private static final String TOO_LONG_NAME_SUFFIX = "...";
         private final TransferableSelectionList parent;
         protected final Minecraft minecraft;
-        protected final Screen screen;
         private final PackSelectionModel.Entry pack;
         private final FormattedCharSequence nameDisplayCache;
         private final MultiLineLabel descriptionDisplayCache;
         private final FormattedCharSequence incompatibleNameDisplayCache;
         private final MultiLineLabel incompatibleDescriptionDisplayCache;
 
-        public PackEntry(Minecraft minecraft, TransferableSelectionList parent, Screen screen, PackSelectionModel.Entry pack) {
+        public PackEntry(Minecraft minecraft, TransferableSelectionList parent, PackSelectionModel.Entry pack) {
             this.minecraft = minecraft;
-            this.screen = screen;
             this.pack = pack;
             this.parent = parent;
             this.nameDisplayCache = cacheName(minecraft, pack.getTitle());
@@ -115,21 +131,17 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
         ) {
             PackCompatibility packCompatibility = this.pack.getCompatibility();
             if (!packCompatibility.isCompatible()) {
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 GuiComponent.fill(poseStack, left - 1, top - 1, left + width - 9, top + height + 1, -8978432);
             }
 
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderTexture(0, this.pack.getIconTexture());
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             GuiComponent.blit(poseStack, left, top, 0.0F, 0.0F, 32, 32, 32, 32);
             FormattedCharSequence formattedCharSequence = this.nameDisplayCache;
             MultiLineLabel multiLineLabel = this.descriptionDisplayCache;
-            if (this.showHoverOverlay() && (this.minecraft.options.touchscreen().get() || isMouseOver)) {
+            if (this.showHoverOverlay()
+                && (this.minecraft.options.touchscreen().get() || isMouseOver || this.parent.getSelected() == this && this.parent.isFocused())) {
                 RenderSystem.setShaderTexture(0, TransferableSelectionList.ICON_OVERLAY_LOCATION);
                 GuiComponent.fill(poseStack, left, top, left + 32, top + 32, -1601138544);
-                RenderSystem.setShader(GameRenderer::getPositionTexShader);
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 int i = mouseX - left;
                 int j = mouseY - top;
                 if (!this.pack.getCompatibility().isCompatible()) {
@@ -174,29 +186,63 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
             multiLineLabel.renderLeftAligned(poseStack, left + 32 + 2, top + 12, 10, 8421504);
         }
 
+        public String getPackId() {
+            return this.pack.getId();
+        }
+
         private boolean showHoverOverlay() {
             return !this.pack.isFixedPosition() || !this.pack.isRequired();
         }
 
+        public void keyboardSelection() {
+            if (this.pack.canSelect() && this.handlePackSelection()) {
+                this.parent.screen.updateFocus(this.parent);
+            } else if (this.pack.canUnselect()) {
+                this.pack.unselect();
+                this.parent.screen.updateFocus(this.parent);
+            }
+        }
+
+        void keyboardMoveUp() {
+            if (this.pack.canMoveUp()) {
+                this.pack.moveUp();
+            }
+        }
+
+        void keyboardMoveDown() {
+            if (this.pack.canMoveDown()) {
+                this.pack.moveDown();
+            }
+        }
+
+        private boolean handlePackSelection() {
+            if (this.pack.getCompatibility().isCompatible()) {
+                this.pack.select();
+                return true;
+            } else {
+                Component component = this.pack.getCompatibility().getConfirmation();
+                this.minecraft.setScreen(new ConfirmScreen(bl -> {
+                    this.minecraft.setScreen(this.parent.screen);
+                    if (bl) {
+                        this.pack.select();
+                    }
+                }, TransferableSelectionList.INCOMPATIBLE_CONFIRM_TITLE, component));
+                return false;
+            }
+        }
+
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            if (button != 0) {
+                return false;
+            }
+
             double d = mouseX - this.parent.getRowLeft();
             double e = mouseY - this.parent.getRowTop(this.parent.children().indexOf(this));
             if (this.showHoverOverlay() && d <= 32.0) {
+                this.parent.screen.clearSelected();
                 if (this.pack.canSelect()) {
-                    PackCompatibility packCompatibility = this.pack.getCompatibility();
-                    if (packCompatibility.isCompatible()) {
-                        this.pack.select();
-                    } else {
-                        Component component = packCompatibility.getConfirmation();
-                        this.minecraft.setScreen(new ConfirmScreen(confirmed -> {
-                            this.minecraft.setScreen(this.screen);
-                            if (confirmed) {
-                                this.pack.select();
-                            }
-                        }, TransferableSelectionList.INCOMPATIBLE_CONFIRM_TITLE, component));
-                    }
-
+                    this.handlePackSelection();
                     return true;
                 }
 

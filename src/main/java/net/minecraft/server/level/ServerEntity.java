@@ -3,14 +3,17 @@ package net.minecraft.server.level;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundRotateHeadPacket;
@@ -77,8 +80,17 @@ public class ServerEntity {
     public void sendChanges() {
         List<Entity> list = this.entity.getPassengers();
         if (!list.equals(this.lastPassengers)) {
-            this.lastPassengers = list;
             this.broadcast.accept(new ClientboundSetPassengersPacket(this.entity));
+            this.changedPassengers(list, this.lastPassengers)
+                .forEach(
+                    entity -> {
+                        if (entity instanceof ServerPlayer serverPlayer && !list.contains(serverPlayer)) {
+                            serverPlayer.connection
+                                .teleport(serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(), serverPlayer.getYRot(), serverPlayer.getXRot());
+                        }
+                    }
+                );
+            this.lastPassengers = list;
         }
 
         if (this.entity instanceof ItemFrame itemFrame && this.tickCount % 10 == 0) {
@@ -123,25 +135,33 @@ public class ServerEntity {
                 Packet<?> packet2 = null;
                 boolean bl3 = bl2 || this.tickCount % 60 == 0;
                 boolean bl4 = Math.abs(k - this.yRotp) >= 1 || Math.abs(l - this.xRotp) >= 1;
+                boolean bl5 = false;
+                boolean bl6 = false;
                 if (this.tickCount > 0 || this.entity instanceof AbstractArrow) {
                     long m = this.positionCodec.encodeX(vec3);
                     long n = this.positionCodec.encodeY(vec3);
                     long o = this.positionCodec.encodeZ(vec3);
-                    boolean bl5 = m < -32768L || m > 32767L || n < -32768L || n > 32767L || o < -32768L || o > 32767L;
-                    if (bl5 || this.teleportDelay > 400 || this.wasRiding || this.wasOnGround != this.entity.isOnGround()) {
+                    boolean bl7 = m < -32768L || m > 32767L || n < -32768L || n > 32767L || o < -32768L || o > 32767L;
+                    if (bl7 || this.teleportDelay > 400 || this.wasRiding || this.wasOnGround != this.entity.isOnGround()) {
                         this.wasOnGround = this.entity.isOnGround();
                         this.teleportDelay = 0;
                         packet2 = new ClientboundTeleportEntityPacket(this.entity);
+                        bl5 = true;
+                        bl6 = true;
                     } else if ((!bl3 || !bl4) && !(this.entity instanceof AbstractArrow)) {
                         if (bl3) {
                             packet2 = new ClientboundMoveEntityPacket.Pos(this.entity.getId(), (short)m, (short)n, (short)o, this.entity.isOnGround());
+                            bl5 = true;
                         } else if (bl4) {
                             packet2 = new ClientboundMoveEntityPacket.Rot(this.entity.getId(), (byte)k, (byte)l, this.entity.isOnGround());
+                            bl6 = true;
                         }
                     } else {
                         packet2 = new ClientboundMoveEntityPacket.PosRot(
                             this.entity.getId(), (short)m, (short)n, (short)o, (byte)k, (byte)l, this.entity.isOnGround()
                         );
+                        bl5 = true;
+                        bl6 = true;
                     }
                 }
 
@@ -160,11 +180,11 @@ public class ServerEntity {
                 }
 
                 this.sendDirtyEntityData();
-                if (bl3) {
+                if (bl5) {
                     this.positionCodec.setBase(vec3);
                 }
 
-                if (bl4) {
+                if (bl6) {
                     this.yRotp = k;
                     this.xRotp = l;
                 }
@@ -188,17 +208,25 @@ public class ServerEntity {
         }
     }
 
+    private Stream<Entity> changedPassengers(List<Entity> newPassengers, List<Entity> oldPassengers) {
+        return Stream.concat(
+            oldPassengers.stream().filter(entity -> !newPassengers.contains(entity)), newPassengers.stream().filter(entity -> !oldPassengers.contains(entity))
+        );
+    }
+
     public void removePairing(ServerPlayer player) {
         this.entity.stopSeenByPlayer(player);
         player.connection.send(new ClientboundRemoveEntitiesPacket(this.entity.getId()));
     }
 
     public void addPairing(ServerPlayer player) {
-        this.sendPairingData(player.connection::send);
+        List<Packet<ClientGamePacketListener>> list = new ArrayList<>();
+        this.sendPairingData(list::add);
+        player.connection.send(new ClientboundBundlePacket(list));
         this.entity.startSeenByPlayer(player);
     }
 
-    public void sendPairingData(Consumer<Packet<?>> packetConsumer) {
+    public void sendPairingData(Consumer<Packet<ClientGamePacketListener>> packetConsumer) {
         if (this.entity.isRemoved()) {
             LOGGER.warn("Fetching packet for removed entity {}", this.entity);
         }

@@ -104,13 +104,13 @@ public class LevelLightEngine implements LightEventListener {
         return "n/a";
     }
 
-    public void queueSectionData(LightLayer type, SectionPos pos, @Nullable DataLayer array, boolean bl) {
+    public void queueSectionData(LightLayer type, SectionPos pos, @Nullable DataLayer array, boolean isQueueEmpty) {
         if (type == LightLayer.BLOCK) {
             if (this.blockEngine != null) {
-                this.blockEngine.queueSectionData(pos.asLong(), array, bl);
+                this.blockEngine.queueSectionData(pos.asLong(), array, isQueueEmpty);
             }
         } else if (this.skyEngine != null) {
-            this.skyEngine.queueSectionData(pos.asLong(), array, bl);
+            this.skyEngine.queueSectionData(pos.asLong(), array, isQueueEmpty);
         }
     }
 

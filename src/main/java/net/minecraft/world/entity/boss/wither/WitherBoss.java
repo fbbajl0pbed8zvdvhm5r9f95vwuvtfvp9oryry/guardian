@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
@@ -472,11 +473,11 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
             return false;
         }
 
-        if (source == DamageSource.DROWN || source.getEntity() instanceof WitherBoss) {
+        if (source.is(DamageTypeTags.WITHER_IMMUNE_TO) || source.getEntity() instanceof WitherBoss) {
             return false;
         }
 
-        if (this.getInvulnerableTicks() > 0 && source != DamageSource.OUT_OF_WORLD) {
+        if (this.getInvulnerableTicks() > 0 && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return false;
         }
 
@@ -522,11 +523,6 @@ public class WitherBoss extends Monster implements PowerableMob, RangedAttackMob
         } else {
             this.noActionTime = 0;
         }
-    }
-
-    @Override
-    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
-        return false;
     }
 
     @Override

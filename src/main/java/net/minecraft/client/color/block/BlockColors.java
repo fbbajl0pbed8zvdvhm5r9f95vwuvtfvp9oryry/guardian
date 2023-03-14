@@ -36,18 +36,25 @@ public class BlockColors {
         blockColors.register(
             (state, level, pos, tintIndex) -> level != null && pos != null
                 ? BiomeColors.getAverageGrassColor(level, state.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos)
-                : -1,
+                : GrassColor.getDefaultColor(),
             Blocks.LARGE_FERN,
             Blocks.TALL_GRASS
         );
         blockColors.addColoringState(DoublePlantBlock.HALF, Blocks.LARGE_FERN, Blocks.TALL_GRASS);
         blockColors.register(
-            (state, level, pos, tintIndex) -> level != null && pos != null ? BiomeColors.getAverageGrassColor(level, pos) : GrassColor.get(0.5, 1.0),
+            (state, level, pos, tintIndex) -> level != null && pos != null ? BiomeColors.getAverageGrassColor(level, pos) : GrassColor.getDefaultColor(),
             Blocks.GRASS_BLOCK,
             Blocks.FERN,
             Blocks.GRASS,
             Blocks.POTTED_FERN
         );
+        blockColors.register((state, level, pos, tintIndex) -> {
+            if (tintIndex != 0) {
+                return level != null && pos != null ? BiomeColors.getAverageGrassColor(level, pos) : GrassColor.getDefaultColor();
+            } else {
+                return -1;
+            }
+        }, Blocks.PINK_PETALS);
         blockColors.register((state, level, pos, tintIndex) -> FoliageColor.getEvergreenColor(), Blocks.SPRUCE_LEAVES);
         blockColors.register((state, level, pos, tintIndex) -> FoliageColor.getBirchColor(), Blocks.BIRCH_LEAVES);
         blockColors.register(
@@ -72,8 +79,8 @@ public class BlockColors {
         blockColors.register(
             (state, level, pos, tintIndex) -> level != null && pos != null ? BiomeColors.getAverageGrassColor(level, pos) : -1, Blocks.SUGAR_CANE
         );
-        blockColors.register((state, level, pos, tintIndex) -> 14731036, Blocks.ATTACHED_MELON_STEM, Blocks.ATTACHED_PUMPKIN_STEM);
-        blockColors.register((state, lightReader, pos, tintIndex) -> {
+        blockColors.register((state, lightReader, pos, tintIndex) -> 14731036, Blocks.ATTACHED_MELON_STEM, Blocks.ATTACHED_PUMPKIN_STEM);
+        blockColors.register((state, level, pos, tintIndex) -> {
             int i = state.getValue(StemBlock.AGE);
             int j = i * 32;
             int k = 255 - i * 8;
@@ -81,7 +88,9 @@ public class BlockColors {
             return j << 16 | k << 8 | l;
         }, Blocks.MELON_STEM, Blocks.PUMPKIN_STEM);
         blockColors.addColoringState(StemBlock.AGE, Blocks.MELON_STEM, Blocks.PUMPKIN_STEM);
-        blockColors.register((state, level, pos, tintIndex) -> level != null && pos != null ? 2129968 : 7455580, Blocks.LILY_PAD);
+        blockColors.register(
+            (blockState, blockAndTintGetter, blockPos, i) -> blockAndTintGetter != null && blockPos != null ? 2129968 : 7455580, Blocks.LILY_PAD
+        );
         return blockColors;
     }
 

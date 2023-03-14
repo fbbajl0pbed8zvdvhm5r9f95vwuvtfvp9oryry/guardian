@@ -3,11 +3,16 @@ package net.minecraft.network;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JsonOps;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufAllocator;
 import io.netty.buffer.ByteBufInputStream;
@@ -56,13 +61,13 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
+import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -70,6 +75,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 public class FriendlyByteBuf extends ByteBuf {
     private static final int MAX_VARINT_SIZE = 5;
@@ -81,6 +88,7 @@ public class FriendlyByteBuf extends ByteBuf {
     private static final int PUBLIC_KEY_SIZE = 256;
     private static final int MAX_PUBLIC_KEY_HEADER_SIZE = 256;
     private static final int MAX_PUBLIC_KEY_LENGTH = 512;
+    private static final Gson GSON = new Gson();
 
     public FriendlyByteBuf(ByteBuf source) {
         this.source = source;
@@ -112,52 +120,51 @@ public class FriendlyByteBuf extends ByteBuf {
         return 10;
     }
 
-    /**
-     * Read a value of type {@code T} from this buffer using the given Codec.
-     * NBT is used under the hood to read the data.
-     * 
-     * @see #writeWithCodec
-     */
     @Deprecated
-    public <T> T readWithCodec(Codec<T> codec) {
+    public <T> T readWithCodec(DynamicOps<Tag> ops, Codec<T> codec) {
         CompoundTag compoundTag = this.readAnySizeNbt();
-        return Util.getOrThrow(codec.parse(NbtOps.INSTANCE, compoundTag), string -> new DecoderException("Failed to decode: " + string + " " + compoundTag));
+        return Util.getOrThrow(codec.parse(ops, compoundTag), string -> new DecoderException("Failed to decode: " + string + " " + compoundTag));
     }
 
-    /**
-     * Write a value of type {@code T} to this buffer using the given Codec.
-     * NBT is used under the hood to write the data.
-     * 
-     * @see #readWithCodec
-     */
     @Deprecated
-    public <T> void writeWithCodec(Codec<T> codec, T data) {
-        Tag tag = Util.getOrThrow(codec.encodeStart(NbtOps.INSTANCE, data), string -> new EncoderException("Failed to encode: " + string + " " + data));
+    public <T> void writeWithCodec(DynamicOps<Tag> ops, Codec<T> codec, T value) {
+        Tag tag = Util.getOrThrow(codec.encodeStart(ops, value), string -> new EncoderException("Failed to encode: " + string + " " + value));
         this.writeNbt((CompoundTag)tag);
     }
 
-    public <T> void writeId(IdMap<T> idMap, T object) {
-        int i = idMap.getId(object);
+    public <T> T readJsonWithCodec(Codec<T> codec) {
+        JsonElement jsonElement = GsonHelper.fromJson(GSON, this.readUtf(), JsonElement.class);
+        DataResult<T> dataResult = codec.parse(JsonOps.INSTANCE, jsonElement);
+        return Util.getOrThrow(dataResult, string -> new DecoderException("Failed to decode json: " + string));
+    }
+
+    public <T> void writeJsonWithCodec(Codec<T> codec, T value) {
+        DataResult<JsonElement> dataResult = codec.encodeStart(JsonOps.INSTANCE, value);
+        this.writeUtf(GSON.toJson(Util.getOrThrow(dataResult, string -> new EncoderException("Failed to encode: " + string + " " + value))));
+    }
+
+    public <T> void writeId(IdMap<T> idMap, T value) {
+        int i = idMap.getId(value);
         if (i == -1) {
-            throw new IllegalArgumentException("Can't find id for '" + object + "' in map " + idMap);
+            throw new IllegalArgumentException("Can't find id for '" + value + "' in map " + idMap);
         }
 
         this.writeVarInt(i);
     }
 
-    public <T> void writeId(IdMap<Holder<T>> idMap, Holder<T> holder, FriendlyByteBuf.Writer<T> writer) {
-        switch (holder.kind()) {
+    public <T> void writeId(IdMap<Holder<T>> idMap, Holder<T> value, FriendlyByteBuf.Writer<T> writer) {
+        switch (value.kind()) {
             case REFERENCE:
-                int i = idMap.getId(holder);
+                int i = idMap.getId(value);
                 if (i == -1) {
-                    throw new IllegalArgumentException("Can't find id for '" + holder.value() + "' in map " + idMap);
+                    throw new IllegalArgumentException("Can't find id for '" + value.value() + "' in map " + idMap);
                 }
 
                 this.writeVarInt(i + 1);
                 break;
             case DIRECT:
                 this.writeVarInt(0);
-                writer.accept(this, holder.value());
+                writer.accept(this, value.value());
         }
     }
 
@@ -181,12 +188,12 @@ public class FriendlyByteBuf extends ByteBuf {
         }
     }
 
-    public static <T> IntFunction<T> limitValue(IntFunction<T> intFunction, int i) {
+    public static <T> IntFunction<T> limitValue(IntFunction<T> function, int limit) {
         return j -> {
-            if (j > i) {
-                throw new DecoderException("Value " + j + " is larger than limit " + i);
+            if (j > limit) {
+                throw new DecoderException("Value " + j + " is larger than limit " + limit);
             } else {
-                return intFunction.apply(j);
+                return function.apply(j);
             }
         };
     }
@@ -252,9 +259,9 @@ public class FriendlyByteBuf extends ByteBuf {
      * 
      * @see #readIntIdList
      */
-    public void writeIntIdList(IntList intList) {
-        this.writeVarInt(intList.size());
-        intList.forEach(this::writeVarInt);
+    public void writeIntIdList(IntList itIdList) {
+        this.writeVarInt(itIdList.size());
+        itIdList.forEach(this::writeVarInt);
     }
 
     /**
@@ -311,8 +318,8 @@ public class FriendlyByteBuf extends ByteBuf {
         }
     }
 
-    public <E extends Enum<E>> void writeEnumSet(EnumSet<E> enumSet, Class<E> class_) {
-        E[] enums = (E[])class_.getEnumConstants();
+    public <E extends Enum<E>> void writeEnumSet(EnumSet<E> enumSet, Class<E> enumClass) {
+        E[] enums = (E[])enumClass.getEnumConstants();
         BitSet bitSet = new BitSet(enums.length);
 
         for (int i = 0; i < enums.length; i++) {
@@ -322,10 +329,10 @@ public class FriendlyByteBuf extends ByteBuf {
         this.writeFixedBitSet(bitSet, enums.length);
     }
 
-    public <E extends Enum<E>> EnumSet<E> readEnumSet(Class<E> class_) {
-        E[] enums = (E[])class_.getEnumConstants();
+    public <E extends Enum<E>> EnumSet<E> readEnumSet(Class<E> enumClass) {
+        E[] enums = (E[])enumClass.getEnumConstants();
         BitSet bitSet = this.readFixedBitSet(enums.length);
-        EnumSet<E> enumSet = EnumSet.noneOf(class_);
+        EnumSet<E> enumSet = EnumSet.noneOf(enumClass);
 
         for (int i = 0; i < enums.length; i++) {
             if (bitSet.get(i)) {
@@ -567,6 +574,27 @@ public class FriendlyByteBuf extends ByteBuf {
     public void writeGlobalPos(GlobalPos pos) {
         this.writeResourceKey(pos.dimension());
         this.writeBlockPos(pos.pos());
+    }
+
+    public Vector3f readVector3f() {
+        return new Vector3f(this.readFloat(), this.readFloat(), this.readFloat());
+    }
+
+    public void writeVector3f(Vector3f vector3f) {
+        this.writeFloat(vector3f.x());
+        this.writeFloat(vector3f.y());
+        this.writeFloat(vector3f.z());
+    }
+
+    public Quaternionf readQuaternion() {
+        return new Quaternionf(this.readFloat(), this.readFloat(), this.readFloat(), this.readFloat());
+    }
+
+    public void writeQuaternion(Quaternionf quaternion) {
+        this.writeFloat(quaternion.x);
+        this.writeFloat(quaternion.y);
+        this.writeFloat(quaternion.z);
+        this.writeFloat(quaternion.w);
     }
 
     /**
@@ -881,8 +909,8 @@ public class FriendlyByteBuf extends ByteBuf {
         return this;
     }
 
-    private static int getMaxEncodedUtfLength(int i) {
-        return i * 3;
+    private static int getMaxEncodedUtfLength(int maxLength) {
+        return maxLength * 3;
     }
 
     /**
@@ -904,9 +932,9 @@ public class FriendlyByteBuf extends ByteBuf {
         return this;
     }
 
-    public <T> ResourceKey<T> readResourceKey(ResourceKey<? extends Registry<T>> resourceKey) {
+    public <T> ResourceKey<T> readResourceKey(ResourceKey<? extends Registry<T>> registryKey) {
         ResourceLocation resourceLocation = this.readResourceLocation();
-        return ResourceKey.create(resourceKey, resourceLocation);
+        return ResourceKey.create(registryKey, resourceLocation);
     }
 
     public void writeResourceKey(ResourceKey<?> resourceKey) {

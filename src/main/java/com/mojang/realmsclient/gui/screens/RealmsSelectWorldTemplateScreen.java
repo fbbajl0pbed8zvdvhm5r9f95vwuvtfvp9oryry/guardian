@@ -335,7 +335,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             int i = mouseX + 12;
             int j = mouseY - 12;
             int k = this.font.width(tooltip);
-            this.fillGradient(poseStack, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
+            fillGradient(poseStack, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
             this.font.drawShadow(poseStack, tooltip, i, j, 16777215);
         }
     }
@@ -369,11 +369,9 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         }
 
         private void drawImage(PoseStack poseStack, int x, int y, int mouseX, int mouseY, WorldTemplate template) {
-            RealmsTextureManager.bindWorldTemplate(template.id, template.image);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+            RenderSystem.setShaderTexture(0, RealmsTextureManager.worldTemplate(template.id, template.image));
             GuiComponent.blit(poseStack, x + 1, y + 1, 0.0F, 0.0F, 38, 38, 38, 38);
             RenderSystem.setShaderTexture(0, RealmsSelectWorldTemplateScreen.SLOT_FRAME_LOCATION);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 40, 40, 40, 40);
         }
 
@@ -405,14 +403,12 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
 
             if (!bl3) {
                 RenderSystem.setShaderTexture(0, RealmsSelectWorldTemplateScreen.LINK_ICON);
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 float f = bl ? 15.0F : 0.0F;
                 GuiComponent.blit(poseStack, x + i, y, f, 0.0F, 15, 15, 30, 15);
             }
 
             if (!"".equals(string2)) {
                 RenderSystem.setShaderTexture(0, RealmsSelectWorldTemplateScreen.TRAILER_ICON);
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 int j = x + i + (bl3 ? 0 : 17);
                 float g = bl2 ? 15.0F : 0.0F;
                 GuiComponent.blit(poseStack, j, y, g, 0.0F, 15, 15, 30, 15);
@@ -472,7 +468,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
                 int k = j / this.itemHeight;
                 if (mouseX >= i && mouseX < this.getScrollbarPosition() && k >= 0 && j >= 0 && k < this.getItemCount()) {
                     this.selectItem(k);
-                    this.itemClicked(j, k, mouseX, mouseY, this.width);
+                    this.itemClicked(j, k, mouseX, mouseY, this.width, button);
                     if (k >= RealmsSelectWorldTemplateScreen.this.worldTemplateObjectSelectionList.getItemCount()) {
                         return super.mouseClicked(mouseX, mouseY, button);
                     }
@@ -508,11 +504,6 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         @Override
         public void renderBackground(PoseStack poseStack) {
             RealmsSelectWorldTemplateScreen.this.renderBackground(poseStack);
-        }
-
-        @Override
-        public boolean isFocused() {
-            return RealmsSelectWorldTemplateScreen.this.getFocused() == this;
         }
 
         public boolean isEmpty() {

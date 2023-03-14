@@ -30,9 +30,9 @@ public class IronGolemRenderer extends MobRenderer<IronGolem, IronGolemModel<Iro
 
     protected void setupRotations(IronGolem entityLiving, PoseStack matrixStack, float ageInTicks, float rotationYaw, float partialTicks) {
         super.setupRotations(entityLiving, matrixStack, ageInTicks, rotationYaw, partialTicks);
-        if (!(entityLiving.animationSpeed < 0.01)) {
+        if (!(entityLiving.walkAnimation.speed() < 0.01)) {
             float f = 13.0F;
-            float g = entityLiving.animationPosition - entityLiving.animationSpeed * (1.0F - partialTicks) + 6.0F;
+            float g = entityLiving.walkAnimation.position(partialTicks) + 6.0F;
             float h = (Math.abs(g % 13.0F - 6.5F) - 3.25F) / 3.25F;
             matrixStack.mulPose(Axis.ZP.rotationDegrees(6.5F * h));
         }

@@ -2,6 +2,9 @@ package net.minecraft.world.item.alchemy;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 
@@ -10,7 +13,8 @@ import net.minecraft.world.effect.MobEffects;
  * @see net.minecraft.core.Registry#POTION
  */
 public class Potions {
-    public static final Potion EMPTY = register("empty", new Potion());
+    public static ResourceKey<Potion> EMPTY_ID = ResourceKey.create(Registries.POTION, new ResourceLocation("empty"));
+    public static final Potion EMPTY = register(EMPTY_ID, new Potion());
     public static final Potion WATER = register("water", new Potion());
     public static final Potion MUNDANE = register("mundane", new Potion());
     public static final Potion THICK = register("thick", new Potion());
@@ -90,6 +94,10 @@ public class Potions {
      * @param potion The potion to register.
      */
     private static Potion register(String key, Potion potion) {
+        return Registry.register(BuiltInRegistries.POTION, key, potion);
+    }
+
+    private static Potion register(ResourceKey<Potion> key, Potion potion) {
         return Registry.register(BuiltInRegistries.POTION, key, potion);
     }
 }

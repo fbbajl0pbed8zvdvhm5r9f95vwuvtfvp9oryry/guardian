@@ -1,0 +1,57 @@
+package net.minecraft.client.gui.components;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.Font;
+import net.minecraft.network.chat.Component;
+
+@Environment(EnvType.CLIENT)
+public class StringWidget extends AbstractStringWidget {
+    private float alignX = 0.5F;
+
+    public StringWidget(Component message, Font font) {
+        this(0, 0, font.width(message.getVisualOrderText()), 9, message, font);
+    }
+
+    public StringWidget(int width, int height, Component message, Font font) {
+        this(0, 0, width, height, message, font);
+    }
+
+    public StringWidget(int x, int y, int width, int height, Component message, Font font) {
+        super(x, y, width, height, message, font);
+        this.active = false;
+    }
+
+    public StringWidget setColor(int color) {
+        super.setColor(color);
+        return this;
+    }
+
+    private StringWidget horizontalAlignment(float horizontalAlignment) {
+        this.alignX = horizontalAlignment;
+        return this;
+    }
+
+    public StringWidget alignLeft() {
+        return this.horizontalAlignment(0.0F);
+    }
+
+    public StringWidget alignCenter() {
+        return this.horizontalAlignment(0.5F);
+    }
+
+    public StringWidget alignRight() {
+        return this.horizontalAlignment(1.0F);
+    }
+
+    @Override
+    public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        Component component = this.getMessage();
+        Font font = this.getFont();
+        int i = this.getX() + Math.round(this.alignX * (this.getWidth() - font.width(component)));
+        int j = this.getY() + (this.getHeight() - 9) / 2;
+        drawString(poseStack, font, component, i, j, this.getColor());
+    }
+}
+

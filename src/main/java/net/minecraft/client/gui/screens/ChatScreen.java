@@ -56,6 +56,7 @@ public class ChatScreen extends Screen {
         this.input.setBordered(false);
         this.input.setValue(this.initial);
         this.input.setResponder(this::onEdited);
+        this.input.setCanLoseFocus(false);
         this.addWidget(this.input);
         this.commandSuggestions = new CommandSuggestions(this.minecraft, this, this.input, this.font, false, false, 1, 10, true, -805306368);
         this.commandSuggestions.updateCommandInfo();
@@ -195,8 +196,6 @@ public class ChatScreen extends Screen {
 
     @Override
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.setFocused(this.input);
-        this.input.setFocus(true);
         fill(poseStack, 2, this.height - 14, this.width - 2, this.height - 2, this.minecraft.options.getBackgroundColor(Integer.MIN_VALUE));
         this.input.render(poseStack, mouseX, mouseY, partialTick);
         super.render(poseStack, mouseX, mouseY, partialTick);

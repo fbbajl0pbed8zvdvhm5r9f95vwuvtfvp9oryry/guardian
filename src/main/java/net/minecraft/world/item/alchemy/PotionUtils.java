@@ -233,12 +233,12 @@ public class PotionUtils {
         addPotionTooltip(getMobEffects(stack), tooltips, durationFactor);
     }
 
-    public static void addPotionTooltip(List<MobEffectInstance> list, List<Component> list2, float f) {
-        List<Pair<Attribute, AttributeModifier>> list3 = Lists.newArrayList();
-        if (list.isEmpty()) {
-            list2.add(NO_EFFECT);
+    public static void addPotionTooltip(List<MobEffectInstance> effects, List<Component> tooltips, float durationFactor) {
+        List<Pair<Attribute, AttributeModifier>> list = Lists.newArrayList();
+        if (effects.isEmpty()) {
+            tooltips.add(NO_EFFECT);
         } else {
-            for (MobEffectInstance mobEffectInstance : list) {
+            for (MobEffectInstance mobEffectInstance : effects) {
                 MutableComponent mutableComponent = Component.translatable(mobEffectInstance.getDescriptionId());
                 MobEffect mobEffect = mobEffectInstance.getEffect();
                 Map<Attribute, AttributeModifier> map = mobEffect.getAttributeModifiers();
@@ -250,7 +250,7 @@ public class PotionUtils {
                             mobEffect.getAttributeModifierValue(mobEffectInstance.getAmplifier(), attributeModifier),
                             attributeModifier.getOperation()
                         );
-                        list3.add(new Pair<>(entry.getKey(), attributeModifier2));
+                        list.add(new Pair<>(entry.getKey(), attributeModifier2));
                     }
                 }
 
@@ -260,44 +260,46 @@ public class PotionUtils {
                     );
                 }
 
-                if (mobEffectInstance.getDuration() > 20) {
-                    mutableComponent = Component.translatable("potion.withDuration", mutableComponent, MobEffectUtil.formatDuration(mobEffectInstance, f));
+                if (!mobEffectInstance.endsWithin(20)) {
+                    mutableComponent = Component.translatable(
+                        "potion.withDuration", mutableComponent, MobEffectUtil.formatDuration(mobEffectInstance, durationFactor)
+                    );
                 }
 
-                list2.add(mutableComponent.withStyle(mobEffect.getCategory().getTooltipFormatting()));
+                tooltips.add(mutableComponent.withStyle(mobEffect.getCategory().getTooltipFormatting()));
             }
         }
 
-        if (!list3.isEmpty()) {
-            list2.add(CommonComponents.EMPTY);
-            list2.add(Component.translatable("potion.whenDrank").withStyle(ChatFormatting.DARK_PURPLE));
+        if (!list.isEmpty()) {
+            tooltips.add(CommonComponents.EMPTY);
+            tooltips.add(Component.translatable("potion.whenDrank").withStyle(ChatFormatting.DARK_PURPLE));
 
-            for (Pair<Attribute, AttributeModifier> pair : list3) {
+            for (Pair<Attribute, AttributeModifier> pair : list) {
                 AttributeModifier attributeModifier3 = pair.getSecond();
                 double d = attributeModifier3.getAmount();
-                double g;
+                double f;
                 if (attributeModifier3.getOperation() != AttributeModifier.Operation.MULTIPLY_BASE
                     && attributeModifier3.getOperation() != AttributeModifier.Operation.MULTIPLY_TOTAL) {
-                    g = attributeModifier3.getAmount();
+                    f = attributeModifier3.getAmount();
                 } else {
-                    g = attributeModifier3.getAmount() * 100.0;
+                    f = attributeModifier3.getAmount() * 100.0;
                 }
 
                 if (d > 0.0) {
-                    list2.add(
+                    tooltips.add(
                         Component.translatable(
                                 "attribute.modifier.plus." + attributeModifier3.getOperation().toValue(),
-                                ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(g),
+                                ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(f),
                                 Component.translatable(pair.getFirst().getDescriptionId())
                             )
                             .withStyle(ChatFormatting.BLUE)
                     );
                 } else if (d < 0.0) {
-                    g *= -1.0;
-                    list2.add(
+                    f *= -1.0;
+                    tooltips.add(
                         Component.translatable(
                                 "attribute.modifier.take." + attributeModifier3.getOperation().toValue(),
-                                ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(g),
+                                ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(f),
                                 Component.translatable(pair.getFirst().getDescriptionId())
                             )
                             .withStyle(ChatFormatting.RED)

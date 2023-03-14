@@ -66,6 +66,7 @@ import net.minecraft.network.protocol.game.ClientboundUpdateEnabledFeaturesPacke
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateTagsPacket;
+import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerAdvancements;
@@ -229,14 +230,18 @@ public abstract class PlayerList {
 
         this.broadcastSystemMessage(mutableComponent.withStyle(ChatFormatting.YELLOW), false);
         serverGamePacketListenerImpl.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
-        player.sendServerStatus(this.server.getStatus());
+        ServerStatus serverStatus = this.server.getStatus();
+        if (serverStatus != null) {
+            player.sendServerStatus(serverStatus);
+        }
+
         player.connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(this.players));
         this.players.add(player);
         this.playersByUUID.put(player.getUUID(), player);
         this.broadcastAll(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(player)));
+        this.sendLevelInfo(player, serverLevel2);
         serverLevel2.addNewPlayer(player);
         this.server.getCustomBossEvents().onPlayerConnect(player);
-        this.sendLevelInfo(player, serverLevel2);
         this.server
             .getServerResourcePack()
             .ifPresent(
@@ -901,9 +906,8 @@ public abstract class PlayerList {
         UUID uUID = player.getUUID();
         PlayerAdvancements playerAdvancements = this.advancements.get(uUID);
         if (playerAdvancements == null) {
-            File file = this.server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR).toFile();
-            File file2 = new File(file, uUID + ".json");
-            playerAdvancements = new PlayerAdvancements(this.server.getFixerUpper(), this, this.server.getAdvancements(), file2, player);
+            Path path = this.server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR).resolve(uUID + ".json");
+            playerAdvancements = new PlayerAdvancements(this.server.getFixerUpper(), this, this.server.getAdvancements(), path, player);
             this.advancements.put(uUID, playerAdvancements);
         }
 

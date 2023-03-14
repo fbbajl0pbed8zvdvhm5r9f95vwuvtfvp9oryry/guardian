@@ -3,20 +3,15 @@ package net.minecraft.client.gui.screens.inventory;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -179,12 +174,16 @@ public abstract class AbstractSignEditScreen extends Screen {
                 }
 
                 float f = -this.minecraft.font.width(string) / 2;
-                this.minecraft.font.drawInBatch(string, f, n * this.sign.getTextLineHeight() - l, i, false, matrix4f, bufferSource, false, 0, 15728880, false);
+                this.minecraft
+                    .font
+                    .drawInBatch(
+                        string, f, n * this.sign.getTextLineHeight() - l, i, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, 15728880, false
+                    );
                 if (n == this.line && j >= 0 && bl) {
                     int o = this.minecraft.font.width(string.substring(0, Math.max(Math.min(j, string.length()), 0)));
                     int p = o - this.minecraft.font.width(string) / 2;
                     if (j >= string.length()) {
-                        this.minecraft.font.drawInBatch("_", p, m, i, false, matrix4f, bufferSource, false, 0, 15728880, false);
+                        this.minecraft.font.drawInBatch("_", p, m, i, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, 15728880, false);
                     }
                 }
             }
@@ -208,20 +207,10 @@ public abstract class AbstractSignEditScreen extends Screen {
                     int w = this.minecraft.font.width(string2.substring(0, u)) - this.minecraft.font.width(string2) / 2;
                     int x = Math.min(v, w);
                     int y = Math.max(v, w);
-                    Tesselator tesselator = Tesselator.getInstance();
-                    BufferBuilder bufferBuilder = tesselator.getBuilder();
-                    RenderSystem.setShader(GameRenderer::getPositionColorShader);
-                    RenderSystem.disableTexture();
                     RenderSystem.enableColorLogicOp();
                     RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-                    bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-                    bufferBuilder.vertex(matrix4f, x, m + this.sign.getTextLineHeight(), 0.0F).color(0, 0, 255, 255).endVertex();
-                    bufferBuilder.vertex(matrix4f, y, m + this.sign.getTextLineHeight(), 0.0F).color(0, 0, 255, 255).endVertex();
-                    bufferBuilder.vertex(matrix4f, y, m, 0.0F).color(0, 0, 255, 255).endVertex();
-                    bufferBuilder.vertex(matrix4f, x, m, 0.0F).color(0, 0, 255, 255).endVertex();
-                    BufferUploader.drawWithShader(bufferBuilder.end());
+                    fill(poseStack, x, m, y, m + this.sign.getTextLineHeight(), -16776961);
                     RenderSystem.disableColorLogicOp();
-                    RenderSystem.enableTexture();
                 }
             }
         }

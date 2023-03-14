@@ -53,7 +53,7 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
             i = Mth.floor(this.mob.getY() + 0.5);
         }
 
-        BlockPos blockPos = new BlockPos(this.mob.getX(), i, this.mob.getZ());
+        BlockPos blockPos = BlockPos.containing(this.mob.getX(), i, this.mob.getZ());
         if (!this.canStartAt(blockPos)) {
             for (BlockPos blockPos2 : this.iteratePathfindingStartNodeCandidatePositions(this.mob)) {
                 if (this.canStartAt(blockPos2)) {
@@ -77,96 +77,96 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
     }
 
     @Override
-    public int getNeighbors(Node[] nodes, Node node) {
+    public int getNeighbors(Node[] outputArray, Node node) {
         int i = 0;
         Node node2 = this.findAcceptedNode(node.x, node.y, node.z + 1);
         if (this.isOpen(node2)) {
-            nodes[i++] = node2;
+            outputArray[i++] = node2;
         }
 
         Node node3 = this.findAcceptedNode(node.x - 1, node.y, node.z);
         if (this.isOpen(node3)) {
-            nodes[i++] = node3;
+            outputArray[i++] = node3;
         }
 
         Node node4 = this.findAcceptedNode(node.x + 1, node.y, node.z);
         if (this.isOpen(node4)) {
-            nodes[i++] = node4;
+            outputArray[i++] = node4;
         }
 
         Node node5 = this.findAcceptedNode(node.x, node.y, node.z - 1);
         if (this.isOpen(node5)) {
-            nodes[i++] = node5;
+            outputArray[i++] = node5;
         }
 
         Node node6 = this.findAcceptedNode(node.x, node.y + 1, node.z);
         if (this.isOpen(node6)) {
-            nodes[i++] = node6;
+            outputArray[i++] = node6;
         }
 
         Node node7 = this.findAcceptedNode(node.x, node.y - 1, node.z);
         if (this.isOpen(node7)) {
-            nodes[i++] = node7;
+            outputArray[i++] = node7;
         }
 
         Node node8 = this.findAcceptedNode(node.x, node.y + 1, node.z + 1);
         if (this.isOpen(node8) && this.hasMalus(node2) && this.hasMalus(node6)) {
-            nodes[i++] = node8;
+            outputArray[i++] = node8;
         }
 
         Node node9 = this.findAcceptedNode(node.x - 1, node.y + 1, node.z);
         if (this.isOpen(node9) && this.hasMalus(node3) && this.hasMalus(node6)) {
-            nodes[i++] = node9;
+            outputArray[i++] = node9;
         }
 
         Node node10 = this.findAcceptedNode(node.x + 1, node.y + 1, node.z);
         if (this.isOpen(node10) && this.hasMalus(node4) && this.hasMalus(node6)) {
-            nodes[i++] = node10;
+            outputArray[i++] = node10;
         }
 
         Node node11 = this.findAcceptedNode(node.x, node.y + 1, node.z - 1);
         if (this.isOpen(node11) && this.hasMalus(node5) && this.hasMalus(node6)) {
-            nodes[i++] = node11;
+            outputArray[i++] = node11;
         }
 
         Node node12 = this.findAcceptedNode(node.x, node.y - 1, node.z + 1);
         if (this.isOpen(node12) && this.hasMalus(node2) && this.hasMalus(node7)) {
-            nodes[i++] = node12;
+            outputArray[i++] = node12;
         }
 
         Node node13 = this.findAcceptedNode(node.x - 1, node.y - 1, node.z);
         if (this.isOpen(node13) && this.hasMalus(node3) && this.hasMalus(node7)) {
-            nodes[i++] = node13;
+            outputArray[i++] = node13;
         }
 
         Node node14 = this.findAcceptedNode(node.x + 1, node.y - 1, node.z);
         if (this.isOpen(node14) && this.hasMalus(node4) && this.hasMalus(node7)) {
-            nodes[i++] = node14;
+            outputArray[i++] = node14;
         }
 
         Node node15 = this.findAcceptedNode(node.x, node.y - 1, node.z - 1);
         if (this.isOpen(node15) && this.hasMalus(node5) && this.hasMalus(node7)) {
-            nodes[i++] = node15;
+            outputArray[i++] = node15;
         }
 
         Node node16 = this.findAcceptedNode(node.x + 1, node.y, node.z - 1);
         if (this.isOpen(node16) && this.hasMalus(node5) && this.hasMalus(node4)) {
-            nodes[i++] = node16;
+            outputArray[i++] = node16;
         }
 
         Node node17 = this.findAcceptedNode(node.x + 1, node.y, node.z + 1);
         if (this.isOpen(node17) && this.hasMalus(node2) && this.hasMalus(node4)) {
-            nodes[i++] = node17;
+            outputArray[i++] = node17;
         }
 
         Node node18 = this.findAcceptedNode(node.x - 1, node.y, node.z - 1);
         if (this.isOpen(node18) && this.hasMalus(node5) && this.hasMalus(node3)) {
-            nodes[i++] = node18;
+            outputArray[i++] = node18;
         }
 
         Node node19 = this.findAcceptedNode(node.x - 1, node.y, node.z + 1);
         if (this.isOpen(node19) && this.hasMalus(node2) && this.hasMalus(node3)) {
-            nodes[i++] = node19;
+            outputArray[i++] = node19;
         }
 
         Node node20 = this.findAcceptedNode(node.x + 1, node.y + 1, node.z - 1);
@@ -177,7 +177,7 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
             && this.hasMalus(node6)
             && this.hasMalus(node11)
             && this.hasMalus(node10)) {
-            nodes[i++] = node20;
+            outputArray[i++] = node20;
         }
 
         Node node21 = this.findAcceptedNode(node.x + 1, node.y + 1, node.z + 1);
@@ -188,7 +188,7 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
             && this.hasMalus(node6)
             && this.hasMalus(node8)
             && this.hasMalus(node10)) {
-            nodes[i++] = node21;
+            outputArray[i++] = node21;
         }
 
         Node node22 = this.findAcceptedNode(node.x - 1, node.y + 1, node.z - 1);
@@ -199,7 +199,7 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
             && this.hasMalus(node6)
             && this.hasMalus(node11)
             && this.hasMalus(node9)) {
-            nodes[i++] = node22;
+            outputArray[i++] = node22;
         }
 
         Node node23 = this.findAcceptedNode(node.x - 1, node.y + 1, node.z + 1);
@@ -210,7 +210,7 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
             && this.hasMalus(node6)
             && this.hasMalus(node8)
             && this.hasMalus(node9)) {
-            nodes[i++] = node23;
+            outputArray[i++] = node23;
         }
 
         Node node24 = this.findAcceptedNode(node.x + 1, node.y - 1, node.z - 1);
@@ -221,7 +221,7 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
             && this.hasMalus(node7)
             && this.hasMalus(node15)
             && this.hasMalus(node14)) {
-            nodes[i++] = node24;
+            outputArray[i++] = node24;
         }
 
         Node node25 = this.findAcceptedNode(node.x + 1, node.y - 1, node.z + 1);
@@ -232,7 +232,7 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
             && this.hasMalus(node7)
             && this.hasMalus(node12)
             && this.hasMalus(node14)) {
-            nodes[i++] = node25;
+            outputArray[i++] = node25;
         }
 
         Node node26 = this.findAcceptedNode(node.x - 1, node.y - 1, node.z - 1);
@@ -243,7 +243,7 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
             && this.hasMalus(node7)
             && this.hasMalus(node15)
             && this.hasMalus(node13)) {
-            nodes[i++] = node26;
+            outputArray[i++] = node26;
         }
 
         Node node27 = this.findAcceptedNode(node.x - 1, node.y - 1, node.z + 1);
@@ -254,7 +254,7 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
             && this.hasMalus(node7)
             && this.hasMalus(node12)
             && this.hasMalus(node13)) {
-            nodes[i++] = node27;
+            outputArray[i++] = node27;
         }
 
         return i;
@@ -286,26 +286,15 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
     }
 
     private BlockPathTypes getCachedBlockPathType(int x, int y, int z) {
-        return this.pathTypeByPosCache
-            .computeIfAbsent(
-                BlockPos.asLong(x, y, z),
-                l -> this.getBlockPathType(
-                    this.level, x, y, z, this.mob, this.entityWidth, this.entityHeight, this.entityDepth, this.canOpenDoors(), this.canPassDoors()
-                )
-            );
+        return this.pathTypeByPosCache.computeIfAbsent(BlockPos.asLong(x, y, z), l -> this.getBlockPathType(this.level, x, y, z, this.mob));
     }
 
-    /**
-     * Returns the significant (e.g. {@code LAVA} if the entity were half in lava) node type at the location taking the surroundings and the entity size in account
-     */
     @Override
-    public BlockPathTypes getBlockPathType(
-        BlockGetter blockaccess, int x, int y, int z, Mob entityliving, int xSize, int ySize, int zSize, boolean canBreakDoors, boolean canEnterDoors
-    ) {
+    public BlockPathTypes getBlockPathType(BlockGetter level, int x, int y, int z, Mob mob) {
         EnumSet<BlockPathTypes> enumSet = EnumSet.noneOf(BlockPathTypes.class);
         BlockPathTypes blockPathTypes = BlockPathTypes.BLOCKED;
-        BlockPos blockPos = entityliving.blockPosition();
-        blockPathTypes = super.getBlockPathTypes(blockaccess, x, y, z, xSize, ySize, zSize, canBreakDoors, canEnterDoors, enumSet, blockPathTypes, blockPos);
+        BlockPos blockPos = mob.blockPosition();
+        blockPathTypes = super.getBlockPathTypes(level, x, y, z, enumSet, blockPathTypes, blockPos);
         if (enumSet.contains(BlockPathTypes.FENCE)) {
             return BlockPathTypes.FENCE;
         }
@@ -313,16 +302,16 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
         BlockPathTypes blockPathTypes2 = BlockPathTypes.BLOCKED;
 
         for (BlockPathTypes blockPathTypes3 : enumSet) {
-            if (entityliving.getPathfindingMalus(blockPathTypes3) < 0.0F) {
+            if (mob.getPathfindingMalus(blockPathTypes3) < 0.0F) {
                 return blockPathTypes3;
             }
 
-            if (entityliving.getPathfindingMalus(blockPathTypes3) >= entityliving.getPathfindingMalus(blockPathTypes2)) {
+            if (mob.getPathfindingMalus(blockPathTypes3) >= mob.getPathfindingMalus(blockPathTypes2)) {
                 blockPathTypes2 = blockPathTypes3;
             }
         }
 
-        return blockPathTypes == BlockPathTypes.OPEN && entityliving.getPathfindingMalus(blockPathTypes2) == 0.0F ? BlockPathTypes.OPEN : blockPathTypes2;
+        return blockPathTypes == BlockPathTypes.OPEN && mob.getPathfindingMalus(blockPathTypes2) == 0.0F ? BlockPathTypes.OPEN : blockPathTypes2;
     }
 
     /**
@@ -336,8 +325,6 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
             BlockPathTypes blockPathTypes2 = getBlockPathTypeRaw(level, mutableBlockPos.set(x, y - 1, z));
             if (blockPathTypes2 == BlockPathTypes.DAMAGE_FIRE || blockPathTypes2 == BlockPathTypes.LAVA) {
                 blockPathTypes = BlockPathTypes.DAMAGE_FIRE;
-            } else if (blockPathTypes2 == BlockPathTypes.DAMAGE_CACTUS) {
-                blockPathTypes = BlockPathTypes.DAMAGE_CACTUS;
             } else if (blockPathTypes2 == BlockPathTypes.DAMAGE_OTHER) {
                 blockPathTypes = BlockPathTypes.DAMAGE_OTHER;
             } else if (blockPathTypes2 == BlockPathTypes.COCOA) {
@@ -368,10 +355,10 @@ public class FlyNodeEvaluator extends WalkNodeEvaluator {
         boolean bl = aABB.getSize() < 1.0;
         if (!bl) {
             return List.of(
-                new BlockPos(aABB.minX, mob.getBlockY(), aABB.minZ),
-                new BlockPos(aABB.minX, mob.getBlockY(), aABB.maxZ),
-                new BlockPos(aABB.maxX, mob.getBlockY(), aABB.minZ),
-                new BlockPos(aABB.maxX, mob.getBlockY(), aABB.maxZ)
+                BlockPos.containing(aABB.minX, mob.getBlockY(), aABB.minZ),
+                BlockPos.containing(aABB.minX, mob.getBlockY(), aABB.maxZ),
+                BlockPos.containing(aABB.maxX, mob.getBlockY(), aABB.minZ),
+                BlockPos.containing(aABB.maxX, mob.getBlockY(), aABB.maxZ)
             );
         }
 

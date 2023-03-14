@@ -8,7 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.advancements.FrameType;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
@@ -16,6 +16,7 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class AdvancementToast implements Toast {
+    public static final int DISPLAY_TIME = 5000;
     private final Advancement advancement;
     private boolean playedSound;
 
@@ -28,11 +29,9 @@ public class AdvancementToast implements Toast {
      */
     @Override
     public Toast.Visibility render(PoseStack poseStack, ToastComponent toastComponent, long timeSinceLastVisible) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, TEXTURE);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         DisplayInfo displayInfo = this.advancement.getDisplay();
-        toastComponent.blit(poseStack, 0, 0, 0, 0, this.width(), this.height());
+        GuiComponent.blit(poseStack, 0, 0, 0, 0, this.width(), this.height());
         if (displayInfo != null) {
             List<FormattedCharSequence> list = toastComponent.getMinecraft().font.split(displayInfo.getTitle(), 125);
             int i = displayInfo.getFrame() == FrameType.CHALLENGE ? 16746751 : 16776960;
@@ -63,8 +62,8 @@ public class AdvancementToast implements Toast {
                 }
             }
 
-            toastComponent.getMinecraft().getItemRenderer().renderAndDecorateFakeItem(displayInfo.getIcon(), 8, 8);
-            return timeSinceLastVisible >= 5000L ? Toast.Visibility.HIDE : Toast.Visibility.SHOW;
+            toastComponent.getMinecraft().getItemRenderer().renderAndDecorateFakeItem(poseStack, displayInfo.getIcon(), 8, 8);
+            return timeSinceLastVisible >= 5000.0 * toastComponent.getNotificationDisplayTimeMultiplier() ? Toast.Visibility.HIDE : Toast.Visibility.SHOW;
         } else {
             return Toast.Visibility.HIDE;
         }

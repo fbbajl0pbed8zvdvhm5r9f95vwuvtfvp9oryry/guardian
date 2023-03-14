@@ -52,7 +52,7 @@ public class WorldBorder {
     }
 
     public BlockPos clampToBounds(double x, double y, double z) {
-        return new BlockPos(Mth.clamp(x, this.getMinX(), this.getMaxX()), y, Mth.clamp(z, this.getMinZ(), this.getMaxZ()));
+        return BlockPos.containing(Mth.clamp(x, this.getMinX(), this.getMaxX()), y, Mth.clamp(z, this.getMinZ(), this.getMaxZ()));
     }
 
     public double getDistanceToBorder(Entity entity) {

@@ -33,7 +33,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Cursor3D;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -169,7 +168,7 @@ public class ClientLevel extends Level {
         boolean isDebug,
         long biomeZoomSeed
     ) {
-        super(clientLevelData, dimension, dimensionType, profiler, true, isDebug, biomeZoomSeed, 1000000);
+        super(clientLevelData, dimension, connection.registryAccess(), dimensionType, profiler, true, isDebug, biomeZoomSeed, 1000000);
         this.connection = connection;
         this.chunkSource = new ClientChunkCache(this, viewDistance);
         this.clientLevelData = clientLevelData;
@@ -566,11 +565,6 @@ public class ClientLevel extends Level {
     @Override
     public Scoreboard getScoreboard() {
         return this.scoreboard;
-    }
-
-    @Override
-    public RegistryAccess registryAccess() {
-        return this.connection.registryAccess();
     }
 
     /**

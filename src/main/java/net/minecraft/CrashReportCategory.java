@@ -19,7 +19,7 @@ public class CrashReportCategory {
     }
 
     public static String formatLocation(LevelHeightAccessor levelHeightAccess, double x, double y, double z) {
-        return String.format(Locale.ROOT, "%.2f,%.2f,%.2f - %s", x, y, z, formatLocation(levelHeightAccess, new BlockPos(x, y, z)));
+        return String.format(Locale.ROOT, "%.2f,%.2f,%.2f - %s", x, y, z, formatLocation(levelHeightAccess, BlockPos.containing(x, y, z)));
     }
 
     public static String formatLocation(LevelHeightAccessor levelHeightAccess, BlockPos pos) {

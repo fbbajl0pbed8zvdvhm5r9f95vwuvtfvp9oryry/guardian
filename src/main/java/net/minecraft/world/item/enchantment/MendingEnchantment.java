@@ -28,13 +28,5 @@ public class MendingEnchantment extends Enchantment {
     public boolean isTreasureOnly() {
         return true;
     }
-
-    /**
-     * Returns the maximum level that the enchantment can have.
-     */
-    @Override
-    public int getMaxLevel() {
-        return 1;
-    }
 }
 

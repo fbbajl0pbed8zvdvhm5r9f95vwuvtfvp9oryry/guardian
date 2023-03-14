@@ -84,6 +84,23 @@ public class Advancement {
         return this.parent;
     }
 
+    public Advancement getRoot() {
+        return getRoot(this);
+    }
+
+    public static Advancement getRoot(Advancement advancement) {
+        Advancement advancement2 = advancement;
+
+        while (true) {
+            Advancement advancement3 = advancement2.getParent();
+            if (advancement3 == null) {
+                return advancement2;
+            }
+
+            advancement2 = advancement3;
+        }
+    }
+
     /**
      * @return Display information for this advancement, or {@code null} if this advancement is invisible.
      */

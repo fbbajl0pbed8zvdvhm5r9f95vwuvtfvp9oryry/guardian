@@ -27,18 +27,18 @@ public record NoiseSettings(int minY, int height, int noiseSizeHorizontal, int n
 
     private static DataResult<NoiseSettings> guardY(NoiseSettings settings) {
         if (settings.minY() + settings.height() > DimensionType.MAX_Y + 1) {
-            return DataResult.error("min_y + height cannot be higher than: " + (DimensionType.MAX_Y + 1));
+            return DataResult.error(() -> "min_y + height cannot be higher than: " + (DimensionType.MAX_Y + 1));
         } else if (settings.height() % 16 != 0) {
-            return DataResult.error("height has to be a multiple of 16");
+            return DataResult.error(() -> "height has to be a multiple of 16");
         } else {
-            return settings.minY() % 16 != 0 ? DataResult.error("min_y has to be a multiple of 16") : DataResult.success(settings);
+            return settings.minY() % 16 != 0 ? DataResult.error(() -> "min_y has to be a multiple of 16") : DataResult.success(settings);
         }
     }
 
     public static NoiseSettings create(int minY, int height, int noiseSizeHorizontal, int noiseSizeVertical) {
         NoiseSettings noiseSettings = new NoiseSettings(minY, height, noiseSizeHorizontal, noiseSizeVertical);
-        guardY(noiseSettings).error().ifPresent(result -> {
-            throw new IllegalStateException(result.message());
+        guardY(noiseSettings).error().ifPresent(partialResult -> {
+            throw new IllegalStateException(partialResult.message());
         });
         return noiseSettings;
     }

@@ -139,8 +139,12 @@ public class SynchedEntityData {
      * Set the value of the given key for this entity.
      */
     public <T> void set(EntityDataAccessor<T> key, T value) {
+        this.set(key, value, false);
+    }
+
+    public <T> void set(EntityDataAccessor<T> key, T value, boolean force) {
         SynchedEntityData.DataItem<T> dataItem = this.getItem(key);
-        if (ObjectUtils.notEqual(value, dataItem.getValue())) {
+        if (force || ObjectUtils.notEqual(value, dataItem.getValue())) {
             dataItem.setValue(value);
             this.entity.onSyncedDataUpdated(key);
             dataItem.setDirty(true);
@@ -218,6 +222,8 @@ public class SynchedEntityData {
         } finally {
             this.lock.writeLock().unlock();
         }
+
+        this.entity.onSyncedDataUpdated(entries);
     }
 
     private <T> void assignValue(SynchedEntityData.DataItem<T> target, SynchedEntityData.DataValue<?> entry) {

@@ -2,6 +2,7 @@ package net.minecraft.world.item.crafting;
 
 import com.google.gson.JsonObject;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -49,11 +50,8 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
         return this.group;
     }
 
-    /**
-     * Get the result of this recipe, usually for display purposes (e.g. recipe book). If your recipe has more than one possible result (e.g. it's dynamic and depends on its inputs), then return an empty stack.
-     */
     @Override
-    public ItemStack getResultItem() {
+    public ItemStack getResultItem(RegistryAccess registryAccess) {
         return this.result;
     }
 
@@ -72,11 +70,8 @@ public abstract class SingleItemRecipe implements Recipe<Container> {
         return true;
     }
 
-    /**
-     * Returns an Item that is the result of this recipe
-     */
     @Override
-    public ItemStack assemble(Container inv) {
+    public ItemStack assemble(Container container, RegistryAccess registryAccess) {
         return this.result.copy();
     }
 

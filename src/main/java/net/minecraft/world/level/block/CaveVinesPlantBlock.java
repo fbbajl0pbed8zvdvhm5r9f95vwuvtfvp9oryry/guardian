@@ -40,7 +40,7 @@ public class CaveVinesPlantBlock extends GrowingPlantBodyBlock implements Boneme
 
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        return CaveVines.use(state, level, pos);
+        return CaveVines.use(player, state, level, pos);
     }
 
     @Override

@@ -5,6 +5,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Optionull;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
@@ -18,7 +19,6 @@ import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 public class ReportReasonSelectionScreen extends Screen {
-    private static final String ADDITIONAL_INFO_LINK = "https://aka.ms/aboutjavareporting";
     private static final Component REASON_TITLE = Component.translatable("gui.abuseReport.reason.title");
     private static final Component REASON_DESCRIPTION = Component.translatable("gui.abuseReport.reason.description");
     private static final Component READ_INFO_LABEL = Component.translatable("gui.chatReport.read_info");
@@ -47,7 +47,7 @@ public class ReportReasonSelectionScreen extends Screen {
         this.reasonSelectionList = new ReportReasonSelectionScreen.ReasonSelectionList(this.minecraft);
         this.reasonSelectionList.setRenderBackground(false);
         this.addWidget(this.reasonSelectionList);
-        ReportReasonSelectionScreen.ReasonSelectionList.Entry entry = Util.mapNullable(this.currentlySelectedReason, this.reasonSelectionList::findEntry);
+        ReportReasonSelectionScreen.ReasonSelectionList.Entry entry = Optionull.map(this.currentlySelectedReason, this.reasonSelectionList::findEntry);
         this.reasonSelectionList.setSelected(entry);
         int i = this.width / 2 - 150 - 5;
         this.addRenderableWidget(Button.builder(READ_INFO_LABEL, button -> this.minecraft.setScreen(new ConfirmLinkScreen(bl -> {
@@ -86,7 +86,7 @@ public class ReportReasonSelectionScreen extends Screen {
             int m = j - i;
             int n = l - k;
             int o = this.font.wordWrapHeight(entry.reason.description(), m);
-            this.font.drawWordWrap(entry.reason.description(), i, k + (n - o) / 2, m, -1);
+            this.font.drawWordWrap(poseStack, entry.reason.description(), i, k + (n - o) / 2, m, -1);
         }
     }
 
@@ -128,9 +128,7 @@ public class ReportReasonSelectionScreen extends Screen {
             );
 
             for (ReportReason reportReason : ReportReason.values()) {
-                if (reportReason.reportable()) {
-                    this.addEntry(new ReportReasonSelectionScreen.ReasonSelectionList.Entry(reportReason));
-                }
+                this.addEntry(new ReportReasonSelectionScreen.ReasonSelectionList.Entry(reportReason));
             }
         }
 
@@ -147,11 +145,6 @@ public class ReportReasonSelectionScreen extends Screen {
         @Override
         protected int getScrollbarPosition() {
             return this.getRowRight() - 2;
-        }
-
-        @Override
-        protected boolean isFocused() {
-            return ReportReasonSelectionScreen.this.getFocused() == this;
         }
 
         public void setSelected(@Nullable ReportReasonSelectionScreen.ReasonSelectionList.Entry selected) {

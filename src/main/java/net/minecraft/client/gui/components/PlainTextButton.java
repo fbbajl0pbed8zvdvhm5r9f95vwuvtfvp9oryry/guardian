@@ -23,7 +23,7 @@ public class PlainTextButton extends Button {
     }
 
     @Override
-    public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         Component component = this.isHoveredOrFocused() ? this.underlinedMessage : this.message;
         drawString(poseStack, this.font, component, this.getX(), this.getY(), 16777215 | Mth.ceil(this.alpha * 255.0F) << 24);
     }

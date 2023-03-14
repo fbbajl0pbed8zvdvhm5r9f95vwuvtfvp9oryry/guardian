@@ -1,10 +1,11 @@
 package net.minecraft.commands.arguments;
 
+import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
@@ -13,19 +14,31 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.synchronization.ArgumentTypeInfo;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 
 public class TimeArgument implements ArgumentType<Integer> {
     private static final Collection<String> EXAMPLES = Arrays.asList("0d", "0s", "0t", "0");
     private static final SimpleCommandExceptionType ERROR_INVALID_UNIT = new SimpleCommandExceptionType(Component.translatable("argument.time.invalid_unit"));
-    private static final DynamicCommandExceptionType ERROR_INVALID_TICK_COUNT = new DynamicCommandExceptionType(
-        tickCount -> Component.translatable("argument.time.invalid_tick_count", tickCount)
+    private static final Dynamic2CommandExceptionType ERROR_TICK_COUNT_TOO_LOW = new Dynamic2CommandExceptionType(
+        (object, object2) -> Component.translatable("argument.time.tick_count_too_low", object2, object)
     );
     private static final Object2IntMap<String> UNITS = new Object2IntOpenHashMap<>();
+    final int minimum;
+
+    private TimeArgument(int minimum) {
+        this.minimum = minimum;
+    }
 
     public static TimeArgument time() {
-        return new TimeArgument();
+        return new TimeArgument(0);
+    }
+
+    public static TimeArgument time(int minimum) {
+        return new TimeArgument(minimum);
     }
 
     public Integer parse(StringReader reader) throws CommandSyntaxException {
@@ -36,8 +49,8 @@ public class TimeArgument implements ArgumentType<Integer> {
             throw ERROR_INVALID_UNIT.create();
         } else {
             int j = Math.round(f * i);
-            if (j < 0) {
-                throw ERROR_INVALID_TICK_COUNT.create(j);
+            if (j < this.minimum) {
+                throw ERROR_TICK_COUNT_TOO_LOW.create(j, this.minimum);
             } else {
                 return j;
             }
@@ -67,6 +80,42 @@ public class TimeArgument implements ArgumentType<Integer> {
         UNITS.put("s", 20);
         UNITS.put("t", 1);
         UNITS.put("", 1);
+    }
+
+    public static class Info implements ArgumentTypeInfo<TimeArgument, TimeArgument.Info.Template> {
+        public void serializeToNetwork(TimeArgument.Info.Template template, FriendlyByteBuf buffer) {
+            buffer.writeInt(template.min);
+        }
+
+        public TimeArgument.Info.Template deserializeFromNetwork(FriendlyByteBuf buffer) {
+            int i = buffer.readInt();
+            return new TimeArgument.Info.Template(i);
+        }
+
+        public void serializeToJson(TimeArgument.Info.Template template, JsonObject json) {
+            json.addProperty("min", template.min);
+        }
+
+        public TimeArgument.Info.Template unpack(TimeArgument argument) {
+            return new TimeArgument.Info.Template(argument.minimum);
+        }
+
+        public final class Template implements ArgumentTypeInfo.Template<TimeArgument> {
+            final int min;
+
+            Template(int min) {
+                this.min = min;
+            }
+
+            public TimeArgument instantiate(CommandBuildContext context) {
+                return TimeArgument.time(this.min);
+            }
+
+            @Override
+            public ArgumentTypeInfo<TimeArgument, ?> type() {
+                return Info.this;
+            }
+        }
     }
 }
 

@@ -11,15 +11,15 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
+import net.minecraft.Optionull;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
+import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.chat.ChatTrustLevel;
 import net.minecraft.client.multiplayer.chat.LoggedChatMessage;
@@ -206,36 +206,27 @@ public class ChatSelectionScreen extends Screen {
             }
         }
 
-        @Override
-        protected void moveSelection(AbstractSelectionList.SelectionDirection ordering) {
-            if (!this.moveSelectableSelection(ordering) && ordering == AbstractSelectionList.SelectionDirection.UP) {
-                ChatSelectionScreen.this.onReachedScrollTop();
-                this.moveSelectableSelection(ordering);
-            }
+        @Nullable
+        protected ChatSelectionScreen.ChatSelectionList.Entry nextEntry(ScreenDirection direction) {
+            return this.nextEntry(direction, ChatSelectionScreen.ChatSelectionList.Entry::canSelect);
         }
 
-        private boolean moveSelectableSelection(AbstractSelectionList.SelectionDirection direction) {
-            return this.moveSelection(direction, ChatSelectionScreen.ChatSelectionList.Entry::canSelect);
+        public void setSelected(@Nullable ChatSelectionScreen.ChatSelectionList.Entry selected) {
+            super.setSelected(selected);
+            ChatSelectionScreen.ChatSelectionList.Entry entry = this.nextEntry(ScreenDirection.UP);
+            if (entry == null) {
+                ChatSelectionScreen.this.onReachedScrollTop();
+            }
         }
 
         @Override
         public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
             ChatSelectionScreen.ChatSelectionList.Entry entry = this.getSelected();
-            if (entry != null && entry.keyPressed(keyCode, scanCode, modifiers)) {
-                return true;
-            }
-
-            this.setFocused(null);
-            return super.keyPressed(keyCode, scanCode, modifiers);
+            return entry != null && entry.keyPressed(keyCode, scanCode, modifiers) ? true : super.keyPressed(keyCode, scanCode, modifiers);
         }
 
         public int getFooterTop() {
             return this.y1 + 9;
-        }
-
-        @Override
-        protected boolean isFocused() {
-            return ChatSelectionScreen.this.getFocused() == this;
         }
 
         @Environment(EnvType.CLIENT)
@@ -313,7 +304,7 @@ public class ChatSelectionScreen extends Screen {
 
             public MessageEntry(int chatId, Component text, Component narration, @Nullable GuiMessageTag tagIcon, boolean canReport, boolean playerMessage) {
                 this.chatId = chatId;
-                this.tagIcon = Util.mapNullable(tagIcon, GuiMessageTag::icon);
+                this.tagIcon = Optionull.map(tagIcon, GuiMessageTag::icon);
                 this.tagHoverText = tagIcon != null && tagIcon.text() != null
                     ? ChatSelectionScreen.this.font.split(tagIcon.text(), ChatSelectionList.this.getRowWidth())
                     : null;
@@ -389,7 +380,7 @@ public class ChatSelectionScreen extends Screen {
             @Override
             public boolean mouseClicked(double mouseX, double mouseY, int button) {
                 if (button == 0) {
-                    ChatSelectionList.this.setSelected(null);
+                    ChatSelectionList.this.setSelected((ChatSelectionScreen.ChatSelectionList.Entry)null);
                     return this.toggleReport();
                 } else {
                     return false;

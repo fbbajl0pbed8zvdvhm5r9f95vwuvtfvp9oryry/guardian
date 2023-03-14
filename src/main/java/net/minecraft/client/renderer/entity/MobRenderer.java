@@ -63,11 +63,11 @@ public abstract class MobRenderer<T extends Mob, M extends EntityModel<T>> exten
         float m = 0.025F;
         VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.leash());
         Matrix4f matrix4f = matrixStack.last().pose();
-        float n = Mth.fastInvSqrt(j * j + l * l) * 0.025F / 2.0F;
+        float n = Mth.invSqrt(j * j + l * l) * 0.025F / 2.0F;
         float o = l * n;
         float p = j * n;
-        BlockPos blockPos = new BlockPos(entityLiving.getEyePosition(partialTicks));
-        BlockPos blockPos2 = new BlockPos(leashHolder.getEyePosition(partialTicks));
+        BlockPos blockPos = BlockPos.containing(entityLiving.getEyePosition(partialTicks));
+        BlockPos blockPos2 = BlockPos.containing(leashHolder.getEyePosition(partialTicks));
         int q = this.getBlockLightLevel(entityLiving, blockPos);
         int r = this.entityRenderDispatcher.getRenderer(leashHolder).getBlockLightLevel(leashHolder, blockPos2);
         int s = entityLiving.level.getBrightness(LightLayer.SKY, blockPos);

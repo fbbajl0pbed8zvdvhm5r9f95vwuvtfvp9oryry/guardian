@@ -14,6 +14,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screens.recipebook.RecipeCollection;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.stats.RecipeBook;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
@@ -29,21 +30,22 @@ public class ClientRecipeBook extends RecipeBook {
     private Map<RecipeBookCategories, List<RecipeCollection>> collectionsByTab = ImmutableMap.of();
     private List<RecipeCollection> allCollections = ImmutableList.of();
 
-    public void setupCollections(Iterable<Recipe<?>> recipes) {
+    public void setupCollections(Iterable<Recipe<?>> recipes, RegistryAccess registryAccess) {
         Map<RecipeBookCategories, List<List<Recipe<?>>>> map = categorizeAndGroupRecipes(recipes);
         Map<RecipeBookCategories, List<RecipeCollection>> map2 = Maps.newHashMap();
         Builder<RecipeCollection> builder = ImmutableList.builder();
         map.forEach(
-            (category, recipeList) -> map2.put(
-                category, recipeList.stream().map(RecipeCollection::new).peek(builder::add).collect(ImmutableList.toImmutableList())
+            (recipeBookCategories, list) -> map2.put(
+                recipeBookCategories,
+                list.stream().map(listx -> new RecipeCollection(registryAccess, listx)).peek(builder::add).collect(ImmutableList.toImmutableList())
             )
         );
         RecipeBookCategories.AGGREGATE_CATEGORIES
             .forEach(
-                (mainCategory, subCategories) -> map2.put(
-                    mainCategory,
-                    subCategories.stream()
-                        .flatMap(category -> map2.getOrDefault(category, ImmutableList.of()).stream())
+                (recipeBookCategories, list) -> map2.put(
+                    recipeBookCategories,
+                    list.stream()
+                        .flatMap(recipeBookCategoriesx -> map2.getOrDefault(recipeBookCategoriesx, ImmutableList.of()).stream())
                         .collect(ImmutableList.toImmutableList())
                 )
             );
@@ -66,7 +68,7 @@ public class ClientRecipeBook extends RecipeBook {
                     if (list == null) {
                         list = Lists.newArrayList();
                         table.put(recipeBookCategories, string, list);
-                        map.computeIfAbsent(recipeBookCategories, category -> Lists.newArrayList()).add(list);
+                        map.computeIfAbsent(recipeBookCategories, recipeBookCategoriesx -> Lists.newArrayList()).add(list);
                     }
 
                     list.add(recipe);

@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -48,18 +49,16 @@ public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
     protected static final VoxelShape PRESSED_SOUTH_AABB = Block.box(5.0, 6.0, 0.0, 11.0, 10.0, 1.0);
     protected static final VoxelShape PRESSED_WEST_AABB = Block.box(15.0, 6.0, 5.0, 16.0, 10.0, 11.0);
     protected static final VoxelShape PRESSED_EAST_AABB = Block.box(0.0, 6.0, 5.0, 1.0, 10.0, 11.0);
-    private final SoundEvent soundOff;
-    private final SoundEvent soundOn;
+    private final BlockSetType type;
     private final int ticksToStayPressed;
     private final boolean arrowsCanPress;
 
-    protected ButtonBlock(BlockBehaviour.Properties properties, int ticksToStayPressed, boolean arrowsCanPress, SoundEvent soundOff, SoundEvent soundOn) {
-        super(properties);
+    protected ButtonBlock(BlockBehaviour.Properties properties, BlockSetType type, int ticksToStayPressed, boolean arrowsCanPress) {
+        super(properties.sound(type.soundType()));
+        this.type = type;
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false).setValue(FACE, AttachFace.WALL));
         this.ticksToStayPressed = ticksToStayPressed;
         this.arrowsCanPress = arrowsCanPress;
-        this.soundOff = soundOff;
-        this.soundOn = soundOn;
     }
 
     @Override
@@ -113,7 +112,7 @@ public class ButtonBlock extends FaceAttachedHorizontalDirectionalBlock {
     }
 
     protected SoundEvent getSound(boolean isOn) {
-        return isOn ? this.soundOn : this.soundOff;
+        return isOn ? this.type.buttonClickOn() : this.type.buttonClickOff();
     }
 
     @Override

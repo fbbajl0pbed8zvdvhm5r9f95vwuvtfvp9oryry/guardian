@@ -3,9 +3,11 @@ package com.mojang.realmsclient.gui.screens;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.realmsclient.client.RealmsClient;
+import com.mojang.realmsclient.dto.RealmsNotification;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.gui.RealmsDataFetcher;
 import com.mojang.realmsclient.gui.task.DataFetcher;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -21,13 +23,44 @@ public class RealmsNotificationsScreen extends RealmsScreen {
     private static final ResourceLocation INVITE_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/invite_icon.png");
     private static final ResourceLocation TRIAL_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/trial_icon.png");
     private static final ResourceLocation NEWS_ICON_LOCATION = new ResourceLocation("realms", "textures/gui/realms/news_notification_mainscreen.png");
+    private static final ResourceLocation UNSEEN_NOTIFICATION_ICON_LOCATION = new ResourceLocation("minecraft", "textures/gui/unseen_notification.png");
     @Nullable
     private DataFetcher.Subscription realmsDataSubscription;
+    @Nullable
+    private RealmsNotificationsScreen.DataFetcherConfiguration currentConfiguration;
     private volatile int numberOfPendingInvites;
     static boolean checkedMcoAvailability;
     private static boolean trialAvailable;
     static boolean validClient;
     private static boolean hasUnreadNews;
+    private static boolean hasUnseenNotifications;
+    private final RealmsNotificationsScreen.DataFetcherConfiguration showAll = new RealmsNotificationsScreen.DataFetcherConfiguration() {
+        @Override
+        public DataFetcher.Subscription initDataFetcher(RealmsDataFetcher dataFetcher) {
+            DataFetcher.Subscription subscription = dataFetcher.dataFetcher.createSubscription();
+            RealmsNotificationsScreen.this.addNewsAndInvitesSubscriptions(dataFetcher, subscription);
+            RealmsNotificationsScreen.this.addNotificationsSubscriptions(dataFetcher, subscription);
+            return subscription;
+        }
+
+        @Override
+        public boolean showOldNotifications() {
+            return true;
+        }
+    };
+    private final RealmsNotificationsScreen.DataFetcherConfiguration onlyNotifications = new RealmsNotificationsScreen.DataFetcherConfiguration() {
+        @Override
+        public DataFetcher.Subscription initDataFetcher(RealmsDataFetcher dataFetcher) {
+            DataFetcher.Subscription subscription = dataFetcher.dataFetcher.createSubscription();
+            RealmsNotificationsScreen.this.addNotificationsSubscriptions(dataFetcher, subscription);
+            return subscription;
+        }
+
+        @Override
+        public boolean showOldNotifications() {
+            return false;
+        }
+    };
 
     public RealmsNotificationsScreen() {
         super(GameNarrator.NO_TITLE);
@@ -42,28 +75,36 @@ public class RealmsNotificationsScreen extends RealmsScreen {
     }
 
     @Override
+    public void added() {
+        super.added();
+        this.minecraft.realmsDataFetcher().notificationsTask.reset();
+    }
+
+    @Nullable
+    private RealmsNotificationsScreen.DataFetcherConfiguration getConfiguration() {
+        boolean bl = this.inTitleScreen() && validClient;
+        if (!bl) {
+            return null;
+        } else {
+            return this.getRealmsNotificationsEnabled() ? this.showAll : this.onlyNotifications;
+        }
+    }
+
+    @Override
     public void tick() {
-        boolean bl = this.getRealmsNotificationsEnabled() && this.inTitleScreen() && validClient;
-        if (this.realmsDataSubscription == null && bl) {
-            this.realmsDataSubscription = this.initDataFetcher(this.minecraft.realmsDataFetcher());
-        } else if (this.realmsDataSubscription != null && !bl) {
-            this.realmsDataSubscription = null;
+        RealmsNotificationsScreen.DataFetcherConfiguration dataFetcherConfiguration = this.getConfiguration();
+        if (!Objects.equals(this.currentConfiguration, dataFetcherConfiguration)) {
+            this.currentConfiguration = dataFetcherConfiguration;
+            if (this.currentConfiguration != null) {
+                this.realmsDataSubscription = this.currentConfiguration.initDataFetcher(this.minecraft.realmsDataFetcher());
+            } else {
+                this.realmsDataSubscription = null;
+            }
         }
 
         if (this.realmsDataSubscription != null) {
             this.realmsDataSubscription.tick();
         }
-    }
-
-    private DataFetcher.Subscription initDataFetcher(RealmsDataFetcher dataFetcher) {
-        DataFetcher.Subscription subscription = dataFetcher.dataFetcher.createSubscription();
-        subscription.subscribe(dataFetcher.pendingInvitesTask, integer -> this.numberOfPendingInvites = integer);
-        subscription.subscribe(dataFetcher.trialAvailabilityTask, boolean_ -> trialAvailable = boolean_);
-        subscription.subscribe(dataFetcher.newsTask, realmsNews -> {
-            dataFetcher.newsManager.updateUnreadNews(realmsNews);
-            hasUnreadNews = dataFetcher.newsManager.hasUnreadNews();
-        });
-        return subscription;
     }
 
     private boolean getRealmsNotificationsEnabled() {
@@ -110,40 +151,74 @@ public class RealmsNotificationsScreen extends RealmsScreen {
         super.render(poseStack, mouseX, mouseY, partialTick);
     }
 
-    private void drawIcons(PoseStack poseStack, int i, int j) {
-        int k = this.numberOfPendingInvites;
-        int l = 24;
-        int m = this.height / 4 + 48;
-        int n = this.width / 2 + 80;
-        int o = m + 48 + 2;
-        int p = 0;
-        if (hasUnreadNews) {
-            RenderSystem.setShaderTexture(0, NEWS_ICON_LOCATION);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            poseStack.pushPose();
-            poseStack.scale(0.4F, 0.4F, 0.4F);
-            GuiComponent.blit(poseStack, (int)((n + 2 - p) * 2.5), (int)(o * 2.5), 0.0F, 0.0F, 40, 40, 40, 40);
-            poseStack.popPose();
-            p += 14;
+    private void drawIcons(PoseStack poseStack, int x, int y) {
+        int i = this.numberOfPendingInvites;
+        int j = 24;
+        int k = this.height / 4 + 48;
+        int l = this.width / 2 + 80;
+        int m = k + 48 + 2;
+        int n = 0;
+        if (hasUnseenNotifications) {
+            RenderSystem.setShaderTexture(0, UNSEEN_NOTIFICATION_ICON_LOCATION);
+            GuiComponent.blit(poseStack, l - n + 5, m + 3, 0.0F, 0.0F, 10, 10, 10, 10);
+            n += 14;
         }
 
-        if (k != 0) {
-            RenderSystem.setShaderTexture(0, INVITE_ICON_LOCATION);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            GuiComponent.blit(poseStack, n - p, o - 6, 0.0F, 0.0F, 15, 25, 31, 25);
-            p += 16;
-        }
-
-        if (trialAvailable) {
-            RenderSystem.setShaderTexture(0, TRIAL_ICON_LOCATION);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            int q = 0;
-            if ((Util.getMillis() / 800L & 1L) == 1L) {
-                q = 8;
+        if (this.currentConfiguration != null && this.currentConfiguration.showOldNotifications()) {
+            if (hasUnreadNews) {
+                RenderSystem.setShaderTexture(0, NEWS_ICON_LOCATION);
+                poseStack.pushPose();
+                poseStack.scale(0.4F, 0.4F, 0.4F);
+                GuiComponent.blit(poseStack, (int)((l + 2 - n) * 2.5), (int)(m * 2.5), 0.0F, 0.0F, 40, 40, 40, 40);
+                poseStack.popPose();
+                n += 14;
             }
 
-            GuiComponent.blit(poseStack, n + 4 - p, o + 4, 0.0F, q, 8, 8, 8, 16);
+            if (i != 0) {
+                RenderSystem.setShaderTexture(0, INVITE_ICON_LOCATION);
+                GuiComponent.blit(poseStack, l - n, m - 6, 0.0F, 0.0F, 15, 25, 31, 25);
+                n += 16;
+            }
+
+            if (trialAvailable) {
+                RenderSystem.setShaderTexture(0, TRIAL_ICON_LOCATION);
+                int o = 0;
+                if ((Util.getMillis() / 800L & 1L) == 1L) {
+                    o = 8;
+                }
+
+                GuiComponent.blit(poseStack, l + 4 - n, m + 4, 0.0F, o, 8, 8, 8, 16);
+            }
         }
+    }
+
+    void addNewsAndInvitesSubscriptions(RealmsDataFetcher dataFetcher, DataFetcher.Subscription subscription) {
+        subscription.subscribe(dataFetcher.pendingInvitesTask, numberOfPendingInvites -> this.numberOfPendingInvites = numberOfPendingInvites);
+        subscription.subscribe(dataFetcher.trialAvailabilityTask, trialAvailable -> RealmsNotificationsScreen.trialAvailable = trialAvailable);
+        subscription.subscribe(dataFetcher.newsTask, realmsNews -> {
+            dataFetcher.newsManager.updateUnreadNews(realmsNews);
+            hasUnreadNews = dataFetcher.newsManager.hasUnreadNews();
+        });
+    }
+
+    void addNotificationsSubscriptions(RealmsDataFetcher dataFetcher, DataFetcher.Subscription subscription) {
+        subscription.subscribe(dataFetcher.notificationsTask, notifications -> {
+            hasUnseenNotifications = false;
+
+            for (RealmsNotification realmsNotification : notifications) {
+                if (!realmsNotification.seen()) {
+                    hasUnseenNotifications = true;
+                    break;
+                }
+            }
+        });
+    }
+
+    @Environment(EnvType.CLIENT)
+    interface DataFetcherConfiguration {
+        DataFetcher.Subscription initDataFetcher(RealmsDataFetcher dataFetcher);
+
+        boolean showOldNotifications();
     }
 }
 

@@ -29,13 +29,10 @@ public class ClientLanguage extends Language {
         this.defaultRightToLeft = defaultRightToLeft;
     }
 
-    public static ClientLanguage loadFrom(ResourceManager resourceManager, List<LanguageInfo> languageInfo) {
+    public static ClientLanguage loadFrom(ResourceManager resourceManager, List<String> filenames, boolean defaultRightToLeft) {
         Map<String, String> map = Maps.newHashMap();
-        boolean bl = false;
 
-        for (LanguageInfo languageInfo2 : languageInfo) {
-            bl |= languageInfo2.isBidirectional();
-            String string = languageInfo2.getCode();
+        for (String string : filenames) {
             String string2 = String.format(Locale.ROOT, "lang/%s.json", string);
 
             for (String string3 : resourceManager.getNamespaces()) {
@@ -48,7 +45,7 @@ public class ClientLanguage extends Language {
             }
         }
 
-        return new ClientLanguage(ImmutableMap.copyOf(map), bl);
+        return new ClientLanguage(ImmutableMap.copyOf(map), defaultRightToLeft);
     }
 
     private static void appendFrom(String languageName, List<Resource> resources, Map<String, String> destinationMap) {
@@ -62,8 +59,8 @@ public class ClientLanguage extends Language {
     }
 
     @Override
-    public String getOrDefault(String id) {
-        return this.storage.getOrDefault(id, id);
+    public String getOrDefault(String key, String defaultValue) {
+        return this.storage.getOrDefault(key, defaultValue);
     }
 
     @Override

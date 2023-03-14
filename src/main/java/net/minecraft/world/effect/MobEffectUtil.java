@@ -2,6 +2,7 @@ package net.minecraft.world.effect;
 
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -11,9 +12,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 public final class MobEffectUtil {
-    public static String formatDuration(MobEffectInstance effect, float durationFactor) {
+    public static Component formatDuration(MobEffectInstance effect, float durationFactor) {
+        if (effect.isInfiniteDuration()) {
+            return Component.translatable("effect.duration.infinite");
+        }
+
         int i = Mth.floor(effect.getDuration() * durationFactor);
-        return StringUtil.formatTickDuration(i);
+        return Component.literal(StringUtil.formatTickDuration(i));
     }
 
     public static boolean hasDigSpeed(LivingEntity entity) {
@@ -49,7 +54,7 @@ public final class MobEffectUtil {
                 && (
                     !serverPlayer.hasEffect(mobEffect)
                         || serverPlayer.getEffect(mobEffect).getAmplifier() < effect.getAmplifier()
-                        || serverPlayer.getEffect(mobEffect).getDuration() < duration
+                        || serverPlayer.getEffect(mobEffect).endsWithin(duration - 1)
                 )
         );
         list.forEach(serverPlayer -> serverPlayer.addEffect(new MobEffectInstance(effect), source));

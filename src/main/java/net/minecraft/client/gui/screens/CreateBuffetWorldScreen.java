@@ -69,7 +69,7 @@ public class CreateBuffetWorldScreen extends Screen {
 
     @Override
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        this.renderDirtBackground(0);
+        this.renderDirtBackground(poseStack);
         this.list.render(poseStack, mouseX, mouseY, partialTick);
         drawCenteredString(poseStack, this.font, this.title, this.width / 2, 8, 16777215);
         drawCenteredString(poseStack, this.font, BIOME_SELECT_INFO, this.width / 2, 28, 10526880);
@@ -93,11 +93,6 @@ public class CreateBuffetWorldScreen extends Screen {
                 .map(reference -> new CreateBuffetWorldScreen.BiomeList.Entry((Holder.Reference<Biome>)reference))
                 .sorted(Comparator.comparing(entry -> entry.name.getString(), collator))
                 .forEach(entry -> this.addEntry(entry));
-        }
-
-        @Override
-        protected boolean isFocused() {
-            return CreateBuffetWorldScreen.this.getFocused() == this;
         }
 
         public void setSelected(@Nullable CreateBuffetWorldScreen.BiomeList.Entry entry) {

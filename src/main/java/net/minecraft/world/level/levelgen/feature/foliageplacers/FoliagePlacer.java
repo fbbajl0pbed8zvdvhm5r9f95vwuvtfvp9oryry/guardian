@@ -4,8 +4,8 @@ import com.mojang.datafixers.Products.P2;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder.Instance;
 import com.mojang.serialization.codecs.RecordCodecBuilder.Mu;
-import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
@@ -39,7 +39,7 @@ public abstract class FoliagePlacer {
 
     public void createFoliage(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> blockSetter,
+        FoliagePlacer.FoliageSetter blockSetter,
         RandomSource random,
         TreeConfiguration config,
         int maxFreeTreeHeight,
@@ -52,7 +52,7 @@ public abstract class FoliagePlacer {
 
     protected abstract void createFoliage(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> blockSetter,
+        FoliagePlacer.FoliageSetter blockSetter,
         RandomSource random,
         TreeConfiguration config,
         int maxFreeTreeHeight,
@@ -92,19 +92,14 @@ public abstract class FoliagePlacer {
         return this.shouldSkipLocation(random, i, localY, j, range, large);
     }
 
-    /**
-     * Places leaves in a shape within radius {@code range}, and a y offset of {@code yOffset} from the provided block position.
-     * 
-     * @param large When {@code true}, the leaf placement extends an additional one block outside the {@code range} and skip checking is adjusted to fit the larger area.
-     */
     protected void placeLeavesRow(
         LevelSimulatedReader level,
-        BiConsumer<BlockPos, BlockState> blockSetter,
+        FoliagePlacer.FoliageSetter foliageSetter,
         RandomSource random,
-        TreeConfiguration config,
+        TreeConfiguration treeConfiguration,
         BlockPos pos,
         int range,
-        int yOffset,
+        int localY,
         boolean large
     ) {
         int i = large ? 1 : 0;
@@ -112,30 +107,69 @@ public abstract class FoliagePlacer {
 
         for (int j = -range; j <= range + i; j++) {
             for (int k = -range; k <= range + i; k++) {
-                if (!this.shouldSkipLocationSigned(random, j, yOffset, k, range, large)) {
-                    mutableBlockPos.setWithOffset(pos, j, yOffset, k);
-                    tryPlaceLeaf(level, blockSetter, random, config, mutableBlockPos);
+                if (!this.shouldSkipLocationSigned(random, j, localY, k, range, large)) {
+                    mutableBlockPos.setWithOffset(pos, j, localY, k);
+                    tryPlaceLeaf(level, foliageSetter, random, treeConfiguration, mutableBlockPos);
                 }
             }
         }
     }
 
-    /**
-     * Attempts to place a leaf block at the given position, if possible.
-     */
-    protected static void tryPlaceLeaf(
-        LevelSimulatedReader level, BiConsumer<BlockPos, BlockState> blockSetter, RandomSource random, TreeConfiguration config, BlockPos pos
+    protected final void placeLeavesRowWithHangingLeavesBelow(
+        LevelSimulatedReader level,
+        FoliagePlacer.FoliageSetter foliageSetter,
+        RandomSource random,
+        TreeConfiguration treeConfiguration,
+        BlockPos pos,
+        int range,
+        int localY,
+        boolean large,
+        float hangingLeavesChance,
+        float hangingLeavesExtensionChance
     ) {
-        if (TreeFeature.validTreePos(level, pos)) {
-            BlockState blockState = config.foliageProvider.getState(random, pos);
-            if (blockState.hasProperty(BlockStateProperties.WATERLOGGED)) {
-                blockState = blockState.setValue(
-                    BlockStateProperties.WATERLOGGED, level.isFluidAtPosition(pos, fluidState -> fluidState.isSourceOfType(Fluids.WATER))
-                );
-            }
+        this.placeLeavesRow(level, foliageSetter, random, treeConfiguration, pos, range, localY, large);
+        int i = large ? 1 : 0;
+        BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
 
-            blockSetter.accept(pos, blockState);
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            Direction direction2 = direction.getClockWise();
+            int j = direction2.getAxisDirection() == Direction.AxisDirection.POSITIVE ? range + i : range;
+            mutableBlockPos.setWithOffset(pos, 0, localY - 1, 0).move(direction2, j).move(direction, -range);
+            int k = -range;
+
+            while (k < range + i) {
+                boolean bl = foliageSetter.isSet(mutableBlockPos.move(Direction.UP));
+                mutableBlockPos.move(Direction.DOWN);
+                if (bl
+                    && !(random.nextFloat() > hangingLeavesChance)
+                    && tryPlaceLeaf(level, foliageSetter, random, treeConfiguration, mutableBlockPos)
+                    && !(random.nextFloat() > hangingLeavesExtensionChance)) {
+                    tryPlaceLeaf(level, foliageSetter, random, treeConfiguration, mutableBlockPos.move(Direction.DOWN));
+                    mutableBlockPos.move(Direction.UP);
+                }
+
+                k++;
+                mutableBlockPos.move(direction);
+            }
         }
+    }
+
+    protected static boolean tryPlaceLeaf(
+        LevelSimulatedReader level, FoliagePlacer.FoliageSetter foliageSetter, RandomSource random, TreeConfiguration treeConfiguration, BlockPos pos
+    ) {
+        if (!TreeFeature.validTreePos(level, pos)) {
+            return false;
+        }
+
+        BlockState blockState = treeConfiguration.foliageProvider.getState(random, pos);
+        if (blockState.hasProperty(BlockStateProperties.WATERLOGGED)) {
+            blockState = blockState.setValue(
+                BlockStateProperties.WATERLOGGED, level.isFluidAtPosition(pos, fluidState -> fluidState.isSourceOfType(Fluids.WATER))
+            );
+        }
+
+        foliageSetter.set(pos, blockState);
+        return true;
     }
 
     public static final class FoliageAttachment {
@@ -160,6 +194,12 @@ public abstract class FoliagePlacer {
         public boolean doubleTrunk() {
             return this.doubleTrunk;
         }
+    }
+
+    public interface FoliageSetter {
+        void set(BlockPos pos, BlockState state);
+
+        boolean isSet(BlockPos pos);
     }
 }
 

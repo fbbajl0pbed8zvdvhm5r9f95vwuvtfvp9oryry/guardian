@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.CommonComponents;
@@ -23,9 +22,7 @@ public class PageButton extends Button {
     }
 
     @Override
-    public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+    public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         RenderSystem.setShaderTexture(0, BookViewScreen.BOOK_LOCATION);
         int i = 0;
         int j = 192;
@@ -37,7 +34,7 @@ public class PageButton extends Button {
             j += 13;
         }
 
-        this.blit(poseStack, this.getX(), this.getY(), i, j, 23, 13);
+        blit(poseStack, this.getX(), this.getY(), i, j, 23, 13);
     }
 
     @Override

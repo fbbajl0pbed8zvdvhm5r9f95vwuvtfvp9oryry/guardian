@@ -58,7 +58,7 @@ public class ClientboundSectionBlocksUpdatePacket implements Packet<ClientGamePa
         buffer.writeVarInt(this.positions.length);
 
         for (int i = 0; i < this.positions.length; i++) {
-            buffer.writeVarLong(Block.getId(this.states[i]) << 12 | this.positions[i]);
+            buffer.writeVarLong((long)Block.getId(this.states[i]) << 12 | this.positions[i]);
         }
     }
 

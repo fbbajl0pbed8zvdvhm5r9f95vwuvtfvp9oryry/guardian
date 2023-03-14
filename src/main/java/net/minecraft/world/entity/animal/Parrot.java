@@ -78,7 +78,9 @@ public class Parrot extends ShoulderRidingEntity implements VariantHolder<Parrot
         }
     };
     private static final Item POISONOUS_FOOD = Items.COOKIE;
-    private static final Set<Item> TAME_FOOD = Sets.newHashSet(Items.WHEAT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.BEETROOT_SEEDS);
+    private static final Set<Item> TAME_FOOD = Sets.newHashSet(
+        Items.WHEAT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.BEETROOT_SEEDS, Items.TORCHFLOWER_SEEDS
+    );
     static final Map<EntityType<?>, SoundEvent> MOB_SOUND_MAP = Util.make(Maps.newHashMap(), map -> {
         map.put(EntityType.BLAZE, SoundEvents.PARROT_IMITATE_BLAZE);
         map.put(EntityType.CAVE_SPIDER, SoundEvents.PARROT_IMITATE_SPIDER);
@@ -290,7 +292,7 @@ public class Parrot extends ShoulderRidingEntity implements VariantHolder<Parrot
 
             this.addEffect(new MobEffectInstance(MobEffects.POISON, 900));
             if (player.isCreative() || !this.isInvulnerable()) {
-                this.hurt(DamageSource.playerAttack(player), Float.MAX_VALUE);
+                this.hurt(this.damageSources().playerAttack(player), Float.MAX_VALUE);
             }
 
             return InteractionResult.sidedSuccess(this.level.isClientSide);
@@ -318,11 +320,6 @@ public class Parrot extends ShoulderRidingEntity implements VariantHolder<Parrot
     }
 
     @Override
-    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
-        return false;
-    }
-
-    @Override
     protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
     }
 
@@ -342,7 +339,7 @@ public class Parrot extends ShoulderRidingEntity implements VariantHolder<Parrot
 
     @Override
     public boolean doHurtTarget(Entity entity) {
-        return entity.hurt(DamageSource.mobAttack(this), 3.0F);
+        return entity.hurt(this.damageSources().mobAttack(this), 3.0F);
     }
 
     @Nullable

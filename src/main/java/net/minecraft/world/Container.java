@@ -2,12 +2,16 @@ package net.minecraft.world;
 
 import java.util.Set;
 import java.util.function.Predicate;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 public interface Container extends Clearable {
     int LARGE_MAX_STACK_SIZE = 64;
+    int DEFAULT_DISTANCE_LIMIT = 8;
 
     /**
      * Returns the number of slots in the inventory.
@@ -66,6 +70,10 @@ public interface Container extends Clearable {
         return true;
     }
 
+    default boolean canTakeItem(Container container, int index, ItemStack stack) {
+        return true;
+    }
+
     /**
      * Returns the total amount of the specified item in this inventory. This method does not check for nbt.
      */
@@ -86,7 +94,7 @@ public interface Container extends Clearable {
      * Returns {@code true} if any item from the passed set exists in this inventory.
      */
     default boolean hasAnyOf(Set<Item> set) {
-        return this.hasAnyMatching(itemStack -> !itemStack.isEmpty() && set.contains(itemStack.getItem()));
+        return this.hasAnyMatching(item -> !item.isEmpty() && set.contains(item.getItem()));
     }
 
     default boolean hasAnyMatching(Predicate<ItemStack> predicate) {
@@ -98,6 +106,22 @@ public interface Container extends Clearable {
         }
 
         return false;
+    }
+
+    static boolean stillValidBlockEntity(BlockEntity blockEntity, Player player) {
+        return stillValidBlockEntity(blockEntity, player, 8);
+    }
+
+    static boolean stillValidBlockEntity(BlockEntity blockEntity, Player player, int maxDistance) {
+        Level level = blockEntity.getLevel();
+        BlockPos blockPos = blockEntity.getBlockPos();
+        if (level == null) {
+            return false;
+        } else {
+            return level.getBlockEntity(blockPos) != blockEntity
+                ? false
+                : player.distanceToSqr(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) <= maxDistance * maxDistance;
+        }
     }
 }
 

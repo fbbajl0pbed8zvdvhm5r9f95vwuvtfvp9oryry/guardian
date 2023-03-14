@@ -46,15 +46,8 @@ public class Main {
 
     @DontObfuscate
     public static void main(String[] args) {
-        run(args, true);
-    }
-
-    public static void run(String[] args, boolean enableDataFixerOptimizations) {
         SharedConstants.tryDetectVersion();
-        if (enableDataFixerOptimizations) {
-            SharedConstants.enableDataFixerOptimizations();
-        }
-
+        SharedConstants.enableDataFixerOptimizations();
         OptionParser optionParser = new OptionParser();
         optionParser.allowsUnrecognizedOptions();
         optionParser.accepts("demo");
@@ -99,7 +92,7 @@ public class Main {
         if (string != null) {
             try {
                 proxy = new Proxy(Type.SOCKS, new InetSocketAddress(string, parseArgument(optionSet, optionSpec8)));
-            } catch (Exception var78) {
+            } catch (Exception var77) {
             }
         }
 

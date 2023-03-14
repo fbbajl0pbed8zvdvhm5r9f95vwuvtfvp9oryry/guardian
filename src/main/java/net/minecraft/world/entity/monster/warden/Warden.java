@@ -22,6 +22,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.GameEventTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
@@ -29,7 +30,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.IndirectEntityDamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.effect.MobEffects;
@@ -148,7 +148,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
      */
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
-        return this.isDiggingOrEmerging() && !source.isBypassInvul() ? true : super.isInvulnerableTo(source);
+        return this.isDiggingOrEmerging() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) ? true : super.isInvulnerableTo(source);
     }
 
     private boolean isDiggingOrEmerging() {
@@ -537,7 +537,7 @@ public class Warden extends Monster implements VibrationListener.VibrationListen
             this.increaseAngerAt(entity, AngerLevel.ANGRY.getMinimumAnger() + 20, false);
             if (this.brain.getMemory(MemoryModuleType.ATTACK_TARGET).isEmpty()
                 && entity instanceof LivingEntity livingEntity
-                && (!(source instanceof IndirectEntityDamageSource) || this.closerThan(livingEntity, 5.0))) {
+                && (!source.isIndirect() || this.closerThan(livingEntity, 5.0))) {
                 this.setAttackTarget(livingEntity);
             }
         }

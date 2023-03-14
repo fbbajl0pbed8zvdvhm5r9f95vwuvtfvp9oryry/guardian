@@ -65,7 +65,7 @@ public class FlatLevelGeneratorSettings {
     private static DataResult<FlatLevelGeneratorSettings> validateHeight(FlatLevelGeneratorSettings flatSettings) {
         int i = flatSettings.layersInfo.stream().mapToInt(FlatLayerInfo::getHeight).sum();
         return i > DimensionType.Y_SIZE
-            ? DataResult.error("Sum of layer heights is > " + DimensionType.Y_SIZE, flatSettings)
+            ? DataResult.error(() -> "Sum of layer heights is > " + DimensionType.Y_SIZE, flatSettings)
             : DataResult.success(flatSettings);
     }
 

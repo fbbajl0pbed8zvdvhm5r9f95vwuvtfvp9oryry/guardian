@@ -53,7 +53,7 @@ public class CeilingHangingSignBlock extends SignBlock {
     );
 
     public CeilingHangingSignBlock(BlockBehaviour.Properties properties, WoodType woodType) {
-        super(properties, woodType);
+        super(properties.sound(woodType.hangingSignSoundType()), woodType);
         this.registerDefaultState(this.stateDefinition.any().setValue(ROTATION, 0).setValue(ATTACHED, false).setValue(WATERLOGGED, false));
     }
 
@@ -97,7 +97,7 @@ public class CeilingHangingSignBlock extends SignBlock {
             }
         }
 
-        int i = !bl2 ? RotationSegment.convertToSegment(direction) : RotationSegment.convertToSegment(context.getRotation());
+        int i = !bl2 ? RotationSegment.convertToSegment(direction.getOpposite()) : RotationSegment.convertToSegment(context.getRotation() + 180.0F);
         return this.defaultBlockState().setValue(ATTACHED, bl2).setValue(ROTATION, i).setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
     }
 

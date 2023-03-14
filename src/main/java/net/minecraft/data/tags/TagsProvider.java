@@ -9,7 +9,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import net.minecraft.core.HolderLookup;
@@ -29,14 +31,26 @@ import org.slf4j.Logger;
 public abstract class TagsProvider<T> implements DataProvider {
     private static final Logger LOGGER = LogUtils.getLogger();
     protected final PackOutput.PathProvider pathProvider;
-    protected final CompletableFuture<HolderLookup.Provider> lookupProvider;
+    private final CompletableFuture<HolderLookup.Provider> lookupProvider;
+    private final CompletableFuture<Void> contentsDone = new CompletableFuture<>();
+    private final CompletableFuture<TagsProvider.TagLookup<T>> parentProvider;
     protected final ResourceKey<? extends Registry<T>> registryKey;
     private final Map<ResourceLocation, TagBuilder> builders = Maps.newLinkedHashMap();
 
     protected TagsProvider(PackOutput output, ResourceKey<? extends Registry<T>> registryKey, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        this(output, registryKey, lookupProvider, CompletableFuture.completedFuture(TagsProvider.TagLookup.empty()));
+    }
+
+    protected TagsProvider(
+        PackOutput output,
+        ResourceKey<? extends Registry<T>> registryKey,
+        CompletableFuture<HolderLookup.Provider> lookupProvider,
+        CompletableFuture<TagsProvider.TagLookup<T>> parentProvider
+    ) {
         this.pathProvider = output.createPathProvider(PackOutput.Target.DATA_PACK, TagManager.getTagDir(registryKey));
-        this.lookupProvider = lookupProvider;
         this.registryKey = registryKey;
+        this.parentProvider = parentProvider;
+        this.lookupProvider = lookupProvider;
     }
 
     /**
@@ -51,14 +65,22 @@ public abstract class TagsProvider<T> implements DataProvider {
 
     @Override
     public CompletableFuture<?> run(CachedOutput output) {
-        return this.lookupProvider
+        record CombinedData<T>(HolderLookup.Provider contents, TagsProvider.TagLookup<T> parent) {
+        }
+
+        return this.createContentsProvider()
+            .thenApply(provider -> {
+                this.contentsDone.complete(null);
+                return (HolderLookup.Provider)provider;
+            })
+            .thenCombineAsync(this.parentProvider, (provider, tagLookup) -> new CombinedData<>(provider, (TagsProvider.TagLookup<T>)tagLookup))
             .thenCompose(
-                provider -> {
-                    this.builders.clear();
-                    this.addTags(provider);
-                    HolderLookup.RegistryLookup<T> registryLookup = provider.lookupOrThrow(this.registryKey);
+                combinedData -> {
+                    HolderLookup.RegistryLookup<T> registryLookup = combinedData.contents.lookupOrThrow(this.registryKey);
                     Predicate<ResourceLocation> predicate = resourceLocation -> registryLookup.get(ResourceKey.create(this.registryKey, resourceLocation))
                         .isPresent();
+                    Predicate<ResourceLocation> predicate2 = resourceLocation -> this.builders.containsKey(resourceLocation)
+                        || combinedData.parent.contains(TagKey.create(this.registryKey, resourceLocation));
                     return CompletableFuture.allOf(
                         this.builders
                             .entrySet()
@@ -68,9 +90,7 @@ public abstract class TagsProvider<T> implements DataProvider {
                                     ResourceLocation resourceLocation = entry.getKey();
                                     TagBuilder tagBuilder = entry.getValue();
                                     List<TagEntry> list = tagBuilder.build();
-                                    List<TagEntry> list2 = list.stream()
-                                        .filter(tagEntry -> !tagEntry.verifyIfPresent(predicate, this.builders::containsKey))
-                                        .toList();
+                                    List<TagEntry> list2 = list.stream().filter(tagEntry -> !tagEntry.verifyIfPresent(predicate, predicate2)).toList();
                                     if (!list2.isEmpty()) {
                                         throw new IllegalArgumentException(
                                             String.format(
@@ -102,6 +122,18 @@ public abstract class TagsProvider<T> implements DataProvider {
 
     protected TagBuilder getOrCreateRawBuilder(TagKey<T> tag) {
         return this.builders.computeIfAbsent(tag.location(), resourceLocation -> TagBuilder.create());
+    }
+
+    public CompletableFuture<TagsProvider.TagLookup<T>> contentsGetter() {
+        return this.contentsDone.thenApply(void_ -> tagKey -> Optional.ofNullable(this.builders.get(tagKey.location())));
+    }
+
+    protected CompletableFuture<HolderLookup.Provider> createContentsProvider() {
+        return this.lookupProvider.thenApply(provider -> {
+            this.builders.clear();
+            this.addTags(provider);
+            return (HolderLookup.Provider)provider;
+        });
     }
 
     protected static class TagAppender<T> {
@@ -138,6 +170,17 @@ public abstract class TagsProvider<T> implements DataProvider {
         public TagsProvider.TagAppender<T> addOptionalTag(ResourceLocation location) {
             this.builder.addOptionalTag(location);
             return this;
+        }
+    }
+
+    @FunctionalInterface
+    public interface TagLookup<T> extends Function<TagKey<T>, Optional<TagBuilder>> {
+        static <T> TagsProvider.TagLookup<T> empty() {
+            return tagKey -> Optional.empty();
+        }
+
+        default boolean contains(TagKey<T> key) {
+            return this.apply(key).isPresent();
         }
     }
 }

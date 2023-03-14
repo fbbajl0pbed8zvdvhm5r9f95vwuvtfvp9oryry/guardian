@@ -172,7 +172,7 @@ public class StonecutterMenu extends AbstractContainerMenu {
     void setupResultSlot() {
         if (!this.recipes.isEmpty() && this.isValidRecipeIndex(this.selectedRecipeIndex.get())) {
             StonecutterRecipe stonecutterRecipe = this.recipes.get(this.selectedRecipeIndex.get());
-            ItemStack itemStack = stonecutterRecipe.assemble(this.container);
+            ItemStack itemStack = stonecutterRecipe.assemble(this.container, this.level.registryAccess());
             if (itemStack.isItemEnabled(this.level.enabledFeatures())) {
                 this.resultContainer.setRecipeUsed(stonecutterRecipe);
                 this.resultSlot.set(itemStack);
@@ -238,7 +238,7 @@ public class StonecutterMenu extends AbstractContainerMenu {
             }
 
             if (itemStack2.isEmpty()) {
-                slot.set(ItemStack.EMPTY);
+                slot.setByPlayer(ItemStack.EMPTY);
             }
 
             slot.setChanged();

@@ -60,7 +60,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
 
     public Drowned(EntityType<? extends Drowned> entityType, Level level) {
         super(entityType, level);
-        this.maxUpStep = 1.0F;
+        this.setMaxUpStep(1.0F);
         this.moveControl = new Drowned.DrownedMoveControl(this);
         this.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
         this.waterNavigation = new WaterBoundPathNavigation(this, level);
@@ -204,7 +204,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
 
     @Override
     public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi() && this.isInWater() && this.wantsToSwim()) {
+        if (this.isControlledByLocalInstance() && this.isInWater() && this.wantsToSwim()) {
             this.moveRelative(0.01F, travelVector);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
@@ -224,6 +224,11 @@ public class Drowned extends Zombie implements RangedAttackMob {
                 this.setSwimming(false);
             }
         }
+    }
+
+    @Override
+    public boolean isVisuallySwimming() {
+        return this.isSwimming();
     }
 
     protected boolean closeToNextPos() {

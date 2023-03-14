@@ -54,7 +54,7 @@ public class SculkCatalystBlockEntity extends BlockEntity implements GameEventLi
             if (!livingEntity.wasExperienceConsumed()) {
                 int i = livingEntity.getExperienceReward();
                 if (livingEntity.shouldDropExperience() && i > 0) {
-                    this.sculkSpreader.addCursors(new BlockPos(pos.relative(Direction.UP, 0.5)), i);
+                    this.sculkSpreader.addCursors(BlockPos.containing(pos.relative(Direction.UP, 0.5)), i);
                     this.tryAwardItSpreadsAdvancement(livingEntity);
                 }
 
@@ -70,7 +70,9 @@ public class SculkCatalystBlockEntity extends BlockEntity implements GameEventLi
 
     private void tryAwardItSpreadsAdvancement(LivingEntity entity) {
         if (entity.getLastHurtByMob() instanceof ServerPlayer serverPlayer) {
-            DamageSource damageSource = entity.getLastDamageSource() == null ? DamageSource.playerAttack(serverPlayer) : entity.getLastDamageSource();
+            DamageSource damageSource = entity.getLastDamageSource() == null
+                ? this.level.damageSources().playerAttack(serverPlayer)
+                : entity.getLastDamageSource();
             CriteriaTriggers.KILL_MOB_NEAR_SCULK_CATALYST.trigger(serverPlayer, entity, damageSource);
         }
     }

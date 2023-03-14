@@ -7,17 +7,15 @@ import java.time.Instant;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.multiplayer.chat.report.ReportReason;
+import net.minecraft.client.multiplayer.chat.report.BanReason;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
 public class BanNoticeScreen {
-    public static final String URL_MODERATION = "https://aka.ms/mcjavamoderation";
     private static final Component TEMPORARY_BAN_TITLE = Component.translatable("gui.banned.title.temporary").withStyle(ChatFormatting.BOLD);
     private static final Component PERMANENT_BAN_TITLE = Component.translatable("gui.banned.title.permanent").withStyle(ChatFormatting.BOLD);
 
@@ -42,17 +40,17 @@ public class BanNoticeScreen {
         String string2 = banDetails.reasonMessage();
         if (StringUtils.isNumeric(string)) {
             int i = Integer.parseInt(string);
-            Component component = ReportReason.getTranslationById(i);
-            MutableComponent var5;
-            if (component != null) {
-                var5 = ComponentUtils.mergeStyles(component.copy(), Style.EMPTY.withBold(true));
+            BanReason banReason = BanReason.byId(i);
+            Component component;
+            if (banReason != null) {
+                component = ComponentUtils.mergeStyles(banReason.title().copy(), Style.EMPTY.withBold(true));
             } else if (string2 != null) {
-                var5 = Component.translatable("gui.banned.description.reason_id_message", i, string2).withStyle(ChatFormatting.BOLD);
+                component = Component.translatable("gui.banned.description.reason_id_message", i, string2).withStyle(ChatFormatting.BOLD);
             } else {
-                var5 = Component.translatable("gui.banned.description.reason_id", i).withStyle(ChatFormatting.BOLD);
+                component = Component.translatable("gui.banned.description.reason_id", i).withStyle(ChatFormatting.BOLD);
             }
 
-            return Component.translatable("gui.banned.description.reason", var5);
+            return Component.translatable("gui.banned.description.reason", component);
         } else {
             return Component.translatable("gui.banned.description.unknownreason");
         }

@@ -70,6 +70,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.SingleKeyCache;
 import net.minecraft.util.TimeSource;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -80,7 +81,6 @@ public class Util {
     private static final int DEFAULT_MAX_THREADS = 255;
     private static final String MAX_THREADS_SYSTEM_PROPERTY = "max.bg.threads";
     private static final AtomicInteger WORKER_COUNT = new AtomicInteger(1);
-    private static final ExecutorService BOOTSTRAP_EXECUTOR = makeExecutor("Bootstrap");
     private static final ExecutorService BACKGROUND_EXECUTOR = makeExecutor("Main");
     private static final ExecutorService IO_POOL = makeIoExecutor();
     private static final DateTimeFormatter FILENAME_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH.mm.ss", Locale.ROOT);
@@ -172,10 +172,6 @@ public class Util {
         return 255;
     }
 
-    public static ExecutorService bootstrapExecutor() {
-        return BOOTSTRAP_EXECUTOR;
-    }
-
     public static ExecutorService backgroundExecutor() {
         return BACKGROUND_EXECUTOR;
     }
@@ -242,7 +238,7 @@ public class Util {
 
         try {
             type2 = DataFixers.getDataFixer()
-                .getSchema(DataFixUtils.makeKey(SharedConstants.getCurrentVersion().getWorldVersion()))
+                .getSchema(DataFixUtils.makeKey(SharedConstants.getCurrentVersion().getDataVersion().getVersion()))
                 .getChoiceType(type, choiceName);
         } catch (IllegalArgumentException illegalArgumentException) {
             LOGGER.error("No data fixer registered for {}", choiceName);
@@ -356,15 +352,6 @@ public class Util {
         return object;
     }
 
-    @Nullable
-    public static <T, R> R mapNullable(@Nullable T object, Function<T, R> function) {
-        return object == null ? null : function.apply(object);
-    }
-
-    public static <T, R> R mapNullable(@Nullable T object, Function<T, R> function, R object2) {
-        return object == null ? object2 : function.apply(object);
-    }
-
     public static <K> Strategy<K> identityStrategy() {
         return Util.IdentityStrategy.INSTANCE;
     }
@@ -393,11 +380,11 @@ public class Util {
     public static <V> CompletableFuture<List<V>> sequenceFailFastAndCancel(List<? extends CompletableFuture<? extends V>> list) {
         CompletableFuture<List<V>> completableFuture = new CompletableFuture<>();
         return fallibleSequence(list, throwable -> {
-            for (CompletableFuture<? extends V> completableFuture2 : list) {
-                completableFuture2.cancel(true);
+            if (completableFuture.completeExceptionally(throwable)) {
+                for (CompletableFuture<? extends V> completableFuture2 : list) {
+                    completableFuture2.cancel(true);
+                }
             }
-
-            completableFuture.completeExceptionally(throwable);
         }).applyToEither(completableFuture, Function.identity());
     }
 
@@ -596,18 +583,18 @@ public class Util {
         safeReplaceOrMoveFile(current, latest, oldBackup, false);
     }
 
-    public static void safeReplaceOrMoveFile(File current, File latest, File oldBackup, boolean bl) {
-        safeReplaceOrMoveFile(current.toPath(), latest.toPath(), oldBackup.toPath(), bl);
+    public static void safeReplaceOrMoveFile(File current, File latest, File oldBackup, boolean move) {
+        safeReplaceOrMoveFile(current.toPath(), latest.toPath(), oldBackup.toPath(), move);
     }
 
-    public static void safeReplaceOrMoveFile(Path current, Path latest, Path oldBackup, boolean bl) {
+    public static void safeReplaceOrMoveFile(Path current, Path latest, Path oldBackup, boolean move) {
         int i = 10;
         if (!Files.exists(current)
             || runWithRetries(10, "create backup " + oldBackup, createDeleter(oldBackup), createRenamer(current, oldBackup), createFileCreatedCheck(oldBackup))
             )
          {
             if (runWithRetries(10, "remove old " + current, createDeleter(current), createFileDeletedCheck(current))) {
-                if (!runWithRetries(10, "replace " + current + " with " + latest, createRenamer(latest, current), createFileCreatedCheck(current)) && !bl) {
+                if (!runWithRetries(10, "replace " + current + " with " + latest, createRenamer(latest, current), createFileCreatedCheck(current)) && !move) {
                     runWithRetries(10, "restore " + current + " from " + oldBackup, createRenamer(oldBackup, current), createFileCreatedCheck(current));
                 }
             }
@@ -640,8 +627,8 @@ public class Util {
     public static DataResult<int[]> fixedSize(IntStream stream, int size) {
         int[] is = stream.limit(size + 1).toArray();
         if (is.length != size) {
-            String string = "Input is not a list of " + size + " ints";
-            return is.length >= size ? DataResult.error(string, Arrays.copyOf(is, size)) : DataResult.error(string);
+            Supplier<String> supplier = () -> "Input is not a list of " + size + " ints";
+            return is.length >= size ? DataResult.error(supplier, Arrays.copyOf(is, size)) : DataResult.error(supplier);
         } else {
             return DataResult.success(is);
         }
@@ -649,8 +636,8 @@ public class Util {
 
     public static <T> DataResult<List<T>> fixedSize(List<T> list, int expectedSize) {
         if (list.size() != expectedSize) {
-            String string = "Input is not a list of " + expectedSize + " elements";
-            return list.size() >= expectedSize ? DataResult.error(string, list.subList(0, expectedSize)) : DataResult.error(string);
+            Supplier<String> supplier = () -> "Input is not a list of " + expectedSize + " elements";
+            return list.size() >= expectedSize ? DataResult.error(supplier, list.subList(0, expectedSize)) : DataResult.error(supplier);
         } else {
             return DataResult.success(list);
         }
@@ -686,6 +673,10 @@ public class Util {
             .chars()
             .mapToObj(i -> characterValidator.test((char)i) ? Character.toString((char)i) : "_")
             .collect(Collectors.joining());
+    }
+
+    public static <K, V> SingleKeyCache<K, V> singleKeyCache(Function<K, V> function) {
+        return new SingleKeyCache<>(function);
     }
 
     public static <T, R> Function<T, R> memoize(final Function<T, R> memoFunction) {

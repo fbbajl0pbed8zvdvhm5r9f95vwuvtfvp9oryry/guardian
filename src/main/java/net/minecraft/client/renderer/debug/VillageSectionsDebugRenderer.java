@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.debug;
 
 import com.google.common.collect.Sets;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
@@ -32,30 +31,21 @@ public class VillageSectionsDebugRenderer implements DebugRenderer.SimpleDebugRe
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableTexture();
-        this.doRender(camX, camY, camZ);
-        RenderSystem.enableTexture();
-        RenderSystem.disableBlend();
-    }
-
-    private void doRender(double x, double y, double z) {
-        BlockPos blockPos = new BlockPos(x, y, z);
-        this.villageSections.forEach(pos -> {
-            if (blockPos.closerThan(pos.center(), 60.0)) {
-                highlightVillageSection(pos);
+    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
+        BlockPos blockPos = BlockPos.containing(camX, camY, camZ);
+        this.villageSections.forEach(sectionPos -> {
+            if (blockPos.closerThan(sectionPos.center(), 60.0)) {
+                highlightVillageSection(poseStack, buffer, sectionPos);
             }
         });
     }
 
-    private static void highlightVillageSection(SectionPos pos) {
-        float f = 1.0F;
+    private static void highlightVillageSection(PoseStack poseStack, MultiBufferSource buffer, SectionPos pos) {
+        int i = 1;
         BlockPos blockPos = pos.center();
-        BlockPos blockPos2 = blockPos.offset(-1.0, -1.0, -1.0);
-        BlockPos blockPos3 = blockPos.offset(1.0, 1.0, 1.0);
-        DebugRenderer.renderFilledBox(blockPos2, blockPos3, 0.2F, 1.0F, 0.2F, 0.15F);
+        BlockPos blockPos2 = blockPos.offset(-1, -1, -1);
+        BlockPos blockPos3 = blockPos.offset(1, 1, 1);
+        DebugRenderer.renderFilledBox(poseStack, buffer, blockPos2, blockPos3, 0.2F, 1.0F, 0.2F, 0.15F);
     }
 }
 

@@ -14,14 +14,14 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
+import net.minecraft.Optionull;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
@@ -38,7 +38,7 @@ public class PlayerTabOverlay extends GuiComponent {
     private static final Comparator<PlayerInfo> PLAYER_COMPARATOR = Comparator.<PlayerInfo>comparingInt(
             playerInfo -> playerInfo.getGameMode() == GameType.SPECTATOR ? 1 : 0
         )
-        .thenComparing(playerInfo -> Util.mapNullable(playerInfo.getTeam(), PlayerTeam::getName, ""))
+        .thenComparing(playerInfo -> Optionull.mapOrDefault(playerInfo.getTeam(), PlayerTeam::getName, ""))
         .thenComparing(playerInfo -> playerInfo.getProfile().getName(), String::compareToIgnoreCase);
     public static final int MAX_ROWS_PER_COL = 20;
     public static final int HEART_EMPTY_CONTAINER = 16;
@@ -83,12 +83,19 @@ public class PlayerTabOverlay extends GuiComponent {
         if (this.visible != visible) {
             this.healthStates.clear();
             this.visible = visible;
+            if (visible) {
+                Component component = ComponentUtils.formatList(this.getPlayerInfos(), Component.literal(", "), this::getNameForDisplay);
+                this.minecraft.getNarrator().sayNow(Component.translatable("multiplayer.player.list.narration", component));
+            }
         }
     }
 
+    private List<PlayerInfo> getPlayerInfos() {
+        return this.minecraft.player.connection.getListedOnlinePlayers().stream().sorted(PLAYER_COMPARATOR).limit(80L).toList();
+    }
+
     public void render(PoseStack poseStack, int width, Scoreboard scoreboard, @Nullable Objective objective) {
-        ClientPacketListener clientPacketListener = this.minecraft.player.connection;
-        List<PlayerInfo> list = clientPacketListener.getListedOnlinePlayers().stream().sorted(PLAYER_COMPARATOR).limit(80L).toList();
+        List<PlayerInfo> list = this.getPlayerInfos();
         int i = 0;
         int j = 0;
 
@@ -169,9 +176,7 @@ public class PlayerTabOverlay extends GuiComponent {
             int ab = s + y * r + y * 5;
             int bb = t + z * 9;
             fill(poseStack, ab, bb, ab + r, bb + 8, w);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
             if (x < list.size()) {
                 PlayerInfo playerInfo2 = list.get(x);
                 GameProfile gameProfile = playerInfo2.getProfile();
@@ -212,7 +217,6 @@ public class PlayerTabOverlay extends GuiComponent {
     }
 
     protected void renderPingIcon(PoseStack poseStack, int i, int j, int y, PlayerInfo playerInfo) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, GUI_ICONS_LOCATION);
         int k = 0;
         int l;
@@ -230,9 +234,10 @@ public class PlayerTabOverlay extends GuiComponent {
             l = 4;
         }
 
-        this.setBlitOffset(this.getBlitOffset() + 100);
-        this.blit(poseStack, j + i - 11, y, 0, 176 + l * 8, 10, 8);
-        this.setBlitOffset(this.getBlitOffset() - 100);
+        poseStack.pushPose();
+        poseStack.translate(0.0F, 0.0F, 100.0F);
+        blit(poseStack, j + i - 11, y, 0, 176 + l * 8, 10, 8);
+        poseStack.popPose();
     }
 
     private void renderTablistScore(Objective objective, int y, String username, int i, int j, UUID playerUuid, PoseStack poseStack) {
@@ -265,27 +270,27 @@ public class PlayerTabOverlay extends GuiComponent {
                 this.minecraft.font.drawShadow(poseStack, string, (j + i - this.minecraft.font.width(string)) / 2, y, n);
             } else {
                 for (int o = k; o < l; o++) {
-                    this.blit(poseStack, i + o * m, y, bl ? 25 : 16, 0, 9, 9);
+                    blit(poseStack, i + o * m, y, bl ? 25 : 16, 0, 9, 9);
                 }
 
                 for (int p = 0; p < k; p++) {
-                    this.blit(poseStack, i + p * m, y, bl ? 25 : 16, 0, 9, 9);
+                    blit(poseStack, i + p * m, y, bl ? 25 : 16, 0, 9, 9);
                     if (bl) {
                         if (p * 2 + 1 < healthState.displayedValue()) {
-                            this.blit(poseStack, i + p * m, y, 70, 0, 9, 9);
+                            blit(poseStack, i + p * m, y, 70, 0, 9, 9);
                         }
 
                         if (p * 2 + 1 == healthState.displayedValue()) {
-                            this.blit(poseStack, i + p * m, y, 79, 0, 9, 9);
+                            blit(poseStack, i + p * m, y, 79, 0, 9, 9);
                         }
                     }
 
                     if (p * 2 + 1 < health) {
-                        this.blit(poseStack, i + p * m, y, p >= 10 ? 160 : 52, 0, 9, 9);
+                        blit(poseStack, i + p * m, y, p >= 10 ? 160 : 52, 0, 9, 9);
                     }
 
                     if (p * 2 + 1 == health) {
-                        this.blit(poseStack, i + p * m, y, p >= 10 ? 169 : 61, 0, 9, 9);
+                        blit(poseStack, i + p * m, y, p >= 10 ? 169 : 61, 0, 9, 9);
                     }
                 }
             }

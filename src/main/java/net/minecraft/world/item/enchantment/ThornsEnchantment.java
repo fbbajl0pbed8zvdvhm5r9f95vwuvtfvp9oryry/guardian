@@ -2,7 +2,6 @@ package net.minecraft.world.item.enchantment;
 
 import java.util.Map.Entry;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -60,7 +59,7 @@ public class ThornsEnchantment extends Enchantment {
         Entry<EquipmentSlot, ItemStack> entry = EnchantmentHelper.getRandomItemWith(Enchantments.THORNS, user);
         if (shouldHit(level, randomSource)) {
             if (attacker != null) {
-                attacker.hurt(DamageSource.thorns(user), getDamage(level, randomSource));
+                attacker.hurt(user.damageSources().thorns(user), getDamage(level, randomSource));
             }
 
             if (entry != null) {

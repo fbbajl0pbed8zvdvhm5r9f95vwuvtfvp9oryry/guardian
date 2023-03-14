@@ -1,6 +1,8 @@
 package net.minecraft.world.item.enchantment;
 
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public class BindingCurseEnchantment extends Enchantment {
     public BindingCurseEnchantment(Enchantment.Rarity rarity, EquipmentSlot... applicableSlots) {
@@ -21,14 +23,6 @@ public class BindingCurseEnchantment extends Enchantment {
     }
 
     /**
-     * Returns the maximum level that the enchantment can have.
-     */
-    @Override
-    public int getMaxLevel() {
-        return 1;
-    }
-
-    /**
      * Checks if the enchantment should be considered a treasure enchantment. These enchantments can not be obtained using the enchantment table. The mending enchantment is an example of a treasure enchantment.
      * @return Whether the enchantment is a treasure enchantment.
      */
@@ -44,6 +38,16 @@ public class BindingCurseEnchantment extends Enchantment {
     @Override
     public boolean isCurse() {
         return true;
+    }
+
+    /**
+     * Checks if the enchantment can be applied to a given ItemStack.
+     * 
+     * @param stack The ItemStack to test.
+     */
+    @Override
+    public boolean canEnchant(ItemStack stack) {
+        return !stack.is(Items.SHIELD) && super.canEnchant(stack);
     }
 }
 

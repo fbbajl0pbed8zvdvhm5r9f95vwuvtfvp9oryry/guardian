@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSelectTradePacket;
@@ -36,7 +35,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
     private static final int NUMBER_OF_OFFER_BUTTONS = 7;
     private static final int TRADE_BUTTON_X = 5;
     private static final int TRADE_BUTTON_HEIGHT = 20;
-    private static final int TRADE_BUTTON_WIDTH = 89;
+    private static final int TRADE_BUTTON_WIDTH = 88;
     private static final int SCROLLER_HEIGHT = 27;
     private static final int SCROLLER_WIDTH = 6;
     private static final int SCROLL_BAR_HEIGHT = 139;
@@ -102,12 +101,10 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
 
     @Override
     protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        blit(poseStack, i, j, this.getBlitOffset(), 0.0F, 0.0F, this.imageWidth, this.imageHeight, 512, 256);
+        blit(poseStack, i, j, 0, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 512, 256);
         MerchantOffers merchantOffers = this.menu.getOffers();
         if (!merchantOffers.isEmpty()) {
             int k = this.shopItem;
@@ -118,29 +115,27 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             MerchantOffer merchantOffer = merchantOffers.get(k);
             if (merchantOffer.isOutOfStock()) {
                 RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-                blit(poseStack, this.leftPos + 83 + 99, this.topPos + 35, this.getBlitOffset(), 311.0F, 0.0F, 28, 21, 512, 256);
+                blit(poseStack, this.leftPos + 83 + 99, this.topPos + 35, 0, 311.0F, 0.0F, 28, 21, 512, 256);
             }
         }
     }
 
     private void renderProgressBar(PoseStack poseStack, int posX, int posY, MerchantOffer merchantOffer) {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
         int i = this.menu.getTraderLevel();
         int j = this.menu.getTraderXp();
         if (i < 5) {
-            blit(poseStack, posX + 136, posY + 16, this.getBlitOffset(), 0.0F, 186.0F, 102, 5, 512, 256);
+            blit(poseStack, posX + 136, posY + 16, 0, 0.0F, 186.0F, 102, 5, 512, 256);
             int k = VillagerData.getMinXpPerLevel(i);
             if (j >= k && VillagerData.canLevelUp(i)) {
                 int l = 100;
                 float f = 100.0F / (VillagerData.getMaxXpPerLevel(i) - k);
                 int m = Math.min(Mth.floor(f * (j - k)), 100);
-                blit(poseStack, posX + 136, posY + 16, this.getBlitOffset(), 0.0F, 191.0F, m + 1, 5, 512, 256);
+                blit(poseStack, posX + 136, posY + 16, 0, 0.0F, 191.0F, m + 1, 5, 512, 256);
                 int n = this.menu.getFutureTraderXp();
                 if (n > 0) {
                     int o = Math.min(Mth.floor(n * f), 100 - m);
-                    blit(poseStack, posX + 136 + m + 1, posY + 16 + 1, this.getBlitOffset(), 2.0F, 182.0F, o, 3, 512, 256);
+                    blit(poseStack, posX + 136 + m + 1, posY + 16 + 1, 0, 2.0F, 182.0F, o, 3, 512, 256);
                 }
             }
         }
@@ -157,9 +152,9 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
                 m = 113;
             }
 
-            blit(poseStack, posX + 94, posY + 18 + m, this.getBlitOffset(), 0.0F, 199.0F, 6, 27, 512, 256);
+            blit(poseStack, posX + 94, posY + 18 + m, 0, 0.0F, 199.0F, 6, 27, 512, 256);
         } else {
-            blit(poseStack, posX + 94, posY + 18, this.getBlitOffset(), 6.0F, 199.0F, 6, 27, 512, 256);
+            blit(poseStack, posX + 94, posY + 18, 0, 6.0F, 199.0F, 6, 27, 512, 256);
         }
     }
 
@@ -173,7 +168,6 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             int j = (this.height - this.imageHeight) / 2;
             int k = j + 16 + 1;
             int l = i + 5 + 5;
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
             this.renderScroller(poseStack, i, j, merchantOffers);
             int m = 0;
@@ -184,18 +178,19 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
                     ItemStack itemStack2 = merchantOffer.getCostA();
                     ItemStack itemStack3 = merchantOffer.getCostB();
                     ItemStack itemStack4 = merchantOffer.getResult();
-                    this.itemRenderer.blitOffset = 100.0F;
+                    poseStack.pushPose();
+                    poseStack.translate(0.0F, 0.0F, 100.0F);
                     int n = k + 2;
                     this.renderAndDecorateCostA(poseStack, itemStack2, itemStack, l, n);
                     if (!itemStack3.isEmpty()) {
-                        this.itemRenderer.renderAndDecorateFakeItem(itemStack3, i + 5 + 35, n);
-                        this.itemRenderer.renderGuiItemDecorations(this.font, itemStack3, i + 5 + 35, n);
+                        this.itemRenderer.renderAndDecorateFakeItem(poseStack, itemStack3, i + 5 + 35, n);
+                        this.itemRenderer.renderGuiItemDecorations(poseStack, this.font, itemStack3, i + 5 + 35, n);
                     }
 
                     this.renderButtonArrows(poseStack, merchantOffer, i, n);
-                    this.itemRenderer.renderAndDecorateFakeItem(itemStack4, i + 5 + 68, n);
-                    this.itemRenderer.renderGuiItemDecorations(this.font, itemStack4, i + 5 + 68, n);
-                    this.itemRenderer.blitOffset = 0.0F;
+                    this.itemRenderer.renderAndDecorateFakeItem(poseStack, itemStack4, i + 5 + 68, n);
+                    this.itemRenderer.renderGuiItemDecorations(poseStack, this.font, itemStack4, i + 5 + 68, n);
+                    poseStack.popPose();
                     k += 20;
                     m++;
                 } else {
@@ -229,27 +224,26 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
 
     private void renderButtonArrows(PoseStack poseStack, MerchantOffer merchantOffer, int posX, int posY) {
         RenderSystem.enableBlend();
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
         if (merchantOffer.isOutOfStock()) {
-            blit(poseStack, posX + 5 + 35 + 20, posY + 3, this.getBlitOffset(), 25.0F, 171.0F, 10, 9, 512, 256);
+            blit(poseStack, posX + 5 + 35 + 20, posY + 3, 0, 25.0F, 171.0F, 10, 9, 512, 256);
         } else {
-            blit(poseStack, posX + 5 + 35 + 20, posY + 3, this.getBlitOffset(), 15.0F, 171.0F, 10, 9, 512, 256);
+            blit(poseStack, posX + 5 + 35 + 20, posY + 3, 0, 15.0F, 171.0F, 10, 9, 512, 256);
         }
     }
 
     private void renderAndDecorateCostA(PoseStack poseStack, ItemStack realCost, ItemStack baseCost, int x, int y) {
-        this.itemRenderer.renderAndDecorateFakeItem(realCost, x, y);
+        this.itemRenderer.renderAndDecorateFakeItem(poseStack, realCost, x, y);
         if (baseCost.getCount() == realCost.getCount()) {
-            this.itemRenderer.renderGuiItemDecorations(this.font, realCost, x, y);
+            this.itemRenderer.renderGuiItemDecorations(poseStack, this.font, realCost, x, y);
         } else {
-            this.itemRenderer.renderGuiItemDecorations(this.font, baseCost, x, y, baseCost.getCount() == 1 ? "1" : null);
-            this.itemRenderer.renderGuiItemDecorations(this.font, realCost, x + 14, y, realCost.getCount() == 1 ? "1" : null);
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
+            this.itemRenderer.renderGuiItemDecorations(poseStack, this.font, baseCost, x, y, baseCost.getCount() == 1 ? "1" : null);
+            this.itemRenderer.renderGuiItemDecorations(poseStack, this.font, realCost, x + 14, y, realCost.getCount() == 1 ? "1" : null);
             RenderSystem.setShaderTexture(0, VILLAGER_LOCATION);
-            this.setBlitOffset(this.getBlitOffset() + 300);
-            blit(poseStack, x + 7, y + 12, this.getBlitOffset(), 0.0F, 176.0F, 9, 2, 512, 256);
-            this.setBlitOffset(this.getBlitOffset() - 300);
+            poseStack.pushPose();
+            poseStack.translate(0.0F, 0.0F, 300.0F);
+            blit(poseStack, x + 7, y + 12, 0, 0.0F, 176.0F, 9, 2, 512, 256);
+            poseStack.popPose();
         }
     }
 
@@ -301,7 +295,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         final int index;
 
         public TradeOfferButton(int x, int y, int index, Button.OnPress onPress) {
-            super(x, y, 89, 20, CommonComponents.EMPTY, onPress, DEFAULT_NARRATION);
+            super(x, y, 88, 20, CommonComponents.EMPTY, onPress, DEFAULT_NARRATION);
             this.index = index;
             this.visible = false;
         }

@@ -1,6 +1,6 @@
 package net.minecraft.client.gui.screens;
 
-import com.google.common.collect.ImmutableList;
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -17,6 +17,8 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -32,10 +34,12 @@ import net.minecraft.ReportedException;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.components.TabOrderedElement;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -43,6 +47,9 @@ import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.narration.ScreenNarrationCollector;
+import net.minecraft.client.gui.navigation.FocusNavigationEvent;
+import net.minecraft.client.gui.navigation.ScreenDirection;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
@@ -73,6 +80,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     private final List<NarratableEntry> narratables = Lists.newArrayList();
     @Nullable
     protected Minecraft minecraft;
+    private boolean initialized;
     protected ItemRenderer itemRenderer;
     public int width;
     public int height;
@@ -128,16 +136,60 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
             return true;
         }
 
-        if (keyCode == 258) {
-            boolean bl = !hasShiftDown();
-            if (!this.changeFocus(bl)) {
-                this.changeFocus(bl);
+        if (super.keyPressed(keyCode, scanCode, modifiers)) {
+            return true;
+        }
+
+        FocusNavigationEvent focusNavigationEvent = switch (keyCode) {
+            case 258 -> this.createTabEvent();
+            default -> null;
+            case 262 -> this.createArrowEvent(ScreenDirection.RIGHT);
+            case 263 -> this.createArrowEvent(ScreenDirection.LEFT);
+            case 264 -> this.createArrowEvent(ScreenDirection.DOWN);
+            case 265 -> this.createArrowEvent(ScreenDirection.UP);
+        };
+        if (focusNavigationEvent != null) {
+            ComponentPath componentPath = super.nextFocusPath(focusNavigationEvent);
+            if (componentPath == null && focusNavigationEvent instanceof FocusNavigationEvent.TabNavigation) {
+                this.clearFocus();
+                componentPath = super.nextFocusPath(focusNavigationEvent);
             }
 
-            return false;
-        } else {
-            return super.keyPressed(keyCode, scanCode, modifiers);
+            if (componentPath != null) {
+                this.changeFocus(componentPath);
+            }
         }
+
+        return false;
+    }
+
+    private FocusNavigationEvent.TabNavigation createTabEvent() {
+        boolean bl = !hasShiftDown();
+        return new FocusNavigationEvent.TabNavigation(bl);
+    }
+
+    private FocusNavigationEvent.ArrowNavigation createArrowEvent(ScreenDirection direction) {
+        return new FocusNavigationEvent.ArrowNavigation(direction);
+    }
+
+    protected void setInitialFocus(GuiEventListener listener) {
+        ComponentPath componentPath = ComponentPath.path(this, listener.nextFocusPath(new FocusNavigationEvent.InitialFocus()));
+        if (componentPath != null) {
+            this.changeFocus(componentPath);
+        }
+    }
+
+    private void clearFocus() {
+        ComponentPath componentPath = this.getCurrentFocusPath();
+        if (componentPath != null) {
+            componentPath.applyFocus(false);
+        }
+    }
+
+    @VisibleForTesting
+    protected void changeFocus(ComponentPath path) {
+        this.clearFocus();
+        path.applyFocus(true);
     }
 
     public boolean shouldCloseOnEsc() {
@@ -239,17 +291,13 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
                 j += clientTooltipComponent.getHeight();
             }
 
-            int l = mouseX + 12;
-            int m = mouseY - 12;
-            int n = i;
-            int o = j;
-            Vector2ic vector2ic = positioner.positionTooltip(this, l, m, n, o);
-            l = vector2ic.x();
-            m = vector2ic.y();
+            int l = i;
+            int m = j;
+            Vector2ic vector2ic = positioner.positionTooltip(this, mouseX, mouseY, l, m);
+            int n = vector2ic.x();
+            int o = vector2ic.y();
             poseStack.pushPose();
             int p = 400;
-            float f = this.itemRenderer.blitOffset;
-            this.itemRenderer.blitOffset = 400.0F;
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuilder();
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
@@ -259,40 +307,36 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
                 (matrix4fx, bufferBuilderx, ix, jx, k, lx, mx, nx, ox) -> GuiComponent.fillGradient(matrix4fx, bufferBuilderx, ix, jx, k, lx, mx, nx, ox),
                 matrix4f,
                 bufferBuilder,
-                l,
-                m,
                 n,
                 o,
+                l,
+                m,
                 400
             );
             RenderSystem.enableDepthTest();
-            RenderSystem.disableTexture();
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             BufferUploader.drawWithShader(bufferBuilder.end());
-            RenderSystem.disableBlend();
-            RenderSystem.enableTexture();
             MultiBufferSource.BufferSource bufferSource = MultiBufferSource.immediate(Tesselator.getInstance().getBuilder());
             poseStack.translate(0.0F, 0.0F, 400.0F);
-            int q = m;
+            int q = o;
 
             for (int r = 0; r < components.size(); r++) {
                 ClientTooltipComponent clientTooltipComponent2 = components.get(r);
-                clientTooltipComponent2.renderText(this.font, l, q, matrix4f, bufferSource);
+                clientTooltipComponent2.renderText(this.font, n, q, matrix4f, bufferSource);
                 q += clientTooltipComponent2.getHeight() + (r == 0 ? 2 : 0);
             }
 
             bufferSource.endBatch();
-            poseStack.popPose();
-            q = m;
+            q = o;
 
             for (int s = 0; s < components.size(); s++) {
                 ClientTooltipComponent clientTooltipComponent3 = components.get(s);
-                clientTooltipComponent3.renderImage(this.font, l, q, poseStack, this.itemRenderer, 400);
+                clientTooltipComponent3.renderImage(this.font, n, q, poseStack, this.itemRenderer);
                 q += clientTooltipComponent3.getHeight() + (s == 0 ? 2 : 0);
             }
 
-            this.itemRenderer.blitOffset = f;
+            poseStack.popPose();
         }
     }
 
@@ -389,14 +433,20 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.font = minecraft.font;
         this.width = width;
         this.height = height;
-        this.rebuildWidgets();
+        if (!this.initialized) {
+            this.init();
+        } else {
+            this.repositionElements();
+        }
+
+        this.initialized = true;
         this.triggerImmediateNarration(false);
         this.suppressNarration(NARRATE_SUPPRESS_AFTER_INIT_TIME);
     }
 
     protected void rebuildWidgets() {
         this.clearWidgets();
-        this.setFocused(null);
+        this.clearFocus();
         this.init();
     }
 
@@ -414,31 +464,23 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     public void removed() {
     }
 
-    public void renderBackground(PoseStack poseStack) {
-        this.renderBackground(poseStack, 0);
+    public void added() {
     }
 
-    public void renderBackground(PoseStack poseStack, int vOffset) {
+    public void renderBackground(PoseStack poseStack) {
         if (this.minecraft.level != null) {
-            this.fillGradient(poseStack, 0, 0, this.width, this.height, -1072689136, -804253680);
+            fillGradient(poseStack, 0, 0, this.width, this.height, -1072689136, -804253680);
         } else {
-            this.renderDirtBackground(vOffset);
+            this.renderDirtBackground(poseStack);
         }
     }
 
-    public void renderDirtBackground(int vOffset) {
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuilder();
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
+    public void renderDirtBackground(PoseStack poseStack) {
         RenderSystem.setShaderTexture(0, BACKGROUND_LOCATION);
+        RenderSystem.setShaderColor(0.25F, 0.25F, 0.25F, 1.0F);
+        int i = 32;
+        blit(poseStack, 0, 0, 0, 0.0F, 0.0F, this.width, this.height, 32, 32);
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        float f = 32.0F;
-        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.vertex(0.0, this.height, 0.0).uv(0.0F, this.height / 32.0F + vOffset).color(64, 64, 64, 255).endVertex();
-        bufferBuilder.vertex(this.width, this.height, 0.0).uv(this.width / 32.0F, this.height / 32.0F + vOffset).color(64, 64, 64, 255).endVertex();
-        bufferBuilder.vertex(this.width, 0.0, 0.0).uv(this.width / 32.0F, vOffset).color(64, 64, 64, 255).endVertex();
-        bufferBuilder.vertex(0.0, 0.0, 0.0).uv(0.0F, vOffset).color(64, 64, 64, 255).endVertex();
-        tesselator.end();
     }
 
     public boolean isPauseScreen() {
@@ -492,8 +534,14 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return keyCode == 65 && hasControlDown() && !hasShiftDown() && !hasAltDown();
     }
 
+    protected void repositionElements() {
+        this.rebuildWidgets();
+    }
+
     public void resize(Minecraft minecraft, int width, int height) {
-        this.init(minecraft, width, height);
+        this.width = width;
+        this.height = height;
+        this.repositionElements();
     }
 
     public static void wrapScreenError(Runnable action, String errorDesc, String screenName) {
@@ -578,23 +626,31 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         }
     }
 
+    protected boolean shouldNarrateNavigation() {
+        return true;
+    }
+
     protected void updateNarrationState(NarrationElementOutput output) {
         output.add(NarratedElementType.TITLE, this.getNarrationMessage());
-        output.add(NarratedElementType.USAGE, USAGE_NARRATION);
+        if (this.shouldNarrateNavigation()) {
+            output.add(NarratedElementType.USAGE, USAGE_NARRATION);
+        }
+
         this.updateNarratedWidget(output);
     }
 
     protected void updateNarratedWidget(NarrationElementOutput narrationElementOutput) {
-        ImmutableList<NarratableEntry> immutableList = this.narratables.stream().filter(NarratableEntry::isActive).collect(ImmutableList.toImmutableList());
-        Screen.NarratableSearchResult narratableSearchResult = findNarratableWidget(immutableList, this.lastNarratable);
+        List<NarratableEntry> list = this.narratables.stream().filter(NarratableEntry::isActive).collect(Collectors.toList());
+        Collections.sort(list, Comparator.comparingInt(TabOrderedElement::getTabOrderGroup));
+        Screen.NarratableSearchResult narratableSearchResult = findNarratableWidget(list, this.lastNarratable);
         if (narratableSearchResult != null) {
             if (narratableSearchResult.priority.isTerminal()) {
                 this.lastNarratable = narratableSearchResult.entry;
             }
 
-            if (immutableList.size() > 1) {
+            if (list.size() > 1) {
                 narrationElementOutput.add(
-                    NarratedElementType.POSITION, Component.translatable("narrator.position.screen", narratableSearchResult.index + 1, immutableList.size())
+                    NarratedElementType.POSITION, Component.translatable("narrator.position.screen", narratableSearchResult.index + 1, list.size())
                 );
                 if (narratableSearchResult.priority == NarratableEntry.NarrationPriority.FOCUSED) {
                     narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.component_list.usage"));
@@ -633,8 +689,8 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.scheduleNarration(NARRATE_DELAY_NARRATOR_ENABLED, false);
     }
 
-    public void setTooltipForNextRenderPass(List<FormattedCharSequence> list) {
-        this.setTooltipForNextRenderPass(list, DefaultTooltipPositioner.INSTANCE, true);
+    public void setTooltipForNextRenderPass(List<FormattedCharSequence> tooltip) {
+        this.setTooltipForNextRenderPass(tooltip, DefaultTooltipPositioner.INSTANCE, true);
     }
 
     public void setTooltipForNextRenderPass(List<FormattedCharSequence> tooltip, ClientTooltipPositioner positioner, boolean override) {
@@ -655,6 +711,11 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         for (AbstractWidget abstractWidget : widgets) {
             abstractWidget.visible = false;
         }
+    }
+
+    @Override
+    public ScreenRectangle getRectangle() {
+        return new ScreenRectangle(0, 0, this.width, this.height);
     }
 
     @Environment(EnvType.CLIENT)

@@ -365,16 +365,16 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
             float j = -12.0F;
             float k = 1.5F;
             double[] ds = this.entity.getLatencyPos(6, this.a);
-            float l = Mth.rotWrap(this.entity.getLatencyPos(5, this.a)[0] - this.entity.getLatencyPos(10, this.a)[0]);
-            float m = Mth.rotWrap(this.entity.getLatencyPos(5, this.a)[0] + l / 2.0F);
+            float l = Mth.wrapDegrees((float)(this.entity.getLatencyPos(5, this.a)[0] - this.entity.getLatencyPos(10, this.a)[0]));
+            float m = Mth.wrapDegrees((float)(this.entity.getLatencyPos(5, this.a)[0] + l / 2.0F));
             float n = f * (float) (Math.PI * 2);
 
             for (int o = 0; o < 5; o++) {
                 double[] es = this.entity.getLatencyPos(5 - o, this.a);
                 float p = (float)Math.cos(o * 0.45F + n) * 0.15F;
-                this.neck.yRot = Mth.rotWrap(es[0] - ds[0]) * (float) (Math.PI / 180.0) * 1.5F;
+                this.neck.yRot = Mth.wrapDegrees((float)(es[0] - ds[0])) * (float) (Math.PI / 180.0) * 1.5F;
                 this.neck.xRot = p + this.entity.getHeadPartYOffset(o, ds, es) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
-                this.neck.zRot = -Mth.rotWrap(es[0] - m) * (float) (Math.PI / 180.0) * 1.5F;
+                this.neck.zRot = -Mth.wrapDegrees((float)(es[0] - m)) * (float) (Math.PI / 180.0) * 1.5F;
                 this.neck.y = i;
                 this.neck.z = j;
                 this.neck.x = h;
@@ -388,9 +388,9 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
             this.head.z = j;
             this.head.x = h;
             double[] fs = this.entity.getLatencyPos(0, this.a);
-            this.head.yRot = Mth.rotWrap(fs[0] - ds[0]) * (float) (Math.PI / 180.0);
-            this.head.xRot = Mth.rotWrap(this.entity.getHeadPartYOffset(6, ds, fs)) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
-            this.head.zRot = -Mth.rotWrap(fs[0] - m) * (float) (Math.PI / 180.0);
+            this.head.yRot = Mth.wrapDegrees((float)(fs[0] - ds[0])) * (float) (Math.PI / 180.0);
+            this.head.xRot = Mth.wrapDegrees(this.entity.getHeadPartYOffset(6, ds, fs)) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
+            this.head.zRot = -Mth.wrapDegrees((float)(fs[0] - m)) * (float) (Math.PI / 180.0);
             this.head.render(matrixStack, buffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, alpha);
             matrixStack.pushPose();
             matrixStack.translate(0.0F, 1.0F, 0.0F);
@@ -448,9 +448,9 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon> {
             for (int s = 0; s < 12; s++) {
                 fs = this.entity.getLatencyPos(12 + s, this.a);
                 r += Mth.sin(s * 0.45F + n) * 0.05F;
-                this.neck.yRot = (Mth.rotWrap(fs[0] - ds[0]) * 1.5F + 180.0F) * (float) (Math.PI / 180.0);
+                this.neck.yRot = (Mth.wrapDegrees((float)(fs[0] - ds[0])) * 1.5F + 180.0F) * (float) (Math.PI / 180.0);
                 this.neck.xRot = r + (float)(fs[1] - ds[1]) * (float) (Math.PI / 180.0) * 1.5F * 5.0F;
-                this.neck.zRot = Mth.rotWrap(fs[0] - m) * (float) (Math.PI / 180.0) * 1.5F;
+                this.neck.zRot = Mth.wrapDegrees((float)(fs[0] - m)) * (float) (Math.PI / 180.0) * 1.5F;
                 this.neck.y = i;
                 this.neck.z = j;
                 this.neck.x = h;

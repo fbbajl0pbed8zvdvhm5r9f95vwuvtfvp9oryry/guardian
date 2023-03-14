@@ -74,15 +74,14 @@ public class Slot {
         return !this.getItem().isEmpty();
     }
 
+    public void setByPlayer(ItemStack stack) {
+        this.set(stack);
+    }
+
     /**
      * Helper method to put a stack in the slot.
      */
     public void set(ItemStack stack) {
-        this.container.setItem(this.slot, stack);
-        this.setChanged();
-    }
-
-    public void initialize(ItemStack stack) {
         this.container.setItem(this.slot, stack);
         this.setChanged();
     }
@@ -147,7 +146,7 @@ public class Slot {
         }
 
         if (this.getItem().isEmpty()) {
-            this.set(ItemStack.EMPTY);
+            this.setByPlayer(ItemStack.EMPTY);
         }
 
         return Optional.of(itemStack);
@@ -168,11 +167,11 @@ public class Slot {
             ItemStack itemStack = this.getItem();
             int i = Math.min(Math.min(increment, stack.getCount()), this.getMaxStackSize(stack) - itemStack.getCount());
             if (itemStack.isEmpty()) {
-                this.set(stack.split(i));
+                this.setByPlayer(stack.split(i));
             } else if (ItemStack.isSameItemSameTags(itemStack, stack)) {
                 stack.shrink(i);
                 itemStack.grow(i);
-                this.set(itemStack);
+                this.setByPlayer(itemStack);
             }
 
             return stack;

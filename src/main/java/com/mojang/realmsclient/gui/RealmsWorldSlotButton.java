@@ -116,10 +116,10 @@ public class RealmsWorldSlotButton extends Button {
             if (bl) {
                 component = CommonComponents.EMPTY;
             } else {
-                component = Component.literal(" ").append(string).append(" ").append(realmsServer.minigameName);
+                component = CommonComponents.space().append(string).append(CommonComponents.SPACE).append(realmsServer.minigameName);
             }
         } else {
-            component = Component.literal(" ").append(string);
+            component = CommonComponents.space().append(string);
         }
 
         Component component4;
@@ -134,7 +134,7 @@ public class RealmsWorldSlotButton extends Button {
     }
 
     @Override
-    public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (this.state != null) {
             this.drawSlotFrame(
                 poseStack,
@@ -178,11 +178,11 @@ public class RealmsWorldSlotButton extends Button {
 
         Minecraft minecraft = Minecraft.getInstance();
         if (bl3) {
-            RealmsTextureManager.bindWorldTemplate(String.valueOf(l), string);
+            RenderSystem.setShaderTexture(0, RealmsTextureManager.worldTemplate(String.valueOf(l), string));
         } else if (bl2) {
             RenderSystem.setShaderTexture(0, EMPTY_SLOT_LOCATION);
         } else if (string != null && l != -1L) {
-            RealmsTextureManager.bindWorldTemplate(String.valueOf(l), string);
+            RenderSystem.setShaderTexture(0, RealmsTextureManager.worldTemplate(String.valueOf(l), string));
         } else if (k == 1) {
             RenderSystem.setShaderTexture(0, DEFAULT_WORLD_SLOT_1);
         } else if (k == 2) {
@@ -193,8 +193,6 @@ public class RealmsWorldSlotButton extends Button {
 
         if (bl) {
             RenderSystem.setShaderColor(0.56F, 0.56F, 0.56F, 1.0F);
-        } else {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         }
 
         blit(poseStack, x + 3, y + 3, 0.0F, 0.0F, 74, 74, 74, 74);
@@ -209,6 +207,7 @@ public class RealmsWorldSlotButton extends Button {
         }
 
         blit(poseStack, x, y, 0.0F, 0.0F, 80, 80, 80, 80);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         if (bl) {
             this.renderCheckMark(poseStack, x, y);
         }
@@ -218,9 +217,7 @@ public class RealmsWorldSlotButton extends Button {
 
     private void renderCheckMark(PoseStack poseStack, int i, int j) {
         RenderSystem.setShaderTexture(0, CHECK_MARK_LOCATION);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
         blit(poseStack, i + 67, j + 4, 0.0F, 0.0F, 9, 8, 9, 8);
         RenderSystem.disableBlend();
     }

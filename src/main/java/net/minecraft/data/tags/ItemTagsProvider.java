@@ -1,7 +1,9 @@
 package net.minecraft.data.tags;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Function;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
@@ -14,20 +16,43 @@ public abstract class ItemTagsProvider extends IntrinsicHolderTagsProvider<Item>
     /**
      * A function that resolves block tag builders.
      */
-    private final Function<TagKey<Block>, TagBuilder> blockTags;
+    private final CompletableFuture<TagsProvider.TagLookup<Block>> blockTags;
+    private final Map<TagKey<Block>, TagKey<Item>> tagsToCopy = new HashMap<>();
 
-    public ItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, TagsProvider<Block> tagsProvider) {
+    public ItemTagsProvider(
+        PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, CompletableFuture<TagsProvider.TagLookup<Block>> blockTags
+    ) {
         super(output, Registries.ITEM, lookupProvider, item -> item.builtInRegistryHolder().key());
-        this.blockTags = tagsProvider::getOrCreateRawBuilder;
+        this.blockTags = blockTags;
+    }
+
+    public ItemTagsProvider(
+        PackOutput output,
+        CompletableFuture<HolderLookup.Provider> lookupProvider,
+        CompletableFuture<TagsProvider.TagLookup<Item>> parentProvider,
+        CompletableFuture<TagsProvider.TagLookup<Block>> blockTags
+    ) {
+        super(output, Registries.ITEM, lookupProvider, parentProvider, item -> item.builtInRegistryHolder().key());
+        this.blockTags = blockTags;
     }
 
     /**
      * Copies the entries from a block tag into an item tag.
      */
     protected void copy(TagKey<Block> blockTag, TagKey<Item> itemTag) {
-        TagBuilder tagBuilder = this.getOrCreateRawBuilder(itemTag);
-        TagBuilder tagBuilder2 = this.blockTags.apply(blockTag);
-        tagBuilder2.build().forEach(tagBuilder::add);
+        this.tagsToCopy.put(blockTag, itemTag);
+    }
+
+    @Override
+    protected CompletableFuture<HolderLookup.Provider> createContentsProvider() {
+        return super.createContentsProvider().thenCombineAsync(this.blockTags, (provider, tagLookup) -> {
+            this.tagsToCopy.forEach((tagKey, tagKey2) -> {
+                TagBuilder tagBuilder = this.getOrCreateRawBuilder((TagKey<Item>)tagKey2);
+                Optional<TagBuilder> optional = tagLookup.apply((TagKey<? super TagKey<Block>>)tagKey);
+                optional.orElseThrow(() -> new IllegalStateException("Missing block tag " + tagKey2.location())).build().forEach(tagBuilder::add);
+            });
+            return (HolderLookup.Provider)provider;
+        });
     }
 }
 

@@ -149,7 +149,9 @@ public class BehaviorUtils {
 
         while (
             vec3 != null
-                && !pathfinder.level.getBlockState(new BlockPos(vec3)).isPathfindable(pathfinder.level, new BlockPos(vec3), PathComputationType.WATER)
+                && !pathfinder.level
+                    .getBlockState(BlockPos.containing(vec3))
+                    .isPathfindable(pathfinder.level, BlockPos.containing(vec3), PathComputationType.WATER)
                 && i++ < 10
         ) {
             vec3 = DefaultRandomPos.getPos(pathfinder, radius, verticalDistance);

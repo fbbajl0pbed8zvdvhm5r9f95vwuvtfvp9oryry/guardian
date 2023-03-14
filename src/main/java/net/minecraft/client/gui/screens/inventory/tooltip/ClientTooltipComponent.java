@@ -32,7 +32,7 @@ public interface ClientTooltipComponent {
     default void renderText(Font font, int mouseX, int mouseY, Matrix4f matrix, MultiBufferSource.BufferSource bufferSource) {
     }
 
-    default void renderImage(Font font, int mouseX, int mouseY, PoseStack poseStack, ItemRenderer itemRenderer, int blitOffset) {
+    default void renderImage(Font font, int x, int y, PoseStack poseStack, ItemRenderer itemRenderer) {
     }
 }
 

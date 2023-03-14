@@ -63,7 +63,9 @@ public class GameEvent {
     public static final GameEvent ELYTRA_GLIDE = register("elytra_glide");
     public static final GameEvent ENTITY_DAMAGE = register("entity_damage");
     public static final GameEvent ENTITY_DIE = register("entity_die");
+    public static final GameEvent ENTITY_DISMOUNT = register("entity_dismount");
     public static final GameEvent ENTITY_INTERACT = register("entity_interact");
+    public static final GameEvent ENTITY_MOUNT = register("entity_mount");
     /**
      * This event is broadcast when an entity is artificially placed in the world using an item. For example when a spawn egg is used.
      */

@@ -19,13 +19,5 @@ public class TridentChannelingEnchantment extends Enchantment {
     public int getMaxCost(int enchantmentLevel) {
         return 50;
     }
-
-    /**
-     * Returns the maximum level that the enchantment can have.
-     */
-    @Override
-    public int getMaxLevel() {
-        return 1;
-    }
 }
 

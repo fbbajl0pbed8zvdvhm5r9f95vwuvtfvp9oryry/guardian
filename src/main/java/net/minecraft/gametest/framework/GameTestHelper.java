@@ -16,6 +16,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -164,7 +165,26 @@ public class GameTestHelper {
     public void useBlock(BlockPos pos, Player player, BlockHitResult result) {
         BlockPos blockPos = this.absolutePos(pos);
         BlockState blockState = this.getLevel().getBlockState(blockPos);
-        blockState.use(this.getLevel(), player, InteractionHand.MAIN_HAND, result);
+        InteractionResult interactionResult = blockState.use(this.getLevel(), player, InteractionHand.MAIN_HAND, result);
+        if (!interactionResult.consumesAction()) {
+            UseOnContext useOnContext = new UseOnContext(player, InteractionHand.MAIN_HAND, result);
+            player.getItemInHand(InteractionHand.MAIN_HAND).useOn(useOnContext);
+        }
+    }
+
+    public void continuouslyUse(BlockPos pos, Player player, BlockHitResult result) {
+        BlockPos blockPos = this.absolutePos(pos);
+        BlockState blockState = this.getLevel().getBlockState(blockPos);
+        InteractionResult interactionResult = blockState.use(this.getLevel(), player, InteractionHand.MAIN_HAND, result);
+        if (!interactionResult.consumesAction()) {
+            UseOnContext useOnContext = new UseOnContext(player, InteractionHand.MAIN_HAND, result);
+            ItemStack itemStack = player.getItemInHand(InteractionHand.MAIN_HAND);
+            if (player.isUsingItem()) {
+                itemStack.onUseTick(this.getLevel(), player, player.getUseItemRemainingTicks());
+            } else {
+                itemStack.useOn(useOnContext);
+            }
+        }
     }
 
     public LivingEntity makeAboutToDrown(LivingEntity entity) {
@@ -330,7 +350,7 @@ public class GameTestHelper {
         List<? extends Entity> list = this.getLevel().getEntities(entityType, new AABB(startPos, endPos), Entity::isAlive);
         if (list.isEmpty()) {
             throw new GameTestAssertPosException(
-                "Expected " + entityType.toShortString() + " between ", new BlockPos(startPos), new BlockPos(endPos), this.testInfo.getTick()
+                "Expected " + entityType.toShortString() + " between ", BlockPos.containing(startPos), BlockPos.containing(endPos), this.testInfo.getTick()
             );
         }
     }

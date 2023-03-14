@@ -1,17 +1,31 @@
 package com.mojang.math;
 
+import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
+import net.minecraft.util.ExtraCodecs;
 import org.apache.commons.lang3.tuple.Triple;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
-import org.joml.Matrix4x3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public final class Transformation {
     private final Matrix4f matrix;
+    public static final Codec<Transformation> CODEC = RecordCodecBuilder.create(
+        instance -> instance.group(
+                ExtraCodecs.VECTOR3F.fieldOf("translation").forGetter(transformation -> transformation.translation),
+                ExtraCodecs.QUATERNIONF.fieldOf("left_rotation").forGetter(transformation -> transformation.leftRotation),
+                ExtraCodecs.VECTOR3F.fieldOf("scale").forGetter(transformation -> transformation.scale),
+                ExtraCodecs.QUATERNIONF.fieldOf("right_rotation").forGetter(transformation -> transformation.rightRotation)
+            )
+            .apply(instance, Transformation::new)
+    );
+    public static final Codec<Transformation> EXTENDED_CODEC = Codec.either(CODEC, ExtraCodecs.MATRIX4F.xmap(Transformation::new, Transformation::getMatrix))
+        .xmap(either -> either.map(transformation -> (Transformation)transformation, transformation -> (Transformation)transformation), Either::left);
     private boolean decomposed;
     @Nullable
     private Vector3f translation;
@@ -23,13 +37,17 @@ public final class Transformation {
     private Quaternionf rightRotation;
     private static final Transformation IDENTITY = Util.make(() -> {
         Transformation transformation = new Transformation(new Matrix4f());
-        transformation.getLeftRotation();
+        transformation.translation = new Vector3f();
+        transformation.leftRotation = new Quaternionf();
+        transformation.scale = new Vector3f(1.0F, 1.0F, 1.0F);
+        transformation.rightRotation = new Quaternionf();
+        transformation.decomposed = true;
         return transformation;
     });
 
     public Transformation(@Nullable Matrix4f matrix) {
         if (matrix == null) {
-            this.matrix = IDENTITY.matrix;
+            this.matrix = new Matrix4f();
         } else {
             this.matrix = matrix;
         }
@@ -66,9 +84,9 @@ public final class Transformation {
 
     private void ensureDecomposed() {
         if (!this.decomposed) {
-            Matrix4x3f matrix4x3f = MatrixUtil.toAffine(this.matrix);
-            Triple<Quaternionf, Vector3f, Quaternionf> triple = MatrixUtil.svdDecompose(new Matrix3f().set(matrix4x3f));
-            this.translation = matrix4x3f.getTranslation(new Vector3f());
+            float f = 1.0F / this.matrix.m33();
+            Triple<Quaternionf, Vector3f, Quaternionf> triple = MatrixUtil.svdDecompose(new Matrix3f(this.matrix).scale(f));
+            this.translation = this.matrix.getTranslation(new Vector3f()).mul(f);
             this.leftRotation = new Quaternionf(triple.getLeft());
             this.scale = new Vector3f(triple.getMiddle());
             this.rightRotation = new Quaternionf(triple.getRight());

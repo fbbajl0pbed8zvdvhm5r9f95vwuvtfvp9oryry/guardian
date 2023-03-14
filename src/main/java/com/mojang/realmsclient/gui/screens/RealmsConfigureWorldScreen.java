@@ -405,7 +405,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             i = i - k - 20;
         }
 
-        this.fillGradient(poseStack, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
+        fillGradient(poseStack, i - 3, j - 3, i + k + 3, j + 8 + 3, -1073741824, -1073741824);
         this.font.drawShadow(poseStack, tooltip, i, j, 16777215);
     }
 
@@ -425,7 +425,6 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
 
     private void drawExpired(PoseStack poseStack, int x, int y, int i, int j) {
         RenderSystem.setShaderTexture(0, EXPIRED_ICON_LOCATION);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 10, 28, 10, 28);
         if (i >= x && i <= x + 9 && j >= y && j <= y + 27) {
             this.toolTip = SERVER_EXPIRED_TOOLTIP;
@@ -434,7 +433,6 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
 
     private void drawExpiring(PoseStack poseStack, int x, int y, int i, int j, int k) {
         RenderSystem.setShaderTexture(0, EXPIRES_SOON_ICON_LOCATION);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.animTick % 20 < 10) {
             GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 10, 28, 20, 28);
         } else {
@@ -454,7 +452,6 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
 
     private void drawOpen(PoseStack poseStack, int x, int y, int i, int j) {
         RenderSystem.setShaderTexture(0, ON_ICON_LOCATION);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 10, 28, 10, 28);
         if (i >= x && i <= x + 9 && j >= y && j <= y + 27) {
             this.toolTip = SERVER_OPEN_TOOLTIP;
@@ -463,7 +460,6 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
 
     private void drawClose(PoseStack poseStack, int x, int y, int i, int j) {
         RenderSystem.setShaderTexture(0, OFF_ICON_LOCATION);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 10, 28, 10, 28);
         if (i >= x && i <= x + 9 && j >= y && j <= y + 27) {
             this.toolTip = SERVER_CLOSED_TOOLTIP;

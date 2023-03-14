@@ -44,7 +44,7 @@ public class WallHangingSignBlock extends SignBlock {
     );
 
     public WallHangingSignBlock(BlockBehaviour.Properties properties, WoodType type) {
-        super(properties, type);
+        super(properties.sound(type.hangingSignSoundType()), type);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
     }
 

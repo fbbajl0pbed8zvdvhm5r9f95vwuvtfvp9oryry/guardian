@@ -1,8 +1,8 @@
 package net.minecraft.world.level.biome;
 
-import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.QuartPos;
@@ -38,12 +38,16 @@ public class TheEndBiomeSource extends BiomeSource {
     }
 
     private TheEndBiomeSource(Holder<Biome> end, Holder<Biome> highlands, Holder<Biome> midlands, Holder<Biome> islands, Holder<Biome> barrens) {
-        super(ImmutableList.of(end, highlands, midlands, islands, barrens));
         this.end = end;
         this.highlands = highlands;
         this.midlands = midlands;
         this.islands = islands;
         this.barrens = barrens;
+    }
+
+    @Override
+    protected Stream<Holder<Biome>> collectPossibleBiomes() {
+        return Stream.of(this.end, this.highlands, this.midlands, this.islands, this.barrens);
     }
 
     @Override

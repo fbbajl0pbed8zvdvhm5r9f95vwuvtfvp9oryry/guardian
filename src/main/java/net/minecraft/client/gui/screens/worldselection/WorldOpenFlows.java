@@ -15,6 +15,7 @@ import net.minecraft.CrashReport;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.screens.AlertScreen;
 import net.minecraft.client.gui.screens.BackupConfirmScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.DatapackLoadFailureScreen;
@@ -216,7 +217,21 @@ public class WorldOpenFlows {
                 worldStem = this.loadWorldStem(levelStorageAccess, safeMode, packRepository);
             } catch (Exception exception) {
                 LOGGER.warn("Failed to load level data or datapacks, can't proceed with server load", exception);
-                this.minecraft.setScreen(new DatapackLoadFailureScreen(() -> this.doLoadLevel(lastScreen, levelName, true, checkAskForBackup)));
+                if (!safeMode) {
+                    this.minecraft.setScreen(new DatapackLoadFailureScreen(() -> this.doLoadLevel(lastScreen, levelName, true, checkAskForBackup)));
+                } else {
+                    this.minecraft
+                        .setScreen(
+                            new AlertScreen(
+                                () -> this.minecraft.setScreen(null),
+                                Component.translatable("datapackFailure.safeMode.failed.title"),
+                                Component.translatable("datapackFailure.safeMode.failed.description"),
+                                CommonComponents.GUI_TO_TITLE,
+                                true
+                            )
+                        );
+                }
+
                 safeCloseAccess(levelStorageAccess, levelName);
                 return;
             }
@@ -297,16 +312,16 @@ public class WorldOpenFlows {
         }, component, component2, false));
     }
 
-    public static void confirmWorldCreation(Minecraft minecraft, CreateWorldScreen lastScreen, Lifecycle lifecycle, Runnable runnable) {
-        BooleanConsumer booleanConsumer = bl -> {
-            if (bl) {
-                runnable.run();
+    public static void confirmWorldCreation(Minecraft minecraft, CreateWorldScreen screen, Lifecycle lifecycle, Runnable loadWorld, boolean bl) {
+        BooleanConsumer booleanConsumer = blx -> {
+            if (blx) {
+                loadWorld.run();
             } else {
-                minecraft.setScreen(lastScreen);
+                minecraft.setScreen(screen);
             }
         };
-        if (lifecycle == Lifecycle.stable()) {
-            runnable.run();
+        if (bl || lifecycle == Lifecycle.stable()) {
+            loadWorld.run();
         } else if (lifecycle == Lifecycle.experimental()) {
             minecraft.setScreen(
                 new ConfirmScreen(

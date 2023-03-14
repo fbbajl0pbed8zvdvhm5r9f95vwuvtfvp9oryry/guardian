@@ -45,8 +45,8 @@ public class TimerQuery {
         private final int queryName;
         private long result;
 
-        FrameProfile(int i) {
-            this.queryName = i;
+        FrameProfile(int queryName) {
+            this.queryName = queryName;
         }
 
         public void cancel() {

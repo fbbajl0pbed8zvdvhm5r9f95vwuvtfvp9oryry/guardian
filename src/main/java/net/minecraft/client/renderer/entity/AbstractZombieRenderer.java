@@ -13,7 +13,7 @@ public abstract class AbstractZombieRenderer<T extends Zombie, M extends ZombieM
 
     protected AbstractZombieRenderer(EntityRendererProvider.Context context, M model, M innerModel, M outerModel) {
         super(context, model, 0.5F);
-        this.addLayer(new HumanoidArmorLayer<>(this, innerModel, outerModel));
+        this.addLayer(new HumanoidArmorLayer<>(this, innerModel, outerModel, context.getModelManager()));
     }
 
     /**

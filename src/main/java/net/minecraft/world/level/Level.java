@@ -15,6 +15,7 @@ import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,6 +34,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -108,11 +110,14 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     private final WorldBorder worldBorder;
     private final BiomeManager biomeManager;
     private final ResourceKey<Level> dimension;
+    private final RegistryAccess registryAccess;
+    private final DamageSources damageSources;
     private long subTickCount;
 
     protected Level(
         WritableLevelData levelData,
         ResourceKey<Level> dimension,
+        RegistryAccess registryAccess,
         Holder<DimensionType> dimensionTypeRegistration,
         Supplier<ProfilerFiller> profiler,
         boolean isClientSide,
@@ -148,6 +153,8 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         this.biomeManager = new BiomeManager(this, biomeZoomSeed);
         this.isDebug = isDebug;
         this.neighborUpdater = new CollectingNeighborUpdater(this, maxChainedNeighborUpdates);
+        this.registryAccess = registryAccess;
+        this.damageSources = new DamageSources(registryAccess);
     }
 
     @Override
@@ -652,7 +659,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         BlockPos blockPos = new BlockPos(this.levelData.getXSpawn(), this.levelData.getYSpawn(), this.levelData.getZSpawn());
         if (!this.getWorldBorder().isWithinBounds(blockPos)) {
             blockPos = this.getHeightmapPos(
-                Heightmap.Types.MOTION_BLOCKING, new BlockPos(this.getWorldBorder().getCenterX(), 0.0, this.getWorldBorder().getCenterZ())
+                Heightmap.Types.MOTION_BLOCKING, BlockPos.containing(this.getWorldBorder().getCenterX(), 0.0, this.getWorldBorder().getCenterZ())
             );
         }
 
@@ -886,6 +893,9 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public void broadcastEntityEvent(Entity entity, byte state) {
     }
 
+    public void broadcastDamageEvent(Entity entity, DamageSource damageSource) {
+    }
+
     public void blockEvent(BlockPos pos, Block block, int eventID, int eventParam) {
         this.getBlockState(pos).triggerEvent(this, pos, eventID, eventParam);
     }
@@ -965,12 +975,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         }
 
         Biome biome = this.getBiome(pos).value();
-        return biome.getPrecipitation() == Biome.Precipitation.RAIN && biome.warmEnoughToRain(pos);
-    }
-
-    public boolean isHumidAt(BlockPos pos) {
-        Biome biome = this.getBiome(pos).value();
-        return biome.isHumid();
+        return biome.getPrecipitationAt(pos) == Biome.Precipitation.RAIN;
     }
 
     @Nullable
@@ -1121,6 +1126,15 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     @Override
     public long nextSubTickCount() {
         return this.subTickCount++;
+    }
+
+    @Override
+    public RegistryAccess registryAccess() {
+        return this.registryAccess;
+    }
+
+    public DamageSources damageSources() {
+        return this.damageSources;
     }
 
     public enum ExplosionInteraction {

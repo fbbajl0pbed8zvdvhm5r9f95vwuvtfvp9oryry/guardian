@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
@@ -30,9 +31,17 @@ public class ShapedRecipe implements CraftingRecipe {
     private final ResourceLocation id;
     final String group;
     final CraftingBookCategory category;
+    final boolean showNotification;
 
     public ShapedRecipe(
-        ResourceLocation id, String group, CraftingBookCategory category, int width, int height, NonNullList<Ingredient> recipeItems, ItemStack result
+        ResourceLocation id,
+        String group,
+        CraftingBookCategory category,
+        int width,
+        int height,
+        NonNullList<Ingredient> recipeItems,
+        ItemStack result,
+        boolean showNotification
     ) {
         this.id = id;
         this.group = group;
@@ -41,6 +50,13 @@ public class ShapedRecipe implements CraftingRecipe {
         this.height = height;
         this.recipeItems = recipeItems;
         this.result = result;
+        this.showNotification = showNotification;
+    }
+
+    public ShapedRecipe(
+        ResourceLocation id, String group, CraftingBookCategory category, int width, int height, NonNullList<Ingredient> recipeItems, ItemStack result
+    ) {
+        this(id, group, category, width, height, recipeItems, result, true);
     }
 
     @Override
@@ -66,17 +82,19 @@ public class ShapedRecipe implements CraftingRecipe {
         return this.category;
     }
 
-    /**
-     * Get the result of this recipe, usually for display purposes (e.g. recipe book). If your recipe has more than one possible result (e.g. it's dynamic and depends on its inputs), then return an empty stack.
-     */
     @Override
-    public ItemStack getResultItem() {
+    public ItemStack getResultItem(RegistryAccess registryAccess) {
         return this.result;
     }
 
     @Override
     public NonNullList<Ingredient> getIngredients() {
         return this.recipeItems;
+    }
+
+    @Override
+    public boolean showNotification() {
+        return this.showNotification;
     }
 
     /**
@@ -132,11 +150,8 @@ public class ShapedRecipe implements CraftingRecipe {
         return true;
     }
 
-    /**
-     * Returns an Item that is the result of this recipe
-     */
-    public ItemStack assemble(CraftingContainer inv) {
-        return this.getResultItem().copy();
+    public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
+        return this.getResultItem(registryAccess).copy();
     }
 
     public int getWidth() {
@@ -320,7 +335,8 @@ public class ShapedRecipe implements CraftingRecipe {
             int j = strings.length;
             NonNullList<Ingredient> nonNullList = ShapedRecipe.dissolvePattern(strings, map, i, j);
             ItemStack itemStack = ShapedRecipe.itemStackFromJson(GsonHelper.getAsJsonObject(json, "result"));
-            return new ShapedRecipe(recipeId, string, craftingBookCategory, i, j, nonNullList, itemStack);
+            boolean bl = GsonHelper.getAsBoolean(json, "show_notification", true);
+            return new ShapedRecipe(recipeId, string, craftingBookCategory, i, j, nonNullList, itemStack, bl);
         }
 
         public ShapedRecipe fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
@@ -335,7 +351,8 @@ public class ShapedRecipe implements CraftingRecipe {
             }
 
             ItemStack itemStack = buffer.readItem();
-            return new ShapedRecipe(recipeId, string, craftingBookCategory, i, j, nonNullList, itemStack);
+            boolean bl = buffer.readBoolean();
+            return new ShapedRecipe(recipeId, string, craftingBookCategory, i, j, nonNullList, itemStack, bl);
         }
 
         public void toNetwork(FriendlyByteBuf buffer, ShapedRecipe recipe) {
@@ -349,6 +366,7 @@ public class ShapedRecipe implements CraftingRecipe {
             }
 
             buffer.writeItem(recipe.result);
+            buffer.writeBoolean(recipe.showNotification);
         }
     }
 }

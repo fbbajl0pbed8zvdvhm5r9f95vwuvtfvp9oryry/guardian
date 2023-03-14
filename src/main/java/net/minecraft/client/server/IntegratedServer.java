@@ -96,6 +96,10 @@ public class IntegratedServer extends MinecraftServer {
         if (bl2 && this.paused) {
             this.tickPaused();
         } else {
+            if (bl && !this.paused) {
+                this.forceTimeSynchronization();
+            }
+
             super.tickServer(hasTimeLeft);
             int i = Math.max(2, this.minecraft.options.renderDistance().get());
             if (i != this.getPlayerList().getViewDistance()) {
@@ -286,8 +290,8 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public int getScaledTrackingDistance(int i) {
-        return (int)(this.minecraft.options.entityDistanceScaling().get() * i);
+    public int getScaledTrackingDistance(int trackingDistance) {
+        return (int)(this.minecraft.options.entityDistanceScaling().get() * trackingDistance);
     }
 
     @Override

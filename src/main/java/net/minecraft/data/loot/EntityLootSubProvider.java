@@ -35,11 +35,17 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
     private static final Set<EntityType<?>> SPECIAL_LOOT_TABLE_TYPES = ImmutableSet.of(
         EntityType.PLAYER, EntityType.ARMOR_STAND, EntityType.IRON_GOLEM, EntityType.SNOW_GOLEM, EntityType.VILLAGER
     );
-    private final FeatureFlagSet enabledFeatures;
+    private final FeatureFlagSet allowed;
+    private final FeatureFlagSet required;
     private final Map<EntityType<?>, Map<ResourceLocation, LootTable.Builder>> map = Maps.newHashMap();
 
     protected EntityLootSubProvider(FeatureFlagSet enabledFeatures) {
-        this.enabledFeatures = enabledFeatures;
+        this(enabledFeatures, enabledFeatures);
+    }
+
+    protected EntityLootSubProvider(FeatureFlagSet allowed, FeatureFlagSet required) {
+        this.allowed = allowed;
+        this.required = required;
     }
 
     protected static LootTable.Builder createSheepTable(ItemLike itemLike) {
@@ -61,11 +67,13 @@ public abstract class EntityLootSubProvider implements LootTableSubProvider {
             .forEach(
                 reference -> {
                     EntityType<?> entityType = reference.value();
-                    if (entityType.isEnabled(this.enabledFeatures)) {
+                    if (entityType.isEnabled(this.allowed)) {
                         if (canHaveLootTable(entityType)) {
                             Map<ResourceLocation, LootTable.Builder> map = this.map.remove(entityType);
                             ResourceLocation resourceLocation = entityType.getDefaultLootTable();
-                            if (!resourceLocation.equals(BuiltInLootTables.EMPTY) && (map == null || !map.containsKey(resourceLocation))) {
+                            if (!resourceLocation.equals(BuiltInLootTables.EMPTY)
+                                && entityType.isEnabled(this.required)
+                                && (map == null || !map.containsKey(resourceLocation))) {
                                 throw new IllegalStateException(
                                     String.format(Locale.ROOT, "Missing loottable '%s' for '%s'", resourceLocation, reference.key().location())
                                 );

@@ -1,9 +1,11 @@
 package net.minecraft.client.model.geom.builders;
 
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.core.Direction;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
@@ -16,6 +18,7 @@ public final class CubeDefinition {
     private final boolean mirror;
     private final UVPair texCoord;
     private final UVPair texScale;
+    private final Set<Direction> visibleFaces;
 
     protected CubeDefinition(
         @Nullable String comment,
@@ -30,7 +33,8 @@ public final class CubeDefinition {
         CubeDeformation grow,
         boolean mirror,
         float texScaleU,
-        float texScaleV
+        float texScaleV,
+        Set<Direction> visibleFaces
     ) {
         this.comment = comment;
         this.texCoord = new UVPair(texCoordU, texCoordV);
@@ -39,6 +43,7 @@ public final class CubeDefinition {
         this.grow = grow;
         this.mirror = mirror;
         this.texScale = new UVPair(texScaleU, texScaleV);
+        this.visibleFaces = visibleFaces;
     }
 
     public ModelPart.Cube bake(int texWidth, int texHeight) {
@@ -56,7 +61,8 @@ public final class CubeDefinition {
             this.grow.growZ,
             this.mirror,
             texWidth * this.texScale.u(),
-            texHeight * this.texScale.v()
+            texHeight * this.texScale.v(),
+            this.visibleFaces
         );
     }
 }

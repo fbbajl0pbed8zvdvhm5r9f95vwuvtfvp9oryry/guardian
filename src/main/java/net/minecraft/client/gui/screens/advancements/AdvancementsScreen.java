@@ -13,7 +13,6 @@ import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -131,24 +130,14 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
             drawCenteredString(poseStack, this.font, NO_ADVANCEMENTS_LABEL, i, offsetY + 18 + 56 - 9 / 2, -1);
             drawCenteredString(poseStack, this.font, VERY_SAD_LABEL, i, offsetY + 18 + 113 - 9, -1);
         } else {
-            PoseStack poseStack2 = RenderSystem.getModelViewStack();
-            poseStack2.pushPose();
-            poseStack2.translate(offsetX + 9, offsetY + 18, 0.0F);
-            RenderSystem.applyModelViewMatrix();
-            advancementTab.drawContents(poseStack);
-            poseStack2.popPose();
-            RenderSystem.applyModelViewMatrix();
-            RenderSystem.depthFunc(515);
-            RenderSystem.disableDepthTest();
+            advancementTab.drawContents(poseStack, offsetX + 9, offsetY + 18);
         }
     }
 
     public void renderWindow(PoseStack poseStack, int offsetX, int offsetY) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.enableBlend();
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, WINDOW_LOCATION);
-        this.blit(poseStack, offsetX, offsetY, 0, 0, 252, 140);
+        blit(poseStack, offsetX, offsetY, 0, 0, 252, 140);
         if (this.tabs.size() > 1) {
             RenderSystem.setShaderTexture(0, TABS_LOCATION);
 
@@ -156,30 +145,22 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
                 advancementTab.drawTab(poseStack, offsetX, offsetY, advancementTab == this.selectedTab);
             }
 
-            RenderSystem.defaultBlendFunc();
-
             for (AdvancementTab advancementTab2 : this.tabs.values()) {
-                advancementTab2.drawIcon(offsetX, offsetY, this.itemRenderer);
+                advancementTab2.drawIcon(poseStack, offsetX, offsetY, this.itemRenderer);
             }
-
-            RenderSystem.disableBlend();
         }
 
         this.font.draw(poseStack, TITLE, offsetX + 8, offsetY + 6, 4210752);
     }
 
     private void renderTooltips(PoseStack poseStack, int mouseX, int mouseY, int offsetX, int offsetY) {
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.selectedTab != null) {
-            PoseStack poseStack2 = RenderSystem.getModelViewStack();
-            poseStack2.pushPose();
-            poseStack2.translate(offsetX + 9, offsetY + 18, 400.0F);
-            RenderSystem.applyModelViewMatrix();
+            poseStack.pushPose();
+            poseStack.translate(offsetX + 9, offsetY + 18, 400.0F);
             RenderSystem.enableDepthTest();
             this.selectedTab.drawTooltips(poseStack, mouseX - offsetX - 9, mouseY - offsetY - 18, offsetX, offsetY);
             RenderSystem.disableDepthTest();
-            poseStack2.popPose();
-            RenderSystem.applyModelViewMatrix();
+            poseStack.popPose();
         }
 
         if (this.tabs.size() > 1) {

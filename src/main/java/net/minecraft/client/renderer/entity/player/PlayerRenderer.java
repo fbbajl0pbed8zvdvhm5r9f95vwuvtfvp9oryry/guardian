@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.model.HumanoidArmorModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -24,6 +25,7 @@ import net.minecraft.client.renderer.entity.layers.ParrotOnShoulderLayer;
 import net.minecraft.client.renderer.entity.layers.PlayerItemInHandLayer;
 import net.minecraft.client.renderer.entity.layers.SpinAttackEffectLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -46,8 +48,9 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         this.addLayer(
             new HumanoidArmorLayer<>(
                 this,
-                new HumanoidModel(context.bakeLayer(useSlimModel ? ModelLayers.PLAYER_SLIM_INNER_ARMOR : ModelLayers.PLAYER_INNER_ARMOR)),
-                new HumanoidModel(context.bakeLayer(useSlimModel ? ModelLayers.PLAYER_SLIM_OUTER_ARMOR : ModelLayers.PLAYER_OUTER_ARMOR))
+                new HumanoidArmorModel(context.bakeLayer(useSlimModel ? ModelLayers.PLAYER_SLIM_INNER_ARMOR : ModelLayers.PLAYER_INNER_ARMOR)),
+                new HumanoidArmorModel(context.bakeLayer(useSlimModel ? ModelLayers.PLAYER_SLIM_OUTER_ARMOR : ModelLayers.PLAYER_OUTER_ARMOR)),
+                context.getModelManager()
             )
         );
         this.addLayer(new PlayerItemInHandLayer<>(this, context.getItemInHandRenderer()));
@@ -132,6 +135,10 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             if (useAnim == UseAnim.TOOT_HORN) {
                 return HumanoidModel.ArmPose.TOOT_HORN;
             }
+
+            if (useAnim == UseAnim.BRUSH) {
+                return HumanoidModel.ArmPose.BRUSH;
+            }
         } else if (!player.swinging && itemStack.is(Items.CROSSBOW) && CrossbowItem.isCharged(itemStack)) {
             return HumanoidModel.ArmPose.CROSSBOW_HOLD;
         }
@@ -161,7 +168,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
                 Score score = scoreboard.getOrCreatePlayerScore(entity.getScoreboardName(), objective);
                 super.renderNameTag(
                     entity,
-                    Component.literal(Integer.toString(score.getScore())).append(" ").append(objective.getDisplayName()),
+                    Component.literal(Integer.toString(score.getScore())).append(CommonComponents.SPACE).append(objective.getDisplayName()),
                     matrixStack,
                     buffer,
                     packedLight
@@ -210,7 +217,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             }
 
             Vec3 vec3 = entityLiving.getViewVector(partialTicks);
-            Vec3 vec32 = entityLiving.getDeltaMovement();
+            Vec3 vec32 = entityLiving.getDeltaMovementLerped(partialTicks);
             double d = vec32.horizontalDistanceSqr();
             double e = vec3.horizontalDistanceSqr();
             if (d > 0.0 && e > 0.0) {

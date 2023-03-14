@@ -7,9 +7,13 @@ import javax.annotation.Nullable;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.RegistrySynchronization;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -38,6 +42,10 @@ public record ClientboundLoginPacket(
     boolean isFlat,
     Optional<GlobalPos> lastDeathLocation
 ) implements Packet<ClientGamePacketListener> {
+    private static final RegistryOps<Tag> BUILTIN_CONTEXT_OPS = RegistryOps.create(
+        NbtOps.INSTANCE, RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY)
+    );
+
     public ClientboundLoginPacket(FriendlyByteBuf buffer) {
         this(
             buffer.readInt(),
@@ -45,7 +53,7 @@ public record ClientboundLoginPacket(
             GameType.byId(buffer.readByte()),
             GameType.byNullableId(buffer.readByte()),
             buffer.readCollection(Sets::newHashSetWithExpectedSize, friendlyByteBuf -> friendlyByteBuf.readResourceKey(Registries.DIMENSION)),
-            buffer.readWithCodec(RegistrySynchronization.NETWORK_CODEC).freeze(),
+            buffer.readWithCodec(BUILTIN_CONTEXT_OPS, RegistrySynchronization.NETWORK_CODEC).freeze(),
             buffer.readResourceKey(Registries.DIMENSION_TYPE),
             buffer.readResourceKey(Registries.DIMENSION),
             buffer.readLong(),
@@ -70,7 +78,7 @@ public record ClientboundLoginPacket(
         buffer.writeByte(this.gameType.getId());
         buffer.writeByte(GameType.getNullableId(this.previousGameType));
         buffer.writeCollection(this.levels, FriendlyByteBuf::writeResourceKey);
-        buffer.writeWithCodec(RegistrySynchronization.NETWORK_CODEC, this.registryHolder);
+        buffer.writeWithCodec(BUILTIN_CONTEXT_OPS, RegistrySynchronization.NETWORK_CODEC, this.registryHolder);
         buffer.writeResourceKey(this.dimensionType);
         buffer.writeResourceKey(this.dimension);
         buffer.writeLong(this.seed);

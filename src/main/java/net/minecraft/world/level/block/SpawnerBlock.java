@@ -71,7 +71,7 @@ public class SpawnerBlock extends BaseEntityBlock {
         } else {
             tooltip.add(CommonComponents.EMPTY);
             tooltip.add(Component.translatable("block.minecraft.spawner.desc1").withStyle(ChatFormatting.GRAY));
-            tooltip.add(Component.literal(" ").append(Component.translatable("block.minecraft.spawner.desc2").withStyle(ChatFormatting.BLUE)));
+            tooltip.add(CommonComponents.space().append(Component.translatable("block.minecraft.spawner.desc2").withStyle(ChatFormatting.BLUE)));
         }
     }
 

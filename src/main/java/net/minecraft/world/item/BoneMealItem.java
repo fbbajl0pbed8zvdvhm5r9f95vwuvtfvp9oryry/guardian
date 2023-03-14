@@ -177,7 +177,7 @@ public class BoneMealItem extends Item {
                 double m = pos.getX() + l + randomSource.nextDouble() * d * 2.0;
                 double n = pos.getY() + randomSource.nextDouble() * e;
                 double o = pos.getZ() + l + randomSource.nextDouble() * d * 2.0;
-                if (!level.getBlockState(new BlockPos(m, n, o).below()).isAir()) {
+                if (!level.getBlockState(BlockPos.containing(m, n, o).below()).isAir()) {
                     level.addParticle(ParticleTypes.HAPPY_VILLAGER, m, n, o, h, j, k);
                 }
             }

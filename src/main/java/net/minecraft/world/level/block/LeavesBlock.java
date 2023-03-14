@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.ParticleUtils;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -128,10 +129,7 @@ public class LeavesBlock extends Block implements SimpleWaterloggedBlock {
                 BlockPos blockPos = pos.below();
                 BlockState blockState = level.getBlockState(blockPos);
                 if (!blockState.canOcclude() || !blockState.isFaceSturdy(level, blockPos, Direction.UP)) {
-                    double d = pos.getX() + random.nextDouble();
-                    double e = pos.getY() - 0.05;
-                    double f = pos.getZ() + random.nextDouble();
-                    level.addParticle(ParticleTypes.DRIPPING_WATER, d, e, f, 0.0, 0.0, 0.0);
+                    ParticleUtils.spawnParticleBelow(level, pos, random, ParticleTypes.DRIPPING_WATER);
                 }
             }
         }

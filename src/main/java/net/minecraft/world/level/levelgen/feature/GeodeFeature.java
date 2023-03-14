@@ -101,11 +101,11 @@ public class GeodeFeature extends Feature<GeodeConfiguration> {
             double v = 0.0;
 
             for (Pair<BlockPos, Integer> pair : list) {
-                u += Mth.fastInvSqrt(blockPos3.distSqr(pair.getFirst()) + pair.getSecond().intValue()) + t;
+                u += Mth.invSqrt(blockPos3.distSqr(pair.getFirst()) + pair.getSecond().intValue()) + t;
             }
 
             for (BlockPos blockPos4 : list2) {
-                v += Mth.fastInvSqrt(blockPos3.distSqr(blockPos4) + geodeCrackSettings.crackPointOffset) + t;
+                v += Mth.invSqrt(blockPos3.distSqr(blockPos4) + geodeCrackSettings.crackPointOffset) + t;
             }
 
             if (!(u < h)) {

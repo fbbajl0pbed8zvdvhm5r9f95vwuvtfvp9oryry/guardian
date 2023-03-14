@@ -34,6 +34,7 @@ public class ShapedRecipeBuilder extends CraftingRecipeBuilder implements Recipe
     private final Advancement.Builder advancement = Advancement.Builder.advancement();
     @Nullable
     private String group;
+    private boolean showNotification = true;
 
     public ShapedRecipeBuilder(RecipeCategory category, ItemLike result, int count) {
         this.category = category;
@@ -107,6 +108,11 @@ public class ShapedRecipeBuilder extends CraftingRecipeBuilder implements Recipe
         return this;
     }
 
+    public ShapedRecipeBuilder showNotification(boolean showNotification) {
+        this.showNotification = showNotification;
+        return this;
+    }
+
     @Override
     public Item getResult() {
         return this.result;
@@ -130,7 +136,8 @@ public class ShapedRecipeBuilder extends CraftingRecipeBuilder implements Recipe
                 this.rows,
                 this.key,
                 this.advancement,
-                recipeId.withPrefix("recipes/" + this.category.getFolderName() + "/")
+                recipeId.withPrefix("recipes/" + this.category.getFolderName() + "/"),
+                this.showNotification
             )
         );
     }
@@ -179,6 +186,7 @@ public class ShapedRecipeBuilder extends CraftingRecipeBuilder implements Recipe
         private final Map<Character, Ingredient> key;
         private final Advancement.Builder advancement;
         private final ResourceLocation advancementId;
+        private final boolean showNotification;
 
         public Result(
             ResourceLocation id,
@@ -189,7 +197,8 @@ public class ShapedRecipeBuilder extends CraftingRecipeBuilder implements Recipe
             List<String> pattern,
             Map<Character, Ingredient> key,
             Advancement.Builder advancement,
-            ResourceLocation advancementId
+            ResourceLocation advancementId,
+            boolean showNotification
         ) {
             super(category);
             this.id = id;
@@ -200,6 +209,7 @@ public class ShapedRecipeBuilder extends CraftingRecipeBuilder implements Recipe
             this.key = key;
             this.advancement = advancement;
             this.advancementId = advancementId;
+            this.showNotification = showNotification;
         }
 
         @Override
@@ -230,6 +240,7 @@ public class ShapedRecipeBuilder extends CraftingRecipeBuilder implements Recipe
             }
 
             json.add("result", jsonObject2);
+            json.addProperty("show_notification", this.showNotification);
         }
 
         @Override

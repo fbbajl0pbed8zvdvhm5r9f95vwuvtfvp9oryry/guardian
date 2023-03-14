@@ -17,7 +17,9 @@ public abstract class Property<T extends Comparable<T>> {
     private Integer hashCode;
     private final Codec<T> codec = Codec.STRING
         .comapFlatMap(
-            key -> this.getValue(key).map(DataResult::success).orElseGet(() -> DataResult.error("Unable to read property: " + this + " with value: " + key)),
+            string -> this.getValue(string)
+                .map(DataResult::success)
+                .orElseGet(() -> DataResult.error(() -> "Unable to read property: " + this + " with value: " + string)),
             this::getName
         );
     private final Codec<Property.Value<T>> valueCodec = this.codec.xmap(this::value, Property.Value::value);

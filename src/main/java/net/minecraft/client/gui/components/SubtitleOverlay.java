@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.components;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
 import java.util.List;
@@ -38,8 +37,6 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
         }
 
         if (this.isListening && !this.subtitles.isEmpty()) {
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
             Vec3 vec3 = new Vec3(this.minecraft.player.getX(), this.minecraft.player.getEyeY(), this.minecraft.player.getZ());
             Vec3 vec32 = new Vec3(0.0, 0.0, -1.0)
                 .xRot(-this.minecraft.player.getXRot() * (float) (Math.PI / 180.0))
@@ -50,11 +47,12 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
             Vec3 vec34 = vec32.cross(vec33);
             int i = 0;
             int j = 0;
+            double d = this.minecraft.options.notificationDisplayTime().get();
             Iterator<SubtitleOverlay.Subtitle> iterator = this.subtitles.iterator();
 
             while (iterator.hasNext()) {
                 SubtitleOverlay.Subtitle subtitle = iterator.next();
-                if (subtitle.getTime() + 3000L <= Util.getMillis()) {
+                if (subtitle.getTime() + 3000.0 * d <= Util.getMillis()) {
                     iterator.remove();
                 } else {
                     j = Math.max(j, this.minecraft.font.width(subtitle.getText()));
@@ -67,15 +65,15 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
                 int k = 255;
                 Component component = subtitle2.getText();
                 Vec3 vec35 = subtitle2.getLocation().subtract(vec3).normalize();
-                double d = -vec34.dot(vec35);
-                double e = -vec32.dot(vec35);
-                boolean bl = e > 0.5;
+                double e = -vec34.dot(vec35);
+                double f = -vec32.dot(vec35);
+                boolean bl = f > 0.5;
                 int l = j / 2;
                 int m = 9;
                 int n = m / 2;
-                float f = 1.0F;
+                float g = 1.0F;
                 int o = this.minecraft.font.width(component);
-                int p = Mth.floor(Mth.clampedLerp(255.0F, 75.0F, (float)(Util.getMillis() - subtitle2.getTime()) / 3000.0F));
+                int p = Mth.floor(Mth.clampedLerp(255.0F, 75.0F, (float)(Util.getMillis() - subtitle2.getTime()) / (float)(3000.0 * d)));
                 int q = p << 16 | p << 8 | p;
                 poseStack.pushPose();
                 poseStack.translate(
@@ -85,12 +83,11 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
                 );
                 poseStack.scale(1.0F, 1.0F, 1.0F);
                 fill(poseStack, -l - 1, -n - 1, l + 1, n + 1, this.minecraft.options.getBackgroundColor(0.8F));
-                RenderSystem.enableBlend();
                 int r = q + -16777216;
                 if (!bl) {
-                    if (d > 0.0) {
+                    if (e > 0.0) {
                         drawString(poseStack, this.minecraft.font, ">", l - this.minecraft.font.width(">"), -n, r);
-                    } else if (d < 0.0) {
+                    } else if (e < 0.0) {
                         drawString(poseStack, this.minecraft.font, "<", -l, -n, r);
                     }
                 }
@@ -99,8 +96,6 @@ public class SubtitleOverlay extends GuiComponent implements SoundEventListener 
                 poseStack.popPose();
                 i++;
             }
-
-            RenderSystem.disableBlend();
         }
     }
 

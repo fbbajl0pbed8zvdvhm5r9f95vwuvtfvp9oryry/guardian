@@ -34,7 +34,7 @@ public class SkeletonHorse extends AbstractHorse {
 
     @Override
     protected void randomizeAttributes(RandomSource random) {
-        this.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(this.generateRandomJumpStrength(random));
+        this.getAttribute(Attributes.JUMP_STRENGTH).setBaseValue(generateJumpStrength(random::nextDouble));
     }
 
     @Override
@@ -133,11 +133,6 @@ public class SkeletonHorse extends AbstractHorse {
         super.readAdditionalSaveData(compound);
         this.setTrap(compound.getBoolean("SkeletonTrap"));
         this.trapTime = compound.getInt("SkeletonTrapTime");
-    }
-
-    @Override
-    public boolean rideableUnderWater() {
-        return true;
     }
 
     @Override

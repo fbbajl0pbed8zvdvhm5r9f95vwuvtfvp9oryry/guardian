@@ -2,7 +2,6 @@ package net.minecraft.world.level.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
@@ -18,6 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
@@ -41,14 +41,12 @@ public class FenceGateBlock extends HorizontalDirectionalBlock {
     protected static final VoxelShape X_OCCLUSION_SHAPE = Shapes.or(Block.box(7.0, 5.0, 0.0, 9.0, 16.0, 2.0), Block.box(7.0, 5.0, 14.0, 9.0, 16.0, 16.0));
     protected static final VoxelShape Z_OCCLUSION_SHAPE_LOW = Shapes.or(Block.box(0.0, 2.0, 7.0, 2.0, 13.0, 9.0), Block.box(14.0, 2.0, 7.0, 16.0, 13.0, 9.0));
     protected static final VoxelShape X_OCCLUSION_SHAPE_LOW = Shapes.or(Block.box(7.0, 2.0, 0.0, 9.0, 13.0, 2.0), Block.box(7.0, 2.0, 14.0, 9.0, 13.0, 16.0));
-    private final SoundEvent closeSound;
-    private final SoundEvent openSound;
+    private final WoodType type;
 
-    public FenceGateBlock(BlockBehaviour.Properties properties, SoundEvent closeSound, SoundEvent openSound) {
-        super(properties);
+    public FenceGateBlock(BlockBehaviour.Properties properties, WoodType type) {
+        super(properties.sound(type.soundType()));
+        this.type = type;
         this.registerDefaultState(this.stateDefinition.any().setValue(OPEN, false).setValue(POWERED, false).setValue(IN_WALL, false));
-        this.closeSound = closeSound;
-        this.openSound = openSound;
     }
 
     @Override
@@ -149,7 +147,9 @@ public class FenceGateBlock extends HorizontalDirectionalBlock {
         }
 
         boolean bl = state.getValue(OPEN);
-        level.playSound(player, pos, bl ? this.openSound : this.closeSound, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F);
+        level.playSound(
+            player, pos, bl ? this.type.fenceGateOpen() : this.type.fenceGateClose(), SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F
+        );
         level.gameEvent(player, bl ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -162,7 +162,12 @@ public class FenceGateBlock extends HorizontalDirectionalBlock {
                 level.setBlock(pos, state.setValue(POWERED, bl).setValue(OPEN, bl), 2);
                 if (state.getValue(OPEN) != bl) {
                     level.playSound(
-                        (Player)null, pos, bl ? this.openSound : this.closeSound, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.1F + 0.9F
+                        (Player)null,
+                        pos,
+                        bl ? this.type.fenceGateOpen() : this.type.fenceGateClose(),
+                        SoundSource.BLOCKS,
+                        1.0F,
+                        level.getRandom().nextFloat() * 0.1F + 0.9F
                     );
                     level.gameEvent((Entity)null, bl ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
                 }

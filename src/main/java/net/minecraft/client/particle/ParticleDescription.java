@@ -5,7 +5,6 @@ import com.google.common.collect.Streams;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.util.List;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
@@ -13,30 +12,26 @@ import net.minecraft.util.GsonHelper;
 
 @Environment(EnvType.CLIENT)
 public class ParticleDescription {
-    @Nullable
     private final List<ResourceLocation> textures;
 
-    private ParticleDescription(@Nullable List<ResourceLocation> textures) {
+    private ParticleDescription(List<ResourceLocation> textures) {
         this.textures = textures;
     }
 
-    @Nullable
     public List<ResourceLocation> getTextures() {
         return this.textures;
     }
 
     public static ParticleDescription fromJson(JsonObject json) {
         JsonArray jsonArray = GsonHelper.getAsJsonArray(json, "textures", null);
-        List<ResourceLocation> list;
-        if (jsonArray != null) {
-            list = Streams.stream(jsonArray)
-                .map(jsonElement -> GsonHelper.convertToString(jsonElement, "texture"))
-                .map(ResourceLocation::new)
-                .collect(ImmutableList.toImmutableList());
-        } else {
-            list = null;
+        if (jsonArray == null) {
+            return new ParticleDescription(List.of());
         }
 
+        List<ResourceLocation> list = Streams.stream(jsonArray)
+            .map(jsonElement -> GsonHelper.convertToString(jsonElement, "texture"))
+            .map(ResourceLocation::new)
+            .collect(ImmutableList.toImmutableList());
         return new ParticleDescription(list);
     }
 }

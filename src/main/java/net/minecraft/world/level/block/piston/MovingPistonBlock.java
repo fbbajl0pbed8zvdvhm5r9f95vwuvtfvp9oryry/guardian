@@ -94,7 +94,9 @@ public class MovingPistonBlock extends BaseEntityBlock {
 
     @Override
     public List<ItemStack> getDrops(BlockState state, LootContext.Builder builder) {
-        PistonMovingBlockEntity pistonMovingBlockEntity = this.getBlockEntity(builder.getLevel(), new BlockPos(builder.getParameter(LootContextParams.ORIGIN)));
+        PistonMovingBlockEntity pistonMovingBlockEntity = this.getBlockEntity(
+            builder.getLevel(), BlockPos.containing(builder.getParameter(LootContextParams.ORIGIN))
+        );
         return pistonMovingBlockEntity == null ? Collections.emptyList() : pistonMovingBlockEntity.getMovedState().getDrops(builder);
     }
 

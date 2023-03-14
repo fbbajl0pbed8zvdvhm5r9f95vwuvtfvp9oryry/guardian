@@ -34,6 +34,7 @@ public class VibrationListener implements GameEventListener {
     public static final Object2IntMap<GameEvent> VIBRATION_FREQUENCY_FOR_EVENT = Object2IntMaps.unmodifiable(
         Util.make(new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> {
             object2IntOpenHashMap.put(GameEvent.STEP, 1);
+            object2IntOpenHashMap.put(GameEvent.ITEM_INTERACT_FINISH, 2);
             object2IntOpenHashMap.put(GameEvent.FLAP, 2);
             object2IntOpenHashMap.put(GameEvent.SWIM, 3);
             object2IntOpenHashMap.put(GameEvent.ELYTRA_GLIDE, 4);
@@ -43,9 +44,11 @@ public class VibrationListener implements GameEventListener {
             object2IntOpenHashMap.put(GameEvent.ENTITY_SHAKE, 6);
             object2IntOpenHashMap.put(GameEvent.BLOCK_CHANGE, 6);
             object2IntOpenHashMap.put(GameEvent.NOTE_BLOCK_PLAY, 6);
+            object2IntOpenHashMap.put(GameEvent.ENTITY_DISMOUNT, 6);
             object2IntOpenHashMap.put(GameEvent.PROJECTILE_SHOOT, 7);
             object2IntOpenHashMap.put(GameEvent.DRINK, 7);
             object2IntOpenHashMap.put(GameEvent.PRIME_FUSE, 7);
+            object2IntOpenHashMap.put(GameEvent.ENTITY_MOUNT, 7);
             object2IntOpenHashMap.put(GameEvent.PROJECTILE_LAND, 8);
             object2IntOpenHashMap.put(GameEvent.EAT, 8);
             object2IntOpenHashMap.put(GameEvent.ENTITY_INTERACT, 8);
@@ -66,7 +69,6 @@ public class VibrationListener implements GameEventListener {
             object2IntOpenHashMap.put(GameEvent.ENTITY_DIE, 13);
             object2IntOpenHashMap.put(GameEvent.BLOCK_DESTROY, 13);
             object2IntOpenHashMap.put(GameEvent.FLUID_PICKUP, 13);
-            object2IntOpenHashMap.put(GameEvent.ITEM_INTERACT_FINISH, 14);
             object2IntOpenHashMap.put(GameEvent.CONTAINER_CLOSE, 14);
             object2IntOpenHashMap.put(GameEvent.PISTON_CONTRACT, 14);
             object2IntOpenHashMap.put(GameEvent.PISTON_EXTEND, 15);
@@ -153,7 +155,7 @@ public class VibrationListener implements GameEventListener {
                         .onSignalReceive(
                             serverLevel,
                             this,
-                            new BlockPos(this.currentVibration.pos()),
+                            BlockPos.containing(this.currentVibration.pos()),
                             this.currentVibration.gameEvent(),
                             this.currentVibration.getEntity(serverLevel).orElse(null),
                             this.currentVibration.getProjectileOwner(serverLevel).orElse(null),
@@ -197,7 +199,7 @@ public class VibrationListener implements GameEventListener {
         }
 
         Vec3 vec3 = optional.get();
-        if (!this.config.shouldListen(level, this, new BlockPos(pos), gameEvent, context)) {
+        if (!this.config.shouldListen(level, this, BlockPos.containing(pos), gameEvent, context)) {
             return false;
         }
 

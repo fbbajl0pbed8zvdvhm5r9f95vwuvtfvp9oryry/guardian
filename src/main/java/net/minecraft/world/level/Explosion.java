@@ -109,7 +109,7 @@ public class Explosion {
         this.z = toBlowZ;
         this.fire = fire;
         this.blockInteraction = blockInteraction;
-        this.damageSource = damageSource == null ? DamageSource.explosion(this) : damageSource;
+        this.damageSource = damageSource == null ? level.damageSources().explosion(this) : damageSource;
         this.damageCalculator = damageCalculator == null ? this.makeDamageCalculator(source) : damageCalculator;
     }
 
@@ -177,7 +177,7 @@ public class Explosion {
                         float p = 0.3F;
 
                         while (h > 0.0F) {
-                            BlockPos blockPos = new BlockPos(m, n, o);
+                            BlockPos blockPos = BlockPos.containing(m, n, o);
                             BlockState blockState = this.level.getBlockState(blockPos);
                             FluidState fluidState = this.level.getFluidState(blockPos);
                             if (!this.level.isInWorldBounds(blockPos)) {
@@ -230,14 +230,20 @@ public class Explosion {
                         double db = getSeenPercent(vec3, entity);
                         double eb = (1.0 - y) * db;
                         entity.hurt(this.getDamageSource(), (int)((eb * eb + eb) / 2.0 * 7.0 * q + 1.0));
-                        double fb = eb;
-                        if (entity instanceof LivingEntity) {
-                            fb = ProtectionEnchantment.getExplosionKnockbackAfterDampener((LivingEntity)entity, eb);
+                        double fb;
+                        if (entity instanceof LivingEntity livingEntity) {
+                            fb = ProtectionEnchantment.getExplosionKnockbackAfterDampener(livingEntity, eb);
+                        } else {
+                            fb = eb;
                         }
 
-                        entity.setDeltaMovement(entity.getDeltaMovement().add(z * fb, ab * fb, bb * fb));
+                        z *= fb;
+                        ab *= fb;
+                        bb *= fb;
+                        Vec3 vec32 = new Vec3(z, ab, bb);
+                        entity.setDeltaMovement(entity.getDeltaMovement().add(vec32));
                         if (entity instanceof Player player && !player.isSpectator() && (!player.isCreative() || !player.getAbilities().flying)) {
-                            this.hitPlayers.put(player, new Vec3(z * eb, ab * eb, bb * eb));
+                            this.hitPlayers.put(player, vec32);
                         }
                     }
                 }

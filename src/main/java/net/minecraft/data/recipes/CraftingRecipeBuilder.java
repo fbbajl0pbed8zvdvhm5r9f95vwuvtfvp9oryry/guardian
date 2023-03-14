@@ -4,8 +4,8 @@ import com.google.gson.JsonObject;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 
 public abstract class CraftingRecipeBuilder {
-    protected static CraftingBookCategory determineBookCategory(RecipeCategory recipeCategory) {
-        return switch (recipeCategory) {
+    protected static CraftingBookCategory determineBookCategory(RecipeCategory category) {
+        return switch (category) {
             case BUILDING_BLOCKS -> CraftingBookCategory.BUILDING;
             case TOOLS, COMBAT -> CraftingBookCategory.EQUIPMENT;
             case REDSTONE -> CraftingBookCategory.REDSTONE;

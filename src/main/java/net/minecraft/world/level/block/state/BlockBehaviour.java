@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
@@ -475,7 +476,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         private final BlockBehaviour.StatePredicate isViewBlocking;
         private final BlockBehaviour.StatePredicate hasPostProcess;
         private final BlockBehaviour.StatePredicate emissiveRendering;
-        private final BlockBehaviour.OffsetType offsetType;
+        private final Optional<BlockBehaviour.OffsetFunction> offsetFunction;
         private final boolean spawnParticlesOnBreak;
         @Nullable
         protected BlockBehaviour.BlockStateBase.Cache cache;
@@ -498,7 +499,7 @@ public abstract class BlockBehaviour implements FeatureElement {
             this.isViewBlocking = properties.isViewBlocking;
             this.hasPostProcess = properties.hasPostProcess;
             this.emissiveRendering = properties.emissiveRendering;
-            this.offsetType = properties.offsetType.apply(this.asState());
+            this.offsetFunction = properties.offsetFunction;
             this.spawnParticlesOnBreak = properties.spawnParticlesOnBreak;
         }
 
@@ -683,17 +684,11 @@ public abstract class BlockBehaviour implements FeatureElement {
         }
 
         public Vec3 getOffset(BlockGetter level, BlockPos pos) {
-            if (this.offsetType == BlockBehaviour.OffsetType.NONE) {
-                return Vec3.ZERO;
-            }
+            return this.offsetFunction.<Vec3>map(offsetFunction -> offsetFunction.evaluate(this.asState(), level, pos)).orElse(Vec3.ZERO);
+        }
 
-            Block block = this.getBlock();
-            long l = Mth.getSeed(pos.getX(), 0, pos.getZ());
-            float f = block.getMaxHorizontalOffset();
-            double d = Mth.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);
-            double e = this.offsetType == BlockBehaviour.OffsetType.XYZ ? ((float)(l >> 4 & 15L) / 15.0F - 1.0) * block.getMaxVerticalOffset() : 0.0;
-            double g = Mth.clamp(((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5, -f, f);
-            return new Vec3(d, e, g);
+        public boolean hasOffsetFunction() {
+            return !this.offsetFunction.isEmpty();
         }
 
         public boolean triggerEvent(Level level, BlockPos pos, int id, int param) {
@@ -874,13 +869,6 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.requiresCorrectToolForDrops;
         }
 
-        /**
-         * Get the OffsetType for this Block. Determines if the model is rendered slightly offset.
-         */
-        public BlockBehaviour.OffsetType getOffsetType() {
-            return this.offsetType;
-        }
-
         public boolean shouldSpawnParticlesOnBreak() {
             return this.spawnParticlesOnBreak;
         }
@@ -915,7 +903,7 @@ public abstract class BlockBehaviour implements FeatureElement {
                 }
 
                 this.collisionShape = block.getCollisionShape(state, EmptyBlockGetter.INSTANCE, BlockPos.ZERO, CollisionContext.empty());
-                if (!this.collisionShape.isEmpty() && state.getOffsetType() != BlockBehaviour.OffsetType.NONE) {
+                if (!this.collisionShape.isEmpty() && state.hasOffsetFunction()) {
                     throw new IllegalStateException(
                         String.format(
                             Locale.ROOT,
@@ -948,6 +936,10 @@ public abstract class BlockBehaviour implements FeatureElement {
                 return direction.ordinal() * SUPPORT_TYPE_COUNT + supportType.ordinal();
             }
         }
+    }
+
+    public interface OffsetFunction {
+        Vec3 evaluate(BlockState state, BlockGetter level, BlockPos pos);
     }
 
     public enum OffsetType {
@@ -989,10 +981,10 @@ public abstract class BlockBehaviour implements FeatureElement {
         BlockBehaviour.StatePredicate emissiveRendering = (state, level, pos) -> false;
         boolean dynamicShape;
         FeatureFlagSet requiredFeatures = FeatureFlags.VANILLA_SET;
-        Function<BlockState, BlockBehaviour.OffsetType> offsetType = state -> BlockBehaviour.OffsetType.NONE;
+        Optional<BlockBehaviour.OffsetFunction> offsetFunction = Optional.empty();
 
         private Properties(Material material, MaterialColor materialColor) {
-            this(material, state -> materialColor);
+            this(material, blockState -> materialColor);
         }
 
         private Properties(Material material, Function<BlockState, MaterialColor> materialColor) {
@@ -1032,7 +1024,7 @@ public abstract class BlockBehaviour implements FeatureElement {
             properties.canOcclude = blockBehaviour.properties.canOcclude;
             properties.isAir = blockBehaviour.properties.isAir;
             properties.requiresCorrectToolForDrops = blockBehaviour.properties.requiresCorrectToolForDrops;
-            properties.offsetType = blockBehaviour.properties.offsetType;
+            properties.offsetFunction = blockBehaviour.properties.offsetFunction;
             properties.spawnParticlesOnBreak = blockBehaviour.properties.spawnParticlesOnBreak;
             properties.requiredFeatures = blockBehaviour.properties.requiredFeatures;
             return properties;
@@ -1151,7 +1143,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         }
 
         public BlockBehaviour.Properties color(MaterialColor materialColor) {
-            this.materialColor = state -> materialColor;
+            this.materialColor = blockState -> materialColor;
             return this;
         }
 
@@ -1166,11 +1158,32 @@ public abstract class BlockBehaviour implements FeatureElement {
         }
 
         public BlockBehaviour.Properties offsetType(BlockBehaviour.OffsetType offsetType) {
-            return this.offsetType(state -> offsetType);
-        }
+            switch (offsetType) {
+                case XYZ:
+                    this.offsetFunction = Optional.of((state, level, pos) -> {
+                        Block block = state.getBlock();
+                        long l = Mth.getSeed(pos.getX(), 0, pos.getZ());
+                        double d = ((float)(l >> 4 & 15L) / 15.0F - 1.0) * block.getMaxVerticalOffset();
+                        float f = block.getMaxHorizontalOffset();
+                        double e = Mth.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);
+                        double g = Mth.clamp(((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5, -f, f);
+                        return new Vec3(e, d, g);
+                    });
+                    break;
+                case XZ:
+                    this.offsetFunction = Optional.of((state, level, pos) -> {
+                        Block block = state.getBlock();
+                        long l = Mth.getSeed(pos.getX(), 0, pos.getZ());
+                        float f = block.getMaxHorizontalOffset();
+                        double d = Mth.clamp(((float)(l & 15L) / 15.0F - 0.5) * 0.5, -f, f);
+                        double e = Mth.clamp(((float)(l >> 8 & 15L) / 15.0F - 0.5) * 0.5, -f, f);
+                        return new Vec3(d, 0.0, e);
+                    });
+                    break;
+                default:
+                    this.offsetFunction = Optional.empty();
+            }
 
-        public BlockBehaviour.Properties offsetType(Function<BlockState, BlockBehaviour.OffsetType> offsetType) {
-            this.offsetType = offsetType;
             return this;
         }
 

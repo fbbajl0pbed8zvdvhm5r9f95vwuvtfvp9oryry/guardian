@@ -31,6 +31,7 @@ public class OverlayRecipeComponent extends GuiComponent implements Renderable, 
     private static final int MAX_ROW = 4;
     private static final int MAX_ROW_LARGE = 5;
     private static final float ITEM_RENDER_SCALE = 0.375F;
+    public static final int BUTTON_SIZE = 25;
     private final List<OverlayRecipeComponent.OverlayRecipeButton> recipeButtons = Lists.newArrayList();
     private boolean isVisible;
     private int x;
@@ -58,46 +59,40 @@ public class OverlayRecipeComponent extends GuiComponent implements Renderable, 
         int n = (int)Math.ceil((float)l / m);
         this.x = x;
         this.y = y;
-        int o = 25;
         float g = this.x + Math.min(l, m) * 25;
         float h = i + 50;
         if (g > h) {
             this.x = (int)(this.x - f * (int)((g - h) / f));
         }
 
-        float p = this.y + n * 25;
-        float q = j + 50;
-        if (p > q) {
-            this.y = (int)(this.y - f * Mth.ceil((p - q) / f));
+        float o = this.y + n * 25;
+        float p = j + 50;
+        if (o > p) {
+            this.y = (int)(this.y - f * Mth.ceil((o - p) / f));
         }
 
-        float r = this.y;
-        float s = j - 100;
-        if (r < s) {
-            this.y = (int)(this.y - f * Mth.ceil((r - s) / f));
+        float q = this.y;
+        float r = j - 100;
+        if (q < r) {
+            this.y = (int)(this.y - f * Mth.ceil((q - r) / f));
         }
 
         this.isVisible = true;
         this.recipeButtons.clear();
 
-        for (int t = 0; t < l; t++) {
-            boolean bl2 = t < k;
-            Recipe<?> recipe = bl2 ? list.get(t) : list2.get(t - k);
-            int u = this.x + 4 + 25 * (t % m);
-            int v = this.y + 5 + 25 * (t / m);
+        for (int s = 0; s < l; s++) {
+            boolean bl2 = s < k;
+            Recipe<?> recipe = bl2 ? list.get(s) : list2.get(s - k);
+            int t = this.x + 4 + 25 * (s % m);
+            int u = this.y + 5 + 25 * (s / m);
             if (this.isFurnaceMenu) {
-                this.recipeButtons.add(new OverlayRecipeComponent.OverlaySmeltingRecipeButton(u, v, recipe, bl2));
+                this.recipeButtons.add(new OverlayRecipeComponent.OverlaySmeltingRecipeButton(t, u, recipe, bl2));
             } else {
-                this.recipeButtons.add(new OverlayRecipeComponent.OverlayRecipeButton(u, v, recipe, bl2));
+                this.recipeButtons.add(new OverlayRecipeComponent.OverlayRecipeButton(t, u, recipe, bl2));
             }
         }
 
         this.lastRecipeClicked = null;
-    }
-
-    @Override
-    public boolean changeFocus(boolean focus) {
-        return false;
     }
 
     public RecipeCollection getRecipeCollection() {
@@ -135,18 +130,14 @@ public class OverlayRecipeComponent extends GuiComponent implements Renderable, 
         if (this.isVisible) {
             this.time += partialTick;
             RenderSystem.enableBlend();
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             RenderSystem.setShaderTexture(0, RECIPE_BOOK_LOCATION);
             poseStack.pushPose();
             poseStack.translate(0.0F, 0.0F, 170.0F);
             int i = this.recipeButtons.size() <= 16 ? 4 : 5;
             int j = Math.min(this.recipeButtons.size(), i);
             int k = Mth.ceil((float)this.recipeButtons.size() / i);
-            int l = 24;
-            int m = 4;
-            int n = 82;
-            int o = 208;
-            this.nineInchSprite(poseStack, j, k, 24, 4, 82, 208);
+            int l = 4;
+            blitNineSliced(poseStack, this.x, this.y, j * 25 + 8, k * 25 + 8, 4, 32, 32, 82, 208);
             RenderSystem.disableBlend();
 
             for (OverlayRecipeComponent.OverlayRecipeButton overlayRecipeButton : this.recipeButtons) {
@@ -157,43 +148,21 @@ public class OverlayRecipeComponent extends GuiComponent implements Renderable, 
         }
     }
 
-    private void nineInchSprite(PoseStack poseStack, int i, int j, int k, int l, int m, int n) {
-        this.blit(poseStack, this.x, this.y, m, n, l, l);
-        this.blit(poseStack, this.x + l * 2 + i * k, this.y, m + k + l, n, l, l);
-        this.blit(poseStack, this.x, this.y + l * 2 + j * k, m, n + k + l, l, l);
-        this.blit(poseStack, this.x + l * 2 + i * k, this.y + l * 2 + j * k, m + k + l, n + k + l, l, l);
-
-        for (int o = 0; o < i; o++) {
-            this.blit(poseStack, this.x + l + o * k, this.y, m + l, n, k, l);
-            this.blit(poseStack, this.x + l + (o + 1) * k, this.y, m + l, n, l, l);
-
-            for (int p = 0; p < j; p++) {
-                if (o == 0) {
-                    this.blit(poseStack, this.x, this.y + l + p * k, m, n + l, l, k);
-                    this.blit(poseStack, this.x, this.y + l + (p + 1) * k, m, n + l, l, l);
-                }
-
-                this.blit(poseStack, this.x + l + o * k, this.y + l + p * k, m + l, n + l, k, k);
-                this.blit(poseStack, this.x + l + (o + 1) * k, this.y + l + p * k, m + l, n + l, l, k);
-                this.blit(poseStack, this.x + l + o * k, this.y + l + (p + 1) * k, m + l, n + l, k, l);
-                this.blit(poseStack, this.x + l + (o + 1) * k - 1, this.y + l + (p + 1) * k - 1, m + l, n + l, l + 1, l + 1);
-                if (o == i - 1) {
-                    this.blit(poseStack, this.x + l * 2 + i * k, this.y + l + p * k, m + k + l, n + l, l, k);
-                    this.blit(poseStack, this.x + l * 2 + i * k, this.y + l + (p + 1) * k, m + k + l, n + l, l, l);
-                }
-            }
-
-            this.blit(poseStack, this.x + l + o * k, this.y + l * 2 + j * k, m + l, n + k + l, k, l);
-            this.blit(poseStack, this.x + l + (o + 1) * k, this.y + l * 2 + j * k, m + l, n + k + l, l, l);
-        }
-    }
-
     public void setVisible(boolean isVisible) {
         this.isVisible = isVisible;
     }
 
     public boolean isVisible() {
         return this.isVisible;
+    }
+
+    @Override
+    public void setFocused(boolean focused) {
+    }
+
+    @Override
+    public boolean isFocused() {
+        return false;
     }
 
     @Environment(EnvType.CLIENT)
@@ -229,7 +198,7 @@ public class OverlayRecipeComponent extends GuiComponent implements Renderable, 
         }
 
         @Override
-        public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+        public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
             RenderSystem.setShaderTexture(0, OverlayRecipeComponent.RECIPE_BOOK_LOCATION);
             int i = 152;
             if (!this.isCraftable) {
@@ -241,25 +210,22 @@ public class OverlayRecipeComponent extends GuiComponent implements Renderable, 
                 j += 26;
             }
 
-            this.blit(poseStack, this.getX(), this.getY(), i, j, this.width, this.height);
-            PoseStack poseStack2 = RenderSystem.getModelViewStack();
-            poseStack2.pushPose();
-            poseStack2.translate(this.getX() + 2, this.getY() + 2, 150.0);
+            blit(poseStack, this.getX(), this.getY(), i, j, this.width, this.height);
+            poseStack.pushPose();
+            poseStack.translate(this.getX() + 2, this.getY() + 2, 150.0);
 
             for (OverlayRecipeComponent.OverlayRecipeButton.Pos pos : this.ingredientPos) {
-                poseStack2.pushPose();
-                poseStack2.translate(pos.x, pos.y, 0.0);
-                poseStack2.scale(0.375F, 0.375F, 1.0F);
-                poseStack2.translate(-8.0, -8.0, 0.0);
-                RenderSystem.applyModelViewMatrix();
+                poseStack.pushPose();
+                poseStack.translate(pos.x, pos.y, 0.0);
+                poseStack.scale(0.375F, 0.375F, 1.0F);
+                poseStack.translate(-8.0, -8.0, 0.0);
                 OverlayRecipeComponent.this.minecraft
                     .getItemRenderer()
-                    .renderAndDecorateItem(pos.ingredients[Mth.floor(OverlayRecipeComponent.this.time / 30.0F) % pos.ingredients.length], 0, 0);
-                poseStack2.popPose();
+                    .renderAndDecorateItem(poseStack, pos.ingredients[Mth.floor(OverlayRecipeComponent.this.time / 30.0F) % pos.ingredients.length], 0, 0);
+                poseStack.popPose();
             }
 
-            poseStack2.popPose();
-            RenderSystem.applyModelViewMatrix();
+            poseStack.popPose();
         }
 
         @Environment(EnvType.CLIENT)

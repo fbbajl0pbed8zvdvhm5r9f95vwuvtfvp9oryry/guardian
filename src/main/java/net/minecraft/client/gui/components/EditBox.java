@@ -2,11 +2,7 @@ package net.minecraft.client.gui.components;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Objects;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -17,12 +13,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -415,38 +412,31 @@ public class EditBox extends AbstractWidget implements Renderable {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (!this.isVisible()) {
-            return false;
-        }
-
-        boolean bl = mouseX >= this.getX() && mouseX < this.getX() + this.width && mouseY >= this.getY() && mouseY < this.getY() + this.height;
-        if (this.canLoseFocus) {
-            this.setFocus(bl);
-        }
-
-        if (this.isFocused() && bl && button == 0) {
-            int i = Mth.floor(mouseX) - this.getX();
-            if (this.bordered) {
-                i -= 4;
+        if (this.isVisible() && button == 0) {
+            boolean bl = mouseX >= this.getX() && mouseX < this.getX() + this.width && mouseY >= this.getY() && mouseY < this.getY() + this.height;
+            if (this.canLoseFocus) {
+                this.setFocused(bl);
             }
 
-            String string = this.font.plainSubstrByWidth(this.value.substring(this.displayPos), this.getInnerWidth());
-            this.moveCursorTo(this.font.plainSubstrByWidth(string, i).length() + this.displayPos);
-            return true;
+            if (this.isFocused() && bl && button == 0) {
+                int i = Mth.floor(mouseX) - this.getX();
+                if (this.bordered) {
+                    i -= 4;
+                }
+
+                String string = this.font.plainSubstrByWidth(this.value.substring(this.displayPos), this.getInnerWidth());
+                this.moveCursorTo(this.font.plainSubstrByWidth(string, i).length() + this.displayPos);
+                return true;
+            } else {
+                return false;
+            }
         } else {
             return false;
         }
     }
 
-    /**
-     * Sets focus to this gui element
-     */
-    public void setFocus(boolean isFocused) {
-        this.setFocused(isFocused);
-    }
-
     @Override
-    public void renderButton(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
+    public void renderWidget(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
         if (this.isVisible()) {
             if (this.isBordered()) {
                 int i = this.isFocused() ? -1 : -6250336;
@@ -503,51 +493,36 @@ public class EditBox extends AbstractWidget implements Renderable {
 
             if (l != k) {
                 int q = m + this.font.width(string.substring(0, l));
-                this.renderHighlight(p, n - 1, q - 1, n + 1 + 9);
+                this.renderHighlight(poseStack, p, n - 1, q - 1, n + 1 + 9);
             }
         }
     }
 
-    /**
-     * Draws the blue selection box.
-     */
-    private void renderHighlight(int startX, int startY, int endX, int endY) {
-        if (startX < endX) {
-            int i = startX;
-            startX = endX;
-            endX = i;
+    private void renderHighlight(PoseStack poseStack, int minX, int minY, int maxX, int maxY) {
+        if (minX < maxX) {
+            int i = minX;
+            minX = maxX;
+            maxX = i;
         }
 
-        if (startY < endY) {
-            int j = startY;
-            startY = endY;
-            endY = j;
+        if (minY < maxY) {
+            int j = minY;
+            minY = maxY;
+            maxY = j;
         }
 
-        if (endX > this.getX() + this.width) {
-            endX = this.getX() + this.width;
+        if (maxX > this.getX() + this.width) {
+            maxX = this.getX() + this.width;
         }
 
-        if (startX > this.getX() + this.width) {
-            startX = this.getX() + this.width;
+        if (minX > this.getX() + this.width) {
+            minX = this.getX() + this.width;
         }
 
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuilder();
-        RenderSystem.setShader(GameRenderer::getPositionShader);
-        RenderSystem.setShaderColor(0.0F, 0.0F, 1.0F, 1.0F);
-        RenderSystem.disableTexture();
         RenderSystem.enableColorLogicOp();
         RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-        bufferBuilder.vertex(startX, endY, 0.0).endVertex();
-        bufferBuilder.vertex(endX, endY, 0.0).endVertex();
-        bufferBuilder.vertex(endX, startY, 0.0).endVertex();
-        bufferBuilder.vertex(startX, startY, 0.0).endVertex();
-        tesselator.end();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        fill(poseStack, minX, minY, maxX, maxY, -16776961);
         RenderSystem.disableColorLogicOp();
-        RenderSystem.enableTexture();
     }
 
     /**
@@ -603,9 +578,10 @@ public class EditBox extends AbstractWidget implements Renderable {
         this.textColorUneditable = color;
     }
 
+    @Nullable
     @Override
-    public boolean changeFocus(boolean focus) {
-        return this.visible && this.isEditable ? super.changeFocus(focus) : false;
+    public ComponentPath nextFocusPath(FocusNavigationEvent event) {
+        return this.visible && this.isEditable ? super.nextFocusPath(event) : null;
     }
 
     @Override
@@ -614,9 +590,12 @@ public class EditBox extends AbstractWidget implements Renderable {
     }
 
     @Override
-    protected void onFocusedChanged(boolean focused) {
-        if (focused) {
-            this.frame = 0;
+    public void setFocused(boolean focused) {
+        if (this.canLoseFocus || focused) {
+            super.setFocused(focused);
+            if (focused) {
+                this.frame = 0;
+            }
         }
     }
 
@@ -700,8 +679,8 @@ public class EditBox extends AbstractWidget implements Renderable {
         narrationElementOutput.add(NarratedElementType.TITLE, this.createNarrationMessage());
     }
 
-    public void setHint(Component component) {
-        this.hint = component;
+    public void setHint(Component hint) {
+        this.hint = hint;
     }
 }
 

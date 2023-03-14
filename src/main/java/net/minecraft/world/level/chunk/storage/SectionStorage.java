@@ -146,9 +146,9 @@ public class SectionStorage<R> implements AutoCloseable {
         } else {
             Dynamic<T> dynamic = new Dynamic<>(ops, value);
             int j = getVersion(dynamic);
-            int k = SharedConstants.getCurrentVersion().getWorldVersion();
+            int k = SharedConstants.getCurrentVersion().getDataVersion().getVersion();
             boolean bl = j != k;
-            Dynamic<T> dynamic2 = this.fixerUpper.update(this.type.getType(), dynamic, j, k);
+            Dynamic<T> dynamic2 = this.type.update(this.fixerUpper, dynamic, j, k);
             OptionalDynamic<T> optionalDynamic = dynamic2.get("Sections");
 
             for (int l = this.levelHeightAccessor.getMinSection(); l < this.levelHeightAccessor.getMaxSection(); l++) {
@@ -199,7 +199,7 @@ public class SectionStorage<R> implements AutoCloseable {
                     ops.createString("Sections"),
                     ops.createMap(map),
                     ops.createString("DataVersion"),
-                    ops.createInt(SharedConstants.getCurrentVersion().getWorldVersion())
+                    ops.createInt(SharedConstants.getCurrentVersion().getDataVersion().getVersion())
                 )
             )
         );

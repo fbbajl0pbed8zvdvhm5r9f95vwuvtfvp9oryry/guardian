@@ -15,6 +15,8 @@ import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.util.Locale;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
@@ -22,6 +24,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 import net.minecraft.client.GraphicsStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
@@ -78,6 +81,7 @@ public class RenderSystem {
     private static Matrix4f textureMatrix = new Matrix4f();
     private static final int[] shaderTextures = new int[12];
     private static final float[] shaderColor = new float[]{1.0F, 1.0F, 1.0F, 1.0F};
+    private static float shaderGlintAlpha = 1.0F;
     private static float shaderFogStart;
     private static float shaderFogEnd = 1.0F;
     private static final float[] shaderFogColor = new float[]{0.0F, 0.0F, 0.0F, 0.0F};
@@ -88,6 +92,8 @@ public class RenderSystem {
     private static String apiDescription = "Unknown";
     @Nullable
     private static ShaderInstance shader;
+    private static final AtomicLong pollEventsWaitStart = new AtomicLong();
+    private static final AtomicBoolean pollingEvents = new AtomicBoolean(false);
 
     public static void initRenderThread() {
         if (renderThread == null && gameThread != Thread.currentThread()) {
@@ -160,12 +166,23 @@ public class RenderSystem {
         recordingQueue.add(renderCall);
     }
 
-    public static void flipFrame(long windowId) {
+    private static void pollEvents() {
+        pollEventsWaitStart.set(Util.getMillis());
+        pollingEvents.set(true);
         GLFW.glfwPollEvents();
+        pollingEvents.set(false);
+    }
+
+    public static boolean isFrozenAtPollEvents() {
+        return pollingEvents.get() && Util.getMillis() - pollEventsWaitStart.get() > 200L;
+    }
+
+    public static void flipFrame(long windowId) {
+        pollEvents();
         replayQueue();
         Tesselator.getInstance().getBuilder().clear();
         GLFW.glfwSwapBuffers(windowId);
-        GLFW.glfwPollEvents();
+        pollEvents();
     }
 
     public static void replayQueue() {
@@ -311,16 +328,6 @@ public class RenderSystem {
         GlStateManager._activeTexture(texture);
     }
 
-    public static void enableTexture() {
-        assertOnRenderThread();
-        GlStateManager._enableTexture();
-    }
-
-    public static void disableTexture() {
-        assertOnRenderThread();
-        GlStateManager._disableTexture();
-    }
-
     public static void texParameter(int target, int parameterName, int parameter) {
         GlStateManager._texParameter(target, parameterName, parameter);
     }
@@ -395,6 +402,24 @@ public class RenderSystem {
     public static float getShaderFogStart() {
         assertOnRenderThread();
         return shaderFogStart;
+    }
+
+    public static void setShaderGlintAlpha(double shaderGlintAlpha) {
+        setShaderGlintAlpha((float)shaderGlintAlpha);
+    }
+
+    public static void setShaderGlintAlpha(float shaderGlintAlpha) {
+        assertOnRenderThread();
+        _setShaderGlintAlpha(shaderGlintAlpha);
+    }
+
+    private static void _setShaderGlintAlpha(float shaderGlintAlpha) {
+        RenderSystem.shaderGlintAlpha = shaderGlintAlpha;
+    }
+
+    public static float getShaderGlintAlpha() {
+        assertOnRenderThread();
+        return shaderGlintAlpha;
     }
 
     public static void setShaderFogEnd(float shaderFogEnd) {
@@ -557,7 +582,6 @@ public class RenderSystem {
 
     public static void setupDefaultState(int x, int y, int width, int height) {
         assertInInitPhase();
-        GlStateManager._enableTexture();
         GlStateManager._clearDepth(1.0);
         GlStateManager._enableDepthTest();
         GlStateManager._depthFunc(515);
@@ -769,10 +793,6 @@ public class RenderSystem {
     public static ShaderInstance getShader() {
         assertOnRenderThread();
         return shader;
-    }
-
-    public static int getTextureId(int textureId) {
-        return GlStateManager._getTextureId(textureId);
     }
 
     public static void setShaderTexture(int shaderTexture, ResourceLocation textureId) {

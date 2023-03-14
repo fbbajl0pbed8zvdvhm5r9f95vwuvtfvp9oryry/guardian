@@ -56,14 +56,9 @@ public abstract class NodeEvaluator {
         return new Target(node);
     }
 
-    public abstract int getNeighbors(Node[] nodes, Node node);
+    public abstract int getNeighbors(Node[] outputArray, Node node);
 
-    /**
-     * Returns the significant (e.g. {@code LAVA} if the entity were half in lava) node type at the location taking the surroundings and the entity size in account
-     */
-    public abstract BlockPathTypes getBlockPathType(
-        BlockGetter blockaccess, int x, int y, int z, Mob entityliving, int xSize, int ySize, int zSize, boolean canBreakDoors, boolean canEnterDoors
-    );
+    public abstract BlockPathTypes getBlockPathType(BlockGetter level, int x, int y, int z, Mob mob);
 
     /**
      * Returns the node type at the specified postion taking the block below into account
@@ -78,12 +73,12 @@ public abstract class NodeEvaluator {
         this.canOpenDoors = canOpenDoors;
     }
 
-    public void setCanFloat(boolean canSwim) {
-        this.canFloat = canSwim;
+    public void setCanFloat(boolean canFloat) {
+        this.canFloat = canFloat;
     }
 
-    public void setCanWalkOverFences(boolean bl) {
-        this.canWalkOverFences = bl;
+    public void setCanWalkOverFences(boolean canWalkOverFences) {
+        this.canWalkOverFences = canWalkOverFences;
     }
 
     public boolean canPassDoors() {

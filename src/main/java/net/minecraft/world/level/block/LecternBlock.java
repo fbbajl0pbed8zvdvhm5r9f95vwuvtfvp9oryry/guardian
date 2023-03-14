@@ -13,6 +13,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
@@ -159,10 +160,10 @@ public class LecternBlock extends BaseEntityBlock {
         return new LecternBlockEntity(pos, state);
     }
 
-    public static boolean tryPlaceBook(@Nullable Player player, Level level, BlockPos pos, BlockState state, ItemStack book) {
+    public static boolean tryPlaceBook(@Nullable Entity entity, Level level, BlockPos pos, BlockState state, ItemStack stack) {
         if (!state.getValue(HAS_BOOK)) {
             if (!level.isClientSide) {
-                placeBook(player, level, pos, state, book);
+                placeBook(entity, level, pos, state, stack);
             }
 
             return true;
@@ -171,17 +172,18 @@ public class LecternBlock extends BaseEntityBlock {
         }
     }
 
-    private static void placeBook(@Nullable Player player, Level level, BlockPos pos, BlockState state, ItemStack book) {
+    private static void placeBook(@Nullable Entity entity, Level level, BlockPos pos, BlockState state, ItemStack stack) {
         if (level.getBlockEntity(pos) instanceof LecternBlockEntity lecternBlockEntity) {
-            lecternBlockEntity.setBook(book.split(1));
-            resetBookState(level, pos, state, true);
+            lecternBlockEntity.setBook(stack.split(1));
+            resetBookState(entity, level, pos, state, true);
             level.playSound((Player)null, pos, SoundEvents.BOOK_PUT, SoundSource.BLOCKS, 1.0F, 1.0F);
-            level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
         }
     }
 
-    public static void resetBookState(Level level, BlockPos pos, BlockState state, boolean hasBook) {
-        level.setBlock(pos, state.setValue(POWERED, false).setValue(HAS_BOOK, hasBook), 3);
+    public static void resetBookState(@Nullable Entity entity, Level level, BlockPos pos, BlockState state, boolean hasBook) {
+        BlockState blockState = state.setValue(POWERED, false).setValue(HAS_BOOK, hasBook);
+        level.setBlock(pos, blockState, 3);
+        level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(entity, blockState));
         updateBelow(level, pos, state);
     }
 

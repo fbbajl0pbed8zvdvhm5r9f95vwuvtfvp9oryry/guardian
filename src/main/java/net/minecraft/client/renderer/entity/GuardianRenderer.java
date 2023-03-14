@@ -64,7 +64,7 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianModel> {
         LivingEntity livingEntity = entity.getActiveAttackTarget();
         if (livingEntity != null) {
             float f = entity.getAttackAnimationScale(partialTicks);
-            float g = (float)entity.level.getGameTime() + partialTicks;
+            float g = entity.getClientSideAttackTime() + partialTicks;
             float h = g * 0.5F % 1.0F;
             float i = entity.getEyeHeight();
             matrixStack.pushPose();

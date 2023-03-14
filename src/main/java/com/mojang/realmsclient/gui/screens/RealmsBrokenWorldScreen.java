@@ -71,7 +71,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
 
     @Override
     public Component getNarrationMessage() {
-        return ComponentUtils.formatList(Stream.concat(Stream.of(this.title), Stream.of(this.message)).collect(Collectors.toList()), Component.literal(" "));
+        return ComponentUtils.formatList(Stream.concat(Stream.of(this.title), Stream.of(this.message)).collect(Collectors.toList()), CommonComponents.SPACE);
     }
 
     private void addButtons() {
@@ -297,7 +297,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
         if (hasTemplateImage) {
             RenderSystem.setShaderTexture(0, RealmsWorldSlotButton.EMPTY_SLOT_LOCATION);
         } else if (templateId != null && slotName != -1L) {
-            RealmsTextureManager.bindWorldTemplate(String.valueOf(slotName), templateId);
+            RenderSystem.setShaderTexture(0, RealmsTextureManager.worldTemplate(String.valueOf(slotName), templateId));
         } else if (slotIndex == 1) {
             RenderSystem.setShaderTexture(0, RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_1);
         } else if (slotIndex == 2) {
@@ -305,7 +305,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
         } else if (slotIndex == 3) {
             RenderSystem.setShaderTexture(0, RealmsWorldSlotButton.DEFAULT_WORLD_SLOT_3);
         } else {
-            RealmsTextureManager.bindWorldTemplate(String.valueOf(this.serverData.minigameId), this.serverData.minigameImage);
+            RenderSystem.setShaderTexture(0, RealmsTextureManager.worldTemplate(String.valueOf(this.serverData.minigameId), this.serverData.minigameImage));
         }
 
         if (!isActiveNonMinigame) {
@@ -325,6 +325,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
 
         GuiComponent.blit(poseStack, x, y, 0.0F, 0.0F, 80, 80, 80, 80);
         drawCenteredString(poseStack, this.font, text, x + 40, y + 66, 16777215);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
 }
 

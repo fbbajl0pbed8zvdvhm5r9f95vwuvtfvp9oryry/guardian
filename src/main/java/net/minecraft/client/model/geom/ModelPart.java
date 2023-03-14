@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
 import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -79,8 +80,8 @@ public final class ModelPart {
         this.z = modelPart.z;
     }
 
-    public boolean hasChild(String string) {
-        return this.children.containsKey(string);
+    public boolean hasChild(String name) {
+        return this.children.containsKey(name);
     }
 
     public ModelPart getChild(String name) {
@@ -130,18 +131,18 @@ public final class ModelPart {
         this.visit(poseStack, visitor, "");
     }
 
-    private void visit(PoseStack poseStack, ModelPart.Visitor visitor, String string) {
+    private void visit(PoseStack poseStack, ModelPart.Visitor visitor, String path) {
         if (!this.cubes.isEmpty() || !this.children.isEmpty()) {
             poseStack.pushPose();
             this.translateAndRotate(poseStack);
             PoseStack.Pose pose = poseStack.last();
 
             for (int i = 0; i < this.cubes.size(); i++) {
-                visitor.visit(pose, string, i, this.cubes.get(i));
+                visitor.visit(pose, path, i, this.cubes.get(i));
             }
 
-            String string2 = string + "/";
-            this.children.forEach((string2x, modelPart) -> modelPart.visit(poseStack, visitor, string2 + string2x));
+            String string = path + "/";
+            this.children.forEach((string2, modelPart) -> modelPart.visit(poseStack, visitor, string + string2));
             poseStack.popPose();
         }
     }
@@ -173,22 +174,22 @@ public final class ModelPart {
         return this.cubes.isEmpty();
     }
 
-    public void offsetPos(Vector3f vector3f) {
-        this.x = this.x + vector3f.x();
-        this.y = this.y + vector3f.y();
-        this.z = this.z + vector3f.z();
+    public void offsetPos(Vector3f offset) {
+        this.x = this.x + offset.x();
+        this.y = this.y + offset.y();
+        this.z = this.z + offset.z();
     }
 
-    public void offsetRotation(Vector3f vector3f) {
-        this.xRot = this.xRot + vector3f.x();
-        this.yRot = this.yRot + vector3f.y();
-        this.zRot = this.zRot + vector3f.z();
+    public void offsetRotation(Vector3f offset) {
+        this.xRot = this.xRot + offset.x();
+        this.yRot = this.yRot + offset.y();
+        this.zRot = this.zRot + offset.z();
     }
 
-    public void offsetScale(Vector3f vector3f) {
-        this.xScale = this.xScale + vector3f.x();
-        this.yScale = this.yScale + vector3f.y();
-        this.zScale = this.zScale + vector3f.z();
+    public void offsetScale(Vector3f offset) {
+        this.xScale = this.xScale + offset.x();
+        this.yScale = this.yScale + offset.y();
+        this.zScale = this.zScale + offset.z();
     }
 
     public Stream<ModelPart> getAllParts() {
@@ -208,49 +209,50 @@ public final class ModelPart {
         public Cube(
             int texCoordU,
             int texCoordV,
-            float minX,
-            float minY,
-            float minZ,
+            float originX,
+            float originY,
+            float originZ,
             float dimensionX,
             float dimensionY,
             float dimensionZ,
-            float growX,
+            float gtowX,
             float growY,
             float growZ,
             boolean mirror,
-            float texWidthScaled,
-            float texHeightScaled
+            float texScaleU,
+            float texScaleV,
+            Set<Direction> visibleFaces
         ) {
-            this.minX = minX;
-            this.minY = minY;
-            this.minZ = minZ;
-            this.maxX = minX + dimensionX;
-            this.maxY = minY + dimensionY;
-            this.maxZ = minZ + dimensionZ;
-            this.polygons = new ModelPart.Polygon[6];
-            float f = minX + dimensionX;
-            float g = minY + dimensionY;
-            float h = minZ + dimensionZ;
-            minX -= growX;
-            minY -= growY;
-            minZ -= growZ;
-            f += growX;
+            this.minX = originX;
+            this.minY = originY;
+            this.minZ = originZ;
+            this.maxX = originX + dimensionX;
+            this.maxY = originY + dimensionY;
+            this.maxZ = originZ + dimensionZ;
+            this.polygons = new ModelPart.Polygon[visibleFaces.size()];
+            float f = originX + dimensionX;
+            float g = originY + dimensionY;
+            float h = originZ + dimensionZ;
+            originX -= gtowX;
+            originY -= growY;
+            originZ -= growZ;
+            f += gtowX;
             g += growY;
             h += growZ;
             if (mirror) {
                 float i = f;
-                f = minX;
-                minX = i;
+                f = originX;
+                originX = i;
             }
 
-            ModelPart.Vertex vertex = new ModelPart.Vertex(minX, minY, minZ, 0.0F, 0.0F);
-            ModelPart.Vertex vertex2 = new ModelPart.Vertex(f, minY, minZ, 0.0F, 8.0F);
-            ModelPart.Vertex vertex3 = new ModelPart.Vertex(f, g, minZ, 8.0F, 8.0F);
-            ModelPart.Vertex vertex4 = new ModelPart.Vertex(minX, g, minZ, 8.0F, 0.0F);
-            ModelPart.Vertex vertex5 = new ModelPart.Vertex(minX, minY, h, 0.0F, 0.0F);
-            ModelPart.Vertex vertex6 = new ModelPart.Vertex(f, minY, h, 0.0F, 8.0F);
+            ModelPart.Vertex vertex = new ModelPart.Vertex(originX, originY, originZ, 0.0F, 0.0F);
+            ModelPart.Vertex vertex2 = new ModelPart.Vertex(f, originY, originZ, 0.0F, 8.0F);
+            ModelPart.Vertex vertex3 = new ModelPart.Vertex(f, g, originZ, 8.0F, 8.0F);
+            ModelPart.Vertex vertex4 = new ModelPart.Vertex(originX, g, originZ, 8.0F, 0.0F);
+            ModelPart.Vertex vertex5 = new ModelPart.Vertex(originX, originY, h, 0.0F, 0.0F);
+            ModelPart.Vertex vertex6 = new ModelPart.Vertex(f, originY, h, 0.0F, 8.0F);
             ModelPart.Vertex vertex7 = new ModelPart.Vertex(f, g, h, 8.0F, 8.0F);
-            ModelPart.Vertex vertex8 = new ModelPart.Vertex(minX, g, h, 8.0F, 0.0F);
+            ModelPart.Vertex vertex8 = new ModelPart.Vertex(originX, g, h, 8.0F, 0.0F);
             float j = texCoordU;
             float k = texCoordU + dimensionZ;
             float l = texCoordU + dimensionZ + dimensionX;
@@ -260,24 +262,42 @@ public final class ModelPart {
             float p = texCoordV;
             float q = texCoordV + dimensionZ;
             float r = texCoordV + dimensionZ + dimensionY;
-            this.polygons[2] = new ModelPart.Polygon(
-                new ModelPart.Vertex[]{vertex6, vertex5, vertex, vertex2}, k, p, l, q, texWidthScaled, texHeightScaled, mirror, Direction.DOWN
-            );
-            this.polygons[3] = new ModelPart.Polygon(
-                new ModelPart.Vertex[]{vertex3, vertex4, vertex8, vertex7}, l, q, m, p, texWidthScaled, texHeightScaled, mirror, Direction.UP
-            );
-            this.polygons[1] = new ModelPart.Polygon(
-                new ModelPart.Vertex[]{vertex, vertex5, vertex8, vertex4}, j, q, k, r, texWidthScaled, texHeightScaled, mirror, Direction.WEST
-            );
-            this.polygons[4] = new ModelPart.Polygon(
-                new ModelPart.Vertex[]{vertex2, vertex, vertex4, vertex3}, k, q, l, r, texWidthScaled, texHeightScaled, mirror, Direction.NORTH
-            );
-            this.polygons[0] = new ModelPart.Polygon(
-                new ModelPart.Vertex[]{vertex6, vertex2, vertex3, vertex7}, l, q, n, r, texWidthScaled, texHeightScaled, mirror, Direction.EAST
-            );
-            this.polygons[5] = new ModelPart.Polygon(
-                new ModelPart.Vertex[]{vertex5, vertex6, vertex7, vertex8}, n, q, o, r, texWidthScaled, texHeightScaled, mirror, Direction.SOUTH
-            );
+            int s = 0;
+            if (visibleFaces.contains(Direction.DOWN)) {
+                this.polygons[s++] = new ModelPart.Polygon(
+                    new ModelPart.Vertex[]{vertex6, vertex5, vertex, vertex2}, k, p, l, q, texScaleU, texScaleV, mirror, Direction.DOWN
+                );
+            }
+
+            if (visibleFaces.contains(Direction.UP)) {
+                this.polygons[s++] = new ModelPart.Polygon(
+                    new ModelPart.Vertex[]{vertex3, vertex4, vertex8, vertex7}, l, q, m, p, texScaleU, texScaleV, mirror, Direction.UP
+                );
+            }
+
+            if (visibleFaces.contains(Direction.WEST)) {
+                this.polygons[s++] = new ModelPart.Polygon(
+                    new ModelPart.Vertex[]{vertex, vertex5, vertex8, vertex4}, j, q, k, r, texScaleU, texScaleV, mirror, Direction.WEST
+                );
+            }
+
+            if (visibleFaces.contains(Direction.NORTH)) {
+                this.polygons[s++] = new ModelPart.Polygon(
+                    new ModelPart.Vertex[]{vertex2, vertex, vertex4, vertex3}, k, q, l, r, texScaleU, texScaleV, mirror, Direction.NORTH
+                );
+            }
+
+            if (visibleFaces.contains(Direction.EAST)) {
+                this.polygons[s++] = new ModelPart.Polygon(
+                    new ModelPart.Vertex[]{vertex6, vertex2, vertex3, vertex7}, l, q, n, r, texScaleU, texScaleV, mirror, Direction.EAST
+                );
+            }
+
+            if (visibleFaces.contains(Direction.SOUTH)) {
+                this.polygons[s] = new ModelPart.Polygon(
+                    new ModelPart.Vertex[]{vertex5, vertex6, vertex7, vertex8}, n, q, o, r, texScaleU, texScaleV, mirror, Direction.SOUTH
+                );
+            }
         }
 
         public void compile(

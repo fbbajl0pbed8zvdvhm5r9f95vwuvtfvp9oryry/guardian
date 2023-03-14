@@ -1,5 +1,6 @@
 package net.minecraft.world.item.crafting;
 
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.inventory.CraftingContainer;
@@ -46,14 +47,11 @@ public class SuspiciousStewRecipe extends CustomRecipe {
         return bl && bl3 && bl2 && bl4;
     }
 
-    /**
-     * Returns an Item that is the result of this recipe
-     */
-    public ItemStack assemble(CraftingContainer inv) {
+    public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
         ItemStack itemStack = new ItemStack(Items.SUSPICIOUS_STEW, 1);
 
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack itemStack2 = inv.getItem(i);
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack itemStack2 = container.getItem(i);
             if (!itemStack2.isEmpty()) {
                 SuspiciousEffectHolder suspiciousEffectHolder = SuspiciousEffectHolder.tryGet(itemStack2.getItem());
                 if (suspiciousEffectHolder != null) {

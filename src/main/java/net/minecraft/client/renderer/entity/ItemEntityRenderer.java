@@ -5,7 +5,6 @@ import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.BakedModel;
@@ -14,6 +13,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
@@ -61,7 +61,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
         int j = this.getRenderAmount(itemStack);
         float f = 0.25F;
         float g = Mth.sin((entity.getAge() + partialTicks) / 10.0F + entity.bobOffs) * 0.1F + 0.1F;
-        float h = bakedModel.getTransforms().getTransform(ItemTransforms.TransformType.GROUND).scale.y();
+        float h = bakedModel.getTransforms().getTransform(ItemDisplayContext.GROUND).scale.y();
         matrixStack.translate(0.0F, g + 0.25F * h, 0.0F);
         float k = entity.getSpin(partialTicks);
         matrixStack.mulPose(Axis.YP.rotation(k));
@@ -90,8 +90,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
                 }
             }
 
-            this.itemRenderer
-                .render(itemStack, ItemTransforms.TransformType.GROUND, false, matrixStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, bakedModel);
+            this.itemRenderer.render(itemStack, ItemDisplayContext.GROUND, false, matrixStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, bakedModel);
             matrixStack.popPose();
             if (!bl) {
                 matrixStack.translate(0.0F * l, 0.0F * m, 0.09375F * n);

@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.logging.LogUtils;
@@ -11,8 +12,9 @@ import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.text.ParseException;
+import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Collection;
 import java.util.Collections;
@@ -25,10 +27,12 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.ClientRecipeBook;
@@ -69,6 +73,7 @@ import net.minecraft.client.resources.sounds.BeeFlyingSoundInstance;
 import net.minecraft.client.resources.sounds.BeeSoundInstance;
 import net.minecraft.client.resources.sounds.GuardianAttackSoundInstance;
 import net.minecraft.client.resources.sounds.MinecartSoundInstance;
+import net.minecraft.client.resources.sounds.SnifferSoundInstance;
 import net.minecraft.client.searchtree.SearchRegistry;
 import net.minecraft.client.telemetry.WorldSessionTelemetryManager;
 import net.minecraft.commands.CommandBuildContext;
@@ -116,7 +121,9 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockEventPacket;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
+import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket;
+import net.minecraft.network.protocol.game.ClientboundChunksBiomesPacket;
 import net.minecraft.network.protocol.game.ClientboundClearTitlesPacket;
 import net.minecraft.network.protocol.game.ClientboundCommandSuggestionsPacket;
 import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
@@ -127,6 +134,7 @@ import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.network.protocol.game.ClientboundCooldownPacket;
 import net.minecraft.network.protocol.game.ClientboundCustomChatCompletionsPacket;
 import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.game.ClientboundDamageEventPacket;
 import net.minecraft.network.protocol.game.ClientboundDeleteChatPacket;
 import net.minecraft.network.protocol.game.ClientboundDisconnectPacket;
 import net.minecraft.network.protocol.game.ClientboundDisguisedChatPacket;
@@ -135,6 +143,7 @@ import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.protocol.game.ClientboundHorseScreenOpenPacket;
+import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
 import net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket;
 import net.minecraft.network.protocol.game.ClientboundKeepAlivePacket;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
@@ -212,6 +221,7 @@ import net.minecraft.network.protocol.game.ClientboundUpdateEnabledFeaturesPacke
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateTagsPacket;
+import net.minecraft.network.protocol.game.ServerGamePacketListener;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundChatAckPacket;
 import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
@@ -249,11 +259,13 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.sniffer.Sniffer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.entity.player.Inventory;
@@ -318,6 +330,7 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
      * The NetworkManager instance used to communicate with the server, used to respond to various packets (primarily movement and plugin channel related ones) and check the status of the network connection externally
      */
     private final Connection connection;
+    private final List<ClientPacketListener.DeferredPacket> deferredPackets = new ArrayList<>();
     @Nullable
     private final ServerData serverData;
     private final GameProfile localGameProfile;
@@ -460,13 +473,13 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
                     ServerboundCustomPayloadPacket.BRAND, new FriendlyByteBuf(Unpooled.buffer()).writeUtf(ClientBrandRetriever.getClientModName())
                 )
             );
+        this.chatSession = null;
         this.lastSeenMessages = new LastSeenMessagesTracker(20);
         this.messageSignatureCache = MessageSignatureCache.createDefault();
         if (this.connection.isEncrypted()) {
             this.minecraft.getProfileKeyPairManager().prepareKeyPair().thenAcceptAsync(optional -> optional.ifPresent(this::setKeyPair), this.minecraft);
         }
 
-        this.minecraft.getGame().onStartGameSession();
         this.telemetryManager.onPlayerInfoReceived(packet.gameType(), packet.hardcore());
     }
 
@@ -652,14 +665,10 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
     public void handleMovePlayer(ClientboundPlayerPositionPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         Player player = this.minecraft.player;
-        if (packet.requestDismountVehicle()) {
-            player.removeVehicle();
-        }
-
         Vec3 vec3 = player.getDeltaMovement();
-        boolean bl = packet.getRelativeArguments().contains(ClientboundPlayerPositionPacket.RelativeArgument.X);
-        boolean bl2 = packet.getRelativeArguments().contains(ClientboundPlayerPositionPacket.RelativeArgument.Y);
-        boolean bl3 = packet.getRelativeArguments().contains(ClientboundPlayerPositionPacket.RelativeArgument.Z);
+        boolean bl = packet.getRelativeArguments().contains(RelativeMovement.X);
+        boolean bl2 = packet.getRelativeArguments().contains(RelativeMovement.Y);
+        boolean bl3 = packet.getRelativeArguments().contains(RelativeMovement.Z);
         double d;
         double e;
         if (bl) {
@@ -706,7 +715,7 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
         player.setDeltaMovement(d, h, l);
         float p = packet.getYRot();
         float q = packet.getXRot();
-        if (packet.getRelativeArguments().contains(ClientboundPlayerPositionPacket.RelativeArgument.X_ROT)) {
+        if (packet.getRelativeArguments().contains(RelativeMovement.X_ROT)) {
             player.setXRot(player.getXRot() + q);
             player.xRotO += q;
         } else {
@@ -714,7 +723,7 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
             player.xRotO = q;
         }
 
-        if (packet.getRelativeArguments().contains(ClientboundPlayerPositionPacket.RelativeArgument.Y_ROT)) {
+        if (packet.getRelativeArguments().contains(RelativeMovement.Y_ROT)) {
             player.setYRot(player.getYRot() + p);
             player.yRotO += p;
         } else {
@@ -741,6 +750,29 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         this.updateLevelChunk(packet.getX(), packet.getZ(), packet.getChunkData());
         this.queueLightUpdate(packet.getX(), packet.getZ(), packet.getLightData());
+    }
+
+    @Override
+    public void handleChunksBiomes(ClientboundChunksBiomesPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+
+        for (ClientboundChunksBiomesPacket.ChunkBiomeData chunkBiomeData : packet.chunkBiomeData()) {
+            this.level.getChunkSource().replaceBiomes(chunkBiomeData.pos().x, chunkBiomeData.pos().z, chunkBiomeData.getReadBuffer());
+        }
+
+        for (ClientboundChunksBiomesPacket.ChunkBiomeData chunkBiomeData2 : packet.chunkBiomeData()) {
+            this.level.onChunkLoaded(new ChunkPos(chunkBiomeData2.pos().x, chunkBiomeData2.pos().z));
+        }
+
+        for (ClientboundChunksBiomesPacket.ChunkBiomeData chunkBiomeData3 : packet.chunkBiomeData()) {
+            for (int i = -1; i <= 1; i++) {
+                for (int j = -1; j <= 1; j++) {
+                    for (int k = this.level.getMinSection(); k < this.level.getMaxSection(); k++) {
+                        this.minecraft.levelRenderer.setSectionDirty(chunkBiomeData3.pos().x + i, k, chunkBiomeData3.pos().z + j);
+                    }
+                }
+            }
+        }
     }
 
     private void updateLevelChunk(int x, int z, ClientboundLevelChunkPacketData data) {
@@ -965,8 +997,6 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
             } else if (packet.getAction() == 3) {
                 LivingEntity livingEntity2 = (LivingEntity)entity;
                 livingEntity2.swing(InteractionHand.OFF_HAND);
-            } else if (packet.getAction() == 1) {
-                entity.animateHurt();
             } else if (packet.getAction() == 2) {
                 Player player = (Player)entity;
                 player.stopSleepInBed(false, false);
@@ -975,6 +1005,15 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
             } else if (packet.getAction() == 5) {
                 this.minecraft.particleEngine.createTrackingEmitter(entity, ParticleTypes.ENCHANTED_HIT);
             }
+        }
+    }
+
+    @Override
+    public void handleHurtAnimation(ClientboundHurtAnimationPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        Entity entity = this.level.getEntity(packet.id());
+        if (entity != null) {
+            entity.animateHurt(packet.yaw());
         }
     }
 
@@ -1053,18 +1092,33 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         Entity entity = packet.getEntity(this.level);
         if (entity != null) {
-            if (packet.getEventId() == 21) {
-                this.minecraft.getSoundManager().play(new GuardianAttackSoundInstance((Guardian)entity));
-            } else if (packet.getEventId() == 35) {
-                int i = 40;
-                this.minecraft.particleEngine.createTrackingEmitter(entity, ParticleTypes.TOTEM_OF_UNDYING, 30);
-                this.level.playLocalSound(entity.getX(), entity.getY(), entity.getZ(), SoundEvents.TOTEM_USE, entity.getSoundSource(), 1.0F, 1.0F, false);
-                if (entity == this.minecraft.player) {
-                    this.minecraft.gameRenderer.displayItemActivation(findTotem(this.minecraft.player));
-                }
-            } else {
-                entity.handleEntityEvent(packet.getEventId());
+            switch (packet.getEventId()) {
+                case 21:
+                    this.minecraft.getSoundManager().play(new GuardianAttackSoundInstance((Guardian)entity));
+                    break;
+                case 35:
+                    int i = 40;
+                    this.minecraft.particleEngine.createTrackingEmitter(entity, ParticleTypes.TOTEM_OF_UNDYING, 30);
+                    this.level.playLocalSound(entity.getX(), entity.getY(), entity.getZ(), SoundEvents.TOTEM_USE, entity.getSoundSource(), 1.0F, 1.0F, false);
+                    if (entity == this.minecraft.player) {
+                        this.minecraft.gameRenderer.displayItemActivation(findTotem(this.minecraft.player));
+                    }
+                    break;
+                case 63:
+                    this.minecraft.getSoundManager().play(new SnifferSoundInstance((Sniffer)entity));
+                    break;
+                default:
+                    entity.handleEntityEvent(packet.getEventId());
             }
+        }
+    }
+
+    @Override
+    public void handleDamageEvent(ClientboundDamageEventPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        Entity entity = this.level.getEntity(packet.entityId());
+        if (entity != null) {
+            entity.handleDamageEvent(packet.getSource(this.level));
         }
     }
 
@@ -1153,7 +1207,7 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
         localPlayer2.setReducedDebugInfo(localPlayer.isReducedDebugInfo());
         localPlayer2.setShowDeathScreen(localPlayer.shouldShowDeathScreen());
         localPlayer2.setLastDeathLocation(packet.getLastDeathLocation());
-        if (this.minecraft.screen instanceof DeathScreen) {
+        if (this.minecraft.screen instanceof DeathScreen || this.minecraft.screen instanceof DeathScreen.TitleConfirmScreen) {
             this.minecraft.setScreen(null);
         }
 
@@ -1350,16 +1404,10 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
                 this.minecraft.player.connection.send(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
                 this.minecraft.setScreen(new ReceivingLevelScreen());
             } else if (i == 1) {
-                this.minecraft
-                    .setScreen(
-                        new WinScreen(
-                            true,
-                            () -> this.minecraft
-                                .player
-                                .connection
-                                .send(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN))
-                        )
-                    );
+                this.minecraft.setScreen(new WinScreen(true, () -> {
+                    this.minecraft.player.connection.send(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
+                    this.minecraft.setScreen(null);
+                }));
             }
         } else if (type == ClientboundGameEventPacket.DEMO_EVENT) {
             Options options = this.minecraft.options;
@@ -1476,7 +1524,7 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         this.recipeManager.replaceRecipes(packet.getRecipes());
         ClientRecipeBook clientRecipeBook = this.minecraft.player.getRecipeBook();
-        clientRecipeBook.setupCollections(this.recipeManager.getRecipes());
+        clientRecipeBook.setupCollections(this.recipeManager.getRecipes(), this.minecraft.level.registryAccess());
         this.minecraft.populateSearchTree(SearchRegistry.RECIPE_COLLECTIONS, clientRecipeBook.getCollections());
     }
 
@@ -1541,7 +1589,9 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
                     this.recipeManager.byKey(resourceLocation4).ifPresent(recipe -> {
                         clientRecipeBook.add((Recipe<?>)recipe);
                         clientRecipeBook.addHighlight((Recipe<?>)recipe);
-                        RecipeToast.addOrUpdate(this.minecraft.getToasts(), (Recipe<?>)recipe);
+                        if (recipe.showNotification()) {
+                            RecipeToast.addOrUpdate(this.minecraft.getToasts(), (Recipe<?>)recipe);
+                        }
                     });
                 }
         }
@@ -1701,14 +1751,8 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
     public void handleServerData(ClientboundServerDataPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         if (this.serverData != null) {
-            packet.getMotd().ifPresent(component -> this.serverData.motd = component);
-            packet.getIconBase64().ifPresent(string -> {
-                try {
-                    this.serverData.setIconB64(ServerData.parseFavicon(string));
-                } catch (ParseException parseException) {
-                    LOGGER.error("Invalid server icon", parseException);
-                }
-            });
+            this.serverData.motd = packet.getMotd();
+            packet.getIconBytes().ifPresent(this.serverData::setIconBytes);
             this.serverData.setEnforcesSecureChat(packet.enforcesSecureChat());
             ServerList.saveSingleServer(this.serverData);
             if (!packet.enforcesSecureChat()) {
@@ -1849,7 +1893,29 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
 
     @Override
     public void handleKeepAlive(ClientboundKeepAlivePacket packet) {
-        this.send(new ServerboundKeepAlivePacket(packet.getId()));
+        this.sendWhen(new ServerboundKeepAlivePacket(packet.getId()), () -> !RenderSystem.isFrozenAtPollEvents(), Duration.ofMinutes(1L));
+    }
+
+    private void sendWhen(Packet<ServerGamePacketListener> packet, BooleanSupplier sendConditon, Duration timeToLive) {
+        if (sendConditon.getAsBoolean()) {
+            this.send(packet);
+        } else {
+            this.deferredPackets.add(new ClientPacketListener.DeferredPacket(packet, sendConditon, Util.getMillis() + timeToLive.toMillis()));
+        }
+    }
+
+    private void sendDeferredPackets() {
+        Iterator<ClientPacketListener.DeferredPacket> iterator = this.deferredPackets.iterator();
+
+        while (iterator.hasNext()) {
+            ClientPacketListener.DeferredPacket deferredPacket = iterator.next();
+            if (deferredPacket.sendCondition().getAsBoolean()) {
+                this.send(deferredPacket.packet);
+                iterator.remove();
+            } else if (deferredPacket.expirationTime() <= Util.getMillis()) {
+                iterator.remove();
+            }
+        }
     }
 
     @Override
@@ -2517,6 +2583,15 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
         this.level.handleBlockChangedAck(packet.sequence());
     }
 
+    @Override
+    public void handleBundlePacket(ClientboundBundlePacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+
+        for (Packet<ClientGamePacketListener> packet2 : packet.subPackets()) {
+            packet2.handle(this);
+        }
+    }
+
     private void readSectionList(
         int x, int y, LevelLightEngine lightEngine, LightLayer lightLayer, BitSet yMask, BitSet emptyYMask, Iterator<byte[]> updatesIterator, boolean trusted
     ) {
@@ -2536,9 +2611,13 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
     /**
      * Returns this the NetworkManager instance registered with this NetworkHandlerPlayClient
      */
-    @Override
     public Connection getConnection() {
         return this.connection;
+    }
+
+    @Override
+    public boolean isAcceptingMessages() {
+        return this.connection.isConnected();
     }
 
     public Collection<PlayerInfo> getListedOnlinePlayers() {
@@ -2660,6 +2739,7 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
             }
         }
 
+        this.sendDeferredPackets();
         this.telemetryManager.tick();
     }
 
@@ -2684,6 +2764,10 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
 
     public boolean isFeatureEnabled(FeatureFlagSet enabledFeatures) {
         return enabledFeatures.isSubsetOf(this.enabledFeatures());
+    }
+
+    @Environment(EnvType.CLIENT)
+    record DeferredPacket(Packet<ServerGamePacketListener> packet, BooleanSupplier sendCondition, long expirationTime) {
     }
 }
 

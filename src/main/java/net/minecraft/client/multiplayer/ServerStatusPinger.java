@@ -19,11 +19,11 @@ import io.netty.channel.socket.nio.NioSocketChannel;
 import java.net.InetSocketAddress;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
-import java.text.ParseException;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -50,8 +50,9 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class ServerStatusPinger {
     static final Splitter SPLITTER = Splitter.on('\u0000').limit(6);
-    static final Logger LOGGER = LogUtils.getLogger();
-    private static final Component CANT_CONNECT_MESSAGE = Component.translatable("multiplayer.status.cannot_connect").withStyle(ChatFormatting.DARK_RED);
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Component CANT_CONNECT_MESSAGE = Component.translatable("multiplayer.status.cannot_connect")
+        .withStyle(style -> style.withColor(-65536));
     /**
      * A list of NetworkManagers that have pending pings
      */
@@ -68,101 +69,79 @@ public class ServerStatusPinger {
             this.connections.add(connection);
             server.motd = Component.translatable("multiplayer.status.pinging");
             server.ping = -1L;
-            server.playerList = null;
-            connection.setListener(
-                new ClientStatusPacketListener() {
-                    private boolean success;
-                    private boolean receivedPing;
-                    private long pingStart;
+            server.playerList = Collections.emptyList();
+            connection.setListener(new ClientStatusPacketListener() {
+                private boolean success;
+                private boolean receivedPing;
+                private long pingStart;
 
-                    @Override
-                    public void handleStatusResponse(ClientboundStatusResponsePacket packet) {
-                        if (this.receivedPing) {
-                            connection.disconnect(Component.translatable("multiplayer.status.unrequested"));
-                        } else {
-                            this.receivedPing = true;
-                            ServerStatus serverStatus = packet.getStatus();
-                            if (serverStatus.getDescription() != null) {
-                                server.motd = serverStatus.getDescription();
-                            } else {
-                                server.motd = CommonComponents.EMPTY;
-                            }
+                @Override
+                public void handleStatusResponse(ClientboundStatusResponsePacket packet) {
+                    if (this.receivedPing) {
+                        connection.disconnect(Component.translatable("multiplayer.status.unrequested"));
+                    } else {
+                        this.receivedPing = true;
+                        ServerStatus serverStatus = packet.status();
+                        server.motd = serverStatus.description();
+                        serverStatus.version().ifPresentOrElse(version -> {
+                            server.version = Component.literal(version.name());
+                            server.protocol = version.protocol();
+                        }, () -> {
+                            server.version = Component.translatable("multiplayer.status.old");
+                            server.protocol = 0;
+                        });
+                        serverStatus.players().ifPresentOrElse(players -> {
+                            server.status = ServerStatusPinger.formatPlayerCount(players.online(), players.max());
+                            server.players = players;
+                            if (!players.sample().isEmpty()) {
+                                List<Component> list = new ArrayList<>(players.sample().size());
 
-                            if (serverStatus.getVersion() != null) {
-                                server.version = Component.literal(serverStatus.getVersion().getName());
-                                server.protocol = serverStatus.getVersion().getProtocol();
-                            } else {
-                                server.version = Component.translatable("multiplayer.status.old");
-                                server.protocol = 0;
-                            }
-
-                            if (serverStatus.getPlayers() != null) {
-                                server.status = ServerStatusPinger.formatPlayerCount(
-                                    serverStatus.getPlayers().getNumPlayers(), serverStatus.getPlayers().getMaxPlayers()
-                                );
-                                List<Component> list = Lists.newArrayList();
-                                GameProfile[] gameProfiles = serverStatus.getPlayers().getSample();
-                                if (gameProfiles != null && gameProfiles.length > 0) {
-                                    for (GameProfile gameProfile : gameProfiles) {
-                                        list.add(Component.literal(gameProfile.getName()));
-                                    }
-
-                                    if (gameProfiles.length < serverStatus.getPlayers().getNumPlayers()) {
-                                        list.add(
-                                            Component.translatable(
-                                                "multiplayer.status.and_more", serverStatus.getPlayers().getNumPlayers() - gameProfiles.length
-                                            )
-                                        );
-                                    }
-
-                                    server.playerList = list;
+                                for (GameProfile gameProfile : players.sample()) {
+                                    list.add(Component.literal(gameProfile.getName()));
                                 }
-                            } else {
-                                server.status = Component.translatable("multiplayer.status.unknown").withStyle(ChatFormatting.DARK_GRAY);
-                            }
 
-                            String string = serverStatus.getFavicon();
-                            if (string != null) {
-                                try {
-                                    string = ServerData.parseFavicon(string);
-                                } catch (ParseException parseException) {
-                                    ServerStatusPinger.LOGGER.error("Invalid server icon", parseException);
+                                if (players.sample().size() < players.online()) {
+                                    list.add(Component.translatable("multiplayer.status.and_more", players.online() - players.sample().size()));
                                 }
-                            }
 
-                            if (!Objects.equals(string, server.getIconB64())) {
-                                server.setIconB64(string);
+                                server.playerList = list;
+                            } else {
+                                server.playerList = List.of();
+                            }
+                        }, () -> server.status = Component.translatable("multiplayer.status.unknown").withStyle(ChatFormatting.DARK_GRAY));
+                        serverStatus.favicon().ifPresent(favicon -> {
+                            if (!Arrays.equals(favicon.iconBytes(), server.getIconBytes())) {
+                                server.setIconBytes(favicon.iconBytes());
                                 runnable.run();
                             }
-
-                            this.pingStart = Util.getMillis();
-                            connection.send(new ServerboundPingRequestPacket(this.pingStart));
-                            this.success = true;
-                        }
-                    }
-
-                    @Override
-                    public void handlePongResponse(ClientboundPongResponsePacket packet) {
-                        long l = this.pingStart;
-                        long m = Util.getMillis();
-                        server.ping = m - l;
-                        connection.disconnect(Component.translatable("multiplayer.status.finished"));
-                    }
-
-                    @Override
-                    public void onDisconnect(Component reason) {
-                        if (!this.success) {
-                            ServerStatusPinger.this.onPingFailed(reason, server);
-                            ServerStatusPinger.this.pingLegacyServer(inetSocketAddress, server);
-                        }
-                    }
-
-                    @Override
-                    public Connection getConnection() {
-                        return connection;
+                        });
+                        this.pingStart = Util.getMillis();
+                        connection.send(new ServerboundPingRequestPacket(this.pingStart));
+                        this.success = true;
                     }
                 }
-            );
+
+                @Override
+                public void handlePongResponse(ClientboundPongResponsePacket packet) {
+                    long l = this.pingStart;
+                    long m = Util.getMillis();
+                    server.ping = m - l;
+                    connection.disconnect(Component.translatable("multiplayer.status.finished"));
+                }
+
+                @Override
+                public void onDisconnect(Component reason) {
+                    if (!this.success) {
+                        ServerStatusPinger.this.onPingFailed(reason, server);
+                        ServerStatusPinger.this.pingLegacyServer(inetSocketAddress, server);
+                    }
+                }
+
+                @Override
+                public boolean isAcceptingMessages() {
+                    return connection.isConnected();
+                }
+            });
 
             try {
                 connection.send(new ClientIntentionPacket(serverAddress.getHost(), serverAddress.getPort(), ConnectionProtocol.STATUS));
@@ -236,6 +215,7 @@ public class ServerStatusPinger {
                                 serverData.version = Component.literal(string2);
                                 serverData.motd = Component.literal(string3);
                                 serverData.status = ServerStatusPinger.formatPlayerCount(j, k);
+                                serverData.players = new ServerStatus.Players(k, j, List.of());
                             }
                         }
 

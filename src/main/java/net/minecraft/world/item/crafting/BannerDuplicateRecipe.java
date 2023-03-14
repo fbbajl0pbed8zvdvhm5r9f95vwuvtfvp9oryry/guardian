@@ -1,6 +1,7 @@
 package net.minecraft.world.item.crafting;
 
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.BannerItem;
@@ -59,12 +60,9 @@ public class BannerDuplicateRecipe extends CustomRecipe {
         return itemStack != null && itemStack2 != null;
     }
 
-    /**
-     * Returns an Item that is the result of this recipe
-     */
-    public ItemStack assemble(CraftingContainer inv) {
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack itemStack = inv.getItem(i);
+    public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack itemStack = container.getItem(i);
             if (!itemStack.isEmpty()) {
                 int j = BannerBlockEntity.getPatternCount(itemStack);
                 if (j > 0 && j <= 6) {

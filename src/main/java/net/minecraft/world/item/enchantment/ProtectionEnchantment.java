@@ -1,5 +1,6 @@
 package net.minecraft.world.item.enchantment;
 
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -42,18 +43,18 @@ public class ProtectionEnchantment extends Enchantment {
      */
     @Override
     public int getDamageProtection(int level, DamageSource source) {
-        if (source.isBypassInvul()) {
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return 0;
         } else if (this.type == ProtectionEnchantment.Type.ALL) {
             return level;
-        } else if (this.type == ProtectionEnchantment.Type.FIRE && source.isFire()) {
+        } else if (this.type == ProtectionEnchantment.Type.FIRE && source.is(DamageTypeTags.IS_FIRE)) {
             return level * 2;
-        } else if (this.type == ProtectionEnchantment.Type.FALL && source.isFall()) {
+        } else if (this.type == ProtectionEnchantment.Type.FALL && source.is(DamageTypeTags.IS_FALL)) {
             return level * 3;
-        } else if (this.type == ProtectionEnchantment.Type.EXPLOSION && source.isExplosion()) {
+        } else if (this.type == ProtectionEnchantment.Type.EXPLOSION && source.is(DamageTypeTags.IS_EXPLOSION)) {
             return level * 2;
         } else {
-            return this.type == ProtectionEnchantment.Type.PROJECTILE && source.isProjectile() ? level * 2 : 0;
+            return this.type == ProtectionEnchantment.Type.PROJECTILE && source.is(DamageTypeTags.IS_PROJECTILE) ? level * 2 : 0;
         }
     }
 
@@ -88,7 +89,7 @@ public class ProtectionEnchantment extends Enchantment {
     public static double getExplosionKnockbackAfterDampener(LivingEntity livingEntity, double damage) {
         int i = EnchantmentHelper.getEnchantmentLevel(Enchantments.BLAST_PROTECTION, livingEntity);
         if (i > 0) {
-            damage -= Mth.floor(damage * (i * 0.15F));
+            damage *= Mth.clamp(1.0 - i * 0.15, 0.0, 1.0);
         }
 
         return damage;

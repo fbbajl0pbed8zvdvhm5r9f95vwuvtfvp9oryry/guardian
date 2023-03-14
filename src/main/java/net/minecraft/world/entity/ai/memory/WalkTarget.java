@@ -23,7 +23,7 @@ public class WalkTarget {
      * Constructs a walk target using a vector that's directly converted to a BlockPos.
      */
     public WalkTarget(Vec3 vectorPos, float speedModifier, int closeEnoughDist) {
-        this(new BlockPosTracker(new BlockPos(vectorPos)), speedModifier, closeEnoughDist);
+        this(new BlockPosTracker(BlockPos.containing(vectorPos)), speedModifier, closeEnoughDist);
     }
 
     /**

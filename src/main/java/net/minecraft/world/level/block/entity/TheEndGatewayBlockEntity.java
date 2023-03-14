@@ -204,7 +204,7 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
         LevelChunk levelChunk = getChunk(level, vec3);
         BlockPos blockPos = findValidSpawnInChunk(levelChunk);
         if (blockPos == null) {
-            BlockPos blockPos2 = new BlockPos(vec3.x + 0.5, 75.0, vec3.z + 0.5);
+            BlockPos blockPos2 = BlockPos.containing(vec3.x + 0.5, 75.0, vec3.z + 0.5);
             LOGGER.debug("Failed to find a suitable block to teleport to, spawning an island on {}", blockPos2);
             level.registryAccess()
                 .registry(Registries.CONFIGURED_FEATURE)

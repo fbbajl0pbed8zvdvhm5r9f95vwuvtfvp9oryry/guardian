@@ -1,5 +1,6 @@
 package net.minecraft.world.inventory;
 
+import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -9,23 +10,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 
 public abstract class ItemCombinerMenu extends AbstractContainerMenu {
-    public static final int INPUT_SLOT = 0;
-    public static final int ADDITIONAL_SLOT = 1;
-    public static final int RESULT_SLOT = 2;
-    private static final int INV_SLOT_START = 3;
-    private static final int INV_SLOT_END = 30;
-    private static final int USE_ROW_SLOT_START = 30;
-    private static final int USE_ROW_SLOT_END = 39;
-    protected final ResultContainer resultSlots = new ResultContainer();
-    protected final Container inputSlots = new SimpleContainer(2) {
-        @Override
-        public void setChanged() {
-            super.setChanged();
-            ItemCombinerMenu.this.slotsChanged(this);
-        }
-    };
+    private static final int INVENTORY_SLOTS_PER_ROW = 9;
+    private static final int INVENTORY_SLOTS_PER_COLUMN = 3;
     protected final ContainerLevelAccess access;
     protected final Player player;
+    protected final Container inputSlots;
+    private final List<Integer> inputSlotIndexes;
+    protected final ResultContainer resultSlots = new ResultContainer();
+    private final int resultSlotIndex;
 
     protected abstract boolean mayPickup(Player player, boolean hasStack);
 
@@ -37,33 +29,56 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
         super(type, containerId);
         this.access = access;
         this.player = playerInventory.player;
-        this.addSlot(new Slot(this.inputSlots, 0, 27, 47));
-        this.addSlot(new Slot(this.inputSlots, 1, 76, 47));
-        this.addSlot(new Slot(this.resultSlots, 2, 134, 47) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {
-                return false;
-            }
+        ItemCombinerMenuSlotDefinition itemCombinerMenuSlotDefinition = this.createInputSlotDefinitions();
+        this.inputSlots = this.createContainer(itemCombinerMenuSlotDefinition.getNumOfInputSlots());
+        this.inputSlotIndexes = itemCombinerMenuSlotDefinition.getInputSlotIndexes();
+        this.resultSlotIndex = itemCombinerMenuSlotDefinition.getResultSlotIndex();
+        this.createInputSlots(itemCombinerMenuSlotDefinition);
+        this.createResultSlot(itemCombinerMenuSlotDefinition);
+        this.createInventorySlots(playerInventory);
+    }
 
-            @Override
-            public boolean mayPickup(Player player) {
-                return ItemCombinerMenu.this.mayPickup(player, this.hasItem());
-            }
+    private void createInputSlots(ItemCombinerMenuSlotDefinition slotDefinition) {
+        for (final ItemCombinerMenuSlotDefinition.SlotDefinition slotDefinition2 : slotDefinition.getSlots()) {
+            this.addSlot(new Slot(this.inputSlots, slotDefinition2.slotIndex(), slotDefinition2.x(), slotDefinition2.y()) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return slotDefinition2.mayPlace().test(stack);
+                }
+            });
+        }
+    }
 
-            @Override
-            public void onTake(Player player, ItemStack stack) {
-                ItemCombinerMenu.this.onTake(player, stack);
-            }
-        });
+    private void createResultSlot(ItemCombinerMenuSlotDefinition slotDefinition) {
+        this.addSlot(
+            new Slot(this.resultSlots, slotDefinition.getResultSlot().slotIndex(), slotDefinition.getResultSlot().x(), slotDefinition.getResultSlot().y()) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return false;
+                }
 
+                @Override
+                public boolean mayPickup(Player player) {
+                    return ItemCombinerMenu.this.mayPickup(player, this.hasItem());
+                }
+
+                @Override
+                public void onTake(Player player, ItemStack stack) {
+                    ItemCombinerMenu.this.onTake(player, stack);
+                }
+            }
+        );
+    }
+
+    private void createInventorySlots(Inventory inventory) {
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
-                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
+                this.addSlot(new Slot(inventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
             }
         }
 
         for (int k = 0; k < 9; k++) {
-            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
+            this.addSlot(new Slot(inventory, k, 8 + k * 18, 142));
         }
     }
 
@@ -71,6 +86,18 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
      * Called when the Anvil Input Slot changes, calculates the new result and puts it in the output slot.
      */
     public abstract void createResult();
+
+    protected abstract ItemCombinerMenuSlotDefinition createInputSlotDefinitions();
+
+    private SimpleContainer createContainer(int size) {
+        return new SimpleContainer(size) {
+            @Override
+            public void setChanged() {
+                super.setChanged();
+                ItemCombinerMenu.this.slotsChanged(this);
+            }
+        };
+    }
 
     /**
      * Callback for when the crafting matrix is changed.
@@ -106,10 +133,6 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
             );
     }
 
-    protected boolean shouldQuickMoveToAdditionalSlot(ItemStack stack) {
-        return false;
-    }
-
     /**
      * Handle when the stack in slot {@code index} is shift-clicked. Normally this moves the stack between the player inventory and the other inventory(s).
      */
@@ -120,25 +143,35 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
         if (slot != null && slot.hasItem()) {
             ItemStack itemStack2 = slot.getItem();
             itemStack = itemStack2.copy();
-            if (index == 2) {
-                if (!this.moveItemStackTo(itemStack2, 3, 39, true)) {
+            int i = this.getInventorySlotStart();
+            int j = this.getUseRowEnd();
+            if (index == this.getResultSlot()) {
+                if (!this.moveItemStackTo(itemStack2, i, j, true)) {
                     return ItemStack.EMPTY;
                 }
 
                 slot.onQuickCraft(itemStack2, itemStack);
-            } else if (index != 0 && index != 1) {
-                if (index >= 3 && index < 39) {
-                    int i = this.shouldQuickMoveToAdditionalSlot(itemStack) ? 1 : 0;
-                    if (!this.moveItemStackTo(itemStack2, i, 2, false)) {
-                        return ItemStack.EMPTY;
-                    }
+            } else if (this.inputSlotIndexes.contains(index)) {
+                if (!this.moveItemStackTo(itemStack2, i, j, false)) {
+                    return ItemStack.EMPTY;
                 }
-            } else if (!this.moveItemStackTo(itemStack2, 3, 39, false)) {
+            } else if (this.canMoveIntoInputSlots(itemStack2) && index >= this.getInventorySlotStart() && index < this.getUseRowEnd()) {
+                int k = this.getSlotToQuickMoveTo(itemStack);
+                if (!this.moveItemStackTo(itemStack2, k, this.getResultSlot(), false)) {
+                    return ItemStack.EMPTY;
+                }
+            } else if (index >= this.getInventorySlotStart() && index < this.getInventorySlotEnd()) {
+                if (!this.moveItemStackTo(itemStack2, this.getUseRowStart(), this.getUseRowEnd(), false)) {
+                    return ItemStack.EMPTY;
+                }
+            } else if (index >= this.getUseRowStart()
+                && index < this.getUseRowEnd()
+                && !this.moveItemStackTo(itemStack2, this.getInventorySlotStart(), this.getInventorySlotEnd(), false)) {
                 return ItemStack.EMPTY;
             }
 
             if (itemStack2.isEmpty()) {
-                slot.set(ItemStack.EMPTY);
+                slot.setByPlayer(ItemStack.EMPTY);
             } else {
                 slot.setChanged();
             }
@@ -151,6 +184,34 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
         }
 
         return itemStack;
+    }
+
+    protected boolean canMoveIntoInputSlots(ItemStack stack) {
+        return true;
+    }
+
+    public int getSlotToQuickMoveTo(ItemStack stack) {
+        return this.inputSlots.isEmpty() ? 0 : this.inputSlotIndexes.get(0);
+    }
+
+    public int getResultSlot() {
+        return this.resultSlotIndex;
+    }
+
+    private int getInventorySlotStart() {
+        return this.getResultSlot() + 1;
+    }
+
+    private int getInventorySlotEnd() {
+        return this.getInventorySlotStart() + 27;
+    }
+
+    private int getUseRowStart() {
+        return this.getInventorySlotEnd();
+    }
+
+    private int getUseRowEnd() {
+        return this.getUseRowStart() + 9;
     }
 }
 

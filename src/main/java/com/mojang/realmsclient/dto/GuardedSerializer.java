@@ -1,6 +1,7 @@
 package com.mojang.realmsclient.dto;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonElement;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,9 +14,13 @@ public class GuardedSerializer {
         return this.gson.toJson(reflectionBasedSerialization);
     }
 
+    public String toJson(JsonElement json) {
+        return this.gson.toJson(json);
+    }
+
     @Nullable
-    public <T extends ReflectionBasedSerialization> T fromJson(String string, Class<T> class_) {
-        return this.gson.fromJson(string, class_);
+    public <T extends ReflectionBasedSerialization> T fromJson(String json, Class<T> classOfT) {
+        return this.gson.fromJson(json, classOfT);
     }
 }
 

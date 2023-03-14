@@ -318,7 +318,7 @@ public class FishingHook extends Projectile {
                 double d = this.getX() + g * this.timeUntilHooked * 0.1F;
                 double e = Mth.floor(this.getY()) + 1.0F;
                 double j = this.getZ() + h * this.timeUntilHooked * 0.1F;
-                BlockState blockState = serverLevel.getBlockState(new BlockPos(d, e - 1.0, j));
+                BlockState blockState = serverLevel.getBlockState(BlockPos.containing(d, e - 1.0, j));
                 if (blockState.is(Blocks.WATER)) {
                     if (this.random.nextFloat() < 0.15F) {
                         serverLevel.sendParticles(ParticleTypes.BUBBLE, d, e - 0.1F, j, 1, g, 0.1, h, 0.0);
@@ -366,7 +366,7 @@ public class FishingHook extends Projectile {
                 double q = this.getX() + Mth.sin(o) * p * 0.1;
                 double r = Mth.floor(this.getY()) + 1.0F;
                 double s = this.getZ() + Mth.cos(o) * p * 0.1;
-                BlockState blockState2 = serverLevel.getBlockState(new BlockPos(q, r - 1.0, s));
+                BlockState blockState2 = serverLevel.getBlockState(BlockPos.containing(q, r - 1.0, s));
                 if (blockState2.is(Blocks.WATER)) {
                     serverLevel.sendParticles(ParticleTypes.SPLASH, q, r, s, 2 + this.random.nextInt(2), 0.1F, 0.0, 0.1F, 0.0);
                 }

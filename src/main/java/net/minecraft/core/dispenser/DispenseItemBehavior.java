@@ -3,6 +3,7 @@ package net.minecraft.core.dispenser;
 import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockSource;
@@ -217,20 +218,26 @@ public interface DispenseItemBehavior {
             DispenserBlock.registerBehavior(spawnEggItem, defaultDispenseItemBehavior);
         }
 
-        DispenserBlock.registerBehavior(Items.ARMOR_STAND, new DefaultDispenseItemBehavior() {
-            @Override
-            public ItemStack execute(BlockSource source, ItemStack stack) {
-                Direction direction = source.getBlockState().getValue(DispenserBlock.FACING);
-                BlockPos blockPos = source.getPos().relative(direction);
-                Level level = source.getLevel();
-                ArmorStand armorStand = new ArmorStand(level, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5);
-                EntityType.updateCustomEntityTag(level, null, armorStand, stack.getTag());
-                armorStand.setYRot(direction.toYRot());
-                level.addFreshEntity(armorStand);
-                stack.shrink(1);
-                return stack;
+        DispenserBlock.registerBehavior(
+            Items.ARMOR_STAND,
+            new DefaultDispenseItemBehavior() {
+                @Override
+                public ItemStack execute(BlockSource source, ItemStack stack) {
+                    Direction direction = source.getBlockState().getValue(DispenserBlock.FACING);
+                    BlockPos blockPos = source.getPos().relative(direction);
+                    ServerLevel serverLevel = source.getLevel();
+                    Consumer<ArmorStand> consumer = EntityType.appendDefaultStackConfig(
+                        armorStandx -> armorStandx.setYRot(direction.toYRot()), serverLevel, stack, null
+                    );
+                    ArmorStand armorStand = EntityType.ARMOR_STAND.spawn(serverLevel, stack.getTag(), consumer, blockPos, MobSpawnType.DISPENSER, false, false);
+                    if (armorStand != null) {
+                        stack.shrink(1);
+                    }
+
+                    return stack;
+                }
             }
-        });
+        );
         DispenserBlock.registerBehavior(
             Items.SADDLE,
             new OptionalDispenseItemBehavior() {
@@ -373,6 +380,7 @@ public interface DispenseItemBehavior {
         DispenserBlock.registerBehavior(Items.JUNGLE_BOAT, new BoatDispenseItemBehavior(Boat.Type.JUNGLE));
         DispenserBlock.registerBehavior(Items.DARK_OAK_BOAT, new BoatDispenseItemBehavior(Boat.Type.DARK_OAK));
         DispenserBlock.registerBehavior(Items.ACACIA_BOAT, new BoatDispenseItemBehavior(Boat.Type.ACACIA));
+        DispenserBlock.registerBehavior(Items.CHERRY_BOAT, new BoatDispenseItemBehavior(Boat.Type.CHERRY));
         DispenserBlock.registerBehavior(Items.MANGROVE_BOAT, new BoatDispenseItemBehavior(Boat.Type.MANGROVE));
         DispenserBlock.registerBehavior(Items.BAMBOO_RAFT, new BoatDispenseItemBehavior(Boat.Type.BAMBOO));
         DispenserBlock.registerBehavior(Items.OAK_CHEST_BOAT, new BoatDispenseItemBehavior(Boat.Type.OAK, true));
@@ -381,6 +389,7 @@ public interface DispenseItemBehavior {
         DispenserBlock.registerBehavior(Items.JUNGLE_CHEST_BOAT, new BoatDispenseItemBehavior(Boat.Type.JUNGLE, true));
         DispenserBlock.registerBehavior(Items.DARK_OAK_CHEST_BOAT, new BoatDispenseItemBehavior(Boat.Type.DARK_OAK, true));
         DispenserBlock.registerBehavior(Items.ACACIA_CHEST_BOAT, new BoatDispenseItemBehavior(Boat.Type.ACACIA, true));
+        DispenserBlock.registerBehavior(Items.CHERRY_CHEST_BOAT, new BoatDispenseItemBehavior(Boat.Type.CHERRY, true));
         DispenserBlock.registerBehavior(Items.MANGROVE_CHEST_BOAT, new BoatDispenseItemBehavior(Boat.Type.MANGROVE, true));
         DispenserBlock.registerBehavior(Items.BAMBOO_CHEST_RAFT, new BoatDispenseItemBehavior(Boat.Type.BAMBOO, true));
         DispenseItemBehavior dispenseItemBehavior = new DefaultDispenseItemBehavior() {
@@ -619,7 +628,7 @@ public interface DispenseItemBehavior {
                 this.setSuccess(true);
                 if (blockState.is(Blocks.RESPAWN_ANCHOR)) {
                     if (blockState.getValue(RespawnAnchorBlock.CHARGE) != 4) {
-                        RespawnAnchorBlock.charge(level, blockPos, blockState);
+                        RespawnAnchorBlock.charge(null, level, blockPos, blockState);
                         stack.shrink(1);
                     } else {
                         this.setSuccess(false);

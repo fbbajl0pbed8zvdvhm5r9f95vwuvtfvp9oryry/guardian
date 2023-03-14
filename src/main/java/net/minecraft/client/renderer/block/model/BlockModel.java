@@ -43,6 +43,7 @@ import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.world.item.ItemDisplayContext;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -61,10 +62,12 @@ public class BlockModel implements UnbakedModel {
         .create();
     private static final char REFERENCE_CHAR = '#';
     public static final String PARTICLE_TEXTURE_REFERENCE = "particle";
+    private static final boolean DEFAULT_AMBIENT_OCCLUSION = true;
     private final List<BlockElement> elements;
     @Nullable
     private final BlockModel.GuiLight guiLight;
-    private final boolean hasAmbientOcclusion;
+    @Nullable
+    private final Boolean hasAmbientOcclusion;
     private final ItemTransforms transforms;
     private final List<ItemOverride> overrides;
     public String name = "";
@@ -87,7 +90,7 @@ public class BlockModel implements UnbakedModel {
         @Nullable ResourceLocation parentLocation,
         List<BlockElement> elements,
         Map<String, Either<Material, String>> textureMap,
-        boolean hasAmbientOcclusion,
+        @Nullable Boolean hasAmbientOcclusion,
         @Nullable BlockModel.GuiLight guiLight,
         ItemTransforms transforms,
         List<ItemOverride> overrides
@@ -106,7 +109,11 @@ public class BlockModel implements UnbakedModel {
     }
 
     public boolean hasAmbientOcclusion() {
-        return this.parent != null ? this.parent.hasAmbientOcclusion() : this.hasAmbientOcclusion;
+        if (this.hasAmbientOcclusion != null) {
+            return this.hasAmbientOcclusion;
+        } else {
+            return this.parent != null ? this.parent.hasAmbientOcclusion() : true;
+        }
     }
 
     public BlockModel.GuiLight getGuiLight() {
@@ -277,19 +284,21 @@ public class BlockModel implements UnbakedModel {
     }
 
     public ItemTransforms getTransforms() {
-        ItemTransform itemTransform = this.getTransform(ItemTransforms.TransformType.THIRD_PERSON_LEFT_HAND);
-        ItemTransform itemTransform2 = this.getTransform(ItemTransforms.TransformType.THIRD_PERSON_RIGHT_HAND);
-        ItemTransform itemTransform3 = this.getTransform(ItemTransforms.TransformType.FIRST_PERSON_LEFT_HAND);
-        ItemTransform itemTransform4 = this.getTransform(ItemTransforms.TransformType.FIRST_PERSON_RIGHT_HAND);
-        ItemTransform itemTransform5 = this.getTransform(ItemTransforms.TransformType.HEAD);
-        ItemTransform itemTransform6 = this.getTransform(ItemTransforms.TransformType.GUI);
-        ItemTransform itemTransform7 = this.getTransform(ItemTransforms.TransformType.GROUND);
-        ItemTransform itemTransform8 = this.getTransform(ItemTransforms.TransformType.FIXED);
+        ItemTransform itemTransform = this.getTransform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND);
+        ItemTransform itemTransform2 = this.getTransform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND);
+        ItemTransform itemTransform3 = this.getTransform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND);
+        ItemTransform itemTransform4 = this.getTransform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND);
+        ItemTransform itemTransform5 = this.getTransform(ItemDisplayContext.HEAD);
+        ItemTransform itemTransform6 = this.getTransform(ItemDisplayContext.GUI);
+        ItemTransform itemTransform7 = this.getTransform(ItemDisplayContext.GROUND);
+        ItemTransform itemTransform8 = this.getTransform(ItemDisplayContext.FIXED);
         return new ItemTransforms(itemTransform, itemTransform2, itemTransform3, itemTransform4, itemTransform5, itemTransform6, itemTransform7, itemTransform8);
     }
 
-    private ItemTransform getTransform(ItemTransforms.TransformType type) {
-        return this.parent != null && !this.transforms.hasTransform(type) ? this.parent.getTransform(type) : this.transforms.getTransform(type);
+    private ItemTransform getTransform(ItemDisplayContext displayContext) {
+        return this.parent != null && !this.transforms.hasTransform(displayContext)
+            ? this.parent.getTransform(displayContext)
+            : this.transforms.getTransform(displayContext);
     }
 
     @Override
@@ -299,14 +308,12 @@ public class BlockModel implements UnbakedModel {
 
     @Environment(EnvType.CLIENT)
     public static class Deserializer implements JsonDeserializer<BlockModel> {
-        private static final boolean DEFAULT_AMBIENT_OCCLUSION = true;
-
         public BlockModel deserialize(JsonElement json, Type type, JsonDeserializationContext context) throws JsonParseException {
             JsonObject jsonObject = json.getAsJsonObject();
             List<BlockElement> list = this.getElements(context, jsonObject);
             String string = this.getParentName(jsonObject);
             Map<String, Either<Material, String>> map = this.getTextureMap(jsonObject);
-            boolean bl = this.getAmbientOcclusion(jsonObject);
+            Boolean boolean_ = this.getAmbientOcclusion(jsonObject);
             ItemTransforms itemTransforms = ItemTransforms.NO_TRANSFORMS;
             if (jsonObject.has("display")) {
                 JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "display");
@@ -320,7 +327,7 @@ public class BlockModel implements UnbakedModel {
             }
 
             ResourceLocation resourceLocation = string.isEmpty() ? null : new ResourceLocation(string);
-            return new BlockModel(resourceLocation, list, map, bl, guiLight, itemTransforms, list2);
+            return new BlockModel(resourceLocation, list, map, boolean_, guiLight, itemTransforms, list2);
         }
 
         protected List<ItemOverride> getOverrides(JsonDeserializationContext context, JsonObject json) {
@@ -365,8 +372,9 @@ public class BlockModel implements UnbakedModel {
             return GsonHelper.getAsString(json, "parent", "");
         }
 
-        protected boolean getAmbientOcclusion(JsonObject json) {
-            return GsonHelper.getAsBoolean(json, "ambientocclusion", true);
+        @Nullable
+        protected Boolean getAmbientOcclusion(JsonObject json) {
+            return json.has("ambientocclusion") ? GsonHelper.getAsBoolean(json, "ambientocclusion") : null;
         }
 
         protected List<BlockElement> getElements(JsonDeserializationContext context, JsonObject json) {

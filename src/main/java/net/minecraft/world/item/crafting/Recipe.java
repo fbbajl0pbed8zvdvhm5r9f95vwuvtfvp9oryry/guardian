@@ -1,6 +1,7 @@
 package net.minecraft.world.item.crafting;
 
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
@@ -14,20 +15,14 @@ public interface Recipe<C extends Container> {
      */
     boolean matches(C container, Level level);
 
-    /**
-     * Returns an Item that is the result of this recipe
-     */
-    ItemStack assemble(C container);
+    ItemStack assemble(C container, RegistryAccess registryAccess);
 
     /**
      * Used to determine if this recipe can fit in a grid of the given width/height
      */
     boolean canCraftInDimensions(int width, int height);
 
-    /**
-     * Get the result of this recipe, usually for display purposes (e.g. recipe book). If your recipe has more than one possible result (e.g. it's dynamic and depends on its inputs), then return an empty stack.
-     */
-    ItemStack getResultItem();
+    ItemStack getResultItem(RegistryAccess registryAccess);
 
     default NonNullList<ItemStack> getRemainingItems(C container) {
         NonNullList<ItemStack> nonNullList = NonNullList.withSize(container.getContainerSize(), ItemStack.EMPTY);
@@ -51,6 +46,10 @@ public interface Recipe<C extends Container> {
      */
     default boolean isSpecial() {
         return false;
+    }
+
+    default boolean showNotification() {
+        return true;
     }
 
     /**

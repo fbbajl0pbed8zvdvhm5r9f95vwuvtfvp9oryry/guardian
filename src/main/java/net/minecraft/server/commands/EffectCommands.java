@@ -109,6 +109,45 @@ public class EffectCommands {
                                                         )
                                                 )
                                         )
+                                        .then(
+                                            Commands.literal("infinite")
+                                                .executes(
+                                                    commandContext -> giveEffect(
+                                                        commandContext.getSource(),
+                                                        EntityArgument.getEntities(commandContext, "targets"),
+                                                        ResourceArgument.getMobEffect(commandContext, "effect"),
+                                                        -1,
+                                                        0,
+                                                        true
+                                                    )
+                                                )
+                                                .then(
+                                                    Commands.argument("amplifier", IntegerArgumentType.integer(0, 255))
+                                                        .executes(
+                                                            commandContext -> giveEffect(
+                                                                commandContext.getSource(),
+                                                                EntityArgument.getEntities(commandContext, "targets"),
+                                                                ResourceArgument.getMobEffect(commandContext, "effect"),
+                                                                -1,
+                                                                IntegerArgumentType.getInteger(commandContext, "amplifier"),
+                                                                true
+                                                            )
+                                                        )
+                                                        .then(
+                                                            Commands.argument("hideParticles", BoolArgumentType.bool())
+                                                                .executes(
+                                                                    commandContext -> giveEffect(
+                                                                        commandContext.getSource(),
+                                                                        EntityArgument.getEntities(commandContext, "targets"),
+                                                                        ResourceArgument.getMobEffect(commandContext, "effect"),
+                                                                        -1,
+                                                                        IntegerArgumentType.getInteger(commandContext, "amplifier"),
+                                                                        !BoolArgumentType.getBool(commandContext, "hideParticles")
+                                                                    )
+                                                                )
+                                                        )
+                                                )
+                                        )
                                 )
                         )
                 )
@@ -129,6 +168,8 @@ public class EffectCommands {
         if (seconds != null) {
             if (mobEffect.isInstantenous()) {
                 j = seconds;
+            } else if (seconds == -1) {
+                j = -1;
             } else {
                 j = seconds * 20;
             }

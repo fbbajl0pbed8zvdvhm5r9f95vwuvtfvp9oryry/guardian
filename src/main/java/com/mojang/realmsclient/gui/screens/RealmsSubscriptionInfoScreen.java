@@ -16,11 +16,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.realms.RealmsScreen;
+import net.minecraft.util.CommonLinks;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -37,6 +39,7 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
     private static final Component DAY_SUFFIX = Component.translatable("mco.configure.world.subscription.day");
     private static final Component DAYS_SUFFIX = Component.translatable("mco.configure.world.subscription.days");
     private static final Component UNKNOWN = Component.translatable("mco.configure.world.subscription.unknown");
+    private static final Component RECURRING_INFO = Component.translatable("mco.configure.world.subscription.recurring.info");
     private final Screen lastScreen;
     final RealmsServer serverData;
     final Screen mainScreen;
@@ -44,7 +47,6 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
     private Component startDate = UNKNOWN;
     @Nullable
     private Subscription.SubscriptionType type;
-    private static final String PURCHASE_LINK = "https://aka.ms/ExtendJavaRealms";
 
     public RealmsSubscriptionInfoScreen(Screen lastScreen, RealmsServer serverData, Screen mainScreen) {
         super(GameNarrator.NO_TITLE);
@@ -56,21 +58,11 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
     @Override
     public void init() {
         this.getSubscription(this.serverData.id);
-        this.addRenderableWidget(
-            Button.builder(
-                    Component.translatable("mco.configure.world.subscription.extend"),
-                    button -> {
-                        String string = "https://aka.ms/ExtendJavaRealms?subscriptionId="
-                            + this.serverData.remoteSubscriptionId
-                            + "&profileId="
-                            + this.minecraft.getUser().getUuid();
-                        this.minecraft.keyboardHandler.setClipboard(string);
-                        Util.getPlatform().openUri(string);
-                    }
-                )
-                .bounds(this.width / 2 - 100, row(6), 200, 20)
-                .build()
-        );
+        this.addRenderableWidget(Button.builder(Component.translatable("mco.configure.world.subscription.extend"), button -> {
+            String string = CommonLinks.extendRealms(this.serverData.remoteSubscriptionId, this.minecraft.getUser().getUuid());
+            this.minecraft.keyboardHandler.setClipboard(string);
+            Util.getPlatform().openUri(string);
+        }).bounds(this.width / 2 - 100, row(6), 200, 20).build());
         this.addRenderableWidget(
             Button.builder(CommonComponents.GUI_BACK, button -> this.minecraft.setScreen(this.lastScreen))
                 .bounds(this.width / 2 - 100, row(12), 200, 20)
@@ -92,6 +84,8 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
                     .bounds(this.width / 2 - 100, row(10), 200, 20)
                     .build()
             );
+        } else {
+            this.addRenderableWidget(new MultiLineTextWidget(this.width / 2 - 100, row(8), RECURRING_INFO, this.font).setColor(10526880).setMaxWidth(200));
         }
     }
 
@@ -182,7 +176,7 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
         int j = daysLeft % 30;
         MutableComponent mutableComponent = Component.empty();
         if (i > 0) {
-            mutableComponent.append(Integer.toString(i)).append(" ");
+            mutableComponent.append(Integer.toString(i)).append(CommonComponents.SPACE);
             if (i == 1) {
                 mutableComponent.append(MONTH_SUFFIX);
             } else {
@@ -195,7 +189,7 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
                 mutableComponent.append(", ");
             }
 
-            mutableComponent.append(Integer.toString(j)).append(" ");
+            mutableComponent.append(Integer.toString(j)).append(CommonComponents.SPACE);
             if (j == 1) {
                 mutableComponent.append(DAY_SUFFIX);
             } else {

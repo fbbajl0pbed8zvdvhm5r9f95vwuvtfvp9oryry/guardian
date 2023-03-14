@@ -151,11 +151,6 @@ public class CreateFlatWorldScreen extends Screen {
         }
 
         @Override
-        protected boolean isFocused() {
-            return CreateFlatWorldScreen.this.getFocused() == this;
-        }
-
-        @Override
         protected int getScrollbarPosition() {
             return this.width - 70;
         }
@@ -235,14 +230,13 @@ public class CreateFlatWorldScreen extends Screen {
             private void blitSlot(PoseStack poseStack, int x, int y, ItemStack stack) {
                 this.blitSlotBg(poseStack, x + 1, y + 1);
                 if (!stack.isEmpty()) {
-                    CreateFlatWorldScreen.this.itemRenderer.renderGuiItem(stack, x + 2, y + 2);
+                    CreateFlatWorldScreen.this.itemRenderer.renderGuiItem(poseStack, stack, x + 2, y + 2);
                 }
             }
 
             private void blitSlotBg(PoseStack poseStack, int x, int y) {
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
                 RenderSystem.setShaderTexture(0, GuiComponent.STATS_ICON_LOCATION);
-                GuiComponent.blit(poseStack, x, y, CreateFlatWorldScreen.this.getBlitOffset(), 0.0F, 0.0F, 18, 18, 128, 128);
+                GuiComponent.blit(poseStack, x, y, 0, 0.0F, 0.0F, 18, 18, 128, 128);
             }
         }
     }

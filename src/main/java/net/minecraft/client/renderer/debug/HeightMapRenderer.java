@@ -1,18 +1,14 @@
 package net.minecraft.client.renderer.debug;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
@@ -32,16 +28,10 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
         LevelAccessor levelAccessor = this.minecraft.level;
-        RenderSystem.disableBlend();
-        RenderSystem.disableTexture();
-        RenderSystem.enableDepthTest();
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        BlockPos blockPos = new BlockPos(camX, 0.0, camZ);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder bufferBuilder = tesselator.getBuilder();
-        bufferBuilder.begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_COLOR);
+        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.debugFilledBox());
+        BlockPos blockPos = BlockPos.containing(camX, 0.0, camZ);
 
         for (int i = -2; i <= 2; i++) {
             for (int j = -2; j <= 2; j++) {
@@ -58,7 +48,8 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
                             int n = SectionPos.sectionToBlockCoord(chunkPos.z, l);
                             float f = (float)(levelAccessor.getHeight(types, m, n) + types.ordinal() * 0.09375F - camY);
                             LevelRenderer.addChainedFilledBoxVertices(
-                                bufferBuilder,
+                                poseStack,
+                                vertexConsumer,
                                 m + 0.25F - camX,
                                 f,
                                 n + 0.25F - camZ,
@@ -75,28 +66,17 @@ public class HeightMapRenderer implements DebugRenderer.SimpleDebugRenderer {
                 }
             }
         }
-
-        tesselator.end();
-        RenderSystem.enableTexture();
     }
 
     private Vector3f getColor(Heightmap.Types types) {
-        switch (types) {
-            case WORLD_SURFACE_WG:
-                return new Vector3f(1.0F, 1.0F, 0.0F);
-            case OCEAN_FLOOR_WG:
-                return new Vector3f(1.0F, 0.0F, 1.0F);
-            case WORLD_SURFACE:
-                return new Vector3f(0.0F, 0.7F, 0.0F);
-            case OCEAN_FLOOR:
-                return new Vector3f(0.0F, 0.0F, 0.5F);
-            case MOTION_BLOCKING:
-                return new Vector3f(0.0F, 0.3F, 0.3F);
-            case MOTION_BLOCKING_NO_LEAVES:
-                return new Vector3f(0.0F, 0.5F, 0.5F);
-            default:
-                return new Vector3f(0.0F, 0.0F, 0.0F);
-        }
+        return switch (types) {
+            case WORLD_SURFACE_WG -> new Vector3f(1.0F, 1.0F, 0.0F);
+            case OCEAN_FLOOR_WG -> new Vector3f(1.0F, 0.0F, 1.0F);
+            case WORLD_SURFACE -> new Vector3f(0.0F, 0.7F, 0.0F);
+            case OCEAN_FLOOR -> new Vector3f(0.0F, 0.0F, 0.5F);
+            case MOTION_BLOCKING -> new Vector3f(0.0F, 0.3F, 0.3F);
+            case MOTION_BLOCKING_NO_LEAVES -> new Vector3f(0.0F, 0.5F, 0.5F);
+        };
     }
 }
 

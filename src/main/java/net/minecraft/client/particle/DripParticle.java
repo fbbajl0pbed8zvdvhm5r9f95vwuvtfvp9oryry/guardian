@@ -11,7 +11,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
@@ -56,10 +55,12 @@ public class DripParticle extends TextureSheetParticle {
                 this.xd *= 0.98F;
                 this.yd *= 0.98F;
                 this.zd *= 0.98F;
-                BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
-                FluidState fluidState = this.level.getFluidState(blockPos);
-                if (fluidState.getType() == this.type && this.y < blockPos.getY() + fluidState.getHeight(this.level, blockPos)) {
-                    this.remove();
+                if (this.type != Fluids.EMPTY) {
+                    BlockPos blockPos = BlockPos.containing(this.x, this.y, this.z);
+                    FluidState fluidState = this.level.getFluidState(blockPos);
+                    if (fluidState.getType() == this.type && this.y < blockPos.getY() + fluidState.getHeight(this.level, blockPos)) {
+                        this.remove();
+                    }
                 }
             }
         }
@@ -72,6 +73,180 @@ public class DripParticle extends TextureSheetParticle {
     }
 
     protected void postMoveUpdate() {
+    }
+
+    public static TextureSheetParticle createWaterHangParticle(
+        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        DripParticle dripParticle = new DripParticle.DripHangParticle(level, x, y, z, Fluids.WATER, ParticleTypes.FALLING_WATER);
+        dripParticle.setColor(0.2F, 0.3F, 1.0F);
+        return dripParticle;
+    }
+
+    public static TextureSheetParticle createWaterFallParticle(
+        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        DripParticle dripParticle = new DripParticle.FallAndLandParticle(level, x, y, z, Fluids.WATER, ParticleTypes.SPLASH);
+        dripParticle.setColor(0.2F, 0.3F, 1.0F);
+        return dripParticle;
+    }
+
+    public static TextureSheetParticle createLavaHangParticle(
+        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        return new DripParticle.CoolingDripHangParticle(level, x, y, z, Fluids.LAVA, ParticleTypes.FALLING_LAVA);
+    }
+
+    public static TextureSheetParticle createLavaFallParticle(
+        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        DripParticle dripParticle = new DripParticle.FallAndLandParticle(level, x, y, z, Fluids.LAVA, ParticleTypes.LANDING_LAVA);
+        dripParticle.setColor(1.0F, 0.2857143F, 0.083333336F);
+        return dripParticle;
+    }
+
+    public static TextureSheetParticle createLavaLandParticle(
+        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        DripParticle dripParticle = new DripParticle.DripLandParticle(level, x, y, z, Fluids.LAVA);
+        dripParticle.setColor(1.0F, 0.2857143F, 0.083333336F);
+        return dripParticle;
+    }
+
+    private static DripParticle setCherryColor(DripParticle particle) {
+        particle.setColor(0.937F, 0.655F, 0.804F);
+        return particle;
+    }
+
+    public static TextureSheetParticle createCherryLeavesHangParticle(
+        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        return setCherryColor(new DripParticle.DripHangParticle(level, x, y, z, Fluids.EMPTY, ParticleTypes.FALLING_CHERRY_LEAVES));
+    }
+
+    public static TextureSheetParticle createCherryLeavesFallParticle(
+        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        DripParticle.FallAndLandParticle fallAndLandParticle = new DripParticle.FallAndLandParticle(
+            level, x, y, z, Fluids.EMPTY, ParticleTypes.LANDING_CHERRY_LEAVES
+        );
+        fallAndLandParticle.gravity = 0.005F;
+        return setCherryColor(fallAndLandParticle);
+    }
+
+    public static TextureSheetParticle createCherryLeavesLandParticle(
+        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        return setCherryColor(new DripParticle.DripLandParticle(level, x, y, z, Fluids.EMPTY));
+    }
+
+    public static TextureSheetParticle createHoneyHangParticle(
+        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        DripParticle.DripHangParticle dripHangParticle = new DripParticle.DripHangParticle(level, x, y, z, Fluids.EMPTY, ParticleTypes.FALLING_HONEY);
+        dripHangParticle.gravity *= 0.01F;
+        dripHangParticle.lifetime = 100;
+        dripHangParticle.setColor(0.622F, 0.508F, 0.082F);
+        return dripHangParticle;
+    }
+
+    public static TextureSheetParticle createHoneyFallParticle(
+        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        DripParticle dripParticle = new DripParticle.HoneyFallAndLandParticle(level, x, y, z, Fluids.EMPTY, ParticleTypes.LANDING_HONEY);
+        dripParticle.gravity = 0.01F;
+        dripParticle.setColor(0.582F, 0.448F, 0.082F);
+        return dripParticle;
+    }
+
+    public static TextureSheetParticle createHoneyLandParticle(
+        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        DripParticle dripParticle = new DripParticle.DripLandParticle(level, x, y, z, Fluids.EMPTY);
+        dripParticle.lifetime = (int)(128.0 / (Math.random() * 0.8 + 0.2));
+        dripParticle.setColor(0.522F, 0.408F, 0.082F);
+        return dripParticle;
+    }
+
+    public static TextureSheetParticle createDripstoneWaterHangParticle(
+        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        DripParticle dripParticle = new DripParticle.DripHangParticle(level, x, y, z, Fluids.WATER, ParticleTypes.FALLING_DRIPSTONE_WATER);
+        dripParticle.setColor(0.2F, 0.3F, 1.0F);
+        return dripParticle;
+    }
+
+    public static TextureSheetParticle createDripstoneWaterFallParticle(
+        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        DripParticle dripParticle = new DripParticle.DripstoneFallAndLandParticle(level, x, y, z, Fluids.WATER, ParticleTypes.SPLASH);
+        dripParticle.setColor(0.2F, 0.3F, 1.0F);
+        return dripParticle;
+    }
+
+    public static TextureSheetParticle createDripstoneLavaHangParticle(
+        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        return new DripParticle.CoolingDripHangParticle(level, x, y, z, Fluids.LAVA, ParticleTypes.FALLING_DRIPSTONE_LAVA);
+    }
+
+    public static TextureSheetParticle createDripstoneLavaFallParticle(
+        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        DripParticle dripParticle = new DripParticle.DripstoneFallAndLandParticle(level, x, y, z, Fluids.LAVA, ParticleTypes.LANDING_LAVA);
+        dripParticle.setColor(1.0F, 0.2857143F, 0.083333336F);
+        return dripParticle;
+    }
+
+    public static TextureSheetParticle createNectarFallParticle(
+        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        DripParticle dripParticle = new DripParticle.FallingParticle(level, x, y, z, Fluids.EMPTY);
+        dripParticle.lifetime = (int)(16.0 / (Math.random() * 0.8 + 0.2));
+        dripParticle.gravity = 0.007F;
+        dripParticle.setColor(0.92F, 0.782F, 0.72F);
+        return dripParticle;
+    }
+
+    public static TextureSheetParticle createSporeBlossomFallParticle(
+        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        int i = (int)(64.0F / Mth.randomBetween(level.getRandom(), 0.1F, 0.9F));
+        DripParticle dripParticle = new DripParticle.FallingParticle(level, x, y, z, Fluids.EMPTY, i);
+        dripParticle.gravity = 0.005F;
+        dripParticle.setColor(0.32F, 0.5F, 0.22F);
+        return dripParticle;
+    }
+
+    public static TextureSheetParticle createObsidianTearHangParticle(
+        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        DripParticle.DripHangParticle dripHangParticle = new DripParticle.DripHangParticle(level, x, y, z, Fluids.EMPTY, ParticleTypes.FALLING_OBSIDIAN_TEAR);
+        dripHangParticle.isGlowing = true;
+        dripHangParticle.gravity *= 0.01F;
+        dripHangParticle.lifetime = 100;
+        dripHangParticle.setColor(0.51171875F, 0.03125F, 0.890625F);
+        return dripHangParticle;
+    }
+
+    public static TextureSheetParticle createObsidianTearFallParticle(
+        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        DripParticle dripParticle = new DripParticle.FallAndLandParticle(level, x, y, z, Fluids.EMPTY, ParticleTypes.LANDING_OBSIDIAN_TEAR);
+        dripParticle.isGlowing = true;
+        dripParticle.gravity = 0.01F;
+        dripParticle.setColor(0.51171875F, 0.03125F, 0.890625F);
+        return dripParticle;
+    }
+
+    public static TextureSheetParticle createObsidianTearLandParticle(
+        SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
+    ) {
+        DripParticle dripParticle = new DripParticle.DripLandParticle(level, x, y, z, Fluids.EMPTY);
+        dripParticle.isGlowing = true;
+        dripParticle.lifetime = (int)(28.0 / (Math.random() * 0.8 + 0.2));
+        dripParticle.setColor(0.51171875F, 0.03125F, 0.890625F);
+        return dripParticle;
     }
 
     @Environment(EnvType.CLIENT)
@@ -143,69 +318,6 @@ public class DripParticle extends TextureSheetParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class DripstoneLavaFallProvider implements ParticleProvider<SimpleParticleType> {
-        protected final SpriteSet sprite;
-
-        public DripstoneLavaFallProvider(SpriteSet sprites) {
-            this.sprite = sprites;
-        }
-
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            DripParticle dripParticle = new DripParticle.DripstoneFallAndLandParticle(level, x, y, z, Fluids.LAVA, ParticleTypes.LANDING_LAVA);
-            dripParticle.setColor(1.0F, 0.2857143F, 0.083333336F);
-            dripParticle.pickSprite(this.sprite);
-            return dripParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class DripstoneLavaHangProvider implements ParticleProvider<SimpleParticleType> {
-        protected final SpriteSet sprite;
-
-        public DripstoneLavaHangProvider(SpriteSet sprites) {
-            this.sprite = sprites;
-        }
-
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            DripParticle dripParticle = new DripParticle.CoolingDripHangParticle(level, x, y, z, Fluids.LAVA, ParticleTypes.FALLING_DRIPSTONE_LAVA);
-            dripParticle.pickSprite(this.sprite);
-            return dripParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class DripstoneWaterFallProvider implements ParticleProvider<SimpleParticleType> {
-        protected final SpriteSet sprite;
-
-        public DripstoneWaterFallProvider(SpriteSet sprites) {
-            this.sprite = sprites;
-        }
-
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            DripParticle dripParticle = new DripParticle.DripstoneFallAndLandParticle(level, x, y, z, Fluids.WATER, ParticleTypes.SPLASH);
-            dripParticle.setColor(0.2F, 0.3F, 1.0F);
-            dripParticle.pickSprite(this.sprite);
-            return dripParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class DripstoneWaterHangProvider implements ParticleProvider<SimpleParticleType> {
-        protected final SpriteSet sprite;
-
-        public DripstoneWaterHangProvider(SpriteSet sprites) {
-            this.sprite = sprites;
-        }
-
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            DripParticle dripParticle = new DripParticle.DripHangParticle(level, x, y, z, Fluids.WATER, ParticleTypes.FALLING_DRIPSTONE_WATER);
-            dripParticle.setColor(0.2F, 0.3F, 1.0F);
-            dripParticle.pickSprite(this.sprite);
-            return dripParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
     static class FallAndLandParticle extends DripParticle.FallingParticle {
         protected final ParticleOptions landParticle;
 
@@ -256,234 +368,6 @@ public class DripParticle extends TextureSheetParticle {
                 float f = Mth.randomBetween(this.random, 0.3F, 1.0F);
                 this.level.playLocalSound(this.x, this.y, this.z, SoundEvents.BEEHIVE_DRIP, SoundSource.BLOCKS, f, 1.0F, false);
             }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class HoneyFallProvider implements ParticleProvider<SimpleParticleType> {
-        protected final SpriteSet sprite;
-
-        public HoneyFallProvider(SpriteSet sprites) {
-            this.sprite = sprites;
-        }
-
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            DripParticle dripParticle = new DripParticle.HoneyFallAndLandParticle(level, x, y, z, Fluids.EMPTY, ParticleTypes.LANDING_HONEY);
-            dripParticle.gravity = 0.01F;
-            dripParticle.setColor(0.582F, 0.448F, 0.082F);
-            dripParticle.pickSprite(this.sprite);
-            return dripParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class HoneyHangProvider implements ParticleProvider<SimpleParticleType> {
-        protected final SpriteSet sprite;
-
-        public HoneyHangProvider(SpriteSet sprites) {
-            this.sprite = sprites;
-        }
-
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            DripParticle.DripHangParticle dripHangParticle = new DripParticle.DripHangParticle(level, x, y, z, Fluids.EMPTY, ParticleTypes.FALLING_HONEY);
-            dripHangParticle.gravity *= 0.01F;
-            dripHangParticle.lifetime = 100;
-            dripHangParticle.setColor(0.622F, 0.508F, 0.082F);
-            dripHangParticle.pickSprite(this.sprite);
-            return dripHangParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class HoneyLandProvider implements ParticleProvider<SimpleParticleType> {
-        protected final SpriteSet sprite;
-
-        public HoneyLandProvider(SpriteSet sprites) {
-            this.sprite = sprites;
-        }
-
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            DripParticle dripParticle = new DripParticle.DripLandParticle(level, x, y, z, Fluids.EMPTY);
-            dripParticle.lifetime = (int)(128.0 / (Math.random() * 0.8 + 0.2));
-            dripParticle.setColor(0.522F, 0.408F, 0.082F);
-            dripParticle.pickSprite(this.sprite);
-            return dripParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class LavaFallProvider implements ParticleProvider<SimpleParticleType> {
-        protected final SpriteSet sprite;
-
-        public LavaFallProvider(SpriteSet sprites) {
-            this.sprite = sprites;
-        }
-
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            DripParticle dripParticle = new DripParticle.FallAndLandParticle(level, x, y, z, Fluids.LAVA, ParticleTypes.LANDING_LAVA);
-            dripParticle.setColor(1.0F, 0.2857143F, 0.083333336F);
-            dripParticle.pickSprite(this.sprite);
-            return dripParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class LavaHangProvider implements ParticleProvider<SimpleParticleType> {
-        protected final SpriteSet sprite;
-
-        public LavaHangProvider(SpriteSet sprites) {
-            this.sprite = sprites;
-        }
-
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            DripParticle.CoolingDripHangParticle coolingDripHangParticle = new DripParticle.CoolingDripHangParticle(
-                level, x, y, z, Fluids.LAVA, ParticleTypes.FALLING_LAVA
-            );
-            coolingDripHangParticle.pickSprite(this.sprite);
-            return coolingDripHangParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class LavaLandProvider implements ParticleProvider<SimpleParticleType> {
-        protected final SpriteSet sprite;
-
-        public LavaLandProvider(SpriteSet sprites) {
-            this.sprite = sprites;
-        }
-
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            DripParticle dripParticle = new DripParticle.DripLandParticle(level, x, y, z, Fluids.LAVA);
-            dripParticle.setColor(1.0F, 0.2857143F, 0.083333336F);
-            dripParticle.pickSprite(this.sprite);
-            return dripParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class NectarFallProvider implements ParticleProvider<SimpleParticleType> {
-        protected final SpriteSet sprite;
-
-        public NectarFallProvider(SpriteSet sprites) {
-            this.sprite = sprites;
-        }
-
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            DripParticle dripParticle = new DripParticle.FallingParticle(level, x, y, z, Fluids.EMPTY);
-            dripParticle.lifetime = (int)(16.0 / (Math.random() * 0.8 + 0.2));
-            dripParticle.gravity = 0.007F;
-            dripParticle.setColor(0.92F, 0.782F, 0.72F);
-            dripParticle.pickSprite(this.sprite);
-            return dripParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class ObsidianTearFallProvider implements ParticleProvider<SimpleParticleType> {
-        protected final SpriteSet sprite;
-
-        public ObsidianTearFallProvider(SpriteSet sprites) {
-            this.sprite = sprites;
-        }
-
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            DripParticle dripParticle = new DripParticle.FallAndLandParticle(level, x, y, z, Fluids.EMPTY, ParticleTypes.LANDING_OBSIDIAN_TEAR);
-            dripParticle.isGlowing = true;
-            dripParticle.gravity = 0.01F;
-            dripParticle.setColor(0.51171875F, 0.03125F, 0.890625F);
-            dripParticle.pickSprite(this.sprite);
-            return dripParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class ObsidianTearHangProvider implements ParticleProvider<SimpleParticleType> {
-        protected final SpriteSet sprite;
-
-        public ObsidianTearHangProvider(SpriteSet sprites) {
-            this.sprite = sprites;
-        }
-
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            DripParticle.DripHangParticle dripHangParticle = new DripParticle.DripHangParticle(
-                level, x, y, z, Fluids.EMPTY, ParticleTypes.FALLING_OBSIDIAN_TEAR
-            );
-            dripHangParticle.isGlowing = true;
-            dripHangParticle.gravity *= 0.01F;
-            dripHangParticle.lifetime = 100;
-            dripHangParticle.setColor(0.51171875F, 0.03125F, 0.890625F);
-            dripHangParticle.pickSprite(this.sprite);
-            return dripHangParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class ObsidianTearLandProvider implements ParticleProvider<SimpleParticleType> {
-        protected final SpriteSet sprite;
-
-        public ObsidianTearLandProvider(SpriteSet sprites) {
-            this.sprite = sprites;
-        }
-
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            DripParticle dripParticle = new DripParticle.DripLandParticle(level, x, y, z, Fluids.EMPTY);
-            dripParticle.isGlowing = true;
-            dripParticle.lifetime = (int)(28.0 / (Math.random() * 0.8 + 0.2));
-            dripParticle.setColor(0.51171875F, 0.03125F, 0.890625F);
-            dripParticle.pickSprite(this.sprite);
-            return dripParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class SporeBlossomFallProvider implements ParticleProvider<SimpleParticleType> {
-        protected final SpriteSet sprite;
-        private final RandomSource random;
-
-        public SporeBlossomFallProvider(SpriteSet sprites) {
-            this.sprite = sprites;
-            this.random = RandomSource.create();
-        }
-
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            int i = (int)(64.0F / Mth.randomBetween(this.random, 0.1F, 0.9F));
-            DripParticle dripParticle = new DripParticle.FallingParticle(level, x, y, z, Fluids.EMPTY, i);
-            dripParticle.gravity = 0.005F;
-            dripParticle.setColor(0.32F, 0.5F, 0.22F);
-            dripParticle.pickSprite(this.sprite);
-            return dripParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class WaterFallProvider implements ParticleProvider<SimpleParticleType> {
-        protected final SpriteSet sprite;
-
-        public WaterFallProvider(SpriteSet sprites) {
-            this.sprite = sprites;
-        }
-
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            DripParticle dripParticle = new DripParticle.FallAndLandParticle(level, x, y, z, Fluids.WATER, ParticleTypes.SPLASH);
-            dripParticle.setColor(0.2F, 0.3F, 1.0F);
-            dripParticle.pickSprite(this.sprite);
-            return dripParticle;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class WaterHangProvider implements ParticleProvider<SimpleParticleType> {
-        protected final SpriteSet sprite;
-
-        public WaterHangProvider(SpriteSet sprites) {
-            this.sprite = sprites;
-        }
-
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed) {
-            DripParticle dripParticle = new DripParticle.DripHangParticle(level, x, y, z, Fluids.WATER, ParticleTypes.FALLING_WATER);
-            dripParticle.setColor(0.2F, 0.3F, 1.0F);
-            dripParticle.pickSprite(this.sprite);
-            return dripParticle;
         }
     }
 }

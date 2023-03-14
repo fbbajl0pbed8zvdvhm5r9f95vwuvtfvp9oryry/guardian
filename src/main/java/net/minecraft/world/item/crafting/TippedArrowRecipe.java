@@ -1,5 +1,6 @@
 package net.minecraft.world.item.crafting;
 
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
@@ -40,11 +41,8 @@ public class TippedArrowRecipe extends CustomRecipe {
         }
     }
 
-    /**
-     * Returns an Item that is the result of this recipe
-     */
-    public ItemStack assemble(CraftingContainer inv) {
-        ItemStack itemStack = inv.getItem(1 + inv.getWidth());
+    public ItemStack assemble(CraftingContainer container, RegistryAccess registryAccess) {
+        ItemStack itemStack = container.getItem(1 + container.getWidth());
         if (!itemStack.is(Items.LINGERING_POTION)) {
             return ItemStack.EMPTY;
         }

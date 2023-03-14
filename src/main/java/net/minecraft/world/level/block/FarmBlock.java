@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -74,7 +76,7 @@ public class FarmBlock extends Block {
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!state.canSurvive(level, pos)) {
-            turnToDirt(state, level, pos);
+            turnToDirt(null, state, level, pos);
         }
     }
 
@@ -88,7 +90,7 @@ public class FarmBlock extends Block {
             if (i > 0) {
                 level.setBlock(pos, state.setValue(MOISTURE, i - 1), 2);
             } else if (!isUnderCrops(level, pos)) {
-                turnToDirt(state, level, pos);
+                turnToDirt(null, state, level, pos);
             }
         } else if (i < 7) {
             level.setBlock(pos, state.setValue(MOISTURE, 7), 2);
@@ -102,14 +104,16 @@ public class FarmBlock extends Block {
             && entity instanceof LivingEntity
             && (entity instanceof Player || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING))
             && entity.getBbWidth() * entity.getBbWidth() * entity.getBbHeight() > 0.512F) {
-            turnToDirt(state, level, pos);
+            turnToDirt(entity, state, level, pos);
         }
 
         super.fallOn(level, state, pos, entity, fallDistance);
     }
 
-    public static void turnToDirt(BlockState state, Level level, BlockPos pos) {
-        level.setBlockAndUpdate(pos, pushEntitiesUp(state, Blocks.DIRT.defaultBlockState(), level, pos));
+    public static void turnToDirt(@Nullable Entity entity, BlockState state, Level level, BlockPos pos) {
+        BlockState blockState = pushEntitiesUp(state, Blocks.DIRT.defaultBlockState(), level, pos);
+        level.setBlockAndUpdate(pos, blockState);
+        level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(entity, blockState));
     }
 
     private static boolean isUnderCrops(BlockGetter level, BlockPos pos) {

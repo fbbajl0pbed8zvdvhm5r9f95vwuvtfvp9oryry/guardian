@@ -13,7 +13,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.model.BookModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.CommonComponents;
@@ -89,12 +88,10 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
     @Override
     protected void renderBg(PoseStack poseStack, float partialTick, int x, int y) {
         Lighting.setupForFlatItems();
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.setShaderTexture(0, ENCHANTING_TABLE_LOCATION);
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
-        this.blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
+        blit(poseStack, i, j, 0, 0, this.imageWidth, this.imageHeight);
         int k = (int)this.minecraft.getWindow().getGuiScale();
         RenderSystem.viewport((this.width - 320) / 2 * k, (this.height - 240) / 2 * k, 320 * k, 240 * k);
         Matrix4f matrix4f = new Matrix4f().translation(-0.34F, 0.23F, 0.0F).perspective((float) (Math.PI / 2), 1.3333334F, 9.0F, 80.0F);
@@ -114,8 +111,8 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
         poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
         float l = Mth.lerp(partialTick, this.oFlip, this.flip) + 0.25F;
         float m = Mth.lerp(partialTick, this.oFlip, this.flip) + 0.75F;
-        l = (l - Mth.fastFloor(l)) * 1.6F - 0.3F;
-        m = (m - Mth.fastFloor(m)) * 1.6F - 0.3F;
+        l = (l - Mth.floor(l)) * 1.6F - 0.3F;
+        m = (m - Mth.floor(m)) * 1.6F - 0.3F;
         if (l < 0.0F) {
             l = 0.0F;
         }
@@ -141,42 +138,38 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
         RenderSystem.viewport(0, 0, this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight());
         RenderSystem.restoreProjectionMatrix();
         Lighting.setupFor3DItems();
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         EnchantmentNames.getInstance().initSeed(this.menu.getEnchantmentSeed());
         int n = this.menu.getGoldCount();
 
         for (int o = 0; o < 3; o++) {
             int p = i + 60;
             int q = p + 20;
-            this.setBlitOffset(0);
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
             RenderSystem.setShaderTexture(0, ENCHANTING_TABLE_LOCATION);
             int r = this.menu.costs[o];
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
             if (r == 0) {
-                this.blit(poseStack, p, j + 14 + 19 * o, 0, 185, 108, 19);
+                blit(poseStack, p, j + 14 + 19 * o, 0, 185, 108, 19);
             } else {
                 String string = r + "";
                 int s = 86 - this.font.width(string);
                 FormattedText formattedText = EnchantmentNames.getInstance().getRandomName(this.font, s);
                 int t = 6839882;
                 if ((n < o + 1 || this.minecraft.player.experienceLevel < r) && !this.minecraft.player.getAbilities().instabuild) {
-                    this.blit(poseStack, p, j + 14 + 19 * o, 0, 185, 108, 19);
-                    this.blit(poseStack, p + 1, j + 15 + 19 * o, 16 * o, 239, 16, 16);
-                    this.font.drawWordWrap(formattedText, q, j + 16 + 19 * o, s, (t & 16711422) >> 1);
+                    blit(poseStack, p, j + 14 + 19 * o, 0, 185, 108, 19);
+                    blit(poseStack, p + 1, j + 15 + 19 * o, 16 * o, 239, 16, 16);
+                    this.font.drawWordWrap(poseStack, formattedText, q, j + 16 + 19 * o, s, (t & 16711422) >> 1);
                     t = 4226832;
                 } else {
                     int u = x - (i + 60);
                     int v = y - (j + 14 + 19 * o);
                     if (u >= 0 && v >= 0 && u < 108 && v < 19) {
-                        this.blit(poseStack, p, j + 14 + 19 * o, 0, 204, 108, 19);
+                        blit(poseStack, p, j + 14 + 19 * o, 0, 204, 108, 19);
                         t = 16777088;
                     } else {
-                        this.blit(poseStack, p, j + 14 + 19 * o, 0, 166, 108, 19);
+                        blit(poseStack, p, j + 14 + 19 * o, 0, 166, 108, 19);
                     }
 
-                    this.blit(poseStack, p + 1, j + 15 + 19 * o, 16 * o, 223, 16, 16);
-                    this.font.drawWordWrap(formattedText, q, j + 16 + 19 * o, s, t);
+                    blit(poseStack, p + 1, j + 15 + 19 * o, 16 * o, 223, 16, 16);
+                    this.font.drawWordWrap(poseStack, formattedText, q, j + 16 + 19 * o, s, t);
                     t = 8453920;
                 }
 

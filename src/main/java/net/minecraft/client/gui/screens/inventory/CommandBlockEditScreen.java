@@ -106,7 +106,7 @@ public class CommandBlockEditScreen extends AbstractCommandBlockEditScreen {
             .getConnection()
             .send(
                 new ServerboundSetCommandBlockPacket(
-                    new BlockPos(commandBlock.getPosition()),
+                    BlockPos.containing(commandBlock.getPosition()),
                     this.commandEdit.getValue(),
                     this.mode,
                     commandBlock.isTrackOutput(),

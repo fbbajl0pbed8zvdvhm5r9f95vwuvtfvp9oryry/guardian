@@ -26,27 +26,27 @@ public class RaidDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
         BlockPos blockPos = this.getCamera().getBlockPosition();
 
         for (BlockPos blockPos2 : this.raidCenters) {
             if (blockPos.closerThan(blockPos2, 160.0)) {
-                highlightRaidCenter(blockPos2);
+                highlightRaidCenter(poseStack, buffer, blockPos2);
             }
         }
     }
 
-    private static void highlightRaidCenter(BlockPos pos) {
-        DebugRenderer.renderFilledBox(pos.offset(-0.5, -0.5, -0.5), pos.offset(1.5, 1.5, 1.5), 1.0F, 0.0F, 0.0F, 0.15F);
+    private static void highlightRaidCenter(PoseStack poseStack, MultiBufferSource buffer, BlockPos pos) {
+        DebugRenderer.renderFilledBox(poseStack, buffer, pos.offset(-1, -1, -1), pos.offset(1, 1, 1), 1.0F, 0.0F, 0.0F, 0.15F);
         int i = -65536;
-        renderTextOverBlock("Raid center", pos, -65536);
+        renderTextOverBlock(poseStack, buffer, "Raid center", pos, -65536);
     }
 
-    private static void renderTextOverBlock(String text, BlockPos pos, int color) {
+    private static void renderTextOverBlock(PoseStack poseStack, MultiBufferSource buffer, String text, BlockPos pos, int color) {
         double d = pos.getX() + 0.5;
         double e = pos.getY() + 1.3;
         double f = pos.getZ() + 0.5;
-        DebugRenderer.renderFloatingText(text, d, e, f, color, 0.04F, true, 0.0F, true);
+        DebugRenderer.renderFloatingText(poseStack, buffer, text, d, e, f, color, 0.04F, true, 0.0F, true);
     }
 
     private Camera getCamera() {

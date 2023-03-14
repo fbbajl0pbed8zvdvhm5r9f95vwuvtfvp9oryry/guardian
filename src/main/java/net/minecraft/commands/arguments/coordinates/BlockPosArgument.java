@@ -16,6 +16,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 
 public class BlockPosArgument implements ArgumentType<Coordinates> {
@@ -29,18 +30,27 @@ public class BlockPosArgument implements ArgumentType<Coordinates> {
     }
 
     public static BlockPos getLoadedBlockPos(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-        BlockPos blockPos = context.getArgument(name, Coordinates.class).getBlockPos(context.getSource());
-        if (!context.getSource().getLevel().hasChunkAt(blockPos)) {
+        ServerLevel serverLevel = context.getSource().getLevel();
+        return getLoadedBlockPos(context, serverLevel, name);
+    }
+
+    public static BlockPos getLoadedBlockPos(CommandContext<CommandSourceStack> context, ServerLevel level, String name) throws CommandSyntaxException {
+        BlockPos blockPos = getBlockPos(context, name);
+        if (!level.hasChunkAt(blockPos)) {
             throw ERROR_NOT_LOADED.create();
-        } else if (!context.getSource().getLevel().isInWorldBounds(blockPos)) {
+        } else if (!level.isInWorldBounds(blockPos)) {
             throw ERROR_OUT_OF_WORLD.create();
         } else {
             return blockPos;
         }
     }
 
+    public static BlockPos getBlockPos(CommandContext<CommandSourceStack> context, String name) {
+        return context.getArgument(name, Coordinates.class).getBlockPos(context.getSource());
+    }
+
     public static BlockPos getSpawnablePos(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-        BlockPos blockPos = context.getArgument(name, Coordinates.class).getBlockPos(context.getSource());
+        BlockPos blockPos = getBlockPos(context, name);
         if (!Level.isInSpawnableBounds(blockPos)) {
             throw ERROR_OUT_OF_BOUNDS.create();
         } else {

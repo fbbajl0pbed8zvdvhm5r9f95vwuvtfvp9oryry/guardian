@@ -1,25 +1,24 @@
 package net.minecraft.network.protocol.game;
 
 import java.util.Optional;
-import javax.annotation.Nullable;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 
 public class ClientboundServerDataPacket implements Packet<ClientGamePacketListener> {
-    private final Optional<Component> motd;
-    private final Optional<String> iconBase64;
+    private final Component motd;
+    private final Optional<byte[]> iconBytes;
     private final boolean enforcesSecureChat;
 
-    public ClientboundServerDataPacket(@Nullable Component motd, @Nullable String iconBase64, boolean enforcesSecureChat) {
-        this.motd = Optional.ofNullable(motd);
-        this.iconBase64 = Optional.ofNullable(iconBase64);
+    public ClientboundServerDataPacket(Component motd, Optional<byte[]> iconBytes, boolean enforcesSecureChat) {
+        this.motd = motd;
+        this.iconBytes = iconBytes;
         this.enforcesSecureChat = enforcesSecureChat;
     }
 
     public ClientboundServerDataPacket(FriendlyByteBuf buffer) {
-        this.motd = buffer.readOptional(FriendlyByteBuf::readComponent);
-        this.iconBase64 = buffer.readOptional(FriendlyByteBuf::readUtf);
+        this.motd = buffer.readComponent();
+        this.iconBytes = buffer.readOptional(FriendlyByteBuf::readByteArray);
         this.enforcesSecureChat = buffer.readBoolean();
     }
 
@@ -28,8 +27,8 @@ public class ClientboundServerDataPacket implements Packet<ClientGamePacketListe
      */
     @Override
     public void write(FriendlyByteBuf buffer) {
-        buffer.writeOptional(this.motd, FriendlyByteBuf::writeComponent);
-        buffer.writeOptional(this.iconBase64, FriendlyByteBuf::writeUtf);
+        buffer.writeComponent(this.motd);
+        buffer.writeOptional(this.iconBytes, FriendlyByteBuf::writeByteArray);
         buffer.writeBoolean(this.enforcesSecureChat);
     }
 
@@ -40,12 +39,12 @@ public class ClientboundServerDataPacket implements Packet<ClientGamePacketListe
         handler.handleServerData(this);
     }
 
-    public Optional<Component> getMotd() {
+    public Component getMotd() {
         return this.motd;
     }
 
-    public Optional<String> getIconBase64() {
-        return this.iconBase64;
+    public Optional<byte[]> getIconBytes() {
+        return this.iconBytes;
     }
 
     public boolean enforcesSecureChat() {

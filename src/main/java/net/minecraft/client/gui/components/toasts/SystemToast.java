@@ -9,6 +9,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -72,10 +73,9 @@ public class SystemToast implements Toast {
         }
 
         RenderSystem.setShaderTexture(0, TEXTURE);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         int i = this.width();
         if (i == 160 && this.messageLines.size() <= 1) {
-            toastComponent.blit(poseStack, 0, 0, 0, 64, i, this.height());
+            GuiComponent.blit(poseStack, 0, 0, 0, 64, i, this.height());
         } else {
             int j = this.height();
             int k = 28;
@@ -99,19 +99,21 @@ public class SystemToast implements Toast {
             }
         }
 
-        return timeSinceLastVisible - this.lastChanged < this.id.displayTime ? Toast.Visibility.SHOW : Toast.Visibility.HIDE;
+        return timeSinceLastVisible - this.lastChanged < this.id.displayTime * toastComponent.getNotificationDisplayTimeMultiplier()
+            ? Toast.Visibility.SHOW
+            : Toast.Visibility.HIDE;
     }
 
     private void renderBackgroundRow(PoseStack poseStack, ToastComponent toastComponent, int i, int j, int k, int l) {
         int m = j == 0 ? 20 : 5;
         int n = Math.min(60, i - m);
-        toastComponent.blit(poseStack, 0, k, 0, 64 + j, m, l);
+        GuiComponent.blit(poseStack, 0, k, 0, 64 + j, m, l);
 
         for (int o = m; o < i - n; o += 64) {
-            toastComponent.blit(poseStack, o, k, 32, 64 + j, Math.min(64, i - o - n), l);
+            GuiComponent.blit(poseStack, o, k, 32, 64 + j, Math.min(64, i - o - n), l);
         }
 
-        toastComponent.blit(poseStack, i - n, k, 160 - n, 64 + j, n, l);
+        GuiComponent.blit(poseStack, i - n, k, 160 - n, 64 + j, n, l);
     }
 
     public void reset(Component title, @Nullable Component message) {
@@ -164,7 +166,6 @@ public class SystemToast implements Toast {
         TUTORIAL_HINT,
         NARRATOR_TOGGLE,
         WORLD_BACKUP,
-        WORLD_GEN_SETTINGS_TRANSFER,
         PACK_LOAD_FAILURE,
         WORLD_ACCESS_FAILURE,
         PACK_COPY_FAILURE,

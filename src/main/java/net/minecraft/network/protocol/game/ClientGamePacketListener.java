@@ -31,6 +31,8 @@ public interface ClientGamePacketListener extends PacketListener {
      */
     void handleAnimate(ClientboundAnimatePacket packet);
 
+    void handleHurtAnimation(ClientboundHurtAnimationPacket packet);
+
     /**
      * Updates the players statistics or achievements
      */
@@ -132,6 +134,8 @@ public interface ClientGamePacketListener extends PacketListener {
     void handleKeepAlive(ClientboundKeepAlivePacket packet);
 
     void handleLevelChunkWithLight(ClientboundLevelChunkWithLightPacket packet);
+
+    void handleChunksBiomes(ClientboundChunksBiomesPacket packet);
 
     void handleForgetLevelChunk(ClientboundForgetLevelChunkPacket packet);
 
@@ -317,5 +321,9 @@ public interface ClientGamePacketListener extends PacketListener {
     void handleCustomChatCompletions(ClientboundCustomChatCompletionsPacket packet);
 
     void handleEnabledFeatures(ClientboundUpdateEnabledFeaturesPacket packet);
+
+    void handleBundlePacket(ClientboundBundlePacket packet);
+
+    void handleDamageEvent(ClientboundDamageEventPacket packet);
 }
 

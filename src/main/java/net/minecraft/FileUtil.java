@@ -104,8 +104,8 @@ public class FileUtil {
         int i = path.indexOf(47);
         if (i == -1) {
             return switch (path) {
-                case "", ".", ".." -> DataResult.error("Invalid path '" + path + "'");
-                default -> !isValidStrictPathSegment(path) ? DataResult.error("Invalid path '" + path + "'") : DataResult.success(List.of(path));
+                case "", ".", ".." -> DataResult.error(() -> "Invalid path '" + path + "'");
+                default -> !isValidStrictPathSegment(path) ? DataResult.error(() -> "Invalid path '" + path + "'") : DataResult.success(List.of(path));
             };
         } else {
             List<String> list = new ArrayList<>();
@@ -118,11 +118,11 @@ public class FileUtil {
                     case "":
                     case ".":
                     case "..":
-                        return DataResult.error("Invalid segment '" + string + "' in path '" + path + "'");
+                        return DataResult.error(() -> "Invalid segment '" + string + "' in path '" + path + "'");
                 }
 
                 if (!isValidStrictPathSegment(string)) {
-                    return DataResult.error("Invalid segment '" + string + "' in path '" + path + "'");
+                    return DataResult.error(() -> "Invalid segment '" + string + "' in path '" + path + "'");
                 }
 
                 list.add(string);

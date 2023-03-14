@@ -40,9 +40,9 @@ public class LanguageSelectScreen extends OptionsSubScreen {
         this.addRenderableWidget(this.options.forceUnicodeFont().createButton(this.options, this.width / 2 - 155, this.height - 38, 150));
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> {
             LanguageSelectScreen.LanguageSelectionList.Entry entry = this.packSelectionList.getSelected();
-            if (entry != null && !entry.language.getCode().equals(this.languageManager.getSelected().getCode())) {
-                this.languageManager.setSelected(entry.language);
-                this.options.languageCode = entry.language.getCode();
+            if (entry != null && !entry.code.equals(this.languageManager.getSelected())) {
+                this.languageManager.setSelected(entry.code);
+                this.options.languageCode = entry.code;
                 this.minecraft.reloadResourcePacks();
                 this.options.save();
             }
@@ -64,15 +64,14 @@ public class LanguageSelectScreen extends OptionsSubScreen {
     class LanguageSelectionList extends ObjectSelectionList<LanguageSelectScreen.LanguageSelectionList.Entry> {
         public LanguageSelectionList(Minecraft minecraft) {
             super(minecraft, LanguageSelectScreen.this.width, LanguageSelectScreen.this.height, 32, LanguageSelectScreen.this.height - 65 + 4, 18);
-
-            for (LanguageInfo languageInfo : LanguageSelectScreen.this.languageManager.getLanguages()) {
-                LanguageSelectScreen.LanguageSelectionList.Entry entry = new LanguageSelectScreen.LanguageSelectionList.Entry(languageInfo);
+            String string = LanguageSelectScreen.this.languageManager.getSelected();
+            LanguageSelectScreen.this.languageManager.getLanguages().forEach((string2, languageInfo) -> {
+                LanguageSelectScreen.LanguageSelectionList.Entry entry = new LanguageSelectScreen.LanguageSelectionList.Entry(string2, languageInfo);
                 this.addEntry(entry);
-                if (LanguageSelectScreen.this.languageManager.getSelected().getCode().equals(languageInfo.getCode())) {
+                if (string.equals(string2)) {
                     this.setSelected(entry);
                 }
-            }
-
+            });
             if (this.getSelected() != null) {
                 this.centerScrollOn(this.getSelected());
             }
@@ -93,27 +92,27 @@ public class LanguageSelectScreen extends OptionsSubScreen {
             LanguageSelectScreen.this.renderBackground(poseStack);
         }
 
-        @Override
-        protected boolean isFocused() {
-            return LanguageSelectScreen.this.getFocused() == this;
-        }
-
         @Environment(EnvType.CLIENT)
         public class Entry extends ObjectSelectionList.Entry<LanguageSelectScreen.LanguageSelectionList.Entry> {
-            final LanguageInfo language;
+            final String code;
+            private final Component language;
 
-            public Entry(LanguageInfo language) {
-                this.language = language;
+            public Entry(String code, LanguageInfo language) {
+                this.code = code;
+                this.language = language.toComponent();
             }
 
             @Override
             public void render(
                 PoseStack poseStack, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean isMouseOver, float partialTick
             ) {
-                String string = this.language.toString();
                 LanguageSelectScreen.this.font
                     .drawShadow(
-                        poseStack, string, LanguageSelectionList.this.width / 2 - LanguageSelectScreen.this.font.width(string) / 2, top + 1, 16777215, true
+                        poseStack,
+                        this.language,
+                        LanguageSelectionList.this.width / 2 - LanguageSelectScreen.this.font.width(this.language) / 2,
+                        top + 1,
+                        16777215
                     );
             }
 

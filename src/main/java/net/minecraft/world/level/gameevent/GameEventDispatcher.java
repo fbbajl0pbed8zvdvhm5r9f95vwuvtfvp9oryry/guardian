@@ -19,7 +19,7 @@ public class GameEventDispatcher {
 
     public void post(GameEvent event, Vec3 pos, GameEvent.Context context) {
         int i = event.getNotificationRadius();
-        BlockPos blockPos = new BlockPos(pos);
+        BlockPos blockPos = BlockPos.containing(pos);
         int j = SectionPos.blockToSectionCoord(blockPos.getX() - i);
         int k = SectionPos.blockToSectionCoord(blockPos.getY() - i);
         int l = SectionPos.blockToSectionCoord(blockPos.getZ() - i);

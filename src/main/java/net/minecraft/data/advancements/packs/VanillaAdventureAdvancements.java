@@ -28,18 +28,18 @@ import net.minecraft.advancements.critereon.PlayerTrigger;
 import net.minecraft.advancements.critereon.ShotCrossbowTrigger;
 import net.minecraft.advancements.critereon.SlideDownBlockTrigger;
 import net.minecraft.advancements.critereon.SummonedEntityTrigger;
+import net.minecraft.advancements.critereon.TagPredicate;
 import net.minecraft.advancements.critereon.TargetBlockTrigger;
 import net.minecraft.advancements.critereon.TradeTrigger;
 import net.minecraft.advancements.critereon.UsedTotemTrigger;
 import net.minecraft.advancements.critereon.UsingItemTrigger;
-import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.advancements.AdvancementSubProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntityType;
@@ -48,7 +48,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
-import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
 import net.minecraft.world.level.block.Blocks;
 
 public class VanillaAdventureAdvancements implements AdvancementSubProvider {
@@ -142,21 +142,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             )
             .addCriterion("slept_in_bed", PlayerTrigger.TriggerInstance.sleptInBed())
             .save(writer, "adventure/sleep_in_bed");
-        HolderGetter<Biome> holderGetter = registries.lookupOrThrow(Registries.BIOME);
-        addBiomes(Advancement.Builder.advancement(), MultiNoiseBiomeSource.Preset.OVERWORLD.possibleBiomes(holderGetter).toList())
-            .parent(advancement2)
-            .display(
-                Items.DIAMOND_BOOTS,
-                Component.translatable("advancements.adventure.adventuring_time.title"),
-                Component.translatable("advancements.adventure.adventuring_time.description"),
-                null,
-                FrameType.CHALLENGE,
-                true,
-                true,
-                false
-            )
-            .rewards(AdvancementRewards.Builder.experience(500))
-            .save(writer, "adventure/adventuring_time");
+        createAdventuringTime(writer, advancement2, MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD);
         Advancement advancement3 = Advancement.Builder.advancement()
             .parent(advancement)
             .display(
@@ -234,7 +220,11 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 "shot_arrow",
                 PlayerHurtEntityTrigger.TriggerInstance.playerHurtEntity(
                     DamagePredicate.Builder.damageInstance()
-                        .type(DamageSourcePredicate.Builder.damageType().isProjectile(true).direct(EntityPredicate.Builder.entity().of(EntityTypeTags.ARROWS)))
+                        .type(
+                            DamageSourcePredicate.Builder.damageType()
+                                .tag(TagPredicate.is(DamageTypeTags.IS_PROJECTILE))
+                                .direct(EntityPredicate.Builder.entity().of(EntityTypeTags.ARROWS))
+                        )
                 )
             )
             .save(writer, "adventure/shoot_arrow");
@@ -254,7 +244,11 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 "shot_trident",
                 PlayerHurtEntityTrigger.TriggerInstance.playerHurtEntity(
                     DamagePredicate.Builder.damageInstance()
-                        .type(DamageSourcePredicate.Builder.damageType().isProjectile(true).direct(EntityPredicate.Builder.entity().of(EntityType.TRIDENT)))
+                        .type(
+                            DamageSourcePredicate.Builder.damageType()
+                                .tag(TagPredicate.is(DamageTypeTags.IS_PROJECTILE))
+                                .direct(EntityPredicate.Builder.entity().of(EntityType.TRIDENT))
+                        )
                 )
             )
             .save(writer, "adventure/throw_trident");
@@ -306,7 +300,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 "killed_skeleton",
                 KilledTrigger.TriggerInstance.playerKilledEntity(
                     EntityPredicate.Builder.entity().of(EntityType.SKELETON).distance(DistancePredicate.horizontal(MinMaxBounds.Doubles.atLeast(50.0))),
-                    DamageSourcePredicate.Builder.damageType().isProjectile(true)
+                    DamageSourcePredicate.Builder.damageType().tag(TagPredicate.is(DamageTypeTags.IS_PROJECTILE))
                 )
             )
             .save(writer, "adventure/sniper_duel");
@@ -602,6 +596,23 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             )
             .addCriterion("avoid_vibration", PlayerTrigger.TriggerInstance.avoidVibration())
             .save(writer, "adventure/avoid_vibration");
+    }
+
+    protected static void createAdventuringTime(Consumer<Advancement> consumer, Advancement advancement, MultiNoiseBiomeSourceParameterList.Preset preset) {
+        addBiomes(Advancement.Builder.advancement(), preset.usedBiomes().toList())
+            .parent(advancement)
+            .display(
+                Items.DIAMOND_BOOTS,
+                Component.translatable("advancements.adventure.adventuring_time.title"),
+                Component.translatable("advancements.adventure.adventuring_time.description"),
+                null,
+                FrameType.CHALLENGE,
+                true,
+                true,
+                false
+            )
+            .rewards(AdvancementRewards.Builder.experience(500))
+            .save(consumer, "adventure/adventuring_time");
     }
 
     /**

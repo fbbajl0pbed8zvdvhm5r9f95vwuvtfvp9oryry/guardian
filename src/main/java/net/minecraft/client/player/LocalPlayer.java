@@ -137,7 +137,6 @@ public class LocalPlayer extends AbstractClientPlayer {
     public Input input;
     protected final Minecraft minecraft;
     protected int sprintTriggerTime;
-    public int sprintTime;
     public float yBob;
     public float xBob;
     public float yBobO;
@@ -484,7 +483,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     private void moveTowardsClosestSpace(double x, double z) {
-        BlockPos blockPos = new BlockPos(x, this.getY(), z);
+        BlockPos blockPos = BlockPos.containing(x, this.getY(), z);
         if (this.suffocatesAt(blockPos)) {
             double d = x - blockPos.getX();
             double e = z - blockPos.getZ();
@@ -516,15 +515,6 @@ public class LocalPlayer extends AbstractClientPlayer {
         AABB aABB = this.getBoundingBox();
         AABB aABB2 = new AABB(pos.getX(), aABB.minY, pos.getZ(), pos.getX() + 1.0, aABB.maxY, pos.getZ() + 1.0).deflate(1.0E-7);
         return this.level.collidesWithSuffocatingBlock(this, aABB2);
-    }
-
-    /**
-     * Set sprinting switch for Entity.
-     */
-    @Override
-    public void setSprinting(boolean sprinting) {
-        super.setSprinting(sprinting);
-        this.sprintTime = 0;
     }
 
     /**
@@ -625,7 +615,9 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     @Nullable
     public PlayerRideableJumping jumpableVehicle() {
-        return this.getVehicle() instanceof PlayerRideableJumping playerRideableJumping && playerRideableJumping.canJump(this) ? playerRideableJumping : null;
+        return this.getControlledVehicle() instanceof PlayerRideableJumping playerRideableJumping && playerRideableJumping.canJump()
+            ? playerRideableJumping
+            : null;
     }
 
     public float getJumpRidingScale() {
@@ -741,7 +733,6 @@ public class LocalPlayer extends AbstractClientPlayer {
      */
     @Override
     public void aiStep() {
-        this.sprintTime++;
         if (this.sprintTriggerTime > 0) {
             this.sprintTriggerTime--;
         }
@@ -781,15 +772,10 @@ public class LocalPlayer extends AbstractClientPlayer {
             this.sprintTriggerTime = 0;
         }
 
-        boolean bl5 = this.hasEnoughFoodToStartSprinting();
-        if ((this.onGround || this.isUnderWater() || this.isPassenger() && this.getVehicle().isOnGround())
-            && !bl2
-            && !bl3
-            && this.hasEnoughImpulseToStartSprinting()
-            && !this.isSprinting()
-            && bl5
-            && !this.isUsingItem()
-            && !this.hasEffect(MobEffects.BLINDNESS)) {
+        boolean bl5 = this.canStartSprinting();
+        boolean bl6 = this.isPassenger() ? this.getVehicle().isOnGround() : this.onGround;
+        boolean bl7 = !bl2 && !bl3;
+        if ((bl6 || this.isUnderWater()) && bl7 && bl5) {
             if (this.sprintTriggerTime <= 0 && !this.minecraft.options.keySprint.isDown()) {
                 this.sprintTriggerTime = 7;
             } else {
@@ -797,34 +783,28 @@ public class LocalPlayer extends AbstractClientPlayer {
             }
         }
 
-        if (!this.isSprinting()
-            && (!this.isInWater() || this.isUnderWater())
-            && this.hasEnoughImpulseToStartSprinting()
-            && bl5
-            && !this.isUsingItem()
-            && !this.hasEffect(MobEffects.BLINDNESS)
-            && this.minecraft.options.keySprint.isDown()) {
+        if ((!this.isInWater() || this.isUnderWater()) && bl5 && this.minecraft.options.keySprint.isDown()) {
             this.setSprinting(true);
         }
 
         if (this.isSprinting()) {
-            boolean bl6 = !this.input.hasForwardImpulse() || !bl5;
-            boolean bl7 = bl6 || this.horizontalCollision && !this.minorHorizontalCollision || this.isInWater() && !this.isUnderWater();
+            boolean bl8 = !this.input.hasForwardImpulse() || !this.hasEnoughFoodToStartSprinting();
+            boolean bl9 = bl8 || this.horizontalCollision && !this.minorHorizontalCollision || this.isInWater() && !this.isUnderWater();
             if (this.isSwimming()) {
-                if (!this.onGround && !this.input.shiftKeyDown && bl6 || !this.isInWater()) {
+                if (!this.onGround && !this.input.shiftKeyDown && bl8 || !this.isInWater()) {
                     this.setSprinting(false);
                 }
-            } else if (bl7) {
+            } else if (bl9) {
                 this.setSprinting(false);
             }
         }
 
-        boolean bl8 = false;
+        boolean bl10 = false;
         if (this.getAbilities().mayfly) {
             if (this.minecraft.gameMode.isAlwaysFlying()) {
                 if (!this.getAbilities().flying) {
                     this.getAbilities().flying = true;
-                    bl8 = true;
+                    bl10 = true;
                     this.onUpdateAbilities();
                 }
             } else if (!bl && this.input.jumping && !bl4) {
@@ -832,14 +812,14 @@ public class LocalPlayer extends AbstractClientPlayer {
                     this.jumpTriggerTime = 7;
                 } else if (!this.isSwimming()) {
                     this.getAbilities().flying = !this.getAbilities().flying;
-                    bl8 = true;
+                    bl10 = true;
                     this.onUpdateAbilities();
                     this.jumpTriggerTime = 0;
                 }
             }
         }
 
-        if (this.input.jumping && !bl8 && !bl && !this.getAbilities().flying && !this.isPassenger() && !this.onClimbable()) {
+        if (this.input.jumping && !bl10 && !bl && !this.getAbilities().flying && !this.isPassenger() && !this.onClimbable()) {
             ItemStack itemStack = this.getItemBySlot(EquipmentSlot.CHEST);
             if (itemStack.is(Items.ELYTRA) && ElytraItem.isFlyEnabled(itemStack) && this.tryToStartFallFlying()) {
                 this.connection.send(new ServerboundPlayerCommandPacket(this, ServerboundPlayerCommandPacket.Action.START_FALL_FLYING));
@@ -946,7 +926,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             }
 
             this.isInsidePortal = false;
-        } else if (this.hasEffect(MobEffects.CONFUSION) && this.getEffect(MobEffects.CONFUSION).getDuration() > 60) {
+        } else if (this.hasEffect(MobEffects.CONFUSION) && !this.getEffect(MobEffects.CONFUSION).endsWithin(60)) {
             this.portalTime += 0.006666667F;
             if (this.portalTime > 1.0F) {
                 this.portalTime = 1.0F;
@@ -971,8 +951,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     public void rideTick() {
         super.rideTick();
         this.handsBusy = false;
-        if (this.getVehicle() instanceof Boat) {
-            Boat boat = (Boat)this.getVehicle();
+        if (this.getControlledVehicle() instanceof Boat boat) {
             boat.setInput(this.input.left, this.input.right, this.input.up, this.input.down);
             this.handsBusy = this.handsBusy | (this.input.left || this.input.right || this.input.up || this.input.down);
         }
@@ -1028,13 +1007,13 @@ public class LocalPlayer extends AbstractClientPlayer {
                 }
             }
 
-            float l = Mth.fastInvSqrt(g);
+            float l = Mth.invSqrt(g);
             Vec3 vec34 = vec33.scale(l);
             Vec3 vec35 = this.getForward();
             float m = (float)(vec35.x * vec34.x + vec35.z * vec34.z);
             if (!(m < -0.15F)) {
                 CollisionContext collisionContext = CollisionContext.of(this);
-                BlockPos blockPos = new BlockPos(this.getX(), this.getBoundingBox().maxY, this.getZ());
+                BlockPos blockPos = BlockPos.containing(this.getX(), this.getBoundingBox().maxY, this.getZ());
                 BlockState blockState = this.level.getBlockState(blockPos);
                 if (blockState.getCollisionShape(this.level, blockPos, collisionContext).isEmpty()) {
                     blockPos = blockPos.above();
@@ -1071,7 +1050,7 @@ public class LocalPlayer extends AbstractClientPlayer {
                             if (aABB2.intersects(vec310, vec311) || aABB2.intersects(vec312, vec313)) {
                                 s = (float)aABB2.maxY;
                                 Vec3 vec314 = aABB2.getCenter();
-                                BlockPos blockPos2 = new BlockPos(vec314);
+                                BlockPos blockPos2 = BlockPos.containing(vec314);
 
                                 for (int t = 1; t < o; t++) {
                                     BlockPos blockPos3 = blockPos2.above(t);
@@ -1139,6 +1118,20 @@ public class LocalPlayer extends AbstractClientPlayer {
     private boolean isMoving() {
         Vec2 vec2 = this.input.getMoveVector();
         return vec2.x != 0.0F || vec2.y != 0.0F;
+    }
+
+    private boolean canStartSprinting() {
+        return !this.isSprinting()
+            && this.hasEnoughImpulseToStartSprinting()
+            && this.hasEnoughFoodToStartSprinting()
+            && !this.isUsingItem()
+            && !this.hasEffect(MobEffects.BLINDNESS)
+            && (!this.isPassenger() || this.vehicleCanSprint(this.getVehicle()))
+            && !this.isFallFlying();
+    }
+
+    private boolean vehicleCanSprint(Entity vehicle) {
+        return vehicle.canSprint() && vehicle.isControlledByLocalInstance();
     }
 
     private boolean hasEnoughImpulseToStartSprinting() {

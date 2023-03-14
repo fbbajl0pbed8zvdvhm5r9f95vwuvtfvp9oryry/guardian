@@ -4,6 +4,8 @@ import com.google.common.base.MoreObjects;
 import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.ClipboardManager;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.TextureUtil;
+import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.util.Locale;
 import javax.annotation.Nullable;
@@ -27,6 +29,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -91,7 +95,12 @@ public class KeyboardHandler {
         this.minecraft
             .gui
             .getChat()
-            .addMessage(Component.empty().append(Component.translatable("debug.prefix").withStyle(formatting, ChatFormatting.BOLD)).append(" ").append(message));
+            .addMessage(
+                Component.empty()
+                    .append(Component.translatable("debug.prefix").withStyle(formatting, ChatFormatting.BOLD))
+                    .append(CommonComponents.SPACE)
+                    .append(message)
+            );
     }
 
     private void debugFeedbackComponent(Component message) {
@@ -210,9 +219,18 @@ public class KeyboardHandler {
                 chatComponent.addMessage(Component.translatable("debug.creative_spectator.help"));
                 chatComponent.addMessage(Component.translatable("debug.pause_focus.help"));
                 chatComponent.addMessage(Component.translatable("debug.help.help"));
+                chatComponent.addMessage(Component.translatable("debug.dump_dynamic_textures.help"));
                 chatComponent.addMessage(Component.translatable("debug.reload_resourcepacks.help"));
                 chatComponent.addMessage(Component.translatable("debug.pause.help"));
                 chatComponent.addMessage(Component.translatable("debug.gamemodes.help"));
+                return true;
+            case 83:
+                Path path = TextureUtil.getDebugTexturePath(this.minecraft.gameDirectory.toPath()).toAbsolutePath();
+                this.minecraft.getTextureManager().dumpAllSheets(path);
+                Component component = Component.literal(path.toString())
+                    .withStyle(ChatFormatting.UNDERLINE)
+                    .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, path.toFile().toString())));
+                this.debugFeedbackTranslated("debug.dump_dynamic_textures", component);
                 return true;
             case 84:
                 this.debugFeedbackTranslated("debug.reload_resourcepacks.message");
@@ -240,8 +258,8 @@ public class KeyboardHandler {
                     BlockState blockState = this.minecraft.player.level.getBlockState(blockPos);
                     if (privileged) {
                         if (askServer) {
-                            this.minecraft.player.connection.getDebugQueryHandler().queryBlockEntityTag(blockPos, tag -> {
-                                this.copyCreateBlockCommand(blockState, blockPos, tag);
+                            this.minecraft.player.connection.getDebugQueryHandler().queryBlockEntityTag(blockPos, compoundTagx -> {
+                                this.copyCreateBlockCommand(blockState, blockPos, compoundTagx);
                                 this.debugFeedbackTranslated("debug.inspect.server.block");
                             });
                         } else {
@@ -260,8 +278,8 @@ public class KeyboardHandler {
                     ResourceLocation resourceLocation = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
                     if (privileged) {
                         if (askServer) {
-                            this.minecraft.player.connection.getDebugQueryHandler().queryEntityTag(entity.getId(), tag -> {
-                                this.copyCreateEntityCommand(resourceLocation, entity.position(), tag);
+                            this.minecraft.player.connection.getDebugQueryHandler().queryEntityTag(entity.getId(), compoundTagx -> {
+                                this.copyCreateEntityCommand(resourceLocation, entity.position(), compoundTagx);
                                 this.debugFeedbackTranslated("debug.inspect.server.entity");
                             });
                         } else {
@@ -318,6 +336,23 @@ public class KeyboardHandler {
             }
 
             Screen screen = this.minecraft.screen;
+            if (screen != null) {
+                switch (key) {
+                    case 258:
+                        this.minecraft.setLastInputType(InputType.KEYBOARD_TAB);
+                    case 259:
+                    case 260:
+                    case 261:
+                    default:
+                        break;
+                    case 262:
+                    case 263:
+                    case 264:
+                    case 265:
+                        this.minecraft.setLastInputType(InputType.KEYBOARD_ARROW);
+                }
+            }
+
             if (action == 1 && (!(this.minecraft.screen instanceof KeyBindsScreen) || ((KeyBindsScreen)screen).lastKeySelection <= Util.getMillis() - 20L)) {
                 if (this.minecraft.options.keyFullscreen.matches(key, scanCode)) {
                     this.minecraft.getWindow().toggleFullScreen();
@@ -332,7 +367,7 @@ public class KeyboardHandler {
                     Screenshot.grab(
                         this.minecraft.gameDirectory,
                         this.minecraft.getMainRenderTarget(),
-                        message -> this.minecraft.execute(() -> this.minecraft.gui.getChat().addMessage(message))
+                        component -> this.minecraft.execute(() -> this.minecraft.gui.getChat().addMessage(component))
                     );
                     return;
                 }
@@ -437,15 +472,15 @@ public class KeyboardHandler {
     public void setup(long window) {
         InputConstants.setupKeyboardCallbacks(
             window,
-            (windowPointer, key, scanCode, action, modifiers) -> this.minecraft.execute(() -> this.keyPress(windowPointer, key, scanCode, action, modifiers)),
-            (windowPointer, codePoint, modifiers) -> this.minecraft.execute(() -> this.charTyped(windowPointer, codePoint, modifiers))
+            (l, i, j, k, m) -> this.minecraft.execute(() -> this.keyPress(l, i, j, k, m)),
+            (l, i, j) -> this.minecraft.execute(() -> this.charTyped(l, i, j))
         );
     }
 
     public String getClipboard() {
-        return this.clipboardManager.getClipboard(this.minecraft.getWindow().getWindow(), (error, description) -> {
-            if (error != 65545) {
-                this.minecraft.getWindow().defaultErrorCallback(error, description);
+        return this.clipboardManager.getClipboard(this.minecraft.getWindow().getWindow(), (i, l) -> {
+            if (i != 65545) {
+                this.minecraft.getWindow().defaultErrorCallback(i, l);
             }
         });
     }

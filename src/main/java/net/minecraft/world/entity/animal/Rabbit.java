@@ -308,9 +308,9 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
     public boolean doHurtTarget(Entity entity) {
         if (this.getVariant() == Rabbit.Variant.EVIL) {
             this.playSound(SoundEvents.RABBIT_ATTACK, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-            return entity.hurt(DamageSource.mobAttack(this), 8.0F);
+            return entity.hurt(this.damageSources().mobAttack(this), 8.0F);
         } else {
-            return entity.hurt(DamageSource.mobAttack(this), 3.0F);
+            return entity.hurt(this.damageSources().mobAttack(this), 3.0F);
         }
     }
 
@@ -388,9 +388,9 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
     private static Rabbit.Variant getRandomRabbitVariant(LevelAccessor level, BlockPos pos) {
         Holder<Biome> holder = level.getBiome(pos);
         int i = level.getRandom().nextInt(100);
-        if (holder.value().getPrecipitation() == Biome.Precipitation.SNOW) {
+        if (holder.is(BiomeTags.SPAWNS_WHITE_RABBITS)) {
             return i < 80 ? Rabbit.Variant.WHITE : Rabbit.Variant.WHITE_SPLOTCHED;
-        } else if (holder.is(BiomeTags.ONLY_ALLOWS_SNOW_AND_GOLD_RABBITS)) {
+        } else if (holder.is(BiomeTags.SPAWNS_GOLD_RABBITS)) {
             return Rabbit.Variant.GOLD;
         } else {
             return i < 50 ? Rabbit.Variant.BROWN : (i < 90 ? Rabbit.Variant.SALT : Rabbit.Variant.BLACK);

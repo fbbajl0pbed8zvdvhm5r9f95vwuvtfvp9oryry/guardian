@@ -25,7 +25,7 @@ public class GoToClosestVillage {
                 for (int k = 0; k < 5; k++) {
                     Vec3 vec32 = LandRandomPos.getPos(villager, 15, 7, pos -> -poiManager.sectionsToVillage(SectionPos.of(pos)));
                     if (vec32 != null) {
-                        int l = poiManager.sectionsToVillage(SectionPos.of(new BlockPos(vec32)));
+                        int l = poiManager.sectionsToVillage(SectionPos.of(BlockPos.containing(vec32)));
                         if (l < j) {
                             vec3 = vec32;
                             break;

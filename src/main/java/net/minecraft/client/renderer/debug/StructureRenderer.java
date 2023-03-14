@@ -31,12 +31,12 @@ public class StructureRenderer implements DebugRenderer.SimpleDebugRenderer {
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, double camX, double camY, double camZ) {
+    public void render(PoseStack poseStack, MultiBufferSource buffer, double camX, double camY, double camZ) {
         Camera camera = this.minecraft.gameRenderer.getMainCamera();
         LevelAccessor levelAccessor = this.minecraft.level;
         DimensionType dimensionType = levelAccessor.dimensionType();
-        BlockPos blockPos = new BlockPos(camera.getPosition().x, 0.0, camera.getPosition().z);
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.lines());
+        BlockPos blockPos = BlockPos.containing(camera.getPosition().x, 0.0, camera.getPosition().z);
+        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.lines());
         if (this.postMainBoxes.containsKey(dimensionType)) {
             for (BoundingBox boundingBox : this.postMainBoxes.get(dimensionType).values()) {
                 if (blockPos.closerThan(boundingBox.getCenter(), 500.0)) {

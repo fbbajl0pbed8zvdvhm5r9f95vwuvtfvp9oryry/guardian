@@ -11,7 +11,7 @@ public class IndirectMerger implements IndexMerger {
     private final int[] secondIndices;
     private final int resultLength;
 
-    public IndirectMerger(DoubleList lower, DoubleList upper, boolean bl, boolean bl2) {
+    public IndirectMerger(DoubleList lower, DoubleList upper, boolean excludeUpper, boolean excludeLower) {
         double d = Double.NaN;
         int i = lower.size();
         int j = upper.size();
@@ -19,36 +19,36 @@ public class IndirectMerger implements IndexMerger {
         this.result = new double[k];
         this.firstIndices = new int[k];
         this.secondIndices = new int[k];
-        boolean bl3 = !bl;
-        boolean bl4 = !bl2;
+        boolean bl = !excludeUpper;
+        boolean bl2 = !excludeLower;
         int l = 0;
         int m = 0;
         int n = 0;
 
         while (true) {
-            boolean bl5 = m >= i;
-            boolean bl6 = n >= j;
-            if (bl5 && bl6) {
+            boolean bl3 = m >= i;
+            boolean bl4 = n >= j;
+            if (bl3 && bl4) {
                 this.resultLength = Math.max(1, l);
                 return;
             }
 
-            boolean bl7 = !bl5 && (bl6 || lower.getDouble(m) < upper.getDouble(n) + 1.0E-7);
-            if (bl7) {
+            boolean bl5 = !bl3 && (bl4 || lower.getDouble(m) < upper.getDouble(n) + 1.0E-7);
+            if (bl5) {
                 m++;
-                if (bl3 && (n == 0 || bl6)) {
+                if (bl && (n == 0 || bl4)) {
                     continue;
                 }
             } else {
                 n++;
-                if (bl4 && (m == 0 || bl5)) {
+                if (bl2 && (m == 0 || bl3)) {
                     continue;
                 }
             }
 
             int o = m - 1;
             int p = n - 1;
-            double e = bl7 ? lower.getDouble(o) : upper.getDouble(p);
+            double e = bl5 ? lower.getDouble(o) : upper.getDouble(p);
             if (!(d >= e - 1.0E-7)) {
                 this.firstIndices[l] = o;
                 this.secondIndices[l] = p;

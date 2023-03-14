@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -37,7 +39,7 @@ public class ConfirmLinkScreen extends ConfirmScreen {
     }
 
     protected static MutableComponent confirmMessage(boolean trusted, String extraInfo) {
-        return confirmMessage(trusted).append(" ").append(Component.literal(extraInfo));
+        return confirmMessage(trusted).append(CommonComponents.SPACE).append(Component.literal(extraInfo));
     }
 
     protected static MutableComponent confirmMessage(boolean trusted) {
@@ -67,6 +69,21 @@ public class ConfirmLinkScreen extends ConfirmScreen {
         if (this.showWarning) {
             drawCenteredString(poseStack, this.font, WARNING_TEXT, this.width / 2, 110, 16764108);
         }
+    }
+
+    public static void confirmLinkNow(String url, Screen lastScreen, boolean trusted) {
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.setScreen(new ConfirmLinkScreen(bl -> {
+            if (bl) {
+                Util.getPlatform().openUri(url);
+            }
+
+            minecraft.setScreen(lastScreen);
+        }, url, trusted));
+    }
+
+    public static Button.OnPress confirmLink(String url, Screen lastScreen, boolean trusted) {
+        return button -> confirmLinkNow(url, lastScreen, trusted);
     }
 }
 

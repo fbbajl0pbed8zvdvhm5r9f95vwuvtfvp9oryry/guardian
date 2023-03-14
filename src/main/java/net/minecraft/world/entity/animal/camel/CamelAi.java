@@ -157,7 +157,7 @@ public class CamelAi {
         }
 
         protected void start(ServerLevel level, Camel entity, long gameTime) {
-            if (entity.isPoseSitting()) {
+            if (entity.isCamelSitting()) {
                 entity.standUp();
             } else if (!entity.isPanicking()) {
                 entity.sitDown();

@@ -1,8 +1,10 @@
 package net.minecraft.data.advancements.packs;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.FrameType;
@@ -42,7 +44,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 
 public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
-    private static final EntityType<?>[] BREEDABLE_ANIMALS = new EntityType[]{
+    public static final List<EntityType<?>> BREEDABLE_ANIMALS = List.of(
         EntityType.HORSE,
         EntityType.DONKEY,
         EntityType.MULE,
@@ -63,8 +65,8 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
         EntityType.STRIDER,
         EntityType.GOAT,
         EntityType.AXOLOTL
-    };
-    private static final EntityType<?>[] INDIRECTLY_BREEDABLE_ANIMALS = new EntityType[]{EntityType.TURTLE, EntityType.FROG};
+    );
+    public static final List<EntityType<?>> INDIRECTLY_BREEDABLE_ANIMALS = List.of(EntityType.TURTLE, EntityType.FROG);
     private static final Item[] FISH = new Item[]{Items.COD, Items.TROPICAL_FISH, Items.PUFFERFISH, Items.SALMON};
     private static final Item[] FISH_BUCKETS = new Item[]{Items.COD_BUCKET, Items.TROPICAL_FISH_BUCKET, Items.PUFFERFISH_BUCKET, Items.SALMON_BUCKET};
     private static final Item[] EDIBLE_ITEMS = new Item[]{
@@ -115,7 +117,19 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
 
     @Override
     public void generate(HolderLookup.Provider registries, Consumer<Advancement> writer) {
-        Advancement advancement = this.createRoot(writer);
+        Advancement advancement = Advancement.Builder.advancement()
+            .display(
+                Blocks.HAY_BLOCK,
+                Component.translatable("advancements.husbandry.root.title"),
+                Component.translatable("advancements.husbandry.root.description"),
+                new ResourceLocation("textures/gui/advancements/backgrounds/husbandry.png"),
+                FrameType.TASK,
+                false,
+                false,
+                false
+            )
+            .addCriterion("consumed_item", ConsumeItemTrigger.TriggerInstance.usedItem())
+            .save(writer, "husbandry/root");
         Advancement advancement2 = Advancement.Builder.advancement()
             .parent(advancement)
             .display(
@@ -134,9 +148,24 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
             .addCriterion("melon_stem", PlacedBlockTrigger.TriggerInstance.placedBlock(Blocks.MELON_STEM))
             .addCriterion("beetroots", PlacedBlockTrigger.TriggerInstance.placedBlock(Blocks.BEETROOTS))
             .addCriterion("nether_wart", PlacedBlockTrigger.TriggerInstance.placedBlock(Blocks.NETHER_WART))
+            .addCriterion("torchflower", PlacedBlockTrigger.TriggerInstance.placedBlock(Blocks.TORCHFLOWER_CROP))
             .save(writer, "husbandry/plant_seed");
-        Advancement advancement3 = this.createBreedAnAnimalAdvancement(advancement, writer);
-        this.createBreedAllAnimalsAdvancement(advancement3, writer);
+        Advancement advancement3 = Advancement.Builder.advancement()
+            .parent(advancement)
+            .display(
+                Items.WHEAT,
+                Component.translatable("advancements.husbandry.breed_an_animal.title"),
+                Component.translatable("advancements.husbandry.breed_an_animal.description"),
+                null,
+                FrameType.TASK,
+                true,
+                true,
+                false
+            )
+            .requirements(RequirementsStrategy.OR)
+            .addCriterion("bred", BredAnimalsTrigger.TriggerInstance.bredAnimals())
+            .save(writer, "husbandry/breed_an_animal");
+        createBreedAllAnimalsAdvancement(advancement3, writer, BREEDABLE_ANIMALS.stream(), INDIRECTLY_BREEDABLE_ANIMALS.stream());
         this.addFood(Advancement.Builder.advancement())
             .parent(advancement2)
             .display(
@@ -471,42 +500,10 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
             .save(writer, "husbandry/allay_deliver_cake_to_note_block");
     }
 
-    Advancement createRoot(Consumer<Advancement> consumer) {
-        return Advancement.Builder.advancement()
-            .display(
-                Blocks.HAY_BLOCK,
-                Component.translatable("advancements.husbandry.root.title"),
-                Component.translatable("advancements.husbandry.root.description"),
-                new ResourceLocation("textures/gui/advancements/backgrounds/husbandry.png"),
-                FrameType.TASK,
-                false,
-                false,
-                false
-            )
-            .addCriterion("consumed_item", ConsumeItemTrigger.TriggerInstance.usedItem())
-            .save(consumer, "husbandry/root");
-    }
-
-    Advancement createBreedAnAnimalAdvancement(Advancement parent, Consumer<Advancement> writer) {
-        return Advancement.Builder.advancement()
-            .parent(parent)
-            .display(
-                Items.WHEAT,
-                Component.translatable("advancements.husbandry.breed_an_animal.title"),
-                Component.translatable("advancements.husbandry.breed_an_animal.description"),
-                null,
-                FrameType.TASK,
-                true,
-                true,
-                false
-            )
-            .requirements(RequirementsStrategy.OR)
-            .addCriterion("bred", BredAnimalsTrigger.TriggerInstance.bredAnimals())
-            .save(writer, "husbandry/breed_an_animal");
-    }
-
-    Advancement createBreedAllAnimalsAdvancement(Advancement parent, Consumer<Advancement> writer) {
-        return this.addBreedable(Advancement.Builder.advancement())
+    public static Advancement createBreedAllAnimalsAdvancement(
+        Advancement parent, Consumer<Advancement> writer, Stream<EntityType<?>> breedableAnimals, Stream<EntityType<?>> indirectlyBreedableAnimals
+    ) {
+        return addBreedable(Advancement.Builder.advancement(), breedableAnimals, indirectlyBreedableAnimals)
             .parent(parent)
             .display(
                 Items.GOLDEN_CARROT,
@@ -550,22 +547,25 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
         return builder;
     }
 
-    Advancement.Builder addBreedable(Advancement.Builder builder) {
-        for (EntityType<?> entityType : this.getBreedableAnimals()) {
-            builder.addCriterion(
-                EntityType.getKey(entityType).toString(), BredAnimalsTrigger.TriggerInstance.bredAnimals(EntityPredicate.Builder.entity().of(entityType))
-            );
-        }
-
-        for (EntityType<?> entityType2 : this.getIndirectlyBreedableAnimals()) {
-            builder.addCriterion(
-                EntityType.getKey(entityType2).toString(),
+    private static Advancement.Builder addBreedable(
+        Advancement.Builder builder, Stream<EntityType<?>> breedableAnimals, Stream<EntityType<?>> indirectlyBreedableAnimals
+    ) {
+        breedableAnimals.forEach(
+            entityType -> builder.addCriterion(
+                EntityType.getKey((EntityType<?>)entityType).toString(),
+                BredAnimalsTrigger.TriggerInstance.bredAnimals(EntityPredicate.Builder.entity().of((EntityType<?>)entityType))
+            )
+        );
+        indirectlyBreedableAnimals.forEach(
+            entityType -> builder.addCriterion(
+                EntityType.getKey((EntityType<?>)entityType).toString(),
                 BredAnimalsTrigger.TriggerInstance.bredAnimals(
-                    EntityPredicate.Builder.entity().of(entityType2).build(), EntityPredicate.Builder.entity().of(entityType2).build(), EntityPredicate.ANY
+                    EntityPredicate.Builder.entity().of((EntityType<?>)entityType).build(),
+                    EntityPredicate.Builder.entity().of((EntityType<?>)entityType).build(),
+                    EntityPredicate.ANY
                 )
-            );
-        }
-
+            )
+        );
         return builder;
     }
 
@@ -604,14 +604,6 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                 )
             );
         return builder;
-    }
-
-    public EntityType<?>[] getBreedableAnimals() {
-        return BREEDABLE_ANIMALS;
-    }
-
-    public EntityType<?>[] getIndirectlyBreedableAnimals() {
-        return INDIRECTLY_BREEDABLE_ANIMALS;
     }
 }
 
