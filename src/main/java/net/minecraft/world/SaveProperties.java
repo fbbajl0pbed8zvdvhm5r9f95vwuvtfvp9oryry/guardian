@@ -25,10 +25,13 @@ public interface SaveProperties {
 
     Set<String> getServerBrands();
 
+    Set<String> getRemovedFeatures();
+
     void addServerBrand(String brand, boolean modded);
 
     default void populateCrashReport(CrashReportSection section) {
         section.add("Known server brands", () -> String.join(", ", this.getServerBrands()));
+        section.add("Removed feature flags", () -> String.join(", ", this.getRemovedFeatures()));
         section.add("Level was modded", () -> Boolean.toString(this.isModded()));
         section.add("Level storage version", () -> {
             int i = this.getVersion();

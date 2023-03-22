@@ -345,13 +345,13 @@ public final class NativeImage implements AutoCloseable {
 
         int i = this.getColor(x, y);
         float f = ColorHelper.Abgr.getAlpha(color) / 255.0F;
-        float g = ColorHelper.Abgr.getBlue(color) / 255.0F;
+        float g = ColorHelper.Abgr.getRed(color) / 255.0F;
         float h = ColorHelper.Abgr.getGreen(color) / 255.0F;
-        float j = ColorHelper.Abgr.getRed(color) / 255.0F;
+        float j = ColorHelper.Abgr.getBlue(color) / 255.0F;
         float k = ColorHelper.Abgr.getAlpha(i) / 255.0F;
-        float l = ColorHelper.Abgr.getBlue(i) / 255.0F;
+        float l = ColorHelper.Abgr.getRed(i) / 255.0F;
         float m = ColorHelper.Abgr.getGreen(i) / 255.0F;
-        float n = ColorHelper.Abgr.getRed(i) / 255.0F;
+        float n = ColorHelper.Abgr.getBlue(i) / 255.0F;
         float o = f;
         float p = 1.0F - f;
         float q = f * o + k * p;
@@ -394,7 +394,7 @@ public final class NativeImage implements AutoCloseable {
             for (int j = 0; j < this.getWidth(); j++) {
                 int k = this.getColor(j, i);
                 is[j + i * this.getWidth()] = ColorHelper.Argb.getArgb(
-                    ColorHelper.Abgr.getAlpha(k), ColorHelper.Abgr.getRed(k), ColorHelper.Abgr.getGreen(k), ColorHelper.Abgr.getBlue(k)
+                    ColorHelper.Abgr.getAlpha(k), ColorHelper.Abgr.getBlue(k), ColorHelper.Abgr.getGreen(k), ColorHelper.Abgr.getRed(k)
                 );
             }
         }

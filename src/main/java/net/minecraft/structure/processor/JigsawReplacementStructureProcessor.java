@@ -1,6 +1,7 @@
 package net.minecraft.structure.processor;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
@@ -11,8 +12,10 @@ import net.minecraft.structure.StructurePlacementData;
 import net.minecraft.structure.StructureTemplate;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
+import org.slf4j.Logger;
 
 public class JigsawReplacementStructureProcessor extends StructureProcessor {
+    private static final Logger field_43332 = LogUtils.getLogger();
     public static final Codec<JigsawReplacementStructureProcessor> CODEC = Codec.unit(() -> JigsawReplacementStructureProcessor.INSTANCE);
     public static final JigsawReplacementStructureProcessor INSTANCE = new JigsawReplacementStructureProcessor();
 
@@ -29,9 +32,14 @@ public class JigsawReplacementStructureProcessor extends StructureProcessor {
         StructureTemplate.StructureBlockInfo currentBlockInfo,
         StructurePlacementData data
     ) {
-        BlockState blockState = currentBlockInfo.state;
+        BlockState blockState = currentBlockInfo.state();
         if (blockState.isOf(Blocks.JIGSAW)) {
-            String string = currentBlockInfo.nbt.getString("final_state");
+            if (currentBlockInfo.nbt() == null) {
+                field_43332.warn("Jigsaw block at {} is missing nbt, will not replace", pos);
+                return currentBlockInfo;
+            }
+
+            String string = currentBlockInfo.nbt().getString("final_state");
 
             BlockState blockState2;
             try {
@@ -41,7 +49,7 @@ public class JigsawReplacementStructureProcessor extends StructureProcessor {
                 throw new RuntimeException(commandSyntaxException);
             }
 
-            return blockState2.isOf(Blocks.STRUCTURE_VOID) ? null : new StructureTemplate.StructureBlockInfo(currentBlockInfo.pos, blockState2, null);
+            return blockState2.isOf(Blocks.STRUCTURE_VOID) ? null : new StructureTemplate.StructureBlockInfo(currentBlockInfo.pos(), blockState2, null);
         } else {
             return currentBlockInfo;
         }

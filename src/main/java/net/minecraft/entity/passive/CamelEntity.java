@@ -351,7 +351,7 @@ public class CamelEntity extends AbstractHorseEntity implements JumpingMount, At
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
-        if (player.shouldCancelInteraction()) {
+        if (player.shouldCancelInteraction() && !this.isBaby()) {
             this.method_6722(player);
             return ActionResult.success(this.world.isClient);
         }

@@ -40,6 +40,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.BrushableBlock;
 import net.minecraft.block.CampfireBlock;
 import net.minecraft.block.ComposterBlock;
 import net.minecraft.block.MultifaceGrowthBlock;
@@ -3335,8 +3336,17 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     );
                 break;
             case 3008:
-                this.world.playSoundAtBlockCenter(pos, SoundEvents.ITEM_BRUSH_BRUSH_SAND_COMPLETED, SoundCategory.PLAYERS, 1.0F, 1.0F, false);
-                this.world.addBlockBreakParticles(pos, Block.getStateFromRawId(data));
+                BlockState blockState2 = Block.getStateFromRawId(data);
+                if (blockState2.getBlock() instanceof BrushableBlock brushableBlock) {
+                    this.world.playSoundAtBlockCenter(pos, brushableBlock.getBrushingCompleteSound(), SoundCategory.PLAYERS, 1.0F, 1.0F, false);
+                }
+
+                this.world.addBlockBreakParticles(pos, blockState2);
+                break;
+            case 3009:
+                ParticleUtil.spawnParticle(
+                    this.world, pos, ParticleTypes.EGG_CRACK, data == 1 ? UniformIntProvider.create(3, 6) : UniformIntProvider.create(1, 3)
+                );
         }
     }
 

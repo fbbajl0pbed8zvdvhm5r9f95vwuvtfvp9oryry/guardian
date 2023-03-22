@@ -472,6 +472,10 @@ public class LandPathNodeMaker extends PathNodeMaker {
             if (pathNodeType2 == PathNodeType.POWDER_SNOW) {
                 pathNodeType = PathNodeType.DANGER_POWDER_SNOW;
             }
+
+            if (pathNodeType2 == PathNodeType.DAMAGE_CAUTIOUS) {
+                pathNodeType = PathNodeType.DAMAGE_CAUTIOUS;
+            }
         }
 
         if (pathNodeType == PathNodeType.WALKABLE) {
@@ -502,6 +506,10 @@ public class LandPathNodeMaker extends PathNodeMaker {
 
                         if (world.getFluidState(pos).isIn(FluidTags.WATER)) {
                             return PathNodeType.WATER_BORDER;
+                        }
+
+                        if (blockState.isOf(Blocks.WITHER_ROSE) || blockState.isOf(Blocks.POINTED_DRIPSTONE)) {
+                            return PathNodeType.DAMAGE_CAUTIOUS;
                         }
                     }
                 }
@@ -539,45 +547,49 @@ public class LandPathNodeMaker extends PathNodeMaker {
             return PathNodeType.COCOA;
         }
 
-        FluidState fluidState = world.getFluidState(pos);
-        if (fluidState.isIn(FluidTags.LAVA)) {
-            return PathNodeType.LAVA;
-        }
+        if (!blockState.isOf(Blocks.WITHER_ROSE) && !blockState.isOf(Blocks.POINTED_DRIPSTONE)) {
+            FluidState fluidState = world.getFluidState(pos);
+            if (fluidState.isIn(FluidTags.LAVA)) {
+                return PathNodeType.LAVA;
+            }
 
-        if (inflictsFireDamage(blockState)) {
-            return PathNodeType.DAMAGE_FIRE;
-        }
+            if (inflictsFireDamage(blockState)) {
+                return PathNodeType.DAMAGE_FIRE;
+            }
 
-        if (DoorBlock.isWoodenDoor(blockState) && !blockState.get(DoorBlock.OPEN)) {
-            return PathNodeType.DOOR_WOOD_CLOSED;
-        }
+            if (DoorBlock.isWoodenDoor(blockState) && !blockState.get(DoorBlock.OPEN)) {
+                return PathNodeType.DOOR_WOOD_CLOSED;
+            }
 
-        if (block instanceof DoorBlock && material == Material.METAL && !blockState.get(DoorBlock.OPEN)) {
-            return PathNodeType.DOOR_IRON_CLOSED;
-        }
+            if (block instanceof DoorBlock && material == Material.METAL && !blockState.get(DoorBlock.OPEN)) {
+                return PathNodeType.DOOR_IRON_CLOSED;
+            }
 
-        if (block instanceof DoorBlock && blockState.get(DoorBlock.OPEN)) {
-            return PathNodeType.DOOR_OPEN;
-        }
+            if (block instanceof DoorBlock && blockState.get(DoorBlock.OPEN)) {
+                return PathNodeType.DOOR_OPEN;
+            }
 
-        if (block instanceof AbstractRailBlock) {
-            return PathNodeType.RAIL;
-        }
+            if (block instanceof AbstractRailBlock) {
+                return PathNodeType.RAIL;
+            }
 
-        if (block instanceof LeavesBlock) {
-            return PathNodeType.LEAVES;
-        }
+            if (block instanceof LeavesBlock) {
+                return PathNodeType.LEAVES;
+            }
 
-        if (!blockState.isIn(BlockTags.FENCES)
-            && !blockState.isIn(BlockTags.WALLS)
-            && (!(block instanceof FenceGateBlock) || blockState.get(FenceGateBlock.OPEN))) {
-            if (!blockState.canPathfindThrough(world, pos, NavigationType.LAND)) {
-                return PathNodeType.BLOCKED;
+            if (!blockState.isIn(BlockTags.FENCES)
+                && !blockState.isIn(BlockTags.WALLS)
+                && (!(block instanceof FenceGateBlock) || blockState.get(FenceGateBlock.OPEN))) {
+                if (!blockState.canPathfindThrough(world, pos, NavigationType.LAND)) {
+                    return PathNodeType.BLOCKED;
+                } else {
+                    return fluidState.isIn(FluidTags.WATER) ? PathNodeType.WATER : PathNodeType.OPEN;
+                }
             } else {
-                return fluidState.isIn(FluidTags.WATER) ? PathNodeType.WATER : PathNodeType.OPEN;
+                return PathNodeType.FENCE;
             }
         } else {
-            return PathNodeType.FENCE;
+            return PathNodeType.DAMAGE_CAUTIOUS;
         }
     }
 

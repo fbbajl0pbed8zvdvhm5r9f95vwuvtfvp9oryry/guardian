@@ -366,7 +366,7 @@ public class WolfEntity extends TameableEntity implements Angerable {
                 return ActionResult.SUCCESS;
             }
 
-            if (!(item instanceof DyeItem)) {
+            if (!(item instanceof DyeItem dyeItem && this.isOwner(player))) {
                 ActionResult actionResult = super.interactMob(player, hand);
                 if ((!actionResult.isAccepted() || this.isBaby()) && this.isOwner(player)) {
                     this.setSitting(!this.isSitting());
@@ -379,7 +379,7 @@ public class WolfEntity extends TameableEntity implements Angerable {
                 return actionResult;
             }
 
-            DyeColor dyeColor = ((DyeItem)item).getColor();
+            DyeColor dyeColor = dyeItem.getColor();
             if (dyeColor != this.getCollarColor()) {
                 this.setCollarColor(dyeColor);
                 if (!player.getAbilities().creativeMode) {

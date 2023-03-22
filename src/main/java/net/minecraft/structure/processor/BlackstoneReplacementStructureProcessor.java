@@ -55,12 +55,12 @@ public class BlackstoneReplacementStructureProcessor extends StructureProcessor 
         StructureTemplate.StructureBlockInfo currentBlockInfo,
         StructurePlacementData data
     ) {
-        Block block = this.replacementMap.get(currentBlockInfo.state.getBlock());
+        Block block = this.replacementMap.get(currentBlockInfo.state().getBlock());
         if (block == null) {
             return currentBlockInfo;
         }
 
-        BlockState blockState = currentBlockInfo.state;
+        BlockState blockState = currentBlockInfo.state();
         BlockState blockState2 = block.getDefaultState();
         if (blockState.contains(StairsBlock.FACING)) {
             blockState2 = blockState2.with(StairsBlock.FACING, blockState.get(StairsBlock.FACING));
@@ -74,7 +74,7 @@ public class BlackstoneReplacementStructureProcessor extends StructureProcessor 
             blockState2 = blockState2.with(SlabBlock.TYPE, blockState.get(SlabBlock.TYPE));
         }
 
-        return new StructureTemplate.StructureBlockInfo(currentBlockInfo.pos, blockState2, currentBlockInfo.nbt);
+        return new StructureTemplate.StructureBlockInfo(currentBlockInfo.pos(), blockState2, currentBlockInfo.nbt());
     }
 
     @Override

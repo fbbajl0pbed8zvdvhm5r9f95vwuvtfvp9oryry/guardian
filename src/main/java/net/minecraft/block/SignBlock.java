@@ -45,6 +45,11 @@ public class SignBlock extends AbstractSignBlock {
     }
 
     @Override
+    public float getRotationDegrees(BlockState state) {
+        return RotationPropertyHelper.toDegrees(state.get(ROTATION));
+    }
+
+    @Override
     public BlockState rotate(BlockState state, BlockRotation rotation) {
         return state.with(ROTATION, rotation.rotate(state.get(ROTATION), 16));
     }
