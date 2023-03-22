@@ -40,7 +40,7 @@ dependencies {
     implementation("com.mojang:authlib:3.18.38")
     implementation("com.mojang:blocklist:1.0.10")
     implementation("com.mojang:brigadier:1.0.18")
-    implementation("com.mojang:datafixerupper:6.0.6")
+    implementation("com.mojang:datafixerupper:6.0.8")
     implementation("com.mojang:logging:1.1.1")
     implementation("com.mojang:patchy:2.2.10")
     implementation("com.mojang:text2speech:1.16.7")

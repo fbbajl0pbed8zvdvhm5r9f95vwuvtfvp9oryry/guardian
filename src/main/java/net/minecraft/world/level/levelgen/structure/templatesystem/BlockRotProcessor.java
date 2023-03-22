@@ -48,8 +48,8 @@ public class BlockRotProcessor extends StructureProcessor {
         StructureTemplate.StructureBlockInfo structureBlockInfo2,
         StructurePlaceSettings structurePlaceSettings
     ) {
-        RandomSource randomSource = structurePlaceSettings.getRandom(structureBlockInfo2.pos);
-        return (!this.rottableBlocks.isPresent() || structureBlockInfo.state.is(this.rottableBlocks.get())) && !(randomSource.nextFloat() <= this.integrity)
+        RandomSource randomSource = structurePlaceSettings.getRandom(structureBlockInfo2.pos());
+        return (!this.rottableBlocks.isPresent() || structureBlockInfo.state().is(this.rottableBlocks.get())) && !(randomSource.nextFloat() <= this.integrity)
             ? null
             : structureBlockInfo2;
     }

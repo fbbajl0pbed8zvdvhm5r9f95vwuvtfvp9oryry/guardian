@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
@@ -632,7 +633,7 @@ public class ChunkRenderDispatcher {
                     if (set.contains(RenderType.translucent())) {
                         BufferBuilder bufferBuilder3 = chunkBufferBuilderPack.builder(RenderType.translucent());
                         if (!bufferBuilder3.isCurrentBatchEmpty()) {
-                            bufferBuilder3.setQuadSortOrigin(f - blockPos.getX(), g - blockPos.getY(), h - blockPos.getZ());
+                            bufferBuilder3.setQuadSorting(VertexSorting.byDistance(f - blockPos.getX(), g - blockPos.getY(), h - blockPos.getZ()));
                             compileResults.transparencyState = bufferBuilder3.getSortState();
                         }
                     }
@@ -718,7 +719,9 @@ public class ChunkRenderDispatcher {
                     BufferBuilder bufferBuilder = chunkBufferBuilderPack.builder(RenderType.translucent());
                     RenderChunk.this.beginLayer(bufferBuilder);
                     bufferBuilder.restoreSortState(sortState);
-                    bufferBuilder.setQuadSortOrigin(f - RenderChunk.this.origin.getX(), g - RenderChunk.this.origin.getY(), h - RenderChunk.this.origin.getZ());
+                    bufferBuilder.setQuadSorting(
+                        VertexSorting.byDistance(f - RenderChunk.this.origin.getX(), g - RenderChunk.this.origin.getY(), h - RenderChunk.this.origin.getZ())
+                    );
                     this.compiledChunk.transparencyState = bufferBuilder.getSortState();
                     BufferBuilder.RenderedBuffer renderedBuffer = bufferBuilder.end();
                     if (this.isCancelled.get()) {

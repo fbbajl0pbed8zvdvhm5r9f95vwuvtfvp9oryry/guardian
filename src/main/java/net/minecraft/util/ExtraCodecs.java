@@ -71,6 +71,19 @@ public class ExtraCodecs {
             return DataResult.error(illegalArgumentException::getMessage);
         }
     });
+    public static final Codec<Component> FLAT_COMPONENT = Codec.STRING.flatXmap(string -> {
+        try {
+            return DataResult.success(Component.Serializer.fromJson(string));
+        } catch (JsonParseException jsonParseException) {
+            return DataResult.error(jsonParseException::getMessage);
+        }
+    }, component -> {
+        try {
+            return DataResult.success(Component.Serializer.toJson(component));
+        } catch (IllegalArgumentException illegalArgumentException) {
+            return DataResult.error(illegalArgumentException::getMessage);
+        }
+    });
     public static final Codec<Vector3f> VECTOR3F = Codec.FLOAT
         .listOf()
         .comapFlatMap(
