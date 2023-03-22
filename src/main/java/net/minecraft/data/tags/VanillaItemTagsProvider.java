@@ -28,6 +28,7 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
         this.copy(BlockTags.WOODEN_PRESSURE_PLATES, ItemTags.WOODEN_PRESSURE_PLATES);
         this.copy(BlockTags.DOORS, ItemTags.DOORS);
         this.copy(BlockTags.SAPLINGS, ItemTags.SAPLINGS);
+        this.copy(BlockTags.BAMBOO_BLOCKS, ItemTags.BAMBOO_BLOCKS);
         this.copy(BlockTags.OAK_LOGS, ItemTags.OAK_LOGS);
         this.copy(BlockTags.DARK_OAK_LOGS, ItemTags.DARK_OAK_LOGS);
         this.copy(BlockTags.BIRCH_LOGS, ItemTags.BIRCH_LOGS);
@@ -35,6 +36,7 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
         this.copy(BlockTags.SPRUCE_LOGS, ItemTags.SPRUCE_LOGS);
         this.copy(BlockTags.MANGROVE_LOGS, ItemTags.MANGROVE_LOGS);
         this.copy(BlockTags.JUNGLE_LOGS, ItemTags.JUNGLE_LOGS);
+        this.copy(BlockTags.CHERRY_LOGS, ItemTags.CHERRY_LOGS);
         this.copy(BlockTags.CRIMSON_STEMS, ItemTags.CRIMSON_STEMS);
         this.copy(BlockTags.WARPED_STEMS, ItemTags.WARPED_STEMS);
         this.copy(BlockTags.WART_BLOCKS, ItemTags.WART_BLOCKS);
@@ -70,10 +72,11 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
         this.copy(BlockTags.TERRACOTTA, ItemTags.TERRACOTTA);
         this.copy(BlockTags.COMPLETES_FIND_TREE_TUTORIAL, ItemTags.COMPLETES_FIND_TREE_TUTORIAL);
         this.tag(ItemTags.BANNERS).add((Object[])(Items.WHITE_BANNER, Items.ORANGE_BANNER, Items.MAGENTA_BANNER, Items.LIGHT_BLUE_BANNER, Items.YELLOW_BANNER, Items.LIME_BANNER, Items.PINK_BANNER, Items.GRAY_BANNER, Items.LIGHT_GRAY_BANNER, Items.CYAN_BANNER, Items.PURPLE_BANNER, Items.BLUE_BANNER, Items.BROWN_BANNER, Items.GREEN_BANNER, Items.RED_BANNER, Items.BLACK_BANNER));
-        this.tag(ItemTags.BOATS).add((Object[])(Items.OAK_BOAT, Items.SPRUCE_BOAT, Items.BIRCH_BOAT, Items.JUNGLE_BOAT, Items.ACACIA_BOAT, Items.DARK_OAK_BOAT, Items.MANGROVE_BOAT)).addTag(ItemTags.CHEST_BOATS);
-        this.tag(ItemTags.CHEST_BOATS).add((Object[])(Items.OAK_CHEST_BOAT, Items.SPRUCE_CHEST_BOAT, Items.BIRCH_CHEST_BOAT, Items.JUNGLE_CHEST_BOAT, Items.ACACIA_CHEST_BOAT, Items.DARK_OAK_CHEST_BOAT, Items.MANGROVE_CHEST_BOAT));
+        this.tag(ItemTags.BOATS).add((Object[])(Items.OAK_BOAT, Items.SPRUCE_BOAT, Items.BIRCH_BOAT, Items.JUNGLE_BOAT, Items.ACACIA_BOAT, Items.DARK_OAK_BOAT, Items.MANGROVE_BOAT, Items.BAMBOO_RAFT, Items.CHERRY_BOAT)).addTag(ItemTags.CHEST_BOATS);
+        this.tag(ItemTags.CHEST_BOATS).add((Object[])(Items.OAK_CHEST_BOAT, Items.SPRUCE_CHEST_BOAT, Items.BIRCH_CHEST_BOAT, Items.JUNGLE_CHEST_BOAT, Items.ACACIA_CHEST_BOAT, Items.DARK_OAK_CHEST_BOAT, Items.MANGROVE_CHEST_BOAT, Items.BAMBOO_CHEST_RAFT, Items.CHERRY_CHEST_BOAT));
         this.tag(ItemTags.FISHES).add((Object[])(Items.COD, Items.COOKED_COD, Items.SALMON, Items.COOKED_SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH));
         this.copy(BlockTags.STANDING_SIGNS, ItemTags.SIGNS);
+        this.copy(BlockTags.CEILING_HANGING_SIGNS, ItemTags.HANGING_SIGNS);
         this.tag(ItemTags.CREEPER_DROP_MUSIC_DISCS).add((Object[])(Items.MUSIC_DISC_13, Items.MUSIC_DISC_CAT, Items.MUSIC_DISC_BLOCKS, Items.MUSIC_DISC_CHIRP, Items.MUSIC_DISC_FAR, Items.MUSIC_DISC_MALL, Items.MUSIC_DISC_MELLOHI, Items.MUSIC_DISC_STAL, Items.MUSIC_DISC_STRAD, Items.MUSIC_DISC_WARD, Items.MUSIC_DISC_11, Items.MUSIC_DISC_WAIT));
         this.tag(ItemTags.MUSIC_DISCS).addTag(ItemTags.CREEPER_DROP_MUSIC_DISCS).add((Object)Items.MUSIC_DISC_PIGSTEP).add((Object)Items.MUSIC_DISC_OTHERSIDE).add((Object)Items.MUSIC_DISC_5);
         this.tag(ItemTags.COALS).add((Object[])(Items.COAL, Items.CHARCOAL));
@@ -85,7 +88,7 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
         this.tag(ItemTags.IGNORED_BY_PIGLIN_BABIES).add((Object)Items.LEATHER);
         this.tag(ItemTags.PIGLIN_FOOD).add((Object[])(Items.PORKCHOP, Items.COOKED_PORKCHOP));
         this.tag(ItemTags.FOX_FOOD).add((Object[])(Items.SWEET_BERRIES, Items.GLOW_BERRIES));
-        this.tag(ItemTags.NON_FLAMMABLE_WOOD).add((Object[])(Items.WARPED_STEM, Items.STRIPPED_WARPED_STEM, Items.WARPED_HYPHAE, Items.STRIPPED_WARPED_HYPHAE, Items.CRIMSON_STEM, Items.STRIPPED_CRIMSON_STEM, Items.CRIMSON_HYPHAE, Items.STRIPPED_CRIMSON_HYPHAE, Items.CRIMSON_PLANKS, Items.WARPED_PLANKS, Items.CRIMSON_SLAB, Items.WARPED_SLAB, Items.CRIMSON_PRESSURE_PLATE, Items.WARPED_PRESSURE_PLATE, Items.CRIMSON_FENCE, Items.WARPED_FENCE, Items.CRIMSON_TRAPDOOR, Items.WARPED_TRAPDOOR, Items.CRIMSON_FENCE_GATE, Items.WARPED_FENCE_GATE, Items.CRIMSON_STAIRS, Items.WARPED_STAIRS, Items.CRIMSON_BUTTON, Items.WARPED_BUTTON, Items.CRIMSON_DOOR, Items.WARPED_DOOR, Items.CRIMSON_SIGN, Items.WARPED_SIGN));
+        this.tag(ItemTags.NON_FLAMMABLE_WOOD).add((Object[])(Items.WARPED_STEM, Items.STRIPPED_WARPED_STEM, Items.WARPED_HYPHAE, Items.STRIPPED_WARPED_HYPHAE, Items.CRIMSON_STEM, Items.STRIPPED_CRIMSON_STEM, Items.CRIMSON_HYPHAE, Items.STRIPPED_CRIMSON_HYPHAE, Items.CRIMSON_PLANKS, Items.WARPED_PLANKS, Items.CRIMSON_SLAB, Items.WARPED_SLAB, Items.CRIMSON_PRESSURE_PLATE, Items.WARPED_PRESSURE_PLATE, Items.CRIMSON_FENCE, Items.WARPED_FENCE, Items.CRIMSON_TRAPDOOR, Items.WARPED_TRAPDOOR, Items.CRIMSON_FENCE_GATE, Items.WARPED_FENCE_GATE, Items.CRIMSON_STAIRS, Items.WARPED_STAIRS, Items.CRIMSON_BUTTON, Items.WARPED_BUTTON, Items.CRIMSON_DOOR, Items.WARPED_DOOR, Items.CRIMSON_SIGN, Items.WARPED_SIGN, Items.WARPED_HANGING_SIGN, Items.CRIMSON_HANGING_SIGN));
         this.tag(ItemTags.STONE_TOOL_MATERIALS).add((Object[])(Items.COBBLESTONE, Items.BLACKSTONE, Items.COBBLED_DEEPSLATE));
         this.tag(ItemTags.STONE_CRAFTING_MATERIALS).add((Object[])(Items.COBBLESTONE, Items.BLACKSTONE, Items.COBBLED_DEEPSLATE));
         this.tag(ItemTags.FREEZE_IMMUNE_WEARABLES).add((Object[])(Items.LEATHER_BOOTS, Items.LEATHER_LEGGINGS, Items.LEATHER_CHESTPLATE, Items.LEATHER_HELMET, Items.LEATHER_HORSE_ARMOR));
@@ -99,6 +102,14 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
         this.tag(ItemTags.SHOVELS).add((Object)Items.DIAMOND_SHOVEL).add((Object)Items.STONE_SHOVEL).add((Object)Items.GOLDEN_SHOVEL).add((Object)Items.NETHERITE_SHOVEL).add((Object)Items.WOODEN_SHOVEL).add((Object)Items.IRON_SHOVEL);
         this.tag(ItemTags.HOES).add((Object)Items.DIAMOND_HOE).add((Object)Items.STONE_HOE).add((Object)Items.GOLDEN_HOE).add((Object)Items.NETHERITE_HOE).add((Object)Items.WOODEN_HOE).add((Object)Items.IRON_HOE);
         this.tag(ItemTags.TOOLS).addTag(ItemTags.SWORDS).addTag(ItemTags.AXES).addTag(ItemTags.PICKAXES).addTag(ItemTags.SHOVELS).addTag(ItemTags.HOES).add((Object)Items.TRIDENT);
+        this.tag(ItemTags.BREAKS_DECORATED_POTS).addTag(ItemTags.TOOLS);
+        this.tag(ItemTags.DECORATED_POT_SHARDS).add((Object[])(Items.BRICK, Items.ANGLER_POTTERY_SHARD, Items.ARCHER_POTTERY_SHARD, Items.ARMS_UP_POTTERY_SHARD, Items.BLADE_POTTERY_SHARD, Items.BREWER_POTTERY_SHARD, Items.BURN_POTTERY_SHARD, Items.DANGER_POTTERY_SHARD, Items.EXPLORER_POTTERY_SHARD, Items.FRIEND_POTTERY_SHARD, Items.HEART_POTTERY_SHARD, Items.HEARTBREAK_POTTERY_SHARD, Items.HOWL_POTTERY_SHARD, Items.MINER_POTTERY_SHARD, Items.MOURNER_POTTERY_SHARD, Items.PLENTY_POTTERY_SHARD, Items.PRIZE_POTTERY_SHARD, Items.SHEAF_POTTERY_SHARD, Items.SHELTER_POTTERY_SHARD, Items.SKULL_POTTERY_SHARD, Items.SNORT_POTTERY_SHARD));
+        this.tag(ItemTags.TRIMMABLE_ARMOR).add((Object)Items.NETHERITE_HELMET).add((Object)Items.NETHERITE_CHESTPLATE).add((Object)Items.NETHERITE_LEGGINGS).add((Object)Items.NETHERITE_BOOTS).add((Object)Items.DIAMOND_HELMET).add((Object)Items.DIAMOND_CHESTPLATE).add((Object)Items.DIAMOND_LEGGINGS).add((Object)Items.DIAMOND_BOOTS).add((Object)Items.GOLDEN_HELMET).add((Object)Items.GOLDEN_CHESTPLATE).add((Object)Items.GOLDEN_LEGGINGS).add((Object)Items.GOLDEN_BOOTS).add((Object)Items.IRON_HELMET).add((Object)Items.IRON_CHESTPLATE).add((Object)Items.IRON_LEGGINGS).add((Object)Items.IRON_BOOTS).add((Object)Items.CHAINMAIL_HELMET).add((Object)Items.CHAINMAIL_CHESTPLATE).add((Object)Items.CHAINMAIL_LEGGINGS).add((Object)Items.CHAINMAIL_BOOTS).add((Object)Items.LEATHER_HELMET).add((Object)Items.LEATHER_CHESTPLATE).add((Object)Items.LEATHER_LEGGINGS).add((Object)Items.LEATHER_BOOTS).add((Object)Items.TURTLE_HELMET);
+        this.tag(ItemTags.TRIM_MATERIALS).add((Object)Items.IRON_INGOT).add((Object)Items.COPPER_INGOT).add((Object)Items.GOLD_INGOT).add((Object)Items.LAPIS_LAZULI).add((Object)Items.EMERALD).add((Object)Items.DIAMOND).add((Object)Items.NETHERITE_INGOT).add((Object)Items.REDSTONE).add((Object)Items.QUARTZ).add((Object)Items.AMETHYST_SHARD);
+        this.tag(ItemTags.TRIM_TEMPLATES).add((Object)Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE).add((Object)Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE).add((Object)Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE).add((Object)Items.EYE_ARMOR_TRIM_SMITHING_TEMPLATE).add((Object)Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE).add((Object)Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE).add((Object)Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE).add((Object)Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE).add((Object)Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE).add((Object)Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE).add((Object)Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE).add((Object)Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE).add((Object)Items.SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE).add((Object)Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE).add((Object)Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE).add((Object)Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE);
+        this.tag(ItemTags.BOOKSHELF_BOOKS).add((Object[])(Items.BOOK, Items.WRITTEN_BOOK, Items.ENCHANTED_BOOK, Items.WRITABLE_BOOK));
+        this.tag(ItemTags.NOTE_BLOCK_TOP_INSTRUMENTS).add((Object[])(Items.ZOMBIE_HEAD, Items.SKELETON_SKULL, Items.CREEPER_HEAD, Items.DRAGON_HEAD, Items.WITHER_SKELETON_SKULL, Items.PIGLIN_HEAD, Items.PLAYER_HEAD));
+        this.tag(ItemTags.SNIFFER_FOOD).add((Object)Items.TORCHFLOWER_SEEDS);
     }
 }
 

@@ -36,6 +36,10 @@ public class StandingSignBlock extends SignBlock {
         return direction == Direction.DOWN && !this.canSurvive(blockState, levelAccessor, blockPos) ? Blocks.AIR.defaultBlockState() : super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
     }
 
+    public float getYRotationDegrees(BlockState blockState) {
+        return RotationSegment.convertToDegrees((Integer)blockState.getValue(ROTATION));
+    }
+
     public BlockState rotate(BlockState blockState, Rotation rotation) {
         return (BlockState)blockState.setValue(ROTATION, rotation.rotate((Integer)blockState.getValue(ROTATION), 16));
     }

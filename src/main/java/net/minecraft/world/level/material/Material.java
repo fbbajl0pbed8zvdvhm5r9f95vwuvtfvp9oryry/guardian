@@ -45,6 +45,7 @@ public final class Material {
     public static final Material MOSS;
     public static final Material VEGETABLE;
     public static final Material EGG;
+    public static final Material FRAGILE_EGG;
     public static final Material CAKE;
     public static final Material AMETHYST;
     public static final Material POWDER_SNOW;
@@ -148,6 +149,7 @@ public final class Material {
         MOSS = (new Builder(MaterialColor.PLANT)).destroyOnPush().build();
         VEGETABLE = (new Builder(MaterialColor.PLANT)).destroyOnPush().build();
         EGG = (new Builder(MaterialColor.PLANT)).destroyOnPush().build();
+        FRAGILE_EGG = (new Builder(MaterialColor.PLANT)).noCollider().build();
         CAKE = (new Builder(MaterialColor.NONE)).destroyOnPush().build();
         AMETHYST = (new Builder(MaterialColor.COLOR_PURPLE)).build();
         POWDER_SNOW = (new Builder(MaterialColor.SNOW)).nonSolid().noCollider().build();

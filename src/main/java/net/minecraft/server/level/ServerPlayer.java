@@ -956,10 +956,9 @@ public class ServerPlayer extends Player {
         }
     }
 
-    public void openTextEdit(SignBlockEntity signBlockEntity) {
-        signBlockEntity.setAllowedPlayerEditor(this.getUUID());
+    public void openTextEdit(SignBlockEntity signBlockEntity, boolean bl) {
         this.connection.send(new ClientboundBlockUpdatePacket(this.level, signBlockEntity.getBlockPos()));
-        this.connection.send(new ClientboundOpenSignEditorPacket(signBlockEntity.getBlockPos()));
+        this.connection.send(new ClientboundOpenSignEditorPacket(signBlockEntity.getBlockPos(), bl));
     }
 
     private void nextContainerCounter() {
@@ -1630,6 +1629,16 @@ public class ServerPlayer extends Player {
     public void indicateDamage(double d, double e) {
         this.hurtDir = (float)(Mth.atan2(e, d) * 57.2957763671875 - (double)this.getYRot());
         this.connection.send(new ClientboundHurtAnimationPacket(this));
+    }
+
+    public boolean startRiding(Entity entity, boolean bl) {
+        if (super.startRiding(entity, bl)) {
+            entity.positionRider(this);
+            this.connection.teleport(this.getX(), this.getY(), this.getZ(), this.getYRot(), this.getXRot());
+            return true;
+        } else {
+            return false;
+        }
     }
 }
 

@@ -47,6 +47,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -60,7 +61,6 @@ public class Sniffer extends Animal {
     private static final EntityDataAccessor<State> DATA_STATE;
     private static final EntityDataAccessor<Integer> DATA_DROP_SEED_AT_TICK;
     public final AnimationState walkingAnimationState = new AnimationState();
-    public final AnimationState panicAnimationState = new AnimationState();
     public final AnimationState feelingHappyAnimationState = new AnimationState();
     public final AnimationState scentingAnimationState = new AnimationState();
     public final AnimationState sniffingAnimationState = new AnimationState();
@@ -77,7 +77,9 @@ public class Sniffer extends Animal {
         this.entityData.define(DATA_STATE, Sniffer.State.IDLING);
         this.entityData.define(DATA_DROP_SEED_AT_TICK, 0);
         this.getNavigation().setCanFloat(true);
-        this.setPathfindingMalus(BlockPathTypes.WATER, -2.0F);
+        this.setPathfindingMalus(BlockPathTypes.WATER, -1.0F);
+        this.setPathfindingMalus(BlockPathTypes.DANGER_POWDER_SNOW, -1.0F);
+        this.setPathfindingMalus(BlockPathTypes.DAMAGE_CAUTIOUS, -1.0F);
     }
 
     protected float getStandingEyeHeight(Pose pose, EntityDimensions entityDimensions) {
@@ -217,10 +219,10 @@ public class Sniffer extends Animal {
 
     private boolean canDig(BlockPos blockPos) {
         boolean var2;
-        if (this.level.getBlockState(blockPos).is(BlockTags.SNIFFER_DIGGABLE_BLOCK) && this.level.getBlockState(blockPos.above()).isAir()) {
+        if (this.level.getBlockState(blockPos).is(BlockTags.SNIFFER_DIGGABLE_BLOCK)) {
             Stream var10000 = this.getExploredPositions();
             Objects.requireNonNull(blockPos);
-            if (var10000.noneMatch(blockPos::equals)) {
+            if (var10000.noneMatch(blockPos::equals) && (Boolean)Optional.ofNullable(this.getNavigation().createPath((BlockPos)blockPos, 1)).map(Path::canReach).orElse(false)) {
                 var2 = true;
                 return var2;
             }
@@ -232,7 +234,7 @@ public class Sniffer extends Animal {
 
     private void dropSeed() {
         if (!this.level.isClientSide() && (Integer)this.entityData.get(DATA_DROP_SEED_AT_TICK) == this.tickCount) {
-            ItemStack itemStack = new ItemStack(Items.TORCHFLOWER_SEEDS);
+            ItemStack itemStack = new ItemStack(this.level.random.nextBoolean() ? Items.PITCHER_POD : Items.TORCHFLOWER_SEEDS);
             BlockPos blockPos = this.getHeadPosition();
             ItemEntity itemEntity = new ItemEntity(this.level, (double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ(), itemStack);
             itemEntity.setDefaultPickUpDelay();
@@ -284,17 +286,26 @@ public class Sniffer extends Animal {
 
     }
 
+    public void spawnChildFromBreeding(ServerLevel serverLevel, Animal animal) {
+        BlockPos blockPos = this.getOnPos();
+        ItemStack itemStack = new ItemStack(Items.SNIFFER_EGG);
+        ItemEntity itemEntity = new ItemEntity(serverLevel, (double)blockPos.getX(), (double)blockPos.getY(), (double)blockPos.getZ(), itemStack);
+        itemEntity.setDefaultPickUpDelay();
+        this.finalizeSpawnChildFromBreeding(serverLevel, animal, (AgeableMob)null);
+        serverLevel.addFreshEntity(itemEntity);
+    }
+
+    public void die(DamageSource damageSource) {
+        this.transitionTo(Sniffer.State.IDLING);
+        super.die(damageSource);
+    }
+
     public void tick() {
         boolean bl = this.isInWater() && !this.isUnderWater();
         this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(bl ? 0.20000000298023224 : 0.10000000149011612);
         if (!this.isMovingOnLand() && !this.isMovingInWater()) {
-            this.panicAnimationState.stop();
             this.walkingAnimationState.stop();
-        } else if (this.isPanicking()) {
-            this.walkingAnimationState.stop();
-            this.panicAnimationState.startIfStopped(this.tickCount);
         } else {
-            this.panicAnimationState.stop();
             this.walkingAnimationState.startIfStopped(this.tickCount);
         }
 

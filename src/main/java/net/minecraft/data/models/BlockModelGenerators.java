@@ -50,6 +50,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.MangrovePropaguleBlock;
+import net.minecraft.world.level.block.PitcherCropBlock;
+import net.minecraft.world.level.block.SnifferEggBlock;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BambooLeaves;
 import net.minecraft.world.level.block.state.properties.BellAttachType;
@@ -189,13 +191,13 @@ public class BlockModelGenerators {
         this.blockStateOutput.accept(createRotatedVariant(block, resourceLocation));
     }
 
-    private void createSuspiciousSandBlock() {
-        this.blockStateOutput.accept(MultiVariantGenerator.multiVariant(Blocks.SUSPICIOUS_SAND).with(PropertyDispatch.property(BlockStateProperties.DUSTED).generate((integer) -> {
+    private void createBrushableBlock(Block block) {
+        this.blockStateOutput.accept(MultiVariantGenerator.multiVariant(block).with(PropertyDispatch.property(BlockStateProperties.DUSTED).generate((integer) -> {
             String string = "_" + integer;
-            ResourceLocation resourceLocation = TextureMapping.getBlockTexture(Blocks.SUSPICIOUS_SAND, string);
-            return Variant.variant().with(VariantProperties.MODEL, ModelTemplates.CUBE_ALL.createWithSuffix(Blocks.SUSPICIOUS_SAND, string, (new TextureMapping()).put(TextureSlot.ALL, resourceLocation), this.modelOutput));
+            ResourceLocation resourceLocation = TextureMapping.getBlockTexture(block, string);
+            return Variant.variant().with(VariantProperties.MODEL, ModelTemplates.CUBE_ALL.createWithSuffix(block, string, (new TextureMapping()).put(TextureSlot.ALL, resourceLocation), this.modelOutput));
         })));
-        this.delegateItemModel(Blocks.SUSPICIOUS_SAND, TextureMapping.getBlockTexture(Blocks.SUSPICIOUS_SAND, "_0"));
+        this.delegateItemModel(block, TextureMapping.getBlockTexture(block, "_0"));
     }
 
     static BlockStateGenerator createButton(Block block, ResourceLocation resourceLocation, ResourceLocation resourceLocation2) {
@@ -434,6 +436,35 @@ public class BlockModelGenerators {
         this.blockStateOutput.accept(MultiVariantGenerator.multiVariant(block).with(PropertyDispatch.property(BlockStateProperties.AGE_7).generate((integer) -> {
             return Variant.variant().with(VariantProperties.MODEL, ModelTemplates.STEMS[integer].create(block, textureMapping, this.modelOutput));
         })));
+    }
+
+    private void createPitcherPlant() {
+        Block block = Blocks.PITCHER_PLANT;
+        this.createSimpleFlatItemModel(block.asItem());
+        ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(block, "_top");
+        ResourceLocation resourceLocation2 = ModelLocationUtils.getModelLocation(block, "_bottom");
+        this.createDoubleBlock(block, resourceLocation, resourceLocation2);
+    }
+
+    private void createPitcherCrop() {
+        Block block = Blocks.PITCHER_CROP;
+        this.createSimpleFlatItemModel(block.asItem());
+        PropertyDispatch propertyDispatch = PropertyDispatch.properties(PitcherCropBlock.AGE, BlockStateProperties.DOUBLE_BLOCK_HALF).generate((integer, doubleBlockHalf) -> {
+            Variant var10000;
+            switch (doubleBlockHalf) {
+                case UPPER:
+                    var10000 = Variant.variant().with(VariantProperties.MODEL, ModelLocationUtils.getModelLocation(block, "_top_stage_" + integer));
+                    break;
+                case LOWER:
+                    var10000 = Variant.variant().with(VariantProperties.MODEL, ModelLocationUtils.getModelLocation(block, "_bottom_stage_" + integer));
+                    break;
+                default:
+                    throw new IncompatibleClassChangeError();
+            }
+
+            return var10000;
+        });
+        this.blockStateOutput.accept(MultiVariantGenerator.multiVariant(block).with(propertyDispatch));
     }
 
     private void createCoral(Block block, Block block2, Block block3, Block block4, Block block5, Block block6, Block block7, Block block8) {
@@ -1119,6 +1150,15 @@ public class BlockModelGenerators {
         })));
     }
 
+    private void createCalibratedSculkSensor() {
+        ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(Blocks.CALIBRATED_SCULK_SENSOR, "_inactive");
+        ResourceLocation resourceLocation2 = ModelLocationUtils.getModelLocation(Blocks.CALIBRATED_SCULK_SENSOR, "_active");
+        this.delegateItemModel(Blocks.CALIBRATED_SCULK_SENSOR, resourceLocation);
+        this.blockStateOutput.accept(MultiVariantGenerator.multiVariant(Blocks.CALIBRATED_SCULK_SENSOR).with(PropertyDispatch.property(BlockStateProperties.SCULK_SENSOR_PHASE).generate((sculkSensorPhase) -> {
+            return Variant.variant().with(VariantProperties.MODEL, sculkSensorPhase == SculkSensorPhase.ACTIVE ? resourceLocation2 : resourceLocation);
+        })).with(createHorizontalFacingDispatch()));
+    }
+
     private void createSculkShrieker() {
         ResourceLocation resourceLocation = ModelTemplates.SCULK_SHRIEKER.create(Blocks.SCULK_SHRIEKER, TextureMapping.sculkShrieker(false), this.modelOutput);
         ResourceLocation resourceLocation2 = ModelTemplates.SCULK_SHRIEKER.createWithSuffix(Blocks.SCULK_SHRIEKER, "_can_summon", TextureMapping.sculkShrieker(true), this.modelOutput);
@@ -1279,6 +1319,30 @@ public class BlockModelGenerators {
         this.createSimpleFlatItemModel(Items.TURTLE_EGG);
         this.blockStateOutput.accept(MultiVariantGenerator.multiVariant(Blocks.TURTLE_EGG).with(PropertyDispatch.properties(BlockStateProperties.EGGS, BlockStateProperties.HATCH).generateList((integer, integer2) -> {
             return Arrays.asList(createRotatedVariants(this.createTurtleEggModel(integer, integer2)));
+        })));
+    }
+
+    private void createSnifferEgg() {
+        this.createSimpleFlatItemModel(Items.SNIFFER_EGG);
+        Function<Integer, ResourceLocation> function = (integer) -> {
+            String var10000;
+            switch (integer) {
+                case 1:
+                    var10000 = "_slightly_cracked";
+                    break;
+                case 2:
+                    var10000 = "_very_cracked";
+                    break;
+                default:
+                    var10000 = "_not_cracked";
+            }
+
+            String string = var10000;
+            TextureMapping textureMapping = TextureMapping.cube(TextureMapping.getBlockTexture(Blocks.SNIFFER_EGG, string));
+            return ModelTemplates.SNIFFER_EGG.createWithSuffix(Blocks.SNIFFER_EGG, string, textureMapping, this.modelOutput);
+        };
+        this.blockStateOutput.accept(MultiVariantGenerator.multiVariant(Blocks.SNIFFER_EGG).with(PropertyDispatch.property(SnifferEggBlock.AGE).generate((integer) -> {
+            return Variant.variant().with(VariantProperties.MODEL, (ResourceLocation)function.apply(integer));
         })));
     }
 
@@ -1643,12 +1707,14 @@ public class BlockModelGenerators {
         this.createTripwire();
         this.createTripwireHook();
         this.createTurtleEgg();
+        this.createSnifferEgg();
         this.createMultiface(Blocks.VINE);
         this.createMultiface(Blocks.GLOW_LICHEN);
         this.createMultiface(Blocks.SCULK_VEIN);
         this.createMagmaBlock();
         this.createJigsaw();
         this.createSculkSensor();
+        this.createCalibratedSculkSensor();
         this.createSculkShrieker();
         this.createFrogspawnBlock();
         this.createMangrovePropagule();
@@ -1676,7 +1742,8 @@ public class BlockModelGenerators {
         this.createRotatedVariantBlock(Blocks.DIRT);
         this.createRotatedVariantBlock(Blocks.ROOTED_DIRT);
         this.createRotatedVariantBlock(Blocks.SAND);
-        this.createSuspiciousSandBlock();
+        this.createBrushableBlock(Blocks.SUSPICIOUS_SAND);
+        this.createBrushableBlock(Blocks.SUSPICIOUS_GRAVEL);
         this.createRotatedVariantBlock(Blocks.RED_SAND);
         this.createRotatedMirroredVariantBlock(Blocks.BEDROCK);
         this.createTrivialBlock(Blocks.REINFORCED_DEEPSLATE, TexturedModel.CUBE_TOP_BOTTOM);
@@ -1696,6 +1763,8 @@ public class BlockModelGenerators {
         this.createCropBlock(Blocks.POTATOES, BlockStateProperties.AGE_7, 0, 0, 1, 1, 2, 2, 2, 3);
         this.createCropBlock(Blocks.WHEAT, BlockStateProperties.AGE_7, 0, 1, 2, 3, 4, 5, 6, 7);
         this.createCrossBlock(Blocks.TORCHFLOWER_CROP, BlockModelGenerators.TintState.NOT_TINTED, BlockStateProperties.AGE_2, 0, 1, 2);
+        this.createPitcherCrop();
+        this.createPitcherPlant();
         this.blockEntityModels(ModelLocationUtils.decorateBlockModelLocation("decorated_pot"), Blocks.TERRACOTTA).createWithoutBlockItem(Blocks.DECORATED_POT);
         this.blockEntityModels(ModelLocationUtils.decorateBlockModelLocation("banner"), Blocks.OAK_PLANKS).createWithCustomBlockItemModel(ModelTemplates.BANNER_INVENTORY, Blocks.WHITE_BANNER, Blocks.ORANGE_BANNER, Blocks.MAGENTA_BANNER, Blocks.LIGHT_BLUE_BANNER, Blocks.YELLOW_BANNER, Blocks.LIME_BANNER, Blocks.PINK_BANNER, Blocks.GRAY_BANNER, Blocks.LIGHT_GRAY_BANNER, Blocks.CYAN_BANNER, Blocks.PURPLE_BANNER, Blocks.BLUE_BANNER, Blocks.BROWN_BANNER, Blocks.GREEN_BANNER, Blocks.RED_BANNER, Blocks.BLACK_BANNER).createWithoutBlockItem(Blocks.WHITE_WALL_BANNER, Blocks.ORANGE_WALL_BANNER, Blocks.MAGENTA_WALL_BANNER, Blocks.LIGHT_BLUE_WALL_BANNER, Blocks.YELLOW_WALL_BANNER, Blocks.LIME_WALL_BANNER, Blocks.PINK_WALL_BANNER, Blocks.GRAY_WALL_BANNER, Blocks.LIGHT_GRAY_WALL_BANNER, Blocks.CYAN_WALL_BANNER, Blocks.PURPLE_WALL_BANNER, Blocks.BLUE_WALL_BANNER, Blocks.BROWN_WALL_BANNER, Blocks.GREEN_WALL_BANNER, Blocks.RED_WALL_BANNER, Blocks.BLACK_WALL_BANNER);
         this.blockEntityModels(ModelLocationUtils.decorateBlockModelLocation("bed"), Blocks.OAK_PLANKS).createWithoutBlockItem(Blocks.WHITE_BED, Blocks.ORANGE_BED, Blocks.MAGENTA_BED, Blocks.LIGHT_BLUE_BED, Blocks.YELLOW_BED, Blocks.LIME_BED, Blocks.PINK_BED, Blocks.GRAY_BED, Blocks.LIGHT_GRAY_BED, Blocks.CYAN_BED, Blocks.PURPLE_BED, Blocks.BLUE_BED, Blocks.BROWN_BED, Blocks.GREEN_BED, Blocks.RED_BED, Blocks.BLACK_BED);

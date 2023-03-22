@@ -22,8 +22,8 @@ public class RuleProcessor extends StructureProcessor {
 
     @Nullable
     public StructureTemplate.StructureBlockInfo processBlock(LevelReader levelReader, BlockPos blockPos, BlockPos blockPos2, StructureTemplate.StructureBlockInfo structureBlockInfo, StructureTemplate.StructureBlockInfo structureBlockInfo2, StructurePlaceSettings structurePlaceSettings) {
-        RandomSource randomSource = RandomSource.create(Mth.getSeed(structureBlockInfo2.pos));
-        BlockState blockState = levelReader.getBlockState(structureBlockInfo2.pos);
+        RandomSource randomSource = RandomSource.create(Mth.getSeed(structureBlockInfo2.pos()));
+        BlockState blockState = levelReader.getBlockState(structureBlockInfo2.pos());
         UnmodifiableIterator var9 = this.rules.iterator();
 
         ProcessorRule processorRule;
@@ -33,9 +33,9 @@ public class RuleProcessor extends StructureProcessor {
             }
 
             processorRule = (ProcessorRule)var9.next();
-        } while(!processorRule.test(structureBlockInfo2.state, blockState, structureBlockInfo.pos, structureBlockInfo2.pos, blockPos2, randomSource));
+        } while(!processorRule.test(structureBlockInfo2.state(), blockState, structureBlockInfo.pos(), structureBlockInfo2.pos(), blockPos2, randomSource));
 
-        return new StructureTemplate.StructureBlockInfo(structureBlockInfo2.pos, processorRule.getOutputState(), processorRule.getOutputTag());
+        return new StructureTemplate.StructureBlockInfo(structureBlockInfo2.pos(), processorRule.getOutputState(), processorRule.getOutputTag(randomSource, structureBlockInfo2.nbt()));
     }
 
     protected StructureProcessorType<?> getType() {

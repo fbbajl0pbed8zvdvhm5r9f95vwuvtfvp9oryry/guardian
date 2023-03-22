@@ -1,31 +1,30 @@
 package net.minecraft.world.level.levelgen.feature;
 
 import com.mojang.serialization.Codec;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Iterator;
-import java.util.stream.Stream;
+import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.data.loot.packs.UpdateOneTwentyBuiltInLootTables;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.predicate.BlockStatePredicate;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-import org.apache.commons.lang3.mutable.MutableInt;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class DesertWellFeature extends Feature<NoneFeatureConfiguration> {
     private static final BlockStatePredicate IS_SAND;
+    private final BlockState sand;
     private final BlockState sandSlab;
     private final BlockState sandstone;
     private final BlockState water;
 
     public DesertWellFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);
+        this.sand = Blocks.SAND.defaultBlockState();
         this.sandSlab = Blocks.SANDSTONE_SLAB.defaultBlockState();
         this.sandstone = Blocks.SANDSTONE.defaultBlockState();
         this.water = Blocks.WATER.defaultBlockState();
@@ -41,34 +40,40 @@ public class DesertWellFeature extends Feature<NoneFeatureConfiguration> {
         if (!IS_SAND.test(worldGenLevel.getBlockState(blockPos))) {
             return false;
         } else {
+            int k;
             int p;
-            int q;
-            for(p = -2; p <= 2; ++p) {
-                for(q = -2; q <= 2; ++q) {
-                    if (worldGenLevel.isEmptyBlock(blockPos.offset(p, -1, q)) && worldGenLevel.isEmptyBlock(blockPos.offset(p, -2, q))) {
+            for(k = -2; k <= 2; ++k) {
+                for(p = -2; p <= 2; ++p) {
+                    if (worldGenLevel.isEmptyBlock(blockPos.offset(k, -1, p)) && worldGenLevel.isEmptyBlock(blockPos.offset(k, -2, p))) {
                         return false;
                     }
                 }
             }
 
-            for(p = -1; p <= 0; ++p) {
-                for(q = -2; q <= 2; ++q) {
-                    for(int m = -2; m <= 2; ++m) {
-                        worldGenLevel.setBlock(blockPos.offset(q, p, m), this.sandstone, 2);
+            int q;
+            for(k = -2; k <= 0; ++k) {
+                for(p = -2; p <= 2; ++p) {
+                    for(q = -2; q <= 2; ++q) {
+                        worldGenLevel.setBlock(blockPos.offset(p, k, q), this.sandstone, 2);
                     }
                 }
             }
 
-            if (worldGenLevel.enabledFeatures().contains(FeatureFlags.UPDATE_1_20)) {
-                placeSandFloor(worldGenLevel, blockPos, featurePlaceContext.random());
+            worldGenLevel.setBlock(blockPos, this.water, 2);
+            Iterator var8 = Direction.Plane.HORIZONTAL.iterator();
+
+            while(var8.hasNext()) {
+                Direction direction = (Direction)var8.next();
+                worldGenLevel.setBlock(blockPos.relative(direction), this.water, 2);
             }
 
-            worldGenLevel.setBlock(blockPos, this.water, 2);
-            Iterator var7 = Direction.Plane.HORIZONTAL.iterator();
+            BlockPos blockPos2 = blockPos.below();
+            worldGenLevel.setBlock(blockPos2, this.sand, 2);
+            Iterator var11 = Direction.Plane.HORIZONTAL.iterator();
 
-            while(var7.hasNext()) {
-                Direction direction = (Direction)var7.next();
-                worldGenLevel.setBlock(blockPos.relative(direction), this.water, 2);
+            while(var11.hasNext()) {
+                Direction direction2 = (Direction)var11.next();
+                worldGenLevel.setBlock(blockPos2.relative(direction2), this.sand, 2);
             }
 
             for(p = -2; p <= 2; ++p) {
@@ -101,30 +106,18 @@ public class DesertWellFeature extends Feature<NoneFeatureConfiguration> {
                 worldGenLevel.setBlock(blockPos.offset(1, p, 1), this.sandstone, 2);
             }
 
+            List<BlockPos> list = List.of(blockPos, blockPos.east(), blockPos.south(), blockPos.west(), blockPos.north());
+            RandomSource randomSource = featurePlaceContext.random();
+            placeSusSand(worldGenLevel, ((BlockPos)Util.getRandom(list, randomSource)).below(1));
+            placeSusSand(worldGenLevel, ((BlockPos)Util.getRandom(list, randomSource)).below(2));
             return true;
         }
     }
 
-    private static void placeSandFloor(WorldGenLevel worldGenLevel, BlockPos blockPos, RandomSource randomSource) {
-        BlockPos blockPos2 = blockPos.offset(0, -1, 0);
-        ObjectArrayList<BlockPos> objectArrayList = (ObjectArrayList)Util.make(new ObjectArrayList(), (objectArrayListx) -> {
-            objectArrayListx.add(blockPos2.east());
-            objectArrayListx.add(blockPos2.south());
-            objectArrayListx.add(blockPos2.west());
-            objectArrayListx.add(blockPos2.north());
-        });
-        Util.shuffle(objectArrayList, randomSource);
-        MutableInt mutableInt = new MutableInt(randomSource.nextInt(2, 4));
-        Stream.concat(Stream.of(blockPos2), objectArrayList.stream()).forEach((blockPosx) -> {
-            if (mutableInt.getAndDecrement() > 0) {
-                worldGenLevel.setBlock(blockPosx, Blocks.SUSPICIOUS_SAND.defaultBlockState(), 3);
-                worldGenLevel.getBlockEntity(blockPosx, BlockEntityType.SUSPICIOUS_SAND).ifPresent((suspiciousSandBlockEntity) -> {
-                    suspiciousSandBlockEntity.setLootTable(UpdateOneTwentyBuiltInLootTables.DESERT_WELL_ARCHAEOLOGY, blockPosx.asLong());
-                });
-            } else {
-                worldGenLevel.setBlock(blockPosx, Blocks.SAND.defaultBlockState(), 3);
-            }
-
+    private static void placeSusSand(WorldGenLevel worldGenLevel, BlockPos blockPos) {
+        worldGenLevel.setBlock(blockPos, Blocks.SUSPICIOUS_SAND.defaultBlockState(), 3);
+        worldGenLevel.getBlockEntity(blockPos, BlockEntityType.BRUSHABLE_BLOCK).ifPresent((brushableBlockEntity) -> {
+            brushableBlockEntity.setLootTable(BuiltInLootTables.DESERT_WELL_ARCHAEOLOGY, blockPos.asLong());
         });
     }
 

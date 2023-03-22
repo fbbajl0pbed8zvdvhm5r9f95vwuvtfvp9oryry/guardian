@@ -2,6 +2,7 @@ package net.minecraft.world.item;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -10,8 +11,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
 
-public class DyeItem extends Item {
+public class DyeItem extends Item implements SignApplicator {
     private static final Map<DyeColor, DyeItem> ITEM_BY_COLOR = Maps.newEnumMap(DyeColor.class);
     private final DyeColor dyeColor;
 
@@ -43,6 +46,17 @@ public class DyeItem extends Item {
 
     public static DyeItem byColor(DyeColor dyeColor) {
         return (DyeItem)ITEM_BY_COLOR.get(dyeColor);
+    }
+
+    public boolean tryApplyToSign(Level level, SignBlockEntity signBlockEntity, boolean bl, Player player) {
+        if (signBlockEntity.updateText((signText) -> {
+            return signText.setColor(this.getDyeColor());
+        }, bl)) {
+            level.playSound((Player)null, (BlockPos)signBlockEntity.getBlockPos(), SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+            return true;
+        } else {
+            return false;
+        }
     }
 }
 

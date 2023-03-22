@@ -316,7 +316,7 @@ public class Camel extends AbstractHorse implements PlayerRideableJumping, Rider
 
     public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
-        if (player.isSecondaryUseActive()) {
+        if (player.isSecondaryUseActive() && !this.isBaby()) {
             this.openCustomInventoryScreen(player);
             return InteractionResult.sidedSuccess(this.level.isClientSide);
         } else {

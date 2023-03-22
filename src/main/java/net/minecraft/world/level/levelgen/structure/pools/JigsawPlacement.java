@@ -112,9 +112,9 @@ public class JigsawPlacement {
 
         while(var8.hasNext()) {
             StructureTemplate.StructureBlockInfo structureBlockInfo = (StructureTemplate.StructureBlockInfo)var8.next();
-            ResourceLocation resourceLocation2 = ResourceLocation.tryParse(structureBlockInfo.nbt.getString("name"));
+            ResourceLocation resourceLocation2 = ResourceLocation.tryParse(structureBlockInfo.nbt().getString("name"));
             if (resourceLocation.equals(resourceLocation2)) {
-                optional = Optional.of(structureBlockInfo.pos);
+                optional = Optional.of(structureBlockInfo.pos());
                 break;
             }
         }
@@ -193,8 +193,8 @@ public class JigsawPlacement {
                 label129:
                 while(var15.hasNext()) {
                     StructureTemplate.StructureBlockInfo structureBlockInfo = (StructureTemplate.StructureBlockInfo)var15.next();
-                    Direction direction = JigsawBlock.getFrontFacing(structureBlockInfo.state);
-                    BlockPos blockPos2 = structureBlockInfo.pos;
+                    Direction direction = JigsawBlock.getFrontFacing(structureBlockInfo.state());
+                    BlockPos blockPos2 = structureBlockInfo.pos();
                     BlockPos blockPos3 = blockPos2.relative(direction);
                     int k = blockPos2.getY() - j;
                     int l = -1;
@@ -248,7 +248,7 @@ public class JigsawPlacement {
                                         int n;
                                         if (bl && boundingBox2.getYSpan() <= 16) {
                                             n = list2.stream().mapToInt((structureBlockInfox) -> {
-                                                if (!boundingBox2.isInside(structureBlockInfox.pos.relative(JigsawBlock.getFrontFacing(structureBlockInfox.state)))) {
+                                                if (!boundingBox2.isInside(structureBlockInfox.pos().relative(JigsawBlock.getFrontFacing(structureBlockInfox.state())))) {
                                                     return 0;
                                                 } else {
                                                     ResourceKey<StructureTemplatePool> resourceKey = readPoolName(structureBlockInfox);
@@ -289,14 +289,14 @@ public class JigsawPlacement {
                                                 structureBlockInfo2 = (StructureTemplate.StructureBlockInfo)var36.next();
                                             } while(!JigsawBlock.canAttach(structureBlockInfo, structureBlockInfo2));
 
-                                            BlockPos blockPos4 = structureBlockInfo2.pos;
+                                            BlockPos blockPos4 = structureBlockInfo2.pos();
                                             BlockPos blockPos5 = blockPos3.subtract(blockPos4);
                                             BoundingBox boundingBox3 = structurePoolElement2.getBoundingBox(this.structureTemplateManager, blockPos5, rotation2);
                                             int o = boundingBox3.minY();
                                             projection2 = structurePoolElement2.getProjection();
                                             bl4 = projection2 == StructureTemplatePool.Projection.RIGID;
                                             p = blockPos4.getY();
-                                            q = k - p + JigsawBlock.getFrontFacing(structureBlockInfo.state).getStepY();
+                                            q = k - p + JigsawBlock.getFrontFacing(structureBlockInfo.state()).getStepY();
                                             if (bl2 && bl4) {
                                                 s = j + q;
                                             } else {
@@ -358,7 +358,7 @@ public class JigsawPlacement {
         }
 
         private static ResourceKey<StructureTemplatePool> readPoolName(StructureTemplate.StructureBlockInfo structureBlockInfo) {
-            return ResourceKey.create(Registries.TEMPLATE_POOL, new ResourceLocation(structureBlockInfo.nbt.getString("pool")));
+            return ResourceKey.create(Registries.TEMPLATE_POOL, new ResourceLocation(structureBlockInfo.nbt().getString("pool")));
         }
     }
 

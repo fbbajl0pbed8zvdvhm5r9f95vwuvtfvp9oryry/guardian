@@ -60,6 +60,7 @@ import org.joml.Vector3f;
 public class ExtraCodecs {
     public static final Codec<JsonElement> JSON;
     public static final Codec<Component> COMPONENT;
+    public static final Codec<Component> FLAT_COMPONENT;
     public static final Codec<Vector3f> VECTOR3F;
     public static final Codec<Quaternionf> QUATERNIONF_COMPONENTS;
     public static final Codec<AxisAngle4f> AXISANGLE4F;
@@ -371,6 +372,21 @@ public class ExtraCodecs {
         }, (component) -> {
             try {
                 return DataResult.success(Component.Serializer.toJsonTree(component));
+            } catch (IllegalArgumentException var2) {
+                Objects.requireNonNull(var2);
+                return DataResult.error(var2::getMessage);
+            }
+        });
+        FLAT_COMPONENT = Codec.STRING.flatXmap((string) -> {
+            try {
+                return DataResult.success(Component.Serializer.fromJson(string));
+            } catch (JsonParseException var2) {
+                Objects.requireNonNull(var2);
+                return DataResult.error(var2::getMessage);
+            }
+        }, (component) -> {
+            try {
+                return DataResult.success(Component.Serializer.toJson(component));
             } catch (IllegalArgumentException var2) {
                 Objects.requireNonNull(var2);
                 return DataResult.error(var2::getMessage);

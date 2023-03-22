@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
@@ -1658,22 +1659,9 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
                 return;
             }
 
-            SignBlockEntity signBlockEntity = (SignBlockEntity)blockEntity;
-            if (!signBlockEntity.isEditable() || !this.player.getUUID().equals(signBlockEntity.getPlayerWhoMayEdit())) {
-                LOGGER.warn((String)"Player {} just tried to change non-editable sign", (Object)this.player.getName().getString());
-                return;
-            }
-
-            for(int i = 0; i < list.size(); ++i) {
-                FilteredText filteredText = (FilteredText)list.get(i);
-                if (this.player.isTextFilteringEnabled()) {
-                    signBlockEntity.setMessage(i, Component.literal(filteredText.filteredOrEmpty()));
-                } else {
-                    signBlockEntity.setMessage(i, Component.literal(filteredText.raw()), Component.literal(filteredText.filteredOrEmpty()));
-                }
-            }
-
-            signBlockEntity.setChanged();
+            SignBlockEntity signBlockEntity2 = (SignBlockEntity)blockEntity;
+            signBlockEntity2.updateSignText(this.player, serverboundSignUpdatePacket.isFrontText(), list);
+            signBlockEntity2.setAllowedPlayerEditor((UUID)null);
             serverLevel.sendBlockUpdated(blockPos, blockState, blockState, 3);
         }
 

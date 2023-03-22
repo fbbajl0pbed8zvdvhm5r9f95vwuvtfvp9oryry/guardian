@@ -10,7 +10,6 @@ import net.minecraft.tags.InstrumentTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.food.Foods;
 import net.minecraft.world.item.armortrim.TrimPatterns;
 import net.minecraft.world.level.block.Block;
@@ -64,6 +63,7 @@ public class Items {
     public static final Item BEDROCK;
     public static final Item SAND;
     public static final Item SUSPICIOUS_SAND;
+    public static final Item SUSPICIOUS_GRAVEL;
     public static final Item RED_SAND;
     public static final Item GRAVEL;
     public static final Item COAL_ORE;
@@ -227,6 +227,7 @@ public class Items {
     public static final Item LILY_OF_THE_VALLEY;
     public static final Item WITHER_ROSE;
     public static final Item TORCHFLOWER;
+    public static final Item PITCHER_PLANT;
     public static final Item SPORE_BLOSSOM;
     public static final Item BROWN_MUSHROOM;
     public static final Item RED_MUSHROOM;
@@ -582,6 +583,7 @@ public class Items {
     public static final Item RED_CONCRETE_POWDER;
     public static final Item BLACK_CONCRETE_POWDER;
     public static final Item TURTLE_EGG;
+    public static final Item SNIFFER_EGG;
     public static final Item DEAD_TUBE_CORAL_BLOCK;
     public static final Item DEAD_BRAIN_CORAL_BLOCK;
     public static final Item DEAD_BUBBLE_CORAL_BLOCK;
@@ -669,6 +671,7 @@ public class Items {
     public static final Item LIGHTNING_ROD;
     public static final Item DAYLIGHT_DETECTOR;
     public static final Item SCULK_SENSOR;
+    public static final Item CALIBRATED_SCULK_SENSOR;
     public static final Item TRIPWIRE_HOOK;
     public static final Item TRAPPED_CHEST;
     public static final Item TNT;
@@ -1121,6 +1124,7 @@ public class Items {
     public static final Item CHORUS_FRUIT;
     public static final Item POPPED_CHORUS_FRUIT;
     public static final Item TORCHFLOWER_SEEDS;
+    public static final Item PITCHER_POD;
     public static final Item BEETROOT;
     public static final Item BEETROOT_SEEDS;
     public static final Item BEETROOT_SOUP;
@@ -1242,10 +1246,31 @@ public class Items {
     public static final Item SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE;
     public static final Item RIB_ARMOR_TRIM_SMITHING_TEMPLATE;
     public static final Item SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE;
-    public static final Item POTTERY_SHARD_ARCHER;
-    public static final Item POTTERY_SHARD_PRIZE;
-    public static final Item POTTERY_SHARD_ARMS_UP;
-    public static final Item POTTERY_SHARD_SKULL;
+    public static final Item WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE;
+    public static final Item SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE;
+    public static final Item SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE;
+    public static final Item RAISER_ARMOR_TRIM_SMITHING_TEMPLATE;
+    public static final Item HOST_ARMOR_TRIM_SMITHING_TEMPLATE;
+    public static final Item ANGLER_POTTERY_SHARD;
+    public static final Item ARCHER_POTTERY_SHARD;
+    public static final Item ARMS_UP_POTTERY_SHARD;
+    public static final Item BLADE_POTTERY_SHARD;
+    public static final Item BREWER_POTTERY_SHARD;
+    public static final Item BURN_POTTERY_SHARD;
+    public static final Item DANGER_POTTERY_SHARD;
+    public static final Item EXPLORER_POTTERY_SHARD;
+    public static final Item FRIEND_POTTERY_SHARD;
+    public static final Item HEART_POTTERY_SHARD;
+    public static final Item HEARTBREAK_POTTERY_SHARD;
+    public static final Item HOWL_POTTERY_SHARD;
+    public static final Item MINER_POTTERY_SHARD;
+    public static final Item MOURNER_POTTERY_SHARD;
+    public static final Item PLENTY_POTTERY_SHARD;
+    public static final Item PRIZE_POTTERY_SHARD;
+    public static final Item SHEAF_POTTERY_SHARD;
+    public static final Item SHELTER_POTTERY_SHARD;
+    public static final Item SKULL_POTTERY_SHARD;
+    public static final Item SNORT_POTTERY_SHARD;
 
     private static Item registerBlock(Block block) {
         return registerBlock(new BlockItem(block, new Item.Properties()));
@@ -1330,7 +1355,8 @@ public class Items {
         MANGROVE_PROPAGULE = registerBlock(Blocks.MANGROVE_PROPAGULE);
         BEDROCK = registerBlock(Blocks.BEDROCK);
         SAND = registerBlock(Blocks.SAND);
-        SUSPICIOUS_SAND = registerBlock(new BlockItem(Blocks.SUSPICIOUS_SAND, (new Item.Properties()).requiredFeatures(FeatureFlags.UPDATE_1_20)));
+        SUSPICIOUS_SAND = registerBlock(new BlockItem(Blocks.SUSPICIOUS_SAND, new Item.Properties()));
+        SUSPICIOUS_GRAVEL = registerBlock(new BlockItem(Blocks.SUSPICIOUS_GRAVEL, new Item.Properties()));
         RED_SAND = registerBlock(Blocks.RED_SAND);
         GRAVEL = registerBlock(Blocks.GRAVEL);
         COAL_ORE = registerBlock(Blocks.COAL_ORE);
@@ -1494,6 +1520,7 @@ public class Items {
         LILY_OF_THE_VALLEY = registerBlock(Blocks.LILY_OF_THE_VALLEY);
         WITHER_ROSE = registerBlock(Blocks.WITHER_ROSE);
         TORCHFLOWER = registerBlock(Blocks.TORCHFLOWER);
+        PITCHER_PLANT = registerBlock(Blocks.PITCHER_PLANT);
         SPORE_BLOSSOM = registerBlock(Blocks.SPORE_BLOSSOM);
         BROWN_MUSHROOM = registerBlock(Blocks.BROWN_MUSHROOM);
         RED_MUSHROOM = registerBlock(Blocks.RED_MUSHROOM);
@@ -1549,7 +1576,7 @@ public class Items {
         BRICKS = registerBlock(Blocks.BRICKS);
         BOOKSHELF = registerBlock(Blocks.BOOKSHELF);
         CHISELED_BOOKSHELF = registerBlock(Blocks.CHISELED_BOOKSHELF);
-        DECORATED_POT = registerBlock(new BlockItem(Blocks.DECORATED_POT, (new Item.Properties()).stacksTo(1).requiredFeatures(FeatureFlags.UPDATE_1_20)));
+        DECORATED_POT = registerBlock(new BlockItem(Blocks.DECORATED_POT, (new Item.Properties()).stacksTo(1)));
         MOSSY_COBBLESTONE = registerBlock(Blocks.MOSSY_COBBLESTONE);
         OBSIDIAN = registerBlock(Blocks.OBSIDIAN);
         TORCH = registerBlock((BlockItem)(new StandingAndWallBlockItem(Blocks.TORCH, Blocks.WALL_TORCH, new Item.Properties(), Direction.DOWN)));
@@ -1849,6 +1876,7 @@ public class Items {
         RED_CONCRETE_POWDER = registerBlock(Blocks.RED_CONCRETE_POWDER);
         BLACK_CONCRETE_POWDER = registerBlock(Blocks.BLACK_CONCRETE_POWDER);
         TURTLE_EGG = registerBlock(Blocks.TURTLE_EGG);
+        SNIFFER_EGG = registerBlock(Blocks.SNIFFER_EGG);
         DEAD_TUBE_CORAL_BLOCK = registerBlock(Blocks.DEAD_TUBE_CORAL_BLOCK);
         DEAD_BRAIN_CORAL_BLOCK = registerBlock(Blocks.DEAD_BRAIN_CORAL_BLOCK);
         DEAD_BUBBLE_CORAL_BLOCK = registerBlock(Blocks.DEAD_BUBBLE_CORAL_BLOCK);
@@ -1936,6 +1964,7 @@ public class Items {
         LIGHTNING_ROD = registerBlock(Blocks.LIGHTNING_ROD);
         DAYLIGHT_DETECTOR = registerBlock(Blocks.DAYLIGHT_DETECTOR);
         SCULK_SENSOR = registerBlock(Blocks.SCULK_SENSOR);
+        CALIBRATED_SCULK_SENSOR = registerBlock(Blocks.CALIBRATED_SCULK_SENSOR);
         TRIPWIRE_HOOK = registerBlock(Blocks.TRIPWIRE_HOOK);
         TRAPPED_CHEST = registerBlock(Blocks.TRAPPED_CHEST);
         TNT = registerBlock(Blocks.TNT);
@@ -2027,14 +2056,14 @@ public class Items {
         JUNGLE_CHEST_BOAT = registerItem((String)"jungle_chest_boat", new BoatItem(true, Boat.Type.JUNGLE, (new Item.Properties()).stacksTo(1)));
         ACACIA_BOAT = registerItem((String)"acacia_boat", new BoatItem(false, Boat.Type.ACACIA, (new Item.Properties()).stacksTo(1)));
         ACACIA_CHEST_BOAT = registerItem((String)"acacia_chest_boat", new BoatItem(true, Boat.Type.ACACIA, (new Item.Properties()).stacksTo(1)));
-        CHERRY_BOAT = registerItem((String)"cherry_boat", new BoatItem(false, Boat.Type.CHERRY, (new Item.Properties()).stacksTo(1).requiredFeatures(FeatureFlags.UPDATE_1_20)));
-        CHERRY_CHEST_BOAT = registerItem((String)"cherry_chest_boat", new BoatItem(true, Boat.Type.CHERRY, (new Item.Properties()).stacksTo(1).requiredFeatures(FeatureFlags.UPDATE_1_20)));
+        CHERRY_BOAT = registerItem((String)"cherry_boat", new BoatItem(false, Boat.Type.CHERRY, (new Item.Properties()).stacksTo(1)));
+        CHERRY_CHEST_BOAT = registerItem((String)"cherry_chest_boat", new BoatItem(true, Boat.Type.CHERRY, (new Item.Properties()).stacksTo(1)));
         DARK_OAK_BOAT = registerItem((String)"dark_oak_boat", new BoatItem(false, Boat.Type.DARK_OAK, (new Item.Properties()).stacksTo(1)));
         DARK_OAK_CHEST_BOAT = registerItem((String)"dark_oak_chest_boat", new BoatItem(true, Boat.Type.DARK_OAK, (new Item.Properties()).stacksTo(1)));
         MANGROVE_BOAT = registerItem((String)"mangrove_boat", new BoatItem(false, Boat.Type.MANGROVE, (new Item.Properties()).stacksTo(1)));
         MANGROVE_CHEST_BOAT = registerItem((String)"mangrove_chest_boat", new BoatItem(true, Boat.Type.MANGROVE, (new Item.Properties()).stacksTo(1)));
-        BAMBOO_RAFT = registerItem((String)"bamboo_raft", new BoatItem(false, Boat.Type.BAMBOO, (new Item.Properties()).stacksTo(1).requiredFeatures(FeatureFlags.UPDATE_1_20)));
-        BAMBOO_CHEST_RAFT = registerItem((String)"bamboo_chest_raft", new BoatItem(true, Boat.Type.BAMBOO, (new Item.Properties()).stacksTo(1).requiredFeatures(FeatureFlags.UPDATE_1_20)));
+        BAMBOO_RAFT = registerItem((String)"bamboo_raft", new BoatItem(false, Boat.Type.BAMBOO, (new Item.Properties()).stacksTo(1)));
+        BAMBOO_CHEST_RAFT = registerItem((String)"bamboo_chest_raft", new BoatItem(true, Boat.Type.BAMBOO, (new Item.Properties()).stacksTo(1)));
         STRUCTURE_BLOCK = registerBlock((BlockItem)(new GameMasterBlockItem(Blocks.STRUCTURE_BLOCK, (new Item.Properties()).rarity(Rarity.EPIC))));
         JIGSAW = registerBlock((BlockItem)(new GameMasterBlockItem(Blocks.JIGSAW, (new Item.Properties()).rarity(Rarity.EPIC))));
         TURTLE_HELMET = registerItem((String)"turtle_helmet", new ArmorItem(ArmorMaterials.TURTLE, ArmorItem.Type.HELMET, new Item.Properties()));
@@ -2182,8 +2211,8 @@ public class Items {
         PUFFERFISH = registerItem("pufferfish", new Item((new Item.Properties()).food(Foods.PUFFERFISH)));
         COOKED_COD = registerItem("cooked_cod", new Item((new Item.Properties()).food(Foods.COOKED_COD)));
         COOKED_SALMON = registerItem("cooked_salmon", new Item((new Item.Properties()).food(Foods.COOKED_SALMON)));
-        INK_SAC = registerItem("ink_sac", new Item(new Item.Properties()));
-        GLOW_INK_SAC = registerItem("glow_ink_sac", new Item(new Item.Properties()));
+        INK_SAC = registerItem((String)"ink_sac", new InkSacItem(new Item.Properties()));
+        GLOW_INK_SAC = registerItem((String)"glow_ink_sac", new GlowInkSacItem(new Item.Properties()));
         COCOA_BEANS = registerItem((String)"cocoa_beans", new ItemNameBlockItem(Blocks.COCOA, new Item.Properties()));
         WHITE_DYE = registerItem((String)"white_dye", new DyeItem(DyeColor.WHITE, new Item.Properties()));
         ORANGE_DYE = registerItem((String)"orange_dye", new DyeItem(DyeColor.ORANGE, new Item.Properties()));
@@ -2388,6 +2417,7 @@ public class Items {
         CHORUS_FRUIT = registerItem((String)"chorus_fruit", new ChorusFruitItem((new Item.Properties()).food(Foods.CHORUS_FRUIT)));
         POPPED_CHORUS_FRUIT = registerItem("popped_chorus_fruit", new Item(new Item.Properties()));
         TORCHFLOWER_SEEDS = registerItem((String)"torchflower_seeds", new ItemNameBlockItem(Blocks.TORCHFLOWER_CROP, new Item.Properties()));
+        PITCHER_POD = registerItem((String)"pitcher_pod", new ItemNameBlockItem(Blocks.PITCHER_CROP, new Item.Properties()));
         BEETROOT = registerItem("beetroot", new Item((new Item.Properties()).food(Foods.BEETROOT)));
         BEETROOT_SEEDS = registerItem((String)"beetroot_seeds", new ItemNameBlockItem(Blocks.BEETROOTS, new Item.Properties()));
         BEETROOT_SOUP = registerItem((String)"beetroot_soup", new BowlFoodItem((new Item.Properties()).stacksTo(1).food(Foods.BEETROOT_SOUP)));
@@ -2496,7 +2526,7 @@ public class Items {
         PEARLESCENT_FROGLIGHT = registerBlock(Blocks.PEARLESCENT_FROGLIGHT);
         FROGSPAWN = registerBlock((BlockItem)(new PlaceOnWaterBlockItem(Blocks.FROGSPAWN, new Item.Properties())));
         ECHO_SHARD = registerItem("echo_shard", new Item(new Item.Properties()));
-        BRUSH = registerItem((String)"brush", new BrushItem((new Item.Properties()).durability(64).requiredFeatures(FeatureFlags.UPDATE_1_20)));
+        BRUSH = registerItem((String)"brush", new BrushItem((new Item.Properties()).durability(64)));
         NETHERITE_UPGRADE_SMITHING_TEMPLATE = registerItem((String)"netherite_upgrade_smithing_template", SmithingTemplateItem.createNetheriteUpgradeTemplate());
         SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE = registerItem((String)"sentry_armor_trim_smithing_template", SmithingTemplateItem.createArmorTrimTemplate(TrimPatterns.SENTRY));
         DUNE_ARMOR_TRIM_SMITHING_TEMPLATE = registerItem((String)"dune_armor_trim_smithing_template", SmithingTemplateItem.createArmorTrimTemplate(TrimPatterns.DUNE));
@@ -2509,10 +2539,31 @@ public class Items {
         SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE = registerItem((String)"snout_armor_trim_smithing_template", SmithingTemplateItem.createArmorTrimTemplate(TrimPatterns.SNOUT));
         RIB_ARMOR_TRIM_SMITHING_TEMPLATE = registerItem((String)"rib_armor_trim_smithing_template", SmithingTemplateItem.createArmorTrimTemplate(TrimPatterns.RIB));
         SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE = registerItem((String)"spire_armor_trim_smithing_template", SmithingTemplateItem.createArmorTrimTemplate(TrimPatterns.SPIRE));
-        POTTERY_SHARD_ARCHER = registerItem("pottery_shard_archer", new Item((new Item.Properties()).requiredFeatures(FeatureFlags.UPDATE_1_20)));
-        POTTERY_SHARD_PRIZE = registerItem("pottery_shard_prize", new Item((new Item.Properties()).requiredFeatures(FeatureFlags.UPDATE_1_20)));
-        POTTERY_SHARD_ARMS_UP = registerItem("pottery_shard_arms_up", new Item((new Item.Properties()).requiredFeatures(FeatureFlags.UPDATE_1_20)));
-        POTTERY_SHARD_SKULL = registerItem("pottery_shard_skull", new Item((new Item.Properties()).requiredFeatures(FeatureFlags.UPDATE_1_20)));
+        WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE = registerItem((String)"wayfinder_armor_trim_smithing_template", SmithingTemplateItem.createArmorTrimTemplate(TrimPatterns.WAYFINDER));
+        SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE = registerItem((String)"shaper_armor_trim_smithing_template", SmithingTemplateItem.createArmorTrimTemplate(TrimPatterns.SHAPER));
+        SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE = registerItem((String)"silence_armor_trim_smithing_template", SmithingTemplateItem.createArmorTrimTemplate(TrimPatterns.SILENCE));
+        RAISER_ARMOR_TRIM_SMITHING_TEMPLATE = registerItem((String)"raiser_armor_trim_smithing_template", SmithingTemplateItem.createArmorTrimTemplate(TrimPatterns.RAISER));
+        HOST_ARMOR_TRIM_SMITHING_TEMPLATE = registerItem((String)"host_armor_trim_smithing_template", SmithingTemplateItem.createArmorTrimTemplate(TrimPatterns.HOST));
+        ANGLER_POTTERY_SHARD = registerItem("angler_pottery_shard", new Item(new Item.Properties()));
+        ARCHER_POTTERY_SHARD = registerItem("archer_pottery_shard", new Item(new Item.Properties()));
+        ARMS_UP_POTTERY_SHARD = registerItem("arms_up_pottery_shard", new Item(new Item.Properties()));
+        BLADE_POTTERY_SHARD = registerItem("blade_pottery_shard", new Item(new Item.Properties()));
+        BREWER_POTTERY_SHARD = registerItem("brewer_pottery_shard", new Item(new Item.Properties()));
+        BURN_POTTERY_SHARD = registerItem("burn_pottery_shard", new Item(new Item.Properties()));
+        DANGER_POTTERY_SHARD = registerItem("danger_pottery_shard", new Item(new Item.Properties()));
+        EXPLORER_POTTERY_SHARD = registerItem("explorer_pottery_shard", new Item(new Item.Properties()));
+        FRIEND_POTTERY_SHARD = registerItem("friend_pottery_shard", new Item(new Item.Properties()));
+        HEART_POTTERY_SHARD = registerItem("heart_pottery_shard", new Item(new Item.Properties()));
+        HEARTBREAK_POTTERY_SHARD = registerItem("heartbreak_pottery_shard", new Item(new Item.Properties()));
+        HOWL_POTTERY_SHARD = registerItem("howl_pottery_shard", new Item(new Item.Properties()));
+        MINER_POTTERY_SHARD = registerItem("miner_pottery_shard", new Item(new Item.Properties()));
+        MOURNER_POTTERY_SHARD = registerItem("mourner_pottery_shard", new Item(new Item.Properties()));
+        PLENTY_POTTERY_SHARD = registerItem("plenty_pottery_shard", new Item(new Item.Properties()));
+        PRIZE_POTTERY_SHARD = registerItem("prize_pottery_shard", new Item(new Item.Properties()));
+        SHEAF_POTTERY_SHARD = registerItem("sheaf_pottery_shard", new Item(new Item.Properties()));
+        SHELTER_POTTERY_SHARD = registerItem("shelter_pottery_shard", new Item(new Item.Properties()));
+        SKULL_POTTERY_SHARD = registerItem("skull_pottery_shard", new Item(new Item.Properties()));
+        SNORT_POTTERY_SHARD = registerItem("snort_pottery_shard", new Item(new Item.Properties()));
     }
 }
 

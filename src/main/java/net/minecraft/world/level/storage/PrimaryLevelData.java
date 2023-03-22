@@ -9,6 +9,7 @@ import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -82,9 +83,10 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private UUID wanderingTraderId;
     private final Set<String> knownServerBrands;
     private boolean wasModded;
+    private final Set<String> removedFeatureFlags;
     private final TimerQueue<MinecraftServer> scheduledEvents;
 
-    private PrimaryLevelData(@Nullable DataFixer dataFixer, int i, @Nullable CompoundTag compoundTag, boolean bl, int j, int k, int l, float f, long m, long n, int o, int p, int q, boolean bl2, int r, boolean bl3, boolean bl4, boolean bl5, WorldBorder.Settings settings, int s, int t, @Nullable UUID uUID, Set<String> set, TimerQueue<MinecraftServer> timerQueue, @Nullable CompoundTag compoundTag2, CompoundTag compoundTag3, LevelSettings levelSettings, WorldOptions worldOptions, SpecialWorldProperty specialWorldProperty, Lifecycle lifecycle) {
+    private PrimaryLevelData(@Nullable DataFixer dataFixer, int i, @Nullable CompoundTag compoundTag, boolean bl, int j, int k, int l, float f, long m, long n, int o, int p, int q, boolean bl2, int r, boolean bl3, boolean bl4, boolean bl5, WorldBorder.Settings settings, int s, int t, @Nullable UUID uUID, Set<String> set, Set<String> set2, TimerQueue<MinecraftServer> timerQueue, @Nullable CompoundTag compoundTag2, CompoundTag compoundTag3, LevelSettings levelSettings, WorldOptions worldOptions, SpecialWorldProperty specialWorldProperty, Lifecycle lifecycle) {
         this.fixerUpper = dataFixer;
         this.wasModded = bl;
         this.xSpawn = j;
@@ -106,6 +108,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         this.wanderingTraderSpawnChance = t;
         this.wanderingTraderId = uUID;
         this.knownServerBrands = set;
+        this.removedFeatureFlags = set2;
         this.loadedPlayerTag = compoundTag;
         this.playerDataVersion = i;
         this.scheduledEvents = timerQueue;
@@ -118,7 +121,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     public PrimaryLevelData(LevelSettings levelSettings, WorldOptions worldOptions, SpecialWorldProperty specialWorldProperty, Lifecycle lifecycle) {
-        this((DataFixer)null, SharedConstants.getCurrentVersion().getDataVersion().getVersion(), (CompoundTag)null, false, 0, 0, 0, 0.0F, 0L, 0L, 19133, 0, 0, false, 0, false, false, false, WorldBorder.DEFAULT_SETTINGS, 0, 0, (UUID)null, Sets.newLinkedHashSet(), new TimerQueue(TimerCallbacks.SERVER_CALLBACKS), (CompoundTag)null, new CompoundTag(), levelSettings.copy(), worldOptions, specialWorldProperty, lifecycle);
+        this((DataFixer)null, SharedConstants.getCurrentVersion().getDataVersion().getVersion(), (CompoundTag)null, false, 0, 0, 0, 0.0F, 0L, 0L, 19133, 0, 0, false, 0, false, false, false, WorldBorder.DEFAULT_SETTINGS, 0, 0, (UUID)null, Sets.newLinkedHashSet(), new HashSet(), new TimerQueue(TimerCallbacks.SERVER_CALLBACKS), (CompoundTag)null, new CompoundTag(), levelSettings.copy(), worldOptions, specialWorldProperty, lifecycle);
     }
 
     public static <T> PrimaryLevelData parse(Dynamic<T> dynamic, DataFixer dataFixer, int i, @Nullable CompoundTag compoundTag, LevelSettings levelSettings, LevelVersion levelVersion, SpecialWorldProperty specialWorldProperty, WorldOptions worldOptions, Lifecycle lifecycle) {
@@ -128,7 +131,9 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         })).convert(NbtOps.INSTANCE).getValue();
         return new PrimaryLevelData(dataFixer, i, compoundTag, dynamic.get("WasModded").asBoolean(false), dynamic.get("SpawnX").asInt(0), dynamic.get("SpawnY").asInt(0), dynamic.get("SpawnZ").asInt(0), dynamic.get("SpawnAngle").asFloat(0.0F), l, dynamic.get("DayTime").asLong(l), levelVersion.levelDataVersion(), dynamic.get("clearWeatherTime").asInt(0), dynamic.get("rainTime").asInt(0), dynamic.get("raining").asBoolean(false), dynamic.get("thunderTime").asInt(0), dynamic.get("thundering").asBoolean(false), dynamic.get("initialized").asBoolean(true), dynamic.get("DifficultyLocked").asBoolean(false), WorldBorder.Settings.read(dynamic, WorldBorder.DEFAULT_SETTINGS), dynamic.get("WanderingTraderSpawnDelay").asInt(0), dynamic.get("WanderingTraderSpawnChance").asInt(0), (UUID)dynamic.get("WanderingTraderId").read(UUIDUtil.CODEC).result().orElse((Object)null), (Set)dynamic.get("ServerBrands").asStream().flatMap((dynamicx) -> {
             return dynamicx.asString().result().stream();
-        }).collect(Collectors.toCollection(Sets::newLinkedHashSet)), new TimerQueue(TimerCallbacks.SERVER_CALLBACKS, dynamic.get("ScheduledEvents").asStream()), (CompoundTag)dynamic.get("CustomBossEvents").orElseEmptyMap().getValue(), compoundTag2, levelSettings, worldOptions, specialWorldProperty, lifecycle);
+        }).collect(Collectors.toCollection(Sets::newLinkedHashSet)), (Set)dynamic.get("removed_features").asStream().flatMap((dynamicx) -> {
+            return dynamicx.asString().result().stream();
+        }).collect(Collectors.toSet()), new TimerQueue(TimerCallbacks.SERVER_CALLBACKS, dynamic.get("ScheduledEvents").asStream()), (CompoundTag)dynamic.get("CustomBossEvents").orElseEmptyMap().getValue(), compoundTag2, levelSettings, worldOptions, specialWorldProperty, lifecycle);
     }
 
     public CompoundTag createTag(RegistryAccess registryAccess, @Nullable CompoundTag compoundTag) {
@@ -143,12 +148,12 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     private void setTagData(RegistryAccess registryAccess, CompoundTag compoundTag, @Nullable CompoundTag compoundTag2) {
-        ListTag listTag = new ListTag();
-        Stream var10000 = this.knownServerBrands.stream().map(StringTag::valueOf);
-        Objects.requireNonNull(listTag);
-        var10000.forEach(listTag::add);
-        compoundTag.put("ServerBrands", listTag);
+        compoundTag.put("ServerBrands", stringCollectionToTag(this.knownServerBrands));
         compoundTag.putBoolean("WasModded", this.wasModded);
+        if (!this.removedFeatureFlags.isEmpty()) {
+            compoundTag.put("removed_features", stringCollectionToTag(this.removedFeatureFlags));
+        }
+
         CompoundTag compoundTag3 = new CompoundTag();
         compoundTag3.putString("Name", SharedConstants.getCurrentVersion().getName());
         compoundTag3.putInt("Id", SharedConstants.getCurrentVersion().getDataVersion().getVersion());
@@ -157,10 +162,10 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         compoundTag.put("Version", compoundTag3);
         NbtUtils.addCurrentDataVersion(compoundTag);
         DynamicOps<Tag> dynamicOps = RegistryOps.create(NbtOps.INSTANCE, (HolderLookup.Provider)registryAccess);
-        DataResult var8 = WorldGenSettings.encode(dynamicOps, this.worldOptions, (RegistryAccess)registryAccess);
+        DataResult var10000 = WorldGenSettings.encode(dynamicOps, this.worldOptions, (RegistryAccess)registryAccess);
         Logger var10002 = LOGGER;
         Objects.requireNonNull(var10002);
-        var8.resultOrPartial(Util.prefix("WorldGenSettings: ", var10002::error)).ifPresent((tag) -> {
+        var10000.resultOrPartial(Util.prefix("WorldGenSettings: ", var10002::error)).ifPresent((tag) -> {
             compoundTag.put("WorldGenSettings", tag);
         });
         compoundTag.putInt("GameType", this.settings.gameType().getId());
@@ -207,6 +212,14 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             compoundTag.putUUID("WanderingTraderId", this.wanderingTraderId);
         }
 
+    }
+
+    private static ListTag stringCollectionToTag(Set<String> set) {
+        ListTag listTag = new ListTag();
+        Stream var10000 = set.stream().map(StringTag::valueOf);
+        Objects.requireNonNull(listTag);
+        var10000.forEach(listTag::add);
+        return listTag;
     }
 
     public int getXSpawn() {
@@ -469,6 +482,10 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
 
     public Set<String> getKnownServerBrands() {
         return ImmutableSet.copyOf((Collection)this.knownServerBrands);
+    }
+
+    public Set<String> getRemovedFeatureFlags() {
+        return Set.copyOf(this.removedFeatureFlags);
     }
 
     public ServerLevelData overworldData() {

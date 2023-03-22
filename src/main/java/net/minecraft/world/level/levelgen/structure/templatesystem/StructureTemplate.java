@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
@@ -399,11 +400,12 @@ public class StructureTemplate {
     }
 
     public static List<StructureBlockInfo> processBlockInfos(LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2, StructurePlaceSettings structurePlaceSettings, List<StructureBlockInfo> list) {
-        List<StructureBlockInfo> list2 = Lists.newArrayList();
-        Iterator var6 = list.iterator();
+        List<StructureBlockInfo> list2 = new ArrayList();
+        List<StructureBlockInfo> list3 = new ArrayList();
+        Iterator var7 = list.iterator();
 
-        while(var6.hasNext()) {
-            StructureBlockInfo structureBlockInfo = (StructureBlockInfo)var6.next();
+        while(var7.hasNext()) {
+            StructureBlockInfo structureBlockInfo = (StructureBlockInfo)var7.next();
             BlockPos blockPos3 = calculateRelativePosition(structurePlaceSettings, structureBlockInfo.pos).offset(blockPos);
             StructureBlockInfo structureBlockInfo2 = new StructureBlockInfo(blockPos3, structureBlockInfo.state, structureBlockInfo.nbt != null ? structureBlockInfo.nbt.copy() : null);
 
@@ -411,18 +413,17 @@ public class StructureTemplate {
             }
 
             if (structureBlockInfo2 != null) {
-                list2.add(structureBlockInfo2);
+                ((List)list3).add(structureBlockInfo2);
+                list2.add(structureBlockInfo);
             }
         }
 
-        var6 = structurePlaceSettings.getProcessors().iterator();
-
-        while(var6.hasNext()) {
-            StructureProcessor structureProcessor = (StructureProcessor)var6.next();
-            structureProcessor.finalizeStructure(levelAccessor, blockPos, blockPos2, structurePlaceSettings, list2);
+        StructureProcessor structureProcessor;
+        for(var7 = structurePlaceSettings.getProcessors().iterator(); var7.hasNext(); list3 = structureProcessor.finalizeProcessing(levelAccessor, blockPos, blockPos2, list2, (List)list3, structurePlaceSettings)) {
+            structureProcessor = (StructureProcessor)var7.next();
         }
 
-        return list2;
+        return (List)list3;
     }
 
     private void placeEntities(ServerLevelAccessor serverLevelAccessor, BlockPos blockPos, Mirror mirror, Rotation rotation, BlockPos blockPos2, @Nullable BoundingBox boundingBox, boolean bl) {
@@ -760,11 +761,7 @@ public class StructureTemplate {
         return listTag;
     }
 
-    public static class StructureBlockInfo {
-        public final BlockPos pos;
-        public final BlockState state;
-        public final CompoundTag nbt;
-
+    public static record StructureBlockInfo(BlockPos pos, BlockState state, @Nullable CompoundTag nbt) {
         public StructureBlockInfo(BlockPos blockPos, BlockState blockState, @Nullable CompoundTag compoundTag) {
             this.pos = blockPos;
             this.state = blockState;
@@ -773,6 +770,19 @@ public class StructureTemplate {
 
         public String toString() {
             return String.format(Locale.ROOT, "<StructureBlockInfo | %s | %s | %s>", this.pos, this.state, this.nbt);
+        }
+
+        public BlockPos pos() {
+            return this.pos;
+        }
+
+        public BlockState state() {
+            return this.state;
+        }
+
+        @Nullable
+        public CompoundTag nbt() {
+            return this.nbt;
         }
     }
 

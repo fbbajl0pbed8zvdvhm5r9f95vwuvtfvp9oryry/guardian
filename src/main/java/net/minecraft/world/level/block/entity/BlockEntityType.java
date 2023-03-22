@@ -55,10 +55,11 @@ public class BlockEntityType<T extends BlockEntity> {
     public static final BlockEntityType<CampfireBlockEntity> CAMPFIRE;
     public static final BlockEntityType<BeehiveBlockEntity> BEEHIVE;
     public static final BlockEntityType<SculkSensorBlockEntity> SCULK_SENSOR;
+    public static final BlockEntityType<CalibratedSculkSensorBlockEntity> CALIBRATED_SCULK_SENSOR;
     public static final BlockEntityType<SculkCatalystBlockEntity> SCULK_CATALYST;
     public static final BlockEntityType<SculkShriekerBlockEntity> SCULK_SHRIEKER;
     public static final BlockEntityType<ChiseledBookShelfBlockEntity> CHISELED_BOOKSHELF;
-    public static final BlockEntityType<SuspiciousSandBlockEntity> SUSPICIOUS_SAND;
+    public static final BlockEntityType<BrushableBlockEntity> BRUSHABLE_BLOCK;
     public static final BlockEntityType<DecoratedPotBlockEntity> DECORATED_POT;
     private final BlockEntitySupplier<? extends T> factory;
     private final Set<Block> validBlocks;
@@ -135,10 +136,11 @@ public class BlockEntityType<T extends BlockEntity> {
         CAMPFIRE = register("campfire", BlockEntityType.Builder.of(CampfireBlockEntity::new, Blocks.CAMPFIRE, Blocks.SOUL_CAMPFIRE));
         BEEHIVE = register("beehive", BlockEntityType.Builder.of(BeehiveBlockEntity::new, Blocks.BEE_NEST, Blocks.BEEHIVE));
         SCULK_SENSOR = register("sculk_sensor", BlockEntityType.Builder.of(SculkSensorBlockEntity::new, Blocks.SCULK_SENSOR));
+        CALIBRATED_SCULK_SENSOR = register("calibrated_sculk_sensor", BlockEntityType.Builder.of(CalibratedSculkSensorBlockEntity::new, Blocks.CALIBRATED_SCULK_SENSOR));
         SCULK_CATALYST = register("sculk_catalyst", BlockEntityType.Builder.of(SculkCatalystBlockEntity::new, Blocks.SCULK_CATALYST));
         SCULK_SHRIEKER = register("sculk_shrieker", BlockEntityType.Builder.of(SculkShriekerBlockEntity::new, Blocks.SCULK_SHRIEKER));
         CHISELED_BOOKSHELF = register("chiseled_bookshelf", BlockEntityType.Builder.of(ChiseledBookShelfBlockEntity::new, Blocks.CHISELED_BOOKSHELF));
-        SUSPICIOUS_SAND = register("suspicious_sand", BlockEntityType.Builder.of(SuspiciousSandBlockEntity::new, Blocks.SUSPICIOUS_SAND));
+        BRUSHABLE_BLOCK = register("brushable_block", BlockEntityType.Builder.of(BrushableBlockEntity::new, Blocks.SUSPICIOUS_SAND, Blocks.SUSPICIOUS_GRAVEL));
         DECORATED_POT = register("decorated_pot", BlockEntityType.Builder.of(DecoratedPotBlockEntity::new, Blocks.DECORATED_POT));
     }
 

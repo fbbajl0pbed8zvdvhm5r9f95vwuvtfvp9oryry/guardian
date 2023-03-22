@@ -86,11 +86,12 @@ public abstract class FoliagePlacer {
     protected final void placeLeavesRowWithHangingLeavesBelow(LevelSimulatedReader levelSimulatedReader, FoliageSetter foliageSetter, RandomSource randomSource, TreeConfiguration treeConfiguration, BlockPos blockPos, int i, int j, boolean bl, float f, float g) {
         this.placeLeavesRow(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, blockPos, i, j, bl);
         int k = bl ? 1 : 0;
+        BlockPos blockPos2 = blockPos.below();
         BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
-        Iterator var13 = Direction.Plane.HORIZONTAL.iterator();
+        Iterator var14 = Direction.Plane.HORIZONTAL.iterator();
 
-        while(var13.hasNext()) {
-            Direction direction = (Direction)var13.next();
+        while(var14.hasNext()) {
+            Direction direction = (Direction)var14.next();
             Direction direction2 = direction.getClockWise();
             int l = direction2.getAxisDirection() == Direction.AxisDirection.POSITIVE ? i + k : i;
             mutableBlockPos.setWithOffset(blockPos, 0, j - 1, 0).move(direction2, l).move(direction, -i);
@@ -99,8 +100,9 @@ public abstract class FoliagePlacer {
             while(m < i + k) {
                 boolean bl2 = foliageSetter.isSet(mutableBlockPos.move(Direction.UP));
                 mutableBlockPos.move(Direction.DOWN);
-                if (bl2 && !(randomSource.nextFloat() > f) && tryPlaceLeaf(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, mutableBlockPos) && !(randomSource.nextFloat() > g)) {
-                    tryPlaceLeaf(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, mutableBlockPos.move(Direction.DOWN));
+                if (bl2 && tryPlaceExtension(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, f, blockPos2, mutableBlockPos)) {
+                    mutableBlockPos.move(Direction.DOWN);
+                    tryPlaceExtension(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, g, blockPos2, mutableBlockPos);
                     mutableBlockPos.move(Direction.UP);
                 }
 
@@ -109,6 +111,14 @@ public abstract class FoliagePlacer {
             }
         }
 
+    }
+
+    private static boolean tryPlaceExtension(LevelSimulatedReader levelSimulatedReader, FoliageSetter foliageSetter, RandomSource randomSource, TreeConfiguration treeConfiguration, float f, BlockPos blockPos, BlockPos.MutableBlockPos mutableBlockPos) {
+        if (mutableBlockPos.distManhattan(blockPos) >= 7) {
+            return false;
+        } else {
+            return randomSource.nextFloat() > f ? false : tryPlaceLeaf(levelSimulatedReader, foliageSetter, randomSource, treeConfiguration, mutableBlockPos);
+        }
     }
 
     protected static boolean tryPlaceLeaf(LevelSimulatedReader levelSimulatedReader, FoliageSetter foliageSetter, RandomSource randomSource, TreeConfiguration treeConfiguration, BlockPos blockPos) {

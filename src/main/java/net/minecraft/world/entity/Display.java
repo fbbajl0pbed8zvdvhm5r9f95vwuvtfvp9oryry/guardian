@@ -5,14 +5,10 @@ import com.mojang.logging.LogUtils;
 import com.mojang.math.Transformation;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
-import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
@@ -48,7 +44,6 @@ import org.slf4j.Logger;
 
 public abstract class Display extends Entity {
     static final Logger LOGGER = LogUtils.getLogger();
-    private static final float INITIAL_UPDATE_PROGRESS = Float.POSITIVE_INFINITY;
     public static final int NO_BRIGHTNESS_OVERRIDE = -1;
     private static final EntityDataAccessor<Integer> DATA_INTERPOLATION_START_DELTA_TICKS_ID;
     private static final EntityDataAccessor<Integer> DATA_INTERPOLATION_DURATION_ID;
@@ -64,6 +59,7 @@ public abstract class Display extends Entity {
     private static final EntityDataAccessor<Float> DATA_WIDTH_ID;
     private static final EntityDataAccessor<Float> DATA_HEIGHT_ID;
     private static final EntityDataAccessor<Integer> DATA_GLOW_COLOR_OVERRIDE_ID;
+    private static final IntSet RENDER_STATE_IDS;
     private static final float INITIAL_SHADOW_RADIUS = 0.0F;
     private static final float INITIAL_SHADOW_STRENGTH = 1.0F;
     private static final int NO_GLOW_COLOR_OVERRIDE = -1;
@@ -78,51 +74,22 @@ public abstract class Display extends Entity {
     public static final String TAG_WIDTH = "width";
     public static final String TAG_HEIGHT = "height";
     public static final String TAG_GLOW_COLOR_OVERRIDE = "glow_color_override";
-    private final GenericInterpolator<Transformation> transformation = new GenericInterpolator<Transformation>(Transformation.identity()) {
-        protected Transformation interpolate(float f, Transformation transformation, Transformation transformation2) {
-            return transformation.slerp(transformation2, f);
-        }
-    };
-    private final FloatInterpolator shadowRadius = new FloatInterpolator(0.0F);
-    private final FloatInterpolator shadowStrength = new FloatInterpolator(1.0F);
     private final Quaternionf orientation = new Quaternionf();
-    protected final InterpolatorSet interpolators = new InterpolatorSet();
-    private long interpolationStartClientTick;
+    private long interpolationStartClientTick = -2147483648L;
+    private int interpolationDuration;
     private float lastProgress;
     private AABB cullingBoundingBox;
-    private boolean updateInterpolators;
-    private boolean updateTime;
+    protected boolean updateRenderState;
+    private boolean updateStartTick;
+    private boolean updateInterpolationDuration;
+    @Nullable
+    private RenderState renderState;
 
     public Display(EntityType<?> entityType, Level level) {
         super(entityType, level);
         this.noPhysics = true;
         this.noCulling = true;
         this.cullingBoundingBox = this.getBoundingBox();
-        this.interpolators.addEntry(Set.of(DATA_TRANSLATION_ID, DATA_LEFT_ROTATION_ID, DATA_SCALE_ID, DATA_RIGHT_ROTATION_ID), (f, synchedEntityData) -> {
-            this.transformation.updateValue(f, createTransformation(synchedEntityData));
-        });
-        this.interpolators.addEntry((EntityDataAccessor)DATA_SHADOW_STRENGTH_ID, (Interpolator)this.shadowStrength);
-        this.interpolators.addEntry((EntityDataAccessor)DATA_SHADOW_RADIUS_ID, (Interpolator)this.shadowRadius);
-    }
-
-    public void onSyncedDataUpdated(List<SynchedEntityData.DataValue<?>> list) {
-        super.onSyncedDataUpdated(list);
-        boolean bl = false;
-
-        SynchedEntityData.DataValue dataValue;
-        for(Iterator var3 = list.iterator(); var3.hasNext(); bl |= this.interpolators.shouldTriggerUpdate(dataValue.id())) {
-            dataValue = (SynchedEntityData.DataValue)var3.next();
-        }
-
-        if (bl) {
-            boolean bl2 = this.tickCount <= 0;
-            if (bl2) {
-                this.interpolators.updateValues(Float.POSITIVE_INFINITY, this.entityData);
-            } else {
-                this.updateInterpolators = true;
-            }
-        }
-
     }
 
     public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
@@ -132,7 +99,15 @@ public abstract class Display extends Entity {
         }
 
         if (DATA_INTERPOLATION_START_DELTA_TICKS_ID.equals(entityDataAccessor)) {
-            this.updateTime = true;
+            this.updateStartTick = true;
+        }
+
+        if (DATA_INTERPOLATION_DURATION_ID.equals(entityDataAccessor)) {
+            this.updateInterpolationDuration = true;
+        }
+
+        if (RENDER_STATE_IDS.contains(entityDataAccessor.getId())) {
+            this.updateRenderState = true;
         }
 
     }
@@ -152,19 +127,33 @@ public abstract class Display extends Entity {
         }
 
         if (this.level.isClientSide) {
-            if (this.updateTime) {
-                this.updateTime = false;
+            if (this.updateStartTick) {
+                this.updateStartTick = false;
                 int i = this.getInterpolationDelay();
                 this.interpolationStartClientTick = (long)(this.tickCount + i);
             }
 
-            if (this.updateInterpolators) {
-                this.updateInterpolators = false;
-                this.interpolators.updateValues(this.lastProgress, this.entityData);
+            if (this.updateInterpolationDuration) {
+                this.updateInterpolationDuration = false;
+                this.interpolationDuration = this.getInterpolationDuration();
+            }
+
+            if (this.updateRenderState) {
+                this.updateRenderState = false;
+                boolean bl = this.interpolationDuration != 0;
+                if (bl && this.renderState != null) {
+                    this.renderState = this.createInterpolatedRenderState(this.renderState, this.lastProgress);
+                } else {
+                    this.renderState = this.createFreshRenderState();
+                }
+
+                this.updateRenderSubState(bl, this.lastProgress);
             }
         }
 
     }
+
+    protected abstract void updateRenderSubState(boolean var1, float var2);
 
     protected void defineSynchedData() {
         this.entityData.define(DATA_INTERPOLATION_START_DELTA_TICKS_ID, 0);
@@ -298,8 +287,9 @@ public abstract class Display extends Entity {
         return this.orientation;
     }
 
-    public Transformation transformation(float f) {
-        return (Transformation)this.transformation.get(f);
+    @Nullable
+    public RenderState renderState() {
+        return this.renderState;
     }
 
     private void setInterpolationDuration(int i) {
@@ -322,7 +312,7 @@ public abstract class Display extends Entity {
         this.entityData.set(DATA_BILLBOARD_RENDER_CONSTRAINTS_ID, billboardConstraints.getId());
     }
 
-    public BillboardConstraints getBillboardConstraints() {
+    private BillboardConstraints getBillboardConstraints() {
         return (BillboardConstraints)Display.BillboardConstraints.BY_ID.apply((Byte)this.entityData.get(DATA_BILLBOARD_RENDER_CONSTRAINTS_ID));
     }
 
@@ -336,7 +326,7 @@ public abstract class Display extends Entity {
         return i != -1 ? Brightness.unpack(i) : null;
     }
 
-    public int getPackedBrightnessOverride() {
+    private int getPackedBrightnessOverride() {
         return (Integer)this.entityData.get(DATA_BRIGHTNESS_OVERRIDE_ID);
     }
 
@@ -356,20 +346,12 @@ public abstract class Display extends Entity {
         return (Float)this.entityData.get(DATA_SHADOW_RADIUS_ID);
     }
 
-    public float getShadowRadius(float f) {
-        return this.shadowRadius.get(f);
-    }
-
     private void setShadowStrength(float f) {
         this.entityData.set(DATA_SHADOW_STRENGTH_ID, f);
     }
 
     private float getShadowStrength() {
         return (Float)this.entityData.get(DATA_SHADOW_STRENGTH_ID);
-    }
-
-    public float getShadowStrength(float f) {
-        return this.shadowStrength.get(f);
     }
 
     private void setWidth(float f) {
@@ -393,7 +375,7 @@ public abstract class Display extends Entity {
     }
 
     public float calculateInterpolationProgress(float f) {
-        int i = this.getInterpolationDuration();
+        int i = this.interpolationDuration;
         if (i <= 0) {
             return 1.0F;
         } else {
@@ -453,6 +435,17 @@ public abstract class Display extends Entity {
         return i != -1 ? i : super.getTeamColor();
     }
 
+    private RenderState createFreshRenderState() {
+        return new RenderState(Display.GenericInterpolator.constant(createTransformation(this.entityData)), this.getBillboardConstraints(), this.getPackedBrightnessOverride(), Display.FloatInterpolator.constant(this.getShadowRadius()), Display.FloatInterpolator.constant(this.getShadowStrength()), this.getGlowColorOverride());
+    }
+
+    private RenderState createInterpolatedRenderState(RenderState renderState, float f) {
+        Transformation transformation = (Transformation)renderState.transformation.get(f);
+        float g = renderState.shadowRadius.get(f);
+        float h = renderState.shadowStrength.get(f);
+        return new RenderState(new TransformationInterpolator(transformation, createTransformation(this.entityData)), this.getBillboardConstraints(), this.getPackedBrightnessOverride(), new LinearFloatInterpolator(g, this.getShadowRadius()), new LinearFloatInterpolator(h, this.getShadowStrength()), this.getGlowColorOverride());
+    }
+
     static {
         DATA_INTERPOLATION_START_DELTA_TICKS_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.INT);
         DATA_INTERPOLATION_DURATION_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.INT);
@@ -468,101 +461,41 @@ public abstract class Display extends Entity {
         DATA_WIDTH_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.FLOAT);
         DATA_HEIGHT_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.FLOAT);
         DATA_GLOW_COLOR_OVERRIDE_ID = SynchedEntityData.defineId(Display.class, EntityDataSerializers.INT);
+        RENDER_STATE_IDS = IntSet.of(DATA_TRANSLATION_ID.getId(), DATA_SCALE_ID.getId(), DATA_LEFT_ROTATION_ID.getId(), DATA_RIGHT_ROTATION_ID.getId(), DATA_BILLBOARD_RENDER_CONSTRAINTS_ID.getId(), DATA_BRIGHTNESS_OVERRIDE_ID.getId(), DATA_SHADOW_RADIUS_ID.getId(), DATA_SHADOW_STRENGTH_ID.getId());
     }
 
-    abstract static class GenericInterpolator<T> extends Interpolator<T> {
-        protected GenericInterpolator(T object) {
-            super(object);
+    public static record RenderState(GenericInterpolator<Transformation> transformation, BillboardConstraints billboardConstraints, int brightnessOverride, FloatInterpolator shadowRadius, FloatInterpolator shadowStrength, int glowColorOverride) {
+        public RenderState(GenericInterpolator<Transformation> genericInterpolator, BillboardConstraints billboardConstraints, int i, FloatInterpolator floatInterpolator, FloatInterpolator floatInterpolator2, int j) {
+            this.transformation = genericInterpolator;
+            this.billboardConstraints = billboardConstraints;
+            this.brightnessOverride = i;
+            this.shadowRadius = floatInterpolator;
+            this.shadowStrength = floatInterpolator2;
+            this.glowColorOverride = j;
         }
 
-        protected abstract T interpolate(float var1, T var2, T var3);
-
-        public T get(float f) {
-            return !((double)f >= 1.0) && this.lastValue != null ? this.interpolate(f, this.lastValue, this.currentValue) : this.currentValue;
+        public GenericInterpolator<Transformation> transformation() {
+            return this.transformation;
         }
 
-        protected T getGeneric(float f) {
-            return this.get(f);
-        }
-    }
-
-    static class FloatInterpolator extends Interpolator<Float> {
-        protected FloatInterpolator(float f) {
-            super(f);
+        public BillboardConstraints billboardConstraints() {
+            return this.billboardConstraints;
         }
 
-        protected float interpolate(float f, float g, float h) {
-            return Mth.lerp(f, g, h);
+        public int brightnessOverride() {
+            return this.brightnessOverride;
         }
 
-        public float get(float f) {
-            return !((double)f >= 1.0) && this.lastValue != null ? this.interpolate(f, (Float)this.lastValue, (Float)this.currentValue) : (Float)this.currentValue;
+        public FloatInterpolator shadowRadius() {
+            return this.shadowRadius;
         }
 
-        protected Float getGeneric(float f) {
-            return this.get(f);
-        }
-    }
-
-    static class InterpolatorSet {
-        private final IntSet interpolatedData = new IntOpenHashSet();
-        private final List<IntepolatorUpdater> updaters = new ArrayList();
-
-        protected <T> void addEntry(EntityDataAccessor<T> entityDataAccessor, Interpolator<T> interpolator) {
-            this.interpolatedData.add(entityDataAccessor.getId());
-            this.updaters.add((f, synchedEntityData) -> {
-                interpolator.updateValue(f, synchedEntityData.get(entityDataAccessor));
-            });
+        public FloatInterpolator shadowStrength() {
+            return this.shadowStrength;
         }
 
-        protected void addEntry(Set<EntityDataAccessor<?>> set, IntepolatorUpdater intepolatorUpdater) {
-            Iterator var3 = set.iterator();
-
-            while(var3.hasNext()) {
-                EntityDataAccessor<?> entityDataAccessor = (EntityDataAccessor)var3.next();
-                this.interpolatedData.add(entityDataAccessor.getId());
-            }
-
-            this.updaters.add(intepolatorUpdater);
-        }
-
-        public boolean shouldTriggerUpdate(int i) {
-            return this.interpolatedData.contains(i);
-        }
-
-        public void updateValues(float f, SynchedEntityData synchedEntityData) {
-            Iterator var3 = this.updaters.iterator();
-
-            while(var3.hasNext()) {
-                IntepolatorUpdater intepolatorUpdater = (IntepolatorUpdater)var3.next();
-                intepolatorUpdater.update(f, synchedEntityData);
-            }
-
-        }
-    }
-
-    @FunctionalInterface
-    private interface IntepolatorUpdater {
-        void update(float var1, SynchedEntityData var2);
-    }
-
-    private abstract static class Interpolator<T> {
-        @Nullable
-        protected T lastValue;
-        protected T currentValue;
-
-        protected Interpolator(T object) {
-            this.currentValue = object;
-        }
-
-        protected abstract T getGeneric(float var1);
-
-        public void updateValue(float f, T object) {
-            if (f != Float.POSITIVE_INFINITY) {
-                this.lastValue = this.getGeneric(f);
-            }
-
-            this.currentValue = object;
+        public int glowColorOverride() {
+            return this.glowColorOverride;
         }
     }
 
@@ -591,32 +524,113 @@ public abstract class Display extends Entity {
         }
     }
 
-    private static class ColorInterpolator extends IntInterpolator {
-        protected ColorInterpolator(int i) {
-            super(i);
+    @FunctionalInterface
+    public interface GenericInterpolator<T> {
+        static <T> GenericInterpolator<T> constant(T object) {
+            return (f) -> {
+                return object;
+            };
         }
 
-        protected int interpolate(float f, int i, int j) {
-            return FastColor.ARGB32.lerp(f, i, j);
+        T get(float var1);
+    }
+
+    @FunctionalInterface
+    public interface FloatInterpolator {
+        static FloatInterpolator constant(float f) {
+            return (g) -> {
+                return f;
+            };
+        }
+
+        float get(float var1);
+    }
+
+    static record TransformationInterpolator(Transformation previous, Transformation current) implements GenericInterpolator<Transformation> {
+        TransformationInterpolator(Transformation transformation, Transformation transformation2) {
+            this.previous = transformation;
+            this.current = transformation2;
+        }
+
+        public Transformation get(float f) {
+            return (double)f >= 1.0 ? this.current : this.previous.slerp(this.current, f);
+        }
+
+        public Transformation previous() {
+            return this.previous;
+        }
+
+        public Transformation current() {
+            return this.current;
         }
     }
 
-    static class IntInterpolator extends Interpolator<Integer> {
-        protected IntInterpolator(int i) {
-            super(i);
+    static record LinearFloatInterpolator(float previous, float current) implements FloatInterpolator {
+        LinearFloatInterpolator(float f, float g) {
+            this.previous = f;
+            this.current = g;
         }
 
-        protected int interpolate(float f, int i, int j) {
-            return Mth.lerpInt(f, i, j);
+        public float get(float f) {
+            return Mth.lerp(f, this.previous, this.current);
+        }
+
+        public float previous() {
+            return this.previous;
+        }
+
+        public float current() {
+            return this.current;
+        }
+    }
+
+    private static record ColorInterpolator(int previous, int current) implements IntInterpolator {
+        ColorInterpolator(int i, int j) {
+            this.previous = i;
+            this.current = j;
         }
 
         public int get(float f) {
-            return !((double)f >= 1.0) && this.lastValue != null ? this.interpolate(f, (Integer)this.lastValue, (Integer)this.currentValue) : (Integer)this.currentValue;
+            return FastColor.ARGB32.lerp(f, this.previous, this.current);
         }
 
-        protected Integer getGeneric(float f) {
-            return this.get(f);
+        public int previous() {
+            return this.previous;
         }
+
+        public int current() {
+            return this.current;
+        }
+    }
+
+    private static record LinearIntInterpolator(int previous, int current) implements IntInterpolator {
+        LinearIntInterpolator(int i, int j) {
+            this.previous = i;
+            this.current = j;
+        }
+
+        public int get(float f) {
+            return Mth.lerpInt(f, this.previous, this.current);
+        }
+
+        public int previous() {
+            return this.previous;
+        }
+
+        public int current() {
+            return this.current;
+        }
+    }
+
+    @FunctionalInterface
+    public interface IntInterpolator {
+        static IntInterpolator constant(int i) {
+            return (f) -> {
+                return i;
+            };
+        }
+
+        int get(float var1);
     }
 
     public static class TextDisplay extends Display {
@@ -640,17 +654,14 @@ public abstract class Display extends Entity {
         private static final EntityDataAccessor<Integer> DATA_BACKGROUND_COLOR_ID;
         private static final EntityDataAccessor<Byte> DATA_TEXT_OPACITY_ID;
         private static final EntityDataAccessor<Byte> DATA_STYLE_FLAGS_ID;
-        private final IntInterpolator textOpacity = new IntInterpolator(-1);
-        private final IntInterpolator backgroundColor = new ColorInterpolator(1073741824);
+        private static final IntSet TEXT_RENDER_STATE_IDS;
         @Nullable
         private CachedInfo clientDisplayCache;
+        @Nullable
+        private TextRenderState textRenderState;
 
         public TextDisplay(EntityType<?> entityType, Level level) {
             super(entityType, level);
-            this.interpolators.addEntry((EntityDataAccessor)DATA_BACKGROUND_COLOR_ID, (Interpolator)this.backgroundColor);
-            this.interpolators.addEntry(Set.of(DATA_TEXT_OPACITY_ID), (f, synchedEntityData) -> {
-                this.textOpacity.updateValue(f, (Byte)synchedEntityData.get(DATA_TEXT_OPACITY_ID) & 255);
-            });
         }
 
         protected void defineSynchedData() {
@@ -664,10 +675,13 @@ public abstract class Display extends Entity {
 
         public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
             super.onSyncedDataUpdated(entityDataAccessor);
-            this.clientDisplayCache = null;
+            if (TEXT_RENDER_STATE_IDS.contains(entityDataAccessor.getId())) {
+                this.updateRenderState = true;
+            }
+
         }
 
-        public Component getText() {
+        private Component getText() {
             return (Component)this.entityData.get(DATA_TEXT_ID);
         }
 
@@ -675,16 +689,12 @@ public abstract class Display extends Entity {
             this.entityData.set(DATA_TEXT_ID, component);
         }
 
-        public int getLineWidth() {
+        private int getLineWidth() {
             return (Integer)this.entityData.get(DATA_LINE_WIDTH_ID);
         }
 
         private void setLineWidth(int i) {
             this.entityData.set(DATA_LINE_WIDTH_ID, i);
-        }
-
-        public byte getTextOpacity(float f) {
-            return (byte)this.textOpacity.get(f);
         }
 
         private byte getTextOpacity() {
@@ -695,10 +705,6 @@ public abstract class Display extends Entity {
             this.entityData.set(DATA_TEXT_OPACITY_ID, b);
         }
 
-        public int getBackgroundColor(float f) {
-            return this.backgroundColor.get(f);
-        }
-
         private int getBackgroundColor() {
             return (Integer)this.entityData.get(DATA_BACKGROUND_COLOR_ID);
         }
@@ -707,7 +713,7 @@ public abstract class Display extends Entity {
             this.entityData.set(DATA_BACKGROUND_COLOR_ID, i);
         }
 
-        public byte getFlags() {
+        private byte getFlags() {
             return (Byte)this.entityData.get(DATA_STYLE_FLAGS_ID);
         }
 
@@ -798,10 +804,38 @@ public abstract class Display extends Entity {
             });
         }
 
+        protected void updateRenderSubState(boolean bl, float f) {
+            if (bl && this.textRenderState != null) {
+                this.textRenderState = this.createInterpolatedTextRenderState(this.textRenderState, f);
+            } else {
+                this.textRenderState = this.createFreshTextRenderState();
+            }
+
+            this.clientDisplayCache = null;
+        }
+
+        @Nullable
+        public TextRenderState textRenderState() {
+            return this.textRenderState;
+        }
+
+        private TextRenderState createFreshTextRenderState() {
+            return new TextRenderState(this.getText(), this.getLineWidth(), Display.IntInterpolator.constant(this.getTextOpacity()), Display.IntInterpolator.constant(this.getBackgroundColor()), this.getFlags());
+        }
+
+        private TextRenderState createInterpolatedTextRenderState(TextRenderState textRenderState, float f) {
+            int i = textRenderState.backgroundColor.get(f);
+            int j = textRenderState.textOpacity.get(f);
+            return new TextRenderState(this.getText(), this.getLineWidth(), new LinearIntInterpolator(j, this.getTextOpacity()), new ColorInterpolator(i, this.getBackgroundColor()), this.getFlags());
+        }
+
         public CachedInfo cacheDisplay(LineSplitter lineSplitter) {
             if (this.clientDisplayCache == null) {
-                int i = this.getLineWidth();
-                this.clientDisplayCache = lineSplitter.split(this.getText(), i);
+                if (this.textRenderState != null) {
+                    this.clientDisplayCache = lineSplitter.split(this.textRenderState.text(), this.textRenderState.lineWidth());
+                } else {
+                    this.clientDisplayCache = new CachedInfo(List.of(), 0);
+                }
             }
 
             return this.clientDisplayCache;
@@ -821,21 +855,7 @@ public abstract class Display extends Entity {
             DATA_BACKGROUND_COLOR_ID = SynchedEntityData.defineId(TextDisplay.class, EntityDataSerializers.INT);
             DATA_TEXT_OPACITY_ID = SynchedEntityData.defineId(TextDisplay.class, EntityDataSerializers.BYTE);
             DATA_STYLE_FLAGS_ID = SynchedEntityData.defineId(TextDisplay.class, EntityDataSerializers.BYTE);
-        }
-
-        public static record CachedInfo(List<CachedLine> lines, int width) {
-            public CachedInfo(List<CachedLine> list, int i) {
-                this.lines = list;
-                this.width = i;
-            }
-
-            public List<CachedLine> lines() {
-                return this.lines;
-            }
-
-            public int width() {
-                return this.width;
-            }
+            TEXT_RENDER_STATE_IDS = IntSet.of(DATA_TEXT_ID.getId(), DATA_LINE_WIDTH_ID.getId(), DATA_BACKGROUND_COLOR_ID.getId(), DATA_TEXT_OPACITY_ID.getId(), DATA_STYLE_FLAGS_ID.getId());
         }
 
         public static enum Align implements StringRepresentable {
@@ -852,6 +872,51 @@ public abstract class Display extends Entity {
 
             public String getSerializedName() {
                 return this.name;
+            }
+        }
+
+        public static record TextRenderState(Component text, int lineWidth, IntInterpolator textOpacity, IntInterpolator backgroundColor, byte flags) {
+            public TextRenderState(Component component, int i, IntInterpolator intInterpolator, IntInterpolator intInterpolator2, byte b) {
+                this.text = component;
+                this.lineWidth = i;
+                this.textOpacity = intInterpolator;
+                this.backgroundColor = intInterpolator2;
+                this.flags = b;
+            }
+
+            public Component text() {
+                return this.text;
+            }
+
+            public int lineWidth() {
+                return this.lineWidth;
+            }
+
+            public IntInterpolator textOpacity() {
+                return this.textOpacity;
+            }
+
+            public IntInterpolator backgroundColor() {
+                return this.backgroundColor;
+            }
+
+            public byte flags() {
+                return this.flags;
+            }
+        }
+
+        public static record CachedInfo(List<CachedLine> lines, int width) {
+            public CachedInfo(List<CachedLine> list, int i) {
+                this.lines = list;
+                this.width = i;
+            }
+
+            public List<CachedLine> lines() {
+                return this.lines;
+            }
+
+            public int width() {
+                return this.width;
             }
         }
 
@@ -879,6 +944,8 @@ public abstract class Display extends Entity {
     public static class BlockDisplay extends Display {
         public static final String TAG_BLOCK_STATE = "block_state";
         private static final EntityDataAccessor<BlockState> DATA_BLOCK_STATE_ID;
+        @Nullable
+        private BlockRenderState blockRenderState;
 
         public BlockDisplay(EntityType<?> entityType, Level level) {
             super(entityType, level);
@@ -889,11 +956,19 @@ public abstract class Display extends Entity {
             this.entityData.define(DATA_BLOCK_STATE_ID, Blocks.AIR.defaultBlockState());
         }
 
-        public BlockState getBlockState() {
+        public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
+            super.onSyncedDataUpdated(entityDataAccessor);
+            if (entityDataAccessor.equals(DATA_BLOCK_STATE_ID)) {
+                this.updateRenderState = true;
+            }
+
+        }
+
+        private BlockState getBlockState() {
             return (BlockState)this.entityData.get(DATA_BLOCK_STATE_ID);
         }
 
-        public void setBlockState(BlockState blockState) {
+        private void setBlockState(BlockState blockState) {
             this.entityData.set(DATA_BLOCK_STATE_ID, blockState);
         }
 
@@ -907,8 +982,27 @@ public abstract class Display extends Entity {
             compoundTag.put("block_state", NbtUtils.writeBlockState(this.getBlockState()));
         }
 
+        @Nullable
+        public BlockRenderState blockRenderState() {
+            return this.blockRenderState;
+        }
+
+        protected void updateRenderSubState(boolean bl, float f) {
+            this.blockRenderState = new BlockRenderState(this.getBlockState());
+        }
+
         static {
             DATA_BLOCK_STATE_ID = SynchedEntityData.defineId(BlockDisplay.class, EntityDataSerializers.BLOCK_STATE);
+        }
+
+        public static record BlockRenderState(BlockState blockState) {
+            public BlockRenderState(BlockState blockState) {
+                this.blockState = blockState;
+            }
+
+            public BlockState blockState() {
+                return this.blockState;
+            }
         }
     }
 
@@ -927,6 +1021,8 @@ public abstract class Display extends Entity {
                 return true;
             }
         };
+        @Nullable
+        private ItemRenderState itemRenderState;
 
         public ItemDisplay(EntityType<?> entityType, Level level) {
             super(entityType, level);
@@ -938,7 +1034,15 @@ public abstract class Display extends Entity {
             this.entityData.define(DATA_ITEM_DISPLAY_ID, ItemDisplayContext.NONE.getId());
         }
 
-        public ItemStack getItemStack() {
+        public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
+            super.onSyncedDataUpdated(entityDataAccessor);
+            if (DATA_ITEM_STACK_ID.equals(entityDataAccessor) || DATA_ITEM_DISPLAY_ID.equals(entityDataAccessor)) {
+                this.updateRenderState = true;
+            }
+
+        }
+
+        ItemStack getItemStack() {
             return (ItemStack)this.entityData.get(DATA_ITEM_STACK_ID);
         }
 
@@ -950,7 +1054,7 @@ public abstract class Display extends Entity {
             this.entityData.set(DATA_ITEM_DISPLAY_ID, itemDisplayContext.getId());
         }
 
-        public ItemDisplayContext getItemTransform() {
+        private ItemDisplayContext getItemTransform() {
             return (ItemDisplayContext)ItemDisplayContext.BY_ID.apply((Byte)this.entityData.get(DATA_ITEM_DISPLAY_ID));
         }
 
@@ -980,9 +1084,33 @@ public abstract class Display extends Entity {
             return i == 0 ? this.slot : SlotAccess.NULL;
         }
 
+        @Nullable
+        public ItemRenderState itemRenderState() {
+            return this.itemRenderState;
+        }
+
+        protected void updateRenderSubState(boolean bl, float f) {
+            this.itemRenderState = new ItemRenderState(this.getItemStack(), this.getItemTransform());
+        }
+
         static {
             DATA_ITEM_STACK_ID = SynchedEntityData.defineId(ItemDisplay.class, EntityDataSerializers.ITEM_STACK);
             DATA_ITEM_DISPLAY_ID = SynchedEntityData.defineId(ItemDisplay.class, EntityDataSerializers.BYTE);
+        }
+
+        public static record ItemRenderState(ItemStack itemStack, ItemDisplayContext itemTransform) {
+            public ItemRenderState(ItemStack itemStack, ItemDisplayContext itemDisplayContext) {
+                this.itemStack = itemStack;
+                this.itemTransform = itemDisplayContext;
+            }
+
+            public ItemStack itemStack() {
+                return this.itemStack;
+            }
+
+            public ItemDisplayContext itemTransform() {
+                return this.itemTransform;
+            }
         }
     }
 }

@@ -54,8 +54,8 @@ public class RepeaterBlock extends DiodeBlock {
         return this.getAlternateSignal(levelReader, blockPos, blockState) > 0;
     }
 
-    protected boolean isAlternateInput(BlockState blockState) {
-        return isDiode(blockState);
+    protected boolean sideInputDiodesOnly() {
+        return true;
     }
 
     public void animateTick(BlockState blockState, Level level, BlockPos blockPos, RandomSource randomSource) {

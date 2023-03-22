@@ -87,6 +87,7 @@ import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElementTy
 import net.minecraft.world.level.levelgen.structure.templatesystem.PosRuleTestType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTestType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
+import net.minecraft.world.level.levelgen.structure.templatesystem.rule.blockentity.RuleBlockEntityModifierType;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntries;
@@ -124,6 +125,7 @@ public class BuiltInRegistries {
     public static final Registry<ResourceLocation> CUSTOM_STAT;
     public static final DefaultedRegistry<ChunkStatus> CHUNK_STATUS;
     public static final Registry<RuleTestType<?>> RULE_TEST;
+    public static final Registry<RuleBlockEntityModifierType<?>> RULE_BLOCK_ENTITY_MODIFIER;
     public static final Registry<PosRuleTestType<?>> POS_RULE_TEST;
     public static final Registry<MenuType<?>> MENU;
     public static final Registry<RecipeType<?>> RECIPE_TYPE;
@@ -293,6 +295,9 @@ public class BuiltInRegistries {
         });
         RULE_TEST = registerSimple(Registries.RULE_TEST, (registry) -> {
             return RuleTestType.ALWAYS_TRUE_TEST;
+        });
+        RULE_BLOCK_ENTITY_MODIFIER = registerSimple(Registries.RULE_BLOCK_ENTITY_MODIFIER, (registry) -> {
+            return RuleBlockEntityModifierType.PASSTHROUGH;
         });
         POS_RULE_TEST = registerSimple(Registries.POS_RULE_TEST, (registry) -> {
             return PosRuleTestType.ALWAYS_TRUE_TEST;

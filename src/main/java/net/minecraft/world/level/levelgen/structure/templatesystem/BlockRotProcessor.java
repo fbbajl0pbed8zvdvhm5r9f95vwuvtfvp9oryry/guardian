@@ -39,8 +39,8 @@ public class BlockRotProcessor extends StructureProcessor {
 
     @Nullable
     public StructureTemplate.StructureBlockInfo processBlock(LevelReader levelReader, BlockPos blockPos, BlockPos blockPos2, StructureTemplate.StructureBlockInfo structureBlockInfo, StructureTemplate.StructureBlockInfo structureBlockInfo2, StructurePlaceSettings structurePlaceSettings) {
-        RandomSource randomSource = structurePlaceSettings.getRandom(structureBlockInfo2.pos);
-        return (!this.rottableBlocks.isPresent() || structureBlockInfo.state.is((HolderSet)this.rottableBlocks.get())) && !(randomSource.nextFloat() <= this.integrity) ? null : structureBlockInfo2;
+        RandomSource randomSource = structurePlaceSettings.getRandom(structureBlockInfo2.pos());
+        return (!this.rottableBlocks.isPresent() || structureBlockInfo.state().is((HolderSet)this.rottableBlocks.get())) && !(randomSource.nextFloat() <= this.integrity) ? null : structureBlockInfo2;
     }
 
     protected StructureProcessorType<?> getType() {

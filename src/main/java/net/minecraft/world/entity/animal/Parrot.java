@@ -374,7 +374,7 @@ public class Parrot extends ShoulderRidingEntity implements VariantHolder<Varian
             }
         };
         POISONOUS_FOOD = Items.COOKIE;
-        TAME_FOOD = Sets.newHashSet((Object[])(Items.WHEAT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.BEETROOT_SEEDS, Items.TORCHFLOWER_SEEDS));
+        TAME_FOOD = Sets.newHashSet((Object[])(Items.WHEAT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.BEETROOT_SEEDS, Items.TORCHFLOWER_SEEDS, Items.PITCHER_POD));
         MOB_SOUND_MAP = (Map)Util.make(Maps.newHashMap(), (hashMap) -> {
             hashMap.put(EntityType.BLAZE, SoundEvents.PARROT_IMITATE_BLAZE);
             hashMap.put(EntityType.CAVE_SPIDER, SoundEvents.PARROT_IMITATE_SPIDER);

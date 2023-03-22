@@ -73,7 +73,6 @@ import org.slf4j.Logger;
 
 public class Allay extends PathfinderMob implements InventoryCarrier {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final int VIBRATION_EVENT_LISTENER_RANGE = 16;
     private static final Vec3i ITEM_PICKUP_REACH = new Vec3i(1, 1, 1);
     private static final int LIFTING_ITEM_ANIMATION_DURATION = 5;
     private static final float DANCING_LOOP_DURATION = 55.0F;
@@ -88,7 +87,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
     protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES;
     public static final ImmutableList<Float> THROW_SOUND_PITCHES;
     private final DynamicGameEventListener<VibrationListener> dynamicVibrationListener;
-    private final VibrationListener.VibrationListenerConfig vibrationListenerConfig;
+    private final VibrationListener.Config vibrationListenerConfig;
     private final DynamicGameEventListener<JukeboxListener> dynamicJukeboxListener;
     private final SimpleContainer inventory = new SimpleContainer(1);
     private @Nullable BlockPos jukeboxPos;
@@ -105,7 +104,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
         this.setCanPickUpLoot(this.canPickUpLoot());
         PositionSource positionSource = new EntityPositionSource(this, this.getEyeHeight());
         this.vibrationListenerConfig = new AllayVibrationListenerConfig();
-        this.dynamicVibrationListener = new DynamicGameEventListener(new VibrationListener(positionSource, 16, this.vibrationListenerConfig));
+        this.dynamicVibrationListener = new DynamicGameEventListener(new VibrationListener(positionSource, this.vibrationListenerConfig));
         this.dynamicJukeboxListener = new DynamicGameEventListener(new JukeboxListener(positionSource, GameEvent.JUKEBOX_PLAY.getNotificationRadius()));
     }
 
@@ -538,7 +537,9 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
         THROW_SOUND_PITCHES = ImmutableList.of(0.5625F, 0.625F, 0.75F, 0.9375F, 1.0F, 1.0F, 1.125F, 1.25F, 1.5F, 1.875F, 2.0F, 2.25F, 2.5F, 3.0F, 3.75F, 4.0F);
     }
 
-    private class AllayVibrationListenerConfig implements VibrationListener.VibrationListenerConfig {
+    private class AllayVibrationListenerConfig implements VibrationListener.Config {
+        private static final int VIBRATION_EVENT_LISTENER_RANGE = 16;
+
         AllayVibrationListenerConfig() {
         }
 
@@ -561,6 +562,10 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
                 AllayAi.hearNoteblock(Allay.this, new BlockPos(blockPos));
             }
 
+        }
+
+        public int getListenerRadius() {
+            return 16;
         }
 
         public TagKey<GameEvent> getListenableEvents() {

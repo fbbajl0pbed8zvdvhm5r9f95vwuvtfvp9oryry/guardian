@@ -103,7 +103,9 @@ public class SoundType {
     public static final SoundType CHERRY_WOOD_HANGING_SIGN;
     public static final SoundType CHISELED_BOOKSHELF;
     public static final SoundType SUSPICIOUS_SAND;
+    public static final SoundType SUSPICIOUS_GRAVEL;
     public static final SoundType DECORATED_POT;
+    public static final SoundType DECORATED_POT_CRACKED;
     public final float volume;
     public final float pitch;
     private final SoundEvent breakSound;
@@ -250,7 +252,9 @@ public class SoundType {
         CHERRY_WOOD_HANGING_SIGN = new SoundType(1.0F, 1.0F, SoundEvents.CHERRY_WOOD_HANGING_SIGN_BREAK, SoundEvents.CHERRY_WOOD_HANGING_SIGN_STEP, SoundEvents.CHERRY_WOOD_HANGING_SIGN_PLACE, SoundEvents.CHERRY_WOOD_HANGING_SIGN_HIT, SoundEvents.CHERRY_WOOD_HANGING_SIGN_FALL);
         CHISELED_BOOKSHELF = new SoundType(1.0F, 1.0F, SoundEvents.CHISELED_BOOKSHELF_BREAK, SoundEvents.CHISELED_BOOKSHELF_STEP, SoundEvents.CHISELED_BOOKSHELF_PLACE, SoundEvents.CHISELED_BOOKSHELF_HIT, SoundEvents.CHISELED_BOOKSHELF_FALL);
         SUSPICIOUS_SAND = new SoundType(1.0F, 1.0F, SoundEvents.SUSPICIOUS_SAND_BREAK, SoundEvents.SUSPICIOUS_SAND_STEP, SoundEvents.SUSPICIOUS_SAND_PLACE, SoundEvents.SUSPICIOUS_SAND_HIT, SoundEvents.SUSPICIOUS_SAND_FALL);
-        DECORATED_POT = new SoundType(1.0F, 1.0F, SoundEvents.EMPTY, SoundEvents.DECORATED_POT_STEP, SoundEvents.DECORATED_POT_PLACE, SoundEvents.DECORATED_POT_HIT, SoundEvents.DECORATED_POT_FALL);
+        SUSPICIOUS_GRAVEL = new SoundType(1.0F, 1.0F, SoundEvents.SUSPICIOUS_GRAVEL_BREAK, SoundEvents.SUSPICIOUS_GRAVEL_STEP, SoundEvents.SUSPICIOUS_GRAVEL_PLACE, SoundEvents.SUSPICIOUS_GRAVEL_HIT, SoundEvents.SUSPICIOUS_GRAVEL_FALL);
+        DECORATED_POT = new SoundType(1.0F, 1.0F, SoundEvents.DECORATED_POT_BREAK, SoundEvents.DECORATED_POT_STEP, SoundEvents.DECORATED_POT_PLACE, SoundEvents.DECORATED_POT_HIT, SoundEvents.DECORATED_POT_FALL);
+        DECORATED_POT_CRACKED = new SoundType(1.0F, 1.0F, SoundEvents.DECORATED_POT_SHATTER, SoundEvents.DECORATED_POT_STEP, SoundEvents.DECORATED_POT_PLACE, SoundEvents.DECORATED_POT_HIT, SoundEvents.DECORATED_POT_FALL);
     }
 }
 

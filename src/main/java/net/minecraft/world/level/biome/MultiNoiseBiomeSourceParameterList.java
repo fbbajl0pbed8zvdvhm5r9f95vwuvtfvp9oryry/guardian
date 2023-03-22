@@ -64,12 +64,7 @@ public class MultiNoiseBiomeSourceParameterList {
         });
         public static final Preset OVERWORLD = new Preset(new ResourceLocation("overworld"), new SourceProvider() {
             public <T> Climate.ParameterList<T> apply(Function<ResourceKey<Biome>, T> function) {
-                return MultiNoiseBiomeSourceParameterList.Preset.generateOverworldBiomes(function, OverworldBiomeBuilder.Modifier.NONE);
-            }
-        });
-        public static final Preset OVERWORLD_UPDATE_1_20 = new Preset(new ResourceLocation("overworld_update_1_20"), new SourceProvider() {
-            public <T> Climate.ParameterList<T> apply(Function<ResourceKey<Biome>, T> function) {
-                return MultiNoiseBiomeSourceParameterList.Preset.generateOverworldBiomes(function, OverworldBiomeBuilder.Modifier.UPDATE_1_20);
+                return MultiNoiseBiomeSourceParameterList.Preset.generateOverworldBiomes(function);
             }
         });
         static final Map<ResourceLocation, Preset> BY_NAME;
@@ -80,9 +75,9 @@ public class MultiNoiseBiomeSourceParameterList {
             this.provider = sourceProvider;
         }
 
-        static <T> Climate.ParameterList<T> generateOverworldBiomes(Function<ResourceKey<Biome>, T> function, OverworldBiomeBuilder.Modifier modifier) {
+        static <T> Climate.ParameterList<T> generateOverworldBiomes(Function<ResourceKey<Biome>, T> function) {
             ImmutableList.Builder<Pair<Climate.ParameterPoint, T>> builder = ImmutableList.builder();
-            (new OverworldBiomeBuilder(modifier)).addBiomes((pair) -> {
+            (new OverworldBiomeBuilder()).addBiomes((pair) -> {
                 builder.add((Object)pair.mapSecond(function));
             });
             return new Climate.ParameterList(builder.build());
@@ -103,7 +98,7 @@ public class MultiNoiseBiomeSourceParameterList {
         }
 
         static {
-            BY_NAME = (Map)Stream.of(NETHER, OVERWORLD, OVERWORLD_UPDATE_1_20).collect(Collectors.toMap(Preset::id, (preset) -> {
+            BY_NAME = (Map)Stream.of(NETHER, OVERWORLD).collect(Collectors.toMap(Preset::id, (preset) -> {
                 return preset;
             }));
             CODEC = ResourceLocation.CODEC.flatXmap((resourceLocation) -> {

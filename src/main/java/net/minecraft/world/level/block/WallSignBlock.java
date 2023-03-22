@@ -72,6 +72,10 @@ public class WallSignBlock extends SignBlock {
         return direction.getOpposite() == blockState.getValue(FACING) && !blockState.canSurvive(levelAccessor, blockPos) ? Blocks.AIR.defaultBlockState() : super.updateShape(blockState, direction, blockState2, levelAccessor, blockPos, blockPos2);
     }
 
+    public float getYRotationDegrees(BlockState blockState) {
+        return ((Direction)blockState.getValue(FACING)).toYRot();
+    }
+
     public BlockState rotate(BlockState blockState, Rotation rotation) {
         return (BlockState)blockState.setValue(FACING, rotation.rotate((Direction)blockState.getValue(FACING)));
     }

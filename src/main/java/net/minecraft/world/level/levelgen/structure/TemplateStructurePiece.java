@@ -75,10 +75,10 @@ public abstract class TemplateStructurePiece extends StructurePiece {
 
             while(var9.hasNext()) {
                 StructureTemplate.StructureBlockInfo structureBlockInfo = (StructureTemplate.StructureBlockInfo)var9.next();
-                if (structureBlockInfo.nbt != null) {
-                    StructureMode structureMode = StructureMode.valueOf(structureBlockInfo.nbt.getString("mode"));
+                if (structureBlockInfo.nbt() != null) {
+                    StructureMode structureMode = StructureMode.valueOf(structureBlockInfo.nbt().getString("mode"));
                     if (structureMode == StructureMode.DATA) {
-                        this.handleDataMarker(structureBlockInfo.nbt.getString("metadata"), structureBlockInfo.pos, worldGenLevel, randomSource, boundingBox);
+                        this.handleDataMarker(structureBlockInfo.nbt().getString("metadata"), structureBlockInfo.pos(), worldGenLevel, randomSource, boundingBox);
                     }
                 }
             }
@@ -88,17 +88,17 @@ public abstract class TemplateStructurePiece extends StructurePiece {
 
             while(var16.hasNext()) {
                 StructureTemplate.StructureBlockInfo structureBlockInfo2 = (StructureTemplate.StructureBlockInfo)var16.next();
-                if (structureBlockInfo2.nbt != null) {
-                    String string = structureBlockInfo2.nbt.getString("final_state");
+                if (structureBlockInfo2.nbt() != null) {
+                    String string = structureBlockInfo2.nbt().getString("final_state");
                     BlockState blockState = Blocks.AIR.defaultBlockState();
 
                     try {
                         blockState = BlockStateParser.parseForBlock(worldGenLevel.holderLookup(Registries.BLOCK), string, true).blockState();
                     } catch (CommandSyntaxException var15) {
-                        LOGGER.error((String)"Error while parsing blockstate {} in jigsaw block @ {}", (Object)string, (Object)structureBlockInfo2.pos);
+                        LOGGER.error((String)"Error while parsing blockstate {} in jigsaw block @ {}", (Object)string, (Object)structureBlockInfo2.pos());
                     }
 
-                    worldGenLevel.setBlock(structureBlockInfo2.pos, blockState, 3);
+                    worldGenLevel.setBlock(structureBlockInfo2.pos(), blockState, 3);
                 }
             }
         }

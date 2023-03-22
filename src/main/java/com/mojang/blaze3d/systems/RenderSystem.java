@@ -9,6 +9,7 @@ import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.logging.LogUtils;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
@@ -78,15 +79,17 @@ public class RenderSystem {
     private static Matrix3f inverseViewRotationMatrix = (new Matrix3f()).zero();
     private static Matrix4f projectionMatrix = new Matrix4f();
     private static Matrix4f savedProjectionMatrix = new Matrix4f();
-    private static final PoseStack modelViewStack = new PoseStack();
-    private static Matrix4f modelViewMatrix = new Matrix4f();
-    private static Matrix4f textureMatrix = new Matrix4f();
-    private static final int[] shaderTextures = new int[12];
-    private static final float[] shaderColor = new float[]{1.0F, 1.0F, 1.0F, 1.0F};
-    private static float shaderGlintAlpha = 1.0F;
+    private static VertexSorting vertexSorting;
+    private static VertexSorting savedVertexSorting;
+    private static final PoseStack modelViewStack;
+    private static Matrix4f modelViewMatrix;
+    private static Matrix4f textureMatrix;
+    private static final int[] shaderTextures;
+    private static final float[] shaderColor;
+    private static float shaderGlintAlpha;
     private static float shaderFogStart;
-    private static float shaderFogEnd = 1.0F;
-    private static final float[] shaderFogColor = new float[]{0.0F, 0.0F, 0.0F, 0.0F};
+    private static float shaderFogEnd;
+    private static final float[] shaderFogColor;
     private static FogShape shaderFogShape;
     private static final Vector3f[] shaderLightDirections;
     private static float shaderGameTime;
@@ -849,14 +852,16 @@ public class RenderSystem {
         return i >= 0 && i < shaderTextures.length ? shaderTextures[i] : 0;
     }
 
-    public static void setProjectionMatrix(Matrix4f matrix4f) {
+    public static void setProjectionMatrix(Matrix4f matrix4f, VertexSorting vertexSorting) {
         Matrix4f matrix4f2 = new Matrix4f(matrix4f);
         if (!isOnRenderThread()) {
             recordRenderCall(() -> {
                 projectionMatrix = matrix4f2;
+                RenderSystem.vertexSorting = vertexSorting;
             });
         } else {
             projectionMatrix = matrix4f2;
+            RenderSystem.vertexSorting = vertexSorting;
         }
 
     }
@@ -921,6 +926,7 @@ public class RenderSystem {
 
     private static void _backupProjectionMatrix() {
         savedProjectionMatrix = projectionMatrix;
+        savedVertexSorting = vertexSorting;
     }
 
     public static void restoreProjectionMatrix() {
@@ -936,6 +942,7 @@ public class RenderSystem {
 
     private static void _restoreProjectionMatrix() {
         projectionMatrix = savedProjectionMatrix;
+        vertexSorting = savedVertexSorting;
     }
 
     public static Matrix4f getProjectionMatrix() {
@@ -996,7 +1003,22 @@ public class RenderSystem {
         return shaderGameTime;
     }
 
+    public static VertexSorting getVertexSorting() {
+        assertOnRenderThread();
+        return vertexSorting;
+    }
+
     static {
+        vertexSorting = VertexSorting.DISTANCE_TO_ORIGIN;
+        savedVertexSorting = VertexSorting.DISTANCE_TO_ORIGIN;
+        modelViewStack = new PoseStack();
+        modelViewMatrix = new Matrix4f();
+        textureMatrix = new Matrix4f();
+        shaderTextures = new int[12];
+        shaderColor = new float[]{1.0F, 1.0F, 1.0F, 1.0F};
+        shaderGlintAlpha = 1.0F;
+        shaderFogEnd = 1.0F;
+        shaderFogColor = new float[]{0.0F, 0.0F, 0.0F, 0.0F};
         shaderFogShape = FogShape.SPHERE;
         shaderLightDirections = new Vector3f[2];
         shaderLineWidth = 1.0F;
@@ -1015,7 +1037,7 @@ public class RenderSystem {
         private int indexCount;
 
         AutoStorageIndexBuffer(int i, int j, IndexGenerator indexGenerator) {
-            this.type = VertexFormat.IndexType.BYTE;
+            this.type = VertexFormat.IndexType.SHORT;
             this.vertexStride = i;
             this.indexStride = j;
             this.generator = indexGenerator;
@@ -1060,10 +1082,6 @@ public class RenderSystem {
 
         private it.unimi.dsi.fastutil.ints.IntConsumer intConsumer(ByteBuffer byteBuffer) {
             switch (this.type) {
-                case BYTE:
-                    return (i) -> {
-                        byteBuffer.put((byte)i);
-                    };
                 case SHORT:
                     return (i) -> {
                         byteBuffer.putShort((short)i);

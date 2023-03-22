@@ -35,9 +35,7 @@ public class ParticleTypes {
     public static final SimpleParticleType FIREWORK;
     public static final SimpleParticleType FISHING;
     public static final SimpleParticleType FLAME;
-    public static final SimpleParticleType DRIPPING_CHERRY_LEAVES;
-    public static final SimpleParticleType FALLING_CHERRY_LEAVES;
-    public static final SimpleParticleType LANDING_CHERRY_LEAVES;
+    public static final SimpleParticleType CHERRY_LEAVES;
     public static final SimpleParticleType SCULK_SOUL;
     public static final ParticleType<SculkChargeParticleOptions> SCULK_CHARGE;
     public static final SimpleParticleType SCULK_CHARGE_POP;
@@ -102,6 +100,7 @@ public class ParticleTypes {
     public static final SimpleParticleType ELECTRIC_SPARK;
     public static final SimpleParticleType SCRAPE;
     public static final ParticleType<ShriekParticleOption> SHRIEK;
+    public static final SimpleParticleType EGG_CRACK;
     public static final Codec<ParticleOptions> CODEC;
 
     private static SimpleParticleType register(String string, boolean bl) {
@@ -148,9 +147,7 @@ public class ParticleTypes {
         FIREWORK = register("firework", false);
         FISHING = register("fishing", false);
         FLAME = register("flame", false);
-        DRIPPING_CHERRY_LEAVES = register("dripping_cherry_leaves", false);
-        FALLING_CHERRY_LEAVES = register("falling_cherry_leaves", false);
-        LANDING_CHERRY_LEAVES = register("landing_cherry_leaves", false);
+        CHERRY_LEAVES = register("cherry_leaves", false);
         SCULK_SOUL = register("sculk_soul", false);
         SCULK_CHARGE = register("sculk_charge", true, SculkChargeParticleOptions.DESERIALIZER, (particleType) -> {
             return SculkChargeParticleOptions.CODEC;
@@ -221,6 +218,7 @@ public class ParticleTypes {
         SHRIEK = register("shriek", false, ShriekParticleOption.DESERIALIZER, (particleType) -> {
             return ShriekParticleOption.CODEC;
         });
+        EGG_CRACK = register("egg_crack", false);
         CODEC = BuiltInRegistries.PARTICLE_TYPE.byNameCodec().dispatch("type", ParticleOptions::getType, ParticleType::codec);
     }
 }

@@ -144,7 +144,7 @@ public class Boat extends Entity implements VariantHolder<Type> {
     }
 
     public double getPassengersRidingOffset() {
-        return this.getVariant() == Boat.Type.BAMBOO ? 0.3 : -0.1;
+        return this.getVariant() == Boat.Type.BAMBOO ? 0.25 : -0.1;
     }
 
     public boolean hurt(DamageSource damageSource, float f) {

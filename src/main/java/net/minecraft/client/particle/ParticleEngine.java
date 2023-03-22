@@ -178,9 +178,11 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.SMALL_FLAME, (SpriteParticleRegistration)(FlameParticle.SmallFlameProvider::new));
         this.register(ParticleTypes.DRIPPING_DRIPSTONE_WATER, (ParticleProvider.Sprite)(DripParticle::createDripstoneWaterHangParticle));
         this.register(ParticleTypes.FALLING_DRIPSTONE_WATER, (ParticleProvider.Sprite)(DripParticle::createDripstoneWaterFallParticle));
-        this.register(ParticleTypes.DRIPPING_CHERRY_LEAVES, (ParticleProvider.Sprite)(DripParticle::createCherryLeavesHangParticle));
-        this.register(ParticleTypes.FALLING_CHERRY_LEAVES, (ParticleProvider.Sprite)(DripParticle::createCherryLeavesFallParticle));
-        this.register(ParticleTypes.LANDING_CHERRY_LEAVES, (ParticleProvider.Sprite)(DripParticle::createCherryLeavesLandParticle));
+        this.register(ParticleTypes.CHERRY_LEAVES, (SpriteParticleRegistration)((spriteSet) -> {
+            return (simpleParticleType, clientLevel, d, e, f, g, h, i) -> {
+                return new CherryParticle(clientLevel, d, e, f, spriteSet);
+            };
+        }));
         this.register(ParticleTypes.DRIPPING_DRIPSTONE_LAVA, (ParticleProvider.Sprite)(DripParticle::createDripstoneLavaHangParticle));
         this.register(ParticleTypes.FALLING_DRIPSTONE_LAVA, (ParticleProvider.Sprite)(DripParticle::createDripstoneLavaFallParticle));
         this.register(ParticleTypes.VIBRATION, VibrationSignalParticle.Provider::new);
@@ -191,6 +193,7 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.ELECTRIC_SPARK, (SpriteParticleRegistration)(GlowParticle.ElectricSparkProvider::new));
         this.register(ParticleTypes.SCRAPE, (SpriteParticleRegistration)(GlowParticle.ScrapeProvider::new));
         this.register(ParticleTypes.SHRIEK, ShriekParticle.Provider::new);
+        this.register(ParticleTypes.EGG_CRACK, (SpriteParticleRegistration)(SuspendedTownParticle.EggCrackProvider::new));
     }
 
     private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleProvider<T> particleProvider) {

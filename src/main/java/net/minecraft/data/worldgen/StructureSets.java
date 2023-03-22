@@ -39,6 +39,7 @@ public interface StructureSets {
         bootstapContext.register(BuiltinStructureSets.NETHER_FOSSILS, new StructureSet(holderGetter.getOrThrow(BuiltinStructures.NETHER_FOSSIL), new RandomSpreadStructurePlacement(2, 1, RandomSpreadType.LINEAR, 14357921)));
         bootstapContext.register(BuiltinStructureSets.END_CITIES, new StructureSet(holderGetter.getOrThrow(BuiltinStructures.END_CITY), new RandomSpreadStructurePlacement(20, 11, RandomSpreadType.TRIANGULAR, 10387313)));
         bootstapContext.register(BuiltinStructureSets.STRONGHOLDS, new StructureSet(holderGetter.getOrThrow(BuiltinStructures.STRONGHOLD), new ConcentricRingsStructurePlacement(32, 3, 128, holderGetter2.getOrThrow(BiomeTags.STRONGHOLD_BIASED_TO))));
+        bootstapContext.register(BuiltinStructureSets.TRAIL_RUINS, new StructureSet(holderGetter.getOrThrow(BuiltinStructures.TRAIL_RUINS), new RandomSpreadStructurePlacement(34, 8, RandomSpreadType.LINEAR, 83469867)));
     }
 }
 

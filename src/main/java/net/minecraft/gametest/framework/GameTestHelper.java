@@ -336,7 +336,12 @@ public class GameTestHelper {
 
     public <T extends Comparable<T>> void assertBlockProperty(BlockPos blockPos, Property<T> property, Predicate<T> predicate, String string) {
         this.assertBlockState(blockPos, (blockState) -> {
-            return predicate.test(blockState.getValue(property));
+            if (!blockState.hasProperty(property)) {
+                return false;
+            } else {
+                T comparable = blockState.getValue(property);
+                return predicate.test(comparable);
+            }
         }, () -> {
             return string;
         });
@@ -760,6 +765,12 @@ public class GameTestHelper {
 
     public void assertTrue(boolean bl, String string) {
         if (!bl) {
+            throw new GameTestAssertException(string);
+        }
+    }
+
+    public void assertFalse(boolean bl, String string) {
+        if (bl) {
             throw new GameTestAssertException(string);
         }
     }

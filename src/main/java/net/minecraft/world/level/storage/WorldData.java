@@ -27,11 +27,16 @@ public interface WorldData {
 
     Set<String> getKnownServerBrands();
 
+    Set<String> getRemovedFeatureFlags();
+
     void setModdedInfo(String var1, boolean var2);
 
     default void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
         crashReportCategory.setDetail("Known server brands", () -> {
             return String.join(", ", this.getKnownServerBrands());
+        });
+        crashReportCategory.setDetail("Removed feature flags", () -> {
+            return String.join(", ", this.getRemovedFeatureFlags());
         });
         crashReportCategory.setDetail("Level was modded", () -> {
             return Boolean.toString(this.wasModded());

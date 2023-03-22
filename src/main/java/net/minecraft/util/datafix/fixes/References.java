@@ -81,6 +81,9 @@ public class References {
     public static final DSL.TypeReference BIOME = () -> {
         return "biome";
     };
+    public static final DSL.TypeReference MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST = () -> {
+        return "multi_noise_biome_source_parameter_list";
+    };
     public static final DSL.TypeReference WORLD_GEN_SETTINGS = () -> {
         return "world_gen_settings";
     };

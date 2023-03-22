@@ -18,8 +18,10 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.WalkAnimationState;
 import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.ArmorItem;
@@ -87,13 +89,23 @@ public class CustomHeadLayer<T extends LivingEntity, M extends EntityModel<T> & 
                 SkullBlock.Type type = ((AbstractSkullBlock)((BlockItem)item).getBlock()).getType();
                 SkullModelBase skullModelBase = (SkullModelBase)this.skullModels.get(type);
                 RenderType renderType = SkullBlockRenderer.getRenderType(type, gameProfile);
-                SkullBlockRenderer.renderSkull((Direction)null, 180.0F, f, poseStack, multiBufferSource, i, skullModelBase, renderType);
+                Entity var22 = livingEntity.getVehicle();
+                WalkAnimationState walkAnimationState2;
+                if (var22 instanceof LivingEntity) {
+                    LivingEntity livingEntity2 = (LivingEntity)var22;
+                    walkAnimationState2 = livingEntity2.walkAnimation;
+                } else {
+                    walkAnimationState2 = livingEntity.walkAnimation;
+                }
+
+                float p = walkAnimationState2.position(h);
+                SkullBlockRenderer.renderSkull((Direction)null, 180.0F, p, poseStack, multiBufferSource, i, skullModelBase, renderType);
             } else {
-                label55: {
+                label60: {
                     if (item instanceof ArmorItem) {
                         ArmorItem armorItem = (ArmorItem)item;
                         if (armorItem.getEquipmentSlot() == EquipmentSlot.HEAD) {
-                            break label55;
+                            break label60;
                         }
                     }
 

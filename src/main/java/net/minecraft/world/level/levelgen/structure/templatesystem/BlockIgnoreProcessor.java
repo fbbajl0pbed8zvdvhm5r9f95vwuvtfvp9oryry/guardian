@@ -25,7 +25,7 @@ public class BlockIgnoreProcessor extends StructureProcessor {
 
     @Nullable
     public StructureTemplate.StructureBlockInfo processBlock(LevelReader levelReader, BlockPos blockPos, BlockPos blockPos2, StructureTemplate.StructureBlockInfo structureBlockInfo, StructureTemplate.StructureBlockInfo structureBlockInfo2, StructurePlaceSettings structurePlaceSettings) {
-        return this.toIgnore.contains(structureBlockInfo2.state.getBlock()) ? null : structureBlockInfo2;
+        return this.toIgnore.contains(structureBlockInfo2.state().getBlock()) ? null : structureBlockInfo2;
     }
 
     protected StructureProcessorType<?> getType() {

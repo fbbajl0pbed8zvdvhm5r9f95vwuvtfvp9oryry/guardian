@@ -18,6 +18,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.StructureManager;
@@ -85,8 +86,9 @@ public class SinglePoolElement extends StructurePoolElement {
 
         while(var8.hasNext()) {
             StructureTemplate.StructureBlockInfo structureBlockInfo = (StructureTemplate.StructureBlockInfo)var8.next();
-            if (structureBlockInfo.nbt != null) {
-                StructureMode structureMode = StructureMode.valueOf(structureBlockInfo.nbt.getString("mode"));
+            CompoundTag compoundTag = structureBlockInfo.nbt();
+            if (compoundTag != null) {
+                StructureMode structureMode = StructureMode.valueOf(compoundTag.getString("mode"));
                 if (structureMode == StructureMode.DATA) {
                     list2.add(structureBlockInfo);
                 }

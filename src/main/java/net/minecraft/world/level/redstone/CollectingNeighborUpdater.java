@@ -26,7 +26,7 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
     }
 
     public void shapeUpdate(Direction direction, BlockState blockState, BlockPos blockPos, BlockPos blockPos2, int i, int j) {
-        this.addAndRun(blockPos, new ShapeUpdate(direction, blockState, blockPos.immutable(), blockPos2.immutable(), i));
+        this.addAndRun(blockPos, new ShapeUpdate(direction, blockState, blockPos.immutable(), blockPos2.immutable(), i, j));
     }
 
     public void neighborChanged(BlockPos blockPos, Block block, BlockPos blockPos2) {
@@ -86,17 +86,18 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
 
     }
 
-    private static record ShapeUpdate(Direction direction, BlockState state, BlockPos pos, BlockPos neighborPos, int updateFlags) implements NeighborUpdates {
-        ShapeUpdate(Direction direction, BlockState blockState, BlockPos blockPos, BlockPos blockPos2, int i) {
+    private static record ShapeUpdate(Direction direction, BlockState state, BlockPos pos, BlockPos neighborPos, int updateFlags, int updateLimit) implements NeighborUpdates {
+        ShapeUpdate(Direction direction, BlockState blockState, BlockPos blockPos, BlockPos blockPos2, int i, int j) {
             this.direction = direction;
             this.state = blockState;
             this.pos = blockPos;
             this.neighborPos = blockPos2;
             this.updateFlags = i;
+            this.updateLimit = j;
         }
 
         public boolean runNext(Level level) {
-            NeighborUpdater.executeShapeUpdate(level, this.direction, this.state, this.pos, this.neighborPos, this.updateFlags, 512);
+            NeighborUpdater.executeShapeUpdate(level, this.direction, this.state, this.pos, this.neighborPos, this.updateFlags, this.updateLimit);
             return false;
         }
 
@@ -118,6 +119,10 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
 
         public int updateFlags() {
             return this.updateFlags;
+        }
+
+        public int updateLimit() {
+            return this.updateLimit;
         }
     }
 

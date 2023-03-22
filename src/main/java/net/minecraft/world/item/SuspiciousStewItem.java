@@ -43,7 +43,7 @@ public class SuspiciousStewItem extends Item {
             for(int i = 0; i < listTag.size(); ++i) {
                 CompoundTag compoundTag2 = listTag.getCompound(i);
                 int k;
-                if (compoundTag2.contains("EffectDuration", 3)) {
+                if (compoundTag2.contains("EffectDuration", 99)) {
                     k = compoundTag2.getInt("EffectDuration");
                 } else {
                     k = 160;

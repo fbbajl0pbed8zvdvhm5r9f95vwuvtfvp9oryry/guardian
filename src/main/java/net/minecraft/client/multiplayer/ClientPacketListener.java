@@ -1180,14 +1180,16 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
     public void handleOpenSignEditor(ClientboundOpenSignEditorPacket clientboundOpenSignEditorPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundOpenSignEditorPacket, this, (BlockableEventLoop)this.minecraft);
         BlockPos blockPos = clientboundOpenSignEditorPacket.getPos();
-        BlockEntity blockEntity = this.level.getBlockEntity(blockPos);
-        if (!(blockEntity instanceof SignBlockEntity)) {
+        BlockEntity var4 = this.level.getBlockEntity(blockPos);
+        if (var4 instanceof SignBlockEntity signBlockEntity) {
+            this.minecraft.player.openTextEdit(signBlockEntity, clientboundOpenSignEditorPacket.isFrontText());
+        } else {
             BlockState blockState = this.level.getBlockState(blockPos);
-            blockEntity = new SignBlockEntity(blockPos, blockState);
-            ((BlockEntity)blockEntity).setLevel(this.level);
+            SignBlockEntity signBlockEntity2 = new SignBlockEntity(blockPos, blockState);
+            signBlockEntity2.setLevel(this.level);
+            this.minecraft.player.openTextEdit(signBlockEntity2, clientboundOpenSignEditorPacket.isFrontText());
         }
 
-        this.minecraft.player.openTextEdit((SignBlockEntity)blockEntity);
     }
 
     public void handleBlockEntityData(ClientboundBlockEntityDataPacket clientboundBlockEntityDataPacket) {

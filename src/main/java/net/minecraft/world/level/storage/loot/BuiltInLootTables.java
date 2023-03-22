@@ -87,6 +87,11 @@ public class BuiltInLootTables {
     public static final ResourceLocation TOOLSMITH_GIFT;
     public static final ResourceLocation WEAPONSMITH_GIFT;
     public static final ResourceLocation PIGLIN_BARTERING;
+    public static final ResourceLocation DESERT_WELL_ARCHAEOLOGY;
+    public static final ResourceLocation DESERT_PYRAMID_ARCHAEOLOGY;
+    public static final ResourceLocation TRAIL_RUINS_ARCHAEOLOGY;
+    public static final ResourceLocation OCEAN_RUIN_WARM_ARCHAEOLOGY;
+    public static final ResourceLocation OCEAN_RUIN_COLD_ARCHAEOLOGY;
 
     private static ResourceLocation register(String string) {
         return register(new ResourceLocation(string));
@@ -185,6 +190,11 @@ public class BuiltInLootTables {
         TOOLSMITH_GIFT = register("gameplay/hero_of_the_village/toolsmith_gift");
         WEAPONSMITH_GIFT = register("gameplay/hero_of_the_village/weaponsmith_gift");
         PIGLIN_BARTERING = register("gameplay/piglin_bartering");
+        DESERT_WELL_ARCHAEOLOGY = register("archaeology/desert_well");
+        DESERT_PYRAMID_ARCHAEOLOGY = register("archaeology/desert_pyramid");
+        TRAIL_RUINS_ARCHAEOLOGY = register("archaeology/trail_ruins");
+        OCEAN_RUIN_WARM_ARCHAEOLOGY = register("archaeology/ocean_ruin_warm");
+        OCEAN_RUIN_COLD_ARCHAEOLOGY = register("archaeology/ocean_ruin_cold");
     }
 }
 
