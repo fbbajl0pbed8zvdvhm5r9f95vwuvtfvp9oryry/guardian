@@ -115,6 +115,7 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BrushableBlock;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.MultifaceBlock;
@@ -3279,8 +3280,15 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     );
                 break;
             case 3008:
-                this.level.playLocalSound(blockPos, SoundEvents.BRUSH_BRUSH_SAND_COMPLETED, SoundSource.PLAYERS, 1.0F, 1.0F, false);
-                this.level.addDestroyBlockEffect(blockPos, Block.stateById(j));
+                BlockState blockState2 = Block.stateById(j);
+                if (blockState2.getBlock() instanceof BrushableBlock brushableBlock) {
+                    this.level.playLocalSound(blockPos, brushableBlock.getBrushCompletedSound(), SoundSource.PLAYERS, 1.0F, 1.0F, false);
+                }
+
+                this.level.addDestroyBlockEffect(blockPos, blockState2);
+                break;
+            case 3009:
+                ParticleUtils.spawnParticlesOnBlockFaces(this.level, blockPos, ParticleTypes.EGG_CRACK, j == 1 ? UniformInt.of(3, 6) : UniformInt.of(1, 3));
         }
     }
 

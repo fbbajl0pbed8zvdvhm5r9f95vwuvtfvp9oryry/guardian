@@ -350,7 +350,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
                 return InteractionResult.SUCCESS;
             }
 
-            if (!(item instanceof DyeItem)) {
+            if (!(item instanceof DyeItem dyeItem && this.isOwnedBy(player))) {
                 InteractionResult interactionResult = super.mobInteract(player, interactionHand);
                 if ((!interactionResult.consumesAction() || this.isBaby()) && this.isOwnedBy(player)) {
                     this.setOrderedToSit(!this.isOrderedToSit());
@@ -363,7 +363,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
                 return interactionResult;
             }
 
-            DyeColor dyeColor = ((DyeItem)item).getDyeColor();
+            DyeColor dyeColor = dyeItem.getDyeColor();
             if (dyeColor != this.getCollarColor()) {
                 this.setCollarColor(dyeColor);
                 if (!player.getAbilities().instabuild) {

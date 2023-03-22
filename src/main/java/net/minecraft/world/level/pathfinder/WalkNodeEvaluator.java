@@ -468,6 +468,10 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             if (blockPathTypes2 == BlockPathTypes.POWDER_SNOW) {
                 blockPathTypes = BlockPathTypes.DANGER_POWDER_SNOW;
             }
+
+            if (blockPathTypes2 == BlockPathTypes.DAMAGE_CAUTIOUS) {
+                blockPathTypes = BlockPathTypes.DAMAGE_CAUTIOUS;
+            }
         }
 
         if (blockPathTypes == BlockPathTypes.WALKABLE) {
@@ -498,6 +502,10 @@ public class WalkNodeEvaluator extends NodeEvaluator {
 
                         if (blockGetter.getFluidState(mutableBlockPos).is(FluidTags.WATER)) {
                             return BlockPathTypes.WATER_BORDER;
+                        }
+
+                        if (blockState.is(Blocks.WITHER_ROSE) || blockState.is(Blocks.POINTED_DRIPSTONE)) {
+                            return BlockPathTypes.DAMAGE_CAUTIOUS;
                         }
                     }
                 }
@@ -535,45 +543,49 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             return BlockPathTypes.COCOA;
         }
 
-        FluidState fluidState = blockGetter.getFluidState(blockPos);
-        if (fluidState.is(FluidTags.LAVA)) {
-            return BlockPathTypes.LAVA;
-        }
+        if (!blockState.is(Blocks.WITHER_ROSE) && !blockState.is(Blocks.POINTED_DRIPSTONE)) {
+            FluidState fluidState = blockGetter.getFluidState(blockPos);
+            if (fluidState.is(FluidTags.LAVA)) {
+                return BlockPathTypes.LAVA;
+            }
 
-        if (isBurningBlock(blockState)) {
-            return BlockPathTypes.DAMAGE_FIRE;
-        }
+            if (isBurningBlock(blockState)) {
+                return BlockPathTypes.DAMAGE_FIRE;
+            }
 
-        if (DoorBlock.isWoodenDoor(blockState) && !blockState.getValue(DoorBlock.OPEN)) {
-            return BlockPathTypes.DOOR_WOOD_CLOSED;
-        }
+            if (DoorBlock.isWoodenDoor(blockState) && !blockState.getValue(DoorBlock.OPEN)) {
+                return BlockPathTypes.DOOR_WOOD_CLOSED;
+            }
 
-        if (block instanceof DoorBlock && material == Material.METAL && !blockState.getValue(DoorBlock.OPEN)) {
-            return BlockPathTypes.DOOR_IRON_CLOSED;
-        }
+            if (block instanceof DoorBlock && material == Material.METAL && !blockState.getValue(DoorBlock.OPEN)) {
+                return BlockPathTypes.DOOR_IRON_CLOSED;
+            }
 
-        if (block instanceof DoorBlock && blockState.getValue(DoorBlock.OPEN)) {
-            return BlockPathTypes.DOOR_OPEN;
-        }
+            if (block instanceof DoorBlock && blockState.getValue(DoorBlock.OPEN)) {
+                return BlockPathTypes.DOOR_OPEN;
+            }
 
-        if (block instanceof BaseRailBlock) {
-            return BlockPathTypes.RAIL;
-        }
+            if (block instanceof BaseRailBlock) {
+                return BlockPathTypes.RAIL;
+            }
 
-        if (block instanceof LeavesBlock) {
-            return BlockPathTypes.LEAVES;
-        }
+            if (block instanceof LeavesBlock) {
+                return BlockPathTypes.LEAVES;
+            }
 
-        if (!blockState.is(BlockTags.FENCES)
-            && !blockState.is(BlockTags.WALLS)
-            && (!(block instanceof FenceGateBlock) || blockState.getValue(FenceGateBlock.OPEN))) {
-            if (!blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND)) {
-                return BlockPathTypes.BLOCKED;
+            if (!blockState.is(BlockTags.FENCES)
+                && !blockState.is(BlockTags.WALLS)
+                && (!(block instanceof FenceGateBlock) || blockState.getValue(FenceGateBlock.OPEN))) {
+                if (!blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND)) {
+                    return BlockPathTypes.BLOCKED;
+                } else {
+                    return fluidState.is(FluidTags.WATER) ? BlockPathTypes.WATER : BlockPathTypes.OPEN;
+                }
             } else {
-                return fluidState.is(FluidTags.WATER) ? BlockPathTypes.WATER : BlockPathTypes.OPEN;
+                return BlockPathTypes.FENCE;
             }
         } else {
-            return BlockPathTypes.FENCE;
+            return BlockPathTypes.DAMAGE_CAUTIOUS;
         }
     }
 
