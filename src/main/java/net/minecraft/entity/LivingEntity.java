@@ -2261,11 +2261,11 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.updateLimbs(this instanceof Flutterer);
     }
 
-    private void travelControlled(LivingEntity controllingPassenger, Vec3d movementInput) {
-        Vec3d vec3d = this.getControlledMovementInput(controllingPassenger, movementInput);
-        this.tickControlled(controllingPassenger, vec3d);
+    private void travelControlled(PlayerEntity controllingPlayer, Vec3d movementInput) {
+        Vec3d vec3d = this.getControlledMovementInput(controllingPlayer, movementInput);
+        this.tickControlled(controllingPlayer, vec3d);
         if (this.isLogicalSideForUpdatingMovement()) {
-            this.setMovementSpeed(this.getSaddledSpeed(controllingPassenger));
+            this.setMovementSpeed(this.getSaddledSpeed(controllingPlayer));
             this.travel(vec3d);
         } else {
             this.updateLimbs(false);
@@ -2274,14 +2274,14 @@ public abstract class LivingEntity extends Entity implements Attackable {
         }
     }
 
-    protected void tickControlled(LivingEntity controllingPassenger, Vec3d movementInput) {
+    protected void tickControlled(PlayerEntity controllingPlayer, Vec3d movementInput) {
     }
 
-    protected Vec3d getControlledMovementInput(LivingEntity controllingPassenger, Vec3d movementInput) {
+    protected Vec3d getControlledMovementInput(PlayerEntity controllingPlayer, Vec3d movementInput) {
         return movementInput;
     }
 
-    protected float getSaddledSpeed(LivingEntity controllingPassenger) {
+    protected float getSaddledSpeed(PlayerEntity controllingPlayer) {
         return this.getMovementSpeed();
     }
 
@@ -2703,10 +2703,9 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.forwardSpeed *= 0.98F;
         this.tickFallFlying();
         Box box = this.getBoundingBox();
-        LivingEntity livingEntity = this.getControllingPassenger();
         Vec3d vec3d2 = new Vec3d(this.sidewaysSpeed, this.upwardSpeed, this.forwardSpeed);
-        if (livingEntity != null && this.isAlive()) {
-            this.travelControlled(livingEntity, vec3d2);
+        if (this.getControllingPassenger() instanceof PlayerEntity playerEntity && this.isAlive()) {
+            this.travelControlled(playerEntity, vec3d2);
         } else {
             this.travel(vec3d2);
         }
