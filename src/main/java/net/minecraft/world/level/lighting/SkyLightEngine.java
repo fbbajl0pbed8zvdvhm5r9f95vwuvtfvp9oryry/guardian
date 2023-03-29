@@ -4,111 +4,110 @@ import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
-import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
-import org.apache.commons.lang3.mutable.MutableInt;
 
 public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorage.SkyDataLayerStorageMap, SkyLightSectionStorage> {
     private static final Direction[] DIRECTIONS = Direction.values();
     private static final Direction[] HORIZONTALS = new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST};
 
     public SkyLightEngine(LightChunkGetter lightChunkGetter) {
-        super(lightChunkGetter, LightLayer.SKY, new SkyLightSectionStorage(lightChunkGetter));
+        super(lightChunkGetter, new SkyLightSectionStorage(lightChunkGetter));
     }
 
     @Override
     protected int computeLevelFromNeighbor(long l, long m, int i) {
-        if (m == Long.MAX_VALUE || l == Long.MAX_VALUE) {
+        if (this.isSource(m) || this.isSource(l)) {
             return 15;
         }
 
-        if (i >= 15) {
-            return i;
-        }
-
-        MutableInt mutableInt = new MutableInt();
-        BlockState blockState = this.getStateAndOpacity(m, mutableInt);
-        if (mutableInt.getValue() >= 15) {
+        if (i >= 14) {
             return 15;
         }
 
-        int j = BlockPos.getX(l);
-        int k = BlockPos.getY(l);
-        int n = BlockPos.getZ(l);
-        int o = BlockPos.getX(m);
-        int p = BlockPos.getY(m);
-        int q = BlockPos.getZ(m);
-        int r = Integer.signum(o - j);
-        int s = Integer.signum(p - k);
-        int t = Integer.signum(q - n);
-        Direction direction = Direction.fromNormal(r, s, t);
+        this.pos.set(m);
+        BlockState blockState = this.getState(this.pos);
+        int j = this.getOpacity(blockState, this.pos);
+        if (j >= 15) {
+            return 15;
+        }
+
+        Direction direction = getDirection(l, m);
         if (direction == null) {
-            throw new IllegalStateException(String.format(Locale.ROOT, "Light was spread in illegal direction %d, %d, %d", r, s, t));
+            throw new IllegalStateException(
+                String.format(
+                    Locale.ROOT,
+                    "Light was spread in illegal direction. From %d, %d, %d to %d, %d, %d",
+                    BlockPos.getX(l),
+                    BlockPos.getY(l),
+                    BlockPos.getZ(l),
+                    BlockPos.getX(m),
+                    BlockPos.getY(m),
+                    BlockPos.getZ(m)
+                )
+            );
         }
 
-        BlockState blockState2 = this.getStateAndOpacity(l, null);
-        VoxelShape voxelShape = this.getShape(blockState2, l, direction);
-        VoxelShape voxelShape2 = this.getShape(blockState, m, direction.getOpposite());
-        if (Shapes.faceShapeOccludes(voxelShape, voxelShape2)) {
+        this.pos.set(l);
+        BlockState blockState2 = this.getState(this.pos);
+        if (this.shapeOccludes(l, blockState2, m, blockState, direction)) {
             return 15;
         }
 
-        boolean bl = j == o && n == q;
-        boolean bl2 = bl && k > p;
-        return bl2 && i == 0 && mutableInt.getValue() == 0 ? 0 : i + Math.max(1, mutableInt.getValue());
+        boolean bl = direction == Direction.DOWN;
+        return bl && i == 0 && j == 0 ? 0 : i + Math.max(1, j);
     }
 
     @Override
     protected void checkNeighborsAfterUpdate(long l, int i, boolean bl) {
-        long m = SectionPos.blockToSection(l);
-        int j = BlockPos.getY(l);
-        int k = SectionPos.sectionRelative(j);
-        int n = SectionPos.blockToSectionCoord(j);
-        int o;
-        if (k != 0) {
-            o = 0;
-        } else {
-            int p = 0;
+        if (!bl || i < this.levelCount - 2) {
+            long m = SectionPos.blockToSection(l);
+            int j = BlockPos.getY(l);
+            int k = SectionPos.sectionRelative(j);
+            int n = SectionPos.blockToSectionCoord(j);
+            int o;
+            if (k != 0) {
+                o = 0;
+            } else {
+                int p = 0;
 
-            while (!this.storage.storingLightForSection(SectionPos.offset(m, 0, -p - 1, 0)) && this.storage.hasSectionsBelow(n - p - 1)) {
-                p++;
+                while (!this.storage.storingLightForSection(SectionPos.offset(m, 0, -p - 1, 0)) && this.storage.hasLightDataAtOrBelow(n - p - 1)) {
+                    p++;
+                }
+
+                o = p;
             }
 
-            o = p;
-        }
+            long r = BlockPos.offset(l, 0, -1 - o * 16, 0);
+            long s = SectionPos.blockToSection(r);
+            if (m == s || this.storage.storingLightForSection(s)) {
+                this.checkNeighbor(l, r, i, bl);
+            }
 
-        long r = BlockPos.offset(l, 0, -1 - o * 16, 0);
-        long s = SectionPos.blockToSection(r);
-        if (m == s || this.storage.storingLightForSection(s)) {
-            this.checkNeighbor(l, r, i, bl);
-        }
+            long t = BlockPos.offset(l, Direction.UP);
+            long u = SectionPos.blockToSection(t);
+            if (m == u || this.storage.storingLightForSection(u)) {
+                this.checkNeighbor(l, t, i, bl);
+            }
 
-        long t = BlockPos.offset(l, Direction.UP);
-        long u = SectionPos.blockToSection(t);
-        if (m == u || this.storage.storingLightForSection(u)) {
-            this.checkNeighbor(l, t, i, bl);
-        }
+            for (Direction direction : HORIZONTALS) {
+                int v = 0;
 
-        for (Direction direction : HORIZONTALS) {
-            int v = 0;
+                do {
+                    long w = BlockPos.offset(l, direction.getStepX(), -v, direction.getStepZ());
+                    long x = SectionPos.blockToSection(w);
+                    if (m == x) {
+                        this.checkNeighbor(l, w, i, bl);
+                        break;
+                    }
 
-            do {
-                long w = BlockPos.offset(l, direction.getStepX(), -v, direction.getStepZ());
-                long x = SectionPos.blockToSection(w);
-                if (m == x) {
-                    this.checkNeighbor(l, w, i, bl);
-                    break;
-                }
-
-                if (this.storage.storingLightForSection(x)) {
-                    long y = BlockPos.offset(l, 0, -v, 0);
-                    this.checkNeighbor(y, w, i, bl);
-                }
-            } while (++v <= o * 16);
+                    if (this.storage.storingLightForSection(x)) {
+                        long y = BlockPos.offset(l, 0, -v, 0);
+                        this.checkNeighbor(y, w, i, bl);
+                    }
+                } while (++v <= o * 16);
+            }
         }
     }
 
@@ -140,13 +139,15 @@ public final class SkyLightEngine extends LayerLightEngine<SkyLightSectionStorag
                     k = 15 - this.storage.getLightValue(o, true);
                 }
 
-                int r = this.computeLevelFromNeighbor(o, l, k);
-                if (j > r) {
-                    j = r;
-                }
+                if (k + 1 < j || k == 0 && direction == Direction.UP) {
+                    int r = this.computeLevelFromNeighbor(o, l, k);
+                    if (j > r) {
+                        j = r;
+                    }
 
-                if (j == 0) {
-                    return j;
+                    if (j == 0) {
+                        return j;
+                    }
                 }
             }
         }

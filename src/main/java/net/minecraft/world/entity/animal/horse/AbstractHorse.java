@@ -232,9 +232,6 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     @Override
     public void equipSaddle(@Nullable SoundSource soundSource) {
         this.inventory.setItem(0, new ItemStack(Items.SADDLE));
-        if (soundSource != null) {
-            this.level.playSound(null, this, this.getSaddleSoundEvent(), soundSource, 0.5F, 1.0F);
-        }
     }
 
     public void equipArmor(Player player, ItemStack itemStack) {
@@ -351,7 +348,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         boolean bl = this.isSaddled();
         this.updateContainerEquipment();
         if (this.tickCount > 20 && !bl && this.isSaddled()) {
-            this.playSound(SoundEvents.HORSE_SADDLE, 0.5F, 1.0F);
+            this.playSound(this.getSaddleSoundEvent(), 0.5F, 1.0F);
         }
     }
 
@@ -399,12 +396,20 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
                 } else if (this.gallopSoundCounter <= 5) {
                     this.playSound(SoundEvents.HORSE_STEP_WOOD, soundType.getVolume() * 0.15F, soundType.getPitch());
                 }
-            } else if (soundType == SoundType.WOOD) {
+            } else if (this.isWoodSoundType(soundType)) {
                 this.playSound(SoundEvents.HORSE_STEP_WOOD, soundType.getVolume() * 0.15F, soundType.getPitch());
             } else {
                 this.playSound(SoundEvents.HORSE_STEP, soundType.getVolume() * 0.15F, soundType.getPitch());
             }
         }
+    }
+
+    private boolean isWoodSoundType(SoundType soundType) {
+        return soundType == SoundType.WOOD
+            || soundType == SoundType.NETHER_WOOD
+            || soundType == SoundType.STEM
+            || soundType == SoundType.CHERRY_WOOD
+            || soundType == SoundType.BAMBOO_WOOD;
     }
 
     protected void playGallopSound(SoundType soundType) {
@@ -750,9 +755,9 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     @Override
-    protected void tickRidden(LivingEntity livingEntity, Vec3 vec3) {
-        super.tickRidden(livingEntity, vec3);
-        Vec2 vec2 = this.getRiddenRotation(livingEntity);
+    protected void tickRidden(Player player, Vec3 vec3) {
+        super.tickRidden(player, vec3);
+        Vec2 vec2 = this.getRiddenRotation(player);
         this.setRot(vec2.y, vec2.x);
         this.yRotO = this.yBodyRot = this.yHeadRot = this.getYRot();
         if (this.isControlledByLocalInstance()) {
@@ -776,13 +781,13 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     @Override
-    protected Vec3 getRiddenInput(LivingEntity livingEntity, Vec3 vec3) {
+    protected Vec3 getRiddenInput(Player player, Vec3 vec3) {
         if (this.onGround && this.playerJumpPendingScale == 0.0F && this.isStanding() && !this.allowStandSliding) {
             return Vec3.ZERO;
         }
 
-        float f = livingEntity.xxa * 0.5F;
-        float g = livingEntity.zza;
+        float f = player.xxa * 0.5F;
+        float g = player.zza;
         if (g <= 0.0F) {
             g *= 0.25F;
         }
@@ -791,7 +796,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     }
 
     @Override
-    protected float getRiddenSpeed(LivingEntity livingEntity) {
+    protected float getRiddenSpeed(Player player) {
         return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED);
     }
 
@@ -978,10 +983,6 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     @Override
     public void positionRider(Entity entity) {
         super.positionRider(entity);
-        if (entity instanceof Mob mob) {
-            this.yBodyRot = mob.yBodyRot;
-        }
-
         if (this.standAnimO > 0.0F) {
             float f = Mth.sin(this.yBodyRot * (float) (Math.PI / 180.0));
             float g = Mth.cos(this.yBodyRot * (float) (Math.PI / 180.0));
@@ -1072,7 +1073,11 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
     @Nullable
     @Override
     public LivingEntity getControllingPassenger() {
-        return this.isSaddled() && this.getFirstPassenger() instanceof LivingEntity livingEntity ? livingEntity : null;
+        if (this.getFirstPassenger() instanceof Mob mob) {
+            return mob;
+        } else {
+            return this.isSaddled() && this.getFirstPassenger() instanceof Player player ? player : null;
+        }
     }
 
     @Nullable
