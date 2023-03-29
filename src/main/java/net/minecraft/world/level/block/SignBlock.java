@@ -2,7 +2,6 @@ package net.minecraft.world.level.block;
 
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -34,6 +33,7 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -81,29 +81,22 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
 
         SignApplicator signApplicator2 = var10000;
         boolean bl = signApplicator2 != null && player.getAbilities().mayBuild;
-        if (level.isClientSide) {
-            return bl ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
-        } else {
-            BlockEntity var12 = level.getBlockEntity(blockPos);
-            if (var12 instanceof SignBlockEntity) {
-                SignBlockEntity signBlockEntity = (SignBlockEntity)var12;
+        BlockEntity var12 = level.getBlockEntity(blockPos);
+        if (var12 instanceof SignBlockEntity signBlockEntity) {
+            if (!level.isClientSide) {
                 boolean bl2 = signBlockEntity.isFacingFrontText(player);
                 SignText signText = signBlockEntity.getText(bl2);
                 if (signBlockEntity.isWaxed()) {
-                    boolean bl3 = signText.executeClickCommandsIfPresent((ServerPlayer)player, (ServerLevel)level, blockPos);
+                    boolean bl3 = signBlockEntity.executeClickCommandsIfPresent((ServerPlayer)player, (ServerLevel)level, blockPos, bl2);
                     if (!bl3) {
                         level.playSound((Player)null, signBlockEntity.getBlockPos(), SoundEvents.WAXED_SIGN_INTERACT_FAIL, SoundSource.BLOCKS);
+                        return InteractionResult.PASS;
+                    } else {
+                        return bl ? InteractionResult.PASS : InteractionResult.SUCCESS;
                     }
-
-                    return InteractionResult.SUCCESS;
                 } else if (bl && !this.otherPlayerIsEditingSign(player, signBlockEntity) && signApplicator2.canApplyToSign(signText, player) && signApplicator2.tryApplyToSign(level, signBlockEntity, bl2, player)) {
                     if (!player.isCreative()) {
                         itemStack.shrink(1);
-                    }
-
-                    if (player instanceof ServerPlayer) {
-                        ServerPlayer serverPlayer = (ServerPlayer)player;
-                        CriteriaTriggers.ITEM_USED_ON_BLOCK.trigger(serverPlayer, blockPos, itemStack);
                     }
 
                     level.gameEvent(GameEvent.BLOCK_CHANGE, signBlockEntity.getBlockPos(), GameEvent.Context.of(player, signBlockEntity.getBlockState()));
@@ -116,12 +109,18 @@ public abstract class SignBlock extends BaseEntityBlock implements SimpleWaterlo
                     return InteractionResult.PASS;
                 }
             } else {
-                return InteractionResult.PASS;
+                return !bl && !signBlockEntity.isWaxed() ? InteractionResult.CONSUME : InteractionResult.SUCCESS;
             }
+        } else {
+            return InteractionResult.PASS;
         }
     }
 
     public abstract float getYRotationDegrees(BlockState var1);
+
+    public Vec3 getSignHitboxCenterPosition(BlockState blockState) {
+        return new Vec3(0.5, 0.5, 0.5);
+    }
 
     public FluidState getFluidState(BlockState blockState) {
         return (Boolean)blockState.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(blockState);

@@ -259,18 +259,18 @@ public class RealmsUploadScreen extends RealmsScreen {
                     }
                 }
 
-                if (uploadInfo == null) {
-                    this.status = Component.translatable("mco.upload.close.failure");
-                    return;
-                }
+                if (uploadInfo != null) {
+                    UploadTokenCache.put(l, uploadInfo.getToken());
+                    if (!uploadInfo.isWorldClosed()) {
+                        this.status = Component.translatable("mco.upload.close.failure");
+                        return;
+                    }
 
-                UploadTokenCache.put(l, uploadInfo.getToken());
-                if (!uploadInfo.isWorldClosed()) {
-                    this.status = Component.translatable("mco.upload.close.failure");
-                    return;
-                }
+                    if (this.cancelled) {
+                        this.uploadCancelled();
+                        return;
+                    }
 
-                if (!this.cancelled) {
                     File file2 = new File(this.minecraft.gameDirectory.getAbsolutePath(), "saves");
                     file = this.tarGzipArchive(new File(file2, this.selectedLevel.getLevelId()));
                     if (this.cancelled) {
@@ -325,7 +325,7 @@ public class RealmsUploadScreen extends RealmsScreen {
                     return;
                 }
 
-                this.uploadCancelled();
+                this.status = Component.translatable("mco.upload.close.failure");
             } catch (IOException var21) {
                 this.setErrorMessage(Component.translatable("mco.upload.failed", var21.getMessage()));
                 return;

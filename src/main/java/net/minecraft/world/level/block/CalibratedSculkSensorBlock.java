@@ -21,7 +21,7 @@ public class CalibratedSculkSensorBlock extends SculkSensorBlock {
 
     public CalibratedSculkSensorBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH));
+        this.registerDefaultState((BlockState)this.defaultBlockState().setValue(FACING, Direction.NORTH));
     }
 
     @Nullable

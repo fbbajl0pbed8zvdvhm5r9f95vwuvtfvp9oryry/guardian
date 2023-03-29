@@ -770,7 +770,6 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.SNOW);
             output.accept((ItemLike)Items.MOSS_BLOCK);
             output.accept((ItemLike)Items.MOSS_CARPET);
-            output.accept((ItemLike)Items.PINK_PETALS);
             output.accept((ItemLike)Items.STONE);
             output.accept((ItemLike)Items.DEEPSLATE);
             output.accept((ItemLike)Items.GRANITE);
@@ -880,6 +879,7 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.OXEYE_DAISY);
             output.accept((ItemLike)Items.CORNFLOWER);
             output.accept((ItemLike)Items.LILY_OF_THE_VALLEY);
+            output.accept((ItemLike)Items.PINK_PETALS);
             output.accept((ItemLike)Items.SPORE_BLOSSOM);
             output.accept((ItemLike)Items.BAMBOO);
             output.accept((ItemLike)Items.SUGAR_CANE);

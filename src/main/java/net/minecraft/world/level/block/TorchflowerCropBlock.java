@@ -61,8 +61,8 @@ public class TorchflowerCropBlock extends CropBlock {
     }
 
     static {
-        AGE = BlockStateProperties.AGE_2;
-        SHAPE_BY_AGE = new VoxelShape[]{Block.box(5.0, 0.0, 5.0, 11.0, 10.0, 11.0), Block.box(5.0, 0.0, 5.0, 11.0, 10.0, 11.0), Block.box(5.0, 0.0, 5.0, 11.0, 10.0, 11.0)};
+        AGE = BlockStateProperties.AGE_1;
+        SHAPE_BY_AGE = new VoxelShape[]{Block.box(5.0, 0.0, 5.0, 11.0, 10.0, 11.0), Block.box(5.0, 0.0, 5.0, 11.0, 10.0, 11.0)};
     }
 }
 

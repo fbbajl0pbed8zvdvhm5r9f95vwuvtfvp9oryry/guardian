@@ -43,7 +43,6 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyDataLaye
                         return 15;
                     }
 
-                    l = BlockPos.offset(l, 0, 16, 0);
                     m = SectionPos.offset(m, Direction.UP);
                 }
             }
@@ -102,7 +101,7 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyDataLaye
         int i = SectionPos.y(l);
         if (((SkyDataLayerStorageMap)this.updatingSectionData).topSections.get(m) == i + 1) {
             long n;
-            for(n = l; !this.storingLightForSection(n) && this.hasSectionsBelow(i); n = SectionPos.offset(n, Direction.DOWN)) {
+            for(n = l; !this.storingLightForSection(n) && this.hasLightDataAtOrBelow(i); n = SectionPos.offset(n, Direction.DOWN)) {
                 --i;
             }
 
@@ -298,7 +297,7 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyDataLaye
         }
     }
 
-    protected boolean hasSectionsBelow(int i) {
+    protected boolean hasLightDataAtOrBelow(int i) {
         return i >= ((SkyDataLayerStorageMap)this.updatingSectionData).currentLowestY;
     }
 

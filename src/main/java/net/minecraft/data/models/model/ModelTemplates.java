@@ -128,6 +128,7 @@ public class ModelTemplates {
     public static final ModelTemplate CAULDRON_FULL;
     public static final ModelTemplate AZALEA;
     public static final ModelTemplate POTTED_AZALEA;
+    public static final ModelTemplate POTTED_FLOWERING_AZALEA;
     public static final ModelTemplate SNIFFER_EGG;
     public static final ModelTemplate FLAT_ITEM;
     public static final ModelTemplate FLAT_HANDHELD_ITEM;
@@ -288,8 +289,9 @@ public class ModelTemplates {
         CAULDRON_LEVEL2 = create("template_cauldron_level2", TextureSlot.CONTENT, TextureSlot.INSIDE, TextureSlot.PARTICLE, TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE);
         CAULDRON_FULL = create("template_cauldron_full", TextureSlot.CONTENT, TextureSlot.INSIDE, TextureSlot.PARTICLE, TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE);
         AZALEA = create("template_azalea", TextureSlot.TOP, TextureSlot.SIDE);
-        POTTED_AZALEA = create("template_potted_azalea_bush", TextureSlot.TOP, TextureSlot.SIDE);
-        SNIFFER_EGG = create("sniffer_egg", TextureSlot.ALL);
+        POTTED_AZALEA = create("template_potted_azalea_bush", TextureSlot.PLANT, TextureSlot.TOP, TextureSlot.SIDE);
+        POTTED_FLOWERING_AZALEA = create("template_potted_azalea_bush", TextureSlot.PLANT, TextureSlot.TOP, TextureSlot.SIDE);
+        SNIFFER_EGG = create("sniffer_egg", TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.NORTH, TextureSlot.SOUTH, TextureSlot.EAST, TextureSlot.WEST);
         FLAT_ITEM = createItem("generated", TextureSlot.LAYER0);
         FLAT_HANDHELD_ITEM = createItem("handheld", TextureSlot.LAYER0);
         FLAT_HANDHELD_ROD_ITEM = createItem("handheld_rod", TextureSlot.LAYER0);

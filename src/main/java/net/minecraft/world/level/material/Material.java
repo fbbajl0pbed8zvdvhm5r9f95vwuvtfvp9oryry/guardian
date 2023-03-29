@@ -27,7 +27,6 @@ public final class Material {
     public static final Material SPONGE;
     public static final Material SHULKER_SHELL;
     public static final Material WOOD;
-    public static final Material NETHER_WOOD;
     public static final Material BAMBOO_SAPLING;
     public static final Material BAMBOO;
     public static final Material WOOL;
@@ -45,7 +44,7 @@ public final class Material {
     public static final Material MOSS;
     public static final Material VEGETABLE;
     public static final Material EGG;
-    public static final Material FRAGILE_EGG;
+    public static final Material STRONG_EGG;
     public static final Material CAKE;
     public static final Material AMETHYST;
     public static final Material POWDER_SNOW;
@@ -53,23 +52,19 @@ public final class Material {
     public static final Material FROGLIGHT;
     public static final Material DECORATED_POT;
     private final MaterialColor color;
-    private final PushReaction pushReaction;
     private final boolean blocksMotion;
-    private final boolean flammable;
     private final boolean liquid;
     private final boolean solidBlocking;
     private final boolean replaceable;
     private final boolean solid;
 
-    public Material(MaterialColor materialColor, boolean bl, boolean bl2, boolean bl3, boolean bl4, boolean bl5, boolean bl6, PushReaction pushReaction) {
+    public Material(MaterialColor materialColor, boolean bl, boolean bl2, boolean bl3, boolean bl4, boolean bl5) {
         this.color = materialColor;
         this.liquid = bl;
         this.solid = bl2;
         this.blocksMotion = bl3;
         this.solidBlocking = bl4;
-        this.flammable = bl5;
-        this.replaceable = bl6;
-        this.pushReaction = pushReaction;
+        this.replaceable = bl5;
     }
 
     public boolean isLiquid() {
@@ -84,20 +79,12 @@ public final class Material {
         return this.blocksMotion;
     }
 
-    public boolean isFlammable() {
-        return this.flammable;
-    }
-
     public boolean isReplaceable() {
         return this.replaceable;
     }
 
     public boolean isSolidBlocking() {
         return this.solidBlocking;
-    }
-
-    public PushReaction getPushReaction() {
-        return this.pushReaction;
     }
 
     public MaterialColor getColor() {
@@ -107,20 +94,20 @@ public final class Material {
     static {
         AIR = (new Builder(MaterialColor.NONE)).noCollider().notSolidBlocking().nonSolid().replaceable().build();
         STRUCTURAL_AIR = (new Builder(MaterialColor.NONE)).noCollider().notSolidBlocking().nonSolid().replaceable().build();
-        PORTAL = (new Builder(MaterialColor.NONE)).noCollider().notSolidBlocking().nonSolid().notPushable().build();
-        CLOTH_DECORATION = (new Builder(MaterialColor.WOOL)).noCollider().notSolidBlocking().nonSolid().flammable().build();
-        PLANT = (new Builder(MaterialColor.PLANT)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().build();
-        WATER_PLANT = (new Builder(MaterialColor.WATER)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().build();
-        REPLACEABLE_PLANT = (new Builder(MaterialColor.PLANT)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().replaceable().flammable().build();
-        REPLACEABLE_FIREPROOF_PLANT = (new Builder(MaterialColor.PLANT)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().replaceable().build();
-        REPLACEABLE_WATER_PLANT = (new Builder(MaterialColor.WATER)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().replaceable().build();
-        WATER = (new Builder(MaterialColor.WATER)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().replaceable().liquid().build();
-        BUBBLE_COLUMN = (new Builder(MaterialColor.WATER)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().replaceable().liquid().build();
-        LAVA = (new Builder(MaterialColor.FIRE)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().replaceable().liquid().build();
-        TOP_SNOW = (new Builder(MaterialColor.SNOW)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().replaceable().build();
-        FIRE = (new Builder(MaterialColor.NONE)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().replaceable().build();
-        DECORATION = (new Builder(MaterialColor.NONE)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().build();
-        WEB = (new Builder(MaterialColor.WOOL)).noCollider().notSolidBlocking().destroyOnPush().build();
+        PORTAL = (new Builder(MaterialColor.NONE)).noCollider().notSolidBlocking().nonSolid().build();
+        CLOTH_DECORATION = (new Builder(MaterialColor.WOOL)).noCollider().notSolidBlocking().nonSolid().build();
+        PLANT = (new Builder(MaterialColor.PLANT)).noCollider().notSolidBlocking().nonSolid().build();
+        WATER_PLANT = (new Builder(MaterialColor.WATER)).noCollider().notSolidBlocking().nonSolid().build();
+        REPLACEABLE_PLANT = (new Builder(MaterialColor.PLANT)).noCollider().notSolidBlocking().nonSolid().replaceable().build();
+        REPLACEABLE_FIREPROOF_PLANT = (new Builder(MaterialColor.PLANT)).noCollider().notSolidBlocking().nonSolid().replaceable().build();
+        REPLACEABLE_WATER_PLANT = (new Builder(MaterialColor.WATER)).noCollider().notSolidBlocking().nonSolid().replaceable().build();
+        WATER = (new Builder(MaterialColor.WATER)).noCollider().notSolidBlocking().nonSolid().replaceable().liquid().build();
+        BUBBLE_COLUMN = (new Builder(MaterialColor.WATER)).noCollider().notSolidBlocking().nonSolid().replaceable().liquid().build();
+        LAVA = (new Builder(MaterialColor.FIRE)).noCollider().notSolidBlocking().nonSolid().replaceable().liquid().build();
+        TOP_SNOW = (new Builder(MaterialColor.SNOW)).noCollider().notSolidBlocking().nonSolid().replaceable().build();
+        FIRE = (new Builder(MaterialColor.NONE)).noCollider().notSolidBlocking().nonSolid().replaceable().build();
+        DECORATION = (new Builder(MaterialColor.NONE)).noCollider().notSolidBlocking().nonSolid().build();
+        WEB = (new Builder(MaterialColor.WOOL)).noCollider().notSolidBlocking().build();
         SCULK = (new Builder(MaterialColor.COLOR_BLACK)).build();
         BUILDABLE_GLASS = (new Builder(MaterialColor.NONE)).build();
         CLAY = (new Builder(MaterialColor.CLAY)).build();
@@ -130,49 +117,42 @@ public final class Material {
         SAND = (new Builder(MaterialColor.SAND)).build();
         SPONGE = (new Builder(MaterialColor.COLOR_YELLOW)).build();
         SHULKER_SHELL = (new Builder(MaterialColor.COLOR_PURPLE)).build();
-        WOOD = (new Builder(MaterialColor.WOOD)).flammable().build();
-        NETHER_WOOD = (new Builder(MaterialColor.WOOD)).build();
-        BAMBOO_SAPLING = (new Builder(MaterialColor.WOOD)).flammable().destroyOnPush().noCollider().build();
-        BAMBOO = (new Builder(MaterialColor.WOOD)).flammable().destroyOnPush().build();
-        WOOL = (new Builder(MaterialColor.WOOL)).flammable().build();
-        EXPLOSIVE = (new Builder(MaterialColor.FIRE)).flammable().notSolidBlocking().build();
-        LEAVES = (new Builder(MaterialColor.PLANT)).flammable().notSolidBlocking().destroyOnPush().build();
+        WOOD = (new Builder(MaterialColor.WOOD)).build();
+        BAMBOO_SAPLING = (new Builder(MaterialColor.WOOD)).noCollider().build();
+        BAMBOO = (new Builder(MaterialColor.WOOD)).build();
+        WOOL = (new Builder(MaterialColor.WOOL)).build();
+        EXPLOSIVE = (new Builder(MaterialColor.FIRE)).notSolidBlocking().build();
+        LEAVES = (new Builder(MaterialColor.PLANT)).notSolidBlocking().build();
         GLASS = (new Builder(MaterialColor.NONE)).notSolidBlocking().build();
         ICE = (new Builder(MaterialColor.ICE)).notSolidBlocking().build();
-        CACTUS = (new Builder(MaterialColor.PLANT)).notSolidBlocking().destroyOnPush().build();
+        CACTUS = (new Builder(MaterialColor.PLANT)).notSolidBlocking().build();
         STONE = (new Builder(MaterialColor.STONE)).build();
         METAL = (new Builder(MaterialColor.METAL)).build();
         SNOW = (new Builder(MaterialColor.SNOW)).build();
-        HEAVY_METAL = (new Builder(MaterialColor.METAL)).notPushable().build();
-        BARRIER = (new Builder(MaterialColor.NONE)).notPushable().build();
-        PISTON = (new Builder(MaterialColor.STONE)).notPushable().build();
-        MOSS = (new Builder(MaterialColor.PLANT)).destroyOnPush().build();
-        VEGETABLE = (new Builder(MaterialColor.PLANT)).destroyOnPush().build();
-        EGG = (new Builder(MaterialColor.PLANT)).destroyOnPush().build();
-        FRAGILE_EGG = (new Builder(MaterialColor.PLANT)).noCollider().build();
-        CAKE = (new Builder(MaterialColor.NONE)).destroyOnPush().build();
+        HEAVY_METAL = (new Builder(MaterialColor.METAL)).build();
+        BARRIER = (new Builder(MaterialColor.NONE)).build();
+        PISTON = (new Builder(MaterialColor.STONE)).build();
+        MOSS = (new Builder(MaterialColor.PLANT)).build();
+        VEGETABLE = (new Builder(MaterialColor.PLANT)).build();
+        EGG = (new Builder(MaterialColor.PLANT)).build();
+        STRONG_EGG = (new Builder(MaterialColor.PLANT)).build();
+        CAKE = (new Builder(MaterialColor.NONE)).build();
         AMETHYST = (new Builder(MaterialColor.COLOR_PURPLE)).build();
         POWDER_SNOW = (new Builder(MaterialColor.SNOW)).nonSolid().noCollider().build();
-        FROGSPAWN = (new Builder(MaterialColor.WATER)).noCollider().notSolidBlocking().nonSolid().destroyOnPush().build();
+        FROGSPAWN = (new Builder(MaterialColor.WATER)).noCollider().notSolidBlocking().nonSolid().build();
         FROGLIGHT = (new Builder(MaterialColor.NONE)).build();
-        DECORATED_POT = (new Builder(MaterialColor.TERRACOTTA_RED)).destroyOnPush().build();
+        DECORATED_POT = (new Builder(MaterialColor.TERRACOTTA_RED)).build();
     }
 
     public static class Builder {
-        private PushReaction pushReaction;
-        private boolean blocksMotion;
-        private boolean flammable;
+        private boolean blocksMotion = true;
         private boolean liquid;
         private boolean replaceable;
-        private boolean solid;
+        private boolean solid = true;
         private final MaterialColor color;
-        private boolean solidBlocking;
+        private boolean solidBlocking = true;
 
         public Builder(MaterialColor materialColor) {
-            this.pushReaction = PushReaction.NORMAL;
-            this.blocksMotion = true;
-            this.solid = true;
-            this.solidBlocking = true;
             this.color = materialColor;
         }
 
@@ -196,28 +176,13 @@ public final class Material {
             return this;
         }
 
-        protected Builder flammable() {
-            this.flammable = true;
-            return this;
-        }
-
         public Builder replaceable() {
             this.replaceable = true;
             return this;
         }
 
-        protected Builder destroyOnPush() {
-            this.pushReaction = PushReaction.DESTROY;
-            return this;
-        }
-
-        protected Builder notPushable() {
-            this.pushReaction = PushReaction.BLOCK;
-            return this;
-        }
-
         public Material build() {
-            return new Material(this.color, this.liquid, this.solid, this.blocksMotion, this.solidBlocking, this.flammable, this.replaceable, this.pushReaction);
+            return new Material(this.color, this.liquid, this.solid, this.blocksMotion, this.solidBlocking, this.replaceable);
         }
     }
 }

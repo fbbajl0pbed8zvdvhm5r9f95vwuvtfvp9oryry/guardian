@@ -399,7 +399,7 @@ public class StructureTemplate {
         });
     }
 
-    public static List<StructureBlockInfo> processBlockInfos(LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2, StructurePlaceSettings structurePlaceSettings, List<StructureBlockInfo> list) {
+    public static List<StructureBlockInfo> processBlockInfos(ServerLevelAccessor serverLevelAccessor, BlockPos blockPos, BlockPos blockPos2, StructurePlaceSettings structurePlaceSettings, List<StructureBlockInfo> list) {
         List<StructureBlockInfo> list2 = new ArrayList();
         List<StructureBlockInfo> list3 = new ArrayList();
         Iterator var7 = list.iterator();
@@ -409,7 +409,7 @@ public class StructureTemplate {
             BlockPos blockPos3 = calculateRelativePosition(structurePlaceSettings, structureBlockInfo.pos).offset(blockPos);
             StructureBlockInfo structureBlockInfo2 = new StructureBlockInfo(blockPos3, structureBlockInfo.state, structureBlockInfo.nbt != null ? structureBlockInfo.nbt.copy() : null);
 
-            for(Iterator<StructureProcessor> iterator = structurePlaceSettings.getProcessors().iterator(); structureBlockInfo2 != null && iterator.hasNext(); structureBlockInfo2 = ((StructureProcessor)iterator.next()).processBlock(levelAccessor, blockPos, blockPos2, structureBlockInfo, structureBlockInfo2, structurePlaceSettings)) {
+            for(Iterator<StructureProcessor> iterator = structurePlaceSettings.getProcessors().iterator(); structureBlockInfo2 != null && iterator.hasNext(); structureBlockInfo2 = ((StructureProcessor)iterator.next()).processBlock(serverLevelAccessor, blockPos, blockPos2, structureBlockInfo, structureBlockInfo2, structurePlaceSettings)) {
             }
 
             if (structureBlockInfo2 != null) {
@@ -419,7 +419,7 @@ public class StructureTemplate {
         }
 
         StructureProcessor structureProcessor;
-        for(var7 = structurePlaceSettings.getProcessors().iterator(); var7.hasNext(); list3 = structureProcessor.finalizeProcessing(levelAccessor, blockPos, blockPos2, list2, (List)list3, structurePlaceSettings)) {
+        for(var7 = structurePlaceSettings.getProcessors().iterator(); var7.hasNext(); list3 = structureProcessor.finalizeProcessing(serverLevelAccessor, blockPos, blockPos2, list2, (List)list3, structurePlaceSettings)) {
             structureProcessor = (StructureProcessor)var7.next();
         }
 

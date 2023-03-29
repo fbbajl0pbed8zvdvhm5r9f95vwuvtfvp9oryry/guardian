@@ -235,6 +235,7 @@ public class Options {
     private static final Component ACCESSIBILITY_TOOLTIP_DAMAGE_TILT_STRENGTH;
     private final OptionInstance<Double> damageTiltStrength;
     private final OptionInstance<Double> gamma;
+    public static final int AUTO_GUI_SCALE = 0;
     private static final int MAX_GUI_SCALE_INCLUSIVE = 2147483646;
     private final OptionInstance<Integer> guiScale;
     private final OptionInstance<ParticleStatus> particles;

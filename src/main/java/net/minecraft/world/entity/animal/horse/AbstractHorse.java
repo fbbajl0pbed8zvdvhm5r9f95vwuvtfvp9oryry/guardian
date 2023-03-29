@@ -238,10 +238,6 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
 
     public void equipSaddle(@Nullable SoundSource soundSource) {
         this.inventory.setItem(0, new ItemStack(Items.SADDLE));
-        if (soundSource != null) {
-            this.level.playSound((Player)null, (Entity)this, this.getSaddleSoundEvent(), soundSource, 0.5F, 1.0F);
-        }
-
     }
 
     public void equipArmor(Player player, ItemStack itemStack) {
@@ -348,7 +344,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         boolean bl = this.isSaddled();
         this.updateContainerEquipment();
         if (this.tickCount > 20 && !bl && this.isSaddled()) {
-            this.playSound(SoundEvents.HORSE_SADDLE, 0.5F, 1.0F);
+            this.playSound(this.getSaddleSoundEvent(), 0.5F, 1.0F);
         }
 
     }
@@ -395,13 +391,17 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
                 } else if (this.gallopSoundCounter <= 5) {
                     this.playSound(SoundEvents.HORSE_STEP_WOOD, soundType.getVolume() * 0.15F, soundType.getPitch());
                 }
-            } else if (soundType == SoundType.WOOD) {
+            } else if (this.isWoodSoundType(soundType)) {
                 this.playSound(SoundEvents.HORSE_STEP_WOOD, soundType.getVolume() * 0.15F, soundType.getPitch());
             } else {
                 this.playSound(SoundEvents.HORSE_STEP, soundType.getVolume() * 0.15F, soundType.getPitch());
             }
 
         }
+    }
+
+    private boolean isWoodSoundType(SoundType soundType) {
+        return soundType == SoundType.WOOD || soundType == SoundType.NETHER_WOOD || soundType == SoundType.STEM || soundType == SoundType.CHERRY_WOOD || soundType == SoundType.BAMBOO_WOOD;
     }
 
     protected void playGallopSound(SoundType soundType) {
@@ -740,9 +740,9 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         return true;
     }
 
-    protected void tickRidden(LivingEntity livingEntity, Vec3 vec3) {
-        super.tickRidden(livingEntity, vec3);
-        Vec2 vec2 = this.getRiddenRotation(livingEntity);
+    protected void tickRidden(Player player, Vec3 vec3) {
+        super.tickRidden(player, vec3);
+        Vec2 vec2 = this.getRiddenRotation(player);
         this.setRot(vec2.y, vec2.x);
         this.yRotO = this.yBodyRot = this.yHeadRot = this.getYRot();
         if (this.isControlledByLocalInstance()) {
@@ -766,12 +766,12 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         return new Vec2(livingEntity.getXRot() * 0.5F, livingEntity.getYRot());
     }
 
-    protected Vec3 getRiddenInput(LivingEntity livingEntity, Vec3 vec3) {
+    protected Vec3 getRiddenInput(Player player, Vec3 vec3) {
         if (this.onGround && this.playerJumpPendingScale == 0.0F && this.isStanding() && !this.allowStandSliding) {
             return Vec3.ZERO;
         } else {
-            float f = livingEntity.xxa * 0.5F;
-            float g = livingEntity.zza;
+            float f = player.xxa * 0.5F;
+            float g = player.zza;
             if (g <= 0.0F) {
                 g *= 0.25F;
             }
@@ -780,7 +780,7 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
         }
     }
 
-    protected float getRiddenSpeed(LivingEntity livingEntity) {
+    protected float getRiddenSpeed(Player player) {
         return (float)this.getAttributeValue(Attributes.MOVEMENT_SPEED);
     }
 
@@ -963,10 +963,6 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
 
     public void positionRider(Entity entity) {
         super.positionRider(entity);
-        if (entity instanceof Mob mob) {
-            this.yBodyRot = mob.yBodyRot;
-        }
-
         if (this.standAnimO > 0.0F) {
             float f = Mth.sin(this.yBodyRot * 0.017453292F);
             float g = Mth.cos(this.yBodyRot * 0.017453292F);
@@ -1056,15 +1052,20 @@ public abstract class AbstractHorse extends Animal implements ContainerListener,
 
     @Nullable
     public LivingEntity getControllingPassenger() {
-        if (this.isSaddled()) {
-            Entity var2 = this.getFirstPassenger();
-            if (var2 instanceof LivingEntity) {
-                LivingEntity livingEntity = (LivingEntity)var2;
-                return livingEntity;
+        Entity var3 = this.getFirstPassenger();
+        if (var3 instanceof Mob mob) {
+            return mob;
+        } else {
+            if (this.isSaddled()) {
+                var3 = this.getFirstPassenger();
+                if (var3 instanceof Player) {
+                    Player player = (Player)var3;
+                    return player;
+                }
             }
-        }
 
-        return null;
+            return null;
+        }
     }
 
     @Nullable

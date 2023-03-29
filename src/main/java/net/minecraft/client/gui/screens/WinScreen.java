@@ -23,6 +23,8 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.LogoRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.Music;
+import net.minecraft.sounds.Musics;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
@@ -292,6 +294,14 @@ public class WinScreen extends Screen {
         RenderSystem.disableBlend();
         RenderSystem.defaultBlendFunc();
         super.render(poseStack, i, j, f);
+    }
+
+    public void removed() {
+        this.minecraft.getMusicManager().stopPlaying(Musics.CREDITS);
+    }
+
+    public Music getBackgroundMusic() {
+        return Musics.CREDITS;
     }
 
     static {

@@ -11,7 +11,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.valueproviders.IntProvider;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.ServerLevelAccessor;
 
 public class CappedProcessor extends StructureProcessor {
     public static final Codec<CappedProcessor> CODEC = RecordCodecBuilder.create((instance) -> {
@@ -33,14 +33,14 @@ public class CappedProcessor extends StructureProcessor {
         return StructureProcessorType.CAPPED;
     }
 
-    public final List<StructureTemplate.StructureBlockInfo> finalizeProcessing(LevelAccessor levelAccessor, BlockPos blockPos, BlockPos blockPos2, List<StructureTemplate.StructureBlockInfo> list, List<StructureTemplate.StructureBlockInfo> list2, StructurePlaceSettings structurePlaceSettings) {
+    public final List<StructureTemplate.StructureBlockInfo> finalizeProcessing(ServerLevelAccessor serverLevelAccessor, BlockPos blockPos, BlockPos blockPos2, List<StructureTemplate.StructureBlockInfo> list, List<StructureTemplate.StructureBlockInfo> list2, StructurePlaceSettings structurePlaceSettings) {
         if (this.limit.getMaxValue() != 0 && !list2.isEmpty()) {
             if (list.size() != list2.size()) {
                 int var10000 = list.size();
                 Util.logAndPauseIfInIde("Original block info list not in sync with processed list, skipping processing. Original size: " + var10000 + ", Processed size: " + list2.size());
                 return list2;
             } else {
-                RandomSource randomSource = levelAccessor.getRandom().forkPositional().at(blockPos);
+                RandomSource randomSource = RandomSource.create(serverLevelAccessor.getLevel().getSeed()).forkPositional().at(blockPos);
                 int i = Math.min(this.limit.sample(randomSource), list2.size());
                 if (i < 1) {
                     return list2;
@@ -53,7 +53,7 @@ public class CappedProcessor extends StructureProcessor {
                         int k = intIterator.nextInt();
                         StructureTemplate.StructureBlockInfo structureBlockInfo = (StructureTemplate.StructureBlockInfo)list.get(k);
                         StructureTemplate.StructureBlockInfo structureBlockInfo2 = (StructureTemplate.StructureBlockInfo)list2.get(k);
-                        StructureTemplate.StructureBlockInfo structureBlockInfo3 = this.delegate.processBlock(levelAccessor, blockPos, blockPos2, structureBlockInfo, structureBlockInfo2, structurePlaceSettings);
+                        StructureTemplate.StructureBlockInfo structureBlockInfo3 = this.delegate.processBlock(serverLevelAccessor, blockPos, blockPos2, structureBlockInfo, structureBlockInfo2, structurePlaceSettings);
                         if (structureBlockInfo3 != null && !structureBlockInfo2.equals(structureBlockInfo3)) {
                             ++j;
                             list2.set(k, structureBlockInfo3);

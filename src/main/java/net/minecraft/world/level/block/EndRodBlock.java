@@ -9,7 +9,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.material.PushReaction;
 
 public class EndRodBlock extends RodBlock {
     protected EndRodBlock(BlockBehaviour.Properties properties) {
@@ -37,10 +36,6 @@ public class EndRodBlock extends RodBlock {
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING);
-    }
-
-    public PushReaction getPistonPushReaction(BlockState blockState) {
-        return PushReaction.NORMAL;
     }
 }
 
