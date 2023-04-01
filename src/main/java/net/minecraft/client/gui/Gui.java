@@ -6,7 +6,12 @@ import com.google.common.collect.Ordering;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.math.Axis;
 import java.util.Collection;
@@ -29,6 +34,7 @@ import net.minecraft.client.gui.components.SubtitleOverlay;
 import net.minecraft.client.gui.components.spectator.SpectatorGui;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -44,6 +50,7 @@ import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringUtil;
+import net.minecraft.voting.rules.Rules;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -67,6 +74,7 @@ import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Score;
 import net.minecraft.world.scores.Scoreboard;
+import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class Gui extends GuiComponent {
@@ -86,6 +94,7 @@ public class Gui extends GuiComponent {
     private static final int HEART_SIZE = 9;
     private static final int HEART_SEPARATION = 8;
     private static final float AUTOSAVE_FADE_SPEED_FACTOR = 0.2F;
+    private static final ResourceLocation TVPI_LOCATION = new ResourceLocation("textures/gui/tvpi.png");
     private final RandomSource random = RandomSource.create();
     private final Minecraft minecraft;
     private final ItemRenderer itemRenderer;
@@ -172,7 +181,7 @@ public class Gui extends GuiComponent {
 
         float h = Mth.lerp(f, this.minecraft.player.oPortalTime, this.minecraft.player.portalTime);
         if (h > 0.0F && !this.minecraft.player.hasEffect(MobEffects.CONFUSION)) {
-            this.renderPortalOverlay(poseStack, h);
+            this.renderPortalOverlay(poseStack, h, this.minecraft.player.inPortal == Entity.InPortal.OTHER);
         }
 
         if (this.minecraft.gameMode.getPlayerMode() == GameType.SPECTATOR) {
@@ -302,6 +311,10 @@ public class Gui extends GuiComponent {
                 this.minecraft.getProfiler().pop();
             }
 
+            if (Rules.TEST_RULE_PLEASE_IGNORE.get()) {
+                this.renderTestVote(poseStack);
+            }
+
             this.subtitleOverlay.render(poseStack);
             Scoreboard scoreboard = this.minecraft.level.getScoreboard();
             Objective objective = null;
@@ -335,6 +348,28 @@ public class Gui extends GuiComponent {
 
             this.renderSavingIndicator(poseStack);
         }
+    }
+
+    private void renderTestVote(PoseStack poseStack) {
+        RenderSystem.setShader(GameRenderer::getPositionTexFunkyShader);
+        RenderSystem.setShaderTexture(0, TVPI_LOCATION);
+        BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
+        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        int i = 0;
+        int j = 0;
+        int k = 320;
+        int l = 32;
+        int m = 0;
+        float f = 0.0F;
+        float g = 0.0F;
+        float h = 1.0F;
+        float n = 1.0F;
+        Matrix4f matrix4f = poseStack.last().pose();
+        bufferBuilder.vertex(matrix4f, 0.0F, 32.0F, 0.0F).uv(0.0F, 1.0F).endVertex();
+        bufferBuilder.vertex(matrix4f, 320.0F, 32.0F, 0.0F).uv(1.0F, 1.0F).endVertex();
+        bufferBuilder.vertex(matrix4f, 320.0F, 0.0F, 0.0F).uv(1.0F, 0.0F).endVertex();
+        bufferBuilder.vertex(matrix4f, 0.0F, 0.0F, 0.0F).uv(0.0F, 0.0F).endVertex();
+        BufferUploader.drawWithShader(bufferBuilder.end());
     }
 
     private void drawBackdrop(PoseStack poseStack, Font font, int i, int j, int k) {
@@ -802,22 +837,38 @@ public class Gui extends GuiComponent {
                 }
 
                 t -= 10;
+                if (Rules.ULTRA_REALISTIC_MODE.get()) {
+                    int eb = player.thirst().level();
+
+                    for (int fb = 0; fb < 10; fb++) {
+                        int gb = n - fb * 8 - 9;
+                        int hb = o - 10;
+                        if (fb < eb) {
+                            blit(poseStack, gb, hb, 247, 0, 9, 9);
+                        } else {
+                            blit(poseStack, gb, hb, 238, 0, 9, 9);
+                        }
+                    }
+
+                    t -= 10;
+                }
             }
 
             this.minecraft.getProfiler().popPush("air");
-            int eb = player.getMaxAirSupply();
-            int fb = Math.min(player.getAirSupply(), eb);
-            if (player.isEyeInFluid(FluidTags.WATER) || fb < eb) {
-                int gb = this.getVisibleVehicleHeartRows(y) - 1;
-                t -= gb * 10;
-                int hb = Mth.ceil((fb - 2) * 10.0 / eb);
-                int ib = Mth.ceil(fb * 10.0 / eb) - hb;
+            int ib = player.getMaxAirSupply();
+            int jb = Math.min(player.getAirSupply(), ib);
+            if ((!player.getTransform().canBreatheInAir() || !player.getTransform().canBreatheUnderwater())
+                && (player.isEyeInFluid(FluidTags.WATER) != player.getTransform().canBreatheUnderwater() || jb < ib)) {
+                int kb = this.getVisibleVehicleHeartRows(y) - 1;
+                t -= kb * 10;
+                int lb = Mth.ceil((jb - 2) * 10.0 / ib);
+                int mb = Mth.ceil(jb * 10.0 / ib) - lb;
 
-                for (int jb = 0; jb < hb + ib; jb++) {
-                    if (jb < hb) {
-                        blit(poseStack, n - jb * 8 - 9, t, 16, 18, 9, 9);
+                for (int nb = 0; nb < lb + mb; nb++) {
+                    if (nb < lb) {
+                        blit(poseStack, n - nb * 8 - 9, t, 16, 18, 9, 9);
                     } else {
-                        blit(poseStack, n - jb * 8 - 9, t, 25, 18, 9, 9);
+                        blit(poseStack, n - nb * 8 - 9, t, 25, 18, 9, 9);
                     }
                 }
             }
@@ -986,7 +1037,7 @@ public class Gui extends GuiComponent {
         RenderSystem.defaultBlendFunc();
     }
 
-    private void renderPortalOverlay(PoseStack poseStack, float f) {
+    private void renderPortalOverlay(PoseStack poseStack, float f, boolean bl) {
         if (f < 1.0F) {
             f *= f;
             f *= f;
@@ -1000,7 +1051,7 @@ public class Gui extends GuiComponent {
         TextureAtlasSprite textureAtlasSprite = this.minecraft
             .getBlockRenderer()
             .getBlockModelShaper()
-            .getParticleIcon(Blocks.NETHER_PORTAL.defaultBlockState());
+            .getParticleIcon((bl ? Blocks.OTHER_PORTAL : Blocks.NETHER_PORTAL).defaultBlockState());
         blit(poseStack, 0, 0, -90, this.screenWidth, this.screenHeight, textureAtlasSprite);
         RenderSystem.depthMask(true);
         RenderSystem.enableDepthTest();

@@ -334,7 +334,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
             return InteractionResult.sidedSuccess(this.level.isClientSide);
         }
 
-        if (!this.level.isClientSide && !this.offers.isEmpty()) {
+        if (!this.level.isClientSide) {
             this.startTrading(player);
         }
 

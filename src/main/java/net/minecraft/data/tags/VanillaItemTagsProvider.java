@@ -350,6 +350,47 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
                 Items.PLAYER_HEAD
             );
         this.tag(ItemTags.SNIFFER_FOOD).add(Items.TORCHFLOWER_SEEDS);
+        this.tag(ItemTags.HEAVY).add(Items.ANVIL, Items.CHIPPED_ANVIL, Items.DAMAGED_ANVIL, Items.OBSIDIAN, Items.CRYING_OBSIDIAN);
+        this.tag(ItemTags.COPPER)
+            .addTag(ItemTags.COPPER_ORES)
+            .add(
+                Items.RAW_COPPER,
+                Items.RAW_COPPER_BLOCK,
+                Items.COPPER_INGOT,
+                Items.COPPER_BLOCK,
+                Items.COPPER_SINK,
+                Items.EXPOSED_COPPER,
+                Items.WEATHERED_COPPER,
+                Items.OXIDIZED_COPPER,
+                Items.CUT_COPPER,
+                Items.EXPOSED_CUT_COPPER,
+                Items.WEATHERED_CUT_COPPER,
+                Items.OXIDIZED_CUT_COPPER,
+                Items.CUT_COPPER_STAIRS,
+                Items.EXPOSED_CUT_COPPER_STAIRS,
+                Items.WEATHERED_CUT_COPPER_STAIRS,
+                Items.OXIDIZED_CUT_COPPER_STAIRS,
+                Items.CUT_COPPER_SLAB,
+                Items.EXPOSED_CUT_COPPER_SLAB,
+                Items.WEATHERED_CUT_COPPER_SLAB,
+                Items.OXIDIZED_CUT_COPPER_SLAB,
+                Items.WAXED_COPPER_BLOCK,
+                Items.WAXED_EXPOSED_COPPER,
+                Items.WAXED_WEATHERED_COPPER,
+                Items.WAXED_OXIDIZED_COPPER,
+                Items.WAXED_CUT_COPPER,
+                Items.WAXED_EXPOSED_CUT_COPPER,
+                Items.WAXED_WEATHERED_CUT_COPPER,
+                Items.WAXED_OXIDIZED_CUT_COPPER,
+                Items.WAXED_CUT_COPPER_STAIRS,
+                Items.WAXED_EXPOSED_CUT_COPPER_STAIRS,
+                Items.WAXED_WEATHERED_CUT_COPPER_STAIRS,
+                Items.WAXED_OXIDIZED_CUT_COPPER_STAIRS,
+                Items.WAXED_CUT_COPPER_SLAB,
+                Items.WAXED_EXPOSED_CUT_COPPER_SLAB,
+                Items.WAXED_WEATHERED_CUT_COPPER_SLAB,
+                Items.WAXED_OXIDIZED_CUT_COPPER_SLAB
+            );
     }
 }
 

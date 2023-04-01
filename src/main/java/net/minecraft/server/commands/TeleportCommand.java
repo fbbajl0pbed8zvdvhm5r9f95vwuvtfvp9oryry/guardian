@@ -275,7 +275,7 @@ public class TeleportCommand {
 
         float i = Mth.wrapDegrees(g);
         float j = Mth.wrapDegrees(h);
-        if (entity.teleportTo(serverLevel, d, e, f, set, i, j)) {
+        if (entity.teleportTo(serverLevel, d, e, f, set, i, j) != null) {
             if (lookAt != null) {
                 lookAt.perform(commandSourceStack, entity);
             }

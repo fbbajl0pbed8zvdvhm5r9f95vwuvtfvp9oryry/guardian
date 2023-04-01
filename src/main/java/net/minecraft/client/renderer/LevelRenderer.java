@@ -98,6 +98,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.voting.rules.Rules;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -117,6 +118,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BrushableBlock;
 import net.minecraft.world.level.block.CampfireBlock;
+import net.minecraft.world.level.block.CheeseBlock;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.PointedDripstoneBlock;
@@ -138,6 +140,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3d;
+import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.slf4j.Logger;
 
@@ -1167,7 +1170,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         FogRenderer.levelFogColor();
         RenderSystem.clear(16640, Minecraft.ON_OSX);
         float h = gameRenderer.getRenderDistance();
-        boolean bl4 = this.minecraft.level.effects().isFoggyAt(Mth.floor(d), Mth.floor(e)) || this.minecraft.gui.getBossOverlay().shouldCreateWorldFog();
+        boolean bl4 = !Rules.FOG_OFF.get() == this.minecraft.level.effects().isFoggyAt(Mth.floor(d), Mth.floor(e))
+            || this.minecraft.gui.getBossOverlay().shouldCreateWorldFog();
         profilerFiller.popPush("sky");
         RenderSystem.setShader(GameRenderer::getPositionShader);
         this.renderSky(poseStack, matrix4f, f, camera, bl4, () -> FogRenderer.setupFog(camera, FogRenderer.FogMode.FOG_SKY, h, bl4, f));
@@ -1356,6 +1360,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         bufferSource.endBatch(RenderType.glintTranslucent());
         bufferSource.endBatch(RenderType.entityGlint());
         bufferSource.endBatch(RenderType.entityGlintDirect());
+        bufferSource.endBatch(RenderType.goldEntityGlint());
         bufferSource.endBatch(RenderType.waterMask());
         this.renderBuffers.crumblingBufferSource().endBatch();
         if (this.transparencyChain != null) {
@@ -1790,9 +1795,12 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         if (!bl) {
             FogType fogType = camera.getFluidInCamera();
             if (fogType != FogType.POWDER_SNOW && fogType != FogType.LAVA && !this.doesMobEffectBlockSky(camera)) {
-                if (this.minecraft.level.effects().skyType() == DimensionSpecialEffects.SkyType.END) {
+                boolean bl2 = Rules.SWAP_SKY.get();
+                DimensionSpecialEffects.SkyType skyType = bl2 ? DimensionSpecialEffects.SkyType.NORMAL : DimensionSpecialEffects.SkyType.END;
+                DimensionSpecialEffects.SkyType skyType2 = bl2 ? DimensionSpecialEffects.SkyType.END : DimensionSpecialEffects.SkyType.NORMAL;
+                if (this.minecraft.level.effects().skyType() == skyType) {
                     this.renderEndSky(poseStack);
-                } else if (this.minecraft.level.effects().skyType() == DimensionSpecialEffects.SkyType.NORMAL) {
+                } else if (this.minecraft.level.effects().skyType() == skyType2) {
                     Vec3 vec3 = this.level.getSkyColor(this.minecraft.gameRenderer.getMainCamera().getPosition(), f);
                     float g = (float)vec3.x;
                     float h = (float)vec3.y;
@@ -1852,21 +1860,33 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     bufferBuilder.vertex(matrix4f3, t, 100.0F, t).uv(1.0F, 1.0F).endVertex();
                     bufferBuilder.vertex(matrix4f3, -t, 100.0F, t).uv(0.0F, 1.0F).endVertex();
                     BufferUploader.drawWithShader(bufferBuilder.end());
-                    t = 20.0F;
-                    RenderSystem.setShaderTexture(0, MOON_LOCATION);
-                    int u = this.level.getMoonPhase();
-                    int v = u % 4;
-                    int w = u / 4 % 2;
-                    float x = (v + 0) / 4.0F;
-                    float y = (w + 0) / 2.0F;
-                    float z = (v + 1) / 4.0F;
-                    float ab = (w + 1) / 2.0F;
-                    bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-                    bufferBuilder.vertex(matrix4f3, -t, -100.0F, t).uv(z, ab).endVertex();
-                    bufferBuilder.vertex(matrix4f3, t, -100.0F, t).uv(x, ab).endVertex();
-                    bufferBuilder.vertex(matrix4f3, t, -100.0F, -t).uv(x, y).endVertex();
-                    bufferBuilder.vertex(matrix4f3, -t, -100.0F, -t).uv(z, y).endVertex();
-                    BufferUploader.drawWithShader(bufferBuilder.end());
+                    if (this.level.dimensionType().hasSkyLight()) {
+                        t = 20.0F + 640.0F * (float)this.level.getMoonSize();
+                        RenderSystem.setShaderTexture(0, MOON_LOCATION);
+                        int u = this.level.getMoonPhase();
+                        int v = u % 4;
+                        int w = u / 4 % 2;
+                        float x = (v + 0) / 4.0F;
+                        float y = (w + 0) / 2.0F;
+                        float z = (v + 1) / 4.0F;
+                        float ab = (w + 1) / 2.0F;
+                        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+                        bufferBuilder.vertex(matrix4f3, -t, -100.0F, t).uv(z, ab).endVertex();
+                        bufferBuilder.vertex(matrix4f3, t, -100.0F, t).uv(x, ab).endVertex();
+                        bufferBuilder.vertex(matrix4f3, t, -100.0F, -t).uv(x, y).endVertex();
+                        bufferBuilder.vertex(matrix4f3, -t, -100.0F, -t).uv(z, y).endVertex();
+                        BufferUploader.drawWithShader(bufferBuilder.end());
+                    } else {
+                        t = 80.0F;
+                        RenderSystem.setShaderTexture(0, Rules.WORLD_SHAPE.get().getTexture());
+                        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+                        bufferBuilder.vertex(matrix4f3, -t, -100.0F, t).uv(0.0F, 0.0F).endVertex();
+                        bufferBuilder.vertex(matrix4f3, t, -100.0F, t).uv(1.0F, 0.0F).endVertex();
+                        bufferBuilder.vertex(matrix4f3, t, -100.0F, -t).uv(1.0F, 1.0F).endVertex();
+                        bufferBuilder.vertex(matrix4f3, -t, -100.0F, -t).uv(0.0F, 1.0F).endVertex();
+                        BufferUploader.drawWithShader(bufferBuilder.end());
+                    }
+
                     float bb = this.level.getStarBrightness(f) * s;
                     if (bb > 0.0F) {
                         RenderSystem.setShaderColor(bb, bb, bb, bb);
@@ -2652,29 +2672,39 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             case 1023:
             case 1028:
             case 1038:
-                Camera camera = this.minecraft.gameRenderer.getMainCamera();
-                if (camera.isInitialized()) {
-                    double d = blockPos.getX() - camera.getPosition().x;
-                    double e = blockPos.getY() - camera.getPosition().y;
-                    double f = blockPos.getZ() - camera.getPosition().z;
-                    double g = Math.sqrt(d * d + e * e + f * f);
-                    double h = camera.getPosition().x;
-                    double k = camera.getPosition().y;
-                    double l = camera.getPosition().z;
-                    if (g > 0.0) {
-                        h += d / g * 2.0;
-                        k += e / g * 2.0;
-                        l += f / g * 2.0;
+                Camera camera2 = this.minecraft.gameRenderer.getMainCamera();
+                if (camera2.isInitialized()) {
+                    double h = blockPos.getX() - camera2.getPosition().x;
+                    double k = blockPos.getY() - camera2.getPosition().y;
+                    double l = blockPos.getZ() - camera2.getPosition().z;
+                    double m = Math.sqrt(h * h + k * k + l * l);
+                    double n = camera2.getPosition().x;
+                    double o = camera2.getPosition().y;
+                    double p = camera2.getPosition().z;
+                    if (m > 0.0) {
+                        n += h / m * 2.0;
+                        o += k / m * 2.0;
+                        p += l / m * 2.0;
                     }
 
                     if (i == 1023) {
-                        this.level.playLocalSound(h, k, l, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 1.0F, 1.0F, false);
+                        this.level.playLocalSound(n, o, p, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 1.0F, 1.0F, false);
                     } else if (i == 1038) {
-                        this.level.playLocalSound(h, k, l, SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 1.0F, 1.0F, false);
+                        this.level.playLocalSound(n, o, p, SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 1.0F, 1.0F, false);
                     } else {
-                        this.level.playLocalSound(h, k, l, SoundEvents.ENDER_DRAGON_DEATH, SoundSource.HOSTILE, 5.0F, 1.0F, false);
+                        this.level.playLocalSound(n, o, p, SoundEvents.ENDER_DRAGON_DEATH, SoundSource.HOSTILE, 5.0F, 1.0F, false);
                     }
                 }
+                break;
+            case 1506:
+                Camera camera = this.minecraft.gameRenderer.getMainCamera();
+                Vector3f vector3f = camera.getLookVector();
+                Vec3 vec3 = camera.getPosition();
+                double d = -5.0;
+                double e = vector3f.x * -5.0 + vec3.x;
+                double f = vector3f.y * -5.0 + vec3.y;
+                double g = vector3f.z * -5.0 + vec3.z;
+                this.level.playLocalSound(e, f, g, SoundEvents.THE_JOKE, SoundSource.MASTER, 1.0F, 1.0F, false);
         }
     }
 
@@ -3157,6 +3187,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                             0.0
                         );
                 }
+                break;
+            case 2010:
+                VoxelShape voxelShape = CheeseBlock.SHAPES_BY_SLICE[Mth.clamp(j, 0, CheeseBlock.SHAPES_BY_SLICE.length)];
+                this.level.playLocalSound(blockPos, SoundEvents.GENERIC_EAT, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+                this.minecraft.particleEngine.spawnDestroyParticles(blockPos, Blocks.CHEESE.defaultBlockState(), voxelShape);
                 break;
             case 3000:
                 this.level

@@ -1,15 +1,25 @@
 package net.minecraft.world.level.storage;
 
+import com.google.common.base.Charsets;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonSyntaxException;
+import com.google.gson.internal.Streams;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
+import com.google.gson.stream.JsonWriter;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
 import java.io.BufferedOutputStream;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -55,6 +65,7 @@ import net.minecraft.util.DirectoryLock;
 import net.minecraft.util.MemoryReserve;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.DataFixers;
+import net.minecraft.voting.votes.VoteStorage;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.level.Level;
@@ -548,6 +559,54 @@ public class LevelStorageSource {
         @Override
         public void close() throws IOException {
             this.lock.close();
+        }
+
+        public VoteStorage loadVotes() {
+            this.checkLock();
+            Path path = this.getLevelPath(LevelResource.VOTES);
+            if (Files.exists(path)) {
+                try (
+                    BufferedReader bufferedReader = Files.newBufferedReader(path, Charsets.UTF_8);
+                    JsonReader jsonReader = new JsonReader(bufferedReader);
+                ) {
+                    JsonElement jsonElement = Streams.parse(jsonReader);
+                    if (!jsonElement.isJsonNull() && jsonReader.peek() != JsonToken.END_DOCUMENT) {
+                        throw new JsonSyntaxException("Did not consume the entire document.");
+                    }
+
+                    return VoteStorage.CODEC
+                        .parse(new Dynamic<>(JsonOps.INSTANCE, jsonElement))
+                        .resultOrPartial(Util.prefix("Rule decoding: ", LevelStorageSource.LOGGER::error))
+                        .orElseGet(VoteStorage::new);
+                } catch (Exception exception) {
+                    LevelStorageSource.LOGGER.warn("Failed to read votes from {}", path, exception);
+                }
+            }
+
+            return new VoteStorage();
+        }
+
+        public void saveVotes(VoteStorage voteStorage) {
+            this.checkLock();
+            Path path = this.getLevelPath(LevelResource.VOTES);
+
+            try {
+                Path path2 = Files.createTempFile(this.levelDirectory.path, "votes", ".json");
+
+                try (BufferedWriter bufferedWriter = Files.newBufferedWriter(path2, Charsets.UTF_8)) {
+                    DataResult<JsonElement> dataResult = VoteStorage.CODEC.encodeStart(JsonOps.INSTANCE, voteStorage);
+
+                    try (JsonWriter jsonWriter = new JsonWriter(bufferedWriter)) {
+                        jsonWriter.setIndent("  ");
+                        Streams.write(Util.getOrThrow(dataResult, IOException::new), jsonWriter);
+                    }
+                }
+
+                Path path3 = this.getLevelPath(LevelResource.OLD_VOTES);
+                Util.safeReplaceFile(path, path2, path3);
+            } catch (Exception exception) {
+                LevelStorageSource.LOGGER.warn("Failed to write votes to {}", path, exception);
+            }
         }
     }
 }

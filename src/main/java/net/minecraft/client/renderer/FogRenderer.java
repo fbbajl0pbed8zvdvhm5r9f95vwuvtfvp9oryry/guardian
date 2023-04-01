@@ -46,7 +46,8 @@ public class FogRenderer {
         Entity entity = camera.getEntity();
         if (fogType == FogType.WATER) {
             long l = Util.getMillis();
-            int j = clientLevel.getBiome(BlockPos.containing(camera.getPosition())).value().getWaterFogColor();
+            Holder<Biome> holder = clientLevel.getBiome(BlockPos.containing(camera.getPosition()));
+            int j = holder.value().getWaterFogColor(holder);
             if (biomeChangedTime < 0L) {
                 targetBiomeFog = j;
                 previousBiomeFog = j;
@@ -92,11 +93,10 @@ public class FogRenderer {
             float y = Mth.clamp(Mth.cos(clientLevel.getTimeOfDay(f) * (float) (Math.PI * 2)) * 2.0F + 0.5F, 0.0F, 1.0F);
             BiomeManager biomeManager = clientLevel.getBiomeManager();
             Vec3 vec32 = camera.getPosition().subtract(2.0, 2.0, 2.0).scale(0.25);
-            Vec3 vec33 = CubicSampler.gaussianSampleVec3(
-                vec32,
-                (ix, j, k) -> clientLevel.effects()
-                    .getBrightnessDependentFogColor(Vec3.fromRGB24(biomeManager.getNoiseBiomeAtQuart(ix, j, k).value().getFogColor()), y)
-            );
+            Vec3 vec33 = CubicSampler.gaussianSampleVec3(vec32, (ix, j, k) -> {
+                Holder<Biome> holder = biomeManager.getNoiseBiomeAtQuart(ix, j, k);
+                return clientLevel.effects().getBrightnessDependentFogColor(Vec3.fromRGB24(holder.value().getFogColor(holder)), y);
+            });
             fogRed = (float)vec33.x();
             fogGreen = (float)vec33.y();
             fogBlue = (float)vec33.z();

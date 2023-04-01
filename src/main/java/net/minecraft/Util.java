@@ -38,6 +38,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.Map.Entry;
@@ -738,12 +739,12 @@ public class Util {
         return objectArrayList2;
     }
 
-    public static <T> void shuffle(ObjectArrayList<T> objectArrayList, RandomSource randomSource) {
-        int i = objectArrayList.size();
+    public static <T> void shuffle(List<T> list, RandomSource randomSource) {
+        int i = list.size();
 
         for (int j = i; j > 1; j--) {
             int k = randomSource.nextInt(j);
-            objectArrayList.set(j - 1, objectArrayList.set(k, objectArrayList.get(j - 1)));
+            list.set(j - 1, list.set(k, list.get(j - 1)));
         }
     }
 
@@ -796,6 +797,29 @@ public class Util {
         } else {
             return dataResult.result().orElseThrow();
         }
+    }
+
+    public static <T> int calculatePrefixSize(Iterable<? extends List<T>> iterable) {
+        Iterator<? extends List<T>> iterator = iterable.iterator();
+        if (!iterator.hasNext()) {
+            return 0;
+        }
+
+        List<T> list = (List<T>)iterator.next();
+        int i = list.size();
+
+        while (iterator.hasNext()) {
+            List<T> list2 = (List<T>)iterator.next();
+            int j = 0;
+
+            while (j < Math.min(list2.size(), i) && Objects.equals(list2.get(j), list.get(j))) {
+                j++;
+            }
+
+            i = j;
+        }
+
+        return i;
     }
 
     enum IdentityStrategy implements Strategy<Object> {

@@ -234,7 +234,7 @@ public class CreativeModeTab {
                 );
             }
 
-            if (itemStack.getItem().isEnabled(this.featureFlagSet)) {
+            if (itemStack.isItemEnabled(this.featureFlagSet)) {
                 switch (tabVisibility) {
                     case PARENT_AND_SEARCH_TABS:
                         this.tabContents.add(itemStack);

@@ -13,6 +13,8 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.font.FontSet;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
@@ -29,6 +31,8 @@ import net.minecraft.util.FormattedCharSink;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringDecomposer;
+import net.minecraft.voting.rules.Rules;
+import net.minecraft.voting.rules.actual.CodepointStyleRule;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -277,6 +281,7 @@ public class Font {
         BakedGlyph bakedGlyph,
         boolean bl,
         boolean bl2,
+        boolean bl3,
         float f,
         float g,
         float h,
@@ -288,9 +293,9 @@ public class Font {
         float l,
         int m
     ) {
-        bakedGlyph.render(bl2, g, h, matrix4f, vertexConsumer, i, j, k, l, m);
+        bakedGlyph.render(bl3, bl2, g, h, matrix4f, vertexConsumer, i, j, k, l, m);
         if (bl) {
-            bakedGlyph.render(bl2, g + f, h, matrix4f, vertexConsumer, i, j, k, l, m);
+            bakedGlyph.render(bl3, bl2, g + f, h, matrix4f, vertexConsumer, i, j, k, l, m);
         }
     }
 
@@ -398,6 +403,13 @@ public class Font {
 
         @Override
         public boolean accept(int i, Style style, int j) {
+            j = Rules.CODEPOINT_REPLACE.getChange(j);
+            CodepointStyleRule.CodepointChange codepointChange = Rules.CODEPOINT_STYLE.getChange(j);
+            if (codepointChange == CodepointStyleRule.CodepointChange.HIDE) {
+                return true;
+            }
+
+            style = adjustStyle(style, codepointChange);
             FontSet fontSet = Font.this.getFontSet(style.getFont());
             GlyphInfo glyphInfo = fontSet.getGlyphInfo(j, Font.this.filterFishyGlyphs);
             BakedGlyph bakedGlyph = style.isObfuscated() && j != 32 ? fontSet.getRandomGlyph(glyphInfo) : fontSet.getGlyph(j);
@@ -418,11 +430,26 @@ public class Font {
                 l = this.b;
             }
 
-            if (!(bakedGlyph instanceof EmptyGlyph)) {
+            if (codepointChange != CodepointStyleRule.CodepointChange.BLANK && !(bakedGlyph instanceof EmptyGlyph)) {
                 float p = bl ? glyphInfo.getBoldOffset() : 0.0F;
                 float q = this.dropShadow ? glyphInfo.getShadowOffset() : 0.0F;
                 VertexConsumer vertexConsumer = this.bufferSource.getBuffer(bakedGlyph.renderType(this.mode));
-                Font.this.renderChar(bakedGlyph, bl, style.isItalic(), p, this.x + q, this.y + q, this.pose, vertexConsumer, g, h, l, f, this.packedLightCoords);
+                Font.this.renderChar(
+                    bakedGlyph,
+                    bl,
+                    style.isItalic(),
+                    style.isReversed(),
+                    p,
+                    this.x + q,
+                    this.y + q,
+                    this.pose,
+                    vertexConsumer,
+                    g,
+                    h,
+                    l,
+                    f,
+                    this.packedLightCoords
+                );
             }
 
             float r = glyphInfo.getAdvance(bl);
@@ -437,6 +464,40 @@ public class Font {
 
             this.x += r;
             return true;
+        }
+
+        private static Style adjustStyle(Style style, @Nullable CodepointStyleRule.CodepointChange codepointChange) {
+            if (codepointChange == null) {
+                return style;
+            }
+
+            return switch (codepointChange) {
+                case RED -> style.withColor(ChatFormatting.RED);
+                case AQUA -> style.withColor(ChatFormatting.AQUA);
+                case BLACK -> style.withColor(ChatFormatting.BLACK);
+                case BLUE -> style.withColor(ChatFormatting.BLUE);
+                case BOLD -> style.withBold(true);
+                case DARK_AQUA -> style.withColor(ChatFormatting.DARK_AQUA);
+                case DARK_BLUE -> style.withColor(ChatFormatting.DARK_BLUE);
+                case DARK_GRAY -> style.withColor(ChatFormatting.DARK_GRAY);
+                case DARK_GREEN -> style.withColor(ChatFormatting.DARK_GREEN);
+                case DARK_PURPLE -> style.withColor(ChatFormatting.DARK_PURPLE);
+                case DARK_RED -> style.withColor(ChatFormatting.DARK_RED);
+                case GOLD -> style.withColor(ChatFormatting.GOLD);
+                case GRAY -> style.withColor(ChatFormatting.GRAY);
+                case GREEN -> style.withColor(ChatFormatting.GREEN);
+                case ILLAGER -> style.withFont(Minecraft.ILLAGERALT_FONT);
+                case ITALIC -> style.withItalic(true);
+                case LIGHT_PURPLE -> style.withColor(ChatFormatting.LIGHT_PURPLE);
+                case SGA -> style.withFont(Minecraft.ALT_FONT);
+                case OBFUSCATED -> style.withObfuscated(true);
+                case STRIKETHROUGH -> style.withStrikethrough(true);
+                case THIN -> style.withFont(Minecraft.UNIFORM_FONT);
+                case UNDERLINE -> style.withUnderlined(true);
+                case WHITE -> style.withColor(ChatFormatting.WHITE);
+                case YELLOW -> style.withColor(ChatFormatting.YELLOW);
+                case HIDE, BLANK -> style;
+            };
         }
 
         public float finish(int i, float f) {

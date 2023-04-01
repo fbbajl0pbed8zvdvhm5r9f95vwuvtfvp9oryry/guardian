@@ -27,6 +27,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.slf4j.Logger;
@@ -552,6 +553,16 @@ public abstract class AbstractContainerMenu {
         }
     }
 
+    public void safeDropItem(Player player, ItemStack itemStack) {
+        if (player.isAlive() && !(player instanceof ServerPlayer serverPlayer && serverPlayer.hasDisconnected())) {
+            if (player instanceof ServerPlayer) {
+                player.getInventory().placeItemBackInInventory(itemStack);
+            }
+        } else {
+            player.drop(itemStack, false);
+        }
+    }
+
     protected void clearContainer(Player player, Container container) {
         if (!player.isAlive() || player instanceof ServerPlayer && ((ServerPlayer)player).hasDisconnected()) {
             for (int i = 0; i < container.getContainerSize(); i++) {
@@ -785,6 +796,9 @@ public abstract class AbstractContainerMenu {
     public int incrementStateId() {
         this.stateId = this.stateId + 1 & 32767;
         return this.stateId;
+    }
+
+    public void tick(Level level) {
     }
 }
 

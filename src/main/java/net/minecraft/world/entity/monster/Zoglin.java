@@ -200,8 +200,8 @@ public class Zoglin extends Monster implements Enemy, HoglinBase {
     }
 
     @Override
-    public boolean hurt(DamageSource damageSource, float f) {
-        boolean bl = super.hurt(damageSource, f);
+    protected boolean hurtInternal(DamageSource damageSource, float f) {
+        boolean bl = super.hurtInternal(damageSource, f);
         if (this.level.isClientSide) {
             return false;
         }

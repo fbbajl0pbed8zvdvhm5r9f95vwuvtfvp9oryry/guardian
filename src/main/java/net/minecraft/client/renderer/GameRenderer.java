@@ -56,6 +56,7 @@ import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.voting.rules.Rules;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -89,6 +90,7 @@ public class GameRenderer implements AutoCloseable {
     static final Logger LOGGER = LogUtils.getLogger();
     private static final boolean DEPTH_BUFFER_DEBUG = false;
     public static final float PROJECTION_Z_NEAR = 0.05F;
+    private static final ResourceLocation BLOOM_EFFECT = new ResourceLocation("shaders/post/bloom.json");
     final Minecraft minecraft;
     private final ResourceManager resourceManager;
     private final RandomSource random = RandomSource.create();
@@ -160,6 +162,8 @@ public class GameRenderer implements AutoCloseable {
     private static ShaderInstance positionColorTexShader;
     @Nullable
     private static ShaderInstance positionTexShader;
+    @Nullable
+    private static ShaderInstance positionTexFunkyShader;
     @Nullable
     private static ShaderInstance positionTexColorShader;
     @Nullable
@@ -349,23 +353,31 @@ public class GameRenderer implements AutoCloseable {
     }
 
     void loadEffect(ResourceLocation resourceLocation) {
-        if (this.postEffect != null) {
-            this.postEffect.close();
-        }
+        if (!this.isEffectActive(resourceLocation)) {
+            if (this.postEffect != null) {
+                this.postEffect.close();
+            }
 
-        try {
-            this.postEffect = new PostChain(this.minecraft.getTextureManager(), this.resourceManager, this.minecraft.getMainRenderTarget(), resourceLocation);
-            this.postEffect.resize(this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight());
-            this.effectActive = true;
-        } catch (IOException iOException) {
-            LOGGER.warn("Failed to load shader: {}", resourceLocation, iOException);
-            this.effectIndex = EFFECT_NONE;
-            this.effectActive = false;
-        } catch (JsonSyntaxException jsonSyntaxException) {
-            LOGGER.warn("Failed to parse shader: {}", resourceLocation, jsonSyntaxException);
-            this.effectIndex = EFFECT_NONE;
-            this.effectActive = false;
+            try {
+                this.postEffect = new PostChain(
+                    this.minecraft.getTextureManager(), this.resourceManager, this.minecraft.getMainRenderTarget(), resourceLocation
+                );
+                this.postEffect.resize(this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight());
+                this.effectActive = true;
+            } catch (IOException iOException) {
+                LOGGER.warn("Failed to load shader: {}", resourceLocation, iOException);
+                this.effectIndex = EFFECT_NONE;
+                this.effectActive = false;
+            } catch (JsonSyntaxException jsonSyntaxException) {
+                LOGGER.warn("Failed to parse shader: {}", resourceLocation, jsonSyntaxException);
+                this.effectIndex = EFFECT_NONE;
+                this.effectActive = false;
+            }
         }
+    }
+
+    private boolean isEffectActive(ResourceLocation resourceLocation) {
+        return this.effectActive && this.postEffect != null && this.postEffect.getName().equals(resourceLocation.toString());
     }
 
     public PreparableReloadListener createReloadListener() {
@@ -490,6 +502,12 @@ public class GameRenderer implements AutoCloseable {
                 Pair.of(
                     new ShaderInstance(resourceProvider, "position_tex", DefaultVertexFormat.POSITION_TEX),
                     shaderInstance -> positionTexShader = shaderInstance
+                )
+            );
+            list2.add(
+                Pair.of(
+                    new ShaderInstance(resourceProvider, "position_tex_funky", DefaultVertexFormat.POSITION_TEX),
+                    shaderInstance -> positionTexFunkyShader = shaderInstance
                 )
             );
             list2.add(
@@ -856,13 +874,13 @@ public class GameRenderer implements AutoCloseable {
                 this.minecraft.hitResult = entity.pick(d, f, false);
                 Vec3 vec3 = entity.getEyePosition(f);
                 boolean bl = false;
-                int i = 3;
+                int i = Rules.EVIL_EYE.get() && this.minecraft.player.getMainHandItem().isEmpty() ? 200 : 3;
                 double e = d;
                 if (this.minecraft.gameMode.hasFarPickRange()) {
-                    e = 6.0;
+                    e = Math.max(e, 6.0);
                     d = e;
                 } else {
-                    if (e > 3.0) {
+                    if (e > i) {
                         bl = true;
                     }
 
@@ -885,7 +903,7 @@ public class GameRenderer implements AutoCloseable {
                     Entity entity2 = entityHitResult.getEntity();
                     Vec3 vec34 = entityHitResult.getLocation();
                     double h = vec3.distanceToSqr(vec34);
-                    if (bl && h > 9.0) {
+                    if (bl && h > i * i) {
                         this.minecraft.hitResult = BlockHitResult.miss(vec34, Direction.getNearest(vec32.x, vec32.y, vec32.z), BlockPos.containing(vec34));
                     } else if (h < e || this.minecraft.hitResult == null) {
                         this.minecraft.hitResult = entityHitResult;
@@ -1073,6 +1091,14 @@ public class GameRenderer implements AutoCloseable {
         }
 
         if (!this.minecraft.noRender) {
+            boolean bl2 = Rules.ULTRA_REALISTIC_MODE.get() || Rules.DREAM_MODE.get();
+            boolean bl3 = this.isEffectActive(BLOOM_EFFECT);
+            if (bl2 && !bl3) {
+                this.loadEffect(BLOOM_EFFECT);
+            } else if (!bl2 && bl3) {
+                this.shutdownEffect();
+            }
+
             int i = (int)(this.minecraft.mouseHandler.xpos() * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth());
             int j = (int)(this.minecraft.mouseHandler.ypos() * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight());
             RenderSystem.viewport(0, 0, this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight());
@@ -1257,6 +1283,13 @@ public class GameRenderer implements AutoCloseable {
     }
 
     public void renderLevel(float f, long l, PoseStack poseStack) {
+        if (Rules.BIOME_WATER_COLOR.getAndClearDirtyStatus()
+            | Rules.BIOME_FOLIAGE_COLOR.getAndClearDirtyStatus()
+            | Rules.BIOME_GRASS_COLOR.getAndClearDirtyStatus()
+            | Rules.REPLACE_BLOCK_MODEL.getAndClearDirtyStatus()) {
+            this.minecraft.levelRenderer.allChanged();
+        }
+
         this.lightTexture.updateLightTexture(f);
         if (this.minecraft.getCameraEntity() == null) {
             this.minecraft.setCameraEntity(this.minecraft.player);
@@ -1443,6 +1476,11 @@ public class GameRenderer implements AutoCloseable {
     @Nullable
     public static ShaderInstance getPositionTexShader() {
         return positionTexShader;
+    }
+
+    @Nullable
+    public static ShaderInstance getPositionTexFunkyShader() {
+        return positionTexFunkyShader;
     }
 
     @Nullable

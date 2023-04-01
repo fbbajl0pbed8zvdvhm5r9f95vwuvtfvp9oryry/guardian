@@ -20,6 +20,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.WalkAnimationState;
+import net.minecraft.world.entity.animal.MoonCow;
 import net.minecraft.world.entity.monster.ZombieVillager;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.ArmorItem;
@@ -69,8 +70,17 @@ public class CustomHeadLayer<T extends LivingEntity, M extends EntityModel<T> & 
             }
 
             this.getParentModel().getHead().translateAndRotate(poseStack);
+            if (livingEntity instanceof MoonCow) {
+                if (livingEntity.isBaby()) {
+                    float o = 1.5F;
+                    poseStack.scale(1.5F, 1.5F, 1.5F);
+                }
+
+                poseStack.translate(0.0F, 0.2F, -0.2F);
+            }
+
             if (item instanceof BlockItem && ((BlockItem)item).getBlock() instanceof AbstractSkullBlock) {
-                float o = 1.1875F;
+                float p = 1.1875F;
                 poseStack.scale(1.1875F, -1.1875F, -1.1875F);
                 if (bl) {
                     poseStack.translate(0.0F, 0.0625F, 0.0F);
@@ -95,8 +105,8 @@ public class CustomHeadLayer<T extends LivingEntity, M extends EntityModel<T> & 
                     walkAnimationState = livingEntity.walkAnimation;
                 }
 
-                float p = walkAnimationState.position(h);
-                SkullBlockRenderer.renderSkull(null, 180.0F, p, poseStack, multiBufferSource, i, skullModelBase, renderType);
+                float q = walkAnimationState.position(h);
+                SkullBlockRenderer.renderSkull(null, 180.0F, q, poseStack, multiBufferSource, i, skullModelBase, renderType);
             } else if (!(item instanceof ArmorItem armorItem && armorItem.getEquipmentSlot() == EquipmentSlot.HEAD)) {
                 translateToHead(poseStack, bl);
                 this.itemInHandRenderer.renderItem(livingEntity, itemStack, ItemDisplayContext.HEAD, false, poseStack, multiBufferSource, i);

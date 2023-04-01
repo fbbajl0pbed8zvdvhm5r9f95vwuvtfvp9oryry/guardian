@@ -20,6 +20,8 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
+import net.minecraft.voting.rules.Rules;
+import net.minecraft.voting.rules.actual.VehicleCollisionRule;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -46,6 +48,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class AbstractMinecart extends Entity {
+    private static final double MAX_SPEED = 0.35;
+    private static final double MAX_COLLISION_SPEED = 0.2975;
+    private static final double MAX_COLLISION_SPEED_SQR = 0.08850625;
     private static final EntityDataAccessor<Integer> DATA_ID_HURT = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_ID_HURTDIR = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_ID_DAMAGE = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.FLOAT);
@@ -206,7 +211,7 @@ public abstract class AbstractMinecart extends Entity {
     }
 
     @Override
-    public boolean hurt(DamageSource damageSource, float f) {
+    protected boolean hurtInternal(DamageSource damageSource, float f) {
         if (this.level.isClientSide || this.isRemoved()) {
             return true;
         }
@@ -276,6 +281,7 @@ public abstract class AbstractMinecart extends Entity {
 
     @Override
     public void tick() {
+        double d = this.getDeltaMovement().lengthSqr();
         if (this.getHurtTime() > 0) {
             this.setHurtTime(this.getHurtTime() - 1);
         }
@@ -288,14 +294,14 @@ public abstract class AbstractMinecart extends Entity {
         this.handleNetherPortal();
         if (this.level.isClientSide) {
             if (this.lSteps > 0) {
-                double d = this.getX() + (this.lx - this.getX()) / this.lSteps;
-                double e = this.getY() + (this.ly - this.getY()) / this.lSteps;
-                double f = this.getZ() + (this.lz - this.getZ()) / this.lSteps;
-                double g = Mth.wrapDegrees(this.lyr - this.getYRot());
-                this.setYRot(this.getYRot() + (float)g / this.lSteps);
+                double e = this.getX() + (this.lx - this.getX()) / this.lSteps;
+                double f = this.getY() + (this.ly - this.getY()) / this.lSteps;
+                double g = this.getZ() + (this.lz - this.getZ()) / this.lSteps;
+                double h = Mth.wrapDegrees(this.lyr - this.getYRot());
+                this.setYRot(this.getYRot() + (float)h / this.lSteps);
                 this.setXRot(this.getXRot() + (float)(this.lxr - this.getXRot()) / this.lSteps);
                 this.lSteps--;
-                this.setPos(d, e, f);
+                this.setPos(e, f, g);
                 this.setRot(this.getYRot(), this.getXRot());
             } else {
                 this.reapplyPosition();
@@ -303,23 +309,23 @@ public abstract class AbstractMinecart extends Entity {
             }
         } else {
             if (!this.isNoGravity()) {
-                double h = this.isInWater() ? -0.005 : -0.04;
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0, h, 0.0));
+                double i = this.isInWater() ? -0.005 : -0.04;
+                this.setDeltaMovement(this.getDeltaMovement().add(0.0, i, 0.0));
             }
 
-            int i = Mth.floor(this.getX());
-            int j = Mth.floor(this.getY());
-            int k = Mth.floor(this.getZ());
-            if (this.level.getBlockState(new BlockPos(i, j - 1, k)).is(BlockTags.RAILS)) {
-                j--;
+            int j = Mth.floor(this.getX());
+            int k = Mth.floor(this.getY());
+            int l = Mth.floor(this.getZ());
+            if (this.level.getBlockState(new BlockPos(j, k - 1, l)).is(BlockTags.RAILS)) {
+                k--;
             }
 
-            BlockPos blockPos = new BlockPos(i, j, k);
+            BlockPos blockPos = new BlockPos(j, k, l);
             BlockState blockState = this.level.getBlockState(blockPos);
             if (BaseRailBlock.isRail(blockState)) {
                 this.moveAlongTrack(blockPos, blockState);
                 if (blockState.is(Blocks.ACTIVATOR_RAIL)) {
-                    this.activateMinecart(i, j, k, blockState.getValue(PoweredRailBlock.POWERED));
+                    this.activateMinecart(j, k, l, blockState.getValue(PoweredRailBlock.POWERED));
                 }
             } else {
                 this.comeOffTrack();
@@ -327,17 +333,17 @@ public abstract class AbstractMinecart extends Entity {
 
             this.checkInsideBlocks();
             this.setXRot(0.0F);
-            double l = this.xo - this.getX();
-            double m = this.zo - this.getZ();
-            if (l * l + m * m > 0.001) {
-                this.setYRot((float)(Mth.atan2(m, l) * 180.0 / Math.PI));
+            double m = this.xo - this.getX();
+            double n = this.zo - this.getZ();
+            if (m * m + n * n > 0.001) {
+                this.setYRot((float)(Mth.atan2(n, m) * 180.0 / Math.PI));
                 if (this.flipped) {
                     this.setYRot(this.getYRot() + 180.0F);
                 }
             }
 
-            double n = Mth.wrapDegrees(this.getYRot() - this.yRotO);
-            if (n < -170.0 || n >= 170.0) {
+            double o = Mth.wrapDegrees(this.getYRot() - this.yRotO);
+            if (o < -170.0 || o >= 170.0) {
                 this.setYRot(this.getYRot() + 180.0F);
                 this.flipped = !this.flipped;
             }
@@ -346,8 +352,8 @@ public abstract class AbstractMinecart extends Entity {
             if (this.getMinecartType() == AbstractMinecart.Type.RIDEABLE && this.getDeltaMovement().horizontalDistanceSqr() > 0.01) {
                 List<Entity> list = this.level.getEntities(this, this.getBoundingBox().inflate(0.2F, 0.0, 0.2F), EntitySelector.pushableBy(this));
                 if (!list.isEmpty()) {
-                    for (int o = 0; o < list.size(); o++) {
-                        Entity entity = list.get(o);
+                    for (int p = 0; p < list.size(); p++) {
+                        Entity entity = list.get(p);
                         if (!(entity instanceof Player)
                             && !(entity instanceof IronGolem)
                             && !(entity instanceof AbstractMinecart)
@@ -374,6 +380,22 @@ public abstract class AbstractMinecart extends Entity {
             }
 
             this.firstTick = false;
+            VehicleCollisionRule vehicleCollisionRule = Rules.MINECART_COLLISIONS.get();
+            if (vehicleCollisionRule != VehicleCollisionRule.NONE && this.horizontalCollision && d > 0.08850625) {
+                if (vehicleCollisionRule == VehicleCollisionRule.BREAK) {
+                    this.discard();
+                    if (this.level.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)) {
+                        this.destroy(this.level.damageSources().fall());
+                    }
+                } else if (vehicleCollisionRule == VehicleCollisionRule.EXPLODE) {
+                    double q = Math.sqrt(d);
+                    this.level.explode(this, this.getX(), this.getY(), this.getZ(), (float)Math.min(3.0 * q, 5.0), Level.ExplosionInteraction.MOB);
+                }
+
+                if (!this.level.isClientSide && !this.isRemoved()) {
+                    this.destroy(this.level.damageSources().fall());
+                }
+            }
         }
     }
 

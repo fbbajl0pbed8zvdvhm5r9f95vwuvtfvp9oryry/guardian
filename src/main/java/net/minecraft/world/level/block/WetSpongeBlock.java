@@ -6,6 +6,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.voting.rules.Rules;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -58,7 +59,7 @@ public class WetSpongeBlock extends Block {
                     }
                 }
 
-                level.addParticle(ParticleTypes.DRIPPING_WATER, d, e, f, 0.0, 0.0, 0.0);
+                level.addParticle(Rules.FIRE_SPONGE.get() ? ParticleTypes.DRIPPING_LAVA : ParticleTypes.DRIPPING_WATER, d, e, f, 0.0, 0.0, 0.0);
             }
         }
     }

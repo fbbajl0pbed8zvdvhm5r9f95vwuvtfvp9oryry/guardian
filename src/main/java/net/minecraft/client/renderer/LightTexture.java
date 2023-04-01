@@ -8,10 +8,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
+import net.minecraft.voting.rules.Rules;
+import net.minecraft.voting.rules.actual.LightEngineMode;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.dimension.DimensionType;
 import org.joml.Vector3f;
 
@@ -120,6 +124,14 @@ public class LightTexture implements AutoCloseable {
                         float v = u;
                         float w = u * ((u * 0.6F + 0.4F) * 0.6F + 0.4F);
                         float x = u * (u * u * 0.6F + 0.4F);
+                        DyeColor dyeColor = Rules.COLORED_LIGHT.get();
+                        if (dyeColor != DyeColor.WHITE) {
+                            int y = dyeColor.getTextColor();
+                            v *= FastColor.ARGB32.red(y) / 255.0F;
+                            w *= FastColor.ARGB32.green(y) / 255.0F;
+                            x *= FastColor.ARGB32.blue(y) / 255.0F;
+                        }
+
                         vector3f2.set(v, w, x);
                         boolean bl = clientLevel.effects().forceBrightLightmap();
                         if (bl) {
@@ -130,17 +142,17 @@ public class LightTexture implements AutoCloseable {
                             vector3f2.add(vector3f3);
                             vector3f2.lerp(new Vector3f(0.75F, 0.75F, 0.75F), 0.04F);
                             if (this.renderer.getDarkenWorldAmount(f) > 0.0F) {
-                                float y = this.renderer.getDarkenWorldAmount(f);
+                                float z = this.renderer.getDarkenWorldAmount(f);
                                 Vector3f vector3f4 = new Vector3f(vector3f2).mul(0.7F, 0.6F, 0.6F);
-                                vector3f2.lerp(vector3f4, y);
+                                vector3f2.lerp(vector3f4, z);
                             }
                         }
 
                         if (n > 0.0F) {
-                            float z = Math.max(vector3f2.x(), Math.max(vector3f2.y(), vector3f2.z()));
-                            if (z < 1.0F) {
-                                float ab = 1.0F / z;
-                                Vector3f vector3f5 = new Vector3f(vector3f2).mul(ab);
+                            float ab = Math.max(vector3f2.x(), Math.max(vector3f2.y(), vector3f2.z()));
+                            if (ab < 1.0F) {
+                                float bb = 1.0F / ab;
+                                Vector3f vector3f5 = new Vector3f(vector3f2).mul(bb);
                                 vector3f2.lerp(vector3f5, n);
                             }
                         }
@@ -153,17 +165,22 @@ public class LightTexture implements AutoCloseable {
                             clampColor(vector3f2);
                         }
 
-                        float bb = this.minecraft.options.gamma().get().floatValue();
+                        LightEngineMode lightEngineMode = Rules.OPTIMIZE_LIGHT_ENGINE.get();
+                        if (lightEngineMode.isLightForced(clientLevel)) {
+                            vector3f2.set(1.0F, 1.0F, 1.0F);
+                        }
+
+                        float cb = this.minecraft.options.gamma().get().floatValue();
                         Vector3f vector3f6 = new Vector3f(this.notGamma(vector3f2.x), this.notGamma(vector3f2.y), this.notGamma(vector3f2.z));
-                        vector3f2.lerp(vector3f6, Math.max(0.0F, bb - k));
+                        vector3f2.lerp(vector3f6, Math.max(0.0F, cb - k));
                         vector3f2.lerp(new Vector3f(0.75F, 0.75F, 0.75F), 0.04F);
                         clampColor(vector3f2);
                         vector3f2.mul(255.0F);
-                        int cb = 255;
-                        int db = (int)vector3f2.x();
-                        int eb = (int)vector3f2.y();
-                        int fb = (int)vector3f2.z();
-                        this.lightPixels.setPixelRGBA(s, r, 0xFF000000 | fb << 16 | eb << 8 | db);
+                        int db = 255;
+                        int eb = (int)vector3f2.x();
+                        int fb = (int)vector3f2.y();
+                        int gb = (int)vector3f2.z();
+                        this.lightPixels.setPixelRGBA(s, r, 0xFF000000 | gb << 16 | fb << 8 | eb);
                     }
                 }
 

@@ -70,13 +70,13 @@ public abstract class Animal extends AgeableMob {
     }
 
     @Override
-    public boolean hurt(DamageSource damageSource, float f) {
+    protected boolean hurtInternal(DamageSource damageSource, float f) {
         if (this.isInvulnerableTo(damageSource)) {
             return false;
         }
 
         this.inLove = 0;
-        return super.hurt(damageSource, f);
+        return super.hurtInternal(damageSource, f);
     }
 
     @Override

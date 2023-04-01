@@ -6,6 +6,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.voting.rules.Rules;
+import net.minecraft.voting.rules.actual.FoodType;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -91,15 +93,22 @@ public class CakeBlock extends Block {
             return InteractionResult.PASS;
         }
 
+        FoodType foodType = Rules.FOOD_RESTRICTION.get();
+        if (foodType != FoodType.ANY && foodType != FoodType.CAKE) {
+            return InteractionResult.FAIL;
+        }
+
         player.awardStat(Stats.EAT_CAKE_SLICE);
         player.getFoodData().eat(2, 0.1F);
-        int i = blockState.getValue(BITES);
         levelAccessor.gameEvent(player, GameEvent.EAT, blockPos);
-        if (i < 6) {
-            levelAccessor.setBlock(blockPos, blockState.setValue(BITES, i + 1), 3);
-        } else {
-            levelAccessor.removeBlock(blockPos, false);
-            levelAccessor.gameEvent(player, GameEvent.BLOCK_DESTROY, blockPos);
+        if (!Rules.INFINITE_CAKES.get()) {
+            int i = blockState.getValue(BITES);
+            if (i < 6) {
+                levelAccessor.setBlock(blockPos, blockState.setValue(BITES, i + 1), 3);
+            } else {
+                levelAccessor.removeBlock(blockPos, false);
+                levelAccessor.gameEvent(player, GameEvent.BLOCK_DESTROY, blockPos);
+            }
         }
 
         return InteractionResult.SUCCESS;
