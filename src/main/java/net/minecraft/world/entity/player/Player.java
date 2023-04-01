@@ -1589,7 +1589,7 @@ public abstract class Player extends LivingEntity {
     }
 
     private float getSpeedModifier() {
-        if (!this.transform.canBreatheInAir() && !this.isInWater()) {
+        if (!this.getTransform().canBreatheInAir() && !this.isInWater()) {
             return 0.0F;
         }
 
@@ -1876,7 +1876,7 @@ public abstract class Player extends LivingEntity {
 
     @Override
     public String getSkinName() {
-        return Objects.requireNonNullElse(this.transform.playerSkin(), this.getGameProfile()).getName();
+        return Objects.requireNonNullElse(this.getTransform().playerSkin(), this.getGameProfile()).getName();
     }
 
     public PlayerEnderChestContainer getEnderChestInventory() {
@@ -1975,16 +1975,16 @@ public abstract class Player extends LivingEntity {
 
     @Override
     public boolean isSwimming() {
-        return this.transform.entity() != null && !this.transform.entity().isPushedByFluid() && this.isInWater()
-            ? true
-            : !this.abilities.flying && !this.isSpectator() && super.isSwimming();
+        Entity entity = this.getTransform().entity();
+        return entity != null && !entity.isPushedByFluid() && this.isInWater() ? true : !this.abilities.flying && !this.isSpectator() && super.isSwimming();
     }
 
     public abstract boolean isCreative();
 
     @Override
     public boolean isPushedByFluid() {
-        return this.transform.entity() != null ? this.transform.entity().isPushedByFluid() : !this.abilities.flying;
+        Entity entity = this.getTransform().entity();
+        return entity != null ? entity.isPushedByFluid() : !this.abilities.flying;
     }
 
     @Override
@@ -2140,7 +2140,7 @@ public abstract class Player extends LivingEntity {
     @Override
     public EntityDimensions getDimensions(Pose pose) {
         EntityDimensions entityDimensions = POSES.getOrDefault(pose, STANDING_DIMENSIONS);
-        return this.transform.getDimensions(pose, entityDimensions);
+        return this.getTransform().getDimensions(pose, entityDimensions);
     }
 
     @Override
@@ -2260,7 +2260,7 @@ public abstract class Player extends LivingEntity {
 
     @Override
     protected float getFlyingSpeed() {
-        if (!this.transform.canBreatheInAir() && !this.isInWater()) {
+        if (!this.getTransform().canBreatheInAir() && !this.isInWater()) {
             return 0.01F;
         }
 
