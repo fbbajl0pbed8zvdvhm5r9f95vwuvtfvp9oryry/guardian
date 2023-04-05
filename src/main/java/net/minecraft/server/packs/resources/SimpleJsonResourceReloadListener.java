@@ -1,12 +1,12 @@
 package net.minecraft.server.packs.resources;
 
-import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.Reader;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import net.minecraft.resources.FileToIdConverter;
@@ -26,8 +26,13 @@ public abstract class SimpleJsonResourceReloadListener extends SimplePreparableR
     }
 
     protected Map<ResourceLocation, JsonElement> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        Map<ResourceLocation, JsonElement> map = Maps.newHashMap();
-        FileToIdConverter fileToIdConverter = FileToIdConverter.json(this.directory);
+        Map<ResourceLocation, JsonElement> map = new HashMap();
+        scanDirectory(resourceManager, this.directory, this.gson, map);
+        return map;
+    }
+
+    public static void scanDirectory(ResourceManager resourceManager, String string, Gson gson, Map<ResourceLocation, JsonElement> map) {
+        FileToIdConverter fileToIdConverter = FileToIdConverter.json(string);
         Iterator var5 = fileToIdConverter.listMatchingResources(resourceManager).entrySet().iterator();
 
         while(var5.hasNext()) {
@@ -39,7 +44,7 @@ public abstract class SimpleJsonResourceReloadListener extends SimplePreparableR
                 Reader reader = ((Resource)entry.getValue()).openAsReader();
 
                 try {
-                    JsonElement jsonElement = (JsonElement)GsonHelper.fromJson(this.gson, (Reader)reader, (Class)JsonElement.class);
+                    JsonElement jsonElement = (JsonElement)GsonHelper.fromJson(gson, (Reader)reader, (Class)JsonElement.class);
                     JsonElement jsonElement2 = (JsonElement)map.put(resourceLocation2, jsonElement);
                     if (jsonElement2 != null) {
                         throw new IllegalStateException("Duplicate data file ignored with ID " + resourceLocation2);
@@ -64,7 +69,6 @@ public abstract class SimpleJsonResourceReloadListener extends SimplePreparableR
             }
         }
 
-        return map;
     }
 }
 

@@ -364,28 +364,20 @@ public class ArmorStand extends LivingEntity {
             return false;
         } else if (itemStack2.isEmpty() && (this.disabledSlots & 1 << equipmentSlot.getFilterFlag() + 16) != 0) {
             return false;
-        } else {
-            ItemStack itemStack4;
-            if (player.getAbilities().instabuild && itemStack2.isEmpty() && !itemStack.isEmpty()) {
-                itemStack4 = itemStack.copy();
-                itemStack4.setCount(1);
-                this.setItemSlot(equipmentSlot, itemStack4);
-                return true;
-            } else if (!itemStack.isEmpty() && itemStack.getCount() > 1) {
-                if (!itemStack2.isEmpty()) {
-                    return false;
-                } else {
-                    itemStack4 = itemStack.copy();
-                    itemStack4.setCount(1);
-                    this.setItemSlot(equipmentSlot, itemStack4);
-                    itemStack.shrink(1);
-                    return true;
-                }
+        } else if (player.getAbilities().instabuild && itemStack2.isEmpty() && !itemStack.isEmpty()) {
+            this.setItemSlot(equipmentSlot, itemStack.copyWithCount(1));
+            return true;
+        } else if (!itemStack.isEmpty() && itemStack.getCount() > 1) {
+            if (!itemStack2.isEmpty()) {
+                return false;
             } else {
-                this.setItemSlot(equipmentSlot, itemStack);
-                player.setItemInHand(interactionHand, itemStack2);
+                this.setItemSlot(equipmentSlot, itemStack.split(1));
                 return true;
             }
+        } else {
+            this.setItemSlot(equipmentSlot, itemStack);
+            player.setItemInHand(interactionHand, itemStack2);
+            return true;
         }
     }
 

@@ -17,14 +17,14 @@ public class GameConfig {
     public final DisplayData display;
     public final FolderData location;
     public final GameData game;
-    public final ServerData server;
+    public final QuickPlayData quickPlay;
 
-    public GameConfig(UserData userData, DisplayData displayData, FolderData folderData, GameData gameData, ServerData serverData) {
+    public GameConfig(UserData userData, DisplayData displayData, FolderData folderData, GameData gameData, QuickPlayData quickPlayData) {
         this.user = userData;
         this.display = displayData;
         this.location = folderData;
         this.game = gameData;
-        this.server = serverData;
+        this.quickPlay = quickPlayData;
     }
 
     @Environment(EnvType.CLIENT)
@@ -80,14 +80,36 @@ public class GameConfig {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class ServerData {
-        @Nullable
-        public final String hostname;
-        public final int port;
+    public static record QuickPlayData(@Nullable String path, @Nullable String singleplayer, @Nullable String multiplayer, @Nullable String realms) {
+        public QuickPlayData(@Nullable String string, @Nullable String string2, @Nullable String string3, @Nullable String string4) {
+            this.path = string;
+            this.singleplayer = string2;
+            this.multiplayer = string3;
+            this.realms = string4;
+        }
 
-        public ServerData(@Nullable String string, int i) {
-            this.hostname = string;
-            this.port = i;
+        public boolean isEnabled() {
+            return this.singleplayer != null || this.multiplayer != null || this.realms != null;
+        }
+
+        @Nullable
+        public String path() {
+            return this.path;
+        }
+
+        @Nullable
+        public String singleplayer() {
+            return this.singleplayer;
+        }
+
+        @Nullable
+        public String multiplayer() {
+            return this.multiplayer;
+        }
+
+        @Nullable
+        public String realms() {
+            return this.realms;
         }
     }
 }

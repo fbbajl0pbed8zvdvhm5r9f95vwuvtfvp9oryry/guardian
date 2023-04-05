@@ -8,17 +8,18 @@ import java.nio.file.Path;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Function;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.storage.loot.LootDataId;
+import net.minecraft.world.level.storage.loot.LootDataResolver;
+import net.minecraft.world.level.storage.loot.LootDataType;
 import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.LootTables;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -37,7 +38,7 @@ public class LootTableProvider implements DataProvider {
     }
 
     public CompletableFuture<?> run(CachedOutput cachedOutput) {
-        Map<ResourceLocation, LootTable> map = Maps.newHashMap();
+        final Map<ResourceLocation, LootTable> map = Maps.newHashMap();
         this.subProviders.forEach((subProviderEntry) -> {
             ((LootTableSubProvider)subProviderEntry.provider().get()).generate((resourceLocation, builder) -> {
                 if (map.put(resourceLocation, builder.setParamSet(subProviderEntry.paramSet).build()) != null) {
@@ -45,12 +46,12 @@ public class LootTableProvider implements DataProvider {
                 }
             });
         });
-        LootContextParamSet var10002 = LootContextParamSets.ALL_PARAMS;
-        Function var10003 = (resourceLocationx) -> {
-            return null;
-        };
-        Objects.requireNonNull(map);
-        ValidationContext validationContext = new ValidationContext(var10002, var10003, map::get);
+        ValidationContext validationContext = new ValidationContext(LootContextParamSets.ALL_PARAMS, new LootDataResolver() {
+            @Nullable
+            public <T> T getElement(LootDataId<T> lootDataId) {
+                return lootDataId.type() == LootDataType.TABLE ? map.get(lootDataId.location()) : null;
+            }
+        });
         Set<ResourceLocation> set = Sets.difference(this.requiredTables, map.keySet());
         Iterator var5 = set.iterator();
 
@@ -60,7 +61,7 @@ public class LootTableProvider implements DataProvider {
         }
 
         map.forEach((resourceLocationx, lootTable) -> {
-            LootTables.validate(validationContext, resourceLocationx, lootTable);
+            lootTable.validate(validationContext.setParams(lootTable.getParamSet()).enterElement("{" + resourceLocationx + "}", new LootDataId(LootDataType.TABLE, resourceLocationx)));
         });
         Multimap<String, String> multimap = validationContext.getProblems();
         if (!multimap.isEmpty()) {
@@ -73,7 +74,7 @@ public class LootTableProvider implements DataProvider {
                 ResourceLocation resourceLocation = (ResourceLocation)entry.getKey();
                 LootTable lootTable = (LootTable)entry.getValue();
                 Path path = this.pathProvider.json(resourceLocation);
-                return DataProvider.saveStable(cachedOutput, LootTables.serialize(lootTable), path);
+                return DataProvider.saveStable(cachedOutput, LootDataType.TABLE.parser().toJsonTree(lootTable), path);
             }).toArray((i) -> {
                 return new CompletableFuture[i];
             }));

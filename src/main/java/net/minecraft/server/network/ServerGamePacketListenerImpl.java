@@ -21,7 +21,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicReference;
@@ -1653,16 +1652,13 @@ public class ServerGamePacketListenerImpl implements ServerPlayerConnection, Tic
         ServerLevel serverLevel = this.player.getLevel();
         BlockPos blockPos = serverboundSignUpdatePacket.getPos();
         if (serverLevel.hasChunkAt(blockPos)) {
-            BlockState blockState = serverLevel.getBlockState(blockPos);
             BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos);
             if (!(blockEntity instanceof SignBlockEntity)) {
                 return;
             }
 
-            SignBlockEntity signBlockEntity2 = (SignBlockEntity)blockEntity;
-            signBlockEntity2.updateSignText(this.player, serverboundSignUpdatePacket.isFrontText(), list);
-            signBlockEntity2.setAllowedPlayerEditor((UUID)null);
-            serverLevel.sendBlockUpdated(blockPos, blockState, blockState, 3);
+            SignBlockEntity signBlockEntity = (SignBlockEntity)blockEntity;
+            signBlockEntity.updateSignText(this.player, serverboundSignUpdatePacket.isFrontText(), list);
         }
 
     }

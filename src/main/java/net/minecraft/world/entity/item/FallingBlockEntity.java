@@ -221,10 +221,11 @@ public class FallingBlockEntity extends Entity {
             if (i < 0) {
                 return false;
             } else {
+                Block var8 = this.blockState.getBlock();
                 Predicate predicate2;
                 DamageSource damageSource3;
-                if (this.blockState.getBlock() instanceof Fallable) {
-                    Fallable fallable = (Fallable)this.blockState.getBlock();
+                if (var8 instanceof Fallable) {
+                    Fallable fallable = (Fallable)var8;
                     predicate2 = fallable.getHurtsEntitySelector();
                     damageSource3 = fallable.getFallDamageSource(this);
                 } else {
@@ -262,6 +263,7 @@ public class FallingBlockEntity extends Entity {
             compoundTag.put("TileEntityData", this.blockData);
         }
 
+        compoundTag.putBoolean("CancelDrop", this.cancelDrop);
     }
 
     protected void readAdditionalSaveData(CompoundTag compoundTag) {
@@ -283,6 +285,7 @@ public class FallingBlockEntity extends Entity {
             this.blockData = compoundTag.getCompound("TileEntityData");
         }
 
+        this.cancelDrop = compoundTag.getBoolean("CancelDrop");
         if (this.blockState.isAir()) {
             this.blockState = Blocks.SAND.defaultBlockState();
         }

@@ -341,37 +341,41 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
 
                 return true;
             } else if (this.searchBox.mouseClicked(d, e, i)) {
-                return true;
-            } else if (this.filterButton.mouseClicked(d, e, i)) {
-                boolean bl = this.toggleFiltering();
-                this.filterButton.setStateTriggered(bl);
-                this.updateFilterButtonTooltip();
-                this.sendUpdateSettings();
-                this.updateCollections(false);
+                this.searchBox.setFocused(true);
                 return true;
             } else {
-                Iterator var6 = this.tabButtons.iterator();
+                this.searchBox.setFocused(false);
+                if (this.filterButton.mouseClicked(d, e, i)) {
+                    boolean bl = this.toggleFiltering();
+                    this.filterButton.setStateTriggered(bl);
+                    this.updateFilterButtonTooltip();
+                    this.sendUpdateSettings();
+                    this.updateCollections(false);
+                    return true;
+                } else {
+                    Iterator var6 = this.tabButtons.iterator();
 
-                RecipeBookTabButton recipeBookTabButton;
-                do {
-                    if (!var6.hasNext()) {
-                        return false;
+                    RecipeBookTabButton recipeBookTabButton;
+                    do {
+                        if (!var6.hasNext()) {
+                            return false;
+                        }
+
+                        recipeBookTabButton = (RecipeBookTabButton)var6.next();
+                    } while(!recipeBookTabButton.mouseClicked(d, e, i));
+
+                    if (this.selectedTab != recipeBookTabButton) {
+                        if (this.selectedTab != null) {
+                            this.selectedTab.setStateTriggered(false);
+                        }
+
+                        this.selectedTab = recipeBookTabButton;
+                        this.selectedTab.setStateTriggered(true);
+                        this.updateCollections(true);
                     }
 
-                    recipeBookTabButton = (RecipeBookTabButton)var6.next();
-                } while(!recipeBookTabButton.mouseClicked(d, e, i));
-
-                if (this.selectedTab != recipeBookTabButton) {
-                    if (this.selectedTab != null) {
-                        this.selectedTab.setStateTriggered(false);
-                    }
-
-                    this.selectedTab = recipeBookTabButton;
-                    this.selectedTab.setStateTriggered(true);
-                    this.updateCollections(true);
+                    return true;
                 }
-
-                return true;
             }
         } else {
             return false;

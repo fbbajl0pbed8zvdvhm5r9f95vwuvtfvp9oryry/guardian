@@ -1226,9 +1226,8 @@ public abstract class Mob extends LivingEntity implements Targeting {
                         EquipmentSlot equipmentSlot = var4[var6];
                         ItemStack itemStack = this.getItemBySlot(equipmentSlot);
                         if (!itemStack.isEmpty()) {
-                            mob.setItemSlot(equipmentSlot, itemStack.copy());
+                            mob.setItemSlot(equipmentSlot, itemStack.copyAndClear());
                             mob.setDropChance(equipmentSlot, this.getEquipmentDropChance(equipmentSlot));
-                            itemStack.setCount(0);
                         }
                     }
                 }
@@ -1472,7 +1471,10 @@ public abstract class Mob extends LivingEntity implements Targeting {
         super.removeAfterChangingDimensions();
         this.dropLeash(true, false);
         this.getAllSlots().forEach((itemStack) -> {
-            itemStack.setCount(0);
+            if (!itemStack.isEmpty()) {
+                itemStack.setCount(0);
+            }
+
         });
     }
 

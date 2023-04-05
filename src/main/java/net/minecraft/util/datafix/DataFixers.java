@@ -162,6 +162,7 @@ import net.minecraft.util.datafix.fixes.RenamedCoralFix;
 import net.minecraft.util.datafix.fixes.ReorganizePoi;
 import net.minecraft.util.datafix.fixes.SavedDataFeaturePoolElementFix;
 import net.minecraft.util.datafix.fixes.SavedDataUUIDFix;
+import net.minecraft.util.datafix.fixes.SculkSensorRemoveCooldownPhaseFix;
 import net.minecraft.util.datafix.fixes.SpawnerDataFix;
 import net.minecraft.util.datafix.fixes.StatsCounterFix;
 import net.minecraft.util.datafix.fixes.StatsRenameFix;
@@ -735,9 +736,9 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new CriteriaRenameFix(schema166, "Migrate cat variant advancement for british shorthair", "minecraft:husbandry/complete_catalogue", (string) -> {
             return (String)map.getOrDefault(string, string);
         }));
-        Set var190 = Set.of("minecraft:unemployed", "minecraft:nitwit");
-        Objects.requireNonNull(var190);
-        dataFixerBuilder.addFixer(new PoiTypeRemoveFix(schema166, "Remove unpopulated villager PoI types", var190::contains));
+        Set var191 = Set.of("minecraft:unemployed", "minecraft:nitwit");
+        Objects.requireNonNull(var191);
+        dataFixerBuilder.addFixer(new PoiTypeRemoveFix(schema166, "Remove unpopulated villager PoI types", var191::contains));
         Schema schema167 = dataFixerBuilder.addSchema(3108, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new BlendingDataRemoveFromNetherEndFix(schema167));
         Schema schema168 = dataFixerBuilder.addSchema(3201, SAME_NAMESPACED);
@@ -777,6 +778,8 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new FeatureFlagRemoveFix(schema182, "Remove 1.20 feature toggle", Set.of("minecraft:update_1_20")));
         Schema schema183 = dataFixerBuilder.addSchema(3441, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new BlendingDataFix(schema183));
+        Schema schema184 = dataFixerBuilder.addSchema(3444, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new SculkSensorRemoveCooldownPhaseFix(schema184, false));
     }
 
     private static UnaryOperator<String> createRenamer(Map<String, String> map) {

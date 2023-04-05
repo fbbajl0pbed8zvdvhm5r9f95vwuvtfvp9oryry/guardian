@@ -701,11 +701,11 @@ public class MineshaftPieces {
                 int t;
                 for(s = i; s <= l; ++s) {
                     for(t = k; t <= n; ++t) {
-                        if (levelAccessor.getBlockState(mutableBlockPos.set(s, j, t)).getMaterial().isLiquid()) {
+                        if (levelAccessor.getBlockState(mutableBlockPos.set(s, j, t)).liquid()) {
                             return true;
                         }
 
-                        if (levelAccessor.getBlockState(mutableBlockPos.set(s, m, t)).getMaterial().isLiquid()) {
+                        if (levelAccessor.getBlockState(mutableBlockPos.set(s, m, t)).liquid()) {
                             return true;
                         }
                     }
@@ -713,11 +713,11 @@ public class MineshaftPieces {
 
                 for(s = i; s <= l; ++s) {
                     for(t = j; t <= m; ++t) {
-                        if (levelAccessor.getBlockState(mutableBlockPos.set(s, t, k)).getMaterial().isLiquid()) {
+                        if (levelAccessor.getBlockState(mutableBlockPos.set(s, t, k)).liquid()) {
                             return true;
                         }
 
-                        if (levelAccessor.getBlockState(mutableBlockPos.set(s, t, n)).getMaterial().isLiquid()) {
+                        if (levelAccessor.getBlockState(mutableBlockPos.set(s, t, n)).liquid()) {
                             return true;
                         }
                     }
@@ -725,11 +725,11 @@ public class MineshaftPieces {
 
                 for(s = k; s <= n; ++s) {
                     for(t = j; t <= m; ++t) {
-                        if (levelAccessor.getBlockState(mutableBlockPos.set(i, t, s)).getMaterial().isLiquid()) {
+                        if (levelAccessor.getBlockState(mutableBlockPos.set(i, t, s)).liquid()) {
                             return true;
                         }
 
-                        if (levelAccessor.getBlockState(mutableBlockPos.set(l, t, s)).getMaterial().isLiquid()) {
+                        if (levelAccessor.getBlockState(mutableBlockPos.set(l, t, s)).liquid()) {
                             return true;
                         }
                     }

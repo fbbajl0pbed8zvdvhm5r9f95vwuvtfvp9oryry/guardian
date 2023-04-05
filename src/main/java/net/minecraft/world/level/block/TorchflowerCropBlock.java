@@ -20,6 +20,7 @@ public class TorchflowerCropBlock extends CropBlock {
     public static final IntegerProperty AGE;
     private static final float AABB_OFFSET = 3.0F;
     private static final VoxelShape[] SHAPE_BY_AGE;
+    private static final int BONEMEAL_INCREASE = 1;
 
     public TorchflowerCropBlock(BlockBehaviour.Properties properties) {
         super(properties);
@@ -57,12 +58,12 @@ public class TorchflowerCropBlock extends CropBlock {
     }
 
     protected int getBonemealAgeIncrease(Level level) {
-        return super.getBonemealAgeIncrease(level) / 3;
+        return 1;
     }
 
     static {
         AGE = BlockStateProperties.AGE_1;
-        SHAPE_BY_AGE = new VoxelShape[]{Block.box(5.0, 0.0, 5.0, 11.0, 10.0, 11.0), Block.box(5.0, 0.0, 5.0, 11.0, 10.0, 11.0)};
+        SHAPE_BY_AGE = new VoxelShape[]{Block.box(5.0, 0.0, 5.0, 11.0, 6.0, 11.0), Block.box(5.0, 0.0, 5.0, 11.0, 10.0, 11.0)};
     }
 }
 

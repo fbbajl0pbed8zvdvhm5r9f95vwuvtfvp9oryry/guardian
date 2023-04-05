@@ -70,8 +70,9 @@ public class LakeFeature extends Feature<Configuration> {
                     for(z = 0; z < 8; ++z) {
                         db = !bls[(s * 16 + y) * 8 + z] && (s < 15 && bls[((s + 1) * 16 + y) * 8 + z] || s > 0 && bls[((s - 1) * 16 + y) * 8 + z] || y < 15 && bls[(s * 16 + y + 1) * 8 + z] || y > 0 && bls[(s * 16 + (y - 1)) * 8 + z] || z < 7 && bls[(s * 16 + y) * 8 + z + 1] || z > 0 && bls[(s * 16 + y) * 8 + (z - 1)]);
                         if (db) {
-                            Material material = worldGenLevel.getBlockState(blockPos.offset(s, z, y)).getMaterial();
-                            if (z >= 4 && material.isLiquid()) {
+                            BlockState blockState2 = worldGenLevel.getBlockState(blockPos.offset(s, z, y));
+                            Material material = blockState2.getMaterial();
+                            if (z >= 4 && blockState2.liquid()) {
                                 return false;
                             }
 
@@ -102,17 +103,17 @@ public class LakeFeature extends Feature<Configuration> {
                 }
             }
 
-            BlockState blockState2 = configuration.barrier().getState(randomSource, blockPos);
-            if (!blockState2.isAir()) {
+            BlockState blockState3 = configuration.barrier().getState(randomSource, blockPos);
+            if (!blockState3.isAir()) {
                 for(y = 0; y < 16; ++y) {
                     for(z = 0; z < 16; ++z) {
                         for(int ab = 0; ab < 8; ++ab) {
                             bl3 = !bls[(y * 16 + z) * 8 + ab] && (y < 15 && bls[((y + 1) * 16 + z) * 8 + ab] || y > 0 && bls[((y - 1) * 16 + z) * 8 + ab] || z < 15 && bls[(y * 16 + z + 1) * 8 + ab] || z > 0 && bls[(y * 16 + (z - 1)) * 8 + ab] || ab < 7 && bls[(y * 16 + z) * 8 + ab + 1] || ab > 0 && bls[(y * 16 + z) * 8 + (ab - 1)]);
                             if (bl3 && (ab < 4 || randomSource.nextInt(2) != 0)) {
-                                BlockState blockState3 = worldGenLevel.getBlockState(blockPos.offset(y, ab, z));
-                                if (blockState3.getMaterial().isSolid() && !blockState3.is(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE)) {
+                                BlockState blockState4 = worldGenLevel.getBlockState(blockPos.offset(y, ab, z));
+                                if (blockState4.getMaterial().isSolid() && !blockState4.is(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE)) {
                                     BlockPos blockPos3 = blockPos.offset(y, ab, z);
-                                    worldGenLevel.setBlock(blockPos3, blockState2, 2);
+                                    worldGenLevel.setBlock(blockPos3, blockState3, 2);
                                     this.markAboveForPostProcessing(worldGenLevel, blockPos3);
                                 }
                             }

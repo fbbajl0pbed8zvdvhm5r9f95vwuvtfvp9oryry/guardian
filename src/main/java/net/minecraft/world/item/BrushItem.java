@@ -80,15 +80,16 @@ public class BrushItem extends Item {
                             soundEvent2 = SoundEvents.BRUSH_GENERIC;
                         }
 
-                        level.playSound(player2, blockPos, soundEvent2, SoundSource.PLAYERS);
+                        level.playSound(player2, blockPos, soundEvent2, SoundSource.BLOCKS);
                         if (!level.isClientSide()) {
-                            BlockEntity var16 = level.getBlockEntity(blockPos);
-                            if (var16 instanceof BrushableBlockEntity) {
-                                BrushableBlockEntity brushableBlockEntity = (BrushableBlockEntity)var16;
+                            BlockEntity var17 = level.getBlockEntity(blockPos);
+                            if (var17 instanceof BrushableBlockEntity) {
+                                BrushableBlockEntity brushableBlockEntity = (BrushableBlockEntity)var17;
                                 boolean bl2 = brushableBlockEntity.brush(level.getGameTime(), player2, blockHitResult2.getDirection());
                                 if (bl2) {
+                                    EquipmentSlot equipmentSlot = itemStack.equals(player2.getItemBySlot(EquipmentSlot.OFFHAND)) ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
                                     itemStack.hurtAndBreak(1, livingEntity, (livingEntityx) -> {
-                                        livingEntityx.broadcastBreakEvent(EquipmentSlot.MAINHAND);
+                                        livingEntityx.broadcastBreakEvent(equipmentSlot);
                                     });
                                 }
                             }

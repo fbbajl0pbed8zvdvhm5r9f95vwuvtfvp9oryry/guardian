@@ -27,7 +27,6 @@ import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -51,6 +50,10 @@ public class DoorBlock extends Block {
         super(properties.sound(blockSetType.soundType()));
         this.type = blockSetType;
         this.registerDefaultState((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(OPEN, false)).setValue(HINGE, DoorHingeSide.LEFT)).setValue(POWERED, false)).setValue(HALF, DoubleBlockHalf.LOWER));
+    }
+
+    public BlockSetType type() {
+        return this.type;
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
@@ -151,7 +154,7 @@ public class DoorBlock extends Block {
     }
 
     public InteractionResult use(BlockState blockState, Level level, BlockPos blockPos, Player player, InteractionHand interactionHand, BlockHitResult blockHitResult) {
-        if (this.material == Material.METAL) {
+        if (!this.type.canOpenByHand()) {
             return InteractionResult.PASS;
         } else {
             blockState = (BlockState)blockState.cycle(OPEN);
@@ -218,7 +221,17 @@ public class DoorBlock extends Block {
     }
 
     public static boolean isWoodenDoor(BlockState blockState) {
-        return blockState.getBlock() instanceof DoorBlock && blockState.getMaterial() == Material.WOOD;
+        Block var2 = blockState.getBlock();
+        boolean var10000;
+        if (var2 instanceof DoorBlock doorBlock) {
+            if (doorBlock.type().canOpenByHand()) {
+                var10000 = true;
+                return var10000;
+            }
+        }
+
+        var10000 = false;
+        return var10000;
     }
 
     static {

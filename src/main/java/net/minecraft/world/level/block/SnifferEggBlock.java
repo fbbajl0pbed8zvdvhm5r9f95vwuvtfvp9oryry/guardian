@@ -20,13 +20,14 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class SnifferEggBlock extends Block {
-    public static final int MAX_AGE = 2;
-    public static final IntegerProperty AGE;
+    public static final int MAX_HATCH_LEVEL = 2;
+    public static final IntegerProperty HATCH;
     private static final int REGULAR_HATCH_TIME_TICKS = 24000;
     private static final int BOOSTED_HATCH_TIME_TICKS = 12000;
     private static final int RANDOM_HATCH_OFFSET_TICKS = 300;
@@ -34,23 +35,23 @@ public class SnifferEggBlock extends Block {
 
     public SnifferEggBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(AGE, 0));
+        this.registerDefaultState((BlockState)((BlockState)this.stateDefinition.any()).setValue(HATCH, 0));
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(AGE);
+        builder.add(HATCH);
     }
 
     public VoxelShape getShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
         return SHAPE;
     }
 
-    public int getAge(BlockState blockState) {
-        return (Integer)blockState.getValue(AGE);
+    public int getHatchLevel(BlockState blockState) {
+        return (Integer)blockState.getValue(HATCH);
     }
 
     private boolean isReadyToHatch(BlockState blockState) {
-        return this.getAge(blockState) == 2;
+        return this.getHatchLevel(blockState) == 2;
     }
 
     public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
@@ -60,7 +61,7 @@ public class SnifferEggBlock extends Block {
     public void tick(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
         if (!this.isReadyToHatch(blockState)) {
             serverLevel.playSound((Player)null, blockPos, SoundEvents.SNIFFER_EGG_CRACK, SoundSource.BLOCKS, 0.7F, 0.9F + randomSource.nextFloat() * 0.2F);
-            serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(AGE, this.getAge(blockState) + 1), 2);
+            serverLevel.setBlock(blockPos, (BlockState)blockState.setValue(HATCH, this.getHatchLevel(blockState) + 1), 2);
         } else {
             serverLevel.playSound((Player)null, blockPos, SoundEvents.SNIFFER_EGG_HATCH, SoundSource.BLOCKS, 0.7F, 0.9F + randomSource.nextFloat() * 0.2F);
             serverLevel.destroyBlock(blockPos, false);
@@ -87,12 +88,16 @@ public class SnifferEggBlock extends Block {
         level.scheduleTick(blockPos, this, j + level.random.nextInt(300));
     }
 
+    public boolean isPathfindable(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, PathComputationType pathComputationType) {
+        return false;
+    }
+
     public static boolean hatchBoost(BlockGetter blockGetter, BlockPos blockPos) {
         return blockGetter.getBlockState(blockPos.below()).is(BlockTags.SNIFFER_EGG_HATCH_BOOST);
     }
 
     static {
-        AGE = BlockStateProperties.AGE_2;
+        HATCH = BlockStateProperties.HATCH;
         SHAPE = Block.box(1.0, 0.0, 2.0, 15.0, 16.0, 14.0);
     }
 }

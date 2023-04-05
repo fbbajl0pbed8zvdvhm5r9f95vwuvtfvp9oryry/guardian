@@ -120,7 +120,7 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<GlobalPos> LIKED_NOTEBLOCK_POSITION;
     public static final MemoryModuleType<Integer> LIKED_NOTEBLOCK_COOLDOWN_TICKS;
     public static final MemoryModuleType<Integer> ITEM_PICKUP_COOLDOWN_TICKS;
-    public static final MemoryModuleType<List<BlockPos>> SNIFFER_EXPLORED_POSITIONS;
+    public static final MemoryModuleType<List<GlobalPos>> SNIFFER_EXPLORED_POSITIONS;
     public static final MemoryModuleType<BlockPos> SNIFFER_SNIFFING_TARGET;
     public static final MemoryModuleType<Boolean> SNIFFER_DIGGING;
     public static final MemoryModuleType<Boolean> SNIFFER_HAPPY;
@@ -240,7 +240,7 @@ public class MemoryModuleType<U> {
         LIKED_NOTEBLOCK_POSITION = register("liked_noteblock", GlobalPos.CODEC);
         LIKED_NOTEBLOCK_COOLDOWN_TICKS = register("liked_noteblock_cooldown_ticks", Codec.INT);
         ITEM_PICKUP_COOLDOWN_TICKS = register("item_pickup_cooldown_ticks", Codec.INT);
-        SNIFFER_EXPLORED_POSITIONS = register("sniffer_explored_positions", Codec.list(BlockPos.CODEC));
+        SNIFFER_EXPLORED_POSITIONS = register("sniffer_explored_positions", Codec.list(GlobalPos.CODEC));
         SNIFFER_SNIFFING_TARGET = register("sniffer_sniffing_target");
         SNIFFER_DIGGING = register("sniffer_digging");
         SNIFFER_HAPPY = register("sniffer_happy");

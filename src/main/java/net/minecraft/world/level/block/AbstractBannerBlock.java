@@ -21,7 +21,7 @@ public abstract class AbstractBannerBlock extends BaseEntityBlock {
         this.color = dyeColor;
     }
 
-    public boolean isPossibleToRespawnInThis() {
+    public boolean isPossibleToRespawnInThis(BlockState blockState) {
         return true;
     }
 

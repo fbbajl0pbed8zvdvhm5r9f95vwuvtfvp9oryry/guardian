@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class HangingSignBlockEntity extends SignBlockEntity {
-    private static final int MAX_TEXT_LINE_WIDTH = 50;
+    private static final int MAX_TEXT_LINE_WIDTH = 60;
     private static final int TEXT_LINE_HEIGHT = 9;
 
     public HangingSignBlockEntity(BlockPos blockPos, BlockState blockState) {
@@ -16,7 +16,7 @@ public class HangingSignBlockEntity extends SignBlockEntity {
     }
 
     public int getMaxTextLineWidth() {
-        return 50;
+        return 60;
     }
 }
 

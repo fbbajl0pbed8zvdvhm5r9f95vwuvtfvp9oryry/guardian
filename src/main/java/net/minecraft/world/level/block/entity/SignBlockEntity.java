@@ -19,7 +19,6 @@ import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.FilteredText;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -150,7 +149,7 @@ public class SignBlockEntity extends BlockEntity {
         Level var3 = this.level;
         if (var3 instanceof ServerLevel serverLevel) {
             try {
-                return ComponentUtils.updateForEntity(createCommandSourceStack((ServerPlayer)null, serverLevel, this.worldPosition), (Component)component, (Entity)null, 0);
+                return ComponentUtils.updateForEntity(createCommandSourceStack((Player)null, serverLevel, this.worldPosition), (Component)component, (Entity)null, 0);
             } catch (CommandSyntaxException var4) {
             }
         }
@@ -159,10 +158,12 @@ public class SignBlockEntity extends BlockEntity {
     }
 
     public void updateSignText(Player player, boolean bl, List<FilteredText> list) {
-        if (!this.isWaxed() && player.getUUID().equals(this.getPlayerWhoMayEdit())) {
+        if (!this.isWaxed() && player.getUUID().equals(this.getPlayerWhoMayEdit()) && this.level != null) {
             this.updateText((signText) -> {
                 return this.setMessages(player, list, signText);
             }, bl);
+            this.setAllowedPlayerEditor((UUID)null);
+            this.level.sendBlockUpdated(this.getBlockPos(), this.getBlockState(), this.getBlockState(), 3);
         } else {
             LOGGER.warn((String)"Player {} just tried to change non-editable sign", (Object)player.getName().getString());
         }
@@ -215,9 +216,9 @@ public class SignBlockEntity extends BlockEntity {
         return this.isWaxed() && this.getText(bl).hasAnyClickCommands(player);
     }
 
-    public boolean executeClickCommandsIfPresent(ServerPlayer serverPlayer, ServerLevel serverLevel, BlockPos blockPos, boolean bl) {
+    public boolean executeClickCommandsIfPresent(Player player, Level level, BlockPos blockPos, boolean bl) {
         boolean bl2 = false;
-        Component[] var6 = this.getText(bl).getMessages(serverPlayer.isTextFilteringEnabled());
+        Component[] var6 = this.getText(bl).getMessages(player.isTextFilteringEnabled());
         int var7 = var6.length;
 
         for(int var8 = 0; var8 < var7; ++var8) {
@@ -225,7 +226,7 @@ public class SignBlockEntity extends BlockEntity {
             Style style = component.getStyle();
             ClickEvent clickEvent = style.getClickEvent();
             if (clickEvent != null && clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
-                serverPlayer.getServer().getCommands().performPrefixedCommand(createCommandSourceStack(serverPlayer, serverLevel, blockPos), clickEvent.getValue());
+                player.getServer().getCommands().performPrefixedCommand(createCommandSourceStack(player, level, blockPos), clickEvent.getValue());
                 bl2 = true;
             }
         }
@@ -233,10 +234,10 @@ public class SignBlockEntity extends BlockEntity {
         return bl2;
     }
 
-    private static CommandSourceStack createCommandSourceStack(@Nullable ServerPlayer serverPlayer, ServerLevel serverLevel, BlockPos blockPos) {
-        String string = serverPlayer == null ? "Sign" : serverPlayer.getName().getString();
-        Component component = serverPlayer == null ? Component.literal("Sign") : serverPlayer.getDisplayName();
-        return new CommandSourceStack(CommandSource.NULL, Vec3.atCenterOf(blockPos), Vec2.ZERO, serverLevel, 2, string, (Component)component, serverLevel.getServer(), serverPlayer);
+    private static CommandSourceStack createCommandSourceStack(@Nullable Player player, Level level, BlockPos blockPos) {
+        String string = player == null ? "Sign" : player.getName().getString();
+        Component component = player == null ? Component.literal("Sign") : player.getDisplayName();
+        return new CommandSourceStack(CommandSource.NULL, Vec3.atCenterOf(blockPos), Vec2.ZERO, (ServerLevel)level, 2, string, (Component)component, level.getServer(), player);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {

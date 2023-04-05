@@ -446,6 +446,7 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
         }
 
         this.telemetryManager.onPlayerInfoReceived(clientboundLoginPacket.gameType(), clientboundLoginPacket.hardcore());
+        this.minecraft.quickPlayLog().log(this.minecraft);
     }
 
     public void handleAddEntity(ClientboundAddEntityPacket clientboundAddEntityPacket) {
@@ -817,7 +818,10 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
             if (entity instanceof ItemEntity) {
                 ItemEntity itemEntity = (ItemEntity)entity;
                 ItemStack itemStack = itemEntity.getItem();
-                itemStack.shrink(clientboundTakeItemEntityPacket.getAmount());
+                if (!itemStack.isEmpty()) {
+                    itemStack.shrink(clientboundTakeItemEntityPacket.getAmount());
+                }
+
                 if (itemStack.isEmpty()) {
                     this.level.removeEntity(clientboundTakeItemEntityPacket.getItemId(), Entity.RemovalReason.DISCARDED);
                 }

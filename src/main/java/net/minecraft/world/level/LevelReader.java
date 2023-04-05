@@ -95,7 +95,7 @@ public interface LevelReader extends BlockAndTintGetter, CollisionGetter, Signal
             } else {
                 for(blockPos2 = blockPos2.below(); blockPos2.getY() > blockPos.getY(); blockPos2 = blockPos2.below()) {
                     BlockState blockState = this.getBlockState(blockPos2);
-                    if (blockState.getLightBlock(this, blockPos2) > 0 && !blockState.getMaterial().isLiquid()) {
+                    if (blockState.getLightBlock(this, blockPos2) > 0 && !blockState.liquid()) {
                         return false;
                     }
                 }

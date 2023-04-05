@@ -58,6 +58,10 @@ public class CalibratedSculkSensorBlock extends SculkSensorBlock {
         return blockState.rotate(mirror.getRotation((Direction)blockState.getValue(FACING)));
     }
 
+    public int getActiveTicks() {
+        return 20;
+    }
+
     static {
         FACING = BlockStateProperties.HORIZONTAL_FACING;
     }

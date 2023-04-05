@@ -25,6 +25,10 @@ public class CalibratedSculkSensorBlockEntity extends SculkSensorBlockEntity {
             super(sculkSensorBlockEntity);
         }
 
+        public int getListenerRadius() {
+            return 16;
+        }
+
         public boolean shouldListen(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, @Nullable GameEvent.Context context) {
             BlockPos blockPos2 = this.sculkSensor.getBlockPos();
             int i = this.getBackSignal(serverLevel, blockPos2, this.sculkSensor.getBlockState());
@@ -33,7 +37,7 @@ public class CalibratedSculkSensorBlockEntity extends SculkSensorBlockEntity {
 
         private int getBackSignal(Level level, BlockPos blockPos, BlockState blockState) {
             Direction direction = ((Direction)blockState.getValue(CalibratedSculkSensorBlock.FACING)).getOpposite();
-            return level.getControlInputSignal(blockPos.relative(direction), direction, false);
+            return level.getSignal(blockPos.relative(direction), direction);
         }
     }
 }

@@ -5,37 +5,31 @@ import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Multimap;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSet;
-import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
 public class ValidationContext {
     private final Multimap<String, String> problems;
     private final Supplier<String> context;
     private final LootContextParamSet params;
-    private final Function<ResourceLocation, LootItemCondition> conditionResolver;
-    private final Set<ResourceLocation> visitedConditions;
-    private final Function<ResourceLocation, LootTable> tableResolver;
-    private final Set<ResourceLocation> visitedTables;
+    private final LootDataResolver resolver;
+    private final Set<LootDataId<?>> visitedElements;
+    @Nullable
     private String contextCache;
 
-    public ValidationContext(LootContextParamSet lootContextParamSet, Function<ResourceLocation, LootItemCondition> function, Function<ResourceLocation, LootTable> function2) {
+    public ValidationContext(LootContextParamSet lootContextParamSet, LootDataResolver lootDataResolver) {
         this(HashMultimap.create(), () -> {
             return "";
-        }, lootContextParamSet, function, ImmutableSet.of(), function2, ImmutableSet.of());
+        }, lootContextParamSet, lootDataResolver, ImmutableSet.of());
     }
 
-    public ValidationContext(Multimap<String, String> multimap, Supplier<String> supplier, LootContextParamSet lootContextParamSet, Function<ResourceLocation, LootItemCondition> function, Set<ResourceLocation> set, Function<ResourceLocation, LootTable> function2, Set<ResourceLocation> set2) {
+    public ValidationContext(Multimap<String, String> multimap, Supplier<String> supplier, LootContextParamSet lootContextParamSet, LootDataResolver lootDataResolver, Set<LootDataId<?>> set) {
         this.problems = multimap;
         this.context = supplier;
         this.params = lootContextParamSet;
-        this.conditionResolver = function;
-        this.visitedConditions = set;
-        this.tableResolver = function2;
-        this.visitedTables = set2;
+        this.resolver = lootDataResolver;
+        this.visitedElements = set;
     }
 
     private String getContext() {
@@ -54,31 +48,19 @@ public class ValidationContext {
         return new ValidationContext(this.problems, () -> {
             String var10000 = this.getContext();
             return var10000 + string;
-        }, this.params, this.conditionResolver, this.visitedConditions, this.tableResolver, this.visitedTables);
+        }, this.params, this.resolver, this.visitedElements);
     }
 
-    public ValidationContext enterTable(String string, ResourceLocation resourceLocation) {
-        ImmutableSet<ResourceLocation> immutableSet = ImmutableSet.builder().addAll((Iterable)this.visitedTables).add((Object)resourceLocation).build();
+    public ValidationContext enterElement(String string, LootDataId<?> lootDataId) {
+        ImmutableSet<LootDataId<?>> immutableSet = ImmutableSet.builder().addAll((Iterable)this.visitedElements).add((Object)lootDataId).build();
         return new ValidationContext(this.problems, () -> {
             String var10000 = this.getContext();
             return var10000 + string;
-        }, this.params, this.conditionResolver, this.visitedConditions, this.tableResolver, immutableSet);
+        }, this.params, this.resolver, immutableSet);
     }
 
-    public ValidationContext enterCondition(String string, ResourceLocation resourceLocation) {
-        ImmutableSet<ResourceLocation> immutableSet = ImmutableSet.builder().addAll((Iterable)this.visitedConditions).add((Object)resourceLocation).build();
-        return new ValidationContext(this.problems, () -> {
-            String var10000 = this.getContext();
-            return var10000 + string;
-        }, this.params, this.conditionResolver, immutableSet, this.tableResolver, this.visitedTables);
-    }
-
-    public boolean hasVisitedTable(ResourceLocation resourceLocation) {
-        return this.visitedTables.contains(resourceLocation);
-    }
-
-    public boolean hasVisitedCondition(ResourceLocation resourceLocation) {
-        return this.visitedConditions.contains(resourceLocation);
+    public boolean hasVisitedElement(LootDataId<?> lootDataId) {
+        return this.visitedElements.contains(lootDataId);
     }
 
     public Multimap<String, String> getProblems() {
@@ -89,18 +71,12 @@ public class ValidationContext {
         this.params.validateUser(this, lootContextUser);
     }
 
-    @Nullable
-    public LootTable resolveLootTable(ResourceLocation resourceLocation) {
-        return (LootTable)this.tableResolver.apply(resourceLocation);
-    }
-
-    @Nullable
-    public LootItemCondition resolveCondition(ResourceLocation resourceLocation) {
-        return (LootItemCondition)this.conditionResolver.apply(resourceLocation);
+    public LootDataResolver resolver() {
+        return this.resolver;
     }
 
     public ValidationContext setParams(LootContextParamSet lootContextParamSet) {
-        return new ValidationContext(this.problems, this.context, lootContextParamSet, this.conditionResolver, this.visitedConditions, this.tableResolver, this.visitedTables);
+        return new ValidationContext(this.problems, this.context, lootContextParamSet, this.resolver, this.visitedElements);
     }
 }
 

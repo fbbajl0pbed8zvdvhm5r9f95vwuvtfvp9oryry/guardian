@@ -39,25 +39,34 @@ public class DesertPyramidStructure extends SinglePieceStructure {
             StructurePiece structurePiece = (StructurePiece)var9.next();
             if (structurePiece instanceof DesertPyramidPiece desertPyramidPiece) {
                 set.addAll(desertPyramidPiece.getPotentialSuspiciousSandWorldPositions());
+                placeSuspiciousSand(boundingBox, worldGenLevel, desertPyramidPiece.getRandomCollapsedRoofPos());
             }
         }
 
         ObjectArrayList<BlockPos> objectArrayList = new ObjectArrayList(set.stream().toList());
-        Util.shuffle(objectArrayList, randomSource);
-        int i = Math.min(set.size(), randomSource.nextInt(5, 8));
-        ObjectListIterator var15 = objectArrayList.iterator();
+        RandomSource randomSource2 = RandomSource.create(worldGenLevel.getSeed()).forkPositional().at(piecesContainer.calculateBoundingBox().getCenter());
+        Util.shuffle(objectArrayList, randomSource2);
+        int i = Math.min(set.size(), randomSource2.nextInt(5, 8));
+        ObjectListIterator var12 = objectArrayList.iterator();
 
-        while(var15.hasNext()) {
-            BlockPos blockPos = (BlockPos)var15.next();
+        while(var12.hasNext()) {
+            BlockPos blockPos = (BlockPos)var12.next();
             if (i > 0) {
                 --i;
-                worldGenLevel.setBlock(blockPos, Blocks.SUSPICIOUS_SAND.defaultBlockState(), 2);
-                worldGenLevel.getBlockEntity(blockPos, BlockEntityType.BRUSHABLE_BLOCK).ifPresent((brushableBlockEntity) -> {
-                    brushableBlockEntity.setLootTable(BuiltInLootTables.DESERT_PYRAMID_ARCHAEOLOGY, blockPos.asLong());
-                });
+                placeSuspiciousSand(boundingBox, worldGenLevel, blockPos);
             } else {
                 worldGenLevel.setBlock(blockPos, Blocks.SAND.defaultBlockState(), 2);
             }
+        }
+
+    }
+
+    private static void placeSuspiciousSand(BoundingBox boundingBox, WorldGenLevel worldGenLevel, BlockPos blockPos) {
+        if (boundingBox.isInside(blockPos)) {
+            worldGenLevel.setBlock(blockPos, Blocks.SUSPICIOUS_SAND.defaultBlockState(), 2);
+            worldGenLevel.getBlockEntity(blockPos, BlockEntityType.BRUSHABLE_BLOCK).ifPresent((brushableBlockEntity) -> {
+                brushableBlockEntity.setLootTable(BuiltInLootTables.DESERT_PYRAMID_ARCHAEOLOGY, blockPos.asLong());
+            });
         }
 
     }

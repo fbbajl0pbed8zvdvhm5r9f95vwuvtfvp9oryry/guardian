@@ -170,7 +170,7 @@ public class RealmsUploadScreen extends RealmsScreen {
         this.progress = String.format(Locale.ROOT, "%.1f", d * 100.0);
         int i = (this.width - 200) / 2;
         int j = i + (int)Math.round(200.0 * d);
-        fill(poseStack, i - 1, 79, j + 1, 175, -2501934);
+        fill(poseStack, i - 1, 79, j + 1, 96, -2501934);
         fill(poseStack, i, 80, j, 95, -8355712);
         drawCenteredString(poseStack, this.font, this.progress + " %", this.width / 2, 84, 16777215);
     }
@@ -259,25 +259,25 @@ public class RealmsUploadScreen extends RealmsScreen {
                     }
                 }
 
-                if (uploadInfo != null) {
-                    UploadTokenCache.put(l, uploadInfo.getToken());
-                    if (!uploadInfo.isWorldClosed()) {
-                        this.status = Component.translatable("mco.upload.close.failure");
-                        return;
-                    }
+                if (uploadInfo == null) {
+                    this.status = Component.translatable("mco.upload.close.failure");
+                    return;
+                }
 
-                    if (this.cancelled) {
-                        this.uploadCancelled();
-                        return;
-                    }
+                UploadTokenCache.put(l, uploadInfo.getToken());
+                if (!uploadInfo.isWorldClosed()) {
+                    this.status = Component.translatable("mco.upload.close.failure");
+                    return;
+                }
 
-                    File file2 = new File(this.minecraft.gameDirectory.getAbsolutePath(), "saves");
-                    file = this.tarGzipArchive(new File(file2, this.selectedLevel.getLevelId()));
-                    if (this.cancelled) {
-                        this.uploadCancelled();
-                        return;
-                    }
+                if (this.cancelled) {
+                    this.uploadCancelled();
+                    return;
+                }
 
+                File file2 = new File(this.minecraft.gameDirectory.getAbsolutePath(), "saves");
+                file = this.tarGzipArchive(new File(file2, this.selectedLevel.getLevelId()));
+                if (!this.cancelled) {
                     if (this.verify(file)) {
                         this.status = Component.translatable("mco.upload.uploading", this.selectedLevel.getLevelName());
                         FileUpload fileUpload = new FileUpload(file, this.worldId, this.slotId, uploadInfo, this.minecraft.getUser(), SharedConstants.getCurrentVersion().getName(), this.uploadStatus);
@@ -325,7 +325,7 @@ public class RealmsUploadScreen extends RealmsScreen {
                     return;
                 }
 
-                this.status = Component.translatable("mco.upload.close.failure");
+                this.uploadCancelled();
             } catch (IOException var21) {
                 this.setErrorMessage(Component.translatable("mco.upload.failed", var21.getMessage()));
                 return;

@@ -57,8 +57,7 @@ public class LootTable {
                     int i = itemStack.getCount();
 
                     while(i > 0) {
-                        ItemStack itemStack2 = itemStack.copy();
-                        itemStack2.setCount(Math.min(itemStack.getMaxStackSize(), i));
+                        ItemStack itemStack2 = itemStack.copyWithCount(Math.min(itemStack.getMaxStackSize(), i));
                         i -= itemStack2.getCount();
                         consumer.accept(itemStack2);
                     }
@@ -69,17 +68,18 @@ public class LootTable {
     }
 
     public void getRandomItemsRaw(LootContext lootContext, Consumer<ItemStack> consumer) {
-        if (lootContext.addVisitedTable(this)) {
+        LootContext.VisitedEntry<?> visitedEntry = LootContext.createVisitedEntry(this);
+        if (lootContext.pushVisitedElement(visitedEntry)) {
             Consumer<ItemStack> consumer2 = LootItemFunction.decorate(this.compositeFunction, consumer, lootContext);
-            LootPool[] var4 = this.pools;
-            int var5 = var4.length;
+            LootPool[] var5 = this.pools;
+            int var6 = var5.length;
 
-            for(int var6 = 0; var6 < var5; ++var6) {
-                LootPool lootPool = var4[var6];
+            for(int var7 = 0; var7 < var6; ++var7) {
+                LootPool lootPool = var5[var7];
                 lootPool.addRandomItems(consumer2, lootContext);
             }
 
-            lootContext.removeVisitedTable(this);
+            lootContext.popVisitedElement(visitedEntry);
         } else {
             LOGGER.warn("Detected infinite loop in loot tables");
         }

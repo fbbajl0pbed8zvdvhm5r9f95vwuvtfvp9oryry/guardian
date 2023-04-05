@@ -57,7 +57,7 @@ public class SpawnUtil {
 
     public interface Strategy {
         Strategy LEGACY_IRON_GOLEM = (serverLevel, blockPos, blockState, blockPos2, blockState2) -> {
-            return (blockState2.isAir() || blockState2.getMaterial().isLiquid()) && blockState.getMaterial().isSolidBlocking();
+            return (blockState2.isAir() || blockState2.liquid()) && blockState.getMaterial().isSolidBlocking();
         };
         Strategy ON_TOP_OF_COLLIDER = (serverLevel, blockPos, blockState, blockPos2, blockState2) -> {
             return blockState2.getCollisionShape(serverLevel, blockPos2).isEmpty() && Block.isFaceFull(blockState.getCollisionShape(serverLevel, blockPos), Direction.UP);

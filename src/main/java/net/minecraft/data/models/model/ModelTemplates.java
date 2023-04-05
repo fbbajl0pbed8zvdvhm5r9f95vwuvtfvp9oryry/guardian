@@ -131,6 +131,7 @@ public class ModelTemplates {
     public static final ModelTemplate POTTED_FLOWERING_AZALEA;
     public static final ModelTemplate SNIFFER_EGG;
     public static final ModelTemplate FLAT_ITEM;
+    public static final ModelTemplate MUSIC_DISC;
     public static final ModelTemplate FLAT_HANDHELD_ITEM;
     public static final ModelTemplate FLAT_HANDHELD_ROD_ITEM;
     public static final ModelTemplate TWO_LAYERED_ITEM;
@@ -293,6 +294,7 @@ public class ModelTemplates {
         POTTED_FLOWERING_AZALEA = create("template_potted_azalea_bush", TextureSlot.PLANT, TextureSlot.TOP, TextureSlot.SIDE);
         SNIFFER_EGG = create("sniffer_egg", TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.NORTH, TextureSlot.SOUTH, TextureSlot.EAST, TextureSlot.WEST);
         FLAT_ITEM = createItem("generated", TextureSlot.LAYER0);
+        MUSIC_DISC = createItem("template_music_disc", TextureSlot.LAYER0);
         FLAT_HANDHELD_ITEM = createItem("handheld", TextureSlot.LAYER0);
         FLAT_HANDHELD_ROD_ITEM = createItem("handheld_rod", TextureSlot.LAYER0);
         TWO_LAYERED_ITEM = createItem("generated", TextureSlot.LAYER0, TextureSlot.LAYER1);

@@ -113,13 +113,11 @@ public class CartographyTableMenu extends AbstractContainerMenu {
             if (mapItemSavedData != null) {
                 ItemStack itemStack6;
                 if (itemStack2.is(Items.PAPER) && !mapItemSavedData.locked && mapItemSavedData.scale < 4) {
-                    itemStack6 = itemStack.copy();
-                    itemStack6.setCount(1);
+                    itemStack6 = itemStack.copyWithCount(1);
                     itemStack6.getOrCreateTag().putInt("map_scale_direction", 1);
                     this.broadcastChanges();
                 } else if (itemStack2.is(Items.GLASS_PANE) && !mapItemSavedData.locked) {
-                    itemStack6 = itemStack.copy();
-                    itemStack6.setCount(1);
+                    itemStack6 = itemStack.copyWithCount(1);
                     itemStack6.getOrCreateTag().putBoolean("map_to_lock", true);
                     this.broadcastChanges();
                 } else {
@@ -129,8 +127,7 @@ public class CartographyTableMenu extends AbstractContainerMenu {
                         return;
                     }
 
-                    itemStack6 = itemStack.copy();
-                    itemStack6.setCount(2);
+                    itemStack6 = itemStack.copyWithCount(2);
                     this.broadcastChanges();
                 }
 

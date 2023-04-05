@@ -243,7 +243,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         } else {
             LootContext lootContext = builder.withParameter(LootContextParams.BLOCK_STATE, blockState).create(LootContextParamSets.BLOCK);
             ServerLevel serverLevel = lootContext.getLevel();
-            LootTable lootTable = serverLevel.getServer().getLootTables().get(resourceLocation);
+            LootTable lootTable = serverLevel.getServer().getLootData().getLootTable(resourceLocation);
             return lootTable.getRandomItems(lootContext);
         }
     }
@@ -434,6 +434,9 @@ public abstract class BlockBehaviour implements FeatureElement {
         boolean canOcclude;
         boolean isAir;
         boolean ignitedByLava;
+        /** @deprecated */
+        @Deprecated
+        boolean liquid;
         PushReaction pushReaction;
         boolean spawnParticlesOnBreak;
         StateArgumentPredicate<EntityType<?>> isValidSpawn;
@@ -518,11 +521,13 @@ public abstract class BlockBehaviour implements FeatureElement {
             properties.canOcclude = blockBehaviour.properties.canOcclude;
             properties.isAir = blockBehaviour.properties.isAir;
             properties.ignitedByLava = blockBehaviour.properties.ignitedByLava;
+            properties.liquid = blockBehaviour.properties.liquid;
             properties.pushReaction = blockBehaviour.properties.pushReaction;
             properties.requiresCorrectToolForDrops = blockBehaviour.properties.requiresCorrectToolForDrops;
             properties.offsetFunction = blockBehaviour.properties.offsetFunction;
             properties.spawnParticlesOnBreak = blockBehaviour.properties.spawnParticlesOnBreak;
             properties.requiredFeatures = blockBehaviour.properties.requiredFeatures;
+            properties.emissiveRendering = blockBehaviour.properties.emissiveRendering;
             return properties;
         }
 
@@ -597,6 +602,11 @@ public abstract class BlockBehaviour implements FeatureElement {
 
         public Properties ignitedByLava() {
             this.ignitedByLava = true;
+            return this;
+        }
+
+        public Properties liquid() {
+            this.liquid = true;
             return this;
         }
 
@@ -720,6 +730,9 @@ public abstract class BlockBehaviour implements FeatureElement {
         private final boolean useShapeForLightOcclusion;
         private final boolean isAir;
         private final boolean ignitedByLava;
+        /** @deprecated */
+        @Deprecated
+        private final boolean liquid;
         private final PushReaction pushReaction;
         private final Material material;
         private final MaterialColor materialColor;
@@ -746,6 +759,7 @@ public abstract class BlockBehaviour implements FeatureElement {
             this.useShapeForLightOcclusion = block.useShapeForLightOcclusion(this.asState());
             this.isAir = properties.isAir;
             this.ignitedByLava = properties.ignitedByLava;
+            this.liquid = properties.liquid;
             this.pushReaction = properties.pushReaction;
             this.material = properties.material;
             this.materialColor = (MaterialColor)properties.materialColor.apply(this.asState());
@@ -820,6 +834,12 @@ public abstract class BlockBehaviour implements FeatureElement {
 
         public boolean ignitedByLava() {
             return this.ignitedByLava;
+        }
+
+        /** @deprecated */
+        @Deprecated
+        public boolean liquid() {
+            return this.liquid;
         }
 
         public MaterialColor getMapColor(BlockGetter blockGetter, BlockPos blockPos) {

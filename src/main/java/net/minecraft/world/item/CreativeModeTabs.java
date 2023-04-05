@@ -879,6 +879,7 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.OXEYE_DAISY);
             output.accept((ItemLike)Items.CORNFLOWER);
             output.accept((ItemLike)Items.LILY_OF_THE_VALLEY);
+            output.accept((ItemLike)Items.TORCHFLOWER);
             output.accept((ItemLike)Items.PINK_PETALS);
             output.accept((ItemLike)Items.SPORE_BLOSSOM);
             output.accept((ItemLike)Items.BAMBOO);
@@ -888,8 +889,6 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.CRIMSON_ROOTS);
             output.accept((ItemLike)Items.WARPED_ROOTS);
             output.accept((ItemLike)Items.NETHER_SPROUTS);
-            output.accept((ItemLike)Items.TORCHFLOWER);
-            output.accept((ItemLike)Items.PITCHER_PLANT);
             output.accept((ItemLike)Items.WEEPING_VINES);
             output.accept((ItemLike)Items.TWISTING_VINES);
             output.accept((ItemLike)Items.VINE);
@@ -899,6 +898,7 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.LILAC);
             output.accept((ItemLike)Items.ROSE_BUSH);
             output.accept((ItemLike)Items.PEONY);
+            output.accept((ItemLike)Items.PITCHER_PLANT);
             output.accept((ItemLike)Items.BIG_DRIPLEAF);
             output.accept((ItemLike)Items.SMALL_DRIPLEAF);
             output.accept((ItemLike)Items.CHORUS_PLANT);
@@ -1172,6 +1172,8 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.HEAVY_WEIGHTED_PRESSURE_PLATE);
             output.accept((ItemLike)Items.SCULK_SENSOR);
             output.accept((ItemLike)Items.CALIBRATED_SCULK_SENSOR);
+            output.accept((ItemLike)Items.SCULK_SHRIEKER);
+            output.accept((ItemLike)Items.AMETHYST_BLOCK);
             output.accept((ItemLike)Items.WHITE_WOOL);
             output.accept((ItemLike)Items.TRIPWIRE_HOOK);
             output.accept((ItemLike)Items.STRING);

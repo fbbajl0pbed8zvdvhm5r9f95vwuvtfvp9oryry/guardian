@@ -37,7 +37,9 @@ public class HangingSignRenderer extends SignRenderer {
     private static final String CHAIN_R_1 = "chainR1";
     private static final String CHAIN_R_2 = "chainR2";
     private static final String BOARD = "board";
-    private static final float SIZE = 1.0F;
+    private static final float MODEL_RENDER_SCALE = 1.0F;
+    private static final float TEXT_RENDER_SCALE = 0.9F;
+    private static final Vec3 TEXT_OFFSET = new Vec3(0.0, -0.3199999928474426, 0.0729999989271164);
     private final Map<WoodType, HangingSignModel> hangingSignModels;
 
     public HangingSignRenderer(BlockEntityRendererProvider.Context context) {
@@ -49,13 +51,21 @@ public class HangingSignRenderer extends SignRenderer {
         }));
     }
 
+    public float getSignModelRenderScale() {
+        return 1.0F;
+    }
+
+    public float getSignTextRenderScale() {
+        return 0.9F;
+    }
+
     public void render(SignBlockEntity signBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
         BlockState blockState = signBlockEntity.getBlockState();
         SignBlock signBlock = (SignBlock)blockState.getBlock();
         WoodType woodType = SignBlock.getWoodType(signBlock);
         HangingSignModel hangingSignModel = (HangingSignModel)this.hangingSignModels.get(woodType);
         hangingSignModel.evaluateVisibleParts(blockState);
-        this.renderSignWithText(signBlockEntity, poseStack, multiBufferSource, i, j, blockState, signBlock, woodType, hangingSignModel, 1.0F);
+        this.renderSignWithText(signBlockEntity, poseStack, multiBufferSource, i, j, blockState, signBlock, woodType, hangingSignModel);
     }
 
     void translateSign(PoseStack poseStack, float f, BlockState blockState) {
@@ -73,8 +83,8 @@ public class HangingSignRenderer extends SignRenderer {
         return Sheets.getHangingSignMaterial(woodType);
     }
 
-    Vec3 getTextOffset(float f) {
-        return new Vec3(0.0, (double)(-0.32F * f), (double)(0.07F * f));
+    Vec3 getTextOffset() {
+        return TEXT_OFFSET;
     }
 
     public static LayerDefinition createHangingSignLayer() {

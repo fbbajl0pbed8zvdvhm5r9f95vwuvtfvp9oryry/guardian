@@ -39,7 +39,7 @@ public abstract class BasePressurePlateBlock extends Block {
         return 20;
     }
 
-    public boolean isPossibleToRespawnInThis() {
+    public boolean isPossibleToRespawnInThis(BlockState blockState) {
         return true;
     }
 

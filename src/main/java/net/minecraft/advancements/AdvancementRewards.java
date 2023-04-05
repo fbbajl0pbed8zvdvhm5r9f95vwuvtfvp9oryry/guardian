@@ -51,7 +51,7 @@ public class AdvancementRewards {
 
         for(int var6 = 0; var6 < var5; ++var6) {
             ResourceLocation resourceLocation = var4[var6];
-            ObjectListIterator var8 = serverPlayer.server.getLootTables().get(resourceLocation).getRandomItems(lootContext).iterator();
+            ObjectListIterator var8 = serverPlayer.server.getLootData().getLootTable(resourceLocation).getRandomItems(lootContext).iterator();
 
             while(var8.hasNext()) {
                 ItemStack itemStack = (ItemStack)var8.next();
