@@ -373,9 +373,7 @@ public class ArmorStand extends LivingEntity {
         }
 
         if (player.getAbilities().instabuild && itemStack2.isEmpty() && !itemStack.isEmpty()) {
-            ItemStack itemStack3 = itemStack.copy();
-            itemStack3.setCount(1);
-            this.setItemSlot(equipmentSlot, itemStack3);
+            this.setItemSlot(equipmentSlot, itemStack.copyWithCount(1));
             return true;
         }
 
@@ -389,10 +387,7 @@ public class ArmorStand extends LivingEntity {
             return false;
         }
 
-        ItemStack itemStack4 = itemStack.copy();
-        itemStack4.setCount(1);
-        this.setItemSlot(equipmentSlot, itemStack4);
-        itemStack.shrink(1);
+        this.setItemSlot(equipmentSlot, itemStack.split(1));
         return true;
     }
 

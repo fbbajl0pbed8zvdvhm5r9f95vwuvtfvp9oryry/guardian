@@ -8,6 +8,7 @@ import net.minecraft.client.InputType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -99,21 +100,21 @@ public abstract class AbstractSliderButton extends AbstractWidget {
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
-        if (i != 32 && i != 257 && i != 335) {
-            if (this.canChangeValue) {
-                boolean bl = i == 263;
-                if (bl || i == 262) {
-                    float f = bl ? -1.0F : 1.0F;
-                    this.setValue(this.value + f / (this.width - 8));
-                    return true;
-                }
-            }
-
-            return false;
-        } else {
+        if (CommonInputs.selected(i)) {
             this.canChangeValue = !this.canChangeValue;
             return true;
         }
+
+        if (this.canChangeValue) {
+            boolean bl = i == 263;
+            if (bl || i == 262) {
+                float f = bl ? -1.0F : 1.0F;
+                this.setValue(this.value + f / (this.width - 8));
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void setValueFromMouse(double d) {

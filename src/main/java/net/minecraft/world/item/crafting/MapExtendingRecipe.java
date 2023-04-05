@@ -38,44 +38,37 @@ public class MapExtendingRecipe extends ShapedRecipe {
     public boolean matches(CraftingContainer craftingContainer, Level level) {
         if (!super.matches(craftingContainer, level)) {
             return false;
-        }
-
-        ItemStack itemStack = ItemStack.EMPTY;
-
-        for (int i = 0; i < craftingContainer.getContainerSize() && itemStack.isEmpty(); i++) {
-            ItemStack itemStack2 = craftingContainer.getItem(i);
-            if (itemStack2.is(Items.FILLED_MAP)) {
-                itemStack = itemStack2;
-            }
-        }
-
-        if (itemStack.isEmpty()) {
-            return false;
         } else {
-            MapItemSavedData mapItemSavedData = MapItem.getSavedData(itemStack, level);
-            if (mapItemSavedData == null) {
+            ItemStack itemStack = findFilledMap(craftingContainer);
+            if (itemStack.isEmpty()) {
                 return false;
             } else {
-                return mapItemSavedData.isExplorationMap() ? false : mapItemSavedData.scale < 4;
+                MapItemSavedData mapItemSavedData = MapItem.getSavedData(itemStack, level);
+                if (mapItemSavedData == null) {
+                    return false;
+                } else {
+                    return mapItemSavedData.isExplorationMap() ? false : mapItemSavedData.scale < 4;
+                }
             }
         }
     }
 
     @Override
     public ItemStack assemble(CraftingContainer craftingContainer, RegistryAccess registryAccess) {
-        ItemStack itemStack = ItemStack.EMPTY;
+        ItemStack itemStack = findFilledMap(craftingContainer).copyWithCount(1);
+        itemStack.getOrCreateTag().putInt("map_scale_direction", 1);
+        return itemStack;
+    }
 
-        for (int i = 0; i < craftingContainer.getContainerSize() && itemStack.isEmpty(); i++) {
-            ItemStack itemStack2 = craftingContainer.getItem(i);
-            if (itemStack2.is(Items.FILLED_MAP)) {
-                itemStack = itemStack2;
+    private static ItemStack findFilledMap(CraftingContainer craftingContainer) {
+        for (int i = 0; i < craftingContainer.getContainerSize(); i++) {
+            ItemStack itemStack = craftingContainer.getItem(i);
+            if (itemStack.is(Items.FILLED_MAP)) {
+                return itemStack;
             }
         }
 
-        itemStack = itemStack.copy();
-        itemStack.setCount(1);
-        itemStack.getOrCreateTag().putInt("map_scale_direction", 1);
-        return itemStack;
+        return ItemStack.EMPTY;
     }
 
     @Override

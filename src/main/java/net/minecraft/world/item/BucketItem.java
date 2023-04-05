@@ -139,7 +139,7 @@ public class BucketItem extends Item implements DispensibleContainerItem {
                 return true;
             }
 
-            if (!level.isClientSide && bl && !material.isLiquid()) {
+            if (!level.isClientSide && bl && !blockState.liquid()) {
                 level.destroyBlock(blockPos, true);
             }
 

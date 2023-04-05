@@ -72,11 +72,13 @@ public class MerchantOffer {
     }
 
     public ItemStack getCostA() {
+        if (this.baseCostA.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+
         int i = this.baseCostA.getCount();
-        ItemStack itemStack = this.baseCostA.copy();
         int j = Math.max(0, Mth.floor(i * this.demand * this.priceMultiplier));
-        itemStack.setCount(Mth.clamp(i + j + this.specialPriceDiff, 1, this.baseCostA.getItem().getMaxStackSize()));
-        return itemStack;
+        return this.baseCostA.copyWithCount(Mth.clamp(i + j + this.specialPriceDiff, 1, this.baseCostA.getItem().getMaxStackSize()));
     }
 
     public ItemStack getCostB() {

@@ -934,6 +934,8 @@ public abstract class Player extends LivingEntity {
                 if (f < 3.4028235E37F) {
                     this.awardStat(Stats.DAMAGE_TAKEN, Math.round(f * 10.0F));
                 }
+
+                this.gameEvent(GameEvent.ENTITY_DAMAGE);
             }
         }
     }
@@ -1377,8 +1379,9 @@ public abstract class Player extends LivingEntity {
                 return Optional.empty();
             }
 
-            boolean bl3 = block.isPossibleToRespawnInThis();
-            boolean bl4 = serverLevel.getBlockState(blockPos.above()).getBlock().isPossibleToRespawnInThis();
+            boolean bl3 = block.isPossibleToRespawnInThis(blockState);
+            BlockState blockState2 = serverLevel.getBlockState(blockPos.above());
+            boolean bl4 = blockState2.getBlock().isPossibleToRespawnInThis(blockState2);
             return bl3 && bl4 ? Optional.of(new Vec3(blockPos.getX() + 0.5, blockPos.getY() + 0.1, blockPos.getZ() + 0.5)) : Optional.empty();
         }
     }
@@ -1599,7 +1602,7 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
-    public boolean wasKilled(ServerLevel serverLevel, LivingEntity livingEntity) {
+    public boolean killedEntity(ServerLevel serverLevel, LivingEntity livingEntity) {
         this.awardStat(Stats.ENTITY_KILLED.get(livingEntity.getType()));
         return true;
     }

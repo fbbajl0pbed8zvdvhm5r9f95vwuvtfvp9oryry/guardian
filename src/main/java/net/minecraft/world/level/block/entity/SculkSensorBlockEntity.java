@@ -107,7 +107,9 @@ public class SculkSensorBlockEntity extends BlockEntity {
             if (SculkSensorBlock.canActivate(blockState)) {
                 this.sculkSensor.setLastVibrationFrequency(VibrationListener.getGameEventFrequency(gameEvent));
                 int i = getRedstoneStrengthForDistance(f, gameEventListener.getListenerRadius());
-                SculkSensorBlock.activate(entity, serverLevel, blockPos2, blockState, i, this.sculkSensor.getLastVibrationFrequency());
+                if (blockState.getBlock() instanceof SculkSensorBlock sculkSensorBlock) {
+                    sculkSensorBlock.activate(entity, serverLevel, blockPos2, blockState, i, this.sculkSensor.getLastVibrationFrequency());
+                }
             }
         }
 
@@ -122,8 +124,8 @@ public class SculkSensorBlockEntity extends BlockEntity {
         }
 
         public static int getRedstoneStrengthForDistance(float f, int i) {
-            double d = (double)f / i;
-            return Math.max(1, 15 - Mth.floor(d * 15.0));
+            double d = 15.0 / i;
+            return Math.max(1, 15 - Mth.floor(d * f));
         }
     }
 }

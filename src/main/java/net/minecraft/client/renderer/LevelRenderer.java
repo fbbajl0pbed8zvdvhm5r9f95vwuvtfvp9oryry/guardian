@@ -124,6 +124,7 @@ import net.minecraft.world.level.block.SculkShriekerBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
@@ -3267,17 +3268,21 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                         );
                 }
 
-                this.level
-                    .playLocalSound(
-                        blockPos.getX() + 0.5,
-                        blockPos.getY() + SculkShriekerBlock.TOP_Y,
-                        blockPos.getZ() + 0.5,
-                        SoundEvents.SCULK_SHRIEKER_SHRIEK,
-                        SoundSource.BLOCKS,
-                        2.0F,
-                        0.6F + this.level.random.nextFloat() * 0.4F,
-                        false
-                    );
+                BlockState blockState3 = this.level.getBlockState(blockPos);
+                boolean bl2 = blockState3.hasProperty(BlockStateProperties.WATERLOGGED) && blockState3.getValue(BlockStateProperties.WATERLOGGED);
+                if (!bl2) {
+                    this.level
+                        .playLocalSound(
+                            blockPos.getX() + 0.5,
+                            blockPos.getY() + SculkShriekerBlock.TOP_Y,
+                            blockPos.getZ() + 0.5,
+                            SoundEvents.SCULK_SHRIEKER_SHRIEK,
+                            SoundSource.BLOCKS,
+                            2.0F,
+                            0.6F + this.level.random.nextFloat() * 0.4F,
+                            false
+                        );
+                }
                 break;
             case 3008:
                 BlockState blockState2 = Block.stateById(j);
