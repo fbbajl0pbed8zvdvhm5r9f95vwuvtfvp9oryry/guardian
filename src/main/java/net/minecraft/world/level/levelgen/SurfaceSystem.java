@@ -22,7 +22,6 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.carver.CarvingContext;
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
-import net.minecraft.world.level.material.Material;
 
 public class SurfaceSystem {
     private static final BlockState WHITE_TERRACOTTA = Blocks.WHITE_TERRACOTTA.defaultBlockState();
@@ -264,11 +263,7 @@ public class SurfaceSystem {
 
             for (int t = Math.max(l, (int)p + 1); t >= i; t--) {
                 if (blockColumn.getBlock(t).isAir() && t < (int)p && randomSource.nextDouble() > 0.01
-                    || blockColumn.getBlock(t).getMaterial() == Material.WATER
-                        && t > (int)n
-                        && t < this.seaLevel
-                        && n != 0.0
-                        && randomSource.nextDouble() > 0.15) {
+                    || blockColumn.getBlock(t).is(Blocks.WATER) && t > (int)n && t < this.seaLevel && n != 0.0 && randomSource.nextDouble() > 0.15) {
                     if (s <= q && t > r) {
                         blockColumn.setBlock(t, SNOW_BLOCK);
                         s++;

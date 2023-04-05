@@ -155,9 +155,9 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                 }
 
                 if (j == 1) {
-                    ItemStack itemStack11 = this.menu.getCarried().split(1);
-                    this.minecraft.player.drop(itemStack11, true);
-                    this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack11);
+                    ItemStack itemStack10 = this.menu.getCarried().split(1);
+                    this.minecraft.player.drop(itemStack10, true);
+                    this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack10);
                 }
             }
         } else {
@@ -194,9 +194,7 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                 ItemStack itemStack4 = slot.getItem();
                 if (clickType == ClickType.SWAP) {
                     if (!itemStack4.isEmpty()) {
-                        ItemStack itemStack5 = itemStack4.copy();
-                        itemStack5.setCount(itemStack5.getMaxStackSize());
-                        this.minecraft.player.getInventory().setItem(j, itemStack5);
+                        this.minecraft.player.getInventory().setItem(j, itemStack4.copyWithCount(itemStack4.getMaxStackSize()));
                         this.minecraft.player.inventoryMenu.broadcastChanges();
                     }
 
@@ -205,9 +203,8 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
 
                 if (clickType == ClickType.CLONE) {
                     if (this.menu.getCarried().isEmpty() && slot.hasItem()) {
-                        ItemStack itemStack6 = slot.getItem().copy();
-                        itemStack6.setCount(itemStack6.getMaxStackSize());
-                        this.menu.setCarried(itemStack6);
+                        ItemStack itemStack5 = slot.getItem();
+                        this.menu.setCarried(itemStack5.copyWithCount(itemStack5.getMaxStackSize()));
                     }
 
                     return;
@@ -215,10 +212,9 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
 
                 if (clickType == ClickType.THROW) {
                     if (!itemStack4.isEmpty()) {
-                        ItemStack itemStack7 = itemStack4.copy();
-                        itemStack7.setCount(j == 0 ? 1 : itemStack7.getMaxStackSize());
-                        this.minecraft.player.drop(itemStack7, true);
-                        this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack7);
+                        ItemStack itemStack6 = itemStack4.copyWithCount(j == 0 ? 1 : itemStack4.getMaxStackSize());
+                        this.minecraft.player.drop(itemStack6, true);
+                        this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack6);
                     }
 
                     return;
@@ -235,34 +231,30 @@ public class CreativeModeInventoryScreen extends EffectRenderingInventoryScreen<
                         itemStack3.shrink(1);
                     }
                 } else if (!itemStack4.isEmpty() && itemStack3.isEmpty()) {
-                    this.menu.setCarried(itemStack4.copy());
-                    itemStack3 = this.menu.getCarried();
-                    if (bl) {
-                        itemStack3.setCount(itemStack3.getMaxStackSize());
-                    }
+                    int l = bl ? itemStack4.getMaxStackSize() : itemStack4.getCount();
+                    this.menu.setCarried(itemStack4.copyWithCount(l));
                 } else if (j == 0) {
                     this.menu.setCarried(ItemStack.EMPTY);
-                } else {
+                } else if (!this.menu.getCarried().isEmpty()) {
                     this.menu.getCarried().shrink(1);
                 }
             } else if (this.menu != null) {
-                ItemStack itemStack8 = slot == null ? ItemStack.EMPTY : this.menu.getSlot(slot.index).getItem();
+                ItemStack itemStack7 = slot == null ? ItemStack.EMPTY : this.menu.getSlot(slot.index).getItem();
                 this.menu.clicked(slot == null ? i : slot.index, j, clickType, this.minecraft.player);
                 if (AbstractContainerMenu.getQuickcraftHeader(j) == 2) {
-                    for (int l = 0; l < 9; l++) {
-                        this.minecraft.gameMode.handleCreativeModeItemAdd(this.menu.getSlot(45 + l).getItem(), 36 + l);
+                    for (int m = 0; m < 9; m++) {
+                        this.minecraft.gameMode.handleCreativeModeItemAdd(this.menu.getSlot(45 + m).getItem(), 36 + m);
                     }
                 } else if (slot != null) {
-                    ItemStack itemStack9 = this.menu.getSlot(slot.index).getItem();
-                    this.minecraft.gameMode.handleCreativeModeItemAdd(itemStack9, slot.index - this.menu.slots.size() + 9 + 36);
-                    int m = 45 + j;
+                    ItemStack itemStack8 = this.menu.getSlot(slot.index).getItem();
+                    this.minecraft.gameMode.handleCreativeModeItemAdd(itemStack8, slot.index - this.menu.slots.size() + 9 + 36);
+                    int n = 45 + j;
                     if (clickType == ClickType.SWAP) {
-                        this.minecraft.gameMode.handleCreativeModeItemAdd(itemStack8, m - this.menu.slots.size() + 9 + 36);
-                    } else if (clickType == ClickType.THROW && !itemStack8.isEmpty()) {
-                        ItemStack itemStack10 = itemStack8.copy();
-                        itemStack10.setCount(j == 0 ? 1 : itemStack10.getMaxStackSize());
-                        this.minecraft.player.drop(itemStack10, true);
-                        this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack10);
+                        this.minecraft.gameMode.handleCreativeModeItemAdd(itemStack7, n - this.menu.slots.size() + 9 + 36);
+                    } else if (clickType == ClickType.THROW && !itemStack7.isEmpty()) {
+                        ItemStack itemStack9 = itemStack7.copyWithCount(j == 0 ? 1 : itemStack7.getMaxStackSize());
+                        this.minecraft.player.drop(itemStack9, true);
+                        this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack9);
                     }
 
                     this.minecraft.player.inventoryMenu.broadcastChanges();

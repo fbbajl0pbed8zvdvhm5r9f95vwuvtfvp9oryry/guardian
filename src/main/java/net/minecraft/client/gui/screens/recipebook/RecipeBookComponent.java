@@ -318,9 +318,11 @@ public class RecipeBookComponent extends GuiComponent implements PlaceRecipe<Ing
                 return true;
             } else {
                 if (this.searchBox.mouseClicked(d, e, i)) {
+                    this.searchBox.setFocused(true);
                     return true;
                 }
 
+                this.searchBox.setFocused(false);
                 if (this.filterButton.mouseClicked(d, e, i)) {
                     boolean bl = this.toggleFiltering();
                     this.filterButton.setStateTriggered(bl);

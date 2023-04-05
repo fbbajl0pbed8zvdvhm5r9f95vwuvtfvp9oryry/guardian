@@ -24,7 +24,6 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -518,7 +517,6 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     protected static BlockPathTypes getBlockPathTypeRaw(BlockGetter blockGetter, BlockPos blockPos) {
         BlockState blockState = blockGetter.getBlockState(blockPos);
         Block block = blockState.getBlock();
-        Material material = blockState.getMaterial();
         if (blockState.isAir()) {
             return BlockPathTypes.OPEN;
         }
@@ -553,36 +551,32 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 return BlockPathTypes.DAMAGE_FIRE;
             }
 
-            if (DoorBlock.isWoodenDoor(blockState) && !blockState.getValue(DoorBlock.OPEN)) {
-                return BlockPathTypes.DOOR_WOOD_CLOSED;
-            }
-
-            if (block instanceof DoorBlock && material == Material.METAL && !blockState.getValue(DoorBlock.OPEN)) {
-                return BlockPathTypes.DOOR_IRON_CLOSED;
-            }
-
-            if (block instanceof DoorBlock && blockState.getValue(DoorBlock.OPEN)) {
-                return BlockPathTypes.DOOR_OPEN;
-            }
-
-            if (block instanceof BaseRailBlock) {
-                return BlockPathTypes.RAIL;
-            }
-
-            if (block instanceof LeavesBlock) {
-                return BlockPathTypes.LEAVES;
-            }
-
-            if (!blockState.is(BlockTags.FENCES)
-                && !blockState.is(BlockTags.WALLS)
-                && (!(block instanceof FenceGateBlock) || blockState.getValue(FenceGateBlock.OPEN))) {
-                if (!blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND)) {
-                    return BlockPathTypes.BLOCKED;
+            if (block instanceof DoorBlock doorBlock) {
+                if (blockState.getValue(DoorBlock.OPEN)) {
+                    return BlockPathTypes.DOOR_OPEN;
                 } else {
-                    return fluidState.is(FluidTags.WATER) ? BlockPathTypes.WATER : BlockPathTypes.OPEN;
+                    return doorBlock.type().canOpenByHand() ? BlockPathTypes.DOOR_WOOD_CLOSED : BlockPathTypes.DOOR_IRON_CLOSED;
                 }
             } else {
-                return BlockPathTypes.FENCE;
+                if (block instanceof BaseRailBlock) {
+                    return BlockPathTypes.RAIL;
+                }
+
+                if (block instanceof LeavesBlock) {
+                    return BlockPathTypes.LEAVES;
+                }
+
+                if (!blockState.is(BlockTags.FENCES)
+                    && !blockState.is(BlockTags.WALLS)
+                    && (!(block instanceof FenceGateBlock) || blockState.getValue(FenceGateBlock.OPEN))) {
+                    if (!blockState.isPathfindable(blockGetter, blockPos, PathComputationType.LAND)) {
+                        return BlockPathTypes.BLOCKED;
+                    } else {
+                        return fluidState.is(FluidTags.WATER) ? BlockPathTypes.WATER : BlockPathTypes.OPEN;
+                    }
+                } else {
+                    return BlockPathTypes.FENCE;
+                }
             }
         } else {
             return BlockPathTypes.DAMAGE_CAUTIOUS;

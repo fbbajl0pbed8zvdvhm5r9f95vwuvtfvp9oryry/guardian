@@ -73,8 +73,9 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
                                 || u > 0 && bls[(s * 16 + t) * 8 + (u - 1)]
                         );
                     if (bl) {
-                        Material material = worldGenLevel.getBlockState(blockPos.offset(s, u, t)).getMaterial();
-                        if (u >= 4 && material.isLiquid()) {
+                        BlockState blockState2 = worldGenLevel.getBlockState(blockPos.offset(s, u, t));
+                        Material material = blockState2.getMaterial();
+                        if (u >= 4 && blockState2.liquid()) {
                             return false;
                         }
 
@@ -104,8 +105,8 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
             }
         }
 
-        BlockState blockState2 = configuration.barrier().getState(randomSource, blockPos);
-        if (!blockState2.isAir()) {
+        BlockState blockState3 = configuration.barrier().getState(randomSource, blockPos);
+        if (!blockState3.isAir()) {
             for (int y = 0; y < 16; y++) {
                 for (int z = 0; z < 16; z++) {
                     for (int ab = 0; ab < 8; ab++) {
@@ -119,10 +120,10 @@ public class LakeFeature extends Feature<LakeFeature.Configuration> {
                                     || ab > 0 && bls[(y * 16 + z) * 8 + (ab - 1)]
                             );
                         if (bl3 && (ab < 4 || randomSource.nextInt(2) != 0)) {
-                            BlockState blockState3 = worldGenLevel.getBlockState(blockPos.offset(y, ab, z));
-                            if (blockState3.getMaterial().isSolid() && !blockState3.is(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE)) {
+                            BlockState blockState4 = worldGenLevel.getBlockState(blockPos.offset(y, ab, z));
+                            if (blockState4.getMaterial().isSolid() && !blockState4.is(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE)) {
                                 BlockPos blockPos3 = blockPos.offset(y, ab, z);
-                                worldGenLevel.setBlock(blockPos3, blockState2, 2);
+                                worldGenLevel.setBlock(blockPos3, blockState3, 2);
                                 this.markAboveForPostProcessing(worldGenLevel, blockPos3);
                             }
                         }
