@@ -137,7 +137,7 @@ public class BucketItem extends Item implements FluidModificationItem {
                 return true;
             }
 
-            if (!world.isClient && bl && !material.isLiquid()) {
+            if (!world.isClient && bl && !blockState.isLiquid()) {
                 world.breakBlock(pos, true);
             }
 

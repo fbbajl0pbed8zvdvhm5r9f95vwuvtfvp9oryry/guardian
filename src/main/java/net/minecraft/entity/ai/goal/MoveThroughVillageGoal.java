@@ -120,7 +120,7 @@ public class MoveThroughVillageGoal extends Goal {
         for (int i = 0; i < this.targetPath.getLength(); i++) {
             PathNode pathNode = this.targetPath.getNode(i);
             BlockPos blockPos2 = new BlockPos(pathNode.x, pathNode.y + 1, pathNode.z);
-            if (DoorBlock.isWoodenDoor(this.mob.world, blockPos2)) {
+            if (DoorBlock.canOpenByHand(this.mob.world, blockPos2)) {
                 this.targetPath = this.mob.getNavigation().findPathTo(pathNode.x, pathNode.y, pathNode.z, 0);
                 break;
             }

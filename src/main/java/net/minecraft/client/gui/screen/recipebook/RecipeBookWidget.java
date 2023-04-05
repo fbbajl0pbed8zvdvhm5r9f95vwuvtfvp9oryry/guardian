@@ -318,9 +318,11 @@ public class RecipeBookWidget extends DrawableHelper implements RecipeGridAligne
                 return true;
             } else {
                 if (this.searchField.mouseClicked(mouseX, mouseY, button)) {
+                    this.searchField.method_25365(true);
                     return true;
                 }
 
+                this.searchField.method_25365(false);
                 if (this.toggleCraftableButton.mouseClicked(mouseX, mouseY, button)) {
                     boolean bl = this.toggleFilteringCraftable();
                     this.toggleCraftableButton.setToggled(bl);

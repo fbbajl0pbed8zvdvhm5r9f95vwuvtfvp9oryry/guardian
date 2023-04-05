@@ -902,11 +902,11 @@ public class MineshaftGenerator {
 
             for (int o = i; o <= l; o++) {
                 for (int p = k; p <= n; p++) {
-                    if (world.getBlockState(mutable.set(o, j, p)).getMaterial().isLiquid()) {
+                    if (world.getBlockState(mutable.set(o, j, p)).isLiquid()) {
                         return true;
                     }
 
-                    if (world.getBlockState(mutable.set(o, m, p)).getMaterial().isLiquid()) {
+                    if (world.getBlockState(mutable.set(o, m, p)).isLiquid()) {
                         return true;
                     }
                 }
@@ -914,11 +914,11 @@ public class MineshaftGenerator {
 
             for (int q = i; q <= l; q++) {
                 for (int r = j; r <= m; r++) {
-                    if (world.getBlockState(mutable.set(q, r, k)).getMaterial().isLiquid()) {
+                    if (world.getBlockState(mutable.set(q, r, k)).isLiquid()) {
                         return true;
                     }
 
-                    if (world.getBlockState(mutable.set(q, r, n)).getMaterial().isLiquid()) {
+                    if (world.getBlockState(mutable.set(q, r, n)).isLiquid()) {
                         return true;
                     }
                 }
@@ -926,11 +926,11 @@ public class MineshaftGenerator {
 
             for (int s = k; s <= n; s++) {
                 for (int t = j; t <= m; t++) {
-                    if (world.getBlockState(mutable.set(i, t, s)).getMaterial().isLiquid()) {
+                    if (world.getBlockState(mutable.set(i, t, s)).isLiquid()) {
                         return true;
                     }
 
-                    if (world.getBlockState(mutable.set(l, t, s)).getMaterial().isLiquid()) {
+                    if (world.getBlockState(mutable.set(l, t, s)).isLiquid()) {
                         return true;
                     }
                 }

@@ -571,7 +571,7 @@ public class CatEntity extends TameableEntity implements VariantHolder<CatVarian
             mutable.set(this.cat.isLeashed() ? this.cat.getHoldingEntity().getBlockPos() : this.cat.getBlockPos());
             this.cat.teleport(mutable.getX() + random.nextInt(11) - 5, mutable.getY() + random.nextInt(5) - 2, mutable.getZ() + random.nextInt(11) - 5, false);
             mutable.set(this.cat.getBlockPos());
-            LootTable lootTable = this.cat.world.getServer().getLootManager().getTable(LootTables.CAT_MORNING_GIFT_GAMEPLAY);
+            LootTable lootTable = this.cat.world.getServer().getLootManager().getLootTable(LootTables.CAT_MORNING_GIFT_GAMEPLAY);
             LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.cat.world)
                 .parameter(LootContextParameters.ORIGIN, this.cat.getPos())
                 .parameter(LootContextParameters.THIS_ENTITY, this.cat)

@@ -14,7 +14,6 @@ import net.minecraft.block.CampfireBlock;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.LeavesBlock;
-import net.minecraft.block.Material;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
@@ -522,7 +521,6 @@ public class LandPathNodeMaker extends PathNodeMaker {
     protected static PathNodeType getCommonNodeType(BlockView world, BlockPos pos) {
         BlockState blockState = world.getBlockState(pos);
         Block block = blockState.getBlock();
-        Material material = blockState.getMaterial();
         if (blockState.isAir()) {
             return PathNodeType.OPEN;
         }
@@ -557,36 +555,32 @@ public class LandPathNodeMaker extends PathNodeMaker {
                 return PathNodeType.DAMAGE_FIRE;
             }
 
-            if (DoorBlock.isWoodenDoor(blockState) && !blockState.get(DoorBlock.OPEN)) {
-                return PathNodeType.DOOR_WOOD_CLOSED;
-            }
-
-            if (block instanceof DoorBlock && material == Material.METAL && !blockState.get(DoorBlock.OPEN)) {
-                return PathNodeType.DOOR_IRON_CLOSED;
-            }
-
-            if (block instanceof DoorBlock && blockState.get(DoorBlock.OPEN)) {
-                return PathNodeType.DOOR_OPEN;
-            }
-
-            if (block instanceof AbstractRailBlock) {
-                return PathNodeType.RAIL;
-            }
-
-            if (block instanceof LeavesBlock) {
-                return PathNodeType.LEAVES;
-            }
-
-            if (!blockState.isIn(BlockTags.FENCES)
-                && !blockState.isIn(BlockTags.WALLS)
-                && (!(block instanceof FenceGateBlock) || blockState.get(FenceGateBlock.OPEN))) {
-                if (!blockState.canPathfindThrough(world, pos, NavigationType.LAND)) {
-                    return PathNodeType.BLOCKED;
+            if (block instanceof DoorBlock doorBlock) {
+                if (blockState.get(DoorBlock.OPEN)) {
+                    return PathNodeType.DOOR_OPEN;
                 } else {
-                    return fluidState.isIn(FluidTags.WATER) ? PathNodeType.WATER : PathNodeType.OPEN;
+                    return doorBlock.getBlockSetType().canOpenByHand() ? PathNodeType.DOOR_WOOD_CLOSED : PathNodeType.DOOR_IRON_CLOSED;
                 }
             } else {
-                return PathNodeType.FENCE;
+                if (block instanceof AbstractRailBlock) {
+                    return PathNodeType.RAIL;
+                }
+
+                if (block instanceof LeavesBlock) {
+                    return PathNodeType.LEAVES;
+                }
+
+                if (!blockState.isIn(BlockTags.FENCES)
+                    && !blockState.isIn(BlockTags.WALLS)
+                    && (!(block instanceof FenceGateBlock) || blockState.get(FenceGateBlock.OPEN))) {
+                    if (!blockState.canPathfindThrough(world, pos, NavigationType.LAND)) {
+                        return PathNodeType.BLOCKED;
+                    } else {
+                        return fluidState.isIn(FluidTags.WATER) ? PathNodeType.WATER : PathNodeType.OPEN;
+                    }
+                } else {
+                    return PathNodeType.FENCE;
+                }
             }
         } else {
             return PathNodeType.DAMAGE_CAUTIOUS;

@@ -958,6 +958,8 @@ public abstract class PlayerEntity extends LivingEntity {
                 if (amount < 3.4028235E37F) {
                     this.increaseStat(Stats.DAMAGE_TAKEN, Math.round(amount * 10.0F));
                 }
+
+                this.emitGameEvent(GameEvent.ENTITY_DAMAGE);
             }
         }
     }
@@ -1482,8 +1484,9 @@ public abstract class PlayerEntity extends LivingEntity {
                 return Optional.empty();
             }
 
-            boolean bl = block.canMobSpawnInside();
-            boolean bl2 = world.getBlockState(pos.up()).getBlock().canMobSpawnInside();
+            boolean bl = block.canMobSpawnInside(blockState);
+            BlockState blockState2 = world.getBlockState(pos.up());
+            boolean bl2 = blockState2.getBlock().canMobSpawnInside(blockState2);
             return bl && bl2 ? Optional.of(new Vec3d(pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5)) : Optional.empty();
         }
     }

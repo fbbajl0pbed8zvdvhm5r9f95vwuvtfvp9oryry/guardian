@@ -93,6 +93,7 @@ import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.state.property.Properties;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -3323,17 +3324,21 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         );
                 }
 
-                this.world
-                    .playSound(
-                        pos.getX() + 0.5,
-                        pos.getY() + SculkShriekerBlock.TOP,
-                        pos.getZ() + 0.5,
-                        SoundEvents.BLOCK_SCULK_SHRIEKER_SHRIEK,
-                        SoundCategory.BLOCKS,
-                        2.0F,
-                        0.6F + this.world.random.nextFloat() * 0.4F,
-                        false
-                    );
+                BlockState blockState3 = this.world.getBlockState(pos);
+                boolean bl2 = blockState3.contains(Properties.WATERLOGGED) && blockState3.get(Properties.WATERLOGGED);
+                if (!bl2) {
+                    this.world
+                        .playSound(
+                            pos.getX() + 0.5,
+                            pos.getY() + SculkShriekerBlock.TOP,
+                            pos.getZ() + 0.5,
+                            SoundEvents.BLOCK_SCULK_SHRIEKER_SHRIEK,
+                            SoundCategory.BLOCKS,
+                            2.0F,
+                            0.6F + this.world.random.nextFloat() * 0.4F,
+                            false
+                        );
+                }
                 break;
             case 3008:
                 BlockState blockState2 = Block.getStateFromRawId(data);
