@@ -483,14 +483,18 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         profilerFiller.popPush("tickBlocks");
         if (i > 0) {
-            for (LevelChunkSection levelChunkSection : levelChunk.getSections()) {
-                if (levelChunkSection.isRandomlyTicking()) {
-                    int n = levelChunkSection.bottomBlockY();
+            LevelChunkSection[] levelChunkSections = levelChunk.getSections();
 
-                    for (int o = 0; o < i; o++) {
-                        BlockPos blockPos4 = this.getBlockRandomPos(j, n, k, 15);
+            for (int n = 0; n < levelChunkSections.length; n++) {
+                LevelChunkSection levelChunkSection = levelChunkSections[n];
+                if (levelChunkSection.isRandomlyTicking()) {
+                    int o = levelChunk.getSectionYFromSectionIndex(n);
+                    int p = SectionPos.sectionToBlockCoord(o);
+
+                    for (int q = 0; q < i; q++) {
+                        BlockPos blockPos4 = this.getBlockRandomPos(j, p, k, 15);
                         profilerFiller.push("randomTick");
-                        BlockState blockState4 = levelChunkSection.getBlockState(blockPos4.getX() - j, blockPos4.getY() - n, blockPos4.getZ() - k);
+                        BlockState blockState4 = levelChunkSection.getBlockState(blockPos4.getX() - j, blockPos4.getY() - p, blockPos4.getZ() - k);
                         if (blockState4.isRandomlyTicking()) {
                             blockState4.randomTick(this, blockPos4, this.random);
                         }

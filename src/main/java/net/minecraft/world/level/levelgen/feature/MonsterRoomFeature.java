@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import org.slf4j.Logger;
 
@@ -50,8 +49,7 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
             for (int t = -1; t <= 4; t++) {
                 for (int u = p; u <= q; u++) {
                     BlockPos blockPos2 = blockPos.offset(s, t, u);
-                    Material material = worldGenLevel.getBlockState(blockPos2).getMaterial();
-                    boolean bl = material.isSolid();
+                    boolean bl = worldGenLevel.getBlockState(blockPos2).isSolid();
                     if (t == -1 && !bl) {
                         return false;
                     }
@@ -77,10 +75,9 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
                         BlockPos blockPos3 = blockPos.offset(v, w, x);
                         BlockState blockState = worldGenLevel.getBlockState(blockPos3);
                         if (v == k || w == -1 || x == p || v == l || w == 4 || x == q) {
-                            if (blockPos3.getY() >= worldGenLevel.getMinBuildHeight()
-                                && !worldGenLevel.getBlockState(blockPos3.below()).getMaterial().isSolid()) {
+                            if (blockPos3.getY() >= worldGenLevel.getMinBuildHeight() && !worldGenLevel.getBlockState(blockPos3.below()).isSolid()) {
                                 worldGenLevel.setBlock(blockPos3, AIR, 2);
-                            } else if (blockState.getMaterial().isSolid() && !blockState.is(Blocks.CHEST)) {
+                            } else if (blockState.isSolid() && !blockState.is(Blocks.CHEST)) {
                                 if (w == -1 && randomSource.nextInt(4) != 0) {
                                     this.safeSetBlock(worldGenLevel, blockPos3, Blocks.MOSSY_COBBLESTONE.defaultBlockState(), predicate);
                                 } else {
@@ -104,7 +101,7 @@ public class MonsterRoomFeature extends Feature<NoneFeatureConfiguration> {
                         int db = 0;
 
                         for (Direction direction : Direction.Plane.HORIZONTAL) {
-                            if (worldGenLevel.getBlockState(blockPos4.relative(direction)).getMaterial().isSolid()) {
+                            if (worldGenLevel.getBlockState(blockPos4.relative(direction)).isSolid()) {
                                 db++;
                             }
                         }

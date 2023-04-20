@@ -131,7 +131,7 @@ public class ItemFrame extends HangingEntity {
         }
 
         BlockState blockState = this.level.getBlockState(this.pos.relative(this.direction.getOpposite()));
-        return blockState.getMaterial().isSolid() || this.direction.getAxis().isHorizontal() && DiodeBlock.isDiode(blockState)
+        return blockState.isSolid() || this.direction.getAxis().isHorizontal() && DiodeBlock.isDiode(blockState)
             ? this.level.getEntities(this, this.getBoundingBox(), HANGING_ENTITY).isEmpty()
             : false;
     }
