@@ -55,13 +55,10 @@ public class DefaultClientResourcePackProvider extends VanillaResourcePackProvid
     }
 
     private static DefaultResourcePack createDefaultPack(Path assetsPath) {
-        return new DefaultResourcePackBuilder()
+        DefaultResourcePackBuilder defaultResourcePackBuilder = new DefaultResourcePackBuilder()
             .withMetadataMap(METADATA_MAP)
-            .withNamespaces("minecraft", "realms")
-            .runCallback()
-            .withDefaultPaths()
-            .withPath(ResourceType.CLIENT_RESOURCES, assetsPath)
-            .build();
+            .withNamespaces("minecraft", "realms");
+        return defaultResourcePackBuilder.runCallback().withDefaultPaths().withPath(ResourceType.CLIENT_RESOURCES, assetsPath).build();
     }
 
     @Override

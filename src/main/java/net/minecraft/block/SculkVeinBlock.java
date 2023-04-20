@@ -196,10 +196,9 @@ public class SculkVeinBlock extends MultifaceGrowthBlock implements SculkSpreada
                 FluidState fluidState = state.getFluidState();
                 if (!fluidState.isEmpty() && !fluidState.isOf(Fluids.WATER)) {
                     return false;
+                } else {
+                    return state.isIn(BlockTags.FIRE) ? false : state.isReplaceable() || super.canGrow(world, pos, growPos, direction, state);
                 }
-
-                Material material = state.getMaterial();
-                return state.isIn(BlockTags.FIRE) ? false : state.isReplaceable() || super.canGrow(world, pos, growPos, direction, state);
             } else {
                 return false;
             }

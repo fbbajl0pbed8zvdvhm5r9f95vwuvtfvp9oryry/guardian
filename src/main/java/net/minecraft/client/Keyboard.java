@@ -405,7 +405,7 @@ public class Keyboard {
                 }
             }
 
-            if (this.client.currentScreen == null || this.client.currentScreen.passEvents) {
+            if (this.client.currentScreen == null) {
                 InputUtil.Key key2 = InputUtil.fromKeyCode(key, scancode);
                 if (action == 0) {
                     KeyBinding.setKeyPressed(key2, false);
@@ -424,17 +424,15 @@ public class Keyboard {
                     }
 
                     boolean bl3 = false;
-                    if (this.client.currentScreen == null) {
-                        if (key == GLFW.GLFW_KEY_ESCAPE) {
-                            boolean bl4 = InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_F3);
-                            this.client.openPauseMenu(bl4);
-                        }
+                    if (key == GLFW.GLFW_KEY_ESCAPE) {
+                        boolean bl4 = InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_F3);
+                        this.client.openPauseMenu(bl4);
+                    }
 
-                        bl3 = InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_F3) && this.processF3(key);
-                        this.switchF3State |= bl3;
-                        if (key == GLFW.GLFW_KEY_F1) {
-                            this.client.options.hudHidden = !this.client.options.hudHidden;
-                        }
+                    bl3 = InputUtil.isKeyPressed(MinecraftClient.getInstance().getWindow().getHandle(), GLFW.GLFW_KEY_F3) && this.processF3(key);
+                    this.switchF3State |= bl3;
+                    if (key == GLFW.GLFW_KEY_F1) {
+                        this.client.options.hudHidden = !this.client.options.hudHidden;
                     }
 
                     if (bl3) {

@@ -298,29 +298,37 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
         return string + "§r";
     }
 
-    private CompletableFuture<Either<List<Chunk>, ChunkHolder.Unloaded>> getRegion(ChunkPos centerChunk, int margin, IntFunction<ChunkStatus> distanceToStatus) {
+    private CompletableFuture<Either<List<Chunk>, ChunkHolder.Unloaded>> getRegion(
+        ChunkHolder centerChunk, int margin, IntFunction<ChunkStatus> distanceToStatus
+    ) {
+        if (margin == 0) {
+            ChunkStatus chunkStatus = distanceToStatus.apply(0);
+            return centerChunk.getChunkAt(chunkStatus, this).thenApply(chunk -> chunk.mapLeft(List::of));
+        }
+
         List<CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>>> list = new ArrayList<>();
         List<ChunkHolder> list2 = new ArrayList<>();
-        int i = centerChunk.x;
-        int j = centerChunk.z;
+        ChunkPos chunkPos = centerChunk.getPos();
+        int i = chunkPos.x;
+        int j = chunkPos.z;
 
         for (int k = -margin; k <= margin; k++) {
             for (int l = -margin; l <= margin; l++) {
                 int m = Math.max(Math.abs(l), Math.abs(k));
-                final ChunkPos chunkPos = new ChunkPos(i + l, j + k);
-                long n = chunkPos.toLong();
+                final ChunkPos chunkPos2 = new ChunkPos(i + l, j + k);
+                long n = chunkPos2.toLong();
                 ChunkHolder chunkHolder = this.getCurrentChunkHolder(n);
                 if (chunkHolder == null) {
                     return CompletableFuture.completedFuture(Either.right(new ChunkHolder.Unloaded() {
                         @Override
                         public String toString() {
-                            return "Unloaded " + chunkPos;
+                            return "Unloaded " + chunkPos2;
                         }
                     }));
                 }
 
-                ChunkStatus chunkStatus = distanceToStatus.apply(m);
-                CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> completableFuture = chunkHolder.getChunkAt(chunkStatus, this);
+                ChunkStatus chunkStatus2 = distanceToStatus.apply(m);
+                CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> completableFuture = chunkHolder.getChunkAt(chunkStatus2, this);
                 list2.add(chunkHolder);
                 list.add(completableFuture);
             }
@@ -355,7 +363,7 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
         });
 
         for (ChunkHolder chunkHolder2 : list2) {
-            chunkHolder2.combineSavingFuture("getChunkRangeFuture " + centerChunk + " " + margin, completableFuture3);
+            chunkHolder2.combineSavingFuture("getChunkRangeFuture " + chunkPos + " " + margin, completableFuture3);
         }
 
         return completableFuture3;
@@ -389,8 +397,8 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
         return new CrashException(crashReport);
     }
 
-    public CompletableFuture<Either<WorldChunk, ChunkHolder.Unloaded>> makeChunkEntitiesTickable(ChunkPos pos) {
-        return this.getRegion(pos, 2, distance -> ChunkStatus.FULL)
+    public CompletableFuture<Either<WorldChunk, ChunkHolder.Unloaded>> makeChunkEntitiesTickable(ChunkHolder chunk) {
+        return this.getRegion(chunk, 2, distance -> ChunkStatus.FULL)
             .thenApplyAsync(either -> either.mapLeft(chunks -> (WorldChunk)chunks.get(chunks.size() / 2)), this.mainThreadExecutor);
     }
 
@@ -575,16 +583,18 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
             this.ticketManager.addTicketWithLevel(ChunkTicketType.LIGHT, chunkPos, 33 + ChunkStatus.getDistanceFromFull(ChunkStatus.LIGHT), chunkPos);
         }
 
-        Optional<Chunk> optional = holder.getChunkAt(requiredStatus.getPrevious(), this).getNow(ChunkHolder.UNLOADED_CHUNK).left();
-        if (optional.isPresent() && optional.get().getStatus().isAtLeast(requiredStatus)) {
-            CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> completableFuture = requiredStatus.runLoadTask(
-                this.world, this.structureTemplateManager, this.lightingProvider, chunk -> this.convertToFullChunk(holder), optional.get()
-            );
-            this.worldGenerationProgressListener.setChunkStatus(chunkPos, requiredStatus);
-            return completableFuture;
-        } else {
-            return this.upgradeChunk(holder, requiredStatus);
+        if (!requiredStatus.shouldAlwaysUpgrade()) {
+            Optional<Chunk> optional = holder.getChunkAt(requiredStatus.getPrevious(), this).getNow(ChunkHolder.UNLOADED_CHUNK).left();
+            if (optional.isPresent() && optional.get().getStatus().isAtLeast(requiredStatus)) {
+                CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> completableFuture = requiredStatus.runLoadTask(
+                    this.world, this.structureTemplateManager, this.lightingProvider, chunk -> this.convertToFullChunk(holder), optional.get()
+                );
+                this.worldGenerationProgressListener.setChunkStatus(chunkPos, requiredStatus);
+                return completableFuture;
+            }
         }
+
+        return this.upgradeChunk(holder, requiredStatus);
     }
 
     private CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> loadChunk(ChunkPos pos) {
@@ -643,7 +653,7 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
     private CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> upgradeChunk(ChunkHolder holder, ChunkStatus requiredStatus) {
         ChunkPos chunkPos = holder.getPos();
         CompletableFuture<Either<List<Chunk>, ChunkHolder.Unloaded>> completableFuture = this.getRegion(
-            chunkPos, requiredStatus.getTaskMargin(), distance -> this.getRequiredStatusForGeneration(requiredStatus, distance)
+            holder, requiredStatus.getTaskMargin(), distance -> this.getRequiredStatusForGeneration(requiredStatus, distance)
         );
         this.world.getProfiler().visit(() -> "chunkGenerate " + requiredStatus.getId());
         Executor executor = task -> this.worldGenExecutor.send(ChunkTaskPrioritySystem.createMessage(holder, task));
@@ -651,16 +661,24 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
             either -> either.map(
                 chunks -> {
                     try {
-                        CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> completableFuturex = requiredStatus.runGenerationTask(
-                            executor,
-                            this.world,
-                            this.chunkGenerator,
-                            this.structureTemplateManager,
-                            this.lightingProvider,
-                            chunk -> this.convertToFullChunk(holder),
-                            (List<Chunk>)chunks,
-                            false
-                        );
+                        Chunk chunk = chunks.get(chunks.size() / 2);
+                        CompletableFuture<Either<Chunk, ChunkHolder.Unloaded>> completableFuturex;
+                        if (chunk.getStatus().isAtLeast(requiredStatus)) {
+                            completableFuturex = requiredStatus.runLoadTask(
+                                this.world, this.structureTemplateManager, this.lightingProvider, chunkx -> this.convertToFullChunk(holder), chunk
+                            );
+                        } else {
+                            completableFuturex = requiredStatus.runGenerationTask(
+                                executor,
+                                this.world,
+                                this.chunkGenerator,
+                                this.structureTemplateManager,
+                                this.lightingProvider,
+                                chunkx -> this.convertToFullChunk(holder),
+                                (List<Chunk>)chunks
+                            );
+                        }
+
                         this.worldGenerationProgressListener.setChunkStatus(chunkPos, requiredStatus);
                         return completableFuturex;
                     } catch (Exception exception) {
@@ -740,12 +758,11 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
         }, task -> this.mainExecutor.send(ChunkTaskPrioritySystem.createMessage(task, chunkHolder.getPos().toLong(), chunkHolder::getLevel)));
     }
 
-    public CompletableFuture<Either<WorldChunk, ChunkHolder.Unloaded>> makeChunkTickable(ChunkHolder holder) {
-        ChunkPos chunkPos = holder.getPos();
-        CompletableFuture<Either<List<Chunk>, ChunkHolder.Unloaded>> completableFuture = this.getRegion(chunkPos, 1, i -> ChunkStatus.FULL);
+    public CompletableFuture<Either<WorldChunk, ChunkHolder.Unloaded>> makeChunkTickable(ChunkHolder chunkHolder) {
+        CompletableFuture<Either<List<Chunk>, ChunkHolder.Unloaded>> completableFuture = this.getRegion(chunkHolder, 1, i -> ChunkStatus.FULL);
         CompletableFuture<Either<WorldChunk, ChunkHolder.Unloaded>> completableFuture2 = completableFuture.<Either<WorldChunk, ChunkHolder.Unloaded>>thenApplyAsync(
                 either -> either.mapLeft(list -> (WorldChunk)list.get(list.size() / 2)),
-                task -> this.mainExecutor.send(ChunkTaskPrioritySystem.createMessage(holder, task))
+                task -> this.mainExecutor.send(ChunkTaskPrioritySystem.createMessage(chunkHolder, task))
             )
             .thenApplyAsync(either -> either.ifLeft(chunk -> {
                 chunk.runPostProcessing();
@@ -754,13 +771,13 @@ public class ThreadedAnvilChunkStorage extends VersionedChunkStorage implements 
         completableFuture2.thenAcceptAsync(either -> either.ifLeft(chunk -> {
             this.totalChunksLoadedCount.getAndIncrement();
             MutableObject<ChunkDataS2CPacket> mutableObject = new MutableObject<>();
-            this.getPlayersWatchingChunk(chunkPos, false).forEach(player -> this.sendChunkDataPackets(player, mutableObject, chunk));
-        }), task -> this.mainExecutor.send(ChunkTaskPrioritySystem.createMessage(holder, task)));
+            this.getPlayersWatchingChunk(chunkHolder.getPos(), false).forEach(player -> this.sendChunkDataPackets(player, mutableObject, chunk));
+        }), task -> this.mainExecutor.send(ChunkTaskPrioritySystem.createMessage(chunkHolder, task)));
         return completableFuture2;
     }
 
     public CompletableFuture<Either<WorldChunk, ChunkHolder.Unloaded>> makeChunkAccessible(ChunkHolder holder) {
-        return this.getRegion(holder.getPos(), 1, ChunkStatus::byDistanceFromFull)
+        return this.getRegion(holder, 1, ChunkStatus::byDistanceFromFull)
             .thenApplyAsync(
                 either -> either.mapLeft(chunks -> (WorldChunk)chunks.get(chunks.size() / 2)),
                 task -> this.mainExecutor.send(ChunkTaskPrioritySystem.createMessage(holder, task))

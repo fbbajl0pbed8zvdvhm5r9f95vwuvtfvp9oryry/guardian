@@ -12,15 +12,14 @@ import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Drawable;
-import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.navigation.GuiNavigation;
 import net.minecraft.client.gui.navigation.GuiNavigationPath;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.sound.SoundManager;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Style;
@@ -373,12 +372,12 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
     }
 
     @Override
-    public void renderButton(MatrixStack matrices, int mouseX, int mouseY, float delta) {
+    public void renderButton(DrawContext context, int mouseX, int mouseY, float delta) {
         if (this.isVisible()) {
             if (this.drawsBackground()) {
                 int i = this.isFocused() ? -1 : -6250336;
-                fill(matrices, this.getX() - 1, this.getY() - 1, this.getX() + this.width + 1, this.getY() + this.height + 1, i);
-                fill(matrices, this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, -16777216);
+                context.fill(this.getX() - 1, this.getY() - 1, this.getX() + this.width + 1, this.getY() + this.height + 1, i);
+                context.fill(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, -16777216);
             }
 
             int j = this.editable ? this.editableColor : this.uneditableColor;
@@ -396,7 +395,7 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
 
             if (!string.isEmpty()) {
                 String string2 = bl ? string.substring(0, k) : string;
-                o = this.textRenderer.drawWithShadow(matrices, this.renderTextProvider.apply(string2, this.firstCharacterIndex), o, n, j);
+                o = context.drawTextWithShadow(this.textRenderer, this.renderTextProvider.apply(string2, this.firstCharacterIndex), o, n, j);
             }
 
             boolean bl3 = this.selectionStart < this.text.length() || this.text.length() >= this.getMaxLength();
@@ -409,33 +408,33 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
             }
 
             if (!string.isEmpty() && bl && k < string.length()) {
-                this.textRenderer.drawWithShadow(matrices, this.renderTextProvider.apply(string.substring(k), this.selectionStart), o, n, j);
+                context.drawTextWithShadow(this.textRenderer, this.renderTextProvider.apply(string.substring(k), this.selectionStart), o, n, j);
             }
 
             if (this.placeholder != null && string.isEmpty() && !this.isFocused()) {
-                this.textRenderer.drawWithShadow(matrices, this.placeholder, o, n, j);
+                context.drawTextWithShadow(this.textRenderer, this.placeholder, o, n, j);
             }
 
             if (!bl3 && this.suggestion != null) {
-                this.textRenderer.drawWithShadow(matrices, this.suggestion, p - 1, n, -8355712);
+                context.drawTextWithShadow(this.textRenderer, this.suggestion, p - 1, n, -8355712);
             }
 
             if (bl2) {
                 if (bl3) {
-                    DrawableHelper.fill(matrices, p, n - 1, p + 1, n + 1 + 9, -3092272);
+                    context.fill(p, n - 1, p + 1, n + 1 + 9, -3092272);
                 } else {
-                    this.textRenderer.drawWithShadow(matrices, "_", p, n, j);
+                    context.drawTextWithShadow(this.textRenderer, "_", p, n, j);
                 }
             }
 
             if (l != k) {
                 int q = m + this.textRenderer.getWidth(string.substring(0, l));
-                this.drawSelectionHighlight(matrices, p, n - 1, q - 1, n + 1 + 9);
+                this.drawSelectionHighlight(context, p, n - 1, q - 1, n + 1 + 9);
             }
         }
     }
 
-    private void drawSelectionHighlight(MatrixStack matrices, int x1, int y1, int x2, int y2) {
+    private void drawSelectionHighlight(DrawContext context, int x1, int y1, int x2, int y2) {
         if (x1 < x2) {
             int i = x1;
             x1 = x2;
@@ -458,7 +457,7 @@ public class TextFieldWidget extends ClickableWidget implements Drawable {
 
         RenderSystem.enableColorLogicOp();
         RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-        fill(matrices, x1, y1, x2, y2, -16776961);
+        context.fill(x1, y1, x2, y2, -16776961);
         RenderSystem.disableColorLogicOp();
     }
 

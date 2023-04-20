@@ -513,14 +513,18 @@ public class ServerWorld extends World implements StructureWorldAccess {
 
         profiler.swap("tickBlocks");
         if (randomTickSpeed > 0) {
-            for (ChunkSection chunkSection : chunk.getSectionArray()) {
-                if (chunkSection.hasRandomTicks()) {
-                    int m = chunkSection.getYOffset();
+            ChunkSection[] chunkSections = chunk.getSectionArray();
 
-                    for (int n = 0; n < randomTickSpeed; n++) {
-                        BlockPos blockPos4 = this.getRandomPosInChunk(i, m, j, 15);
+            for (int m = 0; m < chunkSections.length; m++) {
+                ChunkSection chunkSection = chunkSections[m];
+                if (chunkSection.hasRandomTicks()) {
+                    int n = chunk.sectionIndexToCoord(m);
+                    int o = ChunkSectionPos.getBlockCoord(n);
+
+                    for (int p = 0; p < randomTickSpeed; p++) {
+                        BlockPos blockPos4 = this.getRandomPosInChunk(i, o, j, 15);
                         profiler.push("randomTick");
-                        BlockState blockState4 = chunkSection.getBlockState(blockPos4.getX() - i, blockPos4.getY() - m, blockPos4.getZ() - j);
+                        BlockState blockState4 = chunkSection.getBlockState(blockPos4.getX() - i, blockPos4.getY() - o, blockPos4.getZ() - j);
                         if (blockState4.hasRandomTicks()) {
                             blockState4.randomTick(this, blockPos4, this.random);
                         }

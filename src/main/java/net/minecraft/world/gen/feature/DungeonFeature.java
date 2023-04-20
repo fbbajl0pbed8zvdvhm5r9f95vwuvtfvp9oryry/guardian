@@ -6,7 +6,6 @@ import java.util.function.Predicate;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.Material;
 import net.minecraft.block.entity.LootableContainerBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.entity.EntityType;
@@ -51,8 +50,7 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
             for (int t = -1; t <= 4; t++) {
                 for (int u = p; u <= q; u++) {
                     BlockPos blockPos2 = blockPos.add(s, t, u);
-                    Material material = structureWorldAccess.getBlockState(blockPos2).getMaterial();
-                    boolean bl = material.isSolid();
+                    boolean bl = structureWorldAccess.getBlockState(blockPos2).isSolid();
                     if (t == -1 && !bl) {
                         return false;
                     }
@@ -77,10 +75,9 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
                         BlockPos blockPos3 = blockPos.add(v, w, x);
                         BlockState blockState = structureWorldAccess.getBlockState(blockPos3);
                         if (v == k || w == -1 || x == p || v == l || w == 4 || x == q) {
-                            if (blockPos3.getY() >= structureWorldAccess.getBottomY()
-                                && !structureWorldAccess.getBlockState(blockPos3.down()).getMaterial().isSolid()) {
+                            if (blockPos3.getY() >= structureWorldAccess.getBottomY() && !structureWorldAccess.getBlockState(blockPos3.down()).isSolid()) {
                                 structureWorldAccess.setBlockState(blockPos3, AIR, Block.NOTIFY_LISTENERS);
-                            } else if (blockState.getMaterial().isSolid() && !blockState.isOf(Blocks.CHEST)) {
+                            } else if (blockState.isSolid() && !blockState.isOf(Blocks.CHEST)) {
                                 if (w == -1 && random.nextInt(4) != 0) {
                                     this.setBlockStateIf(structureWorldAccess, blockPos3, Blocks.MOSSY_COBBLESTONE.getDefaultState(), predicate);
                                 } else {
@@ -104,7 +101,7 @@ public class DungeonFeature extends Feature<DefaultFeatureConfig> {
                         int db = 0;
 
                         for (Direction direction : Direction.Type.HORIZONTAL) {
-                            if (structureWorldAccess.getBlockState(blockPos4.offset(direction)).getMaterial().isSolid()) {
+                            if (structureWorldAccess.getBlockState(blockPos4.offset(direction)).isSolid()) {
                                 db++;
                             }
                         }

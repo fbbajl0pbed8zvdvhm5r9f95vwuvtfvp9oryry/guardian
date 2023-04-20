@@ -165,13 +165,15 @@ public class UpgradeData {
             if (is != null && is.length > 0) {
                 Direction[] directions = Direction.values();
                 PalettedContainer<BlockState> palettedContainer = chunkSection.getBlockStateContainer();
+                int j = chunk.sectionIndexToCoord(i);
+                int k = ChunkSectionPos.getBlockCoord(j);
 
-                for (int j : is) {
-                    int k = j & 15;
-                    int l = j >> 8 & 15;
-                    int m = j >> 4 & 15;
-                    mutable.set(chunkPos.getStartX() + k, chunkSection.getYOffset() + l, chunkPos.getStartZ() + m);
-                    BlockState blockState = palettedContainer.get(j);
+                for (int l : is) {
+                    int m = l & 15;
+                    int n = l >> 8 & 15;
+                    int o = l >> 4 & 15;
+                    mutable.set(chunkPos.getStartX() + m, k + n, chunkPos.getStartZ() + o);
+                    BlockState blockState = palettedContainer.get(l);
                     BlockState blockState2 = blockState;
 
                     for (Direction direction : directions) {
@@ -186,12 +188,12 @@ public class UpgradeData {
             }
         }
 
-        for (int n = 0; n < this.centerIndicesToUpgrade.length; n++) {
-            if (this.centerIndicesToUpgrade[n] != null) {
-                LOGGER.warn("Discarding update data for section {} for chunk ({} {})", worldAccess.sectionIndexToCoord(n), chunkPos.x, chunkPos.z);
+        for (int p = 0; p < this.centerIndicesToUpgrade.length; p++) {
+            if (this.centerIndicesToUpgrade[p] != null) {
+                LOGGER.warn("Discarding update data for section {} for chunk ({} {})", worldAccess.sectionIndexToCoord(p), chunkPos.x, chunkPos.z);
             }
 
-            this.centerIndicesToUpgrade[n] = null;
+            this.centerIndicesToUpgrade[p] = null;
         }
     }
 

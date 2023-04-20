@@ -30,14 +30,7 @@ import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.PostEffectProcessor;
-import net.minecraft.client.gui.DrawableHelper;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
-import net.minecraft.client.render.GameRenderer;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.render.VertexFormats;
-import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.fluid.FluidState;
@@ -53,7 +46,6 @@ import net.minecraft.util.MetricsData;
 import net.minecraft.util.Util;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.AffineTransformation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.ChunkSectionPos;
@@ -71,10 +63,9 @@ import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.noise.NoiseConfig;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
-public class DebugHud extends DrawableHelper {
+public class DebugHud {
     private static final int TEXT_COLOR = 14737632;
     private static final int field_32188 = 2;
     private static final int field_32189 = 2;
@@ -113,26 +104,26 @@ public class DebugHud extends DrawableHelper {
         this.chunk = null;
     }
 
-    public void render(MatrixStack matrices) {
+    public void render(DrawContext context) {
         this.client.getProfiler().push("debug");
         Entity entity = this.client.getCameraEntity();
         this.blockHit = entity.raycast(20.0, 0.0F, false);
         this.fluidHit = entity.raycast(20.0, 0.0F, true);
-        this.renderLeftText(matrices);
-        this.renderRightText(matrices);
+        this.renderLeftText(context);
+        this.renderRightText(context);
         if (this.client.options.debugTpsEnabled) {
             int i = this.client.getWindow().getScaledWidth();
-            this.drawMetricsData(matrices, this.client.getMetricsData(), 0, i / 2, true);
+            this.drawMetricsData(context, this.client.getMetricsData(), 0, i / 2, true);
             IntegratedServer integratedServer = this.client.getServer();
             if (integratedServer != null) {
-                this.drawMetricsData(matrices, integratedServer.getMetricsData(), i - Math.min(i / 2, 240), i / 2, false);
+                this.drawMetricsData(context, integratedServer.getMetricsData(), i - Math.min(i / 2, 240), i / 2, false);
             }
         }
 
         this.client.getProfiler().pop();
     }
 
-    protected void renderLeftText(MatrixStack matrices) {
+    protected void renderLeftText(DrawContext context) {
         List<String> list = this.getLeftText();
         list.add("");
         boolean bl = this.client.getServer() != null;
@@ -152,13 +143,13 @@ public class DebugHud extends DrawableHelper {
                 int k = this.textRenderer.getWidth(string);
                 int l = 2;
                 int m = 2 + j * i;
-                fill(matrices, 1, m - 1, 2 + k + 1, m + j - 1, -1873784752);
-                this.textRenderer.draw(matrices, string, 2.0F, m, 14737632);
+                context.fill(1, m - 1, 2 + k + 1, m + j - 1, -1873784752);
+                context.drawText(this.textRenderer, string, 2, m, 14737632, false);
             }
         }
     }
 
-    protected void renderRightText(MatrixStack matrices) {
+    protected void renderRightText(DrawContext context) {
         List<String> list = this.getRightText();
 
         for (int i = 0; i < list.size(); i++) {
@@ -168,8 +159,8 @@ public class DebugHud extends DrawableHelper {
                 int k = this.textRenderer.getWidth(string);
                 int l = this.client.getWindow().getScaledWidth() - 2 - k;
                 int m = 2 + j * i;
-                fill(matrices, l - 1, m - 1, l + k + 1, m + j - 1, -1873784752);
-                this.textRenderer.draw(matrices, string, l, m, 14737632);
+                context.fill(l - 1, m - 1, l + k + 1, m + j - 1, -1873784752);
+                context.drawText(this.textRenderer, string, l, m, 14737632, false);
             }
         }
     }
@@ -519,7 +510,7 @@ public class DebugHud extends DrawableHelper {
         return property.getName() + ": " + string;
     }
 
-    private void drawMetricsData(MatrixStack matrices, MetricsData metricsData, int x, int width, boolean showFps) {
+    private void drawMetricsData(DrawContext context, MetricsData metricsData, int x, int width, boolean showFps) {
         RenderSystem.disableDepthTest();
         int i = metricsData.getStartIndex();
         int j = metricsData.getCurrentIndex();
@@ -541,60 +532,44 @@ public class DebugHud extends DrawableHelper {
         }
 
         int t = this.client.getWindow().getScaledHeight();
-        fill(matrices, x, t - 60, x + n, t, -1873784752);
-        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-        BufferBuilder bufferBuilder = Tessellator.getInstance().getBuffer();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-        Matrix4f matrix4f = AffineTransformation.identity().getMatrix();
+        context.fill(x, t - 60, x + n, t, -1873784752);
 
         while (k != j) {
             int u = metricsData.scaleSample(ls[k], showFps ? 30 : 60, showFps ? 60 : 20);
             int v = showFps ? 100 : 60;
             int w = this.getMetricsLineColor(MathHelper.clamp(u, 0, v), 0, v / 2, v);
-            int y = w >> 24 & 0xFF;
-            int z = w >> 16 & 0xFF;
-            int ab = w >> 8 & 0xFF;
-            int bb = w & 0xFF;
-            bufferBuilder.vertex(matrix4f, l + 1, t, 0.0F).color(z, ab, bb, y).next();
-            bufferBuilder.vertex(matrix4f, l + 1, t - u + 1, 0.0F).color(z, ab, bb, y).next();
-            bufferBuilder.vertex(matrix4f, l, t - u + 1, 0.0F).color(z, ab, bb, y).next();
-            bufferBuilder.vertex(matrix4f, l, t, 0.0F).color(z, ab, bb, y).next();
+            context.fill(l, t - u, l + 1, t, w);
             l++;
             k = metricsData.wrapIndex(k + 1);
         }
 
-        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
-        RenderSystem.disableBlend();
         if (showFps) {
-            fill(matrices, x + 1, t - 30 + 1, x + 14, t - 30 + 10, -1873784752);
-            this.textRenderer.draw(matrices, "60 FPS", x + 2, t - 30 + 2, 14737632);
-            drawHorizontalLine(matrices, x, x + n - 1, t - 30, -1);
-            fill(matrices, x + 1, t - 60 + 1, x + 14, t - 60 + 10, -1873784752);
-            this.textRenderer.draw(matrices, "30 FPS", x + 2, t - 60 + 2, 14737632);
-            drawHorizontalLine(matrices, x, x + n - 1, t - 60, -1);
+            context.fill(x + 1, t - 30 + 1, x + 14, t - 30 + 10, -1873784752);
+            context.drawText(this.textRenderer, "60 FPS", x + 2, t - 30 + 2, 14737632, false);
+            context.drawHorizontalLine(x, x + n - 1, t - 30, -1);
+            context.fill(x + 1, t - 60 + 1, x + 14, t - 60 + 10, -1873784752);
+            context.drawText(this.textRenderer, "30 FPS", x + 2, t - 60 + 2, 14737632, false);
+            context.drawHorizontalLine(x, x + n - 1, t - 60, -1);
         } else {
-            fill(matrices, x + 1, t - 60 + 1, x + 14, t - 60 + 10, -1873784752);
-            this.textRenderer.draw(matrices, "20 TPS", x + 2, t - 60 + 2, 14737632);
-            drawHorizontalLine(matrices, x, x + n - 1, t - 60, -1);
+            context.fill(x + 1, t - 60 + 1, x + 14, t - 60 + 10, -1873784752);
+            context.drawText(this.textRenderer, "20 TPS", x + 2, t - 60 + 2, 14737632, false);
+            context.drawHorizontalLine(x, x + n - 1, t - 60, -1);
         }
 
-        drawHorizontalLine(matrices, x, x + n - 1, t - 1, -1);
-        drawVerticalLine(matrices, x, t - 60, t, -1);
-        drawVerticalLine(matrices, x + n - 1, t - 60, t, -1);
-        int cb = this.client.options.getMaxFps().getValue();
-        if (showFps && cb > 0 && cb <= 250) {
-            drawHorizontalLine(matrices, x, x + n - 1, t - 1 - (int)(1800.0 / cb), -16711681);
+        context.drawHorizontalLine(x, x + n - 1, t - 1, -1);
+        context.drawVerticalLine(x, t - 60, t, -1);
+        context.drawVerticalLine(x + n - 1, t - 60, t, -1);
+        int y = this.client.options.getMaxFps().getValue();
+        if (showFps && y > 0 && y <= 250) {
+            context.drawHorizontalLine(x, x + n - 1, t - 1 - (int)(1800.0 / y), -16711681);
         }
 
         String string = p + " ms min";
         String string2 = o / n + " ms avg";
         String string3 = q + " ms max";
-        this.textRenderer.drawWithShadow(matrices, string, x + 2, t - 60 - 9, 14737632);
-        this.textRenderer.drawWithShadow(matrices, string2, x + n / 2 - this.textRenderer.getWidth(string2) / 2, t - 60 - 9, 14737632);
-        this.textRenderer.drawWithShadow(matrices, string3, x + n - this.textRenderer.getWidth(string3), t - 60 - 9, 14737632);
-        RenderSystem.enableDepthTest();
+        context.drawTextWithShadow(this.textRenderer, string, x + 2, t - 60 - 9, 14737632);
+        context.drawCenteredTextWithShadow(this.textRenderer, string2, x + n / 2, t - 60 - 9, 14737632);
+        context.drawTextWithShadow(this.textRenderer, string3, x + n - this.textRenderer.getWidth(string3), t - 60 - 9, 14737632);
     }
 
     private int getMetricsLineColor(int value, int greenValue, int yellowValue, int redValue) {

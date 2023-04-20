@@ -53,13 +53,13 @@ public class MobNavigation extends EntityNavigation {
             target = blockPos;
         }
 
-        if (!this.world.getBlockState(target).getMaterial().isSolid()) {
+        if (!this.world.getBlockState(target).isSolid()) {
             return super.findPathTo(target, distance);
         }
 
         BlockPos blockPos2 = target.up();
 
-        while (blockPos2.getY() < this.world.getTopY() && this.world.getBlockState(blockPos2).getMaterial().isSolid()) {
+        while (blockPos2.getY() < this.world.getTopY() && this.world.getBlockState(blockPos2).isSolid()) {
             blockPos2 = blockPos2.up();
         }
 

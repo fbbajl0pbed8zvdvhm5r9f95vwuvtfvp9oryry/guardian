@@ -1828,7 +1828,7 @@ public class ClientPlayNetworkHandler implements TickablePacketListener, ClientP
                 currentEntry.setSession(publicPlayerSession);
             } catch (PlayerPublicKey.PublicKeyException publicKeyException) {
                 LOGGER.error("Failed to validate profile key for player: '{}'", gameProfile.getName(), publicKeyException);
-                this.connection.disconnect(publicKeyException.getMessageText());
+                currentEntry.resetSession(this.isSecureChatEnforced());
             }
         } else {
             currentEntry.resetSession(this.isSecureChatEnforced());

@@ -30,6 +30,10 @@ public interface GameEventListener {
         return GameEventListener.TriggerOrder.UNSPECIFIED;
     }
 
+    interface Holder<T extends GameEventListener> {
+        T getEventListener();
+    }
+
     enum TriggerOrder {
         UNSPECIFIED,
         BY_DISTANCE;
