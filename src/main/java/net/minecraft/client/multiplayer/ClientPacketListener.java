@@ -1871,7 +1871,7 @@ public class ClientPacketListener implements TickablePacketListener, ClientGameP
                 playerInfo.setChatSession(remoteChatSession);
             } catch (ProfilePublicKey.ValidationException validationException) {
                 LOGGER.error("Failed to validate profile key for player: '{}'", gameProfile.getName(), validationException);
-                this.connection.disconnect(validationException.getComponent());
+                playerInfo.clearChatSession(this.enforcesSecureChat());
             }
         } else {
             playerInfo.clearChatSession(this.enforcesSecureChat());
