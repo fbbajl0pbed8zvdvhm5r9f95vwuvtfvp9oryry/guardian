@@ -21,7 +21,11 @@ public interface EntityBlock {
 
     @Nullable
     default <T extends BlockEntity> GameEventListener getListener(ServerLevel serverLevel, T blockEntity) {
-        return null;
+        if (blockEntity instanceof GameEventListener.Holder<?> holder) {
+            return holder.getListener();
+        } else {
+            return null;
+        }
     }
 }
 

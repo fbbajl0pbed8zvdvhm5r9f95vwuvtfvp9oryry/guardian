@@ -167,6 +167,8 @@ public class SnifferAi {
             boolean bl = this.timedOut(l);
             if (bl) {
                 sniffer.getBrain().setMemoryWithExpiry(MemoryModuleType.SNIFF_COOLDOWN, Unit.INSTANCE, 9600L);
+            } else {
+                SnifferAi.resetSniffing(sniffer);
             }
 
         }
@@ -218,7 +220,7 @@ public class SnifferAi {
 
     static class Scenting extends Behavior<Sniffer> {
         Scenting(int i, int j) {
-            super(Map.of(MemoryModuleType.SNIFFER_DIGGING, MemoryStatus.VALUE_ABSENT, MemoryModuleType.SNIFFER_SNIFFING_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.SNIFFER_HAPPY, MemoryStatus.VALUE_ABSENT), i, j);
+            super(Map.of(MemoryModuleType.IS_PANICKING, MemoryStatus.VALUE_ABSENT, MemoryModuleType.SNIFFER_DIGGING, MemoryStatus.VALUE_ABSENT, MemoryModuleType.SNIFFER_SNIFFING_TARGET, MemoryStatus.VALUE_ABSENT, MemoryModuleType.SNIFFER_HAPPY, MemoryStatus.VALUE_ABSENT), i, j);
         }
 
         protected boolean checkExtraStartConditions(ServerLevel serverLevel, Sniffer sniffer) {

@@ -45,6 +45,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
@@ -54,6 +55,7 @@ import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -67,6 +69,7 @@ import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -225,13 +228,13 @@ public abstract class BlockBehaviour implements FeatureElement {
     /** @deprecated */
     @Deprecated
     public boolean canBeReplaced(BlockState blockState, BlockPlaceContext blockPlaceContext) {
-        return this.material.isReplaceable() && (blockPlaceContext.getItemInHand().isEmpty() || !blockPlaceContext.getItemInHand().is(this.asItem()));
+        return blockState.canBeReplaced() && (blockPlaceContext.getItemInHand().isEmpty() || !blockPlaceContext.getItemInHand().is(this.asItem()));
     }
 
     /** @deprecated */
     @Deprecated
     public boolean canBeReplaced(BlockState blockState, Fluid fluid) {
-        return this.material.isReplaceable() || !this.material.isSolid();
+        return blockState.canBeReplaced() || !blockState.isSolid();
     }
 
     /** @deprecated */
@@ -437,8 +440,14 @@ public abstract class BlockBehaviour implements FeatureElement {
         /** @deprecated */
         @Deprecated
         boolean liquid;
+        /** @deprecated */
+        @Deprecated
+        boolean forceSolidOff;
+        boolean forceSolidOn;
         PushReaction pushReaction;
         boolean spawnParticlesOnBreak;
+        NoteBlockInstrument instrument;
+        boolean replaceable;
         StateArgumentPredicate<EntityType<?>> isValidSpawn;
         StatePredicate isRedstoneConductor;
         StatePredicate isSuffocating;
@@ -467,6 +476,7 @@ public abstract class BlockBehaviour implements FeatureElement {
             this.canOcclude = true;
             this.pushReaction = PushReaction.NORMAL;
             this.spawnParticlesOnBreak = true;
+            this.instrument = NoteBlockInstrument.HARP;
             this.isValidSpawn = (blockState, blockGetter, blockPos, entityType) -> {
                 return blockState.isFaceSturdy(blockGetter, blockPos, Direction.UP) && blockState.getLightEmission() < 14;
             };
@@ -474,7 +484,7 @@ public abstract class BlockBehaviour implements FeatureElement {
                 return blockState.getMaterial().isSolidBlocking() && blockState.isCollisionShapeFullBlock(blockGetter, blockPos);
             };
             this.isSuffocating = (blockState, blockGetter, blockPos) -> {
-                return this.material.blocksMotion() && blockState.isCollisionShapeFullBlock(blockGetter, blockPos);
+                return blockState.blocksMotion() && blockState.isCollisionShapeFullBlock(blockGetter, blockPos);
             };
             this.isViewBlocking = this.isSuffocating;
             this.hasPostProcess = (blockState, blockGetter, blockPos) -> {
@@ -522,12 +532,16 @@ public abstract class BlockBehaviour implements FeatureElement {
             properties.isAir = blockBehaviour.properties.isAir;
             properties.ignitedByLava = blockBehaviour.properties.ignitedByLava;
             properties.liquid = blockBehaviour.properties.liquid;
+            properties.forceSolidOff = blockBehaviour.properties.forceSolidOff;
+            properties.forceSolidOn = blockBehaviour.properties.forceSolidOn;
             properties.pushReaction = blockBehaviour.properties.pushReaction;
             properties.requiresCorrectToolForDrops = blockBehaviour.properties.requiresCorrectToolForDrops;
             properties.offsetFunction = blockBehaviour.properties.offsetFunction;
             properties.spawnParticlesOnBreak = blockBehaviour.properties.spawnParticlesOnBreak;
             properties.requiredFeatures = blockBehaviour.properties.requiredFeatures;
             properties.emissiveRendering = blockBehaviour.properties.emissiveRendering;
+            properties.instrument = blockBehaviour.properties.instrument;
+            properties.replaceable = blockBehaviour.properties.replaceable;
             return properties;
         }
 
@@ -607,6 +621,18 @@ public abstract class BlockBehaviour implements FeatureElement {
 
         public Properties liquid() {
             this.liquid = true;
+            return this;
+        }
+
+        public Properties forceSolidOn() {
+            this.forceSolidOn = true;
+            return this;
+        }
+
+        /** @deprecated */
+        @Deprecated
+        public Properties forceSolidOff() {
+            this.forceSolidOff = true;
             return this;
         }
 
@@ -711,6 +737,16 @@ public abstract class BlockBehaviour implements FeatureElement {
             this.requiredFeatures = FeatureFlags.REGISTRY.subset(featureFlags);
             return this;
         }
+
+        public Properties instrument(NoteBlockInstrument noteBlockInstrument) {
+            this.instrument = noteBlockInstrument;
+            return this;
+        }
+
+        public Properties replaceable() {
+            this.replaceable = true;
+            return this;
+        }
     }
 
     public interface StateArgumentPredicate<A> {
@@ -733,6 +769,9 @@ public abstract class BlockBehaviour implements FeatureElement {
         /** @deprecated */
         @Deprecated
         private final boolean liquid;
+        /** @deprecated */
+        @Deprecated
+        private boolean legacySolid;
         private final PushReaction pushReaction;
         private final Material material;
         private final MaterialColor materialColor;
@@ -746,6 +785,8 @@ public abstract class BlockBehaviour implements FeatureElement {
         private final StatePredicate emissiveRendering;
         private final Optional<OffsetFunction> offsetFunction;
         private final boolean spawnParticlesOnBreak;
+        private final NoteBlockInstrument instrument;
+        private final boolean replaceable;
         @Nullable
         protected Cache cache;
         private FluidState fluidState;
@@ -773,6 +814,30 @@ public abstract class BlockBehaviour implements FeatureElement {
             this.emissiveRendering = properties.emissiveRendering;
             this.offsetFunction = properties.offsetFunction;
             this.spawnParticlesOnBreak = properties.spawnParticlesOnBreak;
+            this.instrument = properties.instrument;
+            this.replaceable = properties.replaceable;
+        }
+
+        private boolean calculateSolid() {
+            if (((Block)this.owner).properties.forceSolidOn) {
+                return true;
+            } else if (((Block)this.owner).properties.forceSolidOff) {
+                return false;
+            } else if (this.cache == null) {
+                return false;
+            } else {
+                VoxelShape voxelShape = this.cache.collisionShape;
+                if (voxelShape.isEmpty()) {
+                    return false;
+                } else {
+                    AABB aABB = voxelShape.bounds();
+                    if (aABB.getSize() >= 0.7291666666666666) {
+                        return true;
+                    } else {
+                        return aABB.getYsize() >= 1.0;
+                    }
+                }
+            }
         }
 
         public void initCache() {
@@ -782,6 +847,7 @@ public abstract class BlockBehaviour implements FeatureElement {
                 this.cache = new Cache(this.asState());
             }
 
+            this.legacySolid = this.calculateSolid();
         }
 
         public Block getBlock() {
@@ -792,8 +858,23 @@ public abstract class BlockBehaviour implements FeatureElement {
             return ((Block)this.owner).builtInRegistryHolder();
         }
 
+        /** @deprecated */
+        @Deprecated
         public Material getMaterial() {
             return this.material;
+        }
+
+        /** @deprecated */
+        @Deprecated
+        public boolean blocksMotion() {
+            Block block = this.getBlock();
+            return block != Blocks.COBWEB && block != Blocks.BAMBOO_SAPLING && this.isSolid();
+        }
+
+        /** @deprecated */
+        @Deprecated
+        public boolean isSolid() {
+            return this.legacySolid;
         }
 
         public boolean isValidSpawn(BlockGetter blockGetter, BlockPos blockPos, EntityType<?> entityType) {
@@ -1061,7 +1142,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         }
 
         public boolean canBeReplaced() {
-            return this.getMaterial().isReplaceable();
+            return this.replaceable;
         }
 
         public boolean canSurvive(LevelReader levelReader, BlockPos blockPos) {
@@ -1146,6 +1227,10 @@ public abstract class BlockBehaviour implements FeatureElement {
 
         public boolean shouldSpawnParticlesOnBreak() {
             return this.spawnParticlesOnBreak;
+        }
+
+        public NoteBlockInstrument instrument() {
+            return this.instrument;
         }
 
         static final class Cache {

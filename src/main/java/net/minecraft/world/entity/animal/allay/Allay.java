@@ -66,12 +66,12 @@ import net.minecraft.world.level.gameevent.EntityPositionSource;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.PositionSource;
-import net.minecraft.world.level.gameevent.vibrations.VibrationListener;
+import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
-public class Allay extends PathfinderMob implements InventoryCarrier {
+public class Allay extends PathfinderMob implements InventoryCarrier, VibrationSystem {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Vec3i ITEM_PICKUP_REACH = new Vec3i(1, 1, 1);
     private static final int LIFTING_ITEM_ANIMATION_DURATION = 5;
@@ -86,8 +86,9 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
     protected static final ImmutableList<SensorType<? extends Sensor<? super Allay>>> SENSOR_TYPES;
     protected static final ImmutableList<MemoryModuleType<?>> MEMORY_TYPES;
     public static final ImmutableList<Float> THROW_SOUND_PITCHES;
-    private final DynamicGameEventListener<VibrationListener> dynamicVibrationListener;
-    private final VibrationListener.Config vibrationListenerConfig;
+    private final DynamicGameEventListener<VibrationSystem.Listener> dynamicVibrationListener;
+    private VibrationSystem.Data vibrationData;
+    private final VibrationSystem.User vibrationUser;
     private final DynamicGameEventListener<JukeboxListener> dynamicJukeboxListener;
     private final SimpleContainer inventory = new SimpleContainer(1);
     private @Nullable BlockPos jukeboxPos;
@@ -102,10 +103,10 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
         super(entityType, level);
         this.moveControl = new FlyingMoveControl(this, 20, true);
         this.setCanPickUpLoot(this.canPickUpLoot());
-        PositionSource positionSource = new EntityPositionSource(this, this.getEyeHeight());
-        this.vibrationListenerConfig = new AllayVibrationListenerConfig();
-        this.dynamicVibrationListener = new DynamicGameEventListener(new VibrationListener(positionSource, this.vibrationListenerConfig));
-        this.dynamicJukeboxListener = new DynamicGameEventListener(new JukeboxListener(positionSource, GameEvent.JUKEBOX_PLAY.getNotificationRadius()));
+        this.vibrationUser = new VibrationUser();
+        this.vibrationData = new VibrationSystem.Data();
+        this.dynamicVibrationListener = new DynamicGameEventListener(new VibrationSystem.Listener(this));
+        this.dynamicJukeboxListener = new DynamicGameEventListener(new JukeboxListener(this.vibrationUser.getPositionSource(), GameEvent.JUKEBOX_PLAY.getNotificationRadius()));
     }
 
     protected Brain.Provider<Allay> brainProvider() {
@@ -246,7 +247,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
                 this.spinningAnimationTicks0 = 0.0F;
             }
         } else {
-            ((VibrationListener)this.dynamicVibrationListener.getListener()).tick(this.level);
+            VibrationSystem.Ticker.tick(this.level, this.vibrationData, this.vibrationUser);
             if (this.isPanicking()) {
                 this.setDancing(false);
             }
@@ -428,7 +429,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
         this.writeInventoryToTag(compoundTag);
-        DataResult var10000 = VibrationListener.codec(this.vibrationListenerConfig).encodeStart(NbtOps.INSTANCE, (VibrationListener)this.dynamicVibrationListener.getListener());
+        DataResult var10000 = VibrationSystem.Data.CODEC.encodeStart(NbtOps.INSTANCE, this.vibrationData);
         Logger var10001 = LOGGER;
         Objects.requireNonNull(var10001);
         var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
@@ -442,11 +443,11 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
         super.readAdditionalSaveData(compoundTag);
         this.readInventoryFromTag(compoundTag);
         if (compoundTag.contains("listener", 10)) {
-            DataResult var10000 = VibrationListener.codec(this.vibrationListenerConfig).parse(new Dynamic(NbtOps.INSTANCE, compoundTag.getCompound("listener")));
+            DataResult var10000 = VibrationSystem.Data.CODEC.parse(new Dynamic(NbtOps.INSTANCE, compoundTag.getCompound("listener")));
             Logger var10001 = LOGGER;
             Objects.requireNonNull(var10001);
-            var10000.resultOrPartial(var10001::error).ifPresent((vibrationListener) -> {
-                this.dynamicVibrationListener.updateListener(vibrationListener, this.level);
+            var10000.resultOrPartial(var10001::error).ifPresent((data) -> {
+                this.vibrationData = data;
             });
         }
 
@@ -527,6 +528,14 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
         this.level.addParticle(ParticleTypes.HEART, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), d, e, f);
     }
 
+    public VibrationSystem.Data getVibrationData() {
+        return this.vibrationData;
+    }
+
+    public VibrationSystem.User getVibrationUser() {
+        return this.vibrationUser;
+    }
+
     static {
         DUPLICATION_ITEM = Ingredient.of(Items.AMETHYST_SHARD);
         DATA_DANCING = SynchedEntityData.defineId(Allay.class, EntityDataSerializers.BOOLEAN);
@@ -536,13 +545,22 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
         THROW_SOUND_PITCHES = ImmutableList.of(0.5625F, 0.625F, 0.75F, 0.9375F, 1.0F, 1.0F, 1.125F, 1.25F, 1.5F, 1.875F, 2.0F, 2.25F, 2.5F, 3.0F, 3.75F, 4.0F);
     }
 
-    private class AllayVibrationListenerConfig implements VibrationListener.Config {
+    private class VibrationUser implements VibrationSystem.User {
         private static final int VIBRATION_EVENT_LISTENER_RANGE = 16;
+        private final PositionSource positionSource = new EntityPositionSource(Allay.this, Allay.this.getEyeHeight());
 
-        AllayVibrationListenerConfig() {
+        VibrationUser() {
         }
 
-        public boolean shouldListen(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, GameEvent.Context context) {
+        public int getListenerRadius() {
+            return 16;
+        }
+
+        public PositionSource getPositionSource() {
+            return this.positionSource;
+        }
+
+        public boolean canReceiveVibration(ServerLevel serverLevel, BlockPos blockPos, GameEvent gameEvent, GameEvent.Context context) {
             if (Allay.this.isNoAi()) {
                 return false;
             } else {
@@ -556,15 +574,11 @@ public class Allay extends PathfinderMob implements InventoryCarrier {
             }
         }
 
-        public void onSignalReceive(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, @Nullable Entity entity, @Nullable Entity entity2, float f) {
+        public void onReceiveVibration(ServerLevel serverLevel, BlockPos blockPos, GameEvent gameEvent, @Nullable Entity entity, @Nullable Entity entity2, float f) {
             if (gameEvent == GameEvent.NOTE_BLOCK_PLAY) {
                 AllayAi.hearNoteblock(Allay.this, new BlockPos(blockPos));
             }
 
-        }
-
-        public int getListenerRadius() {
-            return 16;
         }
 
         public TagKey<GameEvent> getListenableEvents() {

@@ -7,7 +7,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.GameEventTags;
 import net.minecraft.world.level.gameevent.GameEvent;
-import net.minecraft.world.level.gameevent.vibrations.VibrationListener;
+import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 
 public class GameEventTagsProvider extends IntrinsicHolderTagsProvider<GameEvent> {
     @VisibleForTesting
@@ -20,9 +20,9 @@ public class GameEventTagsProvider extends IntrinsicHolderTagsProvider<GameEvent
     }
 
     protected void addTags(HolderLookup.Provider provider) {
-        this.tag(GameEventTags.VIBRATIONS).add((Object[])VIBRATIONS_EXCEPT_FLAP).add((Object[])VibrationListener.RESONANCE_EVENTS).add((Object)GameEvent.FLAP);
+        this.tag(GameEventTags.VIBRATIONS).add((Object[])VIBRATIONS_EXCEPT_FLAP).add((Object[])VibrationSystem.RESONANCE_EVENTS).add((Object)GameEvent.FLAP);
         this.tag(GameEventTags.SHRIEKER_CAN_LISTEN).add((Object)GameEvent.SCULK_SENSOR_TENDRILS_CLICKING);
-        this.tag(GameEventTags.WARDEN_CAN_LISTEN).add((Object[])VIBRATIONS_EXCEPT_FLAP).add((Object[])VibrationListener.RESONANCE_EVENTS).add((Object)GameEvent.SHRIEK).addTag(GameEventTags.SHRIEKER_CAN_LISTEN);
+        this.tag(GameEventTags.WARDEN_CAN_LISTEN).add((Object[])VIBRATIONS_EXCEPT_FLAP).add((Object[])VibrationSystem.RESONANCE_EVENTS).add((Object)GameEvent.SHRIEK).addTag(GameEventTags.SHRIEKER_CAN_LISTEN);
         this.tag(GameEventTags.IGNORE_VIBRATIONS_SNEAKING).add((Object[])(GameEvent.HIT_GROUND, GameEvent.PROJECTILE_SHOOT, GameEvent.STEP, GameEvent.SWIM, GameEvent.ITEM_INTERACT_START, GameEvent.ITEM_INTERACT_FINISH));
         this.tag(GameEventTags.ALLAY_CAN_LISTEN).add((Object)GameEvent.NOTE_BLOCK_PLAY);
     }

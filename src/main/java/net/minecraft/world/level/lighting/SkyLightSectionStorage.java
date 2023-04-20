@@ -5,7 +5,6 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import java.util.Arrays;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -145,24 +144,22 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyDataLaye
         if (dataLayer != null) {
             return dataLayer;
         } else {
-            long m = SectionPos.offset(l, Direction.UP);
             int i = ((SkyDataLayerStorageMap)this.updatingSectionData).topSections.get(SectionPos.getZeroNode(l));
-            if (i != ((SkyDataLayerStorageMap)this.updatingSectionData).currentLowestY && SectionPos.y(m) < i) {
+            if (i != ((SkyDataLayerStorageMap)this.updatingSectionData).currentLowestY && SectionPos.y(l) < i) {
                 DataLayer dataLayer2;
-                while((dataLayer2 = this.getDataLayer(m, true)) == null) {
-                    m = SectionPos.offset(m, Direction.UP);
+                for(long m = SectionPos.offset(l, Direction.UP); (dataLayer2 = this.getDataLayer(m, true)) == null; m = SectionPos.offset(m, Direction.UP)) {
                 }
 
                 return repeatFirstLayer(dataLayer2);
             } else {
-                return new DataLayer();
+                return this.lightOnInSection(l) ? new DataLayer(15) : new DataLayer();
             }
         }
     }
 
     private static DataLayer repeatFirstLayer(DataLayer dataLayer) {
-        if (dataLayer.isEmpty()) {
-            return new DataLayer();
+        if (dataLayer.isDefinitelyHomogenous()) {
+            return dataLayer.copy();
         } else {
             byte[] bs = dataLayer.getData();
             byte[] cs = new byte[2048];
@@ -204,11 +201,13 @@ public class SkyLightSectionStorage extends LayerLightSectionStorage<SkyDataLaye
                         int k;
                         if (gb == 1) {
                             this.clearQueuedSectionBlocks(layerLightEngine, l);
-                            if (this.changedSections.add(l)) {
-                                ((SkyDataLayerStorageMap)this.updatingSectionData).copyDataLayer(l);
+                            if (!this.getDataLayer(l, true).isDefinitelyFilledWith(15)) {
+                                ((SkyDataLayerStorageMap)this.updatingSectionData).setLayer(l, new DataLayer(15));
+                                ((SkyDataLayerStorageMap)this.updatingSectionData).clearCache();
+                                this.changedSections.add(l);
+                                this.markSectionAndNeighborsAsAffected(l);
                             }
 
-                            Arrays.fill(this.getDataLayer(l, true).getData(), (byte)-1);
                             j = SectionPos.sectionToBlockCoord(SectionPos.x(l));
                             k = SectionPos.sectionToBlockCoord(SectionPos.y(l));
                             int m = SectionPos.sectionToBlockCoord(SectionPos.z(l));

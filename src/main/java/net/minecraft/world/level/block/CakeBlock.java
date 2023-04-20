@@ -99,7 +99,7 @@ public class CakeBlock extends Block {
     }
 
     public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return levelReader.getBlockState(blockPos.below()).getMaterial().isSolid();
+        return levelReader.getBlockState(blockPos.below()).isSolid();
     }
 
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

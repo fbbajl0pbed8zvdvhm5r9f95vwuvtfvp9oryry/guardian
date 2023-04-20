@@ -1,11 +1,11 @@
 package net.minecraft.client.gui.components;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiGraphics;
 
 @Environment(EnvType.CLIENT)
 public interface Renderable {
-    void render(PoseStack var1, int var2, int var3, float var4);
+    void render(GuiGraphics var1, int var2, int var3, float var4);
 }
 

@@ -152,8 +152,8 @@ public class LevelChunk extends ChunkAccess {
     public GameEventListenerRegistry getListenerRegistry(int i) {
         Level var3 = this.level;
         if (var3 instanceof ServerLevel serverLevel) {
-            return (GameEventListenerRegistry)this.gameEventListenerRegistrySections.computeIfAbsent(i, (ix) -> {
-                return new EuclideanGameEventListenerRegistry(serverLevel);
+            return (GameEventListenerRegistry)this.gameEventListenerRegistrySections.computeIfAbsent(i, (j) -> {
+                return new EuclideanGameEventListenerRegistry(serverLevel, i, this::removeGameEventListenerRegistry);
             });
         } else {
             return super.getListenerRegistry(i);
@@ -414,12 +414,13 @@ public class LevelChunk extends ChunkAccess {
                 int i = SectionPos.blockToSectionCoord(blockEntity.getBlockPos().getY());
                 GameEventListenerRegistry gameEventListenerRegistry = this.getListenerRegistry(i);
                 gameEventListenerRegistry.unregister(gameEventListener);
-                if (gameEventListenerRegistry.isEmpty()) {
-                    this.gameEventListenerRegistrySections.remove(i);
-                }
             }
         }
 
+    }
+
+    private void removeGameEventListenerRegistry(int i) {
+        this.gameEventListenerRegistrySections.remove(i);
     }
 
     private void removeBlockEntityTicker(BlockPos blockPos) {

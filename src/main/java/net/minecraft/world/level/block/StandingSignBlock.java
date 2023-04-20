@@ -24,7 +24,7 @@ public class StandingSignBlock extends SignBlock {
     }
 
     public boolean canSurvive(BlockState blockState, LevelReader levelReader, BlockPos blockPos) {
-        return levelReader.getBlockState(blockPos.below()).getMaterial().isSolid();
+        return levelReader.getBlockState(blockPos.below()).isSolid();
     }
 
     public BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {

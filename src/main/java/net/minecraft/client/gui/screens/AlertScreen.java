@@ -1,9 +1,9 @@
 package net.minecraft.client.gui.screens;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.network.chat.CommonComponents;
@@ -49,11 +49,11 @@ public class AlertScreen extends Screen {
         }).bounds((this.width - 150) / 2, j, 150, 20).build());
     }
 
-    public void render(PoseStack poseStack, int i, int j, float f) {
-        this.renderBackground(poseStack);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 70, 16777215);
-        this.message.renderCentered(poseStack, this.width / 2, 90);
-        super.render(poseStack, i, j, f);
+    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderBackground(guiGraphics);
+        guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 70, 16777215);
+        this.message.renderCentered(guiGraphics, this.width / 2, 90);
+        super.render(guiGraphics, i, j, f);
     }
 
     public boolean shouldCloseOnEsc() {

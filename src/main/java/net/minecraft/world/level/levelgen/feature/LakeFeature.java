@@ -13,7 +13,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
-import net.minecraft.world.level.material.Material;
 
 /** @deprecated */
 @Deprecated
@@ -71,12 +70,11 @@ public class LakeFeature extends Feature<Configuration> {
                         db = !bls[(s * 16 + y) * 8 + z] && (s < 15 && bls[((s + 1) * 16 + y) * 8 + z] || s > 0 && bls[((s - 1) * 16 + y) * 8 + z] || y < 15 && bls[(s * 16 + y + 1) * 8 + z] || y > 0 && bls[(s * 16 + (y - 1)) * 8 + z] || z < 7 && bls[(s * 16 + y) * 8 + z + 1] || z > 0 && bls[(s * 16 + y) * 8 + (z - 1)]);
                         if (db) {
                             BlockState blockState2 = worldGenLevel.getBlockState(blockPos.offset(s, z, y));
-                            Material material = blockState2.getMaterial();
                             if (z >= 4 && blockState2.liquid()) {
                                 return false;
                             }
 
-                            if (z < 4 && !material.isSolid() && worldGenLevel.getBlockState(blockPos.offset(s, z, y)) != blockState) {
+                            if (z < 4 && !blockState2.isSolid() && worldGenLevel.getBlockState(blockPos.offset(s, z, y)) != blockState) {
                                 return false;
                             }
                         }
@@ -111,7 +109,7 @@ public class LakeFeature extends Feature<Configuration> {
                             bl3 = !bls[(y * 16 + z) * 8 + ab] && (y < 15 && bls[((y + 1) * 16 + z) * 8 + ab] || y > 0 && bls[((y - 1) * 16 + z) * 8 + ab] || z < 15 && bls[(y * 16 + z + 1) * 8 + ab] || z > 0 && bls[(y * 16 + (z - 1)) * 8 + ab] || ab < 7 && bls[(y * 16 + z) * 8 + ab + 1] || ab > 0 && bls[(y * 16 + z) * 8 + (ab - 1)]);
                             if (bl3 && (ab < 4 || randomSource.nextInt(2) != 0)) {
                                 BlockState blockState4 = worldGenLevel.getBlockState(blockPos.offset(y, ab, z));
-                                if (blockState4.getMaterial().isSolid() && !blockState4.is(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE)) {
+                                if (blockState4.isSolid() && !blockState4.is(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE)) {
                                     BlockPos blockPos3 = blockPos.offset(y, ab, z);
                                     worldGenLevel.setBlock(blockPos3, blockState3, 2);
                                     this.markAboveForPostProcessing(worldGenLevel, blockPos3);

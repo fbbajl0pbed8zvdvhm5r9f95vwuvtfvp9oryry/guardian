@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 
 public class CalibratedSculkSensorBlock extends SculkSensorBlock {
     public static final DirectionProperty FACING;
@@ -32,7 +33,7 @@ public class CalibratedSculkSensorBlock extends SculkSensorBlock {
     @Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
         return !level.isClientSide ? createTickerHelper(blockEntityType, BlockEntityType.CALIBRATED_SCULK_SENSOR, (levelx, blockPos, blockStatex, calibratedSculkSensorBlockEntity) -> {
-            calibratedSculkSensorBlockEntity.getListener().tick(levelx);
+            VibrationSystem.Ticker.tick(levelx, calibratedSculkSensorBlockEntity.getVibrationData(), calibratedSculkSensorBlockEntity.getVibrationUser());
         }) : null;
     }
 

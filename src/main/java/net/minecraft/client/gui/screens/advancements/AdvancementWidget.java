@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens.advancements;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -16,7 +15,7 @@ import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -27,7 +26,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class AdvancementWidget extends GuiComponent {
+public class AdvancementWidget {
     private static final ResourceLocation WIDGETS_LOCATION = new ResourceLocation("textures/gui/advancements/widgets.png");
     private static final int HEIGHT = 26;
     private static final int BOX_X = 0;
@@ -122,7 +121,7 @@ public class AdvancementWidget extends GuiComponent {
         }
     }
 
-    public void drawConnectivity(PoseStack poseStack, int i, int j, boolean bl) {
+    public void drawConnectivity(GuiGraphics guiGraphics, int i, int j, boolean bl) {
         if (this.parent != null) {
             int k = i + this.parent.x + 13;
             int l = i + this.parent.x + 26 + 4;
@@ -131,18 +130,18 @@ public class AdvancementWidget extends GuiComponent {
             int o = j + this.y + 13;
             int p = bl ? -16777216 : -1;
             if (bl) {
-                hLine(poseStack, l, k, m - 1, p);
-                hLine(poseStack, l + 1, k, m, p);
-                hLine(poseStack, l, k, m + 1, p);
-                hLine(poseStack, n, l - 1, o - 1, p);
-                hLine(poseStack, n, l - 1, o, p);
-                hLine(poseStack, n, l - 1, o + 1, p);
-                vLine(poseStack, l - 1, o, m, p);
-                vLine(poseStack, l + 1, o, m, p);
+                guiGraphics.hLine(l, k, m - 1, p);
+                guiGraphics.hLine(l + 1, k, m, p);
+                guiGraphics.hLine(l, k, m + 1, p);
+                guiGraphics.hLine(n, l - 1, o - 1, p);
+                guiGraphics.hLine(n, l - 1, o, p);
+                guiGraphics.hLine(n, l - 1, o + 1, p);
+                guiGraphics.vLine(l - 1, o, m, p);
+                guiGraphics.vLine(l + 1, o, m, p);
             } else {
-                hLine(poseStack, l, k, m, p);
-                hLine(poseStack, n, l, o, p);
-                vLine(poseStack, l, o, m, p);
+                guiGraphics.hLine(l, k, m, p);
+                guiGraphics.hLine(n, l, o, p);
+                guiGraphics.vLine(l, o, m, p);
             }
         }
 
@@ -150,12 +149,12 @@ public class AdvancementWidget extends GuiComponent {
 
         while(var11.hasNext()) {
             AdvancementWidget advancementWidget = (AdvancementWidget)var11.next();
-            advancementWidget.drawConnectivity(poseStack, i, j, bl);
+            advancementWidget.drawConnectivity(guiGraphics, i, j, bl);
         }
 
     }
 
-    public void draw(PoseStack poseStack, int i, int j) {
+    public void draw(GuiGraphics guiGraphics, int i, int j) {
         if (!this.display.isHidden() || this.progress != null && this.progress.isDone()) {
             float f = this.progress == null ? 0.0F : this.progress.getPercent();
             AdvancementWidgetType advancementWidgetType2;
@@ -165,16 +164,15 @@ public class AdvancementWidget extends GuiComponent {
                 advancementWidgetType2 = AdvancementWidgetType.UNOBTAINED;
             }
 
-            RenderSystem.setShaderTexture(0, WIDGETS_LOCATION);
-            blit(poseStack, i + this.x + 3, j + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType2.getIndex() * 26, 26, 26);
-            this.minecraft.getItemRenderer().renderAndDecorateFakeItem(poseStack, this.display.getIcon(), i + this.x + 8, j + this.y + 5);
+            guiGraphics.blit(WIDGETS_LOCATION, i + this.x + 3, j + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType2.getIndex() * 26, 26, 26);
+            guiGraphics.renderFakeItem(this.display.getIcon(), i + this.x + 8, j + this.y + 5);
         }
 
         Iterator var6 = this.children.iterator();
 
         while(var6.hasNext()) {
             AdvancementWidget advancementWidget = (AdvancementWidget)var6.next();
-            advancementWidget.draw(poseStack, i, j);
+            advancementWidget.draw(guiGraphics, i, j);
         }
 
     }
@@ -191,7 +189,7 @@ public class AdvancementWidget extends GuiComponent {
         this.children.add(advancementWidget);
     }
 
-    public void drawHover(PoseStack poseStack, int i, int j, float f, int k, int l) {
+    public void drawHover(GuiGraphics guiGraphics, int i, int j, float f, int k, int l) {
         boolean bl = k + i + this.x + this.width + 26 >= this.tab.getScreen().width;
         String string = this.progress == null ? null : this.progress.getProgressText();
         int m = string == null ? 0 : this.minecraft.font.width(string);
@@ -226,7 +224,6 @@ public class AdvancementWidget extends GuiComponent {
         }
 
         int o = this.width - n;
-        RenderSystem.setShaderTexture(0, WIDGETS_LOCATION);
         RenderSystem.enableBlend();
         int p = j + this.y;
         int r;
@@ -241,28 +238,28 @@ public class AdvancementWidget extends GuiComponent {
         int s = 32 + var10001 * 9;
         if (!this.description.isEmpty()) {
             if (bl2) {
-                blitNineSliced(poseStack, r, p + 26 - s, this.width, s, 10, 200, 26, 0, 52);
+                guiGraphics.blitNineSliced(WIDGETS_LOCATION, r, p + 26 - s, this.width, s, 10, 200, 26, 0, 52);
             } else {
-                blitNineSliced(poseStack, r, p, this.width, s, 10, 200, 26, 0, 52);
+                guiGraphics.blitNineSliced(WIDGETS_LOCATION, r, p, this.width, s, 10, 200, 26, 0, 52);
             }
         }
 
-        blit(poseStack, r, p, 0, advancementWidgetType10.getIndex() * 26, n, 26);
-        blit(poseStack, r + n, p, 200 - o, advancementWidgetType11.getIndex() * 26, o, 26);
-        blit(poseStack, i + this.x + 3, j + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType12.getIndex() * 26, 26, 26);
+        guiGraphics.blit(WIDGETS_LOCATION, r, p, 0, advancementWidgetType10.getIndex() * 26, n, 26);
+        guiGraphics.blit(WIDGETS_LOCATION, r + n, p, 200 - o, advancementWidgetType11.getIndex() * 26, o, 26);
+        guiGraphics.blit(WIDGETS_LOCATION, i + this.x + 3, j + this.y, this.display.getFrame().getTexture(), 128 + advancementWidgetType12.getIndex() * 26, 26, 26);
         if (bl) {
-            this.minecraft.font.drawShadow(poseStack, (FormattedCharSequence)this.title, (float)(r + 5), (float)(j + this.y + 9), -1);
+            guiGraphics.drawString(this.minecraft.font, (FormattedCharSequence)this.title, r + 5, j + this.y + 9, -1);
             if (string != null) {
-                this.minecraft.font.drawShadow(poseStack, (String)string, (float)(i + this.x - m), (float)(j + this.y + 9), -1);
+                guiGraphics.drawString(this.minecraft.font, (String)string, i + this.x - m, j + this.y + 9, -1);
             }
         } else {
-            this.minecraft.font.drawShadow(poseStack, (FormattedCharSequence)this.title, (float)(i + this.x + 32), (float)(j + this.y + 9), -1);
+            guiGraphics.drawString(this.minecraft.font, (FormattedCharSequence)this.title, i + this.x + 32, j + this.y + 9, -1);
             if (string != null) {
-                this.minecraft.font.drawShadow(poseStack, (String)string, (float)(i + this.x + this.width - m - 5), (float)(j + this.y + 9), -1);
+                guiGraphics.drawString(this.minecraft.font, (String)string, i + this.x + this.width - m - 5, j + this.y + 9, -1);
             }
         }
 
-        float var10003;
+        int var10003;
         int t;
         int var10004;
         Font var21;
@@ -271,23 +268,23 @@ public class AdvancementWidget extends GuiComponent {
             for(t = 0; t < this.description.size(); ++t) {
                 var21 = this.minecraft.font;
                 var22 = (FormattedCharSequence)this.description.get(t);
-                var10003 = (float)(r + 5);
+                var10003 = r + 5;
                 var10004 = p + 26 - s + 7;
                 Objects.requireNonNull(this.minecraft.font);
-                var21.draw(poseStack, var22, var10003, (float)(var10004 + t * 9), -5592406);
+                guiGraphics.drawString(var21, var22, var10003, var10004 + t * 9, -5592406, false);
             }
         } else {
             for(t = 0; t < this.description.size(); ++t) {
                 var21 = this.minecraft.font;
                 var22 = (FormattedCharSequence)this.description.get(t);
-                var10003 = (float)(r + 5);
+                var10003 = r + 5;
                 var10004 = j + this.y + 9 + 17;
                 Objects.requireNonNull(this.minecraft.font);
-                var21.draw(poseStack, var22, var10003, (float)(var10004 + t * 9), -5592406);
+                guiGraphics.drawString(var21, var22, var10003, var10004 + t * 9, -5592406, false);
             }
         }
 
-        this.minecraft.getItemRenderer().renderAndDecorateFakeItem(poseStack, this.display.getIcon(), i + this.x + 8, j + this.y + 5);
+        guiGraphics.renderFakeItem(this.display.getIcon(), i + this.x + 8, j + this.y + 5);
     }
 
     public boolean isMouseOver(int i, int j, int k, int l) {

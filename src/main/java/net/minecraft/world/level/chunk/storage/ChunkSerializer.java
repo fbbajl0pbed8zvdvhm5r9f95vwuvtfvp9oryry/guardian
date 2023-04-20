@@ -130,9 +130,10 @@ public class ChunkSerializer {
                     palettedContainerRO2 = new PalettedContainer(registry.asHolderIdMap(), registry.getHolderOrThrow(Biomes.PLAINS), PalettedContainer.Strategy.SECTION_BIOMES);
                 }
 
-                LevelChunkSection levelChunkSection = new LevelChunkSection(k, palettedContainer2, (PalettedContainerRO)palettedContainerRO2);
+                LevelChunkSection levelChunkSection = new LevelChunkSection(palettedContainer2, (PalettedContainerRO)palettedContainerRO2);
                 levelChunkSections[l] = levelChunkSection;
-                poiManager.checkConsistencyWithBlocks(chunkPos, levelChunkSection);
+                SectionPos sectionPos = SectionPos.of(chunkPos, k);
+                poiManager.checkConsistencyWithBlocks(sectionPos, levelChunkSection);
             }
 
             boolean bl4 = compoundTag2.contains("BlockLight", 7);
@@ -196,7 +197,7 @@ public class ChunkSerializer {
 
             ChunkStatus chunkStatus = ChunkStatus.byName(compoundTag.getString("Status"));
             protoChunk.setStatus(chunkStatus);
-            if (chunkStatus.isOrAfter(ChunkStatus.FEATURES)) {
+            if (chunkStatus.isOrAfter(ChunkStatus.INITIALIZE_LIGHT)) {
                 protoChunk.setLightEngine(levelLightEngine);
             }
 
@@ -217,10 +218,10 @@ public class ChunkSerializer {
         ((ChunkAccess)chunkAccess2).setLightCorrect(bl);
         CompoundTag compoundTag3 = compoundTag.getCompound("Heightmaps");
         EnumSet<Heightmap.Types> enumSet = EnumSet.noneOf(Heightmap.Types.class);
-        Iterator var46 = ((ChunkAccess)chunkAccess2).getStatus().heightmapsAfter().iterator();
+        Iterator var47 = ((ChunkAccess)chunkAccess2).getStatus().heightmapsAfter().iterator();
 
-        while(var46.hasNext()) {
-            Heightmap.Types types = (Heightmap.Types)var46.next();
+        while(var47.hasNext()) {
+            Heightmap.Types types = (Heightmap.Types)var47.next();
             String string = types.getSerializationKey();
             if (compoundTag3.contains(string, 12)) {
                 ((ChunkAccess)chunkAccess2).setHeightmap(types, compoundTag3.getLongArray(string));
@@ -281,10 +282,10 @@ public class ChunkSerializer {
             }
 
             compoundTag6 = compoundTag.getCompound("CarvingMasks");
-            Iterator var59 = compoundTag6.getAllKeys().iterator();
+            Iterator var60 = compoundTag6.getAllKeys().iterator();
 
-            while(var59.hasNext()) {
-                String string2 = (String)var59.next();
+            while(var60.hasNext()) {
+                String string2 = (String)var60.next();
                 GenerationStep.Carving carving = GenerationStep.Carving.valueOf(string2);
                 protoChunk2.setCarvingMask(carving, new CarvingMask(compoundTag6.getLongArray(string2), ((ChunkAccess)chunkAccess2).getMinBuildHeight()));
             }

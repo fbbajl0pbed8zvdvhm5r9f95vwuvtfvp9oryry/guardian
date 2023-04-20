@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screens.inventory;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.Arrays;
@@ -21,7 +20,7 @@ import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
 import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.font.TextFieldHelper;
@@ -399,45 +398,44 @@ public class BookEditScreen extends Screen {
 
     }
 
-    public void render(PoseStack poseStack, int i, int j, float f) {
-        this.renderBackground(poseStack);
+    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderBackground(guiGraphics);
         this.setFocused((GuiEventListener)null);
-        RenderSystem.setShaderTexture(0, BookViewScreen.BOOK_LOCATION);
         int k = (this.width - 192) / 2;
         int l = true;
-        blit(poseStack, k, 2, 0, 0, 192, 192);
+        guiGraphics.blit(BookViewScreen.BOOK_LOCATION, k, 2, 0, 0, 192, 192);
         int n;
         int o;
         if (this.isSigning) {
             boolean bl = this.frameTick / 6 % 2 == 0;
             FormattedCharSequence formattedCharSequence = FormattedCharSequence.composite(FormattedCharSequence.forward(this.title, Style.EMPTY), bl ? BLACK_CURSOR : GRAY_CURSOR);
             int m = this.font.width((FormattedText)EDIT_TITLE_LABEL);
-            this.font.draw(poseStack, (Component)EDIT_TITLE_LABEL, (float)(k + 36 + (114 - m) / 2), 34.0F, 0);
+            guiGraphics.drawString(this.font, (Component)EDIT_TITLE_LABEL, k + 36 + (114 - m) / 2, 34, 0, false);
             n = this.font.width(formattedCharSequence);
-            this.font.draw(poseStack, (FormattedCharSequence)formattedCharSequence, (float)(k + 36 + (114 - n) / 2), 50.0F, 0);
+            guiGraphics.drawString(this.font, (FormattedCharSequence)formattedCharSequence, k + 36 + (114 - n) / 2, 50, 0, false);
             o = this.font.width((FormattedText)this.ownerText);
-            this.font.draw(poseStack, (Component)this.ownerText, (float)(k + 36 + (114 - o) / 2), 60.0F, 0);
-            this.font.drawWordWrap(poseStack, FINALIZE_WARNING_LABEL, k + 36, 82, 114, 0);
+            guiGraphics.drawString(this.font, (Component)this.ownerText, k + 36 + (114 - o) / 2, 60, 0, false);
+            guiGraphics.drawWordWrap(this.font, FINALIZE_WARNING_LABEL, k + 36, 82, 114, 0);
         } else {
             int p = this.font.width((FormattedText)this.pageMsg);
-            this.font.draw(poseStack, (Component)this.pageMsg, (float)(k - p + 192 - 44), 18.0F, 0);
+            guiGraphics.drawString(this.font, (Component)this.pageMsg, k - p + 192 - 44, 18, 0, false);
             DisplayCache displayCache = this.getDisplayCache();
             LineInfo[] var15 = displayCache.lines;
             n = var15.length;
 
             for(o = 0; o < n; ++o) {
                 LineInfo lineInfo = var15[o];
-                this.font.draw(poseStack, lineInfo.asComponent, (float)lineInfo.x, (float)lineInfo.y, -16777216);
+                guiGraphics.drawString(this.font, lineInfo.asComponent, lineInfo.x, lineInfo.y, -16777216, false);
             }
 
-            this.renderHighlight(poseStack, displayCache.selection);
-            this.renderCursor(poseStack, displayCache.cursor, displayCache.cursorAtEnd);
+            this.renderHighlight(guiGraphics, displayCache.selection);
+            this.renderCursor(guiGraphics, displayCache.cursor, displayCache.cursorAtEnd);
         }
 
-        super.render(poseStack, i, j, f);
+        super.render(guiGraphics, i, j, f);
     }
 
-    private void renderCursor(PoseStack poseStack, Pos2i pos2i, boolean bl) {
+    private void renderCursor(GuiGraphics guiGraphics, Pos2i pos2i, boolean bl) {
         if (this.frameTick / 6 % 2 == 0) {
             pos2i = this.convertLocalToScreen(pos2i);
             if (!bl) {
@@ -446,15 +444,15 @@ public class BookEditScreen extends Screen {
                 int var10003 = pos2i.x + 1;
                 int var10004 = pos2i.y;
                 Objects.requireNonNull(this.font);
-                GuiComponent.fill(poseStack, var10001, var10002, var10003, var10004 + 9, -16777216);
+                guiGraphics.fill(var10001, var10002, var10003, var10004 + 9, -16777216);
             } else {
-                this.font.draw(poseStack, (String)"_", (float)pos2i.x, (float)pos2i.y, 0);
+                guiGraphics.drawString(this.font, (String)"_", pos2i.x, pos2i.y, 0, false);
             }
         }
 
     }
 
-    private void renderHighlight(PoseStack poseStack, Rect2i[] rect2is) {
+    private void renderHighlight(GuiGraphics guiGraphics, Rect2i[] rect2is) {
         RenderSystem.enableColorLogicOp();
         RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
         Rect2i[] var3 = rect2is;
@@ -466,7 +464,7 @@ public class BookEditScreen extends Screen {
             int j = rect2i.getY();
             int k = i + rect2i.getWidth();
             int l = j + rect2i.getHeight();
-            fill(poseStack, i, j, k, l, -16776961);
+            guiGraphics.fill(i, j, k, l, -16776961);
         }
 
         RenderSystem.disableColorLogicOp();

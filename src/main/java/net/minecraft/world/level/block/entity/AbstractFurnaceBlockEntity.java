@@ -465,12 +465,21 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         return null;
     }
 
-    public void awardUsedRecipes(Player player) {
+    public void awardUsedRecipes(Player player, List<ItemStack> list) {
     }
 
     public void awardUsedRecipesAndPopExperience(ServerPlayer serverPlayer) {
         List<Recipe<?>> list = this.getRecipesToAwardAndPopExperience(serverPlayer.getLevel(), serverPlayer.position());
         serverPlayer.awardRecipes(list);
+        Iterator var3 = list.iterator();
+
+        while(var3.hasNext()) {
+            Recipe<?> recipe = (Recipe)var3.next();
+            if (recipe != null) {
+                serverPlayer.triggerRecipeCrafted(recipe, this.items);
+            }
+        }
+
         this.recipesUsed.clear();
     }
 

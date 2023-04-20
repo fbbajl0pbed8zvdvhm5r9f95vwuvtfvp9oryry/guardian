@@ -43,6 +43,8 @@ import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.entity.schedule.Schedule;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Instrument;
 import net.minecraft.world.item.Instruments;
 import net.minecraft.world.item.Item;
@@ -175,6 +177,7 @@ public class BuiltInRegistries {
     public static final Registry<BannerPattern> BANNER_PATTERN;
     public static final Registry<Instrument> INSTRUMENT;
     public static final Registry<String> DECORATED_POT_PATTERNS;
+    public static final Registry<CreativeModeTab> CREATIVE_MODE_TAB;
     public static final Registry<? extends Registry<?>> REGISTRY;
 
     private static <T> Registry<T> registerSimple(ResourceKey<? extends Registry<T>> resourceKey, RegistryBootstrap<T> registryBootstrap) {
@@ -424,6 +427,7 @@ public class BuiltInRegistries {
         BANNER_PATTERN = registerSimple(Registries.BANNER_PATTERN, BannerPatterns::bootstrap);
         INSTRUMENT = registerSimple(Registries.INSTRUMENT, Instruments::bootstrap);
         DECORATED_POT_PATTERNS = registerSimple(Registries.DECORATED_POT_PATTERNS, DecoratedPotPatterns::bootstrap);
+        CREATIVE_MODE_TAB = registerSimple(Registries.CREATIVE_MODE_TAB, CreativeModeTabs::bootstrap);
         REGISTRY = WRITABLE_REGISTRY;
     }
 

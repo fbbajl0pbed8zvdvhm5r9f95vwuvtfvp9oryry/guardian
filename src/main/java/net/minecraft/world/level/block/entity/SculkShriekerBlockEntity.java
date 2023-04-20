@@ -32,40 +32,46 @@ import net.minecraft.world.entity.monster.warden.WardenSpawnTracker;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SculkShriekerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.BlockPositionSource;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListener;
-import net.minecraft.world.level.gameevent.vibrations.VibrationListener;
+import net.minecraft.world.level.gameevent.PositionSource;
+import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
-public class SculkShriekerBlockEntity extends BlockEntity implements VibrationListener.Config {
+public class SculkShriekerBlockEntity extends BlockEntity implements GameEventListener.Holder<VibrationSystem.Listener>, VibrationSystem {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final int LISTENER_RADIUS = 8;
     private static final int WARNING_SOUND_RADIUS = 10;
     private static final int WARDEN_SPAWN_ATTEMPTS = 20;
     private static final int WARDEN_SPAWN_RANGE_XZ = 5;
     private static final int WARDEN_SPAWN_RANGE_Y = 6;
     private static final int DARKNESS_RADIUS = 40;
+    private static final int SHRIEKING_TICKS = 90;
     private static final Int2ObjectMap<SoundEvent> SOUND_BY_LEVEL = (Int2ObjectMap)Util.make(new Int2ObjectOpenHashMap(), (int2ObjectOpenHashMap) -> {
         int2ObjectOpenHashMap.put(1, SoundEvents.WARDEN_NEARBY_CLOSE);
         int2ObjectOpenHashMap.put(2, SoundEvents.WARDEN_NEARBY_CLOSER);
         int2ObjectOpenHashMap.put(3, SoundEvents.WARDEN_NEARBY_CLOSEST);
         int2ObjectOpenHashMap.put(4, SoundEvents.WARDEN_LISTENING_ANGRY);
     });
-    private static final int SHRIEKING_TICKS = 90;
     private int warningLevel;
-    private VibrationListener listener;
+    private final VibrationSystem.User vibrationUser = new VibrationUser();
+    private VibrationSystem.Data vibrationData = new VibrationSystem.Data();
+    private final VibrationSystem.Listener vibrationListener = new VibrationSystem.Listener(this);
 
     public SculkShriekerBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(BlockEntityType.SCULK_SHRIEKER, blockPos, blockState);
-        this.listener = new VibrationListener(new BlockPositionSource(this.worldPosition), this);
     }
 
-    public VibrationListener getListener() {
-        return this.listener;
+    public VibrationSystem.Data getVibrationData() {
+        return this.vibrationData;
+    }
+
+    public VibrationSystem.User getVibrationUser() {
+        return this.vibrationUser;
     }
 
     public void load(CompoundTag compoundTag) {
@@ -75,11 +81,11 @@ public class SculkShriekerBlockEntity extends BlockEntity implements VibrationLi
         }
 
         if (compoundTag.contains("listener", 10)) {
-            DataResult var10000 = VibrationListener.codec(this).parse(new Dynamic(NbtOps.INSTANCE, compoundTag.getCompound("listener")));
+            DataResult var10000 = VibrationSystem.Data.CODEC.parse(new Dynamic(NbtOps.INSTANCE, compoundTag.getCompound("listener")));
             Logger var10001 = LOGGER;
             Objects.requireNonNull(var10001);
-            var10000.resultOrPartial(var10001::error).ifPresent((vibrationListener) -> {
-                this.listener = vibrationListener;
+            var10000.resultOrPartial(var10001::error).ifPresent((data) -> {
+                this.vibrationData = data;
             });
         }
 
@@ -88,24 +94,12 @@ public class SculkShriekerBlockEntity extends BlockEntity implements VibrationLi
     protected void saveAdditional(CompoundTag compoundTag) {
         super.saveAdditional(compoundTag);
         compoundTag.putInt("warning_level", this.warningLevel);
-        DataResult var10000 = VibrationListener.codec(this).encodeStart(NbtOps.INSTANCE, this.listener);
+        DataResult var10000 = VibrationSystem.Data.CODEC.encodeStart(NbtOps.INSTANCE, this.vibrationData);
         Logger var10001 = LOGGER;
         Objects.requireNonNull(var10001);
         var10000.resultOrPartial(var10001::error).ifPresent((tag) -> {
             compoundTag.put("listener", tag);
         });
-    }
-
-    public int getListenerRadius() {
-        return 8;
-    }
-
-    public TagKey<GameEvent> getListenableEvents() {
-        return GameEventTags.SHRIEKER_CAN_LISTEN;
-    }
-
-    public boolean shouldListen(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, GameEvent.Context context) {
-        return !(Boolean)this.getBlockState().getValue(SculkShriekerBlock.SHRIEKING) && tryGetPlayer(context.sourceEntity()) != null;
     }
 
     @Nullable
@@ -138,10 +132,6 @@ public class SculkShriekerBlockEntity extends BlockEntity implements VibrationLi
 
             return null;
         }
-    }
-
-    public void onSignalReceive(ServerLevel serverLevel, GameEventListener gameEventListener, BlockPos blockPos, GameEvent gameEvent, @Nullable Entity entity, @Nullable Entity entity2, float f) {
-        this.tryShriek(serverLevel, tryGetPlayer(entity2 != null ? entity2 : entity));
     }
 
     public void tryShriek(ServerLevel serverLevel, @Nullable ServerPlayer serverPlayer) {
@@ -180,7 +170,7 @@ public class SculkShriekerBlockEntity extends BlockEntity implements VibrationLi
     public void tryRespond(ServerLevel serverLevel) {
         if (this.canRespond(serverLevel) && this.warningLevel > 0) {
             if (!this.trySummonWarden(serverLevel)) {
-                this.playWardenReplySound();
+                this.playWardenReplySound(serverLevel);
             }
 
             Warden.applyDarknessAround(serverLevel, Vec3.atCenterOf(this.getBlockPos()), (Entity)null, 40);
@@ -188,14 +178,14 @@ public class SculkShriekerBlockEntity extends BlockEntity implements VibrationLi
 
     }
 
-    private void playWardenReplySound() {
+    private void playWardenReplySound(Level level) {
         SoundEvent soundEvent = (SoundEvent)SOUND_BY_LEVEL.get(this.warningLevel);
         if (soundEvent != null) {
             BlockPos blockPos = this.getBlockPos();
-            int i = blockPos.getX() + Mth.randomBetweenInclusive(this.level.random, -10, 10);
-            int j = blockPos.getY() + Mth.randomBetweenInclusive(this.level.random, -10, 10);
-            int k = blockPos.getZ() + Mth.randomBetweenInclusive(this.level.random, -10, 10);
-            this.level.playSound((Player)null, (double)i, (double)j, (double)k, soundEvent, SoundSource.HOSTILE, 5.0F, 1.0F);
+            int i = blockPos.getX() + Mth.randomBetweenInclusive(level.random, -10, 10);
+            int j = blockPos.getY() + Mth.randomBetweenInclusive(level.random, -10, 10);
+            int k = blockPos.getZ() + Mth.randomBetweenInclusive(level.random, -10, 10);
+            level.playSound((Player)null, (double)i, (double)j, (double)k, soundEvent, SoundSource.HOSTILE, 5.0F, 1.0F);
         }
 
     }
@@ -204,8 +194,45 @@ public class SculkShriekerBlockEntity extends BlockEntity implements VibrationLi
         return this.warningLevel < 4 ? false : SpawnUtil.trySpawnMob(EntityType.WARDEN, MobSpawnType.TRIGGERED, serverLevel, this.getBlockPos(), 20, 5, 6, SpawnUtil.Strategy.ON_TOP_OF_COLLIDER).isPresent();
     }
 
-    public void onSignalSchedule() {
-        this.setChanged();
+    public VibrationSystem.Listener getListener() {
+        return this.vibrationListener;
+    }
+
+    class VibrationUser implements VibrationSystem.User {
+        private static final int LISTENER_RADIUS = 8;
+        private final PositionSource positionSource;
+
+        public VibrationUser() {
+            this.positionSource = new BlockPositionSource(SculkShriekerBlockEntity.this.worldPosition);
+        }
+
+        public int getListenerRadius() {
+            return 8;
+        }
+
+        public PositionSource getPositionSource() {
+            return this.positionSource;
+        }
+
+        public TagKey<GameEvent> getListenableEvents() {
+            return GameEventTags.SHRIEKER_CAN_LISTEN;
+        }
+
+        public boolean canReceiveVibration(ServerLevel serverLevel, BlockPos blockPos, GameEvent gameEvent, GameEvent.Context context) {
+            return !(Boolean)SculkShriekerBlockEntity.this.getBlockState().getValue(SculkShriekerBlock.SHRIEKING) && SculkShriekerBlockEntity.tryGetPlayer(context.sourceEntity()) != null;
+        }
+
+        public void onReceiveVibration(ServerLevel serverLevel, BlockPos blockPos, GameEvent gameEvent, @Nullable Entity entity, @Nullable Entity entity2, float f) {
+            SculkShriekerBlockEntity.this.tryShriek(serverLevel, SculkShriekerBlockEntity.tryGetPlayer(entity2 != null ? entity2 : entity));
+        }
+
+        public void onDataChanged() {
+            SculkShriekerBlockEntity.this.setChanged();
+        }
+
+        public boolean requiresAdjacentChunksToBeTicking() {
+            return true;
+        }
     }
 }
 

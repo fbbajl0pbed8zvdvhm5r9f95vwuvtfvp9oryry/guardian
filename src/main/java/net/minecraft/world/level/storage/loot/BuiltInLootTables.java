@@ -89,7 +89,8 @@ public class BuiltInLootTables {
     public static final ResourceLocation PIGLIN_BARTERING;
     public static final ResourceLocation DESERT_WELL_ARCHAEOLOGY;
     public static final ResourceLocation DESERT_PYRAMID_ARCHAEOLOGY;
-    public static final ResourceLocation TRAIL_RUINS_ARCHAEOLOGY;
+    public static final ResourceLocation TRAIL_RUINS_ARCHAEOLOGY_COMMON;
+    public static final ResourceLocation TRAIL_RUINS_ARCHAEOLOGY_RARE;
     public static final ResourceLocation OCEAN_RUIN_WARM_ARCHAEOLOGY;
     public static final ResourceLocation OCEAN_RUIN_COLD_ARCHAEOLOGY;
 
@@ -192,7 +193,8 @@ public class BuiltInLootTables {
         PIGLIN_BARTERING = register("gameplay/piglin_bartering");
         DESERT_WELL_ARCHAEOLOGY = register("archaeology/desert_well");
         DESERT_PYRAMID_ARCHAEOLOGY = register("archaeology/desert_pyramid");
-        TRAIL_RUINS_ARCHAEOLOGY = register("archaeology/trail_ruins");
+        TRAIL_RUINS_ARCHAEOLOGY_COMMON = register("archaeology/trail_ruins_common");
+        TRAIL_RUINS_ARCHAEOLOGY_RARE = register("archaeology/trail_ruins_rare");
         OCEAN_RUIN_WARM_ARCHAEOLOGY = register("archaeology/ocean_ruin_warm");
         OCEAN_RUIN_COLD_ARCHAEOLOGY = register("archaeology/ocean_ruin_cold");
     }

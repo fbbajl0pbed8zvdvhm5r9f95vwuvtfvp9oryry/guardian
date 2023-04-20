@@ -25,6 +25,10 @@ public record RemoteChatSession(UUID sessionId, ProfilePublicKey profilePublicKe
         return new Data(this.sessionId, this.profilePublicKey.data());
     }
 
+    public boolean hasExpired() {
+        return this.profilePublicKey.data().hasExpired();
+    }
+
     public UUID sessionId() {
         return this.sessionId;
     }

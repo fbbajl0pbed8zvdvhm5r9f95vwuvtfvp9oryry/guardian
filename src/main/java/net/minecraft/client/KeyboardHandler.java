@@ -385,7 +385,7 @@ public class KeyboardHandler {
                 }
             }
 
-            if (this.minecraft.screen == null || this.minecraft.screen.passEvents) {
+            if (this.minecraft.screen == null) {
                 InputConstants.Key key = InputConstants.getKey(i, j);
                 if (k == 0) {
                     KeyMapping.set(key, false);
@@ -404,17 +404,15 @@ public class KeyboardHandler {
                     }
 
                     bl3 = false;
-                    if (this.minecraft.screen == null) {
-                        if (i == 256) {
-                            boolean bl4 = InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 292);
-                            this.minecraft.pauseGame(bl4);
-                        }
+                    if (i == 256) {
+                        boolean bl4 = InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 292);
+                        this.minecraft.pauseGame(bl4);
+                    }
 
-                        bl3 = InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 292) && this.handleDebugKeys(i);
-                        this.handledDebugKey |= bl3;
-                        if (i == 290) {
-                            this.minecraft.options.hideGui = !this.minecraft.options.hideGui;
-                        }
+                    bl3 = InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 292) && this.handleDebugKeys(i);
+                    this.handledDebugKey |= bl3;
+                    if (i == 290) {
+                        this.minecraft.options.hideGui = !this.minecraft.options.hideGui;
                     }
 
                     if (bl3) {

@@ -220,7 +220,7 @@ public class Options {
     public String lastMpIp;
     public boolean smoothCamera;
     private final OptionInstance<Integer> fov;
-    private static final MutableComponent TELEMETRY_TOOLTIP;
+    private static final Component TELEMETRY_TOOLTIP;
     private final OptionInstance<Boolean> telemetryOptInExtra;
     private static final Component ACCESSIBILITY_TOOLTIP_SCREEN_EFFECT;
     private final OptionInstance<Double> screenEffectScale;

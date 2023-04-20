@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens.worldselection;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
@@ -14,6 +13,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Registry;
@@ -108,9 +108,9 @@ public class OptimizeWorldScreen extends Screen {
         this.upgrader.cancel();
     }
 
-    public void render(PoseStack poseStack, int i, int j, float f) {
-        this.renderBackground(poseStack);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 20, 16777215);
+    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderBackground(guiGraphics);
+        guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 20, 16777215);
         int k = this.width / 2 - 150;
         int l = this.width / 2 + 150;
         int m = this.height / 4 + 100;
@@ -119,25 +119,25 @@ public class OptimizeWorldScreen extends Screen {
         Component var10002 = this.upgrader.getStatus();
         int var10003 = this.width / 2;
         Objects.requireNonNull(this.font);
-        drawCenteredString(poseStack, var10001, var10002, var10003, m - 9 - 2, 10526880);
+        guiGraphics.drawCenteredString(var10001, var10002, var10003, m - 9 - 2, 10526880);
         if (this.upgrader.getTotalChunks() > 0) {
-            fill(poseStack, k - 1, m - 1, l + 1, n + 1, -16777216);
-            drawString(poseStack, this.font, Component.translatable("optimizeWorld.info.converted", this.upgrader.getConverted()), k, 40, 10526880);
+            guiGraphics.fill(k - 1, m - 1, l + 1, n + 1, -16777216);
+            guiGraphics.drawString(this.font, (Component)Component.translatable("optimizeWorld.info.converted", this.upgrader.getConverted()), k, 40, 10526880);
             var10001 = this.font;
             MutableComponent var14 = Component.translatable("optimizeWorld.info.skipped", this.upgrader.getSkipped());
             Objects.requireNonNull(this.font);
-            drawString(poseStack, var10001, var14, k, 40 + 9 + 3, 10526880);
+            guiGraphics.drawString(var10001, (Component)var14, k, 40 + 9 + 3, 10526880);
             var10001 = this.font;
             var14 = Component.translatable("optimizeWorld.info.total", this.upgrader.getTotalChunks());
             Objects.requireNonNull(this.font);
-            drawString(poseStack, var10001, var14, k, 40 + (9 + 3) * 2, 10526880);
+            guiGraphics.drawString(var10001, (Component)var14, k, 40 + (9 + 3) * 2, 10526880);
             int o = 0;
 
             int p;
             for(Iterator var10 = this.upgrader.levels().iterator(); var10.hasNext(); o += p) {
                 ResourceKey<Level> resourceKey = (ResourceKey)var10.next();
                 p = Mth.floor(this.upgrader.dimensionProgress(resourceKey) * (float)(l - k));
-                fill(poseStack, k + o, m, k + o + p, n, DIMENSION_COLORS.getInt(resourceKey));
+                guiGraphics.fill(k + o, m, k + o + p, n, DIMENSION_COLORS.getInt(resourceKey));
             }
 
             int q = this.upgrader.getConverted() + this.upgrader.getSkipped();
@@ -145,16 +145,16 @@ public class OptimizeWorldScreen extends Screen {
             String var15 = "" + q + " / " + this.upgrader.getTotalChunks();
             var10003 = this.width / 2;
             Objects.requireNonNull(this.font);
-            drawCenteredString(poseStack, var10001, var15, var10003, m + 2 * 9 + 2, 10526880);
+            guiGraphics.drawCenteredString(var10001, var15, var10003, m + 2 * 9 + 2, 10526880);
             var10001 = this.font;
             var15 = Mth.floor(this.upgrader.getProgress() * 100.0F) + "%";
             var10003 = this.width / 2;
             int var10004 = m + (n - m) / 2;
             Objects.requireNonNull(this.font);
-            drawCenteredString(poseStack, var10001, var15, var10003, var10004 - 9 / 2, 10526880);
+            guiGraphics.drawCenteredString(var10001, var15, var10003, var10004 - 9 / 2, 10526880);
         }
 
-        super.render(poseStack, i, j, f);
+        super.render(guiGraphics, i, j, f);
     }
 }
 

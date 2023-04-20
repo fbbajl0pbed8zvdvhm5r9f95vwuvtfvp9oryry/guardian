@@ -1,12 +1,12 @@
 package com.mojang.realmsclient.gui.screens;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.GameNarrator;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.screens.Screen;
@@ -70,14 +70,14 @@ public class RealmsGenericErrorScreen extends RealmsScreen {
         return Component.empty().append((Component)this.lines.getFirst()).append(": ").append((Component)this.lines.getSecond());
     }
 
-    public void render(PoseStack poseStack, int i, int j, float f) {
-        this.renderBackground(poseStack);
-        drawCenteredString(poseStack, this.font, (Component)this.lines.getFirst(), this.width / 2, 80, 16777215);
+    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderBackground(guiGraphics);
+        guiGraphics.drawCenteredString(this.font, (Component)((Component)this.lines.getFirst()), this.width / 2, 80, 16777215);
         MultiLineLabel var10000 = this.line2Split;
         int var10002 = this.width / 2;
         Objects.requireNonNull(this.minecraft.font);
-        var10000.renderCentered(poseStack, var10002, 100, 9, 16711680);
-        super.render(poseStack, i, j, f);
+        var10000.renderCentered(guiGraphics, var10002, 100, 9, 16711680);
+        super.render(guiGraphics, i, j, f);
     }
 }
 

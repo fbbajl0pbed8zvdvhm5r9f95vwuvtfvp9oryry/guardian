@@ -6,6 +6,8 @@ import java.util.function.Function;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.block.state.BlockState;
 
+/** @deprecated */
+@Deprecated
 public class SolidPredicate extends StateTestingPredicate {
     public static final Codec<SolidPredicate> CODEC = RecordCodecBuilder.create((instance) -> {
         return stateTestingCodec(instance).apply(instance, (Function)(SolidPredicate::new));
@@ -16,7 +18,7 @@ public class SolidPredicate extends StateTestingPredicate {
     }
 
     protected boolean test(BlockState blockState) {
-        return blockState.getMaterial().isSolid();
+        return blockState.isSolid();
     }
 
     public BlockPredicateType<?> type() {

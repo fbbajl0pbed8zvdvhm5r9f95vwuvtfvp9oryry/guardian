@@ -2,7 +2,6 @@ package net.minecraft.client.gui.components;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.util.Comparator;
 import java.util.Iterator;
@@ -20,13 +19,14 @@ import net.minecraft.Optionull;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -39,7 +39,7 @@ import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 
 @Environment(EnvType.CLIENT)
-public class PlayerTabOverlay extends GuiComponent {
+public class PlayerTabOverlay {
     private static final Comparator<PlayerInfo> PLAYER_COMPARATOR = Comparator.comparingInt((playerInfo) -> {
         return playerInfo.getGameMode() == GameType.SPECTATOR ? 1 : 0;
     }).thenComparing((playerInfo) -> {
@@ -47,6 +47,7 @@ public class PlayerTabOverlay extends GuiComponent {
     }).thenComparing((playerInfo) -> {
         return playerInfo.getProfile().getName();
     }, String::compareToIgnoreCase);
+    private static final ResourceLocation GUI_ICONS_LOCATION = new ResourceLocation("textures/gui/icons.png");
     public static final int MAX_ROWS_PER_COL = 20;
     public static final int HEART_EMPTY_CONTAINER = 16;
     public static final int HEART_EMPTY_CONTAINER_BLINKING = 25;
@@ -94,7 +95,7 @@ public class PlayerTabOverlay extends GuiComponent {
         return this.minecraft.player.connection.getListedOnlinePlayers().stream().sorted(PLAYER_COMPARATOR).limit(80L).toList();
     }
 
-    public void render(PoseStack poseStack, int i, Scoreboard scoreboard, @Nullable Objective objective) {
+    public void render(GuiGraphics guiGraphics, int i, Scoreboard scoreboard, @Nullable Objective objective) {
         List<PlayerInfo> list = this.getPlayerInfos();
         int j = 0;
         int k = 0;
@@ -177,19 +178,19 @@ public class PlayerTabOverlay extends GuiComponent {
             var10003 = i / 2 + v / 2 + 1;
             var10005 = list2.size();
             Objects.requireNonNull(this.minecraft.font);
-            fill(poseStack, var33, var10002, var10003, u + var10005 * 9, Integer.MIN_VALUE);
+            guiGraphics.fill(var33, var10002, var10003, u + var10005 * 9, Integer.MIN_VALUE);
 
             for(var35 = list2.iterator(); var35.hasNext(); u += 9) {
                 formattedCharSequence3 = (FormattedCharSequence)var35.next();
                 z = this.minecraft.font.width(formattedCharSequence3);
-                this.minecraft.font.drawShadow(poseStack, (FormattedCharSequence)formattedCharSequence3, (float)(i / 2 - z / 2), (float)u, -1);
+                guiGraphics.drawString(this.minecraft.font, (FormattedCharSequence)formattedCharSequence3, i / 2 - z / 2, u, -1);
                 Objects.requireNonNull(this.minecraft.font);
             }
 
             ++u;
         }
 
-        fill(poseStack, i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + n * 9, Integer.MIN_VALUE);
+        guiGraphics.fill(i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + n * 9, Integer.MIN_VALUE);
         int x = this.minecraft.options.getBackgroundColor(553648127);
 
         int fb;
@@ -198,7 +199,7 @@ public class PlayerTabOverlay extends GuiComponent {
             fb = y % n;
             int bb = t + z * s + z * 5;
             int cb = u + fb * 9;
-            fill(poseStack, bb, cb, bb + s, cb + 8, x);
+            guiGraphics.fill(bb, cb, bb + s, cb + 8, x);
             RenderSystem.enableBlend();
             if (y < list.size()) {
                 PlayerInfo playerInfo2 = (PlayerInfo)list.get(y);
@@ -207,21 +208,20 @@ public class PlayerTabOverlay extends GuiComponent {
                     Player player = this.minecraft.level.getPlayerByUUID(gameProfile.getId());
                     boolean bl2 = player != null && LivingEntityRenderer.isEntityUpsideDown(player);
                     boolean bl3 = player != null && player.isModelPartShown(PlayerModelPart.HAT);
-                    RenderSystem.setShaderTexture(0, playerInfo2.getSkinLocation());
-                    PlayerFaceRenderer.draw(poseStack, bb, cb, 8, bl3, bl2);
+                    PlayerFaceRenderer.draw(guiGraphics, playerInfo2.getSkinLocation(), bb, cb, 8, bl3, bl2);
                     bb += 9;
                 }
 
-                this.minecraft.font.drawShadow(poseStack, this.getNameForDisplay(playerInfo2), (float)bb, (float)cb, playerInfo2.getGameMode() == GameType.SPECTATOR ? -1862270977 : -1);
+                guiGraphics.drawString(this.minecraft.font, this.getNameForDisplay(playerInfo2), bb, cb, playerInfo2.getGameMode() == GameType.SPECTATOR ? -1862270977 : -1);
                 if (objective != null && playerInfo2.getGameMode() != GameType.SPECTATOR) {
                     int db = bb + j + 1;
                     int eb = db + r;
                     if (eb - db > 5) {
-                        this.renderTablistScore(objective, cb, gameProfile.getName(), db, eb, gameProfile.getId(), poseStack);
+                        this.renderTablistScore(objective, cb, gameProfile.getName(), db, eb, gameProfile.getId(), guiGraphics);
                     }
                 }
 
-                this.renderPingIcon(poseStack, s, bb - (bl ? 9 : 0), cb, playerInfo2);
+                this.renderPingIcon(guiGraphics, s, bb - (bl ? 9 : 0), cb, playerInfo2);
             }
         }
 
@@ -232,20 +232,19 @@ public class PlayerTabOverlay extends GuiComponent {
             var10003 = i / 2 + v / 2 + 1;
             var10005 = list3.size();
             Objects.requireNonNull(this.minecraft.font);
-            fill(poseStack, var33, var10002, var10003, u + var10005 * 9, Integer.MIN_VALUE);
+            guiGraphics.fill(var33, var10002, var10003, u + var10005 * 9, Integer.MIN_VALUE);
 
             for(Iterator var38 = list3.iterator(); var38.hasNext(); u += 9) {
                 FormattedCharSequence formattedCharSequence4 = (FormattedCharSequence)var38.next();
                 fb = this.minecraft.font.width(formattedCharSequence4);
-                this.minecraft.font.drawShadow(poseStack, (FormattedCharSequence)formattedCharSequence4, (float)(i / 2 - fb / 2), (float)u, -1);
+                guiGraphics.drawString(this.minecraft.font, (FormattedCharSequence)formattedCharSequence4, i / 2 - fb / 2, u, -1);
                 Objects.requireNonNull(this.minecraft.font);
             }
         }
 
     }
 
-    protected void renderPingIcon(PoseStack poseStack, int i, int j, int k, PlayerInfo playerInfo) {
-        RenderSystem.setShaderTexture(0, GUI_ICONS_LOCATION);
+    protected void renderPingIcon(GuiGraphics guiGraphics, int i, int j, int k, PlayerInfo playerInfo) {
         int l = false;
         byte r;
         if (playerInfo.getLatency() < 0) {
@@ -262,23 +261,23 @@ public class PlayerTabOverlay extends GuiComponent {
             r = 4;
         }
 
-        poseStack.pushPose();
-        poseStack.translate(0.0F, 0.0F, 100.0F);
-        blit(poseStack, j + i - 11, k, 0, 176 + r * 8, 10, 8);
-        poseStack.popPose();
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(0.0F, 0.0F, 100.0F);
+        guiGraphics.blit(GUI_ICONS_LOCATION, j + i - 11, k, 0, 176 + r * 8, 10, 8);
+        guiGraphics.pose().popPose();
     }
 
-    private void renderTablistScore(Objective objective, int i, String string, int j, int k, UUID uUID, PoseStack poseStack) {
+    private void renderTablistScore(Objective objective, int i, String string, int j, int k, UUID uUID, GuiGraphics guiGraphics) {
         int l = objective.getScoreboard().getOrCreatePlayerScore(string, objective).getScore();
         if (objective.getRenderType() == ObjectiveCriteria.RenderType.HEARTS) {
-            this.renderTablistHearts(i, j, k, uUID, poseStack, l);
+            this.renderTablistHearts(i, j, k, uUID, guiGraphics, l);
         } else {
             String string2 = ChatFormatting.YELLOW + l;
-            this.minecraft.font.drawShadow(poseStack, string2, (float)(k - this.minecraft.font.width(string2)), (float)i, 16777215);
+            guiGraphics.drawString(this.minecraft.font, string2, k - this.minecraft.font.width(string2), i, 16777215);
         }
     }
 
-    private void renderTablistHearts(int i, int j, int k, UUID uUID, PoseStack poseStack, int l) {
+    private void renderTablistHearts(int i, int j, int k, UUID uUID, GuiGraphics guiGraphics, int l) {
         HealthState healthState = (HealthState)this.healthStates.computeIfAbsent(uUID, (uUIDx) -> {
             return new HealthState(l);
         });
@@ -287,7 +286,6 @@ public class PlayerTabOverlay extends GuiComponent {
         int n = Math.max(l, Math.max(healthState.displayedValue(), 20)) / 2;
         boolean bl = healthState.isBlinking((long)this.gui.getGuiTicks());
         if (m > 0) {
-            RenderSystem.setShaderTexture(0, GUI_ICONS_LOCATION);
             int o = Mth.floor(Math.min((float)(k - j - 4) / (float)n, 9.0F));
             if (o <= 3) {
                 float f = Mth.clamp((float)l / 20.0F, 0.0F, 1.0F);
@@ -297,31 +295,31 @@ public class PlayerTabOverlay extends GuiComponent {
                     string = string + "hp";
                 }
 
-                this.minecraft.font.drawShadow(poseStack, string, (float)((k + j - this.minecraft.font.width(string)) / 2), (float)i, p);
+                guiGraphics.drawString(this.minecraft.font, string, (k + j - this.minecraft.font.width(string)) / 2, i, p);
             } else {
                 int r;
                 for(r = m; r < n; ++r) {
-                    blit(poseStack, j + r * o, i, bl ? 25 : 16, 0, 9, 9);
+                    guiGraphics.blit(GUI_ICONS_LOCATION, j + r * o, i, bl ? 25 : 16, 0, 9, 9);
                 }
 
                 for(r = 0; r < m; ++r) {
-                    blit(poseStack, j + r * o, i, bl ? 25 : 16, 0, 9, 9);
+                    guiGraphics.blit(GUI_ICONS_LOCATION, j + r * o, i, bl ? 25 : 16, 0, 9, 9);
                     if (bl) {
                         if (r * 2 + 1 < healthState.displayedValue()) {
-                            blit(poseStack, j + r * o, i, 70, 0, 9, 9);
+                            guiGraphics.blit(GUI_ICONS_LOCATION, j + r * o, i, 70, 0, 9, 9);
                         }
 
                         if (r * 2 + 1 == healthState.displayedValue()) {
-                            blit(poseStack, j + r * o, i, 79, 0, 9, 9);
+                            guiGraphics.blit(GUI_ICONS_LOCATION, j + r * o, i, 79, 0, 9, 9);
                         }
                     }
 
                     if (r * 2 + 1 < l) {
-                        blit(poseStack, j + r * o, i, r >= 10 ? 160 : 52, 0, 9, 9);
+                        guiGraphics.blit(GUI_ICONS_LOCATION, j + r * o, i, r >= 10 ? 160 : 52, 0, 9, 9);
                     }
 
                     if (r * 2 + 1 == l) {
-                        blit(poseStack, j + r * o, i, r >= 10 ? 169 : 61, 0, 9, 9);
+                        guiGraphics.blit(GUI_ICONS_LOCATION, j + r * o, i, r >= 10 ? 169 : 61, 0, 9, 9);
                     }
                 }
 

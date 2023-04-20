@@ -40,11 +40,10 @@ public class ChunkStatus {
     public static final ChunkStatus NOISE;
     public static final ChunkStatus SURFACE;
     public static final ChunkStatus CARVERS;
-    public static final ChunkStatus LIQUID_CARVERS;
     public static final ChunkStatus FEATURES;
+    public static final ChunkStatus INITIALIZE_LIGHT;
     public static final ChunkStatus LIGHT;
     public static final ChunkStatus SPAWN;
-    public static final ChunkStatus HEIGHTMAPS;
     public static final ChunkStatus FULL;
     private static final List<ChunkStatus> STATUS_BY_RANGE;
     private static final IntList RANGE_BY_STATUS;
@@ -54,15 +53,17 @@ public class ChunkStatus {
     private final GenerationTask generationTask;
     private final LoadingTask loadingTask;
     private final int range;
+    private final boolean hasLoadDependencies;
     private final ChunkType chunkType;
     private final EnumSet<Heightmap.Types> heightmapsAfter;
 
+    private static CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> initializeLight(ThreadedLevelLightEngine threadedLevelLightEngine, ChunkAccess chunkAccess) {
+        ((ProtoChunk)chunkAccess).setLightEngine(threadedLevelLightEngine);
+        return threadedLevelLightEngine.initializeLight(chunkAccess).thenApply(Either::left);
+    }
+
     private static CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> lightChunk(ChunkStatus chunkStatus, ThreadedLevelLightEngine threadedLevelLightEngine, ChunkAccess chunkAccess) {
         boolean bl = isLighted(chunkStatus, chunkAccess);
-        if (!chunkAccess.getStatus().isOrAfter(chunkStatus)) {
-            ((ProtoChunk)chunkAccess).setStatus(chunkStatus);
-        }
-
         return threadedLevelLightEngine.lightChunk(chunkAccess, bl).thenApply(Either::left);
     }
 
@@ -71,11 +72,11 @@ public class ChunkStatus {
     }
 
     private static ChunkStatus register(String string, @Nullable ChunkStatus chunkStatus, int i, EnumSet<Heightmap.Types> enumSet, ChunkType chunkType, GenerationTask generationTask) {
-        return register(string, chunkStatus, i, enumSet, chunkType, generationTask, PASSTHROUGH_LOAD_TASK);
+        return register(string, chunkStatus, i, false, enumSet, chunkType, generationTask, PASSTHROUGH_LOAD_TASK);
     }
 
-    private static ChunkStatus register(String string, @Nullable ChunkStatus chunkStatus, int i, EnumSet<Heightmap.Types> enumSet, ChunkType chunkType, GenerationTask generationTask, LoadingTask loadingTask) {
-        return (ChunkStatus)Registry.register(BuiltInRegistries.CHUNK_STATUS, (String)string, new ChunkStatus(string, chunkStatus, i, enumSet, chunkType, generationTask, loadingTask));
+    private static ChunkStatus register(String string, @Nullable ChunkStatus chunkStatus, int i, boolean bl, EnumSet<Heightmap.Types> enumSet, ChunkType chunkType, GenerationTask generationTask, LoadingTask loadingTask) {
+        return (ChunkStatus)Registry.register(BuiltInRegistries.CHUNK_STATUS, (String)string, new ChunkStatus(string, chunkStatus, i, bl, enumSet, chunkType, generationTask, loadingTask));
     }
 
     public static List<ChunkStatus> getStatusList() {
@@ -111,12 +112,13 @@ public class ChunkStatus {
         return RANGE_BY_STATUS.getInt(chunkStatus.getIndex());
     }
 
-    ChunkStatus(String string, @Nullable ChunkStatus chunkStatus, int i, EnumSet<Heightmap.Types> enumSet, ChunkType chunkType, GenerationTask generationTask, LoadingTask loadingTask) {
+    ChunkStatus(String string, @Nullable ChunkStatus chunkStatus, int i, boolean bl, EnumSet<Heightmap.Types> enumSet, ChunkType chunkType, GenerationTask generationTask, LoadingTask loadingTask) {
         this.name = string;
         this.parent = chunkStatus == null ? this : chunkStatus;
         this.generationTask = generationTask;
         this.loadingTask = loadingTask;
         this.range = i;
+        this.hasLoadDependencies = bl;
         this.chunkType = chunkType;
         this.heightmapsAfter = enumSet;
         this.index = chunkStatus == null ? 0 : chunkStatus.getIndex() + 1;
@@ -134,14 +136,22 @@ public class ChunkStatus {
         return this.parent;
     }
 
-    public CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> generate(Executor executor, ServerLevel serverLevel, ChunkGenerator chunkGenerator, StructureTemplateManager structureTemplateManager, ThreadedLevelLightEngine threadedLevelLightEngine, Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> function, List<ChunkAccess> list, boolean bl) {
+    public CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> generate(Executor executor, ServerLevel serverLevel, ChunkGenerator chunkGenerator, StructureTemplateManager structureTemplateManager, ThreadedLevelLightEngine threadedLevelLightEngine, Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> function, List<ChunkAccess> list) {
         ChunkAccess chunkAccess = (ChunkAccess)list.get(list.size() / 2);
         ProfiledDuration profiledDuration = JvmProfiler.INSTANCE.onChunkGenerate(chunkAccess.getPos(), serverLevel.dimension(), this.name);
-        CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> completableFuture = this.generationTask.doWork(this, executor, serverLevel, chunkGenerator, structureTemplateManager, threadedLevelLightEngine, function, list, chunkAccess, bl);
-        return profiledDuration != null ? completableFuture.thenApply((either) -> {
-            profiledDuration.finish();
+        return this.generationTask.doWork(this, executor, serverLevel, chunkGenerator, structureTemplateManager, threadedLevelLightEngine, function, list, chunkAccess).thenApply((either) -> {
+            if (chunkAccess instanceof ProtoChunk protoChunk) {
+                if (!protoChunk.getStatus().isOrAfter(this)) {
+                    protoChunk.setStatus(this);
+                }
+            }
+
+            if (profiledDuration != null) {
+                profiledDuration.finish();
+            }
+
             return either;
-        }) : completableFuture;
+        });
     }
 
     public CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> load(ServerLevel serverLevel, StructureTemplateManager structureTemplateManager, ThreadedLevelLightEngine threadedLevelLightEngine, Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> function, ChunkAccess chunkAccess) {
@@ -150,6 +160,10 @@ public class ChunkStatus {
 
     public int getRange() {
         return this.range;
+    }
+
+    public boolean hasLoadDependencies() {
+        return this.hasLoadDependencies;
     }
 
     public ChunkType getChunkType() {
@@ -176,88 +190,52 @@ public class ChunkStatus {
         PRE_FEATURES = EnumSet.of(Heightmap.Types.OCEAN_FLOOR_WG, Heightmap.Types.WORLD_SURFACE_WG);
         POST_FEATURES = EnumSet.of(Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.WORLD_SURFACE, Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES);
         PASSTHROUGH_LOAD_TASK = (chunkStatus, serverLevel, structureTemplateManager, threadedLevelLightEngine, function, chunkAccess) -> {
-            if (chunkAccess instanceof ProtoChunk protoChunk) {
-                if (!chunkAccess.getStatus().isOrAfter(chunkStatus)) {
-                    protoChunk.setStatus(chunkStatus);
-                }
-            }
-
             return CompletableFuture.completedFuture(Either.left(chunkAccess));
         };
         EMPTY = registerSimple("empty", (ChunkStatus)null, -1, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {
         });
-        STRUCTURE_STARTS = register("structure_starts", EMPTY, 0, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, executor, serverLevel, chunkGenerator, structureTemplateManager, threadedLevelLightEngine, function, list, chunkAccess, bl) -> {
-            if (!chunkAccess.getStatus().isOrAfter(chunkStatus)) {
-                if (serverLevel.getServer().getWorldData().worldGenOptions().generateStructures()) {
-                    chunkGenerator.createStructures(serverLevel.registryAccess(), serverLevel.getChunkSource().getGeneratorState(), serverLevel.structureManager(), chunkAccess, structureTemplateManager);
-                }
-
-                if (chunkAccess instanceof ProtoChunk) {
-                    ProtoChunk protoChunk = (ProtoChunk)chunkAccess;
-                    protoChunk.setStatus(chunkStatus);
-                }
-
-                serverLevel.onStructureStartsAvailable(chunkAccess);
+        STRUCTURE_STARTS = register("structure_starts", EMPTY, 0, false, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, executor, serverLevel, chunkGenerator, structureTemplateManager, threadedLevelLightEngine, function, list, chunkAccess) -> {
+            if (serverLevel.getServer().getWorldData().worldGenOptions().generateStructures()) {
+                chunkGenerator.createStructures(serverLevel.registryAccess(), serverLevel.getChunkSource().getGeneratorState(), serverLevel.structureManager(), chunkAccess, structureTemplateManager);
             }
 
+            serverLevel.onStructureStartsAvailable(chunkAccess);
             return CompletableFuture.completedFuture(Either.left(chunkAccess));
         }, (chunkStatus, serverLevel, structureTemplateManager, threadedLevelLightEngine, function, chunkAccess) -> {
-            if (!chunkAccess.getStatus().isOrAfter(chunkStatus)) {
-                if (chunkAccess instanceof ProtoChunk) {
-                    ProtoChunk protoChunk = (ProtoChunk)chunkAccess;
-                    protoChunk.setStatus(chunkStatus);
-                }
-
-                serverLevel.onStructureStartsAvailable(chunkAccess);
-            }
-
+            serverLevel.onStructureStartsAvailable(chunkAccess);
             return CompletableFuture.completedFuture(Either.left(chunkAccess));
         });
         STRUCTURE_REFERENCES = registerSimple("structure_references", STRUCTURE_STARTS, 8, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {
             WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, -1);
             chunkGenerator.createReferences(worldGenRegion, serverLevel.structureManager().forWorldGenRegion(worldGenRegion), chunkAccess);
         });
-        BIOMES = register("biomes", STRUCTURE_REFERENCES, 8, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, executor, serverLevel, chunkGenerator, structureTemplateManager, threadedLevelLightEngine, function, list, chunkAccess, bl) -> {
-            if (!bl && chunkAccess.getStatus().isOrAfter(chunkStatus)) {
-                return CompletableFuture.completedFuture(Either.left(chunkAccess));
-            } else {
-                WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, -1);
-                return chunkGenerator.createBiomes(executor, serverLevel.getChunkSource().randomState(), Blender.of(worldGenRegion), serverLevel.structureManager().forWorldGenRegion(worldGenRegion), chunkAccess).thenApply((chunkAccessx) -> {
-                    if (chunkAccessx instanceof ProtoChunk) {
-                        ((ProtoChunk)chunkAccessx).setStatus(chunkStatus);
-                    }
-
-                    return Either.left(chunkAccessx);
-                });
-            }
+        BIOMES = register("biomes", STRUCTURE_REFERENCES, 8, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, executor, serverLevel, chunkGenerator, structureTemplateManager, threadedLevelLightEngine, function, list, chunkAccess) -> {
+            WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, -1);
+            return chunkGenerator.createBiomes(executor, serverLevel.getChunkSource().randomState(), Blender.of(worldGenRegion), serverLevel.structureManager().forWorldGenRegion(worldGenRegion), chunkAccess).thenApply((chunkAccessx) -> {
+                return Either.left(chunkAccessx);
+            });
         });
-        NOISE = register("noise", BIOMES, 8, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, executor, serverLevel, chunkGenerator, structureTemplateManager, threadedLevelLightEngine, function, list, chunkAccess, bl) -> {
-            if (!bl && chunkAccess.getStatus().isOrAfter(chunkStatus)) {
-                return CompletableFuture.completedFuture(Either.left(chunkAccess));
-            } else {
-                WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, 0);
-                return chunkGenerator.fillFromNoise(executor, Blender.of(worldGenRegion), serverLevel.getChunkSource().randomState(), serverLevel.structureManager().forWorldGenRegion(worldGenRegion), chunkAccess).thenApply((chunkAccessx) -> {
-                    if (chunkAccessx instanceof ProtoChunk protoChunk) {
-                        BelowZeroRetrogen belowZeroRetrogen = protoChunk.getBelowZeroRetrogen();
-                        if (belowZeroRetrogen != null) {
-                            BelowZeroRetrogen.replaceOldBedrock(protoChunk);
-                            if (belowZeroRetrogen.hasBedrockHoles()) {
-                                belowZeroRetrogen.applyBedrockMask(protoChunk);
-                            }
+        NOISE = register("noise", BIOMES, 8, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, executor, serverLevel, chunkGenerator, structureTemplateManager, threadedLevelLightEngine, function, list, chunkAccess) -> {
+            WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, 0);
+            return chunkGenerator.fillFromNoise(executor, Blender.of(worldGenRegion), serverLevel.getChunkSource().randomState(), serverLevel.structureManager().forWorldGenRegion(worldGenRegion), chunkAccess).thenApply((chunkAccessx) -> {
+                if (chunkAccessx instanceof ProtoChunk protoChunk) {
+                    BelowZeroRetrogen belowZeroRetrogen = protoChunk.getBelowZeroRetrogen();
+                    if (belowZeroRetrogen != null) {
+                        BelowZeroRetrogen.replaceOldBedrock(protoChunk);
+                        if (belowZeroRetrogen.hasBedrockHoles()) {
+                            belowZeroRetrogen.applyBedrockMask(protoChunk);
                         }
-
-                        protoChunk.setStatus(chunkStatus);
                     }
+                }
 
-                    return Either.left(chunkAccessx);
-                });
-            }
+                return Either.left(chunkAccessx);
+            });
         });
         SURFACE = registerSimple("surface", NOISE, 8, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {
             WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, 0);
             chunkGenerator.buildSurface(worldGenRegion, serverLevel.structureManager().forWorldGenRegion(worldGenRegion), serverLevel.getChunkSource().randomState(), chunkAccess);
         });
-        CARVERS = registerSimple("carvers", SURFACE, 8, PRE_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {
+        CARVERS = registerSimple("carvers", SURFACE, 8, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {
             WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, 0);
             if (chunkAccess instanceof ProtoChunk protoChunk) {
                 Blender.addAroundOldChunksCarvingMaskFilter(worldGenRegion, protoChunk);
@@ -265,24 +243,18 @@ public class ChunkStatus {
 
             chunkGenerator.applyCarvers(worldGenRegion, serverLevel.getSeed(), serverLevel.getChunkSource().randomState(), serverLevel.getBiomeManager(), serverLevel.structureManager().forWorldGenRegion(worldGenRegion), chunkAccess, GenerationStep.Carving.AIR);
         });
-        LIQUID_CARVERS = registerSimple("liquid_carvers", CARVERS, 8, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {
+        FEATURES = registerSimple("features", CARVERS, 8, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {
+            Heightmap.primeHeightmaps(chunkAccess, EnumSet.of(Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.WORLD_SURFACE));
+            WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, 1);
+            chunkGenerator.applyBiomeDecoration(worldGenRegion, chunkAccess, serverLevel.structureManager().forWorldGenRegion(worldGenRegion));
+            Blender.generateBorderTicks(worldGenRegion, chunkAccess);
         });
-        FEATURES = register("features", LIQUID_CARVERS, 8, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, executor, serverLevel, chunkGenerator, structureTemplateManager, threadedLevelLightEngine, function, list, chunkAccess, bl) -> {
-            ProtoChunk protoChunk = (ProtoChunk)chunkAccess;
-            protoChunk.setLightEngine(threadedLevelLightEngine);
-            if (bl || !chunkAccess.getStatus().isOrAfter(chunkStatus)) {
-                Heightmap.primeHeightmaps(chunkAccess, EnumSet.of(Heightmap.Types.MOTION_BLOCKING, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Heightmap.Types.OCEAN_FLOOR, Heightmap.Types.WORLD_SURFACE));
-                WorldGenRegion worldGenRegion = new WorldGenRegion(serverLevel, list, chunkStatus, 1);
-                chunkGenerator.applyBiomeDecoration(worldGenRegion, chunkAccess, serverLevel.structureManager().forWorldGenRegion(worldGenRegion));
-                Blender.generateBorderTicks(worldGenRegion, chunkAccess);
-                protoChunk.setStatus(chunkStatus);
-            }
-
-            return threadedLevelLightEngine.retainData(chunkAccess).thenApply(Either::left);
+        INITIALIZE_LIGHT = register("initialize_light", FEATURES, 0, false, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, executor, serverLevel, chunkGenerator, structureTemplateManager, threadedLevelLightEngine, function, list, chunkAccess) -> {
+            return initializeLight(threadedLevelLightEngine, chunkAccess);
         }, (chunkStatus, serverLevel, structureTemplateManager, threadedLevelLightEngine, function, chunkAccess) -> {
-            return threadedLevelLightEngine.retainData(chunkAccess).thenApply(Either::left);
+            return initializeLight(threadedLevelLightEngine, chunkAccess);
         });
-        LIGHT = register("light", FEATURES, 1, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, executor, serverLevel, chunkGenerator, structureTemplateManager, threadedLevelLightEngine, function, list, chunkAccess, bl) -> {
+        LIGHT = register("light", INITIALIZE_LIGHT, 1, true, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, executor, serverLevel, chunkGenerator, structureTemplateManager, threadedLevelLightEngine, function, list, chunkAccess) -> {
             return lightChunk(chunkStatus, threadedLevelLightEngine, chunkAccess);
         }, (chunkStatus, serverLevel, structureTemplateManager, threadedLevelLightEngine, function, chunkAccess) -> {
             return lightChunk(chunkStatus, threadedLevelLightEngine, chunkAccess);
@@ -293,14 +265,12 @@ public class ChunkStatus {
             }
 
         });
-        HEIGHTMAPS = registerSimple("heightmaps", SPAWN, 0, POST_FEATURES, ChunkStatus.ChunkType.PROTOCHUNK, (chunkStatus, serverLevel, chunkGenerator, list, chunkAccess) -> {
-        });
-        FULL = register("full", HEIGHTMAPS, 0, POST_FEATURES, ChunkStatus.ChunkType.LEVELCHUNK, (chunkStatus, executor, serverLevel, chunkGenerator, structureTemplateManager, threadedLevelLightEngine, function, list, chunkAccess, bl) -> {
+        FULL = register("full", SPAWN, 0, false, POST_FEATURES, ChunkStatus.ChunkType.LEVELCHUNK, (chunkStatus, executor, serverLevel, chunkGenerator, structureTemplateManager, threadedLevelLightEngine, function, list, chunkAccess) -> {
             return (CompletableFuture)function.apply(chunkAccess);
         }, (chunkStatus, serverLevel, structureTemplateManager, threadedLevelLightEngine, function, chunkAccess) -> {
             return (CompletableFuture)function.apply(chunkAccess);
         });
-        STATUS_BY_RANGE = ImmutableList.of(FULL, FEATURES, LIQUID_CARVERS, BIOMES, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS);
+        STATUS_BY_RANGE = ImmutableList.of(FULL, INITIALIZE_LIGHT, CARVERS, BIOMES, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS, STRUCTURE_STARTS);
         RANGE_BY_STATUS = (IntList)Util.make(new IntArrayList(getStatusList().size()), (intArrayList) -> {
             int i = 0;
 
@@ -321,7 +291,7 @@ public class ChunkStatus {
     }
 
     interface GenerationTask {
-        CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> doWork(ChunkStatus var1, Executor var2, ServerLevel var3, ChunkGenerator var4, StructureTemplateManager var5, ThreadedLevelLightEngine var6, Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> var7, List<ChunkAccess> var8, ChunkAccess var9, boolean var10);
+        CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> doWork(ChunkStatus var1, Executor var2, ServerLevel var3, ChunkGenerator var4, StructureTemplateManager var5, ThreadedLevelLightEngine var6, Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> var7, List<ChunkAccess> var8, ChunkAccess var9);
     }
 
     interface LoadingTask {
@@ -329,15 +299,8 @@ public class ChunkStatus {
     }
 
     interface SimpleGenerationTask extends GenerationTask {
-        default CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> doWork(ChunkStatus chunkStatus, Executor executor, ServerLevel serverLevel, ChunkGenerator chunkGenerator, StructureTemplateManager structureTemplateManager, ThreadedLevelLightEngine threadedLevelLightEngine, Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> function, List<ChunkAccess> list, ChunkAccess chunkAccess, boolean bl) {
-            if (bl || !chunkAccess.getStatus().isOrAfter(chunkStatus)) {
-                this.doWork(chunkStatus, serverLevel, chunkGenerator, list, chunkAccess);
-                if (chunkAccess instanceof ProtoChunk) {
-                    ProtoChunk protoChunk = (ProtoChunk)chunkAccess;
-                    protoChunk.setStatus(chunkStatus);
-                }
-            }
-
+        default CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>> doWork(ChunkStatus chunkStatus, Executor executor, ServerLevel serverLevel, ChunkGenerator chunkGenerator, StructureTemplateManager structureTemplateManager, ThreadedLevelLightEngine threadedLevelLightEngine, Function<ChunkAccess, CompletableFuture<Either<ChunkAccess, ChunkHolder.ChunkLoadingFailure>>> function, List<ChunkAccess> list, ChunkAccess chunkAccess) {
+            this.doWork(chunkStatus, serverLevel, chunkGenerator, list, chunkAccess);
             return CompletableFuture.completedFuture(Either.left(chunkAccess));
         }
 

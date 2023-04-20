@@ -1,0 +1,37 @@
+package net.minecraft.util.datafix.fixes;
+
+import com.mojang.datafixers.DSL;
+import com.mojang.datafixers.DataFix;
+import com.mojang.datafixers.DataFixUtils;
+import com.mojang.datafixers.TypeRewriteRule;
+import com.mojang.datafixers.schemas.Schema;
+import com.mojang.serialization.Dynamic;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.UnaryOperator;
+
+public class RemapChunkStatusFix extends DataFix {
+    private final String name;
+    private final UnaryOperator<String> mapper;
+
+    public RemapChunkStatusFix(Schema schema, String string, UnaryOperator<String> unaryOperator) {
+        super(schema, false);
+        this.name = string;
+        this.mapper = unaryOperator;
+    }
+
+    protected TypeRewriteRule makeRule() {
+        return this.fixTypeEverywhereTyped(this.name, this.getInputSchema().getType(References.CHUNK), (typed) -> {
+            return typed.update(DSL.remainderFinder(), (dynamic) -> {
+                return dynamic.update("Status", this::fixStatus);
+            });
+        });
+    }
+
+    private <T> Dynamic<T> fixStatus(Dynamic<T> dynamic) {
+        Optional var10000 = dynamic.asString().result().map(this.mapper);
+        Objects.requireNonNull(dynamic);
+        return (Dynamic)DataFixUtils.orElse(var10000.map(dynamic::createString), dynamic);
+    }
+}
+

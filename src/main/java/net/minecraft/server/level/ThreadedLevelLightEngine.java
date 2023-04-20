@@ -133,21 +133,8 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
         }));
     }
 
-    public CompletableFuture<ChunkAccess> retainData(ChunkAccess chunkAccess) {
+    public CompletableFuture<ChunkAccess> initializeLight(ChunkAccess chunkAccess) {
         ChunkPos chunkPos = chunkAccess.getPos();
-        return CompletableFuture.supplyAsync(Util.name(() -> {
-            super.retainData(chunkPos, true);
-            return chunkAccess;
-        }, () -> {
-            return "retainData: " + chunkPos;
-        }), (runnable) -> {
-            this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, runnable);
-        });
-    }
-
-    public CompletableFuture<ChunkAccess> lightChunk(ChunkAccess chunkAccess, boolean bl) {
-        ChunkPos chunkPos = chunkAccess.getPos();
-        chunkAccess.setLightCorrect(false);
         this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> {
             LevelChunkSection[] levelChunkSections = chunkAccess.getSections();
 
@@ -159,6 +146,21 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
                 }
             }
 
+        }, () -> {
+            return "initializeLight: " + chunkPos;
+        }));
+        return CompletableFuture.supplyAsync(() -> {
+            super.retainData(chunkPos, false);
+            return chunkAccess;
+        }, (runnable) -> {
+            this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.POST_UPDATE, runnable);
+        });
+    }
+
+    public CompletableFuture<ChunkAccess> lightChunk(ChunkAccess chunkAccess, boolean bl) {
+        ChunkPos chunkPos = chunkAccess.getPos();
+        chunkAccess.setLightCorrect(false);
+        this.addTask(chunkPos.x, chunkPos.z, ThreadedLevelLightEngine.TaskType.PRE_UPDATE, Util.name(() -> {
             super.enableLightSources(chunkPos, true);
             if (!bl) {
                 chunkAccess.getLights().forEach((blockPos) -> {
@@ -171,7 +173,6 @@ public class ThreadedLevelLightEngine extends LevelLightEngine implements AutoCl
         }));
         return CompletableFuture.supplyAsync(() -> {
             chunkAccess.setLightCorrect(true);
-            super.retainData(chunkPos, false);
             this.chunkMap.releaseLightTicket(chunkPos);
             return chunkAccess;
         }, (runnable) -> {

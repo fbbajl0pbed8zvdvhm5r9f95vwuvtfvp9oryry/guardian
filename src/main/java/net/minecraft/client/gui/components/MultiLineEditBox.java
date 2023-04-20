@@ -2,7 +2,6 @@ package net.minecraft.client.gui.components;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -10,7 +9,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
@@ -99,10 +98,10 @@ public class MultiLineEditBox extends AbstractScrollWidget {
         }
     }
 
-    protected void renderContents(PoseStack poseStack, int i, int j, float f) {
+    protected void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
         String string = this.textField.value();
         if (string.isEmpty() && !this.isFocused()) {
-            this.font.drawWordWrap(poseStack, this.placeholder, this.getX() + this.innerPadding(), this.getY() + this.innerPadding(), this.width - this.totalInnerPadding(), -857677600);
+            guiGraphics.drawWordWrap(this.font, this.placeholder, this.getX() + this.innerPadding(), this.getY() + this.innerPadding(), this.width - this.totalInnerPadding(), -857677600);
         } else {
             int k = this.textField.cursor();
             boolean bl = this.isFocused() && this.frame / 6 % 2 == 0;
@@ -119,17 +118,17 @@ public class MultiLineEditBox extends AbstractScrollWidget {
                 boolean bl3 = this.withinContentAreaTopBottom(n, n + 9);
                 if (bl && bl2 && k >= stringView.beginIndex() && k <= stringView.endIndex()) {
                     if (bl3) {
-                        l = this.font.drawShadow(poseStack, string.substring(stringView.beginIndex(), k), (float)(this.getX() + this.innerPadding()), (float)n, -2039584) - 1;
+                        l = guiGraphics.drawString(this.font, string.substring(stringView.beginIndex(), k), this.getX() + this.innerPadding(), n, -2039584) - 1;
                         var10002 = n - 1;
                         int var10003 = l + 1;
                         var10004 = n + 1;
                         Objects.requireNonNull(this.font);
-                        GuiComponent.fill(poseStack, l, var10002, var10003, var10004 + 9, -3092272);
-                        this.font.drawShadow(poseStack, string.substring(k, stringView.endIndex()), (float)l, (float)n, -2039584);
+                        guiGraphics.fill(l, var10002, var10003, var10004 + 9, -3092272);
+                        guiGraphics.drawString(this.font, string.substring(k, stringView.endIndex()), l, n, -2039584);
                     }
                 } else {
                     if (bl3) {
-                        l = this.font.drawShadow(poseStack, string.substring(stringView.beginIndex(), stringView.endIndex()), (float)(this.getX() + this.innerPadding()), (float)n, -2039584) - 1;
+                        l = guiGraphics.drawString(this.font, string.substring(stringView.beginIndex(), stringView.endIndex()), this.getX() + this.innerPadding(), n, -2039584) - 1;
                     }
 
                     m = n;
@@ -141,7 +140,7 @@ public class MultiLineEditBox extends AbstractScrollWidget {
             if (bl && !bl2) {
                 Objects.requireNonNull(this.font);
                 if (this.withinContentAreaTopBottom(m, m + 9)) {
-                    this.font.drawShadow(poseStack, "_", (float)l, (float)m, -3092272);
+                    guiGraphics.drawString(this.font, "_", l, m, -3092272);
                 }
             }
 
@@ -174,7 +173,7 @@ public class MultiLineEditBox extends AbstractScrollWidget {
                             var10002 = o + p;
                             var10004 = o + r;
                             Objects.requireNonNull(this.font);
-                            this.renderHighlight(poseStack, var10002, n, var10004, n + 9);
+                            this.renderHighlight(guiGraphics, var10002, n, var10004, n + 9);
                         }
 
                         Objects.requireNonNull(this.font);
@@ -186,12 +185,12 @@ public class MultiLineEditBox extends AbstractScrollWidget {
         }
     }
 
-    protected void renderDecorations(PoseStack poseStack) {
-        super.renderDecorations(poseStack);
+    protected void renderDecorations(GuiGraphics guiGraphics) {
+        super.renderDecorations(guiGraphics);
         if (this.textField.hasCharacterLimit()) {
             int i = this.textField.characterLimit();
             Component component = Component.translatable("gui.multiLineEditBox.character_limit", this.textField.value().length(), i);
-            drawString(poseStack, this.font, component, this.getX() + this.width - this.font.width((FormattedText)component), this.getY() + this.height + 4, 10526880);
+            guiGraphics.drawString(this.font, (Component)component, this.getX() + this.width - this.font.width((FormattedText)component), this.getY() + this.height + 4, 10526880);
         }
 
     }
@@ -210,10 +209,10 @@ public class MultiLineEditBox extends AbstractScrollWidget {
         return 9.0 / 2.0;
     }
 
-    private void renderHighlight(PoseStack poseStack, int i, int j, int k, int l) {
+    private void renderHighlight(GuiGraphics guiGraphics, int i, int j, int k, int l) {
         RenderSystem.enableColorLogicOp();
         RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-        fill(poseStack, i, j, k, l, -16776961);
+        guiGraphics.fill(i, j, k, l, -16776961);
         RenderSystem.disableColorLogicOp();
     }
 

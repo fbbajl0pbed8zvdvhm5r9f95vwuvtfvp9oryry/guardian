@@ -3,17 +3,15 @@ package net.minecraft.client.gui.screens.inventory;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -23,7 +21,6 @@ import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WoodType;
-import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
@@ -97,13 +94,13 @@ public abstract class AbstractSignEditScreen extends Screen {
         return true;
     }
 
-    public void render(PoseStack poseStack, int i, int j, float f) {
+    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         Lighting.setupForFlatItems();
-        this.renderBackground(poseStack);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 40, 16777215);
-        this.renderSign(poseStack);
+        this.renderBackground(guiGraphics);
+        guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 40, 16777215);
+        this.renderSign(guiGraphics);
         Lighting.setupFor3DItems();
-        super.render(poseStack, i, j, f);
+        super.render(guiGraphics, i, j, f);
     }
 
     public void onClose() {
@@ -122,42 +119,41 @@ public abstract class AbstractSignEditScreen extends Screen {
         return false;
     }
 
-    protected abstract void renderSignBackground(PoseStack var1, MultiBufferSource.BufferSource var2, BlockState var3);
+    protected abstract void renderSignBackground(GuiGraphics var1, BlockState var2);
 
     protected abstract Vector3f getSignTextScale();
 
-    protected void offsetSign(PoseStack poseStack, BlockState blockState) {
-        poseStack.translate((float)this.width / 2.0F, 90.0F, 50.0F);
+    protected void offsetSign(GuiGraphics guiGraphics, BlockState blockState) {
+        guiGraphics.pose().translate((float)this.width / 2.0F, 90.0F, 50.0F);
     }
 
-    private void renderSign(PoseStack poseStack) {
-        MultiBufferSource.BufferSource bufferSource = this.minecraft.renderBuffers().bufferSource();
+    private void renderSign(GuiGraphics guiGraphics) {
         BlockState blockState = this.sign.getBlockState();
-        poseStack.pushPose();
-        this.offsetSign(poseStack, blockState);
-        poseStack.pushPose();
-        this.renderSignBackground(poseStack, bufferSource, blockState);
-        poseStack.popPose();
-        this.renderSignText(poseStack, bufferSource);
-        poseStack.popPose();
+        guiGraphics.pose().pushPose();
+        this.offsetSign(guiGraphics, blockState);
+        guiGraphics.pose().pushPose();
+        this.renderSignBackground(guiGraphics, blockState);
+        guiGraphics.pose().popPose();
+        this.renderSignText(guiGraphics);
+        guiGraphics.pose().popPose();
     }
 
-    private void renderSignText(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource) {
-        poseStack.translate(0.0F, 0.0F, 4.0F);
+    private void renderSignText(GuiGraphics guiGraphics) {
+        guiGraphics.pose().translate(0.0F, 0.0F, 4.0F);
         Vector3f vector3f = this.getSignTextScale();
-        poseStack.scale(vector3f.x(), vector3f.y(), vector3f.z());
+        guiGraphics.pose().scale(vector3f.x(), vector3f.y(), vector3f.z());
         int i = this.text.getColor().getTextColor();
         boolean bl = this.frame / 6 % 2 == 0;
         int j = this.signField.getCursorPos();
         int k = this.signField.getSelectionPos();
         int l = 4 * this.sign.getTextLineHeight() / 2;
         int m = this.line * this.sign.getTextLineHeight() - l;
-        Matrix4f matrix4f = poseStack.last().pose();
 
         int n;
         String string2;
         int s;
         int t;
+        int u;
         for(n = 0; n < this.messages.length; ++n) {
             string2 = this.messages[n];
             if (string2 != null) {
@@ -165,39 +161,37 @@ public abstract class AbstractSignEditScreen extends Screen {
                     string2 = this.font.bidirectionalShaping(string2);
                 }
 
-                float f = (float)(-this.minecraft.font.width(string2) / 2);
-                this.minecraft.font.drawInBatch(string2, f, (float)(n * this.sign.getTextLineHeight() - l), i, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, 15728880, false);
+                s = -this.font.width(string2) / 2;
+                guiGraphics.drawString(this.font, string2, s, n * this.sign.getTextLineHeight() - l, i, false);
                 if (n == this.line && j >= 0 && bl) {
-                    s = this.minecraft.font.width(string2.substring(0, Math.max(Math.min(j, string2.length()), 0)));
-                    t = s - this.minecraft.font.width(string2) / 2;
+                    t = this.font.width(string2.substring(0, Math.max(Math.min(j, string2.length()), 0)));
+                    u = t - this.font.width(string2) / 2;
                     if (j >= string2.length()) {
-                        this.minecraft.font.drawInBatch("_", (float)t, (float)m, i, false, matrix4f, bufferSource, Font.DisplayMode.NORMAL, 0, 15728880, false);
+                        guiGraphics.drawString(this.font, "_", u, m, i, false);
                     }
                 }
             }
         }
 
-        bufferSource.endBatch();
-
         for(n = 0; n < this.messages.length; ++n) {
             string2 = this.messages[n];
             if (string2 != null && n == this.line && j >= 0) {
-                int r = this.minecraft.font.width(string2.substring(0, Math.max(Math.min(j, string2.length()), 0)));
-                s = r - this.minecraft.font.width(string2) / 2;
+                s = this.font.width(string2.substring(0, Math.max(Math.min(j, string2.length()), 0)));
+                t = s - this.font.width(string2) / 2;
                 if (bl && j < string2.length()) {
-                    fill(poseStack, s, m - 1, s + 1, m + this.sign.getTextLineHeight(), -16777216 | i);
+                    guiGraphics.fill(t, m - 1, t + 1, m + this.sign.getTextLineHeight(), -16777216 | i);
                 }
 
                 if (k != j) {
-                    t = Math.min(j, k);
-                    int u = Math.max(j, k);
-                    int v = this.minecraft.font.width(string2.substring(0, t)) - this.minecraft.font.width(string2) / 2;
-                    int w = this.minecraft.font.width(string2.substring(0, u)) - this.minecraft.font.width(string2) / 2;
-                    int x = Math.min(v, w);
-                    int y = Math.max(v, w);
+                    u = Math.min(j, k);
+                    int v = Math.max(j, k);
+                    int w = this.font.width(string2.substring(0, u)) - this.font.width(string2) / 2;
+                    int x = this.font.width(string2.substring(0, v)) - this.font.width(string2) / 2;
+                    int y = Math.min(w, x);
+                    int z = Math.max(w, x);
                     RenderSystem.enableColorLogicOp();
                     RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-                    fill(poseStack, x, m, y, m + this.sign.getTextLineHeight(), -16776961);
+                    guiGraphics.fill(y, m, z, m + this.sign.getTextLineHeight(), -16776961);
                     RenderSystem.disableColorLogicOp();
                 }
             }

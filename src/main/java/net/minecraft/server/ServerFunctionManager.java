@@ -11,6 +11,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.IntConsumer;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSourceStack;
@@ -140,6 +141,7 @@ public class ServerFunctionManager {
         private final TraceCallbacks tracer;
         private final Deque<QueuedCommand> commandQueue = Queues.newArrayDeque();
         private final List<QueuedCommand> nestedCalls = Lists.newArrayList();
+        boolean abortCurrentDepth = false;
 
         ExecutionContext(@Nullable TraceCallbacks traceCallbacks) {
             this.tracer = traceCallbacks;
@@ -147,19 +149,26 @@ public class ServerFunctionManager {
 
         void delayFunctionCall(CommandFunction commandFunction, CommandSourceStack commandSourceStack) {
             int i = ServerFunctionManager.this.getCommandLimit();
+            CommandSourceStack commandSourceStack2 = this.wrapSender(commandSourceStack);
             if (this.commandQueue.size() + this.nestedCalls.size() < i) {
-                this.nestedCalls.add(new QueuedCommand(commandSourceStack, this.depth, new CommandFunction.FunctionEntry(commandFunction)));
+                this.nestedCalls.add(new QueuedCommand(commandSourceStack2, this.depth, new CommandFunction.FunctionEntry(commandFunction)));
             }
 
         }
 
+        private CommandSourceStack wrapSender(CommandSourceStack commandSourceStack) {
+            IntConsumer intConsumer = commandSourceStack.getReturnValueConsumer();
+            return intConsumer instanceof AbortingReturnValueConsumer ? commandSourceStack : commandSourceStack.withReturnValueConsumer(new AbortingReturnValueConsumer(intConsumer));
+        }
+
         int runTopCommand(CommandFunction commandFunction, CommandSourceStack commandSourceStack) {
             int i = ServerFunctionManager.this.getCommandLimit();
+            CommandSourceStack commandSourceStack2 = this.wrapSender(commandSourceStack);
             int j = 0;
             CommandFunction.Entry[] entrys = commandFunction.getEntries();
 
             for(int k = entrys.length - 1; k >= 0; --k) {
-                this.commandQueue.push(new QueuedCommand(commandSourceStack, 0, entrys[k]));
+                this.commandQueue.push(new QueuedCommand(commandSourceStack2, 0, entrys[k]));
             }
 
             do {
@@ -174,13 +183,22 @@ public class ServerFunctionManager {
                     var10000.push(queuedCommand::toString);
                     this.depth = queuedCommand.depth;
                     queuedCommand.execute(ServerFunctionManager.this, this.commandQueue, i, this.tracer);
-                    if (!this.nestedCalls.isEmpty()) {
-                        List var10 = Lists.reverse(this.nestedCalls);
-                        Deque var10001 = this.commandQueue;
-                        Objects.requireNonNull(var10001);
-                        var10.forEach(var10001::addFirst);
-                        this.nestedCalls.clear();
+                    if (!this.abortCurrentDepth) {
+                        if (!this.nestedCalls.isEmpty()) {
+                            List var11 = Lists.reverse(this.nestedCalls);
+                            Deque var10001 = this.commandQueue;
+                            Objects.requireNonNull(var10001);
+                            var11.forEach(var10001::addFirst);
+                        }
+                    } else {
+                        while(!this.commandQueue.isEmpty() && ((QueuedCommand)this.commandQueue.peek()).depth >= this.depth) {
+                            this.commandQueue.removeFirst();
+                        }
+
+                        this.abortCurrentDepth = false;
                     }
+
+                    this.nestedCalls.clear();
                 } finally {
                     ServerFunctionManager.this.server.getProfiler().pop();
                 }
@@ -196,6 +214,19 @@ public class ServerFunctionManager {
                 this.tracer.onError(this.depth, string);
             }
 
+        }
+
+        class AbortingReturnValueConsumer implements IntConsumer {
+            private final IntConsumer wrapped;
+
+            AbortingReturnValueConsumer(IntConsumer intConsumer) {
+                this.wrapped = intConsumer;
+            }
+
+            public void accept(int i) {
+                this.wrapped.accept(i);
+                ExecutionContext.this.abortCurrentDepth = true;
+            }
         }
     }
 

@@ -45,13 +45,13 @@ public class RconClient extends GenericThread {
                 if (this.running) {
                     BufferedInputStream bufferedInputStream = new BufferedInputStream(this.client.getInputStream());
                     int i = bufferedInputStream.read(this.buf, 0, 1460);
-                    if (10 > i) {
-                        return;
-                    }
+                    if (10 <= i) {
+                        int j = 0;
+                        int k = PktUtils.intFromByteArray(this.buf, 0, i);
+                        if (k != i - 4) {
+                            return;
+                        }
 
-                    int j = 0;
-                    int k = PktUtils.intFromByteArray(this.buf, 0, i);
-                    if (k == i - 4) {
                         j += 4;
                         int l = PktUtils.intFromByteArray(this.buf, j, i);
                         j += 4;

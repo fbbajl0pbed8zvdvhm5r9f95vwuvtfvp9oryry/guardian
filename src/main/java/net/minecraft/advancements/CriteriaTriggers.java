@@ -32,6 +32,7 @@ import net.minecraft.advancements.critereon.PlacedBlockTrigger;
 import net.minecraft.advancements.critereon.PlayerHurtEntityTrigger;
 import net.minecraft.advancements.critereon.PlayerInteractTrigger;
 import net.minecraft.advancements.critereon.PlayerTrigger;
+import net.minecraft.advancements.critereon.RecipeCraftedTrigger;
 import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
 import net.minecraft.advancements.critereon.ShotCrossbowTrigger;
 import net.minecraft.advancements.critereon.SlideDownBlockTrigger;
@@ -98,6 +99,7 @@ public class CriteriaTriggers {
     public static final KilledTrigger KILL_MOB_NEAR_SCULK_CATALYST = (KilledTrigger)register(new KilledTrigger(new ResourceLocation("kill_mob_near_sculk_catalyst")));
     public static final ItemInteractWithBlockTrigger ALLAY_DROP_ITEM_ON_BLOCK = (ItemInteractWithBlockTrigger)register(new ItemInteractWithBlockTrigger(new ResourceLocation("allay_drop_item_on_block")));
     public static final PlayerTrigger AVOID_VIBRATION = (PlayerTrigger)register(new PlayerTrigger(new ResourceLocation("avoid_vibration")));
+    public static final RecipeCraftedTrigger RECIPE_CRAFTED = (RecipeCraftedTrigger)register(new RecipeCraftedTrigger());
 
     private static <T extends CriterionTrigger<?>> T register(T criterionTrigger) {
         if (CRITERIA.containsKey(criterionTrigger.getId())) {

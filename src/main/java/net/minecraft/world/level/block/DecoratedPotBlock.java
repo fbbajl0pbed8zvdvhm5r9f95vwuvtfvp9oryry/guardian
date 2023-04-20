@@ -34,7 +34,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterloggedBlock {
     private static final VoxelShape BOUNDING_BOX = Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
-    public static final ResourceLocation SHARDS = new ResourceLocation("shards");
+    public static final ResourceLocation SHERDS = new ResourceLocation("sherds");
     private static final DirectionProperty HORIZONTAL_FACING;
     private static final BooleanProperty CRACKED;
     private static final BooleanProperty WATERLOGGED;
@@ -76,8 +76,8 @@ public class DecoratedPotBlock extends BaseEntityBlock implements SimpleWaterlog
     public List<ItemStack> getDrops(BlockState blockState, LootContext.Builder builder) {
         BlockEntity blockEntity = (BlockEntity)builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
         if (blockEntity instanceof DecoratedPotBlockEntity decoratedPotBlockEntity) {
-            builder.withDynamicDrop(SHARDS, (lootContext, consumer) -> {
-                Iterator var3 = decoratedPotBlockEntity.getShards().iterator();
+            builder.withDynamicDrop(SHERDS, (lootContext, consumer) -> {
+                Iterator var3 = decoratedPotBlockEntity.getSherds().iterator();
 
                 while(var3.hasNext()) {
                     Item item = (Item)var3.next();

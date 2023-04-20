@@ -10,12 +10,17 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.InstrumentTags;
 import net.minecraft.tags.PaintingVariantTags;
 import net.minecraft.tags.TagKey;
@@ -36,162 +41,32 @@ import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.SuspiciousEffectHolder;
 
 public class CreativeModeTabs {
-    private static final CreativeModeTab BUILDING_BLOCKS;
-    private static final CreativeModeTab COLORED_BLOCKS;
-    private static final CreativeModeTab NATURAL_BLOCKS;
-    private static final CreativeModeTab FUNCTIONAL_BLOCKS;
-    private static final CreativeModeTab REDSTONE_BLOCKS;
-    private static final CreativeModeTab HOTBAR;
-    private static final CreativeModeTab SEARCH;
-    private static final CreativeModeTab TOOLS_AND_UTILITIES;
-    private static final CreativeModeTab COMBAT;
-    private static final CreativeModeTab FOOD_AND_DRINKS;
-    private static final CreativeModeTab INGREDIENTS;
-    private static final CreativeModeTab SPAWN_EGGS;
-    private static final CreativeModeTab OP_BLOCKS;
-    private static final CreativeModeTab INVENTORY;
-    private static final List<CreativeModeTab> TABS;
-    private static final Comparator<Holder<PaintingVariant>> PAINTING_COMPARATOR;
+    private static final ResourceKey<CreativeModeTab> BUILDING_BLOCKS = createKey("building_blocks");
+    private static final ResourceKey<CreativeModeTab> COLORED_BLOCKS = createKey("colored_blocks");
+    private static final ResourceKey<CreativeModeTab> NATURAL_BLOCKS = createKey("natural_blocks");
+    private static final ResourceKey<CreativeModeTab> FUNCTIONAL_BLOCKS = createKey("functional_blocks");
+    private static final ResourceKey<CreativeModeTab> REDSTONE_BLOCKS = createKey("redstone_blocks");
+    private static final ResourceKey<CreativeModeTab> HOTBAR = createKey("hotbar");
+    private static final ResourceKey<CreativeModeTab> SEARCH = createKey("search");
+    private static final ResourceKey<CreativeModeTab> TOOLS_AND_UTILITIES = createKey("tools_and_utilities");
+    private static final ResourceKey<CreativeModeTab> COMBAT = createKey("combat");
+    private static final ResourceKey<CreativeModeTab> FOOD_AND_DRINKS = createKey("food_and_drinks");
+    private static final ResourceKey<CreativeModeTab> INGREDIENTS = createKey("ingredients");
+    private static final ResourceKey<CreativeModeTab> SPAWN_EGGS = createKey("spawn_eggs");
+    private static final ResourceKey<CreativeModeTab> OP_BLOCKS = createKey("op_blocks");
+    private static final ResourceKey<CreativeModeTab> INVENTORY = createKey("inventory");
+    private static final Comparator<Holder<PaintingVariant>> PAINTING_COMPARATOR = Comparator.comparing(Holder::value, Comparator.comparingInt((paintingVariant) -> {
+        return paintingVariant.getHeight() * paintingVariant.getWidth();
+    }).thenComparing(PaintingVariant::getWidth));
     @Nullable
     private static CreativeModeTab.ItemDisplayParameters CACHED_PARAMETERS;
 
-    private static List<CreativeModeTab> checkTabs(CreativeModeTab... creativeModeTabs) {
-        Map<Pair<CreativeModeTab.Row, Integer>, String> map = new HashMap();
-        CreativeModeTab[] var2 = creativeModeTabs;
-        int var3 = creativeModeTabs.length;
-
-        for(int var4 = 0; var4 < var3; ++var4) {
-            CreativeModeTab creativeModeTab = var2[var4];
-            String string = creativeModeTab.getDisplayName().getString();
-            String string2 = (String)map.put(Pair.of(creativeModeTab.row(), creativeModeTab.column()), string);
-            if (string2 != null) {
-                throw new IllegalArgumentException("Duplicate position: " + string + " vs. " + string2);
-            }
-        }
-
-        return List.of(creativeModeTabs);
+    private static ResourceKey<CreativeModeTab> createKey(String string) {
+        return ResourceKey.create(Registries.CREATIVE_MODE_TAB, new ResourceLocation(string));
     }
 
-    public static CreativeModeTab getDefaultTab() {
-        return BUILDING_BLOCKS;
-    }
-
-    private static void generatePotionEffectTypes(CreativeModeTab.Output output, HolderLookup<Potion> holderLookup, Item item, CreativeModeTab.TabVisibility tabVisibility) {
-        holderLookup.listElements().filter((reference) -> {
-            return !reference.is(Potions.EMPTY_ID);
-        }).map((reference) -> {
-            return PotionUtils.setPotion(new ItemStack(item), (Potion)reference.value());
-        }).forEach((itemStack) -> {
-            output.accept(itemStack, tabVisibility);
-        });
-    }
-
-    private static void generateEnchantmentBookTypesOnlyMaxLevel(CreativeModeTab.Output output, HolderLookup<Enchantment> holderLookup, Set<EnchantmentCategory> set, CreativeModeTab.TabVisibility tabVisibility) {
-        holderLookup.listElements().map(Holder::value).filter((enchantment) -> {
-            return set.contains(enchantment.category);
-        }).map((enchantment) -> {
-            return EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, enchantment.getMaxLevel()));
-        }).forEach((itemStack) -> {
-            output.accept(itemStack, tabVisibility);
-        });
-    }
-
-    private static void generateEnchantmentBookTypesAllLevels(CreativeModeTab.Output output, HolderLookup<Enchantment> holderLookup, Set<EnchantmentCategory> set, CreativeModeTab.TabVisibility tabVisibility) {
-        holderLookup.listElements().map(Holder::value).filter((enchantment) -> {
-            return set.contains(enchantment.category);
-        }).flatMap((enchantment) -> {
-            return IntStream.rangeClosed(enchantment.getMinLevel(), enchantment.getMaxLevel()).mapToObj((i) -> {
-                return EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, i));
-            });
-        }).forEach((itemStack) -> {
-            output.accept(itemStack, tabVisibility);
-        });
-    }
-
-    private static void generateInstrumentTypes(CreativeModeTab.Output output, HolderLookup<Instrument> holderLookup, Item item, TagKey<Instrument> tagKey, CreativeModeTab.TabVisibility tabVisibility) {
-        holderLookup.get(tagKey).ifPresent((named) -> {
-            named.stream().map((holder) -> {
-                return InstrumentItem.create(item, holder);
-            }).forEach((itemStack) -> {
-                output.accept(itemStack, tabVisibility);
-            });
-        });
-    }
-
-    private static void generateSuspiciousStews(CreativeModeTab.Output output, CreativeModeTab.TabVisibility tabVisibility) {
-        List<SuspiciousEffectHolder> list = SuspiciousEffectHolder.getAllEffectHolders();
-        Set<ItemStack> set = ItemStackLinkedSet.createTypeAndTagSet();
-        Iterator var4 = list.iterator();
-
-        while(var4.hasNext()) {
-            SuspiciousEffectHolder suspiciousEffectHolder = (SuspiciousEffectHolder)var4.next();
-            ItemStack itemStack = new ItemStack(Items.SUSPICIOUS_STEW);
-            SuspiciousStewItem.saveMobEffect(itemStack, suspiciousEffectHolder.getSuspiciousEffect(), suspiciousEffectHolder.getEffectDuration());
-            set.add(itemStack);
-        }
-
-        output.acceptAll(set, tabVisibility);
-    }
-
-    private static void generateFireworksAllDurations(CreativeModeTab.Output output, CreativeModeTab.TabVisibility tabVisibility) {
-        byte[] var2 = FireworkRocketItem.CRAFTABLE_DURATIONS;
-        int var3 = var2.length;
-
-        for(int var4 = 0; var4 < var3; ++var4) {
-            byte b = var2[var4];
-            ItemStack itemStack = new ItemStack(Items.FIREWORK_ROCKET);
-            FireworkRocketItem.setDuration(itemStack, b);
-            output.accept(itemStack, tabVisibility);
-        }
-
-    }
-
-    private static void generatePresetPaintings(CreativeModeTab.Output output, HolderLookup.RegistryLookup<PaintingVariant> registryLookup, Predicate<Holder<PaintingVariant>> predicate, CreativeModeTab.TabVisibility tabVisibility) {
-        registryLookup.listElements().filter(predicate).sorted(PAINTING_COMPARATOR).forEach((reference) -> {
-            ItemStack itemStack = new ItemStack(Items.PAINTING);
-            CompoundTag compoundTag = itemStack.getOrCreateTagElement("EntityTag");
-            Painting.storeVariant(compoundTag, reference);
-            output.accept(itemStack, tabVisibility);
-        });
-    }
-
-    public static List<CreativeModeTab> tabs() {
-        return TABS.stream().filter(CreativeModeTab::shouldDisplay).toList();
-    }
-
-    public static List<CreativeModeTab> allTabs() {
-        return TABS;
-    }
-
-    public static CreativeModeTab searchTab() {
-        return SEARCH;
-    }
-
-    private static void buildAllTabContents(CreativeModeTab.ItemDisplayParameters itemDisplayParameters) {
-        TABS.stream().filter((creativeModeTab) -> {
-            return creativeModeTab.getType() == CreativeModeTab.Type.CATEGORY;
-        }).forEach((creativeModeTab) -> {
-            creativeModeTab.buildContents(itemDisplayParameters);
-        });
-        TABS.stream().filter((creativeModeTab) -> {
-            return creativeModeTab.getType() != CreativeModeTab.Type.CATEGORY;
-        }).forEach((creativeModeTab) -> {
-            creativeModeTab.buildContents(itemDisplayParameters);
-        });
-    }
-
-    public static boolean tryRebuildTabContents(FeatureFlagSet featureFlagSet, boolean bl, HolderLookup.Provider provider) {
-        if (CACHED_PARAMETERS != null && !CACHED_PARAMETERS.needsUpdate(featureFlagSet, bl, provider)) {
-            return false;
-        } else {
-            CACHED_PARAMETERS = new CreativeModeTab.ItemDisplayParameters(featureFlagSet, bl, provider);
-            buildAllTabContents(CACHED_PARAMETERS);
-            return true;
-        }
-    }
-
-    static {
-        BUILDING_BLOCKS = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0).title(Component.translatable("itemGroup.buildingBlocks")).icon(() -> {
+    public static CreativeModeTab bootstrap(Registry<CreativeModeTab> registry) {
+        Registry.register(registry, (ResourceKey)BUILDING_BLOCKS, CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0).title(Component.translatable("itemGroup.buildingBlocks")).icon(() -> {
             return new ItemStack(Blocks.BRICKS);
         }).displayItems((itemDisplayParameters, output) -> {
             output.accept((ItemLike)Items.OAK_LOG);
@@ -542,8 +417,8 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.WAXED_OXIDIZED_CUT_COPPER);
             output.accept((ItemLike)Items.WAXED_OXIDIZED_CUT_COPPER_STAIRS);
             output.accept((ItemLike)Items.WAXED_OXIDIZED_CUT_COPPER_SLAB);
-        }).build();
-        COLORED_BLOCKS = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 1).title(Component.translatable("itemGroup.coloredBlocks")).icon(() -> {
+        }).build());
+        Registry.register(registry, (ResourceKey)COLORED_BLOCKS, CreativeModeTab.builder(CreativeModeTab.Row.TOP, 1).title(Component.translatable("itemGroup.coloredBlocks")).icon(() -> {
             return new ItemStack(Blocks.CYAN_WOOL);
         }).displayItems((itemDisplayParameters, output) -> {
             output.accept((ItemLike)Items.WHITE_WOOL);
@@ -744,8 +619,8 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.PURPLE_BANNER);
             output.accept((ItemLike)Items.MAGENTA_BANNER);
             output.accept((ItemLike)Items.PINK_BANNER);
-        }).build();
-        NATURAL_BLOCKS = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 2).title(Component.translatable("itemGroup.natural")).icon(() -> {
+        }).build());
+        Registry.register(registry, (ResourceKey)NATURAL_BLOCKS, CreativeModeTab.builder(CreativeModeTab.Row.TOP, 2).title(Component.translatable("itemGroup.natural")).icon(() -> {
             return new ItemStack(Blocks.GRASS_BLOCK);
         }).displayItems((itemDisplayParameters, output) -> {
             output.accept((ItemLike)Items.GRASS_BLOCK);
@@ -974,8 +849,8 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.SCULK_SENSOR);
             output.accept((ItemLike)Items.COBWEB);
             output.accept((ItemLike)Items.BEDROCK);
-        }).build();
-        FUNCTIONAL_BLOCKS = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 3).title(Component.translatable("itemGroup.functional")).icon(() -> {
+        }).build());
+        Registry.register(registry, (ResourceKey)FUNCTIONAL_BLOCKS, CreativeModeTab.builder(CreativeModeTab.Row.TOP, 3).title(Component.translatable("itemGroup.functional")).icon(() -> {
             return new ItemStack(Items.OAK_SIGN);
         }).displayItems((itemDisplayParameters, output) -> {
             output.accept((ItemLike)Items.TORCH);
@@ -1153,8 +1028,8 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.INFESTED_CRACKED_STONE_BRICKS);
             output.accept((ItemLike)Items.INFESTED_CHISELED_STONE_BRICKS);
             output.accept((ItemLike)Items.INFESTED_DEEPSLATE);
-        }).build();
-        REDSTONE_BLOCKS = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 4).title(Component.translatable("itemGroup.redstone")).icon(() -> {
+        }).build());
+        Registry.register(registry, (ResourceKey)REDSTONE_BLOCKS, CreativeModeTab.builder(CreativeModeTab.Row.TOP, 4).title(Component.translatable("itemGroup.redstone")).icon(() -> {
             return new ItemStack(Items.REDSTONE);
         }).displayItems((itemDisplayParameters, output) -> {
             output.accept((ItemLike)Items.REDSTONE);
@@ -1218,26 +1093,26 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.BIG_DRIPLEAF);
             output.accept((ItemLike)Items.ARMOR_STAND);
             output.accept((ItemLike)Items.REDSTONE_ORE);
-        }).build();
-        HOTBAR = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 5).title(Component.translatable("itemGroup.hotbar")).icon(() -> {
+        }).build());
+        Registry.register(registry, (ResourceKey)HOTBAR, CreativeModeTab.builder(CreativeModeTab.Row.TOP, 5).title(Component.translatable("itemGroup.hotbar")).icon(() -> {
             return new ItemStack(Blocks.BOOKSHELF);
-        }).alignedRight().type(CreativeModeTab.Type.HOTBAR).build();
-        SEARCH = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 6).title(Component.translatable("itemGroup.search")).icon(() -> {
+        }).alignedRight().type(CreativeModeTab.Type.HOTBAR).build());
+        Registry.register(registry, (ResourceKey)SEARCH, CreativeModeTab.builder(CreativeModeTab.Row.TOP, 6).title(Component.translatable("itemGroup.search")).icon(() -> {
             return new ItemStack(Items.COMPASS);
         }).displayItems((itemDisplayParameters, output) -> {
             Set<ItemStack> set = ItemStackLinkedSet.createTypeAndTagSet();
-            Iterator var3 = TABS.iterator();
+            Iterator var4 = registry.iterator();
 
-            while(var3.hasNext()) {
-                CreativeModeTab creativeModeTab = (CreativeModeTab)var3.next();
+            while(var4.hasNext()) {
+                CreativeModeTab creativeModeTab = (CreativeModeTab)var4.next();
                 if (creativeModeTab.getType() != CreativeModeTab.Type.SEARCH) {
                     set.addAll(creativeModeTab.getSearchTabDisplayItems());
                 }
             }
 
             output.acceptAll(set);
-        }).backgroundSuffix("item_search.png").alignedRight().type(CreativeModeTab.Type.SEARCH).build();
-        TOOLS_AND_UTILITIES = CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 0).title(Component.translatable("itemGroup.tools")).icon(() -> {
+        }).backgroundSuffix("item_search.png").alignedRight().type(CreativeModeTab.Type.SEARCH).build());
+        Registry.register(registry, (ResourceKey)TOOLS_AND_UTILITIES, CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 0).title(Component.translatable("itemGroup.tools")).icon(() -> {
             return new ItemStack(Items.DIAMOND_PICKAXE);
         }).displayItems((itemDisplayParameters, output) -> {
             output.accept((ItemLike)Items.WOODEN_SHOVEL);
@@ -1345,8 +1220,8 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.MUSIC_DISC_OTHERSIDE);
             output.accept((ItemLike)Items.MUSIC_DISC_5);
             output.accept((ItemLike)Items.MUSIC_DISC_PIGSTEP);
-        }).build();
-        COMBAT = CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 1).title(Component.translatable("itemGroup.combat")).icon(() -> {
+        }).build());
+        Registry.register(registry, (ResourceKey)COMBAT, CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 1).title(Component.translatable("itemGroup.combat")).icon(() -> {
             return new ItemStack(Items.NETHERITE_SWORD);
         }).displayItems((itemDisplayParameters, output) -> {
             output.accept((ItemLike)Items.WOODEN_SWORD);
@@ -1405,8 +1280,8 @@ public class CreativeModeTabs {
             itemDisplayParameters.holders().lookup(Registries.POTION).ifPresent((registryLookup) -> {
                 generatePotionEffectTypes(output, registryLookup, Items.TIPPED_ARROW, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             });
-        }).build();
-        FOOD_AND_DRINKS = CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 2).title(Component.translatable("itemGroup.foodAndDrink")).icon(() -> {
+        }).build());
+        Registry.register(registry, (ResourceKey)FOOD_AND_DRINKS, CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 2).title(Component.translatable("itemGroup.foodAndDrink")).icon(() -> {
             return new ItemStack(Items.GOLDEN_APPLE);
         }).displayItems((itemDisplayParameters, output) -> {
             output.accept((ItemLike)Items.APPLE);
@@ -1456,8 +1331,8 @@ public class CreativeModeTabs {
                 generatePotionEffectTypes(output, registryLookup, Items.SPLASH_POTION, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
                 generatePotionEffectTypes(output, registryLookup, Items.LINGERING_POTION, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             });
-        }).build();
-        INGREDIENTS = CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 3).title(Component.translatable("itemGroup.ingredients")).icon(() -> {
+        }).build());
+        Registry.register(registry, (ResourceKey)INGREDIENTS, CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 3).title(Component.translatable("itemGroup.ingredients")).icon(() -> {
             return new ItemStack(Items.IRON_INGOT);
         }).displayItems((itemDisplayParameters, output) -> {
             output.accept((ItemLike)Items.COAL);
@@ -1554,26 +1429,26 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.MOJANG_BANNER_PATTERN);
             output.accept((ItemLike)Items.GLOBE_BANNER_PATTERN);
             output.accept((ItemLike)Items.PIGLIN_BANNER_PATTERN);
-            output.accept((ItemLike)Items.ANGLER_POTTERY_SHARD);
-            output.accept((ItemLike)Items.ARCHER_POTTERY_SHARD);
-            output.accept((ItemLike)Items.ARMS_UP_POTTERY_SHARD);
-            output.accept((ItemLike)Items.BLADE_POTTERY_SHARD);
-            output.accept((ItemLike)Items.BREWER_POTTERY_SHARD);
-            output.accept((ItemLike)Items.BURN_POTTERY_SHARD);
-            output.accept((ItemLike)Items.DANGER_POTTERY_SHARD);
-            output.accept((ItemLike)Items.EXPLORER_POTTERY_SHARD);
-            output.accept((ItemLike)Items.FRIEND_POTTERY_SHARD);
-            output.accept((ItemLike)Items.HEART_POTTERY_SHARD);
-            output.accept((ItemLike)Items.HEARTBREAK_POTTERY_SHARD);
-            output.accept((ItemLike)Items.HOWL_POTTERY_SHARD);
-            output.accept((ItemLike)Items.MINER_POTTERY_SHARD);
-            output.accept((ItemLike)Items.MOURNER_POTTERY_SHARD);
-            output.accept((ItemLike)Items.PLENTY_POTTERY_SHARD);
-            output.accept((ItemLike)Items.PRIZE_POTTERY_SHARD);
-            output.accept((ItemLike)Items.SHEAF_POTTERY_SHARD);
-            output.accept((ItemLike)Items.SHELTER_POTTERY_SHARD);
-            output.accept((ItemLike)Items.SKULL_POTTERY_SHARD);
-            output.accept((ItemLike)Items.SNORT_POTTERY_SHARD);
+            output.accept((ItemLike)Items.ANGLER_POTTERY_SHERD);
+            output.accept((ItemLike)Items.ARCHER_POTTERY_SHERD);
+            output.accept((ItemLike)Items.ARMS_UP_POTTERY_SHERD);
+            output.accept((ItemLike)Items.BLADE_POTTERY_SHERD);
+            output.accept((ItemLike)Items.BREWER_POTTERY_SHERD);
+            output.accept((ItemLike)Items.BURN_POTTERY_SHERD);
+            output.accept((ItemLike)Items.DANGER_POTTERY_SHERD);
+            output.accept((ItemLike)Items.EXPLORER_POTTERY_SHERD);
+            output.accept((ItemLike)Items.FRIEND_POTTERY_SHERD);
+            output.accept((ItemLike)Items.HEART_POTTERY_SHERD);
+            output.accept((ItemLike)Items.HEARTBREAK_POTTERY_SHERD);
+            output.accept((ItemLike)Items.HOWL_POTTERY_SHERD);
+            output.accept((ItemLike)Items.MINER_POTTERY_SHERD);
+            output.accept((ItemLike)Items.MOURNER_POTTERY_SHERD);
+            output.accept((ItemLike)Items.PLENTY_POTTERY_SHERD);
+            output.accept((ItemLike)Items.PRIZE_POTTERY_SHERD);
+            output.accept((ItemLike)Items.SHEAF_POTTERY_SHERD);
+            output.accept((ItemLike)Items.SHELTER_POTTERY_SHERD);
+            output.accept((ItemLike)Items.SKULL_POTTERY_SHERD);
+            output.accept((ItemLike)Items.SNORT_POTTERY_SHERD);
             output.accept((ItemLike)Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE);
             output.accept((ItemLike)Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE);
             output.accept((ItemLike)Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE);
@@ -1597,8 +1472,8 @@ public class CreativeModeTabs {
                 generateEnchantmentBookTypesOnlyMaxLevel(output, registryLookup, set, CreativeModeTab.TabVisibility.PARENT_TAB_ONLY);
                 generateEnchantmentBookTypesAllLevels(output, registryLookup, set, CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
             });
-        }).build();
-        SPAWN_EGGS = CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 4).title(Component.translatable("itemGroup.spawnEggs")).icon(() -> {
+        }).build());
+        Registry.register(registry, (ResourceKey)SPAWN_EGGS, CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 4).title(Component.translatable("itemGroup.spawnEggs")).icon(() -> {
             return new ItemStack(Items.PIG_SPAWN_EGG);
         }).displayItems((itemDisplayParameters, output) -> {
             output.accept((ItemLike)Items.SPAWNER);
@@ -1677,8 +1552,8 @@ public class CreativeModeTabs {
             output.accept((ItemLike)Items.ZOMBIE_HORSE_SPAWN_EGG);
             output.accept((ItemLike)Items.ZOMBIE_VILLAGER_SPAWN_EGG);
             output.accept((ItemLike)Items.ZOMBIFIED_PIGLIN_SPAWN_EGG);
-        }).build();
-        OP_BLOCKS = CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 5).title(Component.translatable("itemGroup.op")).icon(() -> {
+        }).build());
+        Registry.register(registry, (ResourceKey)OP_BLOCKS, CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 5).title(Component.translatable("itemGroup.op")).icon(() -> {
             return new ItemStack(Items.COMMAND_BLOCK);
         }).alignedRight().displayItems((itemDisplayParameters, output) -> {
             if (itemDisplayParameters.hasPermissions()) {
@@ -1703,14 +1578,152 @@ public class CreativeModeTabs {
                 });
             }
 
-        }).build();
-        INVENTORY = CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 6).title(Component.translatable("itemGroup.inventory")).icon(() -> {
+        }).build());
+        return (CreativeModeTab)Registry.register(registry, (ResourceKey)INVENTORY, CreativeModeTab.builder(CreativeModeTab.Row.BOTTOM, 6).title(Component.translatable("itemGroup.inventory")).icon(() -> {
             return new ItemStack(Blocks.CHEST);
-        }).backgroundSuffix("inventory.png").hideTitle().alignedRight().type(CreativeModeTab.Type.INVENTORY).noScrollBar().build();
-        TABS = checkTabs(BUILDING_BLOCKS, COLORED_BLOCKS, NATURAL_BLOCKS, FUNCTIONAL_BLOCKS, REDSTONE_BLOCKS, HOTBAR, SEARCH, TOOLS_AND_UTILITIES, COMBAT, FOOD_AND_DRINKS, INGREDIENTS, SPAWN_EGGS, OP_BLOCKS, INVENTORY);
-        PAINTING_COMPARATOR = Comparator.comparing(Holder::value, Comparator.comparingInt((paintingVariant) -> {
-            return paintingVariant.getHeight() * paintingVariant.getWidth();
-        }).thenComparing(PaintingVariant::getWidth));
+        }).backgroundSuffix("inventory.png").hideTitle().alignedRight().type(CreativeModeTab.Type.INVENTORY).noScrollBar().build());
+    }
+
+    public static void validate() {
+        Map<Pair<CreativeModeTab.Row, Integer>, String> map = new HashMap();
+        Iterator var1 = BuiltInRegistries.CREATIVE_MODE_TAB.registryKeySet().iterator();
+
+        String string;
+        String string2;
+        do {
+            if (!var1.hasNext()) {
+                return;
+            }
+
+            ResourceKey<CreativeModeTab> resourceKey = (ResourceKey)var1.next();
+            CreativeModeTab creativeModeTab = (CreativeModeTab)BuiltInRegistries.CREATIVE_MODE_TAB.getOrThrow(resourceKey);
+            string = creativeModeTab.getDisplayName().getString();
+            string2 = (String)map.put(Pair.of(creativeModeTab.row(), creativeModeTab.column()), string);
+        } while(string2 == null);
+
+        throw new IllegalArgumentException("Duplicate position: " + string + " vs. " + string2);
+    }
+
+    public static CreativeModeTab getDefaultTab() {
+        return (CreativeModeTab)BuiltInRegistries.CREATIVE_MODE_TAB.getOrThrow(BUILDING_BLOCKS);
+    }
+
+    private static void generatePotionEffectTypes(CreativeModeTab.Output output, HolderLookup<Potion> holderLookup, Item item, CreativeModeTab.TabVisibility tabVisibility) {
+        holderLookup.listElements().filter((reference) -> {
+            return !reference.is(Potions.EMPTY_ID);
+        }).map((reference) -> {
+            return PotionUtils.setPotion(new ItemStack(item), (Potion)reference.value());
+        }).forEach((itemStack) -> {
+            output.accept(itemStack, tabVisibility);
+        });
+    }
+
+    private static void generateEnchantmentBookTypesOnlyMaxLevel(CreativeModeTab.Output output, HolderLookup<Enchantment> holderLookup, Set<EnchantmentCategory> set, CreativeModeTab.TabVisibility tabVisibility) {
+        holderLookup.listElements().map(Holder::value).filter((enchantment) -> {
+            return set.contains(enchantment.category);
+        }).map((enchantment) -> {
+            return EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, enchantment.getMaxLevel()));
+        }).forEach((itemStack) -> {
+            output.accept(itemStack, tabVisibility);
+        });
+    }
+
+    private static void generateEnchantmentBookTypesAllLevels(CreativeModeTab.Output output, HolderLookup<Enchantment> holderLookup, Set<EnchantmentCategory> set, CreativeModeTab.TabVisibility tabVisibility) {
+        holderLookup.listElements().map(Holder::value).filter((enchantment) -> {
+            return set.contains(enchantment.category);
+        }).flatMap((enchantment) -> {
+            return IntStream.rangeClosed(enchantment.getMinLevel(), enchantment.getMaxLevel()).mapToObj((i) -> {
+                return EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, i));
+            });
+        }).forEach((itemStack) -> {
+            output.accept(itemStack, tabVisibility);
+        });
+    }
+
+    private static void generateInstrumentTypes(CreativeModeTab.Output output, HolderLookup<Instrument> holderLookup, Item item, TagKey<Instrument> tagKey, CreativeModeTab.TabVisibility tabVisibility) {
+        holderLookup.get(tagKey).ifPresent((named) -> {
+            named.stream().map((holder) -> {
+                return InstrumentItem.create(item, holder);
+            }).forEach((itemStack) -> {
+                output.accept(itemStack, tabVisibility);
+            });
+        });
+    }
+
+    private static void generateSuspiciousStews(CreativeModeTab.Output output, CreativeModeTab.TabVisibility tabVisibility) {
+        List<SuspiciousEffectHolder> list = SuspiciousEffectHolder.getAllEffectHolders();
+        Set<ItemStack> set = ItemStackLinkedSet.createTypeAndTagSet();
+        Iterator var4 = list.iterator();
+
+        while(var4.hasNext()) {
+            SuspiciousEffectHolder suspiciousEffectHolder = (SuspiciousEffectHolder)var4.next();
+            ItemStack itemStack = new ItemStack(Items.SUSPICIOUS_STEW);
+            SuspiciousStewItem.saveMobEffect(itemStack, suspiciousEffectHolder.getSuspiciousEffect(), suspiciousEffectHolder.getEffectDuration());
+            set.add(itemStack);
+        }
+
+        output.acceptAll(set, tabVisibility);
+    }
+
+    private static void generateFireworksAllDurations(CreativeModeTab.Output output, CreativeModeTab.TabVisibility tabVisibility) {
+        byte[] var2 = FireworkRocketItem.CRAFTABLE_DURATIONS;
+        int var3 = var2.length;
+
+        for(int var4 = 0; var4 < var3; ++var4) {
+            byte b = var2[var4];
+            ItemStack itemStack = new ItemStack(Items.FIREWORK_ROCKET);
+            FireworkRocketItem.setDuration(itemStack, b);
+            output.accept(itemStack, tabVisibility);
+        }
+
+    }
+
+    private static void generatePresetPaintings(CreativeModeTab.Output output, HolderLookup.RegistryLookup<PaintingVariant> registryLookup, Predicate<Holder<PaintingVariant>> predicate, CreativeModeTab.TabVisibility tabVisibility) {
+        registryLookup.listElements().filter(predicate).sorted(PAINTING_COMPARATOR).forEach((reference) -> {
+            ItemStack itemStack = new ItemStack(Items.PAINTING);
+            CompoundTag compoundTag = itemStack.getOrCreateTagElement("EntityTag");
+            Painting.storeVariant(compoundTag, reference);
+            output.accept(itemStack, tabVisibility);
+        });
+    }
+
+    public static List<CreativeModeTab> tabs() {
+        return streamAllTabs().filter(CreativeModeTab::shouldDisplay).toList();
+    }
+
+    public static List<CreativeModeTab> allTabs() {
+        return streamAllTabs().toList();
+    }
+
+    private static Stream<CreativeModeTab> streamAllTabs() {
+        return BuiltInRegistries.CREATIVE_MODE_TAB.stream();
+    }
+
+    public static CreativeModeTab searchTab() {
+        return (CreativeModeTab)BuiltInRegistries.CREATIVE_MODE_TAB.getOrThrow(SEARCH);
+    }
+
+    private static void buildAllTabContents(CreativeModeTab.ItemDisplayParameters itemDisplayParameters) {
+        streamAllTabs().filter((creativeModeTab) -> {
+            return creativeModeTab.getType() == CreativeModeTab.Type.CATEGORY;
+        }).forEach((creativeModeTab) -> {
+            creativeModeTab.buildContents(itemDisplayParameters);
+        });
+        streamAllTabs().filter((creativeModeTab) -> {
+            return creativeModeTab.getType() != CreativeModeTab.Type.CATEGORY;
+        }).forEach((creativeModeTab) -> {
+            creativeModeTab.buildContents(itemDisplayParameters);
+        });
+    }
+
+    public static boolean tryRebuildTabContents(FeatureFlagSet featureFlagSet, boolean bl, HolderLookup.Provider provider) {
+        if (CACHED_PARAMETERS != null && !CACHED_PARAMETERS.needsUpdate(featureFlagSet, bl, provider)) {
+            return false;
+        } else {
+            CACHED_PARAMETERS = new CreativeModeTab.ItemDisplayParameters(featureFlagSet, bl, provider);
+            buildAllTabContents(CACHED_PARAMETERS);
+            return true;
+        }
     }
 }
 

@@ -80,7 +80,7 @@ public class ResetChunksCommand {
         ProcessorMailbox<Runnable> processorMailbox = ProcessorMailbox.create(Util.backgroundExecutor(), "worldgen-resetchunks");
         long p = System.currentTimeMillis();
         int q = (i * 2 + 1) * (i * 2 + 1);
-        UnmodifiableIterator var33 = ImmutableList.of(ChunkStatus.BIOMES, ChunkStatus.NOISE, ChunkStatus.SURFACE, ChunkStatus.CARVERS, ChunkStatus.LIQUID_CARVERS, ChunkStatus.FEATURES).iterator();
+        UnmodifiableIterator var33 = ImmutableList.of(ChunkStatus.BIOMES, ChunkStatus.NOISE, ChunkStatus.SURFACE, ChunkStatus.CARVERS, ChunkStatus.FEATURES, ChunkStatus.INITIALIZE_LIGHT).iterator();
 
         long ab;
         while(var33.hasNext()) {
@@ -120,7 +120,7 @@ public class ResetChunksCommand {
                             Objects.requireNonNull(processorMailbox);
                             return chunkStatus.generate(processorMailbox::tell, serverLevel, serverChunkCache.getGenerator(), serverLevel.getStructureManager(), serverChunkCache.getLightEngine(), (chunkAccess) -> {
                                 throw new UnsupportedOperationException("Not creating full chunks here");
-                            }, list, true).thenApply((either) -> {
+                            }, list).thenApply((either) -> {
                                 if (chunkStatus == ChunkStatus.NOISE) {
                                     either.left().ifPresent((chunkAccess) -> {
                                         Heightmap.primeHeightmaps(chunkAccess, ChunkStatus.POST_FEATURES);

@@ -39,8 +39,12 @@ public class FurnaceResultSlot extends Slot {
 
     protected void checkTakeAchievements(ItemStack itemStack) {
         itemStack.onCraftedBy(this.player.level, this.player, this.removeCount);
-        if (this.player instanceof ServerPlayer && this.container instanceof AbstractFurnaceBlockEntity) {
-            ((AbstractFurnaceBlockEntity)this.container).awardUsedRecipesAndPopExperience((ServerPlayer)this.player);
+        Player var4 = this.player;
+        if (var4 instanceof ServerPlayer serverPlayer) {
+            Container var5 = this.container;
+            if (var5 instanceof AbstractFurnaceBlockEntity abstractFurnaceBlockEntity) {
+                abstractFurnaceBlockEntity.awardUsedRecipesAndPopExperience(serverPlayer);
+            }
         }
 
         this.removeCount = 0;

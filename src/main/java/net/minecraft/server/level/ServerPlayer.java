@@ -1063,6 +1063,10 @@ public class ServerPlayer extends Player {
         return this.recipeBook.addRecipes(collection, this);
     }
 
+    public void triggerRecipeCrafted(Recipe<?> recipe, List<ItemStack> list) {
+        CriteriaTriggers.RECIPE_CRAFTED.trigger(this, recipe.getId(), list);
+    }
+
     public void awardRecipesByKey(ResourceLocation[] resourceLocations) {
         List<Recipe<?>> list = Lists.newArrayList();
         ResourceLocation[] var3 = resourceLocations;
@@ -1623,7 +1627,7 @@ public class ServerPlayer extends Player {
 
     @Nullable
     public RemoteChatSession getChatSession() {
-        return this.chatSession;
+        return this.chatSession != null && this.chatSession.hasExpired() ? null : this.chatSession;
     }
 
     public void indicateDamage(double d, double e) {

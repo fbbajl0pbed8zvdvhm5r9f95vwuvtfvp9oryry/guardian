@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.controls;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -14,7 +13,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.gui.components.Tooltip;
@@ -88,13 +87,13 @@ public class KeyBindsList extends ContainerObjectSelectionList<Entry> {
             this.width = KeyBindsList.this.minecraft.font.width((FormattedText)this.name);
         }
 
-        public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            Font var10000 = KeyBindsList.this.minecraft.font;
+        public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+            Font var10001 = KeyBindsList.this.minecraft.font;
             Component var10002 = this.name;
-            float var10003 = (float)(KeyBindsList.this.minecraft.screen.width / 2 - this.width / 2);
+            int var10003 = KeyBindsList.this.minecraft.screen.width / 2 - this.width / 2;
             int var10004 = j + m;
             Objects.requireNonNull(KeyBindsList.this.minecraft.font);
-            var10000.draw(poseStack, var10002, var10003, (float)(var10004 - 9 - 1), 16777215);
+            guiGraphics.drawString(var10001, var10002, var10003, var10004 - 9 - 1, 16777215, false);
         }
 
         @Nullable
@@ -148,25 +147,25 @@ public class KeyBindsList extends ContainerObjectSelectionList<Entry> {
             this.refreshEntry();
         }
 
-        public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-            Font var10000 = KeyBindsList.this.minecraft.font;
+        public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+            Font var10001 = KeyBindsList.this.minecraft.font;
             Component var10002 = this.name;
-            float var10003 = (float)(k + 90 - KeyBindsList.this.maxNameWidth);
+            int var10003 = k + 90 - KeyBindsList.this.maxNameWidth;
             int var10004 = j + m / 2;
             Objects.requireNonNull(KeyBindsList.this.minecraft.font);
-            var10000.draw(poseStack, var10002, var10003, (float)(var10004 - 9 / 2), 16777215);
+            guiGraphics.drawString(var10001, var10002, var10003, var10004 - 9 / 2, 16777215, false);
             this.resetButton.setX(k + 190);
             this.resetButton.setY(j);
-            this.resetButton.render(poseStack, n, o, f);
+            this.resetButton.render(guiGraphics, n, o, f);
             this.changeButton.setX(k + 105);
             this.changeButton.setY(j);
             if (this.hasCollision) {
                 int p = true;
                 int q = this.changeButton.getX() - 6;
-                GuiComponent.fill(poseStack, q, j + 2, q + 3, j + m + 2, ChatFormatting.RED.getColor() | -16777216);
+                guiGraphics.fill(q, j + 2, q + 3, j + m + 2, ChatFormatting.RED.getColor() | -16777216);
             }
 
-            this.changeButton.render(poseStack, n, o, f);
+            this.changeButton.render(guiGraphics, n, o, f);
         }
 
         public List<? extends GuiEventListener> children() {

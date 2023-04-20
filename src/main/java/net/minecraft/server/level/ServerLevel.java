@@ -434,6 +434,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         profilerFiller.popPush("iceandsnow");
         int m;
+        int l;
         if (this.random.nextInt(16) == 0) {
             blockPos2 = this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, this.getBlockRandomPos(j, 0, k, 15));
             BlockPos blockPos3 = blockPos2.below();
@@ -443,7 +444,7 @@ public class ServerLevel extends Level implements WorldGenLevel {
             }
 
             if (bl) {
-                int l = this.getGameRules().getInt(GameRules.RULE_SNOW_ACCUMULATION_HEIGHT);
+                l = this.getGameRules().getInt(GameRules.RULE_SNOW_ACCUMULATION_HEIGHT);
                 if (l > 0 && biome.shouldSnow(this, blockPos2)) {
                     BlockState blockState = this.getBlockState(blockPos2);
                     if (blockState.is(Blocks.SNOW)) {
@@ -468,18 +469,18 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         profilerFiller.popPush("tickBlocks");
         if (i > 0) {
-            LevelChunkSection[] var17 = levelChunk.getSections();
-            int var19 = var17.length;
+            LevelChunkSection[] levelChunkSections = levelChunk.getSections();
 
-            for(int var21 = 0; var21 < var19; ++var21) {
-                LevelChunkSection levelChunkSection = var17[var21];
+            for(int n = 0; n < levelChunkSections.length; ++n) {
+                LevelChunkSection levelChunkSection = levelChunkSections[n];
                 if (levelChunkSection.isRandomlyTicking()) {
-                    int n = levelChunkSection.bottomBlockY();
+                    l = levelChunk.getSectionYFromSectionIndex(n);
+                    int p = SectionPos.sectionToBlockCoord(l);
 
                     for(m = 0; m < i; ++m) {
-                        BlockPos blockPos4 = this.getBlockRandomPos(j, n, k, 15);
+                        BlockPos blockPos4 = this.getBlockRandomPos(j, p, k, 15);
                         profilerFiller.push("randomTick");
-                        BlockState blockState4 = levelChunkSection.getBlockState(blockPos4.getX() - j, blockPos4.getY() - n, blockPos4.getZ() - k);
+                        BlockState blockState4 = levelChunkSection.getBlockState(blockPos4.getX() - j, blockPos4.getY() - p, blockPos4.getZ() - k);
                         if (blockState4.isRandomlyTicking()) {
                             blockState4.randomTick(this, blockPos4, this.random);
                         }
@@ -1282,8 +1283,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer != null) {
                 try {
                     writer.close();
-                } catch (Throwable var12) {
-                    var22.addSuppressed(var12);
+                } catch (Throwable var15) {
+                    var22.addSuppressed(var15);
                 }
             }
 
@@ -1300,16 +1301,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             writer2.write(crashReport.getFriendlyReport());
-        } catch (Throwable var18) {
+        } catch (Throwable var19) {
             if (writer2 != null) {
                 try {
                     writer2.close();
-                } catch (Throwable var13) {
-                    var18.addSuppressed(var13);
+                } catch (Throwable var12) {
+                    var19.addSuppressed(var12);
                 }
             }
 
-            throw var18;
+            throw var19;
         }
 
         if (writer2 != null) {
@@ -1325,8 +1326,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer3 != null) {
                 try {
                     writer3.close();
-                } catch (Throwable var16) {
-                    var21.addSuppressed(var16);
+                } catch (Throwable var14) {
+                    var21.addSuppressed(var14);
                 }
             }
 
@@ -1346,8 +1347,8 @@ public class ServerLevel extends Level implements WorldGenLevel {
             if (writer4 != null) {
                 try {
                     writer4.close();
-                } catch (Throwable var15) {
-                    var20.addSuppressed(var15);
+                } catch (Throwable var13) {
+                    var20.addSuppressed(var13);
                 }
             }
 
@@ -1363,16 +1364,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             dumpEntities(writer5, this.getEntities().getAll());
-        } catch (Throwable var17) {
+        } catch (Throwable var18) {
             if (writer5 != null) {
                 try {
                     writer5.close();
                 } catch (Throwable var11) {
-                    var17.addSuppressed(var11);
+                    var18.addSuppressed(var11);
                 }
             }
 
-            throw var17;
+            throw var18;
         }
 
         if (writer5 != null) {
@@ -1384,16 +1385,16 @@ public class ServerLevel extends Level implements WorldGenLevel {
 
         try {
             this.dumpBlockEntityTickers(writer6);
-        } catch (Throwable var19) {
+        } catch (Throwable var17) {
             if (writer6 != null) {
                 try {
                     writer6.close();
-                } catch (Throwable var14) {
-                    var19.addSuppressed(var14);
+                } catch (Throwable var16) {
+                    var17.addSuppressed(var16);
                 }
             }
 
-            throw var19;
+            throw var17;
         }
 
         if (writer6 != null) {

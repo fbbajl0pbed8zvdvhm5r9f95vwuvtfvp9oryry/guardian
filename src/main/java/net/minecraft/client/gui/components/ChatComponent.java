@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.components;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,7 +14,7 @@ import net.minecraft.Optionull;
 import net.minecraft.client.GuiMessage;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.chat.ChatListener;
 import net.minecraft.network.chat.Component;
@@ -27,7 +26,7 @@ import net.minecraft.world.entity.player.ChatVisiblity;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class ChatComponent extends GuiComponent {
+public class ChatComponent {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_CHAT_HISTORY = 100;
     private static final int MESSAGE_NOT_FOUND = -1;
@@ -55,7 +54,7 @@ public class ChatComponent extends GuiComponent {
 
     }
 
-    public void render(PoseStack poseStack, int i, int j, int k) {
+    public void render(GuiGraphics guiGraphics, int i, int j, int k) {
         if (!this.isChatHidden()) {
             int l = this.getLinesPerPage();
             int m = this.trimmedMessages.size();
@@ -64,9 +63,9 @@ public class ChatComponent extends GuiComponent {
                 float f = (float)this.getScale();
                 int n = Mth.ceil((float)this.getWidth() / f);
                 int o = this.minecraft.getWindow().getGuiScaledHeight();
-                poseStack.pushPose();
-                poseStack.scale(f, f, 1.0F);
-                poseStack.translate(4.0F, 0.0F, 0.0F);
+                guiGraphics.pose().pushPose();
+                guiGraphics.pose().scale(f, f, 1.0F);
+                guiGraphics.pose().translate(4.0F, 0.0F, 0.0F);
                 int p = Mth.floor((float)(o - 40) / f);
                 int q = this.getMessageEndIndexAt(this.screenToChatX((double)j), this.screenToChatY((double)k));
                 double d = (Double)this.minecraft.options.chatOpacity().get() * 0.8999999761581421 + 0.10000000149011612;
@@ -94,24 +93,24 @@ public class ChatComponent extends GuiComponent {
                                 int z = false;
                                 ab = p - u * r;
                                 int bb = ab + s;
-                                poseStack.pushPose();
-                                poseStack.translate(0.0F, 0.0F, 50.0F);
-                                fill(poseStack, -4, ab - r, 0 + n + 4 + 4, ab, nb << 24);
+                                guiGraphics.pose().pushPose();
+                                guiGraphics.pose().translate(0.0F, 0.0F, 50.0F);
+                                guiGraphics.fill(-4, ab - r, 0 + n + 4 + 4, ab, nb << 24);
                                 GuiMessageTag guiMessageTag = line.tag();
                                 if (guiMessageTag != null) {
                                     int cb = guiMessageTag.indicatorColor() | x << 24;
-                                    fill(poseStack, -4, ab - r, -2, ab, cb);
+                                    guiGraphics.fill(-4, ab - r, -2, ab, cb);
                                     if (v == q && guiMessageTag.icon() != null) {
                                         int db = this.getTagIconLeft(line);
                                         Objects.requireNonNull(this.minecraft.font);
                                         int eb = bb + 9;
-                                        this.drawTagIcon(poseStack, db, eb, guiMessageTag.icon());
+                                        this.drawTagIcon(guiGraphics, db, eb, guiMessageTag.icon());
                                     }
                                 }
 
-                                poseStack.translate(0.0F, 0.0F, 50.0F);
-                                this.minecraft.font.drawShadow(poseStack, line.content(), 0.0F, (float)bb, 16777215 + (x << 24));
-                                poseStack.popPose();
+                                guiGraphics.pose().translate(0.0F, 0.0F, 50.0F);
+                                guiGraphics.drawString(this.minecraft.font, (FormattedCharSequence)line.content(), 0, bb, 16777215 + (x << 24));
+                                guiGraphics.pose().popPose();
                             }
                         }
                     }
@@ -122,12 +121,12 @@ public class ChatComponent extends GuiComponent {
                 if (fb > 0L) {
                     ib = (int)(128.0 * d);
                     jb = (int)(255.0 * e);
-                    poseStack.pushPose();
-                    poseStack.translate(0.0F, (float)p, 50.0F);
-                    fill(poseStack, -2, 0, n + 4, 9, jb << 24);
-                    poseStack.translate(0.0F, 0.0F, 50.0F);
-                    this.minecraft.font.drawShadow(poseStack, (Component)Component.translatable("chat.queue", fb), 0.0F, 1.0F, 16777215 + (ib << 24));
-                    poseStack.popPose();
+                    guiGraphics.pose().pushPose();
+                    guiGraphics.pose().translate(0.0F, (float)p, 50.0F);
+                    guiGraphics.fill(-2, 0, n + 4, 9, jb << 24);
+                    guiGraphics.pose().translate(0.0F, 0.0F, 50.0F);
+                    guiGraphics.drawString(this.minecraft.font, (Component)Component.translatable("chat.queue", fb), 0, 1, 16777215 + (ib << 24));
+                    guiGraphics.pose().popPose();
                 }
 
                 if (bl) {
@@ -140,19 +139,19 @@ public class ChatComponent extends GuiComponent {
                         nb = lb > 0 ? 170 : 96;
                         int ob = this.newMessageSinceScroll ? 13382451 : 3355562;
                         ab = n + 4;
-                        fill(poseStack, ab, -lb, ab + 2, -lb - x, ob + (nb << 24));
-                        fill(poseStack, ab + 2, -lb, ab + 1, -lb - x, 13421772 + (nb << 24));
+                        guiGraphics.fill(ab, -lb, ab + 2, -lb - x, ob + (nb << 24));
+                        guiGraphics.fill(ab + 2, -lb, ab + 1, -lb - x, 13421772 + (nb << 24));
                     }
                 }
 
-                poseStack.popPose();
+                guiGraphics.pose().popPose();
             }
         }
     }
 
-    private void drawTagIcon(PoseStack poseStack, int i, int j, GuiMessageTag.Icon icon) {
+    private void drawTagIcon(GuiGraphics guiGraphics, int i, int j, GuiMessageTag.Icon icon) {
         int k = j - icon.height - 1;
-        icon.draw(poseStack, i, k);
+        icon.draw(guiGraphics, i, k);
     }
 
     private int getTagIconLeft(GuiMessage.Line line) {

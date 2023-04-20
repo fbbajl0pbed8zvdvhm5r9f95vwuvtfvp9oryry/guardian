@@ -5,14 +5,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.UnmodifiableIterator;
 import com.mojang.blaze3d.platform.GlUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.BufferUploader;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.datafixers.DataFixUtils;
-import com.mojang.math.Transformation;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -38,8 +31,7 @@ import net.minecraft.Util;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiComponent;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
@@ -73,10 +65,9 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
-public class DebugScreenOverlay extends GuiComponent {
+public class DebugScreenOverlay {
     private static final int COLOR_GREY = 14737632;
     private static final int MARGIN_RIGHT = 2;
     private static final int MARGIN_LEFT = 2;
@@ -115,26 +106,26 @@ public class DebugScreenOverlay extends GuiComponent {
         this.clientChunk = null;
     }
 
-    public void render(PoseStack poseStack) {
+    public void render(GuiGraphics guiGraphics) {
         this.minecraft.getProfiler().push("debug");
         Entity entity = this.minecraft.getCameraEntity();
         this.block = entity.pick(20.0, 0.0F, false);
         this.liquid = entity.pick(20.0, 0.0F, true);
-        this.drawGameInformation(poseStack);
-        this.drawSystemInformation(poseStack);
+        this.drawGameInformation(guiGraphics);
+        this.drawSystemInformation(guiGraphics);
         if (this.minecraft.options.renderFpsChart) {
             int i = this.minecraft.getWindow().getGuiScaledWidth();
-            this.drawChart(poseStack, this.minecraft.getFrameTimer(), 0, i / 2, true);
+            this.drawChart(guiGraphics, this.minecraft.getFrameTimer(), 0, i / 2, true);
             IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
             if (integratedServer != null) {
-                this.drawChart(poseStack, integratedServer.getFrameTimer(), i - Math.min(i / 2, 240), i / 2, false);
+                this.drawChart(guiGraphics, integratedServer.getFrameTimer(), i - Math.min(i / 2, 240), i / 2, false);
             }
         }
 
         this.minecraft.getProfiler().pop();
     }
 
-    protected void drawGameInformation(PoseStack poseStack) {
+    protected void drawGameInformation(GuiGraphics guiGraphics) {
         List<String> list = this.getGameInformation();
         list.add("");
         boolean bl = this.minecraft.getSingleplayerServer() != null;
@@ -150,14 +141,14 @@ public class DebugScreenOverlay extends GuiComponent {
                 int k = this.font.width(string);
                 int l = true;
                 int m = 2 + j * i;
-                fill(poseStack, 1, m - 1, 2 + k + 1, m + j - 1, -1873784752);
-                this.font.draw(poseStack, string, 2.0F, (float)m, 14737632);
+                guiGraphics.fill(1, m - 1, 2 + k + 1, m + j - 1, -1873784752);
+                guiGraphics.drawString(this.font, (String)string, 2, m, 14737632, false);
             }
         }
 
     }
 
-    protected void drawSystemInformation(PoseStack poseStack) {
+    protected void drawSystemInformation(GuiGraphics guiGraphics) {
         List<String> list = this.getSystemInformation();
 
         for(int i = 0; i < list.size(); ++i) {
@@ -168,8 +159,8 @@ public class DebugScreenOverlay extends GuiComponent {
                 int k = this.font.width(string);
                 int l = this.minecraft.getWindow().getGuiScaledWidth() - 2 - k;
                 int m = 2 + j * i;
-                fill(poseStack, l - 1, m - 1, l + k + 1, m + j - 1, -1873784752);
-                this.font.draw(poseStack, string, (float)l, (float)m, 14737632);
+                guiGraphics.fill(l - 1, m - 1, l + k + 1, m + j - 1, -1873784752);
+                guiGraphics.drawString(this.font, string, l, m, 14737632, false);
             }
         }
 
@@ -486,7 +477,7 @@ public class DebugScreenOverlay extends GuiComponent {
         return var10000 + ": " + string;
     }
 
-    private void drawChart(PoseStack poseStack, FrameTimer frameTimer, int i, int j, boolean bl) {
+    private void drawChart(GuiGraphics guiGraphics, FrameTimer frameTimer, int i, int j, boolean bl) {
         RenderSystem.disableDepthTest();
         int k = frameTimer.getLogStart();
         int l = frameTimer.getLogEnd();
@@ -500,79 +491,65 @@ public class DebugScreenOverlay extends GuiComponent {
         int s = Integer.MIN_VALUE;
 
         int v;
+        int z;
         for(v = 0; v < p; ++v) {
-            int u = (int)(ls[frameTimer.wrapIndex(m + v)] / 1000000L);
-            r = Math.min(r, u);
-            s = Math.max(s, u);
-            q += (long)u;
+            z = (int)(ls[frameTimer.wrapIndex(m + v)] / 1000000L);
+            r = Math.min(r, z);
+            s = Math.max(s, z);
+            q += (long)z;
         }
 
         v = this.minecraft.getWindow().getGuiScaledHeight();
-        fill(poseStack, i, v - 60, i + p, v, -1873784752);
-        RenderSystem.setShader(GameRenderer::getPositionColorShader);
-        BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+        guiGraphics.fill(i, v - 60, i + p, v, -1873784752);
 
-        int db;
-        for(Matrix4f matrix4f = Transformation.identity().getMatrix(); m != l; m = frameTimer.wrapIndex(m + 1)) {
-            db = frameTimer.scaleSampleTo(ls[m], bl ? 30 : 60, bl ? 60 : 20);
+        while(m != l) {
+            z = frameTimer.scaleSampleTo(ls[m], bl ? 30 : 60, bl ? 60 : 20);
             int x = bl ? 100 : 60;
-            int y = this.getSampleColor(Mth.clamp(db, 0, x), 0, x / 2, x);
-            int z = y >> 24 & 255;
-            int ab = y >> 16 & 255;
-            int bb = y >> 8 & 255;
-            int cb = y & 255;
-            bufferBuilder.vertex(matrix4f, (float)(n + 1), (float)v, 0.0F).color(ab, bb, cb, z).endVertex();
-            bufferBuilder.vertex(matrix4f, (float)(n + 1), (float)(v - db + 1), 0.0F).color(ab, bb, cb, z).endVertex();
-            bufferBuilder.vertex(matrix4f, (float)n, (float)(v - db + 1), 0.0F).color(ab, bb, cb, z).endVertex();
-            bufferBuilder.vertex(matrix4f, (float)n, (float)v, 0.0F).color(ab, bb, cb, z).endVertex();
+            int y = this.getSampleColor(Mth.clamp(z, 0, x), 0, x / 2, x);
+            guiGraphics.fill(n, v - z, n + 1, v, y);
             ++n;
+            m = frameTimer.wrapIndex(m + 1);
         }
 
-        BufferUploader.drawWithShader(bufferBuilder.end());
-        RenderSystem.disableBlend();
         if (bl) {
-            fill(poseStack, i + 1, v - 30 + 1, i + 14, v - 30 + 10, -1873784752);
-            this.font.draw(poseStack, "60 FPS", (float)(i + 2), (float)(v - 30 + 2), 14737632);
-            hLine(poseStack, i, i + p - 1, v - 30, -1);
-            fill(poseStack, i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
-            this.font.draw(poseStack, "30 FPS", (float)(i + 2), (float)(v - 60 + 2), 14737632);
-            hLine(poseStack, i, i + p - 1, v - 60, -1);
+            guiGraphics.fill(i + 1, v - 30 + 1, i + 14, v - 30 + 10, -1873784752);
+            guiGraphics.drawString(this.font, "60 FPS", i + 2, v - 30 + 2, 14737632, false);
+            guiGraphics.hLine(i, i + p - 1, v - 30, -1);
+            guiGraphics.fill(i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
+            guiGraphics.drawString(this.font, "30 FPS", i + 2, v - 60 + 2, 14737632, false);
+            guiGraphics.hLine(i, i + p - 1, v - 60, -1);
         } else {
-            fill(poseStack, i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
-            this.font.draw(poseStack, "20 TPS", (float)(i + 2), (float)(v - 60 + 2), 14737632);
-            hLine(poseStack, i, i + p - 1, v - 60, -1);
+            guiGraphics.fill(i + 1, v - 60 + 1, i + 14, v - 60 + 10, -1873784752);
+            guiGraphics.drawString(this.font, "20 TPS", i + 2, v - 60 + 2, 14737632, false);
+            guiGraphics.hLine(i, i + p - 1, v - 60, -1);
         }
 
-        hLine(poseStack, i, i + p - 1, v - 1, -1);
-        vLine(poseStack, i, v - 60, v, -1);
-        vLine(poseStack, i + p - 1, v - 60, v, -1);
-        db = (Integer)this.minecraft.options.framerateLimit().get();
-        if (bl && db > 0 && db <= 250) {
-            hLine(poseStack, i, i + p - 1, v - 1 - (int)(1800.0 / (double)db), -16711681);
+        guiGraphics.hLine(i, i + p - 1, v - 1, -1);
+        guiGraphics.vLine(i, v - 60, v, -1);
+        guiGraphics.vLine(i + p - 1, v - 60, v, -1);
+        z = (Integer)this.minecraft.options.framerateLimit().get();
+        if (bl && z > 0 && z <= 250) {
+            guiGraphics.hLine(i, i + p - 1, v - 1 - (int)(1800.0 / (double)z), -16711681);
         }
 
         String string = "" + r + " ms min";
         String string2 = q / (long)p + " ms avg";
         String string3 = "" + s + " ms max";
-        Font var10000 = this.font;
-        float var10003 = (float)(i + 2);
+        Font var10001 = this.font;
+        int var10003 = i + 2;
         int var10004 = v - 60;
         Objects.requireNonNull(this.font);
-        var10000.drawShadow(poseStack, string, var10003, (float)(var10004 - 9), 14737632);
-        var10000 = this.font;
-        var10003 = (float)(i + p / 2 - this.font.width(string2) / 2);
+        guiGraphics.drawString(var10001, string, var10003, var10004 - 9, 14737632);
+        var10001 = this.font;
+        var10003 = i + p / 2;
         var10004 = v - 60;
         Objects.requireNonNull(this.font);
-        var10000.drawShadow(poseStack, string2, var10003, (float)(var10004 - 9), 14737632);
-        var10000 = this.font;
-        var10003 = (float)(i + p - this.font.width(string3));
+        guiGraphics.drawCenteredString(var10001, string2, var10003, var10004 - 9, 14737632);
+        var10001 = this.font;
+        var10003 = i + p - this.font.width(string3);
         var10004 = v - 60;
         Objects.requireNonNull(this.font);
-        var10000.drawShadow(poseStack, string3, var10003, (float)(var10004 - 9), 14737632);
-        RenderSystem.enableDepthTest();
+        guiGraphics.drawString(var10001, string3, var10003, var10004 - 9, 14737632);
     }
 
     private int getSampleColor(int i, int j, int k, int l) {

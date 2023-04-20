@@ -928,7 +928,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
         chestBoat(consumer, Items.CHERRY_CHEST_BOAT, Items.CHERRY_BOAT);
         oneToOneConversionRecipe(consumer, Items.PINK_DYE, Items.PINK_PETALS, "pink_dye", 1);
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, Items.BRUSH).define('X', (ItemLike)Items.FEATHER).define('#', (ItemLike)Items.COPPER_INGOT).define('I', (ItemLike)Items.STICK).pattern("X").pattern("#").pattern("I").unlockedBy("has_copper_ingot", has(Items.COPPER_INGOT)).save(consumer);
-        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, Items.DECORATED_POT).define('#', (ItemLike)Items.BRICK).pattern(" # ").pattern("# #").pattern(" # ").unlockedBy("has_brick", has(ItemTags.DECORATED_POT_SHARDS)).save(consumer, "decorated_pot_simple");
+        ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, Items.DECORATED_POT).define('#', (ItemLike)Items.BRICK).pattern(" # ").pattern("# #").pattern(" # ").unlockedBy("has_brick", has(ItemTags.DECORATED_POT_SHERDS)).save(consumer, "decorated_pot_simple");
         SpecialRecipeBuilder.special(RecipeSerializer.DECORATED_POT_RECIPE).save(consumer, "decorated_pot");
     }
 

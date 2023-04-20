@@ -175,6 +175,10 @@ public abstract class LayerLightEngine<M extends DataLayerStorageMap<M>, S exten
         return "" + var10000;
     }
 
+    public int getDebugSectionLevel(long l) {
+        return this.storage.getLevel(l);
+    }
+
     public void checkBlock(BlockPos blockPos) {
         long l = blockPos.asLong();
         this.checkNode(l);

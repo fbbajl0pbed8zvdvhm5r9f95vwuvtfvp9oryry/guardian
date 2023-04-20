@@ -1,6 +1,5 @@
 package net.minecraft.world.item;
 
-import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -10,7 +9,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -25,11 +23,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.NotNull;
 
 public class BrushItem extends Item {
     public static final int ANIMATION_DURATION = 10;
     private static final int USE_DURATION = 200;
+    private static final double MAX_BRUSH_DISTANCE;
 
     public BrushItem(Item.Properties properties) {
         super(properties);
@@ -37,19 +35,11 @@ public class BrushItem extends Item {
 
     public InteractionResult useOn(UseOnContext useOnContext) {
         Player player = useOnContext.getPlayer();
-        if (player != null) {
-            if (this.calculateUseHit(player).getType() != HitResult.Type.BLOCK) {
-                return InteractionResult.FAIL;
-            }
-
+        if (player != null && this.calculateHitResult(player).getType() == HitResult.Type.BLOCK) {
             player.startUsingItem(useOnContext.getHand());
         }
 
         return InteractionResult.CONSUME;
-    }
-
-    private @NotNull HitResult calculateUseHit(LivingEntity livingEntity) {
-        return ProjectileUtil.getHitResultOnViewVector(livingEntity, Predicate.not(Entity::isSpectator), Math.sqrt(ServerGamePacketListenerImpl.MAX_INTERACTION_DISTANCE) - 1.0);
     }
 
     public UseAnim getUseAnimation(ItemStack itemStack) {
@@ -62,7 +52,7 @@ public class BrushItem extends Item {
 
     public void onUseTick(Level level, LivingEntity livingEntity, ItemStack itemStack, int i) {
         if (i >= 0 && livingEntity instanceof Player player2) {
-            HitResult hitResult = this.calculateUseHit(livingEntity);
+            HitResult hitResult = this.calculateHitResult(livingEntity);
             if (hitResult instanceof BlockHitResult blockHitResult2) {
                 if (hitResult.getType() == HitResult.Type.BLOCK) {
                     int j = this.getUseDuration(itemStack) - i + 1;
@@ -106,6 +96,12 @@ public class BrushItem extends Item {
         }
     }
 
+    private HitResult calculateHitResult(LivingEntity livingEntity) {
+        return ProjectileUtil.getHitResultOnViewVector(livingEntity, (entity) -> {
+            return !entity.isSpectator() && entity.isPickable();
+        }, MAX_BRUSH_DISTANCE);
+    }
+
     public void spawnDustParticles(Level level, BlockHitResult blockHitResult, BlockState blockState, Vec3 vec3, boolean bl) {
         double d = 3.0;
         int i = bl ? 1 : -1;
@@ -119,6 +115,10 @@ public class BrushItem extends Item {
             level.addParticle(blockParticleOption, vec32.x - (double)(direction == Direction.WEST ? 1.0E-6F : 0.0F), vec32.y, vec32.z - (double)(direction == Direction.NORTH ? 1.0E-6F : 0.0F), dustParticlesDelta.xd() * (double)i * 3.0 * level.getRandom().nextDouble(), 0.0, dustParticlesDelta.zd() * (double)i * 3.0 * level.getRandom().nextDouble());
         }
 
+    }
+
+    static {
+        MAX_BRUSH_DISTANCE = Math.sqrt(ServerGamePacketListenerImpl.MAX_INTERACTION_DISTANCE) - 1.0;
     }
 
     static record DustParticlesDelta(double xd, double yd, double zd) {

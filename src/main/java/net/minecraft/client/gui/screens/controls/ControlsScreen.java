@@ -1,9 +1,9 @@
 package net.minecraft.client.gui.screens.controls;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Options;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.MouseSettingsScreen;
 import net.minecraft.client.gui.screens.OptionsSubScreen;
@@ -42,10 +42,10 @@ public class ControlsScreen extends OptionsSubScreen {
         }).bounds(this.width / 2 - 100, k, 200, 20).build());
     }
 
-    public void render(PoseStack poseStack, int i, int j, float f) {
-        this.renderBackground(poseStack);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, 15, 16777215);
-        super.render(poseStack, i, j, f);
+    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderBackground(guiGraphics);
+        guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 15, 16777215);
+        super.render(guiGraphics, i, j, f);
     }
 }
 

@@ -1,10 +1,10 @@
 package net.minecraft.client.gui.components;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 
@@ -50,7 +50,7 @@ public class StringWidget extends AbstractStringWidget {
         return this.horizontalAlignment(1.0F);
     }
 
-    public void renderWidget(PoseStack poseStack, int i, int j, float f) {
+    public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
         Component component = this.getMessage();
         Font font = this.getFont();
         int k = this.getX() + Math.round(this.alignX * (float)(this.getWidth() - font.width((FormattedText)component)));
@@ -58,7 +58,7 @@ public class StringWidget extends AbstractStringWidget {
         int var10001 = this.getHeight();
         Objects.requireNonNull(font);
         int l = var10000 + (var10001 - 9) / 2;
-        drawString(poseStack, font, component, k, l, this.getColor());
+        guiGraphics.drawString(font, component, k, l, this.getColor());
     }
 }
 

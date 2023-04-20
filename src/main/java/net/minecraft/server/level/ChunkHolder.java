@@ -173,7 +173,7 @@ public class ChunkHolder {
     }
 
     public void sectionLightChanged(LightLayer lightLayer, int i) {
-        Either<ChunkAccess, ChunkLoadingFailure> either = (Either)this.getFutureIfPresent(ChunkStatus.FEATURES).getNow((Object)null);
+        Either<ChunkAccess, ChunkLoadingFailure> either = (Either)this.getFutureIfPresent(ChunkStatus.INITIALIZE_LIGHT).getNow((Object)null);
         if (either != null) {
             ChunkAccess chunkAccess = (ChunkAccess)either.left().orElse((Object)null);
             if (chunkAccess != null) {
@@ -412,7 +412,7 @@ public class ChunkHolder {
                 throw (IllegalStateException)Util.pauseInIde(new IllegalStateException());
             }
 
-            this.entityTickingChunkFuture = chunkMap.prepareEntityTickingChunk(this.pos);
+            this.entityTickingChunkFuture = chunkMap.prepareEntityTickingChunk(this);
             this.scheduleFullChunkPromotion(chunkMap, this.entityTickingChunkFuture, executor, ChunkHolder.FullChunkStatus.ENTITY_TICKING);
             this.updateChunkToSave(this.entityTickingChunkFuture, "entity ticking");
         }

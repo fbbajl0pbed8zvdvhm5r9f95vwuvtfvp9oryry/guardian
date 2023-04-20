@@ -17,7 +17,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.level.material.Material;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -83,7 +82,7 @@ public class CactusBlock extends Block {
         Iterator var4 = Direction.Plane.HORIZONTAL.iterator();
 
         Direction direction;
-        Material material;
+        BlockState blockState2;
         do {
             if (!var4.hasNext()) {
                 BlockState blockState3 = levelReader.getBlockState(blockPos.below());
@@ -91,9 +90,8 @@ public class CactusBlock extends Block {
             }
 
             direction = (Direction)var4.next();
-            BlockState blockState2 = levelReader.getBlockState(blockPos.relative(direction));
-            material = blockState2.getMaterial();
-        } while(!material.isSolid() && !levelReader.getFluidState(blockPos.relative(direction)).is(FluidTags.LAVA));
+            blockState2 = levelReader.getBlockState(blockPos.relative(direction));
+        } while(!blockState2.isSolid() && !levelReader.getFluidState(blockPos.relative(direction)).is(FluidTags.LAVA));
 
         return false;
     }

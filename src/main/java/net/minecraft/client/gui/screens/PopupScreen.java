@@ -2,12 +2,12 @@ package net.minecraft.client.gui.screens;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.UnmodifiableIterator;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.network.chat.CommonComponents;
@@ -64,16 +64,16 @@ public class PopupScreen extends Screen {
 
     }
 
-    public void render(PoseStack poseStack, int i, int j, float f) {
-        this.renderDirtBackground(poseStack);
+    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderDirtBackground(guiGraphics);
         Font var10001 = this.font;
         Component var10002 = this.title;
         int var10003 = this.width / 2;
         int var10004 = this.contentTop;
         Objects.requireNonNull(this.font);
-        drawCenteredString(poseStack, var10001, var10002, var10003, var10004 - 9 * 2, -1);
-        this.messageLines.renderCentered(poseStack, this.width / 2, this.contentTop);
-        super.render(poseStack, i, j, f);
+        guiGraphics.drawCenteredString(var10001, (Component)var10002, var10003, var10004 - 9 * 2, -1);
+        this.messageLines.renderCentered(guiGraphics, this.width / 2, this.contentTop);
+        super.render(guiGraphics, i, j, f);
     }
 
     public boolean shouldCloseOnEsc() {

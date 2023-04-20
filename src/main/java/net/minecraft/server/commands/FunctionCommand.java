@@ -5,6 +5,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.Collection;
 import java.util.Iterator;
+import java.util.OptionalInt;
 import net.minecraft.commands.CommandFunction;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -12,6 +13,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.item.FunctionArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.ServerFunctionManager;
+import org.apache.commons.lang3.mutable.MutableObject;
 
 public class FunctionCommand {
     public static final SuggestionProvider<CommandSourceStack> SUGGEST_FUNCTION = (commandContext, suggestionsBuilder) -> {
@@ -30,14 +32,27 @@ public class FunctionCommand {
 
     private static int runFunction(CommandSourceStack commandSourceStack, Collection<CommandFunction> collection) {
         int i = 0;
+        boolean bl = false;
 
-        CommandFunction commandFunction;
-        for(Iterator var3 = collection.iterator(); var3.hasNext(); i += commandSourceStack.getServer().getFunctions().execute(commandFunction, commandSourceStack.withSuppressedOutput().withMaximumPermission(2))) {
-            commandFunction = (CommandFunction)var3.next();
+        OptionalInt optionalInt;
+        for(Iterator var4 = collection.iterator(); var4.hasNext(); bl |= optionalInt.isPresent()) {
+            CommandFunction commandFunction = (CommandFunction)var4.next();
+            MutableObject<OptionalInt> mutableObject = new MutableObject(OptionalInt.empty());
+            int j = commandSourceStack.getServer().getFunctions().execute(commandFunction, commandSourceStack.withSuppressedOutput().withMaximumPermission(2).withReturnValueConsumer((ix) -> {
+                mutableObject.setValue(OptionalInt.of(ix));
+            }));
+            optionalInt = (OptionalInt)mutableObject.getValue();
+            i += optionalInt.orElse(j);
         }
 
         if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(Component.translatable("commands.function.success.single", i, ((CommandFunction)collection.iterator().next()).getId()), true);
+            if (bl) {
+                commandSourceStack.sendSuccess(Component.translatable("commands.function.success.single.result", i, ((CommandFunction)collection.iterator().next()).getId()), true);
+            } else {
+                commandSourceStack.sendSuccess(Component.translatable("commands.function.success.single", i, ((CommandFunction)collection.iterator().next()).getId()), true);
+            }
+        } else if (bl) {
+            commandSourceStack.sendSuccess(Component.translatable("commands.function.success.multiple.result", collection.size()), true);
         } else {
             commandSourceStack.sendSuccess(Component.translatable("commands.function.success.multiple", i, collection.size()), true);
         }

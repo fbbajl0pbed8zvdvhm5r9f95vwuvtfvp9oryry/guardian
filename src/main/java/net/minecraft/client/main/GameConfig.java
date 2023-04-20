@@ -10,6 +10,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.User;
 import net.minecraft.client.resources.IndexedAssetSource;
+import org.apache.commons.lang3.StringUtils;
 
 @Environment(EnvType.CLIENT)
 public class GameConfig {
@@ -89,7 +90,7 @@ public class GameConfig {
         }
 
         public boolean isEnabled() {
-            return this.singleplayer != null || this.multiplayer != null || this.realms != null;
+            return !StringUtils.isBlank(this.singleplayer) || !StringUtils.isBlank(this.multiplayer) || !StringUtils.isBlank(this.realms);
         }
 
         @Nullable

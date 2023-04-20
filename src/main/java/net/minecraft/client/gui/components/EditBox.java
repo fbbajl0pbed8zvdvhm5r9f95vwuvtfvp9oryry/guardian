@@ -2,7 +2,6 @@ package net.minecraft.client.gui.components;
 
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Objects;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -15,7 +14,7 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
@@ -369,13 +368,13 @@ public class EditBox extends AbstractWidget implements Renderable {
     public void playDownSound(SoundManager soundManager) {
     }
 
-    public void renderWidget(PoseStack poseStack, int i, int j, float f) {
+    public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
         if (this.isVisible()) {
             int l;
             if (this.isBordered()) {
                 l = this.isFocused() ? -1 : -6250336;
-                fill(poseStack, this.getX() - 1, this.getY() - 1, this.getX() + this.width + 1, this.getY() + this.height + 1, l);
-                fill(poseStack, this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, -16777216);
+                guiGraphics.fill(this.getX() - 1, this.getY() - 1, this.getX() + this.width + 1, this.getY() + this.height + 1, l);
+                guiGraphics.fill(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, -16777216);
             }
 
             l = this.isEditable ? this.textColor : this.textColorUneditable;
@@ -393,7 +392,7 @@ public class EditBox extends AbstractWidget implements Renderable {
 
             if (!string.isEmpty()) {
                 String string2 = bl ? string.substring(0, m) : string;
-                q = this.font.drawShadow(poseStack, (FormattedCharSequence)this.formatter.apply(string2, this.displayPos), (float)o, (float)p, l);
+                q = guiGraphics.drawString(this.font, (FormattedCharSequence)this.formatter.apply(string2, this.displayPos), o, p, l);
             }
 
             boolean bl3 = this.cursorPos < this.value.length() || this.value.length() >= this.getMaxLength();
@@ -406,15 +405,15 @@ public class EditBox extends AbstractWidget implements Renderable {
             }
 
             if (!string.isEmpty() && bl && m < string.length()) {
-                this.font.drawShadow(poseStack, (FormattedCharSequence)this.formatter.apply(string.substring(m), this.cursorPos), (float)q, (float)p, l);
+                guiGraphics.drawString(this.font, (FormattedCharSequence)this.formatter.apply(string.substring(m), this.cursorPos), q, p, l);
             }
 
             if (this.hint != null && string.isEmpty() && !this.isFocused()) {
-                this.font.drawShadow(poseStack, this.hint, (float)q, (float)p, l);
+                guiGraphics.drawString(this.font, this.hint, q, p, l);
             }
 
             if (!bl3 && this.suggestion != null) {
-                this.font.drawShadow(poseStack, this.suggestion, (float)(r - 1), (float)p, -8355712);
+                guiGraphics.drawString(this.font, this.suggestion, r - 1, p, -8355712);
             }
 
             int var10003;
@@ -425,9 +424,9 @@ public class EditBox extends AbstractWidget implements Renderable {
                     var10003 = r + 1;
                     var10004 = p + 1;
                     Objects.requireNonNull(this.font);
-                    GuiComponent.fill(poseStack, r, var10002, var10003, var10004 + 9, -3092272);
+                    guiGraphics.fill(r, var10002, var10003, var10004 + 9, -3092272);
                 } else {
-                    this.font.drawShadow(poseStack, "_", (float)r, (float)p, l);
+                    guiGraphics.drawString(this.font, "_", r, p, l);
                 }
             }
 
@@ -437,13 +436,13 @@ public class EditBox extends AbstractWidget implements Renderable {
                 var10004 = s - 1;
                 int var10005 = p + 1;
                 Objects.requireNonNull(this.font);
-                this.renderHighlight(poseStack, r, var10003, var10004, var10005 + 9);
+                this.renderHighlight(guiGraphics, r, var10003, var10004, var10005 + 9);
             }
 
         }
     }
 
-    private void renderHighlight(PoseStack poseStack, int i, int j, int k, int l) {
+    private void renderHighlight(GuiGraphics guiGraphics, int i, int j, int k, int l) {
         int n;
         if (i < k) {
             n = i;
@@ -467,7 +466,7 @@ public class EditBox extends AbstractWidget implements Renderable {
 
         RenderSystem.enableColorLogicOp();
         RenderSystem.logicOp(GlStateManager.LogicOp.OR_REVERSE);
-        fill(poseStack, i, j, k, l, -16776961);
+        guiGraphics.fill(i, j, k, l, -16776961);
         RenderSystem.disableColorLogicOp();
     }
 

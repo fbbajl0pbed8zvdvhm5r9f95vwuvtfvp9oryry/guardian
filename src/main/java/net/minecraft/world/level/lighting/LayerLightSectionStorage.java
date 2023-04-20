@@ -18,10 +18,9 @@ import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 
 public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>> extends SectionTracker {
-    protected static final int LIGHT_AND_DATA = 0;
-    protected static final int LIGHT_ONLY = 1;
-    protected static final int EMPTY = 2;
-    protected static final DataLayer EMPTY_DATA = new DataLayer();
+    public static final int LIGHT_AND_DATA = 0;
+    public static final int LIGHT_ONLY = 1;
+    public static final int EMPTY = 2;
     private static final Direction[] DIRECTIONS = Direction.values();
     private final LightLayer layer;
     private final LightChunkGetter chunkSource;
@@ -77,12 +76,14 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
 
     protected void setStoredLevel(long l, int i) {
         long m = SectionPos.blockToSection(l);
+        DataLayer dataLayer2;
         if (this.changedSections.add(m)) {
-            this.updatingSectionData.copyDataLayer(m);
+            dataLayer2 = this.updatingSectionData.copyDataLayer(m);
+        } else {
+            dataLayer2 = this.getDataLayer(m, true);
         }
 
-        DataLayer dataLayer = this.getDataLayer(m, true);
-        dataLayer.set(SectionPos.sectionRelative(BlockPos.getX(l)), SectionPos.sectionRelative(BlockPos.getY(l)), SectionPos.sectionRelative(BlockPos.getZ(l)), i);
+        dataLayer2.set(SectionPos.sectionRelative(BlockPos.getX(l)), SectionPos.sectionRelative(BlockPos.getY(l)), SectionPos.sectionRelative(BlockPos.getZ(l)), i);
         LongSet var10001 = this.sectionsAffectedByLightUpdates;
         Objects.requireNonNull(var10001);
         SectionPos.aroundAndAtBlockPos(l, var10001::add);
@@ -125,17 +126,7 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
                 this.updatingSectionData.setLayer(l, this.createDataLayer(l));
                 this.changedSections.add(l);
                 this.onNodeAdded(l);
-                int k = SectionPos.x(l);
-                int m = SectionPos.y(l);
-                int n = SectionPos.z(l);
-
-                for(int o = -1; o <= 1; ++o) {
-                    for(int p = -1; p <= 1; ++p) {
-                        for(int q = -1; q <= 1; ++q) {
-                            this.sectionsAffectedByLightUpdates.add(SectionPos.asLong(k + p, m + q, n + o));
-                        }
-                    }
-                }
+                this.markSectionAndNeighborsAsAffected(l);
             }
         }
 
@@ -144,6 +135,21 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
         }
 
         this.hasToRemove = !this.toRemove.isEmpty();
+    }
+
+    protected void markSectionAndNeighborsAsAffected(long l) {
+        int i = SectionPos.x(l);
+        int j = SectionPos.y(l);
+        int k = SectionPos.z(l);
+
+        for(int m = -1; m <= 1; ++m) {
+            for(int n = -1; n <= 1; ++n) {
+                for(int o = -1; o <= 1; ++o) {
+                    this.sectionsAffectedByLightUpdates.add(SectionPos.asLong(i + n, j + o, k + m));
+                }
+            }
+        }
+
     }
 
     protected DataLayer createDataLayer(long l) {
@@ -205,6 +211,7 @@ public abstract class LayerLightSectionStorage<M extends DataLayerStorageMap<M>>
             while(var4.hasNext()) {
                 o = (Long)var4.next();
                 this.onNodeRemoved(o);
+                this.changedSections.add(o);
             }
 
             this.toRemove.clear();

@@ -1,7 +1,5 @@
 package net.minecraft.client.gui.components.toasts;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
@@ -10,8 +8,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.advancements.FrameType;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
@@ -26,23 +25,22 @@ public class AdvancementToast implements Toast {
         this.advancement = advancement;
     }
 
-    public Toast.Visibility render(PoseStack poseStack, ToastComponent toastComponent, long l) {
-        RenderSystem.setShaderTexture(0, TEXTURE);
+    public Toast.Visibility render(GuiGraphics guiGraphics, ToastComponent toastComponent, long l) {
         DisplayInfo displayInfo = this.advancement.getDisplay();
-        GuiComponent.blit(poseStack, 0, 0, 0, 0, this.width(), this.height());
+        guiGraphics.blit(TEXTURE, 0, 0, 0, 0, this.width(), this.height());
         if (displayInfo != null) {
             List<FormattedCharSequence> list = toastComponent.getMinecraft().font.split(displayInfo.getTitle(), 125);
             int i = displayInfo.getFrame() == FrameType.CHALLENGE ? 16746751 : 16776960;
             if (list.size() == 1) {
-                toastComponent.getMinecraft().font.draw(poseStack, displayInfo.getFrame().getDisplayName(), 30.0F, 7.0F, i | -16777216);
-                toastComponent.getMinecraft().font.draw(poseStack, (FormattedCharSequence)((FormattedCharSequence)list.get(0)), 30.0F, 18.0F, -1);
+                guiGraphics.drawString(toastComponent.getMinecraft().font, (Component)displayInfo.getFrame().getDisplayName(), 30, 7, i | -16777216, false);
+                guiGraphics.drawString(toastComponent.getMinecraft().font, (FormattedCharSequence)((FormattedCharSequence)list.get(0)), 30, 18, -1, false);
             } else {
                 int j = true;
                 float f = 300.0F;
                 int m;
                 if (l < 1500L) {
                     m = Mth.floor(Mth.clamp((float)(1500L - l) / 300.0F, 0.0F, 1.0F) * 255.0F) << 24 | 67108864;
-                    toastComponent.getMinecraft().font.draw(poseStack, displayInfo.getFrame().getDisplayName(), 30.0F, 11.0F, i | m);
+                    guiGraphics.drawString(toastComponent.getMinecraft().font, (Component)displayInfo.getFrame().getDisplayName(), 30, 11, i | m, false);
                 } else {
                     m = Mth.floor(Mth.clamp((float)(l - 1500L) / 300.0F, 0.0F, 1.0F) * 252.0F) << 24 | 67108864;
                     int var10000 = this.height() / 2;
@@ -52,7 +50,7 @@ public class AdvancementToast implements Toast {
 
                     for(Iterator var12 = list.iterator(); var12.hasNext(); n += 9) {
                         FormattedCharSequence formattedCharSequence = (FormattedCharSequence)var12.next();
-                        toastComponent.getMinecraft().font.draw(poseStack, formattedCharSequence, 30.0F, (float)n, 16777215 | m);
+                        guiGraphics.drawString(toastComponent.getMinecraft().font, (FormattedCharSequence)formattedCharSequence, 30, n, 16777215 | m, false);
                         Objects.requireNonNull(toastComponent.getMinecraft().font);
                     }
                 }
@@ -65,7 +63,7 @@ public class AdvancementToast implements Toast {
                 }
             }
 
-            toastComponent.getMinecraft().getItemRenderer().renderAndDecorateFakeItem(poseStack, displayInfo.getIcon(), 8, 8);
+            guiGraphics.renderFakeItem(displayInfo.getIcon(), 8, 8);
             return (double)l >= 5000.0 * toastComponent.getNotificationDisplayTimeMultiplier() ? Toast.Visibility.HIDE : Toast.Visibility.SHOW;
         } else {
             return Toast.Visibility.HIDE;

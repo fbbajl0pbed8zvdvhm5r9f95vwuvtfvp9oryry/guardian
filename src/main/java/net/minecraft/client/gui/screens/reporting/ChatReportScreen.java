@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.reporting;
 
 import com.mojang.authlib.minecraft.report.AbuseReportLimits;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.util.Objects;
@@ -14,6 +13,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Optionull;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.components.MultiLineLabel;
@@ -194,22 +194,22 @@ public class ChatReportScreen extends Screen {
         this.reportingContext.setChatReportDraft((ChatReportBuilder.ChatReport)null);
     }
 
-    public void render(PoseStack poseStack, int i, int j, float f) {
+    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         int k = this.width / 2;
-        this.renderBackground(poseStack);
-        drawCenteredString(poseStack, this.font, this.title, k, 10, 16777215);
+        this.renderBackground(guiGraphics);
+        guiGraphics.drawCenteredString(this.font, (Component)this.title, k, 10, 16777215);
         Font var10001 = this.font;
         Component var10002 = OBSERVED_WHAT_LABEL;
         int var10004 = this.selectChatTop();
         Objects.requireNonNull(this.font);
-        drawCenteredString(poseStack, var10001, var10002, k, var10004 - 9 - 6, 16777215);
+        guiGraphics.drawCenteredString(var10001, var10002, k, var10004 - 9 - 6, 16777215);
         int var10003;
         if (this.reasonDescriptionLabel != null) {
             MultiLineLabel var10000 = this.reasonDescriptionLabel;
             int var6 = this.contentLeft();
             var10003 = this.selectInfoTop() + 20 + 5;
             Objects.requireNonNull(this.font);
-            var10000.renderLeftAligned(poseStack, var6, var10003, 9, 16777215);
+            var10000.renderLeftAligned(guiGraphics, var6, var10003, 9, 16777215);
         }
 
         var10001 = this.font;
@@ -217,8 +217,8 @@ public class ChatReportScreen extends Screen {
         var10003 = this.contentLeft();
         var10004 = this.commentBoxTop();
         Objects.requireNonNull(this.font);
-        drawString(poseStack, var10001, var10002, var10003, var10004 - 9 - 6, 16777215);
-        super.render(poseStack, i, j, f);
+        guiGraphics.drawString(var10001, var10002, var10003, var10004 - 9 - 6, 16777215);
+        super.render(guiGraphics, i, j, f);
     }
 
     public void tick() {
@@ -330,8 +330,8 @@ public class ChatReportScreen extends Screen {
             return false;
         }
 
-        protected void renderTitle(PoseStack poseStack) {
-            drawString(poseStack, this.font, this.title, this.width / 2 - 155, 30, 16777215);
+        protected void renderTitle(GuiGraphics guiGraphics) {
+            guiGraphics.drawString(this.font, (Component)this.title, this.width / 2 - 155, 30, 16777215);
         }
 
         static {

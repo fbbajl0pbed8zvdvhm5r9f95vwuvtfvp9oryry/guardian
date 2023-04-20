@@ -95,7 +95,7 @@ public class MouseHandler {
                 }
             }
 
-            if (!bls[0] && (this.minecraft.screen == null || this.minecraft.screen.passEvents) && this.minecraft.getOverlay() == null) {
+            if (!bls[0] && this.minecraft.screen == null && this.minecraft.getOverlay() == null) {
                 if (i == 0) {
                     this.isLeftPressed = bl;
                 } else if (i == 2) {

@@ -2,7 +2,6 @@ package com.mojang.realmsclient.gui.screens;
 
 import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.RateLimiter;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.Unit;
 import com.mojang.realmsclient.client.FileUpload;
@@ -30,6 +29,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -134,48 +134,48 @@ public class RealmsUploadScreen extends RealmsScreen {
         }
     }
 
-    public void render(PoseStack poseStack, int i, int j, float f) {
-        this.renderBackground(poseStack);
+    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderBackground(guiGraphics);
         if (!this.uploadFinished && this.uploadStatus.bytesWritten != 0L && this.uploadStatus.bytesWritten == this.uploadStatus.totalBytes) {
             this.status = VERIFYING_TEXT;
             this.cancelButton.active = false;
         }
 
-        drawCenteredString(poseStack, this.font, this.status, this.width / 2, 50, 16777215);
+        guiGraphics.drawCenteredString(this.font, (Component)this.status, this.width / 2, 50, 16777215);
         if (this.showDots) {
-            this.drawDots(poseStack);
+            this.drawDots(guiGraphics);
         }
 
         if (this.uploadStatus.bytesWritten != 0L && !this.cancelled) {
-            this.drawProgressBar(poseStack);
-            this.drawUploadSpeed(poseStack);
+            this.drawProgressBar(guiGraphics);
+            this.drawUploadSpeed(guiGraphics);
         }
 
         if (this.errorMessage != null) {
             for(int k = 0; k < this.errorMessage.length; ++k) {
-                drawCenteredString(poseStack, this.font, this.errorMessage[k], this.width / 2, 110 + 12 * k, 16711680);
+                guiGraphics.drawCenteredString(this.font, this.errorMessage[k], this.width / 2, 110 + 12 * k, 16711680);
             }
         }
 
-        super.render(poseStack, i, j, f);
+        super.render(guiGraphics, i, j, f);
     }
 
-    private void drawDots(PoseStack poseStack) {
+    private void drawDots(GuiGraphics guiGraphics) {
         int i = this.font.width((FormattedText)this.status);
-        this.font.draw(poseStack, DOTS[this.tickCount / 10 % DOTS.length], (float)(this.width / 2 + i / 2 + 5), 50.0F, 16777215);
+        guiGraphics.drawString(this.font, (String)DOTS[this.tickCount / 10 % DOTS.length], this.width / 2 + i / 2 + 5, 50, 16777215, false);
     }
 
-    private void drawProgressBar(PoseStack poseStack) {
+    private void drawProgressBar(GuiGraphics guiGraphics) {
         double d = Math.min((double)this.uploadStatus.bytesWritten / (double)this.uploadStatus.totalBytes, 1.0);
         this.progress = String.format(Locale.ROOT, "%.1f", d * 100.0);
         int i = (this.width - 200) / 2;
         int j = i + (int)Math.round(200.0 * d);
-        fill(poseStack, i - 1, 79, j + 1, 96, -2501934);
-        fill(poseStack, i, 80, j, 95, -8355712);
-        drawCenteredString(poseStack, this.font, this.progress + " %", this.width / 2, 84, 16777215);
+        guiGraphics.fill(i - 1, 79, j + 1, 96, -2501934);
+        guiGraphics.fill(i, 80, j, 95, -8355712);
+        guiGraphics.drawCenteredString(this.font, (String)(this.progress + " %"), this.width / 2, 84, 16777215);
     }
 
-    private void drawUploadSpeed(PoseStack poseStack) {
+    private void drawUploadSpeed(GuiGraphics guiGraphics) {
         if (this.tickCount % 20 == 0) {
             if (this.previousWrittenBytes != null) {
                 long l = Util.getMillis() - this.previousTimeSnapshot;
@@ -184,22 +184,22 @@ public class RealmsUploadScreen extends RealmsScreen {
                 }
 
                 this.bytesPersSecond = 1000L * (this.uploadStatus.bytesWritten - this.previousWrittenBytes) / l;
-                this.drawUploadSpeed0(poseStack, this.bytesPersSecond);
+                this.drawUploadSpeed0(guiGraphics, this.bytesPersSecond);
             }
 
             this.previousWrittenBytes = this.uploadStatus.bytesWritten;
             this.previousTimeSnapshot = Util.getMillis();
         } else {
-            this.drawUploadSpeed0(poseStack, this.bytesPersSecond);
+            this.drawUploadSpeed0(guiGraphics, this.bytesPersSecond);
         }
 
     }
 
-    private void drawUploadSpeed0(PoseStack poseStack, long l) {
+    private void drawUploadSpeed0(GuiGraphics guiGraphics, long l) {
         if (l > 0L) {
             int i = this.font.width(this.progress);
             String string = "(" + Unit.humanReadable(l) + "/s)";
-            this.font.draw(poseStack, string, (float)(this.width / 2 + i / 2 + 15), 84.0F, 16777215);
+            guiGraphics.drawString(this.font, (String)string, this.width / 2 + i / 2 + 15, 84, 16777215, false);
         }
 
     }
@@ -278,50 +278,50 @@ public class RealmsUploadScreen extends RealmsScreen {
                 File file2 = new File(this.minecraft.gameDirectory.getAbsolutePath(), "saves");
                 file = this.tarGzipArchive(new File(file2, this.selectedLevel.getLevelId()));
                 if (!this.cancelled) {
-                    if (this.verify(file)) {
-                        this.status = Component.translatable("mco.upload.uploading", this.selectedLevel.getLevelName());
-                        FileUpload fileUpload = new FileUpload(file, this.worldId, this.slotId, uploadInfo, this.minecraft.getUser(), SharedConstants.getCurrentVersion().getName(), this.uploadStatus);
-                        fileUpload.upload((uploadResult) -> {
-                            if (uploadResult.statusCode >= 200 && uploadResult.statusCode < 300) {
-                                this.uploadFinished = true;
-                                this.status = Component.translatable("mco.upload.done");
-                                this.backButton.setMessage(CommonComponents.GUI_DONE);
-                                UploadTokenCache.invalidate(l);
-                            } else if (uploadResult.statusCode == 400 && uploadResult.errorMessage != null) {
-                                this.setErrorMessage(Component.translatable("mco.upload.failed", uploadResult.errorMessage));
-                            } else {
-                                this.setErrorMessage(Component.translatable("mco.upload.failed", uploadResult.statusCode));
-                            }
-
-                        });
-
-                        while(!fileUpload.isFinished()) {
-                            if (this.cancelled) {
-                                fileUpload.cancel();
-                                this.uploadCancelled();
-                                return;
-                            }
-
-                            try {
-                                Thread.sleep(500L);
-                            } catch (InterruptedException var19) {
-                                LOGGER.error("Failed to check Realms file upload status");
-                            }
+                    if (!this.verify(file)) {
+                        long m = file.length();
+                        Unit unit = Unit.getLargest(m);
+                        Unit unit2 = Unit.getLargest(5368709120L);
+                        if (!Unit.humanReadable(m, unit).equals(Unit.humanReadable(5368709120L, unit2)) || unit == Unit.B) {
+                            this.setErrorMessage(Component.translatable("mco.upload.size.failure.line1", this.selectedLevel.getLevelName()), Component.translatable("mco.upload.size.failure.line2", Unit.humanReadable(m, unit), Unit.humanReadable(5368709120L, unit2)));
+                            return;
                         }
 
-                        return;
-                    }
-
-                    long m = file.length();
-                    Unit unit = Unit.getLargest(m);
-                    Unit unit2 = Unit.getLargest(5368709120L);
-                    if (Unit.humanReadable(m, unit).equals(Unit.humanReadable(5368709120L, unit2)) && unit != Unit.B) {
                         Unit unit3 = Unit.values()[unit.ordinal() - 1];
                         this.setErrorMessage(Component.translatable("mco.upload.size.failure.line1", this.selectedLevel.getLevelName()), Component.translatable("mco.upload.size.failure.line2", Unit.humanReadable(m, unit3), Unit.humanReadable(5368709120L, unit3)));
                         return;
                     }
 
-                    this.setErrorMessage(Component.translatable("mco.upload.size.failure.line1", this.selectedLevel.getLevelName()), Component.translatable("mco.upload.size.failure.line2", Unit.humanReadable(m, unit), Unit.humanReadable(5368709120L, unit2)));
+                    this.status = Component.translatable("mco.upload.uploading", this.selectedLevel.getLevelName());
+                    FileUpload fileUpload = new FileUpload(file, this.worldId, this.slotId, uploadInfo, this.minecraft.getUser(), SharedConstants.getCurrentVersion().getName(), this.uploadStatus);
+                    fileUpload.upload((uploadResult) -> {
+                        if (uploadResult.statusCode >= 200 && uploadResult.statusCode < 300) {
+                            this.uploadFinished = true;
+                            this.status = Component.translatable("mco.upload.done");
+                            this.backButton.setMessage(CommonComponents.GUI_DONE);
+                            UploadTokenCache.invalidate(l);
+                        } else if (uploadResult.statusCode == 400 && uploadResult.errorMessage != null) {
+                            this.setErrorMessage(Component.translatable("mco.upload.failed", uploadResult.errorMessage));
+                        } else {
+                            this.setErrorMessage(Component.translatable("mco.upload.failed", uploadResult.statusCode));
+                        }
+
+                    });
+
+                    while(!fileUpload.isFinished()) {
+                        if (this.cancelled) {
+                            fileUpload.cancel();
+                            this.uploadCancelled();
+                            return;
+                        }
+
+                        try {
+                            Thread.sleep(500L);
+                        } catch (InterruptedException var19) {
+                            LOGGER.error("Failed to check Realms file upload status");
+                        }
+                    }
+
                     return;
                 }
 

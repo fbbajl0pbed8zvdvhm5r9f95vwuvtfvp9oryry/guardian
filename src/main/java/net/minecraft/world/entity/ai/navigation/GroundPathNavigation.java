@@ -52,10 +52,10 @@ public class GroundPathNavigation extends PathNavigation {
             blockPos = blockPos3;
         }
 
-        if (!this.level.getBlockState(blockPos).getMaterial().isSolid()) {
+        if (!this.level.getBlockState(blockPos).isSolid()) {
             return super.createPath(blockPos, i);
         } else {
-            for(blockPos3 = blockPos.above(); blockPos3.getY() < this.level.getMaxBuildHeight() && this.level.getBlockState(blockPos3).getMaterial().isSolid(); blockPos3 = blockPos3.above()) {
+            for(blockPos3 = blockPos.above(); blockPos3.getY() < this.level.getMaxBuildHeight() && this.level.getBlockState(blockPos3).isSolid(); blockPos3 = blockPos3.above()) {
             }
 
             return super.createPath(blockPos3, i);

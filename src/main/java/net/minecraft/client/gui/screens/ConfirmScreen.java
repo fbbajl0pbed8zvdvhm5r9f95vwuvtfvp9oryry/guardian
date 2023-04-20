@@ -1,13 +1,13 @@
 package net.minecraft.client.gui.screens;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.network.chat.CommonComponents;
@@ -64,11 +64,11 @@ public class ConfirmScreen extends Screen {
         this.exitButtons.add((Button)this.addRenderableWidget(button));
     }
 
-    public void render(PoseStack poseStack, int i, int j, float f) {
-        this.renderBackground(poseStack);
-        drawCenteredString(poseStack, this.font, this.title, this.width / 2, this.titleTop(), 16777215);
-        this.multilineMessage.renderCentered(poseStack, this.width / 2, this.messageTop());
-        super.render(poseStack, i, j, f);
+    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderBackground(guiGraphics);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, this.titleTop(), 16777215);
+        this.multilineMessage.renderCentered(guiGraphics, this.width / 2, this.messageTop());
+        super.render(guiGraphics, i, j, f);
     }
 
     private int titleTop() {

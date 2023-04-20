@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens.worldselection;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import java.util.Collection;
 import java.util.Iterator;
@@ -8,7 +7,7 @@ import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineLabel;
@@ -74,9 +73,9 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
         FrameLayout.alignInRectangle(this.layout, 0, 0, this.width, this.height, 0.5F, 0.5F);
     }
 
-    public void render(PoseStack poseStack, int i, int j, float f) {
-        this.renderBackground(poseStack);
-        super.render(poseStack, i, j, f);
+    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderBackground(guiGraphics);
+        super.render(guiGraphics, i, j, f);
     }
 
     public void onClose() {
@@ -104,11 +103,11 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
             this.addWidget(this.packList);
         }
 
-        public void render(PoseStack poseStack, int i, int j, float f) {
-            this.renderBackground(poseStack);
-            this.packList.render(poseStack, i, j, f);
-            drawCenteredString(poseStack, this.font, this.title, this.width / 2, 10, 16777215);
-            super.render(poseStack, i, j, f);
+        public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+            this.renderBackground(guiGraphics);
+            this.packList.render(guiGraphics, i, j, f);
+            guiGraphics.drawCenteredString(this.font, (Component)this.title, this.width / 2, 10, 16777215);
+            super.render(guiGraphics, i, j, f);
         }
 
         @Environment(EnvType.CLIENT)
@@ -150,12 +149,12 @@ public class ConfirmExperimentalFeaturesScreen extends Screen {
                 this.splitMessage = multiLineLabel;
             }
 
-            public void render(PoseStack poseStack, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                GuiComponent.drawString(poseStack, DetailsScreen.this.minecraft.font, this.packId, k, j, 16777215);
+            public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
+                guiGraphics.drawString(DetailsScreen.this.minecraft.font, this.packId, k, j, 16777215);
                 MultiLineLabel var10000 = this.splitMessage;
                 int var10003 = j + 12;
                 Objects.requireNonNull(DetailsScreen.this.font);
-                var10000.renderLeftAligned(poseStack, k, var10003, 9, 16777215);
+                var10000.renderLeftAligned(guiGraphics, k, var10003, 9, 16777215);
             }
 
             public Component getNarration() {
