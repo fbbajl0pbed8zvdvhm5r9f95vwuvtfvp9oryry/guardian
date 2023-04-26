@@ -66,9 +66,9 @@ public class LightningBolt extends Entity {
 
     private void powerLightningRod() {
         BlockPos blockPos = this.getStrikePosition();
-        BlockState blockState = this.level.getBlockState(blockPos);
+        BlockState blockState = this.level().getBlockState(blockPos);
         if (blockState.is(Blocks.LIGHTNING_ROD)) {
-            ((LightningRodBlock)blockState.getBlock()).onLightningStrike(blockState, this.level, blockPos);
+            ((LightningRodBlock)blockState.getBlock()).onLightningStrike(blockState, this.level(), blockPos);
         }
     }
 
@@ -76,8 +76,8 @@ public class LightningBolt extends Entity {
     public void tick() {
         super.tick();
         if (this.life == 2) {
-            if (this.level.isClientSide()) {
-                this.level
+            if (this.level().isClientSide()) {
+                this.level()
                     .playLocalSound(
                         this.getX(),
                         this.getY(),
@@ -88,7 +88,7 @@ public class LightningBolt extends Entity {
                         0.8F + this.random.nextFloat() * 0.2F,
                         false
                     );
-                this.level
+                this.level()
                     .playLocalSound(
                         this.getX(),
                         this.getY(),
@@ -100,13 +100,13 @@ public class LightningBolt extends Entity {
                         false
                     );
             } else {
-                Difficulty difficulty = this.level.getDifficulty();
+                Difficulty difficulty = this.level().getDifficulty();
                 if (difficulty == Difficulty.NORMAL || difficulty == Difficulty.HARD) {
                     this.spawnFire(4);
                 }
 
                 this.powerLightningRod();
-                clearCopperOnLightningStrike(this.level, this.getStrikePosition());
+                clearCopperOnLightningStrike(this.level(), this.getStrikePosition());
                 this.gameEvent(GameEvent.LIGHTNING_STRIKE);
             }
         }
@@ -114,8 +114,8 @@ public class LightningBolt extends Entity {
         this.life--;
         if (this.life < 0) {
             if (this.flashes == 0) {
-                if (this.level instanceof ServerLevel) {
-                    List<Entity> list = this.level
+                if (this.level() instanceof ServerLevel) {
+                    List<Entity> list = this.level()
                         .getEntities(
                             this,
                             new AABB(
@@ -124,7 +124,7 @@ public class LightningBolt extends Entity {
                             entityx -> entityx.isAlive() && !this.hitEntities.contains(entityx)
                         );
 
-                    for (ServerPlayer serverPlayer : ((ServerLevel)this.level).getPlayers(serverPlayerx -> serverPlayerx.distanceTo(this) < 256.0F)) {
+                    for (ServerPlayer serverPlayer : ((ServerLevel)this.level()).getPlayers(serverPlayerx -> serverPlayerx.distanceTo(this) < 256.0F)) {
                         CriteriaTriggers.LIGHTNING_STRIKE.trigger(serverPlayer, this, list);
                     }
                 }
@@ -139,10 +139,10 @@ public class LightningBolt extends Entity {
         }
 
         if (this.life >= 0) {
-            if (!(this.level instanceof ServerLevel)) {
-                this.level.setSkyFlashTime(2);
+            if (!(this.level() instanceof ServerLevel)) {
+                this.level().setSkyFlashTime(2);
             } else if (!this.visualOnly) {
-                List<Entity> list2 = this.level
+                List<Entity> list2 = this.level()
                     .getEntities(
                         this,
                         new AABB(this.getX() - 3.0, this.getY() - 3.0, this.getZ() - 3.0, this.getX() + 3.0, this.getY() + 6.0 + 3.0, this.getZ() + 3.0),
@@ -150,7 +150,7 @@ public class LightningBolt extends Entity {
                     );
 
                 for (Entity entity : list2) {
-                    entity.thunderHit((ServerLevel)this.level, this);
+                    entity.thunderHit((ServerLevel)this.level(), this);
                 }
 
                 this.hitEntities.addAll(list2);
@@ -167,19 +167,19 @@ public class LightningBolt extends Entity {
     }
 
     private void spawnFire(int i) {
-        if (!this.visualOnly && !this.level.isClientSide && this.level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
+        if (!this.visualOnly && !this.level().isClientSide && this.level().getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
             BlockPos blockPos = this.blockPosition();
-            BlockState blockState = BaseFireBlock.getState(this.level, blockPos);
-            if (this.level.getBlockState(blockPos).isAir() && blockState.canSurvive(this.level, blockPos)) {
-                this.level.setBlockAndUpdate(blockPos, blockState);
+            BlockState blockState = BaseFireBlock.getState(this.level(), blockPos);
+            if (this.level().getBlockState(blockPos).isAir() && blockState.canSurvive(this.level(), blockPos)) {
+                this.level().setBlockAndUpdate(blockPos, blockState);
                 this.blocksSetOnFire++;
             }
 
             for (int j = 0; j < i; j++) {
                 BlockPos blockPos2 = blockPos.offset(this.random.nextInt(3) - 1, this.random.nextInt(3) - 1, this.random.nextInt(3) - 1);
-                blockState = BaseFireBlock.getState(this.level, blockPos2);
-                if (this.level.getBlockState(blockPos2).isAir() && blockState.canSurvive(this.level, blockPos2)) {
-                    this.level.setBlockAndUpdate(blockPos2, blockState);
+                blockState = BaseFireBlock.getState(this.level(), blockPos2);
+                if (this.level().getBlockState(blockPos2).isAir() && blockState.canSurvive(this.level(), blockPos2)) {
+                    this.level().setBlockAndUpdate(blockPos2, blockState);
                     this.blocksSetOnFire++;
                 }
             }

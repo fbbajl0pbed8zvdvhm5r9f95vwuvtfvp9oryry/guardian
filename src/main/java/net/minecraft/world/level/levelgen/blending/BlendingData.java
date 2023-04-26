@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 public class BlendingData {
@@ -102,12 +103,12 @@ public class BlendingData {
     public static BlendingData getOrUpdateBlendingData(WorldGenRegion worldGenRegion, int i, int j) {
         ChunkAccess chunkAccess = worldGenRegion.getChunk(i, j);
         BlendingData blendingData = chunkAccess.getBlendingData();
-        if (blendingData == null) {
+        if (blendingData != null && chunkAccess.getHighestGeneratedStatus().isOrAfter(ChunkStatus.BIOMES)) {
+            blendingData.calculateData(chunkAccess, sideByGenerationAge(worldGenRegion, i, j, false));
+            return blendingData;
+        } else {
             return null;
         }
-
-        blendingData.calculateData(chunkAccess, sideByGenerationAge(worldGenRegion, i, j, false));
-        return blendingData;
     }
 
     public static Set<Direction8> sideByGenerationAge(WorldGenLevel worldGenLevel, int i, int j, boolean bl) {

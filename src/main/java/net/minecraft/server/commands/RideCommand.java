@@ -73,7 +73,7 @@ public class RideCommand {
             throw ERROR_MOUNTING_LOOP.create();
         }
 
-        if (entity.getLevel() != entity2.getLevel()) {
+        if (entity.level() != entity2.level()) {
             throw ERROR_WRONG_DIMENSION.create();
         }
 

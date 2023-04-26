@@ -164,7 +164,7 @@ public class MultiPlayerGameMode {
                     blockState2.attack(this.minecraft.level, blockPos, this.minecraft.player);
                 }
 
-                if (bl && blockState2.getDestroyProgress(this.minecraft.player, this.minecraft.player.level, blockPos) >= 1.0F) {
+                if (bl && blockState2.getDestroyProgress(this.minecraft.player, this.minecraft.player.level(), blockPos) >= 1.0F) {
                     this.destroyBlock(blockPos);
                 } else {
                     this.isDestroying = true;
@@ -220,7 +220,7 @@ public class MultiPlayerGameMode {
                 return false;
             }
 
-            this.destroyProgress = this.destroyProgress + blockState2.getDestroyProgress(this.minecraft.player, this.minecraft.player.level, blockPos);
+            this.destroyProgress = this.destroyProgress + blockState2.getDestroyProgress(this.minecraft.player, this.minecraft.player.level(), blockPos);
             if (this.destroyTicks % 4.0F == 0.0F) {
                 SoundType soundType = blockState2.getSoundType();
                 this.minecraft
@@ -357,7 +357,7 @@ public class MultiPlayerGameMode {
 
         this.ensureHasSentCarriedItem();
         this.connection
-            .send(new ServerboundMovePlayerPacket.PosRot(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(), player.isOnGround()));
+            .send(new ServerboundMovePlayerPacket.PosRot(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(), player.onGround()));
         MutableObject<InteractionResult> mutableObject = new MutableObject<>();
         this.startPrediction(this.minecraft.level, i -> {
             ServerboundUseItemPacket serverboundUseItemPacket = new ServerboundUseItemPacket(interactionHand, i);

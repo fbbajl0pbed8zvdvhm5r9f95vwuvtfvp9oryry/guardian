@@ -45,7 +45,7 @@ public class ThrownItemRenderer<T extends Entity & ItemSupplier> extends EntityR
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
             this.itemRenderer
                 .renderStatic(
-                    entity.getItem(), ItemDisplayContext.GROUND, i, OverlayTexture.NO_OVERLAY, poseStack, multiBufferSource, entity.level, entity.getId()
+                    entity.getItem(), ItemDisplayContext.GROUND, i, OverlayTexture.NO_OVERLAY, poseStack, multiBufferSource, entity.level(), entity.getId()
                 );
             poseStack.popPose();
             super.render(entity, f, g, poseStack, multiBufferSource, i);

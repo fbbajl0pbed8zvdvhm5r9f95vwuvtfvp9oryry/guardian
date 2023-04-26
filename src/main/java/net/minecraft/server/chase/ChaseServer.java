@@ -132,7 +132,7 @@ public class ChaseServer {
         }
 
         ServerPlayer serverPlayer = list.get(0);
-        String string = ChaseCommand.DIMENSION_NAMES.inverse().get(serverPlayer.getLevel().dimension());
+        String string = ChaseCommand.DIMENSION_NAMES.inverse().get(serverPlayer.level().dimension());
         return string == null
             ? null
             : new ChaseServer.PlayerPosition(

@@ -110,7 +110,7 @@ public class PaintingRenderer extends EntityRenderer<Painting> {
                     gb = Mth.floor(painting.getZ() + (ab + bb) / 2.0F / 16.0F);
                 }
 
-                int hb = LevelRenderer.getLightColor(painting.level, new BlockPos(eb, fb, gb));
+                int hb = LevelRenderer.getLightColor(painting.level(), new BlockPos(eb, fb, gb));
                 float ib = textureAtlasSprite.getU(d * (w - y));
                 float jb = textureAtlasSprite.getU(d * (w - (y + 1)));
                 float kb = textureAtlasSprite.getV(e * (x - z));

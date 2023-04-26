@@ -406,11 +406,6 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
 
                                 blockState = this.debugPreliminarySurfaceLevel(noiseChunk, z, v, cb, blockState);
                                 if (blockState != AIR && !SharedConstants.debugVoidTerrain(chunkAccess.getPos())) {
-                                    if (blockState.getLightEmission() != 0 && chunkAccess instanceof ProtoChunk) {
-                                        mutableBlockPos.set(z, v, cb);
-                                        ((ProtoChunk)chunkAccess).addLight(mutableBlockPos);
-                                    }
-
                                     levelChunkSection.setBlockState(ab, w, db, blockState, false);
                                     heightmap.update(ab, v, db, blockState);
                                     heightmap2.update(ab, v, db, blockState);

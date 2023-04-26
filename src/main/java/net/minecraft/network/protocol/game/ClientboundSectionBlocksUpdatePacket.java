@@ -15,11 +15,9 @@ public class ClientboundSectionBlocksUpdatePacket implements Packet<ClientGamePa
     private final SectionPos sectionPos;
     private final short[] positions;
     private final BlockState[] states;
-    private final boolean suppressLightUpdates;
 
-    public ClientboundSectionBlocksUpdatePacket(SectionPos sectionPos, ShortSet shortSet, LevelChunkSection levelChunkSection, boolean bl) {
+    public ClientboundSectionBlocksUpdatePacket(SectionPos sectionPos, ShortSet shortSet, LevelChunkSection levelChunkSection) {
         this.sectionPos = sectionPos;
-        this.suppressLightUpdates = bl;
         int i = shortSet.size();
         this.positions = new short[i];
         this.states = new BlockState[i];
@@ -34,7 +32,6 @@ public class ClientboundSectionBlocksUpdatePacket implements Packet<ClientGamePa
 
     public ClientboundSectionBlocksUpdatePacket(FriendlyByteBuf friendlyByteBuf) {
         this.sectionPos = SectionPos.of(friendlyByteBuf.readLong());
-        this.suppressLightUpdates = friendlyByteBuf.readBoolean();
         int i = friendlyByteBuf.readVarInt();
         this.positions = new short[i];
         this.states = new BlockState[i];
@@ -49,7 +46,6 @@ public class ClientboundSectionBlocksUpdatePacket implements Packet<ClientGamePa
     @Override
     public void write(FriendlyByteBuf friendlyByteBuf) {
         friendlyByteBuf.writeLong(this.sectionPos.asLong());
-        friendlyByteBuf.writeBoolean(this.suppressLightUpdates);
         friendlyByteBuf.writeVarInt(this.positions.length);
 
         for (int i = 0; i < this.positions.length; i++) {
@@ -69,10 +65,6 @@ public class ClientboundSectionBlocksUpdatePacket implements Packet<ClientGamePa
             mutableBlockPos.set(this.sectionPos.relativeToBlockX(s), this.sectionPos.relativeToBlockY(s), this.sectionPos.relativeToBlockZ(s));
             biConsumer.accept(mutableBlockPos, this.states[i]);
         }
-    }
-
-    public boolean shouldSuppressLightUpdates() {
-        return this.suppressLightUpdates;
     }
 }
 

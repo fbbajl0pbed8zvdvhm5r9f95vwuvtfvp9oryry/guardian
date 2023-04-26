@@ -480,23 +480,22 @@ public class EntitySelectorOptions {
                     ResourceLocation resourceLocation = ResourceLocation.read(entitySelectorParser.getReader());
                     entitySelectorParser.addPredicate(
                         entity -> {
-                            if (!(entity.level instanceof ServerLevel serverLevel)) {
+                            if (!(entity.level() instanceof ServerLevel)) {
                                 return false;
-                            } else {
-                                LootItemCondition lootItemCondition = serverLevel.getServer()
-                                    .getLootData()
-                                    .getElement(LootDataType.PREDICATE, resourceLocation);
-                                if (lootItemCondition == null) {
-                                    return false;
-                                }
-
-                                LootContext lootContext = new LootContext.Builder(serverLevel)
-                                    .withParameter(LootContextParams.THIS_ENTITY, entity)
-                                    .withParameter(LootContextParams.ORIGIN, entity.position())
-                                    .create(LootContextParamSets.SELECTOR);
-                                lootContext.pushVisitedElement(LootContext.createVisitedEntry(lootItemCondition));
-                                return bl ^ lootItemCondition.test(lootContext);
                             }
+
+                            ServerLevel serverLevel = (ServerLevel)entity.level();
+                            LootItemCondition lootItemCondition = serverLevel.getServer().getLootData().getElement(LootDataType.PREDICATE, resourceLocation);
+                            if (lootItemCondition == null) {
+                                return false;
+                            }
+
+                            LootContext lootContext = new LootContext.Builder(serverLevel)
+                                .withParameter(LootContextParams.THIS_ENTITY, entity)
+                                .withParameter(LootContextParams.ORIGIN, entity.position())
+                                .create(LootContextParamSets.SELECTOR);
+                            lootContext.pushVisitedElement(LootContext.createVisitedEntry(lootItemCondition));
+                            return bl ^ lootItemCondition.test(lootContext);
                         }
                     );
                 },
