@@ -3358,7 +3358,11 @@ public class BlockStateModelGenerator {
                     .coordinate(
                         BlockStateVariantMap.create(Properties.SCULK_SENSOR_PHASE)
                             .register(
-                                phase -> BlockStateVariant.create().put(VariantSettings.MODEL, phase == SculkSensorPhase.ACTIVE ? identifier2 : identifier)
+                                phase -> BlockStateVariant.create()
+                                    .put(
+                                        VariantSettings.MODEL,
+                                        phase != SculkSensorPhase.ACTIVE && phase != SculkSensorPhase.COOLDOWN ? identifier : identifier2
+                                    )
                             )
                     )
             );
@@ -3374,7 +3378,11 @@ public class BlockStateModelGenerator {
                     .coordinate(
                         BlockStateVariantMap.create(Properties.SCULK_SENSOR_PHASE)
                             .register(
-                                phase -> BlockStateVariant.create().put(VariantSettings.MODEL, phase == SculkSensorPhase.ACTIVE ? identifier2 : identifier)
+                                phase -> BlockStateVariant.create()
+                                    .put(
+                                        VariantSettings.MODEL,
+                                        phase != SculkSensorPhase.ACTIVE && phase != SculkSensorPhase.COOLDOWN ? identifier : identifier2
+                                    )
                             )
                     )
                     .coordinate(createNorthDefaultHorizontalRotationStates())

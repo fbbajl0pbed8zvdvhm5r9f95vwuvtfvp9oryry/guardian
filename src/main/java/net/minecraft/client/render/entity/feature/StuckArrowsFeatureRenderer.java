@@ -39,7 +39,7 @@ public class StuckArrowsFeatureRenderer<T extends LivingEntity, M extends Player
         float tickDelta
     ) {
         float f = MathHelper.sqrt(directionX * directionX + directionZ * directionZ);
-        ArrowEntity arrowEntity = new ArrowEntity(entity.world, entity.getX(), entity.getY(), entity.getZ());
+        ArrowEntity arrowEntity = new ArrowEntity(entity.getWorld(), entity.getX(), entity.getY(), entity.getZ());
         arrowEntity.setYaw((float)(Math.atan2(directionX, directionZ) * 180.0F / (float)Math.PI));
         arrowEntity.setPitch((float)(Math.atan2(directionY, f) * 180.0F / (float)Math.PI));
         arrowEntity.prevYaw = arrowEntity.getYaw();

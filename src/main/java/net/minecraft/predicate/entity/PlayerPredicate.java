@@ -123,7 +123,7 @@ public class PlayerPredicate implements TypeSpecificPredicate {
                 Vec3d vec3d3 = serverPlayerEntity.getRotationVec(1.0F);
                 Vec3d vec3d4 = vec3d2.add(vec3d3.x * 100.0, vec3d3.y * 100.0, vec3d3.z * 100.0);
                 EntityHitResult entityHitResult = ProjectileUtil.getEntityCollision(
-                    serverPlayerEntity.world,
+                    serverPlayerEntity.getWorld(),
                     serverPlayerEntity,
                     vec3d2,
                     vec3d4,

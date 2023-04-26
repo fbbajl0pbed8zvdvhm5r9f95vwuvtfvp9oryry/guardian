@@ -104,7 +104,7 @@ public class PaintingEntityRenderer extends EntityRenderer<PaintingEntity> {
                     eb = MathHelper.floor(entity.getZ() + (y + z) / 2.0F / 16.0F);
                 }
 
-                int fb = WorldRenderer.getLightmapCoordinates(entity.world, new BlockPos(cb, db, eb));
+                int fb = WorldRenderer.getLightmapCoordinates(entity.getWorld(), new BlockPos(cb, db, eb));
                 float gb = paintingSprite.getFrameU(d * (u - w));
                 float hb = paintingSprite.getFrameU(d * (u - (w + 1)));
                 float ib = paintingSprite.getFrameV(e * (v - x));

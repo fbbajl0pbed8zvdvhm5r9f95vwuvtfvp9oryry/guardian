@@ -73,7 +73,7 @@ public class GiveCommand {
                         itemEntity2.setDespawnImmediately();
                     }
 
-                    serverPlayerEntity.world
+                    serverPlayerEntity.getWorld()
                         .playSound(
                             null,
                             serverPlayerEntity.getX(),

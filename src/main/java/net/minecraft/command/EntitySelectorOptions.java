@@ -464,21 +464,22 @@ public class EntitySelectorOptions {
                     Identifier identifier = Identifier.fromCommandInput(reader.getReader());
                     reader.setPredicate(
                         entity -> {
-                            if (!(entity.world instanceof ServerWorld serverWorld)) {
+                            if (!(entity.getWorld() instanceof ServerWorld)) {
                                 return false;
-                            } else {
-                                LootCondition lootCondition = serverWorld.getServer().getLootManager().getElement(LootDataType.PREDICATES, identifier);
-                                if (lootCondition == null) {
-                                    return false;
-                                }
-
-                                LootContext lootContext = new LootContext.Builder(serverWorld)
-                                    .parameter(LootContextParameters.THIS_ENTITY, entity)
-                                    .parameter(LootContextParameters.ORIGIN, entity.getPos())
-                                    .build(LootContextTypes.SELECTOR);
-                                lootContext.markActive(LootContext.predicate(lootCondition));
-                                return bl ^ lootCondition.test(lootContext);
                             }
+
+                            ServerWorld serverWorld = (ServerWorld)entity.getWorld();
+                            LootCondition lootCondition = serverWorld.getServer().getLootManager().getElement(LootDataType.PREDICATES, identifier);
+                            if (lootCondition == null) {
+                                return false;
+                            }
+
+                            LootContext lootContext = new LootContext.Builder(serverWorld)
+                                .parameter(LootContextParameters.THIS_ENTITY, entity)
+                                .parameter(LootContextParameters.ORIGIN, entity.getPos())
+                                .build(LootContextTypes.SELECTOR);
+                            lootContext.markActive(LootContext.predicate(lootCondition));
+                            return bl ^ lootCondition.test(lootContext);
                         }
                     );
                 },

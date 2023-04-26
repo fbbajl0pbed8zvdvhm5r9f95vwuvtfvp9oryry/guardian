@@ -64,7 +64,7 @@ public abstract class AnimalEntity extends PassiveEntity {
                 double d = this.random.nextGaussian() * 0.02;
                 double e = this.random.nextGaussian() * 0.02;
                 double f = this.random.nextGaussian() * 0.02;
-                this.world.addParticle(ParticleTypes.HEART, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
+                this.method_48926().addParticle(ParticleTypes.HEART, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
             }
         }
     }
@@ -125,7 +125,7 @@ public abstract class AnimalEntity extends PassiveEntity {
 
     @Override
     public int getXpToDrop() {
-        return 1 + this.world.random.nextInt(3);
+        return 1 + this.method_48926().random.nextInt(3);
     }
 
     public boolean isBreedingItem(ItemStack stack) {
@@ -137,7 +137,7 @@ public abstract class AnimalEntity extends PassiveEntity {
         ItemStack itemStack = player.getStackInHand(hand);
         if (this.isBreedingItem(itemStack)) {
             int i = this.getBreedingAge();
-            if (!this.world.isClient && i == 0 && this.canEat()) {
+            if (!this.method_48926().isClient && i == 0 && this.canEat()) {
                 this.eat(player, hand, itemStack);
                 this.lovePlayer(player);
                 return ActionResult.SUCCESS;
@@ -146,10 +146,10 @@ public abstract class AnimalEntity extends PassiveEntity {
             if (this.isBaby()) {
                 this.eat(player, hand, itemStack);
                 this.growUp(toGrowUpAge(-i), true);
-                return ActionResult.success(this.world.isClient);
+                return ActionResult.success(this.method_48926().isClient);
             }
 
-            if (this.world.isClient) {
+            if (this.method_48926().isClient) {
                 return ActionResult.CONSUME;
             }
         }
@@ -173,7 +173,7 @@ public abstract class AnimalEntity extends PassiveEntity {
             this.lovingPlayer = player.getUuid();
         }
 
-        this.world.sendEntityStatus(this, EntityStatuses.ADD_BREEDING_PARTICLES);
+        this.method_48926().sendEntityStatus(this, EntityStatuses.ADD_BREEDING_PARTICLES);
     }
 
     public void setLoveTicks(int loveTicks) {
@@ -190,7 +190,7 @@ public abstract class AnimalEntity extends PassiveEntity {
             return null;
         }
 
-        PlayerEntity playerEntity = this.world.getPlayerByUuid(this.lovingPlayer);
+        PlayerEntity playerEntity = this.method_48926().getPlayerByUuid(this.lovingPlayer);
         return playerEntity instanceof ServerPlayerEntity ? (ServerPlayerEntity)playerEntity : null;
     }
 
@@ -242,7 +242,7 @@ public abstract class AnimalEntity extends PassiveEntity {
                 double d = this.random.nextGaussian() * 0.02;
                 double e = this.random.nextGaussian() * 0.02;
                 double f = this.random.nextGaussian() * 0.02;
-                this.world.addParticle(ParticleTypes.HEART, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
+                this.method_48926().addParticle(ParticleTypes.HEART, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
             }
         } else {
             super.handleStatus(status);

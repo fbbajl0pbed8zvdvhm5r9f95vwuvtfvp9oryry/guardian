@@ -19,7 +19,7 @@ public class IronGolemLookGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        if (!this.golem.world.isDay()) {
+        if (!this.golem.getWorld().isDay()) {
             return false;
         }
 
@@ -28,7 +28,7 @@ public class IronGolemLookGoal extends Goal {
         }
 
         this.targetVillager = this.golem
-            .world
+            .getWorld()
             .getClosestEntity(
                 VillagerEntity.class,
                 CLOSE_VILLAGER_PREDICATE,

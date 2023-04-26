@@ -52,7 +52,7 @@ public class FlyingItemEntityRenderer<T extends Entity & FlyingItemEntity> exten
                     OverlayTexture.DEFAULT_UV,
                     matrices,
                     vertexConsumers,
-                    entity.world,
+                    entity.getWorld(),
                     entity.getId()
                 );
             matrices.pop();

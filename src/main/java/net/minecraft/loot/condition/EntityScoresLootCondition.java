@@ -49,7 +49,7 @@ public class EntityScoresLootCondition implements LootCondition {
             return false;
         }
 
-        Scoreboard scoreboard = entity.world.getScoreboard();
+        Scoreboard scoreboard = entity.getWorld().getScoreboard();
 
         for (Entry<String, BoundedIntUnaryOperator> entry : this.scores.entrySet()) {
             if (!this.entityScoreIsInRange(lootContext, entity, scoreboard, entry.getKey(), entry.getValue())) {

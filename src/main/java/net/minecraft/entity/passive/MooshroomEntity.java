@@ -105,19 +105,19 @@ public class MooshroomEntity extends CowEntity implements Shearable, VariantHold
             }
 
             this.playSound(soundEvent, 1.0F, 1.0F);
-            return ActionResult.success(this.world.isClient);
+            return ActionResult.success(this.method_48926().isClient);
         } else if (itemStack.isOf(Items.SHEARS) && this.isShearable()) {
             this.sheared(SoundCategory.PLAYERS);
             this.emitGameEvent(GameEvent.SHEAR, player);
-            if (!this.world.isClient) {
+            if (!this.method_48926().isClient) {
                 itemStack.damage(1, player, playerx -> playerx.sendToolBreakStatus(hand));
             }
 
-            return ActionResult.success(this.world.isClient);
+            return ActionResult.success(this.method_48926().isClient);
         } else if (this.getVariant() == MooshroomEntity.Type.BROWN && itemStack.isIn(ItemTags.SMALL_FLOWERS)) {
             if (this.stewEffect != null) {
                 for (int i = 0; i < 2; i++) {
-                    this.world
+                    this.method_48926()
                         .addParticle(
                             ParticleTypes.SMOKE,
                             this.getX() + this.random.nextDouble() / 2.0,
@@ -140,7 +140,7 @@ public class MooshroomEntity extends CowEntity implements Shearable, VariantHold
                 }
 
                 for (int j = 0; j < 4; j++) {
-                    this.world
+                    this.method_48926()
                         .addParticle(
                             ParticleTypes.EFFECT,
                             this.getX() + this.random.nextDouble() / 2.0,
@@ -157,7 +157,7 @@ public class MooshroomEntity extends CowEntity implements Shearable, VariantHold
                 this.playSound(SoundEvents.ENTITY_MOOSHROOM_EAT, 2.0F, 1.0F);
             }
 
-            return ActionResult.success(this.world.isClient);
+            return ActionResult.success(this.method_48926().isClient);
         } else {
             return super.interactMob(player, hand);
         }
@@ -165,11 +165,11 @@ public class MooshroomEntity extends CowEntity implements Shearable, VariantHold
 
     @Override
     public void sheared(SoundCategory shearedSoundCategory) {
-        this.world.playSoundFromEntity(null, this, SoundEvents.ENTITY_MOOSHROOM_SHEAR, shearedSoundCategory, 1.0F, 1.0F);
-        if (!this.world.isClient()) {
-            CowEntity cowEntity = EntityType.COW.create(this.world);
+        this.method_48926().playSoundFromEntity(null, this, SoundEvents.ENTITY_MOOSHROOM_SHEAR, shearedSoundCategory, 1.0F, 1.0F);
+        if (!this.method_48926().isClient()) {
+            CowEntity cowEntity = EntityType.COW.create(this.method_48926());
             if (cowEntity != null) {
-                ((ServerWorld)this.world).spawnParticles(ParticleTypes.EXPLOSION, this.getX(), this.getBodyY(0.5), this.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+                ((ServerWorld)this.method_48926()).spawnParticles(ParticleTypes.EXPLOSION, this.getX(), this.getBodyY(0.5), this.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
                 this.discard();
                 cowEntity.refreshPositionAndAngles(this.getX(), this.getY(), this.getZ(), this.getYaw(), this.getPitch());
                 cowEntity.setHealth(this.getHealth());
@@ -184,12 +184,14 @@ public class MooshroomEntity extends CowEntity implements Shearable, VariantHold
                 }
 
                 cowEntity.setInvulnerable(this.isInvulnerable());
-                this.world.spawnEntity(cowEntity);
+                this.method_48926().spawnEntity(cowEntity);
 
                 for (int i = 0; i < 5; i++) {
-                    this.world
+                    this.method_48926()
                         .spawnEntity(
-                            new ItemEntity(this.world, this.getX(), this.getBodyY(1.0), this.getZ(), new ItemStack(this.getVariant().mushroom.getBlock()))
+                            new ItemEntity(
+                                this.method_48926(), this.getX(), this.getBodyY(1.0), this.getZ(), new ItemStack(this.getVariant().mushroom.getBlock())
+                            )
                         );
                 }
             }

@@ -127,17 +127,29 @@ public class ExecuteCommand {
 
                     return list;
                 })))
-                .then(CommandManager.literal("at").then(CommandManager.argument("targets", EntityArgumentType.entities()).fork(literalCommandNode, context -> {
-                    List<ServerCommandSource> list = Lists.newArrayList();
+                .then(
+                    CommandManager.literal("at")
+                        .then(
+                            CommandManager.argument("targets", EntityArgumentType.entities())
+                                .fork(
+                                    literalCommandNode,
+                                    context -> {
+                                        List<ServerCommandSource> list = Lists.newArrayList();
 
-                    for (Entity entity : EntityArgumentType.getOptionalEntities(context, "targets")) {
-                        list.add(
-                            context.getSource().withWorld((ServerWorld)entity.world).withPosition(entity.getPos()).withRotation(entity.getRotationClient())
-                        );
-                    }
+                                        for (Entity entity : EntityArgumentType.getOptionalEntities(context, "targets")) {
+                                            list.add(
+                                                context.getSource()
+                                                    .withWorld((ServerWorld)entity.getWorld())
+                                                    .withPosition(entity.getPos())
+                                                    .withRotation(entity.getRotationClient())
+                                            );
+                                        }
 
-                    return list;
-                })))
+                                        return list;
+                                    }
+                                )
+                        )
+                )
                 .then(
                     CommandManager.literal("store")
                         .then(addStoreArguments(literalCommandNode, CommandManager.literal("result"), true))

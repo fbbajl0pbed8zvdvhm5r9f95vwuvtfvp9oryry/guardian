@@ -123,28 +123,28 @@ public class ModelPredicateProviderRegistry {
             private long lastTick;
 
             @Override
-            public float unclampedCall(ItemStack stack, @Nullable ClientWorld worldx, @Nullable LivingEntity entity, int seed) {
+            public float unclampedCall(ItemStack stack, @Nullable ClientWorld world, @Nullable LivingEntity entity, int seed) {
                 Entity entity2 = entity != null ? entity : stack.getHolder();
                 if (entity2 == null) {
                     return 0.0F;
                 }
 
-                if (worldx == null && entity2.world instanceof ClientWorld worldx) {
-                    ;
+                if (world == null && entity2.getWorld() instanceof ClientWorld) {
+                    world = (ClientWorld)entity2.getWorld();
                 }
 
-                if (worldx == null) {
+                if (world == null) {
                     return 0.0F;
                 }
 
                 double d;
-                if (worldx.getDimension().natural()) {
-                    d = worldx.getSkyAngle(1.0F);
+                if (world.getDimension().natural()) {
+                    d = world.getSkyAngle(1.0F);
                 } else {
                     d = Math.random();
                 }
 
-                d = this.getTime(worldx, d);
+                d = this.getTime(world, d);
                 return (float)d;
             }
 

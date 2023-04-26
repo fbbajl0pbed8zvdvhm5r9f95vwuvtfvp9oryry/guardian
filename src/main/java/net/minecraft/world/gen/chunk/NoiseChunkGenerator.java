@@ -427,11 +427,6 @@ public final class NoiseChunkGenerator extends ChunkGenerator {
 
                                 blockState = this.getBlockState(chunkNoiseSampler, x, t, ab, blockState);
                                 if (blockState != AIR && !SharedConstants.isOutsideGenerationArea(chunk.getPos())) {
-                                    if (blockState.getLuminance() != 0 && chunk instanceof ProtoChunk) {
-                                        mutable.set(x, t, ab);
-                                        ((ProtoChunk)chunk).addLightSource(mutable);
-                                    }
-
                                     chunkSection.setBlockState(y, u, bb, blockState, false);
                                     heightmap.trackUpdate(y, t, bb, blockState);
                                     heightmap2.trackUpdate(y, t, bb, blockState);

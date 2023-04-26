@@ -264,7 +264,7 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
             return actionResult;
         }
 
-        if (!this.world.isClient) {
+        if (!this.getWorld().isClient) {
             return PiglinBrain.playerInteract(this, player, hand);
         }
 
@@ -286,7 +286,7 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
     @Override
     public void setBaby(boolean baby) {
         this.getDataTracker().set(BABY, baby);
-        if (!this.world.isClient) {
+        if (!this.getWorld().isClient) {
             EntityAttributeInstance entityAttributeInstance = this.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
             entityAttributeInstance.removeModifier(BABY_SPEED_BOOST);
             if (baby) {
@@ -311,9 +311,9 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
 
     @Override
     protected void mobTick() {
-        this.world.getProfiler().push("piglinBrain");
-        this.getBrain().tick((ServerWorld)this.world, this);
-        this.world.getProfiler().pop();
+        this.getWorld().getProfiler().push("piglinBrain");
+        this.getBrain().tick((ServerWorld)this.getWorld(), this);
+        this.getWorld().getProfiler().pop();
         PiglinBrain.tickActivities(this);
         super.mobTick();
     }
@@ -374,7 +374,7 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
     @Override
     public boolean damage(DamageSource source, float amount) {
         boolean bl = super.damage(source, amount);
-        if (this.world.isClient) {
+        if (this.getWorld().isClient) {
             return false;
         }
 
@@ -415,7 +415,7 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
 
     @Override
     public boolean canGather(ItemStack stack) {
-        return this.world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) && this.canPickUpLoot() && PiglinBrain.canGather(this, stack);
+        return this.getWorld().getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) && this.canPickUpLoot() && PiglinBrain.canGather(this, stack);
     }
 
     /**
@@ -475,7 +475,7 @@ public class PiglinEntity extends AbstractPiglinEntity implements CrossbowUser, 
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.world.isClient ? null : PiglinBrain.getCurrentActivitySound(this).orElse(null);
+        return this.getWorld().isClient ? null : PiglinBrain.getCurrentActivitySound(this).orElse(null);
     }
 
     @Override

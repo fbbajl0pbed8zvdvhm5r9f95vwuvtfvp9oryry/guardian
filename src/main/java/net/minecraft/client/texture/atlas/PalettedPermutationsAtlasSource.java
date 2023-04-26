@@ -132,7 +132,7 @@ public class PalettedPermutationsAtlasSource implements AtlasSource {
         @Nullable
         public SpriteContents get() {
             try {
-                NativeImage nativeImage = this.baseImage.read().apply(this.palette.get());
+                NativeImage nativeImage = this.baseImage.read().applyToCopy(this.palette.get());
                 return new SpriteContents(
                     this.permutationLocation,
                     new SpriteDimensions(nativeImage.getWidth(), nativeImage.getHeight()),

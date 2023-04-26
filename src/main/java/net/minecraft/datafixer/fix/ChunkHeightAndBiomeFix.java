@@ -266,7 +266,6 @@ public class ChunkHeightAndBiomeFix extends DataFix {
         }
 
         level = fixHeightmaps(level);
-        level = fixChunkSectionList(level, "Lights");
         level = fixChunkSectionList(level, "LiquidsToBeTicked");
         level = fixChunkSectionList(level, "PostProcessing");
         level = fixChunkSectionList(level, "ToBeTicked");

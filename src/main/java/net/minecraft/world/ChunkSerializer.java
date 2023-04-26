@@ -48,10 +48,10 @@ import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.PalettedContainer;
 import net.minecraft.world.chunk.ProtoChunk;
-import net.minecraft.world.chunk.ReadOnlyChunk;
 import net.minecraft.world.chunk.ReadableContainer;
 import net.minecraft.world.chunk.UpgradeData;
 import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.chunk.WrapperProtoChunk;
 import net.minecraft.world.chunk.light.LightingProvider;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.carver.CarvingMask;
@@ -139,13 +139,13 @@ public class ChunkSerializer {
 
                 if (bl4) {
                     lightingProvider.enqueueSectionData(
-                        LightType.BLOCK, ChunkSectionPos.from(chunkPos, k), new ChunkNibbleArray(nbtCompound.getByteArray("BlockLight")), true
+                        LightType.BLOCK, ChunkSectionPos.from(chunkPos, k), new ChunkNibbleArray(nbtCompound.getByteArray("BlockLight"))
                     );
                 }
 
                 if (bl5) {
                     lightingProvider.enqueueSectionData(
-                        LightType.SKY, ChunkSectionPos.from(chunkPos, k), new ChunkNibbleArray(nbtCompound.getByteArray("SkyLight")), true
+                        LightType.SKY, ChunkSectionPos.from(chunkPos, k), new ChunkNibbleArray(nbtCompound.getByteArray("SkyLight"))
                     );
                 }
             }
@@ -206,19 +206,6 @@ public class ChunkSerializer {
             if (chunkStatus.isAtLeast(ChunkStatus.INITIALIZE_LIGHT)) {
                 protoChunk.setLightingProvider(lightingProvider);
             }
-
-            BelowZeroRetrogen belowZeroRetrogen = protoChunk.getBelowZeroRetrogen();
-            boolean bl6 = chunkStatus.isAtLeast(ChunkStatus.LIGHT)
-                || belowZeroRetrogen != null && belowZeroRetrogen.getTargetStatus().isAtLeast(ChunkStatus.LIGHT);
-            if (!bl && bl6) {
-                for (BlockPos blockPos : BlockPos.iterate(
-                    chunkPos.getStartX(), world.getBottomY(), chunkPos.getStartZ(), chunkPos.getEndX(), world.getTopY() - 1, chunkPos.getEndZ()
-                )) {
-                    if (chunk.getBlockState(blockPos).getLuminance() != 0) {
-                        protoChunk.addLightSource(blockPos);
-                    }
-                }
-            }
         }
 
         chunk.setLightOn(bl);
@@ -253,7 +240,7 @@ public class ChunkSerializer {
         }
 
         if (chunkType == ChunkStatus.ChunkType.LEVELCHUNK) {
-            return new ReadOnlyChunk((WorldChunk)chunk, false);
+            return new WrapperProtoChunk((WorldChunk)chunk, false);
         }
 
         ProtoChunk protoChunk2 = (ProtoChunk)chunk;
@@ -268,19 +255,6 @@ public class ChunkSerializer {
         for (int q = 0; q < nbtList5.size(); q++) {
             NbtCompound nbtCompound4 = nbtList5.getCompound(q);
             chunk.addPendingBlockEntityNbt(nbtCompound4);
-        }
-
-        NbtList nbtList6 = nbt.getList("Lights", NbtElement.LIST_TYPE);
-
-        for (int r = 0; r < nbtList6.size(); r++) {
-            ChunkSection chunkSection2 = chunkSections[r];
-            if (chunkSection2 != null && !chunkSection2.isEmpty()) {
-                NbtList nbtList7 = nbtList6.getList(r);
-
-                for (int s = 0; s < nbtList7.size(); s++) {
-                    protoChunk2.addLightSource(nbtList7.getShort(s), r);
-                }
-            }
         }
 
         NbtCompound nbtCompound5 = nbt.getCompound("CarvingMasks");
@@ -391,7 +365,6 @@ public class ChunkSerializer {
             NbtList nbtList3 = new NbtList();
             nbtList3.addAll(protoChunk.getEntities());
             nbtCompound.put("entities", nbtList3);
-            nbtCompound.put("Lights", toNbt(protoChunk.getLightSourcesBySection()));
             NbtCompound nbtCompound4 = new NbtCompound();
 
             for (GenerationStep.Carver carver : GenerationStep.Carver.values()) {

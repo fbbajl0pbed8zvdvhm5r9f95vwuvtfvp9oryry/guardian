@@ -109,7 +109,7 @@ public class PolarBearEntity extends AnimalEntity implements Angerable {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        this.readAngerFromNbt(this.world, nbt);
+        this.readAngerFromNbt(this.method_48926(), nbt);
     }
 
     @Override
@@ -180,7 +180,7 @@ public class PolarBearEntity extends AnimalEntity implements Angerable {
     @Override
     public void tick() {
         super.tick();
-        if (this.world.isClient) {
+        if (this.method_48926().isClient) {
             if (this.warningAnimationProgress != this.lastWarningAnimationProgress) {
                 this.calculateDimensions();
             }
@@ -197,8 +197,8 @@ public class PolarBearEntity extends AnimalEntity implements Angerable {
             this.warningSoundCooldown--;
         }
 
-        if (!this.world.isClient) {
-            this.tickAngerLogic((ServerWorld)this.world, true);
+        if (!this.method_48926().isClient) {
+            this.tickAngerLogic((ServerWorld)this.method_48926(), true);
         }
     }
 
@@ -339,7 +339,7 @@ public class PolarBearEntity extends AnimalEntity implements Angerable {
             }
 
             if (super.canStart()) {
-                for (PolarBearEntity polarBearEntity : PolarBearEntity.this.world
+                for (PolarBearEntity polarBearEntity : PolarBearEntity.this.method_48926()
                     .getNonSpectatingEntities(PolarBearEntity.class, PolarBearEntity.this.getBoundingBox().expand(8.0, 4.0, 8.0))) {
                     if (polarBearEntity.isBaby()) {
                         return true;

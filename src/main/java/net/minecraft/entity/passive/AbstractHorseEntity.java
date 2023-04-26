@@ -271,7 +271,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
         if (!this.isSilent()) {
             SoundEvent soundEvent = this.getEatSound();
             if (soundEvent != null) {
-                this.world
+                this.method_48926()
                     .playSound(
                         null,
                         this.getX(),
@@ -337,7 +337,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
     }
 
     protected void updateSaddle() {
-        if (!this.world.isClient) {
+        if (!this.method_48926().isClient) {
             this.setHorseFlag(SADDLED_FLAG, !this.items.getStack(0).isEmpty());
         }
     }
@@ -382,7 +382,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
         if (!state.isLiquid()) {
-            BlockState blockState = this.world.getBlockState(pos.up());
+            BlockState blockState = this.method_48926().getBlockState(pos.up());
             BlockSoundGroup blockSoundGroup = state.getSoundGroup();
             if (blockState.isOf(Blocks.SNOW)) {
                 blockSoundGroup = blockState.getSoundGroup();
@@ -442,7 +442,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
     }
 
     public void method_6722(PlayerEntity player) {
-        if (!this.world.isClient && (!this.hasPassengers() || this.hasPassenger(player)) && this.isTame()) {
+        if (!this.method_48926().isClient && (!this.hasPassengers() || this.hasPassenger(player)) && this.isTame()) {
             player.openHorseInventory(this, this.items);
         }
     }
@@ -453,7 +453,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
             stack.decrement(1);
         }
 
-        if (this.world.isClient) {
+        if (this.method_48926().isClient) {
             return ActionResult.CONSUME;
         } else {
             return bl ? ActionResult.SUCCESS : ActionResult.PASS;
@@ -484,7 +484,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
             f = 4.0F;
             i = 60;
             j = 5;
-            if (!this.world.isClient && this.isTame() && this.getBreedingAge() == 0 && !this.isInLove()) {
+            if (!this.method_48926().isClient && this.isTame() && this.getBreedingAge() == 0 && !this.isInLove()) {
                 bl = true;
                 this.lovePlayer(player);
             }
@@ -492,7 +492,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
             f = 10.0F;
             i = 240;
             j = 10;
-            if (!this.world.isClient && this.isTame() && this.getBreedingAge() == 0 && !this.isInLove()) {
+            if (!this.method_48926().isClient && this.isTame() && this.getBreedingAge() == 0 && !this.isInLove()) {
                 bl = true;
                 this.lovePlayer(player);
             }
@@ -504,8 +504,9 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
         }
 
         if (this.isBaby() && i > 0) {
-            this.world.addParticle(ParticleTypes.HAPPY_VILLAGER, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), 0.0, 0.0, 0.0);
-            if (!this.world.isClient) {
+            this.method_48926()
+                .addParticle(ParticleTypes.HAPPY_VILLAGER, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), 0.0, 0.0, 0.0);
+            if (!this.method_48926().isClient) {
                 this.growUp(i);
             }
 
@@ -514,7 +515,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
 
         if (j > 0 && (bl || !this.isTame()) && this.getTemper() < this.getMaxTemper()) {
             bl = true;
-            if (!this.world.isClient) {
+            if (!this.method_48926().isClient) {
                 this.addTemper(j);
             }
         }
@@ -530,7 +531,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
     protected void putPlayerOnBack(PlayerEntity player) {
         this.setEatingGrass(false);
         this.setAngry(false);
-        if (!this.world.isClient) {
+        if (!this.method_48926().isClient) {
             player.setYaw(this.getYaw());
             player.setPitch(this.getPitch());
             player.startRiding(this);
@@ -571,7 +572,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
         }
 
         super.tickMovement();
-        if (!this.world.isClient && this.isAlive()) {
+        if (!this.method_48926().isClient && this.isAlive()) {
             if (this.random.nextInt(900) == 0 && this.deathTime == 0) {
                 this.heal(1.0F);
             }
@@ -580,7 +581,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
                 if (!this.isEatingGrass()
                     && !this.hasPassengers()
                     && this.random.nextInt(300) == 0
-                    && this.world.getBlockState(this.getBlockPos().down()).isOf(Blocks.GRASS_BLOCK)) {
+                    && this.method_48926().getBlockState(this.getBlockPos().down()).isOf(Blocks.GRASS_BLOCK)) {
                     this.setEatingGrass(true);
                 }
 
@@ -596,7 +597,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
 
     protected void walkToParent() {
         if (this.isBred() && this.isBaby() && !this.isEatingGrass()) {
-            LivingEntity livingEntity = this.world
+            LivingEntity livingEntity = this.method_48926()
                 .getClosestEntity(
                     AbstractHorseEntity.class, PARENT_HORSE_PREDICATE, this, this.getX(), this.getY(), this.getZ(), this.getBoundingBox().expand(16.0)
                 );
@@ -689,7 +690,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
 
         if (this.isTame() && player.shouldCancelInteraction()) {
             this.method_6722(player);
-            return ActionResult.success(this.world.isClient);
+            return ActionResult.success(this.method_48926().isClient);
         }
 
         ItemStack itemStack = player.getStackInHand(hand);
@@ -701,16 +702,16 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
 
             if (this.hasArmorSlot() && this.isHorseArmor(itemStack) && !this.hasArmorInSlot()) {
                 this.equipHorseArmor(player, itemStack);
-                return ActionResult.success(this.world.isClient);
+                return ActionResult.success(this.method_48926().isClient);
             }
         }
 
         this.putPlayerOnBack(player);
-        return ActionResult.success(this.world.isClient);
+        return ActionResult.success(this.method_48926().isClient);
     }
 
     private void setEating() {
-        if (!this.world.isClient) {
+        if (!this.method_48926().isClient) {
             this.eatingTicks = 1;
             this.setHorseFlag(EATING_FLAG, true);
         }
@@ -757,7 +758,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
             Criteria.TAME_ANIMAL.trigger((ServerPlayerEntity)player, this);
         }
 
-        this.world.sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
+        this.method_48926().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
         return true;
     }
 
@@ -772,7 +773,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
                 this.soundTicks = 0;
             }
 
-            if (this.onGround) {
+            if (this.isOnGround()) {
                 this.setInAir(false);
                 if (this.jumpStrength > 0.0F && !this.isInAir()) {
                     this.jump(this.jumpStrength, movementInput);
@@ -789,7 +790,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
 
     @Override
     protected Vec3d getControlledMovementInput(PlayerEntity controllingPlayer, Vec3d movementInput) {
-        if (this.onGround && this.jumpStrength == 0.0F && this.isAngry() && !this.jumping) {
+        if (this.isOnGround() && this.jumpStrength == 0.0F && this.isAngry() && !this.jumping) {
             return Vec3d.ZERO;
         }
 
@@ -972,7 +973,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
             double d = this.random.nextGaussian() * 0.02;
             double e = this.random.nextGaussian() * 0.02;
             double f = this.random.nextGaussian() * 0.02;
-            this.world.addParticle(particleEffect, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
+            this.method_48926().addParticle(particleEffect, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
         }
     }
 
@@ -1120,7 +1121,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
             double g = this.getBoundingBox().maxY + 0.75;
 
             do {
-                double h = this.world.getDismountHeight(mutable);
+                double h = this.method_48926().getDismountHeight(mutable);
                 if (mutable.getY() + h > g) {
                     break;
                 }
@@ -1128,7 +1129,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Invent
                 if (Dismounting.canDismountInBlock(h)) {
                     Box box = passenger.getBoundingBox(entityPose);
                     Vec3d vec3d = new Vec3d(d, mutable.getY() + h, f);
-                    if (Dismounting.canPlaceEntityAt(this.world, passenger, box.offset(vec3d))) {
+                    if (Dismounting.canPlaceEntityAt(this.method_48926(), passenger, box.offset(vec3d))) {
                         passenger.setPose(entityPose);
                         return vec3d;
                     }

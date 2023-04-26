@@ -147,8 +147,8 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
     @Override
     public void tickMovement() {
         Vec3d vec3d = this.getVelocity().multiply(1.0, 0.6, 1.0);
-        if (!this.world.isClient && this.getTrackedEntityId(0) > 0) {
-            Entity entity = this.world.getEntityById(this.getTrackedEntityId(0));
+        if (!this.getWorld().isClient && this.getTrackedEntityId(0) > 0) {
+            Entity entity = this.getWorld().getEntityById(this.getTrackedEntityId(0));
             if (entity != null) {
                 double d = vec3d.y;
                 if (this.getY() < entity.getY() || !this.shouldRenderOverlay() && this.getY() < entity.getY() + 5.0) {
@@ -181,7 +181,7 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
             int k = this.getTrackedEntityId(j + 1);
             Entity entity2 = null;
             if (k > 0) {
-                entity2 = this.world.getEntityById(k);
+                entity2 = this.getWorld().getEntityById(k);
             }
 
             if (entity2 != null) {
@@ -207,7 +207,7 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
             double r = this.getHeadX(q);
             double s = this.getHeadY(q);
             double t = this.getHeadZ(q);
-            this.world
+            this.getWorld()
                 .addParticle(
                     ParticleTypes.SMOKE,
                     r + this.random.nextGaussian() * 0.3F,
@@ -217,8 +217,8 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
                     0.0,
                     0.0
                 );
-            if (bl && this.world.random.nextInt(4) == 0) {
-                this.world
+            if (bl && this.getWorld().random.nextInt(4) == 0) {
+                this.getWorld()
                     .addParticle(
                         ParticleTypes.ENTITY_EFFECT,
                         r + this.random.nextGaussian() * 0.3F,
@@ -233,7 +233,7 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
 
         if (this.getInvulnerableTimer() > 0) {
             for (int u = 0; u < 3; u++) {
-                this.world
+                this.getWorld()
                     .addParticle(
                         ParticleTypes.ENTITY_EFFECT,
                         this.getX() + this.random.nextGaussian(),
@@ -253,9 +253,9 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
             int i = this.getInvulnerableTimer() - 1;
             this.bossBar.setPercent(1.0F - i / 220.0F);
             if (i <= 0) {
-                this.world.createExplosion(this, this.getX(), this.getEyeY(), this.getZ(), 7.0F, false, World.ExplosionSourceType.MOB);
+                this.getWorld().createExplosion(this, this.getX(), this.getEyeY(), this.getZ(), 7.0F, false, World.ExplosionSourceType.MOB);
                 if (!this.isSilent()) {
-                    this.world.syncGlobalEvent(WorldEvents.WITHER_SPAWNS, this.getBlockPos(), 0);
+                    this.getWorld().syncGlobalEvent(WorldEvents.WITHER_SPAWNS, this.getBlockPos(), 0);
                 }
             }
 
@@ -269,7 +269,7 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
             for (int j = 1; j < 3; j++) {
                 if (this.age >= this.skullCooldowns[j - 1]) {
                     this.skullCooldowns[j - 1] = this.age + 10 + this.random.nextInt(10);
-                    if ((this.world.getDifficulty() == Difficulty.NORMAL || this.world.getDifficulty() == Difficulty.HARD)
+                    if ((this.getWorld().getDifficulty() == Difficulty.NORMAL || this.getWorld().getDifficulty() == Difficulty.HARD)
                         && this.chargedSkullCooldowns[j - 1]++ > 15) {
                         float f = 10.0F;
                         float g = 5.0F;
@@ -282,7 +282,7 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
 
                     int k = this.getTrackedEntityId(j);
                     if (k > 0) {
-                        LivingEntity livingEntity = (LivingEntity)this.world.getEntityById(k);
+                        LivingEntity livingEntity = (LivingEntity)this.getWorld().getEntityById(k);
                         if (livingEntity != null
                             && this.canTarget(livingEntity)
                             && !(this.squaredDistanceTo(livingEntity) > 900.0)
@@ -294,7 +294,7 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
                             this.setTrackedEntityId(j, 0);
                         }
                     } else {
-                        List<LivingEntity> list = this.world
+                        List<LivingEntity> list = this.getWorld()
                             .getTargets(LivingEntity.class, HEAD_TARGET_PREDICATE, this, this.getBoundingBox().expand(20.0, 8.0, 20.0));
                         if (!list.isEmpty()) {
                             LivingEntity livingEntity2 = list.get(this.random.nextInt(list.size()));
@@ -312,7 +312,7 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
 
             if (this.blockBreakingCooldown > 0) {
                 this.blockBreakingCooldown--;
-                if (this.blockBreakingCooldown == 0 && this.world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+                if (this.blockBreakingCooldown == 0 && this.getWorld().getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
                     int l = MathHelper.floor(this.getY());
                     int m = MathHelper.floor(this.getX());
                     int n = MathHelper.floor(this.getZ());
@@ -325,16 +325,16 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
                                 int s = l + q;
                                 int t = n + p;
                                 BlockPos blockPos = new BlockPos(r, s, t);
-                                BlockState blockState = this.world.getBlockState(blockPos);
+                                BlockState blockState = this.getWorld().getBlockState(blockPos);
                                 if (canDestroy(blockState)) {
-                                    bl = this.world.breakBlock(blockPos, true, this) || bl;
+                                    bl = this.getWorld().breakBlock(blockPos, true, this) || bl;
                                 }
                             }
                         }
                     }
 
                     if (bl) {
-                        this.world.syncWorldEvent(null, WorldEvents.WITHER_BREAKS_BLOCK, this.getBlockPos(), 0);
+                        this.getWorld().syncWorldEvent(null, WorldEvents.WITHER_BREAKS_BLOCK, this.getBlockPos(), 0);
                     }
                 }
             }
@@ -418,7 +418,7 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
 
     private void shootSkullAt(int headIndex, double targetX, double targetY, double targetZ, boolean charged) {
         if (!this.isSilent()) {
-            this.world.syncWorldEvent(null, WorldEvents.WITHER_SHOOTS, this.getBlockPos(), 0);
+            this.getWorld().syncWorldEvent(null, WorldEvents.WITHER_SHOOTS, this.getBlockPos(), 0);
         }
 
         double d = this.getHeadX(headIndex);
@@ -427,14 +427,14 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
         double g = targetX - d;
         double h = targetY - e;
         double i = targetZ - f;
-        WitherSkullEntity witherSkullEntity = new WitherSkullEntity(this.world, this, g, h, i);
+        WitherSkullEntity witherSkullEntity = new WitherSkullEntity(this.getWorld(), this, g, h, i);
         witherSkullEntity.setOwner(this);
         if (charged) {
             witherSkullEntity.setCharged(true);
         }
 
         witherSkullEntity.setPos(d, e, f);
-        this.world.spawnEntity(witherSkullEntity);
+        this.getWorld().spawnEntity(witherSkullEntity);
     }
 
     @Override
@@ -490,7 +490,7 @@ public class WitherEntity extends HostileEntity implements SkinOverlayOwner, Ran
 
     @Override
     public void checkDespawn() {
-        if (this.world.getDifficulty() == Difficulty.PEACEFUL && this.isDisallowedInPeaceful()) {
+        if (this.getWorld().getDifficulty() == Difficulty.PEACEFUL && this.isDisallowedInPeaceful()) {
             this.discard();
         } else {
             this.despawnCounter = 0;

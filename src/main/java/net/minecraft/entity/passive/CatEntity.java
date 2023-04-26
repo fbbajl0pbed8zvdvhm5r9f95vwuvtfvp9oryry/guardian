@@ -372,7 +372,7 @@ public class CatEntity extends TameableEntity implements VariantHolder<CatVarian
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
         Item item = itemStack.getItem();
-        if (this.world.isClient) {
+        if (this.method_48926().isClient) {
             if (this.isTamed() && this.isOwner(player)) {
                 return ActionResult.SUCCESS;
             } else {
@@ -414,9 +414,9 @@ public class CatEntity extends TameableEntity implements VariantHolder<CatVarian
                 if (this.random.nextInt(3) == 0) {
                     this.setOwner(player);
                     this.setSitting(true);
-                    this.world.sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
+                    this.method_48926().sendEntityStatus(this, EntityStatuses.ADD_POSITIVE_PLAYER_REACTION_PARTICLES);
                 } else {
-                    this.world.sendEntityStatus(this, EntityStatuses.ADD_NEGATIVE_PLAYER_REACTION_PARTICLES);
+                    this.method_48926().sendEntityStatus(this, EntityStatuses.ADD_NEGATIVE_PLAYER_REACTION_PARTICLES);
                 }
 
                 this.setPersistent();
@@ -517,7 +517,7 @@ public class CatEntity extends TameableEntity implements VariantHolder<CatVarian
                 }
 
                 BlockPos blockPos = this.owner.getBlockPos();
-                BlockState blockState = this.cat.world.getBlockState(blockPos);
+                BlockState blockState = this.cat.method_48926().getBlockState(blockPos);
                 if (blockState.isIn(BlockTags.BEDS)) {
                     this.bedPos = blockState.getOrEmpty(BedBlock.FACING)
                         .map(direction -> blockPos.offset(direction.getOpposite()))
@@ -530,7 +530,7 @@ public class CatEntity extends TameableEntity implements VariantHolder<CatVarian
         }
 
         private boolean cannotSleep() {
-            for (CatEntity catEntity : this.cat.world.getNonSpectatingEntities(CatEntity.class, new Box(this.bedPos).expand(2.0))) {
+            for (CatEntity catEntity : this.cat.method_48926().getNonSpectatingEntities(CatEntity.class, new Box(this.bedPos).expand(2.0))) {
                 if (catEntity != this.cat && (catEntity.isInSleepingPose() || catEntity.isHeadDown())) {
                     return true;
                 }
@@ -555,8 +555,8 @@ public class CatEntity extends TameableEntity implements VariantHolder<CatVarian
         @Override
         public void stop() {
             this.cat.setInSleepingPose(false);
-            float f = this.cat.world.getSkyAngle(1.0F);
-            if (this.owner.getSleepTimer() >= 100 && f > 0.77 && f < 0.8 && this.cat.world.getRandom().nextFloat() < 0.7) {
+            float f = this.cat.method_48926().getSkyAngle(1.0F);
+            if (this.owner.getSleepTimer() >= 100 && f > 0.77 && f < 0.8 && this.cat.method_48926().getRandom().nextFloat() < 0.7) {
                 this.dropMorningGifts();
             }
 
@@ -571,18 +571,18 @@ public class CatEntity extends TameableEntity implements VariantHolder<CatVarian
             mutable.set(this.cat.isLeashed() ? this.cat.getHoldingEntity().getBlockPos() : this.cat.getBlockPos());
             this.cat.teleport(mutable.getX() + random.nextInt(11) - 5, mutable.getY() + random.nextInt(5) - 2, mutable.getZ() + random.nextInt(11) - 5, false);
             mutable.set(this.cat.getBlockPos());
-            LootTable lootTable = this.cat.world.getServer().getLootManager().getLootTable(LootTables.CAT_MORNING_GIFT_GAMEPLAY);
-            LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.cat.world)
+            LootTable lootTable = this.cat.method_48926().getServer().getLootManager().getLootTable(LootTables.CAT_MORNING_GIFT_GAMEPLAY);
+            LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.cat.method_48926())
                 .parameter(LootContextParameters.ORIGIN, this.cat.getPos())
                 .parameter(LootContextParameters.THIS_ENTITY, this.cat)
                 .random(random);
 
             for (ItemStack itemStack : lootTable.generateLoot(builder.build(LootContextTypes.GIFT))) {
                 this.cat
-                    .world
+                    .method_48926()
                     .spawnEntity(
                         new ItemEntity(
-                            this.cat.world,
+                            this.cat.method_48926(),
                             (double)mutable.getX() - MathHelper.sin(this.cat.bodyYaw * (float) (Math.PI / 180.0)),
                             mutable.getY(),
                             (double)mutable.getZ() + MathHelper.cos(this.cat.bodyYaw * (float) (Math.PI / 180.0)),

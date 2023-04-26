@@ -325,12 +325,12 @@ public class AxolotlEntity extends AnimalEntity implements AngledModelEntity, Va
 
     @Override
     protected void mobTick() {
-        this.world.getProfiler().push("axolotlBrain");
-        this.getBrain().tick((ServerWorld)this.world, this);
-        this.world.getProfiler().pop();
-        this.world.getProfiler().push("axolotlActivityUpdate");
+        this.method_48926().getProfiler().push("axolotlBrain");
+        this.getBrain().tick((ServerWorld)this.method_48926(), this);
+        this.method_48926().getProfiler().pop();
+        this.method_48926().getProfiler().push("axolotlActivityUpdate");
         AxolotlBrain.updateActivities(this);
-        this.world.getProfiler().pop();
+        this.method_48926().getProfiler().pop();
         if (!this.isAiDisabled()) {
             Optional<Integer> optional = this.getBrain().getOptionalRegisteredMemory(MemoryModuleType.PLAY_DEAD_TICKS);
             this.setPlayingDead(optional.isPresent() && optional.get() > 0);
@@ -363,10 +363,10 @@ public class AxolotlEntity extends AnimalEntity implements AngledModelEntity, Va
     @Override
     public boolean damage(DamageSource source, float amount) {
         float f = this.getHealth();
-        if (!this.world.isClient
+        if (!this.method_48926().isClient
             && !this.isAiDisabled()
-            && this.world.random.nextInt(3) == 0
-            && (this.world.random.nextInt(3) < amount || f / this.getMaxHealth() < 0.5F)
+            && this.method_48926().random.nextInt(3) == 0
+            && (this.method_48926().random.nextInt(3) < amount || f / this.getMaxHealth() < 0.5F)
             && amount < f
             && this.isTouchingWater()
             && (source.getAttacker() != null || source.getSource() != null)
@@ -438,7 +438,7 @@ public class AxolotlEntity extends AnimalEntity implements AngledModelEntity, Va
     }
 
     public static void appreciatePlayer(AxolotlEntity axolotl, LivingEntity entity) {
-        World world = axolotl.world;
+        World world = axolotl.method_48926();
         if (entity.isDead()) {
             DamageSource damageSource = entity.getRecentDamageSource();
             if (damageSource != null) {

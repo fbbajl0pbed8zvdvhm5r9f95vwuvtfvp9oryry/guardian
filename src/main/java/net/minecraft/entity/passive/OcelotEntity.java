@@ -176,18 +176,18 @@ public class OcelotEntity extends AnimalEntity {
             && this.isBreedingItem(itemStack)
             && player.squaredDistanceTo(this) < 9.0) {
             this.eat(player, hand, itemStack);
-            if (!this.world.isClient) {
+            if (!this.method_48926().isClient) {
                 if (this.random.nextInt(3) == 0) {
                     this.setTrusting(true);
                     this.showEmoteParticle(true);
-                    this.world.sendEntityStatus(this, EntityStatuses.TAME_OCELOT_SUCCESS);
+                    this.method_48926().sendEntityStatus(this, EntityStatuses.TAME_OCELOT_SUCCESS);
                 } else {
                     this.showEmoteParticle(false);
-                    this.world.sendEntityStatus(this, EntityStatuses.TAME_OCELOT_FAILED);
+                    this.method_48926().sendEntityStatus(this, EntityStatuses.TAME_OCELOT_FAILED);
                 }
             }
 
-            return ActionResult.success(this.world.isClient);
+            return ActionResult.success(this.method_48926().isClient);
         } else {
             return super.interactMob(player, hand);
         }
@@ -214,7 +214,7 @@ public class OcelotEntity extends AnimalEntity {
             double d = this.random.nextGaussian() * 0.02;
             double e = this.random.nextGaussian() * 0.02;
             double f = this.random.nextGaussian() * 0.02;
-            this.world.addParticle(particleEffect, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
+            this.method_48926().addParticle(particleEffect, this.getParticleX(1.0), this.getRandomBodyY() + 0.5, this.getParticleZ(1.0), d, e, f);
         }
     }
 

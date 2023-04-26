@@ -34,7 +34,7 @@ public class RevengeGoal extends TrackTargetGoal {
         int i = this.mob.getLastAttackedTime();
         LivingEntity livingEntity = this.mob.getAttacker();
         if (i != this.lastAttackedTime && livingEntity != null) {
-            if (livingEntity.getType() == EntityType.PLAYER && this.mob.world.getGameRules().getBoolean(GameRules.UNIVERSAL_ANGER)) {
+            if (livingEntity.getType() == EntityType.PLAYER && this.mob.getWorld().getGameRules().getBoolean(GameRules.UNIVERSAL_ANGER)) {
                 return false;
             }
 
@@ -73,7 +73,7 @@ public class RevengeGoal extends TrackTargetGoal {
         double d = this.getFollowRange();
         Box box = Box.from(this.mob.getPos()).expand(d, 10.0, d);
         List<? extends MobEntity> list = this.mob
-            .world
+            .getWorld()
             .getEntitiesByClass((Class<? extends MobEntity>)this.mob.getClass(), box, EntityPredicates.EXCEPT_SPECTATOR);
         Iterator var5 = list.iterator();
 

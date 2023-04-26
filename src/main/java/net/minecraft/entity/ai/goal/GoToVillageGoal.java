@@ -31,7 +31,7 @@ public class GoToVillageGoal extends Goal {
             return false;
         }
 
-        if (this.mob.world.isDay()) {
+        if (this.mob.getWorld().isDay()) {
             return false;
         }
 
@@ -39,7 +39,7 @@ public class GoToVillageGoal extends Goal {
             return false;
         }
 
-        ServerWorld serverWorld = (ServerWorld)this.mob.world;
+        ServerWorld serverWorld = (ServerWorld)this.mob.getWorld();
         BlockPos blockPos = this.mob.getBlockPos();
         if (!serverWorld.isNearOccupiedPointOfInterest(blockPos, 6)) {
             return false;
@@ -66,7 +66,7 @@ public class GoToVillageGoal extends Goal {
                 vec3d = vec3d3.multiply(0.4).add(vec3d);
                 Vec3d vec3d4 = vec3d.subtract(vec3d2).normalize().multiply(10.0).add(vec3d2);
                 BlockPos blockPos = BlockPos.ofFloored(vec3d4);
-                blockPos = this.mob.world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, blockPos);
+                blockPos = this.mob.getWorld().getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, blockPos);
                 if (!entityNavigation.startMovingTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 1.0)) {
                     this.findOtherWaypoint();
                 }
@@ -77,7 +77,7 @@ public class GoToVillageGoal extends Goal {
     private void findOtherWaypoint() {
         Random random = this.mob.getRandom();
         BlockPos blockPos = this.mob
-            .world
+            .getWorld()
             .getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, this.mob.getBlockPos().add(-8 + random.nextInt(16), 0, -8 + random.nextInt(16)));
         this.mob.getNavigation().startMovingTo(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 1.0);
     }

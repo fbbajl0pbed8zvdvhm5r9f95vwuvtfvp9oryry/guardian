@@ -66,10 +66,10 @@ public class FleeEntityGoal<T extends LivingEntity> extends Goal {
     @Override
     public boolean canStart() {
         this.targetEntity = this.mob
-            .world
+            .getWorld()
             .getClosestEntity(
                 this.mob
-                    .world
+                    .getWorld()
                     .getEntitiesByClass(this.classToFleeFrom, this.mob.getBoundingBox().expand(this.fleeDistance, 3.0, this.fleeDistance), livingEntity -> true),
                 this.withinRangePredicate,
                 this.mob,
